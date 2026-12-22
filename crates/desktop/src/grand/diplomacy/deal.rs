@@ -275,20 +275,17 @@ impl Deal {
                 }
             }
         });
-        ui.horizontal_wrapped(|ui| {
-            ui.spacing_mut().item_spacing = Vec2::new(6.0, 4.0);
-            ui.label(RichText::new("For").font(bold(13.0)).color(MUTED));
-            tabs(
-                ui,
-                &mut self.draft.years,
-                &[
-                    (2, "2 years"),
-                    (5, "5 years"),
-                    (8, "8 years"),
-                    (10, "10 years"),
-                ],
-            );
-        });
+        ui.add_space(2.0);
+        tabs(
+            ui,
+            &mut self.draft.years,
+            &[
+                (2, "2 years"),
+                (5, "5 years"),
+                (8, "8 years"),
+                (10, "10 years"),
+            ],
+        );
         let owed = world
             .strategy
             .as_ref()
@@ -399,6 +396,7 @@ fn add_article(
     egui::ComboBox::from_id_salt(("article", giving))
         .width((ui.available_width() - 12.0).max(60.0))
         .height(320.0)
+        .truncate()
         .selected_text(if giving {
             "Add an offer"
         } else {

@@ -50,7 +50,7 @@ impl World {
                 -crisis.demand.severity()
             },
         );
-        a.add("National pride", -7);
+        a.add("National pride", -12);
         let own = self.crisis_strength(content, crisis, claimant);
         let other = self.crisis_strength(content, crisis, !claimant);
         // Twice their weight is as persuasive as half of it is reassuring.
@@ -70,7 +70,7 @@ impl World {
         );
         a.add("Temperament", -self.temper(content, me) / 4);
         a.add("Promises made in public", -crisis.resolve(claimant) / 3);
-        a.add("Resolve of the other side", crisis.resolve(!claimant) / 2);
+        a.add("Resolve of the other side", crisis.resolve(!claimant) / 3);
         a.add("Quiet understandings", crisis.goodwill / 4);
         if self.is_competitive(content, me) {
             a.add("Voters fear a war", crisis.escalation / 9);

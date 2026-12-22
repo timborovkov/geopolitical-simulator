@@ -1,13 +1,13 @@
 use super::*;
 use std::cell::RefCell;
 
-fn context() -> egui::Context {
+pub(super) fn context() -> egui::Context {
     let ctx = egui::Context::default();
     theme::install(&ctx);
     ctx.style_mut(|s| s.animation_time = 0.0);
     ctx
 }
-fn input(width: f32, height: f32, events: Vec<egui::Event>) -> egui::RawInput {
+pub(super) fn input(width: f32, height: f32, events: Vec<egui::Event>) -> egui::RawInput {
     egui::RawInput {
         focused: true,
         screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(width, height))),
@@ -15,7 +15,7 @@ fn input(width: f32, height: f32, events: Vec<egui::Event>) -> egui::RawInput {
         ..Default::default()
     }
 }
-fn texts(output: &egui::FullOutput) -> Vec<(String, Rect)> {
+pub(super) fn texts(output: &egui::FullOutput) -> Vec<(String, Rect)> {
     fn collect(shape: &Shape, found: &mut Vec<(String, Rect)>) {
         match shape {
             Shape::Text(t) => {
@@ -31,7 +31,7 @@ fn texts(output: &egui::FullOutput) -> Vec<(String, Rect)> {
     }
     found
 }
-fn press(at: Pos2, pressed: bool) -> Vec<egui::Event> {
+pub(super) fn press(at: Pos2, pressed: bool) -> Vec<egui::Event> {
     vec![
         egui::Event::PointerMoved(at),
         egui::Event::PointerButton {
@@ -44,7 +44,7 @@ fn press(at: Pos2, pressed: bool) -> Vec<egui::Event> {
 }
 /// Render a docked panel tall enough to paint everything, check that nothing
 /// leaves its column, and return the words on it.
-fn panel(width: f32, mut draw: impl FnMut(&mut Ui)) -> Vec<String> {
+pub(super) fn panel(width: f32, mut draw: impl FnMut(&mut Ui)) -> Vec<String> {
     let ctx = context();
     let mut last = vec![];
     for _ in 0..3 {
@@ -58,12 +58,16 @@ fn panel(width: f32, mut draw: impl FnMut(&mut Ui)) -> Vec<String> {
     for (text, rect) in &last {
         assert!(
             rect.left() >= -1.0 && rect.right() <= width + 1.0,
-            "{text:?} leaves a {width}px panel at {rect:?}"
+            "{text:?} leaves a {width}px panel at {rect:?}, beside {:?}",
+            last.iter()
+                .filter(|(_, r)| (r.center().y - rect.center().y).abs() < 30.0)
+                .map(|(t, _)| t)
+                .collect::<Vec<_>>()
         );
     }
     last.into_iter().map(|(text, _)| text).collect()
 }
-fn expect(words: &[String], labels: &[&str]) {
+pub(super) fn expect(words: &[String], labels: &[&str]) {
     for label in labels {
         assert!(
             words.iter().any(|w| w.contains(label)),

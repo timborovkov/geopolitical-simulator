@@ -4,6 +4,8 @@ mod blocs;
 mod board;
 mod maps;
 mod spies;
+#[cfg(test)]
+mod tests;
 pub(super) use board::demands;
 pub(super) use maps::{hint, legend, shade};
 

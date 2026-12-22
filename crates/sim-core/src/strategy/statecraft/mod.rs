@@ -5,13 +5,16 @@
 //! weights) is an AUTHORED GAME VALUE for a 1 January 2000 start, not a measurement.
 //! Bloc names are original descriptions of groupings, not the names of institutions.
 mod ai;
+mod ai_crises;
 mod blocs;
 mod council;
+mod council_votes;
 mod crises;
 mod intelligence;
 mod memory;
 mod pressure;
 mod treaties;
+mod treaty_orders;
 pub use blocs::*;
 pub use council::*;
 pub use crises::*;
