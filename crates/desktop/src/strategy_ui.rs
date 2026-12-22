@@ -101,7 +101,10 @@ impl GameApp {
         let area = self.map_window(ctx);
         let mut outcome = None;
         let mut target = None;
-        if let Some(rect) = self.outliner_rect(ctx) {
+        if let Some(mut rect) = self.outliner_rect(ctx) {
+            // Hug last frame's content so a quiet month does not hide the map.
+            rect.set_height((self.shell.outliner_height + 18.0).min(rect.height()));
+            let mut height = self.shell.outliner_height;
             shell::ground(ctx, "outliner", rect, |ui| {
                 ui.painter().rect(
                     rect,
@@ -118,10 +121,15 @@ impl GameApp {
                             .auto_shrink([false, false])
                             .show(ui, |ui| {
                                 outcome = grand::alerts::outliner(ui, &self.content, world);
+                                height = ui.min_rect().height();
                             });
                     },
                 );
             });
+            if (height - self.shell.outliner_height).abs() > 1.0 {
+                self.shell.outliner_height = height;
+                ctx.request_repaint();
+            }
         }
         let alerts = grand::alerts::alerts(&self.content, world);
         if !alerts.is_empty() && area.width() > 200.0 {

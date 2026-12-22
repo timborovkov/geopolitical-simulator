@@ -18,6 +18,7 @@ pub struct Shell {
     /// Speed restored when the clock is resumed.
     pub resume: u32,
     pub outliner: bool,
+    pub outliner_height: f32,
     pub nation: grand::power::Nation,
     pub agendas: grand::agendas::Agendas,
     pub diplomacy: grand::diplomacy::Diplomacy,
@@ -39,6 +40,7 @@ impl Default for Shell {
             difficulty: sim_core::Difficulty::Standard,
             resume: 1,
             outliner: true,
+            outliner_height: 60.0,
             nation: Default::default(),
             agendas: Default::default(),
             diplomacy: Default::default(),
