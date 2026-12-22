@@ -443,6 +443,7 @@ impl World {
                 self.shift_approval(&o.target, -6);
                 let c = self.countries.get_mut(&o.target).expect("country");
                 nudge(&mut c.elite_support, -5, 0, 100);
+                self.agitators_funded(&o.owner, &o.target);
             }
             OperationKind::UncoverNetworks => {
                 if let Some(x) = self

@@ -166,6 +166,10 @@ impl World {
             t.add(format!("Bill under way: {}", b.law.label()), 2 * lean);
         }
         t.add("Living conditions", (self.living(id, kind) - 50) / 3);
+        t.add(
+            "Daily lives of its followers",
+            self.followers_mood(id, kind),
+        );
         t.add("Respect for the government", (p.legitimacy - 50) / 8);
         match p.group(kind).leader.quality {
             GroupTrait::Loyalist => t.add("Loyalist leader", 8),
@@ -318,9 +322,10 @@ impl World {
         for m in &p.movements {
             t.add(
                 format!("Movement: {}", movement_title(m)),
-                m.support * m.radicalism / 125,
+                m.support * m.radicalism * self.movement_step(id, m.id).weight() / 12_500,
             );
         }
+        t.add("Radicals against loyalists", self.social_heat(id));
         if c.report.energy_coverage > 0 || c.report.food_coverage > 0 {
             let short = (97 - c.report.energy_coverage.min(c.report.food_coverage)).max(0) / 2;
             t.add("Shortages", short.min(25));

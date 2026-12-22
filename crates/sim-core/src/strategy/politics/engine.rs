@@ -47,7 +47,7 @@ pub(crate) fn generated_government(
     }
 }
 /// Family name first where that is the custom.
-fn full_name(id: &CountryId, given: &str, family: &str) -> String {
+pub(super) fn full_name(id: &CountryId, given: &str, family: &str) -> String {
     if matches!(id.0.as_str(), "CHN" | "JPN" | "PRK") {
         format!("{family} {given}")
     } else if id.0 == "MMR" {
@@ -110,6 +110,7 @@ impl World {
             self.shift_clout(content, id);
             self.shift_moods(id);
             self.review_movements(id);
+            self.step_society(content, id);
             self.feed_institutions(id);
             self.political_incident(id);
             self.political_storm(content, id);
@@ -458,7 +459,7 @@ impl World {
         let first = content.country(id).map_or(Statute::ParliamentaryRule, |d| {
             Statute::of_regime(&d.regime)
         });
-        let mut change = [0; 8];
+        let mut change = self.society_pull(id);
         let p = self.polity(id);
         for s in p.statutes() {
             for (k, v) in s.definition().clout {
@@ -521,13 +522,13 @@ impl World {
         if !elected && month.is_multiple_of(2) {
             p.succession = (p.succession - 1).max(15);
         }
-        // Leaders retire, fall ill or lose a vote about once in eight years.
+        // Leaders retire or fall ill; the rest wait for a challenger.
         let due: Vec<GroupKind> = GroupKind::ALL
             .iter()
             .copied()
             .filter(|k| {
                 self.day.units() - self.polity(id).group(*k).leader.since.units() > 700
-                    && self.roll(&format!("leader:{}:{}", id.0, k.label()), 72) == 0
+                    && self.roll(&format!("leader:{}:{}", id.0, k.label()), 144) == 0
             })
             .collect();
         for k in due {
@@ -535,8 +536,9 @@ impl World {
         }
     }
     pub(super) fn replace_leader(&mut self, id: &CountryId, kind: GroupKind, how: &str) {
-        let day = self.day;
-        let leader = new_leader(id, kind, u64::from(day.units()), day);
+        let leader = self
+            .successor(id, kind)
+            .unwrap_or_else(|| self.fresh_leader(id, kind));
         let text = format!(
             "{} {how} as leader of {}: {}.",
             leader.name,

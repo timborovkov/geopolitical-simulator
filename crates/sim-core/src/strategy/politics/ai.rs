@@ -3,7 +3,12 @@ use super::views::total;
 use super::*;
 
 impl World {
-    fn politics_order(&mut self, content: &Content, id: &CountryId, order: PoliticsOrder) -> bool {
+    pub(super) fn politics_order(
+        &mut self,
+        content: &Content,
+        id: &CountryId,
+        order: PoliticsOrder,
+    ) -> bool {
         self.ai_order(content, id, StrategyAction::Politics(order))
     }
     /// Once a month for each government the player does not control.
@@ -20,6 +25,7 @@ impl World {
         self.ai_coalition(content, id);
         self.ai_bill(content, id);
         self.ai_groups(content, id);
+        self.ai_society(content, id);
     }
     fn ai_survive(&mut self, content: &Content, id: &CountryId) {
         let elected = self.polity(id).regime.competitive();
@@ -237,7 +243,9 @@ impl World {
                 8 * (old.order - d.order).max(0)
             };
             let taste = self.roll(&format!("taste:{}:{}", id.0, d.law.label()), 30);
-            let score = want + 3 * (d.legitimacy - old.legitimacy) * 4 - 4 * caution + taste;
+            let score = want + 3 * (d.legitimacy - old.legitimacy) * 4 - 4 * caution
+                + taste
+                + 8 * self.current_pull(id, d.law);
             if score > 60
                 && leanings.iter().any(|l| l.governs && l.lean > 0)
                 && self.law_odds(id, d.law).advance >= 42
@@ -261,6 +269,176 @@ impl World {
             && self.ai_chance(id, "court", 45)
         {
             self.politics_order(content, id, PoliticsOrder::Court { group });
+        }
+    }
+}
+impl World {
+    fn society_order(&mut self, content: &Content, id: &CountryId, order: SocietyOrder) -> bool {
+        self.politics_order(content, id, PoliticsOrder::Society(order))
+    }
+    /// Demands, agitators and smaller concessions, at the pace of a busy cabinet.
+    fn ai_society(&mut self, content: &Content, id: &CountryId) {
+        self.ai_demand(content, id);
+        self.ai_settle(content, id);
+        self.ai_critics(content, id);
+        self.ai_exiles(content, id);
+    }
+    fn ai_demand(&mut self, content: &Content, id: &CountryId) {
+        let Some(d) = self.polity(id).society.demand.clone() else {
+            return;
+        };
+        if d.promised || !self.ai_chance(id, "demand", 35) {
+            return;
+        }
+        let answer = |answer| SocietyOrder::Demand { answer };
+        match d.kind {
+            DemandKind::Funds => {
+                if self.nation(id).influence < 0
+                    || !self.society_order(content, id, answer(DemandAnswer::Grant))
+                {
+                    self.society_order(content, id, answer(DemandAnswer::Refuse));
+                }
+            }
+            DemandKind::Seat => {
+                let with = self.legitimacy_with(id, &self.with_group(id, d.group, true));
+                let now = total(&self.legitimacy_reasons(id)).clamp(0, 100);
+                let open = PoliticsOrder::Include { group: d.group };
+                if with + 3 < now || !self.politics_order(content, id, open) {
+                    self.society_order(content, id, answer(DemandAnswer::Refuse));
+                }
+            }
+            DemandKind::Law(law) => {
+                let likely = self.law_odds(id, law).advance >= 45;
+                let open = PoliticsOrder::Propose { law, decree: false };
+                if likely && self.politics_order(content, id, open) {
+                    return;
+                }
+                let next = if likely {
+                    DemandAnswer::Promise
+                } else {
+                    DemandAnswer::Refuse
+                };
+                self.society_order(content, id, answer(next));
+            }
+        }
+    }
+    fn ai_settle(&mut self, content: &Content, id: &CountryId) {
+        for m in self.polity(id).movements.clone() {
+            if m.radicalism < 35 || !self.ai_chance(id, &format!("settle:{}", m.id), 25) {
+                continue;
+            }
+            let elected = self.polity(id).regime.competitive();
+            let asks = if elected {
+                [
+                    MovementAsk::Amnesty,
+                    MovementAsk::Hearing,
+                    MovementAsk::Relief,
+                ]
+            } else {
+                [
+                    MovementAsk::Relief,
+                    MovementAsk::Hearing,
+                    MovementAsk::Hearing,
+                ]
+            };
+            for ask in asks {
+                if self.society_order(
+                    content,
+                    id,
+                    SocietyOrder::Settle {
+                        movement: m.id,
+                        ask,
+                    },
+                ) {
+                    break;
+                }
+            }
+        }
+    }
+    /// What this government does about its own agitators.
+    fn ai_critics(&mut self, content: &Content, id: &CountryId) {
+        let elected = self.polity(id).regime.competitive();
+        for a in self.agitators_of(id).to_vec() {
+            if a.next_approach > self.day {
+                continue;
+            }
+            let p = self.polity(id);
+            let (legitimacy, unrest) = (p.legitimacy, p.unrest);
+            let odds = |approach| self.approach_odds(id, id, &a, approach);
+            let loud = a.popularity >= if elected { 32 } else { 20 };
+            let choice = match a.place {
+                Place::Prison { .. } => {
+                    (elected || legitimacy >= 72).then_some((Approach::Release, 25))
+                }
+                Place::Abroad { .. } => {
+                    (elected && legitimacy >= 55).then_some((Approach::Recall, 8))
+                }
+                Place::Home if !loud => None,
+                Place::Home if odds(Approach::CoOpt) >= 45 => Some((Approach::CoOpt, 12)),
+                Place::Home if elected => {
+                    if unrest >= 60 && odds(Approach::Arrest) >= 50 {
+                        Some((Approach::Arrest, 5))
+                    } else if odds(Approach::Debate) >= 55 {
+                        Some((Approach::Debate, 12))
+                    } else {
+                        Some((Approach::Meet, 15))
+                    }
+                }
+                Place::Home if a.popularity >= 28 && a.id.is_multiple_of(3) => {
+                    Some((Approach::Exile, 12))
+                }
+                Place::Home if odds(Approach::Arrest) >= 45 => Some((Approach::Arrest, 12)),
+                Place::Home if a.popularity >= 45 => Some((Approach::Exile, 12)),
+                Place::Home => Some((Approach::Discredit, 10)),
+                _ => None,
+            };
+            if let Some((approach, chance)) = choice
+                && self.ai_chance(id, &format!("critic:{}", a.id), chance)
+            {
+                self.society_order(
+                    content,
+                    id,
+                    SocietyOrder::Approach {
+                        home: id.clone(),
+                        agitator: a.id,
+                        approach,
+                    },
+                );
+            }
+        }
+    }
+    /// Refuge for other people's critics, and money for a rival's.
+    fn ai_exiles(&mut self, content: &Content, id: &CountryId) {
+        if self.nation(id).influence < 8_000 {
+            return;
+        }
+        let guests: Vec<(CountryId, u64, Approach)> = self
+            .agitators_abroad(id)
+            .into_iter()
+            .filter_map(|(home, a)| {
+                let opinion = self.st().opinion(id, &home);
+                let approach = if matches!(a.place, Place::Transit { .. }) {
+                    (opinion < 5).then_some(Approach::Shelter)?
+                } else {
+                    (opinion <= -50 && a.backer.is_none()).then_some(Approach::Fund)?
+                };
+                Some((home, a.id, approach))
+            })
+            .collect();
+        for (home, agitator, approach) in guests {
+            let chance = if approach == Approach::Shelter { 20 } else { 1 };
+            if self.ai_chance(id, &format!("exile:{agitator}"), chance) {
+                self.society_order(
+                    content,
+                    id,
+                    SocietyOrder::Approach {
+                        home,
+                        agitator,
+                        approach,
+                    },
+                );
+                return;
+            }
         }
     }
 }

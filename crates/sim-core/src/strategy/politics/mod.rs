@@ -20,6 +20,7 @@ macro_rules! political_enum {
         }
     };
 }
+mod agitators;
 mod ai;
 mod apply;
 mod bills;
@@ -30,9 +31,13 @@ mod laws;
 mod movements;
 mod nations;
 mod orders;
+mod society;
 mod upheaval;
 mod views;
+pub use agitators::*;
 pub use laws::*;
+pub use movements::*;
+pub use society::*;
 pub use views::*;
 
 use super::*;
@@ -87,7 +92,7 @@ pub const FAILED_LAW_REST_DAYS: u32 = 240;
 pub const MAX_STALLS: i32 = 3;
 const MAX_MEMORIES: usize = 32;
 const HISTORY_MONTHS: usize = 60;
-const RECORDS: usize = 24;
+const RECORDS: usize = 36;
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
 pub struct PoliticsState {
@@ -132,6 +137,7 @@ pub struct Polity {
     pub legitimacy_history: Vec<i32>,
     pub unrest_history: Vec<i32>,
     pub records: Vec<PoliticalRecord>,
+    pub society: Society,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct InterestGroup {
@@ -265,6 +271,7 @@ pub enum PoliticsOrder {
     AnswerUpheaval {
         answer: UpheavalAnswer,
     },
+    Society(SocietyOrder),
 }
 
 impl PoliticsState {
@@ -320,6 +327,7 @@ impl Polity {
             legitimacy_history: vec![],
             unrest_history: vec![],
             records: vec![],
+            society: Society::opening(d, day, o),
         };
         // Groups open where today's laws and seats at the table would leave them.
         for kind in GroupKind::ALL {
@@ -499,6 +507,9 @@ impl World {
                 || p.records.len() > RECORDS
             {
                 return fail("records");
+            }
+            if let Err(what) = self.society_validate(id) {
+                return fail(&what);
             }
         }
         Ok(())

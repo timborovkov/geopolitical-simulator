@@ -377,12 +377,18 @@ impl World {
                     let (anger, authority) = self.repression_cost(actor);
                     q.cash = cash(2);
                     q.lines = vec![
-                        format!("−{} support for the movement", self.repression_force(actor)),
+                        format!(
+                            "−{} support for the movement",
+                            self.force_on(actor, *movement)
+                        ),
                         "+12 radicalism among those who stay".into(),
                         format!("−{authority} legitimacy for a year"),
                         format!("−{anger} approval from its leaders and civic movements"),
                         "−2 opinion with every government".into(),
                     ];
+                    if self.goes_underground(actor) {
+                        q.lines.push("What is left goes underground".into());
+                    }
                 }
             }
             PoliticsOrder::Broadcast => {
@@ -488,6 +494,7 @@ impl World {
                     "+3 legitimacy for 6 months".into(),
                 ];
             }
+            PoliticsOrder::Society(order) => return self.society_terms(content, actor, order),
             PoliticsOrder::AnswerUpheaval { answer } => {
                 let u = p
                     .upheaval
