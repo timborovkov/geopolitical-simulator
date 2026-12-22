@@ -7,6 +7,8 @@ use EmbassyOrder as E;
 
 /// The player is not troubled again before this many days.
 const TROUBLE_REST: u32 = 90;
+/// Governments left to themselves do not start a new quarrel with the same power sooner.
+const QUARREL_REST: u32 = 540;
 
 impl World {
     // ---- What the other cabinet intends --------------------------------------
@@ -416,7 +418,7 @@ impl World {
             if !pairs.is_empty() {
                 let (a, b) = &pairs[self.roll("embassy:pair", pairs.len() as i32) as usize];
                 self.incident(a, b, "A scandal around an embassy", -5);
-                if self.roll("embassy:after", 100) < 45 {
+                if self.roll("embassy:after", 100) < 25 {
                     self.plan_reprisal(a, b);
                 }
             }
@@ -457,12 +459,20 @@ impl World {
         if self.ai_chance(
             id,
             "embassy-quarrel",
-            4 + self.assertiveness(content, id) / 8,
+            3 + self.assertiveness(content, id) / 12,
         ) {
             let foe = self
                 .others(id)
                 .into_iter()
-                .filter(|c| self.ties(id, c) >= Ties::Charge)
+                .filter(|c| {
+                    // One quarrel at a time: people need a rest before the next.
+                    self.ties(id, c) >= Ties::Charge
+                        && self
+                            .em()
+                            .link(id, c)
+                            .and_then(|l| l.last_quarrel)
+                            .is_none_or(|d| later(d, QUARREL_REST) <= self.day)
+                })
                 .min_by_key(|c| {
                     (
                         self.st().opinion(id, c) + self.roll(&format!("foe:{}:{}", id.0, c.0), 20),
@@ -496,22 +506,26 @@ impl World {
                 }
             }
         }
-        if rich < 40 {
+        // Goodwill kept for a crisis or a war comes before new houses.
+        if rich < 80 {
             return;
         }
-        if self.ai_chance(id, "embassy-raise", 10) {
+        if self.ai_chance(id, "embassy-raise", 12) {
             let mut best: Option<(i32, CountryId)> = None;
             for c in self.others(id) {
                 let Some(next) = self.ties(id, &c).raised() else {
                     continue;
                 };
                 // Large missions are for real friends only.
-                if next == Ties::Mission && self.st().opinion(id, &c) < 45 {
+                if next == Ties::Mission && self.st().opinion(id, &c) < 60 {
                     continue;
                 }
                 let willing = self.raise_answer(content, &c, id, next).score();
                 let theirs = self.raise_answer(content, id, &c, next).score();
-                let score = willing + self.roll(&format!("raise:{}:{}", id.0, c.0), 12);
+                // Mending a broken line comes before enlarging a good one.
+                let score = willing
+                    + 12 * (Ties::Mission as i32 - next as i32)
+                    + self.roll(&format!("raise:{}:{}", id.0, c.0), 12);
                 if willing >= 0
                     && (theirs >= 0 || c == self.player)
                     && best.as_ref().is_none_or(|b| score > b.0)
@@ -528,7 +542,7 @@ impl World {
                 return;
             }
         }
-        if rich >= 55 && self.ai_chance(id, "embassy-visit", 5) {
+        if rich >= 90 && self.ai_chance(id, "embassy-visit", 2) {
             let mut best: Option<(i32, CountryId)> = None;
             for c in self.others(id) {
                 if self.visit_answer(content, id, &c).accepted()

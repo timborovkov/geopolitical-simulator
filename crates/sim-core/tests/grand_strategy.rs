@@ -11,6 +11,19 @@ fn campaign(player: &str) -> (Content, World) {
 fn state(world: &mut World) -> &mut StrategyState {
     world.strategy.as_mut().unwrap()
 }
+/// Set the level of relations between two powers by hand.
+fn relations(world: &mut World, a: &str, b: &str, level: Ties) {
+    let link = state(world)
+        .statecraft
+        .embassies
+        .links
+        .iter_mut()
+        .find(|l| (l.a.0 == a && l.b.0 == b) || (l.a.0 == b && l.b.0 == a))
+        .unwrap();
+    link.level = level;
+    link.a_post = Default::default();
+    link.b_post = Default::default();
+}
 /// Tests about one rule should not wait years for the diplomatic service to fill up.
 fn fund(world: &mut World) {
     let player = world.player.clone();
@@ -150,6 +163,13 @@ fn agendas_and_envoys_check_slots_and_prerequisites() {
 fn treaties_explain_answers_and_respect_cooldowns() {
     let (content, mut world) = campaign("GBR");
     fund(&mut world);
+    no(
+        &mut world,
+        &content,
+        propose("PRK", Pact::Trade),
+        "no diplomatic relations",
+    );
+    relations(&mut world, "GBR", "PRK", Ties::Charge);
     // An unpopular offer still has a price and a transparent refusal.
     let quote = ok(&mut world, &content, propose("PRK", Pact::Trade));
     let answer = quote.acceptance.unwrap();
@@ -566,6 +586,8 @@ fn an_attacked_ally_calls_the_player_and_silence_has_a_price() {
         kind: ProposalKind::CallToArms { war },
         expires: CampaignDay::new(day.units() + 5),
     });
+    // A declared war breaks relations; this one is put in place by hand.
+    relations(&mut world, "RUS", "DEU", Ties::Severed);
     let mut faithful = world.clone();
     let call = defend(&faithful)[0].id;
     ok(
