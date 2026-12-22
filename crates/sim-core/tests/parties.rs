@@ -703,6 +703,28 @@ fn banned_parties_meet_in_secret_until_someone_opens_the_door() {
     );
     days(&mut world, &content, 40);
 }
+/// A junta sends the assembly home, so the seat table of the old days stays behind.
+#[test]
+fn a_banned_party_with_old_seats_can_disappear_under_a_junta() {
+    let (content, mut world) = campaign("MMR", 2);
+    assert!(mine(&world).chambers.is_empty());
+    let me = world.player.clone();
+    let ruling = world.player_country().ruling_party.clone();
+    let party = PartyId::from("MMR:new-1");
+    let mut hidden = own(&world).clone();
+    hidden.id = party.clone();
+    hidden.name = "Clean Slate".into();
+    (hidden.support, hidden.base) = (30, 30);
+    hidden.standing = PartyStanding::Underground;
+    polity(&mut world).parties.push(hidden);
+    let seats = &mut world.countries.get_mut(&me).unwrap().seats;
+    seats.values_mut().for_each(|v| *v = 0);
+    seats.insert(ruling.clone(), 40);
+    seats.insert(party.clone(), 60);
+    world.validate(&content).unwrap();
+    ok(&mut world, &content, PartyOrder::Raid { party });
+    assert_eq!(world.player_country().seats[&ruling], 100);
+}
 #[test]
 fn regions_vote_between_national_elections() {
     let (content, mut world) = campaign("GBR", 3);

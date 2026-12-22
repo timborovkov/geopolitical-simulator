@@ -954,6 +954,10 @@ impl World {
             })
             .collect();
         if list.iter().all(|(_, n)| *n == 0) {
+            // No house, or one of independents only: the table names the ruling party.
+            let c = self.countries.get_mut(id).expect("country");
+            c.seats.values_mut().for_each(|v| *v = 0);
+            c.seats.insert(c.ruling_party.clone(), 100);
             return;
         }
         let weights: Vec<i64> = list.iter().map(|(_, n)| *n).collect();
