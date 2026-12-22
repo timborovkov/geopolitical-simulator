@@ -723,7 +723,8 @@ pub(crate) fn comparison(
     world: &World,
 ) {
     // Branches show what the service believes; the text replaces the plain number.
-    let mut lines: Vec<(&str, &str, i32, i32, Option<String>, Color32)> = vec![];
+    type Pair<'a> = (&'a str, &'a str, i32, i32, Option<String>, Color32);
+    let mut lines: Vec<Pair> = vec![];
     if let (Some((_, mine)), Some((_, theirs))) = (rank_of(ranking, me), rank_of(ranking, other)) {
         for (i, (label, name, color)) in PARTS.into_iter().enumerate() {
             lines.push((

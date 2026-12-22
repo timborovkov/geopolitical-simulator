@@ -547,7 +547,7 @@ impl World {
             }
             if influence < 60
                 || n.strength < 45
-                || !self.ai_chance(id, &format!("operate:{}", n.target.0), 6 + will / 8)
+                || !self.ai_chance(id, &format!("operate:{}", n.target.0), 4 + will / 12)
             {
                 continue;
             }
