@@ -427,6 +427,7 @@ impl World {
         let kind = BATTLE_KINDS[self.roll(&format!("kind:{id}"), 6) as usize];
         let place = BATTLE_PLACES[self.roll(&format!("place:{id}"), 18) as usize];
         let day = self.day;
+        let player = self.player.clone();
         let w = self
             .st_mut()
             .wars
@@ -437,15 +438,26 @@ impl World {
         w.attacker_losses += losses[0];
         w.defender_losses += losses[1];
         w.offensives.clear();
+        let title = format!("{kind} {place}");
+        let own = w
+            .side(&player)
+            .map(|side| (if side { change } else { -change }, w.score_for(&player)));
         w.battles.push(Battle {
             day,
             change,
-            name: format!("{kind} {place}"),
+            name: title.clone(),
             attacker_losses: losses[0],
             defender_losses: losses[1],
         });
         if w.battles.len() > 60 {
             w.battles.remove(0);
+        }
+        if let Some((gain, score)) = own {
+            self.event(
+                &player,
+                false,
+                format!("{title}: {gain:+}, war score {score:+}."),
+            );
         }
     }
     /// Remove strength from one belligerent and return the human cost.
