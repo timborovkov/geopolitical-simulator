@@ -1134,6 +1134,7 @@ impl World {
             }
             previous_day = command.day;
         }
+        let commitment_orders = self.commitment_orders();
         for (id, c) in &self.countries {
             match (&c.statistical_archive, self.rules >= 25) {
                 (Some(archive), true) => archive.validate(start_day, &c.history)?,
@@ -1168,7 +1169,7 @@ impl World {
             self.validate_cash_management(content, id)?;
             self.validate_income_taxes(content, id)?;
             self.validate_fiscal_plans(content, id)?;
-            self.validate_commitments(content, id)?;
+            self.validate_commitments(content, id, &commitment_orders)?;
             self.validate_undertakings(content, id)?;
             self.validate_cabinet(content, id)?;
             self.validate_electoral_authority(content, id)?;

@@ -121,6 +121,7 @@ struct GameApp {
     recovery: Vec<persistence::RecoveryCandidate>,
     analysis: analysis::Analysis,
     pending: Option<advance::AdvanceJob>,
+    autosave: Option<std::thread::JoinHandle<Result<(), String>>>,
     target_date: String,
     preferences: settings::Preferences,
     developer_mode: bool,
@@ -191,6 +192,7 @@ impl GameApp {
             recovery: Vec::new(),
             analysis: analysis::Analysis::default(),
             pending: None,
+            autosave: None,
             target_date,
             preferences,
             developer_mode: false,
@@ -263,7 +265,24 @@ impl GameApp {
             job.stop();
         }
     }
+    /// Wait for the autosave being written, if any, and report a failure.
+    fn finish_autosave(&mut self) {
+        let Some(writer) = self.autosave.take() else {
+            return;
+        };
+        let result = writer
+            .join()
+            .unwrap_or_else(|_| Err("the save worker stopped unexpectedly".into()));
+        if let Err(error) = result {
+            self.speed = 0;
+            self.status = format!("Autosave failed: {error}");
+            self.shell.interrupted = false;
+        }
+    }
     fn poll_advance(&mut self) {
+        if self.autosave.as_ref().is_some_and(|w| w.is_finished()) {
+            self.finish_autosave();
+        }
         let Some(job) = self.pending.as_ref() else {
             return;
         };
@@ -303,14 +322,15 @@ impl GameApp {
                 let world = self.world.as_ref().expect("world");
                 if world.day.units() / 30 != start / 30 {
                     let path = persistence::autosave_path(world);
-                    let result = std::fs::create_dir_all("saves")
-                        .map_err(|e| e.to_string())
-                        .and_then(|()| persistence::save(&path, world, &self.content));
-                    if let Err(error) = result {
-                        self.speed = 0;
-                        self.status = format!("Autosave failed: {error}");
-                        self.shell.interrupted = false;
-                    }
+                    let (world, content) = (world.clone(), self.content.clone());
+                    self.finish_autosave();
+                    self.autosave = Some(std::thread::spawn(move || {
+                        std::fs::create_dir_all("saves")
+                            .map_err(|e| e.to_string())
+                            .and_then(|()| {
+                                content.pinned(|| persistence::save(&path, &world, &content))
+                            })
+                    }));
                 }
                 if let Some(action) = self.shell.queued.take() {
                     self.carry_out(grand::Outcome::Order(action));
@@ -346,6 +366,7 @@ impl GameApp {
         }
     }
     fn save(&mut self) {
+        self.finish_autosave();
         if self.pending.is_some() {
             self.pause();
             self.status = "Stopping at a day boundary; save once advancement finishes.".into();
@@ -380,6 +401,7 @@ impl GameApp {
         }
     }
     fn load(&mut self) {
+        self.finish_autosave();
         if self.pending.is_some() {
             self.pause();
             self.status = "Stopping at a day boundary; load once advancement finishes.".into();
@@ -438,6 +460,7 @@ impl GameApp {
         }
     }
     fn inspect_recovery(&mut self) {
+        self.finish_autosave();
         self.pause();
         let path = PathBuf::from(&self.save_path);
         self.recovery = if self.bundled_catalog {
@@ -848,6 +871,12 @@ impl GameApp {
         if self.speed > 0 || self.pending.is_some() {
             ctx.request_repaint_after(Duration::from_millis(16));
         }
+    }
+}
+impl Drop for GameApp {
+    /// Closing the window must not cut an autosave short.
+    fn drop(&mut self) {
+        self.finish_autosave();
     }
 }
 impl eframe::App for GameApp {
@@ -2539,7 +2568,7 @@ mod interface_tests {
         assert!(text.contains("DEVELOPER-MODIFIED"));
         assert!(!text.contains("live world truth"));
         assert!(!text.contains("Apply developer edit"));
-        assert_eq!(app.world.unwrap().hash(), expected);
+        assert_eq!(app.world.as_ref().unwrap().hash(), expected);
     }
     #[test]
     fn page_scroll_positions_are_independent_and_return_to_the_same_context() {
@@ -2619,7 +2648,7 @@ mod interface_tests {
             !visible(&returned, "Books closed"),
             "Returning from another country must preserve the original report position"
         );
-        assert_eq!(app.world.unwrap().hash(), hash);
+        assert_eq!(app.world.as_ref().unwrap().hash(), hash);
     }
     #[test]
     fn normal_foreign_institutions_do_not_expose_live_executive_profiles() {

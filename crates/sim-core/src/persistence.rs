@@ -15,7 +15,8 @@ struct Save {
     world: World,
 }
 
-const MAX_SAVE_BYTES: usize = 32 * 1024 * 1024;
+/// A century of orders and trade contracts fits well inside this bound.
+const MAX_SAVE_BYTES: usize = 128 * 1024 * 1024;
 pub const SAVE_SCHEMA: u32 = 3;
 /// New rules require a distinct envelope so older clients reject unfamiliar state.
 /// Fixed-price, market, financing and constitutional campaigns use formats 3–43.
@@ -98,7 +99,7 @@ pub fn encode(world: &World, content: &Content) -> Result<Vec<u8>, String> {
     })
     .map_err(|e| e.to_string())?;
     if bytes.len() > MAX_SAVE_BYTES {
-        return Err("Campaign exceeds the 32 MiB snapshot limit".into());
+        return Err("Campaign exceeds the 128 MiB snapshot limit".into());
     }
     Ok(bytes)
 }
@@ -106,8 +107,8 @@ pub fn decode(bytes: &[u8], content: &Content) -> Result<World, String> {
     decode_save(bytes, content).map(|save| save.world)
 }
 fn decode_save(bytes: &[u8], content: &Content) -> Result<Save, String> {
-    if bytes.len() > 32 * 1024 * 1024 {
-        return Err("Save exceeds the 32 MiB limit".into());
+    if bytes.len() > MAX_SAVE_BYTES {
+        return Err("Save exceeds the 128 MiB limit".into());
     }
     let header: serde_json::Value =
         serde_json::from_slice(bytes).map_err(|e| format!("Damaged save: {e}"))?;
@@ -587,11 +588,11 @@ fn load_save(path: &Path, content: &Content) -> Result<Save, String> {
 fn read_bytes(path: &Path) -> Result<Vec<u8>, String> {
     let file = fs::File::open(path).map_err(|e| format!("Cannot open {}: {e}", path.display()))?;
     let mut bytes = Vec::new();
-    file.take(32 * 1024 * 1024 + 1)
+    file.take(MAX_SAVE_BYTES as u64 + 1)
         .read_to_end(&mut bytes)
         .map_err(|e| e.to_string())?;
     if bytes.len() > MAX_SAVE_BYTES {
-        return Err("Snapshot exceeds the 32 MiB limit".into());
+        return Err("Snapshot exceeds the 128 MiB limit".into());
     }
     Ok(bytes)
 }

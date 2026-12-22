@@ -518,12 +518,40 @@ impl World {
     /// }
     /// ```
     pub fn advance(&mut self, content: &Content, elapsed: DaySpan) -> Result<(), String> {
-        content.pinned(|| self.advance_pinned(content, elapsed))
+        self.advance_while(content, elapsed, |_| true)
     }
-    fn advance_pinned(&mut self, content: &Content, elapsed: DaySpan) -> Result<(), String> {
+    /// Advance up to `elapsed` days, asking after each one whether to go on.
+    /// The result equals advancing the same number of days one by one, without
+    /// checking the unchanged campaign again before every day.
+    pub fn advance_while(
+        &mut self,
+        content: &Content,
+        elapsed: DaySpan,
+        mut proceed: impl FnMut(&Self) -> bool,
+    ) -> Result<(), String> {
+        content.pinned(|| self.advance_pinned(content, elapsed, &mut proceed))
+    }
+    fn advance_pinned(
+        &mut self,
+        content: &Content,
+        elapsed: DaySpan,
+        proceed: &mut dyn FnMut(&Self) -> bool,
+    ) -> Result<(), String> {
         let days = elapsed.units();
         if self.rules < 22 {
-            return self.advance_inner(content, elapsed);
+            if self.content_hash != content.hash() {
+                return Err("Campaign content differs from loaded pack".into());
+            }
+            if days > 3660 || self.day.units().saturating_add(days) > MAX_DAY {
+                return Err("Advance 0..3660 days within the 100-year campaign limit".into());
+            }
+            for _ in 0..days {
+                self.advance_days(content, DaySpan::new(1))?;
+                if !proceed(self) {
+                    break;
+                }
+            }
+            return Ok(());
         }
         let content_hash = content.hash();
         if self.content_hash != content_hash {
@@ -548,18 +576,11 @@ impl World {
             self.event_transaction_for_content(content, content_hash, |world| {
                 world.advance_days(content, crate::DaySpan::new(1))
             })?;
+            if !proceed(self) {
+                break;
+            }
         }
         Ok(())
-    }
-    fn advance_inner(&mut self, content: &Content, elapsed: crate::DaySpan) -> Result<(), String> {
-        let days = elapsed.units();
-        if self.content_hash != content.hash() {
-            return Err("Campaign content differs from loaded pack".into());
-        }
-        if days > 3660 || self.day.units().saturating_add(days) > MAX_DAY {
-            return Err("Advance 0..3660 days within the 100-year campaign limit".into());
-        }
-        self.advance_days(content, elapsed)
     }
     // Content identity and calendar bounds are checked by the public boundary.
     fn advance_days(&mut self, content: &Content, days: crate::DaySpan) -> Result<(), String> {

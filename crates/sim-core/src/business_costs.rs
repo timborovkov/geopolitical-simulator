@@ -561,6 +561,7 @@ impl World {
     pub(crate) fn validate_business_costs(&self, content: &Content) -> Result<(), String> {
         self.validate_private_investment(content)?;
         self.validate_private_payroll(content)?;
+        let commitment_orders = self.commitment_orders();
         for (id, c) in &self.countries {
             let Some(book) = &c.business_costs else {
                 if content.business_costs.is_some() {
@@ -582,7 +583,7 @@ impl World {
             if book.day_opening.private_capital.is_some() != content.private_investment.is_some() {
                 return Err("Business capital checkpoint does not match content".into());
             }
-            self.validate_commitments(content, id)?;
+            self.validate_commitments(content, id, &commitment_orders)?;
             c.validate_business_cash(self, content)?;
             let o = &book.day_opening;
             if [

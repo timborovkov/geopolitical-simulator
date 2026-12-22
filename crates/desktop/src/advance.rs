@@ -33,7 +33,6 @@ impl AdvanceJob {
         if world.content_hash != content.pinned(|| content.hash()) {
             return Err("Campaign content mismatch".into());
         }
-        content.pinned(|| world.validate(&content))?;
         let start_day = world.day.units();
         let (sender, receiver) = mpsc::channel();
         let stop = Arc::new(AtomicBool::new(false));
@@ -41,28 +40,37 @@ impl AdvanceJob {
         let cancel = stop.clone();
         let progress = completed.clone();
         std::thread::spawn(move || {
-            let mut error = None;
             let mut stopped_for_event = false;
-            content.pinned(|| {
-                for _ in 0..days {
-                    if cancel.load(Ordering::Relaxed) {
-                        break;
+            // The campaign was validated when it was started or loaded, and every
+            // day is checked again here before and after it is simulated.
+            let mut proceed = |world: &World| {
+                progress.store(world.day.units() - start_day, Ordering::Relaxed);
+                stopped_for_event = important
+                    && world
+                        .events
+                        .iter()
+                        .any(|e| e.day == world.day && e.country == world.player && e.important);
+                !stopped_for_event && !cancel.load(Ordering::Relaxed)
+            };
+            let error = content.pinned(|| {
+                let mut left = days;
+                while left > 0 && !cancel.load(Ordering::Relaxed) {
+                    // The rules bound one request to ten years.
+                    let part = left.min(3650);
+                    let from = world.day.units();
+                    let mut go = true;
+                    if let Err(reason) = world.advance_while(&content, DaySpan::new(part), |w| {
+                        go = proceed(w);
+                        go
+                    }) {
+                        return Some(reason);
                     }
-                    if let Err(reason) = world.advance(&content, sim_core::DaySpan::new(1)) {
-                        error = Some(reason);
-                        break;
-                    }
-                    progress.store(world.day.units() - start_day, Ordering::Relaxed);
-                    if important
-                        && world
-                            .events
-                            .iter()
-                            .any(|e| e.day == world.day && e.country == world.player && e.important)
-                    {
-                        stopped_for_event = true;
+                    left -= world.day.units() - from;
+                    if !go {
                         break;
                     }
                 }
+                None
             });
             let _ = sender.send(Outcome {
                 world,
