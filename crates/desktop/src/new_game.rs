@@ -94,6 +94,7 @@ mod tests {
             for scale in [1., 1.4] {
                 let content = Content::grand_strategy_bundled().unwrap();
                 let ctx = egui::Context::default();
+                theme::install(&ctx);
                 ctx.set_zoom_factor(scale);
                 let mut setup = Setup::new(&content, &CountryId("GBR".into()), 17, true).unwrap();
                 assert_eq!(setup.content.rules, 42);
