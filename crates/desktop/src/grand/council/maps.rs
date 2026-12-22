@@ -1,4 +1,5 @@
-//! Map modes for blocs, crises and infamy.
+//! Map modes for blocs, crises, infamy, alliances and flashpoints.
+use super::flashpoints::heat_color;
 use super::*;
 use crate::grand::lens::{Lens, QUIET, Shade};
 
@@ -42,6 +43,48 @@ fn main_crisis<'a>(world: &World, state: &'a StrategyState) -> Option<&'a Crisis
         .iter()
         .max_by_key(|c| (c.side(&world.player).is_some(), c.escalation, c.id))
 }
+const YOU: Color32 = Color32::from_rgb(244, 190, 92);
+const FIRM: Color32 = Color32::from_rgb(64, 188, 140);
+const LOOSE: Color32 = Color32::from_rgb(196, 190, 110);
+const ELSEWHERE: Color32 = Color32::from_rgb(112, 132, 176);
+const ADVERSE: Color32 = Color32::from_rgb(206, 84, 78);
+/// The hottest dispute that is fought out in a place, or that a power is a party to.
+fn dispute_at<'a>(state: &'a StrategyState, code: &str) -> Option<&'a Flashpoint> {
+    state
+        .statecraft
+        .flashpoints
+        .iter()
+        .filter(|f| {
+            let d = f.id.info();
+            d.covers(code) || d.powers.iter().any(|s| s.power == code && s.weight == 3)
+        })
+        .max_by_key(|f| (f.id.info().covers(code), !f.is_settled(), f.heat))
+}
+/// Disputes are shown wherever they are, also in small states outside every sphere.
+fn dispute_shade(state: &StrategyState, code: &str) -> Option<Shade> {
+    let f = dispute_at(state, code)?;
+    let color = heat_color(f.heat);
+    Some(Shade::plain(if f.is_settled() {
+        FIRM.lerp_to_gamma(QUIET, 0.4)
+    } else if f.id.info().covers(code) {
+        color
+    } else {
+        color.lerp_to_gamma(QUIET, 0.6)
+    }))
+}
+fn dispute_hint(state: &StrategyState, code: &str) -> Option<String> {
+    let f = dispute_at(state, code)?;
+    let place = f.id.info().name;
+    Some(if f.is_settled() {
+        format!("{place}: settled")
+    } else {
+        format!("{place}: heat {}", f.heat)
+    })
+}
+/// Allied to someone the player is on bad terms with, or hostile itself.
+fn adverse(state: &StrategyState, me: &CountryId, who: &CountryId) -> bool {
+    state.opinion(me, who) <= -25 || state.at_war(me, who)
+}
 pub(in crate::grand) fn shade(
     lens: Lens,
     content: &Content,
@@ -50,6 +93,9 @@ pub(in crate::grand) fn shade(
 ) -> Option<Shade> {
     let state = state(world)?;
     let s = &state.statecraft;
+    if lens == Lens::Flashpoints {
+        return dispute_shade(state, code);
+    }
     let (who, power) = holder(state, code)?;
     let soften = |c: Color32| {
         if power {
@@ -99,6 +145,22 @@ pub(in crate::grand) fn shade(
             Some(Shade::plain(QUIET.lerp_to_gamma(tint(lean > 0), t)))
         }
         Lens::Infamy => Some(Shade::plain(soften(infamy_color(world.infamy(&who))))),
+        Lens::Alliances => {
+            let me = &world.player;
+            let color = if &who == me {
+                YOU
+            } else if state.has_pact(me, &who, Pact::Alliance) {
+                let strength = world.alliance_strength(content, me, &who);
+                LOOSE.lerp_to_gamma(FIRM, (strength as f32 / 70.0).min(1.0))
+            } else if adverse(state, me, &who) {
+                ADVERSE
+            } else if !state.partners(&who, Pact::Alliance).is_empty() {
+                ELSEWHERE
+            } else {
+                return None;
+            };
+            Some(Shade::plain(soften(color)))
+        }
         _ => None,
     }
 }
@@ -138,6 +200,20 @@ pub(in crate::grand) fn legend(
                 format!("Contained ({CONTAINMENT_AT})"),
             ),
         ],
+        Lens::Alliances => vec![
+            (YOU, "You".into()),
+            (FIRM, "Firm ally".into()),
+            (LOOSE, "Doubtful ally".into()),
+            (ADVERSE, "Hostile".into()),
+            (ELSEWHERE, "Allied to others".into()),
+            (QUIET, "No allies".into()),
+        ],
+        Lens::Flashpoints => vec![
+            (heat_color(20), "Quiet".into()),
+            (heat_color(50), "Tense (50)".into()),
+            (heat_color(80), "On the edge (70 or more)".into()),
+            (FIRM.lerp_to_gamma(QUIET, 0.4), "Settled".into()),
+        ],
         _ => vec![],
     }
 }
@@ -149,6 +225,9 @@ pub(in crate::grand) fn hint(
 ) -> Option<String> {
     let state = state(world)?;
     let s = &state.statecraft;
+    if lens == Lens::Flashpoints {
+        return dispute_hint(state, code);
+    }
     let (who, power) = holder(state, code)?;
     match lens {
         Lens::Blocs => {
@@ -198,6 +277,23 @@ pub(in crate::grand) fn hint(
                 None => format!("Infamy {level}"),
             }
         }),
+        Lens::Alliances if power => {
+            let me = &world.player;
+            if &who != me && state.has_pact(me, &who, Pact::Alliance) {
+                let strength = world.alliance_strength(content, me, &who);
+                return Some(format!("Your ally, strength {strength}"));
+            }
+            let allies: Vec<String> = state
+                .partners(&who, Pact::Alliance)
+                .iter()
+                .map(|c| name_of(content, &c.0))
+                .collect();
+            Some(if allies.is_empty() {
+                "No allies".into()
+            } else {
+                format!("Allied with {}", allies.join(", "))
+            })
+        }
         _ => None,
     }
 }

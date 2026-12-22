@@ -1,19 +1,24 @@
 //! World council panel: crises, the assembly, blocs and intelligence.
+mod alliances;
 mod assembly;
 mod blocs;
 mod board;
+mod flashpoints;
 mod maps;
 #[cfg(test)]
 mod tests;
+pub(super) use alliances::{hesitant, interests};
 pub(super) use board::demands;
 pub(super) use maps::{hint, legend, shade};
 
 use super::alerts::{Alert, AlertTarget};
 use super::intelligence::Office;
 use super::*;
+use alliances::Alliances;
 use assembly::Assembly;
 use blocs::Blocs;
 use board::Board;
+use flashpoints::Flashpoints;
 
 pub(super) const FOR: Color32 = GOOD;
 pub(super) const AGAINST: Color32 = BAD;
@@ -25,6 +30,8 @@ pub(super) const DEFENDER: Color32 = Color32::from_rgb(92, 164, 226);
 enum Page {
     #[default]
     Crises,
+    Flashpoints,
+    Alliances,
     Assembly,
     Blocs,
     Intelligence,
@@ -33,6 +40,8 @@ enum Page {
 pub struct Council {
     page: Page,
     board: Board,
+    flashpoints: Flashpoints,
+    alliances: Alliances,
     assembly: Assembly,
     blocs: Blocs,
     spies: Office,
@@ -54,6 +63,14 @@ impl Council {
         };
         let labels = [
             (Page::Crises, count("Crises", s.crises.len())),
+            (
+                Page::Flashpoints,
+                count(
+                    "Flashpoints",
+                    s.flashpoints.iter().filter(|f| f.heat >= CLASH_AT).count(),
+                ),
+            ),
+            (Page::Alliances, "Alliances".into()),
             (Page::Assembly, count("Assembly", s.docket.len())),
             (Page::Blocs, "Blocs".into()),
             (Page::Intelligence, "Intelligence".into()),
@@ -63,6 +80,8 @@ impl Council {
         ui.add_space(2.0);
         match self.page {
             Page::Crises => self.board.show(ui, content, world, state),
+            Page::Flashpoints => self.flashpoints.show(ui, content, world, state),
+            Page::Alliances => self.alliances.show(ui, content, world, state),
             Page::Assembly => self.assembly.show(ui, content, world, state),
             Page::Blocs => self.blocs.show(ui, content, world, state),
             Page::Intelligence => self.spies.show(ui, content, world, state),
@@ -106,7 +125,7 @@ pub(super) fn offer_title(
             "{them} invites you to the {}",
             s.bloc(*bloc).map_or("bloc", |b| b.name.as_str())
         ),
-        StatecraftOfferKind::Ally(_) => format!("A request from your ally {them}"),
+        kind @ StatecraftOfferKind::Ally(_) => ally_request_title(&them, kind),
     }
 }
 fn offer_card(
@@ -327,6 +346,27 @@ pub(super) fn alerts(content: &Content, world: &World) -> Vec<Alert> {
             target: AlertTarget::Council,
         });
     };
+    for f in &s.flashpoints {
+        let d = f.id.info();
+        if f.heat >= CLASH_AT && d.stake(me).is_some_and(|x| x.weight >= 2) {
+            add(
+                "fire",
+                BAD,
+                format!("{} is on the edge", d.name),
+                format!("Heat {} of 100: shots may be fired any month.", f.heat),
+            );
+        }
+    }
+    for b in s.alliances.iter().filter(|b| b.joins(me)) {
+        if let Some(n) = b.notice.as_ref().filter(|n| &n.by != me) {
+            add(
+                "hourglass",
+                WARN,
+                format!("{} leaves your alliance", name_of(content, &n.by.0)),
+                format!("It ends in {}.", span(days_left(world, n.ends))),
+            );
+        }
+    }
     for c in &s.crises {
         let left = span(days_left(world, c.phase_ends));
         if let Some(claimant) = c.leads(me) {

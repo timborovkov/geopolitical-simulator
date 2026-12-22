@@ -539,3 +539,54 @@ fn the_world_uses_all_of_it_and_repeats_itself_exactly() {
             .any(|b| b.exercised.is_some() || !b.notes.is_empty())
     );
 }
+
+#[test]
+fn a_client_that_hates_its_overlord_stays_out_of_wars_of_choice() {
+    let (content, mut world) = campaign("GBR");
+    state(&mut world)
+        .nations
+        .get_mut(&id("IRN"))
+        .unwrap()
+        .overlord = Some(id("USA"));
+    let iran = |w: &World, defending| {
+        w.allied_answers(&content, &id("USA"), &id("CUB"), defending)
+            .into_iter()
+            .find(|c| c.ally.0 == "IRN")
+            .unwrap()
+            .answer
+    };
+    opinion(&mut world, "IRN", "USA", -90);
+    assert_eq!(iran(&world, false), CallAnswer::StandsAside);
+    assert_eq!(iran(&world, true), CallAnswer::Comes);
+    opinion(&mut world, "IRN", "USA", 20);
+    assert_eq!(iran(&world, false), CallAnswer::Comes);
+}
+
+#[test]
+fn a_crisis_does_not_drag_the_whole_world_to_war() {
+    let (content, mut world) = campaign("USA");
+    opinion(&mut world, "CUB", "USA", -60);
+    ok(
+        &mut world,
+        &content,
+        StatecraftOrder::StartCrisis {
+            target: id("CUB"),
+            demand: CrisisDemand::RegimeConcession,
+        },
+    );
+    let day = world.day.units();
+    let c = state(&mut world).statecraft.crises.last_mut().unwrap();
+    c.claimant_backers = ["DEU", "FRA", "GBR", "JPN"].map(id).to_vec();
+    c.phase = CrisisPhase::Brink;
+    c.phase_ends = CampaignDay::new(day + 20);
+    let crisis = c.id;
+    world.validate(&content).unwrap();
+    let war = StatecraftOrder::Crisis {
+        crisis,
+        action: CrisisMove::GoToWar,
+    };
+    ok(&mut world, &content, war);
+    let war = &st(&world).wars[0];
+    assert_eq!(war.attackers.len(), 3, "{:?}", war.attackers);
+    round_trip(&world, &content);
+}

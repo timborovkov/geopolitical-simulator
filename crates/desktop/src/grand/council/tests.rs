@@ -77,6 +77,28 @@ fn every_page_fits_narrow_wide_and_scaled_panels() {
                 ][..],
             ),
             (
+                Page::Flashpoints,
+                &[
+                    "Korean Peninsula",
+                    "Kashmir",
+                    "Persian Gulf",
+                    "Taiwan Strait",
+                ],
+            ),
+            (
+                Page::Alliances,
+                &[
+                    "Strength",
+                    "Strain",
+                    "Work on this alliance",
+                    "If war comes",
+                    "They attack you",
+                    "Offer an alliance",
+                    "What your country wants",
+                    "Other alliances",
+                ],
+            ),
+            (
                 Page::Assembly,
                 &[
                     "World trade round",
@@ -219,16 +241,34 @@ fn buttons_send_the_order_they_name() {
 fn map_modes_and_alerts_tell_the_same_story() {
     let content = Content::grand_strategy_bundled().unwrap();
     let world = tense(&content, "GBR");
-    for lens in [Lens::Blocs, Lens::Crises, Lens::Infamy] {
+    for lens in [
+        Lens::Blocs,
+        Lens::Crises,
+        Lens::Infamy,
+        Lens::Alliances,
+        Lens::Flashpoints,
+    ] {
         assert!(!legend(lens, &content, &world).is_empty());
         let shaded = content
             .countries
             .iter()
             .filter(|c| shade(lens, &content, &world, &c.id.0).is_some())
             .count();
-        assert!(shaded >= 9, "{lens:?} shades {shaded}");
+        // Powers without an ally, or without a dispute of their own, stay quiet.
+        let least = match lens {
+            Lens::Alliances | Lens::Flashpoints => 6,
+            _ => 9,
+        };
+        assert!(shaded >= least, "{lens:?} shades {shaded}");
         assert!(hint(lens, &content, &world, "RUS").is_some());
         assert!(shade(lens, &content, &world, "nowhere").is_none());
+    }
+    // The disputes themselves are mostly drawn over smaller states.
+    for d in flashpoint_catalogue() {
+        for (place, _) in d.places {
+            assert!(shade(Lens::Flashpoints, &content, &world, place).is_some());
+            assert!(hint(Lens::Flashpoints, &content, &world, place).is_some());
+        }
     }
     assert_eq!(
         hint(Lens::Crises, &content, &world, "DEU").unwrap(),
@@ -243,4 +283,115 @@ fn map_modes_and_alerts_tell_the_same_story() {
         assert!(found.iter().any(|a| a.title == title), "missing {title}");
     }
     assert!(found.iter().all(|a| a.target == AlertTarget::Council));
+}
+#[test]
+fn alliances_and_flashpoints_open_up_and_give_orders() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut world = World::new(&content, id("GBR"), 7).unwrap();
+    let me = world.player.clone();
+    world
+        .strategy
+        .as_mut()
+        .unwrap()
+        .nations
+        .get_mut(&me)
+        .unwrap()
+        .influence = INFLUENCE_CAP;
+    let ctx = context();
+    let mut council = Council {
+        page: Page::Flashpoints,
+        ..Default::default()
+    };
+    let press_on = |council: &mut Council, label: &str| {
+        let mut outcome = None;
+        let mut run = |events| {
+            ctx.run(input(560.0, 6000.0, events), |ctx| {
+                egui::CentralPanel::default().show(ctx, |ui| {
+                    outcome = council.show(ui, &content, &world).or(outcome.take());
+                });
+            })
+        };
+        run(vec![]);
+        run(vec![]);
+        let at = texts(&run(vec![]))
+            .into_iter()
+            .find(|(t, _)| t == label)
+            .unwrap_or_else(|| panic!("missing {label}"))
+            .1
+            .center();
+        run(press(at, true));
+        run(press(at, false));
+        outcome
+    };
+    press_on(&mut council, "Western Balkans");
+    assert_eq!(
+        press_on(&mut council, "Send observers"),
+        Some(Outcome::Order(craft(StatecraftOrder::Flashpoint {
+            flashpoint: FlashpointId::Balkans,
+            action: FlashpointMove::SendObservers,
+        })))
+    );
+    council.page = Page::Alliances;
+    press_on(&mut council, "Work on this alliance");
+    assert!(matches!(
+        press_on(&mut council, "Joint exercises"),
+        Some(Outcome::Order(StrategyAction::Statecraft(
+            StatecraftOrder::Alliance {
+                action: AllianceMove::Exercise,
+                ..
+            }
+        )))
+    ));
+    assert_eq!(press_on(&mut council, "Give notice"), None, "asks twice");
+    // Every page still fits with a dispute, an ally, an enemy and a guest chosen.
+    for width in [272.0, 380.0, 560.0] {
+        let mut council = Council {
+            page: Page::Alliances,
+            alliances: Alliances::chosen("USA", "RUS", "IND"),
+            ..Default::default()
+        };
+        let found = panel(width, |ui| {
+            council.show(ui, &content, &world);
+        });
+        if width > 300.0 {
+            expect(
+                &found,
+                &["On your side", "With Russia", "Their view", "Ask for bases"],
+            );
+        }
+        council.page = Page::Flashpoints;
+        council.flashpoints = Flashpoints::opened(FlashpointId::Gulf);
+        let found = panel(width, |ui| {
+            council.show(ui, &content, &world);
+        });
+        if width > 300.0 {
+            expect(&found, &["Tehran", "Between them", "Talks 0 of 100"]);
+        }
+    }
+}
+#[test]
+fn a_call_to_arms_offers_a_third_way() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut world = sample::world(&content, "GBR");
+    let now = world.day.units();
+    let state = world.strategy.as_mut().unwrap();
+    let war = state.wars[0].clone();
+    state.decisions.clear();
+    state.statecraft.offers.clear();
+    state.proposals = vec![Proposal {
+        id: state.next_id,
+        from: war.defender.clone(),
+        kind: ProposalKind::CallToArms { war: war.id },
+        expires: CampaignDay::new(now + 20),
+    }];
+    let ctx = context();
+    let mut words = vec![];
+    for _ in 0..3 {
+        words = texts(&ctx.run(input(1200.0, 900.0, vec![]), |ctx| {
+            crate::grand::decisions::proposal_popup(ctx, &content, &world);
+        }));
+    }
+    for label in ["Accept", "Decline", "Send aid only"] {
+        assert!(words.iter().any(|(t, _)| t == label), "missing {label}");
+    }
 }

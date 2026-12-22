@@ -13,6 +13,8 @@ pub enum Lens {
     Infamy,
     Embassies,
     Coverage,
+    Alliances,
+    Flashpoints,
     Front,
     Supply,
 }
@@ -42,6 +44,8 @@ impl Lens {
         Self::Infamy,
         Self::Embassies,
         Self::Coverage,
+        Self::Alliances,
+        Self::Flashpoints,
         Self::Front,
         Self::Supply,
     ];
@@ -57,6 +61,8 @@ impl Lens {
             Self::Infamy => "Infamy",
             Self::Embassies => "Embassies",
             Self::Coverage => "Intelligence",
+            Self::Alliances => "Alliances",
+            Self::Flashpoints => "Flashpoints",
             Self::Front => "War fronts",
             Self::Supply => "Supply",
         }
@@ -73,6 +79,8 @@ impl Lens {
             Self::Infamy => "skull",
             Self::Embassies => "suitcase",
             Self::Coverage => "detective",
+            Self::Alliances => "handshake",
+            Self::Flashpoints => "fire",
             Self::Front => "sword",
             Self::Supply => "truck",
         }
@@ -86,8 +94,12 @@ impl Lens {
             Self::Industry => "Industrial strength by country.",
             Self::Resources => "Who produces the good you have selected, and who runs short.",
             Self::Research => "How advanced each country is.",
-            Self::Blocs => "Alliances, customs unions and pacts.",
+            Self::Blocs => "Security, trade and political blocs.",
             Self::Crises => "Disputes in progress and who backs whom.",
+            Self::Alliances => {
+                "Your allies, how firm each alliance is, and who is allied against you."
+            }
+            Self::Flashpoints => "Long-running disputes and how hot they are.",
             Self::Infamy => "How far the world distrusts each power.",
             Self::Embassies => "Where your embassies stand, and how close relations are.",
             Self::Coverage => "How well your secret service sees into each power.",
@@ -101,9 +113,11 @@ impl Lens {
             Self::Regime | Self::Unrest => politics::shade(self, content, world, code),
             Self::Industry | Self::Resources => industry::shade(self, content, world, code),
             Self::Research => research::shade(self, content, world, code),
-            Self::Blocs | Self::Crises | Self::Infamy => council::shade(self, content, world, code),
             Self::Embassies => embassies::shade(world, code),
             Self::Coverage => intelligence::shade(world, code),
+            Self::Blocs | Self::Crises | Self::Infamy | Self::Alliances | Self::Flashpoints => {
+                council::shade(self, content, world, code)
+            }
             Self::Front | Self::Supply => theatre::shade(self, content, world, code),
         }
     }
@@ -113,9 +127,11 @@ impl Lens {
             Self::Regime | Self::Unrest => politics::legend(self, content, world),
             Self::Industry | Self::Resources => industry::legend(self, content, world),
             Self::Research => research::legend(self, content, world),
-            Self::Blocs | Self::Crises | Self::Infamy => council::legend(self, content, world),
             Self::Embassies => embassies::legend(),
             Self::Coverage => intelligence::legend(),
+            Self::Blocs | Self::Crises | Self::Infamy | Self::Alliances | Self::Flashpoints => {
+                council::legend(self, content, world)
+            }
             Self::Front | Self::Supply => theatre::legend(self, content, world),
         }
     }
@@ -125,9 +141,11 @@ impl Lens {
             Self::Regime | Self::Unrest => politics::hint(self, content, world, code),
             Self::Industry | Self::Resources => industry::hint(self, content, world, code),
             Self::Research => research::hint(self, content, world, code),
-            Self::Blocs | Self::Crises | Self::Infamy => council::hint(self, content, world, code),
             Self::Embassies => embassies::hint(content, world, code),
             Self::Coverage => intelligence::hint(world, code),
+            Self::Blocs | Self::Crises | Self::Infamy | Self::Alliances | Self::Flashpoints => {
+                council::hint(self, content, world, code)
+            }
             Self::Front | Self::Supply => theatre::hint(self, content, world, code),
         }
     }
