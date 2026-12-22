@@ -468,7 +468,7 @@ impl World {
             .as_ref()
             .and_then(|s| s.nation(id))
             .map_or(0, |n| n.assertiveness);
-        let peace = (35 + temper / 3 + self.st().tension / 5).min(70);
+        let peace = (35 + temper / 3 + self.st().tension / 5 + self.base_readiness(id)).min(70);
         match level {
             Mobilisation::Peacetime => peace,
             Mobilisation::Heightened => peace.max(75),
@@ -890,6 +890,14 @@ impl World {
                             )
                         ));
                         q.lines.push("+5 prestige".into());
+                    }
+                    (ProposalKind::CallToArms { war }, false)
+                        if self.called_to_attack(&p.from, *war) =>
+                    {
+                        q.lines = vec![
+                            format!("The alliance with {them} survives with +20 strain"),
+                            format!("−4 prestige and −15 trust with {them}"),
+                        ];
                     }
                     (ProposalKind::CallToArms { .. }, false) => {
                         q.lines = vec![
@@ -1420,6 +1428,9 @@ impl World {
             .any(|ally| state.at_war(actor, ally) || state.opinion(actor, ally) <= -50)
         {
             a.add("You are at odds with their ally", -20);
+        }
+        if pact == Pact::Alliance {
+            self.alliance_interest(content, actor, target, &mut a);
         }
         if pact == Pact::Alliance && state.wars_of(actor).next().is_some() {
             a.add("You are at war", -30);

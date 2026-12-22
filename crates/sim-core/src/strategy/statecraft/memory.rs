@@ -131,6 +131,7 @@ impl World {
         if s.is_rival(a, b) || s.is_rival(b, a) {
             add("Declared rivalry", -12);
         }
+        parts.extend(self.interest_opinion(a, b));
         parts
     }
     /// Extra settling level for every stored relationship, in the same order.

@@ -1655,6 +1655,8 @@ impl WorldMap {
                         Layer::Spheres,
                         Layer::Lens(Lens::Blocs),
                         Layer::Lens(Lens::Crises),
+                        Layer::Lens(Lens::Alliances),
+                        Layer::Lens(Lens::Flashpoints),
                         Layer::Lens(Lens::Infamy),
                     ],
                 ),

@@ -123,7 +123,10 @@ impl World {
                 self.world_news(&[id, &enemy], &text);
             }
             TheatreOrder::BuildCase { target } => self.prepare_case(content, id, target),
-            TheatreOrder::Invade { target } => self.begin_campaign(content, id, target),
+            TheatreOrder::Invade { target } => {
+                self.defy_warnings(id, target);
+                self.begin_campaign(content, id, target);
+            }
             TheatreOrder::SetCampaignPace { campaign, pace } => {
                 let list = &mut self.th_mut().campaigns;
                 let c = list
