@@ -272,7 +272,7 @@ impl World {
         if e.dilemmas.len() > MAX_DILEMMAS
             || e.dilemmas
                 .iter()
-                .any(|d| d.id >= state.next_id || d.expires <= today || !d.known(&known))
+                .any(|d| d.id >= state.next_id || d.expires <= today || !d.known(known))
             || e.reports.len() > MAX_REPORTS
             || e.reports
                 .iter()

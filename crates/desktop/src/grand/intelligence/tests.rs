@@ -113,7 +113,10 @@ fn every_page_fits_every_panel() {
                     Page::Abroad,
                     &["Strength 72", "Avery Hale", "Networks 2/", "Estimates"][..],
                 ),
-                (Page::Reports, &["Trouble in the streets", "Evidence you hold"]),
+                (
+                    Page::Reports,
+                    &["Trouble in the streets", "Evidence you hold"],
+                ),
                 (
                     Page::Home,
                     &["A name in the file", "Morgan Ellery", "Severe", "Prisoners"],

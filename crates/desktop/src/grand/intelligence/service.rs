@@ -21,8 +21,15 @@ impl Office {
         let me = &world.player;
         let s = world.service(me)?;
         let mut outcome = None;
-        theme::section(ui, world.service_title(content, me));
-        note(ui, world.service_oversight(content, me));
+        theme::section(ui, "The service");
+        note(
+            ui,
+            format!(
+                "{}. {}",
+                world.service_title(content, me),
+                world.service_oversight(content, me)
+            ),
+        );
         theme::card(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.label(icon_text("user", 22.0, BRASS));
