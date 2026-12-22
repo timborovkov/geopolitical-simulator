@@ -238,49 +238,62 @@ const fn term(office: ElectedOffice, first: (u16, u8, u8), years: u16, share: i3
     }
 }
 /// The calendar of a country. Offices a system does not have are skipped at run time.
+/// Regional dates follow nationwide local or governors' elections where there were any;
+/// for Germany, Russia and India, whose regions vote at different times, they are authored.
 pub(super) fn terms(country: &str) -> &'static [Term] {
     use ElectedOffice::*;
     macro_rules! terms {
         ($($row:expr),* $(,)?) => {{ static T: &[Term] = &[$($row),*]; T }};
     }
     match country {
-        "GBR" => terms![term(Lower, (2001, 6, 7), 5, 100)],
+        "GBR" => terms![
+            term(Lower, (2001, 6, 7), 5, 100),
+            term(Regional, (2000, 5, 4), 4, 100),
+        ],
         "USA" => terms![
             term(Presidency, (2000, 11, 7), 4, 100),
             term(Lower, (2000, 11, 7), 2, 100),
             term(Upper, (2000, 11, 7), 2, 33),
+            term(Regional, (2002, 11, 5), 4, 100),
         ],
         "FRA" => terms![
             term(Presidency, (2002, 5, 5), 5, 100),
             term(Lower, (2002, 6, 16), 5, 100),
             term(Upper, (2001, 9, 23), 3, 33),
+            term(Regional, (2001, 3, 18), 6, 100),
         ],
         "DEU" => terms![
             term(Lower, (2002, 9, 22), 4, 100),
             // State governments change one by one between federal elections.
             term(Upper, (2001, 3, 25), 2, 40),
+            term(Regional, (2000, 9, 24), 4, 100),
         ],
         "RUS" => terms![
             term(Presidency, (2000, 3, 26), 4, 100),
             term(Lower, (2003, 12, 7), 4, 100),
             term(Upper, (2002, 1, 1), 4, 100),
+            term(Regional, (2002, 9, 8), 4, 100),
         ],
         "IND" => terms![
             term(Lower, (2004, 5, 10), 5, 100),
             term(Upper, (2002, 4, 2), 2, 33),
+            term(Regional, (2002, 2, 24), 5, 100),
         ],
         "JPN" => terms![
             term(Lower, (2000, 6, 25), 4, 100),
             term(Upper, (2001, 7, 29), 3, 50),
+            term(Regional, (2003, 4, 13), 4, 100),
         ],
         "BRA" => terms![
             term(Presidency, (2002, 10, 27), 4, 100),
             term(Lower, (2002, 10, 27), 4, 100),
             term(Upper, (2002, 10, 27), 4, 50),
+            term(Regional, (2000, 10, 1), 4, 100),
         ],
         "ZAF" => terms![
             term(Lower, (2004, 4, 14), 5, 100),
             term(Upper, (2004, 4, 14), 5, 100),
+            term(Regional, (2000, 12, 5), 5, 100),
         ],
         "CHN" => terms![
             term(Circle, (2002, 11, 8), 5, 100),

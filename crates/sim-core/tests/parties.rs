@@ -471,6 +471,297 @@ fn a_council_that_turns_replaces_the_leader() {
     world.validate(&content).unwrap();
 }
 
+fn found(with: Option<Wing>, course: PartyCourse) -> PartyOrder {
+    PartyOrder::Found {
+        with,
+        course,
+        name: 0,
+        color: 3,
+    }
+}
+#[test]
+fn the_player_founds_a_party_and_governs_on_through_it() {
+    // A president keeps the office; a cabinet without a majority goes to the voters.
+    for (code, with, polls) in [("USA", None, false), ("GBR", Some(Wing::Reform), true)] {
+        let (content, mut world) = campaign(code, 4);
+        let me = world.player.clone();
+        let old = own(&world).clone();
+        let since = mine(&world).elections.in_power_since;
+        polity(&mut world).elections.regions_held.clear();
+        let far = CampaignDay::new(world.day.units() + 900);
+        world.countries.get_mut(&me).unwrap().next_election = Some(far);
+        for c in &mut polity(&mut world).elections.calendar {
+            c.day = c.day.max(CampaignDay::new(world_day(&content) + 200));
+        }
+        let approval = world.player_country().approval;
+        let quote = ok(&mut world, &content, found(with, PartyCourse::Green));
+        assert!(
+            quote
+                .lines
+                .iter()
+                .any(|l| l.contains("% chance") || l.contains("Chance"))
+        );
+        no(
+            &mut world,
+            &content,
+            found(with, PartyCourse::Left),
+            "already called",
+        );
+        let twin: World = serde_json::from_str(&serde_json::to_string(&world).unwrap()).unwrap();
+        assert_eq!(twin.hash(), world.hash());
+        days(&mut world, &content, FOUNDING_DAYS + 1);
+        world.validate(&content).unwrap();
+        let new = own(&world);
+        assert_ne!(new.id, old.id);
+        assert_eq!((new.name.as_str(), new.color), ("Green Future", Some(3)));
+        let left = mine(&world).party(&old.id).unwrap();
+        assert!(left.support < old.support && new.support > 0);
+        assert!(!world.player_country().coalition.contains(&old.id));
+        assert_eq!(
+            mine(&world).elections.in_power_since,
+            since,
+            "no fresh start"
+        );
+        assert!((world.player_country().approval - approval).abs() < 15);
+        let next = world.player_country().next_election.unwrap();
+        assert_eq!(next < far, polls, "{code}");
+        no(
+            &mut world,
+            &content,
+            found(None, PartyCourse::Left),
+            "new name",
+        );
+        days(&mut world, &content, 80);
+        world.validate(&content).unwrap();
+    }
+}
+fn world_day(content: &Content) -> u32 {
+    World::new(content, id("GBR"), 1).unwrap().day.units()
+}
+#[test]
+fn close_parties_stand_together_and_merge() {
+    let (content, mut world) = campaign("FRA", 6);
+    let me = world.player.clone();
+    let (left, centre, right) = (
+        PartyId::from("FRA:ps"),
+        PartyId::from("FRA:udf"),
+        PartyId::from("FRA:rpr"),
+    );
+    no(
+        &mut world,
+        &content,
+        PartyOrder::Merge { party: right },
+        "common ground",
+    );
+    let list = PartyOrder::JointList {
+        party: centre.clone(),
+    };
+    let place = {
+        let x = own(&world);
+        (x.economy, x.society)
+    };
+    let x = polity(&mut world)
+        .parties
+        .iter_mut()
+        .find(|x| x.id == centre)
+        .unwrap();
+    (x.economy, x.society) = place;
+    no(&mut world, &content, list.clone(), "last year");
+    let day = CampaignDay::new(world.day.units() + 200);
+    world.countries.get_mut(&me).unwrap().next_election = Some(day);
+    days(&mut world, &content, 1);
+    let apart = world.projected_seats(&me);
+    let seats = |list: &[Bench]| {
+        list.iter()
+            .filter(|b| b.party == left || b.party == centre)
+            .map(|b| b.seats)
+            .sum::<i32>()
+    };
+    while world.joint_list(&me, &left).is_none() {
+        polity(&mut world).cooldowns.clear();
+        ok(&mut world, &content, list.clone());
+        days(&mut world, &content, 1);
+    }
+    let joint = world.projected_seats(&me);
+    assert!(seats(&joint) > seats(&apart), "a list pays in two rounds");
+    no(&mut world, &content, list, "partner");
+    vote_in(&mut world, &content, 1);
+    days(&mut world, &content, 60);
+    assert!(
+        mine(&world).elections.lists.is_empty(),
+        "lists last for one vote"
+    );
+
+    // Whoever governs now absorbs a small neighbour from the opening list.
+    let own_id = own(&world).id.clone();
+    let small = mine(&world)
+        .parties
+        .iter()
+        .find(|x| x.id != own_id && x.id != left)
+        .unwrap()
+        .id
+        .clone();
+    let place = {
+        let x = own(&world);
+        (x.economy, x.society)
+    };
+    let p = polity(&mut world);
+    p.elections.campaign = None;
+    p.elections.formation = None;
+    let x = p.parties.iter_mut().find(|x| x.id == small).unwrap();
+    (x.economy, x.society, x.support, x.base) = (place.0, place.1, 40, 40);
+    let mut before = own(&world).support;
+    while mine(&world).party(&small).is_some() {
+        polity(&mut world).cooldowns.clear();
+        own_mut(&mut world).funds = 60;
+        before = own(&world).support;
+        ok(
+            &mut world,
+            &content,
+            PartyOrder::Merge {
+                party: small.clone(),
+            },
+        );
+    }
+    assert!(own(&world).support > before);
+    assert_eq!(world.player_country().seats[&small], 0);
+    days(&mut world, &content, 40);
+    world.validate(&content).unwrap();
+}
+#[test]
+fn banned_parties_meet_in_secret_until_someone_opens_the_door() {
+    let (content, mut world) = campaign("SAU", 2);
+    no(
+        &mut world,
+        &content,
+        found(None, PartyCourse::Left),
+        "banned under the crown",
+    );
+    let (content, mut world) = campaign("CHN", 2);
+    no(
+        &mut world,
+        &content,
+        found(Some(Wing::Reform), PartyCourse::Left),
+        "prison",
+    );
+    ok(&mut world, &content, found(None, PartyCourse::Centre));
+    let licensed = mine(&world).parties.last().unwrap().clone();
+    assert_eq!(licensed.standing, PartyStanding::Loyal);
+    assert!(mine(&world).chambers[0].seats_of(&licensed.id) > 0);
+    for month in 0..600 {
+        let p = polity(&mut world);
+        (p.legitimacy, p.unrest, p.loyalty) = (12, 45, 80);
+        days(&mut world, &content, 5);
+        if mine(&world)
+            .parties
+            .iter()
+            .any(|x| x.standing == PartyStanding::Underground)
+        {
+            break;
+        }
+        assert!(month < 599, "nobody dares");
+    }
+    let hidden = |w: &World| {
+        mine(w)
+            .parties
+            .iter()
+            .find(|x| x.standing == PartyStanding::Underground)
+            .cloned()
+    };
+    let party = hidden(&world).unwrap().id;
+    assert!(
+        world
+            .national_vote(&world.player)
+            .iter()
+            .all(|(p, _)| *p != party)
+    );
+    let mut raided = world.clone();
+    polity(&mut raided)
+        .parties
+        .iter_mut()
+        .find(|x| x.id == party)
+        .unwrap()
+        .support = 30;
+    ok(
+        &mut raided,
+        &content,
+        PartyOrder::Raid {
+            party: party.clone(),
+        },
+    );
+    assert!(hidden(&raided).is_none());
+    ok(
+        &mut world,
+        &content,
+        PartyOrder::License {
+            party: party.clone(),
+        },
+    );
+    assert_eq!(
+        mine(&world).party(&party).unwrap().standing,
+        PartyStanding::Loyal
+    );
+    days(&mut world, &content, 40);
+}
+/// A junta sends the assembly home, so the seat table of the old days stays behind.
+#[test]
+fn a_banned_party_with_old_seats_can_disappear_under_a_junta() {
+    let (content, mut world) = campaign("MMR", 2);
+    assert!(mine(&world).chambers.is_empty());
+    let me = world.player.clone();
+    let ruling = world.player_country().ruling_party.clone();
+    let party = PartyId::from("MMR:new-1");
+    let mut hidden = own(&world).clone();
+    hidden.id = party.clone();
+    hidden.name = "Clean Slate".into();
+    (hidden.support, hidden.base) = (30, 30);
+    hidden.standing = PartyStanding::Underground;
+    polity(&mut world).parties.push(hidden);
+    let seats = &mut world.countries.get_mut(&me).unwrap().seats;
+    seats.values_mut().for_each(|v| *v = 0);
+    seats.insert(ruling.clone(), 40);
+    seats.insert(party.clone(), 60);
+    world.validate(&content).unwrap();
+    ok(&mut world, &content, PartyOrder::Raid { party });
+    assert_eq!(world.player_country().seats[&ruling], 100);
+}
+#[test]
+fn regions_vote_between_national_elections() {
+    let (content, mut world) = campaign("GBR", 3);
+    let me = world.player.clone();
+    let areas = world.vote_regions(&me).len();
+    assert_eq!(world.regional_balance(&me).1 as usize, areas);
+    // An unpopular government in a united party still loses its town halls.
+    own_mut(&mut world).support = 200;
+    polity(&mut world).elections.regions_held = vec![PartyId::from("GBR:labour"); areas];
+    let unity = own(&world).cohesion;
+    let soon = CampaignDay::new(world.day.units() + 1);
+    let calendar = &mut polity(&mut world).elections.calendar;
+    calendar
+        .iter_mut()
+        .find(|c| c.office == ElectedOffice::Regional)
+        .unwrap()
+        .day = soon;
+    calendar.sort_by_key(|c| (c.day, c.office));
+    let ruling = world.player_country().ruling_party.clone();
+    days(&mut world, &content, 1);
+    let r = mine(&world).elections.results.last().unwrap();
+    assert_eq!(r.office, ElectedOffice::Regional);
+    assert_eq!(r.regions.len(), areas);
+    assert!(world.regional_balance(&me).0 < areas as i32);
+    assert!(own(&world).cohesion < unity);
+    assert_eq!(
+        world.player_country().ruling_party,
+        ruling,
+        "nobody falls over it"
+    );
+    let next = mine(&world)
+        .elections
+        .next(ElectedOffice::Regional)
+        .unwrap();
+    assert!(next.units() > world.day.units() + 1400);
+}
+
 #[test]
 fn campaigns_with_elections_save_and_replay() {
     let (content, mut world) = campaign("IND", 9);

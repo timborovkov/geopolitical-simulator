@@ -6,6 +6,7 @@ use super::*;
 #[derive(Default)]
 pub(super) struct MyParty {
     pub(super) wing: Option<Wing>,
+    pub(super) founder: super::founding::Founder,
 }
 fn wing_icon(wing: Wing) -> &'static str {
     match wing {
@@ -131,9 +132,13 @@ impl MyParty {
             );
             theme::section(ui, "Where everyone stands");
             compass(ui, world, p);
-            parties(ui, world, p);
+        } else if p.parties.len() > 1 {
+            theme::section(ui, "Other parties");
         }
-        outcome
+        if elected || p.parties.len() > 1 {
+            outcome = self.parties(ui, content, world, p, x).or(outcome);
+        }
+        self.founder.form(ui, content, world, p, x).or(outcome)
     }
 }
 fn head(ui: &mut Ui, content: &Content, world: &World, p: &Polity, x: &Party) {
@@ -403,69 +408,100 @@ fn compass(ui: &mut Ui, world: &World, p: &Polity) {
         |x| format!("{}: {:.1}% support", x.name, x.support as f32 / 10.0),
     ));
 }
-fn parties(ui: &mut Ui, world: &World, p: &Polity) {
-    let c = world.player_country();
-    let mut list: Vec<&Party> = p.parties.iter().collect();
-    list.sort_by_key(|x| std::cmp::Reverse(x.support));
-    for x in list {
-        let (rect, response) = row(ui, 34.0, &x.name, x.id == c.ruling_party);
-        let painter = ui.painter();
-        painter.circle_filled(
-            rect.left_center() + Vec2::new(14.0, 0.0),
-            6.0,
-            party_color(p, &x.id),
-        );
-        let number = painter.text(
-            rect.right_center() - Vec2::new(10.0, 0.0),
-            Align2::RIGHT_CENTER,
-            format!("{:.1}%", x.support as f32 / 10.0),
-            bold(14.0),
-            PARCHMENT,
-        );
-        line(
-            painter,
-            rect.left_center() + Vec2::new(28.0, -7.0),
-            Align2::LEFT_CENTER,
-            &x.name,
-            bold(13.5),
-            PARCHMENT,
-            number.left() - rect.left() - 36.0,
-        );
-        let role = if x.id == c.ruling_party {
-            "Leads the government".to_string()
-        } else if c.coalition.contains(&x.id) {
-            "In the coalition".to_string()
-        } else if x.founded.units() > 30 {
-            format!("Founded {}", short_date(x.founded))
-        } else {
-            "Opposition".to_string()
-        };
-        line(
-            painter,
-            rect.left_center() + Vec2::new(28.0, 8.0),
-            Align2::LEFT_CENTER,
-            &role,
-            body(12.0),
-            MUTED,
-            number.left() - rect.left() - 36.0,
-        );
-        response.on_hover_ui(|ui| {
-            ui.set_max_width(280.0);
-            ui.label(
-                RichText::new(&x.name)
-                    .font(display(16.0))
-                    .color(BRASS_BRIGHT),
-            );
-            note(
+impl MyParty {
+    fn parties(
+        &mut self,
+        ui: &mut Ui,
+        content: &Content,
+        world: &World,
+        p: &Polity,
+        own: &Party,
+    ) -> Option<Outcome> {
+        let mut outcome = None;
+        let c = world.player_country();
+        let mut list: Vec<&Party> = p.parties.iter().collect();
+        list.sort_by_key(|x| std::cmp::Reverse(x.support));
+        for x in list {
+            let (rect, response) = row(
                 ui,
-                format!(
-                    "Chair {} · appeal {} · unity {} · organisation {}",
-                    x.chair, x.appeal, x.cohesion, x.organisation
-                ),
+                34.0,
+                &x.name,
+                x.id == c.ruling_party || self.founder.partner.as_ref() == Some(&x.id),
             );
-            if let Some(g) = x.pledges.first() {
-                note(ui, format!("Promises: {}", g.law.label().to_lowercase()));
+            let painter = ui.painter();
+            painter.circle_filled(
+                rect.left_center() + Vec2::new(14.0, 0.0),
+                6.0,
+                party_color(p, &x.id),
+            );
+            let number = painter.text(
+                rect.right_center() - Vec2::new(10.0, 0.0),
+                Align2::RIGHT_CENTER,
+                format!("{:.1}%", x.support as f32 / 10.0),
+                bold(14.0),
+                PARCHMENT,
+            );
+            line(
+                painter,
+                rect.left_center() + Vec2::new(28.0, -7.0),
+                Align2::LEFT_CENTER,
+                &x.name,
+                bold(13.5),
+                PARCHMENT,
+                number.left() - rect.left() - 36.0,
+            );
+            let role = if x.standing != PartyStanding::Open {
+                x.standing.label().to_string()
+            } else if x.id == c.ruling_party {
+                "Leads the government".to_string()
+            } else if c.coalition.contains(&x.id) {
+                "In the coalition".to_string()
+            } else if x.founded.units() > 30 {
+                format!("Founded {}", short_date(x.founded))
+            } else {
+                "Opposition".to_string()
+            };
+            line(
+                painter,
+                rect.left_center() + Vec2::new(28.0, 8.0),
+                Align2::LEFT_CENTER,
+                &role,
+                body(12.0),
+                MUTED,
+                number.left() - rect.left() - 36.0,
+            );
+            let response = response.on_hover_ui(|ui| {
+                ui.set_max_width(280.0);
+                ui.label(
+                    RichText::new(&x.name)
+                        .font(display(16.0))
+                        .color(BRASS_BRIGHT),
+                );
+                note(
+                    ui,
+                    format!(
+                        "Chair {} · appeal {} · unity {} · organisation {}",
+                        x.chair, x.appeal, x.cohesion, x.organisation
+                    ),
+                );
+                if let Some(g) = x.pledges.first() {
+                    note(ui, format!("Promises: {}", g.law.label().to_lowercase()));
+                }
+            });
+            let chosen = self.founder.partner.as_ref() == Some(&x.id);
+            if response.clicked() && x.id != own.id {
+                self.founder.partner = (!chosen).then(|| x.id.clone());
             }
-        });
+            if chosen && x.id != own.id {
+                outcome = self
+                    .founder
+                    .dealings(ui, content, world, own, x)
+                    .or(outcome);
+            }
+        }
+        if self.founder.partner.is_none() && p.parties.len() > 1 {
+            note(ui, "Choose a party to deal with it.");
+        }
+        outcome
     }
 }

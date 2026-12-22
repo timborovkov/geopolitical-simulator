@@ -540,3 +540,89 @@ fn party_buttons_return_their_orders() {
     );
     assert_eq!(outcome, party(PartyOrder::Elevate { wing: Wing::Centre }));
 }
+#[test]
+fn founding_partners_and_banned_parties_fit_and_answer() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let party = |order| Some(Outcome::Order(act(PoliticsOrder::Party(order))));
+    let rich = |world: &mut World| {
+        let me = world.player.clone();
+        let nations = &mut world.strategy.as_mut().unwrap().nations;
+        nations.get_mut(&me).unwrap().influence = 20_000;
+    };
+    let founder = |partner: Option<&str>| {
+        let mut panel = at(View::Party);
+        panel.party.founder.open = true;
+        panel.party.founder.partner = partner.map(|p| PartyId(p.into()));
+        panel
+    };
+    let mut world = World::new(&content, id("FRA"), 1).unwrap();
+    rich(&mut world);
+    for (width, scale) in [(380.0, 1.0), (620.0, 1.0), (400.0, 1.4)] {
+        let words = Bench::new(width, scale, founder(Some("FRA:udf"))).words(&content, &world);
+        for label in [
+            "A party of your own",
+            "Who goes with you?",
+            "What does it stand for?",
+            "Colour: Red",
+            "% follow",
+            "Found New Centre",
+            "accept a joint list",
+            "Offer a merger",
+        ] {
+            has(&words, label);
+        }
+        let words = Bench::new(width, scale, at(View::Elections)).words(&content, &world);
+        has(&words, "Regional governments");
+    }
+    let bench = Bench::new(620.0, 1.0, founder(None));
+    bench.click(&content, &world, "Green");
+    let words = bench.words(&content, &world);
+    has(&words, "Found Green Future");
+
+    // Ordering it for real: the congress is announced on the panel and in the alerts.
+    let order = PoliticsOrder::Party(PartyOrder::Found {
+        with: Some(Wing::Reform),
+        course: PartyCourse::Green,
+        name: 0,
+        color: 3,
+    });
+    let action = act(order);
+    world
+        .issue(&content, sim_core::Action::Strategy { action })
+        .unwrap();
+    has(
+        &Bench::new(380.0, 1.0, founder(None)).words(&content, &world),
+        "The founding congress meets in",
+    );
+    let titles: Vec<_> = alerts(&content, &world)
+        .into_iter()
+        .map(|a| a.title)
+        .collect();
+    assert!(titles.contains(&"Your new party".to_string()));
+
+    let trail = on_the_trail(&content, "GBR");
+    let words = Bench::new(380.0, 1.0, at(View::Elections)).words(&content, &trail);
+    has(&words, "Where do you campaign?");
+    assert_eq!(words.iter().filter(|w| w.starts_with("Tour ")).count(), 2);
+
+    let mut world = World::new(&content, id("CHN"), 1).unwrap();
+    rich(&mut world);
+    let p = polity(&mut world);
+    let mut hidden = p.parties[0].clone();
+    hidden.id = "CHN:new-1".into();
+    hidden.name = "Clean Slate".into();
+    hidden.support = 60;
+    hidden.base = 60;
+    hidden.standing = PartyStanding::Underground;
+    p.parties.push(hidden);
+    let bench = Bench::new(380.0, 1.0, founder(Some("CHN:new-1")));
+    let words = bench.words(&content, &world);
+    has(&words, "Underground");
+    has(&words, "License a loyal party");
+    assert_eq!(
+        bench.click(&content, &world, "Send the police"),
+        party(PartyOrder::Raid {
+            party: "CHN:new-1".into()
+        })
+    );
+}
