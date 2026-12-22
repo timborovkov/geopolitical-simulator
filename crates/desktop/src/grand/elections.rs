@@ -33,8 +33,13 @@ pub(super) fn party_color(p: &Polity, party: &PartyId) -> Color32 {
         Color32::from_rgb(120, 190, 214),
         Color32::from_rgb(206, 196, 120),
     ];
-    let mut used: Vec<Color32> = vec![];
-    for x in &p.parties {
+    // Founders choose first; everybody else is told apart from them.
+    let picked = |x: &Party| x.color.map(|c| super::founding::SWATCHES[usize::from(c)]);
+    if let Some(color) = p.party(party).and_then(picked) {
+        return color;
+    }
+    let mut used: Vec<Color32> = p.parties.iter().filter_map(picked).collect();
+    for x in p.parties.iter().filter(|x| x.color.is_none()) {
         let first = match (x.economy, x.society) {
             (..=-45, _) => Color32::from_rgb(176, 44, 44),
             (-44..=-12, _) => Color32::from_rgb(214, 86, 84),
@@ -465,6 +470,23 @@ impl Polls {
         )
         .or(outcome);
         ui.add_space(4.0);
+        note(ui, "Where do you campaign?");
+        let areas: Vec<(usize, &str)> = world
+            .vote_regions(me)
+            .iter()
+            .enumerate()
+            .map(|(i, r)| (i, r.name))
+            .collect();
+        tabs(ui, &mut self.region, &areas);
+        note(
+            ui,
+            format!(
+                "The closest fight that matters: {}.",
+                areas[world.battleground(me, &own.id)].1
+            ),
+        );
+        outcome = self.work(ui, content, world).or(outcome);
+        ui.add_space(4.0);
         if let Some((day, winner)) = &c.debate {
             note(
                 ui,
@@ -726,19 +748,25 @@ impl Polls {
                 self.region = i;
             }
         }
+        super::founding::governments(ui, content, world, p);
         p.elections.campaign.as_ref()?;
-        let region = self.region as u8;
-        let name = list[self.region].name;
-        let actions = [
+        self.work(ui, content, world)
+    }
+    /// A tour and adverts in the region picked.
+    fn work(&self, ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
+        let list = world.vote_regions(&world.player);
+        let region = self.region.min(list.len().checked_sub(1)?);
+        let name = list[region].name;
+        let region = region as u8;
+        let mut outcome = None;
+        for (what, label, icon) in [
             (PartyOrder::Tour { region }, format!("Tour {name}"), "car"),
             (
                 PartyOrder::Adverts { region },
                 format!("Adverts in {name}"),
                 "television",
             ),
-        ];
-        let mut outcome = None;
-        for (what, label, icon) in actions {
+        ] {
             outcome = order_button(ui, content, world, order(what), &label, icon).or(outcome);
         }
         outcome
@@ -982,7 +1010,8 @@ pub(super) fn buttons(
 }
 fn countdown(ui: &mut Ui, world: &World, p: &Polity) {
     let me = &world.player;
-    let Some(next) = p.elections.calendar.first() else {
+    let national = |c: &&Contest| c.office != ElectedOffice::Regional;
+    let Some(next) = p.elections.calendar.iter().find(national) else {
         empty(ui, "calendar", "No vote is on the calendar.");
         return;
     };
@@ -1032,7 +1061,7 @@ fn countdown(ui: &mut Ui, world: &World, p: &Polity) {
                 },
             );
         }
-        for c in p.elections.calendar.iter().skip(1).take(3) {
+        for c in p.elections.calendar.iter().filter(|c| *c != next).take(3) {
             note(
                 ui,
                 format!("{}: {}", contest_name(p, c.office), theme::long_date(c.day)),
@@ -1558,6 +1587,17 @@ pub(super) fn notices(world: &World, p: &Polity) -> Vec<(&'static str, Color32, 
                 "{} wants the job. The vote is in {}.",
                 c.challenger,
                 span(days_left(world, c.deadline))
+            ),
+        ));
+    }
+    if let Some(plan) = &e.founding {
+        found.push((
+            "signature",
+            BRASS_BRIGHT,
+            "Your new party".into(),
+            format!(
+                "The founding congress meets in {}.",
+                span(days_left(world, plan.day))
             ),
         ));
     }
