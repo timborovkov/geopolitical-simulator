@@ -514,6 +514,7 @@ impl World {
                     "+3 legitimacy for 6 months".into(),
                 ];
             }
+            PoliticsOrder::Party(order) => return self.party_terms(content, actor, order),
             PoliticsOrder::AnswerUpheaval { answer } => {
                 let u = p
                     .upheaval

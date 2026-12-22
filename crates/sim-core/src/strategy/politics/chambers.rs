@@ -303,6 +303,61 @@ pub(super) fn opening_chambers(d: &CountryDefinition) -> Vec<Chamber> {
         })
         .collect()
 }
+pub(super) fn sort_benches(chambers: &mut [Chamber]) {
+    for c in chambers {
+        c.benches.retain(|b| b.seats > 0);
+        c.benches
+            .sort_by(|a, b| b.seats.cmp(&a.seats).then_with(|| a.party.cmp(&b.party)));
+    }
+}
+/// Move every seat of one party to another.
+pub(super) fn hand_over(c: &mut Chamber, from: &PartyId, to: &PartyId) {
+    let seats = c.seats_of(from);
+    if seats == 0 {
+        return;
+    }
+    c.benches.retain(|b| &b.party != from);
+    match c.benches.iter_mut().find(|b| &b.party == to) {
+        Some(b) => b.seats += seats,
+        None => c.benches.push(Bench {
+            party: to.clone(),
+            seats,
+        }),
+    }
+    sort_benches(std::slice::from_mut(c));
+}
+/// Houses a system of rule keeps. Elected systems always need a lower house; a junta
+/// or a personal ruler who took over an elected country sends it home.
+pub(super) fn convene(d: &CountryDefinition, p: &mut Polity) {
+    let elected = p.regime.competitive();
+    if elected {
+        if p.chambers.iter().any(|c| c.kind == ChamberKind::Lower) {
+            return;
+        }
+        let mut list: Vec<Chamber> = opening_chambers(d)
+            .into_iter()
+            .filter(|c| c.kind != ChamberKind::Consultative)
+            .collect();
+        if list.is_empty() {
+            let share: Vec<(PartyId, i64)> = p
+                .parties
+                .iter()
+                .map(|x| (x.id.clone(), i64::from(x.support)))
+                .chain([(others(&d.id), i64::from(p.unaligned()))])
+                .collect();
+            list.push(Chamber {
+                kind: ChamberKind::Lower,
+                name: "National Assembly".into(),
+                seats: 300,
+                benches: benches(300, &share),
+                power: ChamberPower::Equal,
+            });
+        }
+        p.chambers = list;
+    } else if p.regime == Regime::Military {
+        p.chambers.clear();
+    }
+}
 pub(super) fn chambers_valid(chambers: &[Chamber]) -> bool {
     chambers.len() <= 2
         && chambers.iter().all(|c| {
@@ -319,6 +374,9 @@ pub(super) fn chambers_valid(chambers: &[Chamber]) -> bool {
 impl World {
     /// Name to show for a bench, including members outside the listed parties.
     pub fn party_name(&self, content: &Content, country: &CountryId, party: &PartyId) -> String {
+        if let Some(p) = self.politics_of(country).and_then(|p| p.party(party)) {
+            return p.name.clone();
+        }
         content
             .country(country)
             .and_then(|d| d.party(party))
@@ -332,7 +390,10 @@ impl World {
             return 0;
         };
         let leanings = self.law_leanings(country, law);
-        let bloc = party_bloc(&party.0);
+        let bloc = p
+            .party(party)
+            .filter(|_| p.regime.competitive() || p.parties.len() > 1)
+            .map_or(&[][..], |x| &x.speaks_for);
         let lean = if !bloc.is_empty() {
             leanings
                 .iter()

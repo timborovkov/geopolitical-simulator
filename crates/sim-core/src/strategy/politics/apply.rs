@@ -271,6 +271,7 @@ impl World {
                     "The state of emergency is lifted.".into()
                 }
             }
+            PoliticsOrder::Party(order) => return self.party_apply(content, id, order),
             PoliticsOrder::AnswerUpheaval { answer } => {
                 if *answer == UpheavalAnswer::Yield {
                     self.fall(content, id, true);

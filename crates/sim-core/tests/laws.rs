@@ -537,7 +537,7 @@ fn laws_are_contested_in_courts_and_in_corridors() {
     assert!(fates.len() >= 2, "{fates:?}");
 }
 #[test]
-fn presidents_sign_orders_that_successors_can_undo() {
+fn presidents_sign_orders_and_prime_ministers_cannot() {
     let (content, mut world) = campaign("USA", 8);
     let order = |law| PoliticsOrder::Propose { law, decree: true };
     no(
@@ -563,6 +563,7 @@ fn presidents_sign_orders_that_successors_can_undo() {
     no(&mut world, &content, order(next), "still being argued over");
     // Prime ministers have no such pen.
     let (content, mut world) = campaign("GBR", 8);
+    let wanted = sponsored(&mut world, &content, PEOPLE);
     no(&mut world, &content, order(wanted), "state of emergency");
 }
 #[test]

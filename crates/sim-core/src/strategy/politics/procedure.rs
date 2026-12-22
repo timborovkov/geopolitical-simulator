@@ -95,12 +95,6 @@ pub struct Outlook {
     pub stages: Vec<(Stage, i32)>,
 }
 impl Polity {
-    /// The house and party in opposition to the president under a divided executive.
-    pub fn cohabitation(&self) -> Option<&PartyId> {
-        self.president
-            .as_ref()
-            .filter(|_| self.regime == Regime::SemiPresidential)
-    }
     /// Whether the government answers to a chamber that can bring it down.
     pub fn parliamentary(&self) -> bool {
         matches!(
@@ -233,19 +227,11 @@ impl World {
         }
     }
 
-    /// After an election a semi-presidential country may find its two leaders at odds.
-    pub(super) fn divide_executive(&mut self, content: &Content, id: &CountryId) {
-        let c = &self.countries[id];
-        let rival = content.country(id).and_then(|d| {
-            d.parties
-                .iter()
-                .filter(|p| p.id != c.ruling_party && !c.coalition.contains(&p.id))
-                .max_by_key(|p| (c.seats.get(&p.id).copied(), std::cmp::Reverse(p.id.clone())))
-                .map(|p| p.id.clone())
-        });
-        let divided = self.polity(id).regime == Regime::SemiPresidential
-            && self.roll(&format!("cohabitation:{}", id.0), 100) < 30;
-        self.polity_mut(id).president = rival.filter(|_| divided);
+    /// Party of a president who faces a cabinet from a rival camp.
+    pub fn cohabitation(&self, id: &CountryId) -> Option<&PartyId> {
+        self.politics_of(id)
+            .filter(|_| self.rival_president(id))
+            .and_then(|p| p.elections.president.as_ref())
     }
 
     // ---- Counting heads --------------------------------------------------------------
@@ -533,7 +519,7 @@ impl World {
                     backing: 0,
                 }
             }
-            StageKind::Assent => match self.polity(id).cohabitation() {
+            StageKind::Assent => match self.cohabitation(id) {
                 Some(party) if !b.returned && !b.decree => {
                     let view = self.party_stance(id, party, b.law);
                     let advance = (70 + view / 2).clamp(20, 100);

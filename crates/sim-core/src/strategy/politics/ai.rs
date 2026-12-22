@@ -19,8 +19,10 @@ impl World {
         self.ai_answer_movements(content, id);
         self.ai_coalition(content, id);
         self.ai_laws(content, id);
+        self.party_programme(content, id);
         self.ai_bill(content, id);
         self.ai_groups(content, id);
+        self.party_ai(content, id);
     }
     fn ai_survive(&mut self, content: &Content, id: &CountryId) {
         let elected = self.polity(id).regime.competitive();

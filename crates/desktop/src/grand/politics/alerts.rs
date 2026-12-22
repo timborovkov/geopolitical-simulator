@@ -106,6 +106,9 @@ pub fn alerts(_content: &Content, world: &World) -> Vec<Alert> {
             ),
         );
     }
+    for (icon, color, title, text) in elections::notices(world, p) {
+        add(icon, color, title, text);
+    }
     if p.legitimacy < 35 {
         add(
             "scales",

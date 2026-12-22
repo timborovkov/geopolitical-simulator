@@ -106,10 +106,10 @@ pub fn show(ui: &mut Ui, content: &Content, world: &World) -> Option<Action> {
             }
             let parties = &content.country(&world.player).expect("country").parties;
             let name = |id: &PartyId| {
-                parties
-                    .iter()
-                    .find(|p| &p.id == id)
-                    .map_or_else(|| id.to_string(), |p| p.name.clone())
+                parties.iter().find(|p| &p.id == id).map_or_else(
+                    || world.party_name(content, &world.player, id),
+                    |p| p.name.clone(),
+                )
             };
             for poll in state.polls.iter().rev() {
                 ui.lead(format!(

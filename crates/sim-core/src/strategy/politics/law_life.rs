@@ -280,7 +280,7 @@ impl World {
                 self.polity_mut(id).bill.as_mut().expect("bill").phase = last as u8;
             }
         }
-        self.settle_challenge(content, id);
+        self.settle_law_challenge(content, id);
         self.review_side_bill(content, id);
     }
     /// Put the law of a field in force and start its long way into daily life.
@@ -461,7 +461,7 @@ impl World {
     pub fn challenge_odds(&self, id: &CountryId) -> i32 {
         total(&self.challenge_reasons(id)).clamp(5, 95)
     }
-    fn settle_challenge(&mut self, content: &Content, id: &CountryId) {
+    fn settle_law_challenge(&mut self, content: &Content, id: &CountryId) {
         let Some(c) = self.polity(id).challenge.clone() else {
             return;
         };
