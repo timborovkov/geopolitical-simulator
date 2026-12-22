@@ -14,6 +14,7 @@ pub enum AlertTarget {
     Treasury,
     Policies,
     Diplomacy(CountryId),
+    Council,
     Minor(String),
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -281,6 +282,7 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
             AlertTarget::Policies,
         );
     }
+    found.extend(council::alerts(content, world));
     let urgency = |a: &Alert| match a.color {
         BAD => 0,
         WARN => 1,
