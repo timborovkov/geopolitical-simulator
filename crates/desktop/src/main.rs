@@ -90,7 +90,7 @@ enum Tab {
     Inspector,
 }
 struct GameApp {
-    content: Content,
+    content: sim_core::SharedContent,
     world: Option<World>,
     selected: CountryId,
     tab: Tab,
@@ -160,7 +160,7 @@ impl GameApp {
         ctx.set_zoom_factor(preferences.active.ui_scale);
         let save_path = new_game::default_save_path(&content);
         Self {
-            content,
+            content: content.into(),
             world: None,
             selected,
             tab: Tab::Overview,
@@ -388,7 +388,7 @@ impl GameApp {
         self.speed = 0;
         let path = PathBuf::from(&self.save_path);
         let loaded = if self.bundled_catalog {
-            persistence::load_bundled(&path)
+            persistence::load_bundled(&path).map(|(pack, world)| (pack.into(), world))
         } else {
             persistence::load(&path, &self.content).map(|world| (self.content.clone(), world))
         };
@@ -497,7 +497,7 @@ impl GameApp {
         self.target_date = date(sim_core::CampaignDay::new(
             (world.day.units() + 30).min(MAX_DAY),
         ));
-        self.content = setup.content.clone();
+        self.content = setup.content.clone().into();
         self.world = Some(world);
         self.navigation = navigation::History::default();
         self.shell.forget_campaign();
@@ -790,6 +790,7 @@ impl GameApp {
                 let path = PathBuf::from(&self.save_path);
                 let restored = if self.bundled_catalog {
                     persistence::restore_bundled(&path, &candidate)
+                        .map(|(pack, world)| (pack.into(), world))
                 } else {
                     persistence::restore(&path, &candidate, &self.content)
                         .map(|world| (self.content.clone(), world))
@@ -851,7 +852,9 @@ impl GameApp {
 }
 impl eframe::App for GameApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
-        self.render(ctx);
+        // Drawing may replace the campaign, so keep this frame's pack alive.
+        let content = self.content.clone();
+        content.pinned(|| self.render(ctx));
     }
 }
 fn persistent_menu(ui: &mut egui::Ui, label: &str, content: impl FnOnce(&mut egui::Ui)) {

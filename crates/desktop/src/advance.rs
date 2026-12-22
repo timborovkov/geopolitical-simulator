@@ -1,5 +1,5 @@
 //! Client scheduling only; simulation steps remain ordered and wall-clock free.
-use sim_core::{Content, DaySpan, MAX_DAY, World};
+use sim_core::{DaySpan, MAX_DAY, SharedContent, World};
 use std::sync::{
     Arc,
     atomic::{AtomicBool, AtomicU32, Ordering},
@@ -21,18 +21,19 @@ pub struct AdvanceJob {
 impl AdvanceJob {
     pub fn start(
         mut world: World,
-        content: Content,
+        content: impl Into<SharedContent>,
         elapsed: DaySpan,
         important: bool,
     ) -> Result<Self, String> {
+        let content = content.into();
         let days = elapsed.units();
         if world.day.units() > MAX_DAY || days > MAX_DAY.saturating_sub(world.day.units()) {
             return Err("Requested date exceeds the 100-year campaign limit".into());
         }
-        if world.content_hash != content.hash() {
+        if world.content_hash != content.pinned(|| content.hash()) {
             return Err("Campaign content mismatch".into());
         }
-        world.validate(&content)?;
+        content.pinned(|| world.validate(&content))?;
         let start_day = world.day.units();
         let (sender, receiver) = mpsc::channel();
         let stop = Arc::new(AtomicBool::new(false));
@@ -42,25 +43,27 @@ impl AdvanceJob {
         std::thread::spawn(move || {
             let mut error = None;
             let mut stopped_for_event = false;
-            for _ in 0..days {
-                if cancel.load(Ordering::Relaxed) {
-                    break;
+            content.pinned(|| {
+                for _ in 0..days {
+                    if cancel.load(Ordering::Relaxed) {
+                        break;
+                    }
+                    if let Err(reason) = world.advance(&content, sim_core::DaySpan::new(1)) {
+                        error = Some(reason);
+                        break;
+                    }
+                    progress.store(world.day.units() - start_day, Ordering::Relaxed);
+                    if important
+                        && world
+                            .events
+                            .iter()
+                            .any(|e| e.day == world.day && e.country == world.player && e.important)
+                    {
+                        stopped_for_event = true;
+                        break;
+                    }
                 }
-                if let Err(reason) = world.advance(&content, sim_core::DaySpan::new(1)) {
-                    error = Some(reason);
-                    break;
-                }
-                progress.store(world.day.units() - start_day, Ordering::Relaxed);
-                if important
-                    && world
-                        .events
-                        .iter()
-                        .any(|e| e.day == world.day && e.country == world.player && e.important)
-                {
-                    stopped_for_event = true;
-                    break;
-                }
-            }
+            });
             let _ = sender.send(Outcome {
                 world,
                 error,
@@ -100,7 +103,7 @@ impl Drop for AdvanceJob {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sim_core::{Action, CountryId};
+    use sim_core::{Action, Content, CountryId};
     #[test]
     fn important_boundaries_stop_a_long_advance_and_replay_exactly() {
         let c = Content::bundled().unwrap();

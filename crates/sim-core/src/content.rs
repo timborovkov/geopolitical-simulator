@@ -169,6 +169,10 @@ pub struct HistoricalFact {
     pub quality: String,
     pub transformation: String,
 }
+thread_local! {
+    /// Address and hash of each pack borrowed by a running [`Content::pinned`].
+    static PINNED: std::cell::RefCell<Vec<(usize, u64)>> = const { std::cell::RefCell::new(Vec::new()) };
+}
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Content {
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -252,6 +256,34 @@ pub struct Content {
     pub income_taxes: Option<crate::IncomeTaxDefinition>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub strategy: Option<crate::StrategyDefinition>,
+}
+/// A pack that can no longer be edited, so its hash is computed only once.
+/// Cloning shares the pack.
+#[derive(Clone, Debug)]
+pub struct SharedContent {
+    pack: std::sync::Arc<Content>,
+    hash: u64,
+}
+impl SharedContent {
+    /// Run work with the hash already known; see [`Content::pinned`].
+    pub fn pinned<R>(&self, work: impl FnOnce() -> R) -> R {
+        self.pack.pinned_as(self.hash, work)
+    }
+}
+impl From<Content> for SharedContent {
+    fn from(pack: Content) -> Self {
+        let hash = pack.computed_hash();
+        Self {
+            pack: std::sync::Arc::new(pack),
+            hash,
+        }
+    }
+}
+impl std::ops::Deref for SharedContent {
+    type Target = Content;
+    fn deref(&self) -> &Content {
+        &self.pack
+    }
 }
 impl Content {
     /// Preserved governing starter for existing callers and compatibility fixtures.
@@ -550,7 +582,35 @@ impl Content {
         self.policies.iter().find(|p| &p.id == id)
     }
     pub fn hash(&self) -> u64 {
+        let known = PINNED.with_borrow(|pins| {
+            pins.iter()
+                .rev()
+                .find(|(address, _)| *address == std::ptr::from_ref(self).addr())
+                .map(|(_, hash)| *hash)
+        });
+        known.unwrap_or_else(|| self.computed_hash())
+    }
+    fn computed_hash(&self) -> u64 {
         crate::stable_hash(&serde_json::to_vec(self).expect("content serialization"))
+    }
+    /// Run work that asks for this pack's hash many times, computing it once.
+    ///
+    /// The pack stays borrowed until `work` returns, so neither its fields nor
+    /// its address can change while the remembered value is in use. Nothing is
+    /// kept afterwards, and other threads are unaffected.
+    pub fn pinned<R>(&self, work: impl FnOnce() -> R) -> R {
+        self.pinned_as(self.hash(), work)
+    }
+    fn pinned_as<R>(&self, hash: u64, work: impl FnOnce() -> R) -> R {
+        struct Unpin;
+        impl Drop for Unpin {
+            fn drop(&mut self) {
+                PINNED.with_borrow_mut(|pins| pins.pop());
+            }
+        }
+        PINNED.with_borrow_mut(|pins| pins.push((std::ptr::from_ref(self).addr(), hash)));
+        let _unpin = Unpin;
+        work()
     }
     /// The bookmark is an absolute date, independently of the elapsed campaign age.
     /// ```compile_fail
@@ -938,5 +998,33 @@ impl Content {
             return Err("Missing required policy definitions".into());
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod pinned_hash {
+    use super::*;
+
+    #[test]
+    fn a_remembered_hash_never_outlives_the_borrow_or_covers_another_pack() {
+        let mut content = Content::bundled().unwrap();
+        let before = content.computed_hash();
+        content.pinned(|| {
+            let mut other = content.clone();
+            other.start.push('x');
+            assert_eq!(content.hash(), before);
+            assert_eq!(other.hash(), other.computed_hash());
+            assert_ne!(other.hash(), before);
+            other.pinned(|| assert_eq!(content.hash(), before));
+        });
+        let unwound = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            content.pinned(|| panic!("stop inside the pin"));
+        }));
+        assert!(unwound.is_err());
+        content.start.push('x');
+        assert_eq!(content.hash(), content.computed_hash());
+        assert_ne!(content.hash(), before);
+        let shared = SharedContent::from(content);
+        shared.pinned(|| assert_eq!(shared.hash(), shared.computed_hash()));
     }
 }

@@ -751,14 +751,11 @@ impl World {
         }
     }
     pub fn execute(&mut self, content: &Content, command: Command) -> Result<(), String> {
-        self.apply(content, command, CommandOrigin::Player)
+        content.pinned(|| self.apply(content, command, CommandOrigin::Player))
     }
     pub fn issue(&mut self, content: &Content, action: Action) -> Result<(), String> {
-        self.apply(
-            content,
-            self.command(self.player.clone(), action),
-            CommandOrigin::Player,
-        )
+        let command = self.command(self.player.clone(), action);
+        content.pinned(|| self.apply(content, command, CommandOrigin::Player))
     }
     pub(crate) fn event(&mut self, country: &CountryId, important: bool, text: impl Into<String>) {
         self.event_with_context(country, important, text, EventContext::General);
@@ -865,6 +862,9 @@ impl World {
     }
     /// Validate snapshot invariants before accepting a loaded campaign.
     pub fn validate(&self, content: &Content) -> Result<(), String> {
+        content.pinned(|| self.validate_pinned(content))
+    }
+    fn validate_pinned(&self, content: &Content) -> Result<(), String> {
         content.validate()?;
         if self.rules != content.rules || self.content_hash != content.hash() {
             return Err("Rules or content pack mismatch".into());

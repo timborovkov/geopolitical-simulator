@@ -518,6 +518,9 @@ impl World {
     /// }
     /// ```
     pub fn advance(&mut self, content: &Content, elapsed: DaySpan) -> Result<(), String> {
+        content.pinned(|| self.advance_pinned(content, elapsed))
+    }
+    fn advance_pinned(&mut self, content: &Content, elapsed: DaySpan) -> Result<(), String> {
         let days = elapsed.units();
         if self.rules < 22 {
             return self.advance_inner(content, elapsed);
