@@ -55,7 +55,7 @@ sets a decision aside.
 
 The chooser groups the modes, and the map desk in the lower right corner keeps common ones a click away.
 Click or drag on its small world map to travel.
-They cover politics (Political, Terrain, Spheres, Relations, Blocs, Crises, Infamy,
+They cover politics (Political, Terrain, Spheres, Relations, Blocs, Crises, Infamy, Embassies,
 Government type, Unrest),
 economy (Industry, Resources, Technology), war (War fronts, Supply) and the published statistics
 (Approval, Needs, Debt). A legend explains every mode that needs one. Land held by a foreign army is

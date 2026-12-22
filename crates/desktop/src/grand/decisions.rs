@@ -70,6 +70,7 @@ fn next_proposal<'a>(
 enum Letter<'a> {
     Peace(&'a Settlement),
     Offer(&'a StatecraftOffer),
+    Trouble(&'a Trouble),
 }
 fn next_letter<'a>(
     ctx: &egui::Context,
@@ -87,6 +88,13 @@ fn next_letter<'a>(
                 .filter(|o| !shelved(ctx, world, o.id))
                 .min_by_key(|o| (o.expires, o.id))
                 .map(Letter::Offer)
+        })
+        .or_else(|| {
+            let troubles = state.statecraft.embassies.troubles.iter();
+            troubles
+                .filter(|t| !shelved(ctx, world, t.id))
+                .map(Letter::Trouble)
+                .next()
         })
 }
 fn modal<R>(ctx: &egui::Context, id: &str, body: impl FnOnce(&mut Ui) -> R) -> R {
@@ -483,6 +491,13 @@ pub fn letter_popup(ctx: &egui::Context, content: &Content, world: &World) -> Op
             council::offer_title(content, &state.statecraft, o),
             Scene::Hall,
         ),
+        Letter::Trouble(t) => (
+            t.id,
+            t.other(&world.player),
+            t.expires,
+            embassies::trouble_title(content, world, t),
+            Scene::Hall,
+        ),
     };
     modal(ctx, "letter-popup", |ui| {
         let rect = banner(ui, scene, &title, "Diplomatic message");
@@ -497,6 +512,7 @@ pub fn letter_popup(ctx: &egui::Context, content: &Content, world: &World) -> Op
             let outcome = match &letter {
                 Letter::Peace(o) => theatre::settlement_terms(ui, content, world, o),
                 Letter::Offer(o) => council::offer_terms(ui, content, world, o),
+                Letter::Trouble(t) => embassies::trouble_terms(ui, content, world, t),
             };
             later(ui, world, expires, id);
             outcome

@@ -771,6 +771,7 @@ impl World {
                         "Makes a later declaration of war cheaper".into(),
                     ];
                 } else {
+                    self.embassy_bar(content, actor, target)?;
                     if state.has_pact(actor, target, Pact::Sanctions) {
                         return Err("Sanctions stand in the way; they must be lifted first.".into());
                     }
@@ -1360,6 +1361,7 @@ impl World {
             },
         );
         a.add("Opinion of you", state.opinion(actor, target));
+        self.embassy_reasons(actor, target, Some(pact), &mut a);
         a.add(
             "Your international standing",
             (state.nations[actor].prestige - 40) / 5,
@@ -1593,7 +1595,7 @@ impl World {
             push(&m.source, m.amount);
         }
         // Standing commitments keep the diplomatic service busy before any new idea.
-        push("Embassies", -ENVOY_UPKEEP * n.envoys.len() as i32);
+        push("Envoys", -ENVOY_UPKEEP * n.envoys.len() as i32);
         push("Sphere commitments", -self.sphere_weight(content, id) / 2);
         push(
             "Alliance obligations",
@@ -1638,9 +1640,8 @@ impl World {
     /// Yearly value in millions of a trade agreement for `id`.
     pub fn trade_value(&self, content: &Content, id: &CountryId, with: &CountryId) -> i64 {
         let product = i128::from(gdp(content, id)) * i128::from(gdp(content, with));
-        ((product.isqrt() * 15 / 10_000) as i64)
-            .min(bps(content, id, 80))
-            .max(1)
+        let base = ((product.isqrt() * 15 / 10_000) as i64).min(bps(content, id, 80));
+        (base * i64::from(100 + self.embassy_trade(id, with)) / 100).max(1)
     }
     /// What the national budget gains or loses on an average day. Much tax arrives in
     /// one monthly payment, so a single settled day says little. Receipts are averaged
@@ -1729,7 +1730,7 @@ impl World {
             "Force upkeep",
             -self.standing_force_upkeep(content, id) - self.extra_force_upkeep(content, id),
         );
-        push("Embassies", -bps(content, id, n.envoys.len() as i32));
+        push("Envoys", -bps(content, id, n.envoys.len() as i32));
         push(
             "Departments spend idle cash",
             -self.idle_cash_spending(content, id),
@@ -1788,7 +1789,8 @@ impl World {
             * i64::from(self.envoy_effect(id))
             * i64::from(115 - stability * 6 / 10)
             / i64::from(spread);
-        ((milli + 5_000) / 10_000).clamp(1, 15) as i32
+        let help = self.regional_help(id, code);
+        ((milli + 5_000) / 10_000).clamp(1, 15) as i32 + help
     }
     /// One month of competition in a regional state, shared by forecast and runtime.
     pub(super) fn stepped_minor(&self, content: &Content, code: &str) -> Option<Minor> {
@@ -1809,6 +1811,7 @@ impl World {
             let held = minor.sphere.as_ref() == Some(id);
             // A wide sphere cannot be minded from the capital alone.
             let hold = (80 - self.sphere_weight(content, id) * 2 / 3).clamp(35, 75);
+            let floor = floor + self.regional_hold(id, code);
             if *share > if held { hold.max(floor) } else { floor } {
                 *share -= 1;
             }
@@ -1845,7 +1848,7 @@ impl World {
                 return Some(month);
             }
             for (c, share) in &mut minor.influence {
-                if *share > natural.get(c).copied().unwrap_or(0)
+                if *share > natural.get(c).copied().unwrap_or(0) + self.regional_hold(c, code)
                     && !posted.iter().any(|(p, _)| *p == c)
                 {
                     *share -= 1;

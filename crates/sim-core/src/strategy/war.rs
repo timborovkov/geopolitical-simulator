@@ -227,6 +227,8 @@ impl World {
                 .envoys
                 .retain(|e| e.target != b.0);
         }
+        self.sever_ties(x, y);
+        let state = self.st_mut();
         if x == &player || y == &player {
             let other = if x == &player { y } else { x };
             state

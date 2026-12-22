@@ -11,6 +11,7 @@ mod blocs;
 mod council;
 mod council_votes;
 mod crises;
+mod embassies;
 mod flashpoints;
 mod intelligence;
 mod interests;
@@ -22,6 +23,7 @@ pub use alliances::*;
 pub use blocs::*;
 pub use council::*;
 pub use crises::*;
+pub use embassies::*;
 pub use flashpoints::*;
 pub use intelligence::*;
 pub use interests::*;
@@ -89,6 +91,7 @@ pub enum StatecraftOfferKind {
     JoinBloc {
         bloc: u64,
     },
+    Embassy(EmbassyOffer),
     Ally(AllyRequest),
 }
 /// Something on the player's desk.
@@ -121,6 +124,7 @@ pub struct StatecraftState {
     pub operations: Vec<SpyOperation>,
     /// Counter-intelligence effort, 0 through 3.
     pub counter_intelligence: BTreeMap<CountryId, i32>,
+    pub embassies: EmbassyState,
     /// What stands behind each alliance pact, sorted by pair.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub alliances: Vec<AllianceBond>,
@@ -218,6 +222,7 @@ pub enum StatecraftOrder {
         target: CountryId,
         operation: OperationKind,
     },
+    Embassy(EmbassyOrder),
     Alliance {
         target: CountryId,
         action: AllianceMove,
@@ -242,7 +247,8 @@ const OPENING_INFAMY: [(&str, i32); 6] = [
     ("CHN", 8),
 ];
 /// Lasting effects owned by this system; anything else is left alone.
-const OWN_SOURCES: [&str; 11] = [
+const OWN_SOURCES: [&str; 12] = [
+    UPKEEP_SOURCE,
     "Treaties in force",
     "Security bloc",
     "Economic bloc",
@@ -305,6 +311,7 @@ impl StatecraftState {
             state.counter_intelligence.insert(n.country.clone(), watch);
         }
         state.blocs = blocs::opening_blocs(content);
+        state.embassies = EmbassyState::opening(content);
         state.alliances = alliances::opening_bonds(content);
         state.flashpoints = flashpoints::opening_flashpoints();
         state
@@ -419,6 +426,7 @@ impl World {
             );
         }
         self.expire_treaties(content);
+        self.embassies_daily(content);
         self.refresh_statecraft(content);
     }
     /// Every thirtieth day, after the strategic cash settlement.
@@ -465,6 +473,7 @@ impl World {
         self.review_containment(content, ids);
         self.step_blocs(content);
         self.step_networks(content);
+        self.embassies_monthly(content);
         self.refresh_statecraft(content);
     }
     /// Rebuild every lasting effect of treaties, blocs, resolutions and agencies.
@@ -475,6 +484,7 @@ impl World {
             self.treaty_effects(content, &id, &mut wanted);
             self.bloc_effects(content, &id, &mut wanted);
             self.council_effects(&id, &mut wanted);
+            self.embassy_effects(&id, &mut wanted);
             self.alliance_effects(&id, &mut wanted);
             if let Some(c) = self.sc().containment(&id) {
                 wanted.push((
@@ -597,6 +607,9 @@ impl World {
                         self.bloc_join_legal(content, actor, *bloc)?;
                         q.lines = self.bloc_lines(content, *bloc);
                     }
+                    (StatecraftOfferKind::Embassy(e), true) => {
+                        self.embassy_offer_terms(content, &offer.from, *e, &mut q)?;
+                    }
                     (StatecraftOfferKind::Ally(request), true) => {
                         return self.ally_request_terms(content, &offer.from, request);
                     }
@@ -651,6 +664,7 @@ impl World {
             | O::CloseNetwork { .. }
             | O::SetCounterIntelligence { .. }
             | O::RunOperation { .. } => return self.intelligence_terms(content, actor, order),
+            O::Embassy(order) => return self.embassy_terms(content, actor, order),
             O::Alliance { target, action } => {
                 return self.alliance_terms(content, actor, target, action);
             }
@@ -720,6 +734,9 @@ impl World {
                         StatecraftOfferKind::JoinBloc { bloc } => {
                             self.enter_bloc(content, id, bloc);
                         }
+                        StatecraftOfferKind::Embassy(e) => {
+                            self.accept_embassy_offer(content, &offer.from, e, quote);
+                        }
                         StatecraftOfferKind::Ally(_) => {}
                     }
                 }
@@ -788,6 +805,7 @@ impl World {
             | O::CloseNetwork { .. }
             | O::SetCounterIntelligence { .. }
             | O::RunOperation { .. } => self.apply_intelligence(content, id, order, quote),
+            O::Embassy(order) => self.apply_embassy(content, id, order, quote),
             O::Alliance { target, action } => {
                 self.apply_alliance(content, id, target, action, quote);
             }
@@ -926,6 +944,7 @@ impl World {
         {
             return fail("intelligence");
         }
+        self.embassy_validate(content)?;
         if !self.alliances_valid() {
             return fail("alliances");
         }

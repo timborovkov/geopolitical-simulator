@@ -128,6 +128,7 @@ impl World {
                 -(dread(self.infamy(a)) + dread(self.infamy(b))).min(14),
             );
         }
+        add("Embassies and ambassadors", self.embassy_warmth(a, b));
         if s.is_rival(a, b) || s.is_rival(b, a) {
             add("Declared rivalry", -12);
         }
@@ -177,7 +178,7 @@ impl World {
         if rest != 0 {
             parts.push((
                 if rest > 0 {
-                    "Embassies and recent goodwill"
+                    "Envoys and recent goodwill"
                 } else {
                     "Still cooling towards the rest"
                 }

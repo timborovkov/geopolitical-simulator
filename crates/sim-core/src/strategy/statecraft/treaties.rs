@@ -395,6 +395,7 @@ impl World {
         if state.at_war(from, to) {
             return Err(format!("You are at war with {them}."));
         }
+        self.embassy_bar(content, from, to)?;
         if state.has_pact(from, to, Pact::Sanctions) {
             return Err("Sanctions stand in the way; they must be lifted first.".into());
         }
@@ -674,6 +675,7 @@ impl World {
         a.add("Opinion of you", state.opinion(from, to) / 5);
         a.add("Trust in your word", self.trust(to, from) / 5);
         a.add("Your infamy", -(self.infamy(from) - 10).max(0) / 3);
+        self.embassy_reasons(from, to, None, &mut a);
         if self.sc().is_rival(from, to) || self.sc().is_rival(to, from) {
             a.add("Declared rivalry", -20);
         }

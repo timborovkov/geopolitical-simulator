@@ -498,6 +498,7 @@ fn view(
         };
         outcome = pressed.or(outcome.take());
     });
+    outcome = embassies::regional(ui, content, world, &profile.code).or(outcome);
     if order_response(ui, "Show on map", "map", &Ok(Quote::default()), Tone::Plain).clicked() {
         outcome = Some(Outcome::FocusMap(profile.code.clone()));
     }
