@@ -335,6 +335,10 @@ impl Setup {
             bundled_catalog,
         })
     }
+    /// Start the pack already on screen, exactly as the menu describes it.
+    pub fn pinned(current: &Content, player: &CountryId, seed: u64) -> Result<Self, String> {
+        Self::new(current, player, seed, false)
+    }
     pub fn prepare(&self) -> Result<World, String> {
         if self.save_path.trim().is_empty() {
             return Err("Choose a save path for the new campaign.".into());

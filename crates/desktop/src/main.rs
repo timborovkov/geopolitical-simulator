@@ -32,6 +32,7 @@ mod legislation;
 mod map;
 mod map_gpu;
 mod markets;
+mod menu;
 mod navigation;
 mod new_game;
 mod party_preferences;
@@ -42,8 +43,10 @@ mod reference_atlas;
 mod reserves;
 mod screens;
 mod settings;
+mod shell;
 mod social_memberships;
 mod sovereignty;
+mod strategy_ui;
 mod subnational;
 mod technologies;
 #[allow(dead_code)]
@@ -70,6 +73,12 @@ enum Tab {
     Settings,
     Politics,
     Diplomacy,
+    /// Power ranking, ambition and achievements.
+    Standing,
+    Agendas,
+    /// Envoys and regional states.
+    Influence,
+    Military,
     Chronicle,
     Guide,
     Inspector,
@@ -119,6 +128,7 @@ struct GameApp {
     new_setup: Option<new_game::Setup>,
     briefing: briefing::Briefing,
     walkthrough: walkthrough::Panel,
+    shell: shell::Shell,
 }
 impl GameApp {
     fn new(
@@ -190,6 +200,7 @@ impl GameApp {
             new_setup: None,
             briefing: briefing::Briefing::default(),
             walkthrough: walkthrough::Panel::default(),
+            shell: shell::Shell::default(),
         }
     }
     fn advance(&mut self, elapsed: DaySpan) {
@@ -501,6 +512,24 @@ impl GameApp {
         self.diplomacy_panel = diplomacy::Panel::default();
         self.cash_management = cash_management::Panel::default();
         self.event_browser = chronicle::Panel::default();
+        self.shell.ranking_key = None;
+        if self.content.strategy.is_some()
+            && (self.shell.ambition, self.shell.difficulty)
+                != (
+                    sim_core::Ambition::Prosperity,
+                    sim_core::Difficulty::Standard,
+                )
+        {
+            let action = Action::Strategy {
+                action: sim_core::StrategyAction::Configure {
+                    difficulty: self.shell.difficulty,
+                    ambition: self.shell.ambition,
+                },
+            };
+            if let Some(world) = &mut self.world {
+                world.issue_with_receipt(&self.content, action)?;
+            }
+        }
         self.status = archive.map_or_else(
             || "New campaign started, paused.".into(),
             |path| {
@@ -575,204 +604,8 @@ impl GameApp {
         } else if self.speed == 0 {
             "Paused".into()
         } else {
-            format!("Running · {} days per step", self.speed)
+            format!("Speed {}", self.speed)
         }
-    }
-    fn top(&mut self, ctx: &egui::Context) {
-        egui::TopBottomPanel::top("command_bar").show(ctx, |ui| {
-            ui.spacing_mut().button_padding = Vec2::new(7.0, 3.0);
-            ui.horizontal_wrapped(|ui| {
-                let governing = self.world.as_ref().map_or(&self.selected, |w| &w.player);
-                ui.strong(
-                    self.content
-                        .country(governing)
-                        .map_or(governing.0.as_str(), |c| c.name.as_str()),
-                );
-                if let Some(w) = &self.world {
-                    ui.label(format!(
-                        "Treasury {}m",
-                        w.player_country().accounts.treasury.0
-                    ))
-                    .on_hover_text("Current government treasury · million game reporting credits");
-                    if let Ok(report) = w.public_report(&self.content, &w.player)
-                        && let Some(release) = report.latest
-                    {
-                        ui.label(format!(
-                            "Approval {}%   Needs {}%",
-                            release.approval, release.needs
-                        ))
-                        .on_hover_text(format!("Public release {}", date(release.day)));
-                    }
-                    ui.separator();
-                    ui.strong(date(w.day));
-                    ui.label(self.playback_label());
-                    if ui
-                        .button(if self.speed == 0 && self.pending.is_none() {
-                            "Play"
-                        } else {
-                            "Pause"
-                        })
-                        .clicked()
-                    {
-                        if self.speed > 0 || self.pending.is_some() {
-                            self.pause();
-                        } else {
-                            self.speed = 1;
-                            self.last_tick = Instant::now();
-                        }
-                    }
-                    for days in [1, 7, 30] {
-                        if ui
-                            .selectable_label(self.speed == days, format!("{days}d"))
-                            .on_hover_text("Days per automatic step")
-                            .clicked()
-                        {
-                            self.speed = days;
-                        }
-                    }
-                    persistent_menu(ui, "Advance", |ui| {
-                        for (days, label) in [(1, "+1 day"), (30, "+30 days")] {
-                            if ui
-                                .add_enabled(self.pending.is_none(), egui::Button::new(label))
-                                .clicked()
-                            {
-                                self.speed = 0;
-                                self.advance(DaySpan::new(days));
-                                ui.close();
-                            }
-                        }
-                        if ui
-                            .add_enabled(self.pending.is_none(), egui::Button::new("Next event"))
-                            .clicked()
-                        {
-                            self.next_event();
-                            ui.close();
-                        }
-                        ui.text_edit_singleline(&mut self.target_date);
-                        if ui
-                            .add_enabled(
-                                self.pending.is_none(),
-                                egui::Button::new("Advance to date"),
-                            )
-                            .clicked()
-                        {
-                            match parse_date(&self.target_date) {
-                                Ok(day) => {
-                                    let current = self.world.as_ref().unwrap().day;
-                                    if day < current {
-                                        self.status = "Choose a future date.".into();
-                                    } else {
-                                        self.speed = 0;
-                                        self.advance(DaySpan::new(day.units() - current.units()));
-                                    }
-                                }
-                                Err(e) => self.status = e,
-                            }
-                        }
-                    });
-                } else {
-                    ui.label(format!("{} · New campaign", self.content.start));
-                }
-                if self.developer_mode {
-                    ui.colored_label(Color32::LIGHT_YELLOW, "Developer mode");
-                }
-                if self
-                    .world
-                    .as_ref()
-                    .is_some_and(World::is_developer_modified)
-                {
-                    ui.colored_label(Color32::LIGHT_YELLOW, "DEVELOPER-MODIFIED");
-                }
-                persistent_menu(ui, "Campaign", |ui| {
-                    if ui.button("New campaign").clicked() {
-                        self.open_new_campaign();
-                        ui.close();
-                    }
-                    self.campaign_file_controls(ui);
-                    if ui.button("Settings [F1]").clicked() {
-                        self.pause();
-                        self.tab = Tab::Settings;
-                        ui.close();
-                    }
-                    if self.developer_mode && ui.button("Developer inspector").clicked() {
-                        self.pause();
-                        self.tab = Tab::Inspector;
-                        ui.close();
-                    }
-                });
-            });
-            ui.horizontal_wrapped(|ui| {
-                for (tab, label) in [
-                    (Tab::Overview, "World"),
-                    (Tab::Country, "Country"),
-                    (Tab::Policies, "Policies"),
-                    (Tab::Society, "Society"),
-                    (Tab::Treasury, "Treasury"),
-                    (Tab::Analysis, "Analysis"),
-                    (Tab::Politics, "Government"),
-                    (Tab::Diplomacy, "Diplomacy"),
-                    (Tab::Chronicle, "Chronicle"),
-                    (Tab::Guide, "Guide"),
-                ] {
-                    ui.selectable_value(&mut self.tab, tab, label);
-                }
-                persistent_menu(ui, "Find country", |ui| {
-                    ui.text_edit_singleline(&mut self.search);
-                    ui.checkbox(&mut self.sort_gdp, "Sort by opening GDP");
-                    let mut countries: Vec<_> = self.content.countries.iter().collect();
-                    if self.sort_gdp {
-                        countries.sort_by_key(|c| std::cmp::Reverse(c.gdp.units()));
-                    }
-                    egui::ScrollArea::vertical()
-                        .max_height(250.0)
-                        .show(ui, |ui| {
-                            for c in countries {
-                                if format!("{} {}", c.id.0, c.name)
-                                    .to_lowercase()
-                                    .contains(&self.search.to_lowercase())
-                                    && ui
-                                        .selectable_label(c.id == self.selected, &c.name)
-                                        .clicked()
-                                {
-                                    self.selected = c.id.clone();
-                                    self.map.select_country(&self.selected);
-                                    self.map.camera = map::Camera {
-                                        longitude: c.longitude as f32,
-                                        latitude: c.latitude as f32,
-                                        zoom: 6.0,
-                                    };
-                                    ui.close();
-                                }
-                            }
-                        });
-                });
-                if ui
-                    .add_enabled(
-                        self.navigation.can_back()
-                            && self.new_setup.is_none()
-                            && self.recovery.is_empty(),
-                        egui::Button::new("Back"),
-                    )
-                    .clicked()
-                {
-                    self.navigate_history(false);
-                }
-                if ui
-                    .add_enabled(
-                        self.navigation.can_forward()
-                            && self.new_setup.is_none()
-                            && self.recovery.is_empty(),
-                        egui::Button::new("Forward"),
-                    )
-                    .clicked()
-                {
-                    self.navigate_history(true);
-                }
-            });
-        });
-        egui::TopBottomPanel::bottom("status").show(ctx, |ui| {
-            ui.small(&self.status);
-        });
     }
     fn campaign_file_controls(&mut self, ui: &mut egui::Ui) {
         if let Some(world) = &self.world {
@@ -866,9 +699,21 @@ impl GameApp {
             if self.speed > 0 || self.pending.is_some() {
                 self.pause();
             } else {
-                self.speed = 1;
+                self.resume_clock();
             }
-            self.last_tick = Instant::now();
+        }
+        if !keyboard_owned && self.world.is_some() && !egui::Popup::is_any_open(ctx) {
+            for (key, speed) in [
+                (egui::Key::Num1, 1),
+                (egui::Key::Num2, 2),
+                (egui::Key::Num3, 3),
+                (egui::Key::Num4, 4),
+                (egui::Key::Num5, 5),
+            ] {
+                if ctx.input_mut(|input| input.consume_key(egui::Modifiers::NONE, key)) {
+                    self.set_speed(speed);
+                }
+            }
         }
         if settings::shortcut(ctx, self.preferences.active.save, keyboard_owned) {
             self.save();
@@ -903,14 +748,9 @@ impl GameApp {
             self.pause();
             self.status = "Paused because the game window lost focus.".into();
         }
-        if self.speed > 0
-            && self.pending.is_none()
-            && self.last_tick.elapsed() >= Duration::from_millis(350)
-        {
-            self.advance(DaySpan::new(self.speed));
-            self.last_tick = Instant::now();
-        }
-        self.top(ctx);
+        self.tick();
+        self.refresh_ranking();
+        self.resource_bar_if_active(ctx);
         let mut opened_chronicle = false;
         if self.pending.is_none()
             && self.speed == 0
@@ -921,7 +761,6 @@ impl GameApp {
             self.tab = Tab::Chronicle;
             opened_chronicle = true;
         }
-        // Navigation is a compact strip; the World viewport has no permanent sidebar.
         if !self.recovery.is_empty() {
             let mut chosen = None;
             let mut close = false;
@@ -969,50 +808,17 @@ impl GameApp {
                 self.recovery.clear();
             }
         }
-        egui::CentralPanel::default().show(ctx, |ui| {
-            if self.tab == Tab::Overview && self.world.is_some() {
-                if self
-                    .map
-                    .world_screen(ui, &self.content, self.world.as_ref(), &mut self.selected)
-                {
-                    self.tab = Tab::Country;
-                }
-                return;
-            }
-            let mut scroll = egui::ScrollArea::vertical().id_salt((
-                "main_scroll",
-                self.tab,
-                self.selected.0.as_str(),
-            ));
-            if opened_chronicle {
-                scroll = scroll.vertical_scroll_offset(0.0);
-            }
-            scroll.show(ui, |ui| match self.tab {
-                Tab::Overview | Tab::Country => self.overview(ui),
-                Tab::Policies => self.policies(ui),
-                Tab::Treasury => self.treasury(ui),
-                Tab::Society => self.society(ui),
-                Tab::Analysis => {
-                    self.analysis
-                        .show(ui, &self.content, self.world.as_ref(), &mut self.selected)
-                }
-                Tab::Politics => self.politics(ui),
-                Tab::Diplomacy => {
-                    if let Some(action) = self.diplomacy_panel.show(
-                        ui,
-                        &self.content,
-                        self.world.as_ref(),
-                        &self.selected,
-                    ) {
-                        self.issue(action);
-                    }
-                }
-                Tab::Chronicle => self.chronicle(ui),
-                Tab::Guide => self.guide(ui),
-                Tab::Settings => self.preferences.show(ui),
-                Tab::Inspector => self.developer_inspector(ui),
-            });
-        });
+        self.world_map(ctx);
+        if self.world.is_some() {
+            self.rail(ctx);
+            self.map_strip(ctx);
+        } else {
+            self.main_menu(ctx);
+        }
+        self.docked_panel(ctx, opened_chronicle);
+        self.strategy_windows(ctx);
+        self.toast(ctx);
+        self.save_browser(ctx);
         let setup_open = self.new_setup.is_some();
         self.new_campaign_dialog(ctx);
         if !setup_open {
@@ -1020,7 +826,7 @@ impl GameApp {
         }
         self.navigation.observe(self.inspection());
         if self.speed > 0 || self.pending.is_some() {
-            ctx.request_repaint_after(Duration::from_millis(50));
+            ctx.request_repaint_after(Duration::from_millis(16));
         }
     }
 }
@@ -1081,7 +887,7 @@ fn main() -> eframe::Result {
             .map_err(|e| e.to_string())
             .and_then(|s| Content::from_json(&s))
     } else {
-        Content::recommended_bundled()
+        Content::grand_strategy_bundled()
     };
     let content = content.unwrap_or_else(|error| {
         eprintln!("Cannot start: {error}");
