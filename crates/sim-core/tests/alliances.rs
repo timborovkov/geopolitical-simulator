@@ -272,6 +272,14 @@ fn called(world: &mut World, attacker: &str, defender: &str, caller: &str) -> u6
         kind: ProposalKind::CallToArms { war },
         expires: CampaignDay::new(day.units() + 5),
     });
+    // A declared war breaks relations; this one is put in place by hand.
+    let link = s.statecraft.embassies.links.iter_mut().find(|l| {
+        (l.a.0 == attacker && l.b.0 == defender) || (l.a.0 == defender && l.b.0 == attacker)
+    });
+    let link = link.unwrap();
+    link.level = Ties::Severed;
+    link.a_post = Default::default();
+    link.b_post = Default::default();
     war
 }
 #[test]
