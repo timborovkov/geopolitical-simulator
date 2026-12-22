@@ -184,6 +184,9 @@ pub struct ConcludedWar {
     pub started: CampaignDay,
     pub ended: CampaignDay,
     pub outcome: String,
+    /// Absent after a negotiated or imposed white peace.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub winner: Option<CountryId>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Intervention {

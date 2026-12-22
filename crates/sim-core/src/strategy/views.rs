@@ -28,6 +28,11 @@ impl Acceptance {
     pub fn accepted(&self) -> bool {
         self.score() >= 0
     }
+    pub(super) fn add(&mut self, label: impl Into<String>, value: i32) {
+        if value != 0 {
+            self.reasons.push((label.into(), value));
+        }
+    }
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PowerScore {
@@ -73,62 +78,1611 @@ pub struct AchievementDefinition {
     pub text: &'static str,
     pub icon: &'static str,
 }
-pub fn achievement_catalogue() -> &'static [AchievementDefinition] {
-    &[]
+const fn trophy(
+    id: &'static str,
+    name: &'static str,
+    text: &'static str,
+    icon: &'static str,
+) -> AchievementDefinition {
+    AchievementDefinition {
+        id,
+        name,
+        text,
+        icon,
+    }
 }
-pub fn effect_text(_content: &Content, _country: &CountryId, effect: &Effect) -> String {
-    format!("{:?} {:+}", effect.kind, effect.amount)
+static ACHIEVEMENTS: [AchievementDefinition; 20] = [
+    trophy(
+        "frequent_flyer",
+        "Frequent Flyer",
+        "Post an envoy to every open embassy slot.",
+        "airplane",
+    ),
+    trophy(
+        "good_neighbour",
+        "Good Neighbour, Lovely Fence",
+        "Bring a new regional state into your sphere.",
+        "flag",
+    ),
+    trophy(
+        "sun_never_sets",
+        "The Sun Takes Unpaid Overtime",
+        "Lead spheres worth 40 weight.",
+        "globe",
+    ),
+    trophy(
+        "duty_free",
+        "Duty Free",
+        "Hold eight trade agreements at once.",
+        "package",
+    ),
+    trophy(
+        "group_photo",
+        "Group Photo",
+        "Hold five alliances at once. Everyone squeeze in.",
+        "handshake",
+    ),
+    trophy("to_do_list", "To-Do List", "Complete five agendas.", "book"),
+    trophy(
+        "inbox_zero",
+        "Inbox Zero",
+        "Complete twenty agendas.",
+        "graduation",
+    ),
+    trophy(
+        "main_character",
+        "Main Character Energy",
+        "Complete your entire national programme.",
+        "crown",
+    ),
+    trophy(
+        "terms_and_conditions",
+        "Terms and Conditions",
+        "Impose your terms at the end of a war.",
+        "scales",
+    ),
+    trophy(
+        "home_before_christmas",
+        "Home Before Christmas",
+        "Win a war in under 200 days. It can be done.",
+        "target",
+    ),
+    trophy(
+        "not_today",
+        "Not Today",
+        "Win a war somebody else started.",
+        "shield",
+    ),
+    trophy(
+        "some_assembly",
+        "Some Assembly Required",
+        "Hold a client state.",
+        "factory",
+    ),
+    trophy(
+        "boring",
+        "Boring in the Best Way",
+        "Five years in office without a single war.",
+        "heart",
+    ),
+    trophy(
+        "suspiciously_popular",
+        "Suspiciously Popular",
+        "Reach 85% approval.",
+        "users",
+    ),
+    trophy(
+        "household_name",
+        "Household Name",
+        "Reach 95 prestige.",
+        "music",
+    ),
+    trophy(
+        "dragons_hoard",
+        "The Dragon Has a Budget Line",
+        "Hold free cash worth a fifth of opening GDP.",
+        "vault",
+    ),
+    trophy(
+        "nobodys_debtor",
+        "Nobody's Debtor",
+        "Bring debt below 5% of opening GDP with no arrears.",
+        "coins",
+    ),
+    trophy(
+        "punching_up",
+        "Punching Up",
+        "Climb three places above your opening power rank.",
+        "chart",
+    ),
+    trophy(
+        "two_minutes",
+        "Two Minutes to Midnight",
+        "Still be in office with world tension at 70.",
+        "warning",
+    ),
+    trophy(
+        "mission_accomplished",
+        "Mission Accomplished, For Real This Time",
+        "Fulfil your grand ambition.",
+        "trophy",
+    ),
+];
+pub fn achievement_catalogue() -> &'static [AchievementDefinition] {
+    &ACHIEVEMENTS
+}
+/// Compact campaign money, for example `$2.4B`; amounts are held in millions.
+pub fn money_text(amount: i64) -> String {
+    let sign = if amount < 0 { "−" } else { "" };
+    let v = amount.unsigned_abs();
+    let scaled = |unit: u64, suffix: &str| {
+        let tenths = v / (unit / 10);
+        if tenths >= 1000 || tenths % 10 == 0 {
+            format!("{sign}${}{suffix}", tenths / 10)
+        } else {
+            format!("{sign}${}.{}{suffix}", tenths / 10, tenths % 10)
+        }
+    };
+    if v >= 1_000_000 {
+        scaled(1_000_000, "T")
+    } else if v >= 1000 {
+        scaled(1000, "B")
+    } else {
+        format!("{sign}${v}M")
+    }
+}
+fn signed(v: i64) -> String {
+    if v < 0 {
+        format!("−{}", v.unsigned_abs())
+    } else {
+        format!("+{v}")
+    }
+}
+fn span_text(days: u32) -> String {
+    if days >= 365 && days.is_multiple_of(365) {
+        let years = days / 365;
+        format!("{years} year{}", if years == 1 { "" } else { "s" })
+    } else {
+        format!("{days} days")
+    }
+}
+pub(super) fn gdp(content: &Content, id: &CountryId) -> i64 {
+    content.country(id).map_or(1, |d| d.gdp.units().max(1))
+}
+pub(super) fn bps(content: &Content, id: &CountryId, amount: i32) -> i64 {
+    gdp(content, id) * i64::from(amount) / 10_000
+}
+/// Economic scale of a government: the integer root of opening GDP in millions.
+pub(super) fn scale(content: &Content, id: &CountryId) -> i64 {
+    gdp(content, id).isqrt()
+}
+pub(super) fn name(content: &Content, id: &CountryId) -> String {
+    content
+        .country(id)
+        .map_or_else(|| id.0.clone(), |d| d.name.clone())
+}
+pub(super) fn target_name(content: &Content, code: &str) -> String {
+    content
+        .strategy
+        .as_ref()
+        .and_then(|s| s.minor(code))
+        .map_or_else(
+            || name(content, &CountryId(code.into())),
+            |m| m.name.clone(),
+        )
+}
+pub fn effect_text(content: &Content, country: &CountryId, effect: &Effect) -> String {
+    use EffectKind as E;
+    let v = signed(i64::from(effect.amount));
+    let whom = effect.target.as_deref().map(|t| {
+        if t == "all" {
+            "every government".to_string()
+        } else if effect.kind == E::RegionInfluence {
+            content
+                .strategy
+                .as_ref()
+                .and_then(|s| s.regions.get(t).cloned())
+                .unwrap_or_else(|| t.into())
+        } else {
+            target_name(content, t)
+        }
+    });
+    let whom = whom.unwrap_or_default();
+    let money = |amount: i64| {
+        if amount < 0 {
+            money_text(amount)
+        } else {
+            format!("+{}", money_text(amount))
+        }
+    };
+    let mut text = match effect.kind {
+        E::Approval => format!("{v} approval"),
+        E::EliteSupport => format!("{v} elite support"),
+        E::LegislativeSupport => format!("{v} legislative support"),
+        E::Administration => format!("{v} administration"),
+        E::EnergyCapacity => format!("{v} energy capacity"),
+        E::FoodCapacity => format!("{v} food capacity"),
+        E::Cash => money(bps(content, country, effect.amount)),
+        E::Influence => format!("{v} influence"),
+        E::Prestige => format!("{v} prestige"),
+        E::Tension => format!("{v} world tension"),
+        E::Readiness => format!("{v} readiness"),
+        E::Army => format!("{v}% army strength"),
+        E::Navy => format!("{v}% naval strength"),
+        E::Air => format!("{v}% air strength"),
+        E::Opinion => format!("{v} opinion with {whom}"),
+        E::RegionInfluence => format!("{v} influence share across {whom}"),
+        E::InfluenceGain => {
+            let sign = if effect.amount < 0 { "−" } else { "+" };
+            let a = effect.amount.unsigned_abs();
+            format!("{sign}{}.{:02} influence a day", a / 100, a % 100)
+        }
+        E::Income => format!("{} a year", money(bps(content, country, effect.amount))),
+        E::PublicMood => format!("{v} lasting approval"),
+        E::Combat => format!("{v}% combat strength"),
+        E::Procurement => {
+            if effect.amount >= 0 {
+                format!("−{}% force costs", effect.amount)
+            } else {
+                format!("+{}% force costs", -effect.amount)
+            }
+        }
+        E::EnvoyEffect => format!("{v}% envoy effectiveness"),
+        E::EnvoySlots => format!(
+            "{v} envoy slot{}",
+            if effect.amount.abs() == 1 { "" } else { "s" }
+        ),
+        E::Covert => format!("{v}% covert security"),
+    };
+    if let Some(days) = effect.days {
+        text += &format!(" for {}", span_text(days));
+    }
+    text
+}
+
+fn affordable(state: &Nation, free_cash: i64, quote: Quote) -> Result<Quote, String> {
+    if quote.influence * 100 > state.influence {
+        return Err(format!(
+            "Needs {} influence; you have {}.",
+            quote.influence,
+            state.influence / 100
+        ));
+    }
+    if quote.cash.0 > free_cash.max(0) {
+        return Err(format!(
+            "Needs {} in free cash; you have {}.",
+            money_text(quote.cash.0),
+            money_text(free_cash.max(0))
+        ));
+    }
+    Ok(quote)
 }
 impl World {
+    pub(super) fn st(&self) -> &StrategyState {
+        self.strategy.as_ref().expect("grand-strategy state")
+    }
+    pub(super) fn st_mut(&mut self) -> &mut StrategyState {
+        self.strategy.as_mut().expect("grand-strategy state")
+    }
+    pub(super) fn nation(&self, id: &CountryId) -> &Nation {
+        &self.st().nations[id]
+    }
+    pub(super) fn nation_mut(&mut self, id: &CountryId) -> &mut Nation {
+        self.st_mut().nations.get_mut(id).expect("nation")
+    }
+    /// Indexed draw in 0..n; never depends on evaluation order.
+    pub(super) fn roll(&self, key: &str, n: i32) -> i32 {
+        let h = crate::stable_hash(format!("{}:{}:{key}", self.seed, self.day.units()).as_bytes());
+        let mixed = (h ^ (h >> 29)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        ((mixed >> 33) % u64::from(n.unsigned_abs().max(1))) as i32
+    }
+    pub(super) fn sphere_weight(&self, content: &Content, id: &CountryId) -> i32 {
+        content.strategy.as_ref().map_or(0, |rules| {
+            self.st()
+                .sphere_members(id)
+                .filter_map(|code| rules.minor(code))
+                .map(|m| m.weight)
+                .sum()
+        })
+    }
+    pub(super) fn force_unit_cost(&self, content: &Content, id: &CountryId, branch: Branch) -> i64 {
+        let base = match branch {
+            Branch::Army => 120,
+            Branch::Navy => 600,
+            Branch::Air => 400,
+        };
+        let discount = i64::from(
+            self.nation(id)
+                .modifier(EffectKind::Procurement)
+                .clamp(-50, 60),
+        );
+        (base * scale(content, id).clamp(150, 2000) * (100 - discount) / 100_000).max(1)
+    }
+    /// Yearly cost in millions of strength above what the ordinary budget carries.
+    fn extra_force_upkeep(&self, content: &Content, id: &CountryId) -> i64 {
+        let n = self.nation(id);
+        let excess = i64::from(n.total_force() - n.baseline_force);
+        if excess <= 0 {
+            return 0;
+        }
+        let total = i64::from(n.total_force().max(1));
+        let value: i64 = Branch::ALL
+            .iter()
+            .map(|b| i64::from(n.force(*b)) * self.force_unit_cost(content, id, *b))
+            .sum();
+        value * excess / total * 8 / 100
+    }
+    pub(super) fn intervention_cost(&self, content: &Content, id: &CountryId, weight: i32) -> i64 {
+        bps(content, id, 4 + 2 * weight).max(1)
+    }
+    /// Strength deployable without a shared land border.
+    pub(super) fn projection(n: &Nation) -> i32 {
+        (n.army * 10).min(n.navy * 12) / 10 + n.air * 6 / 10 + n.navy / 2
+    }
+    pub(super) fn intervention_chance(
+        &self,
+        content: &Content,
+        actor: &CountryId,
+        code: &str,
+    ) -> i32 {
+        let (Some(rules), Some(minor)) = (
+            content.strategy.as_ref().and_then(|s| s.minor(code)),
+            self.st().minors.get(code),
+        ) else {
+            return 0;
+        };
+        let n = self.nation(actor);
+        let reach = Self::projection(n) * n.readiness.max(20) / 100;
+        let share = minor.influence.get(actor).copied().unwrap_or(0);
+        let guarded = minor.sphere.as_ref().is_some_and(|s| s != actor);
+        (32 + reach / 2 + share / 4
+            - rules.weight * 5
+            - (minor.stability - 40) / 2
+            - if guarded { 15 } else { 0 })
+        .clamp(5, 90)
+    }
+    fn exposure_chance(&self, actor: &CountryId) -> i32 {
+        (50 - self.nation(actor).modifier(EffectKind::Covert)).clamp(5, 90)
+    }
+    /// Smaller donor or recipient economy bounds a single aid package.
+    pub(super) fn aid_amount(&self, content: &Content, from: &CountryId, to: &CountryId) -> i64 {
+        bps(content, from, 20).min(bps(content, to, 100)).max(1)
+    }
+    pub(super) fn aid_opinion(&self, content: &Content, from: &CountryId, to: &CountryId) -> i32 {
+        let amount = self.aid_amount(content, from, to);
+        8 + (amount * 800 / gdp(content, to)).clamp(0, 8) as i32
+    }
+
     /// Cost, conditions and consequences of an order for one government today.
     pub fn strategy_quote(
         &self,
-        _content: &Content,
-        _actor: &CountryId,
-        _action: &StrategyAction,
+        content: &Content,
+        actor: &CountryId,
+        action: &StrategyAction,
     ) -> Result<Quote, String> {
-        Err("Grand-strategy orders are not available".into())
+        let (Some(state), Some(rules)) = (&self.strategy, &content.strategy) else {
+            return Err("Grand-strategy orders are not available in this campaign".into());
+        };
+        let nation = state.nations.get(actor).ok_or("Unknown government")?;
+        let country = self.countries.get(actor).ok_or("Unknown government")?;
+        let cash = country.available_cash().0;
+        let quote = self.quote_order(content, state, rules, nation, actor, action)?;
+        affordable(nation, cash, quote)
+    }
+    fn quote_order(
+        &self,
+        content: &Content,
+        state: &StrategyState,
+        rules: &StrategyDefinition,
+        nation: &Nation,
+        actor: &CountryId,
+        action: &StrategyAction,
+    ) -> Result<Quote, String> {
+        let mut q = Quote::default();
+        let is_player = actor == &self.player;
+        let foreign = |target: &CountryId| -> Result<String, String> {
+            if target == actor {
+                return Err("Choose another government.".into());
+            }
+            if !state.nations.contains_key(target) {
+                return Err("Unknown government.".into());
+            }
+            Ok(name(content, target))
+        };
+        let cooldown = |target: &CountryId| -> Result<(), String> {
+            match state
+                .relation(actor, target)
+                .and_then(|r| r.cooldown_until)
+                .filter(|d| *d > self.day)
+            {
+                Some(day) => Err(format!(
+                    "{} will hear nothing new until {}.",
+                    name(content, target),
+                    date(day)
+                )),
+                None => Ok(()),
+            }
+        };
+        match action {
+            StrategyAction::Configure {
+                difficulty,
+                ambition,
+            } => {
+                if !is_player {
+                    return Err("Only the player chooses an ambition.".into());
+                }
+                if state.ambition_won.is_some() && *ambition != state.ambition {
+                    return Err("Your ambition is already fulfilled.".into());
+                }
+                q.lines.push(format!("Ambition: {}", ambition.label()));
+                q.lines.push(match difficulty {
+                    Difficulty::Relaxed => "Relaxed: 25% more influence, patient rivals".into(),
+                    Difficulty::Standard => "Standard: an even field".into(),
+                    Difficulty::Ruthless => "Ruthless: 20% less influence, sharper rivals".into(),
+                });
+                if *ambition != state.ambition && state.ambition_days > 0 {
+                    q.lines
+                        .push("Progress towards the previous ambition is lost".into());
+                }
+            }
+            StrategyAction::StartAgenda { agenda } => {
+                let d = rules.agenda(agenda).ok_or("Unknown agenda.")?;
+                match self.agenda_status(content, actor, agenda) {
+                    AgendaStatus::Completed => return Err("Already completed.".into()),
+                    AgendaStatus::Active(..) => return Err("Already under way.".into()),
+                    AgendaStatus::Locked(reason) => return Err(reason),
+                    AgendaStatus::Available => {}
+                }
+                if let Some(active) = &nation.agenda {
+                    let current = rules
+                        .agenda(&active.id)
+                        .map_or(active.id.as_str(), |a| a.name.as_str());
+                    return Err(format!(
+                        "One agenda at a time; {current} finishes {}.",
+                        date(active.ready)
+                    ));
+                }
+                q.days = Some(d.days);
+                q.lines = d
+                    .effects
+                    .iter()
+                    .map(|e| effect_text(content, actor, e))
+                    .collect();
+            }
+            StrategyAction::ResolveDecision { decision, option } => {
+                if !is_player {
+                    return Err("This decision belongs to another government.".into());
+                }
+                let pending = state
+                    .decisions
+                    .iter()
+                    .find(|d| d.id == *decision)
+                    .ok_or("That decision is no longer open.")?;
+                let chosen = rules
+                    .event(&pending.event)
+                    .and_then(|e| e.options.get(*option))
+                    .ok_or("Unknown option.")?;
+                for e in &chosen.effects {
+                    if e.kind == EffectKind::Cash && e.amount < 0 {
+                        q.cash.0 -= bps(content, actor, e.amount);
+                    }
+                    if e.kind == EffectKind::Influence && e.amount < 0 {
+                        q.influence -= e.amount;
+                    }
+                    if e.amount != 0 {
+                        q.lines.push(effect_text(content, actor, e));
+                    }
+                }
+            }
+            StrategyAction::AssignEnvoy { target } => {
+                let major = CountryId(target.clone());
+                if &major == actor {
+                    return Err("Choose another government.".into());
+                }
+                let is_major = state.nations.contains_key(&major);
+                if !is_major && !state.minors.contains_key(target) {
+                    return Err("Unknown destination.".into());
+                }
+                let place = target_name(content, target);
+                if nation.envoys.iter().any(|e| &e.target == target) {
+                    return Err(format!("An envoy is already posted to {place}."));
+                }
+                if is_major && state.at_war(actor, &major) {
+                    return Err(format!("You are at war with {place}."));
+                }
+                let slots = self.envoy_slots(content, actor);
+                if nation.envoys.len() as i32 >= slots {
+                    return Err(format!("All {slots} envoys are posted; recall one first."));
+                }
+                if is_major {
+                    q.lines.push(format!(
+                        "{} opinion with {place} each month",
+                        signed(i64::from(self.envoy_opinion(actor)))
+                    ));
+                } else {
+                    let own = state.minors[target]
+                        .influence
+                        .get(actor)
+                        .copied()
+                        .unwrap_or(0);
+                    q.lines.push(format!(
+                        "About {} share in {place} each month (now {own}%)",
+                        signed(i64::from(self.envoy_share(content, actor, target)))
+                    ));
+                    q.lines.push(format!(
+                        "A sphere needs {SPHERE_THRESHOLD}% and a 15-point lead"
+                    ));
+                }
+            }
+            StrategyAction::RecallEnvoy { target } => {
+                if !nation.envoys.iter().any(|e| &e.target == target) {
+                    return Err("No envoy is posted there.".into());
+                }
+                q.lines.push(format!(
+                    "The envoy to {} comes home and can be reassigned",
+                    target_name(content, target)
+                ));
+            }
+            StrategyAction::ProposePact { target, pact } => {
+                let them = foreign(target)?;
+                if state.has_pact(actor, target, *pact) {
+                    return Err(format!("{} with {them} is already in force.", pact.label()));
+                }
+                if state.at_war(actor, target) {
+                    return Err(format!("You are at war with {them}."));
+                }
+                if *pact == Pact::Sanctions {
+                    if state.has_pact(actor, target, Pact::Alliance) {
+                        return Err(format!("{them} is your ally."));
+                    }
+                    q.influence = 25;
+                    q.lines = vec![
+                        format!("−20 opinion with {them}"),
+                        format!("{them} loses income and an existing trade agreement"),
+                        "Makes a later declaration of war cheaper".into(),
+                    ];
+                } else {
+                    if state.has_pact(actor, target, Pact::Sanctions) {
+                        return Err("Sanctions stand in the way; they must be lifted first.".into());
+                    }
+                    if *pact == Pact::Nonaggression && state.has_pact(actor, target, Pact::Alliance)
+                    {
+                        return Err(format!("{them} is already your ally."));
+                    }
+                    if *pact == Pact::Alliance
+                        && (nation.overlord.is_some() || state.nations[target].overlord.is_some())
+                    {
+                        return Err("Client states cannot sign alliances.".into());
+                    }
+                    if state
+                        .proposals
+                        .iter()
+                        .any(|p| &p.from == actor && p.kind == ProposalKind::Pact(*pact))
+                        && target == &self.player
+                    {
+                        return Err("That offer is already on the table.".into());
+                    }
+                    cooldown(target)?;
+                    q.influence = match pact {
+                        Pact::Trade => 20,
+                        Pact::Nonaggression => 15,
+                        _ => 45,
+                    };
+                    q.lines = match pact {
+                        Pact::Trade => vec![
+                            format!(
+                                "+{} a year for you",
+                                money_text(self.trade_value(content, actor, target))
+                            ),
+                            format!(
+                                "+{} a year for {them}",
+                                money_text(self.trade_value(content, target, actor))
+                            ),
+                            "Relations settle 10 points warmer".into(),
+                        ],
+                        Pact::Nonaggression => {
+                            vec!["Neither side can declare war on the other".into()]
+                        }
+                        _ => vec![
+                            "Allies are called when either side is attacked".into(),
+                            "Neither side can declare war on the other".into(),
+                            "Relations settle 15 points warmer".into(),
+                        ],
+                    };
+                    if target != &self.player {
+                        let answer = self.pact_acceptance(content, actor, target, *pact);
+                        q.lines.push(if answer.accepted() {
+                            format!("{them} would accept")
+                        } else {
+                            format!("{them} would refuse; asking anyway costs 5 influence")
+                        });
+                        q.acceptance = Some(answer);
+                    }
+                }
+            }
+            StrategyAction::BreakPact { target, pact } => {
+                let them = foreign(target)?;
+                let Some(relation) = state
+                    .relation(actor, target)
+                    .filter(|r| r.pacts.contains(pact))
+                else {
+                    return Err(format!("No {} is in force.", pact.label().to_lowercase()));
+                };
+                if *pact == Pact::Sanctions {
+                    if relation.sanctioned_by.as_ref() != Some(actor) {
+                        return Err(format!("Only {them} can lift these sanctions."));
+                    }
+                    q.lines = vec![format!("+10 opinion with {them}")];
+                } else {
+                    q.influence = 15;
+                    q.lines = match pact {
+                        Pact::Alliance => {
+                            vec![format!("−30 opinion with {them}"), "−10 prestige".into()]
+                        }
+                        Pact::Nonaggression => vec![
+                            format!("−15 opinion with {them}"),
+                            "A 180-day truce still holds".into(),
+                        ],
+                        _ => vec![
+                            format!("−15 opinion with {them}"),
+                            "Both sides lose the trade income".into(),
+                        ],
+                    };
+                }
+            }
+            StrategyAction::Respond { proposal, accept } => {
+                if !is_player {
+                    return Err("This proposal belongs to another government.".into());
+                }
+                let p = state
+                    .proposals
+                    .iter()
+                    .find(|p| p.id == *proposal)
+                    .ok_or("That proposal has lapsed.")?;
+                let them = name(content, &p.from);
+                match (&p.kind, accept) {
+                    (ProposalKind::Pact(pact), true) => q
+                        .lines
+                        .push(format!("{} with {them} takes effect", pact.label())),
+                    (ProposalKind::Pact(_), false) => {
+                        q.lines.push(format!("−3 opinion with {them}"));
+                    }
+                    (ProposalKind::CallToArms { war }, true) => {
+                        let w = state.war(*war).ok_or("That war is over.")?;
+                        q.lines.push(format!(
+                            "You go to war with {}",
+                            name(
+                                content,
+                                if w.defenders.contains(&p.from) {
+                                    &w.attacker
+                                } else {
+                                    &w.defender
+                                }
+                            )
+                        ));
+                        q.lines.push("+5 prestige".into());
+                    }
+                    (ProposalKind::CallToArms { .. }, false) => {
+                        q.lines = vec![
+                            format!("The alliance with {them} ends"),
+                            "−12 prestige".into(),
+                            format!("−30 opinion with {them}"),
+                        ];
+                    }
+                    (ProposalKind::Peace { war, terms }, true) => {
+                        let w = state.war(*war).ok_or("That war is over.")?;
+                        q.lines = self.peace_lines(content, w, &p.from, *terms);
+                    }
+                    (ProposalKind::Peace { .. }, false) => q.lines.push("The war goes on".into()),
+                }
+            }
+            StrategyAction::Denounce { target } => {
+                let them = foreign(target)?;
+                if state.has_pact(actor, target, Pact::Alliance) {
+                    return Err(format!("{them} is your ally."));
+                }
+                cooldown(target)?;
+                q.influence = 8;
+                q.lines = vec![
+                    format!("−15 opinion with {them}"),
+                    format!("−2 prestige for {them}"),
+                    format!("+3 opinion with governments hostile to {them}"),
+                    "+1 world tension".into(),
+                ];
+            }
+            StrategyAction::SendAid { target } => {
+                let them = foreign(target)?;
+                if state.at_war(actor, target) {
+                    return Err(format!("You are at war with {them}."));
+                }
+                cooldown(target)?;
+                q.influence = 5;
+                q.cash = Money(self.aid_amount(content, actor, target));
+                q.lines = vec![
+                    format!(
+                        "+{} opinion with {them}",
+                        self.aid_opinion(content, actor, target)
+                    ),
+                    "+1 prestige".into(),
+                ];
+            }
+            StrategyAction::Destabilise { target } => {
+                let them = foreign(target)?;
+                if state.has_pact(actor, target, Pact::Alliance) {
+                    return Err(format!("{them} is your ally."));
+                }
+                cooldown(target)?;
+                q.influence = 35;
+                q.lines = vec![
+                    format!("−6 approval and −5 elite support in {them}"),
+                    format!(
+                        "{}% chance of exposure: −25 opinion, −4 prestige, +4 world tension",
+                        self.exposure_chance(actor)
+                    ),
+                ];
+            }
+            StrategyAction::Recruit { branch } => {
+                if let Some(until) = nation.disarmed_until.filter(|d| *d > self.day) {
+                    return Err(format!(
+                        "Disarmament terms forbid recruitment until {}.",
+                        date(until)
+                    ));
+                }
+                if nation.recruits.len() >= MAX_RECRUITS {
+                    return Err(format!("All {MAX_RECRUITS} training programmes are busy."));
+                }
+                let queued: i32 = nation.recruits.iter().map(|r| r.points).sum();
+                if nation.total_force() + queued + RECRUIT_POINTS > nation.baseline_force * 2 + 20 {
+                    return Err("Your forces are at the limit the country can sustain.".into());
+                }
+                q.influence = 5;
+                // Expansion beyond the opening establishment is progressively dearer.
+                let excess = (nation.total_force() + queued - nation.baseline_force).max(0) * 100
+                    / nation.baseline_force.max(1);
+                let unit = self.force_unit_cost(content, actor, *branch);
+                q.cash = Money(unit * i64::from(RECRUIT_POINTS) * i64::from(100 + excess) / 100);
+                q.days = Some(match branch {
+                    Branch::Army => 90,
+                    Branch::Navy => 240,
+                    Branch::Air => 150,
+                });
+                q.lines
+                    .push(format!("+{RECRUIT_POINTS} {} strength", branch.label()));
+                if nation.total_force() + queued + RECRUIT_POINTS > nation.baseline_force {
+                    q.lines.push(format!(
+                        "About {} a year in upkeep above the ordinary budget",
+                        money_text((unit * i64::from(RECRUIT_POINTS) * 8 / 100).max(1))
+                    ));
+                }
+            }
+            StrategyAction::Mobilise { level } => {
+                if *level == nation.mobilisation {
+                    return Err(format!("Already at {}.", level.label().to_lowercase()));
+                }
+                let (target, yearly) = match level {
+                    Mobilisation::Peacetime => (50, 0),
+                    Mobilisation::Heightened => (75, bps(content, actor, 30)),
+                    Mobilisation::Mobilised => (100, bps(content, actor, 120)),
+                };
+                if *level > nation.mobilisation {
+                    q.influence = 10;
+                }
+                q.lines
+                    .push(format!("Readiness moves towards {target}%, week by week"));
+                if yearly > 0 {
+                    q.lines.push(format!("Costs {} a year", money_text(yearly)));
+                }
+                if *level > nation.mobilisation {
+                    q.lines.push(format!(
+                        "+{} world tension",
+                        if *level == Mobilisation::Mobilised {
+                            4
+                        } else {
+                            1
+                        }
+                    ));
+                }
+            }
+            StrategyAction::SetStance { stance } => {
+                if *stance == nation.stance {
+                    return Err("That stance is already in force.".into());
+                }
+                q.lines = match stance {
+                    Stance::Defensive => vec![
+                        "Stronger at home, weaker abroad".into(),
+                        "30% fewer losses, slower movement".into(),
+                    ],
+                    Stance::Balanced => vec!["Ordinary strength, pace and losses".into()],
+                    Stance::Offensive => vec![
+                        "10% stronger and 30% faster movement either way".into(),
+                        "50% heavier losses".into(),
+                    ],
+                };
+            }
+            StrategyAction::DeclareWar { target, goal } => {
+                let them = foreign(target)?;
+                self.war_legal(content, actor, target)?;
+                if *goal == WarGoal::Client {
+                    self.client_legal(content, actor, target)?;
+                }
+                let opinion = state.opinion(actor, target);
+                let justified = opinion < -60 || state.has_pact(actor, target, Pact::Sanctions);
+                q.influence = if justified { 30 } else { 60 };
+                q.lines.push(format!("If you win: {}", goal_text(*goal)));
+                if let Some(forecast) = self.war_forecast(content, actor, target) {
+                    q.lines.push(format!(
+                        "Expected strength {} against {}",
+                        forecast.attacker_power, forecast.defender_power
+                    ));
+                    if !forecast.defender_allies.is_empty() {
+                        q.lines.push(format!(
+                            "{} would join {them}",
+                            forecast
+                                .defender_allies
+                                .iter()
+                                .map(|a| name(content, a))
+                                .collect::<Vec<_>>()
+                                .join(", ")
+                        ));
+                    }
+                }
+                q.lines
+                    .push("+12 world tension; other governments think less of you".into());
+                if opinion > -30 {
+                    q.lines.push("−6 prestige: an unprovoked war".into());
+                }
+            }
+            StrategyAction::LaunchOffensive { war } => {
+                let w = state.war(*war).ok_or("That war is over.")?;
+                if w.side(actor).is_none() {
+                    return Err("You are not fighting this war.".into());
+                }
+                if w.offensives.contains(actor) {
+                    return Err("An offensive is already ordered for this week.".into());
+                }
+                q.influence = 15;
+                q.lines = vec![
+                    "35% more strength in the next weekly engagement".into(),
+                    "50% heavier losses and +2 war exhaustion".into(),
+                ];
+            }
+            StrategyAction::SeekPeace { war, terms } => {
+                let w = state.war(*war).ok_or("That war is over.")?;
+                if !w.leads(actor) {
+                    return Err("Only the leading belligerents can negotiate.".into());
+                }
+                let other = if &w.attacker == actor {
+                    &w.defender
+                } else {
+                    &w.attacker
+                };
+                if *terms == PeaceTerms::Enforce && w.score_for(actor) < 25 {
+                    return Err("You must be winning clearly to dictate terms (score 25).".into());
+                }
+                if *terms != PeaceTerms::Concede {
+                    cooldown(other)?;
+                }
+                if other == &self.player
+                    && state.proposals.iter().any(
+                        |p| matches!(p.kind, ProposalKind::Peace { war: id, .. } if id == *war),
+                    )
+                {
+                    return Err("Terms are already on the table.".into());
+                }
+                q.lines = self.peace_lines(content, w, actor, *terms);
+                if other != &self.player && *terms != PeaceTerms::Concede {
+                    let answer = self.peace_acceptance(content, w, actor, *terms);
+                    q.lines.push(format!(
+                        "{} would {}",
+                        name(content, other),
+                        if answer.accepted() {
+                            "accept"
+                        } else {
+                            "refuse, and close talks for 30 days"
+                        }
+                    ));
+                    q.acceptance = Some(answer);
+                }
+            }
+            StrategyAction::Intervene { target } => {
+                let minor = state.minors.get(target).ok_or("Unknown regional state.")?;
+                let d = rules.minor(target).ok_or("Unknown regional state.")?;
+                if minor.sphere.as_ref() == Some(actor) {
+                    return Err(format!("{} is already in your sphere.", d.name));
+                }
+                if let Some(owner) = &minor.sphere
+                    && (state.has_pact(actor, owner, Pact::Alliance)
+                        || nation.overlord.as_ref() == Some(owner))
+                {
+                    return Err(format!(
+                        "{} belongs to your ally {}.",
+                        d.name,
+                        name(content, owner)
+                    ));
+                }
+                if state.interventions.iter().any(|i| &i.actor == actor) {
+                    return Err("One intervention at a time.".into());
+                }
+                if state.interventions.iter().any(|i| &i.target == target) {
+                    return Err("Another power is already intervening there.".into());
+                }
+                if nation.disarmed_until.is_some_and(|d| d > self.day) {
+                    return Err("Disarmament terms forbid interventions.".into());
+                }
+                q.influence = 45;
+                q.cash = Money(self.intervention_cost(content, actor, d.weight));
+                q.days = Some(120);
+                q.lines = vec![
+                    format!(
+                        "{}% chance of success",
+                        self.intervention_chance(content, actor, target)
+                    ),
+                    format!("Success: {} joins your sphere at 70%", d.name),
+                    "Failure: −10 prestige and lighter forces".into(),
+                    "Either way, tension rises and other governments object".into(),
+                ];
+            }
+        }
+        Ok(q)
+    }
+    fn peace_lines(
+        &self,
+        content: &Content,
+        war: &War,
+        proposer: &CountryId,
+        terms: PeaceTerms,
+    ) -> Vec<String> {
+        let other = if &war.attacker == proposer {
+            &war.defender
+        } else {
+            &war.attacker
+        };
+        let truce = format!("A {}-year truce follows", TRUCE_DAYS / 365);
+        let (winner, loser) = match terms {
+            PeaceTerms::White => {
+                return vec!["The war ends with no gains on either side".into(), truce];
+            }
+            PeaceTerms::Enforce => (proposer, other),
+            PeaceTerms::Concede => (other, proposer),
+        };
+        let goal = if winner == &war.attacker {
+            war.goal
+        } else {
+            WarGoal::Humiliate
+        };
+        vec![
+            format!(
+                "{} wins against {}: {}",
+                name(content, winner),
+                name(content, loser),
+                goal_text(goal)
+            ),
+            truce,
+        ]
+    }
+    /// Shared legality of a declaration, without its cost.
+    pub(super) fn war_legal(
+        &self,
+        content: &Content,
+        actor: &CountryId,
+        target: &CountryId,
+    ) -> Result<(), String> {
+        let state = self.st();
+        let them = name(content, target);
+        let nation = &state.nations[actor];
+        if state.at_war(actor, target) {
+            return Err(format!("You are already at war with {them}."));
+        }
+        if let Some(overlord) = &nation.overlord {
+            return Err(format!(
+                "{} decides your foreign wars.",
+                name(content, overlord)
+            ));
+        }
+        if state.nations[target].overlord.as_ref() == Some(actor) {
+            return Err(format!("{them} is your client."));
+        }
+        if state.has_pact(actor, target, Pact::Alliance) {
+            return Err(format!("{them} is your ally."));
+        }
+        if state.has_pact(actor, target, Pact::Nonaggression) {
+            return Err(format!("A non-aggression pact with {them} is in force."));
+        }
+        if let Some(until) = state
+            .relation(actor, target)
+            .and_then(|r| r.truce_until)
+            .filter(|d| *d > self.day)
+        {
+            return Err(format!("A truce with {them} holds until {}.", date(until)));
+        }
+        if state
+            .wars
+            .iter()
+            .any(|w| w.side(actor).is_some() && w.side(actor) == w.side(target))
+        {
+            return Err(format!("You are fighting alongside {them}."));
+        }
+        if state.wars_of(actor).count() >= 2 {
+            return Err("Two wars at once is already too many.".into());
+        }
+        if nation.disarmed_until.is_some_and(|d| d > self.day) {
+            return Err("Disarmament terms forbid offensive war.".into());
+        }
+        if nation.exhaustion >= 50 {
+            return Err("The country is too exhausted for another war.".into());
+        }
+        Ok(())
+    }
+    pub(super) fn client_legal(
+        &self,
+        content: &Content,
+        actor: &CountryId,
+        target: &CountryId,
+    ) -> Result<(), String> {
+        let state = self.st();
+        let them = name(content, target);
+        if content
+            .strategy
+            .as_ref()
+            .and_then(|s| s.nation(target))
+            .is_none_or(|n| n.nuclear)
+        {
+            return Err(format!("{them} is a nuclear power; it cannot be a client."));
+        }
+        if state.nations[target].overlord.is_some() {
+            return Err(format!("{them} already answers to another power."));
+        }
+        if state.nations[target].total_force() * 100 >= state.nations[actor].total_force() * 60 {
+            return Err(format!(
+                "{them} is too strong: clients need under 60% of your forces."
+            ));
+        }
+        Ok(())
+    }
+    /// Signed reasons behind another government's answer to a treaty offer.
+    pub(super) fn pact_acceptance(
+        &self,
+        content: &Content,
+        actor: &CountryId,
+        target: &CountryId,
+        pact: Pact,
+    ) -> Acceptance {
+        let state = self.st();
+        let rules = content.strategy.as_ref().expect("strategy rules");
+        let mut a = Acceptance::default();
+        a.add(
+            match pact {
+                Pact::Trade => "Caution about new commitments",
+                Pact::Nonaggression => "Reluctance to rule out force",
+                _ => "The weight of a mutual defence promise",
+            },
+            match pact {
+                Pact::Trade => -28,
+                Pact::Nonaggression => -30,
+                _ => -80,
+            },
+        );
+        a.add("Opinion of you", state.opinion(actor, target));
+        a.add(
+            "Your international standing",
+            (state.nations[actor].prestige - 40) / 5,
+        );
+        let regime = |id: &CountryId| {
+            self.governing_regime(content, id)
+                .is_ok_and(|r| r.competitive())
+        };
+        if pact == Pact::Alliance {
+            a.add(
+                if regime(actor) == regime(target) {
+                    "Compatible political systems"
+                } else {
+                    "Different political systems"
+                },
+                if regime(actor) == regime(target) {
+                    6
+                } else {
+                    -12
+                },
+            );
+            let held = state.partners(target, Pact::Alliance).len() as i32;
+            a.add("Already tied to other allies", -6 * (held - 2).max(0));
+            let mine = state.partners(actor, Pact::Alliance).len() as i32;
+            a.add("Your alliances could drag them in", -4 * (mine - 3).max(0));
+        }
+        if pact == Pact::Trade {
+            a.add(
+                "Economic interest",
+                (scale(content, actor) / 250).clamp(1, 10) as i32,
+            );
+            let held = state.partners(target, Pact::Trade).len() as i32;
+            a.add("Protecting existing partners", -2 * (held - 5).max(0));
+        }
+        if pact == Pact::Nonaggression && rules.adjacent(actor, target) {
+            a.add("A quiet shared border", 10);
+        }
+        if pact != Pact::Trade {
+            let own = state.nations[target].total_force().max(1);
+            let ratio = state.nations[actor].total_force() * 10 / own;
+            a.add("Your military weight", (ratio - 5).clamp(-6, 12));
+            let hostile = |x: &CountryId| {
+                state
+                    .nations
+                    .keys()
+                    .filter(|o| *o != x && state.opinion(x, o) <= -40)
+                    .cloned()
+                    .collect::<Vec<_>>()
+            };
+            let foes = hostile(target);
+            let shared = hostile(actor).iter().filter(|x| foes.contains(x)).count() as i32;
+            a.add("Shared rivals", (shared * 6).min(12));
+        }
+        if pact != Pact::Alliance && state.has_pact(actor, target, Pact::Alliance) {
+            a.add("Existing alliance", 15);
+        }
+        if pact == Pact::Alliance && state.has_pact(actor, target, Pact::Trade) {
+            a.add("Existing trade ties", 5);
+        }
+        if state
+            .partners(target, Pact::Alliance)
+            .iter()
+            .any(|ally| state.at_war(actor, ally) || state.opinion(actor, ally) <= -50)
+        {
+            a.add("You are at odds with their ally", -20);
+        }
+        if pact == Pact::Alliance && state.wars_of(actor).next().is_some() {
+            a.add("You are at war", -30);
+        }
+        if actor == &self.player {
+            match state.difficulty {
+                Difficulty::Relaxed => a.add("Relaxed difficulty", 8),
+                Difficulty::Standard => {}
+                Difficulty::Ruthless => a.add("Ruthless difficulty", -8),
+            }
+        }
+        a
+    }
+    /// Signed reasons behind the opposing leader's answer to peace terms.
+    pub(super) fn peace_acceptance(
+        &self,
+        content: &Content,
+        war: &War,
+        actor: &CountryId,
+        terms: PeaceTerms,
+    ) -> Acceptance {
+        let mut a = Acceptance::default();
+        let other = if &war.attacker == actor {
+            &war.defender
+        } else {
+            &war.attacker
+        };
+        if terms == PeaceTerms::Concede {
+            a.add("They get what they wanted", 50);
+            return a;
+        }
+        let theirs = war.score_for(other);
+        let nation = self.nation(other);
+        let months = (self.day.units().saturating_sub(war.started.units()) / 30) as i32;
+        a.add("Their military position", -theirs);
+        a.add("Their war exhaustion", nation.exhaustion / 2);
+        a.add("Length of the war", months.min(24));
+        if terms == PeaceTerms::White {
+            a.add("Hope of a better outcome", -30);
+        } else {
+            a.add("Accepting defeat", -65);
+            let goal = if &war.attacker == actor {
+                war.goal
+            } else {
+                WarGoal::Humiliate
+            };
+            a.add(
+                format!("The terms: {}", goal.label().to_lowercase()),
+                match goal {
+                    WarGoal::Humiliate => 0,
+                    WarGoal::Reparations => -8,
+                    WarGoal::Disarm => -14,
+                    WarGoal::Client => -26,
+                },
+            );
+            if content
+                .strategy
+                .as_ref()
+                .and_then(|s| s.nation(other))
+                .is_some_and(|n| n.nuclear)
+            {
+                a.add("Nuclear deterrent", -25);
+            }
+        }
+        a
     }
     /// All nations, strongest first.
-    pub fn power_ranking(&self, _content: &Content) -> Vec<PowerScore> {
-        vec![]
+    pub fn power_ranking(&self, content: &Content) -> Vec<PowerScore> {
+        let Some(state) = &self.strategy else {
+            return vec![];
+        };
+        let mut scores = Self::scores(content, state, |id| {
+            let c = &self.countries[id];
+            let daily = gdp(content, id) / 365;
+            if c.report.output.0 <= 0 {
+                (100, c.approval, 95)
+            } else {
+                (
+                    (c.report.output.0 * 100 / daily.max(1)).clamp(40, 200),
+                    c.approval,
+                    (c.report.energy_coverage + c.report.food_coverage) / 2,
+                )
+            }
+        });
+        scores.sort_by(|a, b| {
+            b.total()
+                .cmp(&a.total())
+                .then_with(|| a.country.cmp(&b.country))
+        });
+        scores
+    }
+    fn scores(
+        content: &Content,
+        state: &StrategyState,
+        society: impl Fn(&CountryId) -> (i64, i32, i32),
+    ) -> Vec<PowerScore> {
+        let Some(rules) = &content.strategy else {
+            return vec![];
+        };
+        let mut reach: BTreeMap<&CountryId, i32> = BTreeMap::new();
+        for m in &rules.minors {
+            if let Some(owner) = state.minors.get(&m.code).and_then(|s| s.sphere.as_ref()) {
+                *reach.entry(owner).or_insert(0) += 2 * m.weight;
+            }
+        }
+        for r in &state.relations {
+            for p in &r.pacts {
+                let v = match p {
+                    Pact::Alliance => 5,
+                    Pact::Trade => 2,
+                    _ => 0,
+                };
+                *reach.entry(&r.a).or_insert(0) += v;
+                *reach.entry(&r.b).or_insert(0) += v;
+            }
+        }
+        for n in state.nations.values() {
+            if let Some(o) = &n.overlord {
+                *reach.entry(o).or_insert(0) += 10;
+            }
+        }
+        state
+            .nations
+            .iter()
+            .map(|(id, n)| {
+                let (output, approval, needs) = society(id);
+                PowerScore {
+                    country: id.clone(),
+                    economy: (scale(content, id) * output / 1000) as i32,
+                    military: n.total_force() * (50 + n.readiness / 2) / 100,
+                    reach: reach.get(id).copied().unwrap_or(0),
+                    prestige: n.prestige,
+                    society: (approval + needs) / 4,
+                }
+            })
+            .collect()
+    }
+    /// Place in the opening order of powers, starting at one.
+    pub fn opening_rank(&self, content: &Content, id: &CountryId) -> usize {
+        let Some(state) = StrategyState::opening(content) else {
+            return 1;
+        };
+        let scores = Self::scores(content, &state, |c| {
+            (
+                100,
+                content.country(c).map_or(50, |d| d.approval.units() as i32),
+                95,
+            )
+        });
+        let own = scores
+            .iter()
+            .find(|s| &s.country == id)
+            .map_or(0, PowerScore::total);
+        1 + scores.iter().filter(|s| s.total() > own).count()
+    }
+    pub(super) fn influence_parts(
+        &self,
+        _content: &Content,
+        id: &CountryId,
+        add: &mut dyn FnMut(&str, i32),
+    ) {
+        let (Some(state), Some(country)) = (&self.strategy, self.countries.get(id)) else {
+            return;
+        };
+        let n = &state.nations[id];
+        let sum = std::cell::Cell::new(0);
+        let mut push = |label: &str, v: i32| {
+            if v != 0 {
+                add(label, v);
+                sum.set(sum.get() + v);
+            }
+        };
+        push("Foreign ministry", 100);
+        push("Domestic approval", country.approval - 50);
+        push("Prestige", n.prestige / 3);
+        for m in n
+            .modifiers
+            .iter()
+            .filter(|m| m.kind == EffectKind::InfluenceGain)
+        {
+            push(&m.source, m.amount);
+        }
+        push("War exhaustion", -n.exhaustion);
+        push("Wars", -10 * state.wars_of(id).count() as i32);
+        let adjustment = if id == &self.player {
+            match state.difficulty {
+                Difficulty::Relaxed => 25,
+                Difficulty::Standard => 0,
+                Difficulty::Ruthless => -20,
+            }
+        } else if state.difficulty == Difficulty::Ruthless {
+            15
+        } else {
+            0
+        };
+        let base = sum.get();
+        push("Difficulty", base.max(0) * adjustment / 100);
+        if sum.get() < 20 {
+            let floor = 20 - sum.get();
+            push("Minimum diplomatic service", floor);
+        }
+    }
+    pub(super) fn influence_total(&self, content: &Content, id: &CountryId) -> i32 {
+        let mut sum = 0;
+        self.influence_parts(content, id, &mut |_, v| sum += v);
+        sum
     }
     /// Daily influence in hundredths with labelled contributions.
-    pub fn influence_rate(&self, _content: &Content, _id: &CountryId) -> (i32, Vec<(String, i32)>) {
-        (0, vec![])
+    pub fn influence_rate(&self, content: &Content, id: &CountryId) -> (i32, Vec<(String, i32)>) {
+        let mut parts = vec![];
+        self.influence_parts(content, id, &mut |label, v| parts.push((label.into(), v)));
+        (parts.iter().map(|(_, v)| v).sum(), parts)
+    }
+    /// Yearly value in millions of a trade agreement for `id`.
+    pub fn trade_value(&self, content: &Content, id: &CountryId, with: &CountryId) -> i64 {
+        let product = i128::from(gdp(content, id)) * i128::from(gdp(content, with));
+        ((product.isqrt() * 15 / 10_000) as i64)
+            .min(bps(content, id, 80))
+            .max(1)
     }
     /// Net yearly strategic income in millions with labelled contributions.
-    pub fn strategy_income(
-        &self,
-        _content: &Content,
-        _id: &CountryId,
-    ) -> (i64, Vec<(String, i64)>) {
-        (0, vec![])
+    pub fn strategy_income(&self, content: &Content, id: &CountryId) -> (i64, Vec<(String, i64)>) {
+        let Some(state) = self
+            .strategy
+            .as_ref()
+            .filter(|s| s.nations.contains_key(id))
+        else {
+            return (0, vec![]);
+        };
+        let n = &state.nations[id];
+        let mut parts: Vec<(String, i64)> = vec![];
+        let mut push = |label: &str, v: i64| {
+            if v != 0 {
+                parts.push((label.into(), v));
+            }
+        };
+        push(
+            "Spheres of influence",
+            scale(content, id) * i64::from(self.sphere_weight(content, id)) * 2 / 5,
+        );
+        push(
+            "Trade agreements",
+            state
+                .partners(id, Pact::Trade)
+                .iter()
+                .map(|p| self.trade_value(content, id, p))
+                .sum(),
+        );
+        for m in n.modifiers.iter().filter(|m| m.kind == EffectKind::Income) {
+            push(&m.source, bps(content, id, m.amount));
+        }
+        push(
+            "Client tribute",
+            state.clients(id).map(|c| bps(content, c, 30)).sum(),
+        );
+        if n.overlord.is_some() {
+            push("Tribute paid", -bps(content, id, 30));
+        }
+        push("Force upkeep", -self.extra_force_upkeep(content, id));
+        push(
+            "Mobilisation",
+            -match n.mobilisation {
+                Mobilisation::Peacetime => 0,
+                Mobilisation::Heightened => bps(content, id, 30),
+                Mobilisation::Mobilised => bps(content, id, 120),
+            },
+        );
+        let imposers = state
+            .relations
+            .iter()
+            .filter(|r| {
+                (&r.a == id || &r.b == id)
+                    && r.pacts.contains(&Pact::Sanctions)
+                    && r.sanctioned_by.as_ref() != Some(id)
+            })
+            .count() as i32;
+        push("Foreign sanctions", -bps(content, id, 5 * imposers));
+        (parts.iter().map(|(_, v)| v).sum(), parts)
     }
-    pub fn envoy_slots(&self, _content: &Content, _id: &CountryId) -> i32 {
-        0
+    pub fn envoy_slots(&self, content: &Content, id: &CountryId) -> i32 {
+        let (Some(state), Some(rules)) = (&self.strategy, &content.strategy) else {
+            return 0;
+        };
+        let base = rules.nation(id).map_or(0, |n| n.envoys);
+        state
+            .nations
+            .get(id)
+            .map_or(0, |n| (base + n.modifier(EffectKind::EnvoySlots)).max(1))
+    }
+    fn envoy_effect(&self, id: &CountryId) -> i32 {
+        (100 + self.nation(id).modifier(EffectKind::EnvoyEffect)).clamp(25, 300)
+    }
+    pub(super) fn envoy_opinion(&self, id: &CountryId) -> i32 {
+        (4 * self.envoy_effect(id) / 100).max(1)
+    }
+    /// Monthly share one envoy adds in a regional state before rivals respond.
+    pub(super) fn envoy_share(&self, content: &Content, id: &CountryId, code: &str) -> i32 {
+        let state = self.st();
+        let n = &state.nations[id];
+        let stability = state.minors.get(code).map_or(50, |m| m.stability);
+        let base = 3 + n.prestige / 25 + (scale(content, id) / 1000).min(3) as i32;
+        // Stable states move slowly and a wide sphere stretches every service.
+        let spread = 100 + 3 * self.sphere_weight(content, id);
+        let milli = i64::from(base)
+            * i64::from(self.envoy_effect(id))
+            * i64::from(115 - stability * 6 / 10)
+            / i64::from(spread);
+        ((milli + 50) / 100).clamp(1, 15) as i32
+    }
+    /// One month of competition in a regional state, shared by forecast and runtime.
+    pub(super) fn stepped_minor(&self, content: &Content, code: &str) -> Option<Minor> {
+        let state = self.strategy.as_ref()?;
+        let natural = &content.strategy.as_ref()?.minor(code)?.leanings;
+        let mut minor = state.minors.get(code)?.clone();
+        let posted: Vec<&CountryId> = state
+            .nations
+            .iter()
+            .filter(|(_, n)| n.envoys.iter().any(|e| e.target == code))
+            .map(|(id, _)| id)
+            .collect();
+        for (id, share) in &mut minor.influence {
+            if posted.contains(&id) {
+                continue;
+            }
+            let floor = natural.get(id).copied().unwrap_or(0);
+            let held = minor.sphere.as_ref() == Some(id);
+            if *share > if held { 75 } else { floor } {
+                *share -= 1;
+            }
+        }
+        for id in posted {
+            minor.gain(id, self.envoy_share(content, id, code));
+        }
+        minor.influence.retain(|_, v| *v > 0);
+        Some(minor)
     }
     /// Expected monthly change of one power's share in a regional state.
-    pub fn minor_trend(&self, _content: &Content, _code: &str, _id: &CountryId) -> i32 {
-        0
+    pub fn minor_trend(&self, content: &Content, code: &str, id: &CountryId) -> i32 {
+        let Some(next) = self.stepped_minor(content, code) else {
+            return 0;
+        };
+        let now = &self.st().minors[code].influence;
+        next.influence.get(id).copied().unwrap_or(0) - now.get(id).copied().unwrap_or(0)
     }
-    pub fn ambition_goals(&self, _content: &Content, _ambition: Ambition) -> Vec<AmbitionGoal> {
-        vec![]
+    pub fn ambition_goals(&self, content: &Content, ambition: Ambition) -> Vec<AmbitionGoal> {
+        let Some(state) = &self.strategy else {
+            return vec![];
+        };
+        let id = &self.player;
+        let (c, n) = (&self.countries[id], &state.nations[id]);
+        let at_least = |label: &str, current: i64, target: i64| AmbitionGoal {
+            label: label.into(),
+            current,
+            target,
+            met: current >= target,
+        };
+        let at_most = |label: &str, current: i64, target: i64| AmbitionGoal {
+            label: label.into(),
+            current,
+            target,
+            met: current <= target,
+        };
+        let weight = i64::from(self.sphere_weight(content, id));
+        let size = scale(content, id);
+        match ambition {
+            Ambition::Prosperity => vec![
+                at_least("Public approval", c.approval.into(), 65),
+                at_least("Energy delivered (%)", c.report.energy_coverage.into(), 95),
+                at_least("Food delivered (%)", c.report.food_coverage.into(), 95),
+                at_most(
+                    "Public debt, % of GDP (ceiling)",
+                    c.debt.0 * 100 / gdp(content, id),
+                    50,
+                ),
+                at_most("Unpaid bills, $M (ceiling)", c.arrears.0, 0),
+                at_least("Completed agendas", n.completed.len() as i64, 6),
+            ],
+            Ambition::Concert => vec![
+                at_least(
+                    "Trade agreements",
+                    state.partners(id, Pact::Trade).len() as i64,
+                    8,
+                ),
+                at_least(
+                    "Alliances",
+                    state.partners(id, Pact::Alliance).len() as i64,
+                    3,
+                ),
+                at_least("Sphere weight", weight, (10 + size / 100).clamp(10, 30)),
+                at_most("World tension (ceiling)", state.tension.into(), 25),
+            ],
+            Ambition::Hegemony => {
+                let opening = self.opening_rank(content, id) as i64;
+                let rank = 1 + self
+                    .power_ranking(content)
+                    .iter()
+                    .position(|s| &s.country == id)
+                    .unwrap_or(0) as i64;
+                let target = match opening {
+                    0..=3 => 1,
+                    4..=6 => 2,
+                    _ => opening - 5,
+                };
+                let triumphs = state
+                    .concluded
+                    .iter()
+                    .filter(|w| w.winner.as_ref() == Some(id))
+                    .count()
+                    + state.clients(id).count();
+                vec![
+                    at_most("Power rank", rank, target),
+                    at_least("Sphere weight", weight, (12 + size / 80).clamp(12, 45)),
+                    at_least("Prestige", n.prestige.into(), 60),
+                    at_least("Wars won or clients held", triumphs as i64, 1),
+                ]
+            }
+        }
     }
-    pub fn war_forecast(
-        &self,
-        _content: &Content,
-        _attacker: &CountryId,
-        _defender: &CountryId,
-    ) -> Option<WarForecast> {
-        None
+    pub fn agenda_status(&self, content: &Content, id: &CountryId, agenda: &str) -> AgendaStatus {
+        let (Some(state), Some(rules)) = (&self.strategy, &content.strategy) else {
+            return AgendaStatus::Locked("Unavailable".into());
+        };
+        let (Some(n), Some(d)) = (state.nations.get(id), rules.agenda(agenda)) else {
+            return AgendaStatus::Locked("Unavailable".into());
+        };
+        if n.completed.iter().any(|c| c == agenda) {
+            return AgendaStatus::Completed;
+        }
+        if let Some(active) = n.agenda.as_ref().filter(|a| a.id == agenda) {
+            return AgendaStatus::Active(
+                self.day.units().saturating_sub(active.started.units()),
+                active.ready.units() - active.started.units(),
+            );
+        }
+        if let Some(country) = d.country.as_ref().filter(|c| *c != id) {
+            return AgendaStatus::Locked(format!("Only for {}.", name(content, country)));
+        }
+        let missing: Vec<_> = d
+            .requires
+            .iter()
+            .filter(|r| !n.completed.contains(r))
+            .filter_map(|r| rules.agenda(r).map(|a| a.name.as_str()))
+            .collect();
+        if missing.is_empty() {
+            AgendaStatus::Available
+        } else {
+            AgendaStatus::Locked(format!("Complete {} first.", missing.join(" and ")))
+        }
     }
-    pub fn agenda_status(
-        &self,
-        _content: &Content,
-        _id: &CountryId,
-        _agenda: &str,
-    ) -> AgendaStatus {
-        AgendaStatus::Locked("Unavailable".into())
+}
+pub(super) fn goal_text(goal: WarGoal) -> &'static str {
+    match goal {
+        WarGoal::Humiliate => "public humiliation and a large transfer of prestige",
+        WarGoal::Reparations => "reparations worth 3% of the loser's GDP",
+        WarGoal::Disarm => "40% fewer forces and no recruitment for five years",
+        WarGoal::Client => "the loser becomes a client state and pays tribute",
     }
 }
