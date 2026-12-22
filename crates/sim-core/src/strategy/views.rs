@@ -645,6 +645,9 @@ impl World {
                     return Err("Unknown destination.".into());
                 }
                 let place = target_name(content, target);
+                if !is_major {
+                    self.occupied_refusal(content, target)?;
+                }
                 if nation.envoys.iter().any(|e| &e.target == target) {
                     return Err(format!("An envoy is already posted to {place}."));
                 }
@@ -976,8 +979,16 @@ impl World {
                     self.client_legal(content, actor, target)?;
                 }
                 let opinion = state.opinion(actor, target);
-                let justified = opinion < -60 || state.has_pact(actor, target, Pact::Sanctions);
+                let pretext = self.pretext_total(content, actor, &target.0);
+                let justified = opinion < -60
+                    || state.has_pact(actor, target, Pact::Sanctions)
+                    || pretext >= JUSTIFIED_WAR;
                 q.influence = if justified { 30 } else { 60 };
+                if !justified {
+                    q.lines.push(format!(
+                        "Pretext {pretext} of {JUSTIFIED_WAR}: a prepared case would halve the cost"
+                    ));
+                }
                 q.lines.push(format!("If you win: {}", goal_text(*goal)));
                 if let Some(forecast) = self.war_forecast(content, actor, target) {
                     q.lines.push(format!(
@@ -1012,8 +1023,8 @@ impl World {
                 }
                 q.influence = 15;
                 q.lines = vec![
-                    "35% more strength in the next weekly engagement".into(),
-                    "50% heavier losses and +2 war exhaustion".into(),
+                    "All-out attack on the main front this week: +35% strength".into(),
+                    "75% heavier losses, more stores used and +2 war exhaustion".into(),
                 ];
             }
             StrategyAction::SeekPeace { war, terms } => {
@@ -1057,6 +1068,7 @@ impl World {
             StrategyAction::Intervene { target } => {
                 let minor = state.minors.get(target).ok_or("Unknown regional state.")?;
                 let d = rules.minor(target).ok_or("Unknown regional state.")?;
+                self.occupied_refusal(content, target)?;
                 if minor.sphere.as_ref() == Some(actor) {
                     return Err(format!("{} is already in your sphere.", d.name));
                 }
@@ -1322,50 +1334,17 @@ impl World {
         actor: &CountryId,
         terms: PeaceTerms,
     ) -> Acceptance {
-        let mut a = Acceptance::default();
-        let other = if &war.attacker == actor {
-            &war.defender
-        } else {
-            &war.attacker
-        };
         if terms == PeaceTerms::Concede {
+            let mut a = Acceptance::default();
             a.add("They get what they wanted", 50);
             return a;
         }
-        let theirs = war.score_for(other);
-        let nation = self.nation(other);
-        let months = (self.day.units().saturating_sub(war.started.units()) / 30) as i32;
-        a.add("Their military position", -theirs);
-        a.add("Their war exhaustion", nation.exhaustion / 2);
-        a.add("Length of the war", months.min(24));
-        if terms == PeaceTerms::White {
-            a.add("Hope of a better outcome", -30);
-        } else {
-            a.add("Accepting defeat", -85);
-            let goal = if &war.attacker == actor {
-                war.goal
-            } else {
-                WarGoal::Humiliate
-            };
-            a.add(
-                format!("The terms: {}", goal.label().to_lowercase()),
-                match goal {
-                    WarGoal::Humiliate => 0,
-                    WarGoal::Reparations => -8,
-                    WarGoal::Disarm => -14,
-                    WarGoal::Client => -26,
-                },
-            );
-            if content
-                .strategy
-                .as_ref()
-                .and_then(|s| s.nation(other))
-                .is_some_and(|n| n.nuclear)
-            {
-                a.add("Nuclear deterrent", -25);
-            }
-        }
-        a
+        let demands = match terms {
+            PeaceTerms::White => vec![],
+            _ if &war.attacker == actor => vec![Demand::Goal(war.goal)],
+            _ => vec![Demand::Goal(WarGoal::Humiliate)],
+        };
+        self.settlement_acceptance(content, war, actor, &demands, &[])
     }
     /// All nations, strongest first.
     pub fn power_ranking(&self, content: &Content) -> Vec<PowerScore> {

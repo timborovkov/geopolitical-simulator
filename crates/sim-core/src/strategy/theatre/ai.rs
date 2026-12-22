@@ -1,0 +1,464 @@
+//! War, peace and occupation decisions of governments the player does not control.
+use super::*;
+
+/// Pretext a government wants before it starts a war of its own.
+fn scruples(content: &Content, id: &CountryId, w: &World) -> i32 {
+    let free = w
+        .governing_regime(content, id)
+        .is_ok_and(|r| r.competitive());
+    let base = if free { 45 } else { 32 };
+    base + w.command_of(id).weariness / 2
+}
+impl World {
+    fn order(&mut self, content: &Content, id: &CountryId, order: TheatreOrder) -> bool {
+        self.ai_order(content, id, StrategyAction::Theatre(order))
+    }
+    /// Monthly military housekeeping after the ordinary strategic turn.
+    pub(super) fn ai_theatre_turn(&mut self, content: &Content, id: &CountryId) {
+        let fighting = self.st().wars_of(id).next().is_some();
+        let campaigning = self.th().campaigns.iter().any(|c| &c.actor == id);
+        self.ai_supplies(content, id, fighting || campaigning);
+        self.ai_occupations(content, id);
+        if campaigning {
+            self.ai_campaign(content, id);
+        }
+        if fighting {
+            return;
+        }
+        self.ai_doctrine(content, id);
+        if !campaigning && self.ai_chance(id, "exercise", 12) {
+            self.order(content, id, TheatreOrder::Exercise);
+        }
+        self.ai_invade(content, id);
+    }
+    fn ai_supplies(&mut self, content: &Content, id: &CountryId, busy: bool) {
+        let command = self.command_of(id);
+        let low = command.equipment.min(command.fuel);
+        let solvent = self.cash_reserve(content, id, 80) > 0;
+        let want = match (busy, low) {
+            (true, ..45) if solvent => Production::Total,
+            (true, _) if solvent => Production::Priority,
+            (true, _) => Production::Standard,
+            (false, ..60) if solvent => Production::Priority,
+            (false, 95..) => Production::Civilian,
+            (false, 60..) if command.production == Production::Civilian => return,
+            (false, _) => Production::Standard,
+        };
+        if self.command_of(id).production != want {
+            self.order(content, id, TheatreOrder::SetProduction { level: want });
+        }
+    }
+    fn ai_doctrine(&mut self, content: &Content, id: &CountryId) {
+        if self.nation(id).influence < 12_000 || !self.ai_chance(id, "doctrine", 7) {
+            return;
+        }
+        let will = self.assertiveness(content, id);
+        let path = self.command_of(id).doctrine.unwrap_or(match will {
+            ..20 => Doctrine::Depth,
+            20..35 => Doctrine::Manoeuvre,
+            _ => Doctrine::Firepower,
+        });
+        self.order(content, id, TheatreOrder::StudyDoctrine { path });
+    }
+    fn ai_occupations(&mut self, content: &Content, id: &CountryId) {
+        let held: Vec<(String, Holding)> = self
+            .th()
+            .held_by(id)
+            .map(|(c, h)| (c.clone(), h.clone()))
+            .collect();
+        for (code, h) in held {
+            let months = (self.day.units() - h.since.units()) / 30;
+            if h.annexed {
+                continue;
+            }
+            let free = self
+                .governing_regime(content, id)
+                .is_ok_and(|r| r.competitive());
+            let hopeless = h.resistance >= 65 && months >= 18;
+            if hopeless && self.ai_chance(id, &format!("leave:{code}"), 25) {
+                self.order(content, id, TheatreOrder::Release { state: code });
+                continue;
+            }
+            if h.integration >= 100 && self.nation(id).influence >= 14_000 {
+                self.order(content, id, TheatreOrder::Annex { state: code });
+                continue;
+            }
+            // Elected governments leave a friendly cabinet behind; others stay longer.
+            if months >= if free { 7 } else { 14 }
+                && !h.integrating
+                && self.order(
+                    content,
+                    id,
+                    TheatreOrder::MakeProtectorate {
+                        state: code.clone(),
+                    },
+                )
+            {
+                continue;
+            }
+            if !free && h.recognised && !h.integrating {
+                self.order(
+                    content,
+                    id,
+                    TheatreOrder::Integrate {
+                        state: code.clone(),
+                        on: true,
+                    },
+                );
+            }
+            let level = match h.resistance {
+                45.. => Garrison::Heavy,
+                18..45 => Garrison::Standard,
+                _ => Garrison::Light,
+            };
+            if level != h.garrison && (level > h.garrison || h.resistance < 14) {
+                self.order(
+                    content,
+                    id,
+                    TheatreOrder::SetGarrison { state: code, level },
+                );
+            }
+        }
+    }
+    fn ai_campaign(&mut self, content: &Content, id: &CountryId) {
+        let Some(c) = self.th().campaigns.iter().find(|c| &c.actor == id).cloned() else {
+            return;
+        };
+        let weeks = (self.day.units() - c.started.units()) / 7;
+        if c.progress <= -15 || weeks >= 40 && c.progress < 50 {
+            self.order(content, id, TheatreOrder::Withdraw { campaign: c.id });
+            return;
+        }
+        let pace = match c.last {
+            ..2 if c.progress > 0 => CampaignPace::Storm,
+            8.. => CampaignPace::Cautious,
+            _ => CampaignPace::Steady,
+        };
+        if pace != c.pace {
+            self.order(
+                content,
+                id,
+                TheatreOrder::SetCampaignPace {
+                    campaign: c.id,
+                    pace,
+                },
+            );
+        }
+    }
+    /// Now and then an assertive power settles a regional quarrel by force.
+    fn ai_invade(&mut self, content: &Content, id: &CountryId) {
+        let n = self.nation(id);
+        let will = self.assertiveness(content, id);
+        if self.th().campaigns.len() >= 2
+            || self.th().held_by(id).count() >= 2
+            || n.influence < 9000
+            || n.exhaustion > 8
+            || self.command_of(id).weariness > 12
+            || will < 20
+            || self.cash_reserve(content, id, 100) <= 0
+            || self.day.units() < content.start_day().map_or(0, CampaignDay::units) + 300
+        {
+            return;
+        }
+        // A finished case is acted on; otherwise the thought occurs rarely.
+        let prepared: Vec<String> = self
+            .th()
+            .cases
+            .iter()
+            .filter(|c| {
+                &c.actor == id && c.ready <= self.day && self.st().minors.contains_key(&c.target)
+            })
+            .map(|c| c.target.clone())
+            .collect();
+        for target in prepared {
+            if self.promising(content, id, &target) && self.ai_chance(id, "march", 50) {
+                self.order(content, id, TheatreOrder::Invade { target });
+                return;
+            }
+        }
+        if self.roll(&format!("ai:{}:prey", id.0), 1000) >= will / 2 {
+            return;
+        }
+        let global = Self::projection(self.nation(id)) >= 80;
+        let rules = content.strategy.as_ref().expect("strategy rules");
+        let mut best: Option<(i32, String)> = None;
+        for (code, m) in &self.st().minors {
+            let near = by_land(id, code);
+            // Far from home, armies only go where the country already has a stake.
+            let stake = m.influence.get(id).is_some_and(|v| *v >= 20)
+                || rules
+                    .minor(code)
+                    .is_some_and(|d| d.leanings.get(id).is_some_and(|v| *v >= 20));
+            if !near && !(global && stake)
+                || m.stability >= 60
+                || m.sphere.as_ref() == Some(id)
+                || m.sphere.as_ref() == Some(&self.player) && self.player_is_new(content)
+            {
+                continue;
+            }
+            let pretext = self.pretext_total(content, id, code);
+            if pretext < 15 || !self.promising(content, id, code) {
+                continue;
+            }
+            let score = pretext * 2
+                + if near { 30 } else { 0 }
+                + self.roll(&format!("ai:{}:prey:{code}", id.0), 50);
+            if best.as_ref().is_none_or(|b| score > b.0) {
+                best = Some((score, code.clone()));
+            }
+        }
+        if let Some((_, target)) = best {
+            self.order(content, id, TheatreOrder::BuildCase { target });
+        }
+    }
+    fn player_is_new(&self, content: &Content) -> bool {
+        self.day.units() < content.start_day().map_or(0, CampaignDay::units) + self.ai_grace()
+    }
+    fn ai_grace(&self) -> u32 {
+        match self.st().difficulty {
+            Difficulty::Relaxed => 1080,
+            Difficulty::Standard => 540,
+            Difficulty::Ruthless => 270,
+        }
+    }
+    fn promising(&self, content: &Content, id: &CountryId, code: &str) -> bool {
+        self.occupied_refusal(content, code).is_ok()
+            && self
+                .campaign_forecast(content, id, code)
+                .is_some_and(|f| f.odds >= 80 && f.weeks.is_some_and(|w| w <= 26))
+    }
+
+    pub(in super::super) fn ai_declare_war(&mut self, content: &Content, id: &CountryId) -> bool {
+        let state = self.st();
+        let n = self.nation(id);
+        if state.wars.len() >= 3
+            || n.influence < 6000
+            || n.exhaustion > 10
+            || self.th().campaigns.iter().any(|c| &c.actor == id)
+            || self.cash_reserve(content, id, 100) <= 0
+        {
+            return false;
+        }
+        let will = self.assertiveness(content, id);
+        let today = self.day.units();
+        let recent = |who: &CountryId, days: u32| {
+            state.concluded.iter().any(|w| {
+                (&w.attacker == who || &w.defender == who) && today - w.ended.units() < days
+            })
+        };
+        if recent(id, 540) {
+            return false;
+        }
+        // Middling powers fight where their interests are; only a few reach across oceans.
+        let global = Self::projection(n) >= 80;
+        // World tension makes gambles look reasonable; recent wars make them unthinkable.
+        let permille = will * 3 + state.tension - self.command_of(id).weariness * 3;
+        if self.roll(&format!("ai:{}:war", id.0), 1000) >= permille {
+            return false;
+        }
+        let needed = scruples(content, id, self);
+        let rules = content.strategy.as_ref().expect("strategy rules");
+        let nuclear = |c: &CountryId| Self::nuclear_power(content, c);
+        let mut best: Option<(i32, i32, CountryId)> = None;
+        for c in self.countries.keys() {
+            if c == id
+                || nuclear(c)
+                || state.opinion(id, c) > -30
+                || c == &self.player && self.player_is_new(content)
+                || state.wars_of(c).next().is_some()
+                || recent(c, 1095)
+                || self.war_legal(content, id, c).is_err()
+            {
+                continue;
+            }
+            let near = rules.adjacent(id, c) || rules.neighbourhood(id, c);
+            // Half a world away takes real hatred and a crushing advantage.
+            if !near && (!global || state.opinion(id, c) > -50) {
+                continue;
+            }
+            let pretext = self.pretext_total(content, id, &c.0);
+            if pretext + CASE_VALUE < needed {
+                continue;
+            }
+            let Some(f) = self.war_forecast(content, id, c) else {
+                continue;
+            };
+            // Readiness doubles for both sides once mobilised, so the ratio is what matters.
+            let ratio = f.attacker_power * 100 / f.defender_power.max(1);
+            if ratio < if near { 115 - will / 2 } else { 170 }
+                || f.defender_allies.iter().any(nuclear)
+            {
+                continue;
+            }
+            let score = ratio.min(300) / 4 - state.opinion(id, c)
+                + if near { 60 } else { 0 }
+                + self.roll(&format!("ai:{}:prey:{}", id.0, c.0), 60);
+            if best.as_ref().is_none_or(|b| score > b.0) {
+                best = Some((score, pretext, c.clone()));
+            }
+        }
+        let Some((_, pretext, target)) = best else {
+            return false;
+        };
+        if pretext < needed {
+            // Not enough of a reason yet: make one, in public, where everyone can see it.
+            return self.order(content, id, TheatreOrder::BuildCase { target: target.0 });
+        }
+        let wish = match self.roll(&format!("ai:{}:goal", id.0), 4) {
+            0 => WarGoal::Humiliate,
+            1 => WarGoal::Reparations,
+            2 => WarGoal::Disarm,
+            _ => WarGoal::Client,
+        };
+        let goal = if wish == WarGoal::Client && self.client_legal(content, id, &target).is_err() {
+            WarGoal::Humiliate
+        } else {
+            wish
+        };
+        self.ai_order(content, id, StrategyAction::DeclareWar { target, goal })
+    }
+    pub(in super::super) fn ai_wage_war(&mut self, content: &Content, id: &CountryId) {
+        let level = Mobilisation::Mobilised;
+        if self.nation(id).mobilisation != level && self.cash_reserve(content, id, 60) > 0 {
+            self.ai_order(content, id, StrategyAction::Mobilise { level });
+        }
+        let led: Vec<u64> = self
+            .st()
+            .wars_of(id)
+            .filter(|w| w.leads(id))
+            .map(|w| w.id)
+            .collect();
+        for war in led {
+            if self.ai_negotiate(content, id, war) {
+                continue;
+            }
+            let Some(w) = self.st().war(war).cloned() else {
+                continue;
+            };
+            let score = w.score_for(id);
+            let deterred = self
+                .th()
+                .rooms
+                .get(&war)
+                .is_some_and(|r| r.ladder >= 2 && score > 0);
+            let stance = if score < -20 || deterred {
+                Stance::Defensive
+            } else if score > 15 && &w.attacker == id && self.nation(id).exhaustion < 30 {
+                Stance::Offensive
+            } else {
+                Stance::Balanced
+            };
+            if self.nation(id).stance != stance {
+                self.ai_order(content, id, StrategyAction::SetStance { stance });
+            }
+            self.ai_fronts(content, id, &w, deterred);
+            let side = usize::from(&w.attacker != id);
+            let control = self.th().rooms.get(&war).map_or(0, |r| {
+                if side == 0 {
+                    r.sea_control
+                } else {
+                    -r.sea_control
+                }
+            });
+            if control >= BLOCKADE_CONTROL + 5 && self.nation(id).influence >= 4000 {
+                self.order(content, id, TheatreOrder::Blockade { war, impose: true });
+            }
+            if !deterred
+                && self.nation(id).influence >= 4000
+                && score.abs() < 80
+                && self.ai_chance(id, "offensive", 40)
+            {
+                self.ai_order(content, id, StrategyAction::LaunchOffensive { war });
+            }
+        }
+    }
+    /// Press where the odds are good, hold where they are not.
+    fn ai_fronts(&mut self, content: &Content, id: &CountryId, war: &War, deterred: bool) {
+        let side = usize::from(!war.side(id).unwrap_or(true));
+        let fronts: Vec<Front> = self
+            .th()
+            .fronts_of(war.id)
+            .filter(|f| &f.sides[side] == id)
+            .cloned()
+            .collect();
+        let command = self.command_of(id);
+        let empty = command.equipment.min(command.fuel) < 25;
+        for f in fronts {
+            let Some(report) = self.front_report(content, f.id) else {
+                continue;
+            };
+            let odds = report.odds_for(side == 0);
+            let planned = f.planning[side] >= 20;
+            let next = match odds {
+                _ if deterred => FrontOrder::Hold,
+                ..12 if f.progress.abs() > 40 => FrontOrder::FallBack,
+                ..38 => FrontOrder::Hold,
+                38..55 => FrontOrder::Probe,
+                _ if empty => FrontOrder::Probe,
+                _ if planned || odds >= 65 => FrontOrder::Push,
+                _ => FrontOrder::Probe,
+            };
+            if f.orders[side] != Some(next) {
+                self.order(
+                    content,
+                    id,
+                    TheatreOrder::SetFrontOrder {
+                        front: f.id,
+                        order: Some(next),
+                    },
+                );
+            }
+        }
+    }
+    /// True when the war ended or an offer went out.
+    fn ai_negotiate(&mut self, content: &Content, id: &CountryId, war: u64) -> bool {
+        let Some(w) = self.st().war(war).cloned() else {
+            return true;
+        };
+        let score = w.score_for(id);
+        let months = (self.day.units() - w.started.units()) / 30;
+        let tired = self.nation(id).exhaustion;
+        let other = if &w.attacker == id {
+            &w.defender
+        } else {
+            &w.attacker
+        };
+        let to_player = other == &self.player;
+        let brink = self.th().rooms.get(&war).is_some_and(|r| r.ladder >= 3);
+        let agreeable =
+            |terms| to_player || self.peace_acceptance(content, &w, id, terms).accepted();
+        if brink && agreeable(PeaceTerms::White) {
+            let terms = PeaceTerms::White;
+            return self.ai_order(content, id, StrategyAction::SeekPeace { war, terms });
+        }
+        if score <= -85 || score <= -60 && tired >= 50 {
+            let terms = PeaceTerms::Concede;
+            return self.ai_order(content, id, StrategyAction::SeekPeace { war, terms });
+        }
+        // A winner asks for what its position buys: everything, or a smaller prize when
+        // the war is getting old.
+        if score >= if months >= 8 || tired >= 35 { 25 } else { 45 } {
+            let demands = self.fitting_demands(content, &w, id);
+            let whole = demands.contains(&Demand::Goal(w.goal))
+                || &w.defender == id && demands.contains(&Demand::Goal(WarGoal::Humiliate));
+            if whole || !demands.is_empty() && (months >= 8 || tired >= 35) {
+                return self.order(
+                    content,
+                    id,
+                    TheatreOrder::OfferSettlement {
+                        war,
+                        demands,
+                        concessions: vec![],
+                    },
+                );
+            }
+        }
+        if (score < 0 && tired + months as i32 >= 30 || months >= 9 && score < 30 || tired >= 60)
+            && agreeable(PeaceTerms::White)
+        {
+            let terms = PeaceTerms::White;
+            return self.ai_order(content, id, StrategyAction::SeekPeace { war, terms });
+        }
+        false
+    }
+}
