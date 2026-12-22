@@ -795,6 +795,32 @@ impl World {
         day: crate::CampaignDay,
         before_command: CommandId,
     ) -> Result<i32, String> {
+        self.policy_level(content, id, policy, day, before_command, false)
+    }
+    /// The level in force while a day's accounts settled. Commitments that need
+    /// construction packages operate only after that settlement.
+    pub(crate) fn settled_policy_level(
+        &self,
+        content: &Content,
+        id: &CountryId,
+        policy: &PolicyId,
+        day: crate::CampaignDay,
+    ) -> Result<i32, String> {
+        let after_settlement = match &content.production {
+            Some(production) => production.construction_required(id, policy)?.is_some(),
+            None => false,
+        };
+        self.policy_level(content, id, policy, day, CommandId(0), after_settlement)
+    }
+    fn policy_level(
+        &self,
+        content: &Content,
+        id: &CountryId,
+        policy: &PolicyId,
+        day: crate::CampaignDay,
+        before_command: CommandId,
+        skip_same_day_delivery: bool,
+    ) -> Result<i32, String> {
         let day = day.units();
         let d = content.country(id).ok_or("Unknown country")?;
         let mut level = match policy.as_str() {
@@ -828,6 +854,7 @@ impl World {
                 .iter()
                 .find(|m| m.stage == CommitmentStage::Operating)
                 && delivered.day <= crate::CampaignDay::new(day)
+                && !(skip_same_day_delivery && delivered.day == crate::CampaignDay::new(day))
                 && let Some(effect) = r.direct_effects.iter().find(|e| e.field == field)
             {
                 changes.push((delivered.day, 0_u8, r.id.0, effect.after));

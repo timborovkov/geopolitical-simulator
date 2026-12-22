@@ -510,3 +510,26 @@ fn a_consolidated_surplus_can_still_leave_the_national_budget_short_of_cash() {
         candidate.1.baseline_national_balance
     );
 }
+
+#[test]
+fn a_campaign_stays_saveable_on_the_day_a_material_programme_starts_operating() {
+    let content = Content::recommended_bundled().unwrap();
+    let mut world = World::new(&content, CountryId("GBR".into()), 2000).unwrap();
+    let mut deliveries = 0;
+    for _ in 0..500 {
+        world.advance(&content, DaySpan::new(1)).unwrap();
+        let delivered = world.countries.values().any(|c| {
+            c.commitments.iter().flatten().any(|r| {
+                r.project.policy.as_str() == "administration"
+                    && r.milestones
+                        .iter()
+                        .any(|m| m.stage == CommitmentStage::Operating && m.day == world.day)
+            })
+        });
+        if delivered {
+            deliveries += 1;
+            world.validate(&content).unwrap();
+        }
+    }
+    assert!(deliveries > 0, "the run must cover a delivery day");
+}

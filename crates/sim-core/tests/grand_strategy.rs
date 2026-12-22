@@ -44,25 +44,8 @@ fn ok(world: &mut World, content: &Content, action: StrategyAction) -> Quote {
     }
     quote
 }
-/// Known defect older than this layer, also present with the recommended pack: on the
-/// day a material commitment is delivered (after settlement) the income-tax audit
-/// compares that day's report with the new policy level. Only that message, and only on
-/// a delivery day, is excused here; every other validation failure still fails the test.
 fn validate(world: &World, content: &Content) {
-    let Err(error) = world.validate(content) else {
-        return;
-    };
-    let delivered_today = world.countries.values().any(|c| {
-        c.commitments.iter().flatten().any(|r| {
-            r.milestones
-                .iter()
-                .any(|m| m.stage == CommitmentStage::Operating && m.day == world.day)
-        })
-    });
-    assert!(
-        delivered_today && error.starts_with("Invalid income-tax report date"),
-        "{error}"
-    );
+    world.validate(content).unwrap();
 }
 fn no(world: &mut World, content: &Content, action: StrategyAction, reason: &str) {
     let before = world.hash();
