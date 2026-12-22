@@ -408,7 +408,7 @@ fn whereabouts(content: &Content, world: &World, a: &Agitator) -> String {
     match &a.place {
         Place::Home if a.protected => "Protected".into(),
         Place::Home => "At large".into(),
-        Place::Prison { until } => format!("Prison, {}", span(days_left(world, *until))),
+        Place::Prison { until } => format!("Out in {}", span(days_left(world, *until))),
         Place::Transit { .. } => "Seeks refuge".into(),
         Place::Abroad { host, .. } => format!("In {}", place_name(content, host)),
         Place::Office { .. } => "Holds a post".into(),
