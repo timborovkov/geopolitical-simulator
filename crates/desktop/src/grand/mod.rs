@@ -901,6 +901,8 @@ pub(crate) fn effect_icon(kind: EffectKind) -> &'static str {
         Procurement => "factory",
         EnvoyEffect | EnvoySlots => "briefcase",
         Covert => "detective",
+        Research => "flask",
+        Production => "gear_six",
     }
 }
 pub(crate) fn effect_color(effect: &Effect) -> Color32 {

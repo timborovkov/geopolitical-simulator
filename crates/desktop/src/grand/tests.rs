@@ -339,3 +339,140 @@ fn every_event_has_a_scene_and_every_scene_paints() {
         .collect();
     assert!(used.len() >= 6, "{used:?}");
 }
+
+#[test]
+fn industry_and_research_render_in_every_view() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    for player in ["USA", "SAU", "PRK", "MMR"] {
+        let mut world = World::new(&content, id(player), 3).unwrap();
+        world.advance(&content, DaySpan::new(20)).unwrap();
+        let before = world.hash();
+        for width in [360.0, 580.0] {
+            let words = panel(width, |ui| {
+                industry::Industry::default().show(ui, &content, &world);
+            });
+            expect(
+                &words,
+                &[
+                    "Industrial income",
+                    "Best investments now",
+                    "Train another crew",
+                ],
+            );
+            let words = panel(width, |ui| {
+                industry::Industry {
+                    view: industry::View::Industries,
+                    open: Some(Good::Steel),
+                    ..Default::default()
+                }
+                .show(ui, &content, &world);
+            });
+            expect(&words, &[Good::Consumer.info().industry, "Build a level"]);
+            for good in [Good::Oil, Good::Services] {
+                industry::choose_good(good);
+                let words = panel(width, |ui| {
+                    industry::Industry {
+                        view: industry::View::Market,
+                        ..Default::default()
+                    }
+                    .show(ui, &content, &world);
+                });
+                expect(&words, &["World prices", "Oil", "Need "]);
+            }
+            for branch in TechBranch::ALL {
+                let picked = TECHS
+                    .iter()
+                    .rev()
+                    .find(|t| t.branch == *branch)
+                    .map(|t| t.key);
+                let words = panel(width, |ui| {
+                    research::Research {
+                        branch: *branch,
+                        picked,
+                    }
+                    .show(ui, &content, &world);
+                });
+                expect(&words, &["State funding", "Technology", "Research this"]);
+            }
+        }
+        assert_eq!(world.hash(), before);
+    }
+}
+#[test]
+fn building_and_researching_are_one_click() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let world = World::new(&content, id("GBR"), 3).unwrap();
+    let press_first = |label: &str, draw: &dyn Fn(&mut Ui) -> Option<Outcome>| {
+        let ctx = context();
+        let result = RefCell::new(None);
+        let run = |events| {
+            ctx.run(input(580.0, 4000.0, events), |ctx| {
+                egui::CentralPanel::default().show(ctx, |ui| {
+                    if let Some(outcome) = draw(ui) {
+                        result.replace(Some(outcome));
+                    }
+                });
+            })
+        };
+        run(vec![]);
+        let at = texts(&run(vec![]))
+            .into_iter()
+            .find(|(t, _)| t.starts_with(label))
+            .unwrap_or_else(|| panic!("missing {label}"))
+            .1
+            .center();
+        run(press(at, true));
+        run(press(at, false));
+        result.into_inner()
+    };
+    let (best, _) = world.best_investments(&content, &world.player)[0];
+    assert_eq!(
+        press_first("Build", &|ui| industry::Industry::default()
+            .show(ui, &content, &world)),
+        // The first match is the view tab, which gives no order.
+        None
+    );
+    let built = press_first("Build a level", &|ui| {
+        industry::Industry {
+            view: industry::View::Industries,
+            open: Some(best),
+            ..Default::default()
+        }
+        .show(ui, &content, &world)
+    });
+    assert_eq!(
+        built,
+        Some(Outcome::Order(StrategyAction::Industry(
+            IndustryOrder::Expand { good: best }
+        )))
+    );
+    let begun = press_first("Free team", &|ui| {
+        research::Research::default().show(ui, &content, &world)
+    });
+    assert!(matches!(
+        begun,
+        Some(Outcome::Order(StrategyAction::Industry(
+            IndustryOrder::Research { .. }
+        )))
+    ));
+}
+#[test]
+fn economic_map_modes_colour_powers_and_smaller_states() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let world = World::new(&content, id("GBR"), 3).unwrap();
+    for lens in [
+        lens::Lens::Industry,
+        lens::Lens::Resources,
+        lens::Lens::Research,
+    ] {
+        for code in ["GBR", "SAU", "NOR", "NER"] {
+            assert!(
+                lens.shade(&content, &world, code).is_some(),
+                "{lens:?} {code}"
+            );
+            assert!(lens.hint(&content, &world, code).is_some());
+        }
+        assert!(lens.shade(&content, &world, "ATA").is_none());
+        assert!(lens.legend(&content, &world).len() >= 3);
+    }
+}

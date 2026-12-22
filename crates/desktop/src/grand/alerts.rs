@@ -13,6 +13,8 @@ pub enum AlertTarget {
     Military,
     Treasury,
     Policies,
+    Industry,
+    Research,
     Diplomacy(CountryId),
     Minor(String),
 }
@@ -280,6 +282,14 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
             format!("Approval is {}%.", c.approval),
             AlertTarget::Policies,
         );
+    }
+    for (rows, target) in [
+        (industry::alerts(content, world), AlertTarget::Industry),
+        (research::alerts(content, world), AlertTarget::Research),
+    ] {
+        for (icon, color, title, text) in rows {
+            add(icon, color, title, text, target.clone());
+        }
     }
     let urgency = |a: &Alert| match a.color {
         BAD => 0,
