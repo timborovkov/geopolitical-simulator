@@ -833,6 +833,15 @@ impl World {
                 changes.push((delivered.day, 0_u8, r.id.0, effect.after));
             }
         }
+        if let Some(nation) = self.strategy.as_ref().and_then(|s| s.nations.get(id)) {
+            for change in nation.capacity_changes.iter().filter(|c| c.field == field) {
+                if change.day.units() < day
+                    || change.day.units() == day && change.before <= before_command
+                {
+                    changes.push((change.day, 1_u8, change.before.0, change.after));
+                }
+            }
+        }
         for entry in &self.journal {
             if entry.command.day > crate::CampaignDay::new(day)
                 || entry.command.day == crate::CampaignDay::new(day)

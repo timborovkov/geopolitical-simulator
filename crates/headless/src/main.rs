@@ -1,4 +1,5 @@
 mod diplomacy;
+mod strategy;
 use sim_core::{persistence, *};
 use std::{
     io::{self, Write},
@@ -172,6 +173,9 @@ fn play(
         }
         let words: Vec<_> = line.split_whitespace().collect();
         let result = (|| -> Result<(), String> {
+            if let Some(result) = strategy::command(world, content, &line) {
+                return result;
+            }
             match words.first().copied().unwrap_or("") {
                 "" => {}
                 "quit" | "exit" => return Ok(()),
@@ -184,6 +188,7 @@ fn play(
                         println!("The five-year objective also requires zero overdue loan principal; inspect finance for contractual dates.");
                     }
                     println!("Diplomacy: treaties [COUNTRY] | pact-preview offer|counter|sign|ratify|reject|withdraw|notice ... | pact-offer COUNTRY DURATION_DAYS NOTICE_DAYS | pact-counter ID REVISION DURATION_DAYS NOTICE_DAYS | pact-sign|pact-ratify|pact-reject|pact-withdraw|pact-notice ID REVISION");
+                    println!("Grand strategy: strategy | rank | quote JSON | order JSON, for example order {{\"start_agenda\":{{\"agenda\":\"open_government\"}}}}");
                     if developer {
                         println!(
                             "dev-fields | dev-inspect COUNTRY | dev-ai-log COUNTRY [LIMIT] | dev COUNTRY FIELD VALUE (explicit developer edits)\ndev-trace-replay NEWFILE | dev-compare-traces REFERENCE ACTUAL (read-only replay evidence)"

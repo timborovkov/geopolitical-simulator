@@ -106,6 +106,19 @@ pub struct Nation {
     pub overlord: Option<CountryId>,
     pub overlord_since: Option<CampaignDay>,
     pub disarmed_until: Option<CampaignDay>,
+    /// State capacity changed by agendas and decisions rather than policy delivery.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub capacity_changes: Vec<CapacityChange>,
+}
+/// Audit record that lets settled reports reconcile with historical policy levels.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct CapacityChange {
+    pub day: CampaignDay,
+    /// The next command identity when the change took effect.
+    pub before: CommandId,
+    /// `energy_capacity`, `food_capacity` or `administration`.
+    pub field: String,
+    pub after: i32,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Recruit {
@@ -184,6 +197,9 @@ pub struct ConcludedWar {
     pub started: CampaignDay,
     pub ended: CampaignDay,
     pub outcome: String,
+    /// Absent after a negotiated or imposed white peace.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub winner: Option<CountryId>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Intervention {
@@ -350,6 +366,7 @@ impl StrategyState {
                         overlord: None,
                         overlord_since: None,
                         disarmed_until: None,
+                        capacity_changes: vec![],
                     },
                 )
             })

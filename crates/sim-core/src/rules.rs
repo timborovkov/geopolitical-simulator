@@ -217,6 +217,16 @@ impl World {
         if self.content_hash != content.hash() {
             return Err("Command content pack differs from campaign".into());
         }
+        self.apply_checked(content, command, origin)
+    }
+    /// Apply inside a daily transaction whose boundary already verified the content
+    /// pack and will roll the whole day back on error. Every other gate is unchanged.
+    pub(crate) fn apply_checked(
+        &mut self,
+        content: &Content,
+        command: Command,
+        origin: CommandOrigin,
+    ) -> Result<(), String> {
         self.validate_business_cash_accounts(content)?;
         if command.id != self.next_command || command.day != self.day {
             return Err("Stale or duplicate command: refresh the current state".into());
@@ -1389,6 +1399,7 @@ impl World {
             .expect("government")
             .clone();
         let regime = self.governing_regime(content, id).expect("regime").clone();
+        let mood = self.strategy_mood(id);
         let c = self.countries.get_mut(id).expect("country");
         let needs = (c.report.energy_coverage + c.report.food_coverage) / 2;
         let service_score = (c.services * 5).min(90) * c.report.service_delivery / 100;
@@ -1414,8 +1425,9 @@ impl World {
                 + purchasing / 5
                 - tax_burden / 2
                 - unemployment / 3
-                - if c.arrears.0 > 0 { 20 } else { 0 })
-            .clamp(5, 95);
+                - if c.arrears.0 > 0 { 20 } else { 0 }
+                + mood)
+                .clamp(5, 95);
             h.approval += (target - h.approval).signum() * ((target - h.approval).abs() / 4).max(1);
         }
         c.approval = (c
