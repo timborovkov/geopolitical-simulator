@@ -79,6 +79,10 @@ themselves too much, ask partners who are willing, lift sanctions when the deman
 the quarrel has cooled, answer sanctions against them, settle disputes and propose a trade
 deal now and then.
 
+In four ten-year runs and one of twenty-eight years with an idle player, 6 to 15 pairs of powers
+had sanctions between them at the end, no government lost more than 0.3% of GDP a year to them,
+and 25 to 39 trade promises were in force. These are observations, not guarantees.
+
 ## What was written by hand
 
 The campaign opens with United States measures against Cuba, Iran, North Korea and Myanmar and
