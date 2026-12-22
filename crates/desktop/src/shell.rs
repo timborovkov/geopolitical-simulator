@@ -18,6 +18,8 @@ pub struct Shell {
     /// Speed restored when the clock is resumed.
     pub resume: u32,
     pub outliner: bool,
+    /// Regional state shown in the Influence panel.
+    pub minor: Option<String>,
     /// Strongest first; refreshed twice a month.
     pub ranking: Vec<CountryId>,
     pub ranking_key: Option<(u64, CountryId, u32)>,
@@ -33,6 +35,7 @@ impl Default for Shell {
             difficulty: sim_core::Difficulty::Standard,
             resume: 1,
             outliner: true,
+            minor: None,
             ranking: Vec::new(),
             ranking_key: None,
             toast: String::new(),
@@ -832,67 +835,43 @@ impl GameApp {
         rect
     }
 
-    /// Bottom strip over the map: history while no panel is open.
+    /// Bottom strip over the map: modes, search, and history while no panel is open.
     pub(crate) fn map_strip(&mut self, ctx: &egui::Context) {
         let area = self.map_window(ctx);
-        if self.world.is_none() || area.width() < 240.0 {
+        if self.world.is_none() || area.width() < 480.0 {
             return;
         }
-        Area::new(Id::new("map_strip"))
-            .order(Order::Middle)
-            .fixed_pos(Pos2::new(area.left() + 10.0, area.bottom() - 10.0))
-            .pivot(Align2::LEFT_BOTTOM)
-            .show(ctx, |ui| {
-                egui::Frame::new()
-                    .fill(Color32::from_rgba_unmultiplied(14, 21, 32, 225))
-                    .stroke(Stroke::new(1.0_f32, BRASS_DIM))
-                    .corner_radius(3)
-                    .inner_margin(egui::Margin::symmetric(8, 6))
-                    .show(ui, |ui| {
-                        ui.set_max_width(area.width() - 40.0);
-                        ui.horizontal_wrapped(|ui| {
-                            ui.spacing_mut().item_spacing.x = 5.0;
-                            self.map_tools(ui);
-                            if self.tab == Tab::Overview {
-                                self.find_country(ui);
-                                if self.navigation.can_back() || self.navigation.can_forward() {
-                                    self.history_buttons(ui);
-                                }
-                            }
-                        });
-                    });
-            });
-    }
-    fn find_country(&mut self, ui: &mut egui::Ui) {
-        persistent_menu(ui, "Find country", |ui| {
-            ui.text_edit_singleline(&mut self.search);
-            ui.checkbox(&mut self.sort_gdp, "Sort by opening GDP");
-            let mut countries: Vec<_> = self.content.countries.iter().collect();
-            if self.sort_gdp {
-                countries.sort_by_key(|c| std::cmp::Reverse(c.gdp.units()));
-            }
-            egui::ScrollArea::vertical()
-                .max_height(250.0)
-                .show(ui, |ui| {
-                    for c in countries {
-                        if format!("{} {}", c.id.0, c.name)
-                            .to_lowercase()
-                            .contains(&self.search.to_lowercase())
-                            && ui
-                                .selectable_label(c.id == self.selected, &c.name)
-                                .clicked()
+        let rows = if area.width() < 1010.0 { 2.0 } else { 1.0 };
+        let width = (area.width() - 20.0).min(if rows > 1.0 { 620.0 } else { 1010.0 });
+        let rect = Rect::from_min_size(
+            pos2(
+                area.center().x - width / 2.0,
+                area.bottom() - 10.0 - (rows * 40.0 + 6.0),
+            ),
+            vec2(width, rows * 40.0 + 6.0),
+        );
+        ground(ctx, "map_strip", rect, |ui| {
+            ui.painter().rect(
+                rect,
+                3.0,
+                Color32::from_rgba_unmultiplied(14, 21, 32, 225),
+                Stroke::new(1.0_f32, BRASS_DIM),
+                egui::StrokeKind::Inside,
+            );
+            ui.scope_builder(
+                egui::UiBuilder::new().max_rect(rect.shrink2(vec2(8.0, 4.0))),
+                |ui| {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.spacing_mut().item_spacing = vec2(5.0, 4.0);
+                        self.map_tools(ui);
+                        if self.tab == Tab::Overview
+                            && (self.navigation.can_back() || self.navigation.can_forward())
                         {
-                            self.selected = c.id.clone();
-                            self.map.select_country(&self.selected);
-                            self.map.camera = map::Camera {
-                                longitude: c.longitude as f32,
-                                latitude: c.latitude as f32,
-                                zoom: 6.0,
-                            };
-                            ui.close();
+                            self.history_buttons(ui);
                         }
-                    }
-                });
+                    });
+                },
+            );
         });
     }
 

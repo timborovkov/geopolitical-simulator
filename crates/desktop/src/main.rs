@@ -90,7 +90,6 @@ struct GameApp {
     tab: Tab,
     map: map::WorldMap,
     navigation: navigation::History,
-    search: String,
     seed: u64,
     scenario: Scenario,
     policy: PolicyId,
@@ -112,7 +111,6 @@ struct GameApp {
     social_panel: social_memberships::Panel,
     cabinet_panel: cabinet::Panel,
     subnational_panel: subnational::Panel,
-    sort_gdp: bool,
     show_ledger: bool,
     recovery: Vec<persistence::RecoveryCandidate>,
     analysis: analysis::Analysis,
@@ -162,7 +160,6 @@ impl GameApp {
             tab: Tab::Overview,
             map: map::WorldMap::new(),
             navigation: navigation::History::default(),
-            search: String::new(),
             seed: 2000,
             scenario: Scenario::Sandbox,
             policy: "energy".into(),
@@ -184,7 +181,6 @@ impl GameApp {
             social_panel: social_memberships::Panel::default(),
             cabinet_panel: cabinet::Panel::default(),
             subnational_panel: subnational::Panel::default(),
-            sort_gdp: false,
             show_ledger: false,
             recovery: Vec::new(),
             analysis: analysis::Analysis::default(),
@@ -482,7 +478,6 @@ impl GameApp {
         self.speed = 0;
         self.last_tick = Instant::now();
         self.recovery.clear();
-        self.search.clear();
         self.policy = "energy".into();
         self.value = 1;
         self.money = (self
@@ -812,6 +807,7 @@ impl GameApp {
         if self.world.is_some() {
             self.rail(ctx);
             self.map_strip(ctx);
+            self.map_inspection(ctx);
         } else {
             self.main_menu(ctx);
         }
