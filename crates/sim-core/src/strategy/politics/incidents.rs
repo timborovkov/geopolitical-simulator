@@ -182,6 +182,11 @@ impl World {
             return;
         }
         let good = self.roll(&format!("incident:mood:{}", id.0), 100) < 28;
+        // Bad news comes one story at a time, so a run of dice cannot topple anyone.
+        let live = |i: &Incident| p.memories.iter().any(|m| m.reason == i.title);
+        if !good && INCIDENTS.iter().any(|i| !i.good && live(i)) {
+            return;
+        }
         let pool: Vec<&Incident> = INCIDENTS
             .iter()
             .filter(|i| {
@@ -191,7 +196,7 @@ impl World {
                         Setting::Elected => elected,
                         Setting::Closed => !elected,
                     }
-                    && !p.memories.iter().any(|m| m.reason == i.title)
+                    && !live(i)
             })
             .collect();
         if pool.is_empty() {

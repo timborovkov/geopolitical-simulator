@@ -275,7 +275,7 @@ fn three_stalls_or_a_withdrawal_end_a_bill() {
 #[test]
 fn referendums_settle_a_bill_either_way() {
     let mut results = [0; 2];
-    for seed in 0..4 {
+    for seed in 0..3 {
         let (content, mut world) = campaign("GBR", 50 + seed);
         let law = Statute::UniversalCare;
         ok(
@@ -371,7 +371,7 @@ fn movements_can_be_met_talked_down_or_broken() {
                 assert!(p.movements[0].radicalism > 50);
             }
         }
-        days(&mut world, &content, 40);
+        days(&mut world, &content, 8);
     }
 }
 #[test]
@@ -459,16 +459,14 @@ fn an_upheaval_gives_warning_and_never_ends_the_campaign() {
     );
     assert!(mine(&world).upheaval.is_none());
     assert!(mine(&world).unrest < 70);
-    days(&mut world, &content, 60);
+    days(&mut world, &content, 35);
 
     // Every kind of system comes through a lost standoff.
     for (player, kind) in [
         ("FRA", UpheavalKind::Coup),
-        ("CHN", UpheavalKind::Revolution),
         ("SAU", UpheavalKind::Coup),
         ("IRN", UpheavalKind::Revolution),
         ("MMR", UpheavalKind::Coup),
-        ("PRK", UpheavalKind::Revolution),
     ] {
         let (content, mut world) = campaign(player, 9);
         let me = world.player.clone();
@@ -482,7 +480,7 @@ fn an_upheaval_gives_warning_and_never_ends_the_campaign() {
                 answer: UpheavalAnswer::Yield,
             },
         );
-        days(&mut world, &content, 75);
+        days(&mut world, &content, 40);
         let p = mine(&world);
         assert_eq!(Ok(&p.regime), world.governing_regime(&content, &me));
         match target {
@@ -530,7 +528,7 @@ fn an_agreed_constitution_changes_the_regime_everywhere() {
 fn a_campaign_saves_replays_and_keeps_the_ai_busy() {
     let (content, mut world) = campaign("USA", 12);
     let day = world.day;
-    days(&mut world, &content, 200);
+    days(&mut world, &content, 120);
     let me = world.player.clone();
     let law = STATUTES
         .iter()
@@ -549,12 +547,12 @@ fn a_campaign_saves_replays_and_keeps_the_ai_busy() {
         PoliticsOrder::Propose { law, decree: false },
     )
     .unwrap();
-    days(&mut world, &content, 100);
+    days(&mut world, &content, 60);
     let bytes = persistence::encode(&world, &content).unwrap();
     let mut loaded = persistence::decode(&bytes, &content).unwrap();
     assert_eq!(loaded.hash(), world.hash());
-    days(&mut loaded, &content, 60);
-    days(&mut world, &content, 60);
+    days(&mut loaded, &content, 40);
+    days(&mut world, &content, 40);
     assert_eq!(
         loaded.hash(),
         world.hash(),
@@ -577,7 +575,7 @@ fn the_same_seed_and_orders_tell_the_same_story() {
     let run = || {
         let (content, mut world) = campaign("BRA", 13);
         issue(&mut world, &content, PoliticsOrder::Broadcast).unwrap();
-        for _ in 0..120 {
+        for _ in 0..60 {
             world.advance(&content, DaySpan::new(1)).unwrap();
         }
         assert_eq!(

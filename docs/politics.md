@@ -47,7 +47,7 @@ Unhappy groups start movements for a law they want, or against a bill they fear.
 | 60 and over | Crisis | Income falls by 0.45% of GDP a year; weaker forces |
 | | Uprising | Income falls by 0.80% of GDP a year |
 
-Incidents such as scandals, plant closures or a good harvest move these numbers for nine months.
+Incidents such as scandals, plant closures or a good harvest move these numbers for nine months. Only one bad incident can be live at a time.
 
 ## Coups and revolutions
 
