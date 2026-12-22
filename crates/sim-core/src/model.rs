@@ -638,10 +638,13 @@ impl World {
                         coalition: d.coalition.clone(),
                         executive: d.executive.clone(),
                         seats,
-                        next_election: d
-                            .regime
-                            .competitive()
-                            .then_some(crate::CampaignDay::new((start_day).units() + 730)),
+                        next_election: if content.strategy.is_some() {
+                            crate::strategy::opening_election(d, start_day)
+                        } else {
+                            d.regime
+                                .competitive()
+                                .then_some(crate::CampaignDay::new((start_day).units() + 730))
+                        },
                         government_number: crate::GovernmentId(1),
                         projects: Vec::new(),
                         commitments: content.commitments.as_ref().map(|_| Vec::new()),
@@ -1252,7 +1255,7 @@ impl World {
                 || c.projects.len() > content.policies.len()
                 || c.history.len() > 120
                 || c.seats.values().map(|v| u32::from(*v)).sum::<u32>() != 100
-                || c.seats.len() != d.parties.len()
+                || (c.seats.len() != d.parties.len() && content.strategy.is_none())
                 || d.parties.iter().any(|p| !c.seats.contains_key(&p.id))
                 || !c.seats.contains_key(&c.ruling_party)
                 || !c.coalition.contains(&c.ruling_party)

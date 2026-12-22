@@ -652,6 +652,10 @@ impl World {
             || p.society.rivals.iter().any(|r| alike(&r.name, name, kin))
             || p.groups.iter().any(|g| alike(&g.leader.name, name, kin))
             || p.records.iter().any(|r| r.text.contains(name))
+            || p.parties.iter().any(|x| {
+                alike(&x.chair, name, false)
+                    || x.factions.iter().any(|f| alike(&f.leader, name, false))
+            })
     }
     pub(super) fn press_free(&self, id: &CountryId) -> bool {
         matches!(

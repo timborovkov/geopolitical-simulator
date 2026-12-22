@@ -250,9 +250,9 @@ impl MovementStep {
     pub fn weight(self) -> i32 {
         match self {
             Self::Petition | Self::Underground => 60,
-            Self::Organising => 80,
-            Self::Marches => 100,
-            Self::GeneralStrike => 120,
+            Self::Organising => 75,
+            Self::Marches => 95,
+            Self::GeneralStrike => 110,
         }
     }
     pub fn text(self) -> &'static str {

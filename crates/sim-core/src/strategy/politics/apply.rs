@@ -264,6 +264,7 @@ impl World {
                 }
             }
             PoliticsOrder::Society(order) => self.society_apply(content, id, order)?,
+            PoliticsOrder::Party(order) => return self.party_apply(content, id, order),
             PoliticsOrder::AnswerUpheaval { answer } => {
                 if *answer == UpheavalAnswer::Yield {
                     self.fall(content, id, true);

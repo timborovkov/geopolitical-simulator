@@ -646,8 +646,10 @@ impl World {
                             content
                                 .country(id)
                                 .and_then(|country| country.party(party))
-                                .ok_or("Generated cabinet has an unknown sponsoring party")?
-                                .name,
+                                .map(|party| party.name.as_str())
+                                // Parties born in play are named by the strategy layer.
+                                .or(content.strategy.as_ref().map(|_| ""))
+                                .ok_or("Generated cabinet has an unknown sponsoring party")?,
                             government
                         ),
                         (ExecutiveBodyKind::LeadershipCouncil, None, None) => {

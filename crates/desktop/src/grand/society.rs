@@ -752,6 +752,19 @@ pub(super) fn group_card(
             chip(ui, social_icon(g), &format!("{share}% {}", g.label()), INFO);
         }
     });
+    if let Some(party) = world.group_party(me, kind) {
+        heading(ui, "Backs at elections");
+        let color = if world.player_country().ruling_party == party.id {
+            GOOD
+        } else {
+            WARN
+        };
+        ui.horizontal_wrapped(|ui| {
+            chip(ui, "megaphone", &party.name, color).on_hover_text(
+                "The largest party that speaks for them. An angry group leaves a governing party.",
+            );
+        });
+    }
     heading(ui, "At the same table");
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing = Vec2::splat(5.0);

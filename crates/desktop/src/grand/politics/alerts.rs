@@ -64,6 +64,9 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
     for (icon, title, text) in society::society_alerts(content, world, p) {
         add(icon, WARN, title, text);
     }
+    for (icon, color, title, text) in elections::notices(world, p) {
+        add(icon, color, title, text);
+    }
     if p.legitimacy < 35 {
         add(
             "scales",

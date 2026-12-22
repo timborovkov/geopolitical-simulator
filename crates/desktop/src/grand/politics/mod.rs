@@ -4,7 +4,11 @@ use std::f32::consts::PI;
 
 mod alerts;
 mod draw;
+#[path = "../elections.rs"]
+mod elections;
 mod lenses;
+#[path = "../parties.rs"]
+mod parties;
 mod pieces;
 #[path = "../society.rs"]
 mod society;
@@ -21,6 +25,8 @@ enum View {
     Government,
     Laws,
     People,
+    Elections,
+    Party,
     Streets,
 }
 #[derive(Default)]
@@ -30,6 +36,8 @@ pub struct Politics {
     category: Option<LawCategory>,
     law: Option<Statute>,
     people: society::People,
+    polls: elections::Polls,
+    party: parties::MyParty,
 }
 fn act(order: PoliticsOrder) -> StrategyAction {
     StrategyAction::Politics(order)
@@ -121,6 +129,22 @@ impl Politics {
                 (View::Government, "Government"),
                 (View::Laws, "Laws"),
                 (View::People, "People"),
+                (
+                    View::Elections,
+                    if p.regime.competitive() {
+                        "Elections"
+                    } else {
+                        "Leadership"
+                    },
+                ),
+                (
+                    View::Party,
+                    if p.regime.competitive() {
+                        "My party"
+                    } else {
+                        circle_name(&p.regime)
+                    },
+                ),
                 (View::Streets, "Streets"),
             ],
         );
@@ -129,6 +153,8 @@ impl Politics {
             View::Government => self.government(ui, content, world, p),
             View::Laws => self.laws(ui, content, world, p),
             View::People => self.people.show(ui, content, world, p),
+            View::Elections => self.polls.show(ui, content, world, p),
+            View::Party => self.party.show(ui, content, world, p),
             View::Streets => self.streets(ui, content, world, p),
         }
         .or(outcome)

@@ -830,6 +830,43 @@ impl World {
         parts.sort_by_key(|(g, v)| (-v, *g));
         parts
     }
+    /// The party an interest group backs today, chosen from whichever parties exist.
+    /// `None` in closed systems and where no party speaks for the group.
+    pub fn group_party(&self, id: &CountryId, kind: GroupKind) -> Option<&Party> {
+        let p = self.politics_of(id)?;
+        if !p.regime.competitive() {
+            return None;
+        }
+        let ruling = &self.countries.get(id)?.ruling_party;
+        // Tenths of a percent an angry group knocks off a governing party.
+        let anger = (45 - p.group(kind).mood).max(0) * 8;
+        p.parties
+            .iter()
+            .filter(|x| x.speaks_for.contains(&kind))
+            .max_by_key(|x| {
+                let held = if &x.id == ruling { anger } else { 0 };
+                (x.support - held, std::cmp::Reverse(&x.id))
+            })
+    }
+    /// What organised groups add to a party, or take away when its own stand elsewhere.
+    pub(super) fn party_backing(&self, id: &CountryId, party: &Party) -> i32 {
+        if !self.polity(id).regime.competitive() {
+            return 0;
+        }
+        let clout = self.polity(id).clout();
+        let sum: i32 = party
+            .speaks_for
+            .iter()
+            .map(|g| {
+                let clout = clout[*g as usize];
+                match self.group_party(id, *g) {
+                    Some(x) if x.id == party.id => clout,
+                    _ => -clout,
+                }
+            })
+            .sum();
+        (sum / 4).clamp(-10, 10)
+    }
     /// Mood its followers pass on to an interest group.
     pub(super) fn followers_mood(&self, id: &CountryId, kind: GroupKind) -> i32 {
         let s = self.society(id);
@@ -858,7 +895,7 @@ impl World {
     /// Unrest that comes from how people live rather than from the groups that speak for them.
     pub(super) fn social_heat(&self, id: &CountryId) -> i32 {
         let (loyal, radical) = self.society(id).temper(&self.book(id));
-        ((radical - loyal) / 4).clamp(-4, 3)
+        ((radical - loyal) / 4).clamp(-4, 2)
     }
     /// Extra pull a cause of the day gives to a law that would answer it.
     pub(super) fn current_pull(&self, id: &CountryId, law: Statute) -> i32 {

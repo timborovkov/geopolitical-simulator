@@ -24,7 +24,16 @@ mod agitators;
 mod ai;
 mod apply;
 mod bills;
+mod campaign;
+mod chambers;
+mod contests;
+mod elections;
 mod engine;
+mod parties;
+mod party_ai;
+mod party_data;
+mod party_orders;
+pub(crate) use elections::opening_election;
 pub(crate) use engine::generated_government;
 mod incidents;
 mod laws;
@@ -35,8 +44,15 @@ mod society;
 mod upheaval;
 mod views;
 pub use agitators::*;
+pub use campaign::*;
+pub use chambers::*;
+pub use contests::*;
+pub use elections::*;
 pub use laws::*;
 pub use movements::*;
+pub use parties::*;
+pub use party_data::VoteRegion;
+pub use party_orders::*;
 pub use society::*;
 pub use views::*;
 
@@ -138,6 +154,10 @@ pub struct Polity {
     pub unrest_history: Vec<i32>,
     pub records: Vec<PoliticalRecord>,
     pub society: Society,
+    /// Lower house first; empty where no assembly sits.
+    pub chambers: Vec<Chamber>,
+    pub parties: Vec<Party>,
+    pub elections: ElectionState,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct InterestGroup {
@@ -272,6 +292,8 @@ pub enum PoliticsOrder {
         answer: UpheavalAnswer,
     },
     Society(SocietyOrder),
+    /// Orders to the governing party and the electoral machinery.
+    Party(PartyOrder),
 }
 
 impl PoliticsState {
@@ -288,6 +310,13 @@ impl PoliticsState {
 impl Polity {
     fn opening(d: &CountryDefinition, day: CampaignDay) -> Self {
         let o = opening(&d.id);
+        // A free press and open files make for honest referees.
+        let commission = match o.laws[1] {
+            Statute::StatePress => 5,
+            Statute::LicensedPress => 25,
+            Statute::FreePress => 60,
+            _ => 70,
+        };
         let mut polity = Self {
             groups: GroupKind::ALL
                 .iter()
@@ -328,7 +357,11 @@ impl Polity {
             unrest_history: vec![],
             records: vec![],
             society: Society::opening(d, day, o),
+            chambers: chambers::opening_chambers(d),
+            parties: vec![],
+            elections: ElectionState::opening(d, commission, day),
         };
+        polity.parties = parties::opening_parties(d, &polity, day);
         // Groups open where today's laws and seats at the table would leave them.
         for kind in GroupKind::ALL {
             let laws: i32 = polity
@@ -499,6 +532,21 @@ impl World {
                     .is_some_and(|t| t.target == p.regime || t.since > day)
             {
                 return fail("movements");
+            }
+            if !chambers::chambers_valid(&p.chambers) {
+                return fail("chambers");
+            }
+            let c = &self.countries[id];
+            if p.parties.len() > MAX_PARTIES + 2
+                || !p.parties.iter().all(|x| x.valid(day))
+                || p.party(&c.ruling_party).is_none()
+                || c.seats.len() != p.parties.len()
+                || !p.parties.iter().all(|x| c.seats.contains_key(&x.id))
+            {
+                return fail("parties");
+            }
+            if !p.elections.valid(day) {
+                return fail("elections");
             }
             if p.memories.len() > MAX_MEMORIES
                 || p.memories.iter().any(|m| m.until <= day || m.amount == 0)

@@ -495,6 +495,7 @@ impl World {
                 ];
             }
             PoliticsOrder::Society(order) => return self.society_terms(content, actor, order),
+            PoliticsOrder::Party(order) => return self.party_terms(content, actor, order),
             PoliticsOrder::AnswerUpheaval { answer } => {
                 let u = p
                     .upheaval

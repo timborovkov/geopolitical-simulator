@@ -524,3 +524,44 @@ fn nobody_in_public_life_shares_a_name() {
         check(&world);
     }
 }
+#[test]
+fn groups_back_whichever_parties_exist() {
+    let (_, mut world) = campaign("GBR", 4);
+    let me = id("GBR");
+    let backs = |w: &World| w.group_party(&me, GroupKind::Labour).map(|x| x.id.clone());
+    let labour = world.player_country().ruling_party.clone();
+    assert_eq!(backs(&world), Some(labour.clone()));
+
+    // A breakaway speaks for the same people, but only wins them once they are angry.
+    let p = polity(&mut world, "GBR");
+    let mut rebels = p.party(&labour).unwrap().clone();
+    rebels.id = PartyId("GBR:rebels".into());
+    rebels.name = "Rebels".into();
+    rebels.support = 150;
+    p.parties.push(rebels.clone());
+    p.groups[GroupKind::Labour as usize].mood = 60;
+    assert_eq!(backs(&world), Some(labour.clone()));
+    let score = |w: &World| -> i32 {
+        w.support_reasons(&me, &labour)
+            .iter()
+            .filter(|(name, _)| name == "Interest groups")
+            .map(|(_, v)| v)
+            .sum()
+    };
+    let before = score(&world);
+    polity(&mut world, "GBR").groups[GroupKind::Labour as usize].mood = 5;
+    assert_eq!(backs(&world), Some(rebels.id.clone()));
+    assert!(score(&world) < before);
+
+    // When it dissolves they choose again, and with nobody left they back nobody.
+    polity(&mut world, "GBR")
+        .parties
+        .retain(|x| x.id != rebels.id);
+    assert_eq!(backs(&world), Some(labour));
+    for x in &mut polity(&mut world, "GBR").parties {
+        x.speaks_for.retain(|g| *g != GroupKind::Labour);
+    }
+    assert_eq!(backs(&world), None);
+    let (_, closed) = campaign("CHN", 4);
+    assert!(closed.group_party(&id("CHN"), GroupKind::Labour).is_none());
+}

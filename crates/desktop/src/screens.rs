@@ -1724,7 +1724,7 @@ impl GameApp {
         });
         let benches: Vec<_> = parties
             .iter()
-            .map(|(p, color)| Bench {
+            .map(|(p, color)| kit::Bench {
                 name: p.name.clone(),
                 color: *color,
                 seats: u32::from(seats.get(&p.id).copied().unwrap_or(0)),
@@ -1799,6 +1799,21 @@ impl GameApp {
             return;
         };
         let c = world.player_country();
+        // Parties founded in play sit in the chamber beside the ones the campaign opened with.
+        let mut d = d;
+        if let Some(p) = world.politics_of(&self.selected) {
+            for x in &p.parties {
+                if d.party(&x.id).is_none() {
+                    d.parties.push(PartyDefinition {
+                        id: x.id.clone(),
+                        name: x.name.clone(),
+                        leader: x.chair.clone(),
+                        ideology: "new party".into(),
+                        seats: 0,
+                    });
+                }
+            }
+        }
         let regime = world
             .governing_regime(&self.content, &self.selected)
             .unwrap_or(&d.regime);
