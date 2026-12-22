@@ -64,7 +64,7 @@ pub struct Fit {
     pub name: String,
     pub origin: [f32; 2],
     pub angle: f32,
-    /// v = curve[0] + curve[1]·u + curve[2]·u² in the rotated frame.
+    /// `v = curve[0] + curve[1]·u + curve[2]·u²` in the rotated frame.
     pub curve: [f32; 3],
     pub from: f32,
     pub to: f32,
