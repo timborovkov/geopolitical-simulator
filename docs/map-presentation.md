@@ -77,5 +77,5 @@ and bounded tile-cache occupancy. The benchmark changes presentation only.
 Native evidence and remaining limitations are recorded in [map validation](map-validation.md)
 and development progress.
 
-![Native Linux terrain and contextual inspection](images/map-europe.png)
+![Native Linux terrain and contextual inspection](images/campaign.png)
 

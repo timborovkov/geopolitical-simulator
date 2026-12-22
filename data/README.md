@@ -292,6 +292,8 @@ The desktop bundles country flags from flag-icons and Phosphor icons (both MIT),
 
 ## Global display atlas
 
+**Editorial correction:** the pinned Natural Earth layer draws de facto control and gives Crimea to Russia. The compiled atlas assigns the peninsula and its settlements to Ukraine, which held it on the start date and to which it still belongs under international law. `build_map_atlas.py` applies this on every build, `--correct` reapplies it to the packaged files, and `--validate` rejects an atlas without it. Other disputed borders have not been reviewed.
+
 `map-atlas/` contains a versioned offline Natural Earth atlas: 258 reference
 country/territory features, 7,325 settlement records, hydrology and generalized
 roads (including source ferry connections), railways and urban outlines. These are modern reference features, not
