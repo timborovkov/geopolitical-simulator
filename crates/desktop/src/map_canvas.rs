@@ -48,6 +48,8 @@ pub(super) struct State {
     lines: Option<Arc<Vec<usize>>>,
     water: Option<crate::hydrology::ReferenceMatch>,
     hovered: Option<u16>,
+    /// Front lines traced from the atlas.
+    fronts: super::war::Cache,
 }
 
 impl State {
@@ -60,6 +62,7 @@ impl State {
             field: self.field.clone(),
             lines: self.lines.clone(),
             palette: self.palette.clone(),
+            fronts: self.fronts.clone(),
             ..Default::default()
         }
     }
@@ -105,7 +108,7 @@ impl Frame {
         }
     }
     /// Longitude/Miller point, using the world copy nearest to `beside`.
-    fn place(&self, p: [f32; 2], beside: f32) -> Pos2 {
+    pub fn place(&self, p: [f32; 2], beside: f32) -> Pos2 {
         let shift = longitude_shift(beside, self.center[0]);
         self.rect.center()
             + Vec2::new(
@@ -463,6 +466,15 @@ impl WorldMap {
                     ),
                     _ => (palette[i], None),
                 };
+                // Occupied states are striped in their holder's colour, annexed ones filled.
+                let held = matches!(self.layer, Layer::Countries | Layer::Spheres)
+                    .then(|| super::war::holder(cast.state.as_deref()?, code))
+                    .flatten();
+                let (fill, stripe) = match held {
+                    Some((holder, true)) => (cast.tint(&holder), None),
+                    Some((holder, false)) => (fill, Some(cast.tint(&holder))),
+                    None => (fill, stripe),
+                };
                 // Client governments carry their overlord's colour.
                 let stripe = stripe.or_else(|| {
                     let overlord = nation?.overlord.as_ref()?;
@@ -800,7 +812,7 @@ impl WorldMap {
         let mut occupied = self.paint_names(
             ui, painter, frame, atlas, &cast, highlight, reports, &capitals,
         );
-        let badges = self.paint_conflicts(painter, frame, atlas, &cast, &capitals);
+        let badges = self.paint_conflicts(painter, frame, atlas, &cast, &capitals, &mut occupied);
         occupied.extend(&badges);
         let cities = self.paint_cities(painter, frame, atlas, &capitals, &mut occupied);
         self.paint_badges(painter, &cast, &badges);
@@ -1190,14 +1202,15 @@ impl WorldMap {
 
     /// Dashed arcs between belligerents; returns the badge boxes.
     fn paint_conflicts(
-        &self,
+        &mut self,
         painter: &egui::Painter,
         frame: Frame,
         atlas: &Atlas,
         cast: &Cast,
         capitals: &BTreeMap<&str, &City>,
+        taken: &mut Vec<Rect>,
     ) -> Vec<Rect> {
-        let (Some(state), Some(_)) = (&cast.state, cast.world) else {
+        let (Some(state), Some(world)) = (&cast.state, cast.world) else {
             return vec![];
         };
         let place = |code: &str| {
@@ -1238,9 +1251,36 @@ impl WorldMap {
             }
             Rect::from_center_size(points[24], Vec2::new(62.0, 24.0))
         };
+        let fronts = super::war::paint(
+            painter,
+            painter.ctx(),
+            &mut self.canvas.fronts,
+            &super::war::Scene {
+                frame,
+                atlas,
+                owners: &cast.owners,
+                content: cast.content,
+                world,
+                state,
+                seats: &place,
+            },
+        );
+        taken.extend(&fronts.taken);
         let crimson = Color32::from_rgb(222, 52, 54);
         let mut badges = Vec::new();
         for war in &state.wars {
+            // A drawn front says where the war is; only its score is still missing.
+            if let Some(at) = fronts.badges.get(&war.id) {
+                badges.push(Rect::from_center_size(
+                    *at - Vec2::new(0.0, 62.0),
+                    Vec2::new(62.0, 24.0),
+                ));
+                continue;
+            }
+            if state.theatre.fronts_of(war.id).next().is_some() {
+                badges.push(Rect::NOTHING);
+                continue;
+            }
             for (side, leader) in [
                 (&war.attackers, &war.defender),
                 (&war.defenders, &war.attacker),
@@ -2187,7 +2227,7 @@ fn icon_button(ui: &mut Ui, icon: &str, on: bool, name: &str, about: &str) -> Re
     })
 }
 
-/// Developer view for map work: `STATECRAFT_MAP_PREVIEW="mode,lon,lat,zoom[,select][,war]"`.
+/// Developer view for map work: `STATECRAFT_MAP_PREVIEW="mode,lon,lat,zoom[,select][,war][,fronts]"`.
 pub struct Preview {
     map: WorldMap,
     content: Content,
@@ -2233,7 +2273,7 @@ impl Preview {
             zoom: number(3, 1.0),
         };
         let player = CountryId("GBR".into());
-        let mut world = World::new(&content, player.clone(), 17)?;
+        let mut world = World::new(&content, player, 17)?;
         if parts.contains(&"war")
             && let Some(state) = &mut world.strategy
         {
@@ -2260,6 +2300,9 @@ impl Preview {
                 chance: 55,
             });
         }
+        if parts.contains(&"fronts") {
+            world = Self::fronts(&content)?;
+        }
         if parts.contains(&"reports") {
             world
                 .advance(&content, sim_core::DaySpan::new(31))
@@ -2268,7 +2311,7 @@ impl Preview {
         let selected = parts
             .get(4)
             .filter(|c| c.len() == 3 && **c != "war")
-            .map_or(player, |c| CountryId((*c).into()));
+            .map_or(world.player.clone(), |c| CountryId((*c).into()));
         map.select_country(&selected);
         Ok(Self {
             map,
@@ -2276,6 +2319,56 @@ impl Preview {
             world: Some(world),
             selected,
         })
+    }
+    /// India on two borders and at sea, and an American landing in Cuba.
+    fn fronts(content: &Content) -> Result<World, String> {
+        use sim_core::{Action, FrontOrder, StrategyAction, TheatreOrder, WarGoal};
+        let id = |code: &str| CountryId(code.into());
+        let mut world = World::new(content, id("IND"), 17)?;
+        let act = |world: &mut World, action| {
+            let me = world.player.clone();
+            if let Some(state) = &mut world.strategy
+                && let Some(n) = state.nations.get_mut(&me)
+            {
+                n.influence = sim_core::INFLUENCE_CAP;
+            }
+            world.issue(content, Action::Strategy { action })
+        };
+        let target = "NPL".into();
+        act(
+            &mut world,
+            StrategyAction::Theatre(TheatreOrder::Invade { target }),
+        )?;
+        let (target, goal) = (id("MMR"), WarGoal::Humiliate);
+        act(&mut world, StrategyAction::DeclareWar { target, goal })?;
+        let pushed: Vec<u64> = world.strategy.iter_mut().fold(vec![], |_, state| {
+            state.wars.push(sim_core::War {
+                id: 900,
+                attacker: id("USA"),
+                defender: id("CUB"),
+                attackers: vec![id("USA")],
+                defenders: vec![id("CUB")],
+                goal,
+                started: world.day,
+                score: 0,
+                battles: vec![],
+                attacker_losses: 0,
+                defender_losses: 0,
+                offensives: vec![],
+            });
+            state.theatre.fronts.iter().map(|f| f.id).collect()
+        });
+        world
+            .advance(content, sim_core::DaySpan::new(25))
+            .map_err(|e| format!("{e:?}"))?;
+        for front in pushed {
+            let order = Some(FrontOrder::Push);
+            let order = TheatreOrder::SetFrontOrder { front, order };
+            if let Err(e) = act(&mut world, StrategyAction::Theatre(order)) {
+                eprintln!("{e}");
+            }
+        }
+        Ok(world)
     }
 }
 impl eframe::App for Preview {

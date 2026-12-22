@@ -6,6 +6,8 @@ pub(crate) mod field;
 pub(crate) mod labels;
 #[path = "map_presentation.rs"]
 mod presentation;
+#[path = "map_war.rs"]
+mod war;
 #[allow(unused_imports)]
 pub use canvas::{CityRef, MapClick, Preview};
 use eframe::egui::{self, Color32, Pos2, Rect, Sense, Stroke, Vec2};
