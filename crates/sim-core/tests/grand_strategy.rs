@@ -779,6 +779,14 @@ fn five_unattended_years_stay_lively_and_stable() {
                             assert!((6..=14).contains(&n.completed.len()), "{id:?} agendas");
                         }
                     }
+                    // Regional blocs keep to their region unless a player forces the door.
+                    for bloc in &s.statecraft.blocs {
+                        if bloc.name == "European Common Area" {
+                            assert!(bloc.members.iter().all(|m| {
+                                ["DEU", "FRA", "GBR"].contains(&m.0.as_str()) || m == &world.player
+                            }));
+                        }
+                    }
                     let readiness: std::collections::BTreeSet<_> =
                         s.nations.values().map(|n| n.readiness).collect();
                     assert!(

@@ -315,8 +315,8 @@ impl World {
             // above an ordinary cabinet is taken for granted within a couple of years.
             let approval = self.countries[id].approval;
             let n = self.nation_mut(id);
-            // What lasting national programmes earn is credited in full.
-            let earned = n.modifier(EffectKind::PublicMood).max(0);
+            // What lasting national programmes earn is credited in full, up to a point.
+            let earned = n.modifier(EffectKind::PublicMood).clamp(0, 8);
             let settled = ((approval + n.expectations - earned - 52) * 2 / 3).clamp(0, 45);
             n.expectations += (settled - n.expectations).signum();
         }

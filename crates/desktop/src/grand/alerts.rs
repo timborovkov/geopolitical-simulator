@@ -475,6 +475,95 @@ pub fn outliner(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome
                 Outcome::OpenDiplomacy(foe.clone()),
             );
         }
+        let crises: Vec<_> = state
+            .statecraft
+            .crises
+            .iter()
+            .filter_map(|c| Some((c, c.side(me)?)))
+            .collect();
+        if !crises.is_empty() {
+            heading(ui, "Crises");
+        }
+        for (crisis, claimant) in crises {
+            let foe = crisis.leader(!claimant);
+            show(
+                ui,
+                Entry {
+                    icon: "warning",
+                    flag: Some(&foe.0),
+                    title: format!("Against {}", name_of(content, &foe.0)),
+                    detail: format!("{}d", days_left(world, crisis.phase_ends)),
+                    color: BAD,
+                    progress: Some(crisis.escalation as f32 / 100.0),
+                },
+                Outcome::Open(crate::Tab::Council),
+            );
+        }
+        if let Some(bill) = state
+            .politics
+            .countries
+            .get(me)
+            .and_then(|p| p.bill.as_ref())
+        {
+            heading(ui, "Bill");
+            show(
+                ui,
+                Entry {
+                    icon: "gavel",
+                    flag: None,
+                    title: bill.law.label().into(),
+                    detail: format!("{}d", days_left(world, bill.next_review)),
+                    color: BRASS_BRIGHT,
+                    progress: Some(
+                        f32::from(bill.phase) / world.bill_phases(me, bill).len() as f32,
+                    ),
+                },
+                Outcome::Open(crate::Tab::Factions),
+            );
+        }
+        if let Some(mine) = state.industry.nations.get(me) {
+            let (rate, _) = world.research_rate(content, me);
+            let active = &mine.research.active;
+            if !active.is_empty() {
+                heading(ui, "Research");
+            }
+            for run in active {
+                let Some(t) = sim_core::tech(&run.tech) else {
+                    continue;
+                };
+                let need = world.research_cost(me, t).0;
+                let left = research::days_to_go(rate, active.len(), run.done, need);
+                show(
+                    ui,
+                    Entry {
+                        icon: t.icon,
+                        flag: None,
+                        title: t.name.into(),
+                        detail: format!("{left}d"),
+                        color: research::branch_color(t.branch),
+                        progress: Some(run.done as f32 / need.max(1) as f32),
+                    },
+                    Outcome::Open(crate::Tab::Research),
+                );
+            }
+            if !mine.works.is_empty() {
+                heading(ui, "Construction");
+            }
+            for works in mine.works.iter().take(mine.crews.max(0) as usize) {
+                show(
+                    ui,
+                    Entry {
+                        icon: "hammer",
+                        flag: None,
+                        title: works.kind.title(),
+                        detail: format!("{}d", works.days - works.done),
+                        color: GOOD,
+                        progress: Some(works.done as f32 / works.days.max(1) as f32),
+                    },
+                    Outcome::Open(crate::Tab::Industry),
+                );
+            }
+        }
         if !nation.recruits.is_empty() {
             heading(ui, "Training");
         }

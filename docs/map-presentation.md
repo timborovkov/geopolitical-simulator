@@ -32,7 +32,8 @@ The campaign map fills its central viewport without outer scrolling or permanent
 analytical sidebar. A national/date/playback bar, ministry rail, alerts and outliner
 remain visible. Country search and file controls move to menus. One inspector
 shows the selected country or settlement.
-Map modes are Political, Terrain, Spheres, Relations, Approval, Needs and Debt.
+Map modes cover politics, economy, war and published statistics; the
+[campaign document](grand-strategy.md#map-modes) lists them.
 Political is the default in the grand-strategy campaign. Ministries open in a panel
 docked beside the map, and a legend explains modes that need one.
 Navigation history preserves the camera, layers and reference selection.

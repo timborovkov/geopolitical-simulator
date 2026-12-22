@@ -862,7 +862,11 @@ impl World {
             0
         };
         if (self.day.units() - 1).is_multiple_of(90) && shock > 0 {
-            self.event(id,true,format!("Supply disruption: domestic food and energy capacity down {shock} points for 20 days. Imports require cash and have quantity limits."));
+            if content.strategy.is_some() {
+                self.event(id, false, format!("Supply shock: farms and power stations lose {shock}% of their output for 20 days. Imports and reserves fill the gap."));
+            } else {
+                self.event(id,true,format!("Supply disruption: domestic food and energy capacity down {shock} points for 20 days. Imports require cash and have quantity limits."));
+            }
         }
         let c = &self.countries[id];
         let demand = if content.demographics.is_some() {

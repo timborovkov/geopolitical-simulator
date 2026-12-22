@@ -76,6 +76,18 @@ impl PowerBloc {
         self.principles.contains(&principle)
     }
 }
+/// Two opening blocs were founded for one part of the world. Outsiders are unwelcome
+/// there and see little point in joining unless the friendship is exceptional.
+pub(super) fn outside_founding_circle(bloc: &PowerBloc, id: &CountryId) -> bool {
+    let circle: &[&str] = match bloc.name.as_str() {
+        "European Common Area" => &["DEU", "FRA", "GBR"],
+        "Southern Sovereignty Forum" => &[
+            "BRA", "CHN", "CUB", "IND", "IRN", "MMR", "PRK", "SAU", "ZAF",
+        ],
+        _ => return false,
+    };
+    !circle.contains(&id.0.as_str())
+}
 /// Authored groupings that suit the opening alliances and temperaments.
 pub(super) fn opening_blocs(content: &Content) -> Vec<PowerBloc> {
     let founded = content.start_day().unwrap_or(CampaignDay::new(0));
@@ -191,6 +203,9 @@ impl World {
         let state = self.st();
         let mut a = Acceptance::default();
         a.add("The door is not open to everyone", -14);
+        if outside_founding_circle(bloc, id) {
+            a.add("Outside the circle this bloc was founded for", -30);
+        }
         a.add(
             format!("Opinion of {}", name(content, &bloc.leader)),
             state.opinion(id, &bloc.leader) / 2,
@@ -221,6 +236,9 @@ impl World {
         let state = self.st();
         let mut a = Acceptance::default();
         a.add("Loss of a free hand", -30);
+        if outside_founding_circle(bloc, id) {
+            a.add("The bloc was founded for others", -20);
+        }
         a.add(
             format!("Opinion of {}", name(content, &bloc.leader)),
             state.opinion(id, &bloc.leader) / 2,

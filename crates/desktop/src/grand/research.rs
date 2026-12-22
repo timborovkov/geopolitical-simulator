@@ -28,7 +28,7 @@ fn points(centi: i64) -> String {
     format!("{:.1}", centi as f64 / 100.0)
 }
 /// Days until a running project finishes at today's pace.
-fn days_to_go(rate: i64, projects: usize, done: i64, need: i64) -> u32 {
+pub(super) fn days_to_go(rate: i64, projects: usize, done: i64, need: i64) -> u32 {
     let each = (rate / projects.max(1) as i64).max(1);
     ((need - done).max(0) / each + 1).min(9999) as u32
 }

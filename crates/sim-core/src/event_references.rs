@@ -154,17 +154,14 @@ impl World {
         operation: impl FnOnce(&mut Self) -> Result<T, String>,
     ) -> Result<T, String> {
         self.validate_event_references_for_content(content, content_hash)?;
-        // The journal only ever grows, and the ledger does too except when a day
-        // ends a month, so their long records are cut back rather than copied.
-        let next_day = self.day.units().saturating_add(1);
-        let ledger_grows = !next_day.is_multiple_of(30) && !self.day.units().is_multiple_of(30);
+        // The journal only ever grows. The ledger grows at the end while a day drops
+        // payments older than thirty days from its front. Only that front is copied.
+        let cutoff = self.day.units().saturating_add(1).saturating_sub(30);
         let journal = std::mem::take(&mut self.journal);
         let ledger = std::mem::take(&mut self.ledger);
         let mut before = self.clone();
         let (entries, payments) = (journal.len(), ledger.len());
-        if !ledger_grows {
-            before.ledger.clone_from(&ledger);
-        }
+        let expiring = ledger[..ledger.partition_point(|e| e.day.units() < cutoff)].to_vec();
         (self.journal, self.ledger) = (journal, ledger);
         let result = operation(self).and_then(|value| {
             self.validate_event_references_for_content(content, content_hash)?;
@@ -173,10 +170,18 @@ impl World {
         if result.is_err() {
             before.journal = std::mem::take(&mut self.journal);
             before.journal.truncate(entries);
-            if ledger_grows {
-                before.ledger = std::mem::take(&mut self.ledger);
-                before.ledger.truncate(payments);
-            }
+            let mut ledger = std::mem::take(&mut self.ledger);
+            let dropped =
+                !expiring.is_empty() && ledger.first().is_none_or(|e| e.day.units() >= cutoff);
+            before.ledger = if dropped {
+                ledger.truncate(payments - expiring.len());
+                let mut restored = expiring;
+                restored.append(&mut ledger);
+                restored
+            } else {
+                ledger.truncate(payments);
+                ledger
+            };
             *self = before;
         }
         result

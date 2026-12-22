@@ -4,8 +4,8 @@
 //! The layer sits beside the accounting simulation. Every credit it moves goes
 //! through the shared ledger and budget book, every order through the shared
 //! command journal, and every random draw is an indexed hash of the campaign seed,
-//! so campaigns replay exactly. Territory never changes hands; victory produces
-//! settlements between governments, not annexation.
+//! so campaigns replay exactly. The fifteen powers never lose their own territory;
+//! smaller states can be occupied, made protectorates or annexed.
 mod actions;
 mod ai;
 mod definition;

@@ -268,7 +268,7 @@ fn forces(
                     content,
                     world,
                     StrategyAction::Recruit { branch: *branch },
-                    "Recruit",
+                    "Train",
                     "plus",
                 )
                 .or(outcome.take());
@@ -317,7 +317,7 @@ fn forces(
                 content,
                 world,
                 StrategyAction::Recruit { branch: *branch },
-                "Recruit",
+                "Train",
                 "plus",
             )
             .or(outcome.take());

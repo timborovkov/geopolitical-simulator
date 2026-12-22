@@ -785,35 +785,33 @@ impl GameApp {
     }
 
     fn campaign_menu(&mut self, ui: &mut egui::Ui) {
-        if ui.button("New campaign").clicked() {
+        ui.set_width(268.0);
+        ui.spacing_mut().item_spacing.y = 4.0;
+        if theme::menu_row(ui, "globe", "New campaign").clicked() {
             self.open_new_campaign();
             ui.close();
         }
-        if ui.button("Browse saves").clicked() {
+        if theme::menu_row(ui, "folder", "Browse saves").clicked() {
             self.pause();
             self.shell.saves = None;
             self.shell.browse_saves = true;
             ui.close();
         }
         self.campaign_file_controls(ui);
-        if ui.button("Settings [F1]").clicked() {
+        if theme::menu_row(ui, "gear", "Settings [F1]").clicked() {
             self.pause();
             self.tab = Tab::Settings;
             ui.close();
         }
-        if self.developer_mode && ui.button("Developer inspector").clicked() {
+        if self.developer_mode && theme::menu_row(ui, "search", "Developer inspector").clicked() {
             self.pause();
             self.tab = Tab::Inspector;
             ui.close();
         }
-        if ui
-            .add_enabled(
-                self.pending.is_none(),
-                egui::Button::new("Quit to main menu"),
-            )
-            .on_hover_text("Saves first")
-            .clicked()
-        {
+        let quit = ui.add_enabled_ui(self.pending.is_none(), |ui| {
+            theme::menu_row(ui, "exit", "Quit to main menu").on_hover_text("Saves first")
+        });
+        if quit.inner.clicked() {
             self.quit_to_menu();
             ui.close();
         }

@@ -368,14 +368,24 @@ impl World {
             c.budget_reviews.remove(0);
         }
         let variance = c.budget.revenue.0 - c.budget.expected_revenue(self.day);
-        let message = format!(
-            "Fiscal year closed: revenue {}m ({variance:+}m against opening forecast), payments {}m, capital {}m, closing cash {}m, arrears {}m. Variance reflects supply, collection, cash-constrained wages and policy changes; financing is shown separately.",
-            c.budget.revenue.0,
-            c.budget.payments.0,
-            c.budget.capital.0,
-            c.accounts.treasury.0,
-            c.arrears.0
-        );
+        let quiet = content.strategy.is_some();
+        let message = if quiet {
+            format!(
+                "The year's accounts: ${}m raised, ${}m spent, ${}m in the treasury.",
+                c.budget.revenue.0,
+                c.budget.payments.0 + c.budget.capital.0,
+                c.accounts.treasury.0,
+            )
+        } else {
+            format!(
+                "Fiscal year closed: revenue {}m ({variance:+}m against opening forecast), payments {}m, capital {}m, closing cash {}m, arrears {}m. Variance reflects supply, collection, cash-constrained wages and policy changes; financing is shown separately.",
+                c.budget.revenue.0,
+                c.budget.payments.0,
+                c.budget.capital.0,
+                c.accounts.treasury.0,
+                c.arrears.0
+            )
+        };
         c.budget = BudgetPeriod {
             industrial_exports: content.industrial_trade.as_ref().map(|_| Money(0)),
             start_day: self.day,
@@ -389,6 +399,6 @@ impl World {
             borrowing: Money(0),
             principal_repaid: Money(0),
         };
-        self.event(id, true, message);
+        self.event(id, !quiet, message);
     }
 }

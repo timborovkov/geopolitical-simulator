@@ -122,6 +122,7 @@ impl GameApp {
                 self.tab = Tab::Influence;
             }
             grand::Outcome::FocusMap(code) => self.shell.focus = Some(code),
+            grand::Outcome::Open(tab) => self.tab = tab,
             grand::Outcome::OpenDiplomacy(id) => {
                 self.selected = id;
                 self.tab = Tab::Diplomacy;

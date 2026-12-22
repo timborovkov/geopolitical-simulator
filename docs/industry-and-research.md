@@ -55,7 +55,7 @@ construction, and strengthen the state or the forces.
 - **Industry**: yearly output of every country.
 - **Resources**: who sells and who buys the good picked in the Market view; stripes mark
   shortages.
-- **Research**: how close each country is to the frontier.
+- **Technology**: how close each country is to the frontier.
 
 ## What was written by hand
 

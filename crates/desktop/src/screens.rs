@@ -2121,7 +2121,27 @@ impl GameApp {
                 (
                     "shield",
                     "Keep a credible army",
-                    "Weak neighbours of hostile powers get attacked. Recruit, stay ready and sign alliances, but remember that standing forces cost money every day. In war, choose a stance, launch offensives and make peace while you are ahead.",
+                    "Weak neighbours of hostile powers get attacked. Train forces, stay ready and sign alliances, but remember that standing forces cost money every day.",
+                ),
+                (
+                    "sword",
+                    "Fight on the fronts",
+                    "Each war opens up to four fronts. Give each one an order from Fall back to All-out, and hover the odds to see what they rest on. Watch equipment and fuel, then make peace while you are ahead.",
+                ),
+                (
+                    "factory",
+                    "Build an economy",
+                    "Industry sells fourteen goods on one world market. Build where prices are high and inputs arrive, then upgrade methods as Research unlocks them. Tariffs, quotas and embargoes shape trade.",
+                ),
+                (
+                    "scales",
+                    "Govern with a coalition",
+                    "Interest groups hold clout and want laws. A bill needs a sponsor in government and passes through stages. Ignore angry groups for long and protests turn into strikes, or worse.",
+                ),
+                (
+                    "handshake",
+                    "Bargain before you fight",
+                    "Build a treaty article by article and watch the other cabinet's answer change. A demand opens a crisis: back down, compromise or go to the brink. Broken promises and surprise wars raise infamy.",
                 ),
             ] {
                 advice(ui, BRASS, icon, title, text, &[]);

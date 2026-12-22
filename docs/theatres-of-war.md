@@ -1,7 +1,7 @@
 # Theatres of war
 
 How fighting works in the grand-strategy rules (rules 42). Orders are in the **Military** tab, the
-map modes are **Front** and **Supply**, and wars are drawn on every map mode.
+map modes are **War fronts** and **Supply**, and wars are drawn on every map mode.
 
 ## Fronts
 

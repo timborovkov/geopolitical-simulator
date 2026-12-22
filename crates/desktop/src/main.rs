@@ -63,7 +63,7 @@ use std::{
 };
 
 const MUTED: Color32 = theme::MUTED;
-#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 enum Tab {
     Overview,
     Country,
@@ -655,28 +655,43 @@ impl GameApp {
     }
     fn campaign_file_controls(&mut self, ui: &mut egui::Ui) {
         if let Some(world) = &self.world {
-            if ui.button("Return to my country").clicked() {
+            if theme::menu_row(ui, "flag", "Return to my country").clicked() {
                 self.selected = world.player.clone();
                 self.map.select_country(&self.selected);
             }
             ui.checkbox(&mut self.pause_alerts, "Pause on important events");
         }
-        ui.label("Save file / recovery .bak path");
-        ui.add(
-            egui::TextEdit::singleline(&mut self.save_path).id(egui::Id::new("campaign_save_path")),
+        ui.add_space(4.0);
+        ui.label(
+            egui::RichText::new("Save file / recovery .bak path")
+                .font(theme::bold(12.5))
+                .color(theme::MUTED),
         );
-        ui.horizontal(|ui| {
-            if ui
-                .add_enabled(self.world.is_some(), egui::Button::new("Save"))
+        ui.add(
+            egui::TextEdit::singleline(&mut self.save_path)
+                .id(egui::Id::new("campaign_save_path"))
+                .margin(egui::vec2(8.0, 6.0))
+                .desired_width(f32::INFINITY),
+        );
+        ui.columns(2, |cells| {
+            let size = egui::vec2(cells[0].available_width(), 32.0);
+            if cells[0]
+                .add_enabled(
+                    self.world.is_some(),
+                    egui::Button::new("Save").min_size(size),
+                )
                 .clicked()
             {
                 self.save();
             }
-            if ui.button("Load").clicked() {
+            if cells[1]
+                .add(egui::Button::new("Load").min_size(size))
+                .clicked()
+            {
                 self.load();
             }
         });
-        if ui.button("Inspect recovery snapshots").clicked() {
+        if theme::menu_row(ui, "clock", "Inspect recovery snapshots").clicked() {
             self.inspect_recovery();
         }
         ui.small(format!(
@@ -3899,14 +3914,11 @@ mod industry_loading_tests {
         app.shell.interrupted = true;
         app.resume_after_event(&ctx);
         assert_eq!(app.speed, 0, "an open decision keeps the clock stopped");
-        app.world
-            .as_mut()
-            .unwrap()
-            .strategy
-            .as_mut()
-            .unwrap()
-            .decisions
-            .clear();
+        // Treaty drafts and bloc invitations open their own letters too.
+        let state = app.world.as_mut().unwrap().strategy.as_mut().unwrap();
+        state.decisions.clear();
+        state.proposals.clear();
+        state.statecraft.offers.clear();
         app.resume_after_event(&ctx);
         assert_eq!(app.speed, 4, "the previous speed returns");
         assert!(!app.shell.interrupted);

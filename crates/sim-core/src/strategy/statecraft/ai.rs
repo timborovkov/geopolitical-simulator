@@ -265,7 +265,8 @@ impl World {
                 let mut best: Option<(i32, CountryId)> = None;
                 for c in self.others(id) {
                     let score = self.bloc_appeal(content, &b, &c).score();
-                    if self.bloc_join_legal(content, &c, b.id).is_ok()
+                    if !blocs::outside_founding_circle(&b, &c)
+                        && self.bloc_join_legal(content, &c, b.id).is_ok()
                         && score >= 0
                         && self.bloc_welcome(content, &b, &c).accepted()
                         && best.as_ref().is_none_or(|x| score > x.0)

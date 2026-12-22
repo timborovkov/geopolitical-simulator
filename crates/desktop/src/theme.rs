@@ -697,6 +697,38 @@ pub fn paint_meter(painter: &egui::Painter, rect: Rect, fraction: f32, color: Co
         }
     }
 }
+/// A full-width menu entry with an icon.
+pub fn menu_row(ui: &mut Ui, name: &str, label: &str) -> Response {
+    let size = Vec2::new(ui.available_width(), 32.0);
+    let sense = if ui.is_enabled() {
+        Sense::click()
+    } else {
+        Sense::hover()
+    };
+    let (rect, response) = ui.allocate_exact_size(size, sense);
+    let enabled = ui.is_enabled();
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, label));
+    let lit = enabled && (response.hovered() || response.has_focus());
+    let p = ui.painter();
+    if lit {
+        p.rect_filled(rect, 8.0, Color32::from_white_alpha(18));
+    }
+    p.text(
+        rect.left_center() + Vec2::new(18.0, 0.0),
+        Align2::CENTER_CENTER,
+        icon(name),
+        icon_font(17.0),
+        if lit { BRASS_BRIGHT } else { BRASS },
+    );
+    p.text(
+        rect.left_center() + Vec2::new(36.0, 0.0),
+        Align2::LEFT_CENTER,
+        label,
+        bold(14.0),
+        if enabled { PARCHMENT } else { MUTED },
+    );
+    response
+}
 /// Main call to action. Disabled buttons still explain themselves on hover.
 pub fn primary_button(ui: &mut Ui, enabled: bool, label: &str) -> Response {
     primary_button_sized(ui, enabled, label, 120.0)

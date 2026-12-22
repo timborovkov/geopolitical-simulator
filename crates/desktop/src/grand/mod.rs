@@ -39,6 +39,8 @@ pub enum Outcome {
     /// Country or regional state code.
     FocusMap(String),
     OpenDiplomacy(CountryId),
+    /// Another ministry's panel.
+    Open(crate::Tab),
 }
 
 pub const VIOLET: Color32 = Color32::from_rgb(176, 148, 226);

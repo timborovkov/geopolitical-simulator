@@ -87,7 +87,7 @@ P11-09,11,"Parties, elections and political survival","Regime-specific political
 P11-10,11,"Parties, elections and political survival","Single-party organization: congresses, leadership bodies, factions, cadre appointments, party-state relationships, internal bargaining and succession. Model a party-led state separately from a ruler who dominates the party personally.",proposed
 P11-11,11,"Parties, elections and political survival","Ideology definitions cover liberal, conservative, social-democratic, socialist, communist, nationalist, fascist, religious-political, libertarian and other country-specific traditions, including mixed or evolving positions. Labels are data-driven families, not universal stat bonuses.",partial
 P11-12,11,"Parties, elections and political survival","Separate leader, party, faction, public and official-state ideology; distinguish declared doctrine from implemented policy. Preferences influence economic organization, civil rights, religion, political participation, national identity and foreign policy independently.",proposed
-P11-13,11,"Parties, elections and political survival","Authoritarian governance includes patronage, co-option, censorship, political policing, controlled participation and opposition restrictions as abstract game choices with fiscal, informational, legitimacy and institutional consequences.",proposed
+P11-13,11,"Parties, elections and political survival","Authoritarian governance includes patronage, co-option, censorship, political policing, controlled participation and opposition restrictions as abstract game choices with fiscal, informational, legitimacy and institutional consequences.",partial
 P11-14,11,"Parties, elections and political survival","Dictatorship is not omnipotence: elite loyalty, credible information, administrative competence, military obedience, succession and public acquiescence remain separate pressures. Include ruler/party survival challenges alongside default country-continuation mode.",partial
 P12-01,12,Baseline country AI and delegated administration,"Each government maintains goals, beliefs, constraints, risk appetite and commitments.",partial
 P12-02,12,Baseline country AI and delegated administration,"First behaviors: pay obligations, maintain essential services, respond to shortages, avoid infeasible budgets and defend political viability.",partial
@@ -139,11 +139,11 @@ P17-06,17,"Monetary policy, banks and financial crises","Sovereign wealth funds,
 P17-07,17,"Monetary policy, banks and financial crises","Currency conversion with explicit handling of existing contracts, deposits and debt denominations.",proposed
 P17-08,17,"Monetary policy, banks and financial crises",Financial statistics reconciled to underlying accounts; no market value counted as government cash without a transaction.,proposed
 P18-01,18,"Trade, investment and commercial policy","Bilateral goods/services trade, capacity and transport costs; access to shipping lanes and chokepoints.",proposed
-P18-02,18,"Trade, investment and commercial policy","Tariffs by product/partner, quotas, embargoes, licensing, customs unions and rules of origin.",proposed
+P18-02,18,"Trade, investment and commercial policy","Tariffs by product/partner, quotas, embargoes, licensing, customs unions and rules of origin.",partial
 P18-03,18,"Trade, investment and commercial policy","Trade agreements, market access, services access, dispute procedures and withdrawal.",proposed
 P18-04,18,"Trade, investment and commercial policy","Foreign direct investment, project approval, ownership restrictions, profit repatriation and expropriation risk.",proposed
 P18-05,18,"Trade, investment and commercial policy","Sanctions by finance, trade, technology, assets and named actors; exemptions, evasion and enforcement.",proposed
-P18-06,18,"Trade, investment and commercial policy","Supply-chain dependencies, commodity shocks, strategic stockpiles and substitution.",proposed
+P18-06,18,"Trade, investment and commercial policy","Supply-chain dependencies, commodity shocks, strategic stockpiles and substitution.",partial
 P18-07,18,"Trade, investment and commercial policy","Negotiated contracts with quantity, quality, price rule, delivery, term, penalties and force-majeure conditions.",proposed
 P18-08,18,"Trade, investment and commercial policy",Aid shipments and military supply use the same delivery constraints where appropriate.,proposed
 P19-01,19,"Firms, ownership and industrial policy","Aggregate ordinary enterprises; explicit strategic firms where ownership, procurement or market power matters.",partial
@@ -154,13 +154,13 @@ P19-05,19,"Firms, ownership and industrial policy","Banking exposure, stock-mark
 P19-06,19,"Firms, ownership and industrial policy","Corruption, lobbying, procurement fraud and regulatory capture tied to institutions and investigations.",proposed
 P19-07,19,"Firms, ownership and industrial policy",Tourism and cultural-sector firms reuse the same business rules.,proposed
 P19-08,19,"Firms, ownership and industrial policy","Corporate AI has solvency, profitability, investment and compliance constraints; it does not exist purely to satisfy government orders.",partial
-P20-01,20,"Unions, civil society, media and domestic power","Labor unions, employer associations, farmers, landowners, religious organizations, NGOs and professional groups.",proposed
+P20-01,20,"Unions, civil society, media and domestic power","Labor unions, employer associations, farmers, landowners, religious organizations, NGOs and professional groups.",partial
 P20-02,20,"Unions, civil society, media and domestic power","Military, security services, business elites and regional power centers with distinct resources and institutional access.",proposed
 P20-03,20,"Unions, civil society, media and domestic power","Membership, organization strength, funding, public trust, demands and issue priorities.",proposed
-P20-04,20,"Unions, civil society, media and domestic power","Lobbying, petitions, bargaining, strikes, demonstrations, boycotts and negotiated agreements.",proposed
+P20-04,20,"Unions, civil society, media and domestic power","Lobbying, petitions, bargaining, strikes, demonstrations, boycotts and negotiated agreements.",partial
 P20-05,20,"Unions, civil society, media and domestic power","Media ownership, public broadcasting, press freedom, audience reach, credibility and scandal exposure.",proposed
 P20-06,20,"Unions, civil society, media and domestic power","Propaganda, disinformation, conspiracy spread, fact-checking and literacy as competing information processes.",proposed
-P20-07,20,"Unions, civil society, media and domestic power","Public order response, escalation/de-escalation and consequences for trust, rights and economic activity.",proposed
+P20-07,20,"Unions, civil society, media and domestic power","Public order response, escalation/de-escalation and consequences for trust, rights and economic activity.",partial
 P20-08,20,"Unions, civil society, media and domestic power","Leaders can make commitments, but their delivery still requires policy implementation.",proposed
 P21-01,21,"Civil rights, justice and social legislation","Citizenship, voting rights, equality and discrimination, privacy, surveillance and freedom of association.",proposed
 P21-02,21,"Civil rights, justice and social legislation","Speech, press, internet access, religious practice and separation of religion/state.",proposed
@@ -177,19 +177,19 @@ P22-04,22,"Migration, citizenship and integration","Border capacity, irregular m
 P22-05,22,"Migration, citizenship and integration","Refugees, displacement, resettlement, reception capacity and integration services.",proposed
 P22-06,22,"Migration, citizenship and integration","Labor-market matching, housing/service pressure, remittances and diaspora links.",proposed
 P22-07,22,"Migration, citizenship and integration","Migration preferences respond to safety, jobs, family networks and legal routes; it is not a single country attractiveness score.",proposed
-P23-01,23,Diplomacy and binding agreements,"Bilateral relations decomposed into trust, threat, disputes, dependency, ideological affinity and public opinion.",proposed
+P23-01,23,Diplomacy and binding agreements,"Bilateral relations decomposed into trust, threat, disputes, dependency, ideological affinity and public opinion.",partial
 P23-02,23,Diplomacy and binding agreements,"Recognition, embassies, diplomatic rank, meetings, state visits and negotiation agendas.",proposed
 P23-03,23,Diplomacy and binding agreements,"Treaties represented by clauses, signatories, ratification, duration, obligations, monitoring and remedies.",partial
-P23-04,23,Diplomacy and binding agreements,"Aid, loans, guarantees, access, bases, intelligence sharing, defense commitments and research cooperation.",proposed
+P23-04,23,Diplomacy and binding agreements,"Aid, loans, guarantees, access, bases, intelligence sharing, defense commitments and research cooperation.",partial
 P23-05,23,Diplomacy and binding agreements,"AI proposal generation, counteroffers, reservation values and acceptance reasons.",partial
-P23-06,23,Diplomacy and binding agreements,"Credibility, reputation and domestic approval constraints; secret terms stored in restricted information views.",proposed
+P23-06,23,Diplomacy and binding agreements,"Credibility, reputation and domestic approval constraints; secret terms stored in restricted information views.",partial
 P23-07,23,Diplomacy and binding agreements,Summits and multilateral bargaining use the same proposal/commitment framework.,proposed
 P23-08,23,Diplomacy and binding agreements,Foreign influence emerges from concrete dependencies and relationships; no universal percentage that automatically buys another country.,proposed
 P23-09,23,Diplomacy and binding agreements,"Explicit non-aggression, defensive/offensive alliance, guarantee and neutrality clauses with triggers, calls to arms, notice, exceptions, conflicting obligations and breach consequences.",partial
-P23-10,23,Diplomacy and binding agreements,"Coercive demands and crises with concrete pressure, deadlines, counteroffers, mediation, withdrawal and explicitly authorized escalation; expired ultimatums do not automatically declare war.",proposed
+P23-10,23,Diplomacy and binding agreements,"Coercive demands and crises with concrete pressure, deadlines, counteroffers, mediation, withdrawal and explicitly authorized escalation; expired ultimatums do not automatically declare war.",partial
 P23-11,23,Diplomacy and binding agreements,"Diplomatic AI and shared client workflows explain observed acceptance/refusal reasons, preserve secret information and validate treaty, coercion and alliance lifecycles through deterministic scenarios.",partial
-P24-01,24,"International organizations, unions and blocs","Generic organization engine: charter, members/observers, accession, suspension, withdrawal, offices, councils, voting, budget and mandate.",proposed
-P24-02,24,"International organizations, unions and blocs","UN General Assembly/Security Council, vetoes, rotating seats, recognition/admission, resolutions, sanctions and peacekeeping authorization.",proposed
+P24-01,24,"International organizations, unions and blocs","Generic organization engine: charter, members/observers, accession, suspension, withdrawal, offices, councils, voting, budget and mandate.",partial
+P24-02,24,"International organizations, unions and blocs","UN General Assembly/Security Council, vetoes, rotating seats, recognition/admission, resolutions, sanctions and peacekeeping authorization.",partial
 P24-03,24,"International organizations, unions and blocs","IMF/World Bank-style lending, conditions and development projects; WTO-style trade commitments and disputes.",proposed
 P24-04,24,"International organizations, unions and blocs","NATO-style defense and consultation, military cooperation and accession.",proposed
 P24-05,24,"International organizations, unions and blocs","EU institutions, legislation, budget, cohesion funding, accession, common market, customs, monetary arrangements and integration/withdrawal paths.",proposed
@@ -198,44 +198,44 @@ P24-07,24,"International organizations, unions and blocs","Producer coordination
 P24-08,24,"International organizations, unions and blocs","Health, education, labor, children, culture and humanitarian agencies linked to their actual simulation domains.",proposed
 P24-09,24,"International organizations, unions and blocs",All membership and existence dates come from the bookmark. Later organizations can emerge through rules or scenario conditions.,proposed
 P25-01,25,"Military establishment, procurement and logistics","Service branches, formations, personnel, recruitment, reserves, conscription, training, morale and readiness.",partial
-P25-02,25,"Military establishment, procurement and logistics","Equipment stocks, age, condition, maintenance, ammunition, fuel and spare parts.",proposed
+P25-02,25,"Military establishment, procurement and logistics","Equipment stocks, age, condition, maintenance, ammunition, fuel and spare parts.",partial
 P25-03,25,"Military establishment, procurement and logistics","Domestic/foreign procurement, production lines, industrial capacity, delivery schedules, upgrades and export restrictions.",proposed
 P25-04,25,"Military establishment, procurement and logistics","Private military companies and contracted forces: payment, mission limits, command authority, accountability, reliability and termination.",proposed
 P25-05,25,"Military establishment, procurement and logistics","Bases, ports and airfields with capacity, access agreements, rent, supply links and notice periods.",proposed
-P25-06,25,"Military establishment, procurement and logistics","Doctrine, command structure, loyalty, civilian oversight and mobilization.",proposed
+P25-06,25,"Military establishment, procurement and logistics","Doctrine, command structure, loyalty, civilian oversight and mobilization.",partial
 P25-07,25,"Military establishment, procurement and logistics","Strategic logistics graph; supply and deployment constrained by routes, lift, access and infrastructure.",proposed
 P25-08,25,"Military establishment, procurement and logistics","Land, air, sea, missile and support roles; unit design only as detailed as decisions warrant.",proposed
 P25-09,25,"Military establishment, procurement and logistics",Military expenditure reconciles with treasury and industry; nominal unit count does not equal usable strength.,proposed
 P26-01,26,Conventional warfare and operational AI,"War participants, goals, escalation, declarations, intervention and rules of engagement.",partial
-P26-02,26,Conventional warfare and operational AI,"Operational areas, fronts, territorial control, movement and supply; map geometry remains independent of state ownership.",proposed
-P26-03,26,Conventional warfare and operational AI,"Combat aggregates by forces and objectives, with terrain, weather, reconnaissance, readiness and logistics.",proposed
-P26-04,26,Conventional warfare and operational AI,"Land maneuver, air missions/interception, naval movement/blockade, amphibious operations and long-range strikes.",proposed
+P26-02,26,Conventional warfare and operational AI,"Operational areas, fronts, territorial control, movement and supply; map geometry remains independent of state ownership.",partial
+P26-03,26,Conventional warfare and operational AI,"Combat aggregates by forces and objectives, with terrain, weather, reconnaissance, readiness and logistics.",partial
+P26-04,26,Conventional warfare and operational AI,"Land maneuver, air missions/interception, naval movement/blockade, amphibious operations and long-range strikes.",partial
 P26-05,26,Conventional warfare and operational AI,"Fortifications, trenches, obstacles, mines, air/missile defense and electronic warfare.",proposed
 P26-06,26,Conventional warfare and operational AI,"Drones, unmanned surface/subsurface/ground systems, AWACS, jamming and swarms gated by technology and industrial capability.",proposed
 P26-07,26,Conventional warfare and operational AI,"Casualties, displaced civilians, infrastructure damage, war expenditure, public support and war exhaustion.",partial
-P26-08,26,Conventional warfare and operational AI,Orders to military staff with objectives and constraints; manual interventions coexist with operational delegation.,proposed
+P26-08,26,Conventional warfare and operational AI,Orders to military staff with objectives and constraints; manual interventions coexist with operational delegation.,partial
 P26-09,26,Conventional warfare and operational AI,"Tactical city encounters and street fighting remain an optional later presentation of these rules, not a separate incompatible simulation.",proposed
 P26-10,26,Conventional warfare and operational AI,"Coalition participation, delegated command, reinforcement, retreat, surrender and battle reporting reconcile personnel, equipment, supply, civilian impacts and separate-peace authority.",proposed
 P27-01,27,"Peace, occupation and territorial transitions","Ceasefires, armistices, peace conferences and third-party mediation.",proposed
 P27-02,27,"Peace, occupation and territorial transitions","Negotiated territory, demilitarization, reparations, resource rights, neutrality, guarantees, prisoner exchange and force limits.",proposed
-P27-03,27,"Peace, occupation and territorial transitions","Occupation administration, resistance, civilian services, reconstruction and withdrawal.",proposed
-P27-04,27,"Peace, occupation and territorial transitions","Annexation, independence, federation, confederation, merger, partition, autonomy and referendums.",proposed
+P27-03,27,"Peace, occupation and territorial transitions","Occupation administration, resistance, civilian services, reconstruction and withdrawal.",partial
+P27-04,27,"Peace, occupation and territorial transitions","Annexation, independence, federation, confederation, merger, partition, autonomy and referendums.",partial
 P27-05,27,"Peace, occupation and territorial transitions","Atomic transfer rules for people, territory, debt, cash, facilities, military assets, contracts and institutions.",proposed
-P27-06,27,"Peace, occupation and territorial transitions","Legality, control and recognition tracked separately; unresolved claims survive a map recolor.",proposed
+P27-06,27,"Peace, occupation and territorial transitions","Legality, control and recognition tracked separately; unresolved claims survive a map recolor.",partial
 P27-07,27,"Peace, occupation and territorial transitions","Enforcement, monitoring, violations and renewed conflict require explicit conditions.",proposed
-P27-08,27,"Peace, occupation and territorial transitions",AI accepts limited settlements when appropriate instead of requiring total conquest.,proposed
-P27-09,27,"Peace, occupation and territorial transitions","Subject relationships with associated-state, protectorate, tributary, client, puppet and dependency presets define delegated powers, fiscal and defense obligations, autonomy, succession, integration and independence.",proposed
+P27-08,27,"Peace, occupation and territorial transitions",AI accepts limited settlements when appropriate instead of requiring total conquest.,partial
+P27-09,27,"Peace, occupation and territorial transitions","Subject relationships with associated-state, protectorate, tributary, client, puppet and dependency presets define delegated powers, fiscal and defense obligations, autonomy, succession, integration and independence.",partial
 P27-10,27,"Peace, occupation and territorial transitions","Voluntary release of selected owned territory as an independent state or subject supports restored/new identities, institutions, citizenship, local consent or contestation, and viable asset/liability allocation.",proposed
 P27-11,27,"Peace, occupation and territorial transitions","Peaceful territorial purchase, sale, gift and exchange treaties define ratification, valuation, actual payment, escrow, closing and creditor rights; simultaneous transfers are atomic and installment default has explicit remedies.",proposed
 P27-12,27,"Peace, occupation and territorial transitions","Territorial leases, base rights and resource concessions retain separate sovereignty, administration and use rights with duration, renewal, termination and evacuation rules.",proposed
 P27-13,27,"Peace, occupation and territorial transitions","Integrated settlement, release, liberation and subject workflows preserve claims, private rights, third-party obligations and recognition; AI and both clients exercise conservation, privacy, rollback and replay acceptance scenarios.",proposed
-P28-01,28,"Intelligence, covert action and cyber","Agencies, budgets, staff, foreign networks, collection priorities and counterintelligence.",proposed
+P28-01,28,"Intelligence, covert action and cyber","Agencies, budgets, staff, foreign networks, collection priorities and counterintelligence.",partial
 P28-02,28,"Intelligence, covert action and cyber","Estimates with confidence, age, source quality and possible deception; fog of war applies to economics and politics too.",proposed
-P28-03,28,"Intelligence, covert action and cyber","Reconnaissance, industrial/technical espionage, influence operations, sabotage and support to foreign factions.",proposed
-P28-04,28,"Intelligence, covert action and cyber","Operations require preparation, access, resources and time, with distinct success, detection and attribution.",proposed
+P28-03,28,"Intelligence, covert action and cyber","Reconnaissance, industrial/technical espionage, influence operations, sabotage and support to foreign factions.",partial
+P28-04,28,"Intelligence, covert action and cyber","Operations require preparation, access, resources and time, with distinct success, detection and attribution.",partial
 P28-05,28,"Intelligence, covert action and cyber","Cyber capability, infrastructure exposure, defensive investment, persistent access, incident response and recovery.",proposed
 P28-06,28,"Intelligence, covert action and cyber","Economic, electoral, communications, logistics and military disruption expressed as high-level game effects.",proposed
-P28-07,28,"Intelligence, covert action and cyber","Diplomatic, domestic and escalation consequences of exposure.",proposed
+P28-07,28,"Intelligence, covert action and cyber","Diplomatic, domestic and escalation consequences of exposure.",partial
 P28-08,28,"Intelligence, covert action and cyber",Omniscient debugging is a separate tool; a normal player or AI should not see hidden operation truth.,proposed
 P29-01,29,"Organized crime, insurgency and internal conflict","Illicit markets, demand, production, routes, laundering, corruption and state capacity.",proposed
 P29-02,29,"Organized crime, insurgency and internal conflict","Criminal networks/cartels with finances, territorial reach, resilience and relationships.",proposed
@@ -262,17 +262,17 @@ P31-05,31,"Epidemics, public health and demographic change","Chronic illness, pr
 P31-06,31,"Epidemics, public health and demographic change","Aging, fertility, longevity and projections of health, education, pensions and labor supply.",proposed
 P31-07,31,"Epidemics, public health and demographic change",Preparedness and shock scenarios remain configurable; historical outbreaks are not inevitable on the same date after history diverges.,proposed
 P31-08,31,"Epidemics, public health and demographic change","Optional deliberately caused biological-threat scenarios at abstract crisis/response level, with detection uncertainty and international consequences; no operational biological detail.",proposed
-P32-01,32,"Research, technology and structural change","Technology graph with prerequisites, knowledge, institutions, skilled labor, funding and physical capability.",proposed
-P32-02,32,"Research, technology and structural change","Public research, universities, firms, international projects, technology transfer and diffusion.",proposed
+P32-01,32,"Research, technology and structural change","Technology graph with prerequisites, knowledge, institutions, skilled labor, funding and physical capability.",partial
+P32-02,32,"Research, technology and structural change","Public research, universities, firms, international projects, technology transfer and diffusion.",partial
 P32-03,32,"Research, technology and structural change","Distinguish discovery, prototype, commercialization, adoption and productive deployment.",proposed
 P32-04,32,"Research, technology and structural change","Automation/robotics, AI adoption, labor displacement/retraining, productivity and distributional consequences.",proposed
 P32-05,32,"Research, technology and structural change","Energy/storage, medicine, agriculture, materials, communications, transport and defense technologies.",proposed
 P32-06,32,"Research, technology and structural change","Standards, patents/licensing, export controls and dependency on critical inputs.",proposed
 P32-07,32,"Research, technology and structural change",Long-horizon or speculative technologies flagged separately and enabled by scenario rules.,proposed
-P32-08,32,"Research, technology and structural change",Future availability responds to research and economic conditions rather than a hard-coded calendar unlock alone.,proposed
+P32-08,32,"Research, technology and structural change",Future availability responds to research and economic conditions rather than a hard-coded calendar unlock alone.,partial
 P33-01,33,"Nuclear strategy, arms control and strategic deterrence","Civil nuclear infrastructure, fuel supply and separate strategic-program status.",proposed
 P33-02,33,"Nuclear strategy, arms control and strategic deterrence","Delivery-system inventories, readiness, detection, warning, doctrines and command authority.",proposed
-P33-03,33,"Nuclear strategy, arms control and strategic deterrence","Deterrence, extended guarantees, escalation perceptions and crisis communication.",proposed
+P33-03,33,"Nuclear strategy, arms control and strategic deterrence","Deterrence, extended guarantees, escalation perceptions and crisis communication.",partial
 P33-04,33,"Nuclear strategy, arms control and strategic deterrence","Arms-control treaties, inspection, limits, verification, withdrawal and disarmament.",proposed
 P33-05,33,"Nuclear strategy, arms control and strategic deterrence","Proliferation, sanctions, diplomacy and domestic political constraints.",proposed
 P33-06,33,"Nuclear strategy, arms control and strategic deterrence","Strategic-use consequences include damage, humanitarian crises, environmental effects and international response.",proposed

@@ -125,7 +125,7 @@ fn banner(ui: &mut Ui, scene: Scene, title: &str, caption: &str) -> Rect {
             foot + offset,
             Align2::LEFT_BOTTOM,
             title,
-            display(29.0),
+            shrink(p, title, 29.0, rect.width() - 44.0),
             color,
             rect.width() - 44.0,
         );

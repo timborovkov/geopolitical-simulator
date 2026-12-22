@@ -209,6 +209,10 @@ fn received(ui: &mut Ui, content: &Content, world: &World, offer: &Settlement) -
                     .color(PARCHMENT),
             );
         });
+        note(
+            ui,
+            format!("{} left to answer.", span(days_left(world, offer.expires))),
+        );
         outcome = settlement_terms(ui, content, world, offer);
     });
     ui.add_space(4.0);
@@ -223,26 +227,34 @@ pub(in crate::grand) fn settlement_terms(
 ) -> Option<Outcome> {
     let mut outcome = None;
     for (list, label, color) in [
-        (&offer.concessions, "We get", GOOD),
-        (&offer.demands, "They get", BAD),
+        (&offer.concessions, "You gain", GOOD),
+        (&offer.demands, "You give up", BAD),
     ] {
+        if list.is_empty() {
+            continue;
+        }
+        ui.label(RichText::new(label).font(bold(13.5)).color(color));
         for demand in list {
-            chip(
-                ui,
-                demand_icon(demand),
-                &format!("{label}: {}", world.demand_name(content, demand)),
-                color,
-            )
-            .on_hover_text(world.demand_text(content, demand));
+            ui.horizontal(|ui| {
+                ui.label(icon_text(demand_icon(demand), 18.0, color));
+                ui.vertical(|ui| {
+                    ui.spacing_mut().item_spacing.y = 1.0;
+                    ui.label(
+                        RichText::new(world.demand_name(content, demand))
+                            .font(bold(15.0))
+                            .color(PARCHMENT),
+                    );
+                    let text = world.demand_text(content, demand);
+                    let mut letters = text.chars();
+                    let first = letters.next().map(|c| c.to_uppercase().to_string());
+                    note(ui, first.unwrap_or_default() + letters.as_str());
+                });
+            });
         }
     }
     if offer.demands.is_empty() && offer.concessions.is_empty() {
         note(ui, "Peace with no gains on either side.");
     }
-    note(
-        ui,
-        format!("{} left to answer.", span(days_left(world, offer.expires))),
-    );
     ui.columns(2, |cells| {
         let answer = |accept| {
             act(TheatreOrder::AnswerSettlement {

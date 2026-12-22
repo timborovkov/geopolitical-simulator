@@ -2,15 +2,22 @@
 
 The goal is the full documented game. The current implementation is a playable foundation; it is **not complete**. The [requirement register](implementation-register.csv) retains all 341 original requirements and their IDs, plus nine proposed war/diplomacy additions (350 total). No unimplemented system is silently excluded. There are no delivery dates or workload estimates here.
 
-Current audited register: **10 complete, 109 partial and 231 proposed**. Completion applies to the stated scope of an individual requirement; the overall kernel and full roadmap remain incomplete.
+Current audited register: **10 complete, 140 partial and 200 proposed**. Completion applies to the stated scope of an individual requirement; the overall kernel and full roadmap remain incomplete.
 
 ## Grand-strategy campaign and interface overhaul
 
-The desktop now starts a [grand-strategy campaign](grand-strategy.md) (rules 42 / snapshot 43) on top of the integrated starter: ranked powers, ambitions, agenda trees, influence, envoys and spheres over 159 smaller states, pacts, sanctions, covert action, recruitment, wars and peace terms, and illustrated decisions. AI governments use the same command handler. All strategy values are authored for play. Fronts, occupation, logistics, treaty clauses and subjects are not implemented here.
+The desktop now starts a [grand-strategy campaign](grand-strategy.md) (rules 42 / snapshot 43) on top of the integrated starter. It has four connected parts besides agendas, influence, spheres and decisions:
 
-The interface is redesigned as a map-first game: main menu with a national line-up, resource bar, ministry rail, docked panels, alerts, outliner, decision and war cards, and a redrawn political map with sphere and relation modes. Panels only read the world and return orders; no interface state enters the simulation.
+- [Statecraft](statecraft.md): trust, favours, infamy, treaties by article, crises with a brink, assembly votes and vetoes, blocs and intelligence networks.
+- [Politics](politics.md): interest groups, legitimacy, staged laws, movements, unrest, coups and revolutions, with separate tools for elected and closed systems.
+- [Industry and research](industry-and-research.md): fourteen goods on one market, construction, production methods, trade policy and sixty technologies.
+- [Theatres of war](theatres-of-war.md): fronts, orders, formations, commanders, stores, doctrine, blockades, occupation, negotiated peace and an abstract nuclear ladder.
 
-P25-01, P26-01, P26-07 and P40-01 advance to partial. P23-08 stays proposed, because abstract influence shares are what it rules out. The terminal default and every earlier pack are unchanged. Balance tuning and full repository validation of this milestone are still in progress.
+AI governments use the same command handler. All strategy values are authored for play.
+
+The interface is redesigned as a map-first game: main menu with a national line-up, resource bar, ministry rail, docked panels, alerts, outliner, decision, letter and war cards, grouped map modes and front lines drawn on the map. Panels only read the world and return orders; no interface state enters the simulation.
+
+Thirty-five requirements advance to partial; the [campaign document](grand-strategy.md#requirement-status) lists them. Each covers an abstract part of its text. P23-08 stays proposed, because abstract influence shares are what it rules out. The terminal default and every earlier pack are unchanged. All 698 simulation and terminal tests and 165 desktop tests pass on Linux, with strict lints. Long idle campaigns were sampled for balance; the results and known rough edges are in the [campaign document](grand-strategy.md#what-to-expect-from-a-long-game).
 
 ## Map PR integration
 
@@ -895,41 +902,41 @@ Native Linux/software-rendered play at 100%/140% verified Tony Blair's opening p
 | 03 | Saves, replay and simulation inspection | 7 / 7 | Partial; 3 requirements complete |
 | 04 | Native desktop shell, map and navigation | 7 / 7 | Partial; 1 requirement complete |
 | 05 | Accounts, units and causal reporting | 7 / 7 | Partial |
-| 06 | Population, households and social groups | 4 / 7 | Partial |
+| 06 | Population, households and social groups | 7 / 7 | Partial |
 | 07 | Production, consumption and domestic markets | 7 / 7 | Partial |
 | 08 | Government institutions and legal powers | 11 / 11 | Partial |
 | 09 | Policy and commitment engine | 7 / 7 | Partial |
 | 10 | Government budget, taxation and public debt | 8 / 8 | Partial |
-| 11 | Parties, elections and political survival | 9 / 14 | Partial |
+| 11 | Parties, elections and political survival | 10 / 14 | Partial |
 | 12 | Baseline country AI and delegated administration | 7 / 9 | Partial |
 | 13 | The complete governing interface | 9 / 9 | Partial |
 | 14 | Utilities, energy and natural resources | 1 / 8 | Partial |
 | 15 | Construction, transport, housing and communications | 0 / 7 | Proposed |
 | 16 | Public services, welfare and labor policy | 0 / 8 | Proposed |
 | 17 | Monetary policy, banks and financial crises | 0 / 8 | Proposed |
-| 18 | Trade, investment and commercial policy | 0 / 8 | Proposed |
-| 19 | Firms, ownership and industrial policy | 0 / 8 | Proposed |
-| 20 | Unions, civil society, media and domestic power | 0 / 8 | Proposed |
+| 18 | Trade, investment and commercial policy | 2 / 8 | Partial |
+| 19 | Firms, ownership and industrial policy | 4 / 8 | Partial |
+| 20 | Unions, civil society, media and domestic power | 3 / 8 | Partial |
 | 21 | Civil rights, justice and social legislation | 0 / 8 | Proposed |
 | 22 | Migration, citizenship and integration | 0 / 7 | Proposed |
-| 23 | Diplomacy and binding agreements | 4 / 11 | Partial |
-| 24 | International organizations, unions and blocs | 0 / 9 | Proposed |
-| 25 | Military establishment, procurement and logistics | 0 / 9 | Proposed |
-| 26 | Conventional warfare and operational AI | 0 / 10 | Proposed |
-| 27 | Peace, occupation and territorial transitions | 0 / 13 | Proposed |
-| 28 | Intelligence, covert action and cyber | 0 / 8 | Proposed |
+| 23 | Diplomacy and binding agreements | 8 / 11 | Partial |
+| 24 | International organizations, unions and blocs | 2 / 9 | Partial |
+| 25 | Military establishment, procurement and logistics | 3 / 9 | Partial |
+| 26 | Conventional warfare and operational AI | 6 / 10 | Partial |
+| 27 | Peace, occupation and territorial transitions | 5 / 13 | Partial |
+| 28 | Intelligence, covert action and cyber | 4 / 8 | Partial |
 | 29 | Organized crime, insurgency and internal conflict | 0 / 8 | Proposed |
 | 30 | Climate, ecology, agriculture and disasters | 0 / 9 | Proposed |
 | 31 | Epidemics, public health and demographic change | 0 / 8 | Proposed |
-| 32 | Research, technology and structural change | 0 / 8 | Proposed |
-| 33 | Nuclear strategy, arms control and strategic deterrence | 0 / 7 | Proposed |
+| 32 | Research, technology and structural change | 3 / 8 | Partial |
+| 33 | Nuclear strategy, arms control and strategic deterrence | 1 / 7 | Partial |
 | 34 | Space and advanced strategic infrastructure | 0 / 7 | Proposed |
 | 35 | Tourism, culture, sport and soft power | 0 / 7 | Proposed |
 | 36 | Historical world completion and differentiated countries | 0 / 7 | Proposed |
 | 37 | Scenarios, bookmarks and campaign tools | 4 / 12 | Partial |
 | 38 | Editors, modding and scenario inspection | 0 / 8 | Proposed |
 | 39 | Full AI depth and long-campaign behavior | 0 / 8 | Proposed |
-| 40 | Presentation, learning and accessibility polish | 1 / 8 | Partial |
+| 40 | Presentation, learning and accessibility polish | 2 / 8 | Partial |
 | 41 | Multiplayer product implementation | 0 / 9 | Proposed |
 | 42 | Optional player careers and extra presentation modes | 0 / 6 | Proposed |
 

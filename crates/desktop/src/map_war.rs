@@ -228,8 +228,15 @@ fn trace(
         })
         .collect()
 }
-/// The piece of coast nearest to where the attacker comes from.
-fn landing(runs: Vec<Vec<[f32; 2]>>, seat: Option<[f32; 2]>) -> Vec<Vec<[f32; 2]>> {
+/// The shore of the Caspian, which no ocean fleet can reach.
+fn inland_sea(p: [f32; 2]) -> bool {
+    (46.4..55.3).contains(&p[0]) && (36.2..47.4).contains(&field::unmiller(p[1]))
+}
+/// The piece of ocean coast nearest to where the attacker comes from.
+fn landing(mut runs: Vec<Vec<[f32; 2]>>, seat: Option<[f32; 2]>) -> Vec<Vec<[f32; 2]>> {
+    if !runs.iter().flatten().all(|p| inland_sea(*p)) {
+        runs.retain(|r| !r.iter().any(|p| inland_sea(*p)));
+    }
     let from = seat.map_or([0.0, 0.0], |s| [s[0], field::miller(s[1])]);
     let away = |p: [f32; 2]| {
         let dx = canvas::wrap_longitude(p[0] - from[0]);
@@ -769,4 +776,33 @@ fn paint_campaigns(ink: &Ink, ctx: &egui::Context, scene: &Scene, drawn: &mut Dr
 pub(super) fn holder(state: &StrategyState, code: &str) -> Option<(CountryId, bool)> {
     let h = state.theatre.holdings.get(code)?;
     Some((h.owner.clone(), h.annexed))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn landings_happen_on_an_ocean_coast() {
+        let (atlas, _, _) = Atlas::load().unwrap();
+        let borders = field::Borders::new(&atlas, 1);
+        let owners = field::owners(&atlas, None);
+        let iran = atlas
+            .countries
+            .iter()
+            .position(|c| c.code == "IRN")
+            .unwrap() as u16;
+        let pieces: Vec<_> = borders
+            .segments
+            .iter()
+            .filter(|s| s.right == field::COAST && owners[s.left as usize] == iran)
+            .map(|s| (s.a, s.b))
+            .collect();
+        // The Caspian is nearer to London than the Gulf, but no fleet can sail there.
+        for from in [[-0.1, 51.5], [77.2, 28.6], [116.4, 39.9]] {
+            let runs = landing(chains(&pieces), Some(from));
+            assert!(!runs[0].is_empty());
+            assert!(runs[0].iter().all(|p| field::unmiller(p[1]) < 31.0));
+        }
+    }
 }

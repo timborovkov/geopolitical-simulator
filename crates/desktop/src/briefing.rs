@@ -12,6 +12,11 @@ fn has_own_window(text: &str) -> bool {
         || text.contains(" defeats ")
         || text.contains(" proposes: ")
         || text.contains(" offers terms: ")
+        || text.contains(" sends a treaty draft.")
+        || text.contains(" invites you to join the ")
+        || text.contains(" sends peace terms. ")
+        || text.starts_with("Crisis: ")
+        || text.ends_with("on the brink of war.")
         || text.contains(" calls on your alliance: ")
 }
 #[derive(PartialEq, Eq)]

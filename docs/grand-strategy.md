@@ -15,24 +15,26 @@ choices and consequences are fictional.
 
 1. Pick one of 15 powers, an ambition and a difficulty.
 2. Run one **agenda** at a time from a branching tree. Each unlocks the next.
-3. Post **envoys** to smaller states. They work faster where your country already has ties. A large enough share brings a state into your
+3. Post **envoys** to smaller states. A large enough share brings a state into your
    sphere, which adds reach and strategic income. Rivals compete for the same states.
-4. Spend **influence** on relations, pacts, denunciations, sanctions, covert action,
-   interventions and recruitment.
-5. Answer **decisions** and diplomatic offers. Unanswered ones lapse or go to your staff.
-6. Keep the country fed, solvent and governable. Strategy costs are paid from the
+4. Keep a **coalition** of interest groups behind you and pass laws through it.
+5. Build **industry**, research new technology and trade on a shared world market.
+6. Bargain over **treaties**, press demands in **crises** and vote in the world council.
+7. Fight on **fronts** when bargaining fails, and settle for terms you can defend.
+8. Keep the country fed, solvent and governable. Strategy costs are paid from the
    same Treasury as every ministry programme.
-7. Meet every goal of your ambition to win. Play can continue afterwards.
+9. Meet every goal of your ambition to win. Play can continue afterwards.
 
 ## Systems
 
 | System | What it does | Limits |
 |---|---|---|
 | Standing | Ranks powers by economy, military, reach, prestige and society | A game score, not a measure of national power |
-| Diplomacy | Opinions, trade, non-aggression, alliances, sanctions, aid, explained acceptance | One opinion score per pair; separate from the fictional treaty-clause exercise |
+| [Statecraft](statecraft.md) | Opinion, trust, favours, infamy, treaties by article, crises, assembly votes, blocs, intelligence networks | No treaty texts or ratification; smaller states do not negotiate |
 | Influence | Shares in 159 smaller states, spheres, stability, interventions | An abstract percentage. It does **not** satisfy P23-08, which asks for influence built from concrete dependencies |
-| Military | Army, navy and air strength, recruitment, readiness, mobilisation, stance | Strength points; no formations, equipment, fuel or bases |
-| War | Declared goals, allies, weekly engagements, score, losses, exhaustion, offensives, peace terms | No fronts, occupation, movement or border changes |
+| [Politics](politics.md) | Interest groups, legitimacy, 56 laws, movements, unrest, coups and revolutions for elected and closed systems | No individual legislators or regional politics |
+| [Industry and research](industry-and-research.md) | 14 goods, construction, methods, tariffs, quotas, embargoes, 60 technologies | One world market; no companies, routes or currencies |
+| [War](theatres-of-war.md) | Fronts, orders, formations, commanders, equipment, fuel, doctrine, blockades, occupation, peace terms, a nuclear ladder | No units moving between provinces; powers never lose their own land |
 | Decisions | Illustrated events with costs shown before you choose | Authored catalogue |
 
 AI governments give the same strategy orders through the same validated command
@@ -43,7 +45,16 @@ handler as the player. World decisions are deterministic and replayable.
 Click a power to open diplomacy, or a smaller state to open influence. Icons at the
 top left are alerts and open the screen that resolves them. The panel at the top
 right tracks agendas and wars. Space plays and pauses, 1 to 5 set the speed, Escape
-sets a decision aside. Map modes include spheres and relations.
+sets a decision aside.
+
+### Map modes
+
+The chooser groups the modes, and the bar at the bottom keeps common ones a click away.
+They cover politics (Political, Terrain, Spheres, Relations, Blocs, Crises, Infamy,
+Government type, Unrest),
+economy (Industry, Resources, Technology), war (War fronts, Supply) and the published statistics
+(Approval, Needs, Debt). A legend explains every mode that needs one. Land held by a foreign army is
+striped in the holder's colour in the Political mode.
 
 In the terminal, load the pack with `--content data/initial-2000-grand-strategy.json`,
 then use `strategy`, `rank`, `quote JSON` and `order JSON`.
@@ -52,9 +63,22 @@ then use `strategy`, `rank`, `quote JSON` and `order JSON`.
 
 `python3 scripts/build_grand_strategy_world.py --check` verifies the generated pack.
 
+## What to expect from a long game
+
+In six sample runs of ten years with an idle player, the other governments ended with 10 to 21% of
+GDP in cash and 45 to 71% approval. Idle players ended with 0 to 13% and 47 to 63%. Each run saw 13
+to 22 crises, and three to eight wars came to an end. These are observations, not guarantees. Known
+rough edges:
+
+- Fragile states such as Cuba and Iran can fall to a revolution if you do nothing.
+- Coups and coalitions against an aggressor are rare.
+- Governments sometimes back unlikely partners in a war.
+
 ## Requirement status
 
-This slice moves P25-01, P26-01, P26-07 and P40-01 from proposed to partial.
-Relations also touch P23-01, but a single opinion score does not decompose them, so
-that requirement stays proposed. The [register](implementation-register.csv) remains
-authoritative.
+Thirty-one requirements move from proposed to partial with this campaign, on top of P25-01, P26-01,
+P26-07 and P40-01: P11-13, P18-02, P18-06, P20-01, P20-04, P20-07, P23-01, P23-04, P23-06, P23-10,
+P24-01, P24-02, P25-02, P25-06, P26-02, P26-03, P26-04, P26-08, P27-03, P27-04, P27-06, P27-08,
+P27-09, P28-01, P28-03, P28-04, P28-07, P32-01, P32-02, P32-08 and P33-03. None is complete: each
+covers an abstract part of its text with authored values. The
+[register](implementation-register.csv) remains authoritative.

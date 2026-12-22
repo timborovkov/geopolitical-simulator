@@ -490,6 +490,24 @@ fn view(
     if order_response(ui, "Show on map", "map", &Ok(Quote::default()), Tone::Plain).clicked() {
         outcome = Some(Outcome::FocusMap(profile.code.clone()));
     }
+    if let Some((owner, annexed)) = world.holder_of(&profile.code) {
+        theme::section(ui, "Under occupation");
+        let who = name_of(content, &owner.0);
+        note(
+            ui,
+            if annexed {
+                format!("{who} has annexed this land.")
+            } else {
+                format!("The army of {who} governs here. Sovereignty has not changed.")
+            },
+        );
+    } else if world
+        .campaign_forecast(content, &world.player, &profile.code)
+        .is_some()
+    {
+        theme::section(ui, "By force");
+        outcome = theatre::campaign_card(ui, content, world, &profile.code).or(outcome);
+    }
     outcome
 }
 fn intervention_row(ui: &mut Ui, content: &Content, world: &World, run: &Intervention) {
