@@ -3,7 +3,7 @@ use super::super::alerts::{Alert, AlertTarget};
 use super::*;
 
 /// What the politics of the day demand of the player.
-pub fn alerts(_content: &Content, world: &World) -> Vec<Alert> {
+pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
     let me = &world.player;
     let mut found = vec![];
     let Some(p) = world.politics_of(me) else {
@@ -105,6 +105,9 @@ pub fn alerts(_content: &Content, world: &World) -> Vec<Alert> {
                 span(days_left(world, day))
             ),
         );
+    }
+    for (icon, title, text) in society::society_alerts(content, world, p) {
+        add(icon, WARN, title, text);
     }
     for (icon, color, title, text) in elections::notices(world, p) {
         add(icon, color, title, text);

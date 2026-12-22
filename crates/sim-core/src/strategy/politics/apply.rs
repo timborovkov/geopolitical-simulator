@@ -171,7 +171,8 @@ impl World {
                 format!("Talks open with the movement: {title}.")
             }
             PoliticsOrder::Repress { movement } => {
-                let force = self.repression_force(id);
+                let force = self.force_on(id, *movement);
+                self.drive_underground(id, *movement);
                 let (anger, authority) = self.repression_cost(id);
                 let m = self
                     .polity_mut(id)
@@ -271,6 +272,7 @@ impl World {
                     "The state of emergency is lifted.".into()
                 }
             }
+            PoliticsOrder::Society(order) => self.society_apply(content, id, order)?,
             PoliticsOrder::Party(order) => return self.party_apply(content, id, order),
             PoliticsOrder::AnswerUpheaval { answer } => {
                 if *answer == UpheavalAnswer::Yield {

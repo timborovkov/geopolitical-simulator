@@ -82,6 +82,42 @@ Nine named sets of three or four laws give a lasting bonus when all of them stan
 
 The mood of the times turns every few years and tips groups without firm views. A law older than eight years becomes easier to replace. Limits run out, new governments revoke orders, and losers come back with bills of their own.
 
+## Social groups
+
+Ten groups divide every population: industrial workers, farmers and rural poor, office workers, professionals, business owners, state employees, students, pensioners, soldiers and veterans, and unemployed and informal workers. Religious and minority communities cut across all ten and are shown separately. The **People** view draws each group as wide as its numbers and as tall as its standard of living.
+
+- **Living** follows food, power cuts, services, benefits, income tax, factory jobs, prices, shortages, smoke, war, unpaid state bills and the laws passed since 2000. Hover to see every part.
+- **Expectations** follow living upwards faster than downwards, so a gain stops earning thanks after a few years.
+- **Radicals and loyalists** come from the gap between life and hopes, the laws, legitimacy, war, who sits in government, the cause of the day and any agitator who speaks for the group. They move unrest by a few points.
+- **Political strength** depends on numbers, money and organisation, and on laws: a country without a ballot silences the crowd, banned unions weaken workers, a command economy strips owners.
+- **Shares drift** over decades: people leave the land, populations age, and jobs, services, schools, war and army laws pull groups up or down.
+
+Each group splits its backing between the interest groups. When society changes, clout follows, by at most 20% of a group's opening power. Interest groups list what they believe, which laws they campaign for, what they do when content or angry, where their followers come from and whom they sit well with.
+
+**Parties.** In elected systems each interest group backs one party that speaks for it, usually the largest. An angry group leaves a governing party for a rival or a breakaway that speaks for it too. A party gains a little support from the groups behind it and loses a little when its own groups stand elsewhere. When a party splits, appears or dissolves, the groups choose again.
+
+**Demands.** About once a year a group asks for a law, a seat or money and waits 180 days. Deliver, promise (90 days more, but a broken promise costs twice as much), refuse, or let it lapse. **Challengers.** Every group has somebody who wants the leader's chair and takes it at 100 strength, sooner if the group is unhappy or you help.
+
+**Causes of the day.** Up to two causes, such as fair wages, clean air or honest government, hold the public mood for one and a half to four years. A law that answers one ends it early. A spent cause rests for 7 to 15 years, so each generation argues about something else.
+
+## Agitators
+
+Agitators are invented people who rise from angry groups: journalists, union organisers, preachers, retired generals, poets, student leaders and others. Each has a cause, a trait and a popularity that follows their people, their cause and their movement. A country has four at most. Careers last 5 to 13 years; some leave a pupil who carries on.
+
+| Answer | Where | What it does |
+|---|---|---|
+| Meet | Everywhere | Cools their movement and tells you who pays them |
+| Offer a post | Everywhere | Two to four years inside the government; may be refused in public |
+| Debate | Elected systems | Win or lose popularity and legitimacy |
+| Give protection | Everywhere | Calms their movement; costs loyalty in closed systems |
+| Discredit | Everywhere | Cuts popularity by a third, or backfires |
+| Arrest | Everywhere | 150 days in elected systems, 900 elsewhere; a free press makes it far more costly, and it may create a martyr |
+| Exile | Closed systems | They look for a host within 45 days |
+| Invite home, set free | Everywhere | Wins legitimacy |
+| Offer refuge, hand over, fund in secret | Other countries' agitators | Changes relations; funding needs a network of strength 25 or a guest on your soil, and can come out |
+
+Price, odds and the reasons behind them are shown before the click. Governments run by the computer use the same orders. When the system of rule changes, prisoners are freed and exiles return. An operation to support a movement also pays its loudest speaker.
+
 ## Movements and unrest
 
 Unhappy groups start movements for a law they want, or against a bill they fear. Support says how many follow; radicalism says how far they will go. You can take up the demand, open talks for 120 days, or break the movement up. Breaking it up costs more legitimacy where the press is free.
@@ -95,6 +131,8 @@ Unhappy groups start movements for a law they want, or against a bill they fear.
 | | Uprising | Income falls by 0.80% of GDP a year |
 
 Incidents such as scandals, plant closures or a good harvest move these numbers for nine months. Only one bad incident can be live at a time.
+
+Movements pass through **stages**: petition, organising, marches and, if workers join, a general strike that tires after about two months. Later stages put more of their anger on the streets. Where the press is not free, a movement broken by force goes **underground**: it is smaller and quieter but half as easy to break again, and returns after eight months. Marches wake up opponents, and a counter-march wears support down; you can encourage one. Relief payments, an amnesty or a public hearing cool a movement once each without passing the law.
 
 ## Coups and revolutions
 
@@ -162,6 +200,6 @@ The decisive meeting confirms or replaces the leadership. The odds follow loyalt
 ## What is modelled, authored and left out
 
 - **Modelled**: clout, approval, legitimacy, unrest, loyalty and bills change by the rules above. The dates of deciding votes, leadership changes and the constitution stay with the older systems; politics feeds them and follows their results.
-- **Authored**: opening clout, laws, coalitions, grievances, group and leader names, law effects and incidents are game values. They are not measurements, and no leader is a real person. On the Regime map, smaller states carry a one-word simplification of their system around 2000, which does not change during play.
+- **Authored**: the size, living standard, tastes and political weight of social groups in all 15 countries (rounded for play, not census figures), every agitator, challenger and cause, opening clout, laws, coalitions, grievances, group and leader names, law effects and incidents are game values. They are not measurements, and no leader is a real person. On the Regime map, smaller states carry a one-word simplification of their system around 2000, which does not change during play.
 - **Authored for laws**: voting positions, ties, programmes, enforcement and the mood of the times are game rules. Chamber sizes follow the seats described in the chambers of each country; benches vote by party, not by named member.
-- **Not modelled**: individual legislators, regional governments, judges as people, and domestic politics inside smaller states. On the Unrest map those show their stability instead.
+- **Not modelled**: individual religions or ethnic communities, incomes in money, migration between countries, individual legislators, regional governments, judges as people, and domestic politics inside smaller states. On the Unrest map those show their stability instead.

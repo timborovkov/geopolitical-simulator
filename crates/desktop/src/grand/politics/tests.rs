@@ -440,6 +440,134 @@ fn a_locked_law_shows_the_way_there() {
     assert!(shown > 0);
 }
 
+/// A society with everything the People view can show.
+fn restless(content: &Content, player: &str) -> World {
+    let mut world = World::new(content, id(player), 5).unwrap();
+    let day = world.day;
+    let later = |days: u32| CampaignDay::new(day.units() + days);
+    let person = |serial: u64, name: &str, place: Place| Agitator {
+        id: serial,
+        name: name.into(),
+        calling: Calling::RetiredGeneral,
+        quality: AgitatorTrait::Incorruptible,
+        cause: Cause::Belonging,
+        base: SocialGroup::Precarious,
+        popularity: 44,
+        place,
+        since: day,
+        retires: later(2000),
+        movement: None,
+        backer: None,
+        backed_until: None,
+        exposed: false,
+        protected: false,
+        next_approach: day,
+        mentor: Some("An Older Teacher".into()),
+    };
+    let mut speaker = person(41, "Speaker At Home", Place::Home);
+    speaker.movement = Some(9_001);
+    let jailed = person(42, "Speaker In Prison", Place::Prison { until: later(400) });
+    let p = polity(&mut world);
+    p.movements.push(movement(Statute::GreenTransition, false));
+    p.society.agitators = vec![speaker, jailed];
+    p.society.currents.push(Current {
+        cause: Cause::Belonging,
+        since: day,
+        until: later(900),
+        peak: 8,
+    });
+    p.society.demand = Some(GroupDemand {
+        group: GroupKind::Farmers,
+        kind: DemandKind::Funds,
+        since: day,
+        deadline: later(180),
+        promised: false,
+    });
+    p.society.lives.push(MovementLife {
+        movement: 9_001,
+        law: Statute::GreenTransition,
+        step: MovementStep::Marches,
+        since: day,
+        counter: 22,
+        settled: vec![],
+    });
+    let abroad = if player == "BRA" { "RUS" } else { "BRA" };
+    let politics = &mut world.strategy.as_mut().unwrap().politics;
+    politics
+        .countries
+        .get_mut(&id(abroad))
+        .unwrap()
+        .society
+        .agitators = vec![person(
+        43,
+        "Speaker In Flight",
+        Place::Transit { until: later(40) },
+    )];
+    world
+}
+#[test]
+fn people_and_agitators_open_at_every_width() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    for player in ["GBR", "PRK", "ZAF"] {
+        let world = restless(&content, player);
+        for (width, scale) in [(380.0, 1.0), (620.0, 1.0), (400.0, 1.4)] {
+            for (agitator, action) in [(41, "Meet them"), (42, "Set free"), (43, "Offer refuge")] {
+                let mut panel = at(View::People);
+                panel.people.agitator = Some(agitator);
+                let words = Bench::new(width, scale, panel).words(&content, &world);
+                has(&words, action);
+                has(&words, "Causes of the day");
+                has(&words, "An Older Teacher");
+            }
+            for kind in SocialGroup::ALL {
+                let mut panel = at(View::People);
+                panel.people.group = Some(*kind);
+                let words = Bench::new(width, scale, panel).words(&content, &world);
+                has(&words, "Laws they would like");
+                has(&words, "Who speaks for them");
+            }
+            let words = Bench::new(width, scale, at(View::Streets)).words(&content, &world);
+            has(&words, "Marches");
+            has(&words, "Public hearing");
+            let panel = Politics {
+                group: Some(GroupKind::Labour),
+                ..Default::default()
+            };
+            let words = Bench::new(width, scale, panel).words(&content, &world);
+            for label in ["Laws they campaign for", "Back the challenger", "Refuse"] {
+                has(&words, label);
+            }
+        }
+        let titles: Vec<_> = alerts(&content, &world)
+            .into_iter()
+            .map(|a| a.title)
+            .collect();
+        assert!(titles.contains(&"Somebody seeks refuge".to_string()));
+        assert!(titles.iter().any(|t| t.ends_with("want an answer")));
+    }
+}
+#[test]
+fn society_buttons_return_their_orders() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut world = restless(&content, "GBR");
+    let me = world.player.clone();
+    let nations = &mut world.strategy.as_mut().unwrap().nations;
+    nations.get_mut(&me).unwrap().influence = 20_000;
+    let mut panel = at(View::People);
+    panel.people.agitator = Some(41);
+    let outcome = Bench::new(560.0, 1.0, panel).click(&content, &world, "Meet them");
+    let expected = act(PoliticsOrder::Society(SocietyOrder::Approach {
+        home: me,
+        agitator: 41,
+        approach: Approach::Meet,
+    }));
+    assert_eq!(outcome, Some(Outcome::Order(expected)));
+    let outcome = Bench::new(560.0, 1.0, at(View::Streets)).click(&content, &world, "Refuse");
+    let expected = act(PoliticsOrder::Society(SocietyOrder::Demand {
+        answer: DemandAnswer::Refuse,
+    }));
+    assert_eq!(outcome, Some(Outcome::Order(expected)));
+}
 /// Play a country to the day before its deciding vote, with everything on show.
 fn on_the_trail(content: &Content, player: &str) -> World {
     let mut world = World::new(content, id(player), 7).unwrap();

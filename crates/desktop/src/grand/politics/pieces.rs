@@ -264,6 +264,7 @@ pub(super) fn group_actions(
             }
             .or(outcome.take());
         });
+        outcome = society::group_card(ui, content, world, p, kind).or(outcome.take());
     });
     outcome
 }
@@ -536,6 +537,7 @@ pub(super) fn movement_card(
             outcome = order_button(ui, content, world, act(order.clone()), label, icon)
                 .or(outcome.take());
         });
+        outcome = society::movement_people(ui, content, world, m).or(outcome.take());
     });
     outcome
 }

@@ -11,6 +11,8 @@ mod lenses;
 #[path = "../parties.rs"]
 mod parties;
 mod pieces;
+#[path = "../society.rs"]
+mod society;
 #[cfg(test)]
 mod tests;
 pub use alerts::alerts;
@@ -23,6 +25,7 @@ enum View {
     #[default]
     Government,
     Laws,
+    People,
     Elections,
     Party,
     Streets,
@@ -32,6 +35,7 @@ pub struct Politics {
     view: View,
     group: Option<GroupKind>,
     laws: laws::LawBook,
+    people: society::People,
     polls: elections::Polls,
     party: parties::MyParty,
 }
@@ -134,6 +138,7 @@ impl Politics {
             &[
                 (View::Government, "Government"),
                 (View::Laws, "Laws"),
+                (View::People, "People"),
                 (
                     View::Elections,
                     if p.regime.competitive() {
@@ -157,6 +162,7 @@ impl Politics {
         match self.view {
             View::Government => self.government(ui, content, world, p),
             View::Laws => self.laws.show(ui, content, world, p),
+            View::People => self.people.show(ui, content, world, p),
             View::Elections => self.polls.show(ui, content, world, p),
             View::Party => self.party.show(ui, content, world, p),
             View::Streets => self.streets(ui, content, world, p),
@@ -501,6 +507,7 @@ impl Politics {
                 }
             });
         }
+        outcome = society::demand_banner(ui, content, world, p).or(outcome);
         if let Some(b) = &p.bill {
             if self.view != View::Laws {
                 let odds = world.bill_odds(me).unwrap_or_default();
