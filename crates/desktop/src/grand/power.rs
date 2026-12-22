@@ -411,7 +411,7 @@ impl Nation {
     }
 }
 /// Days every ambition goal must hold together before the campaign is won.
-pub(crate) const HOLD_DAYS: u32 = 180;
+pub(crate) use sim_core::AMBITION_DAYS as HOLD_DAYS;
 
 fn nice_step(top: i32) -> i32 {
     [5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2500, 5000]

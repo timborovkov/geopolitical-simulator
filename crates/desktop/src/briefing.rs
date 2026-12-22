@@ -25,10 +25,19 @@ struct NoticeKey {
 #[derive(Default)]
 pub struct Briefing {
     dismissed: Option<NoticeKey>,
+    /// Whether a card was on screen this frame.
+    pub shown: bool,
 }
 impl Briefing {
     /// Returns true only when the player explicitly opens their chronicle.
-    pub fn show(&mut self, ctx: &egui::Context, world: &World, area: egui::Rect) -> bool {
+    pub fn show(
+        &mut self,
+        ctx: &egui::Context,
+        world: &World,
+        area: egui::Rect,
+        avoid: Option<egui::Rect>,
+    ) -> bool {
+        self.shown = false;
         let events: Vec<_> = world
             .events
             .iter()
@@ -54,13 +63,22 @@ impl Briefing {
         if self.dismissed.as_ref() == Some(&key) {
             return false;
         }
+        self.shown = true;
         let mut open = false;
         let mut dismiss = false;
         let width = (area.width() - 24.0).clamp(300.0, 480.0);
-        let rect = egui::Rect::from_min_size(
+        let mut rect = egui::Rect::from_min_size(
             egui::pos2(area.center().x - width / 2.0, area.top() + 58.0),
             egui::vec2(width, if events.len() > 1 { 196.0 } else { 158.0 }),
         );
+        if let Some(avoid) = avoid.filter(|avoid| avoid.intersects(rect)) {
+            // Beside the outliner when there is room, otherwise under it.
+            if avoid.left() - 10.0 - width >= area.left() + 12.0 {
+                rect = rect.translate(egui::vec2(avoid.left() - 10.0 - rect.right(), 0.0));
+            } else {
+                rect = rect.translate(egui::vec2(0.0, avoid.bottom() + 10.0 - rect.top()));
+            }
+        }
         crate::shell::ground(ctx, "government_event_brief", rect, |ui| {
             theme::plate(ui.painter(), rect);
             ui.scope_builder(egui::UiBuilder::new().max_rect(rect.shrink(12.0)), |ui| {

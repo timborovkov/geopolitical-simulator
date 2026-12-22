@@ -253,6 +253,7 @@ impl GameApp {
     }
     fn pause(&mut self) {
         self.speed = 0;
+        self.shell.interrupted = false;
         if let Some(job) = &self.pending {
             job.stop();
         }
@@ -276,6 +277,10 @@ impl GameApp {
                 let interrupted = days < requested;
                 self.world = Some(outcome.world);
                 self.pending = None;
+                if outcome.stopped_for_event && outcome.error.is_none() && self.speed > 0 {
+                    self.shell.resume = self.speed;
+                    self.shell.interrupted = true;
+                }
                 if interrupted || outcome.stopped_for_event || outcome.error.is_some() {
                     self.speed = 0;
                 }
@@ -299,7 +304,11 @@ impl GameApp {
                     if let Err(error) = result {
                         self.speed = 0;
                         self.status = format!("Autosave failed: {error}");
+                        self.shell.interrupted = false;
                     }
+                }
+                if let Some(action) = self.shell.queued.take() {
+                    self.carry_out(grand::Outcome::Order(action));
                 }
             }
         }
@@ -310,6 +319,7 @@ impl GameApp {
             return;
         }
         self.speed = 0;
+        self.shell.interrupted = false;
         if let Some(w) = &mut self.world {
             self.status = match w.issue_with_receipt(&self.content, action) {
                 Ok(receipt) => {
@@ -820,6 +830,7 @@ impl GameApp {
         self.docked_panel(ctx, reset_scroll);
         self.news(ctx);
         self.strategy_windows(ctx);
+        self.resume_after_event(ctx);
         self.toast(ctx);
         self.save_browser(ctx);
         let setup_open = self.new_setup.is_some();
@@ -3836,5 +3847,42 @@ mod industry_loading_tests {
             }));
             std::fs::remove_dir_all(dir).unwrap();
         }
+    }
+    #[test]
+    fn an_event_stop_resumes_the_clock_only_after_its_cards_are_handled() {
+        let content = Content::grand_strategy_bundled().unwrap();
+        let mut world = World::new(&content, CountryId("GBR".into()), 2000).unwrap();
+        while world.strategy.as_ref().unwrap().decisions.is_empty() {
+            world.advance(&content, DaySpan::new(1)).unwrap();
+        }
+        let ctx = egui::Context::default();
+        let mut app = GameApp::from_context(&ctx, content, settings::Preferences::default());
+        app.world = Some(world);
+        app.shell.resume = 4;
+        app.shell.interrupted = true;
+        app.resume_after_event(&ctx);
+        assert_eq!(app.speed, 0, "an open decision keeps the clock stopped");
+        app.world
+            .as_mut()
+            .unwrap()
+            .strategy
+            .as_mut()
+            .unwrap()
+            .decisions
+            .clear();
+        app.resume_after_event(&ctx);
+        assert_eq!(app.speed, 4, "the previous speed returns");
+        assert!(!app.shell.interrupted);
+        // Strategic orders leave a running clock alone; a manual pause is final.
+        app.carry_out(grand::Outcome::Order(
+            sim_core::StrategyAction::AssignEnvoy {
+                target: "KEN".into(),
+            },
+        ));
+        assert_eq!(app.speed, 4, "{}", app.status);
+        app.shell.interrupted = true;
+        app.pause();
+        app.resume_after_event(&ctx);
+        assert_eq!(app.speed, 0);
     }
 }

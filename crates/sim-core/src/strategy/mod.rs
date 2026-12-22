@@ -40,6 +40,8 @@ pub const MAX_RECRUITS: usize = 3;
 pub const PROPOSAL_DAYS: u32 = 45;
 pub const DECISION_DAYS: u32 = 60;
 pub const TRUCE_DAYS: u32 = 1095;
+/// Days every ambition goal must hold together to win.
+pub const AMBITION_DAYS: u32 = 180;
 
 macro_rules! simple_enum {
     ($(#[$m:meta])* $name:ident { $($v:ident => $label:expr),+ $(,)? }) => {

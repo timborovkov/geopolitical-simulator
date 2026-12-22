@@ -8,7 +8,7 @@ pub struct Regional {
 struct Prospect<'a> {
     profile: &'a MinorProfile,
     share: i32,
-    trend: i32,
+    months: Option<u32>,
     value: i32,
 }
 impl Regional {
@@ -72,20 +72,16 @@ impl Regional {
                     return None;
                 }
                 let share = minor.influence.get(me).copied().unwrap_or(0);
-                let strongest = minor
-                    .influence
-                    .iter()
-                    .filter(|(c, _)| *c != me)
-                    .map(|(_, v)| *v)
-                    .max()
-                    .unwrap_or(0);
-                // Weight pays; distance to the threshold and rivals cost time.
-                let gap = (SPHERE_THRESHOLD - share).max(0);
-                let value = profile.weight * 100 / (12 + gap + strongest / 2);
+                // Weight pays; every month an envoy is tied up costs.
+                let months = world.months_to_sphere(content, me, &profile.code);
+                let value = months.map_or(share - 100, |m| {
+                    let m = m as i32;
+                    profile.weight * 1000 / (4 + m + m * m / 12)
+                });
                 Some(Prospect {
                     profile,
                     share,
-                    trend: world.minor_trend(content, &profile.code, me),
+                    months,
                     value,
                 })
             })
@@ -110,7 +106,7 @@ impl Regional {
                     minor,
                     me,
                     prospect.share,
-                    prospect.trend,
+                    prospect.months,
                 )
                 .clicked()
                 {
@@ -118,7 +114,10 @@ impl Regional {
                 }
             }
         });
-        note(ui, "Ranked by weight, your share and the strongest rival.");
+        note(
+            ui,
+            "Ranked by weight and by how long one envoy would need to win the state, if rivals keep their current postings.",
+        );
         outcome
     }
 }
@@ -173,7 +172,7 @@ fn minor_row(
     minor: &Minor,
     me: &CountryId,
     share: i32,
-    trend: i32,
+    months: Option<u32>,
 ) -> Response {
     let (rect, response) = row(ui, 38.0, &profile.name, false);
     let p = ui.painter();
@@ -201,7 +200,7 @@ fn minor_row(
         profile.weight,
         2.4,
     );
-    let numbers = 86.0;
+    let numbers = 94.0;
     share_bar(
         p,
         Rect::from_x_y_ranges(
@@ -213,7 +212,7 @@ fn minor_row(
         true,
     );
     p.text(
-        Pos2::new(rect.right() - 46.0, y),
+        Pos2::new(rect.right() - 54.0, y),
         Align2::RIGHT_CENTER,
         format!("{share}%"),
         bold(14.5),
@@ -222,13 +221,13 @@ fn minor_row(
     p.text(
         Pos2::new(rect.right() - 8.0, y),
         Align2::RIGHT_CENTER,
-        if trend == 0 {
-            "–".into()
-        } else {
-            theme::signed(i64::from(trend))
-        },
+        months.map_or("–".into(), |m| format!("{m} mo")),
         bold(13.0),
-        sign_color(i64::from(trend)),
+        match months {
+            Some(..=18) => GOOD,
+            Some(_) => WARN,
+            None => MUTED,
+        },
     );
     response.on_hover_ui(|ui| {
         shares_tooltip(ui, content, profile, minor, me);

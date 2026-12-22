@@ -23,6 +23,13 @@ pub struct Shell {
     /// Next panel frame starts at the top.
     pub reset_scroll: bool,
     pub outliner_height: f32,
+    /// An event stopped a running clock; it resumes once every card is dealt with.
+    pub interrupted: bool,
+    /// A strategic order given mid-step waits for the day to settle.
+    pub queued: Option<sim_core::StrategyAction>,
+    news_open: bool,
+    /// Atlas code to glide to on the next map frame.
+    pub focus: Option<String>,
     pub nation: grand::power::Nation,
     pub agendas: grand::agendas::Agendas,
     pub diplomacy: grand::diplomacy::Diplomacy,
@@ -47,6 +54,10 @@ impl Default for Shell {
             announced: Default::default(),
             reset_scroll: false,
             outliner_height: 60.0,
+            interrupted: false,
+            queued: None,
+            news_open: false,
+            focus: None,
             nation: Default::default(),
             agendas: Default::default(),
             diplomacy: Default::default(),
@@ -187,6 +198,8 @@ impl Shell {
         self.announced.clear();
         self.ranking.clear();
         self.ranking_key = Default::default();
+        self.interrupted = false;
+        self.queued = None;
     }
 }
 
@@ -212,6 +225,7 @@ pub(crate) fn ground(
 
 impl GameApp {
     pub(crate) fn resume_clock(&mut self) {
+        self.shell.interrupted = false;
         self.speed = self.shell.resume.clamp(1, 5);
         self.last_tick = Instant::now();
     }
@@ -923,12 +937,16 @@ impl GameApp {
 
     /// Important news waits as a card until dismissed or read in the chronicle.
     pub(crate) fn news(&mut self, ctx: &egui::Context) {
+        self.shell.news_open = false;
         if self.pending.is_some()
             || self.speed > 0
             || self.new_setup.is_some()
             || self.shell.browse_saves
-            || self.headline(ctx)
         {
+            return;
+        }
+        if self.headline(ctx) {
+            self.shell.news_open = true;
             return;
         }
         let area = self.map_window(ctx);
@@ -937,13 +955,47 @@ impl GameApp {
         } else {
             area
         };
+        let outliner = self
+            .world
+            .as_ref()
+            .filter(|w| w.strategy.is_some())
+            .and_then(|_| self.outliner_rect(ctx))
+            .map(|mut rect| {
+                rect.set_height((self.shell.outliner_height + 18.0).min(rect.height()));
+                rect
+            });
         if let Some(world) = &self.world
-            && self.briefing.show(ctx, world, area)
+            && self.briefing.show(ctx, world, area, outliner)
         {
             self.selected = world.player.clone();
             self.tab = Tab::Chronicle;
             self.shell.reset_scroll = true;
+            self.shell.interrupted = false;
         }
+        self.shell.news_open = self.briefing.shown;
+    }
+
+    /// Restart a clock that an event stopped, once nothing needs an answer.
+    pub(crate) fn resume_after_event(&mut self, ctx: &egui::Context) {
+        if !self.shell.interrupted
+            || self.shell.news_open
+            || self.pending.is_some()
+            || self.new_setup.is_some()
+            || self.shell.browse_saves
+            || !self.recovery.is_empty()
+        {
+            return;
+        }
+        let Some(world) = &self.world else {
+            return;
+        };
+        if world.strategy.is_some() && crate::grand::decisions::blocking(ctx, &self.content, world)
+        {
+            return;
+        }
+        self.shell.interrupted = false;
+        self.speed = self.shell.resume.clamp(1, 5);
+        ctx.request_repaint();
     }
 
     /// Newest result of an order, shown briefly over the map.

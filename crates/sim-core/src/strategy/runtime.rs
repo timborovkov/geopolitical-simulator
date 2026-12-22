@@ -673,7 +673,7 @@ impl World {
         let day = self.day;
         let state = self.st_mut();
         state.ambition_days = if met { state.ambition_days + 1 } else { 0 };
-        if state.ambition_days >= 180 {
+        if state.ambition_days >= AMBITION_DAYS {
             state.ambition_won = Some(day);
             let player = self.player.clone();
             self.nation_mut(&player).gain_prestige(20);

@@ -2103,22 +2103,22 @@ impl GameApp {
                 (
                     "target",
                     "Always have an agenda running",
-                    "Agendas are your national focus tree. They cost only time, one at a time, and each one unlocks the next. Start one now.",
+                    "Agendas are your national focus tree. You run one at a time, and each one unlocks the next. They cost influence and money, more so further down the tree. Start one now.",
                 ),
                 (
                     "briefcase",
                     "Put your envoys to work",
-                    "Each envoy slowly raises your share in a smaller state. Hold enough of it and the state joins your sphere, which pays you income and prestige. Rivals are doing the same.",
+                    "Each envoy slowly raises your share in a smaller state. Reach 60% with a clear lead and the state joins your sphere, which pays income and prestige. Shares fade once you leave, and rivals want the same states.",
                 ),
                 (
                     "hexagon",
                     "Spend influence",
-                    "Influence builds up every day and pays for diplomacy: improving relations, pacts, denouncing rivals, covert action and recruitment.",
+                    "Influence pays for agendas, envoys, pacts, denunciations and covert action. Envoys and alliances cost some to keep, and a stock above 100 fades, so put it to use.",
                 ),
                 (
                     "shield",
                     "Keep a credible army",
-                    "Weak neighbours of hostile powers get attacked. Recruit, stay ready and sign alliances. In war, choose a stance, launch offensives and make peace while you are ahead.",
+                    "Weak neighbours of hostile powers get attacked. Recruit, stay ready and sign alliances, but remember that standing forces cost money every day. In war, choose a stance, launch offensives and make peace while you are ahead.",
                 ),
             ] {
                 advice(ui, BRASS, icon, title, text, &[]);

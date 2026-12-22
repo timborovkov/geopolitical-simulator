@@ -39,6 +39,8 @@ pub struct CityRef {
 pub(super) struct State {
     pub started: bool,
     flight: Option<Camera>,
+    /// Points at the left edge hidden behind the rail and a docked panel.
+    covered: f32,
     size: Option<Vec2>,
     pub field: Arc<OnceLock<field::Field>>,
     palette: Option<(String, Arc<Vec<[f32; 3]>>)>,
@@ -619,6 +621,10 @@ impl WorldMap {
             zoom: zoom.clamp(1.0, MAX_ZOOM),
         });
     }
+    /// Tell the camera how much of the left edge other panels hide.
+    pub fn set_covered(&mut self, points: f32) {
+        self.canvas.covered = points.max(0.0);
+    }
     /// Frame a country, regional state or territory by atlas code.
     #[allow(dead_code)]
     pub fn focus_code(&mut self, code: &str) {
@@ -646,8 +652,12 @@ impl WorldMap {
             _ => (country.anchor, (country.area.max(0.01) * 2.0).sqrt()),
         };
         let size = self.canvas.size.unwrap_or(Vec2::new(1600.0, 1000.0));
-        let zoom = size.x.min(size.y * 1.4) * 0.30 / extent.max(0.5) / Frame::base(size);
-        self.focus(center[0], center[1], zoom.clamp(1.6, 9.0));
+        let open = (size.x - self.canvas.covered).max(size.x * 0.25);
+        let zoom = open.min(size.y * 1.4) * 0.30 / extent.max(0.5) / Frame::base(size);
+        let zoom = zoom.clamp(1.6, 9.0);
+        // Centre on the part of the map that panels leave visible.
+        let shift = (size.x - open) * 0.5 / (Frame::base(size) * zoom);
+        self.focus(center[0] - shift, center[1], zoom);
     }
     /// Immediate framing for searched features; the exact centre is part of the contract.
     pub(super) fn frame_bounds(&mut self, bounds: Rect) {

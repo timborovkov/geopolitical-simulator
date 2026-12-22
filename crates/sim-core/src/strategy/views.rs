@@ -665,6 +665,13 @@ impl World {
                         "About {} share in {place} each month (now {own}%)",
                         signed(i64::from(self.envoy_share(content, actor, target)))
                     ));
+                    let ties = rules
+                        .minor(target)
+                        .map_or(0, |m| m.leanings.get(actor).copied().unwrap_or(0));
+                    if ties < 10 {
+                        q.lines
+                            .push(format!("Few ties to {place}, so envoys there work slowly"));
+                    }
                     q.lines.push(format!(
                         "A sphere needs {SPHERE_THRESHOLD}% and a 15-point lead"
                     ));
@@ -1611,11 +1618,17 @@ impl World {
         let base = 3 + n.prestige / 25 + (scale(content, id) / 1000).min(3) as i32;
         // Stable states move slowly and a wide sphere stretches every service.
         let spread = 100 + 3 * self.sphere_weight(content, id);
-        let milli = i64::from(base)
+        // Existing ties open doors; a stranger starts from nothing.
+        let ties = content
+            .strategy
+            .as_ref()
+            .and_then(|s| s.minor(code)?.leanings.get(id).copied())
+            .unwrap_or(0);
+        let milli = i64::from(base * (50 + ties.min(25) * 3))
             * i64::from(self.envoy_effect(id))
             * i64::from(115 - stability * 6 / 10)
             / i64::from(spread);
-        ((milli + 50) / 100).clamp(1, 15) as i32
+        ((milli + 5_000) / 10_000).clamp(1, 15) as i32
     }
     /// One month of competition in a regional state, shared by forecast and runtime.
     pub(super) fn stepped_minor(&self, content: &Content, code: &str) -> Option<Minor> {
@@ -1645,6 +1658,44 @@ impl World {
         }
         minor.influence.retain(|_, v| *v > 0);
         Some(minor)
+    }
+    /// Months one more envoy would need to bring a state into a sphere if every
+    /// current posting stayed put. `None` when four years would not be enough.
+    pub fn months_to_sphere(&self, content: &Content, id: &CountryId, code: &str) -> Option<u32> {
+        let state = self.strategy.as_ref()?;
+        let natural = &content.strategy.as_ref()?.minor(code)?.leanings;
+        let mut minor = state.minors.get(code)?.clone();
+        let mut posted: Vec<(&CountryId, i32)> = state
+            .nations
+            .iter()
+            .filter(|(c, n)| *c != id && n.envoys.iter().any(|e| e.target == code))
+            .map(|(c, _)| (c, self.envoy_share(content, c, code)))
+            .collect();
+        posted.push((id, self.envoy_share(content, id, code)));
+        for month in 0..=48 {
+            let own = minor.influence.get(id).copied().unwrap_or(0);
+            let rival = minor
+                .influence
+                .iter()
+                .filter(|(c, _)| *c != id)
+                .map(|(_, v)| *v)
+                .max()
+                .unwrap_or(0);
+            if own >= SPHERE_THRESHOLD && own - rival >= 15 {
+                return Some(month);
+            }
+            for (c, share) in &mut minor.influence {
+                if *share > natural.get(c).copied().unwrap_or(0)
+                    && !posted.iter().any(|(p, _)| *p == c)
+                {
+                    *share -= 1;
+                }
+            }
+            for (c, gain) in &posted {
+                minor.gain(c, *gain);
+            }
+        }
+        None
     }
     /// Expected monthly change of one power's share in a regional state.
     pub fn minor_trend(&self, content: &Content, code: &str, id: &CountryId) -> i32 {

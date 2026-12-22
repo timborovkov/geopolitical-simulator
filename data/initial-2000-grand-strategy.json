@@ -21368,7 +21368,8 @@
     "stability": 52,
     "leanings": {
      "IND": 32,
-     "CHN": 8
+     "CHN": 8,
+     "MMR": 10
     }
    },
    {
@@ -22030,7 +22031,9 @@
     "stability": 44,
     "leanings": {
      "CHN": 20,
-     "JPN": 18
+     "JPN": 18,
+     "MMR": 8,
+     "PRK": 8
     }
    },
    {
@@ -22062,7 +22065,9 @@
     "weight": 1,
     "stability": 58,
     "leanings": {
-     "CHN": 24
+     "CHN": 24,
+     "MMR": 12,
+     "PRK": 6
     }
    },
    {
@@ -22245,7 +22250,8 @@
     "stability": 68,
     "leanings": {
      "RUS": 28,
-     "CHN": 28
+     "CHN": 28,
+     "PRK": 10
     }
    },
    {
@@ -22692,7 +22698,8 @@
     "stability": 54,
     "leanings": {
      "RUS": 34,
-     "IRN": 32
+     "IRN": 32,
+     "PRK": 6
     }
    },
    {
@@ -22724,7 +22731,8 @@
     "leanings": {
      "USA": 32,
      "JPN": 26,
-     "CHN": 10
+     "CHN": 10,
+     "MMR": 10
     }
    },
    {
@@ -22878,7 +22886,8 @@
     "leanings": {
      "RUS": 22,
      "CHN": 12,
-     "JPN": 14
+     "JPN": 14,
+     "PRK": 8
     }
    },
    {

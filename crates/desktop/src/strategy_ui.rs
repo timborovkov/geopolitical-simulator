@@ -7,6 +7,11 @@ impl GameApp {
         if self.world.is_some() {
             self.map.advance_benchmark(ctx);
         }
+        self.map
+            .set_covered(self.map_window(ctx).left() - ctx.available_rect().left());
+        if let Some(code) = self.shell.focus.take() {
+            self.map.focus_code(&code);
+        }
         let click = egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(theme::INK))
             .show(ctx, |ui| {
@@ -95,14 +100,23 @@ impl GameApp {
     }
     pub(crate) fn carry_out(&mut self, outcome: grand::Outcome) {
         match outcome {
-            grand::Outcome::Order(action) => self.issue(Action::Strategy { action }),
+            grand::Outcome::Order(action) if self.pending.is_some() => {
+                self.shell.queued = Some(action);
+            }
+            grand::Outcome::Order(action) => {
+                // Strategic orders do not stop the clock or cancel its restart.
+                let (speed, interrupted) = (self.speed, self.shell.interrupted);
+                self.issue(Action::Strategy { action });
+                self.speed = speed;
+                self.shell.interrupted = interrupted;
+            }
             grand::Outcome::Select(id) => self.selected = id,
             grand::Outcome::SelectMinor(code) => {
                 // An empty code returns to the envoy board.
                 self.shell.minor = (!code.is_empty()).then_some(code);
                 self.tab = Tab::Influence;
             }
-            grand::Outcome::FocusMap(code) => self.map.focus_code(&code),
+            grand::Outcome::FocusMap(code) => self.shell.focus = Some(code),
             grand::Outcome::OpenDiplomacy(id) => {
                 self.selected = id;
                 self.tab = Tab::Diplomacy;
@@ -277,9 +291,9 @@ impl GameApp {
                 self.tab = Tab::Diplomacy;
             }
             AlertTarget::Minor(code) => {
-                self.map.focus_code(&code);
-                self.shell.minor = Some(code);
                 self.tab = Tab::Influence;
+                self.shell.focus = Some(code.clone());
+                self.shell.minor = Some(code);
             }
         }
     }
