@@ -40,7 +40,6 @@ pub struct Country {
     pub name: String,
     pub anchor: [f32; 2],
     pub area: f32,
-    pub rank: u8,
     pub lods: Vec<Vec<Mesh>>,
 }
 #[derive(Deserialize)]
@@ -175,6 +174,7 @@ impl Atlas {
         }
         Ok((Arc::new(atlas), Arc::new(manifest), root))
     }
+    #[cfg(test)]
     pub fn country_at(&self, p: [f32; 2], lod: usize) -> Option<&Country> {
         self.countries
             .iter()
@@ -203,20 +203,6 @@ pub fn lod(scale: f32) -> usize {
     } else {
         2
     }
-}
-pub fn political_color(index: usize) -> [f32; 4] {
-    const COLORS: [[f32; 3]; 8] = [
-        [0.54, 0.64, 0.47],
-        [0.60, 0.54, 0.64],
-        [0.72, 0.59, 0.44],
-        [0.46, 0.60, 0.67],
-        [0.67, 0.48, 0.45],
-        [0.62, 0.65, 0.53],
-        [0.51, 0.56, 0.67],
-        [0.65, 0.57, 0.52],
-    ];
-    let c = COLORS[(index * 5) % COLORS.len()];
-    [c[0], c[1], c[2], 0.22]
 }
 
 #[cfg(test)]

@@ -906,7 +906,9 @@ fn main() -> eframe::Result {
             ..Default::default()
         },
         Box::new(move |cc| {
-            if checking_launch {
+            if let Some(request) = map::Preview::requested() {
+                Ok(Box::new(map::Preview::new(cc, &request)?))
+            } else if checking_launch {
                 // A launch check never reads or writes player preferences or saves.
                 let app =
                     GameApp::from_context(&cc.egui_ctx, content, settings::Preferences::default());
