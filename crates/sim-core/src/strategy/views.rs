@@ -217,7 +217,7 @@ pub fn money_text(amount: i64) -> String {
     let v = amount.unsigned_abs();
     let scaled = |unit: u64, suffix: &str| {
         let tenths = v / (unit / 10);
-        if tenths >= 1000 || tenths % 10 == 0 {
+        if tenths >= 1000 || tenths.is_multiple_of(10) {
             format!("{sign}${}{suffix}", tenths / 10)
         } else {
             format!("{sign}${}.{}{suffix}", tenths / 10, tenths % 10)
