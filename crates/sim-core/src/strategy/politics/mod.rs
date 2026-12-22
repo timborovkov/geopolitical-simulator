@@ -21,11 +21,15 @@ macro_rules! political_enum {
     };
 }
 mod ai;
+mod apply;
+mod bills;
 mod engine;
 mod incidents;
 mod laws;
+mod movements;
 mod nations;
 mod orders;
+mod upheaval;
 mod views;
 pub use laws::*;
 pub use views::*;

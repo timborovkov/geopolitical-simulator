@@ -1109,7 +1109,14 @@ impl World {
                 || command.day < previous_day
                 || command.day > self.day
                 || !self.countries.contains_key(&command.issuer)
-                || entry.ai == (command.issuer == self.player)
+                || (entry.ai == (command.issuer == self.player)
+                    // A fallen player government does not choose its successor's constitution.
+                    && !(entry.ai
+                        && self.strategy.is_some()
+                        && matches!(
+                            command.action,
+                            Action::Reconstitute { .. } | Action::CancelConstitution { .. }
+                        )))
                 || (entry.ai && entry.developer)
                 || entry.developer != matches!(command.action, Action::Developer { .. })
                 || (entry.budget_bill.is_some()

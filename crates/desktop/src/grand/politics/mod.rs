@@ -179,11 +179,6 @@ impl Politics {
                     0.0
                 };
                 let color = mood_color(g.mood);
-                let color = if inside {
-                    color
-                } else {
-                    color.lerp_to_gamma(PANEL, 0.42)
-                };
                 let gap = 0.010_f32.min((to - from) * 0.2);
                 wedge(
                     painter,
@@ -191,17 +186,29 @@ impl Politics {
                     (radius * 0.55, radius + lift),
                     from + gap,
                     to - gap,
-                    color,
+                    if inside { color } else { RAISED_HOVER },
                 );
+                // Groups outside government show their mood on the rim only.
+                if !inside {
+                    wedge(
+                        painter,
+                        center,
+                        (radius * 0.92 + lift, radius + lift),
+                        from + gap,
+                        to - gap,
+                        color,
+                    );
+                }
+                let ink = if inside { INK } else { PARCHMENT };
                 let middle = (from + to) / 2.0;
                 let out = Vec2::new(-middle.cos(), -middle.sin());
                 if to - from > 0.14 {
                     glyph(
                         painter,
-                        center + out * radius * 0.83,
+                        center + out * radius * 0.81,
                         group_icon(*k),
                         (radius * 0.13).min((to - from) * radius * 0.5),
-                        INK,
+                        ink,
                     );
                 }
                 if to - from > 0.24 {
@@ -210,7 +217,7 @@ impl Politics {
                         Align2::CENTER_CENTER,
                         clout[*k as usize],
                         bold(13.0),
-                        INK,
+                        ink,
                     );
                 }
             }
@@ -274,7 +281,9 @@ impl Politics {
         let elected = p.regime.competitive();
         ui.columns(if elected { 2 } else { 3 }, |cells| {
             let (color, unrest) = (stage_color(p.stage), world.unrest_reasons(me));
-            if gauge(&mut cells[0], stage_icon(p.stage), p.stage.label(), p.unrest, color)
+            let roomy = cells[0].available_width() > 170.0;
+            let label = if roomy { p.stage.label() } else { "Unrest" };
+            if gauge(&mut cells[0], stage_icon(p.stage), label, p.unrest, color)
                 .on_hover_ui(|ui| {
                     why(ui, "Unrest", p.unrest, &unrest, false);
                     stage_note(ui, world, p.stage);

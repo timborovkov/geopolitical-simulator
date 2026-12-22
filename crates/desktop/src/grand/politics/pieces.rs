@@ -35,13 +35,13 @@ pub(super) fn gauge(ui: &mut Ui, name: &str, label: &str, value: i32, color: Col
             ROW
         },
     );
-    glyph(
-        p,
-        Pos2::new(rect.left() + 18.0, rect.top() + 17.0),
-        name,
-        17.0,
-        color,
-    );
+    let left = if rect.width() > 130.0 {
+        let at = Pos2::new(rect.left() + 18.0, rect.top() + 17.0);
+        glyph(p, at, name, 17.0, color);
+        33.0
+    } else {
+        9.0
+    };
     let number = p.text(
         Pos2::new(rect.right() - 9.0, rect.top() + 17.0),
         Align2::RIGHT_CENTER,
@@ -51,12 +51,12 @@ pub(super) fn gauge(ui: &mut Ui, name: &str, label: &str, value: i32, color: Col
     );
     line(
         p,
-        Pos2::new(rect.left() + 33.0, rect.top() + 17.0),
+        Pos2::new(rect.left() + left, rect.top() + 17.0),
         Align2::LEFT_CENTER,
         label,
         bold(13.0),
         PARCHMENT,
-        number.left() - rect.left() - 37.0,
+        number.left() - rect.left() - left - 4.0,
     );
     bar(
         p,
@@ -138,7 +138,7 @@ pub(super) fn group_row(
     p.circle_filled(badge, 9.0, INK);
     glyph(p, badge, group_icon(g.kind), 11.0, BRASS_BRIGHT);
     let wide = rect.width() > 430.0;
-    let gauge = if wide { 150.0 } else { 92.0 };
+    let gauge = if wide { 150.0 } else { 116.0 };
     let left = rect.left() + 58.0;
     let room = rect.width() - 58.0 - gauge - 22.0;
     line(
@@ -284,12 +284,12 @@ pub(super) fn odds_bar(ui: &mut Ui, odds: &BillOdds) -> Response {
     );
     let mut x = rect.left();
     for (v, word) in [
-        (odds.advance, "on"),
+        (odds.advance, "moves on"),
         (odds.debate, "debate"),
         (odds.stall, "stall"),
     ] {
         let width = rect.width() * v as f32 / 100.0;
-        let text = if width > 78.0 {
+        let text = if width > 100.0 {
             format!("{v}% {word}")
         } else {
             format!("{v}%")
@@ -432,7 +432,13 @@ pub(super) fn phase_track(ui: &mut Ui, world: &World, b: &Bill) {
         p.circle_filled(c, 9.0, if done { color } else { INK });
         p.circle_stroke(c, 9.0, Stroke::new(2.0_f32, color));
         if done {
-            glyph(p, c, "check", 11.0, INK);
+            let tick = [
+                Vec2::new(-4.0, 0.0),
+                Vec2::new(-1.0, 3.0),
+                Vec2::new(4.0, -3.0),
+            ];
+            let tick = tick.map(|d| c + d).to_vec();
+            p.add(Shape::line(tick, Stroke::new(2.0_f32, INK)));
         } else if now {
             p.circle_filled(c, 4.0, color);
         }
@@ -783,7 +789,7 @@ pub(super) fn movement_card(
             ),
             (
                 PoliticsOrder::Repress { movement: m.id },
-                "Break it up",
+                "Crush it",
                 "hand_fist",
             ),
         ];

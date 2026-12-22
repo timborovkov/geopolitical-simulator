@@ -296,7 +296,7 @@ impl World {
             if c.approval < 48 {
                 (48 - c.approval) * 3 / 4
             } else {
-                -(c.approval - 58).max(0) / 4
+                -(c.approval - 56).max(0) / 3
             },
         );
         t.add(
@@ -318,7 +318,7 @@ impl World {
         for m in &p.movements {
             t.add(
                 format!("Movement: {}", movement_title(m)),
-                m.support * m.radicalism / 110,
+                m.support * m.radicalism / 125,
             );
         }
         if c.report.energy_coverage > 0 || c.report.food_coverage > 0 {

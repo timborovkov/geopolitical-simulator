@@ -202,6 +202,6 @@ impl World {
         for (topic, amount) in incident.marks {
             self.remember(id, *topic, *amount, 270, incident.title);
         }
-        self.record_politics(id, false, format!("{}. {}", incident.title, incident.text));
+        self.record_politics(id, true, format!("{}. {}", incident.title, incident.text));
     }
 }
