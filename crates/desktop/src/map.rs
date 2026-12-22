@@ -1,5 +1,13 @@
+#[path = "map_canvas.rs"]
+mod canvas;
+#[path = "map_field.rs"]
+pub(crate) mod field;
+#[path = "map_labels.rs"]
+pub(crate) mod labels;
 #[path = "map_presentation.rs"]
 mod presentation;
+#[allow(unused_imports)]
+pub use canvas::{CityRef, MapClick, Preview};
 use eframe::egui::{self, Color32, Pos2, Rect, Sense, Stroke, Vec2};
 use sim_core::{
     Content, CountryId, PlayerView, PublicCountryReport, PublishedObservation, Viewer, World,
@@ -67,6 +75,8 @@ impl Camera {
 enum Layer {
     Countries,
     Terrain,
+    Spheres,
+    Relations,
     Approval,
     Needs,
     Debt,
@@ -79,7 +89,7 @@ enum ReportTime {
 }
 impl ReportTime {
     fn for_layer(self, layer: Layer) -> Self {
-        if matches!(layer, Layer::Countries | Layer::Terrain) {
+        if !layer.statistical() {
             Self::Latest
         } else {
             self
@@ -129,10 +139,40 @@ impl ReportTime {
     }
 }
 impl Layer {
+    /// Coloured from dated public releases.
+    fn statistical(self) -> bool {
+        matches!(self, Self::Approval | Self::Needs | Self::Debt)
+    }
+    fn icon(self) -> &'static str {
+        match self {
+            Self::Countries => "flag",
+            Self::Terrain => "mountains",
+            Self::Spheres => "globe",
+            Self::Relations => "handshake",
+            Self::Approval => "smiley",
+            Self::Needs => "package",
+            Self::Debt => "coins",
+        }
+    }
+    fn about(self) -> &'static str {
+        match self {
+            Self::Countries => "Governments and their territories.",
+            Self::Terrain => "Physical relief and land cover.",
+            Self::Spheres => {
+                "Whose influence leads in each regional state. Stripes mark a contest."
+            }
+            Self::Relations => "How each government sees yours.",
+            Self::Approval => "Published public approval.",
+            Self::Needs => "Published share of household needs met.",
+            Self::Debt => "Published debt against opening annual GDP.",
+        }
+    }
     fn title(self) -> &'static str {
         match self {
             Self::Countries => "Political",
             Self::Terrain => "Terrain",
+            Self::Spheres => "Spheres of influence",
+            Self::Relations => "Relations",
             Self::Approval => "Approval",
             Self::Needs => "Needs met",
             Self::Debt => "Debt / opening GDP",
@@ -151,7 +191,7 @@ impl Layer {
         selected: &mut CountryId,
         time: ReportTime,
     ) {
-        if matches!(self, Self::Countries | Self::Terrain) {
+        if !self.statistical() {
             return;
         }
         let (green, amber) = self.bands();
@@ -252,14 +292,14 @@ fn layer_value(
     let report = report?;
     let release = time.release(report)?;
     match layer {
-        Layer::Countries | Layer::Terrain => None,
+        Layer::Countries | Layer::Terrain | Layer::Spheres | Layer::Relations => None,
         Layer::Approval => Some(release.approval),
         Layer::Needs => Some(release.needs),
         Layer::Debt => Some((release.debt.0 * 100 / report.opening_gdp.0) as i32),
     }
 }
 fn layer_color(layer: Layer, active: bool, value: Option<i32>) -> Color32 {
-    if matches!(layer, Layer::Countries | Layer::Terrain) {
+    if !layer.statistical() {
         if active {
             Color32::from_rgb(104, 224, 186)
         } else {
@@ -349,6 +389,7 @@ pub struct WorldMap {
     reference_selection: Option<ReferenceSelection>,
     pub camera: Camera,
     layer: Layer,
+    canvas: canvas::State,
 }
 impl WorldMap {
     pub fn view(&self) -> View {
@@ -367,6 +408,7 @@ impl WorldMap {
     }
     pub fn restore_view(&mut self, view: View) {
         self.camera = view.camera;
+        self.canvas.release();
         self.layer = view.layer;
         self.report_time = view.report_time;
         self.cities = view.cities;
@@ -415,6 +457,7 @@ impl WorldMap {
             report_time: ReportTime::Latest,
             camera: Camera::default(),
             layer: Layer::Countries,
+            canvas: Default::default(),
         }
     }
     fn pick(&self, content: &Content, rect: Rect, position: Pos2) -> Option<CountryId> {
