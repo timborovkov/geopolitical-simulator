@@ -9,7 +9,9 @@ impl World {
             .as_ref()
             .and_then(|s| s.nations.get(id))
             .map_or(0, |n| {
-                n.modifier(EffectKind::PublicMood).clamp(-30, 30) - n.exhaustion / 3
+                n.modifier(EffectKind::PublicMood).clamp(-30, 30)
+                    - n.exhaustion / 3
+                    - n.expectations
             })
     }
     /// Runs once per day after every country has settled and before validation.
@@ -60,6 +62,7 @@ impl World {
     fn step_nation(&mut self, content: &Content, id: &CountryId) {
         let day = self.day;
         let gain = self.influence_total(content, id);
+        let readiness = self.readiness_target(content, id, self.nation(id).mobilisation);
         let n = self.nation_mut(id);
         n.gain_influence(gain);
         n.modifiers.retain(|m| m.until.is_none_or(|d| d > day));
@@ -67,13 +70,8 @@ impl World {
             n.disarmed_until = None;
         }
         if day.units().is_multiple_of(7) {
-            let target = match n.mobilisation {
-                Mobilisation::Peacetime => 50,
-                Mobilisation::Heightened => 75,
-                Mobilisation::Mobilised => 100,
-            };
             // Alertness is built faster than it fades.
-            n.readiness += (target - n.readiness).clamp(-1, 4);
+            n.readiness += (readiness - n.readiness).clamp(-1, 4);
         }
         let ready: Vec<Recruit> = n
             .recruits
@@ -302,6 +300,14 @@ impl World {
         let day = self.day;
         for id in ids {
             self.settle_strategy_cash(content, id);
+            // Good government becomes the new normal: two thirds of what lifts approval
+            // above an ordinary cabinet is taken for granted within a couple of years.
+            let approval = self.countries[id].approval;
+            let n = self.nation_mut(id);
+            // What lasting national programmes earn is credited in full.
+            let earned = n.modifier(EffectKind::PublicMood).max(0);
+            let settled = ((approval + n.expectations - earned - 52) * 2 / 3).clamp(0, 45);
+            n.expectations += (settled - n.expectations).signum();
         }
         // Embassies, treaties and memory pull each relationship towards its own level.
         let rules = content.strategy.as_ref().expect("strategy rules");
@@ -335,7 +341,13 @@ impl World {
                 .any(|(x, y, _)| (x == &r.a && y == &r.b) || (x == &r.b && y == &r.a));
             if !courted || r.opinion < natural {
                 let gap = natural - r.opinion;
-                r.opinion += gap.signum() * (1 + gap.abs() / 40);
+                // Grudges between open rivals fade slowly.
+                let pace = if gap > 0 && r.opinion <= -30 {
+                    0
+                } else {
+                    gap.abs() / 40
+                };
+                r.opinion += gap.signum() * (1 + pace);
             }
             r.opinion = r.opinion.clamp(-100, 100);
             if r.truce_until.is_some_and(|d| d <= day) {
@@ -354,8 +366,10 @@ impl World {
             };
             state.shift_opinion(x, y, gain);
         }
-        let calm = 5 - state.tension;
-        state.tension += calm.signum() * (1 + calm.abs() / 30);
+        // The world is as calm as its worst quarrels allow.
+        let quarrels = state.relations.iter().filter(|r| r.opinion <= -40).count() as i32;
+        let calm = (8 + 2 * quarrels + 6 * state.wars.len() as i32).min(60) - state.tension;
+        state.tension += calm.signum() * (1 + calm.abs() / 10);
         let codes: Vec<String> = state.minors.keys().cloned().collect();
         let next: Vec<Minor> = codes
             .iter()
@@ -365,17 +379,20 @@ impl World {
             self.st_mut().minors.insert(code.clone(), minor);
         }
         self.sphere_friction();
+        self.regional_upheaval(content);
         self.review_spheres(content);
         self.review_clients(content);
         for profile in &rules.nations {
             let fighting = self.st().wars_of(&profile.country).next().is_some();
             // Reputation settles around history, reach and tutelage.
             let settled = (profile.prestige
+                + self.nation(&profile.country).completed.len() as i32 / 2
                 + self.sphere_weight(content, &profile.country) / 4
                 + 8 * self.st().clients(&profile.country).count() as i32)
                 .min(95);
             let n = self.nation_mut(&profile.country);
-            n.prestige += (settled - n.prestige).signum();
+            let gap = settled - n.prestige;
+            n.prestige += gap.signum() * (1 + gap.abs() / 10);
             if !fighting {
                 n.exhaustion = (n.exhaustion - 2).max(0);
                 // Reconstitution up to 80% of the opening establishment is routine work.
@@ -399,6 +416,7 @@ impl World {
         let month = |total: i64| total * 30 / 365;
         let income = month(parts.iter().map(|(_, v)| (*v).max(0)).sum());
         let cost = month(parts.iter().map(|(_, v)| (-*v).max(0)).sum());
+        let idle = month(self.idle_cash_spending(content, id));
         let military = month(
             parts
                 .iter()
@@ -424,11 +442,21 @@ impl World {
                 false,
             );
         }
-        if cost > military {
+        let idle = idle.min(cost - military);
+        if idle > 0 {
             paid += self.strategy_spend(
                 id,
                 Account::External,
-                cost - military,
+                idle,
+                "Departmental purchases abroad from idle cash",
+                false,
+            );
+        }
+        if cost > military + idle {
+            paid += self.strategy_spend(
+                id,
+                Account::External,
+                cost - military - idle,
                 "Tribute, sanctions and programme costs",
                 false,
             );
@@ -446,6 +474,43 @@ impl World {
                     ),
                 );
             }
+        }
+    }
+    /// Governments fall in fragile states and their patrons start again from less.
+    fn regional_upheaval(&mut self, content: &Content) {
+        if self.roll("upheaval", 100) >= 30 {
+            return;
+        }
+        let fragile: Vec<(i32, String)> = self
+            .st()
+            .minors
+            .iter()
+            .filter(|(_, m)| m.sphere.is_some())
+            .map(|(code, m)| ((95 - m.stability).max(1), code.clone()))
+            .collect();
+        let mut draw = self.roll("upheaval:where", fragile.iter().map(|f| f.0).sum());
+        let Some((_, code)) = fragile.into_iter().find(|(weight, _)| {
+            draw -= weight;
+            draw < 0
+        }) else {
+            return;
+        };
+        let place = target_name(content, &code);
+        let minor = self.st_mut().minors.get_mut(&code).expect("regional state");
+        let patron = minor.sphere.clone().expect("patron");
+        if let Some(share) = minor.influence.get_mut(&patron) {
+            *share = (*share - 35).max(1);
+        }
+        minor.stability = (minor.stability - 5).max(10);
+        let text = format!(
+            "A new government in {place} turns on its patron: −35 share for {}.",
+            name(content, &patron)
+        );
+        let own = patron == self.player;
+        self.event(&patron, own, text.clone());
+        if !own {
+            let player = self.player.clone();
+            self.event(&player, false, format!("World news: {text}"));
         }
     }
     /// The two leading contenders for a state sour their own relations while both court it.
@@ -543,7 +608,7 @@ impl World {
     }
     /// Now and then two governments simply collide. Assertive ones collide more.
     fn regional_crisis(&mut self, content: &Content, ids: &[CountryId]) {
-        if self.day.units() < 60 || self.roll("crisis", 100) >= 22 {
+        if self.day.units() < 60 || self.roll("crisis", 100) >= 30 {
             return;
         }
         let rules = content.strategy.as_ref().expect("strategy rules");
@@ -563,7 +628,8 @@ impl World {
                 let weight = heat(x)
                     + heat(y)
                     + (20 - state.opinion(x, y)).max(0)
-                    + if rules.adjacent(x, y) { 30 } else { 0 };
+                    + if rules.adjacent(x, y) { 30 } else { 0 }
+                    + if rules.neighbourhood(x, y) { 70 } else { 0 };
                 pairs.push((weight, x, y));
             }
         }
@@ -689,7 +755,7 @@ impl World {
             }
             "suspiciously_popular" => c.approval >= 85,
             "household_name" => n.prestige >= 95,
-            "dragons_hoard" => c.available_cash().0 >= gdp(content, id) / 5,
+            "dragons_hoard" => c.available_cash().0 >= gdp(content, id) / 10,
             "nobodys_debtor" => c.debt.0 * 20 < gdp(content, id) && c.arrears.0 == 0,
             "punching_up" => {
                 let rank = 1 + self
@@ -731,6 +797,7 @@ impl World {
                 || !percent(n.prestige)
                 || !percent(n.readiness)
                 || !percent(n.exhaustion)
+                || !(0..=45).contains(&n.expectations)
                 || [n.army, n.navy, n.air]
                     .iter()
                     .any(|v| !(0..=999).contains(v))

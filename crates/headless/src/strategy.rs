@@ -98,11 +98,12 @@ fn overview(world: &World, content: &Content) -> Result<(), String> {
             .map(|m| m.weight)
             .sum();
         println!(
-            "{} influence {} (+{}/100 a day) · cash {}% GDP · arrears {}% · debt {}% · approval {} · force {}/{}/{} ready {} · prestige {} · income {} · agendas {} · allies {} trade {} · spheres {weight}: {}{}",
+            "{} influence {} ({:+}/100 a day) · cash {}% GDP ({}% free) · arrears {}% · debt {}% · approval {} · force {}/{}/{} ready {} · prestige {} · income {} · agendas {} · allies {} trade {} · spheres {weight}: {}{}",
             id.0,
             n.influence / 100,
             world.influence_rate(content, id).0,
             c.accounts.treasury.0 * 100 / gdp,
+            c.available_cash().0.max(0) * 100 / gdp,
             c.arrears.0 * 100 / gdp,
             c.debt.0 * 100 / gdp,
             c.approval,

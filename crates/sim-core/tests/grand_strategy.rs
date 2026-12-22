@@ -111,7 +111,8 @@ fn agendas_and_envoys_check_slots_and_prerequisites() {
     );
     no(&mut world, &content, agenda("usa_1"), "United States");
     let quote = ok(&mut world, &content, agenda("open_government"));
-    assert_eq!(quote.days, Some(40));
+    assert_eq!((quote.days, quote.influence), (Some(45), 10));
+    assert!(quote.cash.0 > 0, "programmes cost money");
     assert!(quote.lines.iter().any(|l| l == "+3 approval"));
     no(
         &mut world,
@@ -150,7 +151,7 @@ fn agendas_and_envoys_check_slots_and_prerequisites() {
     advance(&mut world, &content, 1);
     assert_eq!(share(&world), expected);
     assert!(opinion(&world, "GBR", "IND") > friendship);
-    advance(&mut world, &content, 15);
+    advance(&mut world, &content, 20);
     assert_eq!(
         world.agenda_status(&content, &world.player, "open_government"),
         AgendaStatus::Completed
@@ -781,11 +782,33 @@ fn five_unattended_years_stay_lively_and_stable() {
                         (10..150).contains(&moved),
                         "{player}: {moved} spheres moved"
                     );
-                    assert!(s.concluded.len() + s.wars.len() <= 8);
-                    assert!(s.tension < 90);
+                    assert!((1..=8).contains(&(s.concluded.len() + s.wars.len())));
+                    assert!((8..85).contains(&s.tension));
                     for (id, c) in &world.countries {
-                        assert!(c.debt.0 <= content.country(id).unwrap().gdp.units());
+                        let gdp = content.country(id).unwrap().gdp.units();
+                        assert!(c.debt.0 <= gdp);
+                        // Nobody hoards: money, goodwill and popularity all have a pull.
+                        assert!(c.available_cash().0 < gdp / 4, "{id:?} hoards cash");
+                        assert!((35..=75).contains(&c.approval), "{id:?} {}", c.approval);
+                        let n = &s.nations[id];
+                        assert!(n.influence < 360 * 100, "{id:?} hoards influence");
+                        if id != &world.player {
+                            assert!((6..=14).contains(&n.completed.len()), "{id:?} agendas");
+                        }
                     }
+                    let readiness: std::collections::BTreeSet<_> =
+                        s.nations.values().map(|n| n.readiness).collect();
+                    assert!(
+                        readiness.len() >= 5,
+                        "peacetime readiness differs by country"
+                    );
+                    // An idle government is not on the verge of winning.
+                    let goals = world.ambition_goals(&content, Ambition::Prosperity);
+                    let unmet = goals.iter().filter(|g| !g.met).count();
+                    assert!(
+                        unmet >= 2,
+                        "{player}: only {unmet} goals left for an idle player"
+                    );
                     (output(&world, &content), world)
                 })
             })
@@ -799,4 +822,87 @@ fn five_unattended_years_stay_lively_and_stable() {
             );
         }
     });
+}
+
+#[test]
+fn a_full_agenda_tree_takes_ten_to_fifteen_years() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let rules = content.strategy.as_ref().unwrap();
+    for nation in &rules.nations {
+        let days: u32 = rules
+            .agendas
+            .iter()
+            .filter(|a| a.country.as_ref().is_none_or(|c| c == &nation.country))
+            .map(|a| a.days)
+            .sum();
+        assert!(
+            (3650..=5480).contains(&days),
+            "{:?}: {days}",
+            nation.country
+        );
+    }
+    assert!(
+        rules
+            .agendas
+            .iter()
+            .filter(|a| a.tier == 1 && a.country.is_none())
+            .all(|a| a.days <= 60)
+    );
+}
+
+#[test]
+fn standing_commitments_and_idle_stockpiles_have_a_price() {
+    let (content, mut world) = campaign("USA");
+    let part = |w: &World, label: &str| -> i32 {
+        let (_, parts) = w.influence_rate(&content, &id("USA"));
+        parts.iter().filter(|p| p.0 == label).map(|p| p.1).sum()
+    };
+    assert_eq!(part(&world, "Alliance obligations"), -4 * ALLIANCE_UPKEEP);
+    assert!(part(&world, "Sphere commitments") < 0);
+    assert_eq!(part(&world, "Unused goodwill fades"), 0);
+    fund(&mut world);
+    assert!(part(&world, "Unused goodwill fades") <= -150);
+    ok(
+        &mut world,
+        &content,
+        StrategyAction::AssignEnvoy {
+            target: "NOR".into(),
+        },
+    );
+    assert_eq!(part(&world, "Embassies"), -ENVOY_UPKEEP);
+    let (_, income) = world.strategy_income(&content, &id("USA"));
+    assert!(income.iter().any(|(l, v)| l == "Force upkeep" && *v < 0));
+    // Exceptional approval becomes the expected standard and stops lifting the mood.
+    advance(&mut world, &content, 720);
+    let expected = world.strategy.as_ref().unwrap().nations[&id("USA")].expectations;
+    assert!(expected > 5, "expectations {expected}");
+    assert!(world.player_country().approval < 75);
+}
+
+#[test]
+fn a_wide_unattended_sphere_erodes() {
+    let (content, mut world) = campaign("GBR");
+    let codes: Vec<String> = content
+        .strategy
+        .as_ref()
+        .unwrap()
+        .minors
+        .iter()
+        .filter(|m| m.leanings.get(&id("USA")).copied().unwrap_or(0) < 30)
+        .map(|m| m.code.clone())
+        .take(30)
+        .collect();
+    for code in &codes {
+        let m = state(&mut world).minors.get_mut(code).unwrap();
+        m.influence = [(id("USA"), 74)].into();
+        m.sphere = Some(id("USA"));
+    }
+    advance(&mut world, &content, 330);
+    let s = world.strategy.as_ref().unwrap();
+    let share: i32 = codes
+        .iter()
+        .map(|c| s.minors[c].influence.get(&id("USA")).copied().unwrap_or(0))
+        .sum::<i32>()
+        / codes.len() as i32;
+    assert!(share < 70, "overextension should show: {share}");
 }

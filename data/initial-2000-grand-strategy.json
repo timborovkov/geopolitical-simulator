@@ -22996,7 +22996,7 @@
     "tier": 1,
     "name": "Growth Compact",
     "icon": "coins",
-    "days": 40,
+    "days": 45,
     "requires": [],
     "text": "Bring ministries, unions and business to one table and commit to investment first.",
     "effects": [
@@ -23016,7 +23016,7 @@
     "tier": 2,
     "name": "Energy Security Act",
     "icon": "lightning",
-    "days": 55,
+    "days": 160,
     "requires": [
      "growth_compact"
     ],
@@ -23038,7 +23038,7 @@
     "tier": 2,
     "name": "Harvest Guarantee",
     "icon": "grains",
-    "days": 55,
+    "days": 160,
     "requires": [
      "growth_compact"
     ],
@@ -23060,7 +23060,7 @@
     "tier": 3,
     "name": "Export Offensive",
     "icon": "package",
-    "days": 70,
+    "days": 240,
     "requires": [
      "energy_security"
     ],
@@ -23082,7 +23082,7 @@
     "tier": 4,
     "name": "National Wealth Fund",
     "icon": "vault",
-    "days": 90,
+    "days": 330,
     "requires": [
      "export_offensive",
      "harvest_guarantee"
@@ -23105,7 +23105,7 @@
     "tier": 1,
     "name": "Open Government",
     "icon": "megaphone",
-    "days": 40,
+    "days": 45,
     "requires": [],
     "text": "Publish more, promise less, deliver on time.",
     "effects": [
@@ -23125,7 +23125,7 @@
     "tier": 2,
     "name": "Civil Service Academy",
     "icon": "graduation",
-    "days": 55,
+    "days": 160,
     "requires": [
      "open_government"
     ],
@@ -23143,7 +23143,7 @@
     "tier": 2,
     "name": "New Social Contract",
     "icon": "users",
-    "days": 55,
+    "days": 160,
     "requires": [
      "open_government"
     ],
@@ -23165,7 +23165,7 @@
     "tier": 3,
     "name": "A National Story",
     "icon": "book",
-    "days": 70,
+    "days": 240,
     "requires": [
      "social_contract"
     ],
@@ -23187,7 +23187,7 @@
     "tier": 4,
     "name": "Iron Consensus",
     "icon": "scales",
-    "days": 90,
+    "days": 330,
     "requires": [
      "national_story",
      "civil_service"
@@ -23214,7 +23214,7 @@
     "tier": 1,
     "name": "Expand the Foreign Service",
     "icon": "briefcase",
-    "days": 40,
+    "days": 45,
     "requires": [],
     "text": "More embassies, better coffee, sharper cables.",
     "effects": [
@@ -23230,7 +23230,7 @@
     "tier": 2,
     "name": "Summit Circuit",
     "icon": "handshake",
-    "days": 55,
+    "days": 160,
     "requires": [
      "foreign_service"
     ],
@@ -23253,7 +23253,7 @@
     "tier": 2,
     "name": "Development Partnerships",
     "icon": "heart",
-    "days": 55,
+    "days": 160,
     "requires": [
      "foreign_service"
     ],
@@ -23271,7 +23271,7 @@
     "tier": 3,
     "name": "Listening Posts",
     "icon": "ear",
-    "days": 70,
+    "days": 240,
     "requires": [
      "summit_circuit"
     ],
@@ -23293,7 +23293,7 @@
     "tier": 4,
     "name": "The Grand Bargain",
     "icon": "globe",
-    "days": 90,
+    "days": 330,
     "requires": [
      "listening_posts",
      "aid_programme"
@@ -23320,7 +23320,7 @@
     "tier": 1,
     "name": "Strategic Defence Review",
     "icon": "shield",
-    "days": 40,
+    "days": 45,
     "requires": [],
     "text": "Decide what the armed forces are for before deciding what to buy.",
     "effects": [
@@ -23340,7 +23340,7 @@
     "tier": 2,
     "name": "Rapid Reaction Corps",
     "icon": "airplane",
-    "days": 55,
+    "days": 160,
     "requires": [
      "force_review"
     ],
@@ -23362,7 +23362,7 @@
     "tier": 2,
     "name": "Blue-Water Programme",
     "icon": "anchor",
-    "days": 55,
+    "days": 160,
     "requires": [
      "force_review"
     ],
@@ -23380,7 +23380,7 @@
     "tier": 3,
     "name": "Joint Command",
     "icon": "target",
-    "days": 70,
+    "days": 240,
     "requires": [
      "rapid_reaction"
     ],
@@ -23398,7 +23398,7 @@
     "tier": 4,
     "name": "Doctrine of Deterrence",
     "icon": "crown",
-    "days": 90,
+    "days": 330,
     "requires": [
      "joint_command",
      "blue_water"
@@ -23425,7 +23425,7 @@
     "tier": 1,
     "name": "Third Way",
     "icon": "scales",
-    "days": 60,
+    "days": 120,
     "requires": [],
     "country": "GBR",
     "text": "Modernise the welfare state without apologising to anyone.",
@@ -23446,7 +23446,7 @@
     "tier": 2,
     "name": "Cool Britannia",
     "icon": "music",
-    "days": 75,
+    "days": 220,
     "requires": [
      "gbr_1"
     ],
@@ -23470,7 +23470,7 @@
     "tier": 3,
     "name": "Bridge Across the Atlantic",
     "icon": "handshake",
-    "days": 90,
+    "days": 320,
     "requires": [
      "gbr_2"
     ],
@@ -23504,7 +23504,7 @@
     "tier": 1,
     "name": "Digital Frontier",
     "icon": "cpu",
-    "days": 60,
+    "days": 120,
     "requires": [],
     "country": "USA",
     "text": "Wire every school and most of the desert.",
@@ -23525,7 +23525,7 @@
     "tier": 2,
     "name": "Indispensable Nation",
     "icon": "globe",
-    "days": 75,
+    "days": 220,
     "requires": [
      "usa_1"
     ],
@@ -23548,7 +23548,7 @@
     "tier": 3,
     "name": "Full Spectrum Dominance",
     "icon": "airplane",
-    "days": 90,
+    "days": 320,
     "requires": [
      "usa_2"
     ],
@@ -23575,7 +23575,7 @@
     "tier": 1,
     "name": "Exception Culturelle",
     "icon": "music",
-    "days": 60,
+    "days": 120,
     "requires": [],
     "country": "FRA",
     "text": "Some things are not merely merchandise.",
@@ -23596,7 +23596,7 @@
     "tier": 2,
     "name": "Europe Puissance",
     "icon": "flag",
-    "days": 75,
+    "days": 220,
     "requires": [
      "fra_1"
     ],
@@ -23626,7 +23626,7 @@
     "tier": 3,
     "name": "Francophonie",
     "icon": "book",
-    "days": 90,
+    "days": 320,
     "requires": [
      "fra_2"
     ],
@@ -23651,7 +23651,7 @@
     "tier": 1,
     "name": "Agenda of Renewal",
     "icon": "factory",
-    "days": 60,
+    "days": 120,
     "requires": [],
     "country": "DEU",
     "text": "Unfashionable reforms, on schedule.",
@@ -23672,7 +23672,7 @@
     "tier": 2,
     "name": "Energiewende",
     "icon": "lightning",
-    "days": 75,
+    "days": 220,
     "requires": [
      "deu_1"
     ],
@@ -23695,7 +23695,7 @@
     "tier": 3,
     "name": "Heart of Europe",
     "icon": "flag",
-    "days": 90,
+    "days": 320,
     "requires": [
      "deu_2"
     ],
@@ -23720,7 +23720,7 @@
     "tier": 1,
     "name": "Vertical of Power",
     "icon": "crown",
-    "days": 60,
+    "days": 120,
     "requires": [],
     "country": "RUS",
     "text": "Restore the state's grip on its own provinces.",
@@ -23741,7 +23741,7 @@
     "tier": 2,
     "name": "Energy Superpower",
     "icon": "lightning",
-    "days": 75,
+    "days": 220,
     "requires": [
      "rus_1"
     ],
@@ -23765,7 +23765,7 @@
     "tier": 3,
     "name": "Near Abroad",
     "icon": "target",
-    "days": 90,
+    "days": 320,
     "requires": [
      "rus_2"
     ],
@@ -23790,7 +23790,7 @@
     "tier": 1,
     "name": "Go Out Policy",
     "icon": "package",
-    "days": 60,
+    "days": 120,
     "requires": [],
     "country": "CHN",
     "text": "Send the companies first.",
@@ -23812,7 +23812,7 @@
     "tier": 2,
     "name": "Open Up the West",
     "icon": "factory",
-    "days": 75,
+    "days": 220,
     "requires": [
      "chn_1"
     ],
@@ -23839,7 +23839,7 @@
     "tier": 3,
     "name": "Peaceful Rise",
     "icon": "globe",
-    "days": 90,
+    "days": 320,
     "requires": [
      "chn_2"
     ],
@@ -23864,7 +23864,7 @@
     "tier": 1,
     "name": "Golden Quadrilateral",
     "icon": "factory",
-    "days": 60,
+    "days": 120,
     "requires": [],
     "country": "IND",
     "text": "Four cities, one very long road.",
@@ -23885,7 +23885,7 @@
     "tier": 2,
     "name": "Silicon Subcontinent",
     "icon": "cpu",
-    "days": 75,
+    "days": 220,
     "requires": [
      "ind_1"
     ],
@@ -23908,7 +23908,7 @@
     "tier": 3,
     "name": "Look East",
     "icon": "globe",
-    "days": 90,
+    "days": 320,
     "requires": [
      "ind_2"
     ],
@@ -23933,7 +23933,7 @@
     "tier": 1,
     "name": "End the Lost Decade",
     "icon": "coins",
-    "days": 60,
+    "days": 120,
     "requires": [],
     "country": "JPN",
     "text": "Clean the banks, then the slogans.",
@@ -23954,7 +23954,7 @@
     "tier": 2,
     "name": "Soft Power Archipelago",
     "icon": "music",
-    "days": 75,
+    "days": 220,
     "requires": [
      "jpn_1"
     ],
@@ -23978,7 +23978,7 @@
     "tier": 3,
     "name": "Normal Nation",
     "icon": "anchor",
-    "days": 90,
+    "days": 320,
     "requires": [
      "jpn_2"
     ],
@@ -24006,7 +24006,7 @@
     "tier": 1,
     "name": "Zero Hunger",
     "icon": "grains",
-    "days": 60,
+    "days": 120,
     "requires": [],
     "country": "BRA",
     "text": "Three meals a day as a constitutional ambition.",
@@ -24027,7 +24027,7 @@
     "tier": 2,
     "name": "Leader of the Continent",
     "icon": "flag",
-    "days": 75,
+    "days": 220,
     "requires": [
      "bra_1"
     ],
@@ -24047,7 +24047,7 @@
     "tier": 3,
     "name": "Deep Water",
     "icon": "lightning",
-    "days": 90,
+    "days": 320,
     "requires": [
      "bra_2"
     ],
@@ -24070,7 +24070,7 @@
     "tier": 1,
     "name": "Rainbow Economy",
     "icon": "users",
-    "days": 60,
+    "days": 120,
     "requires": [],
     "country": "ZAF",
     "text": "Growth that looks like the country.",
@@ -24091,7 +24091,7 @@
     "tier": 2,
     "name": "African Renaissance",
     "icon": "globe",
-    "days": 75,
+    "days": 220,
     "requires": [
      "zaf_1"
     ],
@@ -24115,7 +24115,7 @@
     "tier": 3,
     "name": "Peacemaker's Mandate",
     "icon": "handshake",
-    "days": 90,
+    "days": 320,
     "requires": [
      "zaf_2"
     ],
@@ -24138,7 +24138,7 @@
     "tier": 1,
     "name": "Swing the Market",
     "icon": "lightning",
-    "days": 60,
+    "days": 120,
     "requires": [],
     "country": "SAU",
     "text": "A quiet word about barrels.",
@@ -24159,7 +24159,7 @@
     "tier": 2,
     "name": "Custodian Diplomacy",
     "icon": "handshake",
-    "days": 75,
+    "days": 220,
     "requires": [
      "sau_1"
     ],
@@ -24183,7 +24183,7 @@
     "tier": 3,
     "name": "Desert Shield Programme",
     "icon": "airplane",
-    "days": 90,
+    "days": 320,
     "requires": [
      "sau_2"
     ],
@@ -24206,7 +24206,7 @@
     "tier": 1,
     "name": "Dialogue Among Civilisations",
     "icon": "handshake",
-    "days": 60,
+    "days": 120,
     "requires": [],
     "country": "IRN",
     "text": "Talk first; it confuses people.",
@@ -24228,7 +24228,7 @@
     "tier": 2,
     "name": "Resistance Economy",
     "icon": "factory",
-    "days": 75,
+    "days": 220,
     "requires": [
      "irn_1"
     ],
@@ -24251,7 +24251,7 @@
     "tier": 3,
     "name": "Axis of Friends",
     "icon": "target",
-    "days": 90,
+    "days": 320,
     "requires": [
      "irn_2"
     ],
@@ -24275,7 +24275,7 @@
     "tier": 1,
     "name": "Doctors Without Embargo",
     "icon": "heart",
-    "days": 60,
+    "days": 120,
     "requires": [],
     "country": "CUB",
     "text": "A white coat opens more doors than a flag.",
@@ -24302,7 +24302,7 @@
     "tier": 2,
     "name": "Special Period Recovery",
     "icon": "grains",
-    "days": 75,
+    "days": 220,
     "requires": [
      "cub_1"
     ],
@@ -24325,7 +24325,7 @@
     "tier": 3,
     "name": "Bolivarian Winds",
     "icon": "lightning",
-    "days": 90,
+    "days": 320,
     "requires": [
      "cub_2"
     ],
@@ -24348,7 +24348,7 @@
     "tier": 1,
     "name": "Military First",
     "icon": "shield",
-    "days": 60,
+    "days": 120,
     "requires": [],
     "country": "PRK",
     "text": "The army eats first. Then it eats again.",
@@ -24373,7 +24373,7 @@
     "tier": 2,
     "name": "Sunshine Channel",
     "icon": "handshake",
-    "days": 75,
+    "days": 220,
     "requires": [
      "prk_1"
     ],
@@ -24401,7 +24401,7 @@
     "tier": 3,
     "name": "Arduous Harvest",
     "icon": "grains",
-    "days": 90,
+    "days": 320,
     "requires": [
      "prk_2"
     ],
@@ -24420,7 +24420,7 @@
     "tier": 1,
     "name": "Roadmap to Discipline",
     "icon": "scales",
-    "days": 60,
+    "days": 120,
     "requires": [],
     "country": "MMR",
     "text": "Seven steps, no dates.",
@@ -24442,7 +24442,7 @@
     "tier": 2,
     "name": "Border Ceasefires",
     "icon": "handshake",
-    "days": 75,
+    "days": 220,
     "requires": [
      "mmr_1"
     ],
@@ -24465,7 +24465,7 @@
     "tier": 3,
     "name": "Offshore Gas",
     "icon": "lightning",
-    "days": 90,
+    "days": 320,
     "requires": [
      "mmr_2"
     ],
