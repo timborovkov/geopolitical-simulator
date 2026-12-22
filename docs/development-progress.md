@@ -10,7 +10,7 @@ The desktop now starts a [grand-strategy campaign](grand-strategy.md) (rules 42 
 
 The interface is redesigned as a map-first game: main menu with a national line-up, resource bar, ministry rail, docked panels, alerts, outliner, decision and war cards, and a redrawn political map with sphere and relation modes. Panels only read the world and return orders; no interface state enters the simulation.
 
-P25-01, P26-01, P26-07 and P40-01 advance to partial. P23-08 stays proposed, because abstract influence shares are what it rules out. The terminal default and every earlier pack are unchanged. VALIDATION_PLACEHOLDER
+P25-01, P26-01, P26-07 and P40-01 advance to partial. P23-08 stays proposed, because abstract influence shares are what it rules out. The terminal default and every earlier pack are unchanged. Balance tuning and full repository validation of this milestone are still in progress.
 
 ## Map PR integration
 
