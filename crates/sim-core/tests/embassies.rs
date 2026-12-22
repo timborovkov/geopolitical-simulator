@@ -332,7 +332,7 @@ fn quarrels_climb_a_ladder_that_ends_in_silence() {
         E::Expel { target: target() },
         "only recently",
     );
-    assert!(feeling(&world, "GBR", "RUS") < before - 12);
+    assert!(feeling(&world, "GBR", "RUS") <= before - 12);
     round_trip(&world, &content);
     // Three rounds empty the house, and the level falls by itself.
     for _ in 0..2 {

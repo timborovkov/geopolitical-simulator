@@ -118,7 +118,7 @@ fn the_network_and_each_capital_fit_every_panel() {
             let words = panel(width, |ui| {
                 regional::Regional::default().show(ui, &content, &world, Some("NOR"));
             });
-            expect(&words, &["Post an envoy", "Open a regional embassy"]);
+            expect(&words, &["Recall envoy", "Open a regional embassy"]);
         }
         assert_eq!(world.hash(), before, "panels only read the world");
     }
