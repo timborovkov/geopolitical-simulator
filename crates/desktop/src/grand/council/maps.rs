@@ -60,6 +60,27 @@ fn dispute_at<'a>(state: &'a StrategyState, code: &str) -> Option<&'a Flashpoint
         })
         .max_by_key(|f| (f.id.info().covers(code), !f.is_settled(), f.heat))
 }
+/// Disputes are shown wherever they are, also in small states outside every sphere.
+fn dispute_shade(state: &StrategyState, code: &str) -> Option<Shade> {
+    let f = dispute_at(state, code)?;
+    let color = heat_color(f.heat);
+    Some(Shade::plain(if f.is_settled() {
+        FIRM.lerp_to_gamma(QUIET, 0.4)
+    } else if f.id.info().covers(code) {
+        color
+    } else {
+        color.lerp_to_gamma(QUIET, 0.6)
+    }))
+}
+fn dispute_hint(state: &StrategyState, code: &str) -> Option<String> {
+    let f = dispute_at(state, code)?;
+    let place = f.id.info().name;
+    Some(if f.is_settled() {
+        format!("{place}: settled")
+    } else {
+        format!("{place}: heat {}", f.heat)
+    })
+}
 /// Allied to someone the player is on bad terms with, or hostile itself.
 fn adverse(state: &StrategyState, me: &CountryId, who: &CountryId) -> bool {
     state.opinion(me, who) <= -25 || state.at_war(me, who)
@@ -72,6 +93,9 @@ pub(in crate::grand) fn shade(
 ) -> Option<Shade> {
     let state = state(world)?;
     let s = &state.statecraft;
+    if lens == Lens::Flashpoints {
+        return dispute_shade(state, code);
+    }
     let (who, power) = holder(state, code)?;
     let soften = |c: Color32| {
         if power {
@@ -137,18 +161,6 @@ pub(in crate::grand) fn shade(
             };
             Some(Shade::plain(soften(color)))
         }
-        Lens::Flashpoints => {
-            let f = dispute_at(state, code)?;
-            if f.is_settled() {
-                return Some(Shade::plain(FIRM.lerp_to_gamma(QUIET, 0.4)));
-            }
-            let color = heat_color(f.heat);
-            Some(Shade::plain(if f.id.info().covers(code) {
-                color
-            } else {
-                color.lerp_to_gamma(QUIET, 0.6)
-            }))
-        }
         _ => None,
     }
 }
@@ -213,6 +225,9 @@ pub(in crate::grand) fn hint(
 ) -> Option<String> {
     let state = state(world)?;
     let s = &state.statecraft;
+    if lens == Lens::Flashpoints {
+        return dispute_hint(state, code);
+    }
     let (who, power) = holder(state, code)?;
     match lens {
         Lens::Blocs => {
@@ -277,15 +292,6 @@ pub(in crate::grand) fn hint(
                 "No allies".into()
             } else {
                 format!("Allied with {}", allies.join(", "))
-            })
-        }
-        Lens::Flashpoints => {
-            let f = dispute_at(state, code)?;
-            let place = f.id.info().name;
-            Some(if f.is_settled() {
-                format!("{place}: settled")
-            } else {
-                format!("{place}: heat {}", f.heat)
             })
         }
         _ => None,

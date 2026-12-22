@@ -252,11 +252,21 @@ fn map_modes_and_alerts_tell_the_same_story() {
             .iter()
             .filter(|c| shade(lens, &content, &world, &c.id.0).is_some())
             .count();
-        // Several powers open without a single ally and stay quiet.
-        let least = if lens == Lens::Alliances { 6 } else { 9 };
+        // Powers without an ally, or without a dispute of their own, stay quiet.
+        let least = match lens {
+            Lens::Alliances | Lens::Flashpoints => 6,
+            _ => 9,
+        };
         assert!(shaded >= least, "{lens:?} shades {shaded}");
         assert!(hint(lens, &content, &world, "RUS").is_some());
         assert!(shade(lens, &content, &world, "nowhere").is_none());
+    }
+    // The disputes themselves are mostly drawn over smaller states.
+    for d in flashpoint_catalogue() {
+        for (place, _) in d.places {
+            assert!(shade(Lens::Flashpoints, &content, &world, place).is_some());
+            assert!(hint(Lens::Flashpoints, &content, &world, place).is_some());
+        }
     }
     assert_eq!(
         hint(Lens::Crises, &content, &world, "DEU").unwrap(),
