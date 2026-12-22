@@ -408,15 +408,9 @@ impl World {
                 let kept = state.statecraft.treaties_between(id, other).count() as i32
                     + i32::from(state.has_pact(id, other, Pact::Alliance));
                 let trust = self.trust(id, other);
-                let step = if kept > 0 && trust < 60 {
-                    1
-                } else if trust < 0 && day.units().is_multiple_of(60) {
-                    1
-                } else {
-                    0
-                };
-                if step != 0 {
-                    self.shift_trust(id, other, step);
+                let mending = trust < 0 && day.units().is_multiple_of(60);
+                if (kept > 0 && trust < 60) || mending {
+                    self.shift_trust(id, other, 1);
                 }
             }
         }

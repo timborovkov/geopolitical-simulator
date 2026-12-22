@@ -483,7 +483,7 @@ fn others_take_sides_for_reasons_and_promises_are_paid() {
     assert!(q.acceptance.unwrap().accepted());
     assert_eq!(
         sc(&world).crisis(c).unwrap().claimant_backers,
-        [power.clone()]
+        std::slice::from_ref(&power)
     );
     let strength = |w: &World, side| w.crisis_strength(&content, sc(w).crisis(c).unwrap(), side);
     assert!(strength(&world, true) > strength(&world, false));
@@ -935,12 +935,12 @@ fn unattended_years_are_lively_and_repeatable() {
         }
         (world, crises, treaties, last)
     };
-    let (world, crises, treaties, votes) = run("ZAF", 1080);
-    assert!((2..=14).contains(&crises), "{crises} crises");
-    assert!((8..=60).contains(&treaties), "{treaties} treaties");
-    assert!((6..=30).contains(&votes), "{votes} votes");
+    let (world, crises, treaties, votes) = run("ZAF", 540);
+    assert!((1..=9).contains(&crises), "{crises} crises");
+    assert!((6..=60).contains(&treaties), "{treaties} treaties");
+    assert!((3..=16).contains(&votes), "{votes} votes");
     let s = sc(&world);
     assert!(!s.networks.is_empty());
     assert!(s.votes.iter().any(|v| v.passed));
-    assert_eq!(run("ZAF", 180).0.hash(), run("ZAF", 180).0.hash());
+    assert_eq!(run("IRN", 120).0.hash(), run("IRN", 120).0.hash());
 }

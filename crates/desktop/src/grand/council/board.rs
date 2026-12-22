@@ -527,10 +527,10 @@ fn nerves(ui: &mut Ui, content: &Content, world: &World, c: &Crisis) {
             ui.spacing_mut().item_spacing.y = 2.0;
             caption(
                 ui,
-                if who == me {
-                    "Your resolve"
+                &if who == me {
+                    "Your resolve".to_owned()
                 } else {
-                    "Their resolve"
+                    format!("{}: resolve", name_of(content, &who.0))
                 },
             );
             theme::meter(
