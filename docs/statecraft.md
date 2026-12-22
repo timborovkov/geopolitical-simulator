@@ -2,7 +2,7 @@
 
 How governments remember, bargain, threaten and vote. Statecraft is part of the
 [grand-strategy campaign](grand-strategy.md) and lives in two panels: **Diplomacy**
-(one other power) and **World council** (crises, the assembly, blocs, intelligence).
+(one other power, and your embassies) and **World council** (crises, the assembly, blocs, intelligence).
 
 **Every number here is authored for play.** Opening trust, infamy, blocs, vote
 weights and article values are design choices for a January 2000 start, not
@@ -21,6 +21,72 @@ measurements. Bloc names are descriptions, not the names of real institutions.
 Incidents fade over about a year and a half. From 25 infamy, relations cool. At 32,
 other powers may form a **coalition**: each member costs the target 0.04% of GDP a year
 (at most 0.24%), and members defend one another against it. It dissolves below 17.
+
+## Embassies
+
+An **envoy** is a travelling negotiator with one job at a time. An **embassy** is a house
+that stays, with an ambassador. The two work side by side, and an envoy to a power still
+raises opinion month by month.
+
+Each pair of powers has one of five levels:
+
+| Level | Treaties and pacts | Trade income | Networks, a month |
+|---|---|---|---|
+| No relations | None can be signed | −60% | −3 |
+| Interests sections | −12 | −30% | −2 |
+| Chargés d'affaires | −4 | −5% | −1 |
+| Full embassies | 0 | 0 | 0 |
+| Large missions, up to four per country | +3 | +8% | +1; costs each side 0.03 influence a day |
+
+Going up takes both sides, and the other cabinet shows its reasons. Going down does not.
+Years without a quarrel make a cold government readier to talk again, so a break is never
+final. War ends relations; peace does not bring them back by itself.
+
+**Ambassadors.** Three candidates are on the list at a time and it changes every 90 days.
+Each serves two to four years.
+
+| Calling | Strength | Weakness |
+|---|---|---|
+| Career diplomat | +3 on treaties; grievances fade sooner; steadier in incidents | −1 network growth |
+| Trade negotiator | +12% trade income, +1 on treaties | Few warnings |
+| Friend of the leader | +6 on treaties | Many scandals |
+| Former spymaster | +3 network growth, reports nearly everything | −4 on treaties, scandals |
+| Retired general | +8 on alliances and non-aggression pacts, good warnings | Relations settle 3 colder |
+| Scholar | Relations settle 4 warmer, few scandals | −2 network growth, few warnings |
+
+An empty desk is filled by the ministry after 60 days. Once a month an ambassador may
+report what the host cabinet intends: the demand it would press on you, whether it would
+fight or fold in a crisis, or a pact it would sign today.
+
+**The ladder below war.** Call in their ambassador, call yours home, expel diplomats,
+downgrade, break off relations. An expulsion is usually answered within days; an answer to
+an expulsion usually ends the round. Three rounds not yet made good empty an embassy and
+relations fall a level. Breaking off costs 25 opinion and 15 trust, adds 2 tension and
+closes the subject for a year. In a crisis, an ambassador called home makes the other side
+slightly readier to give way.
+
+**State visits** need full embassies. They bring opinion, trust and prestige, more when the
+two governments are on cold terms. A leader travels at most every 120 days, and to the same
+capital every 540 days.
+
+**Incidents** reach your desk a few times in two years: a spy scandal, an asylum seeker, a
+crowd at the gate, a car accident, microphones, a citizen in prison, a quiet word. Every
+answer shows its price, odds and results. One is always free, and applies after 30 days if
+you do nothing.
+
+**Regional embassies** are large houses in smaller states, as many as your country has
+envoys at the start. One needs a 10% share and costs 0.01% of GDP a year and 0.03 influence
+a day. Without an envoy your share stops drifting down 8 points sooner; with one it grows 1
+point a month more.
+
+**Fact and game value.** The opening levels simplify well-known facts of 1 January 2000: the
+United States had no embassy in Iran, Cuba or North Korea; Japan, France and the United
+Kingdom had no relations with North Korea; Myanmar and North Korea had none after 1983. One
+level stands for both sides, even where only one kept an office. Several quiet pairs (for
+example Brazil and Myanmar, or Cuba and Saudi Arabia) are best guesses at "relations, but
+nobody resident" and have not been checked against a source. Which missions count as large,
+and every number above, is authored. All ambassadors and incidents are invented. Ordinary
+embassies in smaller states are taken for granted and not shown.
 
 ## Treaties
 
@@ -101,6 +167,7 @@ Ruthless, nine on Standard, eighteen on Relaxed), nor again soon after a crisis.
 
 ## Not modelled
 
+- Consulates, protocol, who recognises whom, summit agendas and embassies closed to only one side
 - Treaty text, ratification, courts and compliance checks
 - Smaller states as separate negotiators; they vote by region
 - Borders changing hands by treaty

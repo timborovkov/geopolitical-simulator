@@ -18,6 +18,7 @@ impl World {
         self.ai_council(content, id);
         self.ai_intelligence(content, id);
         self.ai_rivalry(content, id);
+        self.ai_embassies(content, id);
         if self.ai_chance(id, "confront", 2 + self.assertiveness(content, id) / 7) {
             self.ai_confront(content, id, None);
         }

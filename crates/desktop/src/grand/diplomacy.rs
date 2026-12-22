@@ -15,6 +15,7 @@ pub struct Diplomacy {
     sort: Sort,
     goal: WarGoal,
     deal: deal::Deal,
+    embassies: super::embassies::Desk,
     /// Demands stay folded until the player looks for trouble.
     confront: bool,
 }
@@ -24,6 +25,7 @@ impl Default for Diplomacy {
             sort: Sort::Opinion,
             goal: WarGoal::Humiliate,
             deal: Default::default(),
+            embassies: Default::default(),
             confront: false,
         }
     }
@@ -73,6 +75,9 @@ impl Diplomacy {
         let ranking = world.power_ranking(content);
         let place =
             |id: &CountryId| rank_of(&ranking, id).map_or(usize::MAX, |(position, _)| position);
+        if let Some(page) = self.embassies.page(ui, content, world) {
+            return page;
+        }
         theme::section(ui, "Relations with the powers");
         let count = |pact| state.partners(me, pact).len();
         ui.horizontal_wrapped(|ui| {
@@ -237,6 +242,11 @@ impl Diplomacy {
         theme::section(ui, "Treaties");
         outcome = deal::treaties(ui, content, world, state, other).or(outcome);
         outcome = self.deal.show(ui, content, world, other).or(outcome);
+
+        outcome = self
+            .embassies
+            .section(ui, content, world, other)
+            .or(outcome);
 
         theme::section(ui, "Offers and agreements");
         let columns = action_columns(ui);

@@ -131,8 +131,9 @@ impl World {
             .iter()
             .any(|e| e.target == target.0)
         {
-            parts.push(("Cover from your embassy".into(), 2));
+            parts.push(("Your envoy opens doors".into(), 2));
         }
+        parts.push(self.embassy_cover(owner, target));
         parts.retain(|p| p.1 != 0);
         parts
     }
@@ -387,6 +388,7 @@ impl World {
                     o.target == player,
                     format!("Agents of {me} are caught at work ({what})."),
                 );
+                self.embassy_exposed(content, &o.owner, &o.target);
             } else if success && o.kind != OperationKind::UncoverNetworks {
                 self.event(
                     &o.target,

@@ -11,6 +11,7 @@ pub enum Lens {
     Blocs,
     Crises,
     Infamy,
+    Embassies,
     Front,
     Supply,
 }
@@ -38,6 +39,7 @@ impl Lens {
         Self::Blocs,
         Self::Crises,
         Self::Infamy,
+        Self::Embassies,
         Self::Front,
         Self::Supply,
     ];
@@ -51,6 +53,7 @@ impl Lens {
             Self::Blocs => "Blocs",
             Self::Crises => "Crises",
             Self::Infamy => "Infamy",
+            Self::Embassies => "Embassies",
             Self::Front => "War fronts",
             Self::Supply => "Supply",
         }
@@ -65,6 +68,7 @@ impl Lens {
             Self::Blocs => "flag_banner",
             Self::Crises => "warning",
             Self::Infamy => "skull",
+            Self::Embassies => "suitcase",
             Self::Front => "sword",
             Self::Supply => "truck",
         }
@@ -81,6 +85,7 @@ impl Lens {
             Self::Blocs => "Alliances, customs unions and pacts.",
             Self::Crises => "Disputes in progress and who backs whom.",
             Self::Infamy => "How far the world distrusts each power.",
+            Self::Embassies => "Where your embassies stand, and how close relations are.",
             Self::Front => "Front lines, occupation and pressure.",
             Self::Supply => "How well forces can be sustained.",
         }
@@ -92,6 +97,7 @@ impl Lens {
             Self::Industry | Self::Resources => industry::shade(self, content, world, code),
             Self::Research => research::shade(self, content, world, code),
             Self::Blocs | Self::Crises | Self::Infamy => council::shade(self, content, world, code),
+            Self::Embassies => embassies::shade(world, code),
             Self::Front | Self::Supply => theatre::shade(self, content, world, code),
         }
     }
@@ -102,6 +108,7 @@ impl Lens {
             Self::Industry | Self::Resources => industry::legend(self, content, world),
             Self::Research => research::legend(self, content, world),
             Self::Blocs | Self::Crises | Self::Infamy => council::legend(self, content, world),
+            Self::Embassies => embassies::legend(),
             Self::Front | Self::Supply => theatre::legend(self, content, world),
         }
     }
@@ -112,6 +119,7 @@ impl Lens {
             Self::Industry | Self::Resources => industry::hint(self, content, world, code),
             Self::Research => research::hint(self, content, world, code),
             Self::Blocs | Self::Crises | Self::Infamy => council::hint(self, content, world, code),
+            Self::Embassies => embassies::hint(content, world, code),
             Self::Front | Self::Supply => theatre::hint(self, content, world, code),
         }
     }

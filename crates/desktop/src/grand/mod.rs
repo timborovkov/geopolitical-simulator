@@ -8,6 +8,7 @@ pub mod alerts;
 pub mod council;
 pub mod decisions;
 pub mod diplomacy;
+pub mod embassies;
 pub mod industry;
 pub mod lens;
 pub mod military;

@@ -2114,6 +2114,11 @@ impl GameApp {
                     "Each envoy slowly raises your share in a smaller state. Reach 60% with a clear lead and the state joins your sphere, which pays income and prestige. Shares fade once you leave, and rivals want the same states.",
                 ),
                 (
+                    "suitcase",
+                    "Look after your embassies",
+                    "Envoys travel and work on one country at a time. An embassy is a house with an ambassador of your choice. It makes treaties easier, earns more from trade, hides agents and warns you early. It can also be emptied or closed when a quarrel grows.",
+                ),
+                (
                     "hexagon",
                     "Spend influence",
                     "Influence pays for agendas, envoys, pacts, denunciations and covert action. Envoys and alliances cost some to keep, and a stock above 100 fades, so put it to use.",
