@@ -520,11 +520,24 @@ fn sanctioned(world: &mut World, by: &str, target: &str, measures: Vec<SanctionM
     let since = world.day;
     let (by, target) = (id(by), id(target));
     let s = state(world);
-    let r = s
+    let (a, b) = (
+        by.clone().min(target.clone()),
+        by.clone().max(target.clone()),
+    );
+    // Governments that never dealt with each other have no entry yet.
+    let at = s
         .relations
-        .iter_mut()
-        .find(|r| (r.a == by && r.b == target) || (r.a == target && r.b == by))
-        .unwrap();
+        .binary_search_by(|r| (&r.a, &r.b).cmp(&(&a, &b)))
+        .unwrap_or_else(|at| {
+            let mut fresh = s.relations[0].clone();
+            (fresh.a, fresh.b, fresh.opinion) = (a, b, 0);
+            fresh.pacts.clear();
+            fresh.truce_until = None;
+            fresh.cooldown_until = None;
+            s.relations.insert(at, fresh);
+            at
+        });
+    let r = &mut s.relations[at];
     if !r.pacts.contains(&Pact::Sanctions) {
         r.pacts.push(Pact::Sanctions);
     }
@@ -560,6 +573,16 @@ fn a_peace_can_end_the_sanctions_of_a_partner() {
         w.attackers.push(id("ZAF"));
     }
     w.score = -60;
+    let link = state(&mut world)
+        .statecraft
+        .embassies
+        .links
+        .iter_mut()
+        .find(|l| l.a == id("MMR") && l.b == id("ZAF"))
+        .unwrap();
+    link.level = Ties::Severed;
+    link.a_post = Default::default();
+    link.b_post = Default::default();
     let by = id("ZAF");
     if st(&world).trade.case(&by, &id("MMR")).is_none() {
         sanctioned(&mut world, "ZAF", "MMR", vec![SanctionMeasure::Finance]);
