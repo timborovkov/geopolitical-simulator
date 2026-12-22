@@ -33,18 +33,12 @@ impl GameApp {
             | map::MapClick::Ocean => {}
         }
     }
-    pub(crate) fn map_tools(&mut self, ui: &mut egui::Ui, two_rows: bool) {
-        if two_rows {
-            ui.vertical(|ui| {
-                ui.horizontal(|ui| self.map.mode_bar(ui, &self.content));
-                self.map
-                    .tools(ui, &self.content, self.world.as_ref(), &mut self.selected);
-            });
-        } else {
-            self.map.mode_bar(ui, &self.content);
-            self.map
-                .tools(ui, &self.content, self.world.as_ref(), &mut self.selected);
-        }
+    pub(crate) fn map_modes(&mut self, ui: &mut egui::Ui) {
+        self.map.mode_bar(ui, &self.content);
+    }
+    pub(crate) fn map_tools(&mut self, ui: &mut egui::Ui) {
+        self.map
+            .tools(ui, &self.content, self.world.as_ref(), &mut self.selected);
     }
     /// Key for the current map mode, in the lower left corner of the map.
     fn map_legend(&self, ctx: &egui::Context, area: egui::Rect) {

@@ -896,15 +896,26 @@ impl GameApp {
             ui.scope_builder(
                 egui::UiBuilder::new().max_rect(rect.shrink2(vec2(8.0, 4.0))),
                 |ui| {
-                    ui.horizontal_wrapped(|ui| {
-                        ui.spacing_mut().item_spacing = vec2(5.0, 4.0);
-                        self.map_tools(ui, rows > 1.0);
-                        if self.tab == Tab::Overview
-                            && (self.navigation.can_back() || self.navigation.can_forward())
-                        {
-                            self.history_buttons(ui);
-                        }
-                    });
+                    ui.spacing_mut().item_spacing = vec2(5.0, 4.0);
+                    let history = self.tab == Tab::Overview
+                        && (self.navigation.can_back() || self.navigation.can_forward());
+                    if rows > 1.0 {
+                        ui.horizontal(|ui| self.map_modes(ui));
+                        ui.horizontal(|ui| {
+                            self.map_tools(ui);
+                            if history {
+                                self.history_buttons(ui);
+                            }
+                        });
+                    } else {
+                        ui.horizontal(|ui| {
+                            self.map_modes(ui);
+                            self.map_tools(ui);
+                            if history {
+                                self.history_buttons(ui);
+                            }
+                        });
+                    }
                 },
             );
         });

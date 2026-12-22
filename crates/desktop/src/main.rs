@@ -2143,7 +2143,7 @@ mod interface_tests {
         assert_eq!(app.world.as_ref().unwrap().hash(), expected_new);
         assert_eq!(
             app.content.rules,
-            Content::recommended_bundled().unwrap().rules
+            Content::grand_strategy_bundled().unwrap().rules
         );
         assert_eq!(app.selected.0, "CHN");
         assert_eq!(app.speed, 0);
@@ -3293,7 +3293,9 @@ mod interface_tests {
                     |ctx| app.render(ctx),
                 )
             };
-            let output = render(&mut app, 0.0, vec![]);
+            // The first frame after a zoom change reports a placeholder screen size.
+            render(&mut app, 0.0, vec![]);
+            let output = render(&mut app, 0.05, vec![]);
             let point = output
                 .shapes
                 .iter()
