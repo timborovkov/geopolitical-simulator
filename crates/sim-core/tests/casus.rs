@@ -266,6 +266,7 @@ fn a_long_ceasefire_hardens_into_an_armistice_and_can_become_a_peace() {
     }
     let grounds = world.war_grounds(&content, &id("IND"), &id("MMR"));
     assert!(grounds.iter().any(|g| g.kind == GroundKind::FrozenConflict));
+    advance(&mut world, &content, 31);
     refill(&mut world);
     set_opinion(&mut world, "IND", "MMR", 60);
     ok(
@@ -420,7 +421,14 @@ fn clashes_come_from_quarrels_and_can_be_answered_three_ways() {
             TheatreOrder::AnswerClash { clash, answer },
         );
         assert!(quote.lines[0].contains('%'), "odds come first");
-        assert!(st(&w).theatre.skirmishes.iter().all(|c| c.id != clash));
+        // Either it is over, or the other side has struck again.
+        assert!(
+            st(&w)
+                .theatre
+                .skirmishes
+                .iter()
+                .all(|c| c.id != clash || c.round > 1 && answer == ClashAnswer::StrikeBack)
+        );
     }
     // Silence means holding the line.
     let since = world.day;

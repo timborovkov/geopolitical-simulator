@@ -568,7 +568,7 @@ fn a_prepared_case_makes_force_cheaper() {
     let now = world.pretext(&content, &world.player, "MMR");
     assert!(
         now.iter()
-            .any(|(l, v)| l == "Your prepared case" && *v == CASE_VALUE)
+            .any(|(l, v)| l == "Prepared case" && *v == CASE_VALUE)
     );
     assert_eq!(quote(&world), 30);
     no(&mut world, &content, case(), "holds until");
