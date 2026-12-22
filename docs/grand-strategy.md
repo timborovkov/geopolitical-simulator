@@ -42,14 +42,17 @@ handler as the player. World decisions are deterministic and replayable.
 
 ## Controls
 
-Click a power to open diplomacy, or a smaller state to open influence. Icons at the
-top left are alerts and open the screen that resolves them. The panel at the top
-right tracks agendas and wars. Space plays and pauses, 1 to 5 set the speed, Escape
+Click a power to open diplomacy, or a smaller state to open influence. The icon rail on
+the left opens the ministries; point at an icon for its name and its letter key, or press
+the arrow at the foot of the rail to show all names. Pennants under the top bar are alerts
+and open the screen that resolves them. The panel at the top right tracks what is under
+way; click a heading to fold it. Space plays and pauses, 1 to 5 set the speed, Escape
 sets a decision aside.
 
 ### Map modes
 
-The chooser groups the modes, and the bar at the bottom keeps common ones a click away.
+The chooser groups the modes, and the map desk in the lower right corner keeps common ones a click away.
+Click or drag on its small world map to travel.
 They cover politics (Political, Terrain, Spheres, Relations, Blocs, Crises, Infamy,
 Government type, Unrest),
 economy (Industry, Resources, Technology), war (War fronts, Supply) and the published statistics

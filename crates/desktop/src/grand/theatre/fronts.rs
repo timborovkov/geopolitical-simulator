@@ -35,7 +35,7 @@ fn front_card(
     egui::Frame::new()
         .fill(ROW)
         .stroke(Stroke::new(1.0_f32, LINE))
-        .corner_radius(4)
+        .corner_radius(1)
         .inner_margin(egui::Margin::same(10))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
@@ -167,12 +167,12 @@ fn header(ui: &mut Ui, front: &Front, report: &FrontReport) {
 }
 /// Ground held by each side, seen from the left.
 fn ground(p: &Painter, bar: Rect, progress: i32) {
-    p.rect_filled(bar, 3.0, INK);
+    p.rect_filled(bar, 1.0, INK);
     let inner = bar.shrink(1.0);
     let x = inner.left() + inner.width() * (0.5 + progress as f32 / 200.0).clamp(0.02, 0.98);
     let y = inner.y_range();
-    p.rect_filled(Rect::from_x_y_ranges(inner.left()..=x, y), 3.0, OURS);
-    p.rect_filled(Rect::from_x_y_ranges(x..=inner.right(), y), 3.0, THEIRS);
+    p.rect_filled(Rect::from_x_y_ranges(inner.left()..=x, y), 1.0, OURS);
+    p.rect_filled(Rect::from_x_y_ranges(x..=inner.right(), y), 1.0, THEIRS);
     p.vline(
         bar.center().x,
         bar.y_range(),
@@ -359,7 +359,7 @@ pub(in super::super) fn ladder(
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 46.0), Sense::hover());
     let p = ui.painter();
-    p.rect_filled(rect, 4.0, danger(room.ladder).gamma_multiply(0.12));
+    p.rect_filled(rect, 1.0, danger(room.ladder).gamma_multiply(0.12));
     glyph(
         p,
         Pos2::new(rect.left() + 20.0, rect.center().y),
@@ -386,7 +386,7 @@ pub(in super::super) fn ladder(
         );
         let lit = step <= room.ladder;
         let color = if lit { danger(step) } else { INK };
-        p.rect_filled(cell, 3.0, color);
+        p.rect_filled(cell, 1.0, color);
     }
     response.on_hover_ui(|ui| {
         ui.set_max_width(300.0);

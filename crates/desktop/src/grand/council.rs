@@ -252,7 +252,7 @@ pub(super) fn flag_picker(
             if marked || response.hovered() {
                 p.rect_stroke(
                     rect,
-                    3.0,
+                    1.0,
                     Stroke::new(2.0_f32, if marked { BRASS_BRIGHT } else { LINE }),
                     StrokeKind::Inside,
                 );

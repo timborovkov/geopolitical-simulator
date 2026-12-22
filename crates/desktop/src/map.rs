@@ -4,6 +4,8 @@ mod canvas;
 pub(crate) mod field;
 #[path = "map_labels.rs"]
 pub(crate) mod labels;
+#[path = "map_miniature.rs"]
+mod miniature;
 #[path = "map_presentation.rs"]
 mod presentation;
 #[path = "map_war.rs"]
@@ -11,6 +13,7 @@ mod war;
 #[allow(unused_imports)]
 pub use canvas::{CityRef, MapClick, Preview};
 use eframe::egui::{self, Color32, Pos2, Rect, Sense, Stroke, Vec2};
+pub use miniature::HEIGHT as MINIATURE_HEIGHT;
 use sim_core::{
     Content, CountryId, PlayerView, PublicCountryReport, PublishedObservation, Viewer, World,
 };

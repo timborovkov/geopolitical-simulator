@@ -383,7 +383,7 @@ impl Lettering {
             .into_iter()
             .find(|s| *s >= size * 0.85)
             .unwrap_or(76.0);
-        let galley = painter.layout_no_wrap(fit.name.clone(), theme::display(raster), color);
+        let galley = painter.layout_no_wrap(fit.name.clone(), theme::atlas(raster), color);
         let Some(row) = galley.rows.first() else {
             return vec![];
         };
@@ -417,7 +417,7 @@ impl Lettering {
         alpha: f32,
         accept: impl Fn(Rect) -> bool,
     ) -> Vec<Rect> {
-        let galley = painter.layout_no_wrap(name.to_owned(), theme::display(size), color);
+        let galley = painter.layout_no_wrap(name.to_owned(), theme::atlas(size), color);
         let Some(row) = galley.rows.first() else {
             return vec![];
         };

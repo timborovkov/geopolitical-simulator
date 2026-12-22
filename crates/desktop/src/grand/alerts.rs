@@ -1,4 +1,4 @@
-//! Alerts for the round icons under the top bar, and the right-hand outliner.
+//! Alerts for the pennants hanging from the top bar, and the right-hand outliner.
 use super::power::{HOLD_DAYS, rank_of};
 use super::*;
 
@@ -306,27 +306,56 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
     found.sort_by_key(urgency);
     found
 }
-/// One round alert button with its explanation on hover.
+/// Size of one alert pennant.
+pub const PENNANT: Vec2 = Vec2::new(34.0, 41.0);
+/// One alert as a pennant hanging from the bar, with its explanation on hover.
 pub fn alert_button(ui: &mut Ui, alert: &Alert) -> Response {
-    let (rect, response) = ui.allocate_exact_size(Vec2::splat(38.0), Sense::click());
+    let (rect, response) = ui.allocate_exact_size(PENNANT, Sense::click());
     response
         .widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, &alert.title));
     let p = ui.painter();
-    let center = rect.center();
-    let hot = response.hovered();
-    let ground = rect.shrink(1.0);
-    theme::glass(p, ground, 12.0);
-    p.rect(
-        ground,
-        12.0,
-        alert.color.gamma_multiply(if hot { 0.30 } else { 0.14 }),
-        Stroke::new(
-            1.0_f32,
-            alert.color.gamma_multiply(if hot { 1.0 } else { 0.55 }),
-        ),
-        egui::StrokeKind::Inside,
+    let hot = response.hovered() || response.has_focus();
+    // It drops a little when the pointer is on it.
+    let drop = ui
+        .ctx()
+        .animate_bool_with_time(response.id.with("drop"), hot, 0.10)
+        * 3.0;
+    let low = rect.bottom() - 4.0 + drop;
+    let shape = [
+        rect.left_top(),
+        rect.right_top(),
+        Pos2::new(rect.right(), low - 9.0),
+        Pos2::new(rect.center().x, low),
+        Pos2::new(rect.left(), low - 9.0),
+    ];
+    p.add(egui::Shape::convex_polygon(
+        shape.iter().map(|p| *p + Vec2::new(1.0, 3.0)).collect(),
+        Color32::from_black_alpha(110),
+        Stroke::NONE,
+    ));
+    let tint = if hot { 0.42 } else { 0.27 };
+    material::shaped(
+        p,
+        &shape,
+        material::PLATE.0.lerp_to_gamma(alert.color, tint),
+        material::BODY.1.lerp_to_gamma(alert.color, tint * 0.6),
+        alert.color.gamma_multiply(if hot { 1.0 } else { 0.75 }),
     );
-    glyph(p, center, alert.icon, 18.0, alert.color);
+    let at = rect.center_top() + Vec2::new(0.0, 16.0 + drop);
+    glyph(
+        p,
+        at + Vec2::new(0.0, 1.0),
+        alert.icon,
+        17.0,
+        Color32::from_black_alpha(190),
+    );
+    glyph(
+        p,
+        at,
+        alert.icon,
+        17.0,
+        alert.color.lerp_to_gamma(Color32::WHITE, 0.45),
+    );
     response
         .on_hover_cursor(egui::CursorIcon::PointingHand)
         .on_hover_ui(|ui| {
@@ -347,8 +376,17 @@ struct Entry<'a> {
     color: Color32,
     progress: Option<f32>,
 }
+/// Whether the group being listed is unfolded; set by its heading.
+fn unfolded(ui: &Ui) -> bool {
+    ui.data(|d| d.get_temp(egui::Id::new("outliner-unfolded")))
+        .unwrap_or(true)
+}
 fn entry(ui: &mut Ui, item: &Entry) -> Response {
-    let height = if item.progress.is_some() { 32.0 } else { 28.0 };
+    if !unfolded(ui) {
+        let nowhere = ui.id().with(("folded", &item.title));
+        return ui.interact(Rect::NOTHING, nowhere, Sense::hover());
+    }
+    let height = if item.progress.is_some() { 27.0 } else { 25.0 };
     let (rect, response) = row(ui, height, &item.title, false);
     let p = ui.painter();
     let y = rect.center().y - if item.progress.is_some() { 2.0 } else { 0.0 };
@@ -357,17 +395,17 @@ fn entry(ui: &mut Ui, item: &Entry) -> Response {
         paint_flag(
             ui.ctx(),
             p,
-            Rect::from_center_size(icon_at, Vec2::new(22.0, 16.5)),
+            Rect::from_center_size(icon_at, Vec2::new(20.0, 15.0)),
             code,
         );
     } else {
-        glyph(p, icon_at, item.icon, 16.0, BRASS);
+        glyph(p, icon_at, item.icon, 15.0, BRASS);
     }
     let value = p.text(
         Pos2::new(rect.right() - 8.0, y),
         Align2::RIGHT_CENTER,
         &item.detail,
-        bold(13.5),
+        bold(13.0),
         item.color,
     );
     line(
@@ -375,7 +413,7 @@ fn entry(ui: &mut Ui, item: &Entry) -> Response {
         Pos2::new(rect.left() + 34.0, y),
         Align2::LEFT_CENTER,
         &item.title,
-        body(14.0),
+        body(13.5),
         PARCHMENT,
         value.left() - rect.left() - 42.0,
     );
@@ -391,16 +429,38 @@ fn entry(ui: &mut Ui, item: &Entry) -> Response {
     }
     response
 }
+/// Plate over a group of rows. Click it to fold the group away.
 fn heading(ui: &mut Ui, label: &str) {
-    ui.add_space(5.0);
-    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 17.0), Sense::hover());
-    ui.painter().text(
-        rect.left_center() + Vec2::new(2.0, 0.0),
+    ui.add_space(3.0);
+    let (rect, response) =
+        ui.allocate_exact_size(Vec2::new(ui.available_width(), 21.0), Sense::click());
+    let key = egui::Id::new(("outliner-folded", label));
+    let mut folded: bool = ui.data(|d| d.get_temp(key)).unwrap_or(false);
+    response.widget_info(|| {
+        egui::WidgetInfo::selected(egui::WidgetType::CollapsingHeader, true, !folded, label)
+    });
+    if response.clicked() {
+        folded = !folded;
+        ui.data_mut(|d| d.insert_temp(key, folded));
+    }
+    ui.data_mut(|d| d.insert_temp(egui::Id::new("outliner-unfolded"), !folded));
+    let p = ui.painter();
+    material::header(p, rect, response.hovered() || response.has_focus());
+    glyph(
+        p,
+        rect.left_center() + Vec2::new(11.0, 0.0),
+        if folded { "caret_right" } else { "caret_down" },
+        10.0,
+        BRASS,
+    );
+    p.text(
+        rect.left_center() + Vec2::new(21.0, -0.5),
         Align2::LEFT_CENTER,
         label,
         display(14.0),
         BRASS_BRIGHT,
     );
+    response.on_hover_cursor(egui::CursorIcon::PointingHand);
 }
 fn progress(world: &World, started: CampaignDay, ready: CampaignDay) -> f32 {
     let total = ready.units().saturating_sub(started.units()).max(1);
@@ -414,8 +474,9 @@ pub fn outliner(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome
     let nation = state.nations.get(me)?;
     let home = || Outcome::Select(me.clone());
     let mut outcome = None;
+    ui.data_mut(|d| d.insert_temp(egui::Id::new("outliner-unfolded"), true));
     ui.scope(|ui| {
-        ui.spacing_mut().item_spacing.y = 2.0;
+        ui.spacing_mut().item_spacing.y = 1.0;
         let mut show = |ui: &mut Ui, item: Entry, target: Outcome| {
             if entry(ui, &item).clicked() {
                 outcome = Some(target);
@@ -656,7 +717,7 @@ pub fn outliner(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome
                 home(),
             );
         }
-        if projects.len() > 6 {
+        if projects.len() > 6 && unfolded(ui) {
             note(ui, format!("and {} more", projects.len() - 6));
         }
     });

@@ -392,7 +392,7 @@ fn face_off(ui: &mut Ui, content: &Content, world: &World, c: &Crisis) {
             rect.right() - 10.0 - flag.x / 2.0
         };
         let at = Rect::from_center_size(Pos2::new(x, rect.top() + 32.0), flag);
-        p.rect_filled(at.expand(2.5), 3.0, color);
+        p.rect_filled(at.expand(2.5), 1.0, color);
         paint_flag(ui.ctx(), p, at, &leader.0);
         let (edge, anchor) = if claimant {
             (rect.left() + 8.0, Align2::LEFT_TOP)
@@ -664,7 +664,7 @@ fn settled(ui: &mut Ui, content: &Content, c: &SettledCrisis) {
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 26.0), Sense::hover());
     let p = ui.painter();
-    p.rect_filled(rect, 2.0, ROW);
+    p.rect_filled(rect, 1.0, ROW);
     let y = rect.center().y;
     for (x, code) in [(18.0, &c.claimant), (62.0, &c.target)] {
         paint_flag(
