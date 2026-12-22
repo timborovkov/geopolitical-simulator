@@ -295,12 +295,7 @@ impl World {
         }
         self.refresh_statecraft(content);
     }
-    pub(in crate::strategy) fn covert_exposed(
-        &mut self,
-        content: &Content,
-        id: &CountryId,
-        target: &CountryId,
-    ) {
+    pub(in crate::strategy) fn covert_exposed(&mut self, id: &CountryId, target: &CountryId) {
         self.remember(id, target, "Agents caught in the act", -15);
         self.shift_trust(target, id, -15);
         self.add_infamy(id, 4, "Caught running agents abroad");
