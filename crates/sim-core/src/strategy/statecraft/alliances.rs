@@ -1251,6 +1251,7 @@ impl World {
                     self.event(id, false, format!("{them} still stays at home."));
                 } else {
                     let attacking = self.st().war(*war).and_then(|w| w.side(id)) == Some(true);
+                    self.event(id, false, format!("{them} answers your second call."));
                     self.call_answered(id, target, true);
                     self.join_war(content, *war, target, attacking);
                 }

@@ -96,7 +96,7 @@ impl World {
             if prey.is_some_and(|p| p != &c)
                 || c == self.player && player_rests
                 || state.opinion(id, &c) > 15
-                || self.quarrel(content, id, &c) < 8
+                || self.quarrel(content, id, &c) < 6
                 || !global && !rules.adjacent(id, &c) && !rules.neighbourhood(id, &c)
                 || self.crisis_legal(content, id, &c).is_err()
             {
