@@ -485,7 +485,7 @@ impl World {
             .st()
             .minors
             .iter()
-            .filter(|(_, m)| m.sphere.is_some())
+            .filter(|(code, m)| m.sphere.is_some() && self.holder_of(code).is_none())
             .map(|(code, m)| ((95 - m.stability).max(1), code.clone()))
             .collect();
         let mut draw = self.roll("upheaval:where", fragile.iter().map(|f| f.0).sum());

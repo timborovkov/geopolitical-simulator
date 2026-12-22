@@ -2,88 +2,10 @@
 use super::views::{bps, name};
 use super::*;
 
-const BATTLE_KINDS: [&str; 6] = [
-    "Battle of",
-    "Fighting around",
-    "Push through",
-    "Siege of",
-    "Clash at",
-    "Struggle for",
-];
-const BATTLE_PLACES: [&str; 18] = [
-    "the Northern Corridor",
-    "the Old Causeway",
-    "the Salt Flats",
-    "Three Bridges",
-    "the River Bend",
-    "the Lighthouse Road",
-    "the Eastern Ridge",
-    "the Quarry Line",
-    "the Harbour Approaches",
-    "the Rail Junction",
-    "the High Pass",
-    "the Orchard Villages",
-    "the Radar Hill",
-    "the Outer Straits",
-    "the Dry Lake",
-    "the Winter Road",
-    "the Airfield Plain",
-    "the Southern Shoals",
-];
 /// Long wars end in a ceasefire even when nobody will sign one.
 const LONGEST_WAR: u32 = 1095;
 
 impl World {
-    /// Fighting strength one belligerent brings against a set of enemies.
-    pub(super) fn war_power(
-        &self,
-        content: &Content,
-        id: &CountryId,
-        enemies: &[CountryId],
-        home: bool,
-        leads: bool,
-    ) -> i32 {
-        let n = self.nation(id);
-        let rules = content.strategy.as_ref().expect("strategy rules");
-        let base = if home {
-            (n.army * 10 + n.air * 8 + n.navy * 4) * 12 / 10
-        } else if enemies.iter().any(|e| rules.adjacent(id, e)) {
-            n.army * 10 + n.air * 8 + n.navy * 3
-        } else {
-            (n.army * 10).min(n.navy * 12) + n.air * 6 + n.navy * 5
-        };
-        let stance = match (n.stance, home) {
-            (Stance::Offensive, _) | (Stance::Defensive, true) => 110,
-            (Stance::Defensive, false) => 90,
-            (Stance::Balanced, _) => 100,
-        };
-        let power = i64::from(base)
-            * if leads { 10 } else { 6 }
-            * i64::from(n.readiness.max(20))
-            * i64::from((100 + n.modifier(EffectKind::Combat)).max(50))
-            * i64::from(100 - n.exhaustion / 3)
-            * stance
-            / 10_000_000_000;
-        power.max(1) as i32
-    }
-    fn side_power(&self, content: &Content, war: &War, attackers: bool) -> i32 {
-        let (own, enemies, leader) = if attackers {
-            (&war.attackers, &war.defenders, &war.attacker)
-        } else {
-            (&war.defenders, &war.attackers, &war.defender)
-        };
-        own.iter()
-            .map(|id| {
-                let leads = id == leader;
-                let p = self.war_power(content, id, enemies, !attackers && leads, leads);
-                if war.offensives.contains(id) {
-                    p * 135 / 100
-                } else {
-                    p
-                }
-            })
-            .sum()
-    }
     /// Governments expected to enter on the defender's side, and the player when bound.
     pub(super) fn defending_allies(
         &self,
@@ -167,12 +89,18 @@ impl World {
                 offensives: vec![],
             }
         });
-        let attacker_power = self.side_power(content, &war, true);
-        let defender_power = self.side_power(content, &war, false);
+        let (front, report) = self.imagined_front(content, &war)?;
+        let (attacker_power, defender_power) = (report.sides[0].power, report.sides[1].power);
         let mut notes = vec![];
         if !rules.adjacent(attacker, defender) {
             notes
                 .push("No shared border: only what ships and aircraft can carry will count".into());
+        }
+        if front.terrain.penalty() >= 10 {
+            notes.push(format!("{}: hard ground to attack", front.terrain.label()));
+        }
+        if report.season.is_some() {
+            notes.push("The season favours the defender".into());
         }
         notes.push(match attacker_power * 100 / defender_power.max(1) {
             200.. => "Overwhelming advantage for the attacker".into(),
@@ -279,6 +207,7 @@ impl World {
                 goal.label().to_lowercase()
             ),
         );
+        self.tire(attacker, 35);
         for client in clients {
             self.join_war(content, id, &client, true);
         }
@@ -305,6 +234,7 @@ impl World {
                 self.join_war(content, id, &ally, false);
             }
         }
+        self.open_fronts(content, id);
     }
     /// Belligerents lose every pact and embassy between them.
     fn sever(&mut self, x: &CountryId, y: &CountryId) {
@@ -374,142 +304,29 @@ impl World {
     }
     /// Fight every engagement due today and settle wars that reach an end.
     pub(super) fn step_wars(&mut self, content: &Content) {
-        let due: Vec<u64> = self
+        let wars: Vec<(u64, u32)> = self
             .st()
             .wars
             .iter()
-            .filter(|w| {
-                let age = self.day.units() - w.started.units();
-                age > 0 && age.is_multiple_of(7)
-            })
-            .map(|w| w.id)
+            .map(|w| (w.id, self.day.units() - w.started.units()))
             .collect();
-        for id in due {
-            self.engage(content, id);
-            self.settle_exhausted_war(content, id);
-        }
-    }
-    fn engage(&mut self, content: &Content, id: u64) {
-        let Some(war) = self.st().war(id).cloned() else {
-            return;
-        };
-        let attack = i64::from(self.side_power(content, &war, true).max(1));
-        let defence = i64::from(self.side_power(content, &war, false).max(1));
-        let ratio = (100 * (attack - defence) / (attack + defence)) as i32;
-        let luck = self.roll(&format!("battle:{id}"), 71) - 35;
-        let (sa, sd) = (
-            self.nation(&war.attacker).stance,
-            self.nation(&war.defender).stance,
-        );
-        let pace = |s: Stance| match s {
-            Stance::Offensive => 130,
-            Stance::Balanced => 100,
-            Stance::Defensive => 80,
-        };
-        let raw = (ratio + luck) * pace(sa) / 100 * pace(sd) / 100;
-        let mut change = (raw + raw.signum() * 6) / 13;
-        if change == 0 {
-            change = if luck >= 0 { 1 } else { -1 };
-        }
-        let pace = if war.offensives.is_empty() { 6 } else { 8 };
-        let change = change.clamp(-pace, pace);
-        let mut losses = [0_i64; 2];
-        for (side, members, enemy) in [(0, &war.attackers, defence), (1, &war.defenders, attack)] {
-            for member in members {
-                losses[side] += self.take_losses(&war, member, enemy, attack + defence, id);
-                let behind = if side == 0 { change <= -3 } else { change >= 3 };
-                let ordered = war.offensives.contains(member);
-                let n = self.nation_mut(member);
-                n.exhaustion =
-                    (n.exhaustion + 1 + i32::from(behind) + if ordered { 2 } else { 0 }).min(100);
+        for (id, age) in wars {
+            self.step_war_day(content, id);
+            if age > 0 && age.is_multiple_of(7) {
+                self.settle_exhausted_war(content, id);
             }
         }
-        let kind = BATTLE_KINDS[self.roll(&format!("kind:{id}"), 6) as usize];
-        let place = BATTLE_PLACES[self.roll(&format!("place:{id}"), 18) as usize];
-        let day = self.day;
-        let player = self.player.clone();
-        let w = self
-            .st_mut()
-            .wars
-            .iter_mut()
-            .find(|w| w.id == id)
-            .expect("war");
-        w.score = (w.score + change).clamp(-100, 100);
-        w.attacker_losses += losses[0];
-        w.defender_losses += losses[1];
-        w.offensives.clear();
-        let title = format!("{kind} {place}");
-        let own = w
-            .side(&player)
-            .map(|side| (if side { change } else { -change }, w.score_for(&player)));
-        w.battles.push(Battle {
-            day,
-            change,
-            name: title.clone(),
-            attacker_losses: losses[0],
-            defender_losses: losses[1],
-        });
-        if w.battles.len() > 60 {
-            w.battles.remove(0);
-        }
-        if let Some((gain, score)) = own {
-            self.event(
-                &player,
-                false,
-                format!("{title}: {gain:+}, war score {score:+}."),
-            );
-        }
-    }
-    /// Remove strength from one belligerent and return the human cost.
-    fn take_losses(&mut self, war: &War, id: &CountryId, enemy: i64, total: i64, key: u64) -> i64 {
-        let ordered = war.offensives.contains(id);
-        let n = self.nation(id);
-        let mut weight: i64 = match n.stance {
-            Stance::Offensive => 150,
-            Stance::Balanced => 100,
-            Stance::Defensive => 70,
-        };
-        if ordered {
-            weight = weight * 3 / 2;
-        }
-        if !war.leads(id) {
-            weight /= 2;
-        }
-        let mut casualties = 0;
-        for (branch, permille) in [(Branch::Army, 18), (Branch::Navy, 6), (Branch::Air, 12)] {
-            // Thousandths of a force point, settled whole by an indexed draw.
-            let milli = i64::from(self.nation(id).force(branch)) * permille * weight / 100 * enemy
-                / total.max(1);
-            let draw = i64::from(self.roll(&format!("loss:{key}:{}:{branch:?}", id.0), 1000));
-            let points = milli / 1000 + i64::from(draw < milli % 1000);
-            let force = self.nation_mut(id).force_mut(branch);
-            *force = (*force - points as i32).max(0);
-            casualties += milli
-                * match branch {
-                    Branch::Army => 9,
-                    Branch::Navy => 4,
-                    Branch::Air => 1,
-                }
-                / 8;
-        }
-        casualties
     }
     fn settle_exhausted_war(&mut self, content: &Content, id: u64) {
         let Some(war) = self.st().war(id).cloned() else {
             return;
         };
-        let rules = content.strategy.as_ref().expect("strategy rules");
-        let nuclear = |c: &CountryId| rules.nation(c).is_some_and(|n| n.nuclear);
-        let pressed = if war.score > 60 {
-            nuclear(&war.defender)
-        } else {
-            war.score < -60 && nuclear(&war.attacker)
-        };
-        if pressed {
-            let state = self.st_mut();
-            state.tension = (state.tension + 25).clamp(0, 100);
-            self.conclude_war(content, id, None, "Nuclear standoff");
-        } else if war.score.abs() >= 100 {
+        if self.step_ladder(content, id) {
+            return;
+        }
+        // At the brink nobody capitulates: the ladder decides.
+        let brink = self.th().rooms.get(&id).is_some_and(|r| r.ladder >= 4);
+        if war.score.abs() >= 100 && !brink {
             self.conclude_war(content, id, Some(war.score > 0), "Capitulation");
         } else if self.day.units() - war.started.units() >= LONGEST_WAR {
             self.conclude_war(content, id, None, "Ceasefire of exhaustion");
@@ -521,6 +338,37 @@ impl World {
         content: &Content,
         id: u64,
         victory: Option<bool>,
+        manner: &str,
+    ) {
+        let Some(war) = self.st().war(id) else {
+            return;
+        };
+        let verdict = victory.map_or_else(Verdict::default, |attacker_won| {
+            let (winner, loser, goal) = if attacker_won {
+                (&war.attacker, &war.defender, war.goal)
+            } else {
+                (&war.defender, &war.attacker, WarGoal::Humiliate)
+            };
+            // A victor who can no longer hold a client still wins the argument.
+            let goal =
+                if goal == WarGoal::Client && self.client_legal(content, winner, loser).is_err() {
+                    WarGoal::Humiliate
+                } else {
+                    goal
+                };
+            Verdict {
+                winner: Some(winner.clone()),
+                terms: vec![(winner.clone(), loser.clone(), Demand::Goal(goal))],
+            }
+        });
+        self.settle_war(content, id, &verdict, manner);
+    }
+    /// Close a war on the given terms: truces, prestige, transfers and the record.
+    pub(super) fn settle_war(
+        &mut self,
+        content: &Content,
+        id: u64,
+        verdict: &Verdict,
         manner: &str,
     ) {
         let state = self.st_mut();
@@ -539,31 +387,39 @@ impl World {
                 self.st_mut().relation_mut(a, d).truce_until = Some(truce);
             }
         }
-        let (outcome, winner) = match victory {
-            None => (
-                format!(
-                    "{manner}: white peace between {} and {}.",
-                    name(content, &war.attacker),
-                    name(content, &war.defender)
-                ),
-                None,
-            ),
-            Some(attacker_won) => {
-                let (winner, loser, goal) = if attacker_won {
-                    (&war.attacker, &war.defender, war.goal)
+        let months = ((self.day.units() - war.started.units()) / 30) as i32;
+        self.tire(&war.attacker, (months / 2).min(20));
+        self.close_fronts(content, &war);
+        let (first, second) = (name(content, &war.attacker), name(content, &war.defender));
+        let mut spoken = vec![];
+        for (taker, giver, demand) in &verdict.terms {
+            spoken.push(self.fulfil(content, taker, giver, demand));
+        }
+        spoken.retain(|t| !t.is_empty());
+        let terms = spoken.join(" ");
+        let outcome = match &verdict.winner {
+            Some(winner) => {
+                let loser = if winner == &war.attacker {
+                    &war.defender
                 } else {
-                    (&war.defender, &war.attacker, WarGoal::Humiliate)
+                    &war.attacker
                 };
-                let terms = self.enforce(content, winner, loser, goal);
-                (
-                    format!(
-                        "{manner}: {} defeats {}. {terms}",
-                        name(content, winner),
-                        name(content, loser)
-                    ),
-                    Some(winner.clone()),
+                self.nation_mut(winner).gain_prestige(8);
+                self.nation_mut(loser).gain_prestige(-10);
+                self.hold_grievance(loser, winner, 25, "The last peace".into());
+                format!(
+                    "{manner}: {} defeats {}. {terms}",
+                    name(content, winner),
+                    name(content, loser)
                 )
             }
+            None if manner == CATASTROPHE => {
+                format!("{manner}: {first} and {second} lie in ruins. Nobody won.")
+            }
+            None if terms.is_empty() => {
+                format!("{manner}: white peace between {first} and {second}.")
+            }
+            None => format!("{manner}: {first} and {second} settle. {terms}"),
         };
         let ended = self.day;
         let state = self.st_mut();
@@ -573,7 +429,7 @@ impl World {
             started: war.started,
             ended,
             outcome: outcome.clone(),
-            winner,
+            winner: verdict.winner.clone(),
         });
         if state.concluded.len() > 200 {
             state.concluded.remove(0);
@@ -581,20 +437,18 @@ impl World {
         let involved: Vec<&CountryId> = war.attackers.iter().chain(&war.defenders).collect();
         self.world_news(&involved, &outcome);
     }
-    fn enforce(
+    pub(super) fn enforce(
         &mut self,
         content: &Content,
         winner: &CountryId,
         loser: &CountryId,
         goal: WarGoal,
     ) -> String {
-        let (gain, loss) = if goal == WarGoal::Humiliate {
-            (16, 22)
-        } else {
-            (8, 10)
-        };
-        self.nation_mut(winner).gain_prestige(gain);
-        self.nation_mut(loser).gain_prestige(-loss);
+        // Every victory brings prestige; a humiliation is about nothing else.
+        if goal == WarGoal::Humiliate {
+            self.nation_mut(winner).gain_prestige(8);
+            self.nation_mut(loser).gain_prestige(-12);
+        }
         let them = name(content, loser);
         match goal {
             WarGoal::Client if self.client_legal(content, winner, loser).is_ok() => {

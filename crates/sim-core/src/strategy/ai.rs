@@ -5,7 +5,12 @@ use crate::developer::CommandOrigin;
 
 impl World {
     /// Issue one order through the shared command path; false when it is not legal today.
-    fn ai_order(&mut self, content: &Content, id: &CountryId, action: StrategyAction) -> bool {
+    pub(super) fn ai_order(
+        &mut self,
+        content: &Content,
+        id: &CountryId,
+        action: StrategyAction,
+    ) -> bool {
         if self.strategy_quote(content, id, &action).is_err() {
             return false;
         }
@@ -21,10 +26,10 @@ impl World {
         }
     }
     /// One indexed chance in a hundred for this government this month.
-    fn ai_chance(&self, id: &CountryId, what: &str, percent: i32) -> bool {
+    pub(super) fn ai_chance(&self, id: &CountryId, what: &str, percent: i32) -> bool {
         self.roll(&format!("ai:{}:{what}", id.0), 100) < percent
     }
-    fn assertiveness(&self, content: &Content, id: &CountryId) -> i32 {
+    pub(super) fn assertiveness(&self, content: &Content, id: &CountryId) -> i32 {
         let base = content
             .strategy
             .as_ref()
@@ -386,159 +391,5 @@ impl World {
         .min_by_key(|(b, opening)| (n.force(*b) * 100 / (*opening).max(1), *b))
         .map_or(Branch::Army, |(b, _)| b);
         self.ai_order(content, id, StrategyAction::Recruit { branch });
-    }
-    fn ai_declare_war(&mut self, content: &Content, id: &CountryId) -> bool {
-        let state = self.st();
-        let n = self.nation(id);
-        if state.wars.len() >= 3
-            || n.influence < 6000
-            || n.exhaustion > 10
-            || self.cash_reserve(content, id, 100) <= 0
-        {
-            return false;
-        }
-        let rules = content.strategy.as_ref().expect("strategy rules");
-        let will = self.assertiveness(content, id);
-        let today = self.day.units();
-        let recent = |who: &CountryId, days: u32| {
-            state.concluded.iter().any(|w| {
-                (&w.attacker == who || &w.defender == who) && today - w.ended.units() < days
-            })
-        };
-        if recent(id, 540) {
-            return false;
-        }
-        // Middling powers fight where their interests are; only a few reach across oceans.
-        let global = Self::projection(n) >= 80;
-        // World tension makes gambles look reasonable.
-        let permille = will * 3 + state.tension;
-        if self.roll(&format!("ai:{}:war", id.0), 1000) >= permille {
-            return false;
-        }
-        let nuclear = |c: &CountryId| rules.nation(c).is_none_or(|n| n.nuclear);
-        let grace = match state.difficulty {
-            Difficulty::Relaxed => 1080,
-            Difficulty::Standard => 540,
-            Difficulty::Ruthless => 270,
-        };
-        let start = content.start_day().map_or(0, CampaignDay::units);
-        let mut best: Option<(i32, CountryId)> = None;
-        for c in self.countries.keys() {
-            if c == id
-                || nuclear(c)
-                || state.opinion(id, c) > -35
-                || c == &self.player && self.day.units() < start + grace
-                || state.wars_of(c).next().is_some()
-                || recent(c, 1095)
-                || self.war_legal(content, id, c).is_err()
-            {
-                continue;
-            }
-            let near = rules.adjacent(id, c) || rules.neighbourhood(id, c);
-            if !near && !global {
-                continue;
-            }
-            let Some(f) = self.war_forecast(content, id, c) else {
-                continue;
-            };
-            // Readiness doubles for both sides once mobilised, so the ratio is what matters.
-            let ratio = f.attacker_power * 100 / f.defender_power.max(1);
-            if ratio < if near { 115 - will / 2 } else { 130 }
-                || f.defender_allies.iter().any(nuclear)
-            {
-                continue;
-            }
-            let score = ratio.min(300) / 4 - state.opinion(id, c)
-                + if near { 40 } else { 0 }
-                + self.roll(&format!("ai:{}:prey:{}", id.0, c.0), 60);
-            if best.as_ref().is_none_or(|b| score > b.0) {
-                best = Some((score, c.clone()));
-            }
-        }
-        let Some((_, target)) = best else {
-            return false;
-        };
-        let wish = match self.roll(&format!("ai:{}:goal", id.0), 4) {
-            0 => WarGoal::Humiliate,
-            1 => WarGoal::Reparations,
-            2 => WarGoal::Disarm,
-            _ => WarGoal::Client,
-        };
-        let goal = if wish == WarGoal::Client && self.client_legal(content, id, &target).is_err() {
-            WarGoal::Humiliate
-        } else {
-            wish
-        };
-        self.ai_order(content, id, StrategyAction::DeclareWar { target, goal })
-    }
-    fn ai_wage_war(&mut self, content: &Content, id: &CountryId) {
-        let level = Mobilisation::Mobilised;
-        if self.nation(id).mobilisation != level && self.cash_reserve(content, id, 60) > 0 {
-            self.ai_order(content, id, StrategyAction::Mobilise { level });
-        }
-        let led: Vec<u64> = self
-            .st()
-            .wars_of(id)
-            .filter(|w| w.leads(id))
-            .map(|w| w.id)
-            .collect();
-        for war in led {
-            if self.ai_negotiate(content, id, war) {
-                continue;
-            }
-            let Some(w) = self.st().war(war) else {
-                continue;
-            };
-            let score = w.score_for(id);
-            let stance = if score < -20 {
-                Stance::Defensive
-            } else if score > 15 && &w.attacker == id && self.nation(id).exhaustion < 30 {
-                Stance::Offensive
-            } else {
-                Stance::Balanced
-            };
-            if self.nation(id).stance != stance {
-                self.ai_order(content, id, StrategyAction::SetStance { stance });
-            }
-            if self.nation(id).influence >= 4000
-                && score.abs() < 80
-                && self.ai_chance(id, "offensive", 40)
-            {
-                self.ai_order(content, id, StrategyAction::LaunchOffensive { war });
-            }
-        }
-    }
-    /// True when the war ended or an offer went out.
-    fn ai_negotiate(&mut self, content: &Content, id: &CountryId, war: u64) -> bool {
-        let Some(w) = self.st().war(war) else {
-            return true;
-        };
-        let score = w.score_for(id);
-        let months = (self.day.units() - w.started.units()) / 30;
-        let tired = self.nation(id).exhaustion;
-        let other = if &w.attacker == id {
-            &w.defender
-        } else {
-            &w.attacker
-        };
-        let to_player = other == &self.player;
-        let agreeable =
-            |terms| to_player || self.peace_acceptance(content, w, id, terms).accepted();
-        let terms = if score <= -85 || score <= -60 && tired >= 50 {
-            Some(PeaceTerms::Concede)
-        } else if score >= 50 && agreeable(PeaceTerms::Enforce) && (!to_player || score >= 60) {
-            Some(PeaceTerms::Enforce)
-        } else if (score < 0 && tired + months as i32 >= 30
-            || months >= 9 && score < 30
-            || tired >= 60)
-            && agreeable(PeaceTerms::White)
-        {
-            Some(PeaceTerms::White)
-        } else {
-            None
-        };
-        terms.is_some_and(|terms| {
-            self.ai_order(content, id, StrategyAction::SeekPeace { war, terms })
-        })
     }
 }

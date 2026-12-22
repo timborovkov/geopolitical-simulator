@@ -1,12 +1,69 @@
-//! Forces, readiness, posture and wars.
+//! The military tab: wars as face-offs, forces, formations, stores and campaigns.
+use super::theatre::{OURS, THEIRS};
 use super::*;
 
-const OURS: Color32 = Color32::from_rgb(92, 154, 214);
-const THEIRS: Color32 = Color32::from_rgb(208, 92, 80);
-
+/// Page shown inside the military tab.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Page {
+    Overview,
+    Formations,
+    Stores,
+    Campaigns,
+    Peace,
+}
+fn page_key() -> egui::Id {
+    egui::Id::new("military-page")
+}
+/// Open the tab on a given page the next time it is drawn.
+pub fn open_page(ctx: &egui::Context, page: Page) {
+    ctx.data_mut(|d| d.insert_temp(page_key(), page));
+}
 pub fn show(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
+    let (Some(state), Some(_)) = (state(world), rules(content)) else {
+        empty(ui, "shield", "This campaign has no grand-strategy layer.");
+        return None;
+    };
+    let me = &world.player;
+    let led: Vec<&War> = state.wars_of(me).collect();
+    let mut pages = vec![
+        (Page::Overview, "Overview"),
+        (Page::Formations, "Formations"),
+        (Page::Stores, "Stores and doctrine"),
+        (Page::Campaigns, "Campaigns"),
+    ];
+    if !led.is_empty() {
+        pages.insert(1, (Page::Peace, "Peace table"));
+    }
+    let saved = ui.data(|d| d.get_temp(page_key()));
+    let mut page = saved
+        .filter(|p| pages.iter().any(|(q, _)| q == p))
+        .unwrap_or(Page::Overview);
+    tabs(ui, &mut page, &pages);
+    if saved != Some(page) {
+        ui.data_mut(|d| d.insert_temp(page_key(), page));
+    }
+    ui.add_space(4.0);
+    match page {
+        Page::Overview => overview(ui, content, world),
+        Page::Formations => theatre::formations(ui, content, world),
+        Page::Stores => theatre::stores(ui, content, world),
+        Page::Campaigns => theatre::campaigns(ui, content, world),
+        Page::Peace => {
+            let mut outcome = None;
+            for war in led {
+                theme::section(ui, &war_name(content, war));
+                tug_of_war(ui, content, war, me);
+                ui.push_id(war.id, |ui| {
+                    outcome = theatre::table(ui, content, world, war).or(outcome.take());
+                });
+            }
+            outcome
+        }
+    }
+}
+fn overview(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
     let (Some(state), Some(rules)) = (state(world), rules(content)) else {
-        empty(ui, "shield", "This campaign has no military layer.");
+        empty(ui, "shield", "This campaign has no grand-strategy layer.");
         return None;
     };
     let me = &world.player;
@@ -407,12 +464,12 @@ fn war_card(ui: &mut Ui, content: &Content, world: &World, war: &War) -> Option<
                 );
             });
         });
-        if war.battles.is_empty() {
-            note(ui, "No engagements yet.");
-        }
+        outcome = theatre::ladder(ui, content, world, war);
+        outcome = theatre::war_fronts(ui, content, world, war).or(outcome.take());
+        outcome = blockade(ui, content, world, war).or(outcome.take());
         ui.scope(|ui| {
             ui.spacing_mut().item_spacing.y = 2.0;
-            for battle in war.battles.iter().rev().take(4) {
+            for battle in war.battles.iter().rev().take(3) {
                 battle_row(ui, battle, attacking);
             }
         });
@@ -427,7 +484,8 @@ fn war_card(ui: &mut Ui, content: &Content, world: &World, war: &War) -> Option<
                 StrategyAction::LaunchOffensive { war: war.id },
                 "Launch offensive",
                 "sword",
-            );
+            )
+            .or(outcome.take());
         }
         let columns = action_columns(ui);
         let terms = [
@@ -455,8 +513,48 @@ fn war_card(ui: &mut Ui, content: &Content, world: &World, war: &War) -> Option<
             };
             outcome = pressed.or(outcome.take());
         });
+        if war.leads(me)
+            && ui
+                .add(
+                    egui::Label::new(
+                        RichText::new("Lay out terms at the peace table")
+                            .font(body(13.5))
+                            .color(INFO),
+                    )
+                    .sense(Sense::click()),
+                )
+                .on_hover_cursor(egui::CursorIcon::PointingHand)
+                .on_hover_text("Ask for more than the war goal, or trade one thing for another.")
+                .clicked()
+        {
+            open_page(ui.ctx(), Page::Peace);
+        }
     });
     outcome
+}
+fn blockade(ui: &mut Ui, content: &Content, world: &World, war: &War) -> Option<Outcome> {
+    let me = &world.player;
+    let room = state(world)?.theatre.rooms.get(&war.id)?;
+    if !war.leads(me) {
+        return None;
+    }
+    let side = usize::from(war.side(me) != Some(true));
+    let imposed = room.blockade[side];
+    order_button(
+        ui,
+        content,
+        world,
+        StrategyAction::Theatre(TheatreOrder::Blockade {
+            war: war.id,
+            impose: !imposed,
+        }),
+        if imposed {
+            "Lift the blockade"
+        } else {
+            "Blockade their ports"
+        },
+        "anchor",
+    )
 }
 fn battle_row(ui: &mut Ui, battle: &Battle, attacking: bool) {
     let change = if attacking {
