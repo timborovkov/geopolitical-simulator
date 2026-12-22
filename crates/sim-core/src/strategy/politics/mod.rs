@@ -29,10 +29,13 @@ mod chambers;
 mod contests;
 mod elections;
 mod engine;
+mod founding;
+mod fusion;
 mod parties;
 mod party_ai;
 mod party_data;
 mod party_orders;
+mod regional;
 pub(crate) use elections::opening_election;
 pub(crate) use engine::generated_government;
 mod incidents;
@@ -54,6 +57,8 @@ pub use campaign::*;
 pub use chambers::*;
 pub use contests::*;
 pub use elections::*;
+pub use founding::*;
+pub use fusion::*;
 pub use law_life::*;
 pub use law_orders::*;
 pub use law_web::*;
@@ -411,6 +416,7 @@ impl Polity {
             elections: ElectionState::opening(d, commission, day),
         };
         polity.parties = parties::opening_parties(d, &polity, day);
+        polity.elections.regions_held = regional::opening_regions(&d.id, &polity);
         // Groups open where today's laws and seats at the table would leave them.
         for kind in GroupKind::ALL {
             let laws: i32 = polity
@@ -594,7 +600,7 @@ impl World {
             if p.parties.len() > MAX_PARTIES + 2
                 || !p.parties.iter().all(|x| x.valid(day))
                 || p.party(&c.ruling_party).is_none()
-                || c.seats.len() != p.parties.len()
+                || c.seats.iter().any(|(k, n)| p.party(k).is_none() && *n != 0)
                 || !p.parties.iter().all(|x| c.seats.contains_key(&x.id))
             {
                 return fail("parties");

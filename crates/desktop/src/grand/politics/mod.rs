@@ -6,6 +6,8 @@ mod alerts;
 mod draw;
 #[path = "../elections.rs"]
 mod elections;
+#[path = "../founding.rs"]
+mod founding;
 mod laws;
 mod lenses;
 #[path = "../parties.rs"]

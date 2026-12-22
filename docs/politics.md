@@ -173,7 +173,7 @@ Each party returns slowly to its natural strength, pushed by approval, years in 
 A campaign opens 60 days before a vote.
 
 - **Message**: six issues. A message works when voters care about it and believe you on it. An attack hurts the leading rival and makes later partners harder to win.
-- **Regions**: a tour or adverts move the vote in one region. The target marks the closest fight that matters.
+- **Regions**: a tour or adverts move the vote in one region. Pick it under Your campaign or on the list of battlegrounds, where the target marks the closest fight that matters.
 - **Debate**: once, in the last five weeks. Stay calm, attack or stay away.
 - **Promises**: up to three laws. Pass each within three years of taking office, or lose legitimacy and support. Rival parties promise too, and you inherit theirs if they win.
 
@@ -187,19 +187,31 @@ Five methods, from leaning on state media to falsifying the count, add votes to 
 
 A governing party has three wings with a leader, a weight, a mood and a law each wants. A wing that gets its law is pleased, and then wants the next one. You can give way, call a wing to order, hold a congress, change the chair, recruit and raise funds. A divided party loses votes and support in the chamber, faces challenges to its chair, and can split. New parties appear when many voters back nobody. Parties without voters dissolve into their nearest neighbour.
 
+**A party of your own.** Leave with the whole government or walk out with one wing. You choose what the party stands for, a name from a neutral list and a colour. The founding congress meets 14 days later and each wing decides for itself, at the odds shown. The new party takes its share of voters, seats, money and promises, and you govern on through it. Bills under way fall, legitimacy drops by 6 for a year, and your years in office still count against you. Where the cabinet answers to the lower house, losing the majority means an election in 45 days. You can do this once in five years.
+
+**Partners.** Choose a party on the list to deal with it. A joint list pools votes at the next deciding vote, helps small parties over the bar, and makes the partner expect ministries; some voters stay away. It lasts one election. A merger is for good: you gain most of their voters and all their seats, and lose unity. Other parties agree lists and merge too.
+
+### Regional elections
+
+Regions vote on their own calendar, without a national campaign. Voters lean against the government, and a sitting regional government has a small advantage. Each region gained or lost moves the governing party's unity, its chair's appeal and its support in the chamber. Holding most regions helps the national vote a little. No government falls over a regional vote.
+
 ### Closed systems
 
-The decisive meeting confirms or replaces the leadership. The odds follow loyalty, legitimacy, succession and the mood of each wing, and you can promise one wing the vacant seats in the last 180 days. Arranged votes have a result you choose: a modest one is believed, a unanimous one impresses the circle and amuses everyone else. In Iran you decide how strictly candidates are vetted; a strict list costs turnout, legitimacy and calm.
+The decisive meeting confirms or replaces the leadership. The odds follow loyalty, legitimacy, succession and the mood of each wing, and you can promise one wing the vacant seats in the last 180 days. Arranged votes have a result you choose: a modest one is believed, a unanimous one impresses the circle and amuses everyone else.
+
+Parties other than the ruling one are licensed or banned. You can license a loyal party, which adds legitimacy and costs loyalty. Where legitimacy is low or unrest high, an illegal party may form in secret. It costs legitimacy as it grows. Send the police, or give it a licence. If the country starts to hold open elections, it stands in them. Under the crown no party can be licensed.
+
+In Iran you decide how strictly candidates are vetted; a strict list costs turnout, legitimacy and calm.
 
 ### Modelled, authored and left out
 
 - **Modelled**: support, polls, regional counts, seats, coalitions, promises, party splits, fraud and its exposure all follow the rules above. Governments of other countries use the same orders at the same price.
-- **Authored**: vote regions, their weights and leanings, party positions, natural strength, polling houses, chairs, wing leaders and new parties are invented for play. Regions are broad groupings, not electoral districts. Opening dates of votes follow the historical calendar where the campaign has one; every result is fictional and says nothing about a real election.
-- **Left out**: individual candidates and legislators, real district maps, local elections, primaries, spending limits, and postal or overseas votes. The United States' electoral college is shared out by region, not by state. No new parties can be founded by the player.
+- **Authored**: vote regions, their weights and leanings, party positions, natural strength, polling houses, chairs, wing leaders and new parties are invented for play. Regions are broad groupings, not electoral districts. Opening dates of votes follow the historical calendar where the campaign has one; regional dates for Germany, Russia and India are authored because their regions vote at different times; the other countries' regional dates are approximate and have not been checked against a source; every result is fictional and says nothing about a real election.
+- **Left out**: individual candidates and legislators, real district maps, the powers and budgets of regional governments, primaries, spending limits, and postal or overseas votes. The United States' electoral college is shared out by region, not by state.
 
 ## What is modelled, authored and left out
 
 - **Modelled**: clout, approval, legitimacy, unrest, loyalty and bills change by the rules above. The dates of deciding votes, leadership changes and the constitution stay with the older systems; politics feeds them and follows their results.
 - **Authored**: the size, living standard, tastes and political weight of social groups in all 15 countries (rounded for play, not census figures), every agitator, challenger and cause, opening clout, laws, coalitions, grievances, group and leader names, law effects and incidents are game values. They are not measurements, and no leader is a real person. On the Regime map, smaller states carry a one-word simplification of their system around 2000, which does not change during play.
 - **Authored for laws**: voting positions, ties, programmes, enforcement and the mood of the times are game rules. Chamber sizes follow the seats described in the chambers of each country; benches vote by party, not by named member.
-- **Not modelled**: individual religions or ethnic communities, incomes in money, migration between countries, individual legislators, regional governments, judges as people, and domestic politics inside smaller states. On the Unrest map those show their stability instead.
+- **Not modelled**: individual religions or ethnic communities, incomes in money, migration between countries, individual legislators, the powers of regional governments, judges as people, and domestic politics inside smaller states. On the Unrest map those show their stability instead.

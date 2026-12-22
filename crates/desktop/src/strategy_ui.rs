@@ -376,7 +376,7 @@ fn alert_tab(target: &grand::alerts::AlertTarget) -> Option<Tab> {
         AlertTarget::Research => Tab::Research,
         AlertTarget::Politics => Tab::Factions,
         AlertTarget::Diplomacy(_) => Tab::Diplomacy,
-        AlertTarget::Council => Tab::Council,
+        AlertTarget::Council | AlertTarget::Intelligence(_) => Tab::Council,
     })
 }
 

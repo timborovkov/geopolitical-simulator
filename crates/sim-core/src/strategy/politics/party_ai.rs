@@ -175,6 +175,7 @@ impl World {
         {
             self.party_order(content, id, PartyOrder::Commission);
         }
+        self.ai_partners(content, id);
         // A good moment to go to the country early.
         let far = self.countries[id]
             .next_election
@@ -187,6 +188,73 @@ impl World {
         let weak = self.countries[id].legislative_support < 50;
         if weak && self.confidence_odds(id) >= 70 && self.ai_chance(id, "confidence", 20) {
             self.party_order(content, id, PartyOrder::Confidence);
+        }
+    }
+    /// Look for partners before a vote, absorb a small ally, or, very rarely, start again.
+    fn ai_partners(&mut self, content: &Content, id: &CountryId) {
+        let own = self.own_party(id).expect("governing party").clone();
+        let near = |floor: i32, largest: i32| {
+            self.polity(id)
+                .parties
+                .iter()
+                .filter(|x| x.id != own.id && x.support <= largest && own.closeness(x) >= floor)
+                .max_by_key(|x| (own.closeness(x), std::cmp::Reverse(&x.id)))
+                .map(|x| x.id.clone())
+        };
+        let (ally, small) = (near(70, 1000), near(82, 110));
+        if self.national_lead(id) < 60
+            && let Some(party) = ally
+            && self.ai_chance(id, "list", 15)
+        {
+            self.party_order(content, id, PartyOrder::JointList { party });
+        }
+        let influence = self.nation(id).influence;
+        if influence >= 7_000
+            && let Some(party) = small
+            && self.ai_chance(id, "merge", 2)
+        {
+            self.party_order(content, id, PartyOrder::Merge { party });
+        }
+        // A leader with a name and a party in ruins.
+        let popular = self.countries[id].approval >= 58;
+        if influence >= 9_000
+            && popular
+            && own.cohesion < 36
+            && self.years_in_power(id) >= 2
+            && self.ai_chance(id, "found", 4)
+        {
+            let e = &self.polity(id).elections;
+            let course = PartyCourse::nearest(e.mood_economy, e.mood_society);
+            let name = self.founding_names(id, course).first().map(|(i, _)| *i);
+            let color = (0..PARTY_COLORS.len() as u8)
+                .find(|c| self.polity(id).parties.iter().all(|x| x.color != Some(*c)));
+            if let (Some(name), Some(color)) = (name, color) {
+                let order = PartyOrder::Found {
+                    with: None,
+                    course,
+                    name,
+                    color,
+                };
+                self.party_order(content, id, order);
+            }
+        }
+    }
+    /// Raid or license whoever meets in secret.
+    fn ai_underground(&mut self, content: &Content, id: &CountryId) {
+        let p = self.polity(id);
+        let Some(x) = p
+            .parties
+            .iter()
+            .find(|x| x.standing == PartyStanding::Underground && x.support >= 45)
+        else {
+            return;
+        };
+        let party = x.id.clone();
+        let mild = p.legitimacy < 45 && p.loyalty >= 55 && p.regime != Regime::AbsoluteMonarchy;
+        if mild && self.ai_chance(id, "license", 10) {
+            self.party_order(content, id, PartyOrder::License { party });
+        } else if self.nation(id).influence >= 4_000 && self.ai_chance(id, "raid", 12) {
+            self.party_order(content, id, PartyOrder::Raid { party });
         }
     }
     /// Bring promises, and now and then a wing's wish, before the house.
@@ -220,6 +288,7 @@ impl World {
         }
     }
     fn closed_ai(&mut self, content: &Content, id: &CountryId) {
+        self.ai_underground(content, id);
         let e = &self.polity(id).elections;
         let ready = |world: &Self, circle: bool| {
             world.polity(id).elections.calendar.iter().any(|c| {
