@@ -34,6 +34,10 @@ pub struct Shell {
     pub agendas: grand::agendas::Agendas,
     pub diplomacy: grand::diplomacy::Diplomacy,
     pub regional: grand::regional::Regional,
+    pub politics: grand::politics::Politics,
+    pub industry: grand::industry::Industry,
+    pub research: grand::research::Research,
+    pub council: grand::council::Council,
     /// Regional state shown in the Influence panel.
     pub minor: Option<String>,
     /// Strongest first; refreshed twice a month.
@@ -62,6 +66,10 @@ impl Default for Shell {
             agendas: Default::default(),
             diplomacy: Default::default(),
             regional: Default::default(),
+            politics: Default::default(),
+            industry: Default::default(),
+            research: Default::default(),
+            council: Default::default(),
             minor: None,
             ranking: Vec::new(),
             ranking_key: None,
@@ -159,6 +167,10 @@ pub fn tab_title(tab: Tab) -> &'static str {
         Tab::Diplomacy => "Diplomacy",
         Tab::Influence => "Influence",
         Tab::Military => "Military",
+        Tab::Factions => "Politics",
+        Tab::Industry => "Industry",
+        Tab::Research => "Research",
+        Tab::Council => "World council",
         Tab::Chronicle => "Chronicle",
         Tab::Analysis => "Analysis",
         Tab::Guide => "Guide",
@@ -179,6 +191,10 @@ fn tab_icon(tab: Tab) -> &'static str {
         Tab::Diplomacy => "handshake",
         Tab::Influence => "globe",
         Tab::Military => "shield",
+        Tab::Factions => "megaphone",
+        Tab::Industry => "factory",
+        Tab::Research => "flask",
+        Tab::Council => "gavel",
         Tab::Chronicle => "newspaper",
         Tab::Analysis => "chart",
         Tab::Guide => "question",
@@ -194,6 +210,10 @@ impl Shell {
         self.agendas = Default::default();
         self.diplomacy = Default::default();
         self.regional = Default::default();
+        self.politics = Default::default();
+        self.industry = Default::default();
+        self.research = Default::default();
+        self.council = Default::default();
         self.minor = None;
         self.announced.clear();
         self.ranking.clear();
@@ -606,6 +626,10 @@ impl GameApp {
             Tab::Diplomacy,
             Tab::Influence,
             Tab::Military,
+            Tab::Factions,
+            Tab::Industry,
+            Tab::Research,
+            Tab::Council,
             Tab::Chronicle,
             Tab::Analysis,
             Tab::Guide,
@@ -615,7 +639,14 @@ impl GameApp {
             strategic
                 || !matches!(
                     tab,
-                    Tab::Standing | Tab::Agendas | Tab::Influence | Tab::Military
+                    Tab::Standing
+                        | Tab::Agendas
+                        | Tab::Influence
+                        | Tab::Military
+                        | Tab::Factions
+                        | Tab::Industry
+                        | Tab::Research
+                        | Tab::Council
                 )
         })
         .collect();
@@ -864,7 +895,15 @@ impl GameApp {
                     self.issue(action);
                 }
             }
-            Tab::Standing | Tab::Agendas | Tab::Diplomacy | Tab::Influence | Tab::Military => {
+            Tab::Standing
+            | Tab::Agendas
+            | Tab::Diplomacy
+            | Tab::Influence
+            | Tab::Military
+            | Tab::Factions
+            | Tab::Industry
+            | Tab::Research
+            | Tab::Council => {
                 self.strategy_panel(ui);
             }
             Tab::Chronicle => self.chronicle(ui),

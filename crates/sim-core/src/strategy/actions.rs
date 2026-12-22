@@ -186,6 +186,12 @@ impl World {
         let me = name(content, id);
         let player = self.player.clone();
         match action {
+            StrategyAction::Politics(order) => self.politics_apply(content, id, order, &quote)?,
+            StrategyAction::Industry(order) => self.industry_apply(content, id, order, &quote)?,
+            StrategyAction::Statecraft(order) => {
+                self.statecraft_apply(content, id, order, &quote)?
+            }
+            StrategyAction::Theatre(order) => self.theatre_apply(content, id, order, &quote)?,
             StrategyAction::Configure {
                 difficulty,
                 ambition,

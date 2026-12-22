@@ -553,6 +553,12 @@ impl World {
             }
         };
         match action {
+            StrategyAction::Politics(order) => return self.politics_terms(content, actor, order),
+            StrategyAction::Industry(order) => return self.industry_terms(content, actor, order),
+            StrategyAction::Statecraft(order) => {
+                return self.statecraft_terms(content, actor, order);
+            }
+            StrategyAction::Theatre(order) => return self.theatre_terms(content, actor, order),
             StrategyAction::Configure {
                 difficulty,
                 ambition,

@@ -26,6 +26,10 @@ impl World {
         }
         self.finish_interventions(content);
         self.step_wars(content);
+        self.politics_daily(content, &ids);
+        self.industry_daily(content, &ids);
+        self.statecraft_daily(content, &ids);
+        self.theatre_daily(content, &ids);
         self.expire_offers(content);
         self.dated_events(content, &ids);
         if day % 15 == 7 {
@@ -33,11 +37,19 @@ impl World {
         }
         if day.is_multiple_of(30) {
             self.settle_strategy_month(content, &ids);
+            self.politics_monthly(content, &ids);
+            self.industry_monthly(content, &ids);
+            self.statecraft_monthly(content, &ids);
+            self.theatre_monthly(content, &ids);
         }
         if day % 30 == 12 {
             for id in &ids {
                 if id != &self.player {
                     self.ai_strategy_turn(content, id);
+                    self.politics_ai(content, id);
+                    self.industry_ai(content, id);
+                    self.statecraft_ai(content, id);
+                    self.theatre_ai(content, id);
                 }
             }
             self.regional_crisis(content, &ids);
@@ -767,6 +779,10 @@ impl World {
             (Some(state), Some(rules)) => (state, rules),
             _ => return Err("Grand-strategy state differs from its rules".into()),
         };
+        self.politics_validate(content)?;
+        self.industry_validate(content)?;
+        self.statecraft_validate(content)?;
+        self.theatre_validate(content)?;
         let fail = |what: &str| Err(format!("Invalid grand-strategy state: {what}"));
         let day = self.day.units();
         let percent = |v: i32| (0..=100).contains(&v);

@@ -92,6 +92,10 @@ impl GameApp {
                     .show(ui, content, world, self.shell.minor.as_deref())
             }
             Tab::Military => grand::military::show(ui, content, world),
+            Tab::Factions => self.shell.politics.show(ui, content, world),
+            Tab::Industry => self.shell.industry.show(ui, content, world),
+            Tab::Research => self.shell.research.show(ui, content, world),
+            Tab::Council => self.shell.council.show(ui, content, world),
             _ => None,
         };
         if let Some(outcome) = outcome {

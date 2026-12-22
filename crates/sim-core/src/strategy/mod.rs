@@ -9,10 +9,18 @@
 mod actions;
 mod ai;
 mod definition;
+mod industry;
+mod politics;
 mod runtime;
+mod statecraft;
+mod theatre;
 mod views;
 mod war;
 pub use definition::*;
+pub use industry::*;
+pub use politics::*;
+pub use statecraft::*;
+pub use theatre::*;
 pub use views::*;
 
 use crate::*;
@@ -97,6 +105,10 @@ pub struct StrategyState {
     pub achievements: BTreeMap<String, CampaignDay>,
     /// Quarterly score history of every nation, for the ledger graph.
     pub score_history: Vec<ScoreRecord>,
+    pub politics: PoliticsState,
+    pub industry: IndustryState,
+    pub statecraft: StatecraftState,
+    pub theatre: TheatreState,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ScoreRecord {
@@ -319,6 +331,10 @@ pub enum StrategyAction {
     Intervene {
         target: String,
     },
+    Politics(PoliticsOrder),
+    Industry(IndustryOrder),
+    Statecraft(StatecraftOrder),
+    Theatre(TheatreOrder),
 }
 
 impl Nation {
@@ -328,6 +344,19 @@ impl Nation {
             .filter(|m| m.kind == kind)
             .map(|m| m.amount)
             .sum()
+    }
+    /// Keep exactly one lasting modifier per source and kind; zero removes it.
+    pub(crate) fn set_modifier(&mut self, source: &str, kind: EffectKind, amount: i32) {
+        self.modifiers
+            .retain(|m| m.source != source || m.kind != kind);
+        if amount != 0 {
+            self.modifiers.push(Modifier {
+                kind,
+                amount,
+                until: None,
+                source: source.into(),
+            });
+        }
     }
     pub fn force(&self, branch: Branch) -> i32 {
         match branch {
@@ -451,6 +480,10 @@ impl StrategyState {
             event_history: BTreeMap::new(),
             achievements: BTreeMap::new(),
             score_history: vec![],
+            politics: PoliticsState::opening(content),
+            industry: IndustryState::opening(content),
+            statecraft: StatecraftState::opening(content),
+            theatre: TheatreState::opening(content),
         };
         state
             .relations

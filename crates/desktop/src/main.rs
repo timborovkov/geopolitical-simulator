@@ -80,6 +80,11 @@ enum Tab {
     /// Envoys and regional states.
     Influence,
     Military,
+    /// Interest groups, laws and unrest.
+    Factions,
+    Industry,
+    Research,
+    Council,
     Chronicle,
     Guide,
     Inspector,
