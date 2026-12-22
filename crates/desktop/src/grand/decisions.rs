@@ -24,6 +24,10 @@ pub fn reopen(ctx: &egui::Context) {
     ctx.data_mut(|d| d.remove::<Shelved>(shelf()));
     ctx.request_repaint();
 }
+/// True while a decision card is open; offers wait behind it.
+pub fn deciding(ctx: &egui::Context, content: &Content, world: &World) -> bool {
+    state(world).is_some_and(|s| next_decision(ctx, content, world, s).is_some())
+}
 /// True while a decision or proposal would cover the screen.
 pub fn blocking(ctx: &egui::Context, content: &Content, world: &World) -> bool {
     state(world).is_some_and(|s| {
@@ -47,7 +51,18 @@ fn next_proposal<'a>(
     world: &World,
     state: &'a StrategyState,
 ) -> Option<&'a Proposal> {
-    state.proposals.iter().find(|p| !shelved(ctx, world, p.id))
+    // War and peace come before trade and treaties.
+    state
+        .proposals
+        .iter()
+        .filter(|p| !shelved(ctx, world, p.id))
+        .min_by_key(|p| {
+            (
+                matches!(p.kind, ProposalKind::Pact(_)),
+                p.expires.units(),
+                p.id,
+            )
+        })
 }
 fn modal<R>(ctx: &egui::Context, id: &str, body: impl FnOnce(&mut Ui) -> R) -> R {
     egui::Modal::new(egui::Id::new(id))
@@ -142,6 +157,8 @@ fn later(ui: &mut Ui, world: &World, expires: CampaignDay, id: u64) {
             .color(MUTED),
         );
         ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
+            // Escape sets the open card aside, one card per press.
+            let escape = ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape));
             if ui
                 .add(
                     egui::Button::new(RichText::new("Decide later").font(bold(13.5)).color(MUTED))
@@ -149,6 +166,7 @@ fn later(ui: &mut Ui, world: &World, expires: CampaignDay, id: u64) {
                 )
                 .on_hover_text("Close this for now. Alerts keep it in view.")
                 .clicked()
+                || escape
             {
                 shelve(ui.ctx(), world, id);
             }

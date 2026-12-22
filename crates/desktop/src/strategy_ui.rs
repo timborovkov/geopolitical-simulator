@@ -175,11 +175,12 @@ impl GameApp {
             if grand::decisions::blocking(ctx, &self.content, world) {
                 self.speed = 0;
             }
-            if let Some(choice) = grand::decisions::popup(ctx, &self.content, world)
-                .or_else(|| grand::decisions::proposal_popup(ctx, &self.content, world))
-            {
-                outcome = Some(choice);
-            }
+            let choice = if grand::decisions::deciding(ctx, &self.content, world) {
+                grand::decisions::popup(ctx, &self.content, world)
+            } else {
+                grand::decisions::proposal_popup(ctx, &self.content, world)
+            };
+            outcome = choice.or(outcome);
         }
         if let Some(outcome) = outcome {
             self.carry_out(outcome);

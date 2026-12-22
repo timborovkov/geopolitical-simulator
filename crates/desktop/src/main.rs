@@ -396,6 +396,12 @@ impl GameApp {
                 self.diplomacy_panel = diplomacy::Panel::default();
                 self.cash_management = cash_management::Panel::default();
                 self.event_browser = chronicle::Panel::default();
+                if self.content.strategy.is_some()
+                    && let Some(home) = self.content.country(&self.selected)
+                {
+                    self.map
+                        .focus(home.longitude as f32, home.latitude as f32, 2.4);
+                }
                 self.status = match self.content.rules {
                     2 => "Classic fixed-price campaign loaded. Simulation paused.",
                     3 => "Relative-price campaign loaded. Simulation paused.",
@@ -678,6 +684,7 @@ impl GameApp {
         // Enter can surrender focus before shortcuts run. Include editors that
         // claimed and released input during this frame, as well as prior focus.
         let keyboard_owned = keyboard_owned_at_start
+            || ctx.memory(|memory| memory.top_modal_layer().is_some())
             || ctx.wants_keyboard_input()
             || ctx.output(|output| {
                 output
