@@ -4,7 +4,15 @@ This repository contains research documents and an initial playable Rust game. `
 
 ## Rust development
 
-Install [rustup](https://rustup.rs/) and your platform's native linker as described in the [README](README.md). The repository pins the Rust toolchain, rustfmt and Clippy in `rust-toolchain.toml`. Keep `Cargo.lock` committed, including when only local workspace packages are present.
+Install [rustup](https://rustup.rs/) and your platform's native linker:
+
+| Platform | Also needed |
+|---|---|
+| macOS | Xcode Command Line Tools |
+| Windows | Visual Studio Build Tools with *Desktop development with C++* |
+| Linux | A C compiler and linker. The desktop game also needs an X11 or Wayland session, libxkbcommon (`libxkbcommon-x11-0` on Debian/Ubuntu) and a Vulkan or OpenGL driver |
+
+The repository pins the Rust toolchain, rustfmt and Clippy in `rust-toolchain.toml`. Keep `Cargo.lock` committed, including when only local workspace packages are present.
 
 Run from the repository root:
 
