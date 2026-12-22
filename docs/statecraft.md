@@ -103,6 +103,7 @@ smallest change that would make them sign.
 | Political reform, extradition | Costs the giver support or standing |
 | Council support, a favour | A vote or a debt to call in |
 | Payment, debt relief | Cash at signature, capped by both economies |
+| Tariff cuts, quotas, supply contracts, free trade, investment protection, most-favoured treatment | See [trade and sanctions](trade-and-sanctions.md) |
 
 Two treaties per pair and eight per country. Renewal opens six months before the end.
 Working in a state you promised to leave breaks the treaty.
@@ -168,9 +169,9 @@ Ruthless, nine on Standard, eighteen on Relaxed), nor again soon after a crisis.
 ## Not modelled
 
 - Consulates, protocol, who recognises whom, summit agendas and embassies closed to only one side
-- Treaty text, ratification, courts and compliance checks
+- Treaty text and courts; only [trade deals](trade-and-sanctions.md) need ratification
 - Smaller states as separate negotiators; they vote by region
 - Borders changing hands by treaty
-- Refugees, sanctions evasion and the flow of individual goods
+- Refugees
 - Named agents; stolen designs copy part of the work on something the target knows and
   cheapen forces for two years

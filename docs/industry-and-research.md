@@ -33,7 +33,8 @@ soured), and small states in your sphere sell to you first.
 - **Tariffs** raise customs income and home prices, and annoy the main sellers.
 - **Export quotas and bans** keep goods at home and raise the world price. Customers mind.
 - **Embargoes** stop one good going to one power. They bite hardest at first; other sellers
-  step in over a year or so.
+  step in over 8 to 24 months, depending on the seller's share of the market. See
+  [trade and sanctions](trade-and-sanctions.md) for joint embargoes, sanctions and trade deals.
 - **Reserves** of goods that can be stored fill over six months and open by themselves when
   supplies run short.
 - **Shocks** such as an oil squeeze, a harvest failure or a technology boom are announced
