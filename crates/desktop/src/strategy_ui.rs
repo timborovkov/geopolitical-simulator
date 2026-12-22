@@ -51,9 +51,142 @@ impl GameApp {
         }
     }
     pub(crate) fn strategy_panel(&mut self, ui: &mut egui::Ui) {
-        ui.label("…");
+        let Some(world) = &self.world else {
+            return;
+        };
+        let content = &self.content;
+        let outcome = match self.tab {
+            Tab::Standing => self.shell.nation.show(ui, content, world),
+            Tab::Agendas => self.shell.agendas.show(ui, content, world),
+            Tab::Diplomacy => self
+                .shell
+                .diplomacy
+                .show(ui, content, world, &self.selected),
+            Tab::Influence => {
+                self.shell
+                    .regional
+                    .show(ui, content, world, self.shell.minor.as_deref())
+            }
+            Tab::Military => grand::military::show(ui, content, world),
+            _ => None,
+        };
+        if let Some(outcome) = outcome {
+            self.carry_out(outcome);
+        }
     }
-    pub(crate) fn strategy_windows(&mut self, _ctx: &egui::Context) {}
+    pub(crate) fn carry_out(&mut self, outcome: grand::Outcome) {
+        match outcome {
+            grand::Outcome::Order(action) => self.issue(Action::Strategy { action }),
+            grand::Outcome::Select(id) => self.selected = id,
+            grand::Outcome::SelectMinor(code) => {
+                // An empty code returns to the envoy board.
+                self.shell.minor = (!code.is_empty()).then_some(code);
+                self.tab = Tab::Influence;
+            }
+            grand::Outcome::FocusMap(code) => self.map.focus_code(&code),
+            grand::Outcome::OpenDiplomacy(id) => {
+                self.selected = id;
+                self.tab = Tab::Diplomacy;
+            }
+        }
+    }
+    /// Alerts, outliner and decision popups over the map.
+    pub(crate) fn strategy_windows(&mut self, ctx: &egui::Context) {
+        let Some(world) = &self.world else {
+            return;
+        };
+        if world.strategy.is_none() {
+            return;
+        }
+        let area = self.map_window(ctx);
+        let mut outcome = None;
+        let mut target = None;
+        if let Some(rect) = self.outliner_rect(ctx) {
+            shell::ground(ctx, "outliner", rect, |ui| {
+                ui.painter().rect(
+                    rect,
+                    3.0,
+                    Color32::from_rgba_unmultiplied(14, 21, 32, 215),
+                    Stroke::new(1.0_f32, theme::BRASS_DIM),
+                    egui::StrokeKind::Inside,
+                );
+                ui.scope_builder(
+                    egui::UiBuilder::new().max_rect(rect.shrink2(Vec2::new(8.0, 8.0))),
+                    |ui| {
+                        egui::ScrollArea::vertical()
+                            .id_salt("outliner_scroll")
+                            .auto_shrink([false, false])
+                            .show(ui, |ui| {
+                                outcome = grand::alerts::outliner(ui, &self.content, world);
+                            });
+                    },
+                );
+            });
+        }
+        let alerts = grand::alerts::alerts(&self.content, world);
+        if !alerts.is_empty() && area.width() > 200.0 {
+            let columns = (((area.width() - 280.0) / 44.0) as usize).clamp(3, 14);
+            let shown = alerts.len().min(columns);
+            let rect = egui::Rect::from_min_size(
+                area.left_top() + Vec2::new(12.0, 8.0),
+                Vec2::new(shown as f32 * 44.0, 42.0),
+            );
+            shell::ground(ctx, "alerts", rect, |ui| {
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = 6.0;
+                    for alert in alerts.iter().take(shown) {
+                        if grand::alerts::alert_button(ui, alert).clicked() {
+                            target = Some(alert.target.clone());
+                        }
+                    }
+                });
+            });
+        }
+        // Popups wait for the current day to settle so their orders are accepted.
+        if self.pending.is_none() && self.new_setup.is_none() && !self.shell.browse_saves {
+            if grand::decisions::blocking(ctx, &self.content, world) {
+                self.speed = 0;
+            }
+            if let Some(choice) = grand::decisions::popup(ctx, &self.content, world)
+                .or_else(|| grand::decisions::proposal_popup(ctx, &self.content, world))
+            {
+                outcome = Some(choice);
+            }
+        }
+        if let Some(outcome) = outcome {
+            self.carry_out(outcome);
+        }
+        if let Some(target) = target {
+            self.open_alert(ctx, target);
+        }
+    }
+    fn open_alert(&mut self, ctx: &egui::Context, target: grand::alerts::AlertTarget) {
+        use grand::alerts::AlertTarget;
+        if let Some(world) = &self.world {
+            self.selected = world.player.clone();
+        }
+        match target {
+            AlertTarget::Nation => self.tab = Tab::Standing,
+            AlertTarget::Agendas => self.tab = Tab::Agendas,
+            AlertTarget::Decisions => grand::decisions::reopen(ctx),
+            AlertTarget::Envoys => {
+                self.shell.minor = None;
+                self.tab = Tab::Influence;
+            }
+            AlertTarget::Military => self.tab = Tab::Military,
+            AlertTarget::Treasury => self.tab = Tab::Treasury,
+            AlertTarget::Policies => self.tab = Tab::Policies,
+            AlertTarget::Diplomacy(id) => {
+                self.selected = id;
+                self.tab = Tab::Diplomacy;
+            }
+            AlertTarget::Minor(code) => {
+                self.map.focus_code(&code);
+                self.shell.minor = Some(code);
+                self.tab = Tab::Influence;
+            }
+        }
+    }
     pub(crate) fn refresh_ranking(&mut self) {
         let Some(world) = &self.world else {
             return;

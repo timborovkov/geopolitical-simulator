@@ -8,7 +8,7 @@ use theme::{BAD, BRASS, BRASS_BRIGHT, BRASS_DIM, GOOD, INK, LINE, PARCHMENT, WAR
 pub const SPEEDS: [(u32, u64); 5] = [(1, 600), (1, 260), (1, 110), (3, 90), (10, 60)];
 pub const TOP: f32 = 54.0;
 const PANEL_WIDTH: f32 = 620.0;
-const OUTLINER_WIDTH: f32 = 246.0;
+const OUTLINER_WIDTH: f32 = 276.0;
 
 pub struct Shell {
     pub saves: Option<Vec<menu::SaveEntry>>,
@@ -18,6 +18,10 @@ pub struct Shell {
     /// Speed restored when the clock is resumed.
     pub resume: u32,
     pub outliner: bool,
+    pub nation: grand::power::Nation,
+    pub agendas: grand::agendas::Agendas,
+    pub diplomacy: grand::diplomacy::Diplomacy,
+    pub regional: grand::regional::Regional,
     /// Regional state shown in the Influence panel.
     pub minor: Option<String>,
     /// Strongest first; refreshed twice a month.
@@ -35,6 +39,10 @@ impl Default for Shell {
             difficulty: sim_core::Difficulty::Standard,
             resume: 1,
             outliner: true,
+            nation: Default::default(),
+            agendas: Default::default(),
+            diplomacy: Default::default(),
+            regional: Default::default(),
             minor: None,
             ranking: Vec::new(),
             ranking_key: None,
@@ -162,7 +170,12 @@ fn tab_icon(tab: Tab) -> &'static str {
 
 /// A fixed region over the map in the same layer. Later widgets in a layer win
 /// the pointer, so the ground also shields the map from clicks, drags and wheel.
-fn ground(ctx: &egui::Context, id: &str, rect: Rect, content: impl FnOnce(&mut egui::Ui)) {
+pub(crate) fn ground(
+    ctx: &egui::Context,
+    id: &str,
+    rect: Rect,
+    content: impl FnOnce(&mut egui::Ui),
+) {
     let mut ui = egui::Ui::new(
         ctx.clone(),
         Id::new(id),
@@ -299,7 +312,7 @@ impl GameApp {
             let (rate, parts) = world.influence_rate(&self.content, &player);
             let response = resource(
                 ui,
-                "handshake",
+                grand::INFLUENCE_ICON,
                 (nation.influence / 100).to_string(),
                 Some((
                     format!(

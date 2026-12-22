@@ -313,16 +313,20 @@ impl GameApp {
         self.speed = 0;
         if let Some(w) = &mut self.world {
             self.status = match w.issue_with_receipt(&self.content, action) {
-                Ok(receipt) => match receipt.outcomes.first() {
-                    Some(event) => format!(
-                        "Command #{} accepted · outcome {event} · inspect Chronicle.",
-                        receipt.command
-                    ),
-                    None => format!(
-                        "Command #{} accepted. Inspect the Chronicle and pending commitments.",
-                        receipt.command
-                    ),
-                },
+                Ok(receipt) => {
+                    // The newest linked event says what the order did.
+                    let said = w.events.iter().rev().find(|event| {
+                        event.country == w.player
+                            && event
+                                .id
+                                .as_ref()
+                                .is_some_and(|id| receipt.outcomes.contains(id))
+                    });
+                    said.map_or_else(
+                        || "Order accepted. Follow it in the Chronicle.".into(),
+                        |event| event.text.clone(),
+                    )
+                }
                 Err(e) => format!("Rejected: {e}"),
             };
         }
