@@ -100,8 +100,7 @@ Changes reach `main` through pull requests that pass CI. See [CONTRIBUTING.md](C
 
 ```sh
 cargo fmt --all
-cargo clippy --workspace --all-targets --locked -- -D warnings
-python3 scripts/validate.py --docs-only
+python3 scripts/validate.py --quick
 ```
 
 ## License
