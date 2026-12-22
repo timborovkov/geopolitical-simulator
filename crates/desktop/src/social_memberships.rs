@@ -1,3 +1,5 @@
+use crate::screens::kit::count as kit_count;
+use crate::{screens::kit::*, theme};
 use eframe::egui;
 use sim_core::*;
 use std::collections::BTreeSet;
@@ -13,7 +15,8 @@ impl Panel {
         };
         self.selected
             .retain(|id| definition.catalogue.groups.contains_key(id));
-        egui::CollapsingHeader::new("Social groups & overlap")
+        Drawer::new("Social groups & overlap")
+            .icon("users")
             .id_salt(("social-overlap", &id.0))
             .show(ui, |ui| self.inner(ui, content, world, id));
     }
@@ -29,13 +32,13 @@ impl Panel {
             return;
         }
         let mut changed = false;
-        ui.label("These are live scenario projections from explicit joint profiles. A resident can have several memberships; adding group counts would double-count people.");
+        ui.line("People can belong to several groups at once. Tick some to see how they overlap.");
         egui::Grid::new(("social-membership-counts", &id.0))
             .num_columns(3)
             .show(ui, |ui| {
-                ui.strong("Group · select to inspect overlap");
-                ui.strong("Projected members");
-                ui.strong("Share of unique residents");
+                ui.lead("Group");
+                ui.lead("Members");
+                ui.lead("Share");
                 ui.end_row();
                 let counts = report.owned.as_ref().expect("owner");
                 for group in &report.groups {
@@ -55,14 +58,14 @@ impl Panel {
                         }
                     }
                     let count = counts.members[&group.id];
-                    ui.label(count.0.to_string());
+                    ui.line(count.0.to_string());
                     if counts.population.0 > 0 {
-                        ui.label(format!(
+                        ui.line(format!(
                             "{:.1}%",
                             count.0 as f64 * 100. / counts.population.0 as f64
                         ));
                     } else {
-                        ui.label("No residents");
+                        ui.line("No residents");
                     }
                     ui.end_row();
                 }
@@ -76,13 +79,13 @@ impl Panel {
             report = next;
         }
         let counts = report.owned.as_ref().expect("owner");
-        ui.strong(format!(
-            "Unique modeled residents: {} · {}",
+        ui.lead(format!(
+            "{} people · {}",
             counts.population.0,
             date(report.day)
         ));
         if self.selected.is_empty() {
-            ui.label("Select at least one group to inspect overlap.");
+            ui.line("Select at least one group to inspect overlap.");
         } else {
             for (label, count) in [
                 ("Members of any selected group", counts.any_selected),
@@ -92,58 +95,57 @@ impl Panel {
                     counts.none_selected,
                 ),
             ] {
-                ui.label(format!("{label}: {}", count.0));
+                entry(ui, label, kit_count(count.0), theme::PARCHMENT);
             }
-            egui::CollapsingHeader::new("Overlap within disjoint household cohorts").show(
-                ui,
-                |ui| {
-                    egui::ScrollArea::horizontal().show(ui, |ui| {
-                        egui::Grid::new(("social-cohort-counts", &id.0)).show(ui, |ui| {
-                            for title in [
-                                "Household cohort",
-                                "Unique residents",
-                                "Any selected",
-                                "Every selected",
-                                "None selected",
+            Drawer::new("Overlap by household group").show(ui, |ui| {
+                egui::ScrollArea::horizontal().show(ui, |ui| {
+                    egui::Grid::new(("social-cohort-counts", &id.0)).show(ui, |ui| {
+                        for title in [
+                            "Household cohort",
+                            "Unique residents",
+                            "Any selected",
+                            "Every selected",
+                            "None selected",
+                        ] {
+                            ui.lead(title);
+                        }
+                        ui.end_row();
+                        for cohort in &counts.cohorts {
+                            let name = content
+                                .country(id)
+                                .and_then(|country| country.household(&cohort.cohort))
+                                .map_or(cohort.cohort.0.as_str(), |group| group.name.as_str());
+                            ui.line(name);
+                            for count in [
+                                cohort.population,
+                                cohort.any_selected,
+                                cohort.all_selected,
+                                cohort.none_selected,
                             ] {
-                                ui.strong(title);
+                                ui.line(count.0.to_string());
                             }
                             ui.end_row();
-                            for cohort in &counts.cohorts {
-                                let name = content
-                                    .country(id)
-                                    .and_then(|country| country.household(&cohort.cohort))
-                                    .map_or(cohort.cohort.0.as_str(), |group| group.name.as_str());
-                                ui.label(name);
-                                for count in [
-                                    cohort.population,
-                                    cohort.any_selected,
-                                    cohort.all_selected,
-                                    cohort.none_selected,
-                                ] {
-                                    ui.label(count.0.to_string());
-                                }
-                                ui.end_row();
-                            }
-                        })
-                    });
-                },
-            );
+                        }
+                    })
+                });
+            });
         }
-        ui.small("The employment group matches existing modeled jobs. Membership projections create no residents, cash, votes, powers or programme exemptions.");
+        ui.fine("Memberships are scenario estimates. They show who your people are, but carry no votes or money.");
         provenance(ui, &report);
     }
 }
 fn provenance(ui: &mut egui::Ui, report: &SocialMembershipReport) {
-    egui::CollapsingHeader::new("Joint-profile assumptions & source").show(ui, |ui| {
-        ui.label(&report.description);
-        ui.small(format!("{} / {}", report.source, report.source_version));
-    });
+    Drawer::new("Assumptions & source")
+        .icon("book")
+        .show(ui, |ui| {
+            ui.line(&report.description);
+            ui.fine(format!("{} / {}", report.source, report.source_version));
+        });
 }
 fn public_inner(ui: &mut egui::Ui, report: &SocialMembershipReport) {
-    ui.label("No current membership counts are published for this country. These definitions are scenario assumptions; unknown memberships are not zero people.");
+    ui.line("No current membership counts are published for this country. These definitions are scenario assumptions; unknown memberships are not zero people.");
     for group in &report.groups {
-        ui.label(&group.name).on_hover_text(&group.description);
+        ui.line(&group.name).on_hover_text(&group.description);
     }
     provenance(ui, report);
 }
@@ -151,7 +153,7 @@ pub fn show_public(ui: &mut egui::Ui, content: &Content, world: &World, id: &Cou
     if content.social_memberships.is_none() {
         return;
     }
-    egui::CollapsingHeader::new("Authored social-group definitions")
+    Drawer::new("Social groups")
         .id_salt(("social-public-definitions", &id.0))
         .show(ui, |ui| {
             if let Ok(Some(report)) =
@@ -190,7 +192,7 @@ mod tests {
         let (content, world) = fixture();
         let before = world.clone();
         for scale in [1., 1.4] {
-            let ctx = egui::Context::default();
+            let ctx = crate::screens::kit::test_context();
             ctx.set_zoom_factor(scale);
             let mut panel = Panel::default();
             let mut frame = |events| {
@@ -254,7 +256,7 @@ mod tests {
         let (content, world) = fixture();
         let foreign = CountryId("BOR".into());
         for scale in [1., 1.4] {
-            let ctx = egui::Context::default();
+            let ctx = crate::screens::kit::test_context();
             ctx.set_zoom_factor(scale);
             let mut panel = Panel {
                 selected: BTreeSet::from(["employment".into()]),
@@ -274,12 +276,12 @@ mod tests {
             );
             let labels = text(&output);
             assert!(labels.contains("No current membership counts are published"));
-            assert!(!labels.contains("Unique modeled residents"));
+            assert!(!labels.contains(" people · "));
             assert!(!labels.contains("Members of any selected group"));
         }
         let old = Content::bundled().unwrap();
         let old_world = World::new(&old, CountryId("GBR".into()), 17).unwrap();
-        let ctx = egui::Context::default();
+        let ctx = crate::screens::kit::test_context();
         let mut panel = Panel::default();
         let output = ctx.run(Default::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {

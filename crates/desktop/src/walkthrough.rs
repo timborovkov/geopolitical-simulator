@@ -1,6 +1,7 @@
 //! A guide derived from the controlled government's real records. Navigation
 //! and time requests return to the normal client; this view cannot issue orders.
 use crate::Tab;
+use crate::{screens::kit::*, theme};
 use eframe::egui::{self, Ui};
 use sim_core::*;
 
@@ -31,15 +32,14 @@ fn suggestion(content: &Content, world: &World) -> Option<(PolicyId, i32, String
         (
             "coalition",
             1,
-            "Current governing backing blocks ordinary decisions. Inspect support talks first."
-                .into(),
+            "You lack the backing to pass anything. Win support first.".into(),
         )
     } else if c.report.energy_coverage < 90 && c.energy_capacity < 200 {
         (
             "energy",
             1,
             format!(
-                "Last settlement met {}% of energy needs. Inspect capacity, imports and the current disruption before choosing investment.",
+                "Only {}% of energy needs were met yesterday. New power plants would help.",
                 c.report.energy_coverage
             ),
         )
@@ -48,14 +48,18 @@ fn suggestion(content: &Content, world: &World) -> Option<(PolicyId, i32, String
             "agriculture",
             1,
             format!(
-                "Last settlement met {}% of food needs. Inspect supply and household affordability before choosing investment.",
+                "Only {}% of food needs were met yesterday. Growing more would help, if people can afford it.",
                 c.report.food_coverage
             ),
         )
     } else if balance < 0 && c.tax < 45 {
-        ("income_tax", (c.tax + 3).min(45), "Current recurring national obligations exceed the unchanged-policy funding forecast. Compare a tax change with household income and national funding needs.".into())
+        (
+            "income_tax",
+            (c.tax + 3).min(45),
+            "You spend more than you raise. See what a higher income tax would do.".into(),
+        )
     } else if c.administration < 100 {
-        ("administration", 1, "Collection capacity is below its ceiling. Compare modernization with its cost, delay and effects on households.".into())
+        ("administration", 1, "The state misses part of the tax it is owed. A better civil service would collect more.".into())
     } else {
         return None;
     };
@@ -71,23 +75,22 @@ impl Panel {
         world: &World,
         own: bool,
     ) -> Option<Navigation> {
-        ui.heading("Your first governing session");
+        heading(ui, "Your first session");
         if !own {
-            ui.label(
-                "This walkthrough follows your own government and its private decision records.",
-            );
+            ui.line("This guide follows your own government.");
             return ui
-                .button("Return to my governing session")
+                .button("Return to my government")
                 .clicked()
                 .then_some(Navigation::Open(Tab::Guide));
         }
-        ui.label("Inspect a problem, compare a feasible intervention, follow its delivery, then review observed results. You choose and approve every order on the normal governing screens.");
         let mut navigation = None;
         let country = world.player_country();
         if world.day == content.start_day().expect("validated bookmark") {
-            ui.strong("1 · Get a settled report");
-            ui.label("Opening figures are starting assumptions. Advance one day to see actual receipts, payments and delivered needs.");
-            if ui.button("Advance one day for the first report").clicked() {
+            ui.lead("1 · Get your first report");
+            ui.line(
+                "Everything so far is an estimate. Advance one day to see real money and supplies.",
+            );
+            if ui.button("Advance one day").clicked() {
                 navigation = Some(Navigation::Advance(DaySpan::new(1)));
             }
             return navigation;
@@ -104,20 +107,54 @@ impl Panel {
                     })
             })
             .collect();
-        ui.strong(format!("1 · Read the situation · {}", date(world.day)));
-        ui.label(format!("Energy needs met {}% · food needs met {}% · approval {}%. Last-day receipts {}m; payments and interest {}m.",country.report.energy_coverage,country.report.food_coverage,country.approval,country.report.revenue.0,country.report.spending.0+country.report.interest.0));
-        ui.label(format!("Uncommitted national cash {}m · operating arrears {}m. A recurring forecast is not cash available to spend.",country.available_cash().0,country.arrears.0));
+        ui.lead(format!("1 · Read the situation · {}", date(world.day)));
+        entry(
+            ui,
+            "Energy needs met",
+            format!("{}%", country.report.energy_coverage),
+            theme::grade(country.report.energy_coverage, 80, 90),
+        );
+        entry(
+            ui,
+            "Food needs met",
+            format!("{}%", country.report.food_coverage),
+            theme::grade(country.report.food_coverage, 80, 90),
+        );
+        entry(
+            ui,
+            "Approval",
+            format!("{}%", country.approval),
+            theme::grade(country.approval, 40, 50),
+        );
+        entry(
+            ui,
+            "Free cash",
+            exact(country.available_cash().0),
+            theme::PARCHMENT,
+        );
+        if country.arrears.0 > 0 {
+            entry(ui, "Unpaid bills", exact(country.arrears.0), theme::BAD);
+        }
         if let Ok(outlook) = world.funding_outlook(content, 0, None) {
             let balance = outlook.interest_accrual.as_ref().map_or_else(
                 || format!("{:+}", outlook.daily_balance.0),
                 |i| {
                     format!(
-                        "{:+.4} mean",
+                        "{:+.1}",
                         i.national_daily_numerator as f64 / f64::from(INTEREST_DENOMINATOR)
                     )
                 },
             );
-            ui.label(format!("Unchanged-policy national balance {balance}m/day (forecast, after protected local claims)."));
+            entry(
+                ui,
+                "Daily balance, forecast",
+                format!("{balance}M"),
+                if outlook.daily_balance.0 < 0 {
+                    theme::BAD
+                } else {
+                    theme::GOOD
+                },
+            );
         }
         if let Some(financing) = &country.financing
             && content
@@ -125,48 +162,56 @@ impl Panel {
                 .as_ref()
                 .is_some_and(|rules| rules.maturity_days.is_some())
         {
-            ui.label(format!("Overdue/due principal {}m. The five-year review also requires no overdue principal.",financing.principal_due_through(world.day).0));
+            entry(
+                ui,
+                "Overdue loans",
+                exact(financing.principal_due_through(world.day).0),
+                theme::PARCHMENT,
+            )
+            .on_hover_text("The five-year review asks for none.");
         }
         ui.horizontal_wrapped(|ui| {
             for (label, tab) in [
-                ("Inspect needs & households", Tab::Society),
-                ("Inspect funding & debt", Tab::Treasury),
-                ("Inspect governing authority", Tab::Politics),
+                ("Society", Tab::Society),
+                ("Treasury", Tab::Treasury),
+                ("Government", Tab::Politics),
             ] {
                 if ui.button(label).clicked() {
                     navigation = Some(Navigation::Open(tab));
                 }
             }
         });
-        ui.separator();
+        ui.add_space(4.0);
         if records.last().is_none_or(|record| {
             matches!(
                 record.stage(),
                 CommitmentStage::Withdrawn | CommitmentStage::Refused
             )
         }) {
-            ui.strong("2 · Compare a decision before approving it");
+            ui.lead("2 · Pick a policy");
             if let Some((policy, value, reason)) = suggestion(content, world) {
-                ui.label(reason);
+                ui.line(reason);
                 match world.preview(content, &world.player, &policy, value) {
                     Ok(preview) => {
-                        ui.label(format!("One option to compare: {} · {}m implementation cost · {} days to scheduled operation. A proposal would pay {}m upfront; remaining funding and authority still matter.",content.policy(&policy).unwrap().name,preview.cost.0,preview.delay.units(),preview.upfront_payment.0));
+                        ui.line(format!(
+                            "{} would cost {}m and take {} days.",
+                            policy_name(content, &policy),
+                            preview.cost.0,
+                            preview.delay.units()
+                        ));
                     }
                     Err(reason) => {
-                        ui.label(format!("This option is currently blocked: {reason}. Inspect the standard decision screen to see its requirements."));
+                        ui.line(format!("You cannot do this yet: {reason}."));
                         if content.cash_management.is_some() {
-                            ui.label("Treasury can retain actual receipts for a later decision, at an approval cost and with deferred-payment consequences. Retention grants no cash or authority.");
-                            if ui
-                                .button("Inspect funding and temporary retention")
-                                .clicked()
-                            {
+                            ui.line("If money is the problem, the treasury can save up for it, at some cost to approval.");
+                            if ui.button("Open the treasury").clicked() {
                                 navigation = Some(Navigation::Open(Tab::Treasury));
                             }
                         }
                     }
                 }
                 if ui
-                    .button(format!("Compare {}", content.policy(&policy).unwrap().name))
+                    .button(format!("Look at {}", policy_name(content, &policy)))
                     .clicked()
                 {
                     navigation = Some(Navigation::Draft {
@@ -175,28 +220,32 @@ impl Panel {
                     });
                 }
             } else {
-                ui.label("No single starting option is suggested. Use your reports and policy comparisons to choose a decision.");
+                ui.line("Nothing is pressing. Pick any policy you like.");
             }
-            if ui.button("Browse policy comparisons").clicked() {
+            if ui.button("Browse policies").clicked() {
                 navigation = Some(Navigation::Open(Tab::Policies));
             }
-            ui.small("These starting prompts are a learning aid, not an optimal strategy. Other choices may fit your priorities better.");
+            ui.fine("Only a suggestion. Your priorities may differ.");
         } else {
-            ui.strong("2 · An accepted decision is recorded");
-            if ui.button("Compare another policy decision").clicked() {
+            ui.lead("2 · You have made a decision");
+            if ui.button("Pick another policy").clicked() {
                 navigation = Some(Navigation::Open(Tab::Policies));
             }
         }
         if content.legislation.is_some() {
-            ui.label("Some policy targets require an enacted law. Passing a law grants permission; programmes still need their own funding and implementation.");
-            if ui.button("Inspect statutory permissions").clicked() {
+            ui.line("Some policies need a law first.");
+            if ui.button("See laws").clicked() {
                 navigation = Some(Navigation::Open(Tab::Politics));
             }
         }
-        ui.separator();
-        ui.strong("3 · Follow an accepted programme");
+        ui.add_space(4.0);
+        ui.lead("3 · Follow the work");
         if records.is_empty() {
-            ui.label(if country.commitments.is_none() {"This preserved campaign has no detailed programme-history system. Use Policies and Chronicle to follow its decisions."}else{"No programme is accepted yet. Comparing a draft spends nothing; approve a feasible proposal on its normal screen when you are ready."});
+            ui.line(if country.commitments.is_none() {
+                "This older campaign keeps no programme records. Follow it in the chronicle."
+            } else {
+                "No programme is accepted yet. Looking costs nothing."
+            });
             return navigation;
         }
         let latest = records.last().map(|record| record.id);
@@ -236,8 +285,8 @@ impl Panel {
             .map_or(record.project.policy.as_str(), |policy| {
                 policy.name.as_str()
             });
-        ui.label(format!(
-            "{} · {:?} · paid implementation {}m",
+        ui.line(format!(
+            "{} · {:?} · {}m paid",
             name,
             record.stage(),
             record.paid.0
@@ -251,7 +300,7 @@ impl Panel {
                 record.stage(),
                 CommitmentStage::Withdrawn | CommitmentStage::Refused
             ) {
-                ui.label("This programme did not reach operation. Inspect the decision history and compare another intervention; approval or a matching current setting is not delivery evidence.");
+                ui.line("This programme never started. Try another.");
             } else if let Some(project) = country.project(&record.id) {
                 let next = if project.stage == PolicyStage::AwaitingConsent {
                     project.consent_day
@@ -259,75 +308,58 @@ impl Panel {
                     project.due_day
                 };
                 let note = if project.stage == PolicyStage::AwaitingConsent {
-                    "Review may refuse the proposal; the setting changes only when it actually operates."
+                    "It can still be refused, and nothing changes until the work is done."
                 } else {
-                    "Consent is complete. Funded work continues; the setting changes only when it actually operates."
+                    "Approved. Nothing changes until the work is done."
                 };
-                ui.label(format!(
-                    "{} · consent {} · scheduled operation {} · reserved capital {}m. {note}",
+                ui.line(format!(
+                    "{}. Decision {}, ready {}, {}m in reserve. {note}",
                     project.stage.label(),
                     date(project.consent_day),
                     date(project.due_day),
                     project.reserved.0
                 ));
-                if next > world.day
-                    && ui
-                        .button(format!("Advance toward {}", date(next)))
-                        .clicked()
-                {
+                if next > world.day && ui.button(format!("Advance to {}", date(next))).clicked() {
                     navigation = Some(Navigation::Advance(DaySpan::new(
                         ((next).units() - world.day.units()).min(365),
                     )));
                 }
-                ui.small("Advance up to one year at a time, stopping earlier for important events. Review the event and continue when ready.");
             }
         } else if let Some(operation) = operation {
-            ui.label(format!(
-                "Operating since {}. Recorded direct changes:",
+            ui.line(format!(
+                "Running since {}. It changed:",
                 date(operation.day)
             ));
             for effect in &record.direct_effects {
-                ui.label(format!(
-                    "{}: {} to {}",
+                entry(
+                    ui,
                     super::commitments::effect_label(&effect.field),
-                    effect.before,
-                    effect.after
-                ));
+                    format!("{} to {}", effect.before, effect.after),
+                    theme::GOOD,
+                );
             }
             if let Some(evaluation) = &record.evaluation {
-                ui.separator();
-                ui.strong(format!(
-                    "4 · Review observed results · {}",
-                    date(evaluation.day)
-                ));
+                ui.add_space(4.0);
+                ui.lead(format!("4 · Judge the results · {}", date(evaluation.day)));
                 if let Some(before) = &evaluation.before {
-                    ui.small(format!(
-                        "Before delivery: settled {}. Review: settled {}.",
-                        date(sim_core::CampaignDay::new(
-                            operation.day.units().saturating_sub(1)
-                        )),
-                        date(evaluation.day)
-                    ));
                     egui::ScrollArea::horizontal()
                         .id_salt("guided-review-table-scroll")
                         .show(ui, |ui| {
                             egui::Grid::new("guided-observed-review")
                                 .striped(true)
                                 .show(ui, |ui| {
-                                    for title in
-                                        ["Observed measure", "Before delivery", "Review day"]
-                                    {
-                                        ui.strong(title);
+                                    for title in ["Measure", "Before", "After"] {
+                                        ui.lead(title);
                                     }
                                     ui.end_row();
                                     for (label, first, last) in [
                                         (
-                                            "Receipts (m/day)",
+                                            "Revenue (M a day)",
                                             before.revenue.0,
                                             evaluation.after.revenue.0,
                                         ),
                                         (
-                                            "Payments + interest (m/day)",
+                                            "Spending (M a day)",
                                             before.spending.0 + before.interest.0,
                                             evaluation.after.spending.0
                                                 + evaluation.after.interest.0,
@@ -343,7 +375,7 @@ impl Panel {
                                             i64::from(evaluation.after.food_coverage),
                                         ),
                                         (
-                                            "External disruption (capacity points)",
+                                            "Supply shock",
                                             i64::from(before.shock),
                                             i64::from(evaluation.after.shock),
                                         ),
@@ -353,23 +385,27 @@ impl Panel {
                                             i64::from(evaluation.approval_after),
                                         ),
                                     ] {
-                                        ui.label(label);
-                                        ui.label(first.to_string());
-                                        ui.label(last.to_string());
+                                        ui.line(label);
+                                        ui.line(first.to_string());
+                                        ui.line(last.to_string());
                                         ui.end_row();
                                     }
                                 });
                         });
                 } else {
-                    ui.label("No settled pre-delivery baseline was available for this programme.");
+                    ui.line("No figures from before this programme.");
                 }
-                ui.label(format!("{} other programme deliveries occurred during the review window. Prices, other policies and disruptions can also change outcomes; these observed differences do not isolate this programme's causal effect.",evaluation.other_deliveries));
-                ui.strong("You have a complete decision record to review. Use the results to choose your next problem; the five-year mandate is a separate objective.");
+                ui.fine(format!("{} other programmes finished in the same period. Prices, shocks and other policies also moved these figures, so do not credit them all to this one.",evaluation.other_deliveries));
+                callout(
+                    ui,
+                    theme::GOOD,
+                    "That is the whole cycle. Now pick your next problem.",
+                );
             } else if let Some(day) = record.review_due {
-                ui.label(format!("The observed review is due {}. Operation confirms a setting change; it does not yet establish the programme's wider results.",date(day)));
+                ui.line(format!("Results are reviewed on {}.", date(day)));
                 if day > world.day
                     && ui
-                        .button(format!("Advance toward observed review {}", date(day)))
+                        .button(format!("Advance to the review on {}", date(day)))
                         .clicked()
                 {
                     navigation = Some(Navigation::Advance(DaySpan::new(
@@ -378,7 +414,7 @@ impl Panel {
                 }
             }
         }
-        if ui.button("Inspect full programme history").clicked() {
+        if ui.button("See all programmes").clicked() {
             navigation = Some(Navigation::Open(Tab::Policies));
         }
         navigation
@@ -399,12 +435,9 @@ mod tests {
             let before = world.clone();
             for scale in [1., 1.4] {
                 let own = render(&mut Panel::default(), &world, &content, true, scale);
-                assert_eq!(
-                    own.contains("Inspect statutory permissions"),
-                    content.legislation.is_some()
-                );
+                assert_eq!(own.contains("See laws"), content.legislation.is_some());
                 let foreign = render(&mut Panel::default(), &world, &content, false, scale);
-                assert!(!foreign.contains("Inspect statutory permissions"));
+                assert!(!foreign.contains("See laws"));
                 assert_eq!(world, before);
             }
         }
@@ -419,7 +452,7 @@ mod tests {
         own: bool,
         scale: f32,
     ) -> String {
-        let ctx = egui::Context::default();
+        let ctx = crate::screens::kit::test_context();
         ctx.set_zoom_factor(scale);
         let hash = world.hash();
         let mut labels = String::new();
@@ -468,10 +501,7 @@ mod tests {
         let mut world = World::new(&content, CountryId("AUR".into()), 17).unwrap();
         let mut panel = Panel::default();
         for scale in [1.0, 1.4] {
-            assert!(
-                render(&mut panel, &world, &content, true, scale)
-                    .contains("Advance one day for the first report")
-            );
+            assert!(render(&mut panel, &world, &content, true, scale).contains("Advance one day"));
         }
         world.advance(&content, sim_core::DaySpan::new(1)).unwrap();
         for scale in [1.0, 1.4] {
@@ -492,9 +522,9 @@ mod tests {
         let project = world.player_country().projects[0].clone();
         for scale in [1.0, 1.4] {
             let text = render(&mut panel, &world, &content, true, scale);
-            assert!(text.contains(&format!("Advance toward {}", date(project.consent_day))));
-            assert!(text.contains("setting changes only when it actually operates"));
-            assert!(!text.contains("Operating since"));
+            assert!(text.contains(&format!("Advance to {}", date(project.consent_day))));
+            assert!(text.contains("nothing changes until the work is done"));
+            assert!(!text.contains("Running since"));
         }
         world
             .advance(
@@ -504,8 +534,8 @@ mod tests {
             .unwrap();
         for scale in [1.0, 1.4] {
             let text = render(&mut panel, &world, &content, true, scale);
-            assert!(text.contains("Consent is complete"));
-            assert!(!text.contains("Review may refuse"));
+            assert!(text.contains("Approved. "));
+            assert!(!text.contains("It can still be refused"));
         }
         world
             .advance(
@@ -519,8 +549,8 @@ mod tests {
         for scale in [1.0, 1.4] {
             let text = render(&mut panel, &world, &content, true, scale);
             assert!(text.contains("80 to 95"));
-            assert!(text.contains(&format!("Advance toward observed review {}", date(review))));
-            assert!(!text.contains("complete decision record"));
+            assert!(text.contains(&format!("Advance to the review on {}", date(review))));
+            assert!(!text.contains("That is the whole cycle"));
         }
         world
             .advance(
@@ -531,11 +561,11 @@ mod tests {
         for scale in [1.0, 1.4] {
             let text = render(&mut panel, &world, &content, true, scale);
             for expected in [
-                "Before delivery",
-                "Review day",
-                "External disruption",
-                "do not isolate",
-                "complete decision record",
+                "Before",
+                "After",
+                "Supply shock",
+                "do not credit them all",
+                "That is the whole cycle",
             ] {
                 assert!(text.contains(expected), "{expected} at scale {scale}");
             }
@@ -562,8 +592,8 @@ mod tests {
             .unwrap();
         let mut panel = Panel::default();
         let text = render(&mut panel, &world, &content, true, 1.0);
-        assert!(text.contains("did not reach operation"));
-        assert!(!text.contains("Operating since"));
+        assert!(text.contains("never started"));
+        assert!(!text.contains("Running since"));
         world
             .issue(
                 &content,
@@ -576,15 +606,10 @@ mod tests {
         let replacement = world.player_country().projects.last().unwrap().id;
         let replacement_text = render(&mut panel, &world, &content, true, 1.0);
         assert_eq!(panel.selected, Some(replacement));
-        assert!(!replacement_text.contains("did not reach operation"));
+        assert!(!replacement_text.contains("never started"));
         let foreign = render(&mut panel, &world, &content, false, 1.0);
-        assert!(foreign.contains("Return to my governing session"));
-        for private in [
-            "Uncommitted national cash",
-            "paid implementation",
-            "5000m",
-            "programme #",
-        ] {
+        assert!(foreign.contains("Return to my government"));
+        for private in ["Free cash", "m paid", "5000m", "programme #"] {
             assert!(!foreign.contains(private));
         }
         assert_eq!(persistence::replay(&world, &content).unwrap(), world);

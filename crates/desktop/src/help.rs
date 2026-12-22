@@ -1,5 +1,6 @@
 //! Searchable rules/content reference. This view has no access to private World state.
 use crate::Tab;
+use crate::{screens::kit::*, theme};
 use eframe::egui;
 use sim_core::{Content, CountryId, OfficeHolder, PolicyId};
 
@@ -232,15 +233,14 @@ fn matches(entry: &Entry, query: &str) -> bool {
 }
 impl Help {
     pub fn show(&mut self, ui: &mut egui::Ui, content: &Content) -> Option<Destination> {
-        ui.heading("Game reference");
-        ui.label("Search rules, policies, parties and the loaded bookmark's active person/office/currency references. Reference records stay distinct from live campaign state. Opening a screen changes inspection context; it does not issue an order.");
+        ui.line("Look up rules, policies, parties, people, offices and currencies.");
         ui.horizontal_wrapped(|ui| {
             let edit = ui.add(
                 egui::TextEdit::singleline(&mut self.query)
                     .return_key(None)
                     .id_salt("game_reference_query")
                     .hint_text("Search rules, names, parties or stable references")
-                    .desired_width(540.0),
+                    .desired_width((ui.available_width() - 120.0).clamp(160.0, 540.0)),
             );
             if ui.button("Clear search").clicked() {
                 self.query.clear();
@@ -251,7 +251,7 @@ impl Help {
             .into_iter()
             .filter(|entry| matches(entry, &self.query))
             .collect();
-        ui.label(format!(
+        ui.line(format!(
             "{} matching {}",
             results.len(),
             if results.len() == 1 {
@@ -261,16 +261,22 @@ impl Help {
             }
         ));
         if results.is_empty() {
-            ui.label("No matching entries. Try a shorter term, an unaccented name or a country/record reference.");
+            ui.line("Nothing found. Try a shorter word or a name without accents.");
         }
         let mut destination = None;
         for entry in results {
-            egui::Frame::group(ui.style()).show(ui, |ui| {
-                ui.strong(entry.title);
-                ui.label(entry.body);
-                if ui.button("Open relevant screen").clicked() {
-                    destination = Some(entry.destination);
-                }
+            ui.push_id(&entry.title, |ui| {
+                theme::card(ui, |ui| {
+                    ui.lead(&entry.title);
+                    ui.label(
+                        egui::RichText::new(tidy(&entry.body))
+                            .font(theme::body(13.5))
+                            .color(TEXT),
+                    );
+                    if ui.button("Open relevant screen").clicked() {
+                        destination = Some(entry.destination);
+                    }
+                });
             });
         }
         destination

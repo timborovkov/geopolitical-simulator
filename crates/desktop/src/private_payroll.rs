@@ -1,35 +1,36 @@
-use eframe::egui::{self, Color32};
+use crate::{screens::kit::*, theme};
+use eframe::egui;
 use sim_core::*;
 
 pub fn show(ui: &mut egui::Ui, content: &Content, world: &World, country: &CountryId) {
     let Some(definition) = &content.private_payroll else {
         return;
     };
-    egui::CollapsingHeader::new("Private employment & payroll").default_open(true).show(ui, |ui| {
+    Drawer::new("Private employment & payroll").show(ui, |ui| {
         let state = match world.private_payroll_report(content, Viewer::Government(world.player.clone()), country) {
             Ok(Some(s)) => s,
-            Ok(None) => {ui.label("Current employment contracts and wage claims are private to this government."); return;},
-            Err(error) => {ui.colored_label(Color32::LIGHT_YELLOW,error); return;},
+            Ok(None) => {ui.line("Current employment contracts and wage claims are private to this government."); return;},
+            Err(error) => {callout(ui, theme::WARN,error); return;},
         };
-        let unpaid = match state.unpaid() {Ok(m)=>m,Err(error)=>{ui.label(error);return;}};
-        ui.strong(format!("Unpaid private wage claims {}m",unpaid.0));
-        ui.label("Wage claims are household receivables and business liabilities. They cannot fund purchases until paid. Private contracts and funded public positions partition working-age residents.");
+        let unpaid = match state.unpaid() {Ok(m)=>m,Err(error)=>{ui.line(error);return;}};
+        ui.lead(format!("Unpaid private wage claims {}m",unpaid.0));
+        ui.line("Wage claims are household receivables and business liabilities. They cannot fund purchases until paid. Private contracts and funded public positions partition working-age residents.");
         for contract in &state.contracts {
             let name=content.country(country).and_then(|c| c.households.iter().find(|h|h.id==contract.group)).map_or(contract.group.0.as_str(),|h|h.name.as_str());
-            ui.label(format!("{name}: {} private positions · accrued {}m · paid {}m · unpaid {}m",contract.jobs.0,contract.assessed.0,contract.paid.0,contract.unpaid.0));
+            ui.line(format!("{name}: {} private positions · accrued {}m · paid {}m · unpaid {}m",contract.jobs.0,contract.assessed.0,contract.paid.0,contract.unpaid.0));
         }
         if let Some(day)=&state.last {
-            ui.separator();
-            ui.strong(format!("{} payroll",date(day.day)));
+            ui.add_space(4.0);
+            ui.lead(format!("{} payroll",date(day.day)));
             for r in &day.groups {
-                ui.label(format!("{}: opening claims {}m + today's wages {}m − payment {}m = closing claims {}m",r.group.0,r.opening_unpaid.0,r.due.0,r.paid.0,r.closing_unpaid.0));
-                ui.small(format!("Paid toward older claims {}m; current wages paid {}m.",r.arrears_paid.0,r.current_paid.0));
+                ui.line(format!("{}: opening claims {}m + today's wages {}m − payment {}m = closing claims {}m",r.group.0,r.opening_unpaid.0,r.due.0,r.paid.0,r.closing_unpaid.0));
+                ui.fine(format!("Paid toward older claims {}m; current wages paid {}m.",r.arrears_paid.0,r.current_paid.0));
             }
-            ui.label(format!("Other private factor income paid {}m. This is separate from wages and owner distributions.",day.nonwage_paid.0));
-        } else {ui.label("First payroll is assessed after the first completed day.");}
-        ui.small("Available cash is apportioned across eligible claims; older wages are paid first within each cohort. Unpaid wages reduce business earnings. Paying old claims creates no second production funding or inventory cost. Dividends and equipment investment protect unpaid wage claims alongside public contract advances.");
-        ui.small("Private positions are authored contracts bounded by opening positions and current working-age residents. Public positions remain a service-funding estimate. Recruitment, dismissals, individual contracts, wage bargaining and formal insolvency remain unfinished.");
-        ui.small(format!("Assumptions: {} · {}",definition.source,definition.source_version));
+            ui.line(format!("Other private factor income paid {}m. This is separate from wages and owner distributions.",day.nonwage_paid.0));
+        } else {ui.line("First payroll is assessed after the first completed day.");}
+        ui.fine("Available cash is apportioned across eligible claims; older wages are paid first within each cohort. Unpaid wages reduce business earnings. Paying old claims creates no second production funding or inventory cost. Dividends and equipment investment protect unpaid wage claims alongside public contract advances.");
+        ui.fine("Private positions are authored contracts bounded by opening positions and current working-age residents. Public positions remain a service-funding estimate. Recruitment, dismissals, individual contracts, wage bargaining and formal insolvency remain unfinished.");
+        ui.fine(format!("Assumptions: {} · {}",definition.source,definition.source_version));
     });
 }
 
@@ -43,7 +44,7 @@ mod tests {
         w.advance(&c, DaySpan::new(1)).unwrap();
         let before = persistence::encode(&w, &c).unwrap();
         for scale in [1., 1.4] {
-            let ctx = egui::Context::default();
+            let ctx = crate::screens::kit::test_context();
             ctx.set_zoom_factor(scale);
             for id in [&w.player, &CountryId("USA".into())] {
                 let mut text = String::new();

@@ -1,4 +1,5 @@
 //! Read-only aggregation of realized transfers, never spending authorization.
+use crate::{screens::kit::*, theme};
 use eframe::egui;
 use sim_core::{Account, Content, CountryId, World, date};
 
@@ -87,27 +88,27 @@ impl CashFlows {
         if country != &world.player {
             return;
         }
-        egui::CollapsingHeader::new("Trace realized cash transfers").show(ui, |ui| {
+        Drawer::new("Trace realized cash transfers").show(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
                 ui.selectable_value(&mut self.days, 1, "Current day");
                 ui.selectable_value(&mut self.days, 30, "Last 30 days");
                 if ui.button("All routes").clicked() { self.route = None; }
             });
             let first = world.day.units().saturating_sub(self.days - 1).max((content.start_day().expect("validated bookmark")).units());
-            ui.label(format!("{} through {} inclusive · millions of constant-2000 USD-equivalent game credits", date(sim_core::CampaignDay::new(first)), date(world.day)));
-            ui.label("Rows pay columns. Select an amount to inspect its recorded transactions. Reservations and unpaid obligations are separate from these cash transfers; transfer totals are not GDP or net public expenditure.");
-            let summary = match summarize(world, country, first) { Ok(summary) => summary, Err(error) => { ui.colored_label(egui::Color32::LIGHT_YELLOW, error); return; } };
+            ui.line(format!("{} through {} inclusive · millions of constant-2000 USD-equivalent game credits", date(sim_core::CampaignDay::new(first)), date(world.day)));
+            ui.line("Rows pay columns. Select an amount to inspect its recorded transactions. Reservations and unpaid obligations are separate from these cash transfers; transfer totals are not GDP or net public expenditure.");
+            let summary = match summarize(world, country, first) { Ok(summary) => summary, Err(error) => { callout(ui, theme::WARN, error); return; } };
             let max = summary.transfers.iter().flatten().copied().max().unwrap_or(0).max(1) as f32;
             egui::ScrollArea::horizontal().id_salt("cash_flow_matrix_scroll").show(ui, |ui| {
                 egui::Grid::new("cash_flow_matrix").striped(true).min_col_width(95.0).show(ui, |ui| {
-                    ui.strong("Payer to recipient");
-                    for name in NAMES { ui.strong(name); }
+                    ui.lead("Payer to recipient");
+                    for name in NAMES { ui.lead(name); }
                     ui.end_row();
                     for (from, name) in NAMES.iter().enumerate() {
-                        ui.strong(*name);
+                        ui.lead(*name);
                         for (to, recipient) in NAMES.iter().enumerate() {
                             let amount = summary.transfers[from][to];
-                            if amount == 0 { ui.label("—"); }
+                            if amount == 0 { ui.line("—"); }
                             else {
                                 let intensity = (amount as f32 / max).sqrt();
                                 let fill = egui::Color32::from_rgb(24, (55.0 + 65.0 * intensity) as u8, (48.0 + 50.0 * intensity) as u8);
@@ -119,18 +120,18 @@ impl CashFlows {
                     }
                 });
             });
-            ui.strong("Cash reconciliation · opening + net receipts = closing");
+            ui.lead("Cash reconciliation · opening + net receipts = closing");
             for (i, name) in NAMES.iter().enumerate() {
-                ui.monospace(format!("{name}: {}m {:+}m = {}m", summary.opening[i], summary.closing[i] - summary.opening[i], summary.closing[i]));
+                ui.lead(format!("{name}: {}m {:+}m = {}m", summary.opening[i], summary.closing[i] - summary.opening[i], summary.closing[i]));
             }
-            ui.small("Opening cash is reconstructed immediately before this period's recorded transfers. Sector totals include only this country's finite external counterpart; the model does not claim a full global financial network.");
+            ui.fine("Opening cash is reconstructed immediately before this period's recorded transfers. Sector totals include only this country's finite external counterpart; the model does not claim a full global financial network.");
             let entries: Vec<_> = world.ledger.iter().rev().filter(|entry| &entry.country == country && entry.day >= sim_core::CampaignDay::new(first) && entry.day <= world.day
                 && self.route.is_none_or(|(from, to)| index(entry.from) == from && index(entry.to) == to)).collect();
             let route = self.route.map_or_else(|| "All routes".into(), |(from, to)| format!("{} to {}", NAMES[from], NAMES[to]));
-            ui.strong(format!("{route} · {} transactions · latest 80 shown", entries.len()));
-            if entries.is_empty() { ui.label("No recorded transfers on this route in the selected period."); }
+            ui.lead(format!("{route} · {} transactions · latest 80 shown", entries.len()));
+            if entries.is_empty() { ui.line("No recorded transfers on this route in the selected period."); }
             for entry in entries.into_iter().take(80) {
-                ui.label(format!("{} · {} to {} · {}m · {}", date(entry.day), NAMES[index(entry.from)], NAMES[index(entry.to)], entry.amount.0, entry.reason));
+                ui.line(format!("{} · {} to {} · {}m · {}", date(entry.day), NAMES[index(entry.from)], NAMES[index(entry.to)], entry.amount.0, entry.reason));
             }
         });
     }

@@ -1,3 +1,4 @@
+use crate::{screens::kit::*, theme};
 use eframe::egui::{self, Ui};
 use sim_core::*;
 use std::collections::BTreeMap;
@@ -10,59 +11,109 @@ pub fn goal_label(content: &Content, goal: &PolicyDeliveryGoal) -> String {
 }
 
 fn effect_label(effect: &PoliticalEffect) -> String {
-    format!(
-        "approval {:+} · legislature {:+} · elite {:+} · council {:+}",
-        effect.approval, effect.legislative, effect.elite, effect.council
-    )
+    let parts: Vec<_> = [
+        ("approval", effect.approval),
+        ("legislature", effect.legislative),
+        ("elite", effect.elite),
+        ("council", effect.council),
+    ]
+    .into_iter()
+    .filter(|(_, value)| *value != 0)
+    .map(|(name, value)| format!("{name} {value:+}"))
+    .collect();
+    if parts.is_empty() {
+        "no change".into()
+    } else {
+        parts.join(", ")
+    }
 }
 impl Panel {
     pub fn show(&mut self, ui: &mut Ui, content: &Content, world: &World) -> Option<Action> {
         let rules = content.undertakings.as_ref()?;
         let state = world.player_country().undertakings.as_ref()?;
         let mut action = None;
-        ui.heading("Delivery undertakings");
-        ui.label(format!("Credibility {} / 100 · {} open of {}. Fulfilled undertakings add 5; breaches subtract 10; withdrawing an accepted undertaking subtracts 8; unfulfilled accepted undertakings closed by succession subtract 3. This score gates new undertakings; it does not increase production or capacity.",state.credibility,state.records.iter().filter(|r|matches!(r.status,UndertakingStatus::Pending|UndertakingStatus::Active)).count(),rules.maximum_open));
-        ui.label("A declaration pays administration and promises a delivery target. Order and fund its policy separately. Acceptance may grant political backing; missing or withdrawing an accepted target incurs the published costs. Deadlines stay fixed when a policy is amended or withdrawn.");
-        if let Some(latest) = state.records.last() {
-            ui.label(format!(
-                "Latest undertaking #{}: {} · review {} · fixed deadline {}",
-                latest.id.0,
-                latest.status.label(),
-                date(latest.review_day),
-                date(latest.deadline_day)
-            ));
-        }
+        gauge(
+            ui,
+            "Credibility",
+            state.credibility,
+            None,
+            theme::grade(state.credibility, 35, 50),
+        )
+        .on_hover_text(
+            "Keep a promise: +5. Break one: -10. Withdraw one: -8. Change of government: -3.",
+        );
+        ui.line(format!("Promise a result by a date to win support now. Miss it and you pay. You still have to order and fund the work yourself. {} of {} promises open.",state.records.iter().filter(|r|matches!(r.status,UndertakingStatus::Pending|UndertakingStatus::Active)).count(),rules.maximum_open));
         for template in &rules.templates {
-            egui::CollapsingHeader::new(&template.name).id_salt(("undertaking",&template.id)).show(ui,|ui| {
-                ui.label(format!("Review {} days · deliver within {} days after review · minimum credibility {} · elite {}, council {}. Declaration interval {} days for this kind.",template.review_days.units(),template.deadline_days.units(),template.minimum_credibility,template.elite_threshold,template.council_threshold,rules.cooldown_days.units()));
-                ui.label(format!("On acceptance: {}. On breach or accepted withdrawal: {}.",effect_label(&template.acceptance),effect_label(&template.breach)));
+            Drawer::new(&template.name).id_salt(("undertaking",&template.id)).show(ui,|ui| {
+                let c=world.player_country();
+                requirement(ui,"Credibility",state.credibility,template.minimum_credibility);
+                requirement(ui,"Backing of the elite",c.elite_support,template.elite_threshold);
+                requirement(ui,"Backing of the council",c.council_support,template.council_threshold);
+                entry(ui,"When accepted",effect_label(&template.acceptance),theme::GOOD);
+                entry(ui,"If you break it",effect_label(&template.breach),theme::BAD);
+                ui.fine(format!("Accepted after {} days, then {} days to deliver. Wait {} days between promises of this kind.",template.review_days.units(),template.deadline_days.units(),rules.cooldown_days.units()));
                 let project=self.projects.entry(template.id.clone()).or_default();
                 if template.kind==UndertakingKind::ProjectDeadline {
-                    egui::ComboBox::from_id_salt(("deadline-project",&template.id)).selected_text(project.map_or("Choose an existing policy project".into(),|id|format!("Policy commitment #{}",id.0))).show_ui(ui,|ui| {
-                        ui.selectable_value(project,None,"Choose an existing policy project");
-                        for p in &world.player_country().projects {if p.policy!="coalition" {ui.selectable_value(project,Some(p.id),format!("#{} · {} · operating due {}",p.id,content.policy(&p.policy).expect("policy").name,date(p.due_day)));}}
+                    egui::ComboBox::from_id_salt(("deadline-project",&template.id)).selected_text(project.map_or("Choose a programme".into(),|id|format!("Programme #{}",id.0))).show_ui(ui,|ui| {
+                        ui.selectable_value(project,None,"Choose a programme");
+                        for p in &world.player_country().projects {if p.policy!="coalition" {ui.selectable_value(project,Some(p.id),format!("#{} · {} · ready {}",p.id,content.policy(&p.policy).expect("policy").name,date(p.due_day)));}}
                     });
                 }
                 match world.preview_undertaking(content,&world.player,&template.id,*project) {
                     Ok(p)=>{
-                        ui.label(format!("Promise {} by {} · pay {}m administration now · review {}. No implementation funds are reserved by this declaration.",goal_label(content,&p.goal),date(p.deadline_day),p.fee.0,date(p.review_day)));
-                        if let Some(due)=p.expected_delivery {ui.label(format!("Current conditional policy-delivery date: {}.",date(due)));if due>p.deadline_day {ui.colored_label(egui::Color32::LIGHT_YELLOW,"The current delivery date is after the promised deadline; this undertaking can fail.");}}
-                        if let Some(reason)=&p.bottleneck {ui.small(reason);}
-                        if ui.button("Submit undertaking").clicked(){action=Some(Action::DeclareUndertaking{template:template.id.clone(),project:*project});}
+                        fact(ui,"You promise",format!("{} by {}",goal_label(content,&p.goal),theme::long_date(p.deadline_day)));
+                        entry(ui,"Fee, paid now",exact(p.fee.0),theme::WARN).on_hover_text("The work itself is paid for separately.");
+                        entry(ui,"Answer",theme::long_date(p.review_day),theme::PARCHMENT);
+                        if let Some(due)=p.expected_delivery {entry(ui,"Work should finish",theme::long_date(due),if due>p.deadline_day {theme::BAD} else {theme::GOOD});if due>p.deadline_day {callout(ui, theme::WARN,"The work finishes after your deadline. You would break this promise.");}}
+                        if let Some(reason)=&p.bottleneck {ui.fine(reason);}
+                        if ui.button("Make this promise").clicked(){action=Some(Action::DeclareUndertaking{template:template.id.clone(),project:*project});}
                     }
-                    Err(reason)=>{ui.label(format!("Cannot declare: {reason}"));}
+                    Err(reason)=>{ui.line(format!("Cannot promise: {reason}"));}
                 }
             });
         }
-        egui::CollapsingHeader::new("Undertaking history & delivery evidence").default_open(!state.records.is_empty()).show(ui,|ui| {
-            if state.records.is_empty(){ui.label("No delivery undertakings declared.");}
-            for record in state.records.iter().rev() {ui.push_id(record.id.0,|ui|{
-                ui.strong(format!("#{} · {} · {}",record.id.0,goal_label(content,&record.goal),record.status.label()));
-                ui.label(format!("Review {} · fixed deadline {} · paid {}m administration · attached policy {}",date(record.review_day),date(record.deadline_day),record.fee.0,record.linked_project.map_or("none".into(),|id|format!("#{}",id.0))));
-                if matches!(record.status,UndertakingStatus::Pending|UndertakingStatus::Active)&&ui.button(format!("Withdraw undertaking #{}",record.id.0)).clicked(){action=Some(Action::WithdrawUndertaking{request:record.id});}
-            });}
-        });
-        ui.separator();
+        Drawer::new("Your promises")
+            .icon("list")
+            .default_open(!state.records.is_empty())
+            .show(ui, |ui| {
+                if state.records.is_empty() {
+                    ui.line("You have made no promises.");
+                }
+                for record in state.records.iter().rev() {
+                    ui.push_id(record.id.0, |ui| {
+                        ui.lead(format!(
+                            "#{} · {} · {}",
+                            record.id.0,
+                            goal_label(content, &record.goal),
+                            record.status.label()
+                        ));
+                        entry(
+                            ui,
+                            "Deadline",
+                            theme::long_date(record.deadline_day),
+                            theme::PARCHMENT,
+                        )
+                        .on_hover_text(format!(
+                            "Answered {}. Fee {}. Programme {}.",
+                            date(record.review_day),
+                            exact(record.fee.0),
+                            record
+                                .linked_project
+                                .map_or("none".into(), |id| format!("#{}", id.0))
+                        ));
+                        if matches!(
+                            record.status,
+                            UndertakingStatus::Pending | UndertakingStatus::Active
+                        ) && ui
+                            .button(format!("Withdraw promise #{}", record.id.0))
+                            .clicked()
+                        {
+                            action = Some(Action::WithdrawUndertaking { request: record.id });
+                        }
+                    });
+                }
+            });
+        ui.add_space(4.0);
         action
     }
 }
@@ -79,7 +130,7 @@ mod tests {
             let world = World::new(&content, CountryId("AUR".into()), 17).unwrap();
             let hash = world.hash();
             let mut panel = Panel::default();
-            let ctx = egui::Context::default();
+            let ctx = crate::screens::kit::themed_context();
             ctx.set_zoom_factor(scale);
             ctx.style_mut(|s| s.animation_time = 0.0);
             let input = egui::RawInput {
@@ -129,8 +180,13 @@ mod tests {
             let output = draw(&mut panel, &mut action, input.clone());
             assert!(action.is_none());
             assert_eq!(world.hash(), hash);
-            assert!(output.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t) if t.galley.text().contains("pay 20m administration now")&&t.galley.text().contains("No implementation funds are reserved"))));
-            let button = position(&output, "Submit undertaking");
+            assert!(
+                output
+                    .shapes
+                    .iter()
+                    .any(|s| matches!(&s.shape,egui::Shape::Text(t) if t.galley.text()=="20M"))
+            );
+            let button = position(&output, "Make this promise");
             for pressed in [true, false] {
                 let mut click = input.clone();
                 click.events = vec![

@@ -1,4 +1,5 @@
-use eframe::egui::{self, Color32, Ui};
+use crate::{screens::kit::*, theme};
+use eframe::egui::{self, Ui};
 use sim_core::*;
 
 pub struct Panel {
@@ -23,36 +24,43 @@ impl Panel {
         let country = world.player_country();
         let state = country.constitution.as_ref()?;
         let mut action = None;
-        ui.separator();
-        ui.heading("Constitutional change");
-        ui.label(format!("Current form {} · recorded in this campaign since {}. Country identity, accounts and existing debt continue across a change of government.", state.regime.label(), date(state.since)));
-        ui.small("These routes and templates are authored scenario rules. Council/elite backing is a simplified effective-power model, not a complete military, court or faction simulation.");
-        if let Some(request) = &state.pending {
-            ui.label(format!(
-                "Pending #{} · {} to {} · {} · decision {} · sponsor cabinet #{}",
-                request.id.0,
-                request.from.label(),
-                request.target.label(),
-                if request.contested {
-                    "CONTESTED"
-                } else {
-                    "lawful"
-                },
-                date(request.decision_day),
-                request.sponsor_government
-            ));
-            ui.label(format!("Administration paid {}m; reserved {}m. Backing and cabinet sponsorship will be checked again. Withdrawal/refusal keeps paid costs and the cooldown.", request.upfront.0, request.reserved.0));
-            if ui.button("Withdraw constitutional request").clicked() {
-                action = Some(Action::CancelConstitution {
-                    request: request.id,
-                });
-            }
-        }
-        ui.label(format!(
-            "Next request permitted after {} · backing, funding and time limits also apply.",
-            date(state.next_request_day)
+        ui.line(format!(
+            "{} since {}. Accounts and debts carry over if you change it.",
+            state.regime.label(),
+            theme::long_date(state.since)
         ));
-        egui::ComboBox::from_label("Proposed governing form")
+        if let Some(request) = &state.pending {
+            theme::card(ui, |ui| {
+                ui.lead(format!(
+                    "{} to {}",
+                    request.from.label(),
+                    request.target.label()
+                ));
+                if request.contested {
+                    pill(ui, "Contested", theme::BAD);
+                }
+                entry(
+                    ui,
+                    "Decision",
+                    theme::long_date(request.decision_day),
+                    theme::PARCHMENT,
+                );
+                entry(ui, "Paid", exact(request.upfront.0), theme::WARN);
+                entry(
+                    ui,
+                    "In reserve",
+                    exact(request.reserved.0),
+                    theme::PARCHMENT,
+                );
+                ui.fine("Backing is checked again on the day. The fee is gone either way, and you must wait before trying again.");
+                if ui.button("Withdraw constitutional request").clicked() {
+                    action = Some(Action::CancelConstitution {
+                        request: request.id,
+                    });
+                }
+            });
+        }
+        egui::ComboBox::from_label("New form of government")
             .selected_text(self.target.label())
             .show_ui(ui, |ui| {
                 for template in &rules.templates {
@@ -64,46 +72,90 @@ impl Panel {
                 }
             });
         if rules.contested.is_some() {
-            ui.checkbox(&mut self.contested, "Use contested effective-power route");
+            ui.checkbox(&mut self.contested, "Force it through")
+                .on_hover_text(
+                    "Skips the lawful route. You still need enough raw power, money and time.",
+                );
         }
         if let Ok(route) = rules.route(self.contested) {
             let legislature = !self.contested
                 && world.governing_rules(content, &world.player).ok()?.route
                     == DecisionRoute::Legislature;
-            ui.label(format!(
-                "Required {} backing {} · council {} · approval {} · decision in {} days.",
-                if legislature { "legislative" } else { "elite" },
-                if legislature {
-                    route.legislative_threshold
-                } else {
-                    route.elite_threshold
-                },
+            ui.lead("You need");
+            if legislature {
+                requirement(
+                    ui,
+                    "Support in the legislature",
+                    country.legislative_support,
+                    route.legislative_threshold,
+                );
+            } else {
+                requirement(
+                    ui,
+                    "Backing of the elite",
+                    country.elite_support,
+                    route.elite_threshold,
+                );
+            }
+            requirement(
+                ui,
+                "Backing of the council",
+                country.council_support,
                 route.council_threshold,
+            );
+            requirement(
+                ui,
+                "Public approval",
+                country.approval,
                 route.approval_threshold,
-                route.days
-            ));
-            ui.label(format!("If enacted: approval -{}, legislature -{}, elite -{}, council -{} (floor zero). New competitive governments schedule an election in one year; other forms use their configured leadership reviews.", route.approval_cost, route.legislative_cost, route.elite_cost, route.council_cost));
+            );
+            ui.lead("It costs");
+            entry(
+                ui,
+                "Time to decide",
+                format!("{} days", route.days),
+                theme::PARCHMENT,
+            );
+            price(
+                ui,
+                &[
+                    ("Public approval", route.approval_cost),
+                    ("Support in the legislature", route.legislative_cost),
+                    ("Backing of the elite", route.elite_cost),
+                    ("Backing of the council", route.council_cost),
+                ],
+            );
         }
         if self.contested {
-            ui.colored_label(Color32::LIGHT_YELLOW, "This explicitly bypasses the ordinary constitutional route. Effective backing, cash and the decision delay still constrain the attempt; political costs apply if enacted.");
+            callout(
+                ui,
+                theme::WARN,
+                "This breaks the constitution. If it works, you pay the political costs above.",
+            );
         }
-        if let Some(template) = rules.template(&self.target) {
-            ui.label(format!(
-                "Proposed ordinary decision rights: {}",
-                template.government.label()
-            ));
-        }
-        ui.label("Existing funded programs continue. Unapproved programs face the new government's consent rules. Pending borrowing is cancelled on constitutional succession; the successor seeks its own loan mandate.");
         match world.preview_constitution(content, &world.player, &self.target, self.contested) {
             Ok(preview) => {
-                ui.label(format!("Administration {}m total · pay {}m now · reserve {}m · decision {}. Cancellation or refusal does not refund paid administration or remove the cooldown.", preview.cost.0, preview.upfront.0, preview.reserved.0, date(preview.decision_day)));
-                if ui
-                    .button(if self.contested {
-                        "Initiate contested change with these costs"
+                entry(ui, "Pay now", exact(preview.upfront.0), theme::WARN);
+                entry(
+                    ui,
+                    "Hold in reserve",
+                    exact(preview.reserved.0),
+                    theme::PARCHMENT,
+                );
+                if theme::primary_button(
+                    ui,
+                    true,
+                    if self.contested {
+                        "Force the change"
                     } else {
-                        "Propose lawful constitutional change"
-                    })
-                    .clicked()
+                        "Propose the change"
+                    },
+                )
+                .on_hover_text(format!(
+                    "Decided on {}",
+                    theme::long_date(preview.decision_day)
+                ))
+                .clicked()
                 {
                     action = Some(Action::Reconstitute {
                         target: self.target.clone(),
@@ -112,26 +164,39 @@ impl Panel {
                 }
             }
             Err(reason) => {
-                ui.label(format!("Cannot propose: {reason}"));
+                callout(ui, theme::WARN, format!("Cannot propose: {reason}"));
             }
         }
-        egui::CollapsingHeader::new("Enacted constitutional history").show(ui, |ui| {
+        if let Some(template) = rules.template(&self.target) {
+            ui.fine(format!(
+                "Afterwards, decisions pass by: {}. New democracies vote within a year.",
+                decision_rule(&template.government)
+            ));
+        }
+        ui.fine("Programmes already funded continue. Unapproved ones face the new government's rules, and any pending loan request is cancelled. These rules are a scenario simplification.");
+        Drawer::new("Past changes").icon("clock").show(ui, |ui| {
             if state.history.is_empty() {
-                ui.label("No governing-form changes in this campaign.");
+                ui.line("No changes in this campaign.");
             }
             for change in state.history.iter().rev() {
-                ui.label(format!(
-                    "{} · {} to {} · {} · cabinet #{}",
-                    date(change.day),
-                    change.from.label(),
-                    change.to.label(),
+                entry(
+                    ui,
+                    &format!("{} to {}", change.from.label(), change.to.label()),
+                    format!(
+                        "{}{}",
+                        date(change.day),
+                        if change.contested {
+                            " · contested"
+                        } else {
+                            ""
+                        }
+                    ),
                     if change.contested {
-                        "CONTESTED"
+                        theme::BAD
                     } else {
-                        "lawful"
+                        theme::PARCHMENT
                     },
-                    change.government_number
-                ));
+                );
             }
         });
         action

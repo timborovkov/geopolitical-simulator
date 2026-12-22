@@ -1,4 +1,5 @@
 //! Public reference inspector, available before play and for foreign countries.
+use crate::screens::kit::*;
 use eframe::egui::Ui;
 use sim_core::*;
 
@@ -6,22 +7,23 @@ pub fn show(ui: &mut Ui, content: &Content, country: &CountryId) {
     let Ok(Some(report)) = content.bookmark_sovereignty(country) else {
         return;
     };
-    ui.collapsing(
-        format!("Sovereignty & recognition reference · {}", report.bookmark),
-        |ui| body(ui, content, &report),
-    );
+    Drawer::new(format!(
+        "Sovereignty & recognition reference · {}",
+        report.bookmark
+    ))
+    .show(ui, |ui| body(ui, content, &report));
 }
 fn territory(ui: &mut Ui, row: &PublishedTerritoryReference) {
-    ui.strong(format!("{} · {}", row.territory.name, row.territory.id.0));
-    ui.small(format!(
+    ui.lead(format!("{} · {}", row.territory.name, row.territory.id.0));
+    ui.fine(format!(
         "Territory definition: {:?} · {}@{}",
         row.territory.quality, row.territory.source, row.territory.source_version
     ));
     if let Some(r) = &row.reference {
-        ui.label(format!("{} · {}", r.sovereignty.label(), r.control.label()));
+        ui.line(format!("{} · {}", r.sovereignty.label(), r.control.label()));
         provenance(ui, &r.validity, r.quality, &r.source, &r.source_version);
     } else {
-        ui.label("No reference at this date: sovereignty and control unknown.");
+        ui.line("No reference at this date: sovereignty and control unknown.");
     }
 }
 fn provenance(
@@ -31,7 +33,7 @@ fn provenance(
     source: &str,
     version: &str,
 ) {
-    ui.small(format!(
+    ui.fine(format!(
         "{} until {} (end excluded) · {quality:?} · {source}@{version}",
         validity.valid_from,
         validity
@@ -40,17 +42,17 @@ fn provenance(
     ));
 }
 fn body(ui: &mut Ui, content: &Content, report: &BookmarkSovereigntyReport) {
-    ui.label("Bookmark references only. Live government and regime are separate. Future reference records do not force campaign transfers or recognition changes.");
-    ui.label("Map outlines are display references; they do not establish sovereignty, control or recognition. These records grant no revenue, military powers or territorial orders.");
+    ui.line("Bookmark references only. Live government and regime are separate. Future reference records do not force campaign transfers or recognition changes.");
+    ui.line("Map outlines are display references; they do not establish sovereignty, control or recognition. These records grant no revenue, military powers or territorial orders.");
     if report.territories.is_empty() {
-        ui.label("No territory reference links this country at the bookmark. This does not establish absence of territory.");
+        ui.line("No territory reference links this country at the bookmark. This does not establish absence of territory.");
     }
     for row in &report.territories {
         territory(ui, row);
     }
-    ui.strong("Directional recognition references");
+    ui.lead("Directional recognition references");
     for r in &report.recognition {
-        ui.label(format!(
+        ui.line(format!(
             "{} about {}: {}",
             r.observer.0,
             r.subject.0,
@@ -58,17 +60,14 @@ fn body(ui: &mut Ui, content: &Content, report: &BookmarkSovereigntyReport) {
         ));
         provenance(ui, &r.validity, r.quality, &r.source, &r.source_version);
     }
-    ui.small("Unlisted recognition pairs are unknown. Recognition does not confer sovereignty or control.");
-    ui.collapsing(
-        "All scenario reference territories, including unknown records",
-        |ui| {
-            if let Some(catalogue) = &content.sovereignty {
-                for row in catalogue.territories_at(report.bookmark) {
-                    territory(ui, &row);
-                }
+    ui.fine("Unlisted recognition pairs are unknown. Recognition does not confer sovereignty or control.");
+    Drawer::new("All scenario reference territories, including unknown records").show(ui, |ui| {
+        if let Some(catalogue) = &content.sovereignty {
+            for row in catalogue.territories_at(report.bookmark) {
+                territory(ui, &row);
             }
-        },
-    );
+        }
+    });
 }
 
 #[cfg(test)]
@@ -88,7 +87,7 @@ mod tests {
         let w = World::new(&c, CountryId("BOR".into()), 17).unwrap();
         let before = w.hash();
         for scale in [1.0, 1.4] {
-            let ctx = egui::Context::default();
+            let ctx = crate::screens::kit::test_context();
             ctx.set_zoom_factor(scale);
             let output = ctx.run(
                 egui::RawInput {

@@ -1,24 +1,26 @@
-use eframe::egui::{self, Align2, Color32, FontId, Pos2, Stroke, Vec2};
+use crate::{screens::kit::*, theme};
+use eframe::egui::{self, Align2, Color32, Pos2, Stroke, Vec2};
 use sim_core::*;
 
-const CURVE: Color32 = Color32::from_rgb(104, 224, 186);
-const GRID: Color32 = Color32::from_rgb(100, 120, 130);
+const CURVE: Color32 = theme::BRASS_BRIGHT;
+const GRID: Color32 = theme::MUTED;
 
 pub fn show(ui: &mut egui::Ui, content: &Content, world: &World, country: &CountryId) {
     if country != &world.player {
         return;
     }
-    egui::CollapsingHeader::new("Income distribution · cohort means")
+    Drawer::new("Income distribution")
+        .icon("chart")
         .id_salt(("income_distribution", &country.0))
         .show(ui, |ui| {
             if world.content_hash != content.hash() {
-                ui.label("Income distribution requires the campaign's exact content.");
+                ui.line("Income distribution requires the campaign's exact content.");
                 return;
             }
             match group_income_distribution(&world.player_country().households) {
                 Ok(Some(distribution)) => body(ui, content, country, world.day, &distribution),
-                Ok(None) => { ui.label("Income shares are undefined when total disposable income is zero, a group has negative disposable income or income belongs to an empty group."); }
-                Err(error) => { ui.colored_label(Color32::LIGHT_YELLOW, error); }
+                Ok(None) => { ui.line("Income shares are undefined when total disposable income is zero, a group has negative disposable income or income belongs to an empty group."); }
+                Err(error) => { callout(ui, theme::WARN, error); }
             }
         });
 }
@@ -37,12 +39,12 @@ fn body(
     day: CampaignDay,
     distribution: &GroupIncomeDistribution,
 ) {
-    ui.strong(format!(
-        "{} · realized disposable income · group-mean Gini {:.3}",
-        date(day),
-        f64::from(distribution.group_mean_gini_bps.units()) / 10000.0
+    ui.lead(format!(
+        "Gini {:.3} on {}",
+        f64::from(distribution.group_mean_gini_bps.units()) / 10000.0,
+        theme::long_date(day)
     ));
-    ui.label("Cumulative population from lowest to highest mean income per resident, against cumulative income after tax. Marked curve: cohort means. Diagonal: equal mean income per resident.");
+    ui.line("Across: share of people, poorest first. Up: their share of income after tax. The further the gold line sags below the grey one, the less equal the country.");
     let (outer, response) = ui.allocate_exact_size(
         Vec2::new(ui.available_width().min(720.0), 250.0),
         egui::Sense::hover(),
@@ -59,30 +61,30 @@ fn body(
         let horizontal = position(0, tick);
         ui.painter().line_segment(
             [vertical, position(tick, 10000)],
-            Stroke::new(0.5_f32, GRID),
+            Stroke::new(1.0_f32, theme::LINE),
         );
         ui.painter().line_segment(
             [horizontal, position(10000, tick)],
-            Stroke::new(0.5_f32, GRID),
+            Stroke::new(1.0_f32, theme::LINE),
         );
         ui.painter().text(
             vertical + Vec2::new(0.0, 5.0),
             Align2::CENTER_TOP,
             format!("{}%", tick / 100),
-            FontId::proportional(11.0),
+            theme::body(11.5),
             GRID,
         );
         ui.painter().text(
             horizontal - Vec2::new(5.0, 0.0),
             Align2::RIGHT_CENTER,
             format!("{}%", tick / 100),
-            FontId::proportional(11.0),
+            theme::body(11.5),
             GRID,
         );
     }
     ui.painter().line_segment(
         [position(0, 0), position(10000, 10000)],
-        Stroke::new(1.0_f32, Color32::LIGHT_GRAY),
+        Stroke::new(1.0_f32, theme::MUTED),
     );
     let mut points = vec![position(0, 0)];
     points.extend(
@@ -113,38 +115,39 @@ fn body(
             boundary.income_share.units(),
         );
         ui.painter()
-            .circle_stroke(marker, 6.0, Stroke::new(1.5_f32, Color32::WHITE));
+            .circle_stroke(marker, 6.0, Stroke::new(1.5_f32, theme::PARCHMENT));
         response.on_hover_ui(|ui| {
-            ui.strong(format!(
-                "Nearest cohort boundary · {}",
-                name(content, country, &boundary.group)
-            ));
-            ui.label(format!(
-                "Cumulative residents {} ({:.2}%) · disposable income {}m/day ({:.2}%)",
+            ui.lead(format!("Up to {}", name(content, country, &boundary.group)));
+            ui.line(format!(
+                "{} people ({:.2}%) share {}m a day ({:.2}%)",
                 boundary.cumulative_population.0,
                 f64::from(boundary.population_share.units()) / 100.0,
                 boundary.cumulative_income.0,
                 f64::from(boundary.income_share.units()) / 100.0
             ));
-            ui.label(format!(
-                "This cohort's mean: {:.2} game credits per resident per day",
+            ui.line(format!(
+                "This group averages {:.2} per person per day",
                 boundary.disposable_income.0 as f64 * 1_000_000.0 / boundary.population.0 as f64
             ));
         });
     }
-    ui.small("Hover for a cohort boundary; the same values are listed below. Shares round down to whole basis points. This is a simulated distribution of disjoint cohort averages, not a household survey; inequality within each group is unobserved.");
+    ui.fine("Simulated from group averages, not a household survey; inequality within each group is unobserved.");
     for point in &distribution.boundaries {
-        ui.label(format!(
-            "{}: cumulative population {} ({:.2}%) · disposable income {}m/day ({:.2}%)",
+        entry(
+            ui,
             name(content, country, &point.group),
-            point.cumulative_population.0,
+            format!(
+                "{:.2} each per day",
+                point.disposable_income.0 as f64 * 1_000_000.0 / point.population.0 as f64
+            ),
+            theme::PARCHMENT,
+        )
+        .on_hover_text(format!(
+            "Up to and including this group: {} people ({:.2}%) and {} a day ({:.2}%).",
+            count(point.cumulative_population.0),
             f64::from(point.population_share.units()) / 100.0,
-            point.cumulative_income.0,
+            exact(point.cumulative_income.0),
             f64::from(point.income_share.units()) / 100.0
-        ));
-        ui.small(format!(
-            "Cohort mean: {:.2} game credits per resident per day",
-            point.disposable_income.0 as f64 * 1_000_000.0 / point.population.0 as f64
         ));
     }
 }
@@ -159,7 +162,7 @@ mod tests {
         world.advance(&content, DaySpan::new(1)).unwrap();
         let before = persistence::encode(&world, &content).unwrap();
         for scale in [1.0, 1.4] {
-            let ctx = egui::Context::default();
+            let ctx = crate::screens::kit::themed_context();
             ctx.set_zoom_factor(scale);
             ctx.style_mut(|style| style.animation_time = 0.0);
             let render = |events| {
@@ -186,10 +189,7 @@ mod tests {
                 .iter()
                 .find_map(|shape| match &shape.shape {
                     egui::Shape::Text(text)
-                        if text
-                            .galley
-                            .text()
-                            .contains("Income distribution · cohort means") =>
+                        if text.galley.text().contains("Income distribution") =>
                     {
                         Some(text.pos + Vec2::new(10.0, 6.0))
                     }
@@ -218,9 +218,9 @@ mod tests {
                 .collect::<Vec<_>>()
                 .join("\n");
             for label in [
-                "realized disposable income",
+                "share of income after tax",
                 "50%",
-                "cumulative population",
+                "each per day",
                 "inequality within each group is unobserved",
             ] {
                 assert!(labels.contains(label), "{scale}: {label}: {labels}");

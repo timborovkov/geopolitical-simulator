@@ -1,4 +1,5 @@
-use eframe::egui::{Color32, Ui};
+use crate::{screens::kit::*, theme};
+use eframe::egui::{RichText, Ui};
 use sim_core::*;
 
 /// The policy workspace has already enforced its controlled-government view.
@@ -6,36 +7,29 @@ pub fn show(ui: &mut Ui, content: &Content, world: &World, policy: &PolicyId) {
     if content.technologies.is_none() {
         return;
     }
-    ui.strong("Technology prerequisites");
     match world.policy_technology_eligibility(content, &world.player, policy) {
         Ok(requirements) => {
-            if requirements.is_empty() {
-                ui.label("No technology prerequisite for this programme in the loaded scenario.");
-            }
             for requirement in requirements {
-                let status = if !requirement.country_eligible {
-                    "Not eligible for this country in the loaded scenario".into()
+                let (color, status) = if !requirement.country_eligible {
+                    (theme::BAD, "not open to your country".into())
                 } else if !requirement.date_eligible {
-                    format!(
-                        "Available for commissioning from {}",
-                        requirement.available_from
+                    (
+                        theme::WARN,
+                        format!("available from {}", requirement.available_from),
                     )
                 } else {
-                    "Available for commissioning".into()
+                    (theme::GOOD, "available".into())
                 };
-                ui.colored_label(
-                    if requirement.available() {
-                        Color32::LIGHT_GREEN
-                    } else {
-                        Color32::LIGHT_YELLOW
-                    },
-                    format!("{} · {status}", requirement.name),
-                );
+                ui.horizontal(|ui| {
+                    ui.label(theme::icon_text("cpu", 15.0, color));
+                    ui.label(RichText::new(format!("{}: {status}", requirement.name)).color(color));
+                })
+                .response
+                .on_hover_text("Technology this programme needs. Dates are set by the scenario.");
             }
-            ui.small("Eligibility grants no cash or capacity. Governing consent, full funding and implementation are still required. Dates are scenario restrictions; research and adoption are separate.");
         }
         Err(error) => {
-            ui.colored_label(Color32::LIGHT_YELLOW, error);
+            callout(ui, theme::WARN, error);
         }
     }
 }
@@ -58,7 +52,7 @@ mod tests {
             }
             let hash = world.hash();
             for scale in [1.0, 1.4] {
-                let ctx = egui::Context::default();
+                let ctx = crate::screens::kit::test_context();
                 ctx.set_zoom_factor(scale);
                 let output = ctx.run(
                     egui::RawInput {
@@ -86,12 +80,12 @@ mod tests {
                     .collect::<Vec<_>>()
                     .join("\n");
                 assert!(labels.contains("Grid planning"));
-                assert!(labels.contains("Eligibility grants no cash or capacity"));
+                assert!(labels.contains("Grid planning: available"));
                 if day == 0 {
                     assert!(labels.contains("from 2000-01-31"));
                 } else {
                     assert!(!labels.contains("from 2000-01-31"));
-                    assert!(labels.contains("Available for commissioning"));
+                    assert!(labels.ends_with("Grid planning: available"));
                 }
             }
             assert_eq!(world.hash(), hash);
