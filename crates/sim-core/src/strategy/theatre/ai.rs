@@ -18,6 +18,7 @@ impl World {
         let fighting = self.st().wars_of(id).next().is_some();
         let campaigning = self.th().campaigns.iter().any(|c| &c.actor == id);
         self.ai_supplies(content, id, fighting || campaigning);
+        self.ai_clauses(content, id);
         self.ai_occupations(content, id);
         if campaigning {
             self.ai_campaign(content, id);
@@ -26,6 +27,7 @@ impl World {
             return;
         }
         self.ai_doctrine(content, id);
+        self.ai_strike(content, id);
         if !campaigning && self.ai_chance(id, "exercise", 12) {
             self.order(content, id, TheatreOrder::Exercise);
         }
@@ -193,6 +195,11 @@ impl World {
                 || m.stability >= 60
                 || m.sphere.as_ref() == Some(id)
                 || self.warned_off(id, code)
+                || self.guarantor_of(code).any(|g| {
+                    &g.guarantor != id
+                        && self.nation(&g.guarantor).total_force() * 10
+                            >= self.nation(id).total_force() * 6
+                })
                 || m.sphere.as_ref() == Some(&self.player) && self.player_is_new(content)
             {
                 continue;
@@ -212,7 +219,7 @@ impl World {
             self.order(content, id, TheatreOrder::BuildCase { target });
         }
     }
-    fn player_is_new(&self, content: &Content) -> bool {
+    pub(super) fn player_is_new(&self, content: &Content) -> bool {
         self.day.units() < content.start_day().map_or(0, CampaignDay::units) + self.ai_grace()
     }
     fn ai_grace(&self) -> u32 {
@@ -298,6 +305,7 @@ impl World {
             }
             let score = ratio.min(300) / 4 - state.opinion(id, c)
                 + quarrel
+                + self.war_case(content, id, c, WarGoal::Humiliate).weight
                 + if near { 60 } else { 0 }
                 + self.roll(&format!("ai:{}:prey:{}", id.0, c.0), 60);
             if best.as_ref().is_none_or(|b| score > b.0) {
@@ -307,20 +315,23 @@ impl World {
         let Some((_, pretext, target)) = best else {
             return false;
         };
-        if pretext < needed {
+        // Hatred is not a reason one can print. Most cabinets want something better first.
+        let weight = self
+            .war_case(content, id, &target, WarGoal::Humiliate)
+            .weight;
+        if pretext < needed || weight < THIN_CASE && !self.ai_chance(id, "shameless", will / 2) {
             // Not enough of a reason yet: make one, in public, where everyone can see it.
             return self.order(content, id, TheatreOrder::BuildCase { target: target.0 });
         }
-        let wish = match self.roll(&format!("ai:{}:goal", id.0), 4) {
-            0 => WarGoal::Humiliate,
-            1 => WarGoal::Reparations,
-            2 => WarGoal::Disarm,
-            _ => WarGoal::Client,
-        };
-        let goal = if wish == WarGoal::Client && self.client_legal(content, id, &target).is_err() {
-            WarGoal::Humiliate
-        } else {
+        // A cabinet asks for what its reasons support; the greedy sometimes for more.
+        let wish = WarGoal::ALL[self.roll(&format!("ai:{}:goal", id.0), 4) as usize];
+        let possible = wish != WarGoal::Client || self.client_legal(content, id, &target).is_ok();
+        let covered = self.war_case(content, id, &target, wish).covers;
+        let greedy = will >= 40 && self.ai_chance(id, "greed", 40);
+        let goal = if possible && (covered || greedy) {
             wish
+        } else {
+            WarGoal::Humiliate
         };
         // Most cabinets present a demand first; only the reckless strike without warning.
         let reckless = self.assertiveness(content, id) >= 45 && self.ai_chance(id, "strike", 30);
@@ -343,8 +354,9 @@ impl World {
             .filter(|w| w.leads(id))
             .map(|w| w.id)
             .collect();
+        self.ai_separate_peace(content, id);
         for war in led {
-            if self.ai_negotiate(content, id, war) {
+            if self.ai_negotiate(content, id, war) || self.ceasefire(war).is_some() {
                 continue;
             }
             let Some(w) = self.st().war(war).cloned() else {
@@ -474,6 +486,77 @@ impl World {
             let terms = PeaceTerms::White;
             return self.ai_order(content, id, StrategyAction::SeekPeace { war, terms });
         }
-        false
+        // Losing slowly: buy a way out while it is still for sale.
+        if score <= -30
+            && tired >= 25
+            && self.ai_chance(id, "sue", 40)
+            && let Some(concessions) = self.lightest_concessions(content, &w, id)
+            && !concessions.is_empty()
+            && concessions
+                .iter()
+                .map(|d| self.demand_price(content, d))
+                .sum::<i32>()
+                <= 20 - score
+        {
+            return self.order(
+                content,
+                id,
+                TheatreOrder::OfferSettlement {
+                    war,
+                    demands: vec![],
+                    concessions,
+                },
+            );
+        }
+        self.ai_ceasefire(content, id, &w, score, months, tired)
+    }
+    /// Stop shooting for a while when neither victory nor peace is in reach.
+    fn ai_ceasefire(
+        &mut self,
+        content: &Content,
+        id: &CountryId,
+        w: &War,
+        score: i32,
+        months: u32,
+        tired: i32,
+    ) -> bool {
+        let to_player = w.opponent(id) == &self.player;
+        let standing = self.ceasefire(w.id).map(|c| c.until);
+        let wants = match standing {
+            // Between two cabinets renewal settles itself on the last day.
+            Some(until) => {
+                to_player && until.units() <= self.day.units() + RENEWAL_NOTICE + 10 && score < 35
+            }
+            None => {
+                months >= 3
+                    && score < 20
+                    && tired + months as i32 >= 24
+                    && self.ai_chance(id, "ceasefire", 25)
+            }
+        };
+        if !wants || !to_player && !self.ceasefire_acceptance(w, id).accepted() {
+            return false;
+        }
+        self.order(content, id, TheatreOrder::ProposeCeasefire { war: w.id })
+    }
+    /// Junior partners who have had enough look for the door.
+    fn ai_separate_peace(&mut self, content: &Content, id: &CountryId) {
+        let tired = self.nation(id).exhaustion;
+        let wars: Vec<War> = self
+            .st()
+            .wars_of(id)
+            .filter(|w| !w.leads(id))
+            .cloned()
+            .collect();
+        for w in wars {
+            let friend = w.leader_of(id);
+            let cold = self.st().opinion(id, friend) < 10;
+            if (tired >= 45 || tired >= 25 && (cold || w.score_for(id) <= -40))
+                && self.ai_chance(id, "separate", 30)
+            {
+                let with = w.opponent(friend).clone();
+                self.order(content, id, TheatreOrder::SeparatePeace { war: w.id, with });
+            }
+        }
     }
 }

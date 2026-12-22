@@ -36,7 +36,12 @@ impl World {
             entry.notes.remove(0);
         }
     }
-    pub(super) fn shift_trust(&mut self, observer: &CountryId, subject: &CountryId, by: i32) {
+    pub(in crate::strategy) fn shift_trust(
+        &mut self,
+        observer: &CountryId,
+        subject: &CountryId,
+        by: i32,
+    ) {
         if observer != subject {
             nudge(
                 &mut self.sc_mut().esteem_mut(observer, subject).trust,
@@ -47,7 +52,12 @@ impl World {
         }
     }
     /// Every government but the two principals revises its trust in `subject`.
-    pub(super) fn shift_world_trust(&mut self, subject: &CountryId, except: &CountryId, by: i32) {
+    pub(in crate::strategy) fn shift_world_trust(
+        &mut self,
+        subject: &CountryId,
+        except: &CountryId,
+        by: i32,
+    ) {
         let others: Vec<_> = self.countries.keys().cloned().collect();
         for o in others.iter().filter(|o| *o != except) {
             self.shift_trust(o, subject, by);
@@ -88,7 +98,7 @@ impl World {
         }
     }
     /// Move opinion now and remember why.
-    pub(super) fn incident(
+    pub(in crate::strategy) fn incident(
         &mut self,
         actor: &CountryId,
         target: &CountryId,
@@ -123,10 +133,9 @@ impl World {
             add("Members of the same bloc", 5);
         } else {
             let dread = |v: i32| (v - WARY_AT).max(0) / 5;
-            add(
-                "Infamy",
-                -(dread(self.infamy(a)) + dread(self.infamy(b))).min(14),
-            );
+            let dread = (dread(self.infamy(a)) + dread(self.infamy(b))).min(14);
+            add("Infamy", -dread);
+            add("Alarm at conquests", -self.alarm_chill(a, b, dread));
         }
         add("Embassies and ambassadors", self.embassy_warmth(a, b));
         if s.is_rival(a, b) || s.is_rival(b, a) {
@@ -263,6 +272,8 @@ impl World {
                     amount,
                 );
                 if infamy > 0 {
+                    let weight = if *pact == Pact::Alliance { 28 } else { 24 };
+                    self.add_ground(content, target, id, GroundKind::BrokenTreaty, None, weight);
                     self.shift_world_trust(id, target, -4);
                     self.add_infamy(
                         id,
@@ -279,6 +290,14 @@ impl World {
                     if held { 9 } else { 5 },
                     &format!("Intervened in {place}"),
                 );
+                self.hands_off_tested(content, id, target);
+                self.raise_alarm(
+                    content,
+                    id,
+                    target,
+                    if held { 8 } else { 4 },
+                    &format!("Intervention in {place}"),
+                );
                 self.breach_pledges(content, id, target);
             }
             StrategyAction::AssignEnvoy { target } | StrategyAction::Develop { target } => {
@@ -288,7 +307,13 @@ impl World {
         }
         self.refresh_statecraft(content);
     }
-    pub(in crate::strategy) fn covert_exposed(&mut self, id: &CountryId, target: &CountryId) {
+    pub(in crate::strategy) fn covert_exposed(
+        &mut self,
+        content: &Content,
+        id: &CountryId,
+        target: &CountryId,
+    ) {
+        self.add_ground(content, target, id, GroundKind::ExposedOperation, None, 14);
         self.remember(id, target, "Agents caught in the act", -15);
         self.shift_trust(target, id, -15);
         self.add_infamy(id, 4, "Caught running agents abroad");
@@ -313,9 +338,16 @@ impl World {
     pub(super) fn review_containment(&mut self, content: &Content, ids: &[CountryId]) {
         for target in ids {
             let level = self.infamy(target);
+            // Those who fear a power act on it even when the wider world shrugs.
+            let alarmed = |w: &Self, at: i32| {
+                ids.iter()
+                    .filter(|c| *c != target && w.alarm(c, target) >= at)
+                    .count()
+            };
             let standing = self.sc().containment(target).cloned();
             if let Some(c) = &standing
                 && level < CONTAINMENT_AT - 15
+                && alarmed(self, ALARM_ACTS - 15) < 2
             {
                 self.sc_mut().containments.retain(|x| &x.target != target);
                 let members: Vec<&CountryId> = c.members.iter().chain([target]).collect();
@@ -328,7 +360,7 @@ impl World {
                 );
                 continue;
             }
-            if level < CONTAINMENT_AT {
+            if level < CONTAINMENT_AT && alarmed(self, ALARM_ACTS) < 2 {
                 continue;
             }
             let rules = content.strategy.as_ref().expect("strategy rules");
@@ -340,7 +372,13 @@ impl World {
                         && self.containment_legal(content, c, target).is_ok()
                         && {
                             let near = rules.adjacent(c, target) || rules.neighbourhood(c, target);
-                            let fear = level - CONTAINMENT_AT + if near { 15 } else { 0 };
+                            let alarm = self.alarm(c, target);
+                            // The far away and unafraid leave it to others.
+                            if alarm < ALARM_NOTED && !near && level < CONTAINMENT_AT + 15 {
+                                return false;
+                            }
+                            let close = if near { 15 } else { 0 };
+                            let fear = (level - CONTAINMENT_AT).max(0) + close.max(alarm / 2);
                             self.st().opinion(c, target) < -10 + fear
                         }
                 })
@@ -394,9 +432,9 @@ impl World {
         if id == target {
             return Err("Choose another government.".into());
         }
-        if self.infamy(target) < CONTAINMENT_AT {
+        if self.infamy(target) < CONTAINMENT_AT && self.alarm(id, target) < ALARM_ACTS {
             return Err(format!(
-                "Nobody will organise against {them} until its infamy reaches {CONTAINMENT_AT}."
+                "Nobody will organise against {them} until its infamy reaches {CONTAINMENT_AT}, or your own alarm {ALARM_ACTS}."
             ));
         }
         if state.has_pact(id, target, Pact::Alliance) || state.statecraft.share_bloc(id, target) {

@@ -13,7 +13,7 @@ mod tests;
 pub(super) use campaigns::{campaign_card, campaigns};
 pub(super) use command::{formations, stores};
 pub(super) use fronts::{ladder, war_fronts};
-pub(super) use peace::{settlement_terms, table};
+pub(super) use peace::{ceasefire, letter_title, settlement_terms, table};
 
 /// Friend and enemy everywhere in the military view and on the map.
 pub(crate) const OURS: Color32 = INFO;
@@ -169,7 +169,11 @@ pub fn alerts(content: &Content, world: &World) -> Vec<alerts::Alert> {
         add(
             "signature",
             BRASS_BRIGHT,
-            "Peace terms on the table",
+            match offer.kind {
+                SettlementKind::Peace => "Peace terms on the table",
+                SettlementKind::Separate => "A separate peace on offer",
+                SettlementKind::Ceasefire => "A ceasefire on offer",
+            },
             format!(
                 "{} waits for an answer: {} left.",
                 name_of(content, &offer.from.0),

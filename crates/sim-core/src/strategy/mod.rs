@@ -611,6 +611,31 @@ impl StrategyState {
     }
 }
 impl War {
+    /// The leader on the other side of the table from one leader.
+    pub fn opponent(&self, id: &CountryId) -> &CountryId {
+        if &self.attacker == id {
+            &self.defender
+        } else {
+            &self.attacker
+        }
+    }
+    /// The leader of the side a belligerent fights on.
+    pub fn leader_of(&self, id: &CountryId) -> &CountryId {
+        if self.attackers.contains(id) {
+            &self.attacker
+        } else {
+            &self.defender
+        }
+    }
+    /// Everyone who fights beside one leader.
+    pub fn partners_of<'a>(&'a self, id: &'a CountryId) -> impl Iterator<Item = &'a CountryId> {
+        let side = if self.attackers.contains(id) {
+            &self.attackers
+        } else {
+            &self.defenders
+        };
+        side.iter().filter(move |c| *c != id)
+    }
     /// `Some(true)` for the attacking side.
     pub fn side(&self, id: &CountryId) -> Option<bool> {
         if self.attackers.contains(id) {

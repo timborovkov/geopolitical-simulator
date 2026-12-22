@@ -409,7 +409,7 @@ impl World {
                 c.elite_support = (c.elite_support - 5).clamp(0, 100);
                 self.set_cooldown(id, target, 90);
                 if exposed {
-                    self.covert_exposed(id, target);
+                    self.covert_exposed(content, id, target);
                     self.st_mut().shift_opinion(id, target, -25);
                     self.nation_mut(id).gain_prestige(-4);
                     self.shift_tension(2);

@@ -71,6 +71,7 @@ enum Letter<'a> {
     Peace(&'a Settlement),
     Offer(&'a StatecraftOffer),
     Trouble(&'a Trouble),
+    Clash(&'a Skirmish),
 }
 fn next_letter<'a>(
     ctx: &egui::Context,
@@ -79,10 +80,17 @@ fn next_letter<'a>(
 ) -> Option<Letter<'a>> {
     let peace = state.theatre.offers.iter();
     let offers = state.statecraft.offers.iter();
-    peace
-        .filter(|o| !shelved(ctx, world, o.id))
-        .map(Letter::Peace)
+    let clashes = state.theatre.skirmishes.iter();
+    clashes
+        .filter(|c| !shelved(ctx, world, c.id))
+        .map(Letter::Clash)
         .next()
+        .or_else(|| {
+            peace
+                .filter(|o| !shelved(ctx, world, o.id))
+                .map(Letter::Peace)
+                .next()
+        })
         .or_else(|| {
             offers
                 .filter(|o| !shelved(ctx, world, o.id))
@@ -491,7 +499,7 @@ pub fn letter_popup(ctx: &egui::Context, content: &Content, world: &World) -> Op
             o.id,
             &o.from,
             o.expires,
-            format!("{} sends peace terms", name_of(content, &o.from.0)),
+            theatre::letter_title(content, o),
             Scene::Parade,
         ),
         Letter::Offer(o) => (
@@ -508,6 +516,13 @@ pub fn letter_popup(ctx: &egui::Context, content: &Content, world: &World) -> Op
             embassies::trouble_title(content, world, t),
             Scene::Hall,
         ),
+        Letter::Clash(c) => (
+            c.id,
+            c.other(&world.player),
+            c.expires,
+            casus::clash_title(content, world, c),
+            Scene::Mountains,
+        ),
     };
     modal(ctx, "letter-popup", |ui| {
         let rect = banner(ui, scene, &title, "Diplomatic message");
@@ -523,6 +538,7 @@ pub fn letter_popup(ctx: &egui::Context, content: &Content, world: &World) -> Op
                 Letter::Peace(o) => theatre::settlement_terms(ui, content, world, o),
                 Letter::Offer(o) => council::offer_terms(ui, content, world, o),
                 Letter::Trouble(t) => embassies::trouble_terms(ui, content, world, t),
+                Letter::Clash(c) => casus::clash_terms(ui, content, world, c),
             };
             later(ui, world, expires, id);
             outcome

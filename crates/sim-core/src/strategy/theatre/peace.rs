@@ -2,7 +2,7 @@
 //! The fifteen powers never lose their own territory; becoming a client is the
 //! heaviest term one of them can sign.
 
-use super::super::views::{goal_text, name, target_name};
+use super::super::views::{bps, goal_text, money_text, name, target_name};
 use super::*;
 
 pub const MAX_TERMS: usize = 5;
@@ -27,6 +27,43 @@ pub enum Demand {
     Cede {
         state: String,
     },
+    /// A share of their income every year, for as long as they keep to it.
+    Tribute,
+    /// Their soldiers stay away from the common border.
+    DemilitarisedZone,
+    /// They swear to leave a regional state alone.
+    HandsOff {
+        state: String,
+    },
+    /// Both sides send their prisoners home.
+    Prisoners,
+    /// They accept in writing what the other side did.
+    Recognition,
+    /// A partner who fought alongside is paid as well.
+    Spoils {
+        country: CountryId,
+    },
+    /// Everyone who follows them lifts sanctions; see [`World::sanctioners`].
+    LiftSanctions,
+}
+simple_enum!(
+    /// What a letter from an enemy proposes.
+    SettlementKind {
+        Peace => "Peace terms",
+        Separate => "Separate peace",
+        Ceasefire => "Ceasefire",
+    }
+);
+impl SettlementKind {
+    fn is_peace(&self) -> bool {
+        *self == Self::Peace
+    }
+}
+#[allow(clippy::derivable_impls)]
+impl Default for SettlementKind {
+    fn default() -> Self {
+        Self::Peace
+    }
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Settlement {
@@ -38,6 +75,8 @@ pub struct Settlement {
     /// What `from` gives.
     pub concessions: Vec<Demand>,
     pub expires: CampaignDay,
+    #[serde(default, skip_serializing_if = "SettlementKind::is_peace")]
+    pub kind: SettlementKind,
 }
 /// How a war ends: who came out ahead and what changes hands.
 #[derive(Clone, Debug, Default)]
@@ -67,6 +106,105 @@ impl World {
             Demand::ReleaseClient { .. } => 20,
             Demand::RecogniseOccupation { state } => 8 + weight(state),
             Demand::Cede { state } => 15 + weight(state) * 4,
+            Demand::Tribute => 40,
+            Demand::DemilitarisedZone => 12,
+            Demand::HandsOff { state } => 5 + weight(state),
+            Demand::Prisoners => 2,
+            Demand::Recognition => 8,
+            Demand::Spoils { .. } => 14,
+            Demand::LiftSanctions => 10,
+        }
+    }
+    /// The same term at this table: grounds and ground held move the price.
+    pub fn term_price(
+        &self,
+        content: &Content,
+        war: &War,
+        taker: &CountryId,
+        demand: &Demand,
+    ) -> i32 {
+        let percent: i32 = self
+            .term_reasons(war, taker, demand)
+            .iter()
+            .map(|r| r.1)
+            .sum();
+        (self.demand_price(content, demand) * (100 + percent) / 100).max(1)
+    }
+    /// Why a term is dearer or cheaper than usual, in percent.
+    pub fn term_reasons(
+        &self,
+        war: &War,
+        taker: &CountryId,
+        demand: &Demand,
+    ) -> Vec<(String, i32)> {
+        let mut reasons = vec![];
+        let attacking = war.side(taker) == Some(true);
+        let harsh = matches!(
+            demand,
+            Demand::Goal(WarGoal::Reparations | WarGoal::Disarm | WarGoal::Client)
+                | Demand::Tribute
+                | Demand::Cede { .. }
+        );
+        if let Some(c) = self.th().causes.get(&war.id) {
+            let thin = c.weight < THIN_CASE;
+            if attacking && c.covers && !thin && *demand == Demand::Goal(war.goal) {
+                reasons.push(("The war was declared over it".into(), -15));
+            } else if attacking && harsh && thin {
+                reasons.push(("The war had no real grounds".into(), 20));
+            } else if !attacking && thin && *demand == Demand::Goal(WarGoal::Reparations) {
+                reasons.push(("They attacked without grounds".into(), -20));
+            }
+        }
+        let place = match demand {
+            Demand::Withdraw { state } | Demand::Cede { state } | Demand::HandsOff { state } => {
+                Some(state)
+            }
+            _ => None,
+        };
+        let share = place
+            .and_then(|code| self.st().minors.get(code)?.influence.get(taker))
+            .copied()
+            .unwrap_or(0);
+        if share >= 30 {
+            reasons.push(("Your own position there".into(), -15));
+        }
+        if place.is_some() || *demand == Demand::DemilitarisedZone {
+            let side = if attacking { 1 } else { -1 };
+            if self
+                .th()
+                .fronts_of(war.id)
+                .any(|f| f.primary && f.progress * side >= 40)
+            {
+                reasons.push(("Your army stands on their ground".into(), -15));
+            }
+        }
+        reasons
+    }
+    /// Governments that would lift sanctions on `taker` if `giver` told them to: itself,
+    /// its clients and those who fight beside it.
+    pub fn sanctioners(&self, taker: &CountryId, giver: &CountryId) -> Vec<CountryId> {
+        let state = self.st();
+        state
+            .nations
+            .iter()
+            .filter(|(id, n)| {
+                *id != taker
+                    && state.has_pact(id, taker, Pact::Sanctions)
+                    && (*id == giver
+                        || n.overlord.as_ref() == Some(giver)
+                        || state
+                            .wars_of(giver)
+                            .any(|w| w.side(id).is_some() && w.side(id) == w.side(giver)))
+            })
+            .map(|(id, _)| id.clone())
+            .collect()
+    }
+    /// Ends every measure those governments have in force against `taker`.
+    pub(crate) fn lift_sanctions(&mut self, taker: &CountryId, by: &[CountryId]) {
+        for id in by {
+            let r = self.st_mut().relation_mut(taker, id);
+            r.pacts.retain(|p| *p != Pact::Sanctions);
+            r.sanctioned_by = None;
         }
     }
     pub fn demand_name(&self, content: &Content, demand: &Demand) -> String {
@@ -79,6 +217,15 @@ impl World {
                 format!("Recognise our hold on {}", target_name(content, state))
             }
             Demand::Cede { state } => format!("Hand over {}", target_name(content, state)),
+            Demand::Tribute => format!("Reparations for {CLAUSE_YEARS} years"),
+            Demand::DemilitarisedZone => "Demilitarised border zone".into(),
+            Demand::HandsOff { state } => {
+                format!("Guarantee for {}", target_name(content, state))
+            }
+            Demand::Prisoners => "Exchange of prisoners".into(),
+            Demand::Recognition => "Recognition".into(),
+            Demand::Spoils { country } => format!("Pay {} as well", name(content, country)),
+            Demand::LiftSanctions => "Lift sanctions".into(),
         }
     }
     pub fn demand_text(&self, content: &Content, demand: &Demand) -> String {
@@ -103,6 +250,31 @@ impl World {
                 } else {
                     "it moves from their sphere to yours".into()
                 }
+            }
+            Demand::Tribute => format!(
+                "{}.{}% of their GDP every year; if they stop, you have grounds for war",
+                TRIBUTE_BPS / 100,
+                TRIBUTE_BPS / 10 % 10
+            ),
+            Demand::DemilitarisedZone => format!(
+                "their troops keep away from the border for {CLAUSE_YEARS} years: half the clashes, and a head start if war returns"
+            ),
+            Demand::HandsOff { state } => format!(
+                "they leave {} alone for {CLAUSE_YEARS} years",
+                target_name(content, state)
+            ),
+            Demand::Prisoners => {
+                "both countries bring their people home: +2 approval, +6 opinion".into()
+            }
+            Demand::Recognition => {
+                "they accept in writing what you did: −5 infamy, +3 prestige".into()
+            }
+            Demand::Spoils { country } => format!(
+                "1% of their GDP goes to {}, who expects a share",
+                name(content, country)
+            ),
+            Demand::LiftSanctions => {
+                "they, their clients and their partners in this war lift sanctions on you".into()
             }
         }
     }
@@ -173,6 +345,71 @@ impl World {
                     _ => Err(format!("{place} is not theirs to give.")),
                 }
             }
+            Demand::Tribute => {
+                let paying = state.theatre.clauses.iter().any(|c| {
+                    c.kind == ClauseKind::Tribute && &c.holder == taker && &c.bound == giver
+                });
+                if paying {
+                    Err(format!("{them} already pays every year."))
+                } else {
+                    Ok(())
+                }
+            }
+            Demand::DemilitarisedZone => {
+                let near = content
+                    .strategy
+                    .as_ref()
+                    .is_some_and(|r| r.adjacent(taker, giver));
+                if near && self.border_zone(taker, giver).is_none() {
+                    Ok(())
+                } else {
+                    Err("There is no common border to clear.".into())
+                }
+            }
+            Demand::HandsOff { state: code } => {
+                let m = minor(code)?;
+                let share = |c: &CountryId| m.influence.get(c).copied().unwrap_or(0);
+                if self.holder_of(code).is_none() && share(giver) >= 15 && share(taker) >= 15 {
+                    Ok(())
+                } else {
+                    Err(format!(
+                        "You do not both compete over {}.",
+                        target_name(content, code)
+                    ))
+                }
+            }
+            Demand::Prisoners => Ok(()),
+            Demand::Recognition => {
+                if self.infamy(taker) >= 10 {
+                    Ok(())
+                } else {
+                    Err("Nobody doubts your conduct enough for that to matter.".into())
+                }
+            }
+            Demand::Spoils { country } => {
+                let beside = state.wars.iter().any(|w| {
+                    w.leads(taker)
+                        && w.leads(giver)
+                        && w.side(country).is_some()
+                        && w.side(country) == w.side(taker)
+                        && country != taker
+                });
+                if beside {
+                    Ok(())
+                } else {
+                    Err(format!(
+                        "{} did not fight in this war.",
+                        name(content, country)
+                    ))
+                }
+            }
+            Demand::LiftSanctions => {
+                if self.sanctioners(taker, giver).is_empty() {
+                    Err("Nobody on their side has sanctions on you.".into())
+                } else {
+                    Ok(())
+                }
+            }
         }
     }
     /// Every term one side could ask of the other today, cheapest first.
@@ -186,13 +423,20 @@ impl World {
             return vec![];
         };
         let mut all: Vec<Demand> = WarGoal::ALL.iter().map(|g| Demand::Goal(*g)).collect();
-        all.push(Demand::Realign);
-        all.extend(
-            state
-                .nations
-                .keys()
-                .map(|c| Demand::ReleaseClient { country: c.clone() }),
-        );
+        all.extend([
+            Demand::Realign,
+            Demand::Tribute,
+            Demand::DemilitarisedZone,
+            Demand::Prisoners,
+            Demand::Recognition,
+            Demand::LiftSanctions,
+        ]);
+        for country in state.nations.keys().cloned() {
+            all.push(Demand::Spoils {
+                country: country.clone(),
+            });
+            all.push(Demand::ReleaseClient { country });
+        }
         for code in state.minors.keys() {
             all.push(Demand::Withdraw {
                 state: code.clone(),
@@ -201,6 +445,9 @@ impl World {
                 state: code.clone(),
             });
             all.push(Demand::Cede {
+                state: code.clone(),
+            });
+            all.push(Demand::HandsOff {
                 state: code.clone(),
             });
         }
@@ -238,6 +485,10 @@ impl World {
         if goals(demands) && goals(concessions) {
             return Err("Both sides cannot win the war.".into());
         }
+        let swap = |list: &[Demand]| list.contains(&Demand::Prisoners);
+        if swap(demands) && swap(concessions) {
+            return Err("One exchange of prisoners brings everybody home.".into());
+        }
         Ok(())
     }
     /// How the other side sees a settlement, with every reason.
@@ -267,18 +518,24 @@ impl World {
         if room.is_some_and(|r| r.blockade[usize::from(&war.attacker != from)]) {
             a.add("The blockade", 6);
         }
-        let asked: i32 = demands.iter().map(|d| self.demand_price(content, d)).sum();
-        let given: i32 = concessions
+        if self.ceasefire(war.id).is_some() {
+            a.add("The guns are silent", 10);
+        }
+        let price = |taker: &CountryId, d: &Demand| self.term_price(content, war, taker, d);
+        // Bringing prisoners home is a term, not a defeat.
+        let asked: i32 = demands
             .iter()
-            .map(|d| self.demand_price(content, d))
+            .filter(|d| **d != Demand::Prisoners)
+            .map(|d| price(from, d))
             .sum();
+        let given: i32 = concessions.iter().map(|d| price(other, d)).sum();
         for d in demands {
-            a.add(self.demand_name(content, d), -self.demand_price(content, d));
+            a.add(self.demand_name(content, d), -price(from, d));
         }
         for d in concessions {
             a.add(
                 format!("Offered: {}", self.demand_name(content, d)),
-                self.demand_price(content, d),
+                price(other, d),
             );
         }
         if asked > given {
@@ -288,6 +545,69 @@ impl World {
             }
         }
         a
+    }
+    /// What the war so far buys at the table, in points of term prices. Losing, tired
+    /// and frightened enemies give more.
+    pub fn peace_budget(&self, content: &Content, war: &War, from: &CountryId) -> i32 {
+        let other = war.opponent(from);
+        let defeat = 15
+            + if Self::nuclear_power(content, other) {
+                25
+            } else {
+                0
+            };
+        (self
+            .settlement_acceptance(content, war, from, &[], &[])
+            .score()
+            - defeat)
+            .max(0)
+    }
+    /// The cheapest set of concessions that would end the war today, if any would.
+    pub fn lightest_concessions(
+        &self,
+        content: &Content,
+        war: &War,
+        from: &CountryId,
+    ) -> Option<Vec<Demand>> {
+        let other = war.opponent(from);
+        let enough = |list: &[Demand]| {
+            self.settlement_legal(content, from, other, &[], list)
+                .is_ok()
+                && self
+                    .settlement_acceptance(content, war, from, &[], list)
+                    .accepted()
+        };
+        if enough(&[]) {
+            return Some(vec![]);
+        }
+        let offers: Vec<Demand> = self
+            .possible_peace_demands(content, other, from)
+            .into_iter()
+            .filter(|d| *d != Demand::Goal(WarGoal::Client))
+            .collect();
+        if let Some(one) = offers.iter().find(|d| enough(std::slice::from_ref(d))) {
+            return Some(vec![one.clone()]);
+        }
+        let mut list: Vec<Demand> = vec![];
+        for d in offers.iter().rev() {
+            // One humiliation is enough for any treaty.
+            if matches!(d, Demand::Goal(_)) && list.iter().any(|x| matches!(x, Demand::Goal(_))) {
+                continue;
+            }
+            list.push(d.clone());
+            if self
+                .settlement_legal(content, from, other, &[], &list)
+                .is_err()
+            {
+                list.pop();
+            } else if enough(&list) {
+                return Some(list);
+            }
+            if list.len() >= MAX_TERMS {
+                break;
+            }
+        }
+        None
     }
     /// The most the other side would sign: your own terms with the hardest ones struck out.
     pub fn counter_offer(
@@ -301,7 +621,7 @@ impl World {
         let mut left = demands.to_vec();
         while !left.is_empty() {
             let worst = (0..left.len())
-                .max_by_key(|i| self.demand_price(content, &left[*i]))
+                .max_by_key(|i| self.term_price(content, war, from, &left[*i]))
                 .expect("term");
             left.remove(worst);
             if self
@@ -314,12 +634,7 @@ impl World {
         None
     }
     /// Terms a victorious government asks for, up to what its position buys.
-    pub(crate) fn fitting_demands(
-        &self,
-        content: &Content,
-        war: &War,
-        from: &CountryId,
-    ) -> Vec<Demand> {
+    pub fn fitting_demands(&self, content: &Content, war: &War, from: &CountryId) -> Vec<Demand> {
         let other = if &war.attacker == from {
             &war.defender
         } else {
@@ -334,7 +649,15 @@ impl World {
         let mut places: Vec<Demand> = self
             .possible_peace_demands(content, from, other)
             .into_iter()
-            .filter(|d| !matches!(d, Demand::Goal(_) | Demand::Realign))
+            .filter(|d| {
+                matches!(
+                    d,
+                    Demand::RecogniseOccupation { .. }
+                        | Demand::Cede { .. }
+                        | Demand::ReleaseClient { .. }
+                        | Demand::Withdraw { .. }
+                )
+            })
             .collect();
         places.sort_by_key(|d| {
             let kind = match d {
@@ -346,10 +669,20 @@ impl World {
             (kind, -self.demand_price(content, d), d.clone())
         });
         wishes.extend(places);
-        wishes.push(Demand::Realign);
+        // Neighbours want a quiet border; partners who fought want to be paid.
+        wishes.push(Demand::DemilitarisedZone);
+        wishes.extend(
+            war.partners_of(from)
+                .take(1)
+                .map(|c| Demand::Spoils { country: c.clone() }),
+        );
+        wishes.extend([Demand::LiftSanctions, Demand::Realign, Demand::Prisoners]);
+        if !wishes.contains(&Demand::Goal(WarGoal::Reparations)) {
+            wishes.push(Demand::Tribute);
+        }
         let mut chosen: Vec<Demand> = vec![];
         for wish in wishes {
-            if chosen.len() >= 3 {
+            if chosen.len() >= 4 {
                 break;
             }
             let mut next = chosen.clone();
@@ -379,8 +712,13 @@ impl World {
         } else {
             &war.attacker
         };
-        let worth =
-            |list: &[Demand]| -> i32 { list.iter().map(|d| self.demand_price(content, d)).sum() };
+        // An exchange of prisoners alone makes nobody a victor.
+        let worth = |list: &[Demand]| -> i32 {
+            list.iter()
+                .filter(|d| **d != Demand::Prisoners)
+                .map(|d| self.demand_price(content, d))
+                .sum()
+        };
         let terms = demands
             .iter()
             .map(|d| (from.clone(), other.clone(), d.clone()))
@@ -407,13 +745,20 @@ impl World {
         giver: &CountryId,
         demand: &Demand,
     ) -> String {
-        if self
-            .peace_demand_legal(content, taker, giver, demand)
-            .is_err()
+        // Terms about the war itself were checked while it was still going on.
+        let settled = matches!(
+            demand,
+            Demand::Spoils { .. } | Demand::Prisoners | Demand::Recognition | Demand::LiftSanctions
+        );
+        if !settled
+            && self
+                .peace_demand_legal(content, taker, giver, demand)
+                .is_err()
         {
             return String::new();
         }
         let them = name(content, giver);
+        let us = name(content, taker);
         match demand {
             Demand::Goal(goal) => self.enforce(content, taker, giver, *goal),
             Demand::Withdraw { state } => {
@@ -497,6 +842,70 @@ impl World {
                     format!("{place} enters the sphere of {}.", name(content, taker))
                 }
             }
+            Demand::Tribute => {
+                self.write_clause(taker, giver, ClauseKind::Tribute);
+                format!(
+                    "{them} pays about {} a year for {CLAUSE_YEARS} years.",
+                    money_text(bps(content, giver, TRIBUTE_BPS))
+                )
+            }
+            Demand::DemilitarisedZone => {
+                self.write_clause(taker, giver, ClauseKind::DemilitarisedZone);
+                format!("{them} pulls its troops back from the border.")
+            }
+            Demand::HandsOff { state } => {
+                if let Some(v) = self
+                    .st_mut()
+                    .minors
+                    .get_mut(state)
+                    .and_then(|m| m.influence.get_mut(giver))
+                {
+                    *v = (*v).min(15);
+                }
+                self.write_clause(
+                    taker,
+                    giver,
+                    ClauseKind::HandsOff {
+                        state: state.clone(),
+                    },
+                );
+                format!(
+                    "{them} swears to leave {} alone.",
+                    target_name(content, state)
+                )
+            }
+            Demand::Prisoners => {
+                for id in [taker, giver] {
+                    self.shift_approval(id, 2);
+                }
+                self.st_mut().shift_opinion(taker, giver, 6);
+                "Both sides send their prisoners home.".into()
+            }
+            Demand::Recognition => {
+                self.add_infamy(taker, -5, &format!("Recognised by {them}"));
+                self.nation_mut(taker).gain_prestige(3);
+                format!("{them} recognises what {us} did.")
+            }
+            Demand::Spoils { country } => {
+                let paid = self.strategy_spend(
+                    giver,
+                    Account::External,
+                    bps(content, giver, 100),
+                    "War reparations paid",
+                    false,
+                );
+                let got = self.strategy_receive(country, paid, "War reparations received");
+                format!(
+                    "{} receives {} as its share.",
+                    name(content, country),
+                    money_text(got)
+                )
+            }
+            Demand::LiftSanctions => {
+                let by = self.sanctioners(taker, giver);
+                self.lift_sanctions(taker, &by);
+                format!("Sanctions on {us} are lifted.")
+            }
         }
     }
     /// Put terms in front of the player, or let another government answer them.
@@ -529,6 +938,7 @@ impl World {
                 demands: demands.to_vec(),
                 concessions: concessions.to_vec(),
                 expires,
+                kind: SettlementKind::Peace,
             });
             let me = name(content, from);
             self.event(from, false, format!("Peace terms sent to {them}."));
@@ -549,7 +959,7 @@ impl World {
             if let Some(terms) = counter {
                 let id = self.st_mut().allocate();
                 let offers = &mut self.th_mut().offers;
-                offers.retain(|o| o.war != war_id);
+                offers.retain(|o| o.war != war_id || o.kind != SettlementKind::Peace);
                 // Seen from their side of the table.
                 offers.push(Settlement {
                     id,
@@ -558,6 +968,7 @@ impl World {
                     demands: concessions.to_vec(),
                     concessions: terms,
                     expires,
+                    kind: SettlementKind::Peace,
                 });
                 self.event(
                     from,
@@ -586,6 +997,18 @@ impl World {
             );
             return;
         }
+        match offer.kind {
+            SettlementKind::Peace => {}
+            SettlementKind::Ceasefire => return self.silence_guns(content, offer.war, false),
+            SettlementKind::Separate => {
+                let leaves = self
+                    .st()
+                    .war(offer.war)
+                    .is_some_and(|w| w.leads(&offer.from));
+                let who = if leaves { player } else { offer.from };
+                return self.leave_war(content, offer.war, &who);
+            }
+        }
         if let Some(war) = self.st().war(offer.war).cloned() {
             let verdict = self.verdict(
                 content,
@@ -595,6 +1018,238 @@ impl World {
                 &offer.concessions,
             );
             self.settle_war(content, offer.war, &verdict, "Peace treaty");
+        }
+    }
+
+    // ---- Separate peace -----------------------------------------------------------
+
+    /// How `to` sees a peace that takes one junior partner out of a war.
+    pub fn separate_acceptance(&self, war: &War, from: &CountryId, to: &CountryId) -> Acceptance {
+        let mut a = Acceptance::default();
+        a.add("Opinion of you", self.st().opinion(from, to) / 5);
+        a.add("Their war exhaustion", self.nation(to).exhaustion / 2);
+        if war.leads(to) {
+            a.add("One enemy fewer", 24);
+            a.add("They would rather finish the job", -war.score_for(to) / 4);
+        } else {
+            let friend = war.leader_of(to);
+            a.add("Their side's position", -war.score_for(to) / 2);
+            a.add("Leaving a partner in the field", -22);
+            a.add(
+                "Regard for their partner",
+                -self.st().opinion(to, friend).max(0) / 3,
+            );
+            let months = self.day.units().saturating_sub(war.started.units()) / 30;
+            a.add("Length of the war", (months as i32 / 2).min(12));
+            if self.nation(to).overlord.as_ref() == Some(friend) {
+                a.add("Their patron decides", -100);
+            }
+        }
+        a
+    }
+    pub(super) fn separate_terms(
+        &self,
+        content: &Content,
+        actor: &CountryId,
+        war: u64,
+        with: &CountryId,
+        q: &mut Quote,
+    ) -> Result<(), String> {
+        let (w, _) = self.war_side(actor, war)?;
+        let them = name(content, with);
+        if w.side(with).is_none() || w.side(with) == w.side(actor) {
+            return Err(format!("{them} is not your enemy in this war."));
+        }
+        if w.leads(actor) == w.leads(with) {
+            return Err(if w.leads(actor) {
+                "The two leaders make peace for everybody at the peace table.".into()
+            } else {
+                "Talk to the government that leads the other side.".into()
+            });
+        }
+        if let Some(until) = self
+            .st()
+            .relation(actor, with)
+            .and_then(|r| r.cooldown_until)
+            .filter(|d| *d > self.day)
+        {
+            return Err(format!("{them} is not talking until {}.", spelled(until)));
+        }
+        if let Some(patron) = self
+            .nation(actor)
+            .overlord
+            .as_ref()
+            .filter(|p| *p == w.leader_of(actor))
+        {
+            return Err(format!(
+                "{} decides when your war ends.",
+                name(content, patron)
+            ));
+        }
+        if with == &self.player
+            && self
+                .th()
+                .offers
+                .iter()
+                .any(|o| o.war == war && &o.from == actor)
+        {
+            return Err("Terms are already on the table.".into());
+        }
+        q.lines = if w.leads(actor) {
+            vec![
+                format!(
+                    "{them} leaves the war; a {}-year truce follows",
+                    TRUCE_DAYS / 365
+                ),
+                format!(
+                    "{} loses a partner and will not forget it",
+                    name(content, w.opponent(actor))
+                ),
+            ]
+        } else {
+            let friend = name(content, w.leader_of(actor));
+            vec![
+                format!(
+                    "You leave the war; a {}-year truce follows",
+                    TRUCE_DAYS / 365
+                ),
+                format!("{friend} fights on without you: −20 opinion, −20 trust"),
+            ]
+        };
+        if with != &self.player {
+            let answer = self.separate_acceptance(w, actor, with);
+            q.lines.push(if answer.accepted() {
+                format!("{them} would agree")
+            } else {
+                format!("{them} would refuse and close talks for 30 days")
+            });
+            q.acceptance = Some(answer);
+        }
+        Ok(())
+    }
+    pub(super) fn offer_separate(
+        &mut self,
+        content: &Content,
+        id: &CountryId,
+        war: u64,
+        with: &CountryId,
+        answer: Option<&Acceptance>,
+    ) {
+        let Some(w) = self.st().war(war).cloned() else {
+            return;
+        };
+        let (me, them) = (name(content, id), name(content, with));
+        if with == &self.player {
+            let expires = CampaignDay::new(self.day.units() + PROPOSAL_DAYS);
+            let offer = self.st_mut().allocate();
+            self.th_mut().offers.push(Settlement {
+                id: offer,
+                war,
+                from: id.clone(),
+                demands: vec![],
+                concessions: vec![],
+                expires,
+                kind: SettlementKind::Separate,
+            });
+            self.event(id, false, format!("A separate peace is offered to {them}."));
+            self.event(
+                with,
+                true,
+                format!(
+                    "{me} offers a separate peace. Answer by {}.",
+                    spelled(expires)
+                ),
+            );
+        } else if answer.is_some_and(Acceptance::accepted) {
+            let junior = if w.leads(id) { with } else { id };
+            self.leave_war(content, war, &junior.clone());
+        } else {
+            self.set_cooldown(id, with, 30);
+            self.event(
+                id,
+                false,
+                format!("{them} will not hear of a separate peace."),
+            );
+        }
+    }
+    /// One junior partner goes home; the others fight on.
+    pub(crate) fn leave_war(&mut self, content: &Content, war: u64, id: &CountryId) {
+        let Some(w) = self.st().war(war).cloned() else {
+            return;
+        };
+        let Some(side) = w.side(id).filter(|_| !w.leads(id)) else {
+            return;
+        };
+        let live = self
+            .st_mut()
+            .wars
+            .iter_mut()
+            .find(|x| x.id == war)
+            .expect("war");
+        live.attackers.retain(|c| c != id);
+        live.defenders.retain(|c| c != id);
+        live.offensives.retain(|c| c != id);
+        let truce = CampaignDay::new(self.day.units() + TRUCE_DAYS);
+        let enemies = if side { &w.defenders } else { &w.attackers };
+        for enemy in enemies {
+            self.st_mut().relation_mut(id, enemy).truce_until = Some(truce);
+        }
+        let player = self.player.clone();
+        let theatre = self.th_mut();
+        theatre
+            .fronts
+            .retain(|f| f.war != war || f.primary || !f.sides.contains(id));
+        theatre.offers.retain(|o| {
+            o.war != war || o.kind != SettlementKind::Separate || &o.from != id && id != &player
+        });
+        self.post_formations();
+        self.blockade_accounts();
+        let friend = w.leader_of(id).clone();
+        self.incident(id, &friend, "Made a separate peace", -20);
+        self.shift_trust(&friend, id, -20);
+        self.nation_mut(id).gain_prestige(-3);
+        let involved: Vec<&CountryId> = w.attackers.iter().chain(&w.defenders).collect();
+        self.world_news(
+            &involved,
+            &format!(
+                "{} makes a separate peace and leaves {} to fight on.",
+                name(content, id),
+                name(content, &friend)
+            ),
+        );
+    }
+    /// Partners who bled for a victory and saw nothing of it remember that.
+    pub(crate) fn divide_the_spoils(&mut self, content: &Content, war: &War, verdict: &Verdict) {
+        let Some(winner) = &verdict.winner else {
+            return;
+        };
+        let taken: i32 = verdict
+            .terms
+            .iter()
+            .filter(|(taker, ..)| taker == winner)
+            .map(|(_, _, d)| self.demand_price(content, d))
+            .sum();
+        let fought = self.day.units().saturating_sub(war.started.units()) >= 90;
+        let partners: Vec<CountryId> = war.partners_of(winner).cloned().collect();
+        for p in partners {
+            let paid = verdict
+                .terms
+                .iter()
+                .any(|(.., d)| matches!(d, Demand::Spoils { country } if country == &p));
+            if paid {
+                self.incident(winner, &p, "Shared the spoils of victory", 8);
+            } else if fought && taken >= 45 {
+                self.incident(winner, &p, "Kept the spoils of victory", -8);
+                self.shift_trust(&p, winner, -5);
+                self.event(
+                    &p,
+                    p == self.player,
+                    format!(
+                        "{} keeps everything the war has won. Your soldiers come home with nothing.",
+                        name(content, winner)
+                    ),
+                );
+            }
         }
     }
 }

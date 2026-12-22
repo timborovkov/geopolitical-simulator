@@ -125,6 +125,8 @@ impl World {
             TheatreOrder::BuildCase { target } => self.prepare_case(content, id, target),
             TheatreOrder::Invade { target } => {
                 self.defy_warnings(id, target);
+                self.hands_off_tested(content, id, target);
+                self.guarantees_tested(content, id, target);
                 self.begin_campaign(content, id, target);
             }
             TheatreOrder::SetCampaignPace { campaign, pace } => {
@@ -195,9 +197,13 @@ impl World {
                 let h = self.holding_mut(state);
                 h.annexed = true;
                 h.integrating = false;
-                let infamy = annexation_infamy(h.weight);
+                let h_weight = h.weight;
+                let infamy = annexation_infamy(h_weight);
                 let place = target_name(content, state);
-                self.theatre_infamy(id, infamy, &format!("Annexation of {place}"));
+                let alarm = annexation_alarm(h_weight);
+                let title = format!("Annexation of {place}");
+                self.theatre_infamy(id, infamy, &title);
+                self.raise_alarm(content, id, state, alarm, &title);
                 self.territory_accounts(content, id);
                 let text = format!("{} annexes {place}.", name(content, id));
                 self.world_news(&[id], &text);
@@ -216,6 +222,50 @@ impl World {
             ),
             TheatreOrder::AnswerSettlement { offer, accept } => {
                 self.answer_settlement(content, *offer, *accept);
+            }
+            TheatreOrder::ProposeCeasefire { war } => {
+                self.propose_ceasefire(content, id, *war, quote.acceptance.as_ref());
+            }
+            TheatreOrder::BreakCeasefire { war } => {
+                let (_, side) = self.war_side(id, *war)?;
+                self.end_ceasefire(content, *war, Some(side));
+            }
+            TheatreOrder::SeparatePeace { war, with } => {
+                self.offer_separate(content, id, *war, with, quote.acceptance.as_ref());
+            }
+            TheatreOrder::BreakClause { clause } => self.break_clause(content, *clause, true),
+            TheatreOrder::SignPeace { with } => {
+                if quote.acceptance.as_ref().is_some_and(Acceptance::accepted) {
+                    self.sign_final_peace(content, id, with);
+                } else {
+                    self.set_cooldown(id, with, 180);
+                    let them = name(content, with);
+                    self.event(
+                        id,
+                        false,
+                        format!("{them} will not sign a final peace yet."),
+                    );
+                }
+            }
+            TheatreOrder::AnswerClash { clash, answer } => {
+                self.answer_clash(content, *clash, *answer);
+            }
+            TheatreOrder::Strike { target, kind } => {
+                self.launch_strike(content, id, target, *kind);
+            }
+            TheatreOrder::GuaranteeState { state } => {
+                let until = CampaignDay::new(self.day.units() + GUARANTEE_DAYS);
+                self.th_mut().guarantees.push(Guarantee {
+                    guarantor: id.clone(),
+                    state: state.clone(),
+                    until,
+                });
+                let text = format!(
+                    "{} guarantees the independence of {}.",
+                    name(content, id),
+                    target_name(content, state)
+                );
+                self.world_news(&[id], &text);
             }
             TheatreOrder::Defy { war } => {
                 let (_, side) = self.war_side(id, *war)?;

@@ -2,7 +2,7 @@
 use super::views::{bps, name};
 use super::*;
 
-/// Long wars end in a ceasefire even when nobody will sign one.
+/// Long wars freeze along the front even when nobody will sign anything.
 const LONGEST_WAR: u32 = 1095;
 
 /// What imposing each war goal does to the victor's name.
@@ -142,6 +142,7 @@ impl World {
         defender: &CountryId,
         goal: WarGoal,
     ) {
+        let case = self.war_case(content, attacker, defender, goal);
         let helpers = self.allied_answers(content, attacker, defender, false);
         let allies = self.allied_answers(content, defender, attacker, true);
         let day = self.day;
@@ -157,8 +158,10 @@ impl World {
             .collect();
         for other in &others {
             let sympathy = self.st().opinion(other, defender);
-            self.st_mut()
-                .shift_opinion(other, attacker, -(3 + sympathy.max(0) / 6));
+            let blow = 3 + sympathy.max(0) / 6;
+            // A sound case is not applauded, but it is understood.
+            let blow = blow * (100 - case.weight) / 100;
+            self.st_mut().shift_opinion(other, attacker, -blow);
         }
         let state = self.st_mut();
         let id = state.allocate();
@@ -184,15 +187,25 @@ impl World {
                 .expect("nation")
                 .gain_prestige(-6);
         }
+        self.offend_friends(content, attacker, defender);
+        let place = &defender.0;
+        let title = format!("Attack on {}", name(content, defender));
+        self.raise_alarm(content, attacker, place, attack_alarm(case.weight), &title);
+        self.tear_up_peace(attacker, defender);
+        self.go_to_war_with(attacker, defender, id, &case);
         self.sever(attacker, defender);
         self.st_mut().shift_opinion(attacker, defender, -50);
         self.world_news(
             &[attacker, defender],
             &format!(
-                "{} declares war on {}. War goal: {}.",
+                "{} declares war on {}. War goal: {}. {}.",
                 name(content, attacker),
                 name(content, defender),
-                goal.label().to_lowercase()
+                goal.label().to_lowercase(),
+                match &case.cited {
+                    Some(g) => format!("Stated reason: {}", g.title),
+                    None => "No reason is given".into(),
+                }
             ),
         );
         self.tire(attacker, 35);
@@ -210,7 +223,14 @@ impl World {
             self.settle_calls(content, leader, foe, calls, !attacking);
         }
         self.open_fronts(content, id);
-        self.statecraft_war_began(content, id, attacker, defender, opinion, sanctioned);
+        self.statecraft_war_began(
+            content,
+            id,
+            attacker,
+            defender,
+            (opinion, sanctioned),
+            &case,
+        );
     }
     /// Belligerents lose every pact and embassy between them.
     fn sever(&mut self, x: &CountryId, y: &CountryId) {
@@ -289,6 +309,9 @@ impl World {
             .map(|w| (w.id, self.day.units() - w.started.units()))
             .collect();
         for (id, age) in wars {
+            if self.step_ceasefire(content, id) {
+                continue;
+            }
             self.step_war_day(content, id);
             if age > 0 && age.is_multiple_of(7) {
                 self.settle_exhausted_war(content, id);
@@ -307,7 +330,7 @@ impl World {
         if war.score.abs() >= 100 && !brink {
             self.conclude_war(content, id, Some(war.score > 0), "Capitulation");
         } else if self.day.units() - war.started.units() >= LONGEST_WAR {
-            self.conclude_war(content, id, None, "Ceasefire of exhaustion");
+            self.freeze_war(content, id, "Armistice of exhaustion");
         }
     }
     /// End a war. `victory` is `Some(true)` when the attacking side dictates terms.
@@ -359,6 +382,15 @@ impl World {
             ProposalKind::Pact(_) => true,
         });
         state.tension = (state.tension - 5).clamp(0, 100);
+        let theatre = self.th_mut();
+        theatre.ceasefires.remove(&id);
+        // A signed peace answers what both sides held against each other.
+        if verdict.winner.is_some() || !verdict.terms.is_empty() {
+            theatre.grounds.retain(|g| {
+                !((g.holder == war.attacker && g.against == war.defender)
+                    || (g.holder == war.defender && g.against == war.attacker))
+            });
+        }
         let truce = CampaignDay::new(self.day.units() + TRUCE_DAYS);
         for a in &war.attackers {
             for d in &war.defenders {
@@ -374,6 +406,9 @@ impl World {
             spoken.push(self.fulfil(content, taker, giver, demand));
         }
         spoken.retain(|t| !t.is_empty());
+        self.divide_the_spoils(content, &war, verdict);
+        self.conquest_noticed(content, verdict);
+        self.th_mut().causes.remove(&id);
         let terms = spoken.join(" ");
         let outcome = match &verdict.winner {
             Some(winner) => {
@@ -395,6 +430,11 @@ impl World {
             None if manner == CATASTROPHE => {
                 format!("{manner}: {first} and {second} lie in ruins. Nobody won.")
             }
+            None if manner.starts_with("Armistice") => {
+                format!(
+                    "{manner}: the front between {first} and {second} becomes a border. No peace is signed."
+                )
+            }
             None if terms.is_empty() => {
                 format!("{manner}: white peace between {first} and {second}.")
             }
@@ -415,6 +455,31 @@ impl World {
         }
         let involved: Vec<&CountryId> = war.attackers.iter().chain(&war.defenders).collect();
         self.world_news(&involved, &outcome);
+    }
+    /// The world measures a victor by what it takes, not only by how it began.
+    fn conquest_noticed(&mut self, content: &Content, verdict: &Verdict) {
+        for (taker, giver, demand) in &verdict.terms {
+            let (place, shock) = match demand {
+                Demand::Goal(WarGoal::Client) => (giver.0.clone(), 30),
+                Demand::Goal(WarGoal::Disarm) => (giver.0.clone(), 12),
+                Demand::Cede { state } => (
+                    state.clone(),
+                    6 + content
+                        .strategy
+                        .as_ref()
+                        .and_then(|s| s.minor(state))
+                        .map_or(1, |m| m.weight)
+                        * 2,
+                ),
+                _ => continue,
+            };
+            let title = format!(
+                "Dictated terms to {}: {}",
+                name(content, giver),
+                self.demand_name(content, demand)
+            );
+            self.raise_alarm(content, taker, &place, shock, &title);
+        }
     }
     pub(super) fn enforce(
         &mut self,
@@ -481,6 +546,7 @@ impl World {
                 }
                 n.recruits.clear();
                 n.disarmed_until = Some(until);
+                self.write_clause(winner, loser, ClauseKind::Disarmament);
                 format!("{them} must disarm until {}.", spelled(until))
             }
         }
@@ -505,6 +571,14 @@ impl World {
             n.overlord_since = None;
             n.gain_prestige(10);
             self.st_mut().relation_mut(&client, &overlord).truce_until = Some(truce);
+            self.add_ground(
+                content,
+                &overlord,
+                &client,
+                GroundKind::ClientRebellion,
+                None,
+                40,
+            );
             self.world_news(
                 &[&client, &overlord],
                 &format!(

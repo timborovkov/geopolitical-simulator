@@ -406,7 +406,7 @@ impl StatecraftState {
 
 impl World {
     /// Disputes where two powers stand on opposite sides, with both stakes.
-    pub(super) fn opposed_over<'a>(
+    pub(in crate::strategy) fn opposed_over<'a>(
         &'a self,
         a: &CountryId,
         b: &CountryId,
@@ -420,6 +420,32 @@ impl World {
                 (x.side? != y.side?).then_some((f, d, x.weight, y.weight))
             })
             .collect()
+    }
+    /// The hottest unsettled dispute in which two powers face each other, with its heat.
+    pub(in crate::strategy) fn hottest_dispute(
+        &self,
+        a: &CountryId,
+        b: &CountryId,
+    ) -> Option<(&'static str, i32)> {
+        self.opposed_over(a, b)
+            .into_iter()
+            .filter(|(f, _, x, y)| !f.is_settled() && x + y >= 4)
+            .map(|(f, d, ..)| (d.name, f.heat))
+            .max_by_key(|(name, heat)| (*heat, *name))
+    }
+    /// A place of that dispute where their forces could meet.
+    pub(in crate::strategy) fn dispute_place(
+        &self,
+        a: &CountryId,
+        b: &CountryId,
+    ) -> Option<String> {
+        let (_, d, ..) = self
+            .opposed_over(a, b)
+            .into_iter()
+            .filter(|(f, _, x, y)| !f.is_settled() && x + y >= 4 && f.heat > 30)
+            .max_by_key(|(f, d, ..)| (f.heat, d.name))?;
+        let pick = self.roll(&format!("clash:place:{:?}", d.id), d.places.len() as i32);
+        Some(d.places[pick as usize].0.into())
     }
     /// What the world's disputes add to world tension.
     pub(in crate::strategy) fn flashpoint_tension(&self) -> i32 {
@@ -1096,9 +1122,18 @@ impl World {
             self.nation_mut(w).gain_prestige(-3);
         }
         if let (Some(a), Some(b)) = (d.patron(0), d.patron(1)) {
-            self.incident(&a, &b, &format!("Shots fired: {}", d.name), -8);
-            self.hold_grievance(&a, &b, 6, format!("Shots fired: {}", d.name));
-            self.hold_grievance(&b, &a, 6, format!("Shots fired: {}", d.name));
+            // Where both patrons have forces of their own, theirs are the shots.
+            let will = |c: &CountryId| self.assertiveness(content, c).max(0) + 10;
+            let draw = self.roll(&format!("clash:{:?}:who", d.id), will(&a) + will(&b));
+            let (x, y) = if draw < will(&a) { (&a, &b) } else { (&b, &a) };
+            if !self.clash_risk(content, x, y).is_empty() {
+                let kind = if self.nation(x).navy.min(self.nation(y).navy) >= 8 && draw % 2 == 0 {
+                    ClashKind::Sea
+                } else {
+                    ClashKind::Air
+                };
+                self.open_skirmish(content, x, y, kind, code, false);
+            }
         }
         self.shift_tension(2);
         let text = format!(

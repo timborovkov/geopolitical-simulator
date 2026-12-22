@@ -389,6 +389,14 @@ impl World {
                     format!("Agents of {me} are caught at work ({what})."),
                 );
                 self.embassy_exposed(content, &o.owner, &o.target);
+                self.add_ground(
+                    content,
+                    &o.target,
+                    &o.owner,
+                    GroundKind::ExposedOperation,
+                    None,
+                    14,
+                );
             } else if success && o.kind != OperationKind::UncoverNetworks {
                 self.event(
                     &o.target,

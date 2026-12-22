@@ -807,6 +807,7 @@ impl World {
                 self.sever_ties(id, target);
                 self.em_mut().link_mut(id, target).settled_until = Some(later(day, 360));
                 self.incident(id, target, "Relations broken off", -25);
+                self.add_ground(content, target, id, GroundKind::EmbassyAffair, None, 12);
                 self.shift_trust(id, target, -15);
                 self.shift_trust(target, id, -15);
                 self.shift_tension(2);

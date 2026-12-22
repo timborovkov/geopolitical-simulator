@@ -334,6 +334,7 @@ impl World {
             self.incident(id, &other, "Threw off an imposed treaty", -15);
             self.add_infamy(id, 3, &format!("Threw off a treaty imposed by {them}"));
         } else {
+            self.add_ground(content, &other, id, GroundKind::BrokenTreaty, None, 26);
             self.shift_trust(&other, id, -35);
             self.shift_world_trust(id, &other, -6);
             self.incident(id, &other, "A broken treaty", -25);

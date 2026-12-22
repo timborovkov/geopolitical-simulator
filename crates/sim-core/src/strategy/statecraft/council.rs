@@ -161,7 +161,7 @@ pub fn region_votes(content: &Content, region: &str) -> i32 {
 }
 
 impl World {
-    pub(super) fn council_condemns(&self, id: &CountryId) -> bool {
+    pub(in crate::strategy) fn council_condemns(&self, id: &CountryId) -> bool {
         self.sc()
             .resolutions
             .iter()
@@ -387,6 +387,7 @@ impl World {
                     format!("Ties to {tn}"),
                     -self.region_hold(content, region, target),
                 );
+                a.add("Its reasons for war", -self.war_excuse(target));
                 a.add("Reluctance to judge", if heavy { -20 } else { -11 });
             }
             Motion::Ceasefire { .. } => a.add("Peace is popular", 26),
@@ -538,6 +539,7 @@ impl World {
             }
             Motion::Ceasefire { war } => {
                 state.war(*war).ok_or("That war is over.")?;
+                self.guns_silent(*war)?;
             }
             Motion::Peacekeepers { state: code } => {
                 let m = state.minors.get(code).ok_or("Unknown regional state.")?;
@@ -599,7 +601,9 @@ impl World {
                 "Governments voting for it lose 0.02% a year enforcing it".into(),
             ],
             Motion::Ceasefire { .. } => vec![
-                "The war ends in a white peace unless one side is close to victory".into(),
+                format!(
+                    "The guns fall silent for {CEASEFIRE_DAYS} days unless one side is close to victory"
+                ),
                 "A leader who fights on gains 12 infamy".into(),
             ],
             Motion::Peacekeepers { state } => vec![

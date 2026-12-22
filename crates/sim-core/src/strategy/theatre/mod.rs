@@ -5,41 +5,42 @@
 //! Commanders, doctrines, terrain, garrisons, prices and the nuclear ladder are
 //! authored game values. Nothing here describes real plans, people or weapons.
 mod ai;
+mod alarm;
 mod apply;
 mod battles;
 mod campaigns;
+mod casus;
+mod ceasefire;
+mod clauses;
 mod forces;
 mod fronts;
 mod nuclear;
 mod occupation;
 mod orders;
 mod peace;
+mod skirmishes;
 
 use super::*;
+pub use alarm::*;
 use battles::*;
 pub use campaigns::*;
+pub use casus::*;
+pub use ceasefire::*;
+pub use clauses::*;
 pub use forces::*;
 pub use fronts::*;
 pub use nuclear::*;
 pub use peace::*;
+pub use skirmishes::*;
 
 // ---- Connections to the other systems --------------------------------------
 impl World {
-    /// The world's reaction to conquest: lasting infamy and an immediate chill.
+    /// The world's judgement of a conquest. Fear of it is counted apart, by onlooker:
+    /// see [`World::alarm_spread`].
     pub(crate) fn theatre_infamy(&mut self, id: &CountryId, amount: i32, reason: &str) {
         self.add_infamy(id, amount, reason);
         self.nation_mut(id).gain_prestige(-amount / 4);
         self.shift_tension(amount / 6);
-        let others: Vec<CountryId> = self
-            .st()
-            .nations
-            .keys()
-            .filter(|c| *c != id)
-            .cloned()
-            .collect();
-        for other in others {
-            self.st_mut().shift_opinion(id, &other, -amount / 5);
-        }
     }
 }
 
@@ -119,8 +120,30 @@ pub struct TheatreState {
     pub holdings: BTreeMap<String, Holding>,
     pub cases: Vec<Case>,
     pub grievances: Vec<Grievance>,
-    /// Counter-offers waiting for the player.
+    /// Peace terms and ceasefires waiting for the player.
     pub offers: Vec<Settlement>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub grounds: Vec<Ground>,
+    /// What each running war was declared over, by war ID.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub causes: BTreeMap<u64, WarCause>,
+    /// Onlooker, then the government it fears.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub alarm: BTreeMap<CountryId, BTreeMap<CountryId, Alarm>>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub guarantees: Vec<Guarantee>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub clauses: Vec<Clause>,
+    /// Running ceasefires, by war ID.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub ceasefires: BTreeMap<u64, Ceasefire>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub frozen: Vec<FrozenConflict>,
+    /// Clashes waiting for the player's answer.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub skirmishes: Vec<Skirmish>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub clashes: Vec<ClashRecord>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -203,6 +226,39 @@ pub enum TheatreOrder {
     StandDown {
         war: u64,
     },
+    /// Offer a ceasefire, or propose to renew one.
+    ProposeCeasefire {
+        war: u64,
+    },
+    /// Open fire while a ceasefire still holds.
+    BreakCeasefire {
+        war: u64,
+    },
+    /// Take one junior partner out of a war: yourself, or one of theirs.
+    SeparatePeace {
+        war: u64,
+        with: CountryId,
+    },
+    /// Stop keeping one term of an old peace.
+    BreakClause {
+        clause: u64,
+    },
+    /// Turn an armistice into a peace.
+    SignPeace {
+        with: CountryId,
+    },
+    AnswerClash {
+        clash: u64,
+        answer: ClashAnswer,
+    },
+    /// One limited blow without a declaration of war.
+    Strike {
+        target: CountryId,
+        kind: ClashKind,
+    },
+    GuaranteeState {
+        state: String,
+    },
 }
 
 impl TheatreState {
@@ -267,6 +323,11 @@ impl World {
         state.offers.retain(|o| !lapsed.contains(&o.id));
         state.grievances.retain(|g| g.until > day);
         state.cases.retain(|c| c.expires > day);
+        state.grounds.retain(|g| g.until > day);
+        self.lapse_skirmishes(content);
+        if day.units() % 30 == 20 {
+            self.step_skirmishes(content, ids);
+        }
         if day.units().is_multiple_of(7) {
             self.refill_stores(ids);
         }
@@ -281,6 +342,9 @@ impl World {
             }
         }
         self.settle_holdings(content);
+        self.settle_clauses(content);
+        self.settle_frozen(content);
+        self.settle_alarm(content, ids);
         for id in ids {
             self.territory_accounts(content, id);
             self.recover_from_ruin(id);
@@ -363,6 +427,18 @@ impl World {
             || theatre.offers.iter().any(|o| o.id >= state.next_id)
         {
             return fail("cases and offers");
+        }
+        if !self.grounds_valid(content) {
+            return fail("grounds for war");
+        }
+        if !self.alarm_valid(content) {
+            return fail("alarm and guarantees");
+        }
+        if !self.clauses_valid(content) || !self.ceasefires_valid() {
+            return fail("peace terms and ceasefires");
+        }
+        if !self.skirmishes_valid(content) {
+            return fail("clashes");
         }
         Ok(())
     }

@@ -102,6 +102,7 @@ pub(super) fn offer_title(
             "{them} invites you to the {}",
             s.bloc(*bloc).map_or("bloc", |b| b.name.as_str())
         ),
+        StatecraftOfferKind::Ally(_) => format!("A request from your ally {them}"),
     }
 }
 fn offer_card(

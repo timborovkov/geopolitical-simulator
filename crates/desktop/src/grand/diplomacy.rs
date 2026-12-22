@@ -417,6 +417,8 @@ impl Diplomacy {
         }
 
         theme::section(ui, "War");
+        casus::standing_alarm(ui, content, world, other);
+        outcome = casus::old_peace(ui, content, world, other).or(outcome);
         outcome = self.war(ui, content, world, state, other).or(outcome);
         theme::section(ui, "Balance of power");
         comparison(ui, content, me, other, &ranking, state);
@@ -463,6 +465,9 @@ impl Diplomacy {
             ],
         );
         note(ui, goal_text(self.goal));
+        casus::grounds(ui, content, world, other, self.goal);
+        casus::alarm_forecast(ui, content, world, other, self.goal);
+        let struck = casus::strikes(ui, content, world, other);
         confirm_order_button(
             ui,
             content,
@@ -478,6 +483,7 @@ impl Diplomacy {
                 name_of(content, &other.0)
             ),
         )
+        .or(struck)
     }
 }
 pub(crate) fn goal_text(goal: WarGoal) -> &'static str {

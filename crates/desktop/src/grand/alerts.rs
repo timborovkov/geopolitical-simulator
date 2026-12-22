@@ -38,6 +38,7 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
     let Some(nation) = state.nations.get(me) else {
         return found;
     };
+    found.extend(casus::alerts(content, world));
     found.extend(theatre::alerts(content, world));
     let c = world.player_country();
     let mut add = |icon, color, title: String, text: String, target| {
