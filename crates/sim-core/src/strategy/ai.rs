@@ -143,6 +143,8 @@ impl World {
             .iter()
             .filter(|(c, n)| *c != id && n.envoys.iter().any(|e| e.target == m.code))
             .count() as i32;
+        // Ministries spend first where the country has something at stake.
+        value = value * (5 + 2 * interest_in(id, &m.code)) / 5;
         value / (1 + crowd) + own / 5 + self.roll(&format!("post:{}:{}", id.0, m.code), 8)
     }
     fn ai_envoys(&mut self, content: &Content, id: &CountryId) {

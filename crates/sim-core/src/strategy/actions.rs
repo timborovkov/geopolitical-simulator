@@ -675,7 +675,11 @@ impl World {
             (ProposalKind::CallToArms { war }, true) => {
                 self.call_answered(&p.from, &id, true);
                 self.nation_mut(&id).gain_prestige(5);
-                self.join_war(content, war, &id, false);
+                let attacking = self.called_to_attack(&p.from, war);
+                self.join_war(content, war, &id, attacking);
+            }
+            (ProposalKind::CallToArms { war }, false) if self.called_to_attack(&p.from, war) => {
+                self.refuse_to_attack(content, &p.from);
             }
             (ProposalKind::CallToArms { .. }, false) => {
                 self.call_answered(&p.from, &id, false);
