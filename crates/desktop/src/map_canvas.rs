@@ -2327,7 +2327,6 @@ impl eframe::App for Preview {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::grand::lens::{Lens, Shade};
     fn screen() -> Rect {
         Rect::from_min_size(Pos2::ZERO, Vec2::new(1600.0, 1000.0))
     }
