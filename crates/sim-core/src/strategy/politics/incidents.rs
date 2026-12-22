@@ -4,6 +4,7 @@ use super::*;
 use GroupKind::*;
 use MemoryTopic::{Group, Legitimacy, Loyalty, Unrest};
 
+const LOST_WAR: &str = "The lost war";
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Setting {
     Any,
@@ -169,7 +170,167 @@ static INCIDENTS: [Incident; 18] = [
         ],
     ),
 ];
+/// Rare blows that hang over a government for two years. They are what makes a settled
+/// system crack: the gauges they push are the ones plots and uprisings are made of.
+static STORMS: [Incident; 7] = [
+    event(
+        "The passed-over generals",
+        "Promotions go to cousins. In the officers' mess nobody toasts the leader any more.",
+        Setting::Closed,
+        false,
+        &[(Group(Security), -52), (Loyalty, -26), (Legitimacy, -8)],
+    ),
+    event(
+        "Two heirs, one chair",
+        "Both have started giving orders. The ruling circle splits down the middle.",
+        Setting::Closed,
+        false,
+        &[
+            (Loyalty, -32),
+            (Group(Security), -42),
+            (Group(CivilService), -16),
+            (Legitimacy, -12),
+        ],
+    ),
+    event(
+        "A death in custody",
+        "A student dies in a police cell. The funeral becomes a march, and the march does not end.",
+        Setting::Closed,
+        false,
+        &[
+            (Unrest, 40),
+            (Group(Civic), -28),
+            (Group(Professionals), -20),
+            (Group(Faith), -12),
+            (Legitimacy, -16),
+        ],
+    ),
+    event(
+        "The bribery trial",
+        "A former minister names names, live on television, for three days.",
+        Setting::Elected,
+        false,
+        &[
+            (Legitimacy, -24),
+            (Unrest, 28),
+            (Group(Civic), -24),
+            (Group(Professionals), -14),
+        ],
+    ),
+    event(
+        "Banking panic",
+        "Queues form outside the banks before dawn. By noon the shutters are down.",
+        Setting::Any,
+        false,
+        &[
+            (Unrest, 30),
+            (Legitimacy, -14),
+            (Group(Business), -28),
+            (Group(Professionals), -18),
+            (Group(Labour), -16),
+        ],
+    ),
+    event(
+        "Bread riots",
+        "The price of a loaf doubles in a month. The first shop windows go on a Friday.",
+        Setting::Any,
+        false,
+        &[
+            (Unrest, 42),
+            (Legitimacy, -14),
+            (Group(Labour), -26),
+            (Group(Farmers), -14),
+            (Group(Civic), -14),
+        ],
+    ),
+    event(
+        "The poisoned river",
+        "A tailings dam gives way above four towns. The inspectors had been told not to look.",
+        Setting::Any,
+        false,
+        &[
+            (Unrest, 26),
+            (Legitimacy, -18),
+            (Group(Civic), -26),
+            (Group(Farmers), -22),
+        ],
+    ),
+];
+/// Days a storm hangs over the government it struck.
+const STORM_DAYS: u32 = 720;
+/// What a government can do about one, for the player who has just been hit.
+fn remedy(i: &Incident) -> &'static str {
+    if i.marks.iter().any(|(t, _)| *t == Group(Security)) {
+        "It will rankle for two years. Court the security services before they start to meet in private."
+    } else {
+        "It will rankle for two years. An inquiry, a concession or a new cabinet can keep it off the streets."
+    }
+}
 impl World {
+    /// Once every seven years or so for a settled country, more often for a brittle one.
+    pub(super) fn political_storm(&mut self, content: &Content, id: &CountryId) {
+        let start = content.start_day().map_or(0, CampaignDay::units);
+        let own = id == &self.player;
+        let p = self.polity(id);
+        if self.day.units() < start + if own { 540 } else { 240 }
+            || p.upheaval.is_some()
+            || p.transition.is_some()
+            || p.rest_until > self.day
+            || STORMS
+                .iter()
+                .any(|s| p.memories.iter().any(|m| m.reason == s.title))
+        {
+            return;
+        }
+        let elected = p.regime.competitive();
+        let beaten = p.memories.iter().any(|m| m.reason == LOST_WAR);
+        let mut strain = 11
+            + opening(id).grievances / 2
+            + (55 - p.legitimacy).max(0) / 2
+            + if beaten { 14 } else { 0 };
+        if own {
+            strain = match self.st().difficulty {
+                Difficulty::Relaxed => strain / 2,
+                Difficulty::Standard => strain,
+                Difficulty::Ruthless => strain * 3 / 2,
+            };
+        }
+        if self.roll(&format!("storm:{}", id.0), 1000) >= strain {
+            return;
+        }
+        let armed = p.clout()[Security as usize] >= 12;
+        let pool: Vec<&Incident> = STORMS
+            .iter()
+            .filter(|i| match i.setting {
+                Setting::Any => true,
+                Setting::Elected => elected,
+                // Generals only matter where the army has a voice.
+                Setting::Closed => {
+                    !elected && (armed || i.marks.iter().all(|(t, _)| *t != Group(Security)))
+                }
+            })
+            .collect();
+        let pick = self.roll(&format!("storm:pick:{}", id.0), pool.len() as i32) as usize;
+        let storm = pool[pick];
+        for (topic, amount) in storm.marks {
+            self.group_remember(id, *topic, *amount, STORM_DAYS, storm.title);
+        }
+        let place = super::super::views::name(content, id);
+        self.record_politics(
+            id,
+            true,
+            format!("{}. {} {}", storm.title, storm.text, remedy(storm)),
+        );
+        self.world_politics(id, &format!("{place}: {}. {}", storm.title, storm.text));
+    }
+    /// A victory parade on one side, an inquest on the other.
+    pub(in crate::strategy) fn war_comes_home(&mut self, winner: &CountryId, loser: &CountryId) {
+        self.group_remember(winner, Legitimacy, 8, 540, "A war won");
+        self.group_remember(loser, Legitimacy, -14, 720, LOST_WAR);
+        self.group_remember(loser, Group(Security), -16, 720, LOST_WAR);
+        self.group_remember(loser, Loyalty, -10, 720, LOST_WAR);
+        self.group_remember(loser, Unrest, 14, 540, LOST_WAR);
+    }
     /// Roughly one incident a year for a settled country, two for a troubled one.
     pub(super) fn political_incident(&mut self, id: &CountryId) {
         let p = self.polity(id);

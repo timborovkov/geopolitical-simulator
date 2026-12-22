@@ -382,8 +382,10 @@ impl World {
         }
         // The world is as calm as its worst quarrels allow.
         let quarrels = state.relations.iter().filter(|r| r.opinion <= -40).count() as i32;
-        let calm = (8 + 2 * quarrels + 6 * state.wars.len() as i32).min(60) - state.tension;
-        state.tension += calm.signum() * (1 + calm.abs() / 10);
+        // A handful of feuds is ordinary; beyond that the world grows used to them.
+        let feuds = 3 * quarrels.min(6) / 2 + (quarrels - 6).max(0) / 2;
+        let calm = (8 + feuds + 8 * state.wars.len() as i32).min(60) - state.tension;
+        state.tension += calm.signum() * (1 + calm.abs() / 8);
         let codes: Vec<String> = state.minors.keys().cloned().collect();
         let next: Vec<Minor> = codes
             .iter()
@@ -500,12 +502,14 @@ impl World {
         let place = target_name(content, &code);
         let minor = self.st_mut().minors.get_mut(&code).expect("regional state");
         let patron = minor.sphere.clone().expect("patron");
+        // A solid state changes ministers; a hollow one changes sides.
+        let loss = (50 - minor.stability / 2).clamp(12, 35);
         if let Some(share) = minor.influence.get_mut(&patron) {
-            *share = (*share - 35).max(1);
+            *share = (*share - loss).max(1);
         }
         minor.stability = (minor.stability - 5).max(10);
         let text = format!(
-            "A new government in {place} turns on its patron: −35 share for {}.",
+            "A new government in {place} turns on its patron: −{loss} share for {}.",
             name(content, &patron)
         );
         let own = patron == self.player;

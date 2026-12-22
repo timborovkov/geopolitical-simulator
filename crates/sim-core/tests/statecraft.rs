@@ -890,7 +890,7 @@ fn high_infamy_unites_the_others() {
             .any(|m| m.source == "Containment" && m.amount < 0)
     );
     round_trip(&world, &content);
-    craft(&mut world).infamy.get_mut(&me).unwrap().level = 20;
+    craft(&mut world).infamy.get_mut(&me).unwrap().level = 12;
     advance(&mut world, &content, 30);
     assert!(sc(&world).containment(&me).is_none());
 }

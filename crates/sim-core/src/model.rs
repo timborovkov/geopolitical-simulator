@@ -774,13 +774,19 @@ impl World {
                 return;
             }
         };
+        let text = text.into();
+        let text = if self.strategy.is_some() {
+            crate::strategy::with_articles(&text)
+        } else {
+            text
+        };
         self.events.push(Event {
             context: (self.rules >= 23).then_some(context),
             id,
             day: self.day,
             country: country.clone(),
             important,
-            text: text.into(),
+            text,
         });
         if self.events.len() > 400 {
             self.events.remove(0);

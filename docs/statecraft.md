@@ -15,12 +15,12 @@ measurements. Bloc names are descriptions, not the names of real institutions.
 | Opinion | −100 to 100 | Drifts to a level explained line by line in Diplomacy |
 | Trust | −100 to 100, each way | +10 for a treaty kept to its end; −35 for breaking one |
 | Favours | 0 to 5, each way | Earned in deals and crises; spent on a treaty, a vote or support |
-| Infamy | 0 to 100 | Surprise wars, broken treaties, demands, exposed agents; −1 a month |
+| Infamy | 0 to 100 | Surprise wars, broken treaties, demands, exposed agents; −1 a month, half as fast while a war you started or an occupation goes on |
 | Rivals | Up to 2 | Demands on a rival are cheaper, and humbling one brings more prestige |
 
-Incidents fade over about a year and a half. From 25 infamy, relations cool. At 50,
+Incidents fade over about a year and a half. From 25 infamy, relations cool. At 32,
 other powers may form a **coalition**: each member costs the target 0.04% of GDP a year
-(at most 0.24%), and members defend one another against it. It dissolves below 35.
+(at most 0.24%), and members defend one another against it. It dissolves below 17.
 
 ## Treaties
 
@@ -61,7 +61,10 @@ the brink. Undecided governments commit once they lean 42 either way.
 | War | Backers fight. The demand is enforced if the claimant wins |
 
 A war out of a crisis costs 8 infamy at the declaration. A war without one costs 22 to
-28 and shakes everyone's trust. Promises to backers are honoured however it ends.
+28 and shakes everyone's trust. Each other war you started in the last five years adds 6,
+up to 12, and harsh peace terms cost 4 to 14 more. Allies march when they like the victim
+clearly more than the attacker and can reach the war, and governments that detest each
+other will not fight on the same side. Promises to backers are honoured however it ends.
 If your own demand runs out of time and you do nothing, you back down. A demand on
 you is never accepted for you.
 

@@ -5,10 +5,21 @@ use super::*;
 /// Long wars end in a ceasefire even when nobody will sign one.
 const LONGEST_WAR: u32 = 1095;
 
+/// What imposing each war goal does to the victor's name.
+pub(super) fn goal_infamy(goal: WarGoal) -> i32 {
+    match goal {
+        WarGoal::Humiliate => 0,
+        WarGoal::Reparations => 4,
+        WarGoal::Disarm => 6,
+        WarGoal::Client => 14,
+    }
+}
+
 impl World {
     /// Governments expected to enter on the defender's side, and the player when bound.
     pub(super) fn defending_allies(
         &self,
+        content: &Content,
         attacker: &CountryId,
         defender: &CountryId,
     ) -> Vec<CountryId> {
@@ -31,12 +42,50 @@ impl World {
                     || state.nations[defender].overlord.as_ref() == Some(*id);
                 bound
                     || state.has_pact(id, defender, Pact::Alliance)
-                        && (*id == &self.player || state.opinion(id, defender) >= 20)
+                        && (*id == &self.player
+                            || state.opinion(id, defender) >= 20
+                                && self.would_march(content, id, attacker, defender))
             })
             .cloned()
             .collect();
-        result.sort();
-        result
+        // Nobody stands in a line beside a government it cannot abide: the closer
+        // friend of the victim comes, the other stays at home.
+        result.sort_by_key(|id| (std::cmp::Reverse(state.opinion(id, defender)), id.clone()));
+        let mut line: Vec<CountryId> = vec![];
+        for id in result {
+            if id == self.player || !line.iter().any(|other| self.estranged(&id, other)) {
+                line.push(id);
+            }
+        }
+        line.sort();
+        line
+    }
+    /// Two governments that will not fight on the same side.
+    pub(super) fn estranged(&self, a: &CountryId, b: &CountryId) -> bool {
+        let state = self.st();
+        state.opinion(a, b) <= -25
+            && !state.has_pact(a, b, Pact::Alliance)
+            && state.nations[a].overlord.as_ref() != Some(b)
+            && state.nations[b].overlord.as_ref() != Some(a)
+    }
+    /// Whether an allied cabinet sees this war as its own. Friendship with the
+    /// attacker keeps it neutral, and so does distance without the ships to cross it.
+    fn would_march(
+        &self,
+        content: &Content,
+        id: &CountryId,
+        attacker: &CountryId,
+        defender: &CountryId,
+    ) -> bool {
+        let state = self.st();
+        let rules = content.strategy.as_ref().expect("strategy rules");
+        let (friend, foe) = (state.opinion(id, defender), state.opinion(id, attacker));
+        friend - foe.max(0) >= 20
+            && (friend >= 50
+                || Self::projection(&state.nations[id]) >= 60
+                || rules.adjacent(id, attacker)
+                || rules.adjacent(id, defender)
+                || rules.neighbourhood(id, defender))
     }
     fn attacking_clients(&self, attacker: &CountryId, defender: &CountryId) -> Vec<CountryId> {
         let state = self.st();
@@ -74,7 +123,7 @@ impl World {
             let mut attackers = vec![attacker.clone()];
             attackers.extend(self.attacking_clients(attacker, defender));
             let mut defenders = vec![defender.clone()];
-            defenders.extend(self.defending_allies(attacker, defender));
+            defenders.extend(self.defending_allies(content, attacker, defender));
             War {
                 id: 0,
                 attacker: attacker.clone(),
@@ -156,7 +205,7 @@ impl World {
         defender: &CountryId,
         goal: WarGoal,
     ) {
-        let allies = self.defending_allies(attacker, defender);
+        let allies = self.defending_allies(content, attacker, defender);
         let clients = self.attacking_clients(attacker, defender);
         let day = self.day;
         let opinion = self.st().opinion(attacker, defender);
@@ -410,6 +459,7 @@ impl World {
                 self.nation_mut(winner).gain_prestige(8);
                 self.nation_mut(loser).gain_prestige(-10);
                 self.hold_grievance(loser, winner, 25, "The last peace".into());
+                self.war_comes_home(winner, loser);
                 format!(
                     "{manner}: {} defeats {}. {terms}",
                     name(content, winner),
@@ -447,6 +497,11 @@ impl World {
         loser: &CountryId,
         goal: WarGoal,
     ) -> String {
+        let blow = goal_infamy(goal);
+        if blow > 0 {
+            let reason = format!("Dictated terms to {}", name(content, loser));
+            self.add_infamy(winner, blow, &reason);
+        }
         // Every victory brings prestige; a humiliation is about nothing else.
         if goal == WarGoal::Humiliate {
             self.nation_mut(winner).gain_prestige(8);

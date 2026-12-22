@@ -24,7 +24,7 @@ pub use treaties::*;
 use super::*;
 
 /// Infamy at which other powers start to organise against a government.
-pub const CONTAINMENT_AT: i32 = 50;
+pub const CONTAINMENT_AT: i32 = 32;
 /// Infamy at which cabinets become wary of new commitments.
 pub const WARY_AT: i32 = 25;
 pub const FAVOUR_CAP: i32 = 5;
@@ -395,8 +395,20 @@ impl World {
             i.left -= i.left.signum() * step.min(i.left.abs());
         }
         self.sc_mut().incidents.retain(|i| i.left != 0);
-        for i in self.sc_mut().infamy.values_mut() {
-            i.level = (i.level - 1).max(0);
+        // Nobody forgets while the guns are still firing or the garrisons still there.
+        let wars = self.st().wars.iter().map(|w| w.attacker.clone());
+        let garrisons = self
+            .th()
+            .holdings
+            .values()
+            .filter(|h| !h.annexed)
+            .map(|h| h.owner.clone());
+        let live: std::collections::BTreeSet<CountryId> = wars.chain(garrisons).collect();
+        let odd = (day.units() / 30) % 2 == 1;
+        for (id, i) in &mut self.sc_mut().infamy {
+            if !live.contains(id) || odd {
+                i.level = (i.level - 1).max(0);
+            }
         }
         // Kept agreements build confidence; idle suspicion slowly wears off.
         for id in ids {

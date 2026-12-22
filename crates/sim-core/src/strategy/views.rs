@@ -261,6 +261,33 @@ pub(super) fn name(content: &Content, id: &CountryId) -> String {
         .country(id)
         .map_or_else(|| id.0.clone(), |d| d.name.clone())
 }
+/// Names that take an article inside a sentence, written as a person would write them.
+pub fn with_articles(text: &str) -> String {
+    const NAMES: [&str; 2] = ["United States", "United Kingdom"];
+    let mut out = String::with_capacity(text.len() + 8);
+    let mut rest = text;
+    while let Some((at, found)) = NAMES
+        .iter()
+        .filter_map(|n| rest.find(n).map(|i| (i, *n)))
+        .min()
+    {
+        let (before, after) = (&rest[..at], &rest[at + found.len()..]);
+        out.push_str(before);
+        let article = out.to_lowercase();
+        // A heading such as "United States: ..." keeps its bare name.
+        if !article.ends_with("the ") && !article.ends_with('"') && !after.starts_with(':') {
+            let opens = out.is_empty()
+                || [". ", "? ", "! ", "World news: "]
+                    .iter()
+                    .any(|p| out.ends_with(p));
+            out.push_str(if opens { "The " } else { "the " });
+        }
+        out.push_str(found);
+        rest = after;
+    }
+    out.push_str(rest);
+    out
+}
 pub(super) fn target_name(content: &Content, code: &str) -> String {
     content
         .strategy
@@ -448,6 +475,22 @@ impl World {
             Mobilisation::Mobilised => 100,
         }
     }
+    pub(super) fn deal_cost(&self, content: &Content, id: &CountryId, weight: i32) -> i64 {
+        bps(content, id, 6 + 2 * weight).max(1)
+    }
+    /// What a development deal is worth: big economies build more, old ties open doors,
+    /// and a state that already has a patron listens with half an ear.
+    pub(super) fn deal_share(&self, content: &Content, id: &CountryId, code: &str) -> i32 {
+        let state = self.st();
+        let ties = content
+            .strategy
+            .as_ref()
+            .and_then(|s| s.minor(code)?.leanings.get(id).copied())
+            .unwrap_or(0);
+        let taken = state.minors[code].sphere.as_ref().is_some_and(|o| o != id);
+        let full = 7 + (scale(content, id) / 900).min(6) as i32 + ties.min(25) / 5;
+        if taken { full * 2 / 3 } else { full }
+    }
     pub(super) fn intervention_cost(&self, content: &Content, id: &CountryId, weight: i32) -> i64 {
         bps(content, id, 4 + 2 * weight).max(1)
     }
@@ -520,7 +563,11 @@ impl World {
         if !self.countries.contains_key(actor) {
             return Err("Unknown government".into());
         }
-        self.quote_order(content, state, rules, nation, actor, action)
+        let mut quote = self.quote_order(content, state, rules, nation, actor, action)?;
+        for line in &mut quote.lines {
+            *line = with_articles(line);
+        }
+        Ok(quote)
     }
     fn quote_order(
         &self,
@@ -1076,6 +1123,49 @@ impl World {
                     q.acceptance = Some(answer);
                 }
             }
+            StrategyAction::Develop { target } => {
+                let minor = state.minors.get(target).ok_or("Unknown regional state.")?;
+                let d = rules.minor(target).ok_or("Unknown regional state.")?;
+                self.occupied_refusal(content, target)?;
+                if let Some(day) = minor.next_deal.get(actor).filter(|n| **n > self.day) {
+                    return Err(format!(
+                        "The last deal with {} is still being built. The next can be signed from {}.",
+                        d.name,
+                        spelled(*day)
+                    ));
+                }
+                let own = minor.influence.get(actor).copied().unwrap_or(0);
+                if own >= 95 {
+                    return Err(format!(
+                        "{} already follows your lead in everything.",
+                        d.name
+                    ));
+                }
+                q.influence = 30;
+                q.cash = Money(self.deal_cost(content, actor, d.weight));
+                q.lines = vec![
+                    format!(
+                        "+{} points of share in {}, at the expense of the strongest rival",
+                        self.deal_share(content, actor, target).min(100 - own),
+                        d.name
+                    ),
+                    format!(
+                        "+{DEAL_STABILITY} stability: a steadier state is less likely to turn on its patron"
+                    ),
+                ];
+                if let Some(owner) = minor.sphere.as_ref().filter(|o| *o != actor) {
+                    q.lines.push(format!(
+                        "−5 opinion with {}, whose sphere this is",
+                        name(content, owner)
+                    ));
+                }
+                if let Some(t) = self.pledged_out(actor, target) {
+                    q.lines.push(format!(
+                        "This breaks your treaty with {}: −35 trust, +7 infamy",
+                        name(content, t.other(actor))
+                    ));
+                }
+            }
             StrategyAction::Intervene { target } => {
                 let minor = state.minors.get(target).ok_or("Unknown regional state.")?;
                 let d = rules.minor(target).ok_or("Unknown regional state.")?;
@@ -1375,7 +1465,9 @@ impl World {
                 (100, c.approval, 95)
             } else {
                 (
-                    (c.report.output.0 * 100 / daily.max(1)).clamp(40, 200),
+                    (c.report.output.0 * 100 / daily.max(1)).clamp(40, 200)
+                        * self.industrial_growth(id)
+                        / 100,
                     c.approval,
                     (c.report.energy_coverage + c.report.food_coverage) / 2,
                 )
@@ -1387,6 +1479,16 @@ impl World {
                 .then_with(|| a.country.cmp(&b.country))
         });
         scores
+    }
+    /// Industry against its opening size, in percent; half the growth counts, since
+    /// factories are only part of an economy.
+    pub fn industrial_growth(&self, id: &CountryId) -> i64 {
+        let sum = |levels: &[i32]| levels.iter().map(|v| i64::from(*v)).sum::<i64>();
+        let opening = sum(&industry_profile(id).levels).max(1);
+        let now = self
+            .national_industry(id)
+            .map_or(opening, |n| sum(&n.levels));
+        (100 + (now - opening) * 50 / opening).clamp(60, 200)
     }
     fn scores(
         content: &Content,
@@ -1774,7 +1876,7 @@ impl World {
         let size = scale(content, id);
         match ambition {
             Ambition::Prosperity => vec![
-                at_least("Public approval", c.approval.into(), 68),
+                at_least("Public approval", c.approval.into(), 65),
                 at_least(
                     "Energy and food delivered (%)",
                     c.report.energy_coverage.min(c.report.food_coverage).into(),
@@ -1808,8 +1910,8 @@ impl World {
                     state.partners(id, Pact::Alliance).len() as i64,
                     3,
                 ),
-                at_least("Sphere weight", weight, (10 + size / 100).clamp(10, 30)),
-                at_most("World tension (ceiling)", state.tension.into(), 35),
+                at_least("Sphere weight", weight, (8 + size / 170).clamp(8, 22)),
+                at_most("World tension (ceiling)", state.tension.into(), 45),
             ],
             Ambition::Hegemony => {
                 let opening = self.opening_rank(content, id) as i64;
@@ -1820,8 +1922,10 @@ impl World {
                     .unwrap_or(0) as i64;
                 let target = match opening {
                     0..=1 => 1,
-                    2..=7 => 2,
-                    _ => opening - 5,
+                    2..=5 => 2,
+                    // The next places up are one step apart; below them the gaps are wide.
+                    6..=8 => opening - 3,
+                    _ => opening - 1,
                 };
                 let triumphs = state
                     .concluded
@@ -1831,9 +1935,22 @@ impl World {
                     + state.clients(id).count();
                 vec![
                     at_most("Power rank", rank, target),
-                    at_least("Sphere weight", weight, (12 + size / 80).clamp(12, 45)),
+                    at_least(
+                        "Sphere weight",
+                        weight,
+                        if opening <= 1 {
+                            80
+                        } else {
+                            (12 + size / 100).clamp(12, 40)
+                        },
+                    ),
                     at_least("Prestige", n.prestige.into(), 60),
-                    at_least("Wars won or clients held", triumphs as i64, 1),
+                    at_least(
+                        "Wars won or clients held",
+                        triumphs as i64,
+                        // The strongest power has to prove more than that it is strong.
+                        if opening <= 1 { 3 } else { 1 },
+                    ),
                 ]
             }
         }
@@ -1873,8 +1990,8 @@ impl World {
 pub(super) fn goal_text(goal: WarGoal) -> &'static str {
     match goal {
         WarGoal::Humiliate => "public humiliation and a large transfer of prestige",
-        WarGoal::Reparations => "reparations worth 3% of the loser's GDP",
-        WarGoal::Disarm => "40% fewer forces and no recruitment for five years",
-        WarGoal::Client => "the loser becomes a client state and pays tribute",
+        WarGoal::Reparations => "reparations worth 3% of the loser's GDP, and +4 infamy",
+        WarGoal::Disarm => "40% fewer forces and no recruitment for five years, and +6 infamy",
+        WarGoal::Client => "the loser becomes a client state and pays tribute, and +14 infamy",
     }
 }

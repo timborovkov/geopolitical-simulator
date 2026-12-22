@@ -444,7 +444,7 @@ fn view(
         .interventions
         .iter()
         .find(|i| i.target == profile.code && &i.actor == me);
-    grid(ui, &[0, 1], columns, |ui, cell| {
+    grid(ui, &[0, 2, 1], columns, |ui, cell| {
         let pressed = if *cell == 0 {
             let target = profile.code.clone();
             if posted {
@@ -466,6 +466,17 @@ fn view(
                     "briefcase",
                 )
             }
+        } else if *cell == 2 {
+            order_button(
+                ui,
+                content,
+                world,
+                StrategyAction::Develop {
+                    target: profile.code.clone(),
+                },
+                "Development deal",
+                "handshake",
+            )
         } else if let Some(run) = running {
             intervention_row(ui, content, world, run);
             None

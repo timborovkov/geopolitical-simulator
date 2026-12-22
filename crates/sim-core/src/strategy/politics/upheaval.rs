@@ -65,8 +65,9 @@ impl World {
             p.loyalty
         };
         let plotting = p.plot_since.is_some();
-        let starts = share >= 12 && mood < 28 && grip < 35;
-        let ends = share < 10 || mood >= 36 || grip >= 45;
+        // Deep anger and a slipping grip each make up for some of the other.
+        let starts = share >= 12 && mood < 40 && grip < 46 && mood + grip < 72;
+        let ends = share < 10 || mood >= 48 || grip >= 56 || mood + grip >= 88;
         if !plotting && starts && p.rest_until <= day {
             self.polity_mut(id).plot_since = Some(day);
             self.record_politics(

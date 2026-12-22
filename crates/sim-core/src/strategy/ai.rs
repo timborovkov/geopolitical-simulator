@@ -343,6 +343,13 @@ impl World {
                 return self.ai_order(content, id, StrategyAction::Intervene { target });
             }
         }
+        if influence >= 70
+            && self.cash_reserve(content, id, 350) > 0
+            && self.ai_chance(id, "develop", if eager { 30 } else { 12 })
+            && let Some(target) = self.ai_deal(content, id)
+        {
+            return self.ai_order(content, id, StrategyAction::Develop { target });
+        }
         if influence >= 40
             && self.cash_reserve(content, id, 400) > 0
             && self.ai_chance(id, "aid", if eager { 25 } else { 5 })
@@ -362,6 +369,38 @@ impl World {
             }
         }
         false
+    }
+    /// Prop up a shaky client first, then finish what an envoy has started.
+    fn ai_deal(&self, content: &Content, id: &CountryId) -> Option<String> {
+        let state = self.st();
+        content
+            .strategy
+            .as_ref()?
+            .minors
+            .iter()
+            .filter(|m| self.pledged_out(id, &m.code).is_none())
+            .filter(|m| self.occupied_refusal(content, &m.code).is_ok())
+            .filter_map(|m| {
+                let s = &state.minors[&m.code];
+                let own = s.influence.get(id).copied().unwrap_or(0);
+                if s.next_deal.get(id).is_some_and(|d| *d > self.day) {
+                    return None;
+                }
+                let value = match &s.sphere {
+                    Some(o) if o == id => {
+                        (own < 62).then_some(m.weight * 6 + (62 - own) * 2 + (50 - s.stability))
+                    }
+                    Some(o) if state.has_pact(id, o, Pact::Alliance) => None,
+                    Some(_) => (own >= 25).then_some(m.weight * 3 + own / 2),
+                    None => (own >= 20).then_some(m.weight * 5 + own),
+                }?;
+                Some((
+                    value + self.roll(&format!("deal:{}:{}", id.0, m.code), 20),
+                    m.code.clone(),
+                ))
+            })
+            .max()
+            .map(|(_, code)| code)
     }
     fn ai_forces(&mut self, content: &Content, id: &CountryId, fighting: bool) {
         let n = self.nation(id);

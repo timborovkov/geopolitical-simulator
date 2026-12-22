@@ -279,7 +279,9 @@ impl World {
                 );
                 self.breach_pledges(content, id, target);
             }
-            StrategyAction::AssignEnvoy { target } => self.breach_pledges(content, id, target),
+            StrategyAction::AssignEnvoy { target } | StrategyAction::Develop { target } => {
+                self.breach_pledges(content, id, target);
+            }
             _ => {}
         }
         self.refresh_statecraft(content);

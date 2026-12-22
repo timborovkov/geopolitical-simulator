@@ -43,6 +43,13 @@ impl World {
     }
     pub(super) fn shift_tension(&mut self, by: i32) {
         let state = self.st_mut();
+        // An anxious world is harder to frighten further; the last step stays open to
+        // events that would shock anyone.
+        let by = if (1..20).contains(&by) && state.tension >= 45 {
+            (by * (100 - state.tension) / 55).max(1)
+        } else {
+            by
+        };
         state.tension = (state.tension + by).clamp(0, 100);
     }
     pub(super) fn apply_effects(
@@ -487,6 +494,41 @@ impl World {
             }
             StrategyAction::SeekPeace { war, terms } => {
                 self.seek_peace(content, id, *war, *terms, quote.acceptance.as_ref());
+            }
+            StrategyAction::Develop { target } => {
+                let share = self.deal_share(content, id, target);
+                self.strategy_spend(
+                    id,
+                    Account::External,
+                    quote.cash.0,
+                    "Development deals abroad",
+                    false,
+                );
+                let next = CampaignDay::new(self.day.units() + DEAL_DAYS);
+                let minor = self
+                    .st_mut()
+                    .minors
+                    .get_mut(target)
+                    .expect("regional state");
+                minor.gain(id, share);
+                minor.stability = (minor.stability + DEAL_STABILITY).min(95);
+                minor.next_deal.insert(id.clone(), next);
+                let patron = minor.sphere.clone().filter(|o| o != id);
+                let place = target_name(content, target);
+                if let Some(owner) = patron {
+                    self.st_mut().shift_opinion(id, &owner, -5);
+                    self.event(
+                        &owner,
+                        owner == player,
+                        format!("{me} signs a development deal in {place}, inside your sphere: +{share} share for them."),
+                    );
+                }
+                self.event(
+                    id,
+                    false,
+                    format!("Development deal signed in {place}: +{share} share."),
+                );
+                self.review_spheres(content);
             }
             StrategyAction::Intervene { target } => {
                 self.strategy_spend(

@@ -204,6 +204,40 @@ impl World {
                 },
             );
         }
+        // Who else is on each side matters as much as the cause.
+        for (list, sign) in [(&crisis.claimant_backers, 1), (&crisis.target_backers, -1)] {
+            let (mut friends, mut foes) = (0, 0);
+            for b in list.iter().filter(|b| *b != id) {
+                if self.estranged(id, b) {
+                    foes += 1;
+                } else if state.has_pact(id, b, Pact::Alliance) {
+                    friends += 1;
+                }
+            }
+            a.add(
+                "They hardly need the help",
+                -6 * (list.len() as i32 - 2).clamp(0, 4) * sign,
+            );
+            a.add("Friends already committed", 4 * friends.min(2) * sign);
+            a.add("Unwelcome company on that side", -12 * foes.min(2) * sign);
+        }
+        // A quarrel far away between strangers is somebody else's business.
+        let rules = content.strategy.as_ref().expect("strategy rules");
+        let involved = [c, t].into_iter().any(|x| {
+            rules.adjacent(id, x)
+                || rules.neighbourhood(id, x)
+                || state.has_pact(id, x, Pact::Alliance)
+                || state.statecraft.share_bloc(id, x)
+                || state.statecraft.is_rival(id, x)
+                || state.nations[id].overlord.as_ref() == Some(x)
+        });
+        if !involved {
+            let now = a.score();
+            a.add(
+                "No stake in this quarrel",
+                -now.signum() * now.abs().min(14),
+            );
+        }
         a.add(
             "Persuasion so far",
             crisis.pulls.get(id).copied().unwrap_or(0),

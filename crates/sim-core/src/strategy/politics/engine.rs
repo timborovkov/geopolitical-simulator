@@ -112,6 +112,7 @@ impl World {
             self.review_movements(id);
             self.feed_institutions(id);
             self.political_incident(id);
+            self.political_storm(content, id);
             self.refresh_effects(content, id);
             let p = self.polity_mut(id);
             let (legitimacy, unrest) = (p.legitimacy, p.unrest);

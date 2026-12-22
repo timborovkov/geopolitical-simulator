@@ -371,10 +371,10 @@ impl World {
         let quiet = content.strategy.is_some();
         let message = if quiet {
             format!(
-                "The year's accounts: ${}m raised, ${}m spent, ${}m in the treasury.",
-                c.budget.revenue.0,
-                c.budget.payments.0 + c.budget.capital.0,
-                c.accounts.treasury.0,
+                "The year's accounts: {} raised, {} spent, {} in the treasury.",
+                crate::strategy::money_text(c.budget.revenue.0),
+                crate::strategy::money_text(c.budget.payments.0 + c.budget.capital.0),
+                crate::strategy::money_text(c.accounts.treasury.0),
             )
         } else {
             format!(

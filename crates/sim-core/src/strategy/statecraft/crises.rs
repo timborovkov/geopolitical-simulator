@@ -79,6 +79,20 @@ pub fn demand_text(content: &Content, demand: &CrisisDemand) -> String {
         other => other.label().into(),
     }
 }
+/// The same demand inside a sentence about the government it was made of.
+fn demand_clause(content: &Content, demand: &CrisisDemand) -> String {
+    match demand {
+        CrisisDemand::OpenMarket => "open its market".into(),
+        CrisisDemand::RecogniseSphere { state } => {
+            format!("accept a rival's lead in {}", target_name(content, state))
+        }
+        CrisisDemand::StopProgramme => "halt its weapons programme".into(),
+        CrisisDemand::RegimeConcession => "loosen its grip at home".into(),
+        CrisisDemand::Reparations => "pay for what it did".into(),
+        CrisisDemand::HandOverDissidents => "hand over the dissidents it shelters".into(),
+        other => demand_text(content, other).to_lowercase_first(),
+    }
+}
 simple_enum!(CrisisPhase { Demand => "Demand", Posturing => "Posturing", Brink => "The brink" });
 simple_enum!(CrisisEnd { Conceded => "The demand was met", StoodDown => "The demand was dropped", Compromise => "A settlement", War => "War" });
 
@@ -281,7 +295,7 @@ impl World {
         );
         self.incident(actor, target, "A public ultimatum", -12);
         let (me, them) = (name(content, actor), name(content, target));
-        let what = demand_text(content, demand).to_lowercase_first();
+        let what = demand_clause(content, demand);
         self.world_news(
             &[actor, target],
             &format!("Crisis: {me} confronts {them} with a demand to {what}."),
@@ -572,8 +586,8 @@ impl World {
                     &player,
                     true,
                     format!(
-                        "The crisis over \"{}\" enters its second phase. Governments are choosing sides.",
-                        demand_text(content, &c.demand)
+                        "The crisis over the demand to {} enters its second phase. Governments are choosing sides.",
+                        demand_clause(content, &c.demand)
                     ),
                 );
             }
@@ -624,7 +638,7 @@ impl World {
         let c = list.remove(index);
         let (a, b) = (&c.claimant, &c.target);
         let (an, bn) = (name(content, a), name(content, b));
-        let what = demand_text(content, &c.demand).to_lowercase_first();
+        let what = demand_clause(content, &c.demand);
         let text = match end {
             CrisisEnd::Conceded => {
                 let rival = self.sc().is_rival(a, b);
@@ -811,9 +825,14 @@ impl World {
             .iter()
             .position(|c| c.leads(attacker).is_some() && c.leads(defender).is_some());
         let crisis = index.map(|i| self.sc_mut().crises.remove(i));
+        let habit = self.habitual_infamy(attacker);
         match crisis {
             Some(c) if &c.claimant == attacker && c.phase == CrisisPhase::Brink => {
-                self.add_infamy(attacker, 8, &format!("Carried a crisis with {them} to war"));
+                self.add_infamy(
+                    attacker,
+                    8 + habit,
+                    &format!("Carried a crisis with {them} to war"),
+                );
                 for b in &c.claimant_backers {
                     self.join_war(content, war, b, true);
                 }
@@ -830,7 +849,7 @@ impl World {
                 self.record_crisis(&c, CrisisEnd::War);
             }
             other => {
-                let blow = Self::surprise_infamy(opinion, sanctioned);
+                let blow = Self::surprise_infamy(opinion, sanctioned) + habit;
                 self.add_infamy(attacker, blow, &format!("Attacked {them} without warning"));
                 self.shift_world_trust(attacker, defender, -10);
                 if let Some(c) = other {
@@ -853,15 +872,35 @@ impl World {
             self.sc().crises.iter().any(|c| {
                 &c.claimant == actor && &c.target == target && c.phase == CrisisPhase::Brink
             });
+        let habit = self.habitual_infamy(actor);
+        let known = if habit > 0 {
+            format!(" ({habit} of it for your other recent wars)")
+        } else {
+            String::new()
+        };
         if ready {
-            "+8 infamy: you went through a crisis first".into()
+            format!(
+                "+{} infamy: you went through a crisis first{known}",
+                8 + habit
+            )
         } else {
             let sanctioned = self.st().has_pact(actor, target, Pact::Sanctions);
             format!(
-                "+{} infamy: no crisis led up to this war",
-                Self::surprise_infamy(opinion, sanctioned)
+                "+{} infamy: no crisis led up to this war{known}",
+                Self::surprise_infamy(opinion, sanctioned) + habit
             )
         }
+    }
+    /// One war can be explained; the second and third in five years start to look like a habit.
+    fn habitual_infamy(&self, id: &CountryId) -> i32 {
+        let state = self.st();
+        let since = self.day.units().saturating_sub(1825);
+        let past = state
+            .concluded
+            .iter()
+            .filter(|w| &w.attacker == id && w.started.units() >= since)
+            .count();
+        6 * past.min(2) as i32
     }
     /// Infamy for a war that no crisis led up to.
     pub(super) fn surprise_infamy(opinion: i32, sanctioned: bool) -> i32 {

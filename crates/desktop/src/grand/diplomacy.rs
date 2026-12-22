@@ -473,9 +473,11 @@ impl Diplomacy {
 pub(crate) fn goal_text(goal: WarGoal) -> &'static str {
     match goal {
         WarGoal::Humiliate => "Win the argument in public and take their standing.",
-        WarGoal::Reparations => "Make their treasury pay for the war.",
-        WarGoal::Disarm => "Force them to cut their armed forces.",
-        WarGoal::Client => "Bind their government to yours. The hardest goal to enforce.",
+        WarGoal::Reparations => "Make their treasury pay for the war. +4 infamy.",
+        WarGoal::Disarm => "Force them to cut their armed forces. +6 infamy.",
+        WarGoal::Client => {
+            "Bind their government to yours. The hardest goal to enforce, and +14 infamy."
+        }
     }
 }
 /// Both flags with the opinion scale between them.

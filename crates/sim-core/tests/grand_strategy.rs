@@ -897,3 +897,112 @@ fn a_wide_unattended_sphere_erodes() {
         / codes.len() as i32;
     assert!(share < 70, "overextension should show: {share}");
 }
+
+#[test]
+fn a_development_deal_buys_share_and_stability_once_in_a_while() {
+    let (content, mut world) = campaign("GBR");
+    fund(&mut world);
+    let deal = |t: &str| StrategyAction::Develop { target: t.into() };
+    let minor = |w: &World| w.strategy.as_ref().unwrap().minors["NGA"].clone();
+    let before = minor(&world);
+    let quote = ok(&mut world, &content, deal("NGA"));
+    assert!(quote.influence == 30 && quote.cash.0 > 0);
+    let after = minor(&world);
+    let share = |m: &Minor| m.influence.get(&id("GBR")).copied().unwrap_or(0);
+    assert!(share(&after) > share(&before));
+    assert_eq!(after.stability, before.stability + DEAL_STABILITY);
+    assert!(after.influence.values().sum::<i32>() <= 100);
+    no(&mut world, &content, deal("NGA"), "still being built");
+    // The waiting time is part of the save.
+    let bytes = persistence::encode(&world, &content).unwrap();
+    assert_eq!(persistence::decode(&bytes, &content).unwrap(), world);
+    // Other states can be courted meanwhile, and the same one again later.
+    fund(&mut world);
+    ok(&mut world, &content, deal("KEN"));
+    advance(&mut world, &content, DEAL_DAYS);
+    fund(&mut world);
+    ok(&mut world, &content, deal("NGA"));
+}
+
+#[test]
+fn enemies_do_not_line_up_beside_each_other() {
+    let (content, mut world) = campaign("CUB");
+    let set = |w: &mut World, a: &str, b: &str, opinion: i32, pact: Option<Pact>| {
+        let r = state(w)
+            .relations
+            .iter_mut()
+            .find(|r| (r.a.0 == a && r.b.0 == b) || (r.a.0 == b && r.b.0 == a))
+            .unwrap();
+        r.opinion = opinion;
+        r.pacts = pact.into_iter().collect();
+    };
+    let allies = |w: &World| {
+        w.war_forecast(&content, &id("RUS"), &id("FRA"))
+            .unwrap()
+            .defender_allies
+    };
+    set(&mut world, "FRA", "RUS", -50, None);
+    for (who, warmth) in [("USA", 60), ("PRK", 55)] {
+        set(&mut world, "FRA", who, warmth, Some(Pact::Alliance));
+        set(&mut world, "RUS", who, -40, None);
+    }
+    // Both are bound to France, but they will not stand beside each other.
+    set(&mut world, "USA", "PRK", -60, None);
+    assert!(allies(&world).contains(&id("USA")) && !allies(&world).contains(&id("PRK")));
+    for r in &mut state(&mut world).relations {
+        if r.a.0 == "PRK" || r.b.0 == "PRK" {
+            r.opinion = r.opinion.max(0);
+        }
+    }
+    set(&mut world, "FRA", "PRK", 55, Some(Pact::Alliance));
+    set(&mut world, "RUS", "PRK", -40, None);
+    assert!(allies(&world).contains(&id("PRK")));
+    // A friend of the attacker stays neutral.
+    set(&mut world, "RUS", "PRK", 55, None);
+    assert!(!allies(&world).contains(&id("PRK")));
+}
+
+#[test]
+fn names_take_their_article_inside_a_sentence() {
+    for (raw, said) in [
+        (
+            "World news: United States declares war on Cuba.",
+            "World news: The United States declares war on Cuba.",
+        ),
+        (
+            "Relations between France and United Kingdom plunge.",
+            "Relations between France and the United Kingdom plunge.",
+        ),
+        ("In the United States.", "In the United States."),
+        ("United States: a trial.", "United States: a trial."),
+        ("Nothing to add.", "Nothing to add."),
+    ] {
+        assert_eq!(with_articles(raw), said);
+    }
+}
+
+#[test]
+fn habitual_aggressors_pay_more_and_harsh_peace_is_remembered() {
+    let (content, mut world) = campaign("RUS");
+    let war = |goal| StrategyAction::DeclareWar {
+        target: id("DEU"),
+        goal,
+    };
+    let line = |w: &World| {
+        w.strategy_terms(&content, &id("RUS"), &war(WarGoal::Client))
+            .unwrap()
+            .lines
+            .join("\n")
+    };
+    assert!(line(&world).contains("+14 infamy") && !line(&world).contains("other recent wars"));
+    let day = world.day;
+    state(&mut world).concluded.push(ConcludedWar {
+        attacker: id("RUS"),
+        defender: id("SAU"),
+        started: day,
+        ended: day,
+        outcome: "Peace treaty".into(),
+        winner: Some(id("RUS")),
+    });
+    assert!(line(&world).contains("(6 of it for your other recent wars)"));
+}

@@ -838,10 +838,13 @@ impl World {
                 id,
                 p.id,
                 CommitmentStage::Operating,
-                format!(
-                    "{} is operating. Inspect household and fiscal execution for realized effects.",
-                    p.policy
-                ),
+                match content.policy(&p.policy).filter(|_| content.strategy.is_some()) {
+                    Some(d) => format!("{} is up and running.", d.name),
+                    None => format!(
+                        "{} is operating. Inspect household and fiscal execution for realized effects.",
+                        p.policy
+                    ),
+                },
             );
         }
         Ok(())
@@ -1581,15 +1584,28 @@ impl World {
                     for h in &mut c.households {
                         h.approval = 55;
                     }
-                    transition = Some(format!(
-                        "Election: {votes}% for the outgoing {outgoing}. {} forms a generated successor cabinet. Country play continues under its mandate.",
-                        successor.name
-                    ));
+                    transition = Some(if content.strategy.is_some() {
+                        format!(
+                            "Election night: the outgoing {outgoing} manages only {votes}% of the vote. {} forms a new cabinet, and you govern through it.",
+                            successor.name
+                        )
+                    } else {
+                        format!(
+                            "Election: {votes}% for the outgoing {outgoing}. {} forms a generated successor cabinet. Country play continues under its mandate.",
+                            successor.name
+                        )
+                    });
                 } else {
                     c.legislative_support = i32::from(votes);
-                    transition = Some(format!(
-                        "Election: governing bloc returned with {votes}% of the modeled vote. Seat allocation uses the simplified 100-seat scenario rule."
-                    ));
+                    transition = Some(if content.strategy.is_some() {
+                        format!(
+                            "Election night: the government is returned with {votes}% of the vote."
+                        )
+                    } else {
+                        format!(
+                            "Election: governing bloc returned with {votes}% of the modeled vote. Seat allocation uses the simplified 100-seat scenario rule."
+                        )
+                    });
                 }
             }
             c.next_election = Some(crate::CampaignDay::new(self.day.units() + 1460));
@@ -1611,7 +1627,11 @@ impl World {
             )?;
             c.elite_support = 65;
             c.council_support = 65;
-            transition=Some("Elite coalition replaced the leadership after sustained loss of backing. Institutional route remains in force; country play continues.".into());
+            transition = Some(if content.strategy.is_some() {
+                "The ruling circle has had enough. A new leader is presented to the cameras, and you govern through them.".into()
+            } else {
+                "Elite coalition replaced the leadership after sustained loss of backing. Institutional route remains in force; country play continues.".into()
+            });
         }
         c.history.push(Observation {
             day: self.day,
@@ -1627,13 +1647,29 @@ impl World {
                 archive.retire(&retired)?;
             }
         }
-        let summary = format!(
-            "Monthly review: needs {needs}%, approval {}%, revenue {}m/day, payments {}m/day, arrears {}m. Support follows household needs, funded service delivery and disposable income.",
-            c.approval,
-            c.report.revenue.0,
-            c.report.spending.0 + c.report.interest.0,
-            c.arrears.0
-        );
+        let summary = if content.strategy.is_some() {
+            let money = |m: i64| crate::strategy::money_text(m);
+            let gap = c.report.revenue.0 - c.report.spending.0 - c.report.interest.0;
+            format!(
+                "The month in numbers: {needs}% of needs met, {}% approval, {} a day {}.{}",
+                c.approval,
+                money(gap.abs()),
+                if gap < 0 { "short" } else { "to spare" },
+                if c.arrears.0 > 0 {
+                    format!(" {} of bills unpaid.", money(c.arrears.0))
+                } else {
+                    String::new()
+                },
+            )
+        } else {
+            format!(
+                "Monthly review: needs {needs}%, approval {}%, revenue {}m/day, payments {}m/day, arrears {}m. Support follows household needs, funded service delivery and disposable income.",
+                c.approval,
+                c.report.revenue.0,
+                c.report.spending.0 + c.report.interest.0,
+                c.arrears.0
+            )
+        };
         let confidence_warning = c.confidence_crises == 1 || c.confidence_crises == 2;
         let warning_count = c.confidence_crises;
         if confidence_warning {

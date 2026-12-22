@@ -52,6 +52,9 @@ pub const SPHERE_LOSS: i32 = 45;
 pub const RECRUIT_POINTS: i32 = 4;
 pub const MAX_RECRUITS: usize = 3;
 pub const PROPOSAL_DAYS: u32 = 45;
+/// Days before the same power can offer the same state another development deal.
+pub const DEAL_DAYS: u32 = 270;
+pub const DEAL_STABILITY: i32 = 5;
 pub const DECISION_DAYS: u32 = 60;
 pub const TRUCE_DAYS: u32 = 1095;
 /// Days every ambition goal must hold together to win.
@@ -228,6 +231,9 @@ pub struct Minor {
     pub influence: BTreeMap<CountryId, i32>,
     pub sphere: Option<CountryId>,
     pub stability: i32,
+    /// When each power may offer another development deal here.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub next_deal: BTreeMap<CountryId, CampaignDay>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct War {
@@ -358,6 +364,10 @@ pub enum StrategyAction {
     Intervene {
         target: String,
     },
+    /// Roads, clinics and loans for a regional state, in exchange for its ear.
+    Develop {
+        target: String,
+    },
     Politics(PoliticsOrder),
     Industry(IndustryOrder),
     Statecraft(StatecraftOrder),
@@ -481,6 +491,7 @@ impl StrategyState {
                     influence: m.leanings.clone(),
                     sphere: None,
                     stability: m.stability,
+                    next_deal: BTreeMap::new(),
                 };
                 state.sphere = state
                     .leader()
