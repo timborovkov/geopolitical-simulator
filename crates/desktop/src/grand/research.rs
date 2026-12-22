@@ -4,27 +4,40 @@ use super::lens::{Lens, Shade};
 use super::*;
 
 pub(crate) fn branch_color(branch: TechBranch) -> Color32 {
-    match branch {
-        TechBranch::Industry => Color32::from_rgb(240, 150, 84),
-        TechBranch::Computing => Color32::from_rgb(96, 180, 250),
-        TechBranch::Energy => Color32::from_rgb(112, 206, 138),
-        TechBranch::Society => Color32::from_rgb(226, 128, 190),
-        TechBranch::Defence => Color32::from_rgb(232, 104, 100),
-    }
+    let (r, g, b) = match branch {
+        TechBranch::Industry => (232, 150, 88),
+        TechBranch::Transport => (214, 184, 106),
+        TechBranch::Computing => (98, 176, 240),
+        TechBranch::Energy => (240, 206, 84),
+        TechBranch::Food => (146, 200, 98),
+        TechBranch::Medicine => (92, 206, 170),
+        TechBranch::Society => (218, 132, 188),
+        TechBranch::Space => (164, 148, 240),
+        TechBranch::Land => (196, 120, 92),
+        TechBranch::AirSea => (120, 160, 190),
+        TechBranch::Strategic => (228, 104, 104),
+    };
+    Color32::from_rgb(r, g, b)
 }
-fn branch_icon(branch: TechBranch) -> &'static str {
+pub(super) fn branch_symbol(branch: TechBranch) -> &'static str {
     match branch {
         TechBranch::Industry => "factory",
+        TechBranch::Transport => "train",
         TechBranch::Computing => "cpu",
-        TechBranch::Energy => "leaf",
-        TechBranch::Society => "first_aid",
-        TechBranch::Defence => "shield",
+        TechBranch::Energy => "lightning",
+        TechBranch::Food => "grains",
+        TechBranch::Medicine => "first_aid",
+        TechBranch::Society => "student",
+        TechBranch::Space => "rocket_launch",
+        TechBranch::Land => "jeep",
+        TechBranch::AirSea => "airplane",
+        TechBranch::Strategic => "fingerprint",
     }
 }
-fn order(order: IndustryOrder) -> StrategyAction {
+pub(super) fn order(order: IndustryOrder) -> StrategyAction {
     StrategyAction::Industry(order)
 }
-fn points(centi: i64) -> String {
+pub(super) fn points(centi: i64) -> String {
     format!("{:.1}", centi as f64 / 100.0)
 }
 /// Days until a running project finishes at today's pace.
@@ -33,15 +46,28 @@ pub(super) fn days_to_go(rate: i64, projects: usize, done: i64, need: i64) -> u3
     ((need - done).max(0) / each + 1).min(9999) as u32
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum View {
+    Tree,
+    Projects,
+    Partners,
+    World,
+}
 pub struct Research {
+    pub(super) view: View,
     pub(super) branch: TechBranch,
     pub(super) picked: Option<&'static str>,
+    pub(super) partner: Option<CountryId>,
+    pub(super) map: techmap::TechMap,
 }
 impl Default for Research {
     fn default() -> Self {
         Self {
+            view: View::Tree,
             branch: TechBranch::Industry,
             picked: None,
+            partner: None,
+            map: Default::default(),
         }
     }
 }
@@ -51,8 +77,46 @@ impl Research {
             empty(ui, "flask", "This campaign has no research.");
             return None;
         };
+        let outcome = labs::moment(ui, content, world);
+        let offers = state(world).map_or(0, |s| s.industry.labs.offers.len());
+        let partners = if offers > 0 {
+            format!("Partners ({offers})")
+        } else {
+            "Partners".into()
+        };
+        tabs(
+            ui,
+            &mut self.view,
+            &[
+                (View::Tree, "Laboratories"),
+                (View::Projects, "Great projects"),
+                (View::Partners, &partners),
+                (View::World, "World"),
+            ],
+        );
+        ui.add_space(6.0);
+        match self.view {
+            View::Tree => self.laboratories(ui, content, world, mine),
+            View::Projects => labs::projects(ui, content, world),
+            View::Partners => labs::partners(ui, content, world, &mut self.partner),
+            View::World => labs::world_table(ui, content, world),
+        }
+        .or(outcome)
+    }
+    fn laboratories(
+        &mut self,
+        ui: &mut Ui,
+        content: &Content,
+        world: &World,
+        mine: &NationIndustry,
+    ) -> Option<Outcome> {
         let (rate, parts) = world.research_rate(content, &world.player);
         let mut outcome = self.teams(ui, content, world, &mine.research, rate, &parts);
+        let before = self.picked;
+        outcome = labs::plan(ui, content, world, &mut self.picked).or(outcome);
+        if let Some(t) = self.picked.and_then(tech).filter(|_| self.picked != before) {
+            self.branch = t.branch;
+        }
         theme::section(ui, "State funding");
         outcome = order_choice(
             ui,
@@ -72,9 +136,25 @@ impl Research {
                 .collect(),
         )
         .or(outcome);
+        outcome = labs::focus(ui, content, world).or(outcome);
         theme::section(ui, "Technology");
+        if ui
+            .add_sized(
+                Vec2::new(ui.available_width(), 30.0),
+                egui::Button::new(RichText::new("Open the whole tree").font(bold(14.0))),
+            )
+            .on_hover_text("Every branch on one table. Drag to move, scroll to zoom.")
+            .clicked()
+        {
+            self.map.show_at(self.picked);
+        }
+        outcome = self
+            .map
+            .show(ui.ctx(), content, world, &mut self.picked)
+            .or(outcome);
+        ui.add_space(4.0);
         self.branches(ui, mine);
-        self.tree(ui, content, world, rate, mine).or(outcome)
+        self.tree(ui, content, world).or(outcome)
     }
     /// The laboratory teams, each a ring with a project or an invitation.
     fn teams(
@@ -213,64 +293,73 @@ impl Research {
     fn branches(&mut self, ui: &mut Ui, mine: &NationIndustry) {
         ui.scope(|ui| {
             ui.spacing_mut().item_spacing.x = 4.0;
-            ui.columns(TechBranch::ALL.len(), |cells| {
-                for (branch, ui) in TechBranch::ALL.iter().zip(cells) {
-                    let all = TECHS.iter().filter(|t| t.branch == *branch);
-                    let total = all.clone().count();
-                    let known = all.filter(|t| mine.research.known.contains(t.key)).count();
-                    let chosen = self.branch == *branch;
-                    let (rect, response) = row(ui, 58.0, branch.label(), false);
-                    let p = ui.painter();
-                    let color = branch_color(*branch);
-                    if chosen {
-                        p.rect_filled(rect, 6.0, color.gamma_multiply(0.16));
-                        p.rect_stroke(rect, 6.0, Stroke::new(1.5_f32, color), StrokeKind::Inside);
+            let per_row = if ui.available_width() < 440.0 { 4 } else { 6 };
+            for chunk in TechBranch::ALL.chunks(per_row) {
+                ui.columns(per_row, |cells| {
+                    for (branch, ui) in chunk.iter().zip(cells) {
+                        let all = TECHS.iter().filter(|t| t.branch == *branch);
+                        let total = all.clone().count();
+                        let known = all.filter(|t| mine.research.known.contains(t.key)).count();
+                        let chosen = self.branch == *branch;
+                        let (rect, response) = row(ui, 58.0, branch.label(), false);
+                        let p = ui.painter();
+                        let color = branch_color(*branch);
+                        if chosen {
+                            p.rect_filled(rect, 6.0, color.gamma_multiply(0.16));
+                            p.rect_stroke(
+                                rect,
+                                6.0,
+                                Stroke::new(1.5_f32, color),
+                                StrokeKind::Inside,
+                            );
+                        }
+                        let center = Pos2::new(rect.center().x, rect.top() + 23.0);
+                        ring(
+                            p,
+                            center,
+                            16.0,
+                            2.5,
+                            known as f32 / total.max(1) as f32,
+                            color,
+                        );
+                        glyph(p, center, branch_symbol(*branch), 16.0, color);
+                        line(
+                            p,
+                            Pos2::new(rect.center().x, rect.bottom() - 9.0),
+                            Align2::CENTER_CENTER,
+                            branch.label(),
+                            bold(12.0),
+                            if chosen { PARCHMENT } else { MUTED },
+                            rect.width() - 6.0,
+                        );
+                        if response
+                            .on_hover_text(format!(
+                                "{}: {known} of {total} mastered",
+                                branch.label()
+                            ))
+                            .clicked()
+                        {
+                            self.branch = *branch;
+                            self.picked = None;
+                        }
                     }
-                    let center = Pos2::new(rect.center().x, rect.top() + 23.0);
-                    ring(
-                        p,
-                        center,
-                        16.0,
-                        2.5,
-                        known as f32 / total.max(1) as f32,
-                        color,
-                    );
-                    glyph(p, center, branch_icon(*branch), 16.0, color);
-                    line(
-                        p,
-                        Pos2::new(rect.center().x, rect.bottom() - 9.0),
-                        Align2::CENTER_CENTER,
-                        branch.label(),
-                        bold(12.0),
-                        if chosen { PARCHMENT } else { MUTED },
-                        rect.width() - 6.0,
-                    );
-                    if response
-                        .on_hover_text(format!("{}: {known} of {total} mastered", branch.label()))
-                        .clicked()
-                    {
-                        self.branch = *branch;
-                        self.picked = None;
-                    }
-                }
-            });
+                });
+            }
         });
     }
     /// Eras run downwards; lines join each technology to what it needs.
-    fn tree(
-        &mut self,
-        ui: &mut Ui,
-        content: &Content,
-        world: &World,
-        rate: i64,
-        mine: &NationIndustry,
-    ) -> Option<Outcome> {
+    fn tree(&mut self, ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
+        let known = &world.national_industry(&world.player)?.research.known;
+        let path: Vec<&str> = self
+            .picked
+            .and_then(tech)
+            .filter(|t| !known.contains(t.key))
+            .map(|t| tech_path(known, t).iter().map(|t| t.key).collect())
+            .unwrap_or_default();
         let mut outcome = None;
         let wires = ui.painter().add(Shape::Noop);
         let mut spots: Vec<(&'static Tech, Rect, bool)> = vec![];
         let width = ui.available_width();
-        let gap = 10.0;
-        let node = Vec2::new((width - 2.0 * gap) / 3.0, 74.0);
         for (era, year) in ERA_YEARS.iter().enumerate() {
             let techs: Vec<&'static Tech> = TECHS
                 .iter()
@@ -279,6 +368,10 @@ impl Research {
             if techs.is_empty() {
                 continue;
             }
+            // A crowded era narrows its own cards and leaves the others alone.
+            let lanes = techs.iter().map(|t| t.lane + 1).max().unwrap_or(3).max(3) as f32;
+            let gap = if lanes > 3.0 { 5.0 } else { 10.0 };
+            let node = Vec2::new((width - (lanes - 1.0) * gap) / lanes, 74.0);
             let (label, _) = ui.allocate_exact_size(Vec2::new(width, 24.0), Sense::hover());
             let title = if era == 0 {
                 "Foundations".to_string()
@@ -301,7 +394,7 @@ impl Research {
                 );
                 let status = world.tech_status(&world.player, t);
                 spots.push((t, at, status == TechStatus::Known));
-                if self.node(ui, content, world, t, at, &status) {
+                if self.node(ui, content, world, t, at, &status, path.contains(&t.key)) {
                     self.picked = (self.picked != Some(t.key)).then_some(t.key);
                 }
             }
@@ -310,7 +403,7 @@ impl Research {
                 .and_then(tech)
                 .filter(|t| t.era == era && t.branch == self.branch)
             {
-                outcome = detail(ui, content, world, t, rate, mine).or(outcome);
+                outcome = detail(ui, content, world, t).or(outcome);
             }
             ui.add_space(8.0);
         }
@@ -322,7 +415,10 @@ impl Research {
                 };
                 let (a, b) = (from.center_bottom(), at.center_top());
                 let bend = ((b.y - a.y) * 0.5).max(14.0);
-                let color = if *known {
+                let lit = path.contains(&t.key);
+                let color = if lit {
+                    BRASS_BRIGHT
+                } else if *known {
                     branch_color(t.branch).gamma_multiply(0.85)
                 } else {
                     LINE
@@ -332,7 +428,7 @@ impl Research {
                         [a, a + Vec2::new(0.0, bend), b - Vec2::new(0.0, bend), b],
                         false,
                         Color32::TRANSPARENT,
-                        Stroke::new(if *known { 2.4_f32 } else { 1.4_f32 }, color),
+                        Stroke::new(if *known || lit { 2.4_f32 } else { 1.4_f32 }, color),
                     ),
                 ));
             }
@@ -340,6 +436,7 @@ impl Research {
         ui.painter().set(wires, Shape::Vec(lines));
         outcome
     }
+    #[allow(clippy::too_many_arguments)]
     fn node(
         &self,
         ui: &mut Ui,
@@ -348,12 +445,13 @@ impl Research {
         t: &'static Tech,
         rect: Rect,
         status: &TechStatus,
+        on_path: bool,
     ) -> bool {
         let response = ui.interact(rect, ui.id().with(("tech", t.key)), Sense::click());
         response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, t.name));
         let color = branch_color(t.branch);
         let p = ui.painter();
-        let picked = self.picked == Some(t.key);
+        let picked = self.picked == Some(t.key) || on_path;
         let hot = response.hovered() || response.has_focus();
         let (fill, edge, ink, tint) = match status {
             TechStatus::Known => (
@@ -404,7 +502,7 @@ impl Research {
             t.name,
             bold(12.0),
             ink,
-            rect.width() - 8.0,
+            rect.width() - 6.0,
             2,
         );
         let badge = match status {
@@ -413,6 +511,21 @@ impl Research {
             TechStatus::Closed(_) => Some(("prohibit", BAD)),
             _ => None,
         };
+        // A mark for what waits on another branch.
+        let abroad = t
+            .requires
+            .iter()
+            .filter_map(|k| tech(k))
+            .find(|r| r.branch != t.branch && !world.has_tech(&world.player, r.key));
+        if let Some(r) = abroad {
+            glyph(
+                p,
+                rect.left_top() + Vec2::new(12.0, 12.0),
+                branch_symbol(r.branch),
+                12.0,
+                branch_color(r.branch).gamma_multiply(0.8),
+            );
+        }
         if let Some((name, color)) = badge {
             glyph(
                 p,
@@ -459,7 +572,7 @@ fn suggestion(content: &Content, world: &World, _r: &ResearchState) -> Option<&'
         })
         .min_by_key(|t| (world.research_cost(me, t).0, t.key))
 }
-fn effect_look(e: &TechEffect) -> (&'static str, Color32) {
+pub(super) fn effect_look(e: &TechEffect) -> (&'static str, Color32) {
     match e {
         TechEffect::Output(g, _) | TechEffect::Unlock(g) => (good_icon(*g), GOOD),
         TechEffect::Deposits(g, _) => (good_icon(*g), GOOD),
@@ -467,20 +580,27 @@ fn effect_look(e: &TechEffect) -> (&'static str, Color32) {
         TechEffect::Method(_) => ("wrench", INFO),
         TechEffect::BuildSpeed(_) | TechEffect::Crew => ("hard_hat", GOOD),
         TechEffect::CleanAir(v) => ("leaf", sign_color(i64::from(*v))),
+        TechEffect::Team => ("users_three", GOOD),
+        TechEffect::Freight(_) => ("package", GOOD),
+        TechEffect::Force(branch, _) => (branch_icon(*branch), GOOD),
+        TechEffect::Spying(_) => ("detective", GOOD),
+        TechEffect::Secrecy(_) => ("lock", GOOD),
+        TechEffect::Learning(_) => ("book", GOOD),
         TechEffect::Prestige(_) => ("star", GOOD),
         TechEffect::Nation(kind, v) => (effect_icon(*kind), sign_color(i64::from(*v))),
     }
 }
-fn detail(
+/// A technology in full: what it gives, what it opens, what it costs and the way there.
+pub(super) fn detail(
     ui: &mut Ui,
     content: &Content,
     world: &World,
     t: &'static Tech,
-    rate: i64,
-    mine: &NationIndustry,
 ) -> Option<Outcome> {
     let mut outcome = None;
     let me = &world.player;
+    let mine = world.national_industry(me)?;
+    let rate = world.research_rate(content, me).0;
     ui.add_space(6.0);
     theme::card(ui, |ui| {
         ui.label(
@@ -495,7 +615,16 @@ fn detail(
                 let (icon, color) = effect_look(e);
                 chip(ui, icon, &tech_effect_text(content, me, e), color);
             }
+            if let Some(b) = t.bond {
+                let color = if world.climate_holds(me, b.climate) {
+                    GOOD
+                } else {
+                    MUTED
+                };
+                chip(ui, "scales", &bond_text(content, me, &b), color);
+            }
         });
+        opens(ui, t);
         let status = world.tech_status(me, t);
         let (need, reasons) = world.research_cost(me, t);
         match &status {
@@ -562,18 +691,73 @@ fn detail(
                         note(ui, format!("Part of it is in the {branch} tree."));
                     }
                 }
-                outcome = prime_order_button(
-                    ui,
-                    content,
-                    world,
-                    order(IndustryOrder::Research { tech: t.key.into() }),
-                    "Research this",
-                    "flask",
-                );
+                let days = (world.research_left(me, t) / rate.max(1)).clamp(1, 9999) as u32;
+                note(ui, format!("About {} with every team on it.", span(days)));
+                let planned = mine.research.queue.iter().any(|k| k == t.key);
+                let free = mine.research.active.len() < mine.research.teams as usize;
+                if status == TechStatus::Available && (free || !planned) {
+                    outcome = prime_order_button(
+                        ui,
+                        content,
+                        world,
+                        order(IndustryOrder::Research { tech: t.key.into() }),
+                        "Research this",
+                        "flask",
+                    );
+                }
+                let mut plan = |ui: &mut Ui, o: LabOrder, label: &str, icon: &str| {
+                    let pressed = order_button(ui, content, world, labs::lab(o), label, icon);
+                    outcome = pressed.or(outcome.take());
+                };
+                let tech = t.key.to_string();
+                if planned {
+                    plan(
+                        ui,
+                        LabOrder::PlanFirst { tech: tech.clone() },
+                        "Do this first",
+                        "caret_up",
+                    );
+                    plan(
+                        ui,
+                        LabOrder::Unplan { tech },
+                        "Take it out of the plan",
+                        "x_circle",
+                    );
+                } else if matches!(status, TechStatus::Available) {
+                    plan(ui, LabOrder::Plan { tech }, "Add to the plan", "plus");
+                } else if matches!(status, TechStatus::Locked(_)) {
+                    plan(
+                        ui,
+                        LabOrder::Plan { tech },
+                        "Research everything needed for this",
+                        "path",
+                    );
+                }
             }
         }
     });
     outcome
+}
+
+/// What a technology leads to: studies, industries and great projects.
+fn opens(ui: &mut Ui, t: &Tech) {
+    let mut names: Vec<&str> = TECHS
+        .iter()
+        .filter(|x| x.requires.contains(&t.key))
+        .map(|x| x.name)
+        .collect();
+    names.extend(
+        PROJECTS
+            .iter()
+            .filter(|p| p.requires.contains(&t.key))
+            .map(|p| p.name),
+    );
+    if !names.is_empty() {
+        note(ui, format!("Leads to {}.", names.join(", ")));
+    }
+    if let Some(rival) = t.excludes.and_then(tech) {
+        note(ui, format!("Rules out {}.", rival.name));
+    }
 }
 
 /// Icon, colour, title and text of what needs the player in research.
@@ -582,20 +766,38 @@ pub fn alerts(content: &Content, world: &World) -> Vec<(&'static str, Color32, S
         return vec![];
     };
     let r = &mine.research;
-    let idle = r.teams - r.active.len() as i32;
-    if idle <= 0 || suggestion(content, world, r).is_none() {
-        return vec![];
+    let mut out = vec![];
+    if let Some(m) = &r.moment {
+        out.push((
+            m.kind.icon(),
+            BRASS_BRIGHT,
+            m.kind.label().to_string(),
+            format!("{} waits for your answer.", World::moment_subject(m)),
+        ));
     }
-    vec![(
-        "flask",
-        BRASS_BRIGHT,
-        if idle == 1 {
-            "A research team is free".into()
-        } else {
-            format!("{idle} research teams are free")
-        },
-        "Give them something to work on.".into(),
-    )]
+    let letters = state(world).map_or(0, |s| s.industry.labs.offers.len());
+    if letters > 0 {
+        out.push((
+            "envelope",
+            BRASS_BRIGHT,
+            "A foreign laboratory writes".into(),
+            "See Partners in the research panel.".into(),
+        ));
+    }
+    let idle = r.teams - r.active.len() as i32;
+    if idle > 0 && suggestion(content, world, r).is_some() {
+        out.push((
+            "flask",
+            BRASS_BRIGHT,
+            if idle == 1 {
+                "A research team is free".into()
+            } else {
+                format!("{idle} research teams are free")
+            },
+            "Give them something to work on.".into(),
+        ));
+    }
+    out
 }
 
 // ---- Map modes ---------------------------------------------------------------

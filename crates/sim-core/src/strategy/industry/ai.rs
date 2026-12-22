@@ -4,91 +4,17 @@ use super::*;
 impl World {
     /// Once a month for each government the player does not control.
     pub(in crate::strategy) fn industry_ai(&mut self, content: &Content, id: &CountryId) {
-        self.ai_research(content, id);
+        self.ai_laboratories(content, id);
         self.ai_construction(content, id);
         self.ai_trade(content, id);
     }
-    fn industry_order(&mut self, content: &Content, id: &CountryId, order: IndustryOrder) -> bool {
+    pub(super) fn industry_order(
+        &mut self,
+        content: &Content,
+        id: &CountryId,
+        order: IndustryOrder,
+    ) -> bool {
         self.ai_order(content, id, StrategyAction::Industry(order))
-    }
-    /// What each government wants from its laboratories, in percent.
-    fn branch_taste(&self, content: &Content, id: &CountryId, branch: TechBranch) -> i32 {
-        let hawk = self.assertiveness(content, id);
-        let base = match (id.0.as_str(), branch) {
-            ("USA" | "JPN" | "IND" | "GBR", TechBranch::Computing) => 150,
-            ("DEU" | "CHN" | "JPN", TechBranch::Industry) => 150,
-            ("SAU" | "BRA" | "RUS" | "IRN", TechBranch::Energy) => 150,
-            ("CUB" | "FRA" | "ZAF", TechBranch::Society) => 160,
-            ("PRK" | "RUS" | "USA", TechBranch::Defence) => 140,
-            ("MMR", TechBranch::Energy | TechBranch::Society) => 130,
-            _ => 100,
-        };
-        if branch == TechBranch::Defence {
-            base * (70 + hawk) / 100
-        } else {
-            base
-        }
-    }
-    fn ai_research(&mut self, content: &Content, id: &CountryId) {
-        let rich = self.cash_reserve(content, id, 450) > 0;
-        let poor = self.cash_reserve(content, id, 120) < 0;
-        let now = self.st().industry.nations[id].research.budget;
-        let want = match now {
-            _ if poor => ScienceBudget::Ordinary,
-            ScienceBudget::Ordinary if rich => ScienceBudget::Raised,
-            ScienceBudget::Raised if rich && industry_profile(id).science >= 60 => {
-                ScienceBudget::High
-            }
-            other => other,
-        };
-        if want != now {
-            self.industry_order(content, id, IndustryOrder::FundResearch { level: want });
-        }
-        let open_society = !self.overrules_objections(content, id);
-        loop {
-            let r = &self.st().industry.nations[id].research;
-            if r.active.len() >= r.teams as usize {
-                return;
-            }
-            let choice = TECHS
-                .iter()
-                .filter(|t| self.tech_status(id, t) == TechStatus::Available)
-                .filter(|t| match t.key {
-                    // Governments pick the network that suits them.
-                    "open_networks" => open_society,
-                    "watched_networks" => !open_society,
-                    "professional_core" => industry_profile(id).science >= 45,
-                    "mass_reserve" => industry_profile(id).science < 45,
-                    _ => true,
-                })
-                .max_by_key(|t| {
-                    let worth = self.branch_taste(content, id, t.branch)
-                        + t.effects
-                            .iter()
-                            .map(|e| match e {
-                                TechEffect::Output(g, _) | TechEffect::Deposits(g, _)
-                                    if industry_profile(id).taste.contains(g) =>
-                                {
-                                    40
-                                }
-                                TechEffect::Unlock(_) => 50,
-                                TechEffect::Method(_) => 25,
-                                TechEffect::Nation(EffectKind::Research, _) => 30,
-                                _ => 0,
-                            })
-                            .sum::<i32>()
-                        + self.roll(&format!("lab:{}:{}", id.0, t.key), 30);
-                    let cost = self.research_cost(id, t).0.max(1);
-                    (i64::from(worth) * 10_000_000 / (cost + 60_000), t.key)
-                })
-                .map(|t| t.key.to_string());
-            let Some(tech) = choice else {
-                return;
-            };
-            if !self.industry_order(content, id, IndustryOrder::Research { tech }) {
-                return;
-            }
-        }
     }
     fn ai_construction(&mut self, content: &Content, id: &CountryId) {
         let fighting = self.st().wars_of(id).next().is_some();

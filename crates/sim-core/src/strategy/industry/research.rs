@@ -31,7 +31,27 @@ pub struct ResearchState {
     pub budget: ScienceBudget,
     /// Teams, and so projects at once.
     pub teams: i32,
+    /// Technologies to study next, in order, as teams become free.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub queue: Vec<String>,
+    #[serde(default)]
+    pub focus: ResearchFocus,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub focus_since: Option<CampaignDay>,
+    /// Great projects this government leads.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub projects: Vec<ProjectRun>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub built: BTreeMap<String, CampaignDay>,
+    /// A decision waiting in the laboratories.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub moment: Option<LabMoment>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_moment: Option<CampaignDay>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_licence: Option<CampaignDay>,
 }
+pub const MAX_TEAMS: i32 = 4;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum TechStatus {
     Known,
@@ -55,10 +75,35 @@ impl ResearchState {
                 20..60 => 2,
                 _ => 3,
             },
+            queue: vec![],
+            focus: ResearchFocus::Balanced,
+            focus_since: None,
+            projects: vec![],
+            built: BTreeMap::new(),
+            moment: None,
+            last_moment: None,
+            last_licence: None,
         }
     }
     pub fn known(&self) -> impl Iterator<Item = &'static Tech> {
         self.known.iter().filter_map(|k| tech(k))
+    }
+    /// Everything technologies and great projects give, one by one.
+    pub fn effects(&self) -> impl Iterator<Item = &'static TechEffect> {
+        self.known().flat_map(|t| t.effects).chain(
+            self.built
+                .keys()
+                .filter_map(|k| project(k))
+                .flat_map(|p| p.effects),
+        )
+    }
+    /// Great projects one government can lead at once.
+    pub fn project_limit(&self) -> usize {
+        if self.focus == ResearchFocus::GrandProjects {
+            2
+        } else {
+            1
+        }
     }
     pub(super) fn valid(&self) -> bool {
         let fresh = |t: &String| tech(t).is_some() && !self.known.contains(t);
@@ -66,7 +111,12 @@ impl ResearchState {
             && self.active.iter().all(|a| fresh(&a.tech) && a.done >= 0)
             && self.shelved.iter().all(|(t, v)| fresh(t) && *v >= 0)
             && self.active.len() <= self.teams.max(0) as usize
-            && (1..=4).contains(&self.teams)
+            && (1..=MAX_TEAMS).contains(&self.teams)
+            && self.queue.iter().enumerate().all(|(i, k)| {
+                fresh(k)
+                    && !self.queue[..i].contains(k)
+                    && !self.active.iter().any(|a| &a.tech == k)
+            })
             && self.banked >= 0
     }
 }
@@ -139,7 +189,10 @@ impl World {
         }
         let (mut holders, mut friends) = (0, 0);
         for (other, n) in &state.industry.nations {
-            if other != id && n.research.known.contains(t.key) {
+            if other != id
+                && n.research.known.contains(t.key)
+                && !(t.branch.guarded() && state.industry.labs.controls(other, id))
+            {
                 holders += 1;
                 if state.has_pact(id, other, Pact::Trade)
                     || state.has_pact(id, other, Pact::Alliance)
@@ -159,6 +212,9 @@ impl World {
                 "Partners share what they know".into(),
                 -(friends * 5).min(25),
             ));
+        }
+        if state.nations.contains_key(id) {
+            self.lab_cost_parts(id, t, holders > 0, &mut parts);
         }
         let percent = 100 + parts.iter().map(|(_, v)| i64::from(*v)).sum::<i64>();
         (base * percent.max(35) / 100, parts)
@@ -246,23 +302,12 @@ impl World {
             n.research.shelved.remove(t.key);
             n.research.known.insert(t.key.into());
             n.research.banked += spare;
-            for e in t.effects {
-                if *e == TechEffect::Crew {
-                    n.crews = (n.crews + 1).min(MAX_CREWS);
-                }
-            }
         }
-        let nation = self.nation_mut(id);
-        for e in t.effects {
-            match e {
-                TechEffect::Nation(kind, amount) => nation.set_modifier(t.name, *kind, *amount),
-                TechEffect::Prestige(v) => nation.gain_prestige(*v),
-                _ => {}
-            }
-        }
+        self.grant_effects(id, t.name, t.effects);
+        self.after_learning(content, id, t);
         let own = id == &self.player;
         if first {
-            self.nation_mut(id).gain_prestige(2 + t.era as i32 / 2);
+            self.nation_mut(id).gain_prestige(1 + t.era as i32 / 3);
             self.world_news(
                 &[id],
                 &format!("{who} is first to master {}.", t.name.to_lowercase()),

@@ -10,6 +10,7 @@ pub mod decisions;
 pub mod diplomacy;
 pub mod embassies;
 pub mod industry;
+mod labs;
 pub mod lens;
 pub mod military;
 pub mod politics;
@@ -19,6 +20,7 @@ pub mod research;
 #[cfg(test)]
 mod sample;
 mod scenes;
+mod techmap;
 #[cfg(test)]
 mod tests;
 pub mod theatre;

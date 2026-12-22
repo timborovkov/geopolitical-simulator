@@ -14,17 +14,26 @@ use super::*;
 mod ai;
 mod events;
 mod goods;
+mod labs;
+mod labs_ai;
 mod market;
+mod moments;
 mod orders;
+mod projects;
 mod research;
 mod techs;
+mod tree;
 mod views;
 pub use events::{MarketEvent, Shock};
 pub use goods::*;
+pub use labs::*;
 pub use market::region_share;
-pub use orders::tech_effect_text;
+pub use moments::*;
+pub use orders::{bond_text, tech_effect_text};
+pub use projects::*;
 pub use research::*;
 pub use techs::*;
+pub use tree::TECHS;
 pub use views::*;
 
 /// Value of one standard level of output, in basis points of opening GDP.
@@ -134,6 +143,9 @@ pub struct NationIndustry {
     pub usual_living: i64,
     /// Share of the other powers' markets covered by trade agreements, in thousandths.
     pub ease: i32,
+    /// Percent off freight thanks to better ports, ships and paperwork.
+    #[serde(default)]
+    pub cheap_freight: i32,
     /// Monthly budget effect in basis points of GDP a year, newest last.
     pub income: Vec<i32>,
     /// Share of smaller states' output made inside this power's sphere, in thousandths.
@@ -159,6 +171,8 @@ pub struct IndustryState {
     pub nations: BTreeMap<CountryId, NationIndustry>,
     /// Technology to the first government that finished it.
     pub discovered: BTreeMap<String, CountryId>,
+    #[serde(default)]
+    pub labs: LabState,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
@@ -177,6 +191,7 @@ pub enum IndustryOrder {
     Research { tech: String },
     ShelveResearch { tech: String },
     FundResearch { level: ScienceBudget },
+    Lab(LabOrder),
 }
 
 impl NationIndustry {
@@ -203,6 +218,7 @@ impl NationIndustry {
             usual_hardship: 0,
             usual_living: 10_000,
             ease: 0,
+            cheap_freight: 0,
             income: vec![],
             sphere: [0; GOODS],
             research: ResearchState::opening(p),
@@ -238,15 +254,28 @@ impl IndustryState {
                 .iter()
                 .map(|n| (n.country.clone(), NationIndustry::opening(&n.country)))
                 .collect(),
-            discovered: TECHS
-                .iter()
-                .filter(|t| t.era == 0)
-                .map(|t| (t.key.to_string(), CountryId("USA".into())))
-                .collect(),
+            discovered: opening_discoveries(),
+            labs: LabState::default(),
         };
         state.calibrate(content);
         state
     }
+}
+/// Who had each technology first when the campaign began.
+fn opening_discoveries() -> BTreeMap<String, CountryId> {
+    let mut found: BTreeMap<String, CountryId> = TECHS
+        .iter()
+        .filter(|t| t.era == 0)
+        .map(|t| (t.key.to_string(), CountryId("USA".into())))
+        .collect();
+    for p in &PROFILES {
+        for key in p.techs {
+            found
+                .entry(key.to_string())
+                .or_insert_with(|| CountryId(p.id.into()));
+        }
+    }
+    found
 }
 impl World {
     /// Every day, after agendas, recruits and wars have moved.
@@ -254,11 +283,13 @@ impl World {
         self.step_market_events();
         self.step_works(ids);
         self.step_research(content, ids);
+        self.labs_daily(content, ids);
         self.step_market(content);
         if ids
             .first()
             .is_some_and(|id| self.st().industry.nations[id].income.is_empty())
         {
+            self.open_laboratories(ids);
             self.refresh_spheres(content);
             self.settle_industry_modifiers(content, ids);
         }
@@ -271,6 +302,7 @@ impl World {
         self.trade_friction(content, ids);
         self.settle_industry_modifiers(content, ids);
         self.draw_market_event(content);
+        self.labs_monthly(content, ids);
         let prices = self.st().industry.prices;
         let history = &mut self.st_mut().industry.history;
         history.push(prices);
@@ -344,6 +376,9 @@ impl World {
             if !n.research.valid() {
                 return fail(&format!("research of {}", id.0));
             }
+        }
+        if !self.labs_valid() {
+            return fail("laboratories");
         }
         Ok(())
     }
