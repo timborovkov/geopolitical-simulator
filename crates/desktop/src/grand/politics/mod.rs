@@ -4,7 +4,11 @@ use std::f32::consts::PI;
 
 mod alerts;
 mod draw;
+#[path = "../elections.rs"]
+mod elections;
 mod lenses;
+#[path = "../parties.rs"]
+mod parties;
 mod pieces;
 #[cfg(test)]
 mod tests;
@@ -18,6 +22,8 @@ enum View {
     #[default]
     Government,
     Laws,
+    Elections,
+    Party,
     Streets,
 }
 #[derive(Default)]
@@ -26,6 +32,8 @@ pub struct Politics {
     group: Option<GroupKind>,
     category: Option<LawCategory>,
     law: Option<Statute>,
+    polls: elections::Polls,
+    party: parties::MyParty,
 }
 fn act(order: PoliticsOrder) -> StrategyAction {
     StrategyAction::Politics(order)
@@ -116,6 +124,22 @@ impl Politics {
             &[
                 (View::Government, "Government"),
                 (View::Laws, "Laws"),
+                (
+                    View::Elections,
+                    if p.regime.competitive() {
+                        "Elections"
+                    } else {
+                        "Leadership"
+                    },
+                ),
+                (
+                    View::Party,
+                    if p.regime.competitive() {
+                        "My party"
+                    } else {
+                        circle_name(&p.regime)
+                    },
+                ),
                 (View::Streets, "Streets"),
             ],
         );
@@ -123,6 +147,8 @@ impl Politics {
         match self.view {
             View::Government => self.government(ui, content, world, p),
             View::Laws => self.laws(ui, content, world, p),
+            View::Elections => self.polls.show(ui, content, world, p),
+            View::Party => self.party.show(ui, content, world, p),
             View::Streets => self.streets(ui, content, world, p),
         }
         .or(outcome)
