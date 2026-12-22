@@ -140,7 +140,7 @@ impl World {
         self.event(id, important && own, text);
     }
     /// Leave a mark that fades on a known date, and feel it at once.
-    pub(super) fn group_remember(
+    pub(in crate::strategy) fn group_remember(
         &mut self,
         id: &CountryId,
         topic: MemoryTopic,

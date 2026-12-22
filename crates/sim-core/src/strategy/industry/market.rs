@@ -6,6 +6,10 @@ use crate::strategy::views::{bps, gdp, name};
 struct Ties {
     ids: Vec<CountryId>,
     weight: Vec<Vec<i64>>,
+    /// Thousandths by which sanctions close the road from seller to buyer.
+    shut: BTreeMap<(usize, usize), [i64; GOODS]>,
+    /// Deliveries promised to a buyer by contract, a year.
+    promised: BTreeMap<usize, [i64; GOODS]>,
 }
 impl Ties {
     fn new(ids: Vec<CountryId>, look: impl Fn(&CountryId, &CountryId) -> i64) -> Self {
@@ -17,11 +21,35 @@ impl Ties {
                     .collect()
             })
             .collect();
-        Self { ids, weight }
+        Self {
+            ids,
+            weight,
+            shut: BTreeMap::new(),
+            promised: BTreeMap::new(),
+        }
+    }
+    fn sanctioned(mut self, trade: &TradeState) -> Self {
+        for c in &trade.sanctions {
+            let at = |id: &CountryId| self.ids.iter().position(|x| x == id);
+            let (Some(i), Some(j)) = (at(&c.by), at(&c.target)) else {
+                continue;
+            };
+            let row = std::array::from_fn(|k| trade.denial(&c.by, &c.target, Good::ALL[k]));
+            self.shut.insert((i, j), row);
+            self.shut.insert((j, i), row);
+        }
+        self
+    }
+    fn closed(&self, from: usize, to: usize, good: usize) -> i64 {
+        if self.weight[from][to] == 0 {
+            return 1000;
+        }
+        self.shut.get(&(from, to)).map_or(0, |row| row[good])
     }
 }
-pub(super) fn tie_weight(opinion: i32, pacts: &[Pact], war: bool) -> i64 {
-    if war || pacts.contains(&Pact::Sanctions) {
+/// Sanctions are counted apart, good by good.
+pub(in crate::strategy) fn tie_weight(opinion: i32, pacts: &[Pact], war: bool) -> i64 {
+    if war {
         return 0;
     }
     let mut weight = 100;
@@ -282,10 +310,9 @@ impl IndustryState {
                             .map_or(0, |e| embargo_bite(e, day))
                     };
                     // Sanctioned goods find detours, exports more easily than imports.
-                    let closed = ties.weight[i][j] == 0;
-                    let shut = |v: i64| if closed { v } else { 0 };
-                    cut += spares[j] * shut(450).max(refusal(other, id)) / 1000;
-                    lost += gaps[j] * shut(300).max(refusal(id, other)) / 1000;
+                    let (bought, sold) = (ties.closed(j, i, k), ties.closed(i, j, k));
+                    cut += spares[j] * (450 * bought / 1000).max(refusal(other, id)) / 1000;
+                    lost += gaps[j] * (300 * sold / 1000).max(refusal(id, other)) / 1000;
                 }
                 let inward = openness * (1000 - cut * 1000 / all.max(1)) / 1000;
                 let outward = openness * (1000 - lost * 1000 / buyers.max(1)) / 1000;
@@ -301,7 +328,10 @@ impl IndustryState {
                 let n = self.nations.get_mut(id).expect("nation");
                 // Friends inside the sphere sell first.
                 let sphere = rest_made * i64::from(n.sphere[k]) / 1000;
-                let got = (gaps[i] * inward / 1000 * fill / 1000 + sphere / 2).min(gaps[i]);
+                let promised = ties.promised.get(&i).map_or(0, |row| row[k]);
+                let got = (gaps[i] * inward / 1000 * fill / 1000 + sphere / 2)
+                    .max(promised)
+                    .min(gaps[i]);
                 let mut met = made[i][k].min(need[i][k]) + got;
                 let missing = need[i][k] - met;
                 if missing > 0 && n.stock[k] > 0 && day.is_some() {
@@ -338,7 +368,8 @@ impl IndustryState {
                 .iter()
                 .find(|r| (&r.a == a && &r.b == b) || (&r.a == b && &r.b == a))
                 .map_or(100, |r| tie_weight(r.opinion, &r.pacts, false))
-        });
+        })
+        .sanctioned(&TradeState::opening(content));
         let conditions: Vec<Conditions> = ties
             .ids
             .iter()
@@ -369,8 +400,13 @@ impl IndustryState {
 /// Thousandths of a supplier's share a targeted refusal still denies.
 fn embargo_bite(e: &Embargo, day: Option<CampaignDay>) -> i64 {
     let age = day.map_or(0, |d| d.units().saturating_sub(e.since.units()));
-    // Other sellers step in over a year or so.
-    1000 - i64::from(age.min(400)) * 3 / 2
+    // Other sellers step in over a year or so, later when the seller was a large one.
+    let days = if e.replace_days == 0 {
+        400
+    } else {
+        e.replace_days
+    };
+    1000 - i64::from(age.min(days)) * 600 / i64::from(days)
 }
 /// Share of all smaller states' output of a good made in one region, in millionths.
 pub fn region_share(content: &Content, region: &str, good: Good) -> i64 {
@@ -422,12 +458,18 @@ impl World {
     }
     pub(super) fn step_market(&mut self, content: &Content) {
         let state = self.st();
-        let ties = Ties::new(state.nations.keys().cloned().collect(), |a, b| {
+        let mut ties = Ties::new(state.nations.keys().cloned().collect(), |a, b| {
             let war = state.at_war(a, b);
             state.relation(a, b).map_or(if war { 0 } else { 100 }, |r| {
                 tie_weight(r.opinion, &r.pacts, war)
             })
-        });
+        })
+        .sanctioned(&state.trade);
+        for (buyer, good, volume) in self.contracted_deliveries() {
+            if let Some(i) = ties.ids.iter().position(|c| c == &buyer) {
+                ties.promised.entry(i).or_insert([0; GOODS])[good.index()] += volume;
+            }
+        }
         let conditions: Vec<Conditions> = ties
             .ids
             .iter()

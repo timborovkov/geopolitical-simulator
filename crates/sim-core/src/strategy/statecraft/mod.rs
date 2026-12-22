@@ -93,6 +93,8 @@ pub enum StatecraftOfferKind {
     },
     Embassy(EmbassyOffer),
     Ally(AllyRequest),
+    /// Help against a third government.
+    Trade(TradeAppeal),
 }
 /// Something on the player's desk.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -372,7 +374,7 @@ fn nudge(value: &mut i32, by: i32, low: i32, high: i32) {
     *value = (*value + by).clamp(low, high);
 }
 /// "a", "a and b", "a, b and c"
-pub(super) fn and_list(names: &[String]) -> String {
+pub(in crate::strategy) fn and_list(names: &[String]) -> String {
     match names {
         [] => String::new(),
         [one] => one.clone(),
@@ -613,6 +615,9 @@ impl World {
                     (StatecraftOfferKind::Ally(request), true) => {
                         return self.ally_request_terms(content, &offer.from, request);
                     }
+                    (StatecraftOfferKind::Trade(appeal), true) => {
+                        return self.appeal_terms(content, &offer.from, appeal);
+                    }
                 }
             }
             O::ProposeTreaty { .. } | O::BreakTreaty { .. } | O::RenewTreaty { .. } => {
@@ -738,6 +743,9 @@ impl World {
                             self.accept_embassy_offer(content, &offer.from, e, quote);
                         }
                         StatecraftOfferKind::Ally(_) => {}
+                        StatecraftOfferKind::Trade(appeal) => {
+                            self.accept_appeal(content, &offer.from, &appeal);
+                        }
                     }
                 }
             }

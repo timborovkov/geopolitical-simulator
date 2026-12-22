@@ -720,7 +720,7 @@ impl World {
             self.shift_trust(&p.to, &p.from, 8);
         }
     }
-    pub(super) fn enforce_demand(
+    pub(in crate::strategy) fn enforce_demand(
         &mut self,
         content: &Content,
         actor: &CountryId,
@@ -939,4 +939,4 @@ impl World {
         }
     }
 }
-pub(super) const HALTED: &str = "Weapons programme halted under pressure";
+pub(in crate::strategy) const HALTED: &str = "Weapons programme halted under pressure";

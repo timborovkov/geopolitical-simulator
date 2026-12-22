@@ -354,7 +354,7 @@ impl World {
                         "You have an agreement with {who}. End it before cutting them off."
                     ));
                 }
-                if state.has_pact(actor, target, Pact::Sanctions) || state.at_war(actor, target) {
+                if state.trade.denial(actor, target, *good) > 0 || state.at_war(actor, target) {
                     return Err(format!("Trade with {who} is already closed."));
                 }
                 if n.exported[k] == 0 || them.imported[k] == 0 {
@@ -367,8 +367,14 @@ impl World {
                     "{who} loses about {cut}% of its {} at first",
                     good.lower()
                 ));
-                q.lines
-                    .push("Other sellers step in over the next year or so".into());
+                q.lines.push(format!(
+                    "Other sellers need about {} months to step in",
+                    self.replacement_days(actor, *good).div_ceil(30)
+                ));
+                if matches!(good, Good::Grain | Good::Pharma) {
+                    q.lines
+                        .push("+3 infamy: food and medicine are different".into());
+                }
                 q.lines.push(format!("−20 opinion with {who}"));
                 q.lines.push("+1 world tension".into());
             }
@@ -650,13 +656,10 @@ impl World {
                 format!("{}: {}.", good.label(), control.label().to_lowercase())
             }
             IndustryOrder::Embargo { target, good } => {
-                let since = self.day;
-                self.my_industry(id).embargoes.push(Embargo {
-                    target: target.clone(),
-                    good: *good,
-                    since,
-                });
-                self.st_mut().shift_opinion(id, target, -20);
+                self.close_tap(id, target, *good);
+                if matches!(good, Good::Grain | Good::Pharma) {
+                    self.add_infamy(id, 3, "Cut off food or medicine");
+                }
                 self.shift_tension(1);
                 let them = name(content, target);
                 self.world_news(
