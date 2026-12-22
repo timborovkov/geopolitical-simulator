@@ -126,7 +126,7 @@ impl World {
                     .as_ref()
                     .is_some_and(|b| b.law.category() == category)
                 || p.cooldowns.contains_key(&law_key(category))
-                || d.law.suits(&p.regime).is_err()
+                || p.law_open(d.law).is_err()
                 || p.regime.competitive() && d.law.repressive()
             {
                 continue;

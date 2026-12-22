@@ -1,4 +1,5 @@
 //! Daily, weekly and monthly movement of domestic politics.
+use super::laws_modern::opening_laws;
 use super::views::{lower, total};
 use super::*;
 use crate::developer::CommandOrigin;
@@ -10,7 +11,7 @@ const GROUP_SOURCE: &str = "Interest groups";
 const LEGITIMACY_SOURCE: &str = "Legitimacy";
 const UNREST_SOURCE: &str = "Political unrest";
 /// Every lasting effect politics can touch.
-const KINDS: [EffectKind; 7] = [
+const KINDS: [EffectKind; 9] = [
     EffectKind::Income,
     EffectKind::PublicMood,
     EffectKind::InfluenceGain,
@@ -18,6 +19,8 @@ const KINDS: [EffectKind; 7] = [
     EffectKind::Procurement,
     EffectKind::EnvoyEffect,
     EffectKind::Covert,
+    EffectKind::Research,
+    EffectKind::Production,
 ];
 
 /// Label for a government formed in play. Grand-strategy campaigns name its
@@ -97,6 +100,7 @@ impl World {
         for id in ids {
             self.sync_institutions(content, id);
             self.expire_politics(content, id);
+            self.laws_daily(content, id);
             self.advance_transition(content, id);
             self.review_bill(content, id);
             if weekly {
@@ -113,6 +117,7 @@ impl World {
             self.feed_institutions(id);
             self.political_incident(id);
             self.political_storm(content, id);
+            self.laws_monthly(content, id);
             self.refresh_effects(content, id);
             let p = self.polity_mut(id);
             let (legitimacy, unrest) = (p.legitimacy, p.unrest);
@@ -252,6 +257,8 @@ impl World {
             p.next_reshuffle = day;
             p.bill = None;
             p.emergency_until = None;
+            self.divide_executive(content, id);
+            self.reverse_orders(content, id);
             self.group_remember(id, MemoryTopic::Unrest, -10, 240, "A new government");
             self.record_politics(
                 id,
@@ -349,10 +356,14 @@ impl World {
                     {
                         Statute::FreeUnions
                     }
-                    (_, same) => same,
+                    (_, same) => same.conformed(&regime),
                 };
                 *law = next;
             }
+            p.rollouts.retain(|c, r| p.laws[c] == r.law);
+            p.challenge = None;
+            p.side_bill = None;
+            p.president = None;
             p.stage = stage_for(p.unrest, p.stage, false);
         }
         let seeds: Vec<GroupKind> = match &achieved {
@@ -465,7 +476,7 @@ impl World {
                 change[*k as usize] += v;
             }
         }
-        for s in o.laws.iter().chain([&first]) {
+        for s in opening_laws(id).chain([first]) {
             for (k, v) in s.definition().clout {
                 change[*k as usize] -= v;
             }
@@ -586,19 +597,15 @@ impl World {
                 .position(|k| *k == kind)
                 .expect("political effect")
         };
-        for (category, s) in &p.laws {
+        p.law_effects(|kind, v| laws[slot(kind)] += v);
+        for s in opening_laws(id) {
             for (kind, v) in s.definition().effects {
-                laws[slot(*kind)] += if p.phasing.contains_key(category) && *v > 0 {
-                    v / 2
-                } else {
-                    *v
-                };
+                laws[slot(*kind)] -= v * 100;
             }
         }
-        for s in &opening(id).laws {
-            for (kind, v) in s.definition().effects {
-                laws[slot(*kind)] -= v;
-            }
+        // Halves round away from zero, so small laws are felt once they work.
+        for v in &mut laws {
+            *v = (*v + v.signum() * 50) / 100;
         }
         for g in &p.groups {
             let (kind, each) = group_effect(g.kind);

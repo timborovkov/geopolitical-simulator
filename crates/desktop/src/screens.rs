@@ -1724,7 +1724,7 @@ impl GameApp {
         });
         let benches: Vec<_> = parties
             .iter()
-            .map(|(p, color)| Bench {
+            .map(|(p, color)| kit::Bench {
                 name: p.name.clone(),
                 color: *color,
                 seats: u32::from(seats.get(&p.id).copied().unwrap_or(0)),

@@ -79,7 +79,14 @@ impl World {
                 format!("Arrests at dawn. Purged: {}.", self.group_name(id, *group))
             }
             PoliticsOrder::Propose { law, decree } => {
+                let executive = *decree && elected && !self.polity(id).emergency();
                 self.open_bill(id, *law, *decree, false);
+                if executive {
+                    self.set_politics_cooldown(id, "executive order".into(), EXECUTIVE_REST_DAYS);
+                    if let Some(b) = &mut self.polity_mut(id).bill {
+                        b.clauses.push(Clause::Executive);
+                    }
+                }
                 if *decree {
                     format!("{} is ordered by decree.", law.label())
                 } else {
@@ -278,6 +285,7 @@ impl World {
                     "Loyal units take up positions around the ministries.".into()
                 }
             }
+            PoliticsOrder::Law(order) => self.law_order_apply(content, id, order)?,
         };
         self.record_politics(id, false, text);
         self.refresh_effects(content, id);
@@ -286,19 +294,9 @@ impl World {
     fn open_bill(&mut self, id: &CountryId, law: Statute, decree: bool, conceded: bool) {
         let days = if decree { 12 } else { self.review_days(id) };
         let day = self.day;
-        self.polity_mut(id).bill = Some(Bill {
-            law,
-            decree,
-            started: day,
-            phase: 0,
-            next_review: CampaignDay::new(day.units() + days),
-            stalls: 0,
-            momentum: 0,
-            pushed: false,
-            compromise: false,
-            conceded,
-            referendum: None,
-            reviews: vec![],
-        });
+        let mut bill = Bill::new(law, day, CampaignDay::new(day.units() + days));
+        bill.decree = decree;
+        bill.conceded = conceded;
+        self.polity_mut(id).bill = Some(bill);
     }
 }

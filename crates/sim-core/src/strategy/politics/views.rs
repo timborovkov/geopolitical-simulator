@@ -159,7 +159,10 @@ impl World {
             },
         );
         for s in p.statutes() {
-            t.add(s.label(), engine::LAW_WEIGHT * s.stance(kind));
+            t.add(
+                s.label(),
+                engine::LAW_WEIGHT * p.felt(s, |s| s.stance(kind)),
+            );
         }
         if let Some(b) = &p.bill {
             let lean = b.law.stance(kind) - p.law(b.law.category()).stance(kind);
@@ -241,7 +244,7 @@ impl World {
             -4 * (p.coalition.len() as i32 - 3).max(0),
         );
         for s in p.statutes() {
-            t.add(s.label(), s.definition().legitimacy);
+            t.add(s.label(), p.felt(s, |s| s.definition().legitimacy));
         }
         t.add(
             "Public approval",
@@ -378,7 +381,16 @@ impl World {
             .map(|k| GroupLeaning {
                 group: *k,
                 clout: clout[*k as usize],
-                lean: (law.stance(*k) - current.stance(*k)).clamp(-3, 3),
+                lean: {
+                    let own = law.stance(*k) - current.stance(*k);
+                    // The mood of the times decides for those without a firm view.
+                    let pull = if own.abs() <= 1 && swings(*k) {
+                        (p.climate.pull(law) - p.climate.pull(current)).signum()
+                    } else {
+                        0
+                    };
+                    (own + pull).clamp(-3, 3)
+                },
                 governs: p.governs(*k),
             })
             .collect()
@@ -401,25 +413,6 @@ impl World {
             })
             .collect()
     }
-    /// Names of the stages a bill passes through.
-    pub fn bill_phases(&self, id: &CountryId, bill: &Bill) -> &'static [&'static str] {
-        self.law_phases(id, bill.decree)
-    }
-    pub fn law_phases(&self, id: &CountryId, decree: bool) -> &'static [&'static str] {
-        if decree {
-            return &["Decree"];
-        }
-        match self.polity(id).regime {
-            Regime::Parliamentary | Regime::Presidential | Regime::SemiPresidential => {
-                &["Drafting", "Committee", "Floor debate", "Final vote"]
-            }
-            Regime::SingleParty => &["Drafting", "Cadre review", "Party council"],
-            Regime::AbsoluteMonarchy => &["Drafting", "Court council", "Royal assent"],
-            Regime::Theocracy => &["Drafting", "Scholars' review", "Council ruling"],
-            Regime::Personalist => &["Drafting", "Inner circle", "Signature"],
-            Regime::Military => &["Drafting", "Staff review", "Council order"],
-        }
-    }
     pub fn review_days(&self, id: &CountryId) -> u32 {
         if self.polity(id).regime.competitive() {
             21
@@ -437,33 +430,40 @@ impl World {
                 ..Default::default()
             });
         }
-        Some(self.odds(id, b.law, b.compromise, b.momentum, b.stalls))
+        let stage = self.bill_stage(id, b);
+        Some(self.stage_odds(id, b, &stage))
     }
-    /// Chances per review if this law were proposed today.
+    /// Chances per review in drafting and committee if this law were proposed today.
     pub fn law_odds(&self, id: &CountryId, law: Statute) -> BillOdds {
-        self.odds(id, law, false, 0, 0)
+        self.odds(id, &Bill::new(law, self.day, self.day))
     }
-    fn odds(
-        &self,
-        id: &CountryId,
-        law: Statute,
-        compromise: bool,
-        momentum: i32,
-        stalls: i32,
-    ) -> BillOdds {
+    /// Reviews in drafting and committee, where groups rather than benches weigh in.
+    pub(super) fn odds(&self, id: &CountryId, b: &Bill) -> BillOdds {
+        let law = b.law;
         let p = self.polity(id);
+        let has = |c: Clause| b.clauses.contains(&c);
         let (mut friends, mut foes) = (0, 0);
         for l in self.law_leanings(id, law) {
             if l.lean > 0 {
                 friends += l.clout * l.lean * if l.governs { 150 } else { 100 } / 100;
-            } else if l.lean < 0 {
+            } else if l.lean < 0 && !has(Clause::Exempt(l.group)) {
                 let zeal = match p.group(l.group).leader.quality {
                     GroupTrait::Pragmatist => 50,
                     GroupTrait::Hardliner => 150,
                     _ => 100,
                 };
                 let zeal = if l.governs { zeal * 3 / 2 } else { zeal };
-                foes += l.clout * -l.lean * zeal / 100 / if compromise { 2 } else { 1 };
+                let zeal = if has(Clause::Sunset) {
+                    zeal * 2 / 3
+                } else {
+                    zeal
+                };
+                let zeal = if has(Clause::Enforced) {
+                    zeal * 5 / 4
+                } else {
+                    zeal
+                };
+                foes += l.clout * -l.lean * zeal / 100 / if b.compromise { 2 } else { 1 };
             }
         }
         let mut t = Tally(vec![]);
@@ -471,10 +471,26 @@ impl World {
         t.add("Groups in favour", (friends / 5).min(35));
         t.add("Groups against", -(foes / 5).min(40));
         t.add("Legitimacy", (p.legitimacy - 50) / 3);
-        t.add("Momentum", momentum);
+        t.add("Momentum", b.momentum);
         if law.category() == LawCategory::Rule {
             t.add("Constitutions resist change", -12);
         }
+        if p.programme
+            .is_some_and(|k| k.definition().laws.contains(&law))
+        {
+            t.add("Part of the programme", 6);
+        }
+        if has(Clause::Phased) {
+            t.add("It starts slowly", 5);
+        }
+        if has(Clause::PoisonPill) {
+            t.add("Wrecking amendment", -10);
+        }
+        let years = p.law_years(law.category(), self.day);
+        t.add(
+            "The old law has worn thin",
+            ((years - WEAR_YEARS) * 2).clamp(0, 10),
+        );
         if !p.regime.competitive() {
             t.add("Control of the chamber", (p.order() / 2).min(10));
         }
@@ -483,7 +499,7 @@ impl World {
         }
         let advance = total(&t.0).clamp(5, 95);
         let backing = friends - foes;
-        let stall = (24 - backing / 8 - (p.legitimacy - 50) / 4 + 3 * stalls - momentum / 3)
+        let stall = (24 - backing / 8 - (p.legitimacy - 50) / 4 + 3 * b.stalls - b.momentum / 3)
             .clamp(4, 70)
             .min(100 - advance);
         BillOdds {

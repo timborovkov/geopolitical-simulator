@@ -190,13 +190,13 @@ impl World {
                 if p.transition.is_some() || p.upheaval.is_some() {
                     return Err("The state must settle before it can pass laws.".into());
                 }
-                law.suits(&p.regime)?;
+                p.law_open(*law)?;
                 self.politics_ready(
                     actor,
                     &law_key(category),
                     &format!("{} is settled for now. Reopen it", category.label()),
                 )?;
-                let phases = self.law_phases(actor, *decree).len() as u32;
+                let executive = elected && !p.emergency() && p.executive_orders();
                 if *decree {
                     if category == LawCategory::Rule {
                         return Err(
@@ -204,7 +204,16 @@ impl World {
                                 .into(),
                         );
                     }
-                    if elected && !p.emergency() {
+                    if executive {
+                        if constitutional(*law) {
+                            return Err("No order can change the rules of the game. Use the ordinary route.".into());
+                        }
+                        self.politics_ready(
+                            actor,
+                            "executive order",
+                            "The last order is still being argued over. Sign another",
+                        )?;
+                    } else if elected && !p.emergency() {
                         return Err(
                             "Elected governments rule by decree only in a state of emergency."
                                 .into(),
@@ -212,11 +221,20 @@ impl World {
                     }
                     q.influence = 20;
                     q.days = Some(12);
-                    q.lines = vec![
-                        "Certain to pass".into(),
-                        "−9 legitimacy for 18 months, +8 unrest for 8 months".into(),
-                        "Opposed groups are twice as angry".into(),
-                    ];
+                    q.lines = if executive {
+                        vec![
+                            "Signed without the legislature".into(),
+                            "−4 legitimacy for a year".into(),
+                            "Enforcement settles 12% lower, and a new government can revoke it"
+                                .into(),
+                        ]
+                    } else {
+                        vec![
+                            "Certain to pass".into(),
+                            "−9 legitimacy for 18 months, +8 unrest for 8 months".into(),
+                            "Opposed groups are twice as angry".into(),
+                        ]
+                    };
                 } else {
                     let leanings = self.law_leanings(actor, *law);
                     if !leanings.iter().any(|l| l.governs && l.lean > 0) {
@@ -235,17 +253,17 @@ impl World {
                             }
                         });
                     }
-                    let odds = self.law_odds(actor, *law);
+                    let outlook = self.law_outlook(actor, *law);
                     q.influence = if category == LawCategory::Rule {
                         40
                     } else {
                         15
                     };
-                    q.days =
-                        Some(phases * self.review_days(actor) * 100 / odds.advance.max(20) as u32);
+                    q.days = Some(outlook.days);
                     q.lines.push(format!(
-                        "{phases} stages, {}% chance to move on at each review",
-                        odds.advance
+                        "{}% chance to become law, over {} stages",
+                        outlook.chance,
+                        outlook.stages.len()
                     ));
                     if category == LawCategory::Rule {
                         q.lines.push(
@@ -253,6 +271,13 @@ impl World {
                                 .into(),
                         );
                     }
+                }
+                let risk = self.challenge_risk(actor, *law, *decree);
+                if risk > 0 {
+                    q.lines.push(format!(
+                        "{risk}% risk of trouble after it passes: {}",
+                        lower(ChallengeKind::of(&p.regime).label())
+                    ));
                 }
                 for e in self.law_change(actor, *law) {
                     q.lines.push(effect_text(content, actor, &e));
@@ -311,7 +336,7 @@ impl World {
                 if b.decree {
                     return Err("The decree is already signed.".into());
                 }
-                if b.phase == 0 {
+                if self.bill_stage(actor, b).kind == StageKind::Drafting {
                     return Err("Voters need a text. Get the bill past drafting first.".into());
                 }
                 self.politics_ready(actor, "referendum", "The country has just voted. Ask")?;
@@ -339,6 +364,7 @@ impl World {
                         "−5 legitimacy for 6 months".into(),
                     ];
                 } else {
+                    p.law_open(m.law)?;
                     if let Some(b) = &p.bill {
                         return Err(if b.law == m.law {
                             "The bill is already under way.".into()
@@ -538,6 +564,7 @@ impl World {
                     }
                 }
             }
+            PoliticsOrder::Law(order) => q = self.law_order_terms(content, actor, order)?,
         }
         debug_assert!(c.population.0 > 0);
         Ok(q)

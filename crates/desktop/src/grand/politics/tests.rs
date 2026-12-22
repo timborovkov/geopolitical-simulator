@@ -199,8 +199,11 @@ fn every_group_and_law_opens() {
         for d in &STATUTES {
             let panel = Politics {
                 view: View::Laws,
-                category: Some(d.category),
-                law: Some(d.law),
+                laws: laws::LawBook {
+                    category: Some(d.category),
+                    law: Some(d.law),
+                    ..Default::default()
+                },
                 ..Default::default()
             };
             has(
@@ -226,8 +229,11 @@ fn buttons_return_their_orders() {
     let law = Statute::UniversalCare;
     let panel = Politics {
         view: View::Laws,
-        category: Some(law.category()),
-        law: Some(law),
+        laws: laws::LawBook {
+            category: Some(law.category()),
+            law: Some(law),
+            ..Default::default()
+        },
         ..Default::default()
     };
     let outcome = Bench::new(560.0, 1.0, panel).click(&content, &world, "Propose this law");

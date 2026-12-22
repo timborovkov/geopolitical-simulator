@@ -16,6 +16,26 @@ impl World {
         if bill.next_review > day {
             return;
         }
+        if bill.decree {
+            self.polity_mut(id).bill = None;
+            self.enact(content, id, &bill);
+            return;
+        }
+        let stage = self.bill_stage(id, &bill);
+        if !matches!(stage.kind, StageKind::Drafting | StageKind::Committee) {
+            self.decide_stage(content, id, &bill);
+            return;
+        }
+        if bill.delaying > 0 {
+            let next = CampaignDay::new(day.units() + self.stage_days(&bill, &stage));
+            let b = self.polity_mut(id).bill.as_mut().expect("bill under way");
+            b.delaying -= 1;
+            b.next_review = next;
+            b.pushed = false;
+            let text = format!("{} is held up by delaying tactics.", bill.law.label());
+            self.record_politics(id, false, text);
+            return;
+        }
         let odds = self.bill_odds(id).expect("bill under way");
         let roll = self.roll(&format!("bill:{}", id.0), 100);
         let outcome = if roll < odds.advance {
@@ -25,8 +45,7 @@ impl World {
         } else {
             BillOutcome::Debated
         };
-        let phases = self.bill_phases(id, &bill).len();
-        let next = CampaignDay::new(day.units() + self.review_days(id));
+        let next = CampaignDay::new(day.units() + self.stage_days(&bill, &stage));
         let title = bill.law.label();
         let p = self.polity_mut(id);
         let b = p.bill.as_mut().expect("bill under way");
@@ -40,35 +59,33 @@ impl World {
         }
         b.next_review = next;
         b.pushed = false;
-        let mut text = None;
+        let text;
         match outcome {
             BillOutcome::Advanced => {
-                b.phase += 1;
-                b.momentum /= 2;
-                if usize::from(b.phase) >= phases {
-                    p.bill = None;
-                    self.enact(content, id, &bill);
-                    return;
-                }
+                self.advance_bill(
+                    content,
+                    id,
+                    format!("{title} leaves {}.", lower(&stage.name)),
+                );
+                self.harass_bill(id);
+                return;
             }
             BillOutcome::Debated => {
                 b.momentum = (b.momentum + 8).min(80);
-                text = Some(format!("{title}: the debate drags on, and gains ground."));
+                text = format!("{title}: the debate drags on, and gains ground.");
             }
             BillOutcome::Stalled => {
                 b.stalls += 1;
                 b.momentum = (b.momentum - 4).max(-60);
-                text = Some(format!("{title} stalls ({} of {MAX_STALLS}).", b.stalls));
+                text = format!("{title} stalls ({} of {MAX_STALLS}).", b.stalls);
                 if b.stalls >= MAX_STALLS {
                     self.fail_bill(id, &format!("{title} is dead. Its opponents outlasted it."));
                     return;
                 }
             }
         }
-        let b = self.polity(id).bill.as_ref().expect("bill under way");
-        let phase = self.bill_phases(id, b)[usize::from(b.phase)];
-        let text = text.unwrap_or_else(|| format!("{title} moves on: {}.", lower(phase)));
         self.record_politics(id, false, text);
+        self.harass_bill(id);
     }
     pub(super) fn count_referendum(&mut self, content: &Content, id: &CountryId, bill: &Bill) {
         let chance = total(&self.referendum_reasons(id, bill.law)).clamp(10, 90);
@@ -141,8 +158,24 @@ impl World {
             return;
         }
         for l in self.law_leanings(id, law) {
+            // Losing a law you fought for is remembered longer than winning one.
+            if l.lean <= -2 && !bill.clauses.contains(&Clause::Exempt(l.group)) {
+                let old = self.polity(id).law(category);
+                self.group_remember(
+                    id,
+                    MemoryTopic::Group(l.group),
+                    -3,
+                    1095,
+                    &format!("Taken away: {}", old.label()),
+                );
+            }
             if l.lean != 0 {
-                let harsh = if bill.decree && l.lean < 0 { 2 } else { 1 };
+                let harsh =
+                    if bill.decree && !bill.clauses.contains(&Clause::Executive) && l.lean < 0 {
+                        2
+                    } else {
+                        1
+                    };
                 self.group_remember(
                     id,
                     MemoryTopic::Group(l.group),
@@ -152,15 +185,19 @@ impl World {
                 );
             }
         }
-        if bill.decree {
+        let executive = bill.clauses.contains(&Clause::Executive);
+        if executive {
+            self.group_remember(id, MemoryTopic::Legitimacy, -4, 365, "Rule by order");
+        } else if bill.decree {
             self.group_remember(id, MemoryTopic::Legitimacy, -9, 540, "Rule by decree");
             self.group_remember(id, MemoryTopic::Unrest, 8, 240, "Rule by decree");
         } else {
             self.group_remember(id, MemoryTopic::Legitimacy, 3, 365, "A law delivered");
         }
         let until = CampaignDay::new(self.day.units() + 540);
+        let old = Some(self.polity(id).law(category));
+        self.install_law(id, law, bill.clauses.clone());
         let p = self.polity_mut(id);
-        let old = p.laws.insert(category, law);
         p.phasing.remove(&category);
         if bill.compromise {
             p.phasing.insert(category, until);
@@ -183,6 +220,7 @@ impl World {
             self.group_remember(id, MemoryTopic::Unrest, -6, 365, "Demands met");
         }
         self.set_politics_cooldown(id, law_key(category), LAW_REST_DAYS);
+        self.start_challenge(id, bill);
         self.prune_movements(id);
         self.refresh_effects(content, id);
         self.record_politics(id, true, format!("New law: {}.", law.label()));
@@ -193,6 +231,9 @@ impl World {
                 | LawCategory::Economy
                 | LawCategory::Welfare
                 | LawCategory::Policing
+                | LawCategory::Courts
+                | LawCategory::Family
+                | LawCategory::Privacy
         ) {
             self.world_politics(id, &format!("{place} adopts {}.", lower(law.label())));
         }

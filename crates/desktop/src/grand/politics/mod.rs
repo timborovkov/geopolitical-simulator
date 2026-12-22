@@ -4,6 +4,7 @@ use std::f32::consts::PI;
 
 mod alerts;
 mod draw;
+mod laws;
 mod lenses;
 mod pieces;
 #[cfg(test)]
@@ -24,8 +25,7 @@ enum View {
 pub struct Politics {
     view: View,
     group: Option<GroupKind>,
-    category: Option<LawCategory>,
-    law: Option<Statute>,
+    laws: laws::LawBook,
 }
 fn act(order: PoliticsOrder) -> StrategyAction {
     StrategyAction::Politics(order)
@@ -57,6 +57,16 @@ fn category_icon(category: LawCategory) -> &'static str {
         LawCategory::Schools => "graduation",
         LawCategory::Migration => "suitcase",
         LawCategory::Environment => "leaf",
+        LawCategory::Courts => "gavel",
+        LawCategory::Health => "heart",
+        LawCategory::Resources => "gas_pump",
+        LawCategory::Money => "vault",
+        LawCategory::Privacy => "fingerprint",
+        LawCategory::Integrity => "hand_coins",
+        LawCategory::Land => "house",
+        LawCategory::Family => "users_three",
+        LawCategory::Regions => "map_trifold",
+        LawCategory::Pensions => "hourglass",
     }
 }
 fn trait_icon(quality: GroupTrait) -> &'static str {
@@ -122,7 +132,7 @@ impl Politics {
         ui.add_space(4.0);
         match self.view {
             View::Government => self.government(ui, content, world, p),
-            View::Laws => self.laws(ui, content, world, p),
+            View::Laws => self.laws.show(ui, content, world, p),
             View::Streets => self.streets(ui, content, world, p),
         }
         .or(outcome)
@@ -468,7 +478,7 @@ impl Politics {
         if let Some(b) = &p.bill {
             if self.view != View::Laws {
                 let odds = world.bill_odds(me).unwrap_or_default();
-                let phases = world.bill_phases(me, b);
+                let stage = world.bill_stage(me, b);
                 let (rect, response) = row(ui, 40.0, "Bill under way", true);
                 let painter = ui.painter();
                 glyph(
@@ -499,7 +509,7 @@ impl Politics {
                     painter,
                     Pos2::new(rect.left() + 42.0, rect.center().y + 9.0),
                     Align2::LEFT_CENTER,
-                    phases[usize::from(b.phase)],
+                    &stage.name,
                     body(12.5),
                     MUTED,
                     room,
@@ -611,108 +621,6 @@ impl Politics {
             outcome = order_button(ui, content, world, act(order.clone()), label, icon)
                 .or(outcome.take());
         });
-        outcome
-    }
-
-    // ---- Laws ------------------------------------------------------------------------
-
-    fn laws(
-        &mut self,
-        ui: &mut Ui,
-        content: &Content,
-        world: &World,
-        p: &Polity,
-    ) -> Option<Outcome> {
-        let me = &world.player;
-        let mut outcome = None;
-        if let Some(b) = &p.bill {
-            outcome = bill_card(ui, content, world, b);
-        }
-        theme::section(ui, "The statute book");
-        let columns = ((ui.available_width() / 176.0) as usize).clamp(2, 4);
-        ui.scope(|ui| {
-            ui.spacing_mut().item_spacing = Vec2::splat(5.0);
-            grid(ui, LawCategory::ALL, columns, |ui, category| {
-                let law = p.law(*category);
-                let chosen = self.category == Some(*category);
-                let wanted = p
-                    .movements
-                    .iter()
-                    .any(|m| !m.defending && m.law.category() == *category);
-                let (rect, response) = row(ui, 44.0, category.label(), chosen);
-                let painter = ui.painter();
-                let ink = if chosen { BRASS_BRIGHT } else { BRASS };
-                glyph(
-                    painter,
-                    rect.left_center() + Vec2::new(19.0, 0.0),
-                    category_icon(*category),
-                    17.0,
-                    ink,
-                );
-                let room = rect.width() - 42.0;
-                line(
-                    painter,
-                    Pos2::new(rect.left() + 36.0, rect.top() + 14.0),
-                    Align2::LEFT_CENTER,
-                    category.label(),
-                    body(12.0),
-                    MUTED,
-                    room,
-                );
-                line(
-                    painter,
-                    Pos2::new(rect.left() + 36.0, rect.top() + 30.0),
-                    Align2::LEFT_CENTER,
-                    law.label(),
-                    bold(13.0),
-                    PARCHMENT,
-                    room,
-                );
-                if wanted {
-                    painter.circle_filled(rect.right_top() + Vec2::new(-9.0, 9.0), 4.0, WARN);
-                }
-                if response
-                    .on_hover_ui(|ui| {
-                        ui.set_max_width(300.0);
-                        ui.label(
-                            RichText::new(law.label())
-                                .font(display(16.0))
-                                .color(BRASS_BRIGHT),
-                        );
-                        note(ui, law.definition().text);
-                        if wanted {
-                            ui.colored_label(WARN, "A movement wants this changed.");
-                        }
-                        if let Some(day) = p.phasing.get(category) {
-                            note(
-                                ui,
-                                format!("Phased in: full benefits from {}.", short_date(*day)),
-                            );
-                        }
-                    })
-                    .clicked()
-                {
-                    self.category = (!chosen).then_some(*category);
-                    self.law = None;
-                }
-            });
-        });
-        if let Some(category) = self.category {
-            theme::section(ui, category.label());
-            note(ui, category.text());
-            for d in category.laws() {
-                let current = p.law(category) == d.law;
-                let chosen = self.law == Some(d.law);
-                if law_row(ui, content, world, d, current, chosen) && !current {
-                    self.law = (!chosen).then_some(d.law);
-                }
-                if chosen && !current {
-                    outcome = law_card(ui, content, world, me, d).or(outcome);
-                }
-            }
-        } else {
-            note(ui, "Choose a field to compare its laws.");
-        }
         outcome
     }
 
