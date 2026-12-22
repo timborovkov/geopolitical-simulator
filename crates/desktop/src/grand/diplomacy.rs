@@ -408,6 +408,8 @@ impl Diplomacy {
 
         theme::section(ui, "War");
         outcome = self.war(ui, content, world, state, other).or(outcome);
+        theme::section(ui, "What they want");
+        council::interests(ui, content, world, other);
         theme::section(ui, "Balance of power");
         comparison(ui, content, me, other, &ranking, state);
         theme::section(ui, "Their circle");
@@ -441,6 +443,7 @@ impl Diplomacy {
         }
         if let Some(forecast) = world.war_forecast(content, me, other) {
             forecast_ui(ui, content, me, other, &forecast);
+            council::hesitant(ui, content, world, me, other);
         }
         tabs(
             ui,
