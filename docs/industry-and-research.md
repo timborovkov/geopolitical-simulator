@@ -27,8 +27,8 @@ whether its inputs arrive.
 ## Trade
 
 Every power imports what it lacks and exports what it has to spare. Access follows
-diplomacy: sanctions, war and bad relations shrink it, trade agreements widen it, and small
-states in your sphere sell to you first.
+diplomacy: sanctions and war shrink it, trade agreements cut its costs (unless relations have
+soured), and small states in your sphere sell to you first.
 
 - **Tariffs** raise customs income and home prices, and annoy the main sellers.
 - **Export quotas and bans** keep goods at home and raise the world price. Customers mind.
