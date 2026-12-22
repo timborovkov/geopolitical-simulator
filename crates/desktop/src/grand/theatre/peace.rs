@@ -209,56 +209,64 @@ fn received(ui: &mut Ui, content: &Content, world: &World, offer: &Settlement) -
                     .color(PARCHMENT),
             );
         });
-        for (list, label, color) in [
-            (&offer.concessions, "We get", GOOD),
-            (&offer.demands, "They get", BAD),
-        ] {
-            for demand in list {
-                chip(
-                    ui,
-                    demand_icon(demand),
-                    &format!(
-                        "{label}: {}",
-                        world.demand_name(content, demand).to_lowercase()
-                    ),
-                    color,
-                )
-                .on_hover_text(world.demand_text(content, demand));
-            }
-        }
-        if offer.demands.is_empty() && offer.concessions.is_empty() {
-            note(ui, "Peace with no gains on either side.");
-        }
-        note(
-            ui,
-            format!("{} left to answer.", span(days_left(world, offer.expires))),
-        );
-        ui.columns(2, |cells| {
-            let answer = |accept| {
-                act(TheatreOrder::AnswerSettlement {
-                    offer: offer.id,
-                    accept,
-                })
-            };
-            outcome = prime_order_button(
-                &mut cells[0],
-                content,
-                world,
-                answer(true),
-                "Sign",
-                "signature",
-            );
-            outcome = order_button(
-                &mut cells[1],
-                content,
-                world,
-                answer(false),
-                "Refuse",
-                "close",
-            )
-            .or(outcome.take());
-        });
+        outcome = settlement_terms(ui, content, world, offer);
     });
     ui.add_space(4.0);
+    outcome
+}
+/// Peace terms on the table and the two answers to them.
+pub(in crate::grand) fn settlement_terms(
+    ui: &mut Ui,
+    content: &Content,
+    world: &World,
+    offer: &Settlement,
+) -> Option<Outcome> {
+    let mut outcome = None;
+    for (list, label, color) in [
+        (&offer.concessions, "We get", GOOD),
+        (&offer.demands, "They get", BAD),
+    ] {
+        for demand in list {
+            chip(
+                ui,
+                demand_icon(demand),
+                &format!("{label}: {}", world.demand_name(content, demand)),
+                color,
+            )
+            .on_hover_text(world.demand_text(content, demand));
+        }
+    }
+    if offer.demands.is_empty() && offer.concessions.is_empty() {
+        note(ui, "Peace with no gains on either side.");
+    }
+    note(
+        ui,
+        format!("{} left to answer.", span(days_left(world, offer.expires))),
+    );
+    ui.columns(2, |cells| {
+        let answer = |accept| {
+            act(TheatreOrder::AnswerSettlement {
+                offer: offer.id,
+                accept,
+            })
+        };
+        outcome = prime_order_button(
+            &mut cells[0],
+            content,
+            world,
+            answer(true),
+            "Sign",
+            "signature",
+        );
+        outcome = order_button(
+            &mut cells[1],
+            content,
+            world,
+            answer(false),
+            "Refuse",
+            "close",
+        )
+        .or(outcome.take());
+    });
     outcome
 }

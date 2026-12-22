@@ -149,7 +149,7 @@ impl World {
                     return Err(format!("It already is: {}.", kind.label().to_lowercase()));
                 }
                 if let Some(until) = f.refit_until {
-                    return Err(format!("Refitting until {}.", date(until)));
+                    return Err(format!("Refitting until {}.", spelled(until)));
                 }
                 if f.post.is_some() {
                     return Err("It is in action. Bring it home first.".into());
@@ -184,7 +184,7 @@ impl World {
                     if next > self.day {
                         return Err(format!(
                             "The next exercise can be held from {}.",
-                            date(next)
+                            spelled(next)
                         ));
                     }
                 }
@@ -230,7 +230,7 @@ impl World {
                 if let Some(course) = &command.course {
                     return Err(format!(
                         "The staff college is busy until {}.",
-                        date(course.ready)
+                        spelled(course.ready)
                     ));
                 }
                 let switching = command.doctrine.is_some_and(|d| d != *path);
@@ -313,9 +313,9 @@ impl World {
                 let mine = || self.th().cases.iter().filter(|c| &c.actor == actor);
                 if let Some(case) = mine().find(|c| &c.target == target) {
                     return Err(if case.ready > self.day {
-                        format!("The case will be ready on {}.", date(case.ready))
+                        format!("The case will be ready on {}.", spelled(case.ready))
                     } else {
-                        format!("Your case holds until {}.", date(case.expires))
+                        format!("Your case holds until {}.", spelled(case.expires))
                     });
                 }
                 if mine().count() >= 2 {
@@ -425,7 +425,7 @@ impl World {
                 if from > self.day {
                     return Err(format!(
                         "A loyal government needs time: until {}.",
-                        date(from)
+                        spelled(from)
                     ));
                 }
                 if h.resistance > PROTECTORATE_RESISTANCE {
@@ -477,7 +477,7 @@ impl World {
                     .and_then(|r| r.cooldown_until)
                     .filter(|d| *d > self.day)
                 {
-                    return Err(format!("{them} is not talking until {}.", date(until)));
+                    return Err(format!("{them} is not talking until {}.", spelled(until)));
                 }
                 if other == &self.player && self.th().offers.iter().any(|o| o.war == *war) {
                     return Err("Terms are already on the table.".into());

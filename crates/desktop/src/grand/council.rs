@@ -84,25 +84,32 @@ fn offers(ui: &mut Ui, content: &Content, world: &World, s: &StatecraftState) ->
     }
     outcome
 }
-pub(super) fn offer_card(
+pub(super) fn offer_title(
+    content: &Content,
+    s: &StatecraftState,
+    offer: &StatecraftOffer,
+) -> String {
+    let them = name_of(content, &offer.from.0);
+    match &offer.kind {
+        StatecraftOfferKind::Treaty(_) => format!("{them} proposes a treaty"),
+        StatecraftOfferKind::JoinBloc { bloc } => format!(
+            "{them} invites you to the {}",
+            s.bloc(*bloc).map_or("bloc", |b| b.name.as_str())
+        ),
+    }
+}
+fn offer_card(
     ui: &mut Ui,
     content: &Content,
     world: &World,
     s: &StatecraftState,
     offer: &StatecraftOffer,
 ) -> Option<Outcome> {
-    let them = name_of(content, &offer.from.0);
     ui.horizontal(|ui| {
         theme::flag(ui, &offer.from.0, 22.0);
         ui.vertical(|ui| {
             ui.spacing_mut().item_spacing.y = 1.0;
-            let title = match &offer.kind {
-                StatecraftOfferKind::Treaty(_) => format!("{them} proposes a treaty"),
-                StatecraftOfferKind::JoinBloc { bloc } => format!(
-                    "{them} invites you to the {}",
-                    s.bloc(*bloc).map_or("bloc", |b| b.name.as_str())
-                ),
-            };
+            let title = offer_title(content, s, offer);
             ui.add(egui::Label::new(RichText::new(title).font(bold(15.0)).color(PARCHMENT)).wrap());
             note(
                 ui,
@@ -110,6 +117,15 @@ pub(super) fn offer_card(
             );
         });
     });
+    offer_terms(ui, content, world, offer)
+}
+/// What an offer means and the two answers to it.
+pub(super) fn offer_terms(
+    ui: &mut Ui,
+    content: &Content,
+    world: &World,
+    offer: &StatecraftOffer,
+) -> Option<Outcome> {
     let answer = |accept| {
         craft(StatecraftOrder::AnswerOffer {
             offer: offer.id,

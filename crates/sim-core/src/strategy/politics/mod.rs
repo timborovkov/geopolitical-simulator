@@ -24,6 +24,7 @@ mod ai;
 mod apply;
 mod bills;
 mod engine;
+pub(crate) use engine::generated_government;
 mod incidents;
 mod laws;
 mod movements;

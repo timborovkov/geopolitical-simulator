@@ -680,7 +680,11 @@ pub fn paint_meter(painter: &egui::Painter, rect: Rect, fraction: f32, color: Co
     );
     if !text.is_empty() {
         for (offset, ink) in [
-            (Vec2::new(0.0, 1.0), Color32::from_black_alpha(190)),
+            // A dark outline keeps the words legible over any bar colour.
+            (Vec2::new(-1.0, 0.0), Color32::from_black_alpha(170)),
+            (Vec2::new(1.0, 0.0), Color32::from_black_alpha(170)),
+            (Vec2::new(0.0, -1.0), Color32::from_black_alpha(170)),
+            (Vec2::new(0.0, 1.0), Color32::from_black_alpha(200)),
             (Vec2::ZERO, Color32::WHITE),
         ] {
             painter.text(

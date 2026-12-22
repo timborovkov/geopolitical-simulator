@@ -162,6 +162,16 @@ impl SubnationalDefinition {
 }
 /// Annual GDP-point spending weighted by a disjoint budget jurisdiction's population.
 /// This purchases public-service household work; it creates no physical capacity.
+/// What a region spends today. Grand-strategy campaigns also run down any
+/// local surplus beyond half a year of services, over about two months.
+fn local_spending(content: &Content, cash: i64, requested: i64) -> i64 {
+    let surplus = if content.strategy.is_some() {
+        cash.saturating_sub(requested.saturating_mul(180)).max(0) / 60
+    } else {
+        0
+    };
+    cash.min(requested.saturating_add(surplus))
+}
 pub fn regional_daily_cost(gdp: AnnualGdp, share_bps: i64, level: i32) -> Money {
     if level == 0 {
         Money(0)
@@ -688,7 +698,7 @@ impl World {
                 mandate.population_share_bps.units_i64(),
                 local.service_level,
             );
-            let base = local.cash.0.min(requested.0);
+            let base = local_spending(content, local.cash.0, requested.0);
             local.cash.0 -= base;
             local.base_spent.0 += base;
             let mut supplement = 0;
@@ -957,7 +967,12 @@ impl World {
                                 settled_level,
                             )
                         || last.paid_base.0 < 0
-                        || last.paid_base.0 > last.requested_base.0
+                        || last.paid_base.0
+                            > local_spending(
+                                content,
+                                last.closing_cash.0.saturating_add(last.paid_base.0),
+                                last.requested_base.0,
+                            )
                         || last.paid_base.0 > local.base_spent.0
                         || last.tax_receipts.0 > local.tax_received.0
                         || i128::from(last.paid_supplement.0) != supplements

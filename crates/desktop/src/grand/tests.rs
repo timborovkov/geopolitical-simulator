@@ -258,14 +258,15 @@ fn popups_show_the_story_and_can_be_set_aside() {
     let ctx = context();
     for _ in 0..3 {
         words = texts(&ctx.run(input(1200.0, 900.0, vec![]), |ctx| {
-            assert!(!decisions::announcement(
+            let answer = decisions::announcement(
                 ctx,
                 "War in the Gulf",
                 "World news",
                 "The fleets are moving.",
-                "sword",
-                "IRN"
-            ));
+                ("sword", "IRN"),
+                Some("Go to the crisis"),
+            );
+            assert_eq!(answer, decisions::Answer::Open);
         }));
     }
     assert!(words.iter().any(|(t, _)| t == "Continue"));

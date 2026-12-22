@@ -26,7 +26,7 @@ impl World {
                 if docket.iter().filter(|m| m.vote_on == vote_on).count() >= DOCKET_SIZE {
                     return Err(format!(
                         "The agenda for {} is full. Table it after that vote.",
-                        date(vote_on)
+                        spelled(vote_on)
                     ));
                 }
                 if docket.iter().any(|m| m.sponsor.as_ref() == Some(actor)) {
@@ -147,7 +147,7 @@ impl World {
                 let text = format!(
                     "{} asks the world council to vote on {}: {}.",
                     name(content, id),
-                    date(vote_on),
+                    spelled(vote_on),
                     motion_text(content, motion)
                 );
                 let involved: Vec<&CountryId> = motion.target().into_iter().chain([id]).collect();

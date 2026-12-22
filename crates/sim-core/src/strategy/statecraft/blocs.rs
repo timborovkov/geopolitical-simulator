@@ -386,7 +386,10 @@ impl World {
                     .and_then(|r| r.cooldown_until)
                     .filter(|d| *d > self.day)
                 {
-                    return Err(format!("{them} will hear nothing new until {}.", date(day)));
+                    return Err(format!(
+                        "{them} will hear nothing new until {}.",
+                        spelled(day)
+                    ));
                 }
                 q.influence = 15;
                 q.lines = vec![format!("{them} joins the {}", b.name)];
@@ -444,7 +447,10 @@ impl World {
                     .map(|d| CampaignDay::new(d.units() + SUMMIT_DAYS))
                     .filter(|d| *d > self.day)
                 {
-                    return Err(format!("The next summit can be held from {}.", date(next)));
+                    return Err(format!(
+                        "The next summit can be held from {}.",
+                        spelled(next)
+                    ));
                 }
                 q.influence = 18;
                 q.lines = vec![

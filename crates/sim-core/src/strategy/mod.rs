@@ -57,6 +57,31 @@ pub const TRUCE_DAYS: u32 = 1095;
 /// Days every ambition goal must hold together to win.
 pub const AMBITION_DAYS: u32 = 180;
 
+/// "25 March 2000", for text that players read.
+pub(crate) fn spelled(day: CampaignDay) -> String {
+    const MONTHS: [&str; 12] = [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+    ];
+    let iso = date(day);
+    let mut parts = iso.split('-').map(|n| n.parse::<usize>().unwrap_or(1));
+    let (year, month, day) = (
+        parts.next().unwrap_or(2000),
+        parts.next().unwrap_or(1),
+        parts.next().unwrap_or(1),
+    );
+    format!("{day} {} {year}", MONTHS[(month - 1).min(11)])
+}
 macro_rules! simple_enum {
     ($(#[$m:meta])* $name:ident { $($v:ident => $label:expr),+ $(,)? }) => {
         $(#[$m])*

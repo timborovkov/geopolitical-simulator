@@ -20,7 +20,10 @@ impl World {
                     .and_then(|r| r.cooldown_until)
                     .filter(|d| *d > self.day)
                 {
-                    return Err(format!("{them} will hear nothing new until {}.", date(day)));
+                    return Err(format!(
+                        "{them} will hear nothing new until {}.",
+                        spelled(day)
+                    ));
                 }
                 if target == &self.player && self.sc().offers.iter().any(|o| &o.from == actor) {
                     return Err("An offer is already on the table.".into());
@@ -67,7 +70,7 @@ impl World {
                     .ok_or("That treaty is no longer in force.")?;
                 let opens = CampaignDay::new(t.expires.units().saturating_sub(RENEWAL_DAYS));
                 if opens > self.day {
-                    return Err(format!("Renewal talks open on {}.", date(opens)));
+                    return Err(format!("Renewal talks open on {}.", spelled(opens)));
                 }
                 let other = t.other(actor);
                 let them = name(content, other);
@@ -137,7 +140,7 @@ impl World {
                         true,
                         format!(
                             "{me} sends a treaty draft. It stands until {}.",
-                            date(expires)
+                            spelled(expires)
                         ),
                     );
                 } else if refused {

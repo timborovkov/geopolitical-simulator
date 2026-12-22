@@ -289,7 +289,7 @@ impl World {
                         format!(
                             "{me} proposes: {}. The offer stands until {}.",
                             pact.label().to_lowercase(),
-                            date(expires)
+                            spelled(expires)
                         ),
                     );
                 } else if refused {

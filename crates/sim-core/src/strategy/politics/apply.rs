@@ -123,7 +123,7 @@ impl World {
                 format!(
                     "A referendum on {} is called for {}.",
                     lower(b.law.label()),
-                    date(after(45))
+                    spelled(after(45))
                 )
             }
             PoliticsOrder::Concede { movement } => {

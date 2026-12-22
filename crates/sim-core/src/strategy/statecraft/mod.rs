@@ -520,7 +520,7 @@ impl World {
                 if free > self.day {
                     return Err(format!(
                         "A rivalry cannot be dropped before {}.",
-                        date(free)
+                        spelled(free)
                     ));
                 }
                 q.influence = 5;

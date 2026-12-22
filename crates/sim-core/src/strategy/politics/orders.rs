@@ -17,7 +17,7 @@ fn signed(v: i32) -> String {
 impl World {
     fn politics_ready(&self, id: &CountryId, key: &str, what: &str) -> Result<(), String> {
         match self.polity(id).cooldowns.get(key) {
-            Some(day) => Err(format!("{what} again from {}.", date(*day))),
+            Some(day) => Err(format!("{what} again from {}.", spelled(*day))),
             None => Ok(()),
         }
     }
@@ -91,7 +91,7 @@ impl World {
                 if p.next_reshuffle > self.day {
                     return Err(format!(
                         "The government was reshuffled recently. Try again from {}.",
-                        date(p.next_reshuffle)
+                        spelled(p.next_reshuffle)
                     ));
                 }
                 if p.upheaval.is_some() {
@@ -266,7 +266,7 @@ impl World {
                 if b.pushed {
                     return Err(format!(
                         "You have called in every favour for this review. Wait until {}.",
-                        date(b.next_review)
+                        spelled(b.next_review)
                     ));
                 }
                 q.influence = 20;
@@ -364,7 +364,7 @@ impl World {
                 if m.next_answer > self.day {
                     return Err(format!(
                         "They are still weighing your last answer. Try again from {}.",
-                        date(m.next_answer)
+                        spelled(m.next_answer)
                     ));
                 }
                 if matches!(order, PoliticsOrder::Negotiate { .. }) {

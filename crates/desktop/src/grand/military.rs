@@ -185,7 +185,7 @@ fn overview(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
     )
     .or(outcome);
 
-    theme::section(ui, "The neighbourhood");
+    theme::section(ui, "Neighbours and rivals");
     outcome = neighbours(ui, content, state, rules, me).or(outcome);
 
     if wars.is_empty() {

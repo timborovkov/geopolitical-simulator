@@ -500,7 +500,7 @@ impl World {
                 }
                 n.recruits.clear();
                 n.disarmed_until = Some(until);
-                format!("{them} must disarm until {}.", date(until))
+                format!("{them} must disarm until {}.", spelled(until))
             }
         }
     }

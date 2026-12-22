@@ -1,5 +1,6 @@
 //! Joins the map, the grand-strategy panels and the campaign shell.
 use super::*;
+use grand::decisions::Answer;
 
 impl GameApp {
     /// The world map fills everything behind the interface.
@@ -191,6 +192,7 @@ impl GameApp {
                 grand::decisions::popup(ctx, &self.content, world)
             } else {
                 grand::decisions::proposal_popup(ctx, &self.content, world)
+                    .or_else(|| grand::decisions::letter_popup(ctx, &self.content, world))
             };
             outcome = choice.or(outcome);
         }
@@ -223,9 +225,10 @@ impl GameApp {
                 "Your mandate begins",
                 &theme::long_date(world.day),
                 &text,
-                "flag",
-                &world.player.0,
-            ) {
+                ("flag", &world.player.0),
+                None,
+            ) != Answer::Open
+            {
                 self.shell.announced.insert(opening);
             }
             return true;
@@ -263,8 +266,18 @@ impl GameApp {
             .filter_map(|c| key.1.find(&c.name).map(|at| (at, c.id.0.clone())))
             .min()
             .map_or_else(|| world.player.0.clone(), |(_, code)| code);
-        if grand::decisions::announcement(ctx, title, "World news", text, icon, &code) {
+        let mine = world.strategy.as_ref().is_some_and(|s| {
+            let mut crises = s.statecraft.crises.iter();
+            crises.any(|c| c.side(&world.player).is_some())
+        });
+        let link = (matches!(icon, "warning" | "fire") && mine).then_some("Go to the crisis");
+        let art = (icon, code.as_str());
+        let answer = grand::decisions::announcement(ctx, title, "World news", text, art, link);
+        if answer != Answer::Open {
             self.shell.announced.insert(key);
+        }
+        if answer == Answer::Followed {
+            self.tab = Tab::Council;
         }
         true
     }
@@ -323,9 +336,6 @@ fn headline_kind(text: &str) -> Option<(&'static str, &'static str)> {
         Some(("A crisis breaks out", "warning"))
     } else if text.ends_with("on the brink of war.") {
         Some(("The brink", "fire"))
-    } else if text.contains(" sends a treaty draft.") || text.contains(" invites you to join the ")
-    {
-        Some(("A proposal", "envelope"))
     } else if text.starts_with("Ambition fulfilled") {
         Some(("A place in history", "trophy"))
     } else if text.starts_with("Achievement:") {

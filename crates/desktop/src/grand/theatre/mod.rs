@@ -13,7 +13,7 @@ mod tests;
 pub(super) use campaigns::campaigns;
 pub(super) use command::{formations, stores};
 pub(super) use fronts::{ladder, war_fronts};
-pub(super) use peace::table;
+pub(super) use peace::{settlement_terms, table};
 
 /// Friend and enemy everywhere in the military view and on the map.
 pub(crate) const OURS: Color32 = INFO;

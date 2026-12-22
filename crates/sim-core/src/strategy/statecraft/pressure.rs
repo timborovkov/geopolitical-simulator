@@ -414,7 +414,7 @@ impl World {
         }) {
             return Err(format!(
                 "You confronted {them} recently. Nobody would take another demand seriously before {}.",
-                date(CampaignDay::new(last.ended.units() + SAME_PAIR_DAYS))
+                spelled(CampaignDay::new(last.ended.units() + SAME_PAIR_DAYS))
             ));
         }
         Ok(())
@@ -520,7 +520,7 @@ impl World {
         {
             return Err(format!(
                 "Your last move is still sinking in. Next move on {}.",
-                date(*free)
+                spelled(*free)
             ));
         }
         let foe = name(content, c.leader(!leads.unwrap_or(true)));
@@ -600,7 +600,7 @@ impl World {
                     return Err(format!("{who} answers to nobody but itself."));
                 }
                 if let Some(day) = c.approached.get(power).filter(|d| **d > self.day) {
-                    return Err(format!("{who} has heard enough until {}.", date(*day)));
+                    return Err(format!("{who} has heard enough until {}.", spelled(*day)));
                 }
                 self.article_legal(content, actor, power, promise)?;
                 if *favour && self.sc().esteem(actor, power).favours == 0 {

@@ -31,7 +31,9 @@ pub fn deciding(ctx: &egui::Context, content: &Content, world: &World) -> bool {
 /// True while a decision or proposal would cover the screen.
 pub fn blocking(ctx: &egui::Context, content: &Content, world: &World) -> bool {
     state(world).is_some_and(|s| {
-        next_decision(ctx, content, world, s).is_some() || next_proposal(ctx, world, s).is_some()
+        next_decision(ctx, content, world, s).is_some()
+            || next_proposal(ctx, world, s).is_some()
+            || next_letter(ctx, world, s).is_some()
     })
 }
 fn next_decision<'a>(
@@ -62,6 +64,29 @@ fn next_proposal<'a>(
                 p.expires.units(),
                 p.id,
             )
+        })
+}
+/// A foreign government's written offer: peace terms, a treaty or a bloc.
+enum Letter<'a> {
+    Peace(&'a Settlement),
+    Offer(&'a StatecraftOffer),
+}
+fn next_letter<'a>(
+    ctx: &egui::Context,
+    world: &World,
+    state: &'a StrategyState,
+) -> Option<Letter<'a>> {
+    let peace = state.theatre.offers.iter();
+    let offers = state.statecraft.offers.iter();
+    peace
+        .filter(|o| !shelved(ctx, world, o.id))
+        .map(Letter::Peace)
+        .next()
+        .or_else(|| {
+            offers
+                .filter(|o| !shelved(ctx, world, o.id))
+                .min_by_key(|o| (o.expires, o.id))
+                .map(Letter::Offer)
         })
 }
 fn modal<R>(ctx: &egui::Context, id: &str, body: impl FnOnce(&mut Ui) -> R) -> R {
@@ -414,22 +439,7 @@ pub fn proposal_popup(ctx: &egui::Context, content: &Content, world: &World) -> 
         );
         body_frame(ui, |ui| {
             story(ui, &terms);
-            let opinion = state.opinion(&world.player, &proposal.from);
-            let (_, leader) = government(content, world, &proposal.from);
-            ui.horizontal_wrapped(|ui| {
-                ui.spacing_mut().item_spacing = Vec2::new(6.0, 6.0);
-                chip(ui, "user", &leader, MUTED);
-                chip(
-                    ui,
-                    "handshake",
-                    &format!(
-                        "{} {}",
-                        opinion_word(opinion),
-                        theme::signed(i64::from(opinion))
-                    ),
-                    opinion_color(opinion),
-                );
-            });
+            sender(ui, content, world, state, &proposal.from);
             let answer = |accept| StrategyAction::Respond {
                 proposal: proposal.id,
                 accept,
@@ -464,16 +474,74 @@ pub fn proposal_popup(ctx: &egui::Context, content: &Content, world: &World) -> 
         })
     })
 }
+/// The first treaty draft, bloc invitation or set of peace terms, in full.
+pub fn letter_popup(ctx: &egui::Context, content: &Content, world: &World) -> Option<Outcome> {
+    let state = state(world)?;
+    let letter = next_letter(ctx, world, state)?;
+    let (id, from, expires, title, scene) = match &letter {
+        Letter::Peace(o) => (
+            o.id,
+            &o.from,
+            o.expires,
+            format!("{} sends peace terms", name_of(content, &o.from.0)),
+            Scene::Parade,
+        ),
+        Letter::Offer(o) => (
+            o.id,
+            &o.from,
+            o.expires,
+            council::offer_title(content, &state.statecraft, o),
+            Scene::Hall,
+        ),
+    };
+    modal(ctx, "letter-popup", |ui| {
+        let rect = banner(ui, scene, &title, "Diplomatic message");
+        paint_flag(
+            ui.ctx(),
+            ui.painter(),
+            Rect::from_min_size(rect.min + Vec2::new(22.0, 20.0), Vec2::new(80.0, 60.0)),
+            &from.0,
+        );
+        body_frame(ui, |ui| {
+            sender(ui, content, world, state, from);
+            let outcome = match &letter {
+                Letter::Peace(o) => theatre::settlement_terms(ui, content, world, o),
+                Letter::Offer(o) => council::offer_terms(ui, content, world, o),
+            };
+            later(ui, world, expires, id);
+            outcome
+        })
+    })
+}
+/// Who is writing, and how the two governments stand.
+fn sender(ui: &mut Ui, content: &Content, world: &World, state: &StrategyState, from: &CountryId) {
+    let opinion = state.opinion(&world.player, from);
+    let (_, leader) = government(content, world, from);
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing = Vec2::new(6.0, 6.0);
+        chip(ui, "user", &leader, MUTED);
+        chip(
+            ui,
+            "handshake",
+            &format!(
+                "{} {}",
+                opinion_word(opinion),
+                theme::signed(i64::from(opinion))
+            ),
+            opinion_color(opinion),
+        );
+    });
+}
 /// A single-button card for war, peace and ambition news. `code` picks the flag.
-/// Returns true once the player closes it.
+/// `link` adds a second button that leads to the matter at hand.
 pub fn announcement(
     ctx: &egui::Context,
     title: &str,
     caption: &str,
     text: &str,
-    icon: &str,
-    code: &str,
-) -> bool {
+    (icon, code): (&str, &str),
+    link: Option<&str>,
+) -> Answer {
     modal(ctx, "announcement", |ui| {
         let rect = banner(ui, Scene::for_icon(icon), title, caption);
         let flag = Rect::from_min_size(rect.min + Vec2::new(22.0, 20.0), Vec2::new(80.0, 60.0));
@@ -489,11 +557,32 @@ pub fn announcement(
         glyph(ui.painter(), seal, icon, 28.0, BRASS_BRIGHT);
         body_frame(ui, |ui| {
             story(ui, text);
-            ui.vertical_centered(|ui| {
-                theme::primary_button(ui, true, "Continue").clicked()
-                    || ui.input(|i| i.key_pressed(egui::Key::Enter))
-            })
-            .inner
+            let enter = ui.input(|i| i.key_pressed(egui::Key::Enter));
+            let mut answer = if enter { Answer::Closed } else { Answer::Open };
+            if let Some(label) = link {
+                ui.horizontal(|ui| {
+                    if theme::primary_button(ui, true, label).clicked() {
+                        answer = Answer::Followed;
+                    }
+                    if ui.button("Continue").clicked() {
+                        answer = Answer::Closed;
+                    }
+                });
+            } else {
+                ui.vertical_centered(|ui| {
+                    if theme::primary_button(ui, true, "Continue").clicked() {
+                        answer = Answer::Closed;
+                    }
+                });
+            }
+            answer
         })
     })
+}
+/// What the player did with an announcement this frame.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Answer {
+    Open,
+    Closed,
+    Followed,
 }

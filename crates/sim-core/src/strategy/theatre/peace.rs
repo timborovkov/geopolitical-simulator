@@ -535,7 +535,7 @@ impl World {
             self.event(
                 &other,
                 true,
-                format!("{me} sends peace terms. Answer by {}.", date(expires)),
+                format!("{me} sends peace terms. Answer by {}.", spelled(expires)),
             );
         } else if answer.is_some_and(Acceptance::accepted) {
             self.event(from, false, format!("{them} signs your terms."));

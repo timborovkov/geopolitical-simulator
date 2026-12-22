@@ -551,7 +551,7 @@ impl World {
                 Some(day) => Err(format!(
                     "{} will hear nothing new until {}.",
                     name(content, target),
-                    date(day)
+                    spelled(day)
                 )),
                 None => Ok(()),
             }
@@ -598,7 +598,7 @@ impl World {
                         .map_or(active.id.as_str(), |a| a.name.as_str());
                     return Err(format!(
                         "One agenda at a time; {current} finishes {}.",
-                        date(active.ready)
+                        spelled(active.ready)
                     ));
                 }
                 (q.influence, q.cash) = match d.tier {
@@ -907,7 +907,7 @@ impl World {
                 if let Some(until) = nation.disarmed_until.filter(|d| *d > self.day) {
                     return Err(format!(
                         "Disarmament terms forbid recruitment until {}.",
-                        date(until)
+                        spelled(until)
                     ));
                 }
                 if nation.recruits.len() >= MAX_RECRUITS {
@@ -1189,7 +1189,10 @@ impl World {
             .and_then(|r| r.truce_until)
             .filter(|d| *d > self.day)
         {
-            return Err(format!("A truce with {them} holds until {}.", date(until)));
+            return Err(format!(
+                "A truce with {them} holds until {}.",
+                spelled(until)
+            ));
         }
         if state
             .wars

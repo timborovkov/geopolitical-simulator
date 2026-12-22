@@ -131,7 +131,7 @@ impl World {
         let notice = format!(
             "Market warning: {}{place} expected around {}. {}",
             shock.label().to_lowercase(),
-            date(event.starts),
+            spelled(event.starts),
             shock.advice()
         );
         self.st_mut().industry.events.push(event);

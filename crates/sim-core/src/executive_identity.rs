@@ -332,6 +332,13 @@ impl Country {
         target: Option<Regime>,
         day: CampaignDay,
     ) -> Result<(), String> {
+        let name = crate::strategy::generated_government(
+            content,
+            &self.id,
+            kind,
+            self.government_number,
+            name,
+        );
         match (&content.executive_identities, &mut self.executive_identity) {
             (None, None) => {}
             (Some(definition), Some(state)) => {
@@ -658,6 +665,13 @@ impl World {
                         ),
                         _ => return Err("Executive body kind and sponsoring party disagree".into()),
                     };
+                    let name = crate::strategy::generated_government(
+                        content,
+                        id,
+                        *body_kind,
+                        *government,
+                        name,
+                    );
                     if body.name != name || generated.insert(*government, body).is_some() {
                         return Err(
                             "Generated executive label or mandate identity conflicts".into()

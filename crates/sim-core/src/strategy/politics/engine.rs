@@ -20,6 +20,42 @@ const KINDS: [EffectKind; 7] = [
     EffectKind::Covert,
 ];
 
+/// Label for a government formed in play. Grand-strategy campaigns name its
+/// invented head; earlier rules keep their plain serial labels.
+pub(crate) fn generated_government(
+    content: &Content,
+    id: &CountryId,
+    kind: crate::ExecutiveBodyKind,
+    government: crate::GovernmentId,
+    plain: String,
+) -> String {
+    if content.strategy.is_none() {
+        return plain;
+    }
+    let o = opening(id);
+    let h = crate::stable_hash(format!("government:{}:{}", id.0, government.0).as_bytes());
+    let h = (h ^ (h >> 31)).wrapping_mul(0x9e37_79b9_7f4a_7c15);
+    let who = full_name(
+        id,
+        o.given[(h >> 40) as usize % 8],
+        o.family[(h >> 48) as usize % 8],
+    );
+    match kind {
+        crate::ExecutiveBodyKind::Cabinet => format!("Cabinet of {who}"),
+        crate::ExecutiveBodyKind::LeadershipCouncil => format!("Leadership of {who}"),
+        crate::ExecutiveBodyKind::TransitionalAuthority => format!("Transitional rule of {who}"),
+    }
+}
+/// Family name first where that is the custom.
+fn full_name(id: &CountryId, given: &str, family: &str) -> String {
+    if matches!(id.0.as_str(), "CHN" | "JPN" | "PRK") {
+        format!("{family} {given}")
+    } else if id.0 == "MMR" {
+        given.replace('-', " ") + " " + family.split('-').next().unwrap_or(family)
+    } else {
+        format!("{given} {family}")
+    }
+}
 pub(super) fn new_leader(
     id: &CountryId,
     kind: GroupKind,
@@ -30,14 +66,11 @@ pub(super) fn new_leader(
     let h = crate::stable_hash(format!("leader:{}:{}:{serial}", id.0, kind.label()).as_bytes());
     let h = (h ^ (h >> 31)).wrapping_mul(0x9e37_79b9_7f4a_7c15);
     let pick = |shift: u32, n: usize| ((h >> shift) % n as u64) as usize;
-    let (given, family) = (o.given[pick(40, 8)], o.family[pick(48, 8)]);
-    let name = if matches!(id.0.as_str(), "CHN" | "JPN" | "PRK") {
-        format!("{family} {given}")
-    } else if id.0 == "MMR" {
-        given.replace('-', " ") + " " + family.split('-').next().unwrap_or(family)
-    } else {
-        format!("{given} {family}")
-    };
+    // Each group draws a different given name, so no two opening leaders are namesakes.
+    let shared = crate::stable_hash(format!("leaders:{}:{serial}", id.0).as_bytes());
+    let given = o.given[((shared >> 33) as usize % 8 + kind as usize) % 8];
+    let family = o.family[pick(48, 8)];
+    let name = full_name(id, given, family);
     GroupLeader {
         name,
         quality: GroupTrait::ALL[pick(56, GroupTrait::ALL.len())],
@@ -526,7 +559,7 @@ impl World {
             by -= 1;
         }
         // Even rivals give a new leadership time to prove itself.
-        if self.day.units() - p.office_since.units() < 540 {
+        if self.day.units() - p.office_since.units() < 900 {
             by = by.max(0);
         }
         let c = self.countries.get_mut(id).expect("country");
