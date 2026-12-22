@@ -250,6 +250,21 @@ fn leaving_with_notice_keeps_a_good_name() {
 fn called(world: &mut World, attacker: &str, defender: &str, caller: &str) -> u64 {
     let day = world.day;
     let s = state(world);
+    // Governments at war have no embassies with each other.
+    let link = s
+        .statecraft
+        .embassies
+        .links
+        .iter_mut()
+        .find(|l| {
+            [&l.a.0, &l.b.0]
+                .iter()
+                .all(|c| *c == attacker || *c == defender)
+        })
+        .unwrap();
+    link.level = Ties::Severed;
+    link.a_post = Default::default();
+    link.b_post = Default::default();
     let war = s.next_id;
     s.next_id += 2;
     s.wars.push(War {
