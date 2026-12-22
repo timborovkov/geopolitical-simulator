@@ -69,6 +69,8 @@ macro_rules! simple_enum {
         }
     };
 }
+/// Lets the system modules below declare their own labelled enumerations.
+pub(crate) use simple_enum;
 simple_enum!(Difficulty { Relaxed => "Relaxed", Standard => "Standard", Ruthless => "Ruthless" });
 simple_enum!(
     /// A freely chosen long-term victory path.

@@ -35,6 +35,10 @@ pub enum EffectKind {
     EnvoyEffect,
     EnvoySlots,
     Covert,
+    /// Percent of research speed.
+    Research,
+    /// Percent of industrial output.
+    Production,
 }
 impl EffectKind {
     pub fn lasting(self) -> bool {

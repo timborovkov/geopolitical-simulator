@@ -333,6 +333,8 @@ pub fn effect_text(content: &Content, country: &CountryId, effect: &Effect) -> S
             if effect.amount.abs() == 1 { "" } else { "s" }
         ),
         E::Covert => format!("{v}% covert security"),
+        E::Research => format!("{v}% research speed"),
+        E::Production => format!("{v}% industrial output"),
     };
     if let Some(days) = effect.days {
         text += &format!(" for {}", span_text(days));
