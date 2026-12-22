@@ -135,6 +135,7 @@ pub(super) enum View {
     Overview,
     Industries,
     Market,
+    Trade,
 }
 #[derive(Default)]
 pub struct Industry {
@@ -162,12 +163,14 @@ impl Industry {
                 (View::Overview, "Build"),
                 (View::Industries, "Industries"),
                 (View::Market, "Market"),
+                (View::Trade, "Trade"),
             ],
         );
         match self.view {
             View::Overview => self.overview(ui, content, world, mine),
             View::Industries => self.industries(ui, content, world, mine, &books),
             View::Market => self.market(ui, content, world, state, mine),
+            View::Trade => super::trade::page(ui, content, world),
         }
     }
 

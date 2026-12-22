@@ -299,6 +299,7 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
     }
     found.extend(council::alerts(content, world));
     found.extend(embassies::alerts(content, world));
+    found.extend(super::trade::alerts(content, world));
     let urgency = |a: &Alert| match a.color {
         BAD => 0,
         WARN => 1,
