@@ -475,6 +475,16 @@ impl World {
             })
         })
     }
+    /// How far beyond ordinary the hottest dispute is that a power is a party to.
+    pub(in crate::strategy) fn hot_dispute(&self, id: &CountryId) -> i32 {
+        self.sc()
+            .flashpoints
+            .iter()
+            .filter(|f| !f.is_settled() && f.id.info().stake(id).is_some_and(|s| s.weight == 3))
+            .map(|f| (f.heat - 50).max(0))
+            .max()
+            .unwrap_or(0)
+    }
     /// Marching where another power has drawn a line is remembered.
     pub(in crate::strategy) fn defy_warnings(&mut self, actor: &CountryId, code: &str) {
         let insulted: Vec<CountryId> = self
@@ -682,7 +692,7 @@ impl World {
                 let odds = self.mediation_odds(actor, f);
                 q.influence = 25;
                 q.lines = vec![
-                    format!("{odds}% chance that the talks move forward by 14 to 24 points"),
+                    format!("{odds}% chance that the talks move forward by 12 to 20 points"),
                     format!("Talks stand at {} of 100", f.talks),
                     "Success: +2 prestige and a calmer dispute".into(),
                     "Failure: −1 prestige, and tempers rise".into(),
@@ -874,7 +884,7 @@ impl World {
                     );
                     return;
                 }
-                let step = 14 + self.roll(&format!("{key}:step"), 11);
+                let step = 12 + self.roll(&format!("{key}:step"), 9);
                 self.nation_mut(actor).gain_prestige(2);
                 for side in [0, 1] {
                     if let Some(p) = d.patron(side).filter(|p| p != actor) {
@@ -1213,7 +1223,7 @@ impl World {
                 None => {}
             }
         }
-        if options.is_empty() || !self.ai_chance(id, "dispute", 10) {
+        if options.is_empty() || !self.ai_chance(id, "dispute", 8) {
             return;
         }
         options.sort_by_key(|(v, d, _)| (std::cmp::Reverse(*v), *d));

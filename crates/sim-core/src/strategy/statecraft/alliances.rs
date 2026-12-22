@@ -16,6 +16,8 @@ pub const BURDEN_DAYS: u32 = 360;
 pub const BASE_REACH: i32 = 10;
 /// Reach at which an army can fight on another continent.
 const EXPEDITION: i32 = 45;
+/// Powers on one side of a war before crisis backers stay at home.
+const COALITION: usize = 3;
 const TOO_FAR: &str = "Too far away to send an army";
 
 /// Who promised what.
@@ -499,6 +501,10 @@ impl World {
                 CallAnswer::StandsAside
             } else if id == &self.player {
                 CallAnswer::Asked
+            } else if !defending && tied && state.opinion(id, leader) <= -40 {
+                // A client held down by force is no use in a war of choice.
+                reasons.add("Serves only under duress", -100);
+                CallAnswer::StandsAside
             } else if tied || bound && near {
                 reasons.add("Bound to fight", 100);
                 CallAnswer::Comes
@@ -656,7 +662,17 @@ impl World {
         if joined {
             return;
         }
-        if self.can_reach(content, backer, leader, foe) {
+        // Three powers on a side are a coalition; whoever is left sends help instead.
+        let full = backer != &self.player
+            && self.st().war(war).is_some_and(|w| {
+                let side = if attacking {
+                    &w.attackers
+                } else {
+                    &w.defenders
+                };
+                side.len() >= COALITION
+            });
+        if !full && self.can_reach(content, backer, leader, foe) {
             self.join_war(content, war, backer, attacking);
         } else {
             self.send_war_aid(content, backer, leader, 0);
@@ -1253,6 +1269,7 @@ impl World {
                     self.event(id, false, format!("{them} still stays at home."));
                 } else {
                     let attacking = self.st().war(*war).and_then(|w| w.side(id)) == Some(true);
+                    self.event(id, false, format!("{them} answers your second call."));
                     self.call_answered(id, target, true);
                     self.join_war(content, *war, target, attacking);
                 }
