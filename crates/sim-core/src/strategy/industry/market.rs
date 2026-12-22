@@ -52,6 +52,8 @@ struct Conditions {
     /// Industries under conversion.
     refit: [bool; GOODS],
     growth: i64,
+    /// Percent off freight and paperwork.
+    freight: i32,
 }
 impl Conditions {
     fn opening(content: &Content, id: &CountryId, n: &NationIndustry) -> Self {
@@ -67,13 +69,12 @@ impl Conditions {
         c
     }
     fn technology(&mut self, research: &ResearchState) {
-        for t in research.known() {
-            for e in t.effects {
-                match e {
-                    TechEffect::Output(g, v) => self.per_good[g.index()] += i64::from(*v),
-                    TechEffect::Saves(g, v) => self.saves[g.index()] += i64::from(*v),
-                    _ => {}
-                }
+        for e in research.effects() {
+            match e {
+                TechEffect::Output(g, v) => self.per_good[g.index()] += i64::from(*v),
+                TechEffect::Saves(g, v) => self.saves[g.index()] += i64::from(*v),
+                TechEffect::Freight(v) => self.freight += v,
+                _ => {}
             }
         }
     }
@@ -229,7 +230,9 @@ impl IndustryState {
                 .map(|j| conditions[j].gdp)
                 .sum();
             let ease = partners * 1000 / (world - conditions[i].gdp).max(1);
-            self.nations.get_mut(id).expect("nation").ease = ease as i32;
+            let n = self.nations.get_mut(id).expect("nation");
+            n.ease = ease as i32;
+            n.cheap_freight = conditions[i].freight.min(60);
         }
         for g in Good::ALL {
             let k = g.index();

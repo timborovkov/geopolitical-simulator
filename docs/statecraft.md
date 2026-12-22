@@ -105,5 +105,5 @@ Ruthless, nine on Standard, eighteen on Relaxed), nor again soon after a crisis.
 - Smaller states as separate negotiators; they vote by region
 - Borders changing hands by treaty
 - Refugees, sanctions evasion and the flow of individual goods
-- Named agents; stolen designs advance the leading research project and cheapen
-  forces for two years
+- Named agents; stolen designs copy part of the work on something the target knows and
+  cheapen forces for two years
