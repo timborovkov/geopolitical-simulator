@@ -1668,3 +1668,37 @@ impl GameApp {
         )
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_ministry_has_its_own_letter() {
+        let tabs = [
+            Tab::Country,
+            Tab::Standing,
+            Tab::Agendas,
+            Tab::Politics,
+            Tab::Factions,
+            Tab::Policies,
+            Tab::Society,
+            Tab::Treasury,
+            Tab::Industry,
+            Tab::Research,
+            Tab::Diplomacy,
+            Tab::Influence,
+            Tab::Council,
+            Tab::Military,
+            Tab::Chronicle,
+            Tab::Analysis,
+            Tab::Guide,
+        ];
+        let mut keys: Vec<_> = tabs.iter().map(|tab| tab_key(*tab).unwrap()).collect();
+        // N steps to the next event.
+        keys.push(egui::Key::N);
+        for (i, key) in keys.iter().enumerate() {
+            assert!(!keys[..i].contains(key), "{key:?} is used twice");
+        }
+    }
+}

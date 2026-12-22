@@ -24,9 +24,9 @@ pub const BRASS_DIM: Color32 = Color32::from_rgb(112, 95, 62);
 /// Headings and selected text.
 pub const BRASS_BRIGHT: Color32 = Color32::from_rgb(243, 232, 208);
 pub const PARCHMENT: Color32 = Color32::from_rgb(224, 219, 208);
-pub const MUTED: Color32 = Color32::from_rgb(170, 163, 150);
+pub const MUTED: Color32 = Color32::from_rgb(178, 171, 158);
 pub const GOOD: Color32 = Color32::from_rgb(130, 190, 122);
-pub const BAD: Color32 = Color32::from_rgb(232, 110, 94);
+pub const BAD: Color32 = Color32::from_rgb(238, 128, 112);
 pub const WARN: Color32 = Color32::from_rgb(236, 164, 72);
 pub const INFO: Color32 = Color32::from_rgb(122, 176, 214);
 /// Lower end of the accent gradient, and the dark ink set on it.
@@ -38,11 +38,11 @@ pub const ON_ACCENT: Color32 = Color32::from_rgb(26, 20, 10);
 pub const CHOSEN: Color32 = Color32::from_rgb(74, 62, 40);
 /// Hues that identify areas of government.
 pub const NATION: Color32 = Color32::from_rgb(210, 176, 110);
-pub const POLITICS: Color32 = Color32::from_rgb(206, 142, 138);
+pub const POLITICS: Color32 = Color32::from_rgb(212, 150, 146);
 pub const ECONOMY: Color32 = Color32::from_rgb(142, 186, 146);
 pub const SCIENCE: Color32 = Color32::from_rgb(174, 160, 214);
 pub const DIPLOMACY: Color32 = Color32::from_rgb(132, 174, 206);
-pub const MILITARY: Color32 = Color32::from_rgb(214, 136, 106);
+pub const MILITARY: Color32 = Color32::from_rgb(220, 146, 116);
 
 /// Corner radii: controls, cards, floating panels.
 pub const R: f32 = 1.0;

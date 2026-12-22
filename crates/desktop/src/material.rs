@@ -15,7 +15,7 @@ pub const BODY: (Color32, Color32) = (rgb(37, 37, 37), rgb(25, 25, 26));
 /// Header plates, tabs in front, group headings.
 pub const PLATE: (Color32, Color32) = (rgb(61, 58, 53), rgb(38, 37, 36));
 /// Buttons and tiles standing on a panel.
-pub const RAISED: (Color32, Color32) = (rgb(66, 64, 60), rgb(43, 42, 41));
+pub const RAISED: (Color32, Color32) = (rgb(61, 59, 55), rgb(40, 39, 38));
 /// The dark seam between any two pieces.
 pub const SEAM: Color32 = rgb(9, 9, 10);
 
@@ -26,7 +26,8 @@ fn grain(ctx: &egui::Context) -> egui::TextureId {
     ctx.data(|d| d.get_temp::<egui::TextureHandle>(id))
         .unwrap_or_else(|| {
             let noise = |x: usize, y: usize| {
-                let mut h = (x % GRAIN) as u32 * 374_761_393 + (y % GRAIN) as u32 * 668_265_263;
+                let mut h = ((x % GRAIN) as u32).wrapping_mul(374_761_393)
+                    ^ ((y % GRAIN) as u32).wrapping_mul(668_265_263);
                 h = (h ^ (h >> 13)).wrapping_mul(1_274_126_177);
                 ((h ^ (h >> 16)) & 0xff) as f32 / 127.5 - 1.0
             };
@@ -293,7 +294,7 @@ impl State {
 }
 /// Paint a button face. Returns the ink for its words and for its icon.
 pub fn button(painter: &Painter, rect: Rect, tone: Tone, state: State) -> (Color32, Color32) {
-    let faint = rgb(132, 127, 118);
+    let faint = rgb(150, 144, 133);
     if !state.enabled && !state.on {
         painter.rect_filled(rect, 0.0, rgb(31, 31, 31));
         painter.rect_stroke(
@@ -409,4 +410,48 @@ pub fn header(painter: &Painter, rect: Rect, lit: bool) {
         PLATE
     };
     slab(painter, rect, top, bottom);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::theme::{
+        BAD, DIPLOMACY, ECONOMY, GOOD, INFO, MILITARY, MUTED, POLITICS, SCIENCE, WARN,
+    };
+
+    fn contrast(ink: Color32, ground: Color32) -> f32 {
+        let light = |c: Color32| {
+            let c = egui::Rgba::from(c);
+            0.2126 * c.r() + 0.7152 * c.g() + 0.0722 * c.b() + 0.05
+        };
+        light(ink).max(light(ground)) / light(ink).min(light(ground))
+    }
+    /// Text sits around the middle of a shaded surface.
+    #[test]
+    fn text_stays_readable_on_every_surface() {
+        for surface in [BODY, PLATE, RAISED] {
+            let ground = surface.0.lerp_to_gamma(surface.1, 0.5);
+            for ink in [
+                PARCHMENT,
+                BRASS_BRIGHT,
+                BRASS,
+                MUTED,
+                GOOD,
+                BAD,
+                WARN,
+                INFO,
+                POLITICS,
+                ECONOMY,
+                SCIENCE,
+                DIPLOMACY,
+                MILITARY,
+            ] {
+                let ratio = contrast(ink, ground);
+                assert!(
+                    ratio >= 4.5,
+                    "{ink:?} on {ground:?} is only {ratio:.2} to 1"
+                );
+            }
+        }
+    }
 }

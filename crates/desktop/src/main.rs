@@ -676,17 +676,19 @@ impl GameApp {
         );
         ui.columns(2, |cells| {
             let size = egui::vec2(cells[0].available_width(), 32.0);
+            let ready = self.world.is_some();
             if cells[0]
-                .add_enabled(
-                    self.world.is_some(),
-                    egui::Button::new("Save").min_size(size),
-                )
+                .vertical_centered_justified(|ui| {
+                    ui.add_enabled(ready, egui::Button::new("Save").min_size(size))
+                })
+                .inner
                 .clicked()
             {
                 self.save();
             }
             if cells[1]
-                .add(egui::Button::new("Load").min_size(size))
+                .vertical_centered_justified(|ui| ui.add(egui::Button::new("Load").min_size(size)))
+                .inner
                 .clicked()
             {
                 self.load();
@@ -1866,6 +1868,8 @@ mod interface_tests {
             let position = output
                 .shapes
                 .iter()
+                // A section can share its name with the button inside it.
+                .rev()
                 .find_map(|s| match &s.shape {
                     egui::Shape::Text(t)
                         if t.galley.text() == label
