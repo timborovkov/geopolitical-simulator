@@ -1,0 +1,558 @@
+//! Alerts for the round icons under the top bar, and the right-hand outliner.
+use super::power::{HOLD_DAYS, rank_of};
+use super::*;
+
+/// Where an alert takes the player.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum AlertTarget {
+    Nation,
+    Agendas,
+    /// Reopen shelved decisions and proposals with [`decisions::reopen`].
+    Decisions,
+    Envoys,
+    Military,
+    Treasury,
+    Policies,
+    Diplomacy(CountryId),
+    Minor(String),
+}
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Alert {
+    pub icon: &'static str,
+    pub color: Color32,
+    pub title: String,
+    pub text: String,
+    pub target: AlertTarget,
+}
+/// Everything that deserves attention today, most urgent first.
+pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
+    let mut found: Vec<Alert> = vec![];
+    let Some(state) = state(world) else {
+        return found;
+    };
+    let me = &world.player;
+    let Some(nation) = state.nations.get(me) else {
+        return found;
+    };
+    let c = world.player_country();
+    let mut add = |icon, color, title: String, text: String, target| {
+        found.push(Alert {
+            icon,
+            color,
+            title,
+            text,
+            target,
+        });
+    };
+    for war in state.wars_of(me) {
+        let score = war.score_for(me);
+        if score <= -40 {
+            add(
+                "sword",
+                BAD,
+                "We are losing a war".into(),
+                format!(
+                    "The {} stands at {}. Change stance, or look for a way out.",
+                    war_name(content, war),
+                    theme::signed(i64::from(score))
+                ),
+                AlertTarget::Military,
+            );
+        }
+    }
+    if !state.decisions.is_empty() {
+        let first = state
+            .decisions
+            .iter()
+            .min_by_key(|d| d.expires)
+            .expect("a pending decision");
+        let title = rules(content)
+            .and_then(|r| r.event(&first.event))
+            .map_or("A decision", |e| e.title.as_str());
+        add(
+            "scroll",
+            BRASS_BRIGHT,
+            "Decision pending".into(),
+            format!(
+                "{title}: {} left to answer.",
+                span(days_left(world, first.expires))
+            ),
+            AlertTarget::Decisions,
+        );
+    }
+    if let Some(first) = state.proposals.iter().min_by_key(|p| p.expires) {
+        add(
+            "envelope",
+            BRASS_BRIGHT,
+            "Offer awaiting an answer".into(),
+            format!(
+                "{} expects a reply within {}.",
+                name_of(content, &first.from.0),
+                span(days_left(world, first.expires))
+            ),
+            AlertTarget::Decisions,
+        );
+    }
+    if c.arrears.0 > 0 {
+        add(
+            "coins",
+            BAD,
+            "Bills unpaid".into(),
+            format!(
+                "The state owes {}. Raise cash before services suffer.",
+                money(c.arrears.0)
+            ),
+            AlertTarget::Treasury,
+        );
+    }
+    if let Some(financing) = &c.financing {
+        let horizon = CampaignDay::new(world.day.units().saturating_add(90));
+        let due = financing.principal_due_through(horizon).0;
+        if due > c.available_cash().0 && due > 0 {
+            add(
+                "vault",
+                BAD,
+                "Debt falls due".into(),
+                format!(
+                    "{} must be repaid within 90 days, more than the cash available.",
+                    money(due)
+                ),
+                AlertTarget::Treasury,
+            );
+        } else if due > 0 {
+            add(
+                "vault",
+                WARN,
+                "Debt due soon".into(),
+                format!("{} must be repaid within 90 days.", money(due)),
+                AlertTarget::Treasury,
+            );
+        }
+    }
+    let settled = c.report.energy_coverage > 0 || c.report.food_coverage > 0;
+    for (value, icon, title, thing) in [
+        (c.report.food_coverage, "grains", "Food shortage", "food"),
+        (
+            c.report.energy_coverage,
+            "lightning",
+            "Energy shortage",
+            "energy",
+        ),
+    ] {
+        if settled && value < 90 {
+            add(
+                icon,
+                if value < 70 { BAD } else { WARN },
+                title.into(),
+                format!("Only {value}% of {thing} needs are met. Approval will follow."),
+                AlertTarget::Policies,
+            );
+        }
+    }
+    let mut at_war = false;
+    for war in state.wars_of(me) {
+        at_war = true;
+        let friends = if war.side(me) == Some(true) {
+            &war.attackers
+        } else {
+            &war.defenders
+        };
+        for ally in state.partners(me, Pact::Alliance) {
+            if !friends.contains(&ally) && war.leads(me) {
+                add(
+                    "shield",
+                    INFO,
+                    format!("{} is standing aside", name_of(content, &ally.0)),
+                    format!("Your ally has not joined the {}.", war_name(content, war)),
+                    AlertTarget::Diplomacy(ally.clone()),
+                );
+            }
+        }
+    }
+    for ally in state.partners(me, Pact::Alliance) {
+        if let Some(war) = state.wars_of(&ally).find(|w| w.side(me).is_none()) {
+            add(
+                "shield",
+                WARN,
+                format!("{} is at war", name_of(content, &ally.0)),
+                format!("The {} may bring a call to arms.", war_name(content, war)),
+                AlertTarget::Diplomacy(ally.clone()),
+            );
+        }
+    }
+    if at_war && nation.readiness < 45 {
+        add(
+            "shield",
+            BAD,
+            "Forces not ready".into(),
+            format!(
+                "Readiness is {}% in wartime. Mobilise to restore it.",
+                nation.readiness
+            ),
+            AlertTarget::Military,
+        );
+    }
+    if at_war && nation.exhaustion >= 60 {
+        add(
+            "sad",
+            WARN,
+            "The country is weary".into(),
+            format!(
+                "War exhaustion has reached {}%. Seek terms while you can.",
+                nation.exhaustion
+            ),
+            AlertTarget::Military,
+        );
+    }
+    for code in state.sphere_members(me) {
+        let share = state.minors[code].influence.get(me).copied().unwrap_or(0);
+        let trend = world.minor_trend(content, code, me);
+        if share < SPHERE_LOSS + 8 && trend <= 0 {
+            add(
+                "globe",
+                WARN,
+                format!("{} is drifting away", name_of(content, code)),
+                format!("Your share is {share}%. Below {SPHERE_LOSS}% it leaves your sphere."),
+                AlertTarget::Minor(code.clone()),
+            );
+        }
+    }
+    if nation.agenda.is_none()
+        && let Some(rules) = rules(content)
+        && rules
+            .agendas
+            .iter()
+            .any(|a| world.agenda_status(content, me, &a.id) == AgendaStatus::Available)
+    {
+        add(
+            "hexagon",
+            BRASS_BRIGHT,
+            "No agenda chosen".into(),
+            "Your government has no national project. Pick one from the tree.".into(),
+            AlertTarget::Agendas,
+        );
+    }
+    let idle = world.envoy_slots(content, me) - nation.envoys.len() as i32;
+    if idle > 0 {
+        add(
+            "briefcase",
+            BRASS_BRIGHT,
+            if idle == 1 {
+                "An envoy is idle".into()
+            } else {
+                format!("{idle} envoys are idle")
+            },
+            "Post them to regional states to build influence, or to a power to warm relations."
+                .into(),
+            AlertTarget::Envoys,
+        );
+    }
+    if state.ambition_won.is_none() {
+        let goals = world.ambition_goals(content, state.ambition);
+        let met = goals.iter().filter(|g| g.met).count();
+        if !goals.is_empty() && met == goals.len() {
+            add(
+                "trophy",
+                GOOD,
+                format!("{} within reach", state.ambition.label()),
+                format!(
+                    "Every goal is met. Hold on for {} more days.",
+                    HOLD_DAYS.saturating_sub(state.ambition_days)
+                ),
+                AlertTarget::Nation,
+            );
+        } else if goals.len() > 1 && met + 1 == goals.len() {
+            let last = goals.iter().find(|g| !g.met).expect("one goal left");
+            add(
+                "trophy",
+                BRASS_BRIGHT,
+                "One goal from your ambition".into(),
+                format!("Still to do: {}.", last.label),
+                AlertTarget::Nation,
+            );
+        }
+    }
+    if c.approval < 30 {
+        add(
+            "sad",
+            BAD,
+            "Public support is collapsing".into(),
+            format!("Approval is {}%.", c.approval),
+            AlertTarget::Policies,
+        );
+    }
+    let urgency = |a: &Alert| match a.color {
+        BAD => 0,
+        WARN => 1,
+        _ => 2,
+    };
+    found.sort_by_key(urgency);
+    found
+}
+/// One round alert button with its explanation on hover.
+pub fn alert_button(ui: &mut Ui, alert: &Alert) -> Response {
+    let (rect, response) = ui.allocate_exact_size(Vec2::splat(38.0), Sense::click());
+    response
+        .widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, &alert.title));
+    let p = ui.painter();
+    let center = rect.center();
+    let hot = response.hovered();
+    p.circle_filled(
+        center + Vec2::new(0.0, 1.5),
+        18.0,
+        Color32::from_black_alpha(140),
+    );
+    p.circle_filled(center, 17.0, if hot { RAISED_HOVER } else { PANEL });
+    p.circle_filled(center, 14.0, alert.color.gamma_multiply(0.22));
+    p.circle_stroke(
+        center,
+        17.0,
+        Stroke::new(if hot { 2.5_f32 } else { 1.8_f32 }, alert.color),
+    );
+    glyph(p, center, alert.icon, 18.0, alert.color);
+    response
+        .on_hover_cursor(egui::CursorIcon::PointingHand)
+        .on_hover_ui(|ui| {
+            ui.set_max_width(270.0);
+            ui.label(
+                RichText::new(&alert.title)
+                    .font(display(17.0))
+                    .color(alert.color),
+            );
+            ui.add(egui::Label::new(&alert.text).wrap());
+        })
+}
+struct Entry<'a> {
+    icon: &'a str,
+    flag: Option<&'a str>,
+    title: String,
+    detail: String,
+    color: Color32,
+    progress: Option<f32>,
+}
+fn entry(ui: &mut Ui, item: &Entry) -> Response {
+    let height = if item.progress.is_some() { 32.0 } else { 28.0 };
+    let (rect, response) = row(ui, height, &item.title, false);
+    let p = ui.painter();
+    let y = rect.center().y - if item.progress.is_some() { 2.0 } else { 0.0 };
+    let icon_at = Pos2::new(rect.left() + 17.0, y);
+    if let Some(code) = item.flag {
+        paint_flag(
+            ui.ctx(),
+            p,
+            Rect::from_center_size(icon_at, Vec2::new(22.0, 16.5)),
+            code,
+        );
+    } else {
+        glyph(p, icon_at, item.icon, 16.0, BRASS);
+    }
+    let value = p.text(
+        Pos2::new(rect.right() - 8.0, y),
+        Align2::RIGHT_CENTER,
+        &item.detail,
+        bold(13.5),
+        item.color,
+    );
+    line(
+        p,
+        Pos2::new(rect.left() + 34.0, y),
+        Align2::LEFT_CENTER,
+        &item.title,
+        body(14.0),
+        PARCHMENT,
+        value.left() - rect.left() - 42.0,
+    );
+    if let Some(share) = item.progress {
+        let track = Rect::from_min_max(
+            Pos2::new(rect.left(), rect.bottom() - 3.0),
+            rect.right_bottom(),
+        );
+        p.rect_filled(track, 0.0, INK);
+        let mut fill = track;
+        fill.set_width(track.width() * share.clamp(0.0, 1.0));
+        p.rect_filled(fill, 0.0, item.color);
+    }
+    response
+}
+fn heading(ui: &mut Ui, label: &str) {
+    ui.add_space(5.0);
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 17.0), Sense::hover());
+    ui.painter().text(
+        rect.left_center() + Vec2::new(2.0, 0.0),
+        Align2::LEFT_CENTER,
+        label,
+        display(14.0),
+        BRASS_BRIGHT,
+    );
+}
+fn progress(world: &World, started: CampaignDay, ready: CampaignDay) -> f32 {
+    let total = ready.units().saturating_sub(started.units()).max(1);
+    1.0 - days_left(world, ready) as f32 / total as f32
+}
+/// Compact right-hand list of everything under way.
+/// Rows without a destination of their own select the player's country.
+pub fn outliner(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
+    let state = state(world)?;
+    let me = &world.player;
+    let nation = state.nations.get(me)?;
+    let home = || Outcome::Select(me.clone());
+    let mut outcome = None;
+    ui.scope(|ui| {
+        ui.spacing_mut().item_spacing.y = 2.0;
+        let mut show = |ui: &mut Ui, item: Entry, target: Outcome| {
+            if entry(ui, &item).clicked() {
+                outcome = Some(target);
+            }
+        };
+        if let Some((rank, score)) = rank_of(&world.power_ranking(content), me) {
+            show(
+                ui,
+                Entry {
+                    icon: "trophy",
+                    flag: Some(&me.0),
+                    title: format!("{} power", ordinal(rank)),
+                    detail: score.total().to_string(),
+                    color: BRASS_BRIGHT,
+                    progress: None,
+                },
+                home(),
+            );
+        }
+        if let Some(run) = &nation.agenda {
+            heading(ui, "Agenda");
+            let agenda = rules(content).and_then(|r| r.agenda(&run.id));
+            show(
+                ui,
+                Entry {
+                    icon: agenda.map_or("scroll", |a| a.icon.as_str()),
+                    flag: None,
+                    title: agenda.map_or_else(|| run.id.clone(), |a| a.name.clone()),
+                    detail: format!("{}d", days_left(world, run.ready)),
+                    color: INFO,
+                    progress: Some(progress(world, run.started, run.ready)),
+                },
+                home(),
+            );
+        }
+        let wars: Vec<_> = state.wars_of(me).collect();
+        if !wars.is_empty() {
+            heading(ui, "Wars");
+        }
+        for war in wars {
+            let foe = if war.side(me) == Some(true) {
+                &war.defender
+            } else {
+                &war.attacker
+            };
+            let score = war.score_for(me);
+            show(
+                ui,
+                Entry {
+                    icon: "sword",
+                    flag: Some(&foe.0),
+                    title: format!("Against {}", name_of(content, &foe.0)),
+                    detail: theme::signed(i64::from(score)),
+                    color: sign_color(i64::from(score)),
+                    progress: Some(0.5 + score as f32 / 200.0),
+                },
+                Outcome::OpenDiplomacy(foe.clone()),
+            );
+        }
+        if !nation.recruits.is_empty() {
+            heading(ui, "Training");
+        }
+        for recruit in &nation.recruits {
+            show(
+                ui,
+                Entry {
+                    icon: branch_icon(recruit.branch),
+                    flag: None,
+                    title: format!("{} +{}", recruit.branch.label(), recruit.points),
+                    detail: format!("{}d", days_left(world, recruit.ready)),
+                    color: INFO,
+                    progress: Some(progress(world, recruit.started, recruit.ready)),
+                },
+                home(),
+            );
+        }
+        let operations: Vec<_> = state
+            .interventions
+            .iter()
+            .filter(|i| &i.actor == me)
+            .collect();
+        if !operations.is_empty() {
+            heading(ui, "Interventions");
+        }
+        for run in operations {
+            show(
+                ui,
+                Entry {
+                    icon: "fist",
+                    flag: Some(&run.target),
+                    title: format!("{} ({}%)", name_of(content, &run.target), run.chance),
+                    detail: format!("{}d", days_left(world, run.ready)),
+                    color: WARN,
+                    progress: Some(progress(world, run.started, run.ready)),
+                },
+                Outcome::SelectMinor(run.target.clone()),
+            );
+        }
+        if !nation.envoys.is_empty() {
+            heading(ui, "Envoys");
+        }
+        for envoy in &nation.envoys {
+            let (detail, color, target) = match state.minors.get(&envoy.target) {
+                Some(minor) => (
+                    format!("{}%", minor.influence.get(me).copied().unwrap_or(0)),
+                    PARCHMENT,
+                    Outcome::SelectMinor(envoy.target.clone()),
+                ),
+                None => {
+                    let other = id(&envoy.target);
+                    let opinion = state.opinion(me, &other);
+                    (
+                        theme::signed(i64::from(opinion)),
+                        opinion_color(opinion),
+                        Outcome::OpenDiplomacy(other),
+                    )
+                }
+            };
+            show(
+                ui,
+                Entry {
+                    icon: "briefcase",
+                    flag: Some(&envoy.target),
+                    title: name_of(content, &envoy.target),
+                    detail,
+                    color,
+                    progress: None,
+                },
+                target,
+            );
+        }
+        let projects = &world.player_country().projects;
+        if !projects.is_empty() {
+            heading(ui, "Programmes");
+        }
+        for project in projects.iter().take(6) {
+            show(
+                ui,
+                Entry {
+                    icon: "factory",
+                    flag: None,
+                    title: content
+                        .policy(&project.policy)
+                        .map_or_else(|| "Programme".into(), |p| p.name.clone()),
+                    detail: format!("{}d", days_left(world, project.due_day)),
+                    color: INFO,
+                    progress: Some(progress(world, project.start_day, project.due_day)),
+                },
+                home(),
+            );
+        }
+        if projects.len() > 6 {
+            note(ui, format!("and {} more", projects.len() - 6));
+        }
+    });
+    outcome
+}

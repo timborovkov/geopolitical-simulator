@@ -1,0 +1,920 @@
+//! Grand-strategy panels: nation, diplomacy, regional states, military, agendas,
+//! decisions, alerts and the outliner.
+//!
+//! Panels only read the world. Every order they offer is priced by
+//! `World::strategy_quote` and handed back to the caller as an [`Outcome`].
+pub mod agendas;
+pub mod alerts;
+pub mod decisions;
+pub mod diplomacy;
+pub mod military;
+pub mod power;
+pub mod regional;
+#[cfg(test)]
+mod sample;
+mod scenes;
+#[cfg(test)]
+mod tests;
+
+use crate::theme::{self, *};
+use eframe::egui::{
+    self, Align, Align2, Color32, FontId, Galley, Painter, Pos2, Rect, Response, RichText, Sense,
+    Shape, Stroke, StrokeKind, Ui, Vec2, text::LayoutJob,
+};
+use sim_core::*;
+use std::sync::Arc;
+
+/// What the player asked for. The caller issues orders and moves the view.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Outcome {
+    Order(StrategyAction),
+    Select(CountryId),
+    SelectMinor(String),
+    /// Country or regional state code.
+    FocusMap(String),
+    OpenDiplomacy(CountryId),
+}
+
+pub const VIOLET: Color32 = Color32::from_rgb(176, 148, 226);
+/// Icon and colour used for influence points throughout these panels.
+pub const INFLUENCE_ICON: &str = "hexagon";
+pub const INFLUENCE_COLOR: Color32 = VIOLET;
+const FAINT: Color32 = Color32::from_rgb(108, 122, 140);
+const ROW: Color32 = Color32::from_rgb(22, 32, 46);
+
+pub(crate) fn state(world: &World) -> Option<&StrategyState> {
+    world.strategy.as_ref()
+}
+pub(crate) fn rules(content: &Content) -> Option<&StrategyDefinition> {
+    content.strategy.as_ref()
+}
+pub(crate) fn id(code: &str) -> CountryId {
+    CountryId(code.to_owned())
+}
+/// Player-facing name of a major power or regional state.
+pub fn name_of(content: &Content, code: &str) -> String {
+    content
+        .country(&id(code))
+        .map(|c| c.name.clone())
+        .or_else(|| rules(content)?.minor(code).map(|m| m.name.clone()))
+        .unwrap_or_else(|| code.to_owned())
+}
+/// Political colour, lifted so it stays legible on dark panels.
+pub fn nation_color(content: &Content, id: &CountryId) -> Color32 {
+    let [r, g, b] = rules(content)
+        .and_then(|s| s.nation(id))
+        .map_or([120, 130, 140], |n| n.color);
+    let lift = |v: u8| (f32::from(v) * 0.86 + 34.0).min(255.0) as u8;
+    Color32::from_rgb(lift(r), lift(g), lift(b))
+}
+/// "14 Mar 2001"
+pub(crate) fn short_date(day: CampaignDay) -> String {
+    let long = theme::long_date(day);
+    let mut parts = long.split(' ');
+    match (parts.next(), parts.next(), parts.next()) {
+        (Some(d), Some(m), Some(y)) => format!("{d} {} {y}", &m[..3]),
+        _ => long,
+    }
+}
+pub(crate) fn days_left(world: &World, until: CampaignDay) -> u32 {
+    until.units().saturating_sub(world.day.units())
+}
+/// "24 days", "7 months", "2.5 years"
+pub(crate) fn span(days: u32) -> String {
+    match days {
+        1 => "1 day".into(),
+        0..=89 => format!("{days} days"),
+        90..=729 => format!("{} months", (days + 15) / 30),
+        _ => format!("{:.1} years", days as f32 / 365.25),
+    }
+}
+pub(crate) fn ordinal(n: usize) -> String {
+    let suffix = match (n % 10, n % 100) {
+        (_, 11..=13) => "th",
+        (1, _) => "st",
+        (2, _) => "nd",
+        (3, _) => "rd",
+        _ => "th",
+    };
+    format!("{n}{suffix}")
+}
+/// Hundredths shown as a signed decimal: 35 -> "+0.35".
+pub(crate) fn centi(value: i32) -> String {
+    format!("{:+.2}", f64::from(value) / 100.0)
+}
+pub(crate) fn signed_money(value: i64) -> String {
+    if value > 0 {
+        format!("+{}", money(value))
+    } else {
+        money(value)
+    }
+}
+pub(crate) fn sign_color(value: i64) -> Color32 {
+    match value.signum() {
+        1 => GOOD,
+        -1 => BAD,
+        _ => MUTED,
+    }
+}
+pub(crate) fn war_name(content: &Content, war: &War) -> String {
+    format!(
+        "{}–{} War",
+        name_of(content, &war.attacker.0),
+        name_of(content, &war.defender.0)
+    )
+}
+pub(crate) fn pact_icon(pact: Pact) -> (&'static str, Color32) {
+    match pact {
+        Pact::Alliance => ("shield", GOOD),
+        Pact::Trade => ("package", BRASS_BRIGHT),
+        Pact::Nonaggression => ("dove", INFO),
+        Pact::Sanctions => ("prohibit", BAD),
+    }
+}
+pub(crate) fn branch_icon(branch: Branch) -> &'static str {
+    match branch {
+        Branch::Army => "jeep",
+        Branch::Navy => "boat",
+        Branch::Air => "airplane",
+    }
+}
+pub(crate) fn opinion_color(value: i32) -> Color32 {
+    let mix = |a: Color32, b: Color32, t: f32| a.lerp_to_gamma(b, t);
+    let neutral = Color32::from_rgb(166, 166, 156);
+    if value < 0 {
+        mix(neutral, BAD, (value.abs() as f32 / 50.0).min(1.0))
+    } else {
+        mix(neutral, GOOD, (value as f32 / 50.0).min(1.0))
+    }
+}
+pub(crate) fn opinion_word(value: i32) -> &'static str {
+    match value {
+        ..=-60 => "Hostile",
+        -59..=-25 => "Rival",
+        -24..=-8 => "Cool",
+        -7..=14 => "Neutral",
+        15..=39 => "Cordial",
+        40..=64 => "Friendly",
+        _ => "Devoted",
+    }
+}
+/// Government form and leader for any major power, from published facts only.
+pub(crate) fn government(content: &Content, world: &World, id: &CountryId) -> (String, String) {
+    let Some(d) = content.country(id) else {
+        return (String::new(), String::new());
+    };
+    let regime = world
+        .governing_regime(content, id)
+        .map_or(d.regime.label(), Regime::label);
+    let country = world.countries.get(id);
+    let title = country
+        .and_then(|c| c.constitution.as_ref()?.history.last())
+        .and_then(|change| content.constitutions.as_ref()?.template(&change.to))
+        .map_or(d.office.as_str(), |t| t.title.as_str());
+    let leader = country.map_or(d.executive.as_str(), |c| c.executive.as_str());
+    (regime.to_owned(), format!("{title} {leader}"))
+}
+
+// ---- Drawing helpers -------------------------------------------------------
+
+/// One line of text cut with an ellipsis rather than wrapped into columns.
+pub(crate) fn fit(
+    painter: &Painter,
+    text: &str,
+    font: FontId,
+    color: Color32,
+    width: f32,
+) -> Arc<Galley> {
+    let mut job = LayoutJob::simple_singleline(text.to_owned(), font, color);
+    job.wrap = egui::text::TextWrapping::truncate_at_width(width.max(1.0));
+    painter.layout_job(job)
+}
+/// Paint one fitted line; returns the drawn rectangle.
+pub(crate) fn line(
+    painter: &Painter,
+    pos: Pos2,
+    anchor: Align2,
+    text: &str,
+    font: FontId,
+    color: Color32,
+    width: f32,
+) -> Rect {
+    let galley = fit(painter, text, font, color, width);
+    let rect = anchor.anchor_size(pos, galley.size());
+    painter.galley(rect.min, galley, color);
+    rect
+}
+/// Largest display size, down to 18, at which a title fits on one line.
+pub(crate) fn shrink(painter: &Painter, text: &str, size: f32, width: f32) -> FontId {
+    let natural = painter
+        .layout_no_wrap(text.to_owned(), display(size), PARCHMENT)
+        .size()
+        .x;
+    display((size * width / natural.max(1.0)).clamp(18.0, size).floor())
+}
+/// Wrapped, centred text limited to `rows` lines, starting at the top centre.
+pub(crate) fn centered(
+    painter: &Painter,
+    top: Pos2,
+    text: &str,
+    font: FontId,
+    color: Color32,
+    width: f32,
+    rows: usize,
+) -> f32 {
+    let mut job = LayoutJob::simple(text.to_owned(), font, color, width);
+    job.wrap.max_rows = rows;
+    job.halign = Align::Center;
+    let galley = painter.layout_job(job);
+    let height = galley.size().y;
+    painter.galley(top, galley, color);
+    height
+}
+pub(crate) fn glyph(painter: &Painter, center: Pos2, name: &str, size: f32, color: Color32) {
+    painter.text(
+        center,
+        Align2::CENTER_CENTER,
+        icon(name),
+        icon_font(size),
+        color,
+    );
+}
+/// A clickable strip with a hover state, for tables and lists.
+pub(crate) fn row(ui: &mut Ui, height: f32, label: &str, marked: bool) -> (Rect, Response) {
+    let (rect, response) =
+        ui.allocate_exact_size(Vec2::new(ui.available_width(), height), Sense::click());
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, label));
+    if ui.is_rect_visible(rect) {
+        let fill = if response.hovered() || response.has_focus() {
+            RAISED_HOVER
+        } else if marked {
+            Color32::from_rgb(52, 46, 34)
+        } else {
+            ROW
+        };
+        ui.painter().rect_filled(rect, 2.0, fill);
+        if marked {
+            ui.painter().rect_filled(
+                Rect::from_min_size(rect.min, Vec2::new(3.0, rect.height())),
+                0.0,
+                BRASS,
+            );
+        }
+    }
+    let response = response.on_hover_cursor(egui::CursorIcon::PointingHand);
+    (rect, response)
+}
+/// Stacked bar. Values are drawn against `total`, with a hairline between parts.
+pub(crate) fn segments(painter: &Painter, rect: Rect, parts: &[(f32, Color32)], total: f32) {
+    painter.rect_filled(rect, 1.0, INK);
+    let inner = rect.shrink(1.0);
+    let mut x = inner.left();
+    for (value, color) in parts {
+        let width = inner.width() * (value / total.max(0.001)).clamp(0.0, 1.0);
+        if width < 0.5 {
+            continue;
+        }
+        let right = (x + width).min(inner.right());
+        let part = Rect::from_min_max(
+            Pos2::new(x, inner.top()),
+            Pos2::new((right - 1.0).max(x + 0.5), inner.bottom()),
+        );
+        gradient(painter, part, *color, color.lerp_to_gamma(INK, 0.38));
+        x = right;
+    }
+    painter.rect_stroke(rect, 1.0, Stroke::new(1.0_f32, LINE), StrokeKind::Inside);
+}
+/// A -100 to 100 track filled from its centre, with a needle.
+pub(crate) fn opinion_bar(painter: &Painter, rect: Rect, value: i32) {
+    painter.rect_filled(rect, 1.0, INK);
+    let inner = rect.shrink(1.0);
+    let center = inner.center().x;
+    let x = center + inner.width() * 0.5 * (value as f32 / 100.0).clamp(-1.0, 1.0);
+    let color = opinion_color(value);
+    if value != 0 {
+        gradient(
+            painter,
+            Rect::from_x_y_ranges(center.min(x)..=center.max(x), inner.y_range()),
+            color,
+            color.lerp_to_gamma(INK, 0.4),
+        );
+    }
+    painter.rect_stroke(rect, 1.0, Stroke::new(1.0_f32, LINE), StrokeKind::Inside);
+    painter.vline(center, rect.y_range(), Stroke::new(1.0_f32, MUTED));
+    painter.vline(
+        x,
+        rect.y_range().expand(1.0),
+        Stroke::new(2.0_f32, PARCHMENT),
+    );
+}
+pub(crate) fn hexagon(center: Pos2, radius: f32) -> Vec<Pos2> {
+    (0..6)
+        .map(|i| {
+            let a = std::f32::consts::FRAC_PI_3 * i as f32 - std::f32::consts::FRAC_PI_2;
+            center + radius * Vec2::new(a.cos(), a.sin())
+        })
+        .collect()
+}
+/// Small framed tag: icon, words.
+pub(crate) fn chip(ui: &mut Ui, name: &str, text: &str, color: Color32) -> Response {
+    let limit = (ui.max_rect().width() - 36.0).max(40.0);
+    let galley = fit(ui.painter(), text, bold(13.0), PARCHMENT, limit);
+    let icon_width = if name.is_empty() { 0.0 } else { 19.0 };
+    let size = Vec2::new(galley.size().x + icon_width + 16.0, 23.0);
+    let (rect, response) = ui.allocate_exact_size(size, Sense::click());
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Label, true, text));
+    if ui.is_rect_visible(rect) {
+        let p = ui.painter();
+        p.rect_filled(rect, 2.0, color.gamma_multiply(0.16));
+        p.rect_stroke(
+            rect,
+            2.0,
+            Stroke::new(1.0_f32, color.gamma_multiply(0.55)),
+            StrokeKind::Inside,
+        );
+        if !name.is_empty() {
+            glyph(
+                p,
+                Pos2::new(rect.left() + 16.0, rect.center().y),
+                name,
+                14.0,
+                color,
+            );
+        }
+        p.galley(
+            Pos2::new(
+                rect.left() + 8.0 + icon_width,
+                rect.center().y - galley.size().y / 2.0,
+            ),
+            galley,
+            PARCHMENT,
+        );
+    }
+    response
+}
+/// Muted explanatory text.
+pub(crate) fn note(ui: &mut Ui, text: impl Into<String>) {
+    ui.add(egui::Label::new(RichText::new(text).font(body(13.5)).color(MUTED)).wrap());
+}
+/// Text that can state an absence without looking broken.
+pub(crate) fn empty(ui: &mut Ui, name: &str, text: &str) {
+    egui::Frame::new()
+        .fill(ROW)
+        .corner_radius(2)
+        .inner_margin(egui::Margin::symmetric(12, 9))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.horizontal(|ui| {
+                ui.label(icon_text(name, 18.0, FAINT));
+                note(ui, text);
+            });
+        });
+}
+/// Lay equal cells out over as many rows as needed.
+pub(crate) fn grid<T>(ui: &mut Ui, items: &[T], columns: usize, mut cell: impl FnMut(&mut Ui, &T)) {
+    for chunk in items.chunks(columns.max(1)) {
+        ui.columns(columns.max(1), |cells| {
+            for (item, ui) in chunk.iter().zip(cells) {
+                cell(ui, item);
+            }
+        });
+    }
+}
+/// One or two columns depending on the docked panel's width.
+pub(crate) fn action_columns(ui: &Ui) -> usize {
+    if ui.available_width() >= 480.0 { 2 } else { 1 }
+}
+
+// ---- Breakdowns ------------------------------------------------------------
+
+/// Labelled signed contributions with a rule and a total.
+pub(crate) fn breakdown(
+    ui: &mut Ui,
+    title: &str,
+    total: (String, Color32),
+    lines: &[(String, String, Color32)],
+) {
+    ui.set_max_width(300.0);
+    ui.label(RichText::new(title).font(display(16.0)).color(BRASS_BRIGHT));
+    if lines.is_empty() {
+        note(ui, "No contributions yet.");
+    }
+    egui::Grid::new(("breakdown", title))
+        .num_columns(2)
+        .spacing([14.0, 3.0])
+        .show(ui, |ui| {
+            for (label, value, color) in lines {
+                ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
+                    ui.label(RichText::new(value).font(bold(14.0)).color(*color));
+                });
+                ui.label(RichText::new(label).font(body(14.0)).color(PARCHMENT));
+                ui.end_row();
+            }
+            ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
+                ui.label(RichText::new(&total.0).font(bold(15.0)).color(total.1));
+            });
+            ui.label(RichText::new("Total").font(bold(14.0)).color(BRASS_BRIGHT));
+            ui.end_row();
+        });
+}
+pub(crate) fn acceptance_ui(ui: &mut Ui, acceptance: &Acceptance) {
+    let (score, accepted) = (acceptance.score(), acceptance.accepted());
+    let lines: Vec<_> = acceptance
+        .reasons
+        .iter()
+        .map(|(label, v)| {
+            (
+                label.clone(),
+                theme::signed(i64::from(*v)),
+                sign_color(i64::from(*v)),
+            )
+        })
+        .collect();
+    breakdown(
+        ui,
+        "Their view",
+        (
+            theme::signed(i64::from(score)),
+            if accepted { GOOD } else { BAD },
+        ),
+        &lines,
+    );
+    ui.label(
+        RichText::new(if accepted {
+            "They will accept."
+        } else {
+            "They will refuse."
+        })
+        .font(bold(15.0))
+        .color(if accepted { GOOD } else { BAD }),
+    );
+}
+fn cost_line(ui: &mut Ui, quote: &Quote) {
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 5.0;
+        if quote.influence != 0 {
+            ui.label(icon_text(INFLUENCE_ICON, 15.0, INFLUENCE_COLOR));
+            ui.label(
+                RichText::new(format!("{} influence", quote.influence))
+                    .font(bold(14.0))
+                    .color(PARCHMENT),
+            );
+        }
+        if quote.cash.0 != 0 {
+            ui.label(icon_text("coins", 15.0, BRASS_BRIGHT));
+            ui.label(
+                RichText::new(money(quote.cash.0))
+                    .font(bold(14.0))
+                    .color(PARCHMENT),
+            );
+        }
+        if let Some(days) = quote.days {
+            ui.label(icon_text("clock", 15.0, INFO));
+            ui.label(RichText::new(span(days)).font(bold(14.0)).color(PARCHMENT));
+        }
+    });
+}
+/// Everything the rules say about an order, for its tooltip.
+pub(crate) fn quote_tooltip(ui: &mut Ui, label: &str, quote: &Result<Quote, String>) {
+    ui.set_max_width(320.0);
+    ui.label(RichText::new(label).font(display(17.0)).color(BRASS_BRIGHT));
+    match quote {
+        Err(reason) => {
+            ui.horizontal(|ui| {
+                ui.label(icon_text("lock", 15.0, BAD));
+                ui.add(egui::Label::new(RichText::new(reason).color(BAD)).wrap());
+            });
+        }
+        Ok(quote) => {
+            if quote.influence != 0 || quote.cash.0 != 0 || quote.days.is_some() {
+                cost_line(ui, quote);
+            }
+            for text in &quote.lines {
+                ui.add(egui::Label::new(RichText::new(text).color(PARCHMENT)).wrap());
+            }
+            if let Some(acceptance) = &quote.acceptance {
+                ui.add_space(4.0);
+                acceptance_ui(ui, acceptance);
+            }
+        }
+    }
+}
+
+// ---- Orders ----------------------------------------------------------------
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Tone {
+    Plain,
+    Danger,
+    Prime,
+}
+fn paint_order(
+    ui: &Ui,
+    rect: Rect,
+    response: &Response,
+    label: &str,
+    name: &str,
+    quote: &Result<Quote, String>,
+    tone: Tone,
+) {
+    let enabled = quote.is_ok();
+    let hot = enabled && (response.hovered() || response.has_focus());
+    let down = enabled && response.is_pointer_button_down_on();
+    let (mut top, mut bottom, mut edge, mut accent) = match tone {
+        Tone::Plain => (
+            Color32::from_rgb(38, 54, 76),
+            Color32::from_rgb(25, 36, 52),
+            Color32::from_rgb(70, 90, 116),
+            BRASS,
+        ),
+        Tone::Danger => (
+            Color32::from_rgb(94, 36, 34),
+            Color32::from_rgb(56, 22, 24),
+            Color32::from_rgb(158, 70, 60),
+            Color32::from_rgb(244, 150, 134),
+        ),
+        Tone::Prime => (
+            Color32::from_rgb(140, 107, 52),
+            Color32::from_rgb(88, 65, 29),
+            BRASS,
+            BRASS_BRIGHT,
+        ),
+    };
+    let mut ink = PARCHMENT;
+    if !enabled {
+        (top, bottom) = (Color32::from_rgb(22, 31, 44), Color32::from_rgb(18, 26, 37));
+        (edge, accent, ink) = (Color32::from_rgb(40, 53, 70), FAINT, FAINT);
+    } else if down {
+        std::mem::swap(&mut top, &mut bottom);
+    } else if hot {
+        top = top.lerp_to_gamma(Color32::WHITE, 0.10);
+        bottom = bottom.lerp_to_gamma(Color32::WHITE, 0.06);
+        edge = BRASS_BRIGHT;
+        ink = Color32::WHITE;
+    }
+    let p = ui.painter();
+    gradient(p, rect, top, bottom);
+    p.rect_stroke(rect, 2.0, Stroke::new(1.0_f32, edge), StrokeKind::Inside);
+    let mut left = rect.left() + 9.0;
+    if !name.is_empty() {
+        glyph(
+            p,
+            Pos2::new(left + 9.0, rect.center().y),
+            name,
+            18.0,
+            accent,
+        );
+        left += 25.0;
+    }
+    let mut right = rect.right() - 9.0;
+    match quote {
+        Err(_) => {
+            glyph(
+                p,
+                Pos2::new(right - 6.0, rect.center().y),
+                "lock",
+                13.0,
+                FAINT,
+            );
+            right -= 18.0;
+        }
+        Ok(quote) => {
+            if let Some(acceptance) = &quote.acceptance {
+                let (mark, color) = if acceptance.accepted() {
+                    ("check", GOOD)
+                } else {
+                    ("close", BAD)
+                };
+                glyph(
+                    p,
+                    Pos2::new(right - 7.0, rect.center().y),
+                    mark,
+                    16.0,
+                    color,
+                );
+                right -= 21.0;
+            }
+            let mut cost = |text: String, name: &str, color: Color32| {
+                let drawn = p.text(
+                    Pos2::new(right, rect.center().y),
+                    Align2::RIGHT_CENTER,
+                    text,
+                    bold(14.0),
+                    ink,
+                );
+                glyph(
+                    p,
+                    Pos2::new(drawn.left() - 11.0, rect.center().y),
+                    name,
+                    13.0,
+                    color,
+                );
+                right = drawn.left() - 26.0;
+            };
+            if quote.cash.0 != 0 {
+                cost(money(quote.cash.0), "coins", BRASS_BRIGHT);
+            }
+            if quote.influence != 0 {
+                cost(quote.influence.to_string(), INFLUENCE_ICON, INFLUENCE_COLOR);
+            }
+        }
+    }
+    line(
+        p,
+        Pos2::new(left, rect.center().y),
+        Align2::LEFT_CENTER,
+        label,
+        bold(14.5),
+        ink,
+        right - left - 2.0,
+    );
+}
+/// Full-width order button. Returns its response and whether it was pressed.
+pub(crate) fn order_response(
+    ui: &mut Ui,
+    label: &str,
+    name: &str,
+    quote: &Result<Quote, String>,
+    tone: Tone,
+) -> Response {
+    let sense = if quote.is_ok() {
+        Sense::click()
+    } else {
+        Sense::hover()
+    };
+    let (rect, response) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 34.0), sense);
+    response
+        .widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, quote.is_ok(), label));
+    if ui.is_rect_visible(rect) {
+        paint_order(ui, rect, &response, label, name, quote, tone);
+    }
+    response.on_hover_ui(|ui| quote_tooltip(ui, label, quote))
+}
+/// The standard order button: priced, explained and disabled by the rules.
+pub fn order_button(
+    ui: &mut Ui,
+    content: &Content,
+    world: &World,
+    action: StrategyAction,
+    label: &str,
+    icon: &str,
+) -> Option<Outcome> {
+    let quote = world.strategy_quote(content, &world.player, &action);
+    order_response(ui, label, icon, &quote, Tone::Plain)
+        .clicked()
+        .then_some(Outcome::Order(action))
+}
+/// A main call to action, otherwise identical to [`order_button`].
+pub fn prime_order_button(
+    ui: &mut Ui,
+    content: &Content,
+    world: &World,
+    action: StrategyAction,
+    label: &str,
+    icon: &str,
+) -> Option<Outcome> {
+    let quote = world.strategy_quote(content, &world.player, &action);
+    order_response(ui, label, icon, &quote, Tone::Prime)
+        .clicked()
+        .then_some(Outcome::Order(action))
+}
+/// Two-step order: the first press arms it, the second one commits.
+/// An armed order stands down as soon as it leaves the screen.
+pub fn confirm_order_button(
+    ui: &mut Ui,
+    content: &Content,
+    world: &World,
+    action: StrategyAction,
+    label: &str,
+    icon: &str,
+    warning: &str,
+) -> Option<Outcome> {
+    let quote = world.strategy_quote(content, &world.player, &action);
+    confirm(ui, action, label, icon, warning, &quote)
+}
+fn confirm(
+    ui: &mut Ui,
+    action: StrategyAction,
+    label: &str,
+    icon: &str,
+    warning: &str,
+    quote: &Result<Quote, String>,
+) -> Option<Outcome> {
+    let key = egui::Id::new(("armed-order", format!("{action:?}")));
+    let pass = ui.ctx().cumulative_pass_nr();
+    let armed = quote.is_ok()
+        && ui
+            .data(|d| d.get_temp::<u64>(key))
+            .is_some_and(|last| pass.saturating_sub(last) <= 2);
+    if !armed {
+        if order_response(ui, label, icon, quote, Tone::Danger).clicked() {
+            ui.data_mut(|d| d.insert_temp(key, pass));
+            ui.ctx().request_repaint();
+        }
+        return None;
+    }
+    ui.data_mut(|d| d.insert_temp(key, pass));
+    let mut outcome = None;
+    egui::Frame::new()
+        .fill(Color32::from_rgb(46, 22, 24))
+        .stroke(Stroke::new(1.0_f32, BAD))
+        .corner_radius(2)
+        .inner_margin(egui::Margin::same(8))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.horizontal(|ui| {
+                ui.label(icon_text("warning", 17.0, WARN));
+                ui.add(
+                    egui::Label::new(RichText::new(warning).font(body(14.0)).color(PARCHMENT))
+                        .wrap(),
+                );
+            });
+            ui.columns(2, |cells| {
+                if order_response(
+                    &mut cells[0],
+                    &format!("Confirm: {label}"),
+                    "",
+                    quote,
+                    Tone::Danger,
+                )
+                .clicked()
+                {
+                    outcome = Some(Outcome::Order(action.clone()));
+                }
+                if order_response(
+                    &mut cells[1],
+                    "Stand down",
+                    "",
+                    &Ok(Quote::default()),
+                    Tone::Plain,
+                )
+                .clicked()
+                    || outcome.is_some()
+                {
+                    cells[1].data_mut(|d| d.remove::<u64>(key));
+                }
+            });
+        });
+    outcome
+}
+/// Compact segmented control for local view choices.
+pub(crate) fn tabs<T: Copy + PartialEq>(ui: &mut Ui, value: &mut T, options: &[(T, &str)]) {
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing = Vec2::new(4.0, 4.0);
+        for (option, label) in options {
+            let chosen = value == option;
+            let galley = ui
+                .painter()
+                .layout_no_wrap((*label).to_owned(), bold(13.0), PARCHMENT);
+            let (rect, response) =
+                ui.allocate_exact_size(Vec2::new(galley.size().x + 18.0, 24.0), Sense::click());
+            response.widget_info(|| {
+                egui::WidgetInfo::selected(egui::WidgetType::SelectableLabel, true, chosen, *label)
+            });
+            let (fill, ink) = if chosen {
+                (Color32::from_rgb(92, 72, 36), Color32::WHITE)
+            } else if response.hovered() {
+                (RAISED_HOVER, PARCHMENT)
+            } else {
+                (ROW, MUTED)
+            };
+            ui.painter().rect_filled(rect, 2.0, fill);
+            if chosen {
+                ui.painter().rect_stroke(
+                    rect,
+                    2.0,
+                    Stroke::new(1.0_f32, BRASS),
+                    StrokeKind::Inside,
+                );
+            }
+            ui.painter().galley_with_override_text_color(
+                rect.center() - galley.size() / 2.0,
+                galley,
+                ink,
+            );
+            if response.clicked() {
+                *value = *option;
+            }
+        }
+    });
+}
+/// Three-way posture control whose options are priced orders.
+pub(crate) fn order_choice(
+    ui: &mut Ui,
+    content: &Content,
+    world: &World,
+    options: Vec<(StrategyAction, &'static str, &'static str, bool)>,
+) -> Option<Outcome> {
+    let mut outcome = None;
+    ui.scope(|ui| {
+        ui.spacing_mut().item_spacing.x = 4.0;
+        ui.columns(options.len(), |cells| {
+            for ((action, label, name, chosen), ui) in options.into_iter().zip(cells) {
+                let quote = world.strategy_quote(content, &world.player, &action);
+                let live = quote.is_ok() && !chosen;
+                let (rect, response) = ui.allocate_exact_size(
+                    Vec2::new(ui.available_width(), 58.0),
+                    if live { Sense::click() } else { Sense::hover() },
+                );
+                response.widget_info(|| {
+                    egui::WidgetInfo::selected(egui::WidgetType::RadioButton, live, chosen, label)
+                });
+                let (top, bottom, edge, accent, ink) = if chosen {
+                    (
+                        Color32::from_rgb(108, 83, 41),
+                        Color32::from_rgb(66, 50, 26),
+                        BRASS_BRIGHT,
+                        BRASS_BRIGHT,
+                        Color32::WHITE,
+                    )
+                } else if live && response.hovered() {
+                    (RAISED_HOVER, RAISED, BRASS, BRASS_BRIGHT, PARCHMENT)
+                } else if live {
+                    (RAISED, ROW, LINE, BRASS, PARCHMENT)
+                } else {
+                    (ROW, ROW, Color32::from_rgb(40, 53, 70), FAINT, FAINT)
+                };
+                let p = ui.painter();
+                gradient(p, rect, top, bottom);
+                p.rect_stroke(rect, 2.0, Stroke::new(1.0_f32, edge), StrokeKind::Inside);
+                glyph(
+                    p,
+                    Pos2::new(rect.center().x, rect.top() + 20.0),
+                    name,
+                    20.0,
+                    accent,
+                );
+                line(
+                    p,
+                    Pos2::new(rect.center().x, rect.bottom() - 13.0),
+                    Align2::CENTER_CENTER,
+                    label,
+                    bold(13.0),
+                    ink,
+                    rect.width() - 8.0,
+                );
+                let response = response.on_hover_ui(|ui| {
+                    if chosen {
+                        ui.label(RichText::new(label).font(display(17.0)).color(BRASS_BRIGHT));
+                        note(ui, "Current setting.");
+                    } else {
+                        quote_tooltip(ui, label, &quote);
+                    }
+                });
+                if response.clicked() {
+                    outcome = Some(Outcome::Order(action));
+                }
+            }
+        });
+    });
+    outcome
+}
+
+// ---- Effects ---------------------------------------------------------------
+
+pub(crate) fn effect_icon(kind: EffectKind) -> &'static str {
+    use EffectKind::*;
+    match kind {
+        Approval | PublicMood => "smiley",
+        EliteSupport => "crown",
+        LegislativeSupport => "gavel",
+        Administration => "bank",
+        EnergyCapacity => "lightning",
+        FoodCapacity => "grains",
+        Cash | Income => "coins",
+        Influence | InfluenceGain => INFLUENCE_ICON,
+        Prestige => "star",
+        Tension => "fire",
+        Readiness => "shield",
+        Army => "jeep",
+        Navy => "boat",
+        Air => "airplane",
+        Opinion => "handshake",
+        RegionInfluence => "globe",
+        Combat => "sword",
+        Procurement => "factory",
+        EnvoyEffect | EnvoySlots => "briefcase",
+        Covert => "detective",
+    }
+}
+pub(crate) fn effect_color(effect: &Effect) -> Color32 {
+    let good = if effect.kind == EffectKind::Tension {
+        -effect.amount
+    } else {
+        effect.amount
+    };
+    sign_color(i64::from(good))
+}
+pub(crate) fn effect_chips(ui: &mut Ui, content: &Content, player: &CountryId, effects: &[Effect]) {
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing = Vec2::new(5.0, 5.0);
+        for effect in effects {
+            chip(
+                ui,
+                effect_icon(effect.kind),
+                &effect_text(content, player, effect),
+                effect_color(effect),
+            );
+        }
+    });
+}

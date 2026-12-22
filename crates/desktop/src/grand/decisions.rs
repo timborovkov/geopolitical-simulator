@@ -1,0 +1,474 @@
+//! Modal moments: decision events, foreign proposals and announcements.
+use super::scenes::Scene;
+use super::*;
+
+const WIDTH: f32 = 580.0;
+
+/// A decision set aside this session. It still expires on its own date.
+type Shelved = std::collections::BTreeSet<(u64, u64)>;
+fn shelf() -> egui::Id {
+    egui::Id::new("shelved-decisions")
+}
+fn shelved(ctx: &egui::Context, world: &World, id: u64) -> bool {
+    ctx.data(|d| d.get_temp::<Shelved>(shelf()))
+        .is_some_and(|s| s.contains(&(world.seed, id)))
+}
+fn shelve(ctx: &egui::Context, world: &World, id: u64) {
+    ctx.data_mut(|d| {
+        d.get_temp_mut_or_default::<Shelved>(shelf())
+            .insert((world.seed, id));
+    });
+}
+/// Bring back everything the player set aside, for alerts and the outliner.
+pub fn reopen(ctx: &egui::Context) {
+    ctx.data_mut(|d| d.remove::<Shelved>(shelf()));
+    ctx.request_repaint();
+}
+/// True while a decision or proposal would cover the screen.
+pub fn blocking(ctx: &egui::Context, content: &Content, world: &World) -> bool {
+    state(world).is_some_and(|s| {
+        next_decision(ctx, content, world, s).is_some() || next_proposal(ctx, world, s).is_some()
+    })
+}
+fn next_decision<'a>(
+    ctx: &egui::Context,
+    content: &'a Content,
+    world: &World,
+    state: &'a StrategyState,
+) -> Option<(&'a PendingDecision, &'a StrategyEvent)> {
+    state
+        .decisions
+        .iter()
+        .filter(|d| !shelved(ctx, world, d.id))
+        .find_map(|d| Some((d, rules(content)?.event(&d.event)?)))
+}
+fn next_proposal<'a>(
+    ctx: &egui::Context,
+    world: &World,
+    state: &'a StrategyState,
+) -> Option<&'a Proposal> {
+    state.proposals.iter().find(|p| !shelved(ctx, world, p.id))
+}
+fn modal<R>(ctx: &egui::Context, id: &str, body: impl FnOnce(&mut Ui) -> R) -> R {
+    egui::Modal::new(egui::Id::new(id))
+        .frame(theme::window_frame().inner_margin(0))
+        .backdrop_color(Color32::from_black_alpha(150))
+        .show(ctx, |ui| {
+            ui.set_width(WIDTH.min(ctx.content_rect().width() - 40.0));
+            ui.spacing_mut().item_spacing.y = 0.0;
+            body(ui)
+        })
+        .inner
+}
+fn banner(ui: &mut Ui, scene: Scene, title: &str, caption: &str) -> Rect {
+    let width = ui.available_width();
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(width, width * 0.36), Sense::hover());
+    scenes::paint(ui.painter(), rect, scene);
+    let p = ui.painter();
+    // A dark footing keeps the title legible over any scene.
+    gradient(
+        p,
+        Rect::from_min_max(
+            Pos2::new(rect.left(), rect.bottom() - 108.0),
+            rect.right_bottom() - Vec2::new(0.0, 2.0),
+        ),
+        Color32::TRANSPARENT,
+        Color32::from_black_alpha(215),
+    );
+    let foot = Pos2::new(rect.left() + 22.0, rect.bottom() - 14.0);
+    for (offset, color) in [
+        (Vec2::new(0.0, 1.5), Color32::BLACK),
+        (Vec2::ZERO, PARCHMENT),
+    ] {
+        line(
+            p,
+            foot + offset,
+            Align2::LEFT_BOTTOM,
+            title,
+            display(29.0),
+            color,
+            rect.width() - 44.0,
+        );
+    }
+    for (offset, color) in [(1.0, Color32::BLACK), (0.0, BRASS_BRIGHT)] {
+        line(
+            p,
+            foot - Vec2::new(-1.0, 37.0 - offset),
+            Align2::LEFT_BOTTOM,
+            caption,
+            bold(13.0),
+            color,
+            rect.width() - 44.0,
+        );
+    }
+    rect
+}
+fn body_frame<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
+    egui::Frame::new()
+        .inner_margin(egui::Margin {
+            left: 22,
+            right: 22,
+            top: 16,
+            bottom: 18,
+        })
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.spacing_mut().item_spacing.y = 8.0;
+            add(ui)
+        })
+        .inner
+}
+fn story(ui: &mut Ui, text: &str) {
+    ui.add(
+        egui::Label::new(
+            RichText::new(text)
+                .font(body(16.0))
+                .italics()
+                .line_height(Some(23.0))
+                .color(Color32::from_rgb(214, 210, 198)),
+        )
+        .wrap(),
+    );
+}
+fn later(ui: &mut Ui, world: &World, expires: CampaignDay, id: u64) {
+    ui.horizontal(|ui| {
+        ui.label(icon_text("hourglass", 14.0, MUTED));
+        ui.label(
+            RichText::new(format!(
+                "{} left to answer",
+                span(days_left(world, expires))
+            ))
+            .font(body(13.5))
+            .color(MUTED),
+        );
+        ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
+            if ui
+                .add(
+                    egui::Button::new(RichText::new("Decide later").font(bold(13.5)).color(MUTED))
+                        .frame(false),
+                )
+                .on_hover_text("Close this for now. Alerts keep it in view.")
+                .clicked()
+            {
+                shelve(ui.ctx(), world, id);
+            }
+        });
+    });
+}
+/// Height-measured option: label, flavour and what it does.
+fn option_button(
+    ui: &mut Ui,
+    content: &Content,
+    world: &World,
+    option: &EventOption,
+    quote: &Result<Quote, String>,
+) -> Response {
+    let enabled = quote.is_ok();
+    let width = ui.available_width();
+    let effects: Vec<_> = option
+        .effects
+        .iter()
+        .filter(|e| e.amount != 0)
+        .map(|e| (effect_text(content, &world.player, e), e))
+        .collect();
+    // Measure the effect tags first so the button can grow to fit them.
+    let mut placed = vec![];
+    let (mut x, mut y) = (0.0, 0.0);
+    for (text, effect) in &effects {
+        let color = effect_color(effect);
+        let galley = fit(ui.painter(), text, bold(13.0), color, width - 60.0);
+        let size = galley.size().x + 21.0;
+        if x > 0.0 && x + size > width - 32.0 {
+            (x, y) = (0.0, y + 21.0);
+        }
+        placed.push((Vec2::new(x, y), galley, effect_icon(effect.kind), color));
+        x += size + 14.0;
+    }
+    let height = 47.0 + if placed.is_empty() { 4.0 } else { y + 24.0 };
+    let (rect, response) = ui.allocate_exact_size(
+        Vec2::new(width, height),
+        if enabled {
+            Sense::click()
+        } else {
+            Sense::hover()
+        },
+    );
+    response.widget_info(|| {
+        egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, &option.label)
+    });
+    let hot = enabled && (response.hovered() || response.has_focus());
+    let p = ui.painter();
+    let (top, bottom, edge) = if response.is_pointer_button_down_on() && enabled {
+        (c3(34, 28, 20), c3(74, 57, 28), BRASS_BRIGHT)
+    } else if hot {
+        (c3(84, 66, 34), c3(48, 40, 28), BRASS_BRIGHT)
+    } else {
+        (c3(34, 48, 68), c3(24, 35, 50), c3(76, 94, 118))
+    };
+    gradient(p, rect, top, bottom);
+    p.rect_stroke(rect, 2.0, Stroke::new(1.0_f32, edge), StrokeKind::Inside);
+    if hot {
+        p.rect_filled(
+            Rect::from_min_size(rect.min, Vec2::new(4.0, rect.height())),
+            0.0,
+            BRASS_BRIGHT,
+        );
+    }
+    let room = width - 32.0;
+    line(
+        p,
+        rect.min + Vec2::new(16.0, 7.0),
+        Align2::LEFT_TOP,
+        &option.label,
+        bold(16.5),
+        if !enabled {
+            FAINT
+        } else if hot {
+            Color32::WHITE
+        } else {
+            PARCHMENT
+        },
+        room,
+    );
+    line(
+        p,
+        rect.min + Vec2::new(16.0, 27.0),
+        Align2::LEFT_TOP,
+        &option.text,
+        body(13.5),
+        MUTED,
+        room,
+    );
+    for (offset, galley, name, color) in placed {
+        let at = rect.min + Vec2::new(16.0, 48.0) + offset;
+        glyph(
+            p,
+            at + Vec2::new(7.0, galley.size().y / 2.0),
+            name,
+            14.0,
+            color,
+        );
+        p.galley(at + Vec2::new(19.0, 0.0), galley, color);
+    }
+    response.on_hover_ui(|ui| {
+        quote_tooltip(ui, &option.label, quote);
+        let quoted = quote.as_ref().map_or(&[][..], |q| &q.lines);
+        for (text, effect) in effects.iter().filter(|(t, _)| !quoted.contains(t)) {
+            ui.label(RichText::new(text).color(effect_color(effect)));
+        }
+    })
+}
+const fn c3(r: u8, g: u8, b: u8) -> Color32 {
+    Color32::from_rgb(r, g, b)
+}
+/// The first decision waiting for the player, as an illustrated modal.
+pub fn popup(ctx: &egui::Context, content: &Content, world: &World) -> Option<Outcome> {
+    let state = state(world)?;
+    let (pending, event) = next_decision(ctx, content, world, state)?;
+    let waiting = state.decisions.len();
+    let position = state.decisions.iter().position(|d| d.id == pending.id)? + 1;
+    modal(ctx, "decision-popup", |ui| {
+        let mut caption = theme::long_date(pending.day);
+        if waiting > 1 {
+            caption.push_str(&format!("  ·  {position} of {waiting}"));
+        }
+        banner(ui, scene_for(event), &event.title, &caption);
+        body_frame(ui, |ui| {
+            story(ui, &event.text);
+            ui.add_space(2.0);
+            let mut outcome = None;
+            for (index, option) in event.options.iter().enumerate() {
+                let action = StrategyAction::ResolveDecision {
+                    decision: pending.id,
+                    option: index,
+                };
+                let quote = world.strategy_quote(content, &world.player, &action);
+                if option_button(ui, content, world, option, &quote).clicked() {
+                    outcome = Some(Outcome::Order(action));
+                }
+            }
+            later(ui, world, pending.expires, pending.id);
+            outcome
+        })
+    })
+}
+fn scene_for(event: &StrategyEvent) -> Scene {
+    // A few stories deserve a setting their icon does not suggest.
+    match event.id.as_str() {
+        "tsunami" | "whales" => Scene::Harbour,
+        "border_incident" => Scene::Mountains,
+        "arms_fair" => Scene::Launch,
+        "epidemic" => Scene::NightCity,
+        _ => Scene::for_icon(&event.icon),
+    }
+}
+/// Title, explanation and scene for a foreign government's offer.
+fn proposal_text(
+    content: &Content,
+    state: &StrategyState,
+    proposal: &Proposal,
+) -> (String, String, Scene) {
+    let from = name_of(content, &proposal.from.0);
+    match &proposal.kind {
+        ProposalKind::Pact(pact) => {
+            let terms = match pact {
+                Pact::Alliance => {
+                    "Each side promises to answer when the other is attacked. Refuse a call to arms and the promise is worth nothing."
+                }
+                Pact::Trade => {
+                    "Lower barriers and shared customs rules. Both economies earn from it every year."
+                }
+                Pact::Nonaggression => {
+                    "Neither government will declare war on the other while the pact holds."
+                }
+                Pact::Sanctions => "They want trade between you to stop.",
+            };
+            (
+                match pact {
+                    Pact::Alliance => format!("{from} offers an alliance"),
+                    Pact::Trade => format!("{from} offers a trade agreement"),
+                    Pact::Nonaggression => format!("{from} offers a non-aggression pact"),
+                    Pact::Sanctions => format!("{from} threatens sanctions"),
+                },
+                terms.into(),
+                Scene::Hall,
+            )
+        }
+        ProposalKind::CallToArms { war } => {
+            let enemy = state.war(*war).map(|w| {
+                let foes = if w.side(&proposal.from) == Some(true) {
+                    &w.defender
+                } else {
+                    &w.attacker
+                };
+                name_of(content, &foes.0)
+            });
+            (
+                format!("{from} calls you to war"),
+                match enemy {
+                    Some(enemy) => format!(
+                        "Your ally is fighting {enemy} and asks you to honour the alliance. Join, or explain yourself."
+                    ),
+                    None => "Your ally asks you to honour the alliance.".into(),
+                },
+                Scene::War,
+            )
+        }
+        ProposalKind::Peace { war, terms } => {
+            let goal = state.war(*war).map_or("their war goal", |w| w.goal.label());
+            (
+                match terms {
+                    PeaceTerms::Enforce => format!("{from} demands your surrender"),
+                    PeaceTerms::White => format!("{from} offers a white peace"),
+                    PeaceTerms::Concede => format!("{from} concedes defeat"),
+                },
+                match terms {
+                    PeaceTerms::Enforce => {
+                        format!(
+                            "Their terms are simple: {}. Accept and the war ends today.",
+                            goal.to_lowercase()
+                        )
+                    }
+                    PeaceTerms::White => {
+                        "Both armies go home. Nobody wins, and nobody pays.".into()
+                    }
+                    PeaceTerms::Concede => {
+                        "They will accept your terms in full if the guns stop now.".into()
+                    }
+                },
+                Scene::Parade,
+            )
+        }
+    }
+}
+/// The first offer from another government, as a modal with its terms.
+pub fn proposal_popup(ctx: &egui::Context, content: &Content, world: &World) -> Option<Outcome> {
+    let state = state(world)?;
+    let proposal = next_proposal(ctx, world, state)?;
+    let (title, terms, scene) = proposal_text(content, state, proposal);
+    modal(ctx, "proposal-popup", |ui| {
+        let rect = banner(ui, scene, &title, "Diplomatic message");
+        paint_flag(
+            ui.ctx(),
+            ui.painter(),
+            Rect::from_min_size(rect.min + Vec2::new(22.0, 20.0), Vec2::new(80.0, 60.0)),
+            &proposal.from.0,
+        );
+        body_frame(ui, |ui| {
+            story(ui, &terms);
+            let opinion = state.opinion(&world.player, &proposal.from);
+            let (_, leader) = government(content, world, &proposal.from);
+            ui.horizontal_wrapped(|ui| {
+                ui.spacing_mut().item_spacing = Vec2::new(6.0, 6.0);
+                chip(ui, "user", &leader, MUTED);
+                chip(
+                    ui,
+                    "handshake",
+                    &format!(
+                        "{} {}",
+                        opinion_word(opinion),
+                        theme::signed(i64::from(opinion))
+                    ),
+                    opinion_color(opinion),
+                );
+            });
+            let answer = |accept| StrategyAction::Respond {
+                proposal: proposal.id,
+                accept,
+            };
+            let mut outcome = None;
+            if let Ok(quote) = world.strategy_quote(content, &world.player, &answer(true)) {
+                for text in &quote.lines {
+                    note(ui, text);
+                }
+            }
+            ui.columns(2, |cells| {
+                outcome = prime_order_button(
+                    &mut cells[0],
+                    content,
+                    world,
+                    answer(true),
+                    "Accept",
+                    "check",
+                );
+                outcome = order_button(
+                    &mut cells[1],
+                    content,
+                    world,
+                    answer(false),
+                    "Decline",
+                    "close",
+                )
+                .or(outcome.take());
+            });
+            later(ui, world, proposal.expires, proposal.id);
+            outcome
+        })
+    })
+}
+/// A single-button card for war, peace and ambition news. `code` picks the flag.
+/// Returns true once the player closes it.
+pub fn announcement(ctx: &egui::Context, title: &str, text: &str, icon: &str, code: &str) -> bool {
+    modal(ctx, "announcement", |ui| {
+        let rect = banner(ui, Scene::for_icon(icon), title, "World news");
+        let flag = Rect::from_min_size(rect.min + Vec2::new(22.0, 20.0), Vec2::new(80.0, 60.0));
+        if !code.is_empty() {
+            paint_flag(ui.ctx(), ui.painter(), flag, code);
+        }
+        let seal = rect.right_top() + Vec2::new(-50.0, 50.0);
+        ui.painter().add(Shape::convex_polygon(
+            hexagon(seal, 28.0),
+            Color32::from_rgb(62, 48, 25),
+            Stroke::new(1.5_f32, BRASS_BRIGHT),
+        ));
+        glyph(ui.painter(), seal, icon, 28.0, BRASS_BRIGHT);
+        body_frame(ui, |ui| {
+            story(ui, text);
+            ui.vertical_centered(|ui| {
+                theme::primary_button(ui, true, "Continue").clicked()
+                    || ui.input(|i| i.key_pressed(egui::Key::Enter))
+            })
+            .inner
+        })
+    })
+}
