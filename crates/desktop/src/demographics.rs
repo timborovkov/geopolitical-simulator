@@ -1,3 +1,4 @@
+use crate::{screens::kit::*, theme};
 use eframe::egui;
 use sim_core::*;
 
@@ -5,103 +6,110 @@ pub fn show(ui: &mut egui::Ui, content: &Content, world: &World, id: &CountryId,
     let Ok(Some(report)) = world.demographic_report(content, viewer, id) else {
         return;
     };
-    ui.heading("Population change & measurement");
     if let Some(latest) = report.published.last() {
-        ui.label(format!("Published {}: {} residents · rounding interval {}–{} · resolution {} people · statistical capacity {}%", date(latest.day), latest.population.0, latest.lower.0, latest.upper.0, latest.resolution.0, latest.statistical_capacity));
-        ui.small("This dated rounding interval is an authored measurement limit, not statistical confidence or a guarantee about today's population. Charts show published estimates only.");
+        entry(
+            ui,
+            "Published population",
+            people_exact(latest.population.0),
+            theme::PARCHMENT,
+        )
+        .on_hover_text(format!(
+            "Rounded to the nearest {} with statistical capacity at {}%.",
+            people_exact(latest.resolution.0),
+            latest.statistical_capacity
+        ));
+        entry(ui, "Census date", date(latest.day), theme::PARCHMENT);
+        entry(
+            ui,
+            "Rounding range",
+            format!(
+                "{} to {}",
+                people_exact(latest.lower.0),
+                people_exact(latest.upper.0)
+            ),
+            theme::MUTED,
+        )
+        .on_hover_text("A measurement limit, not statistical confidence.");
     } else {
-        ui.label("No population measurement has been published. The opening reference remains available; unknown is not zero residents.");
+        ui.line("No census has been published yet.");
     }
     if let Some(groups) = report.owned_groups {
         let total = |stock: fn(&OwnedDemographicGroup) -> u64| {
-            groups.iter().map(|g| u128::from(stock(g))).sum::<u128>()
+            groups.iter().map(|g| u128::from(stock(g))).sum::<u128>() as u64
         };
-        ui.strong(format!(
-            "Owned stocks on {} · young 0–14: {} · working age 15–64: {} · older 65+: {}",
-            date(report.as_of),
-            total(|g| g.ages.young.0),
-            total(|g| g.ages.working_age.0),
-            total(|g| g.ages.older.0)
-        ));
-        ui.label(format!("Aggregate household units: {}. These count families/households, not dwellings, assets or additional residents.", total(|g| g.households.0)));
+        ui.lead(format!("Your own count, {}", date(report.as_of)));
+        for (label, value) in [
+            ("Young, 0 to 14", total(|g| g.ages.young.0)),
+            ("Working age, 15 to 64", total(|g| g.ages.working_age.0)),
+            ("Older, 65 and over", total(|g| g.ages.older.0)),
+            ("Households", total(|g| g.households.0)),
+        ] {
+            entry(ui, label, people_exact(value), theme::PARCHMENT);
+        }
         if let Some(next) = report.next_attempt {
-            ui.label(format!("Next census attempt: {}. Actual administration at the attempt determines precision and the following interval; zero capacity publishes no observation.", date(next)));
+            entry(ui, "Next census", theme::long_date(next), theme::PARCHMENT)
+                .on_hover_text("A better civil service gives a more precise census. With no capacity, nothing is published.");
         }
         for group in groups {
             let name = content
                 .country(id)
                 .and_then(|country| country.household(&group.group))
                 .map_or(group.group.0.as_str(), |group| group.name.as_str());
-            egui::CollapsingHeader::new(format!("{name} · age stocks and cumulative flows"))
+            let flows = &group.flows;
+            Drawer::new(format!("{name}: ages & changes"))
+                .icon(group_icon(&group.group.0))
                 .id_salt(("demographic-group", &group.group.0))
                 .show(ui, |ui| {
-                    egui::Grid::new(("demographic-balance", &group.group.0))
-                        .num_columns(2)
-                        .show(ui, |ui| {
-                            for (label, value) in [
-                                (
-                                    "Young / working age / older",
-                                    format!(
-                                        "{} / {} / {}",
-                                        group.ages.young.0,
-                                        group.ages.working_age.0,
-                                        group.ages.older.0
-                                    ),
-                                ),
-                                ("Births since opening", group.flows.births.0.to_string()),
-                                (
-                                    "Deaths: young / working age / older",
-                                    format!(
-                                        "{} / {} / {}",
-                                        group.flows.deaths.young.0,
-                                        group.flows.deaths.working_age.0,
-                                        group.flows.deaths.older.0
-                                    ),
-                                ),
-                                (
-                                    "Aged into working / older bands",
-                                    format!(
-                                        "{} / {}",
-                                        group.flows.into_working_age.0,
-                                        group.flows.into_older_age.0
-                                    ),
-                                ),
-                                (
-                                    "Arriving / departing residents",
-                                    format!(
-                                        "{} / {}",
-                                        group.flows.arrivals.total().expect("validated ages").0,
-                                        group.flows.departures.total().expect("validated ages").0
-                                    ),
-                                ),
-                                ("Household units now", group.households.0.to_string()),
-                                (
-                                    "Households formed / dissolved",
-                                    format!(
-                                        "{} / {}",
-                                        group.flows.households_formed.0,
-                                        group.flows.households_dissolved.0
-                                    ),
-                                ),
-                                (
-                                    "Households arriving / departing",
-                                    format!(
-                                        "{} / {}",
-                                        group.flows.arriving_households.0,
-                                        group.flows.departing_households.0
-                                    ),
-                                ),
-                            ] {
-                                ui.label(label);
-                                ui.label(value);
-                                ui.end_row();
-                            }
-                        });
+                    for (label, value) in [
+                        ("Young", group.ages.young.0),
+                        ("Working age", group.ages.working_age.0),
+                        ("Older", group.ages.older.0),
+                        ("Households", group.households.0),
+                    ] {
+                        entry(ui, label, people_exact(value), theme::PARCHMENT);
+                    }
+                    ui.lead("Since the campaign began");
+                    for (label, value) in [
+                        ("Births", flows.births.0),
+                        ("Deaths, young", flows.deaths.young.0),
+                        ("Deaths, working age", flows.deaths.working_age.0),
+                        ("Deaths, older", flows.deaths.older.0),
+                        ("Reached working age", flows.into_working_age.0),
+                        ("Reached 65", flows.into_older_age.0),
+                        (
+                            "People arriving",
+                            flows.arrivals.total().expect("validated ages").0,
+                        ),
+                        (
+                            "People leaving",
+                            flows.departures.total().expect("validated ages").0,
+                        ),
+                        ("Households formed", flows.households_formed.0),
+                        ("Households dissolved", flows.households_dissolved.0),
+                        ("Households arriving", flows.arriving_households.0),
+                        ("Households leaving", flows.departing_households.0),
+                    ] {
+                        entry(
+                            ui,
+                            label,
+                            people_exact(value),
+                            if value == 0 {
+                                theme::MUTED
+                            } else {
+                                theme::PARCHMENT
+                            },
+                        );
+                    }
                 });
         }
-        ui.small("Working age is not employment. Existing opening job capacity and paid income constrain modeled employment; births and migration create no jobs, factories or cash. Group savings and arrears remain pooled accounts. Construction still needs normal funding and delivery.");
+        ui.fine(
+            "Working age does not mean employed, and more people do not create jobs by themselves.",
+        );
     }
-    ui.small(format!("Authored demographic calibration: {} / {}. Coarse age bands and fixed transition assumptions are not historical national vital statistics or migration estimates. Regional placement, housing, individual labor mobility and endogenous fertility remain unfinished.", report.source, report.source_version));
+    ui.fine(format!("Birth, death and ageing rates are scenario estimates, not national vital statistics ({} / {}).", report.source, report.source_version));
+}
+fn people_exact(value: u64) -> String {
+    count(value as i64)
 }
 
 #[cfg(test)]
@@ -131,7 +139,7 @@ mod tests {
                 Viewer::Government(CountryId("USA".into())),
             ] {
                 let owner = viewer == Viewer::Government(world.player.clone());
-                let ctx = egui::Context::default();
+                let ctx = crate::screens::kit::test_context();
                 ctx.set_zoom_factor(scale);
                 let output = ctx.run(
                     egui::RawInput {
@@ -148,11 +156,11 @@ mod tests {
                     },
                 );
                 let text = labels(output);
-                assert!(text.contains("Published 2000-01-01"));
-                assert!(text.contains("rounding interval"));
-                assert_eq!(text.contains("Owned stocks on 2000-01-21"), owner);
-                assert_eq!(text.contains("Next census attempt"), owner);
-                assert_eq!(text.contains("age stocks and cumulative flows"), owner);
+                assert!(text.contains("Census date\n2000-01-01"));
+                assert!(text.contains("Rounding range"));
+                assert_eq!(text.contains("Your own count, 2000-01-21"), owner);
+                assert_eq!(text.contains("Next census"), owner);
+                assert_eq!(text.contains("ages & changes"), owner);
             }
         }
         assert_eq!(world, before);

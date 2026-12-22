@@ -1,134 +1,289 @@
-use eframe::egui::{self, Color32, Ui};
+use crate::{screens::kit::*, theme};
+use eframe::egui::{self, Ui};
 use sim_core::*;
 
 /// Called only by the owner-only treasury workspace.
 pub fn show(ui: &mut Ui, content: &Content, world: &World, money: &mut i64) -> Option<Action> {
-    let state = world.player_country().financing.as_ref()?;
+    let country = world.player_country();
+    let state = country.financing.as_ref()?;
     let definition = content.country(&world.player)?;
-    let mut action = None;
-    ui.separator();
-    ui.strong("Borrowing authority & debt");
-    if let Some(interest) = &state.interest_accrual {
-        ui.label(
-            "Interest accrual · fixed 4% annual, actual/365; fractions carry without compounding.",
-        );
-        ui.label(format!(
-            "Whole interest assessed {}m · actually paid {}m · unpaid whole interest {}m.",
-            interest.whole_assessed().0,
-            interest.paid.0,
-            world.player_country().arrears_external.0
-        ));
-        ui.label(format!("Unsettled fraction {}/{} of 1m credits. This is a creditor claim, never available cash; it survives principal retirement until a whole unit becomes due.", interest.remainder, INTEREST_DENOMINATOR));
-        if let Some(last) = &interest.last {
-            ui.small(format!("Latest assessment {} · principal basis {}m · whole interest due {}m. Manual borrowing and repayments made afterward affect the next day.", date(last.day), last.principal.0, last.amount_due.0));
-        }
-    }
-    ui.label("Pending borrowing is not available cash. Approval rechecks governing backing, the debt ceiling and the finite creditor's cash.");
-    if let Some(term) = content
+    let term = content
         .finance
         .as_ref()
-        .and_then(|rules| rules.maturity_days)
-    {
-        ui.label(format!("New loans: fixed 4% annual interest; principal due {term} days after actual disbursement. Repayment uses uncommitted national cash after protected local claims, before interest and national purchases. Refinancing requires a separately approved loan."));
+        .and_then(|rules| rules.maturity_days);
+    let mut action = None;
+    heading(ui, "Borrowing authority & debt");
+    if term.is_some() {
         let due = state.principal_due_through(world.day).0;
         let upcoming = state
-            .principal_due_through(sim_core::CampaignDay::new(
-                world.day.units().saturating_add(30),
-            ))
+            .principal_due_through(CampaignDay::new(world.day.units().saturating_add(30)))
             .0
             - due;
-        ui.colored_label(if due > 0 {Color32::LIGHT_RED} else {Color32::LIGHT_YELLOW},format!("Overdue/due principal {due}m · additional principal due in next 30 days {upcoming}m. Unpaid principal stays in debt; operating arrears are separate."));
+        if due > 0 {
+            entry(ui, "Loans overdue", exact(due), theme::BAD);
+        }
+        entry(
+            ui,
+            "Loans due in 30 days",
+            exact(upcoming),
+            if upcoming > 0 {
+                theme::WARN
+            } else {
+                theme::MUTED
+            },
+        );
     }
     if let Some(request) = &state.pending {
-        ui.label(format!(
-            "Pending #{} · {}m · decision {} · {}",
-            request.id.0,
-            request.amount.0,
-            date(request.decision_day),
-            request.authority.0
-        ));
-        if ui.button("Cancel pending loan").clicked() {
-            action = Some(Action::CancelBorrow {
-                request: request.id,
-            });
-        }
-    }
-    ui.horizontal_wrapped(|ui| {
-        ui.label("Principal (million credits)");
-        ui.add(
-            egui::DragValue::new(money)
-                .range(1..=definition.gdp.units() / 10)
-                .speed((definition.gdp.units() / 10000).max(1) as f64),
-        );
-        if ui.button("Repay debt · oldest first").clicked() {
-            action = Some(Action::Repay {
-                amount: Money(*money),
-            });
-        }
-    });
-    match world.preview_borrowing(content, &world.player, Money(*money)) {
-        Ok(preview) => {
-            ui.label(format!(
-                "{} · consent {} days · decision {} · fixed 4% annual interest",
-                preview.route,
-                preview.consent_days.units(),
-                date(preview.decision_day)
+        theme::card(ui, |ui| {
+            ui.lead(format!("Loan #{} awaits a decision", request.id.0));
+            entry(ui, "Amount", exact(request.amount.0), theme::PARCHMENT);
+            entry(
+                ui,
+                "Decision",
+                theme::long_date(request.decision_day),
+                theme::PARCHMENT,
+            );
+            ui.fine(format!(
+                "Approved by {}. The money cannot be spent until then, and your backing, the debt limit and the lender's cash are checked again on the day.",
+                request.authority.0
             ));
-            if let Some(term) = content
-                .finance
-                .as_ref()
-                .and_then(|rules| rules.maturity_days)
-            {
-                ui.label(format!(
-                    "If approved on schedule: {}m principal due {}.",
-                    money,
-                    date(sim_core::CampaignDay::new(
-                        (preview.decision_day).units() + term.units()
-                    ))
-                ));
-            }
-            if ui
-                .button(if preview.consent_days.units() == 0 {
-                    "Issue authorized loan"
-                } else {
-                    "Request borrowing consent"
-                })
-                .clicked()
-            {
-                action = Some(Action::Borrow {
-                    amount: Money(*money),
+            if ui.button("Cancel pending loan").clicked() {
+                action = Some(Action::CancelBorrow {
+                    request: request.id,
                 });
             }
-        }
-        Err(reason) => {
-            ui.label(format!("Ordinary route unavailable: {reason}"));
-        }
+        });
     }
-    egui::CollapsingHeader::new("Contested emergency financing").show(ui, |ui| {
-        ui.colored_label(Color32::LIGHT_YELLOW, "Bypasses constitutional borrowing consent. Effective council backing and creditor limits still apply. This is a political act with consequences.");
-        match world.preview_emergency_borrowing(content, &world.player, Money(*money)) {
-            Ok(rule) => {
-                ui.label(format!("Immediate {}m; approval -{}, legislative support -{}, elite backing -{}, council backing -{} (floor zero). Cooldown {} days.", money, rule.approval_cost, rule.legislative_cost, rule.elite_cost, rule.council_cost, rule.cooldown_days.units()));
-                if ui.button("Take contested loan with these costs").clicked() {
-                    action = Some(Action::EmergencyBorrow { amount: Money(*money) });
+    let largest = (definition.gdp.units() / 10).max(1);
+    ui.horizontal_wrapped(|ui| {
+        ui.label("Amount");
+        ui.add(
+            egui::DragValue::new(money)
+                .range(1..=largest)
+                .speed((definition.gdp.units() / 10000).max(1) as f64)
+                .custom_formatter(|value, _| exact(value as i64)),
+        )
+        .on_hover_text("Drag, or click to type a figure in millions");
+        for (label, share) in [("0.5% GDP", 200), ("1%", 100), ("5%", 20), ("10%", 10)] {
+            if ui.small_button(label).clicked() {
+                *money = (definition.gdp.units() / share).clamp(1, largest);
+            }
+        }
+    });
+    cells(ui, 2, 230.0, |ui, side| {
+        theme::card(ui, |ui| {
+            if side == 0 {
+                ui.lead("Borrow");
+                match world.preview_borrowing(content, &world.player, Money(*money)) {
+                    Ok(preview) => {
+                        entry(ui, "Interest", "4% a year", theme::PARCHMENT);
+                        entry(
+                            ui,
+                            "Decision",
+                            if preview.consent_days.units() == 0 {
+                                "at once".into()
+                            } else {
+                                format!("in {} days", preview.consent_days.units())
+                            },
+                            theme::PARCHMENT,
+                        )
+                        .on_hover_text(format!(
+                            "{} · {}",
+                            preview.route,
+                            theme::long_date(preview.decision_day)
+                        ));
+                        entry(
+                            ui,
+                            "Repay by",
+                            term.map_or_else(
+                                || "no fixed date".into(),
+                                |term| {
+                                    date(CampaignDay::new(
+                                        preview.decision_day.units() + term.units(),
+                                    ))
+                                },
+                            ),
+                            theme::PARCHMENT,
+                        );
+                        if theme::primary_button(
+                            ui,
+                            true,
+                            if preview.consent_days.units() == 0 {
+                                "Issue loan"
+                            } else {
+                                "Request loan"
+                            },
+                        )
+                        .clicked()
+                        {
+                            action = Some(Action::Borrow {
+                                amount: Money(*money),
+                            });
+                        }
+                    }
+                    Err(reason) => {
+                        ui.line(format!("Unavailable: {reason}"));
+                    }
+                }
+            } else {
+                ui.lead("Repay");
+                entry(ui, "Debt", theme::money(country.debt.0), theme::WARN)
+                    .on_hover_text(exact(country.debt.0));
+                entry(
+                    ui,
+                    "Free cash",
+                    theme::money(country.available_cash().0),
+                    theme::PARCHMENT,
+                )
+                .on_hover_text(exact(country.available_cash().0));
+                entry(
+                    ui,
+                    "Interest saved per year",
+                    theme::money((*money).min(country.debt.0) / 25),
+                    theme::GOOD,
+                );
+                if ui
+                    .button("Repay debt")
+                    .on_hover_text("Oldest loans are repaid first.")
+                    .clicked()
+                {
+                    action = Some(Action::Repay {
+                        amount: Money(*money),
+                    });
                 }
             }
-            Err(reason) => { ui.label(reason); }
-        }
+        });
     });
-    egui::CollapsingHeader::new("Debt instruments · reconciled principal").show(ui, |ui| {
-        ui.small("Constant-2000 reporting credits, not local-currency FX. Fixed 4% interest; voluntary repayment clears oldest principal first. Dated principal automatically falls due where specified. Opening debt is an authored bookmark calibration, not a claim about historical issuance dates.");
-        for loan in &state.instruments {
-            let origin = match loan.origin {
-                DebtOrigin::OpeningCalibration => "Opening calibration",
-                DebtOrigin::AcceptedRequest { contested: false } => "Authorized borrowing",
-                DebtOrigin::AcceptedRequest { contested: true } => "Contested borrowing",
-            };
-            let maturity = loan.maturity_day.map_or_else(||"perpetual".into(), |day| format!("principal due {} · automatically repaid {}m{}",date(day),loan.maturity_repaid.unwrap_or(Money(0)).0,if day<=world.day && loan.outstanding.0>0 {" · OVERDUE"}else{""}));
-            ui.label(format!("#{} · {origin} · outstanding {}m / original {}m · {} · creditor {}", loan.id.0, loan.outstanding.0, loan.original_principal.0, date(loan.issued_day), loan.creditor.0));
-            ui.small(maturity);
-        }
-    });
+    Drawer::new("Emergency borrowing")
+        .icon("warning")
+        .aside("costs support", theme::BAD)
+        .show(ui, |ui| {
+            callout(
+                ui,
+                theme::WARN,
+                "Take the money without asking. The council and the lender's limits still apply, and everyone will be angry.",
+            );
+            match world.preview_emergency_borrowing(content, &world.player, Money(*money)) {
+                Ok(rule) => {
+                    entry(ui, "You receive now", exact(*money), theme::GOOD);
+                    for (label, cost) in [
+                        ("Public approval", rule.approval_cost),
+                        ("Support in the legislature", rule.legislative_cost),
+                        ("Backing of the elite", rule.elite_cost),
+                        ("Backing of the council", rule.council_cost),
+                    ] {
+                        entry(ui, label, format!("-{cost}"), theme::BAD);
+                    }
+                    entry(
+                        ui,
+                        "Before you can do it again",
+                        format!("{} days", rule.cooldown_days.units()),
+                        theme::PARCHMENT,
+                    );
+                    if ui.button("Take contested loan with these costs").clicked() {
+                        action = Some(Action::EmergencyBorrow {
+                            amount: Money(*money),
+                        });
+                    }
+                }
+                Err(reason) => {
+                    ui.line(reason);
+                }
+            }
+        });
+    Drawer::new("Loans outstanding")
+        .icon("list")
+        .aside(state.instruments.len().to_string(), theme::MUTED)
+        .show(ui, |ui| {
+            for loan in &state.instruments {
+                let origin = match loan.origin {
+                    DebtOrigin::OpeningCalibration => "Debt you inherited",
+                    DebtOrigin::AcceptedRequest { contested: false } => "Approved loan",
+                    DebtOrigin::AcceptedRequest { contested: true } => "Emergency loan",
+                };
+                let overdue = loan
+                    .maturity_day
+                    .is_some_and(|day| day <= world.day && loan.outstanding.0 > 0);
+                entry(
+                    ui,
+                    &format!(
+                        "#{} · {origin} · {}",
+                        loan.id.0,
+                        loan.maturity_day.map_or_else(
+                            || "no fixed date".into(),
+                            |day| format!(
+                                "{} {}",
+                                if overdue { "overdue since" } else { "due" },
+                                date(day)
+                            )
+                        )
+                    ),
+                    exact(loan.outstanding.0),
+                    if overdue {
+                        theme::BAD
+                    } else {
+                        theme::PARCHMENT
+                    },
+                )
+                .on_hover_text(format!(
+                    "Borrowed {} on {} from {}. Repaid at maturity so far: {}.",
+                    exact(loan.original_principal.0),
+                    date(loan.issued_day),
+                    loan.creditor.0,
+                    exact(loan.maturity_repaid.unwrap_or(Money(0)).0)
+                ));
+            }
+            ui.fine("All loans charge a fixed 4% a year. Opening debt is a scenario estimate, not a record of real bond issues.");
+        });
+    Drawer::new("Interest & repayment rules")
+        .icon("book")
+        .show(ui, |ui| {
+            if let Some(interest) = &state.interest_accrual {
+                ui.line("Interest is 4% a year, counted daily (actual/365). Fractions carry over without compounding.");
+                entry(
+                    ui,
+                    "Interest charged so far",
+                    exact(interest.whole_assessed().0),
+                    theme::PARCHMENT,
+                );
+                entry(
+                    ui,
+                    "Interest paid",
+                    exact(interest.paid.0),
+                    theme::PARCHMENT,
+                );
+                entry(
+                    ui,
+                    "Interest unpaid",
+                    exact(country.arrears_external.0),
+                    if country.arrears_external.0 > 0 {
+                        theme::BAD
+                    } else {
+                        theme::MUTED
+                    },
+                );
+                if let Some(last) = &interest.last {
+                    entry(
+                        ui,
+                        &format!("Due on {}", date(last.day)),
+                        exact(last.amount_due.0),
+                        theme::PARCHMENT,
+                    )
+                    .on_hover_text(format!(
+                        "Charged on {} of debt.",
+                        exact(last.principal.0)
+                    ));
+                }
+                ui.fine(format!(
+                    "Unsettled fraction {}/{} of 1m credits. It becomes payable once it reaches a whole million.",
+                    interest.remainder, INTEREST_DENOMINATOR
+                ));
+            }
+            if let Some(term) = term {
+                ui.line(format!("New loans fall due {term} days after the money arrives. Repayment comes out of free national cash, before interest and purchases. Refinancing means asking for another loan."));
+            }
+            ui.line("What you cannot repay stays on as overdue debt.");
+        });
     action
 }
 
@@ -145,7 +300,7 @@ mod tests {
         world.advance(&content, sim_core::DaySpan::new(3)).unwrap();
         let before = world.hash();
         for scale in [1.0, 1.4] {
-            let ctx = egui::Context::default();
+            let ctx = crate::screens::kit::test_context();
             ctx.set_zoom_factor(scale);
             let output = ctx.run(
                 egui::RawInput {
@@ -175,11 +330,11 @@ mod tests {
                 .join("\n");
             for text in [
                 "actual/365",
-                "Whole interest assessed 10m",
-                "actually paid 10m",
-                "Unsettled fraction 3499600/3650000",
+                "Interest charged so far\n10M",
+                "Interest paid\n10M",
+                "Unsettled fraction 3,499,600/3,650,000",
                 "2000-01-04",
-                "whole interest due 3m",
+                "Due on 2000-01-04\n3M",
             ] {
                 assert!(labels.contains(text), "{text} at {scale}");
             }
@@ -203,7 +358,7 @@ mod tests {
             .unwrap();
         let hash = world.hash();
         for scale in [1.0, 1.4] {
-            let ctx = egui::Context::default();
+            let ctx = crate::screens::kit::test_context();
             ctx.set_zoom_factor(scale);
             let output = ctx.run(
                 egui::RawInput {
@@ -232,9 +387,9 @@ mod tests {
                 .collect::<Vec<_>>()
                 .join("\n");
             for expected in [
-                "180 days after actual disbursement",
-                "Overdue/due principal 0m",
-                "separately approved loan",
+                "180 days after the money arrives",
+                "Loans due in 30 days\n0M",
+                "asking for another loan",
                 "2000-06-29",
             ] {
                 assert!(labels.contains(expected), "{expected} at scale {scale}");

@@ -1,6 +1,7 @@
 //! Acknowledgement is client state; notices never issue simulation commands.
+use crate::{screens::kit::*, theme};
 use eframe::egui;
-use sim_core::{CountryId, World, date};
+use sim_core::{CountryId, World};
 #[derive(PartialEq, Eq)]
 struct NoticeKey {
     content: u64,
@@ -41,17 +42,18 @@ impl Briefing {
         let mut dismiss = false;
         egui::TopBottomPanel::top("government_event_brief").min_height(90.0).show(ctx, |ui| {
             ui.horizontal_wrapped(|ui| {
-                ui.strong(format!("Your government · {} · {}", world.player.0, date(world.day)));
-                ui.label(format!("{} important event{} today", events.len(), if events.len() == 1 { "" } else { "s" }));
+                ui.label(theme::icon_text("bell", 20.0, theme::BRASS_BRIGHT));
+                ui.lead(if events.len() == 1 { "Important news".into() } else { format!("{} important events", events.len()) });
+                ui.label(theme::long_date(world.day));
                 open = ui.button("Open chronicle").clicked();
                 dismiss = ui.button("Dismiss brief").on_hover_text("Hide this brief until a new important event. The chronicle keeps the original records.").clicked();
             });
             egui::ScrollArea::vertical().id_salt("government_event_brief_text").max_height(80.0).show(ui, |ui| {
                 for event in events.iter().take(2) {
-                    ui.label(&event.text);
+                    ui.line(event_text(&event.text));
                 }
                 if events.len() > 2 {
-                    ui.label(format!("{} more important events today in your chronicle.", events.len() - 2));
+                    ui.line(format!("{} more in your chronicle.", events.len() - 2));
                 }
             });
         });

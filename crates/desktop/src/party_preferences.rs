@@ -1,4 +1,5 @@
 //! Public authored positions are separate from the owner's operating-policy report.
+use crate::{screens::kit::*, theme};
 use eframe::egui;
 use sim_core::*;
 
@@ -6,9 +7,7 @@ pub fn show_reference(ui: &mut egui::Ui, content: &Content, country: &CountryId)
     if content.party_preferences.is_none() {
         return;
     }
-    ui.collapsing("Party economic policy positions", |ui| {
-        reference_body(ui, content, country)
-    });
+    Drawer::new("Party positions").show(ui, |ui| reference_body(ui, content, country));
 }
 fn reference_body(ui: &mut egui::Ui, content: &Content, country: &CountryId) {
     let Some(rules) = &content.party_preferences else {
@@ -17,45 +16,45 @@ fn reference_body(ui: &mut egui::Ui, content: &Content, country: &CountryId) {
     let Some(definition) = content.country(country) else {
         return;
     };
-    ui.label("Scenario policy positions are independent of ideology labels. This initial model covers standard income tax, public-service spending and welfare; other preference dimensions remain unknown.");
+    ui.line("What each party wants for tax, services and welfare. More dots mean it matters more to them.");
     if let Some(rule) = rules.influences.iter().find(|r| &r.country == country) {
-        ui.label(format!("Maximum target reductions: legislative coalition {} points; ruling-party leadership {} points. Other governing routes keep their independent backing rules.", rule.legislative_max_penalty, rule.party_leadership_max_penalty));
+        ui.fine(format!("Straying from what your partners want can cost up to {} points of support in the legislature, or {} from a ruling party's leadership.", rule.legislative_max_penalty, rule.party_leadership_max_penalty));
     }
-    ui.small(format!(
-        "Influence model: {}@{}",
-        rules.source, rules.source_version
-    ));
     for profile in rules.profiles.iter().filter(|p| &p.country == country) {
         let Some(party) = definition.party(&profile.party) else {
             continue;
         };
-        ui.strong(format!("{} [{}]", party.name, profile.party.0));
-        ui.small(format!(
-            "Positions: {:?} · {}@{}",
-            profile.quality, profile.source, profile.source_version
+        ui.lead(&party.name).on_hover_text(format!(
+            "Positions: {:?} · {} / {} · {}",
+            profile.quality, profile.source, profile.source_version, profile.party.0
         ));
         for position in &profile.positions {
-            let name = content
-                .policy(&position.policy)
-                .map_or(position.policy.as_str(), |p| p.name.as_str());
             let unit = if position.policy == "income_tax" {
-                "% standard rate"
+                "%"
             } else {
-                "% opening GDP"
+                "% of GDP"
             };
-            ui.label(match &position.preferred {
-                Some(range) => format!(
-                    "{name}: preferred {}..{} {unit} · relative importance {}",
-                    range.min, range.max, position.importance
+            let weight = "•".repeat(position.importance.clamp(0, 5) as usize);
+            let (wanted, color) = match &position.preferred {
+                Some(range) => (
+                    format!("{} to {}{unit}", range.min, range.max),
+                    theme::PARCHMENT,
                 ),
-                None => format!(
-                    "{name}: Unknown · relative importance {}",
-                    position.importance
-                ),
-            });
+                None => ("Unknown".into(), theme::MUTED),
+            };
+            entry(
+                ui,
+                &format!("{} {weight}", policy_name(content, &position.policy)),
+                wanted,
+                color,
+            )
+            .on_hover_text(format!("Importance {}", position.importance));
         }
     }
-    ui.small("Unknown positions create no modeled pressure; coverage remains explicit. These are target adjustments, not roll-call votes or extra legal powers.");
+    ui.fine(format!(
+        "Scenario estimates ({} / {}), separate from ideology labels. Unknown positions put no pressure on you.",
+        rules.source, rules.source_version
+    ));
 }
 pub fn show_owned(ui: &mut egui::Ui, content: &Content, world: &World) {
     if content.party_preferences.is_none() {
@@ -69,45 +68,56 @@ pub fn show_owned(ui: &mut egui::Ui, content: &Content, world: &World) {
         Ok(Some(report)) => alignment_body(ui, content, &report),
         Ok(None) => {}
         Err(reason) => {
-            ui.label(format!("Party alignment unavailable: {reason}"));
+            ui.line(format!("Party alignment unavailable: {reason}"));
         }
     }
 }
 fn alignment_body(ui: &mut egui::Ui, content: &Content, report: &PartyAlignmentReport) {
-    ui.strong("Operating party alignment");
+    ui.lead("How your policies sit with your backers");
     if let Some(metric) = report.metric {
-        ui.label(format!(
-            "{} target reduction: {} points of a maximum {}.",
-            metric.label(),
-            report.penalty,
-            report.max_penalty
-        ));
-        ui.label(format!(
-            "Known position coverage: {}.{:02}%",
+        entry(
+            ui,
+            &format!("Lost {}", metric.label()),
+            format!("{} of {} points", report.penalty, report.max_penalty),
+            if report.penalty > 0 {
+                theme::BAD
+            } else {
+                theme::GOOD
+            },
+        )
+        .on_hover_text(format!(
+            "Counts policies in force, at each monthly review. We know {}.{:02}% of the positions that matter.",
             report.known_positions_bps.units() / 100,
             report.known_positions_bps.units() % 100
         ));
-        ui.small("Only operating policies affect this reduction. Held backing moves at monthly political reviews alongside opinion, funding and institutional effects. Coalition-seat weights apply to legislatures; party leadership uses the ruling party.");
         for row in &report.parties {
             let name = content
                 .country(&report.country)
                 .and_then(|c| c.party(&row.party))
                 .map_or(row.party.0.as_str(), |p| p.name.as_str());
-            ui.label(format!(
-                "{name}: sponsor weight {} · {}",
-                row.weight,
+            entry(
+                ui,
+                name,
                 row.distance_bps.map_or_else(
-                    || "policy positions unknown".into(),
-                    |distance| format!(
-                        "policy distance {}.{:02}%",
-                        distance.units() / 100,
-                        distance.units() % 100
-                    )
-                )
-            ));
+                    || "views unknown".into(),
+                    |distance| {
+                        format!(
+                            "{}.{:02}% from your policies",
+                            distance.units() / 100,
+                            distance.units() % 100
+                        )
+                    },
+                ),
+                if row.weight > 0 {
+                    theme::PARCHMENT
+                } else {
+                    theme::MUTED
+                },
+            )
+            .on_hover_text(format!("Weight in government: {}", row.weight));
         }
     } else {
-        ui.label("Party positions are advisory for this governing route. Council and executive backing remain separate.");
+        ui.line("Parties only advise under your form of government.");
     }
 }
 
@@ -123,7 +133,7 @@ mod tests {
         let world = World::new(&content, CountryId("AUR".into()), 17).unwrap();
         let before = world.hash();
         for scale in [1.0, 1.4] {
-            let ctx = egui::Context::default();
+            let ctx = crate::screens::kit::test_context();
             ctx.set_zoom_factor(scale);
             for id in ["AUR", "BOR", "COR"] {
                 let output = ctx.run(
@@ -151,8 +161,8 @@ mod tests {
                         }
                     })
                     .collect();
-                assert!(text.contains("Influence model:"));
-                assert!(text.contains("relative importance"));
+                assert!(text.contains("Scenario estimates"));
+                assert!(text.contains("•"));
                 if id == "BOR" {
                     assert!(text.contains("Unknown"));
                 }
@@ -160,7 +170,7 @@ mod tests {
                     "Treasury",
                     "Household cash",
                     "AI review",
-                    "Operating party alignment",
+                    "How your policies sit with your backers",
                 ] {
                     assert!(!text.contains(private));
                 }
@@ -177,7 +187,9 @@ mod tests {
                     egui::CentralPanel::default().show(ctx, |ui| show_owned(ui, &content, &world));
                 },
             );
-            assert!(output.shapes.iter().any(|s| matches!(&s.shape, egui::Shape::Text(t) if t.galley.text().contains("target reduction: 0 points"))));
+            assert!(output.shapes.iter().any(
+                |s| matches!(&s.shape, egui::Shape::Text(t) if t.galley.text().starts_with("0 of "))
+            ));
         }
         assert_eq!(world.hash(), before);
     }

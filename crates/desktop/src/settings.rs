@@ -1,3 +1,4 @@
+use crate::{screens::kit::*, theme};
 use eframe::egui::{self, Key};
 use serde_json::{Value, json};
 use std::path::Path;
@@ -110,6 +111,20 @@ pub fn shortcut(ctx: &egui::Context, key: Key, keyboard_owned: bool) -> bool {
     }
     ctx.input_mut(|input| input.consume_key(egui::Modifiers::NONE, key))
 }
+/// Setting name on the left, its control on the right.
+fn row(ui: &mut egui::Ui, label: &str, control: impl FnOnce(&mut egui::Ui)) {
+    ui.horizontal(|ui| {
+        ui.set_min_height(28.0);
+        ui.label(egui::RichText::new(label).color(theme::PARCHMENT));
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), control);
+    });
+    let y = ui.min_rect().bottom() + 1.0;
+    ui.painter().hline(
+        ui.max_rect().x_range(),
+        y,
+        egui::Stroke::new(1.0_f32, theme::LINE.gamma_multiply(0.45)),
+    );
+}
 #[derive(Default)]
 pub struct Preferences {
     pub active: Settings,
@@ -139,55 +154,64 @@ impl Preferences {
         }
     }
     pub fn show(&mut self, ui: &mut egui::Ui) {
-        ui.heading("Controls & accessibility");
-        ui.label("F1 always opens settings. Escape pauses and returns to the map. Back/Forward and Alt+Left/Right retrace inspection views; text editors and open popups keep keyboard ownership. Navigation keys remain available to widgets, the map and chart inspection.");
+        page(ui, "gear", "Settings", "Controls, display and comfort");
+        heading(ui, "Keys");
         for (label, key) in [
             ("Pause / play", &mut self.draft.pause),
             ("Save", &mut self.draft.save),
             ("Load", &mut self.draft.load),
             ("Next important event", &mut self.draft.next_event),
         ] {
-            egui::ComboBox::from_label(label)
-                .selected_text(key.name())
-                .show_ui(ui, |ui| {
-                    for candidate in Key::ALL.iter().filter(|k| allowed(**k)) {
-                        ui.selectable_value(key, *candidate, candidate.name());
-                    }
-                });
+            row(ui, label, |ui| {
+                egui::ComboBox::from_id_salt(label)
+                    .selected_text(key.name())
+                    .show_ui(ui, |ui| {
+                        for candidate in Key::ALL.iter().filter(|k| allowed(**k)) {
+                            ui.selectable_value(key, *candidate, candidate.name());
+                        }
+                    });
+            });
         }
-        ui.add(egui::Slider::new(&mut self.draft.ui_scale, 0.75..=2.0).text("Interface scale"));
-        ui.checkbox(
-            &mut self.draft.pause_on_focus_loss,
-            "Pause when the game window loses focus",
-        );
+        for (label, key) in [
+            ("Settings", "F1"),
+            ("Pause and return to the map", "Esc"),
+            ("Back and forward", "Alt + arrows"),
+        ] {
+            row(ui, label, |ui| {
+                ui.label(egui::RichText::new(key).color(theme::MUTED));
+            });
+        }
+        heading(ui, "Display");
+        row(ui, "Interface scale", |ui| {
+            ui.add(egui::Slider::new(&mut self.draft.ui_scale, 0.75..=2.0));
+        });
+        row(ui, "Pause when you switch windows", |ui| {
+            ui.checkbox(&mut self.draft.pause_on_focus_loss, "");
+        });
+        ui.add_space(8.0);
         let validation = self.draft.validate();
         if let Err(error) = &validation {
-            ui.colored_label(egui::Color32::LIGHT_YELLOW, error);
+            callout(ui, theme::WARN, error);
         }
         ui.horizontal(|ui| {
-            if ui
-                .add_enabled(validation.is_ok(), egui::Button::new("Apply settings"))
-                .clicked()
-            {
+            if theme::primary_button(ui, validation.is_ok(), "Apply settings").clicked() {
                 self.active = self.draft.clone();
                 ui.ctx().set_zoom_factor(self.active.ui_scale);
                 self.message = match self.active.write(Path::new("saves/ui-settings.json")) {
-                    Ok(()) => {
-                        "Applied and saved UI settings. Campaign rules and state are unchanged."
-                            .into()
-                    }
+                    Ok(()) => "Saved. Your campaign is unchanged.".into(),
                     Err(error) => {
-                        format!("Applied for this session; preferences could not be saved: {error}")
+                        format!("Applied for now, but the settings could not be saved: {error}")
                     }
                 };
             }
-            if ui.button("Restore default draft").clicked() {
+            if ui.button("Restore defaults").clicked() {
                 self.draft = Settings::default();
             }
         });
-        ui.label(&self.message);
-        ui.separator();
-        ui.label("Charts include inspectable text values and map overlays include numeric labels. High-DPI scaling uses the operating system plus this interface scale. Full screen-reader certification and localization remain under development.");
+        if !self.message.is_empty() {
+            callout(ui, theme::INFO, &self.message);
+        }
+        ui.fine("Charts list their exact values and map overlays carry numbers. Interface scale adds to your system's own scaling. Screen-reader support and translations are unfinished.");
     }
 }
 #[cfg(test)]

@@ -1220,7 +1220,7 @@ mod interface_tests {
                     "{scale}: {treasury}"
                 );
                 assert!(
-                    treasury.contains(&format!("{available}m")),
+                    treasury.contains(&theme::money(available)),
                     "{scale}: {treasury}"
                 );
                 assert!(
@@ -1231,7 +1231,15 @@ mod interface_tests {
                 drop(draw);
                 app.policy = "agriculture".into();
                 app.value = 1;
-                let output = ctx.run(egui::RawInput::default(), |ctx| {
+                // Tall enough to paint the whole page without scrolling.
+                let page = egui::RawInput {
+                    screen_rect: Some(egui::Rect::from_min_size(
+                        egui::Pos2::ZERO,
+                        egui::vec2(1280.0 / scale, 4000.0),
+                    )),
+                    ..Default::default()
+                };
+                let output = ctx.run(page, |ctx| {
                     egui::CentralPanel::default().show(ctx, |ui| app.policies(ui));
                 });
                 let policy = output
@@ -1243,8 +1251,11 @@ mod interface_tests {
                     })
                     .collect::<Vec<_>>()
                     .join("\n");
-                assert!(policy.contains("Total commitment cost:"));
-                assert!(policy.contains(&format!("available national cash: {available}m")));
+                assert!(policy.contains("Total commitment cost\n"), "{policy}");
+                assert!(policy.contains(&format!(
+                    "Available national cash\n{}",
+                    theme::money(available)
+                )));
                 app.selected = CountryId("USA".into());
                 let output = ctx.run(egui::RawInput::default(), |ctx| {
                     egui::CentralPanel::default().show(ctx, |ui| app.treasury(ui));
@@ -1392,6 +1403,38 @@ mod interface_tests {
                 _ => None,
             })
             .unwrap_or_else(|| panic!("Visible editor text missing: {label}"))
+    }
+    /// Scrolls the open screen until `label` is in view, then returns its centre.
+    fn scroll_to(ctx: &egui::Context, app: &mut GameApp, scale: f32, label: &str) -> egui::Pos2 {
+        for _ in 0..40 {
+            let output = editor_shortcut_frame(ctx, app, scale, vec![]);
+            if let Some(point) = output.shapes.iter().find_map(|shape| match &shape.shape {
+                egui::Shape::Text(text) if text.galley.text().starts_with(label) => {
+                    let rect = egui::Rect::from_min_size(text.pos, text.galley.size());
+                    shape.clip_rect.contains_rect(rect).then_some(rect.center())
+                }
+                _ => None,
+            }) {
+                return point;
+            }
+            editor_shortcut_frame(
+                ctx,
+                app,
+                scale,
+                vec![
+                    egui::Event::PointerMoved(egui::pos2(400. / scale, 450. / scale)),
+                    egui::Event::MouseWheel {
+                        unit: egui::MouseWheelUnit::Point,
+                        delta: egui::vec2(0., -120.),
+                        modifiers: egui::Modifiers::NONE,
+                    },
+                ],
+            );
+            for _ in 0..12 {
+                editor_shortcut_frame(ctx, app, scale, vec![]);
+            }
+        }
+        panic!("{label} cannot be reached by scrolling");
     }
     fn editor_shortcut_focus(ctx: &egui::Context, app: &mut GameApp, scale: f32, label: &str) {
         let mut output = editor_shortcut_frame(ctx, app, scale, vec![]);
@@ -2016,20 +2059,15 @@ mod interface_tests {
             }
             let output = paint(&ctx, &mut app, &input);
             let text = labels(&output);
-            assert!(text.contains("proposed 30%"));
-            assert!(text.contains("Implementation cost 20m"));
-            assert!(text.contains("remaining 20m must come from future actual cash"));
+            assert!(text.contains("to 30%"));
+            assert!(text.contains("Cost\n20M"));
+            assert!(text.contains("Filled from future income\n20M"));
             app.selected = CountryId("BOR".into());
             let output = paint(&ctx, &mut app, &input);
             assert!(!labels(&output).contains("Planned decision"));
             assert!(!labels(&output).contains("Plan cash retention"));
             app.selected = CountryId("AUR".into());
-            click(
-                &ctx,
-                &mut app,
-                &input,
-                "Retain actual cash with these consequences",
-            );
+            click(&ctx, &mut app, &input, "Set cash aside");
             assert_eq!(
                 app.world
                     .as_ref()
@@ -2052,35 +2090,66 @@ mod interface_tests {
             for _ in 0..4 {
                 let _ = paint(&ctx, &mut app, &input);
             }
-            click(&ctx, &mut app, &input, "Release 20m of actual cash");
+            scroll_to(&ctx, &mut app, scale, "Release 20M");
+            click(&ctx, &mut app, &input, "Release 20M");
             let funded = app.world.clone();
             app.policy = "services".into();
             app.value = 12;
-            click(&ctx, &mut app, &input, "Compare planned decision");
+            click(&ctx, &mut app, &input, "Back to the decision");
             assert!(app.tab == Tab::Policies);
             assert_eq!((app.policy.as_str(), app.value), ("income_tax", 30));
             assert_eq!(app.world, funded);
-            // Read the full comparison before reaching its ordinary approval,
-            // which is below the fold at the larger interface scale.
-            let mut scroll = input.clone();
-            scroll.events = vec![
-                egui::Event::PointerMoved(egui::pos2(1000.0 / scale, 700.0 / scale)),
-                egui::Event::MouseWheel {
-                    unit: egui::MouseWheelUnit::Point,
-                    delta: egui::vec2(0.0, -300.0),
-                    modifiers: egui::Modifiers::NONE,
-                },
-            ];
-            let _ = ctx.run(scroll, |ctx| app.render(ctx));
-            for _ in 0..32 {
-                let _ = paint(&ctx, &mut app, &input);
-            }
             click(&ctx, &mut app, &input, "Propose and reserve funds");
             let w = app.world.as_ref().unwrap();
             assert_eq!(w.player_country().projects[0].policy, "income_tax");
             assert_eq!(w.player_country().projects[0].value, 30);
             assert_eq!(w.player_country().committed_cash, Money(18));
             assert_eq!(persistence::replay(w, &app.content).unwrap(), *w);
+        }
+    }
+
+    #[test]
+    fn policy_cards_open_and_close_with_one_click_without_issuing_an_order() {
+        for scale in [1.0, 1.4] {
+            let content = Content::recommended_bundled().unwrap();
+            let world = World::new(&content, CountryId("FRA".into()), 17).unwrap();
+            let before = world.hash();
+            let ctx = egui::Context::default();
+            let mut app = GameApp::from_context(&ctx, content, settings::Preferences::default());
+            ctx.set_zoom_factor(scale);
+            app.selected = world.player.clone();
+            app.world = Some(world);
+            app.tab = Tab::Policies;
+            app.policy = "energy".into();
+            for open in [true, false] {
+                let point = scroll_to(&ctx, &mut app, scale, "Public services");
+                for pressed in [true, false] {
+                    editor_shortcut_frame(
+                        &ctx,
+                        &mut app,
+                        scale,
+                        vec![
+                            egui::Event::PointerMoved(point),
+                            egui::Event::PointerButton {
+                                pos: point,
+                                button: egui::PointerButton::Primary,
+                                pressed,
+                                modifiers: egui::Modifiers::NONE,
+                            },
+                        ],
+                    );
+                }
+                for _ in 0..32 {
+                    editor_shortcut_frame(&ctx, &mut app, scale, vec![]);
+                }
+                assert_eq!(app.policy.as_str(), "services");
+                let output = editor_shortcut_frame(&ctx, &mut app, scale, vec![]);
+                let detail = output.shapes.iter().any(|shape| {
+                    matches!(&shape.shape, egui::Shape::Text(text) if text.galley.text() == "New level")
+                });
+                assert_eq!(detail, open, "scale {scale}");
+            }
+            assert_eq!(app.world.as_ref().unwrap().hash(), before);
         }
     }
 
@@ -2150,8 +2219,12 @@ mod interface_tests {
             assert!(app.tab == Tab::Policies);
             assert_eq!(app.policy, "coalition");
             assert_eq!(app.world.as_ref().unwrap().hash(), expected);
-            let output = ctx.run(input.clone(), |ctx| app.render(ctx));
-            assert!(output.shapes.iter().any(|shape| matches!(&shape.shape, egui::Shape::Text(text) if text.galley.text().contains("Authority: Direct governing negotiation"))));
+            scroll_to(
+                &ctx,
+                &mut app,
+                scale,
+                "Authority: Direct governing negotiation",
+            );
             app.selected = CountryId("BOR".into());
             app.tab = Tab::Treasury;
             let output = ctx.run(input, |ctx| app.render(ctx));
@@ -2164,7 +2237,7 @@ mod interface_tests {
                 })
                 .collect::<Vec<_>>()
                 .join("\n");
-            assert!(!text.contains("Funding outlook"));
+            assert!(!text.contains("Funding forecast"));
             assert!(!text.contains("Uncommitted cash"));
             assert!(!text.contains("Review governing-support agreement"));
             assert_eq!(app.world.as_ref().unwrap().hash(), expected);
@@ -2443,9 +2516,11 @@ mod interface_tests {
                 )),
                 ..Default::default()
             };
+            // The first frame only measures the dialog.
+            let _ = ctx.run(input.clone(), |ctx| app.render(ctx));
             let output = ctx.run(input.clone(), |ctx| app.render(ctx));
             for label in ["Save and start", "Start without saving", "Cancel"] {
-                let shape = output.shapes.iter().find(|shape| matches!(&shape.shape, egui::Shape::Text(text) if text.galley.text() == label)).expect("modal action is painted");
+                let shape = output.shapes.iter().find(|shape| matches!(&shape.shape, egui::Shape::Text(text) if text.galley.text() == label)).unwrap_or_else(|| panic!("modal action {label} is painted: {:?}", output.shapes.iter().filter_map(|s| match &s.shape { egui::Shape::Text(t) => Some(t.galley.text().to_string()), _ => None }).collect::<Vec<_>>()));
                 if let egui::Shape::Text(text) = &shape.shape {
                     assert!(
                         shape
@@ -2750,11 +2825,7 @@ mod interface_tests {
                     .collect::<Vec<_>>()
                     .join("\n");
                 assert_eq!(labels.contains("Executive authority"), own, "{labels}");
-                assert_eq!(
-                    labels.contains("Executive history (1 retained mandates)"),
-                    own,
-                    "{labels}"
-                );
+                assert_eq!(labels.contains("Past governments"), own, "{labels}");
                 assert_eq!(app.world.as_ref().unwrap(), &world);
             }
         }
@@ -2794,11 +2865,7 @@ mod interface_tests {
                     .collect::<Vec<_>>()
                     .join("\n");
                 assert_eq!(labels.contains("Governing institutions"), own, "{labels}");
-                assert_eq!(
-                    labels.contains("Modeled national legislature"),
-                    own,
-                    "{labels}"
-                );
+                assert_eq!(labels.contains("National legislature"), own, "{labels}");
                 assert_eq!(app.world.as_ref().unwrap(), &world);
             }
         }
@@ -3137,15 +3204,40 @@ mod interface_tests {
             let visible = |output: &egui::FullOutput, label: &str| {
                 output.shapes.iter().any(|shape|matches!(&shape.shape,egui::Shape::Text(text) if text.galley.text()==label&&shape.clip_rect.contains_rect(text.galley.rect.translate(text.pos.to_vec2()))))
             };
-            render(&mut app, 0., vec![]);
-            render(&mut app, 0.25, vec![]);
-            let initial = render(&mut app, 0.5, vec![]);
+            let drawer = scroll_to(&ctx, &mut app, scale, "Household accounts");
+            for pressed in [true, false] {
+                editor_shortcut_frame(
+                    &ctx,
+                    &mut app,
+                    scale,
+                    vec![
+                        egui::Event::PointerMoved(drawer),
+                        egui::Event::PointerButton {
+                            pos: drawer,
+                            button: egui::PointerButton::Primary,
+                            pressed,
+                            modifiers: egui::Modifiers::NONE,
+                        },
+                    ],
+                );
+            }
+            for _ in 0..30 {
+                editor_shortcut_frame(&ctx, &mut app, scale, vec![]);
+            }
+            scroll_to(&ctx, &mut app, scale, "Asset-owning households");
+            scroll_to(&ctx, &mut app, scale, "Income/basket compares");
+            let start = ctx.input(|i| i.time);
+            let initial = render(&mut app, start + 0.5, vec![]);
             assert!(visible(&initial, "Population"));
+            // A panel wide enough for the whole table needs no scrollbar.
             if scale == 1.4 {
                 assert!(!visible(&initial, "Arrears m"));
+            }
+            if !visible(&initial, "Arrears m") {
                 let last_row = initial
                     .shapes
                     .iter()
+                    .rev()
                     .find_map(|shape| match &shape.shape {
                         egui::Shape::Text(text)
                             if text.galley.text() == "Asset-owning households" =>
@@ -3212,16 +3304,14 @@ mod interface_tests {
                 };
                 let left = egui::pos2(track.left() + 12., track.center().y);
                 let right = egui::pos2(track.right() - 12., track.center().y);
-                drag(&mut app, left, right, 0.6);
-                let end = render(&mut app, 1.0, vec![]);
+                drag(&mut app, left, right, start + 0.6);
+                let end = render(&mut app, start + 1.0, vec![]);
                 for label in ["Food %", "Approval %", "Arrears m"] {
                     assert!(visible(&end, label), "{label} stays reachable at {scale}");
                 }
-                drag(&mut app, right, left, 1.1);
-            } else {
-                assert!(visible(&initial, "Arrears m"));
+                drag(&mut app, right, left, start + 1.1);
             }
-            let returned = render(&mut app, 1.5, vec![]);
+            let returned = render(&mut app, start + 1.5, vec![]);
             assert!(visible(&returned, "Population"));
             assert_eq!(app.selected, world.player);
             assert!(app.pending.is_none());
@@ -3618,8 +3708,7 @@ mod interface_tests {
     #[test]
     fn social_checkbox_space_toggles_membership_without_starting_time() {
         fn click(ctx: &egui::Context, app: &mut GameApp, scale: f32, label: &str) {
-            let output = editor_shortcut_frame(ctx, app, scale, vec![]);
-            let pos = editor_shortcut_point(&output, label);
+            let pos = scroll_to(ctx, app, scale, label);
             for pressed in [true, false] {
                 let _ = editor_shortcut_frame(
                     ctx,
@@ -3659,21 +3748,18 @@ mod interface_tests {
             }
             click(&ctx, &mut app, scale, "Employed residents");
             assert!(ctx.wants_keyboard_input());
-            let output = editor_shortcut_frame(
+            editor_shortcut_frame(
                 &ctx,
                 &mut app,
                 scale,
                 editor_shortcut_keys(egui::Key::Space, None, true),
             );
-            assert!(output.shapes.iter().any(|shape| {
-                match &shape.shape {
-                    egui::Shape::Text(text) => text
-                        .galley
-                        .text()
-                        .contains("Select at least one group to inspect overlap"),
-                    _ => false,
-                }
-            }));
+            scroll_to(
+                &ctx,
+                &mut app,
+                scale,
+                "Select at least one group to inspect overlap",
+            );
             assert_eq!(app.speed, 0);
             assert!(app.pending.is_none());
             assert_eq!(app.world.as_ref().unwrap(), &world);
@@ -3756,7 +3842,7 @@ mod interface_tests {
             for _ in 0..4 {
                 let _ = ctx.run(input.clone(), |ctx| app.render(ctx));
             }
-            click(&ctx, &mut app, &input, "Inspect required law");
+            click(&ctx, &mut app, &input, "Open the law");
             assert!(app.tab == Tab::Politics);
             let mut output = ctx.run(input.clone(), |ctx| app.render(ctx));
             for _ in 0..4 {
@@ -3765,8 +3851,7 @@ mod interface_tests {
             assert!(labels(&output).contains("High-service appropriation authority"));
             assert!(
                 output.shapes.iter().any(|shape| match &shape.shape {
-                    egui::Shape::Text(text)
-                        if text.galley.text() == "Propose funded statutory bill" =>
+                    egui::Shape::Text(text) if text.galley.text() == "Propose bill" =>
                         shape.clip_rect.contains(text.pos + text.galley.size() / 2.),
                     _ => false,
                 }),
@@ -3780,8 +3865,8 @@ mod interface_tests {
             for tab in [Tab::Policies, Tab::Politics, Tab::Treasury] {
                 app.tab = tab;
                 let output = ctx.run(input.clone(), |ctx| app.render(ctx));
-                assert!(!labels(&output).contains("Statutory prerequisites for this target"));
-                assert!(!labels(&output).contains("Inspect required law"));
+                assert!(!labels(&output).contains("This needs a law first"));
+                assert!(!labels(&output).contains("Open the law"));
             }
             app.tab = Tab::Policies;
             app.inspect_required_law(LawId("high_service_authority".into()));
