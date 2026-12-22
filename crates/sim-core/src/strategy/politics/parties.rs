@@ -50,6 +50,9 @@ pub struct Party {
     pub founded: CampaignDay,
     /// Months in a row without seats and support worth the name.
     pub fading: i32,
+    /// Colour picked by a founder, from `PARTY_COLORS`.
+    pub color: Option<u8>,
+    pub standing: PartyStanding,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Faction {
@@ -102,6 +105,9 @@ impl Party {
             && (0..=1000).contains(&self.base)
             && (0..=MAX_FUNDS).contains(&self.funds)
             && self.fading >= 0
+            && self
+                .color
+                .is_none_or(|c| usize::from(c) < PARTY_COLORS.len())
             && self.pledges.len() <= MAX_PLEDGES
             && self.factions.len() == Wing::ALL.len()
             && self.factions.iter().map(|f| f.weight).sum::<i32>() == 100
@@ -230,6 +236,12 @@ pub(super) fn opening_parties(d: &CountryDefinition, p: &Polity, day: CampaignDa
                 pledges: vec![],
                 founded: day,
                 fading: 0,
+                color: None,
+                standing: if d.regime.competitive() || x.id == d.ruling_party {
+                    PartyStanding::Open
+                } else {
+                    PartyStanding::Loyal
+                },
             }
         })
         .collect()
@@ -332,6 +344,11 @@ impl World {
             if p.unrest >= 40 {
                 t.push(("Disorder".into(), -scaled(p.unrest / 2)));
             }
+            let (held, all) = self.regional_balance(id);
+            if leads && all > 0 {
+                let edge = (held * 100 / all - 50) / 4;
+                t.push(("Regional governments".into(), scaled(edge)));
+            }
         }
         t.push(("Party chair".into(), scaled((x.appeal - 50) * 6 / 5)));
         t.push(("Unity".into(), scaled((x.cohesion - 55) * 4 / 5)));
@@ -354,6 +371,8 @@ impl World {
         self.chairs_change(content, id);
         if self.polity(id).regime.competitive() {
             self.parties_rise_and_fall(content, id);
+        } else {
+            self.underground_monthly(id);
         }
     }
     /// Voters tire of whatever they are given and lean the other way.
@@ -742,6 +761,8 @@ impl World {
             pledges: vec![],
             founded: day,
             fading: 0,
+            color: None,
+            standing: PartyStanding::Open,
         };
         self.polity_mut(id).parties.push(new);
         self.countries
@@ -752,11 +773,13 @@ impl World {
         party
     }
     fn parties_rise_and_fall(&mut self, content: &Content, id: &CountryId) {
-        self.fade_parties(content, id);
+        self.fade_parties(id);
+        self.small_parties_merge(content, id);
         let p = self.polity(id);
         if p.parties.len() >= MAX_PARTIES
             || p.elections.campaign.is_some()
             || p.elections.formation.is_some()
+            || p.elections.founding.is_some()
         {
             return;
         }
@@ -784,16 +807,8 @@ impl World {
             } else {
                 [3, 1, 0, 2][self.roll(&format!("style:{}", id.0), 4) as usize]
             };
-            let (position, groups) = match style {
-                0 => ((-50, -15), vec![GroupKind::Labour, GroupKind::Farmers]),
-                1 => (
-                    (10, -20),
-                    vec![GroupKind::Professionals, GroupKind::Business],
-                ),
-                2 => ((25, 60), vec![GroupKind::Faith, GroupKind::Security]),
-                3 => ((-15, -55), vec![GroupKind::Civic, GroupKind::Professionals]),
-                _ => ((-10, 25), vec![GroupKind::Civic, GroupKind::Labour]),
-            };
+            let course = PartyCourse::ALL[style];
+            let (position, groups) = (course.position(), course.speaks_for());
             let support = 30 + 5 * anger + self.roll(&format!("launch:{}", id.0), 25);
             for x in &mut self.polity_mut(id).parties {
                 let share = x.support * support / 1000;
@@ -845,19 +860,8 @@ impl World {
         // Members who follow the rebels keep their seats until the next vote.
         for c in &mut p.chambers {
             if c.kind == ChamberKind::Lower {
-                let held = c.seats_of(party);
-                let leave = held * share / 100;
-                if leave > 0 && held > leave {
-                    for b in &mut c.benches {
-                        if &b.party == party {
-                            b.seats -= leave;
-                        }
-                    }
-                    c.benches.push(Bench {
-                        party: new.clone(),
-                        seats: leave,
-                    });
-                }
+                let leave = c.seats_of(party) * share / 100;
+                chambers::cross_floor(c, party, &new, leave);
             }
         }
         chambers::sort_benches(&mut p.chambers);
@@ -870,7 +874,7 @@ impl World {
         );
     }
     /// Parties with no voters and no seats close; new ones may merge into a neighbour.
-    fn fade_parties(&mut self, content: &Content, id: &CountryId) {
+    fn fade_parties(&mut self, id: &CountryId) {
         let coalition = self.countries[id].coalition.clone();
         let ids: Vec<PartyId> = self
             .polity(id)
@@ -891,10 +895,7 @@ impl World {
                 continue;
             }
             x.fading += 1;
-            let original = content
-                .country(id)
-                .is_some_and(|d| d.party(&party).is_some());
-            if x.fading < 30 || original || coalition.contains(&party) {
+            if x.fading < 30 || coalition.contains(&party) {
                 continue;
             }
             let (support, name) = (x.support, x.name.clone());
@@ -910,21 +911,10 @@ impl World {
             let Some((heir, heir_name)) = heir else {
                 continue;
             };
-            let p = self.polity_mut(id);
-            p.parties.retain(|o| o.id != party);
-            if let Some(o) = p.party_mut(&heir) {
+            if let Some(o) = self.polity_mut(id).party_mut(&heir) {
                 o.support = (o.support + support).min(900);
             }
-            for c in &mut p.chambers {
-                chambers::hand_over(c, &party, &heir);
-            }
-            p.elections.forget(&party);
-            self.countries
-                .get_mut(id)
-                .expect("country")
-                .seats
-                .remove(&party);
-            self.share_seats(id);
+            self.drop_party(id, &party, Some(&heir));
             self.record_politics(
                 id,
                 true,

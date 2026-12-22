@@ -59,6 +59,7 @@ fn office_icon(office: ElectedOffice) -> &'static str {
         ElectedOffice::Lower => "bank",
         ElectedOffice::Upper => "scales",
         ElectedOffice::Circle => "users_four",
+        ElectedOffice::Regional => "map_pin",
     }
 }
 fn issue_icon(issue: Issue) -> &'static str {
@@ -95,6 +96,7 @@ pub(super) fn contest_name(p: &Polity, office: ElectedOffice) -> String {
             .unwrap_or_else(|| office.label().into()),
         ElectedOffice::Upper => house(ChamberKind::Upper).unwrap_or_else(|| office.label().into()),
         ElectedOffice::Circle => gathering_name(&p.regime).into(),
+        ElectedOffice::Regional => "Regional elections".into(),
     }
 }
 /// A signed list of reasons behind a percentage.

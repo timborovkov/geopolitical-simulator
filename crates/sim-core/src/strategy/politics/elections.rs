@@ -11,7 +11,7 @@ political_enum!(
     /// What people are voting for.
     ElectedOffice {
         Presidency => "Presidency", Lower => "Lower house", Upper => "Upper house",
-        Circle => "Ruling circle",
+        Circle => "Ruling circle", Regional => "Regions",
     }
 );
 political_enum!(
@@ -48,6 +48,11 @@ pub struct ElectionState {
     pub challenge: Option<ChairContest>,
     pub dispute: Option<Dispute>,
     pub gathering: Option<Gathering>,
+    /// Parties that stand together at the next deciding vote.
+    pub lists: Vec<JointList>,
+    pub founding: Option<FoundingPlan>,
+    /// Party that runs each vote region, in map order; empty in closed systems.
+    pub regions_held: Vec<PartyId>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Contest {
@@ -115,6 +120,9 @@ impl ElectionState {
             challenge: None,
             dispute: None,
             gathering: None,
+            lists: vec![],
+            founding: None,
+            regions_held: vec![],
         }
     }
     pub fn next(&self, office: ElectedOffice) -> Option<CampaignDay> {
@@ -123,10 +131,23 @@ impl ElectionState {
             .find(|c| c.office == office)
             .map(|c| c.day)
     }
+    /// Give a party's offices to its heir.
+    pub(super) fn hand_over(&mut self, party: &PartyId, heir: Option<&PartyId>) {
+        let Some(heir) = heir else { return };
+        for x in self.regions_held.iter_mut().chain(&mut self.president) {
+            if x == party {
+                x.clone_from(heir);
+            }
+        }
+    }
     /// Drop a dissolved party from open business and old tables.
     pub(super) fn forget(&mut self, party: &PartyId) {
         for poll in &mut self.polls {
             poll.shares.retain(|(p, _)| p != party);
+        }
+        self.lists.retain(|l| !l.includes(party));
+        if let Some(c) = &mut self.campaign {
+            c.teams.retain(|t| &t.party != party);
         }
         if self.president.as_ref() == Some(party) {
             self.president = None;
@@ -144,6 +165,11 @@ impl ElectionState {
                 .as_ref()
                 .is_none_or(|c| c.day > day && !c.teams.is_empty())
             && self.challenge.as_ref().is_none_or(|c| c.deadline > day)
+            && self.founding.as_ref().is_none_or(|c| c.day > day)
+            && self
+                .lists
+                .iter()
+                .all(|l| l.lead != l.partner && l.made <= day)
             && self.dispute.as_ref().is_none_or(|c| c.deadline > day)
     }
 }
@@ -163,6 +189,7 @@ fn holds(regime: &Regime, office: ElectedOffice, id: &CountryId) -> bool {
                 || id.0 == "IRN" && *regime == Regime::Theocracy
         }
         ElectedOffice::Circle => !regime.competitive(),
+        ElectedOffice::Regional => regime.competitive(),
         ElectedOffice::Lower => *regime != Regime::Military,
         ElectedOffice::Upper => true,
     }
@@ -192,6 +219,7 @@ fn calendar(id: &CountryId, regime: &Regime, today: CampaignDay, opening: bool) 
             Some(t) if opening => civil(t.first.0, t.first.1, t.first.2),
             Some(_) if *office == ElectedOffice::Upper => CampaignDay::new(today.units() + 730),
             _ if *office == ElectedOffice::Upper => continue,
+            _ if *office == ElectedOffice::Regional => CampaignDay::new(today.units() + 1095),
             _ if *office == ElectedOffice::Circle => CampaignDay::new(today.units() + 700),
             _ => CampaignDay::new(today.units() + 365),
         };
@@ -246,13 +274,43 @@ pub fn threshold(id: &CountryId) -> i32 {
         _ => 30,
     }
 }
-type Votes = Vec<(PartyId, i64)>;
+pub(super) type Votes = Vec<(PartyId, i64)>;
 
-fn normalise(votes: &mut Votes) {
+pub(super) fn normalise(votes: &mut Votes) {
     let total: i64 = votes.iter().map(|(_, v)| *v).sum::<i64>().max(1);
     for (_, v) in votes.iter_mut() {
         *v = *v * 10_000 / total;
     }
+}
+/// Vote intention in one region today, in hundredths of a percent, "others" last.
+pub(super) fn region_votes(id: &CountryId, p: &Polity, region: usize) -> Votes {
+    let here = &regions(&id.0)[region];
+    let mut list: Votes = p
+        .parties
+        .iter()
+        .filter(|x| x.standing != PartyStanding::Underground)
+        .map(|x| {
+            let team = p
+                .elections
+                .campaign
+                .as_ref()
+                .and_then(|c| c.teams.iter().find(|t| t.party == x.id));
+            let momentum = team.map_or(0, |t| t.momentum);
+            let ground = team.map_or(0, |t| t.ground[region]);
+            let home = here
+                .strong
+                .iter()
+                .find(|(k, _)| *k == x.id.0)
+                .map_or(0, |(_, v)| *v);
+            let fit = (x.economy * here.economy + x.society * here.society) / 50 + home;
+            let national = i64::from((x.support + momentum).max(1));
+            let local = national * i64::from((100 + fit).max(8)) / 10 + i64::from(ground) * 10;
+            (x.id.clone(), local.max(1))
+        })
+        .collect();
+    list.push((others(id), i64::from(p.unaligned().max(10)) * 10));
+    normalise(&mut list);
+    list
 }
 impl World {
     pub fn elections_of(&self, id: &CountryId) -> Option<&ElectionState> {
@@ -278,33 +336,7 @@ impl World {
     }
     /// Vote intention in one region today, in hundredths of a percent, "others" last.
     pub fn regional_vote(&self, id: &CountryId, region: usize) -> Votes {
-        let p = self.polity(id);
-        let here = &regions(&id.0)[region];
-        let mut list: Votes = p
-            .parties
-            .iter()
-            .map(|x| {
-                let team = p
-                    .elections
-                    .campaign
-                    .as_ref()
-                    .and_then(|c| c.teams.iter().find(|t| t.party == x.id));
-                let momentum = team.map_or(0, |t| t.momentum);
-                let ground = team.map_or(0, |t| t.ground[region]);
-                let home = here
-                    .strong
-                    .iter()
-                    .find(|(k, _)| *k == x.id.0)
-                    .map_or(0, |(_, v)| *v);
-                let fit = (x.economy * here.economy + x.society * here.society) / 50 + home;
-                let national = i64::from((x.support + momentum).max(1));
-                let local = national * i64::from((100 + fit).max(8)) / 10 + i64::from(ground) * 10;
-                (x.id.clone(), local.max(1))
-            })
-            .collect();
-        list.push((others(id), i64::from(p.unaligned().max(10)) * 10));
-        normalise(&mut list);
-        list
+        region_votes(id, self.polity(id), region)
     }
     fn national(&self, id: &CountryId, by_region: &[Votes]) -> Votes {
         let list = regions(&id.0);
@@ -317,8 +349,65 @@ impl World {
         normalise(&mut sum);
         sum
     }
+    /// Votes as the ballot paper shows them, with joint lists counted as one.
+    fn pooled(&self, id: &CountryId, votes: &Votes, lists: &[JointList]) -> Votes {
+        let p = self.polity(id);
+        let mut votes = votes.clone();
+        for l in lists {
+            let (Some(a), Some(b)) = (p.party(&l.lead), p.party(&l.partner)) else {
+                continue;
+            };
+            let carry = i64::from(list_carry(a, b));
+            let Some(from) = votes.iter().position(|(x, _)| *x == l.partner) else {
+                continue;
+            };
+            let all = std::mem::take(&mut votes[from].1);
+            let kept = all * carry / 100;
+            for (x, v) in &mut votes {
+                if *x == l.lead {
+                    *v += kept;
+                } else if *x == others(id) {
+                    *v += all - kept;
+                }
+            }
+        }
+        votes
+    }
     /// Seats a set of regional votes would give in a house of this size.
-    fn seats_for(&self, id: &CountryId, size: i32, by_region: &[Votes]) -> Vec<Bench> {
+    fn seats_for(
+        &self,
+        id: &CountryId,
+        size: i32,
+        by_region: &[Votes],
+        lists: &[JointList],
+    ) -> Vec<Bench> {
+        if lists.is_empty() {
+            return self.seats_apart(id, size, by_region);
+        }
+        let joint: Vec<Votes> = by_region
+            .iter()
+            .map(|v| self.pooled(id, v, lists))
+            .collect();
+        let apart = self.national(id, by_region);
+        let of = |x: &PartyId| apart.iter().find(|(p, _)| p == x).map_or(0, |(_, v)| *v);
+        let mut won = self.seats_apart(id, size, &joint);
+        // Partners share the seats of the list as they share its votes.
+        for l in lists {
+            let Some(b) = won.iter_mut().find(|b| b.party == l.lead) else {
+                continue;
+            };
+            let split = chambers::apportion(b.seats, &[of(&l.lead), of(&l.partner)]);
+            b.seats = split[0];
+            won.push(Bench {
+                party: l.partner.clone(),
+                seats: split[1],
+            });
+        }
+        won.retain(|b| b.seats > 0);
+        won.sort_by(|a, b| b.seats.cmp(&a.seats).then_with(|| a.party.cmp(&b.party)));
+        won
+    }
+    fn seats_apart(&self, id: &CountryId, size: i32, by_region: &[Votes]) -> Vec<Bench> {
         let system = self.ballot_system(id);
         let direct = match system {
             BallotSystem::Proportional => 0,
@@ -383,6 +472,10 @@ impl World {
     }
     /// Everything the polls would produce today, without the luck of the night.
     pub fn projected_seats(&self, id: &CountryId) -> Vec<Bench> {
+        self.elections_of(id)
+            .map_or_else(Vec::new, |e| self.projected_with(id, &e.lists))
+    }
+    pub(super) fn projected_with(&self, id: &CountryId, lists: &[JointList]) -> Vec<Bench> {
         let Some(house) = self
             .politics_of(id)
             .and_then(|p| p.chambers.iter().find(|c| c.kind == ChamberKind::Lower))
@@ -392,7 +485,7 @@ impl World {
         let votes: Vec<Votes> = (0..regions(&id.0).len())
             .map(|r| self.regional_vote(id, r))
             .collect();
-        self.seats_for(id, house.seats, &votes)
+        self.seats_for(id, house.seats, &votes, lists)
     }
     /// National vote intention in tenths of a percent, listed parties only.
     pub fn national_vote(&self, id: &CountryId) -> Vec<(PartyId, i32)> {
@@ -455,15 +548,20 @@ impl World {
             e.dispute = None;
             e.challenge = None;
             e.gathering = None;
+            e.founding = None;
+            e.lists.clear();
             e.in_power_since = today;
             if let Some(d) = content.country(id) {
                 chambers::convene(d, p);
             }
         }
+        self.review_standing(id);
         if regime.competitive() {
             self.ensure_rivals(id);
             self.share_seats(id);
         }
+        let held = regional::opening_regions(id, self.polity(id));
+        self.polity_mut(id).elections.regions_held = held;
         self.sync_calendar(id);
     }
     pub(super) fn elections_daily(&mut self, content: &Content, id: &CountryId) {
@@ -479,7 +577,9 @@ impl World {
             .map(|c| c.office)
             .collect();
         for office in due {
-            if office == ElectedOffice::Circle || !self.polity(id).regime.competitive() {
+            if office == ElectedOffice::Regional {
+                self.hold_regional(content, id);
+            } else if office == ElectedOffice::Circle || !self.polity(id).regime.competitive() {
                 self.hold_gathering(content, id, office);
             } else {
                 self.count_office(content, id, office);
@@ -495,7 +595,7 @@ impl World {
         {
             self.close_campaign(id);
         }
-        self.open_campaign(id);
+        self.open_campaign(content, id);
         self.campaign_daily(id);
         self.settle_challenge(id);
         self.settle_dispute(id);
@@ -540,6 +640,10 @@ impl World {
         }
         let winner = self.count_office(content, id, office);
         let formed = self.after_the_count(content, id, office, &winner);
+        // Lists last for one election; talks remember who stood together.
+        if self.polity(id).elections.formation.is_none() {
+            self.polity_mut(id).elections.lists.clear();
+        }
         self.close_campaign(id);
         formed
     }
@@ -627,7 +731,12 @@ impl World {
             let c = &self.polity(id).chambers[i];
             before = c.benches.clone();
             let size = c.seats;
-            let fresh = self.seats_for(id, size, &by_region);
+            // A list is agreed for the vote that decides the government and its house.
+            let lists: &[JointList] = match office {
+                ElectedOffice::Lower => &self.polity(id).elections.lists,
+                _ => &[],
+            };
+            let fresh = self.seats_for(id, size, &by_region, lists);
             let share = i64::from(renewal(id, office));
             let mut mix: BTreeMap<PartyId, i64> = BTreeMap::new();
             if share < 100 {
@@ -652,14 +761,42 @@ impl World {
             .collect();
         votes.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
         let (winner, decider) = match office {
-            ElectedOffice::Presidency => self.choose_president(id, &votes, &by_region),
-            _ => (
-                after
+            ElectedOffice::Presidency => {
+                let lists = &self.polity(id).elections.lists;
+                let joint: Vec<Votes> = by_region
                     .iter()
-                    .find(|b| b.party != others(id))
-                    .map_or_else(|| votes[0].0.clone(), |b| b.party.clone()),
-                None,
-            ),
+                    .map(|v| self.pooled(id, v, lists))
+                    .collect();
+                let mut first: Vec<(PartyId, i32)> = self
+                    .national(id, &joint)
+                    .into_iter()
+                    .filter(|(p, _)| p != &others(id))
+                    .map(|(p, v)| (p, (v / 10) as i32))
+                    .collect();
+                first.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+                self.choose_president(id, &first, &joint)
+            }
+            _ => {
+                let lists = &self.polity(id).elections.lists;
+                let bloc = |b: &Bench| {
+                    let friend = lists.iter().find(|l| l.lead == b.party);
+                    b.seats
+                        + friend.map_or(0, |l| {
+                            after
+                                .iter()
+                                .find(|o| o.party == l.partner)
+                                .map_or(0, |o| o.seats)
+                        })
+                };
+                let first = after
+                    .iter()
+                    .filter(|b| b.party != others(id))
+                    .max_by(|a, b| bloc(a).cmp(&bloc(b)).then_with(|| b.party.cmp(&a.party)));
+                (
+                    first.map_or_else(|| votes[0].0.clone(), |b| b.party.clone()),
+                    None,
+                )
+            }
         };
         let result = ElectionResult {
             day: self.day,
@@ -765,6 +902,7 @@ impl World {
             ElectedOffice::Presidency => {
                 format!("{name} wins the presidency on a turnout of {}%.", r.turnout)
             }
+            ElectedOffice::Regional => format!("The regions vote. {name} leads overall."),
             office => {
                 let house = self
                     .polity(id)
@@ -791,7 +929,9 @@ impl World {
             }
         };
         self.record_politics(id, true, text);
-        self.world_politics(id, &format!("{place} votes. {name} comes first."));
+        if r.office != ElectedOffice::Regional {
+            self.world_politics(id, &format!("{place} votes. {name} comes first."));
+        }
         let results = &mut self.polity_mut(id).elections.results;
         results.push(r);
         if results.len() > HISTORY {
@@ -857,6 +997,12 @@ impl World {
         }
         let current = self.countries[id].coalition.clone();
         let ruling = self.countries[id].ruling_party.clone();
+        if let Some(l) = self.joint_list(id, winner) {
+            let partner = l.other(winner).clone();
+            if self.has_majority(id, &[winner.clone(), partner.clone()]) {
+                return self.install_government(content, id, winner, vec![partner]);
+            }
+        }
         if self.has_majority(id, std::slice::from_ref(winner)) {
             let partners = if *winner == ruling {
                 current.iter().filter(|p| *p != winner).cloned().collect()
@@ -897,7 +1043,11 @@ impl World {
         };
         p.parties
             .iter()
-            .filter(|x| &x.id != lead && me.closeness(x) >= 80)
+            .filter(|x| &x.id != lead)
+            .filter(|x| {
+                me.closeness(x) >= 80
+                    || self.joint_list(id, lead).is_some_and(|l| l.includes(&x.id))
+            })
             .map(|x| x.id.clone())
             .collect()
     }
@@ -914,6 +1064,12 @@ impl World {
         ];
         if c.coalition.contains(lead) && c.coalition.contains(partner) {
             t.push(("Governed together before".into(), 18));
+        }
+        if self
+            .joint_list(id, lead)
+            .is_some_and(|l| l.includes(partner))
+        {
+            t.push(("Stood on one list".into(), 40));
         }
         if b.support > a.support {
             t.push(("Would rather lead".into(), -22));
@@ -968,6 +1124,7 @@ impl World {
         content: &Content,
         id: &CountryId,
     ) -> Result<(), String> {
+        self.hold_founding(content, id)?;
         let Some(f) = self.polity(id).elections.formation.clone() else {
             return Ok(());
         };
@@ -1009,6 +1166,7 @@ impl World {
             return Ok(());
         }
         self.polity_mut(id).elections.formation = None;
+        self.polity_mut(id).elections.lists.clear();
         if !f.settled {
             self.record_politics(
                 id,
@@ -1229,12 +1387,24 @@ impl World {
             if e.dispute.is_some() {
                 t.push(("The result is disputed".into(), -10));
             }
+            let (held, all) = self.regional_balance(id);
+            if held * 3 < all {
+                t.push(("Most regions in opposition hands".into(), -2));
+            }
             if let Some(x) = self.own_party(id) {
                 t.push((
                     "Governing party divided".into(),
                     -(40 - x.cohesion).max(0) / 4,
                 ));
             }
+        } else {
+            let hidden: i32 = p
+                .parties
+                .iter()
+                .filter(|x| x.standing == PartyStanding::Underground)
+                .map(|x| x.support)
+                .sum();
+            t.push(("An underground party".into(), -(hidden / 30).min(5)));
         }
         t.retain(|(_, v)| *v != 0);
         t

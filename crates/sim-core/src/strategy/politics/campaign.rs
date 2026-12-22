@@ -173,12 +173,18 @@ impl World {
             })
             .unwrap_or(Issue::Economy)
     }
-    pub(super) fn open_campaign(&mut self, id: &CountryId) {
+    pub(super) fn open_campaign(&mut self, content: &Content, id: &CountryId) {
         let p = self.polity(id);
         if p.elections.campaign.is_some() || !p.regime.competitive() {
             return;
         }
-        let Some(day) = p.elections.calendar.first().map(|c| c.day) else {
+        let Some(day) = p
+            .elections
+            .calendar
+            .iter()
+            .find(|c| c.office != ElectedOffice::Regional)
+            .map(|c| c.day)
+        else {
             return;
         };
         if day.units() > self.day.units() + CAMPAIGN_DAYS || day <= self.day {
@@ -188,7 +194,7 @@ impl World {
             .elections
             .calendar
             .iter()
-            .filter(|c| c.day == day)
+            .filter(|c| c.day == day && c.office != ElectedOffice::Regional)
             .map(|c| c.office)
             .collect();
         let areas = self.vote_regions(id).len();
@@ -218,6 +224,7 @@ impl World {
         });
         if deciding {
             self.rival_pledges(id);
+            self.rival_lists(content, id);
         }
         self.record_politics(
             id,
