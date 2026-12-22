@@ -296,6 +296,14 @@ impl GameApp {
                                 if selected { BRASS_BRIGHT } else { PARCHMENT },
                             );
                             if response.on_hover_text(&name).clicked() {
+                                if let Some(c) = self.content.country(&id) {
+                                    // Aim left of the country so the card does not cover it.
+                                    self.map.focus(
+                                        c.longitude as f32 + 10.0,
+                                        c.latitude as f32,
+                                        2.6,
+                                    );
+                                }
                                 self.selected = id;
                                 self.map.select_country(&self.selected);
                             }

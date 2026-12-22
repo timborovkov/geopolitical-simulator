@@ -577,8 +577,8 @@ impl GameApp {
             theme::gradient(
                 ui.painter(),
                 rect,
-                Color32::from_rgba_unmultiplied(20, 29, 43, 245),
-                Color32::from_rgba_unmultiplied(10, 15, 24, 245),
+                Color32::from_rgb(20, 29, 43),
+                Color32::from_rgb(10, 15, 24),
             );
             ui.painter().vline(
                 rect.right() - 1.0,
@@ -842,7 +842,7 @@ impl GameApp {
             return;
         }
         let rows = if area.width() < 1010.0 { 2.0 } else { 1.0 };
-        let width = (area.width() - 20.0).min(if rows > 1.0 { 620.0 } else { 1010.0 });
+        let width = (area.width() - 20.0).min(if rows > 1.0 { 620.0 } else { 855.0 });
         let rect = Rect::from_min_size(
             pos2(
                 area.center().x - width / 2.0,
