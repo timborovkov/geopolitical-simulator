@@ -63,7 +63,7 @@ fn agitator(world: &mut World, code: &str, quality: AgitatorTrait) -> u64 {
     polity(world, code).society.agitators.push(Agitator {
         id: serial,
         name: format!("Test Speaker {serial}"),
-        calling: Calling::Journalist,
+        calling: AgitatorCalling::Journalist,
         quality,
         cause: Cause::Freedoms,
         base: SocialGroup::Professionals,

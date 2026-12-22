@@ -26,20 +26,20 @@ fn social_icon(kind: SocialGroup) -> &'static str {
         SocialGroup::Minorities => "chats",
     }
 }
-fn calling_icon(calling: Calling) -> &'static str {
+fn calling_icon(calling: AgitatorCalling) -> &'static str {
     match calling {
-        Calling::Journalist => "newspaper",
-        Calling::UnionOrganiser => "hard_hat",
-        Calling::Preacher => "hand_heart",
-        Calling::RetiredGeneral => "medal",
-        Calling::Poet => "pen_nib",
-        Calling::StudentLeader => "student",
-        Calling::Broadcaster => "broadcast",
-        Calling::Billionaire => "coins",
-        Calling::Lawyer => "scales",
-        Calling::FarmLeader => "tractor",
-        Calling::Doctor => "first_aid",
-        Calling::Mayor => "buildings",
+        AgitatorCalling::Journalist => "newspaper",
+        AgitatorCalling::UnionOrganiser => "hard_hat",
+        AgitatorCalling::Preacher => "hand_heart",
+        AgitatorCalling::RetiredGeneral => "medal",
+        AgitatorCalling::Poet => "pen_nib",
+        AgitatorCalling::StudentLeader => "student",
+        AgitatorCalling::Broadcaster => "broadcast",
+        AgitatorCalling::Billionaire => "coins",
+        AgitatorCalling::Lawyer => "scales",
+        AgitatorCalling::FarmLeader => "tractor",
+        AgitatorCalling::Doctor => "first_aid",
+        AgitatorCalling::Mayor => "buildings",
     }
 }
 fn quality_icon(quality: AgitatorTrait) -> &'static str {

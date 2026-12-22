@@ -297,7 +297,7 @@ fn restless(content: &Content, player: &str) -> World {
     let person = |serial: u64, name: &str, place: Place| Agitator {
         id: serial,
         name: name.into(),
-        calling: Calling::RetiredGeneral,
+        calling: AgitatorCalling::RetiredGeneral,
         quality: AgitatorTrait::Incorruptible,
         cause: Cause::Belonging,
         base: SocialGroup::Precarious,

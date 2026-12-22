@@ -8,7 +8,7 @@ use super::*;
 
 political_enum!(
     /// What an agitator did before politics found them.
-    Calling {
+    AgitatorCalling {
         Journalist => "Journalist", UnionOrganiser => "Union organiser", Preacher => "Preacher",
         RetiredGeneral => "Retired general", Poet => "Poet", StudentLeader => "Student leader",
         Broadcaster => "Radio broadcaster", Billionaire => "Billionaire", Lawyer => "Lawyer",
@@ -62,7 +62,7 @@ pub enum Place {
 pub struct Agitator {
     pub id: u64,
     pub name: String,
-    pub calling: Calling,
+    pub calling: AgitatorCalling,
     pub quality: AgitatorTrait,
     pub cause: Cause,
     pub base: SocialGroup,
@@ -484,7 +484,7 @@ pub(super) fn fresh_name(id: &CountryId, h: u64, taken: impl Fn(&str, bool) -> b
     }
     spare.unwrap_or_else(|| invent_name(id, h))
 }
-impl Calling {
+impl AgitatorCalling {
     /// The social group this kind of person rises from.
     fn base(self) -> SocialGroup {
         use SocialGroup as G;
@@ -1718,14 +1718,20 @@ impl World {
         self.polity_mut(id).society.agitators.push(next);
         self.record_politics(id, false, text);
     }
-    fn calling_for(&self, id: &CountryId, base: SocialGroup, cause: Cause, key: u64) -> Calling {
-        Calling::ALL
+    fn calling_for(
+        &self,
+        id: &CountryId,
+        base: SocialGroup,
+        cause: Cause,
+        key: u64,
+    ) -> AgitatorCalling {
+        AgitatorCalling::ALL
             .iter()
             .copied()
             .filter(|c| c.causes().contains(&cause))
             .filter(|c| {
                 // Nobody grows that rich where the state owns everything.
-                *c != Calling::Billionaire
+                *c != AgitatorCalling::Billionaire
                     || self.law_in_force(id, LawCategory::Economy) != Statute::CommandEconomy
             })
             .max_by_key(|c| {
@@ -1735,9 +1741,14 @@ impl World {
                     std::cmp::Reverse(*c),
                 )
             })
-            .unwrap_or(Calling::Journalist)
+            .unwrap_or(AgitatorCalling::Journalist)
     }
-    fn invent_agitator(&mut self, id: &CountryId, calling: Calling, cause: Cause) -> Agitator {
+    fn invent_agitator(
+        &mut self,
+        id: &CountryId,
+        calling: AgitatorCalling,
+        cause: Cause,
+    ) -> Agitator {
         let serial = self.st_mut().allocate();
         let day = self.day;
         let h = mix(&format!("agitator:{}:{}:{serial}", self.seed, id.0));
