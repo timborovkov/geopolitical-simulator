@@ -217,7 +217,7 @@ pub fn money_text(amount: i64) -> String {
     let v = amount.unsigned_abs();
     let scaled = |unit: u64, suffix: &str| {
         let tenths = v / (unit / 10);
-        if tenths >= 1000 || tenths % 10 == 0 {
+        if tenths >= 1000 || tenths.is_multiple_of(10) {
             format!("{sign}${}{suffix}", tenths / 10)
         } else {
             format!("{sign}${}.{}{suffix}", tenths / 10, tenths % 10)
@@ -460,14 +460,29 @@ impl World {
         actor: &CountryId,
         action: &StrategyAction,
     ) -> Result<Quote, String> {
+        let quote = self.strategy_terms(content, actor, action)?;
+        affordable(
+            self.nation(actor),
+            self.countries[actor].available_cash().0,
+            quote,
+        )
+    }
+    /// The same terms without checking that the government can pay for them today,
+    /// so a client can show the price of an order that is still out of reach.
+    pub fn strategy_terms(
+        &self,
+        content: &Content,
+        actor: &CountryId,
+        action: &StrategyAction,
+    ) -> Result<Quote, String> {
         let (Some(state), Some(rules)) = (&self.strategy, &content.strategy) else {
             return Err("Grand-strategy orders are not available in this campaign".into());
         };
         let nation = state.nations.get(actor).ok_or("Unknown government")?;
-        let country = self.countries.get(actor).ok_or("Unknown government")?;
-        let cash = country.available_cash().0;
-        let quote = self.quote_order(content, state, rules, nation, actor, action)?;
-        affordable(nation, cash, quote)
+        if !self.countries.contains_key(actor) {
+            return Err("Unknown government".into());
+        }
+        self.quote_order(content, state, rules, nation, actor, action)
     }
     fn quote_order(
         &self,
