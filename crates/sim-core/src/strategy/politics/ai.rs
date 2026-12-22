@@ -228,7 +228,8 @@ impl World {
         let pen = p.executive_orders()
             && !p.cooldowns.contains_key("executive order")
             && self.ai_chance(id, "order", 35);
-        let (mut best, mut order): (Option<(i32, Statute)>, Option<(i32, Statute)>) = (None, None);
+        let mut best: Option<(i32, Statute)> = None;
+        let mut order = best;
         for d in &STATUTES {
             if d.category == LawCategory::Rule
                 || d.law == p.law(d.category)

@@ -523,7 +523,7 @@ impl World {
                         | LawCategory::Health
                         | LawCategory::Pensions
                         | LawCategory::Land
-                        | LawCategory::Energy
+                        | LawCategory::Resources
                 ) {
                     return Err("This one is not about money.".into());
                 }

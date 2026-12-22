@@ -346,7 +346,7 @@ pub fn clashes(a: Statute, b: Statute) -> bool {
 
 political_enum!(
     /// What ordinary people worry about most in these years.
-    Climate {
+    PublicTemper {
         Settled => "Leave well alone", Thrift => "Live within our means",
         Solidarity => "Nobody left behind", Order => "Order first",
         Liberty => "More room to breathe", Homeland => "Our own people first",
@@ -355,7 +355,7 @@ political_enum!(
 );
 /// Shortest time one climate lasts.
 pub const CLIMATE_DAYS: u32 = 720;
-impl Climate {
+impl PublicTemper {
     pub fn text(self) -> &'static str {
         match self {
             Self::Settled => "No big cause. Undecided groups judge each law on its merits.",
@@ -523,13 +523,13 @@ impl World {
         let c = &self.countries[id];
         let poor = c.approval < 50;
         let old = p.climate;
-        let weights: Vec<(Climate, i32)> = Climate::ALL
+        let weights: Vec<(PublicTemper, i32)> = PublicTemper::ALL
             .iter()
             .filter(|k| **k != old)
             .map(|k| {
                 let v = match k {
-                    Climate::Settled => 6 + (p.legitimacy - 55).max(0) / 3,
-                    Climate::Thrift => {
+                    PublicTemper::Settled => 6 + (p.legitimacy - 55).max(0) / 3,
+                    PublicTemper::Thrift => {
                         10 + if c.arrears.0 > 0 { 15 } else { 0 }
                             + if p.has(UniversalCare) || p.has(NationalHealth) {
                                 6
@@ -537,13 +537,13 @@ impl World {
                                 0
                             }
                     }
-                    Climate::Solidarity => {
+                    PublicTemper::Solidarity => {
                         10 + if poor { 10 } else { 0 } + if p.has(FreeMarket) { 6 } else { 0 }
                     }
-                    Climate::Order => 6 + p.unrest / 3,
-                    Climate::Liberty => 7 + p.order().max(0) / 3,
-                    Climate::Homeland => 8 + self.nation(id).exhaustion / 4,
-                    Climate::Green => 6 + if p.has(ExtractFirst) { 5 } else { 0 },
+                    PublicTemper::Order => 6 + p.unrest / 3,
+                    PublicTemper::Liberty => 7 + p.order().max(0) / 3,
+                    PublicTemper::Homeland => 8 + self.nation(id).exhaustion / 4,
+                    PublicTemper::Green => 6 + if p.has(ExtractFirst) { 5 } else { 0 },
                 };
                 (*k, v)
             })
@@ -556,7 +556,7 @@ impl World {
                 pick -= v;
                 pick < 0
             })
-            .map_or(Climate::Settled, |(k, _)| *k);
+            .map_or(PublicTemper::Settled, |(k, _)| *k);
         let today = self.day;
         let p = self.polity_mut(id);
         p.climate = next;
@@ -573,7 +573,7 @@ impl World {
 
 political_enum!(
     /// A named set of laws that belong together.
-    Programme {
+    LawProgramme {
         OpenState => "Open State", WelfareCompact => "Welfare Compact",
         EnterpriseCharter => "Enterprise Charter", GreenSettlement => "Green Settlement",
         LandAndBread => "Land and Bread", ManagedOpening => "Managed Opening",
@@ -590,7 +590,7 @@ pub struct ProgrammeDefinition {
     /// Some programmes make sense only with, or only without, open elections.
     pub elected: Option<bool>,
 }
-impl Programme {
+impl LawProgramme {
     pub fn definition(self) -> ProgrammeDefinition {
         use EffectKind::*;
         let (text, laws, bonus, elected): (_, &'static [_], &'static [_], _) = match self {
@@ -664,7 +664,7 @@ impl Programme {
 }
 impl Polity {
     /// Laws of a programme still to pass.
-    pub fn programme_left(&self, programme: Programme) -> Vec<Statute> {
+    pub fn programme_left(&self, programme: LawProgramme) -> Vec<Statute> {
         programme
             .definition()
             .laws
@@ -674,7 +674,7 @@ impl Polity {
             .collect()
     }
     /// A completed programme whose laws are all still standing and obeyed.
-    pub fn programme_active(&self, programme: Programme) -> bool {
+    pub fn programme_active(&self, programme: LawProgramme) -> bool {
         self.programmes_done.contains(&programme)
             && programme
                 .definition()
@@ -682,7 +682,7 @@ impl Polity {
                 .iter()
                 .all(|l| self.has(*l) && self.enforced(l.category()) >= 40)
     }
-    pub(super) fn programme_open(&self, programme: Programme) -> Result<(), String> {
+    pub(super) fn programme_open(&self, programme: LawProgramme) -> Result<(), String> {
         let d = programme.definition();
         match d.elected {
             Some(true) if !self.regime.competitive() => {

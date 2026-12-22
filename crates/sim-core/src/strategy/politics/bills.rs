@@ -159,7 +159,7 @@ impl World {
         }
         for l in self.law_leanings(id, law) {
             // Losing a law you fought for is remembered longer than winning one.
-            if l.lean <= -2 && !bill.clauses.contains(&Clause::Exempt(l.group)) {
+            if l.lean <= -2 && !bill.clauses.contains(&BillClause::Exempt(l.group)) {
                 let old = self.polity(id).law(category);
                 self.group_remember(
                     id,
@@ -170,12 +170,14 @@ impl World {
                 );
             }
             if l.lean != 0 {
-                let harsh =
-                    if bill.decree && !bill.clauses.contains(&Clause::Executive) && l.lean < 0 {
-                        2
-                    } else {
-                        1
-                    };
+                let harsh = if bill.decree
+                    && !bill.clauses.contains(&BillClause::Executive)
+                    && l.lean < 0
+                {
+                    2
+                } else {
+                    1
+                };
                 self.group_remember(
                     id,
                     MemoryTopic::Group(l.group),
@@ -185,7 +187,7 @@ impl World {
                 );
             }
         }
-        let executive = bill.clauses.contains(&Clause::Executive);
+        let executive = bill.clauses.contains(&BillClause::Executive);
         if executive {
             self.group_remember(id, MemoryTopic::Legitimacy, -4, 365, "Rule by order");
         } else if bill.decree {

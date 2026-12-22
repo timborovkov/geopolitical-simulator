@@ -8,7 +8,7 @@ use super::*;
 /// Optional wording agreed while a bill is under way.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
 #[serde(rename_all = "snake_case")]
-pub enum Clause {
+pub enum BillClause {
     /// The law lapses after five years unless it is renewed.
     Sunset,
     /// One opposed group is let off.
@@ -24,7 +24,7 @@ pub enum Clause {
     /// A court or council cut the law back.
     Narrowed,
 }
-impl Clause {
+impl BillClause {
     pub fn label(self) -> &'static str {
         match self {
             Self::Sunset => "Five-year limit",
@@ -66,7 +66,7 @@ pub struct Rollout {
     pub since: CampaignDay,
     /// Percent of the country where the law works as written.
     pub level: i32,
-    pub clauses: Vec<Clause>,
+    pub clauses: Vec<BillClause>,
     pub until: Option<CampaignDay>,
 }
 political_enum!(
@@ -214,9 +214,9 @@ impl World {
     /// Percentage points a law gains each month until it has settled.
     pub(super) fn rollout_pace(&self, id: &CountryId, r: &Rollout) -> i32 {
         let pace = 3 + self.countries[id].administration / 20;
-        if r.clauses.contains(&Clause::Phased) {
+        if r.clauses.contains(&BillClause::Phased) {
             pace / 2
-        } else if r.clauses.contains(&Clause::Enforced) {
+        } else if r.clauses.contains(&BillClause::Enforced) {
             pace + 3
         } else {
             pace
@@ -284,13 +284,13 @@ impl World {
         self.review_side_bill(content, id);
     }
     /// Put the law of a field in force and start its long way into daily life.
-    pub(super) fn install_law(&mut self, id: &CountryId, law: Statute, clauses: Vec<Clause>) {
+    pub(super) fn install_law(&mut self, id: &CountryId, law: Statute, clauses: Vec<BillClause>) {
         let day = self.day;
         let p = self.polity_mut(id);
         let category = law.category();
         let old = p.laws.insert(category, law).expect("law in force");
         let until = clauses
-            .contains(&Clause::Sunset)
+            .contains(&BillClause::Sunset)
             .then(|| CampaignDay::new(day.units() + SUNSET_DAYS));
         p.rollouts.insert(
             category,
@@ -388,7 +388,7 @@ impl World {
             .iter()
             .copied()
             .filter(|k| {
-                law.stance(*k) < old.stance(*k) && !bill.clauses.contains(&Clause::Exempt(*k))
+                law.stance(*k) < old.stance(*k) && !bill.clauses.contains(&BillClause::Exempt(*k))
             })
             .max_by_key(|k| {
                 (
@@ -448,7 +448,7 @@ impl World {
         }
         if p.rollouts
             .get(&c.law.category())
-            .is_some_and(|r| r.clauses.contains(&Clause::Executive))
+            .is_some_and(|r| r.clauses.contains(&BillClause::Executive))
         {
             add("Signed without the legislature", -15);
         }
@@ -492,8 +492,8 @@ impl World {
                 .rollouts
                 .get_mut(&c.law.category())
                 .expect("rollout");
-            if !r.clauses.contains(&Clause::Narrowed) {
-                r.clauses.push(Clause::Narrowed);
+            if !r.clauses.contains(&BillClause::Narrowed) {
+                r.clauses.push(BillClause::Narrowed);
                 r.clauses.sort_unstable();
             }
             let text = if court {
@@ -522,7 +522,7 @@ impl World {
             .polity(id)
             .rollouts
             .iter()
-            .filter(|(_, r)| r.clauses.contains(&Clause::Executive))
+            .filter(|(_, r)| r.clauses.contains(&BillClause::Executive))
             .map(|(c, r)| (*c, r.old))
             .filter(|(_, old)| {
                 self.law_leanings(id, *old)

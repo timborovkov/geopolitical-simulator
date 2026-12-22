@@ -449,24 +449,24 @@ impl World {
     pub(super) fn odds(&self, id: &CountryId, b: &Bill) -> BillOdds {
         let law = b.law;
         let p = self.polity(id);
-        let has = |c: Clause| b.clauses.contains(&c);
+        let has = |c: BillClause| b.clauses.contains(&c);
         let (mut friends, mut foes) = (0, 0);
         for l in self.law_leanings(id, law) {
             if l.lean > 0 {
                 friends += l.clout * l.lean * if l.governs { 150 } else { 100 } / 100;
-            } else if l.lean < 0 && !has(Clause::Exempt(l.group)) {
+            } else if l.lean < 0 && !has(BillClause::Exempt(l.group)) {
                 let zeal = match p.group(l.group).leader.quality {
                     GroupTrait::Pragmatist => 50,
                     GroupTrait::Hardliner => 150,
                     _ => 100,
                 };
                 let zeal = if l.governs { zeal * 3 / 2 } else { zeal };
-                let zeal = if has(Clause::Sunset) {
+                let zeal = if has(BillClause::Sunset) {
                     zeal * 2 / 3
                 } else {
                     zeal
                 };
-                let zeal = if has(Clause::Enforced) {
+                let zeal = if has(BillClause::Enforced) {
                     zeal * 5 / 4
                 } else {
                     zeal
@@ -488,10 +488,10 @@ impl World {
         {
             t.add("Part of the programme", 6);
         }
-        if has(Clause::Phased) {
+        if has(BillClause::Phased) {
             t.add("It starts slowly", 5);
         }
-        if has(Clause::PoisonPill) {
+        if has(BillClause::PoisonPill) {
             t.add("Wrecking amendment", -10);
         }
         let years = p.law_years(law.category(), self.day);

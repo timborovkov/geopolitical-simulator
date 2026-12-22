@@ -166,10 +166,10 @@ pub struct Polity {
     /// Latest recorded votes, newest last.
     pub divisions: Vec<Division>,
     pub side_bill: Option<SideBill>,
-    pub climate: Climate,
+    pub climate: PublicTemper,
     pub climate_since: CampaignDay,
-    pub programme: Option<Programme>,
-    pub programmes_done: Vec<Programme>,
+    pub programme: Option<LawProgramme>,
+    pub programmes_done: Vec<LawProgramme>,
     /// Compromise laws whose benefits arrive in full on this day.
     pub phasing: BTreeMap<LawCategory, CampaignDay>,
     pub regime: Regime,
@@ -231,7 +231,7 @@ pub struct Bill {
     pub conceded: bool,
     pub referendum: Option<CampaignDay>,
     pub reviews: Vec<BillReview>,
-    pub clauses: Vec<Clause>,
+    pub clauses: Vec<BillClause>,
     /// Benches or council groups whose votes were bought for this bill.
     pub deals: Vec<BenchRef>,
     pub urgent: bool,
@@ -394,7 +394,7 @@ impl Polity {
             floor_time: 2,
             divisions: vec![],
             side_bill: None,
-            climate: Climate::Settled,
+            climate: PublicTemper::Settled,
             climate_since: day,
             programme: None,
             programmes_done: vec![],

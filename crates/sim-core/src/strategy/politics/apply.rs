@@ -84,7 +84,7 @@ impl World {
                 if executive {
                     self.set_politics_cooldown(id, "executive order".into(), EXECUTIVE_REST_DAYS);
                     if let Some(b) = &mut self.polity_mut(id).bill {
-                        b.clauses.push(Clause::Executive);
+                        b.clauses.push(BillClause::Executive);
                     }
                 }
                 if executive {

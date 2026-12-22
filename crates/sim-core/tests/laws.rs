@@ -150,7 +150,7 @@ fn ties_and_programmes_never_ask_for_the_impossible() {
             assert_ne!(t.law.category(), o.category(), "{}", t.law.label());
         }
     }
-    for k in Programme::ALL {
+    for k in LawProgramme::ALL {
         let d = k.definition();
         assert!((3..=4).contains(&d.laws.len()) && !d.bonus.is_empty());
         for (i, a) in d.laws.iter().enumerate() {
@@ -313,7 +313,11 @@ fn deals_wording_and_whips_move_votes() {
         .find(|l| l.lean < 0)
         .unwrap()
         .group;
-    for clause in [Clause::Sunset, Clause::Exempt(foe), Clause::Phased] {
+    for clause in [
+        BillClause::Sunset,
+        BillClause::Exempt(foe),
+        BillClause::Phased,
+    ] {
         ok(&mut world, &content, law(LawOrder::Amend { clause }));
         no(
             &mut world,
@@ -323,20 +327,20 @@ fn deals_wording_and_whips_move_votes() {
         );
     }
     let more = law(LawOrder::Amend {
-        clause: Clause::Enforced,
+        clause: BillClause::Enforced,
     });
     no(&mut world, &content, more, "at most");
 
     // Opponents' tricks have answers.
     let b = polity(&mut world).bill.as_mut().unwrap();
-    b.clauses.push(Clause::PoisonPill);
+    b.clauses.push(BillClause::PoisonPill);
     b.delaying = 2;
     let time = mine(&world).floor_time;
     ok(&mut world, &content, law(LawOrder::StripAmendment));
     ok(&mut world, &content, law(LawOrder::Closure));
     assert_eq!(mine(&world).floor_time, time - 1);
     let b = mine(&world).bill.as_ref().unwrap();
-    assert!(b.delaying == 0 && !b.clauses.contains(&Clause::PoisonPill));
+    assert!(b.delaying == 0 && !b.clauses.contains(&BillClause::PoisonPill));
     ok(&mut world, &content, law(LawOrder::Urgent));
     let expected = time - 2;
     assert_eq!(mine(&world).floor_time, expected);
@@ -440,7 +444,7 @@ fn sunset_laws_lapse_unless_they_are_renewed() {
         let old = mine(&world).law(field);
         ok(&mut world, &content, propose(wanted));
         let sunset = law(LawOrder::Amend {
-            clause: Clause::Sunset,
+            clause: BillClause::Sunset,
         });
         ok(&mut world, &content, sunset);
         for _ in 0..500 {
@@ -529,7 +533,7 @@ fn laws_are_contested_in_courts_and_in_corridors() {
             assert!(p.challenge.is_none());
             fates.insert(match p.rollouts.get(&category) {
                 _ if !p.has(wanted) => "fallen",
-                Some(r) if r.clauses.contains(&Clause::Narrowed) => "cut back",
+                Some(r) if r.clauses.contains(&BillClause::Narrowed) => "cut back",
                 _ => "stands",
             });
         }
@@ -552,7 +556,7 @@ fn presidents_sign_orders_and_prime_ministers_cannot() {
     days(&mut world, &content, 13);
     assert!(mine(&world).has(wanted));
     let r = &mine(&world).rollouts[&wanted.category()];
-    assert_eq!(r.clauses, [Clause::Executive]);
+    assert_eq!(r.clauses, [BillClause::Executive]);
     let next = [
         LawCategory::Taxation,
         LawCategory::Trade,
@@ -617,8 +621,8 @@ fn outsiders_bills_can_be_adopted_buried_or_vetoed() {
 #[test]
 fn a_programme_pays_only_while_its_laws_stand() {
     for (player, programme) in [
-        ("GBR", Programme::WelfareCompact),
-        ("CHN", Programme::IronState),
+        ("GBR", LawProgramme::WelfareCompact),
+        ("CHN", LawProgramme::IronState),
     ] {
         let (content, mut world) = campaign(player, 10);
         let adopt = law(LawOrder::Programme {
@@ -668,7 +672,7 @@ fn a_programme_pays_only_while_its_laws_stand() {
     }
     let (content, mut world) = campaign("GBR", 10);
     let closed = law(LawOrder::Programme {
-        programme: Some(Programme::IronState),
+        programme: Some(LawProgramme::IronState),
     });
     no(&mut world, &content, closed, "No elected government");
     let none = law(LawOrder::Programme { programme: None });

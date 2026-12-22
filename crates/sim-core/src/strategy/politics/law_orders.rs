@@ -8,7 +8,7 @@ use super::*;
 pub enum LawOrder {
     /// Add a clause to the bill under way.
     Amend {
-        clause: Clause,
+        clause: BillClause,
     },
     /// Vote down an opponents' amendment.
     StripAmendment,
@@ -35,7 +35,7 @@ pub enum LawOrder {
     },
     /// `None` gives up the programme under way.
     Programme {
-        programme: Option<Programme>,
+        programme: Option<LawProgramme>,
     },
     AnswerSideBill {
         answer: SideAnswer,
@@ -86,7 +86,7 @@ impl World {
                 let own = b
                     .clauses
                     .iter()
-                    .filter(|c| **c != Clause::PoisonPill)
+                    .filter(|c| **c != BillClause::PoisonPill)
                     .count();
                 if own >= MAX_CLAUSES {
                     return Err(format!("A bill carries {MAX_CLAUSES} clauses at most."));
@@ -95,14 +95,14 @@ impl World {
                     return Err("A constitution is written whole.".into());
                 }
                 match clause {
-                    Clause::Sunset => {
+                    BillClause::Sunset => {
                         q.influence = 5;
                         q.lines = vec![
                             "Doubters find it easier to vote yes".into(),
                             "The old law returns after five years unless you renew it".into(),
                         ];
                     }
-                    Clause::Exempt(k) => {
+                    BillClause::Exempt(k) => {
                         let lean = self
                             .law_leanings(id, b.law)
                             .iter()
@@ -111,7 +111,7 @@ impl World {
                         if lean >= 0 {
                             return Err("They have nothing to be exempted from.".into());
                         }
-                        if b.clauses.iter().any(|c| matches!(c, Clause::Exempt(_))) {
+                        if b.clauses.iter().any(|c| matches!(c, BillClause::Exempt(_))) {
                             return Err("One exemption is a compromise. Two are a hole.".into());
                         }
                         q.influence = 10;
@@ -121,7 +121,7 @@ impl World {
                             "−4 approval from civic movements for a year".into(),
                         ];
                     }
-                    Clause::Enforced => {
+                    BillClause::Enforced => {
                         q.influence = 5;
                         q.cash = cash(4);
                         q.lines = vec![
@@ -129,14 +129,14 @@ impl World {
                             "Opponents fight harder".into(),
                         ];
                     }
-                    Clause::Phased => {
+                    BillClause::Phased => {
                         q.influence = 5;
                         q.lines = vec![
                             "Every bench is a little calmer".into(),
                             "The law takes hold half as fast".into(),
                         ];
                     }
-                    Clause::PoisonPill | Clause::Executive | Clause::Narrowed => {
+                    BillClause::PoisonPill | BillClause::Executive | BillClause::Narrowed => {
                         return Err("Only others can put that in the text.".into());
                     }
                 }
@@ -144,7 +144,7 @@ impl World {
             }
             LawOrder::StripAmendment => {
                 let b = self.open_text(id)?;
-                if !b.clauses.contains(&Clause::PoisonPill) {
+                if !b.clauses.contains(&BillClause::PoisonPill) {
                     return Err("There is no hostile amendment in the text.".into());
                 }
                 q.influence = 12;
@@ -469,7 +469,7 @@ impl World {
                 b.clauses.push(*clause);
                 b.clauses.sort_unstable();
                 let title = lower(b.law.label());
-                if matches!(clause, Clause::Exempt(_)) {
+                if matches!(clause, BillClause::Exempt(_)) {
                     self.group_remember(
                         id,
                         Topic::Group(GroupKind::Civic),
@@ -482,7 +482,7 @@ impl World {
             }
             LawOrder::StripAmendment => {
                 let b = self.polity_mut(id).bill.as_mut().ok_or("No bill")?;
-                b.clauses.retain(|c| *c != Clause::PoisonPill);
+                b.clauses.retain(|c| *c != BillClause::PoisonPill);
                 b.momentum = (b.momentum - 6).max(-60);
                 format!(
                     "The wrecking amendment to {} is voted out.",
@@ -552,7 +552,7 @@ impl World {
                     .get_mut(category)
                     .ok_or("No law")?;
                 r.until = None;
-                r.clauses.retain(|c| *c != Clause::Sunset);
+                r.clauses.retain(|c| *c != BillClause::Sunset);
                 format!("{} is made permanent.", r.law.label())
             }
             LawOrder::AnswerChallenge { answer } => {
@@ -572,7 +572,7 @@ impl World {
                     let p = self.polity_mut(id);
                     p.challenge = None;
                     if let Some(r) = p.rollouts.get_mut(&c.law.category()) {
-                        r.clauses.push(Clause::Exempt(c.leader));
+                        r.clauses.push(BillClause::Exempt(c.leader));
                         r.clauses.sort_unstable();
                         r.clauses.dedup();
                     }
@@ -589,7 +589,7 @@ impl World {
                         self.group_remember(id, Topic::Legitimacy, -4, 365, "A programme dropped");
                         format!(
                             "The programme is dropped: {}.",
-                            old.map_or("", Programme::label)
+                            old.map_or("", LawProgramme::label)
                         )
                     }
                 }

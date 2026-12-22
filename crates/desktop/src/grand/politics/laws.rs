@@ -43,28 +43,28 @@ fn toothless(p: &Polity, stage: &Stage) -> Option<&'static str> {
         ChamberPower::Advisory => Some("Advises"),
     }
 }
-fn climate_icon(climate: Climate) -> &'static str {
+fn climate_icon(climate: PublicTemper) -> &'static str {
     match climate {
-        Climate::Settled => "peace",
-        Climate::Thrift => "coins",
-        Climate::Solidarity => "hand_heart",
-        Climate::Order => "shield",
-        Climate::Liberty => "dove",
-        Climate::Homeland => "flag",
-        Climate::Green => "leaf",
+        PublicTemper::Settled => "peace",
+        PublicTemper::Thrift => "coins",
+        PublicTemper::Solidarity => "hand_heart",
+        PublicTemper::Order => "shield",
+        PublicTemper::Liberty => "dove",
+        PublicTemper::Homeland => "flag",
+        PublicTemper::Green => "leaf",
     }
 }
-fn programme_icon(programme: Programme) -> &'static str {
+fn programme_icon(programme: LawProgramme) -> &'static str {
     match programme {
-        Programme::OpenState => "file_text",
-        Programme::WelfareCompact => "heart",
-        Programme::EnterpriseCharter => "briefcase",
-        Programme::GreenSettlement => "leaf",
-        Programme::LandAndBread => "grains",
-        Programme::ManagedOpening => "door_open",
-        Programme::IronState => "eye",
-        Programme::FaithAndHearth => "church",
-        Programme::FortressEconomy => "castle_turret",
+        LawProgramme::OpenState => "file_text",
+        LawProgramme::WelfareCompact => "heart",
+        LawProgramme::EnterpriseCharter => "briefcase",
+        LawProgramme::GreenSettlement => "leaf",
+        LawProgramme::LandAndBread => "grains",
+        LawProgramme::ManagedOpening => "door_open",
+        LawProgramme::IronState => "eye",
+        LawProgramme::FaithAndHearth => "church",
+        LawProgramme::FortressEconomy => "castle_turret",
     }
 }
 fn effect(kind: EffectKind, amount: i32) -> Effect {
@@ -208,9 +208,9 @@ impl LawBook {
                 )
                 .on_hover_text("One slot returns every three months. The fast track, cutting off debate, renewals and outsiders' bills each use one.");
                 for c in &b.clauses {
-                    let bad = matches!(c, Clause::PoisonPill);
+                    let bad = matches!(c, BillClause::PoisonPill);
                     let text = match c {
-                        Clause::Exempt(k) => format!("Exempt: {}", world.group_name(me, *k)),
+                        BillClause::Exempt(k) => format!("Exempt: {}", world.group_name(me, *k)),
                         _ => c.label().into(),
                     };
                     chip(
@@ -784,7 +784,7 @@ fn bill_tools(
     let mut outcome = None;
     let elected = p.regime.competitive();
     let mut tools: Vec<(PoliticsOrder, &str, &str)> = vec![];
-    if b.clauses.contains(&Clause::PoisonPill) {
+    if b.clauses.contains(&BillClause::PoisonPill) {
         tools.push((
             PoliticsOrder::Law(LawOrder::StripAmendment),
             "Strike the amendment",
@@ -837,9 +837,9 @@ fn bill_tools(
         "handshake",
     )];
     for (clause, icon) in [
-        (Clause::Sunset, "hourglass"),
-        (Clause::Phased, "path"),
-        (Clause::Enforced, "magnifying_glass_plus"),
+        (BillClause::Sunset, "hourglass"),
+        (BillClause::Phased, "path"),
+        (BillClause::Enforced, "magnifying_glass_plus"),
     ] {
         if !b.clauses.contains(&clause) {
             wording.push((
@@ -849,7 +849,7 @@ fn bill_tools(
             ));
         }
     }
-    if !b.clauses.iter().any(|c| matches!(c, Clause::Exempt(_))) {
+    if !b.clauses.iter().any(|c| matches!(c, BillClause::Exempt(_))) {
         let mut foes: Vec<_> = world
             .law_leanings(me, b.law)
             .into_iter()
@@ -859,7 +859,7 @@ fn bill_tools(
         for l in foes.into_iter().take(2) {
             wording.push((
                 PoliticsOrder::Law(LawOrder::Amend {
-                    clause: Clause::Exempt(l.group),
+                    clause: BillClause::Exempt(l.group),
                 }),
                 format!("Exempt {}", world.group_name(me, l.group)),
                 group_icon(l.group),
@@ -1139,7 +1139,7 @@ fn enforcement(
         ui.horizontal_wrapped(|ui| {
             for c in &r.clauses {
                 let text = match c {
-                    Clause::Exempt(k) => format!("Exempt: {}", world.group_name(me, *k)),
+                    BillClause::Exempt(k) => format!("Exempt: {}", world.group_name(me, *k)),
                     _ => c.label().into(),
                 };
                 chip(ui, "file_text", &text, INFO);
@@ -1541,7 +1541,7 @@ fn programmes(ui: &mut Ui, content: &Content, world: &World, p: &Polity) -> Opti
         "Sets of laws that are worth more together. The bonus lasts while every law of the set stands.",
     );
     let elected = p.regime.competitive();
-    for k in Programme::ALL {
+    for k in LawProgramme::ALL {
         let d = k.definition();
         let done = p.programmes_done.contains(k);
         let current = p.programme == Some(*k);

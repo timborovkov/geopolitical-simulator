@@ -84,7 +84,7 @@ impl World {
             && self.nation(id).influence > 9_000
             && self.ai_chance(id, "programme", 4)
         {
-            let best = Programme::ALL
+            let best = LawProgramme::ALL
                 .iter()
                 .copied()
                 .filter(|k| p.programme_open(*k).is_ok())
@@ -111,7 +111,7 @@ impl World {
     /// Work the benches for the bill under way.
     pub(super) fn ai_votes(&mut self, content: &Content, id: &CountryId, b: &Bill) {
         let influence = self.nation(id).influence;
-        if b.clauses.contains(&Clause::PoisonPill) && influence > 6_000 {
+        if b.clauses.contains(&BillClause::PoisonPill) && influence > 6_000 {
             self.law_order(content, id, LawOrder::StripAmendment);
         }
         if b.delaying > 0 {
@@ -138,11 +138,11 @@ impl World {
             .filter(|l| l.lean < 0)
             .max_by_key(|l| (l.clout * -l.lean, std::cmp::Reverse(l.group)));
         let clause = if b.clauses.is_empty() && self.ai_chance(id, "sunset", 35) {
-            Some(Clause::Sunset)
+            Some(BillClause::Sunset)
         } else if b.clauses.len() < 2
             && let Some(l) = foe
         {
-            Some(Clause::Exempt(l.group))
+            Some(BillClause::Exempt(l.group))
         } else {
             None
         };

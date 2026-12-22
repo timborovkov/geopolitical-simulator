@@ -151,6 +151,7 @@ fn every_view_fits_every_width_for_every_power() {
         for view in [
             View::Government,
             View::Laws,
+            View::People,
             View::Elections,
             View::Party,
             View::Streets,
@@ -163,6 +164,7 @@ fn every_view_fits_every_width_for_every_power() {
                     match view {
                         View::Government => "Tools of government",
                         View::Laws => "The statute book",
+                        View::People => "How people live",
                         View::Elections if c.regime.competitive() => "Opinion polls",
                         View::Elections => "chance the leadership is confirmed",
                         View::Party => "Machine and money",
@@ -344,13 +346,16 @@ fn the_law_book_shows_votes_challenges_and_outside_bills() {
                 old: Statute::OpenUniversities,
                 since: day,
                 level: 35,
-                clauses: vec![Clause::Sunset],
+                clauses: vec![BillClause::Sunset],
                 until: Some(deadline),
             },
         );
         let b = p.bill.as_mut().unwrap();
         b.delaying = 1;
-        b.clauses = vec![Clause::Exempt(GroupKind::Labour), Clause::PoisonPill];
+        b.clauses = vec![
+            BillClause::Exempt(GroupKind::Labour),
+            BillClause::PoisonPill,
+        ];
         p.challenge = Some(Challenge {
             kind: ChallengeKind::of(&p.regime),
             law: contested,

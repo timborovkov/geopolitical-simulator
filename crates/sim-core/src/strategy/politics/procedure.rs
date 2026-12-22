@@ -316,11 +316,11 @@ impl World {
         let against = own < 0 || !governs;
         for c in &b.clauses {
             match c {
-                Clause::Sunset if against => add("It runs out in five years", 14),
-                Clause::Phased => add("It starts slowly", 8),
-                Clause::Enforced if own < 0 => add("It will really be enforced", -10),
-                Clause::PoisonPill => add("The wrecking amendment", -22),
-                Clause::Exempt(k) => {
+                BillClause::Sunset if against => add("It runs out in five years", 14),
+                BillClause::Phased => add("It starts slowly", 8),
+                BillClause::Enforced if own < 0 => add("It will really be enforced", -10),
+                BillClause::PoisonPill => add("The wrecking amendment", -22),
+                BillClause::Exempt(k) => {
                     let ours = match bench {
                         BenchRef::Group(g) => g == k,
                         BenchRef::Party(party) => party_bloc(&party.0).contains(k),
@@ -824,12 +824,12 @@ impl World {
             .sum();
         let (law, elected) = (b.law, self.polity(id).regime.competitive());
         let idle = b.delaying == 0 && !b.urgent;
-        let poisoned = b.clauses.contains(&Clause::PoisonPill);
+        let poisoned = b.clauses.contains(&BillClause::PoisonPill);
         let roll = self.roll(&format!("tactics:{}", id.0), 100);
         let title = lower(law.label());
         if !poisoned && roll < (foes / 5).min(12) {
             let b = self.polity_mut(id).bill.as_mut().expect("bill");
-            b.clauses.push(Clause::PoisonPill);
+            b.clauses.push(BillClause::PoisonPill);
             b.clauses.sort_unstable();
             self.record_politics(
                 id,
