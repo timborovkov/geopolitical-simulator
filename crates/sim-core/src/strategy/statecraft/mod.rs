@@ -6,21 +6,27 @@
 //! Bloc names are original descriptions of groupings, not the names of institutions.
 mod ai;
 mod ai_crises;
+mod alliances;
 mod blocs;
 mod council;
 mod council_votes;
 mod crises;
 mod embassies;
+mod flashpoints;
 mod intelligence;
+mod interests;
 mod memory;
 mod pressure;
 mod treaties;
 mod treaty_orders;
+pub use alliances::*;
 pub use blocs::*;
 pub use council::*;
 pub use crises::*;
 pub use embassies::*;
+pub use flashpoints::*;
 pub use intelligence::*;
+pub use interests::*;
 pub use treaties::*;
 
 use super::*;
@@ -86,6 +92,7 @@ pub enum StatecraftOfferKind {
         bloc: u64,
     },
     Embassy(EmbassyOffer),
+    Ally(AllyRequest),
 }
 /// Something on the player's desk.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -118,6 +125,11 @@ pub struct StatecraftState {
     /// Counter-intelligence effort, 0 through 3.
     pub counter_intelligence: BTreeMap<CountryId, i32>,
     pub embassies: EmbassyState,
+    /// What stands behind each alliance pact, sorted by pair.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub alliances: Vec<AllianceBond>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub flashpoints: Vec<Flashpoint>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -211,6 +223,18 @@ pub enum StatecraftOrder {
         operation: OperationKind,
     },
     Embassy(EmbassyOrder),
+    Alliance {
+        target: CountryId,
+        action: AllianceMove,
+    },
+    /// Answer a call to arms with money and arms, but no soldiers.
+    AnswerCallWithAid {
+        proposal: u64,
+    },
+    Flashpoint {
+        flashpoint: FlashpointId,
+        action: FlashpointMove,
+    },
 }
 
 /// Infamy each power starts with: how the others already regard its conduct.
@@ -223,7 +247,7 @@ const OPENING_INFAMY: [(&str, i32); 6] = [
     ("CHN", 8),
 ];
 /// Lasting effects owned by this system; anything else is left alone.
-const OWN_SOURCES: [&str; 9] = [
+const OWN_SOURCES: [&str; 12] = [
     UPKEEP_SOURCE,
     "Treaties in force",
     "Security bloc",
@@ -233,6 +257,9 @@ const OWN_SOURCES: [&str; 9] = [
     "World council sanctions",
     "Containment",
     "Intelligence service",
+    "Bases abroad",
+    "Allied soldiers stationed here",
+    "Disputes you settled",
 ];
 
 impl StatecraftState {
@@ -285,6 +312,8 @@ impl StatecraftState {
         }
         state.blocs = blocs::opening_blocs(content);
         state.embassies = EmbassyState::opening(content);
+        state.alliances = alliances::opening_bonds(content);
+        state.flashpoints = flashpoints::opening_flashpoints();
         state
     }
     pub fn esteem(&self, observer: &CountryId, subject: &CountryId) -> Esteem {
@@ -369,6 +398,8 @@ impl World {
                 self.statecraft_ai(content, id);
             }
         }
+        self.end_noticed_alliances(content);
+        self.reconcile_alliances();
         self.settle_war_stakes(content);
         self.step_crises(content);
         self.finish_operations(content);
@@ -385,6 +416,9 @@ impl World {
             self.sc_mut().offers.retain(|o| o.id != offer.id);
             let player = self.player.clone();
             let them = super::views::name(content, &offer.from);
+            if let StatecraftOfferKind::Ally(request) = &offer.kind {
+                self.answer_ally_request(content, &offer.from, request, false);
+            }
             self.event(
                 &player,
                 false,
@@ -434,6 +468,8 @@ impl World {
                 }
             }
         }
+        self.step_alliances(content);
+        self.step_flashpoints(content);
         self.review_containment(content, ids);
         self.step_blocs(content);
         self.step_networks(content);
@@ -449,6 +485,7 @@ impl World {
             self.bloc_effects(content, &id, &mut wanted);
             self.council_effects(&id, &mut wanted);
             self.embassy_effects(&id, &mut wanted);
+            self.alliance_effects(&id, &mut wanted);
             if let Some(c) = self.sc().containment(&id) {
                 wanted.push((
                     "Containment",
@@ -573,6 +610,9 @@ impl World {
                     (StatecraftOfferKind::Embassy(e), true) => {
                         self.embassy_offer_terms(content, &offer.from, *e, &mut q)?;
                     }
+                    (StatecraftOfferKind::Ally(request), true) => {
+                        return self.ally_request_terms(content, &offer.from, request);
+                    }
                 }
             }
             O::ProposeTreaty { .. } | O::BreakTreaty { .. } | O::RenewTreaty { .. } => {
@@ -600,7 +640,9 @@ impl World {
                 q.influence = 20;
                 q.lines = vec![
                     format!("{them} loses 0.04% of GDP a year for every member"),
-                    format!("If {them} attacks a member, the members fight together"),
+                    format!(
+                        "If {them} attacks a member, the members who can get there fight together"
+                    ),
                     format!("−10 opinion with {them}"),
                 ];
             }
@@ -623,6 +665,18 @@ impl World {
             | O::SetCounterIntelligence { .. }
             | O::RunOperation { .. } => return self.intelligence_terms(content, actor, order),
             O::Embassy(order) => return self.embassy_terms(content, actor, order),
+            O::Alliance { target, action } => {
+                return self.alliance_terms(content, actor, target, action);
+            }
+            O::AnswerCallWithAid { proposal } => {
+                if actor != &self.player {
+                    return Err("This call was made to another government.".into());
+                }
+                return self.call_aid_terms(content, *proposal);
+            }
+            O::Flashpoint { flashpoint, action } => {
+                return self.flashpoint_terms(content, actor, *flashpoint, *action);
+            }
         }
         Ok(q)
     }
@@ -666,6 +720,9 @@ impl World {
                     .ok_or("That offer has been withdrawn.")?;
                 let offer = self.sc_mut().offers.remove(index);
                 let them = super::views::name(content, &offer.from);
+                if let StatecraftOfferKind::Ally(request) = &offer.kind {
+                    self.answer_ally_request(content, &offer.from, request, *accept);
+                }
                 if !accept {
                     self.st_mut().shift_opinion(id, &offer.from, -2);
                     self.event(id, false, format!("You decline the offer from {them}."));
@@ -680,6 +737,7 @@ impl World {
                         StatecraftOfferKind::Embassy(e) => {
                             self.accept_embassy_offer(content, &offer.from, e, quote);
                         }
+                        StatecraftOfferKind::Ally(_) => {}
                     }
                 }
             }
@@ -748,6 +806,13 @@ impl World {
             | O::SetCounterIntelligence { .. }
             | O::RunOperation { .. } => self.apply_intelligence(content, id, order, quote),
             O::Embassy(order) => self.apply_embassy(content, id, order, quote),
+            O::Alliance { target, action } => {
+                self.apply_alliance(content, id, target, action, quote);
+            }
+            O::AnswerCallWithAid { proposal } => self.answer_call_with_aid(content, *proposal),
+            O::Flashpoint { flashpoint, action } => {
+                self.apply_flashpoint(content, id, *flashpoint, *action, quote);
+            }
         }
         self.refresh_statecraft(content);
         Ok(())
@@ -880,5 +945,12 @@ impl World {
             return fail("intelligence");
         }
         self.embassy_validate(content)
+        if !self.alliances_valid() {
+            return fail("alliances");
+        }
+        if !self.flashpoints_valid() {
+            return fail("flashpoints");
+        }
+        Ok(())
     }
 }

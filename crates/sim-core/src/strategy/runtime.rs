@@ -334,6 +334,7 @@ impl World {
         }
         // Conduct moves where a relationship settles; see `opinion_parts`.
         let conduct = self.conduct_levels();
+        let disputes = self.flashpoint_tension();
         let state = self.st_mut();
         for (r, conduct) in state.relations.iter_mut().zip(conduct) {
             let natural = rules
@@ -383,7 +384,7 @@ impl World {
         // The world is as calm as its worst quarrels allow.
         let quarrels = state.relations.iter().filter(|r| r.opinion <= -40).count() as i32;
         // A handful of feuds is ordinary; beyond that the world grows used to them.
-        let feuds = 3 * quarrels.min(6) / 2 + (quarrels - 6).max(0) / 2;
+        let feuds = quarrels.min(6) + (quarrels - 6).max(0) / 3 + disputes;
         let calm = (8 + feuds + 8 * state.wars.len() as i32).min(60) - state.tension;
         state.tension += calm.signum() * (1 + calm.abs() / 8);
         let codes: Vec<String> = state.minors.keys().cloned().collect();
@@ -634,6 +635,7 @@ impl World {
                 let weight = heat(x)
                     + heat(y)
                     + (20 - state.opinion(x, y)).max(0)
+                    + 2 * self.quarrel(content, x, y)
                     + if rules.adjacent(x, y) { 30 } else { 0 }
                     + if rules.neighbourhood(x, y) { 70 } else { 0 };
                 pairs.push((weight, x, y));

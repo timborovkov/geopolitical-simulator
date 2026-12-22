@@ -96,6 +96,7 @@ impl World {
             if prey.is_some_and(|p| p != &c)
                 || c == self.player && player_rests
                 || state.opinion(id, &c) > 15
+                || self.quarrel(content, id, &c) < 8
                 || !global && !rules.adjacent(id, &c) && !rules.neighbourhood(id, &c)
                 || self.crisis_legal(content, id, &c).is_err()
             {
@@ -126,6 +127,7 @@ impl World {
                     other => other.severity(),
                 };
                 let score = odds + greed - state.opinion(id, &c) / 4
+                    + self.quarrel(content, id, &c).min(50) / 2
                     + self.roll(&format!("confront:{}:{}:{demand:?}", id.0, c.0), 24);
                 if odds >= -42 && best.as_ref().is_none_or(|b| score > b.0) {
                     best = Some((score, c.clone(), demand));
@@ -204,7 +206,10 @@ impl World {
             };
             let lean = self.crisis_leaning(content, &c, &p).score();
             let key = format!("side:{crisis}");
-            let action = if lean.abs() >= COMMIT_AT && self.ai_chance(&p, &key, 45) {
+            let action = if lean.abs() >= COMMIT_AT
+                && self.would_back(content, &c, &p, lean > 0)
+                && self.ai_chance(&p, &key, 45)
+            {
                 CrisisMove::Back { claimant: lean > 0 }
             } else if lean.abs() < 14
                 && c.mediators.is_empty()
@@ -316,6 +321,9 @@ impl World {
                     .crisis_side_legal(content, c, &power, claimant)
                     .is_err()
             {
+                continue;
+            }
+            if !self.would_back(content, c, &power, claimant) {
                 continue;
             }
             let lean = self.crisis_leaning(content, c, &power).score();

@@ -69,6 +69,12 @@ impl World {
             -5 * crisis.backers(claimant).len() as i32,
         );
         a.add("Temperament", -self.temper(content, me) / 4);
+        if let Some(code) = crisis.demand.place() {
+            a.add(
+                format!("A vital interest: {}", target_name(content, code)),
+                -4 * interest_in(me, code),
+            );
+        }
         a.add("Promises made in public", -crisis.resolve(claimant) / 3);
         a.add("Resolve of the other side", crisis.resolve(!claimant) / 3);
         a.add("Quiet understandings", crisis.goodwill / 4);
@@ -179,6 +185,10 @@ impl World {
                 a.add(format!("Sworn to contain {label}"), -30 * sign);
             }
         }
+        a.add(
+            "What they want for themselves",
+            self.interest_leaning(content, id, c, t),
+        );
         a.add("Dislike of ultimatums", -5);
         if self.council_condemns(t) {
             a.add(format!("The council condemned {tn}"), 10);

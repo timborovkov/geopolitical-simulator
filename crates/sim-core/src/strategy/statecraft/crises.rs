@@ -834,10 +834,10 @@ impl World {
                     &format!("Carried a crisis with {them} to war"),
                 );
                 for b in &c.claimant_backers {
-                    self.join_war(content, war, b, true);
+                    self.backer_acts(content, war, b, attacker, defender, true);
                 }
                 for b in &c.target_backers {
-                    self.join_war(content, war, b, false);
+                    self.backer_acts(content, war, b, defender, attacker, false);
                 }
                 self.sc_mut().stakes.push(WarStake {
                     war,
