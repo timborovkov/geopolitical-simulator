@@ -15,7 +15,7 @@ choices and consequences are fictional.
 
 1. Pick one of 15 powers, an ambition and a difficulty.
 2. Run one **agenda** at a time from a branching tree. Each unlocks the next.
-3. Post **envoys** to smaller states. A large enough share brings a state into your
+3. Post **envoys** to smaller states. They work faster where your country already has ties. A large enough share brings a state into your
    sphere, which adds reach and strategic income. Rivals compete for the same states.
 4. Spend **influence** on relations, pacts, denunciations, sanctions, covert action,
    interventions and recruitment.

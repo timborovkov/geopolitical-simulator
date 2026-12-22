@@ -33,6 +33,12 @@ pub const FORCE_UPKEEP_PERCENT: i64 = 8;
 pub const IDLE_CASH_BPS: i32 = 600;
 /// Share of that excess spent per year.
 pub const IDLE_CASH_PERCENT: i64 = 120;
+/// Ledger reasons for the bills a strategic month settles.
+pub(crate) const MONTHLY_COSTS: [&str; 3] = [
+    "Force upkeep and mobilisation",
+    "Departmental purchases abroad from idle cash",
+    "Tribute, sanctions and programme costs",
+];
 pub const SPHERE_THRESHOLD: i32 = 60;
 pub const SPHERE_LOSS: i32 = 45;
 pub const RECRUIT_POINTS: i32 = 4;

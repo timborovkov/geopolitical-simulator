@@ -313,7 +313,7 @@ impl GameApp {
         }
         let report = &c.report;
         let started = world.day.units() > self.content.start_day().map_or(0, CampaignDay::units);
-        let flow = report.revenue.0 - report.spending.0 - report.interest.0;
+        let flow = world.average_daily_balance(&self.content);
         let cash = c.available_cash().0;
         let response = resource(
             ui,
@@ -332,7 +332,7 @@ impl GameApp {
             if cash <= 0 { BAD } else { PARCHMENT },
         )
         .on_hover_text(format!(
-            "Available cash {}\nTreasury {}\nDebt {} ({}% of opening GDP)\nUnpaid bills {}",
+            "Free cash {}. The daily figure averages the last month and leaves out one-off costs.\nTreasury {}\nDebt {} ({}% of opening GDP)\nUnpaid bills {}",
             theme::money(cash),
             theme::money(c.accounts.treasury.0),
             theme::money(c.debt.0),

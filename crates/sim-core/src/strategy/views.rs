@@ -1527,6 +1527,51 @@ impl World {
             .min(bps(content, id, 80))
             .max(1)
     }
+    /// What the national budget gains or loses on an average day. Much tax arrives in
+    /// one monthly payment, so a single settled day says little. Receipts are averaged
+    /// over the last month; one-off purchases are left out.
+    pub fn average_daily_balance(&self, content: &Content) -> i64 {
+        let id = &self.player;
+        let c = &self.countries[id];
+        let elapsed = content.start_day().map_or(0, crate::CampaignDay::units);
+        let window = self.day.units().saturating_sub(elapsed).min(30);
+        if window == 0 {
+            return 0;
+        }
+        let entries = || self.ledger.iter().filter(|e| &e.country == id);
+        let taxes = entries()
+            .filter(|e| e.to == Account::Treasury && e.day.units() + window > self.day.units())
+            .filter(|e| e.reason.to_string().contains("ncome tax"))
+            .map(|e| e.amount.0)
+            .sum::<i64>()
+            / i64::from(window);
+        // Monthly strategic bills are counted through their yearly rate instead.
+        let monthly: i64 = entries()
+            .filter(|e| e.from == Account::Treasury && e.day == self.day)
+            .filter(|e| MONTHLY_COSTS.contains(&e.reason.to_string().as_str()))
+            .map(|e| e.amount.0)
+            .sum();
+        let local: i64 = c.subnational.as_ref().map_or(0, |state| {
+            state
+                .regions
+                .iter()
+                .map(|region| {
+                    let paid = region
+                        .last
+                        .as_ref()
+                        .map_or(0, |last| last.paid_base.0 + last.paid_supplement.0);
+                    taxes * region.tax_entitlement_bps.units_i64() / 10_000 - paid
+                })
+                .sum()
+        });
+        let strategic = if self.strategy.is_some() {
+            self.strategy_income(content, id).0 / 365
+        } else {
+            0
+        };
+        let due = (c.report.spending.0 - monthly).max(0) + c.report.interest.0 + c.report.unpaid.0;
+        taxes + strategic - due - local
+    }
     /// Net yearly strategic income in millions with labelled contributions.
     pub fn strategy_income(&self, content: &Content, id: &CountryId) -> (i64, Vec<(String, i64)>) {
         let Some(state) = self

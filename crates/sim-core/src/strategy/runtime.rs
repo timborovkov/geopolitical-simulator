@@ -434,30 +434,18 @@ impl World {
         }
         let mut paid = 0;
         if military > 0 {
-            paid += self.strategy_spend(
-                id,
-                Account::Firms,
-                military,
-                "Force upkeep and mobilisation",
-                false,
-            );
+            paid += self.strategy_spend(id, Account::Firms, military, MONTHLY_COSTS[0], false);
         }
         let idle = idle.min(cost - military);
         if idle > 0 {
-            paid += self.strategy_spend(
-                id,
-                Account::External,
-                idle,
-                "Departmental purchases abroad from idle cash",
-                false,
-            );
+            paid += self.strategy_spend(id, Account::External, idle, MONTHLY_COSTS[1], false);
         }
         if cost > military + idle {
             paid += self.strategy_spend(
                 id,
                 Account::External,
                 cost - military - idle,
-                "Tribute, sanctions and programme costs",
+                MONTHLY_COSTS[2],
                 false,
             );
         }

@@ -75,7 +75,7 @@ impl GameApp {
         let world = self.world.as_ref().expect("world");
         let c = world.player_country();
         let opening = world.day == self.content.start_day().expect("validated bookmark");
-        let (income, outgoings) = last_day_flows(c);
+        let balance = world.average_daily_balance(&self.content);
         let debt = c.debt.0 * 100 / d.gdp.units();
         cells(ui, 6, 172.0, |ui, index| {
             match index {
@@ -93,12 +93,12 @@ impl GameApp {
             )),
             1 => figure(
                 ui,
-                if income < outgoings { "trend_down" } else { "trend_up" },
-                &if opening { "—".into() } else { signed_money(income - outgoings) },
+                if balance < 0 { "trend_down" } else { "trend_up" },
+                &if opening { "—".into() } else { signed_money(balance) },
                 "Daily balance",
-                if opening { MUTED } else if income < outgoings { BAD } else { GOOD },
+                if opening { MUTED } else if balance < 0 { BAD } else { GOOD },
             )
-            .on_hover_text("Receipts minus every payment due on the last settled day."),
+            .on_hover_text("Average over the last month, without one-off costs."),
             2 => figure(
                 ui,
                 "smiley",
@@ -386,9 +386,9 @@ impl GameApp {
         let briefs = self.briefs();
         let world = self.world.as_ref().expect("world");
         let c = world.player_country();
-        let (income, outgoings) = last_day_flows(c);
+        let balance = world.average_daily_balance(&self.content);
         ui.label(
-            RichText::new(diagnosis(c, income, outgoings, &briefs))
+            RichText::new(diagnosis(c, balance, &briefs))
                 .font(theme::bold(15.5))
                 .color(PARCHMENT),
         );
@@ -434,8 +434,7 @@ impl GameApp {
             c.elite_support
         };
         let available = c.available_cash().0;
-        let (income, outgoings) = last_day_flows(c);
-        let gap = outgoings - income;
+        let gap = -world.average_daily_balance(&self.content);
         if c.arrears.0 > 0 {
             out.push(Brief {
                 color: BAD,
@@ -1381,6 +1380,7 @@ impl GameApp {
             .clone();
         let opening = w.day == self.content.start_day().expect("validated bookmark");
         let (income, outgoings) = last_day_flows(c);
+        let balance = w.average_daily_balance(&self.content);
         let outlook = w.funding_outlook(&self.content, 90, None).ok();
         let covered = outlook.as_ref().and_then(|o| o.covered_days);
         cells(ui, 4, 230.0, |ui, index| {
@@ -1402,12 +1402,15 @@ impl GameApp {
             )),
             1 => figure(
                 ui,
-                if income < outgoings { "trend_down" } else { "trend_up" },
-                &if opening { "—".into() } else { signed_money(income - outgoings) },
-                "Balance yesterday",
-                if opening { MUTED } else if income < outgoings { BAD } else { GOOD },
+                if balance < 0 { "trend_down" } else { "trend_up" },
+                &if opening { "—".into() } else { signed_money(balance) },
+                "Daily balance",
+                if opening { MUTED } else if balance < 0 { BAD } else { GOOD },
             )
-            .on_hover_text(exact(income - outgoings)),
+            .on_hover_text(format!(
+                "Average over the last month, without one-off costs. Much tax arrives in one monthly payment.\nYesterday alone: {}.",
+                exact(income - outgoings)
+            )),
             2 => figure(
                 ui,
                 "hourglass",
@@ -1429,7 +1432,10 @@ impl GameApp {
         if !opening {
             versus(
                 ui,
-                &[("Raised", income, GOOD), ("Due to pay", outgoings, BAD)],
+                &[
+                    ("Raised", income, GOOD),
+                    ("Due to pay", outgoings, BAD),
+                ],
             );
         }
         let ceiling = d.gdp.units() * 3 / 2;
@@ -2184,9 +2190,9 @@ impl GameApp {
 }
 
 /// One plain sentence on the state of the country.
-fn diagnosis(c: &Country, income: i64, outgoings: i64, briefs: &[Brief]) -> String {
+fn diagnosis(c: &Country, balance: i64, briefs: &[Brief]) -> String {
     let urgent = briefs.iter().filter(|b| b.color == BAD).count();
-    let money = if income >= outgoings {
+    let money = if balance >= 0 {
         "The budget is in surplus"
     } else if c.arrears.0 > 0 {
         "The state cannot pay its bills"
@@ -2199,7 +2205,7 @@ fn diagnosis(c: &Country, income: i64, outgoings: i64, briefs: &[Brief]) -> Stri
         (_, 90..) => "energy is running short",
         _ => "food and energy are both running short",
     };
-    let joiner = if (income >= outgoings) == (people == "basic needs are met") {
+    let joiner = if (balance >= 0) == (people == "basic needs are met") {
         "and"
     } else {
         "but"
