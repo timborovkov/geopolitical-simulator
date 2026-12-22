@@ -1,5 +1,6 @@
 //! Networks abroad, counter-intelligence at home and operations with a price.
 use super::super::views::name;
+use super::espionage::caught_line;
 use super::*;
 
 pub const MAX_NETWORKS: usize = 4;
@@ -14,6 +15,14 @@ simple_enum!(OperationKind {
     LeakScandal => "Leak a scandal",
     SupportMovement => "Support a movement",
     UncoverNetworks => "Uncover their networks",
+    TapCommunications => "Tap communications",
+    RecruitInsider => "Recruit an insider",
+    Disinformation => "Plant false papers",
+    ForgeEvidence => "Forge evidence",
+    ExtractDefector => "Bring out a defector",
+    ArmRebels => "Smuggle arms to rebels",
+    SupportCoup => "Back a coup",
+    DoubleAgent => "Turn their network",
 });
 impl OperationKind {
     pub fn strength_needed(self) -> i32 {
@@ -24,6 +33,12 @@ impl OperationKind {
             Self::SupportMovement => 35,
             Self::StealTechnology => 40,
             Self::Sabotage => 50,
+            Self::DoubleAgent => 20,
+            Self::TapCommunications | Self::Disinformation => 30,
+            Self::ForgeEvidence => 35,
+            Self::ExtractDefector | Self::ArmRebels => 40,
+            Self::RecruitInsider => 45,
+            Self::SupportCoup => 65,
         }
     }
     pub fn text(self) -> &'static str {
@@ -36,13 +51,54 @@ impl OperationKind {
             Self::LeakScandal => "−6 prestige and −4 approval for them",
             Self::SupportMovement => "−6 approval and −5 elite support for them",
             Self::UncoverNetworks => "Breaks up most of their network in your country",
+            Self::TapCommunications => {
+                "For two years you know 15 more about them and plan 5% better there"
+            }
+            Self::RecruitInsider => {
+                "For up to four years you know 18 more about them and plan 8% better there"
+            }
+            Self::Disinformation => {
+                "For a year their operations against you fail 12% more often, and their estimates go wrong"
+            }
+            Self::ForgeEvidence => {
+                "Papers you can hold against them for two years, and +3 infamy for them. Unmasked, they cost you 6 infamy"
+            }
+            Self::ExtractDefector => {
+                "+3 prestige, −3 for them, a push to your research and a clear look inside. −8 opinion"
+            }
+            Self::ArmRebels => "−6 readiness, −2 approval and +5 unrest for them, +1 world tension",
+            Self::SupportCoup => {
+                "−8 legitimacy, −10 loyalty of the ruling circle. Officers start to plot, if they are unhappy enough"
+            }
+            Self::DoubleAgent => {
+                "Their network here loses 30 strength, yours there gains 15, and they believe your papers for a year"
+            }
         }
+    }
+    /// The victim notices that something happened, even without knowing who did it.
+    fn leaves_traces(self) -> bool {
+        !matches!(
+            self,
+            Self::UncoverNetworks
+                | Self::TapCommunications
+                | Self::RecruitInsider
+                | Self::Disinformation
+                | Self::ForgeEvidence
+                | Self::DoubleAgent
+        )
     }
     fn days(self) -> u32 {
         match self {
             Self::UncoverNetworks | Self::LeakScandal => 30,
             Self::InfluencePolitics | Self::SupportMovement => 45,
-            Self::StealTechnology | Self::Sabotage => 60,
+            Self::StealTechnology | Self::Sabotage | Self::ArmRebels => 60,
+            Self::TapCommunications
+            | Self::Disinformation
+            | Self::ForgeEvidence
+            | Self::ExtractDefector
+            | Self::DoubleAgent => 45,
+            Self::RecruitInsider => 75,
+            Self::SupportCoup => 90,
         }
     }
 }
@@ -99,20 +155,8 @@ impl World {
         target: &CountryId,
         kind: OperationKind,
     ) -> (i32, i32) {
-        let strength = self.network(owner, target).map_or(0, |n| n.strength);
-        let watch = self.counter_intelligence(target);
-        let covert = self.nation(owner).modifier(EffectKind::Covert);
-        let guard = self.nation(target).modifier(EffectKind::Covert).max(0);
-        let spare = strength - kind.strength_needed();
-        let easy = if kind == OperationKind::UncoverNetworks {
-            15
-        } else {
-            0
-        };
-        (
-            (48 + easy + spare / 2 + covert / 4 - 7 * watch - guard / 5).clamp(10, 90),
-            (34 - spare / 3 - covert / 3 + 8 * watch + guard / 6 - easy).clamp(5, 80),
-        )
+        let odds = self.operation_reasons(owner, target, kind);
+        (odds.chance(), odds.caught())
     }
     /// Monthly growth of a network, with reasons.
     pub fn network_growth(&self, owner: &CountryId, target: &CountryId) -> Vec<(String, i32)> {
@@ -134,6 +178,11 @@ impl World {
             parts.push(("Your envoy opens doors".into(), 2));
         }
         parts.push(self.embassy_cover(owner, target));
+        parts.push(self.officer_growth(owner, target));
+        parts.push((
+            "Your human sources branch".into(),
+            (self.branch_level(owner, ServiceBranch::HumanSources) - 45) / 15,
+        ));
         parts.retain(|p| p.1 != 0);
         parts
     }
@@ -216,15 +265,14 @@ impl World {
                 {
                     return Err(format!("{them} is your ally."));
                 }
+                self.operation_legal(content, actor, target, *operation)?;
                 let (chance, exposure) = self.operation_odds(actor, target, *operation);
                 q.influence = 15;
                 q.days = Some(operation.days());
                 q.lines = vec![
                     format!("{chance}% chance of success"),
                     operation.text().into(),
-                    format!(
-                        "{exposure}% chance of being caught: −20 opinion, −20 trust, +5 infamy, and most of the network lost"
-                    ),
+                    caught_line(exposure),
                     "The network loses 12 strength either way".into(),
                 ];
             }
@@ -333,6 +381,13 @@ impl World {
                     false,
                     format!("Agents of {me} are arrested and expelled."),
                 );
+                if self.roll(
+                    &format!("spycatch-officer:{}:{}", n.owner.0, n.target.0),
+                    100,
+                ) < 25
+                {
+                    self.officer_exposed(content, &n.owner, &n.target);
+                }
             }
         }
     }
@@ -348,11 +403,10 @@ impl World {
             .collect();
         for o in ready {
             self.sc_mut().operations.retain(|x| x != &o);
-            let key = format!("{}:{}:{:?}", o.owner.0, o.target.0, o.kind);
-            let success = self.roll(&format!("operation:{key}"), 100) < o.chance;
-            let caught = self.roll(&format!("caught:{key}"), 100) < o.exposure;
+            let (success, caught, suspected) = self.operation_draw(&o);
             if success {
-                self.operation_succeeds(&o);
+                self.operation_succeeds(content, &o);
+                self.officer_learns(&o.owner, &o.target);
             }
             let loss = if caught { 45 } else { 12 };
             if let Some(x) = self
@@ -370,12 +424,15 @@ impl World {
                 self.incident(&o.owner, &o.target, "Agents caught in the act", -20);
                 self.add_infamy(&o.owner, 5, &format!("Agents caught in {them}"));
                 self.shift_tension(1);
+                self.add_case(&o.target, &o.owner, CaseKind::CaughtAgents, 70);
             }
             let player = self.player.clone();
             self.event(
                 &o.owner,
                 o.owner == player,
                 match (success, caught) {
+                    (true, false) if suspected => format!("Operation in {them} succeeds ({what}). They suspect you but can prove nothing."),
+                    (false, false) if suspected => format!("Operation in {them} fails ({what}). They suspect you but can prove nothing."),
                     (true, false) => format!("Operation in {them} succeeds ({what}). Nobody suspects you."),
                     (true, true) => format!("Operation in {them} succeeds ({what}), but your agents are caught."),
                     (false, false) => format!("Operation in {them} fails quietly ({what})."),
@@ -389,7 +446,18 @@ impl World {
                     format!("Agents of {me} are caught at work ({what})."),
                 );
                 self.embassy_exposed(content, &o.owner, &o.target);
-            } else if success && o.kind != OperationKind::UncoverNetworks {
+                if self.roll(&format!("officer:{}:{}", o.owner.0, o.target.0), 100) < 60 {
+                    self.officer_exposed(content, &o.owner, &o.target);
+                }
+            } else if suspected {
+                self.shift_trust(&o.target, &o.owner, -5);
+                self.incident(&o.owner, &o.target, "Suspected of covert work", -5);
+                self.event(
+                    &o.target,
+                    false,
+                    format!("Something was tried here, and every trace leads towards {me}. There is no proof."),
+                );
+            } else if success && o.kind.leaves_traces() {
                 self.event(
                     &o.target,
                     false,
@@ -403,13 +471,19 @@ impl World {
                         OperationKind::LeakScandal => {
                             "Private papers appear in every newspaper at once."
                         }
+                        OperationKind::ExtractDefector => {
+                            "A trusted official has not come home from a holiday abroad."
+                        }
+                        OperationKind::SupportCoup => {
+                            "Foreign money is found in a barracks. Nobody can say how it got there."
+                        }
                         _ => "Unrest flares without an obvious cause.",
                     },
                 );
             }
         }
     }
-    fn operation_succeeds(&mut self, o: &SpyOperation) {
+    fn operation_succeeds(&mut self, content: &Content, o: &SpyOperation) {
         let day = self.day.units();
         let timed = |kind, amount, days: u32, source: &str| Modifier {
             kind,
@@ -456,6 +530,7 @@ impl World {
                     nudge(&mut x.strength, -50, 1, 100);
                 }
             }
+            _ => self.covert_success(content, o),
         }
     }
 }

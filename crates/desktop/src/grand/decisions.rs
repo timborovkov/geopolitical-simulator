@@ -71,6 +71,7 @@ enum Letter<'a> {
     Peace(&'a Settlement),
     Offer(&'a StatecraftOffer),
     Trouble(&'a Trouble),
+    Dilemma(&'a Dilemma),
 }
 fn next_letter<'a>(
     ctx: &egui::Context,
@@ -94,6 +95,13 @@ fn next_letter<'a>(
             troubles
                 .filter(|t| !shelved(ctx, world, t.id))
                 .map(Letter::Trouble)
+                .next()
+        })
+        .or_else(|| {
+            let matters = state.statecraft.espionage.dilemmas.iter();
+            matters
+                .filter(|d| !shelved(ctx, world, d.id))
+                .map(Letter::Dilemma)
                 .next()
         })
 }
@@ -438,7 +446,16 @@ pub fn proposal_popup(ctx: &egui::Context, content: &Content, world: &World) -> 
     let proposal = next_proposal(ctx, world, state)?;
     let (title, terms, scene) = proposal_text(content, state, proposal);
     modal(ctx, "proposal-popup", |ui| {
-        let rect = banner(ui, scene, &title, "Diplomatic message");
+        let rect = banner(
+            ui,
+            scene,
+            &title,
+            if matches!(letter, Letter::Dilemma(_)) {
+                "For your eyes only"
+            } else {
+                "Diplomatic message"
+            },
+        );
         paint_flag(
             ui.ctx(),
             ui.painter(),
@@ -508,6 +525,13 @@ pub fn letter_popup(ctx: &egui::Context, content: &Content, world: &World) -> Op
             embassies::trouble_title(content, world, t),
             Scene::Hall,
         ),
+        Letter::Dilemma(d) => (
+            d.id,
+            intelligence::dilemma_flag(world, d),
+            d.expires,
+            d.title().to_owned(),
+            Scene::Hall,
+        ),
     };
     modal(ctx, "letter-popup", |ui| {
         let rect = banner(ui, scene, &title, "Diplomatic message");
@@ -518,11 +542,14 @@ pub fn letter_popup(ctx: &egui::Context, content: &Content, world: &World) -> Op
             &from.0,
         );
         body_frame(ui, |ui| {
-            sender(ui, content, world, state, from);
+            if !matches!(letter, Letter::Dilemma(_)) {
+                sender(ui, content, world, state, from);
+            }
             let outcome = match &letter {
                 Letter::Peace(o) => theatre::settlement_terms(ui, content, world, o),
                 Letter::Offer(o) => council::offer_terms(ui, content, world, o),
                 Letter::Trouble(t) => embassies::trouble_terms(ui, content, world, t),
+                Letter::Dilemma(d) => intelligence::dilemma_terms(ui, content, world, d),
             };
             later(ui, world, expires, id);
             outcome

@@ -3,7 +3,6 @@ mod assembly;
 mod blocs;
 mod board;
 mod maps;
-mod spies;
 #[cfg(test)]
 mod tests;
 pub(super) use board::demands;
@@ -14,7 +13,7 @@ use super::*;
 use assembly::Assembly;
 use blocs::Blocs;
 use board::Board;
-use spies::Spies;
+use super::intelligence::Office;
 
 pub(super) const FOR: Color32 = GOOD;
 pub(super) const AGAINST: Color32 = BAD;
@@ -36,7 +35,7 @@ pub struct Council {
     board: Board,
     assembly: Assembly,
     blocs: Blocs,
-    spies: Spies,
+    spies: Office,
 }
 impl Council {
     pub fn show(&mut self, ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
@@ -70,6 +69,11 @@ impl Council {
         }
         .or(outcome.take())
     }
+    /// Turn to the secret service, at one country's file or at matters at home.
+    pub fn open_intelligence(&mut self, target: Option<CountryId>) {
+        self.page = Page::Intelligence;
+        self.spies.look_at(target);
+    }
 }
 pub(super) fn craft(order: StatecraftOrder) -> StrategyAction {
     StrategyAction::Statecraft(order)
@@ -102,6 +106,7 @@ pub(super) fn offer_title(
             "{them} invites you to the {}",
             s.bloc(*bloc).map_or("bloc", |b| b.name.as_str())
         ),
+        StatecraftOfferKind::Ally(_) => format!("A request from your ally {them}"),
     }
 }
 fn offer_card(
@@ -225,6 +230,7 @@ pub(super) fn article_icon(article: &TreatyArticle) -> &'static str {
         A::NonInterference { .. } => "prohibit",
         A::SphereRecognition { .. } => "globe",
         A::JointResearch => "flask",
+        A::IntelligenceSharing => "detective",
         A::Extradition => "fingerprint",
         A::PoliticalReform => "scales",
         A::CouncilSupport => "gavel",

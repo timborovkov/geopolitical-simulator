@@ -123,6 +123,10 @@ impl GameApp {
             }
             grand::Outcome::FocusMap(code) => self.shell.focus = Some(code),
             grand::Outcome::Open(tab) => self.tab = tab,
+            grand::Outcome::OpenIntelligence(target) => {
+                self.shell.council.open_intelligence(target);
+                self.tab = Tab::Council;
+            }
             grand::Outcome::OpenDiplomacy(id) => {
                 self.selected = id;
                 self.tab = Tab::Diplomacy;
@@ -306,6 +310,10 @@ impl GameApp {
                 self.tab = Tab::Diplomacy;
             }
             AlertTarget::Council => self.tab = Tab::Council,
+            AlertTarget::Intelligence(target) => {
+                self.shell.council.open_intelligence(target);
+                self.tab = Tab::Council;
+            }
             AlertTarget::Minor(code) => {
                 self.tab = Tab::Influence;
                 self.shell.focus = Some(code.clone());

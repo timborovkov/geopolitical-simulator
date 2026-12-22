@@ -17,6 +17,7 @@ impl World {
         self.ai_blocs(content, id);
         self.ai_council(content, id);
         self.ai_intelligence(content, id);
+        self.ai_service(content, id);
         self.ai_rivalry(content, id);
         self.ai_embassies(content, id);
         self.ai_alliances(content, id);
@@ -550,20 +551,10 @@ impl World {
             {
                 continue;
             }
-            let hostile = opinion <= -30;
-            let liked: &[OperationKind] = if hostile {
-                &[
-                    OperationKind::LeakScandal,
-                    OperationKind::SupportMovement,
-                    OperationKind::Sabotage,
-                    OperationKind::StealTechnology,
-                ]
-            } else {
-                &[
-                    OperationKind::StealTechnology,
-                    OperationKind::InfluencePolitics,
-                ]
-            };
+            let liked = self.ai_methods(content, id, &n.target);
+            if liked.is_empty() {
+                continue;
+            }
             let kind = liked[self.roll(
                 &format!("method:{}:{}", id.0, n.target.0),
                 liked.len() as i32,

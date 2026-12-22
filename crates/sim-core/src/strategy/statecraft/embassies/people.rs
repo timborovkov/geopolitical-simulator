@@ -322,7 +322,7 @@ fn pool(code: &str) -> Pool {
     }
 }
 /// An invented name for a delegate of this country.
-fn invented_name(code: &str, key: &str) -> String {
+pub(in crate::strategy::statecraft) fn invented_name(code: &str, key: &str) -> String {
     let (given, family, family_first) = pool(code);
     let h = crate::stable_hash(format!("delegate:{code}:{key}").as_bytes());
     let mixed = (h ^ (h >> 31)).wrapping_mul(0x9e37_79b9_7f4a_7c15);
