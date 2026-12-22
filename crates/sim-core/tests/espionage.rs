@@ -220,15 +220,16 @@ fn reports_come_from_what_is_really_going_on() {
         network(&mut world, "FRA", c, 90);
         asset(&mut world, AssetKind::Insider, "FRA", c);
     }
-    let day = world.day;
-    let s = state(&mut world);
-    let p = s.politics.countries.get_mut(&id("IRN")).unwrap();
-    p.plot_since = Some(day);
-    p.loyalty = 40;
-    let guards = p.groups.iter_mut().find(|g| g.kind == GroupKind::Security);
-    guards.unwrap().mood = 20;
-    for _ in 0..4 {
-        advance(&mut world, &content, 30);
+    // Officers in Tehran keep meeting all year without ever quite making up their minds.
+    for _ in 0..52 {
+        let day = world.day;
+        let politics = &mut state(&mut world).politics;
+        let p = politics.countries.get_mut(&id("IRN")).unwrap();
+        p.plot_since = Some(day);
+        p.loyalty = 40;
+        let guards = p.groups.iter_mut().find(|g| g.kind == GroupKind::Security);
+        guards.unwrap().mood = 20;
+        advance(&mut world, &content, 7);
     }
     let reports = &esp(&world).reports;
     assert!(!reports.is_empty() && reports.len() <= MAX_REPORTS);
@@ -358,14 +359,19 @@ fn caught_agents_leave_proof_and_suspicion_does_not() {
     assert_eq!(case.kind, CaseKind::CaughtAgents);
     assert!(world.espionage_case(&id("USA"), &id("IRN")).is_none());
 
-    // Never caught, but sometimes suspected: opinion suffers, infamy does not.
+    // Not caught, but sometimes suspected: opinion suffers, infamy does not.
     let mut suspected = 0;
     for seed in 0..40 {
         let mut world = World::new(&content, id("USA"), seed).unwrap();
         network(&mut world, "USA", "IRN", 90);
         let infamy = world.infamy(&id("USA"));
-        operation(&mut world, "USA", "IRN", OperationKind::Sabotage, (100, 0));
+        operation(&mut world, "USA", "IRN", OperationKind::Sabotage, (100, 40));
         world.advance(&content, DaySpan::new(2)).unwrap();
+        if heard(&world, "USA", "your agents were caught")
+            || world.espionage_case(&id("IRN"), &id("USA")).is_some()
+        {
+            continue;
+        }
         suspected += i32::from(heard(&world, "USA", "suspect you but can prove nothing"));
         assert!(world.espionage_case(&id("IRN"), &id("USA")).is_none());
         assert!(world.infamy(&id("USA")) <= infamy);

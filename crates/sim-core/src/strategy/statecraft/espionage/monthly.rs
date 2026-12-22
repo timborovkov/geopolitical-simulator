@@ -75,7 +75,17 @@ impl World {
                     ),
                 );
             }
-            I::SetFocus { branch } => self.service_mut(id).focus = *branch,
+            I::SetFocus { branch } => {
+                self.service_mut(id).focus = *branch;
+                self.event(
+                    id,
+                    false,
+                    format!(
+                        "The secret service puts {} first.",
+                        branch.label().to_lowercase()
+                    ),
+                );
+            }
             I::SetPowers { powers } => {
                 self.service_mut(id).powers = *powers;
                 self.event(
@@ -96,7 +106,14 @@ impl World {
                     self.install_chief(content, id, c);
                 }
             }
-            I::Protect { programme } => self.service_mut(id).protected = *programme,
+            I::Protect { programme } => {
+                self.service_mut(id).protected = *programme;
+                let text = match programme {
+                    Some(p) => format!("Guards are posted: {}.", p.label().to_lowercase()),
+                    None => "The guards are sent home.".into(),
+                };
+                self.event(id, false, text);
+            }
             I::HireOfficer
             | I::PostOfficer { .. }
             | I::RecallOfficer { .. }

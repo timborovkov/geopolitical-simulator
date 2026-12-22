@@ -113,7 +113,7 @@ fn every_page_fits_every_panel() {
                     Page::Abroad,
                     &["Strength 72", "Avery Hale", "Networks 2/", "Estimates"][..],
                 ),
-                (Page::Reports, &["Unrest", "Evidence you hold"]),
+                (Page::Reports, &["Trouble in the streets", "Evidence you hold"]),
                 (
                     Page::Home,
                     &["A name in the file", "Morgan Ellery", "Severe", "Prisoners"],
@@ -160,7 +160,7 @@ fn every_page_fits_every_panel() {
 #[test]
 fn foreign_forces_are_shown_as_the_service_believes() {
     let content = Content::grand_strategy_bundled().unwrap();
-    let world = busy(&content, "BRA");
+    let world = busy(&content, "GBR");
     let estimate = world.estimate(&id("PRK"), Subject::Army).unwrap();
     assert!(!estimate.exact(), "{estimate:?}");
     let words = panel(620.0, |ui| {

@@ -384,6 +384,8 @@ impl World {
             I::RecallOfficer { officer } => {
                 if let Some(o) = self.officer_mut(*officer) {
                     o.posting = None;
+                    let text = format!("{} comes home.", o.name);
+                    self.event(id, false, text);
                 }
             }
             I::SwapOfficers { ours, theirs } => {
@@ -425,6 +427,7 @@ impl World {
                     let me = name(content, id);
                     let own = o.owner == self.player;
                     self.event(&o.owner, own, format!("{me} lets {} go home.", o.name));
+                    self.event(id, false, format!("{} is put on a plane home.", o.name));
                 }
             }
             _ => {}
