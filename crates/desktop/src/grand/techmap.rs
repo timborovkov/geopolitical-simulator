@@ -293,16 +293,16 @@ impl TechMap {
                 TechStatus::Available => (RAISED, color.gamma_multiply(0.75), PARCHMENT, color),
                 _ => (PANEL, LINE.gamma_multiply(0.7), MUTED, FAINT),
             };
-            p.rect_filled(rect, 3.0, fill);
+            p.rect_filled(rect, 1.0, fill);
             if let TechStatus::Active(done, need) = &status {
                 let mut bar = rect;
                 bar.set_width(rect.width() * (*done as f32 / (*need).max(1) as f32).min(1.0));
-                p.rect_filled(bar, 3.0, INFO.gamma_multiply(0.3));
+                p.rect_filled(bar, 1.0, INFO.gamma_multiply(0.3));
             }
             let marked = *picked == Some(t.key) || path.contains(&t.key);
             p.rect_stroke(
                 rect,
-                3.0,
+                1.0,
                 Stroke::new(
                     if marked { 2.2_f32 } else { 1.1_f32 },
                     if marked {
@@ -410,7 +410,7 @@ impl TechMap {
             };
             let tag =
                 Rect::from_min_size(Pos2::new(x - 6.0, view.top() + 4.0), Vec2::new(94.0, 20.0));
-            p.rect_filled(tag, 3.0, theme::INK.gamma_multiply(0.92));
+            p.rect_filled(tag, 1.0, theme::INK.gamma_multiply(0.92));
             line(
                 &p,
                 tag.left_center() + Vec2::new(6.0, 0.0),

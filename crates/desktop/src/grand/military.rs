@@ -237,7 +237,7 @@ fn forces(
                     Sense::hover(),
                 );
                 let p = cells[0].painter();
-                p.rect_filled(rect, 2.0, ROW);
+                p.rect_filled(rect, 1.0, ROW);
                 let y = rect.center().y;
                 glyph(
                     p,
@@ -279,37 +279,29 @@ fn forces(
     ui.columns(3, |cells| {
         for (branch, ui) in Branch::ALL.iter().zip(cells) {
             let (rect, response) =
-                ui.allocate_exact_size(Vec2::new(ui.available_width(), 104.0), Sense::hover());
+                ui.allocate_exact_size(Vec2::new(ui.available_width(), 48.0), Sense::hover());
             let p = ui.painter();
-            gradient(
-                p,
-                rect,
-                Color32::from_rgb(33, 47, 66),
-                Color32::from_rgb(19, 28, 41),
-            );
-            p.rect_stroke(rect, 2.0, Stroke::new(1.0_f32, LINE), StrokeKind::Inside);
-            glyph(
-                p,
-                Pos2::new(rect.center().x, rect.top() + 26.0),
-                branch_icon(*branch),
-                32.0,
-                BRASS,
-            );
+            theme::tile(p, rect, 0.0);
+            let mut sign = rect.shrink(1.0);
+            sign.set_width(42.0);
+            crate::material::well(p, sign);
+            glyph(p, sign.center(), branch_icon(*branch), 21.0, BRASS);
+            let left = sign.right() + 10.0;
             p.text(
-                Pos2::new(rect.center().x, rect.top() + 60.0),
-                Align2::CENTER_CENTER,
+                Pos2::new(left, rect.top() + 16.0),
+                Align2::LEFT_CENTER,
                 nation.force(*branch),
-                display(27.0),
+                bold(20.0),
                 PARCHMENT,
             );
             line(
                 p,
-                Pos2::new(rect.center().x, rect.bottom() - 15.0),
-                Align2::CENTER_CENTER,
+                Pos2::new(left, rect.bottom() - 13.0),
+                Align2::LEFT_CENTER,
                 &named(*branch),
-                bold(13.5),
+                body(12.5),
                 if queue(*branch) > 0 { INFO } else { MUTED },
-                rect.width() - 8.0,
+                rect.right() - left - 6.0,
             );
             response.on_hover_text(tip(*branch));
             outcome = order_button(
@@ -727,7 +719,7 @@ fn neighbours(
 fn concluded(ui: &mut Ui, content: &Content, war: &ConcludedWar) {
     let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 42.0), Sense::hover());
     let p = ui.painter();
-    p.rect_filled(rect, 2.0, ROW);
+    p.rect_filled(rect, 1.0, ROW);
     let y = rect.center().y;
     for (x, code) in [(20.0, &war.attacker), (50.0, &war.defender)] {
         paint_flag(

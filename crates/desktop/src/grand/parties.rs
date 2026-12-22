@@ -338,7 +338,7 @@ fn compass(ui: &mut Ui, world: &World, p: &Polity) {
         ui.allocate_exact_size(Vec2::new(ui.available_width(), side * 0.78), Sense::hover());
     let rect = Rect::from_center_size(outer.center(), Vec2::new(side, side * 0.78));
     let painter = ui.painter();
-    painter.rect_filled(rect, 6.0, ROW);
+    painter.rect_filled(rect, 1.0, ROW);
     painter.hline(rect.x_range(), rect.center().y, Stroke::new(1.0_f32, LINE));
     painter.vline(rect.center().x, rect.y_range(), Stroke::new(1.0_f32, LINE));
     let field = rect.shrink(20.0);

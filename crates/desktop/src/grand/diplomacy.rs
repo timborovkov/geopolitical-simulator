@@ -725,7 +725,7 @@ pub(crate) fn comparison(
                 branch_icon(*branch),
                 mine.force(*branch),
                 theirs.force(*branch),
-                Color32::from_rgb(140, 156, 176),
+                Color32::from_rgb(162, 160, 150),
             ));
         }
     }

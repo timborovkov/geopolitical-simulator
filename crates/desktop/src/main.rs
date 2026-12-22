@@ -34,6 +34,7 @@ mod legislation;
 mod map;
 mod map_gpu;
 mod markets;
+mod material;
 mod menu;
 mod navigation;
 mod new_game;
@@ -675,17 +676,19 @@ impl GameApp {
         );
         ui.columns(2, |cells| {
             let size = egui::vec2(cells[0].available_width(), 32.0);
+            let ready = self.world.is_some();
             if cells[0]
-                .add_enabled(
-                    self.world.is_some(),
-                    egui::Button::new("Save").min_size(size),
-                )
+                .vertical_centered_justified(|ui| {
+                    ui.add_enabled(ready, egui::Button::new("Save").min_size(size))
+                })
+                .inner
                 .clicked()
             {
                 self.save();
             }
             if cells[1]
-                .add(egui::Button::new("Load").min_size(size))
+                .vertical_centered_justified(|ui| ui.add(egui::Button::new("Load").min_size(size)))
+                .inner
                 .clicked()
             {
                 self.load();
@@ -790,6 +793,9 @@ impl GameApp {
         if settings::shortcut(ctx, self.preferences.active.next_event, keyboard_owned) {
             self.next_event();
         }
+        if !keyboard_owned && self.world.is_some() && !egui::Popup::is_any_open(ctx) {
+            self.tab_shortcuts(ctx);
+        }
         if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
             self.pause();
             if self.recovery.is_empty() {
@@ -872,6 +878,7 @@ impl GameApp {
         }
         let reset_scroll = std::mem::take(&mut self.shell.reset_scroll);
         self.docked_panel(ctx, reset_scroll);
+        self.corners(ctx);
         self.news(ctx);
         self.strategy_windows(ctx);
         self.resume_after_event(ctx);
@@ -1861,6 +1868,8 @@ mod interface_tests {
             let position = output
                 .shapes
                 .iter()
+                // A section can share its name with the button inside it.
+                .rev()
                 .find_map(|s| match &s.shape {
                     egui::Shape::Text(t)
                         if t.galley.text() == label
@@ -3281,7 +3290,7 @@ mod interface_tests {
             render(&mut app, vec![]);
             assert_eq!(app.selected.0, "DEU");
             let division_map = app.map.view();
-            click(&mut app, "Policies");
+            render(&mut app, vec![key(egui::Key::L, egui::Modifiers::NONE)]);
             click(&mut app, "Campaign");
             let save_path = app.save_path.clone();
             click(&mut app, &save_path);
@@ -3318,7 +3327,8 @@ mod interface_tests {
             );
             assert_eq!(app.selected.0, "GBR");
             assert!(app.navigation.can_forward());
-            click(&mut app, "Treasury");
+            render(&mut app, vec![key(egui::Key::T, egui::Modifiers::NONE)]);
+            assert!(app.tab == Tab::Treasury);
             assert!(!app.navigation.can_forward());
             assert_eq!(
                 persistence::encode(app.world.as_ref().unwrap(), &content).unwrap(),

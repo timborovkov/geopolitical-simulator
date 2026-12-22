@@ -219,10 +219,10 @@ pub(super) fn source_row(ui: &mut Ui, content: &Content, world: &World, s: &Supp
         Pos2::new(rect.left() + 34.0 + name_width, rect.center().y - 4.0),
         Pos2::new(rect.right() - 44.0, rect.center().y + 4.0),
     );
-    p.rect_filled(bar, 4.0, INK);
+    p.rect_filled(bar, 1.0, INK);
     let mut fill = bar;
     fill.set_width(bar.width() * s.share as f32 / 1000.0);
-    p.rect_filled(fill, 4.0, opinion.map_or(MUTED, opinion_color));
+    p.rect_filled(fill, 1.0, opinion.map_or(MUTED, opinion_color));
     p.text(
         rect.right_center(),
         Align2::RIGHT_CENTER,

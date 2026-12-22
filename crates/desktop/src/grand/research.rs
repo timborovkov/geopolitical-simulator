@@ -305,10 +305,10 @@ impl Research {
                         let p = ui.painter();
                         let color = branch_color(*branch);
                         if chosen {
-                            p.rect_filled(rect, 6.0, color.gamma_multiply(0.16));
+                            p.rect_filled(rect, 1.0, color.gamma_multiply(0.16));
                             p.rect_stroke(
                                 rect,
-                                6.0,
+                                1.0,
                                 Stroke::new(1.5_f32, color),
                                 StrokeKind::Inside,
                             );
@@ -468,7 +468,7 @@ impl Research {
         };
         p.rect_filled(
             rect,
-            8.0,
+            1.0,
             if hot {
                 fill.lerp_to_gamma(Color32::WHITE, 0.07)
             } else {
@@ -477,7 +477,7 @@ impl Research {
         );
         p.rect_stroke(
             rect,
-            8.0,
+            1.0,
             Stroke::new(
                 if picked { 2.2_f32 } else { 1.2_f32 },
                 if picked { BRASS_BRIGHT } else { edge },

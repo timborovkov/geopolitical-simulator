@@ -51,7 +51,7 @@ pub(super) fn party_color(p: &Polity, party: &PartyId) -> Color32 {
         }
         used.push(color);
     }
-    Color32::from_rgb(96, 106, 120)
+    Color32::from_rgb(162, 160, 150)
 }
 fn office_icon(office: ElectedOffice) -> &'static str {
     match office {
@@ -947,7 +947,7 @@ pub(super) fn plate(ui: &mut Ui, label: &str, value: &str, color: Color32) -> Re
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 44.0), Sense::hover());
     let painter = ui.painter();
-    painter.rect_filled(rect, 6.0, ROW);
+    painter.rect_filled(rect, 1.0, ROW);
     for (y, text, font, color) in [
         (14.0, value, bold(15.5), color),
         (32.0, label, body(12.0), MUTED),
@@ -1171,7 +1171,7 @@ fn polls(ui: &mut Ui, content: &Content, world: &World, p: &Polity) {
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 170.0), Sense::hover());
     let painter = ui.painter();
-    painter.rect_filled(rect, 6.0, ROW);
+    painter.rect_filled(rect, 1.0, ROW);
     let plot = Rect::from_min_max(
         rect.left_top() + Vec2::new(34.0, 10.0),
         rect.right_bottom() - Vec2::new(12.0, 22.0),
@@ -1492,7 +1492,7 @@ pub(super) fn circle(ui: &mut Ui, p: &Polity, x: &Party) {
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 54.0), Sense::hover());
     let painter = ui.painter();
-    painter.rect_filled(rect, 6.0, ROW);
+    painter.rect_filled(rect, 1.0, ROW);
     let step = (rect.width() - 16.0) / 25.0;
     let mut i = 0;
     let mut given = 0;

@@ -2,6 +2,7 @@
 //! forces on either side, attacks, blockades and regional campaigns.
 //! Presentation only; every position follows from the simulation's front progress.
 use super::{canvas::Frame, field, *};
+use crate::material;
 use crate::{
     grand::{
         nation_color,
@@ -10,7 +11,7 @@ use crate::{
     reference_atlas::Atlas,
     theme,
 };
-use eframe::egui::{Align2, Color32, Pos2, Rect, Shape, Stroke, StrokeKind, Vec2};
+use eframe::egui::{Align2, Color32, Pos2, Rect, Shape, Stroke, Vec2};
 use sim_core::{Content, CountryId, Front, FrontKind, FrontOrder, StrategyState, War, World};
 use std::{collections::BTreeMap, collections::HashMap, sync::Arc};
 
@@ -344,16 +345,21 @@ impl Ink<'_> {
         (strength, share): (i32, f32),
         color: Color32,
     ) -> Rect {
-        let rect = Rect::from_center_size(at, Vec2::new(54.0, 25.0));
+        let rect = Rect::from_center_size(at, Vec2::new(56.0, 26.0));
         let p = self.painter;
         p.rect_filled(
-            rect.translate(Vec2::new(0.0, 2.0)),
-            4.0,
-            Color32::from_black_alpha(130),
+            rect.translate(Vec2::new(0.0, 3.0)),
+            0.0,
+            Color32::from_black_alpha(120),
         );
-        p.rect_filled(rect, 4.0, theme::PANEL);
-        p.rect_stroke(rect, 4.0, Stroke::new(1.4_f32, color), StrokeKind::Inside);
-        let left = rect.left_center() + Vec2::new(14.0, -2.5);
+        // A struck plate: steel face, the side's colour on its left edge.
+        material::slab(p, rect, material::PLATE.0, material::BODY.1);
+        p.rect_filled(
+            Rect::from_min_size(rect.min + Vec2::splat(1.0), Vec2::new(3.0, 24.0)),
+            0.0,
+            color,
+        );
+        let left = rect.left_center() + Vec2::new(16.0, -2.5);
         match icon {
             Some(name) => self.icon(left, name, 14.0, theme::PARCHMENT),
             None => theme::paint_flag(
@@ -371,13 +377,13 @@ impl Ink<'_> {
             theme::PARCHMENT,
         );
         let track = Rect::from_min_max(
-            Pos2::new(rect.left() + 4.0, rect.bottom() - 5.5),
+            Pos2::new(rect.left() + 6.0, rect.bottom() - 5.5),
             Pos2::new(rect.right() - 4.0, rect.bottom() - 2.5),
         );
-        p.rect_filled(track, 1.0, theme::INK);
+        p.rect_filled(track, 0.0, theme::INK);
         let mut fill = track;
         fill.set_width(track.width() * share.clamp(0.0, 1.0));
-        p.rect_filled(fill, 1.0, color);
+        p.rect_filled(fill, 0.0, color);
         rect
     }
 }

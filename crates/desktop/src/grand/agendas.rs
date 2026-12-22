@@ -105,7 +105,7 @@ impl Agendas {
         let (rect, _) =
             ui.allocate_exact_size(Vec2::new(ui.available_width(), height), Sense::hover());
         let p = ui.painter().clone();
-        p.rect_filled(rect, 7.0, Color32::from_rgb(13, 20, 30));
+        p.rect_filled(rect, 1.0, Color32::from_rgb(21, 19, 17));
         let column = rect.width() / per_deck as f32;
         for (index, ((_, label, name), slots)) in deck.iter().zip(&layout).enumerate() {
             let area = Rect::from_min_size(
@@ -114,7 +114,7 @@ impl Agendas {
             )
             .shrink2(Vec2::new(2.0, 0.0));
             if index % 2 == 0 {
-                p.rect_filled(area, 0.0, Color32::from_rgb(18, 27, 40));
+                p.rect_filled(area, 0.0, Color32::from_rgb(28, 26, 24));
             }
             let done = slots
                 .iter()
@@ -151,7 +151,7 @@ impl Agendas {
                     if i < done {
                         BRASS_BRIGHT
                     } else {
-                        Color32::from_rgb(52, 66, 86)
+                        Color32::from_rgb(66, 64, 60)
                     },
                 );
             }
@@ -180,7 +180,7 @@ impl Agendas {
                     } else if lit {
                         Stroke::new(2.0_f32, BRASS)
                     } else {
-                        Stroke::new(1.5_f32, Color32::from_rgb(58, 74, 96))
+                        Stroke::new(1.5_f32, Color32::from_rgb(74, 72, 68))
                     };
                     let (from, to) = (place(slots[parent].line), place(slot.line));
                     if child == parent + 1 {
@@ -275,37 +275,37 @@ fn paint_node(
             PARCHMENT,
         ),
         AgendaStatus::Active(..) => (
-            Color32::from_rgb(34, 58, 84),
-            Color32::from_rgb(20, 34, 50),
+            Color32::from_rgb(56, 54, 51),
+            Color32::from_rgb(34, 32, 30),
             INFO,
-            Color32::from_rgb(22, 42, 62),
+            Color32::from_rgb(40, 38, 36),
             Color32::from_rgb(196, 224, 248),
             PARCHMENT,
         ),
         AgendaStatus::Available => (
-            Color32::from_rgb(36, 50, 70),
-            Color32::from_rgb(24, 35, 50),
+            Color32::from_rgb(50, 48, 45),
+            Color32::from_rgb(35, 33, 31),
             BRASS,
             theme::CHOSEN,
             BRASS_BRIGHT,
             PARCHMENT,
         ),
         AgendaStatus::Locked(_) => (
-            Color32::from_rgb(20, 28, 40),
-            Color32::from_rgb(17, 24, 35),
-            Color32::from_rgb(42, 55, 72),
-            Color32::from_rgb(20, 28, 39),
-            Color32::from_rgb(86, 100, 120),
-            Color32::from_rgb(120, 133, 150),
+            Color32::from_rgb(29, 27, 25),
+            Color32::from_rgb(25, 23, 21),
+            Color32::from_rgb(55, 53, 50),
+            Color32::from_rgb(29, 27, 25),
+            Color32::from_rgb(162, 160, 150),
+            Color32::from_rgb(162, 160, 150),
         ),
     };
     if chosen {
-        p.rect_filled(rect.expand(3.0), 4.0, BRASS_BRIGHT.gamma_multiply(0.22));
+        p.rect_filled(rect.expand(3.0), 1.0, BRASS_BRIGHT.gamma_multiply(0.22));
     }
     gradient(p, rect, top, bottom);
     p.rect_stroke(
         rect,
-        7.0,
+        1.0,
         Stroke::new(
             if chosen { 2.0_f32 } else { 1.0_f32 },
             if chosen || hovered {
@@ -334,7 +334,7 @@ fn paint_node(
         }
         AgendaStatus::Locked(_) => {
             let badge = Pos2::new(rect.right() - 11.0, rect.top() + 11.0);
-            glyph(p, badge, "lock", 11.0, Color32::from_rgb(78, 92, 112));
+            glyph(p, badge, "lock", 11.0, Color32::from_rgb(162, 160, 150));
         }
         AgendaStatus::Available => {}
     }
