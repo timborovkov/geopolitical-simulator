@@ -1650,11 +1650,13 @@ impl World {
             self.event(id, false, "AI review: awaiting institutional borrowing decision; pending principal is unavailable cash.");
             return;
         }
+        // With the strategy layer, domestic politics decides constitutional change.
         if let Some(target) = content
             .constitutions
             .as_ref()
             .and_then(|rules| rules.ai_targets.get(id))
             .cloned()
+            && self.strategy.is_none()
             && target != regime
             && self
                 .preview_constitution(content, id, &target, false)

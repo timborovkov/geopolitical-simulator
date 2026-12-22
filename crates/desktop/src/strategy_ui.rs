@@ -286,6 +286,7 @@ impl GameApp {
             AlertTarget::Policies => self.tab = Tab::Policies,
             AlertTarget::Industry => self.tab = Tab::Industry,
             AlertTarget::Research => self.tab = Tab::Research,
+            AlertTarget::Politics => self.tab = Tab::Factions,
             AlertTarget::Diplomacy(id) => {
                 self.selected = id;
                 self.tab = Tab::Diplomacy;
