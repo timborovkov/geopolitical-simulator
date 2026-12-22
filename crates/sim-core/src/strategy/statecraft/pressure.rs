@@ -72,6 +72,7 @@ impl World {
         a.add("Promises made in public", -crisis.resolve(claimant) / 3);
         a.add("Resolve of the other side", crisis.resolve(!claimant) / 3);
         a.add("Quiet understandings", crisis.goodwill / 4);
+        self.embassy_pressure(me, foe, &mut a);
         if self.is_competitive(content, me) {
             a.add("Voters fear a war", crisis.escalation / 9);
         } else {

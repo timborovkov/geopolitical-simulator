@@ -92,6 +92,12 @@ pub(super) fn offer_title(
     let them = name_of(content, &offer.from.0);
     match &offer.kind {
         StatecraftOfferKind::Treaty(_) => format!("{them} proposes a treaty"),
+        StatecraftOfferKind::Embassy(EmbassyOffer::Visit) => {
+            format!("{them} proposes a state visit")
+        }
+        StatecraftOfferKind::Embassy(EmbassyOffer::Raise(level)) => {
+            format!("{them} proposes {}", level.label().to_lowercase())
+        }
         StatecraftOfferKind::JoinBloc { bloc } => format!(
             "{them} invites you to the {}",
             s.bloc(*bloc).map_or("bloc", |b| b.name.as_str())

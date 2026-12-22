@@ -320,7 +320,7 @@ impl World {
             let settled = ((approval + n.expectations - earned - 52) * 2 / 3).clamp(0, 45);
             n.expectations += (settled - n.expectations).signum();
         }
-        // Embassies, treaties and memory pull each relationship towards its own level.
+        // Envoys, treaties and memory pull each relationship towards its own level.
         let rules = content.strategy.as_ref().expect("strategy rules");
         let mut posted: Vec<(CountryId, CountryId, i32)> = vec![];
         for id in ids {

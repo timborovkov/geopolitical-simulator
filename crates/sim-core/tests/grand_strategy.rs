@@ -860,7 +860,7 @@ fn standing_commitments_and_idle_stockpiles_have_a_price() {
             target: "NOR".into(),
         },
     );
-    assert_eq!(part(&world, "Embassies"), -ENVOY_UPKEEP);
+    assert_eq!(part(&world, "Envoys"), -ENVOY_UPKEEP);
     let (_, income) = world.strategy_income(&content, &id("USA"));
     assert!(income.iter().any(|(l, v)| l == "Force upkeep" && *v < 0));
     // Exceptional approval becomes the expected standard and stops lifting the mood.
