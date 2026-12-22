@@ -167,42 +167,27 @@ pub fn clipped(
     rect
 }
 
-/// Title band at the top of a ministry screen.
+/// Standing line under the panel title. The panel header already names the screen.
 pub fn page(ui: &mut Ui, icon: &str, title: &str, subtitle: &str) {
-    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 54.0), Sense::hover());
-    let painter = ui.painter();
-    theme::tile(painter, rect, theme::R_CARD);
-    theme::glow(painter, rect.shrink(3.0), BRASS, 0.13);
-    painter.text(
-        rect.left_center() + Vec2::new(28.0, 0.0),
+    let (rect, response) =
+        ui.allocate_exact_size(Vec2::new(ui.available_width(), 24.0), Sense::hover());
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Label, true, title));
+    ui.painter().text(
+        rect.left_center() + Vec2::new(9.0, 0.0),
         Align2::CENTER_CENTER,
         theme::icon(icon),
-        theme::icon_font(24.0),
-        BRASS,
+        theme::icon_font(15.0),
+        MUTED,
     );
-    let width = rect.width() - 62.0;
-    let up = if subtitle.is_empty() { 0.0 } else { -8.0 };
     clipped(
         ui,
-        rect.left_center() + Vec2::new(52.0, up),
+        rect.left_center() + Vec2::new(24.0, 0.0),
         Align2::LEFT_CENTER,
-        title,
-        theme::display(19.0),
-        PARCHMENT,
-        width,
+        if subtitle.is_empty() { title } else { subtitle },
+        theme::body(14.0),
+        TEXT,
+        rect.width() - 26.0,
     );
-    if !subtitle.is_empty() {
-        clipped(
-            ui,
-            rect.left_center() + Vec2::new(52.0, 13.0),
-            Align2::LEFT_CENTER,
-            subtitle,
-            theme::body(13.0),
-            MUTED,
-            width,
-        );
-    }
-    ui.add_space(2.0);
 }
 
 /// Section heading inside a screen.

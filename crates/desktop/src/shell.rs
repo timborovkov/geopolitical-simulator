@@ -1004,8 +1004,14 @@ impl GameApp {
         if self.world.is_none() || area.width() < 480.0 {
             return;
         }
-        let rows = if area.width() < 1080.0 { 2.0 } else { 1.0 };
-        let width = (area.width() - 20.0).min(if rows > 1.0 { 640.0 } else { 1000.0 });
+        let history = self.tab == Tab::Overview
+            && (self.navigation.can_back() || self.navigation.can_forward());
+        let rows = if area.width() < 1190.0 { 2.0 } else { 1.0 };
+        let width = (area.width() - 20.0).min(match (rows > 1.0, history) {
+            (true, _) => 640.0,
+            (false, true) => 1130.0,
+            (false, false) => 1000.0,
+        });
         let rect = Rect::from_min_size(
             pos2(
                 area.center().x - width / 2.0,
@@ -1019,8 +1025,6 @@ impl GameApp {
                 egui::UiBuilder::new().max_rect(rect.shrink2(vec2(8.0, 7.0))),
                 |ui| {
                     ui.spacing_mut().item_spacing = vec2(5.0, 6.0);
-                    let history = self.tab == Tab::Overview
-                        && (self.navigation.can_back() || self.navigation.can_forward());
                     if rows > 1.0 {
                         ui.horizontal(|ui| self.map_modes(ui));
                         ui.horizontal(|ui| {
@@ -1134,7 +1138,7 @@ impl GameApp {
             .interactable(false)
             .fixed_pos(Pos2::new(
                 area.center().x,
-                area.bottom() - if area.width() < 1080.0 { 116.0 } else { 66.0 },
+                area.bottom() - if area.width() < 1190.0 { 116.0 } else { 66.0 },
             ))
             .pivot(Align2::CENTER_BOTTOM)
             .show(ctx, |ui| {

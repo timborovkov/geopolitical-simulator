@@ -1783,7 +1783,7 @@ mod interface_tests {
             assert_eq!(app.selected.0, "AUR");
             assert!(app.tab == Tab::Chronicle);
             let output = ctx.run(input, |ctx| app.render(ctx));
-            assert!(text(&output).contains("Chronicle & decisions"));
+            assert!(text(&output).contains("What happened under your government, newest first"));
             assert!(text(&output).contains("NEW OWN IMPORTANT DECISION"));
             assert!(!text(&output).contains("PRIVATE FOREIGN DECISION"));
             assert_eq!(app.world.as_ref().unwrap().hash(), expected);
@@ -2567,11 +2567,11 @@ mod interface_tests {
             )
         };
         let visible = |output: &egui::FullOutput, label: &str| {
-            output.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t) if t.galley.text()==label && s.clip_rect.contains(t.pos+t.galley.size()/2.0)))
+            output.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t) if t.galley.text().starts_with(label) && s.clip_rect.contains(t.pos+t.galley.size()/2.0)))
         };
         render(&mut app, 0.0, vec![]);
         let initial = render(&mut app, 0.1, vec![]);
-        assert!(visible(&initial, "Treasury & accounts"));
+        assert!(visible(&initial, "Books closed"));
         render(
             &mut app,
             0.2,
@@ -2586,17 +2586,17 @@ mod interface_tests {
         );
         render(&mut app, 0.4, vec![]);
         let scrolled = render(&mut app, 1.0, vec![]);
-        assert!(!visible(&scrolled, "Treasury & accounts"));
+        assert!(!visible(&scrolled, "Books closed"));
         app.tab = Tab::Policies;
         let policy = render(&mut app, 2.0, vec![]);
         assert!(
-            visible(&policy, "Policies & implementation"),
+            visible(&policy, "Now:"),
             "Treasury scrolling must not hide the new policy page's controls"
         );
         app.tab = Tab::Treasury;
         let returned = render(&mut app, 3.0, vec![]);
         assert!(
-            !visible(&returned, "Treasury & accounts"),
+            !visible(&returned, "Books closed"),
             "Returning must preserve Treasury's own scroll position"
         );
         let foreign = CountryId("BOR".into());
@@ -2613,7 +2613,7 @@ mod interface_tests {
         app.selected = CountryId("AUR".into());
         let returned = render(&mut app, 5.0, vec![]);
         assert!(
-            !visible(&returned, "Treasury & accounts"),
+            !visible(&returned, "Books closed"),
             "Returning from another country must preserve the original report position"
         );
         assert_eq!(app.world.unwrap().hash(), hash);

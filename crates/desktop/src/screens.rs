@@ -607,7 +607,7 @@ impl GameApp {
             ui,
             "newspaper",
             &format!("{} · published country report", report.name),
-            &format!("{} · {}", report.regime.label(), report.executive),
+            "",
         );
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 12.0;
