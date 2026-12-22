@@ -65,7 +65,7 @@ fn windfall(extra: i64) -> i64 {
 impl IndustryState {
     /// Freight and paperwork on foreign trade, in thousandths of value.
     pub fn freight(n: &NationIndustry) -> i64 {
-        45 - 35 * i64::from(n.ease) / 1000
+        (45 - 35 * i64::from(n.ease) / 1000) * i64::from(100 - n.cheap_freight) / 100
     }
     /// What a good costs inside one country, on the same scale as the world price.
     pub fn national_price(&self, n: &NationIndustry, good: Good) -> i32 {
@@ -121,8 +121,7 @@ impl IndustryState {
         }
         let clean: i64 = n
             .research
-            .known()
-            .flat_map(|t| t.effects)
+            .effects()
             .map(|e| match e {
                 TechEffect::CleanAir(v) => i64::from(*v),
                 _ => 0,
@@ -350,8 +349,7 @@ impl World {
         let base = industry_profile(id).deposits[good.index()];
         let more: i32 = self.national_industry(id).map_or(0, |n| {
             n.research
-                .known()
-                .flat_map(|t| t.effects)
+                .effects()
                 .map(|e| match e {
                     TechEffect::Deposits(g, v) if *g == good => *v,
                     _ => 0,
@@ -363,8 +361,7 @@ impl World {
     pub(super) fn build_speed(&self, content: &Content, id: &CountryId) -> i32 {
         let techs: i32 = self.national_industry(id).map_or(0, |n| {
             n.research
-                .known()
-                .flat_map(|t| t.effects)
+                .effects()
                 .map(|e| match e {
                     TechEffect::BuildSpeed(v) => *v,
                     _ => 0,
@@ -402,8 +399,7 @@ impl World {
                 ))
             / 100
             + n.research
-                .known()
-                .flat_map(|t| t.effects)
+                .effects()
                 .map(|e| match e {
                     TechEffect::Output(g, v) if *g == good => i64::from(*v),
                     _ => 0,

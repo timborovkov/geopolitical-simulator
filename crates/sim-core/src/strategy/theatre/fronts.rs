@@ -273,6 +273,8 @@ pub(crate) struct Muster {
     organisation: i64,
     sea: i64,
     sky: i64,
+    /// Percent added by technology, averaged over the points here.
+    science: i64,
 }
 
 impl World {
@@ -310,7 +312,9 @@ impl World {
     ) -> Muster {
         let command = self.command_of(id);
         let strengths = self.formation_strengths(id);
+        let science = self.branch_technology(id);
         let mut m = Muster {
+            science: 0,
             fit: [0; 3],
             points: [0; 3],
             suit: 0,
@@ -337,20 +341,27 @@ impl World {
             let organised = i64::from(60 + f.organisation * 40 / 100);
             let p = i64::from(points);
             let slot = f.kind.branch() as usize;
-            m.fit[slot] += p * suit * lead * organised / 1000;
+            let modern = i64::from(100 + science[slot]);
+            m.science += p * i64::from(science[slot]);
+            m.fit[slot] += p * suit * lead * organised / 1000 * modern / 100;
             m.points[slot] += points;
             m.suit += p * suit;
             m.command += p * lead;
             m.organisation += p * i64::from(f.organisation);
             total += p;
-            let contest = p * f.kind.superiority() * organised / 100;
+            let contest = p * f.kind.superiority() * organised / 100 * modern / 100;
             match f.kind.branch() {
                 Branch::Navy => m.sea += contest,
                 Branch::Air => m.sky += contest,
                 Branch::Army => {}
             }
         }
-        for v in [&mut m.suit, &mut m.command, &mut m.organisation] {
+        for v in [
+            &mut m.suit,
+            &mut m.command,
+            &mut m.organisation,
+            &mut m.science,
+        ] {
             *v /= total.max(1);
         }
         m
@@ -379,7 +390,10 @@ impl World {
                             i64::from(p) * f.kind.superiority() * i64::from(60 + f.organisation)
                         })
                         .sum();
-                    sum * if id == leader { 10 } else { 6 } * i64::from(self.nation(id).readiness)
+                    let modern = i64::from(100 + self.branch_technology(id)[Branch::Navy as usize]);
+                    sum * modern / 100
+                        * if id == leader { 10 } else { 6 }
+                        * i64::from(self.nation(id).readiness)
                 })
                 .sum()
         };
@@ -503,6 +517,7 @@ impl World {
                 let f = &mut report.factors;
                 f.push(("Readiness".into(), n.readiness.max(20) - 100));
                 f.push(("Fighting quality".into(), combat - 100));
+                f.push(("Technology".into(), m.science as i32));
                 f.push(("War exhaustion".into(), -(n.exhaustion / 3)));
                 f.push(("Doctrine".into(), taught - 100));
                 f.push(("Troops for the ground".into(), m.suit as i32 - 100));

@@ -44,7 +44,7 @@ impl OperationKind {
     pub fn text(self) -> &'static str {
         match self {
             Self::StealTechnology => {
-                "A leap in your leading research project and 6% cheaper forces for two years"
+                "Copies work on something they know and you do not, and 6% cheaper forces for two years"
             }
             Self::InfluencePolitics => "+12 opinion, and their elites turn on one another",
             Self::Sabotage => "−14 readiness and 12% dearer forces for a year",
@@ -119,9 +119,6 @@ pub struct SpyOperation {
     pub chance: i32,
     pub exposure: i32,
 }
-
-/// Research points a successful theft is worth.
-const STOLEN_RESEARCH: i32 = 300;
 
 impl World {
     pub fn network(&self, owner: &CountryId, target: &CountryId) -> Option<&SpyNetwork> {
@@ -275,6 +272,12 @@ impl World {
                     caught_line(exposure),
                     "The network loses 12 strength either way".into(),
                 ];
+                if *operation == OperationKind::StealTechnology
+                    && let Some((t, share)) = self.theft_prize(actor, target)
+                {
+                    q.lines
+                        .insert(2, format!("The prize: {share}% of the work on {}", t.name));
+                }
             }
             _ => return Err("Not an intelligence order.".into()),
         }
@@ -497,7 +500,7 @@ impl World {
                 n.modifiers.retain(|m| m.source != "Stolen designs");
                 n.modifiers
                     .push(timed(EffectKind::Procurement, 6, 720, "Stolen designs"));
-                self.grant_research(&o.owner, STOLEN_RESEARCH);
+                self.steal_technology(&o.owner, &o.target);
             }
             OperationKind::InfluencePolitics => {
                 self.st_mut().shift_opinion(&o.owner, &o.target, 12);
