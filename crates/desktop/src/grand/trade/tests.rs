@@ -52,7 +52,7 @@ fn the_trade_page_shows_everything_in_force() {
     let content = Content::grand_strategy_bundled().unwrap();
     let world = busy(&content);
     let before = world.hash();
-    for width in [360.0, 420.0, 620.0] {
+    for width in [272.0, 380.0, 420.0, 620.0] {
         let words = panel(width, |ui| {
             page(ui, &content, &world);
         });
@@ -84,7 +84,7 @@ fn the_trade_page_shows_everything_in_force() {
 fn a_target_sees_what_is_wanted_and_its_four_answers() {
     let content = Content::grand_strategy_bundled().unwrap();
     let world = World::new(&content, id("IRN"), 3).unwrap();
-    let words = panel(420.0, |ui| {
+    let words = panel(272.0, |ui| {
         page(ui, &content, &world);
     });
     expect(
@@ -105,7 +105,7 @@ fn the_sanctions_window_shows_the_price_to_both_sides() {
     let content = Content::grand_strategy_bundled().unwrap();
     let world = World::new(&content, id("USA"), 3).unwrap();
     let before = world.hash();
-    for width in [360.0, 420.0, 620.0] {
+    for width in [272.0, 380.0, 420.0, 620.0] {
         for (target, labels) in [
             (
                 "RUS",
@@ -140,6 +140,6 @@ fn the_sanctions_window_shows_the_price_to_both_sides() {
 fn each_side_of_a_pair_sees_who_needs_whom() {
     let content = Content::grand_strategy_bundled().unwrap();
     let world = World::new(&content, id("JPN"), 3).unwrap();
-    let words = panel(420.0, |ui| between(ui, &content, &world, &id("SAU")));
+    let words = panel(272.0, |ui| between(ui, &content, &world, &id("SAU")));
     expect(&words, &["Who needs whom", "Oil from Saudi Arabia"]);
 }
