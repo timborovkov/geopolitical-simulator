@@ -944,7 +944,7 @@ impl World {
         {
             return fail("intelligence");
         }
-        self.embassy_validate(content)
+        self.embassy_validate(content)?;
         if !self.alliances_valid() {
             return fail("alliances");
         }
