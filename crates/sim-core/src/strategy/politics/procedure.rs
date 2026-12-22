@@ -619,7 +619,20 @@ impl World {
         Outlook {
             chance: next[b.stalls.clamp(0, MAX_STALLS - 1) as usize] / 100,
             days,
-            stages: stages.into_iter().map(|(s, o)| (s, o.advance)).collect(),
+            stages: stages
+                .into_iter()
+                .map(|(s, o)| {
+                    // A review can be repeated, so show the odds of getting through at all.
+                    let clears = match s.kind {
+                        StageKind::Drafting | StageKind::Committee => {
+                            let miss = 100 - o.advance * 100 / (o.advance + o.stall).max(1);
+                            100 - miss * miss * miss / 10_000
+                        }
+                        _ => o.advance,
+                    };
+                    (s, clears)
+                })
+                .collect(),
         }
     }
 

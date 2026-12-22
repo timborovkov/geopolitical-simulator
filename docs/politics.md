@@ -48,7 +48,7 @@ Each system has its own road. The Politics tab draws it as a track with the odds
 
 - **Call in favours**: 20 influence for +15 momentum in drafting and committee.
 - **Deals**: buy the goodwill of one bench, three times per bill, for influence and money.
-- **Wording**: a compromise, a five-year limit, an exemption for one group, inspectors and fines, or a gradual start. Each shows what it does to the odds. A bill carries three clauses at most.
+- **Wording**: a compromise, a five-year limit, an exemption for one group, inspectors, or a gradual start. Each shows what it does to the odds. A bill carries three clauses at most.
 - **Opponents** may talk a bill out or attach a wrecking amendment. You can cut off debate or strike the amendment. In closed systems, files go missing and drafts change overnight.
 - **Floor time**: one slot every three months, four at most. The fast track, cutting off debate, renewals and answers to outside bills each use one.
 - **Confidence** (parliamentary and semi-presidential): your benches fall into line. If you lose, the bill dies and the country votes early.

@@ -320,7 +320,7 @@ fn the_law_book_shows_votes_challenges_and_outside_bills() {
         let free = [LawCategory::Rule, LawCategory::Schools, LawCategory::Land];
         let law = STATUTES
             .iter()
-            .filter(|d| !free.contains(&d.category))
+            .filter(|d| !free.contains(&d.category) && !constitutional(d.law))
             .map(|d| d.law)
             .find(|l| {
                 let action = act(PoliticsOrder::Propose {

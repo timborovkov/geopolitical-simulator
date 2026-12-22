@@ -1032,7 +1032,7 @@ fn field_card(
     let room = rect.width() - 44.0;
     for (y, text, font, color) in [
         (14.0, category.label(), body(12.0), MUTED),
-        (30.0, law.label(), bold(13.0), PARCHMENT),
+        (30.0, law.label(), bold(12.5), PARCHMENT),
     ] {
         line(
             painter,
@@ -1277,7 +1277,7 @@ fn law_tile(
                 painter,
                 Pos2::new(right, rect.top() + 38.0),
                 Align2::RIGHT_CENTER,
-                &format!("{:+.2}% of GDP", net as f32 / 100.0),
+                &format!("{:+.2}% of GDP", net as f32 / 100.0).replace('-', "−"),
                 bold(12.5),
                 sign_color(i64::from(net)),
                 right - x,

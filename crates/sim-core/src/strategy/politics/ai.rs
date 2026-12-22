@@ -215,14 +215,14 @@ impl World {
             return;
         }
         let p = self.polity(id);
-        if self.nation(id).influence < 5_000 || p.unrest >= 55 || !self.ai_chance(id, "reform", 9) {
+        if self.nation(id).influence < 5_000 || p.unrest >= 55 || !self.ai_chance(id, "reform", 7) {
             return;
         }
         // A president short of votes may reach for the pen instead.
         let pen = p.executive_orders()
             && !p.cooldowns.contains_key("executive order")
             && self.ai_chance(id, "order", 35);
-        let mut best: Option<(i32, Statute)> = None;
+        let (mut best, mut order): (Option<(i32, Statute)>, Option<(i32, Statute)>) = (None, None);
         for d in &STATUTES {
             if d.category == LawCategory::Rule
                 || d.law == p.law(d.category)
@@ -256,22 +256,24 @@ impl World {
             };
             let score =
                 want + 3 * (d.legitimacy - old.legitimacy) * 4 - 4 * caution + taste + wear + plan;
-            if score > 60
-                && leanings.iter().any(|l| l.governs && l.lean > 0)
-                && best.is_none_or(|(v, _)| score > v)
-                && self.law_outlook(id, d.law).chance
-                    >= if pen && !constitutional(d.law) { 5 } else { 40 }
-            {
+            let sponsored = leanings.iter().any(|l| l.governs && l.lean > 0);
+            let blocked =
+                pen && !constitutional(d.law) && score > 20 && order.is_none_or(|(v, _)| score > v);
+            let wanted = score > 60 && best.is_none_or(|(v, _)| score > v);
+            if !sponsored || !blocked && !wanted {
+                continue;
+            }
+            let chance = self.law_outlook(id, d.law).chance;
+            if blocked && chance < 65 {
+                order = Some((score, d.law));
+            }
+            if wanted && chance >= 40 {
                 best = Some((score, d.law));
             }
         }
-        if let Some((_, law)) = best {
-            let p = self.polity(id);
-            let decree = if elected {
-                pen && !constitutional(law) && self.law_outlook(id, law).chance < 65
-            } else {
-                p.legitimacy >= 60 && self.ai_chance(id, "decree", 25)
-            };
+        if let Some((_, law)) = order.or(best) {
+            let decree = order.is_some()
+                || !elected && self.polity(id).legitimacy >= 60 && self.ai_chance(id, "decree", 25);
             self.politics_order(content, id, PoliticsOrder::Propose { law, decree });
         }
     }

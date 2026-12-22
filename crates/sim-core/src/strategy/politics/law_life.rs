@@ -29,7 +29,7 @@ impl Clause {
         match self {
             Self::Sunset => "Five-year limit",
             Self::Exempt(_) => "Exemption",
-            Self::Enforced => "Inspectors and fines",
+            Self::Enforced => "Inspectors",
             Self::Phased => "Gradual start",
             Self::PoisonPill => "Wrecking amendment",
             Self::Executive => "Executive order",
