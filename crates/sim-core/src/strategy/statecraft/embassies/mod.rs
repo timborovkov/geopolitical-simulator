@@ -47,9 +47,9 @@ impl Ties {
     /// Where relations settle, compared with ordinary embassies.
     fn warmth(self) -> i32 {
         match self {
-            Self::Severed => -8,
-            Self::Interests => -4,
-            Self::Charge => -2,
+            Self::Severed => -4,
+            Self::Interests => -2,
+            Self::Charge => -1,
             Self::Embassy => 0,
             Self::Mission => 2,
         }
@@ -257,7 +257,7 @@ pub const EMPTY_HOUSE: i32 = 3;
 /// Large missions one foreign ministry can run.
 pub const MAX_MISSIONS: usize = 4;
 /// Hundredths of influence a day for each large mission and each regional embassy.
-pub const MISSION_UPKEEP: i32 = 3;
+pub const MISSION_UPKEEP: i32 = 1;
 /// How much higher a share settles where a regional embassy stands.
 pub const REGIONAL_HOLD: i32 = 8;
 /// Extra monthly share for an envoy who can work from a regional embassy.

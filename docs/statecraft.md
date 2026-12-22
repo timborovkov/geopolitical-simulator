@@ -36,7 +36,7 @@ Each pair of powers has one of five levels:
 | Interests sections | −12 | −30% | −2 |
 | Chargés d'affaires | −4 | −5% | −1 |
 | Full embassies | 0 | 0 | 0 |
-| Large missions, up to four per country | +3 | +8% | +1; costs each side 0.03 influence a day |
+| Large missions, up to four per country | +3 | +8% | +1; costs each side 0.01 influence a day |
 
 Going up takes both sides, and the other cabinet shows its reasons. Going down does not.
 Years without a quarrel make a cold government readier to talk again, so a break is never
@@ -61,7 +61,7 @@ fight or fold in a crisis, or a pact it would sign today.
 **The ladder below war.** Call in their ambassador, call yours home, expel diplomats,
 downgrade, break off relations. An expulsion is usually answered within days; an answer to
 an expulsion usually ends the round. Three rounds not yet made good empty an embassy and
-relations fall a level. Breaking off costs 25 opinion and 15 trust, adds 2 tension and
+relations fall a level. Breaking off costs 20 opinion and 15 trust, adds 2 tension and
 closes the subject for a year. In a crisis, an ambassador called home makes the other side
 slightly readier to give way.
 
@@ -75,7 +75,7 @@ answer shows its price, odds and results. One is always free, and applies after 
 you do nothing.
 
 **Regional embassies** are large houses in smaller states, as many as your country has
-envoys at the start. One needs a 10% share and costs 0.01% of GDP a year and 0.03 influence
+envoys at the start. One needs a 10% share and costs 0.01% of GDP a year and 0.01 influence
 a day. Without an envoy your share stops drifting down 8 points sooner; with one it grows 1
 point a month more.
 
