@@ -104,7 +104,8 @@ impl World {
                 {
                     return false;
                 }
-                let bound = state.nations[*id].overlord.as_ref() == Some(defender)
+                let bound = *id != &self.player && self.statecraft_bound(id, attacker, defender)
+                    || state.nations[*id].overlord.as_ref() == Some(defender)
                     || state.nations[defender].overlord.as_ref() == Some(*id);
                 bound
                     || state.has_pact(id, defender, Pact::Alliance)
@@ -231,6 +232,7 @@ impl World {
         let clients = self.attacking_clients(attacker, defender);
         let day = self.day;
         let opinion = self.st().opinion(attacker, defender);
+        let sanctioned = self.st().has_pact(attacker, defender, Pact::Sanctions);
         // Third parties judge the aggressor by how much they value the victim.
         let others: Vec<_> = self
             .st()
@@ -305,6 +307,7 @@ impl World {
                 self.join_war(content, id, &ally, false);
             }
         }
+        self.statecraft_war_began(content, id, attacker, defender, opinion, sanctioned);
     }
     /// Belligerents lose every pact and embassy between them.
     fn sever(&mut self, x: &CountryId, y: &CountryId) {

@@ -5,7 +5,12 @@ use crate::developer::CommandOrigin;
 
 impl World {
     /// Issue one order through the shared command path; false when it is not legal today.
-    fn ai_order(&mut self, content: &Content, id: &CountryId, action: StrategyAction) -> bool {
+    pub(super) fn ai_order(
+        &mut self,
+        content: &Content,
+        id: &CountryId,
+        action: StrategyAction,
+    ) -> bool {
         if self.strategy_quote(content, id, &action).is_err() {
             return false;
         }
@@ -21,10 +26,10 @@ impl World {
         }
     }
     /// One indexed chance in a hundred for this government this month.
-    fn ai_chance(&self, id: &CountryId, what: &str, percent: i32) -> bool {
+    pub(super) fn ai_chance(&self, id: &CountryId, what: &str, percent: i32) -> bool {
         self.roll(&format!("ai:{}:{what}", id.0), 100) < percent
     }
-    fn assertiveness(&self, content: &Content, id: &CountryId) -> i32 {
+    pub(super) fn assertiveness(&self, content: &Content, id: &CountryId) -> i32 {
         let base = content
             .strategy
             .as_ref()
@@ -101,6 +106,9 @@ impl World {
     }
     /// How much a posting in a regional state is worth to this government.
     fn envoy_value(&self, content: &Content, id: &CountryId, m: &MinorProfile) -> i32 {
+        if self.pledged_out(id, &m.code).is_some() {
+            return 0;
+        }
         let state = self.st();
         let minor = &state.minors[&m.code];
         let own = minor.influence.get(id).copied().unwrap_or(0);
@@ -469,6 +477,14 @@ impl World {
         } else {
             wish
         };
+        // Most cabinets present a demand first; only the reckless strike without warning.
+        let reckless = will >= 45 && self.ai_chance(id, "strike", 30);
+        if !reckless && self.ai_confront(content, id, Some(&target)) {
+            return true;
+        }
+        if !reckless && self.crisis_legal(content, id, &target).is_ok() {
+            return false;
+        }
         self.ai_order(content, id, StrategyAction::DeclareWar { target, goal })
     }
     fn ai_wage_war(&mut self, content: &Content, id: &CountryId) {

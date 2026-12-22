@@ -69,6 +69,7 @@ macro_rules! simple_enum {
         }
     };
 }
+pub(crate) use simple_enum;
 simple_enum!(Difficulty { Relaxed => "Relaxed", Standard => "Standard", Ruthless => "Ruthless" });
 simple_enum!(
     /// A freely chosen long-term victory path.

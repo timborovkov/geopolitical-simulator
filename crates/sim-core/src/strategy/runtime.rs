@@ -48,7 +48,6 @@ impl World {
                     self.ai_strategy_turn(content, id);
                     self.politics_ai(content, id);
                     self.industry_ai(content, id);
-                    self.statecraft_ai(content, id);
                     self.theatre_ai(content, id);
                 }
             }
@@ -333,8 +332,10 @@ impl World {
                 }
             }
         }
+        // Conduct moves where a relationship settles; see `opinion_parts`.
+        let conduct = self.conduct_levels();
         let state = self.st_mut();
-        for r in &mut state.relations {
+        for (r, conduct) in state.relations.iter_mut().zip(conduct) {
             let natural = rules
                 .relations
                 .binary_search_by(|p| (&p.a, &p.b).cmp(&(&r.a, &r.b)))
@@ -347,7 +348,8 @@ impl World {
                         Pact::Nonaggression => 5,
                         Pact::Sanctions => -10,
                     })
-                    .sum::<i32>();
+                    .sum::<i32>()
+                + conduct;
             let courted = posted
                 .iter()
                 .any(|(x, y, _)| (x == &r.a && y == &r.b) || (x == &r.b && y == &r.a));
@@ -653,11 +655,12 @@ impl World {
             "an arrested engineer",
         ][self.roll("crisis:cause", 6) as usize];
         self.st_mut().shift_opinion(x, y, -25);
+        self.remember(x, y, &format!("Quarrel over {cause}"), -12);
         self.shift_tension(3);
         self.world_news(
             &[x, y],
             &format!(
-                "Crisis over {cause}: relations between {} and {} plunge.",
+                "Incident over {cause}: relations between {} and {} plunge.",
                 name(content, x),
                 name(content, y)
             ),

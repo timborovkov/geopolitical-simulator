@@ -395,14 +395,14 @@ impl World {
             }
             StrategyAction::Destabilise { target } => {
                 let them = name(content, target);
-                let exposure = 50 - self.nation(id).modifier(EffectKind::Covert);
                 let exposed = self.roll(&format!("covert:{}:{}", id.0, target.0), 100)
-                    < exposure.clamp(5, 90);
+                    < self.exposure_chance(id, target);
                 self.shift_approval(target, -6);
                 let c = self.countries.get_mut(target).expect("country");
                 c.elite_support = (c.elite_support - 5).clamp(0, 100);
                 self.set_cooldown(id, target, 90);
                 if exposed {
+                    self.covert_exposed(id, target);
                     self.st_mut().shift_opinion(id, target, -25);
                     self.nation_mut(id).gain_prestige(-4);
                     self.shift_tension(2);
@@ -521,6 +521,7 @@ impl World {
                 }
             }
         }
+        self.statecraft_witness(content, id, action, refused);
         Ok(())
     }
     /// Apply a decision option; the budget only pays what is actually available.
@@ -630,10 +631,12 @@ impl World {
                 );
             }
             (ProposalKind::CallToArms { war }, true) => {
+                self.call_answered(&p.from, &id, true);
                 self.nation_mut(&id).gain_prestige(5);
                 self.join_war(content, war, &id, false);
             }
             (ProposalKind::CallToArms { .. }, false) => {
+                self.call_answered(&p.from, &id, false);
                 self.nation_mut(&id).gain_prestige(-12);
                 let state = self.st_mut();
                 let r = state.relation_mut(&id, &p.from);

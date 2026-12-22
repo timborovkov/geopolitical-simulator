@@ -472,11 +472,13 @@ impl World {
         (32 + reach / 2 + share / 4
             - rules.weight * 5
             - (minor.stability - 40) / 2
-            - if guarded { 15 } else { 0 })
+            - if guarded { 15 } else { 0 }
+            - if self.peacekept(code) { 25 } else { 0 })
         .clamp(5, 90)
     }
-    fn exposure_chance(&self, actor: &CountryId) -> i32 {
-        (50 - self.nation(actor).modifier(EffectKind::Covert)).clamp(5, 90)
+    pub(super) fn exposure_chance(&self, actor: &CountryId, target: &CountryId) -> i32 {
+        (50 - self.network_cover(actor, target) - self.nation(actor).modifier(EffectKind::Covert))
+            .clamp(5, 90)
     }
     /// Smaller donor or recipient economy bounds a single aid package.
     pub(super) fn aid_amount(&self, content: &Content, from: &CountryId, to: &CountryId) -> i64 {
@@ -656,6 +658,12 @@ impl World {
                     return Err(format!("All {slots} envoys are posted; recall one first."));
                 }
                 q.influence = 5;
+                if let Some(t) = self.pledged_out(actor, target) {
+                    q.lines.push(format!(
+                        "This breaks your treaty with {}: −35 trust, +7 infamy",
+                        name(content, t.other(actor))
+                    ));
+                }
                 if is_major {
                     q.lines.push(format!(
                         "{} opinion with {place} each month",
@@ -885,8 +893,8 @@ impl World {
                 q.lines = vec![
                     format!("−6 approval and −5 elite support in {them}"),
                     format!(
-                        "{}% chance of exposure: −25 opinion, −4 prestige, +2 world tension",
-                        self.exposure_chance(actor)
+                        "{}% chance of exposure: −25 opinion, −4 prestige, +4 infamy, +2 world tension",
+                        self.exposure_chance(actor, target)
                     ),
                 ];
             }
@@ -1001,6 +1009,7 @@ impl World {
                 if opinion > -30 {
                     q.lines.push("−6 prestige: an unprovoked war".into());
                 }
+                q.lines.push(self.war_infamy_line(actor, target, opinion));
             }
             StrategyAction::LaunchOffensive { war } => {
                 let w = state.war(*war).ok_or("That war is over.")?;
@@ -1089,7 +1098,10 @@ impl World {
                     ),
                     format!("Success: {} joins your sphere at 70%", d.name),
                     "Failure: −10 prestige and lighter forces".into(),
-                    "Either way, tension rises and other governments object".into(),
+                    format!(
+                        "Either way, +{} infamy, tension rises and others object",
+                        if minor.sphere.is_some() { 9 } else { 5 }
+                    ),
                 ];
             }
         }
