@@ -387,6 +387,7 @@ impl GameApp {
                 ));
                 self.world = Some(w);
                 self.navigation = navigation::History::default();
+                self.shell.forget_campaign();
                 self.undertaking_panel = undertakings::Panel::default();
                 self.fiscal_panel = fiscal_plans::Panel::default();
                 self.legislation_panel = legislation::Panel::default();
@@ -478,6 +479,7 @@ impl GameApp {
         self.content = setup.content.clone();
         self.world = Some(world);
         self.navigation = navigation::History::default();
+        self.shell.forget_campaign();
         self.save_path = setup.save_path.clone();
         self.tab = Tab::Overview;
         self.speed = 0;
@@ -780,6 +782,7 @@ impl GameApp {
                         ));
                         self.world = Some(world);
                         self.navigation = navigation::History::default();
+                        self.shell.forget_campaign();
                         self.undertaking_panel = undertakings::Panel::default();
                         self.fiscal_panel = fiscal_plans::Panel::default();
                         self.legislation_panel = legislation::Panel::default();

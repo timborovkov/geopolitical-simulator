@@ -1630,7 +1630,6 @@ impl WorldMap {
         });
     }
     /// Key to the current map mode. Draws nothing where the map explains itself.
-    #[allow(dead_code)]
     pub fn legend(&self, ui: &mut Ui, content: &Content, world: Option<&World>) {
         let swatches: Vec<(Rgb, String)> = match self.layer {
             Layer::Countries | Layer::Terrain => return,

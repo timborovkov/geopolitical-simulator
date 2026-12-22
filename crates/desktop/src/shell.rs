@@ -176,6 +176,20 @@ fn tab_icon(tab: Tab) -> &'static str {
     }
 }
 
+impl Shell {
+    /// Panel choices and headlines belong to one campaign.
+    pub fn forget_campaign(&mut self) {
+        self.nation = Default::default();
+        self.agendas = Default::default();
+        self.diplomacy = Default::default();
+        self.regional = Default::default();
+        self.minor = None;
+        self.announced.clear();
+        self.ranking.clear();
+        self.ranking_key = Default::default();
+    }
+}
+
 /// A fixed region over the map in the same layer. Later widgets in a layer win
 /// the pointer, so the ground also shields the map from clicks, drags and wheel.
 pub(crate) fn ground(
@@ -884,7 +898,7 @@ impl GameApp {
                 |ui| {
                     ui.horizontal_wrapped(|ui| {
                         ui.spacing_mut().item_spacing = vec2(5.0, 4.0);
-                        self.map_tools(ui);
+                        self.map_tools(ui, rows > 1.0);
                         if self.tab == Tab::Overview
                             && (self.navigation.can_back() || self.navigation.can_forward())
                         {
@@ -947,7 +961,10 @@ impl GameApp {
         Area::new(Id::new("status_toast"))
             .order(Order::Foreground)
             .interactable(false)
-            .fixed_pos(Pos2::new(area.center().x, area.bottom() - 70.0))
+            .fixed_pos(Pos2::new(
+                area.center().x,
+                area.bottom() - if area.width() < 1010.0 { 106.0 } else { 66.0 },
+            ))
             .pivot(Align2::CENTER_BOTTOM)
             .show(ctx, |ui| {
                 egui::Frame::new()

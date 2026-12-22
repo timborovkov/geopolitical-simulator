@@ -33,10 +33,32 @@ impl GameApp {
             | map::MapClick::Ocean => {}
         }
     }
-    pub(crate) fn map_tools(&mut self, ui: &mut egui::Ui) {
-        self.map.mode_bar(ui, &self.content);
-        self.map
-            .tools(ui, &self.content, self.world.as_ref(), &mut self.selected);
+    pub(crate) fn map_tools(&mut self, ui: &mut egui::Ui, two_rows: bool) {
+        if two_rows {
+            ui.vertical(|ui| {
+                ui.horizontal(|ui| self.map.mode_bar(ui, &self.content));
+                self.map
+                    .tools(ui, &self.content, self.world.as_ref(), &mut self.selected);
+            });
+        } else {
+            self.map.mode_bar(ui, &self.content);
+            self.map
+                .tools(ui, &self.content, self.world.as_ref(), &mut self.selected);
+        }
+    }
+    /// Key for the current map mode, in the lower left corner of the map.
+    fn map_legend(&self, ctx: &egui::Context, area: egui::Rect) {
+        if area.width() < 480.0 {
+            return;
+        }
+        egui::Area::new(egui::Id::new("map_legend"))
+            .order(egui::Order::Background)
+            .interactable(false)
+            .fixed_pos(area.left_bottom() + Vec2::new(12.0, -118.0))
+            .pivot(egui::Align2::LEFT_BOTTOM)
+            .show(ctx, |ui| {
+                self.map.legend(ui, &self.content, self.world.as_ref());
+            });
     }
     pub(crate) fn map_inspection(&mut self, ctx: &egui::Context) {
         if self.world.is_none() || self.tab != Tab::Overview {
@@ -102,6 +124,7 @@ impl GameApp {
             return;
         }
         let area = self.map_window(ctx);
+        self.map_legend(ctx, area);
         let mut outcome = None;
         let mut target = None;
         if let Some(mut rect) = self.outliner_rect(ctx) {
@@ -180,6 +203,26 @@ impl GameApp {
         if world.strategy.is_none() || grand::decisions::blocking(ctx, &self.content, world) {
             return false;
         }
+        // The opening card names the ambition and the first things to do.
+        let opening = (world.day.units(), "opening".to_owned());
+        if world.day.units() == 0 && !self.shell.announced.contains(&opening) {
+            let country = grand::name_of(&self.content, &world.player.0);
+            let ambition = world.strategy.as_ref().map_or("", |s| s.ambition.label());
+            let text = format!(
+                "The century is hours old and {country} is yours to lead. Your ambition: {ambition}.\n\nBefore you start the clock, choose a first agenda and send your envoys abroad. The gold icons at the top left take you there. Then press Space."
+            );
+            if grand::decisions::announcement(
+                ctx,
+                "Your mandate begins",
+                &theme::long_date(world.day),
+                &text,
+                "flag",
+                &world.player.0,
+            ) {
+                self.shell.announced.insert(opening);
+            }
+            return true;
+        }
         let headline = world
             .events
             .iter()
@@ -213,7 +256,7 @@ impl GameApp {
             .filter_map(|c| key.1.find(&c.name).map(|at| (at, c.id.0.clone())))
             .min()
             .map_or_else(|| world.player.0.clone(), |(_, code)| code);
-        if grand::decisions::announcement(ctx, title, text, icon, &code) {
+        if grand::decisions::announcement(ctx, title, "World news", text, icon, &code) {
             self.shell.announced.insert(key);
         }
         true

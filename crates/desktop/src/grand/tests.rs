@@ -257,6 +257,7 @@ fn popups_show_the_story_and_can_be_set_aside() {
             assert!(!decisions::announcement(
                 ctx,
                 "War in the Gulf",
+                "World news",
                 "The fleets are moving.",
                 "sword",
                 "IRN"

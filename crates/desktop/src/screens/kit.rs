@@ -1162,6 +1162,9 @@ pub fn candidate_name(name: &str) -> String {
 }
 /// Chronicle text opens with a policy key in places; give it its proper name.
 pub fn event_text(text: &str) -> String {
+    if text.starts_with("Welcome. Review supply gaps") {
+        return "You take office. In five years the country will judge you: meet at least 90% of food and energy needs, hold approval at 50% or more, leave no bills unpaid and keep debt below a year of opening GDP.".into();
+    }
     let (first, rest) = text.split_once(' ').unwrap_or((text, ""));
     let name = match first {
         "income_tax" => "Income tax",

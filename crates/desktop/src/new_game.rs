@@ -91,12 +91,13 @@ mod tests {
         ];
         for (label, factory, schema, live_institutions) in choices {
             for scale in [1., 1.4] {
-                let content = Content::recommended_bundled().unwrap();
+                let content = Content::grand_strategy_bundled().unwrap();
                 let ctx = egui::Context::default();
                 ctx.set_zoom_factor(scale);
                 let mut setup = Setup::new(&content, &CountryId("GBR".into()), 17, true).unwrap();
-                assert_eq!(setup.content.rules, 38);
-                assert_eq!(setup.save_path, "saves/campaign-v39.json");
+                assert_eq!(setup.content.rules, 42);
+                assert!(setup.content.strategy.is_some());
+                assert_eq!(setup.save_path, "saves/campaign-v43.json");
                 if scale == 1.4 {
                     setup.save_path = "saves/my-government.json".into();
                 }
@@ -149,7 +150,7 @@ mod tests {
                 for _ in 0..20 {
                     frame(vec![]);
                 }
-                let point = locate(&frame(vec![]), "Recommended · integrated campaign");
+                let point = locate(&frame(vec![]), "Recommended · grand strategy");
                 for pressed in [true, false] {
                     frame(vec![
                         egui::Event::PointerMoved(point),
@@ -245,6 +246,7 @@ mod tests {
 
 #[derive(Clone, Copy, PartialEq)]
 enum Pack {
+    Grand,
     Diplomacy,
     PrivatePayroll,
     PrivateInvestment,
@@ -310,7 +312,7 @@ impl Setup {
         bundled_catalog: bool,
     ) -> Result<Self, String> {
         let content = if bundled_catalog {
-            Content::recommended_bundled()?
+            Content::grand_strategy_bundled()?
         } else {
             current.clone()
         };
@@ -328,7 +330,7 @@ impl Setup {
             save_path,
             error: None,
             pack: if bundled_catalog {
-                Pack::Current
+                Pack::Grand
             } else {
                 Pack::Pinned
             },
@@ -373,9 +375,10 @@ impl Setup {
                 if self.bundled_catalog {
                     ui.collapsing("Other campaign systems", |ui| {
                     let previous = self.pack;
-                    let pack_label = match self.pack { Pack::Diplomacy => "Fictional · bilateral agreements", Pack::PrivatePayroll => "Optional · private employment & payroll", Pack::PrivateInvestment => "Optional · private equipment investment", Pack::Production => "Earlier · population & production", Pack::BusinessCosts => "Optional · business production costs", Pack::Consumption => "Optional · delivered household consumption", Pack::Businesses => "Optional · household-owned businesses", Pack::IndustrialTrade => "Optional · industrial imports & exports", Pack::IndustryLifecycle => "Optional · public industry lifecycle", Pack::IndustryInvestment => "Optional · public industry investment", Pack::GoverningInstitutions => "Earlier · integrated government", Pack::SocialMemberships => "Earlier · overlapping social groups", Pack::Demographics => "Earlier · authored population change", Pack::StatisticalHistory => "Earlier · history and opening references", Pack::ExecutiveIdentities => "Live executive identities", Pack::Current => "Recommended · integrated campaign", Pack::Legislation => "Authored statutory authority", Pack::BookmarkIdentities => "Optional · dated opening references", Pack::StableElections => "Earlier · stable political selection", Pack::ProgrammeEvents => "Earlier · linked programme outcomes", Pack::EventReferences => "Earlier · stable chronicle references", Pack::Reserve => "Earlier · national commodity reserves", Pack::Party => "Earlier · party policy preferences", Pack::Technology => "Earlier · technology prerequisites", Pack::Interest => "Earlier · carried debt interest", Pack::Cash => "Earlier · temporary cash retention", Pack::DatedDebt => "Earlier · dated loan principal", Pack::NationalFiscal => "Earlier · national fiscal reviews", Pack::Income => "Earlier · progressive private-income bands", Pack::Fiscal => "Earlier · annual and supplementary budgets", Pack::Undertaking => "Earlier · delivery undertakings", Pack::Territorial => "Earlier · territorial government", Pack::Observed => "Earlier · expanded observations", Pack::Electoral => "Earlier · electoral mandates", Pack::Cabinet => "Earlier · ministries and policies", Pack::Commitment => "Earlier · policy commitments", Pack::Constitution => "Earlier · political transitions", Pack::Finance => "Earlier · borrowing and prices", Pack::Market => "Earlier · prices only", _ => "Classic · fixed prices" };
+                    let pack_label = match self.pack { Pack::Grand => "Recommended · grand strategy", Pack::Diplomacy => "Fictional · bilateral agreements", Pack::PrivatePayroll => "Optional · private employment & payroll", Pack::PrivateInvestment => "Optional · private equipment investment", Pack::Production => "Earlier · population & production", Pack::BusinessCosts => "Optional · business production costs", Pack::Consumption => "Optional · delivered household consumption", Pack::Businesses => "Optional · household-owned businesses", Pack::IndustrialTrade => "Optional · industrial imports & exports", Pack::IndustryLifecycle => "Optional · public industry lifecycle", Pack::IndustryInvestment => "Optional · public industry investment", Pack::GoverningInstitutions => "Earlier · integrated government", Pack::SocialMemberships => "Earlier · overlapping social groups", Pack::Demographics => "Earlier · authored population change", Pack::StatisticalHistory => "Earlier · history and opening references", Pack::ExecutiveIdentities => "Live executive identities", Pack::Current => "Earlier · integrated campaign", Pack::Legislation => "Authored statutory authority", Pack::BookmarkIdentities => "Optional · dated opening references", Pack::StableElections => "Earlier · stable political selection", Pack::ProgrammeEvents => "Earlier · linked programme outcomes", Pack::EventReferences => "Earlier · stable chronicle references", Pack::Reserve => "Earlier · national commodity reserves", Pack::Party => "Earlier · party policy preferences", Pack::Technology => "Earlier · technology prerequisites", Pack::Interest => "Earlier · carried debt interest", Pack::Cash => "Earlier · temporary cash retention", Pack::DatedDebt => "Earlier · dated loan principal", Pack::NationalFiscal => "Earlier · national fiscal reviews", Pack::Income => "Earlier · progressive private-income bands", Pack::Fiscal => "Earlier · annual and supplementary budgets", Pack::Undertaking => "Earlier · delivery undertakings", Pack::Territorial => "Earlier · territorial government", Pack::Observed => "Earlier · expanded observations", Pack::Electoral => "Earlier · electoral mandates", Pack::Cabinet => "Earlier · ministries and policies", Pack::Commitment => "Earlier · policy commitments", Pack::Constitution => "Earlier · political transitions", Pack::Finance => "Earlier · borrowing and prices", Pack::Market => "Earlier · prices only", _ => "Classic · fixed prices" };
                     egui::ComboBox::from_label("World pack").height(320.0).selected_text(pack_label).show_ui(ui, |ui| {
-                        ui.selectable_value(&mut self.pack, Pack::Current, "Recommended · integrated campaign");
+                        ui.selectable_value(&mut self.pack, Pack::Grand, "Recommended · grand strategy");
+                        ui.selectable_value(&mut self.pack, Pack::Current, "Earlier · integrated campaign");
                         ui.selectable_value(&mut self.pack, Pack::Diplomacy, "Fictional · bilateral agreements");
                         ui.selectable_value(&mut self.pack, Pack::PrivatePayroll, "Optional · private employment & payroll");
                         ui.selectable_value(&mut self.pack, Pack::PrivateInvestment, "Optional · private equipment investment");
@@ -418,7 +421,7 @@ impl Setup {
                     });
                     if self.pack != previous {
                         let old_default = default_save_path(&self.content);
-                        match match self.pack { Pack::Diplomacy => Content::diplomacy_bundled(), Pack::PrivatePayroll => Content::private_payroll_bundled(), Pack::PrivateInvestment => Content::private_investment_bundled(), Pack::Production => Content::production_bundled(), Pack::BusinessCosts => Content::business_costs_bundled(), Pack::Consumption => Content::consumption_bundled(), Pack::Businesses => Content::businesses_bundled(), Pack::IndustrialTrade => Content::industrial_trade_bundled(), Pack::IndustryLifecycle => Content::industry_lifecycle_bundled(), Pack::IndustryInvestment => Content::industry_bundled(), Pack::GoverningInstitutions => Content::governing_institutions_bundled(), Pack::SocialMemberships => Content::social_memberships_bundled(), Pack::Demographics => Content::demographic_bundled(), Pack::StatisticalHistory => Content::statistical_history_bundled(), Pack::ExecutiveIdentities => Content::executive_identities_bundled(), Pack::Legislation => Content::legislation_bundled(), Pack::BookmarkIdentities => Content::bookmark_identities_bundled(), Pack::StableElections => Content::stable_elections_bundled(), Pack::ProgrammeEvents => Content::programme_events_bundled(), Pack::EventReferences => Content::event_reference_bundled(), Pack::Reserve => Content::reserve_bundled(), Pack::Party => Content::party_bundled(), Pack::Technology => Content::technology_bundled(), Pack::Interest => Content::interest_bundled(), Pack::Cash => Content::cash_bundled(), Pack::DatedDebt => Content::debt_bundled(), Pack::NationalFiscal => Content::national_fiscal_bundled(), Pack::Income => Content::income_bundled(), Pack::Fiscal => Content::fiscal_bundled(), Pack::Undertaking => Content::undertaking_bundled(), Pack::Territorial => Content::territorial_bundled(), Pack::Observed => Content::observed_bundled(), Pack::Electoral => Content::electoral_bundled(), Pack::Cabinet => Content::cabinet_bundled(), Pack::Classic => Content::classic_bundled(), Pack::Commitment => Content::commitment_bundled(), Pack::Constitution => Content::constitution_bundled(), Pack::Finance => Content::finance_bundled(), Pack::Market => Content::market_bundled(), _ => Content::recommended_bundled() } {
+                        match match self.pack { Pack::Grand => Content::grand_strategy_bundled(), Pack::Diplomacy => Content::diplomacy_bundled(), Pack::PrivatePayroll => Content::private_payroll_bundled(), Pack::PrivateInvestment => Content::private_investment_bundled(), Pack::Production => Content::production_bundled(), Pack::BusinessCosts => Content::business_costs_bundled(), Pack::Consumption => Content::consumption_bundled(), Pack::Businesses => Content::businesses_bundled(), Pack::IndustrialTrade => Content::industrial_trade_bundled(), Pack::IndustryLifecycle => Content::industry_lifecycle_bundled(), Pack::IndustryInvestment => Content::industry_bundled(), Pack::GoverningInstitutions => Content::governing_institutions_bundled(), Pack::SocialMemberships => Content::social_memberships_bundled(), Pack::Demographics => Content::demographic_bundled(), Pack::StatisticalHistory => Content::statistical_history_bundled(), Pack::ExecutiveIdentities => Content::executive_identities_bundled(), Pack::Legislation => Content::legislation_bundled(), Pack::BookmarkIdentities => Content::bookmark_identities_bundled(), Pack::StableElections => Content::stable_elections_bundled(), Pack::ProgrammeEvents => Content::programme_events_bundled(), Pack::EventReferences => Content::event_reference_bundled(), Pack::Reserve => Content::reserve_bundled(), Pack::Party => Content::party_bundled(), Pack::Technology => Content::technology_bundled(), Pack::Interest => Content::interest_bundled(), Pack::Cash => Content::cash_bundled(), Pack::DatedDebt => Content::debt_bundled(), Pack::NationalFiscal => Content::national_fiscal_bundled(), Pack::Income => Content::income_bundled(), Pack::Fiscal => Content::fiscal_bundled(), Pack::Undertaking => Content::undertaking_bundled(), Pack::Territorial => Content::territorial_bundled(), Pack::Observed => Content::observed_bundled(), Pack::Electoral => Content::electoral_bundled(), Pack::Cabinet => Content::cabinet_bundled(), Pack::Classic => Content::classic_bundled(), Pack::Commitment => Content::commitment_bundled(), Pack::Constitution => Content::constitution_bundled(), Pack::Finance => Content::finance_bundled(), Pack::Market => Content::market_bundled(), _ => Content::recommended_bundled() } {
                             Ok(content) => {
                                 if content.country(&self.player).is_none() { self.player = content.countries[0].id.clone(); }
                                 if self.save_path == old_default { self.save_path = default_save_path(&content); }
@@ -430,7 +433,10 @@ impl Setup {
                     }
                     });
                 } else { ui.label(format!("Pinned world pack: {}", self.content.name)); }
-                if self.pack == Pack::Current {
+                if self.pack == Pack::Grand {
+                    ui.strong("A New Century · grand strategy");
+                    ui.label("Lead one of fifteen powers. Pursue agendas, court smaller states, sign pacts, build forces and answer crises while keeping your country fed, solvent and governable.");
+                } else if self.pack == Pack::Current {
                     ui.strong("A New Century · integrated campaign");
                     ui.label("Govern institutions, build industry, meet household needs and manage public finances. Businesses earn income and retain cash for their commitments.");
                 } else { ui.strong(&self.content.name); }

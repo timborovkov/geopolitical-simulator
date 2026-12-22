@@ -3,7 +3,8 @@ use crate::{screens::kit::*, theme};
 use eframe::egui;
 use sim_core::{CountryId, World};
 fn has_own_window(text: &str) -> bool {
-    text.starts_with("Decision needed")
+    text.starts_with("Welcome. ")
+        || text.starts_with("Decision needed")
         || text.starts_with("Achievement:")
         || text.starts_with("Ambition fulfilled")
         || text.contains(" declares war on ")
@@ -58,7 +59,7 @@ impl Briefing {
         let width = (area.width() - 24.0).clamp(300.0, 480.0);
         let rect = egui::Rect::from_min_size(
             egui::pos2(area.center().x - width / 2.0, area.top() + 58.0),
-            egui::vec2(width, if events.len() > 1 { 176.0 } else { 138.0 }),
+            egui::vec2(width, if events.len() > 1 { 196.0 } else { 158.0 }),
         );
         crate::shell::ground(ctx, "government_event_brief", rect, |ui| {
             theme::plate(ui.painter(), rect);

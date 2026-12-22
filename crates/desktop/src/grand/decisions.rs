@@ -448,9 +448,16 @@ pub fn proposal_popup(ctx: &egui::Context, content: &Content, world: &World) -> 
 }
 /// A single-button card for war, peace and ambition news. `code` picks the flag.
 /// Returns true once the player closes it.
-pub fn announcement(ctx: &egui::Context, title: &str, text: &str, icon: &str, code: &str) -> bool {
+pub fn announcement(
+    ctx: &egui::Context,
+    title: &str,
+    caption: &str,
+    text: &str,
+    icon: &str,
+    code: &str,
+) -> bool {
     modal(ctx, "announcement", |ui| {
-        let rect = banner(ui, Scene::for_icon(icon), title, "World news");
+        let rect = banner(ui, Scene::for_icon(icon), title, caption);
         let flag = Rect::from_min_size(rect.min + Vec2::new(22.0, 20.0), Vec2::new(80.0, 60.0));
         if !code.is_empty() {
             paint_flag(ui.ctx(), ui.painter(), flag, code);

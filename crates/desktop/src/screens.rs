@@ -2092,6 +2092,38 @@ impl GameApp {
                 }
             }
         }
+        if self.content.strategy.is_some() {
+            heading(ui, "How to win");
+            for (icon, title, text) in [
+                (
+                    "trophy",
+                    "Chase your ambition",
+                    "Standing lists the goals that complete your ambition and ranks the powers. You can keep playing after you win.",
+                ),
+                (
+                    "target",
+                    "Always have an agenda running",
+                    "Agendas are your national focus tree. They cost only time, one at a time, and each one unlocks the next. Start one now.",
+                ),
+                (
+                    "briefcase",
+                    "Put your envoys to work",
+                    "Each envoy slowly raises your share in a smaller state. Hold enough of it and the state joins your sphere, which pays you income and prestige. Rivals are doing the same.",
+                ),
+                (
+                    "hexagon",
+                    "Spend influence",
+                    "Influence builds up every day and pays for diplomacy: improving relations, pacts, denouncing rivals, covert action and recruitment.",
+                ),
+                (
+                    "shield",
+                    "Keep a credible army",
+                    "Weak neighbours of hostile powers get attacked. Recruit, stay ready and sign alliances. In war, choose a stance, launch offensives and make peace while you are ahead.",
+                ),
+            ] {
+                advice(ui, BRASS, icon, title, text, &[]);
+            }
+        }
         heading(ui, "How to govern");
         for (icon, title, text) in [
             (
