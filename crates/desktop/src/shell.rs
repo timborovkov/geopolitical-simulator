@@ -368,10 +368,15 @@ impl GameApp {
                         .font(theme::display(15.5))
                         .color(BRASS_BRIGHT),
                 );
-                ui.label(
-                    RichText::new(&c.executive)
-                        .font(theme::body(12.0))
-                        .color(theme::MUTED),
+                // A generated government's long name must not push the date off the bar.
+                ui.set_max_width(if roomy { 240.0 } else { 140.0 });
+                ui.add(
+                    egui::Label::new(
+                        RichText::new(&c.executive)
+                            .font(theme::body(12.0))
+                            .color(theme::MUTED),
+                    )
+                    .truncate(),
                 );
             });
             ui.add_space(6.0);
@@ -471,7 +476,7 @@ impl GameApp {
             && let Some(nation) = state.nations.get(&player)
         {
             let ranking = &self.shell.ranking;
-            if roomy {
+            if ui.available_width() > 78.0 {
                 let rank = ranking.iter().position(|id| *id == player);
                 let response = resource(
                     ui,
@@ -487,6 +492,8 @@ impl GameApp {
                 if response.clicked() {
                     open = Some(Tab::Standing);
                 }
+            }
+            if ui.available_width() > 78.0 {
                 let response = resource(
                     ui,
                     ("shield", theme::MILITARY),

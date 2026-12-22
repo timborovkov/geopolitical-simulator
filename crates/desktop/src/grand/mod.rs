@@ -180,7 +180,16 @@ pub(crate) fn government(content: &Content, world: &World, id: &CountryId) -> (S
         .and_then(|change| content.constitutions.as_ref()?.template(&change.to))
         .map_or(d.office.as_str(), |t| t.title.as_str());
     let leader = country.map_or(d.executive.as_str(), |c| c.executive.as_str());
-    (regime.to_owned(), format!("{title} {leader}"))
+    // Generated governments carry their office in the name already.
+    let named = ["Cabinet of ", "Leadership of ", "Transitional rule of "]
+        .iter()
+        .any(|p| leader.starts_with(p));
+    let leader = if named {
+        leader.to_owned()
+    } else {
+        format!("{title} {leader}")
+    };
+    (regime.to_owned(), leader)
 }
 
 // ---- Drawing helpers -------------------------------------------------------
