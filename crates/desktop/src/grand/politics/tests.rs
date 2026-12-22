@@ -148,7 +148,13 @@ fn every_view_fits_every_width_for_every_power() {
     let content = Content::grand_strategy_bundled().unwrap();
     for c in &content.countries {
         let world = World::new(&content, c.id.clone(), 1).unwrap();
-        for view in [View::Government, View::Laws, View::Streets] {
+        for view in [
+            View::Government,
+            View::Laws,
+            View::Elections,
+            View::Party,
+            View::Streets,
+        ] {
             for (width, scale) in [(380.0, 1.0), (620.0, 1.0), (400.0, 1.4)] {
                 let words = Bench::new(width, scale, at(view)).words(&content, &world);
                 has(&words, "Legitimacy");
@@ -157,6 +163,9 @@ fn every_view_fits_every_width_for_every_power() {
                     match view {
                         View::Government => "Tools of government",
                         View::Laws => "The statute book",
+                        View::Elections if c.regime.competitive() => "Opinion polls",
+                        View::Elections => "chance the leadership is confirmed",
+                        View::Party => "Machine and money",
                         View::Streets => "Movements",
                     },
                 );
@@ -277,4 +286,128 @@ fn map_modes_colour_every_known_state() {
         }
         assert!(shade(lens, &content, &world, "ATA").is_none());
     }
+}
+
+/// Play a country to the day before its deciding vote, with everything on show.
+fn on_the_trail(content: &Content, player: &str) -> World {
+    let mut world = World::new(content, id(player), 7).unwrap();
+    let me = world.player.clone();
+    world.countries.get_mut(&me).unwrap().next_election = Some(CampaignDay::new(40));
+    for _ in 0..30 {
+        world.advance(content, DaySpan::new(1)).unwrap();
+    }
+    world
+}
+#[test]
+fn campaigns_polls_and_election_night_fit_and_speak_plainly() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    for player in ["GBR", "DEU", "USA", "FRA", "RUS"] {
+        let mut world = on_the_trail(&content, player);
+        for (width, scale) in [(380.0, 1.0), (620.0, 1.0), (400.0, 1.4)] {
+            let words = Bench::new(width, scale, at(View::Elections)).words(&content, &world);
+            for label in [
+                "Your campaign",
+                "War chest",
+                "Campaign under way",
+                "Battlegrounds",
+                "Behind closed doors",
+                "Average of the last three polls",
+                "No vote has been held",
+            ] {
+                has(&words, label);
+            }
+        }
+        let titles: Vec<_> = alerts(&content, &world)
+            .into_iter()
+            .map(|a| a.title)
+            .collect();
+        assert!(titles.contains(&"Election campaign".to_string()));
+        for _ in 0..12 {
+            world.advance(&content, DaySpan::new(1)).unwrap();
+        }
+        for (width, scale) in [(380.0, 1.0), (620.0, 1.0), (400.0, 1.4)] {
+            let words = Bench::new(width, scale, at(View::Elections)).words(&content, &world);
+            has(&words, "comes first");
+            has(&words, "exit poll");
+            has(&words, "Turnout");
+        }
+    }
+}
+#[test]
+fn courts_talks_and_challenges_offer_answers() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut world = World::new(&content, id("DEU"), 1).unwrap();
+    let day = world.day;
+    let soon = CampaignDay::new(day.units() + 20);
+    let lead = world.player_country().ruling_party.clone();
+    let e = &mut polity(&mut world).elections;
+    e.formation = Some(CoalitionTalks {
+        since: day,
+        deadline: soon,
+        lead,
+        partners: vec![],
+        refused: vec![],
+        settled: false,
+    });
+    e.dispute = Some(Dispute {
+        deadline: soon,
+        methods: vec![FraudMethod::BuyVotes],
+        defied: false,
+    });
+    e.challenge = Some(ChairContest {
+        wing: Wing::OldGuard,
+        challenger: "Karin Vogt".into(),
+        deadline: soon,
+        fighting: false,
+    });
+    for width in [380.0, 620.0] {
+        let words = Bench::new(width, 1.0, at(View::Elections)).words(&content, &world);
+        for label in [
+            "Forming a government",
+            "Invite ",
+            "Govern without a majority",
+            "The result is in court",
+            "Hold the vote again",
+        ] {
+            has(&words, label);
+        }
+        let words = Bench::new(width, 1.0, at(View::Party)).words(&content, &world);
+        has(&words, "The chair is challenged");
+        has(&words, "chance the chair survives");
+    }
+    assert!(alerts(&content, &world).len() >= 3);
+}
+#[test]
+fn party_buttons_return_their_orders() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut world = on_the_trail(&content, "GBR");
+    let me = world.player.clone();
+    let nations = &mut world.strategy.as_mut().unwrap().nations;
+    nations.get_mut(&me).unwrap().influence = 20_000;
+    let party = |order| Some(Outcome::Order(act(PoliticsOrder::Party(order))));
+    let outcome = Bench::new(620.0, 1.0, at(View::Elections)).click(&content, &world, "Stay calm");
+    assert_eq!(
+        outcome,
+        party(PartyOrder::Debate {
+            stance: DebateStance::Steady
+        })
+    );
+    let mut panel = at(View::Party);
+    panel.party.wing = Some(Wing::Reform);
+    let outcome = Bench::new(620.0, 1.0, panel).click(&content, &world, "Give way");
+    assert_eq!(outcome, party(PartyOrder::Heed { wing: Wing::Reform }));
+
+    let mut world = World::new(&content, id("CHN"), 1).unwrap();
+    let nations = &mut world.strategy.as_mut().unwrap().nations;
+    nations.get_mut(&id("CHN")).unwrap().influence = 20_000;
+    let soon = CampaignDay::new(world.day.units() + 90);
+    for c in &mut polity(&mut world).elections.calendar {
+        c.day = soon;
+    }
+    let outcome = Bench::new(620.0, 1.0, at(View::Elections)).click(
+        &content,
+        &world,
+        "Promise seats to: Technocrats",
+    );
+    assert_eq!(outcome, party(PartyOrder::Elevate { wing: Wing::Centre }));
 }

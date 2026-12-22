@@ -642,6 +642,9 @@ impl World {
                 }
                 let election_due = self.countries[id].next_election == Some(self.day);
                 let previous_government = self.countries[id].government_number;
+                if content.strategy.is_some() {
+                    self.form_government(content, id)?;
+                }
                 if self.day.units().is_multiple_of(30)
                     || election_due
                     || self.countries[id].next_leadership_review == Some(self.day)
@@ -1431,6 +1434,13 @@ impl World {
             .clone();
         let regime = self.governing_regime(content, id).expect("regime").clone();
         let mood = self.strategy_mood(id);
+        let election_held = content.strategy.is_some()
+            && self.countries[id]
+                .next_election
+                .is_some_and(|day| day <= self.day);
+        if election_held {
+            self.hold_deciding_election(content, id)?;
+        }
         let c = self.countries.get_mut(id).expect("country");
         let needs = (c.report.energy_coverage + c.report.food_coverage) / 2;
         let service_score = (c.services * 5).min(90) * c.report.service_delivery / 100;
@@ -1515,7 +1525,11 @@ impl World {
             } else {
                 0
             };
-            if c.confidence_crises >= 3 && regime == Regime::Parliamentary {
+            // Grand-strategy campaigns settle this with a vote of confidence.
+            if c.confidence_crises >= 3
+                && regime == Regime::Parliamentary
+                && content.strategy.is_none()
+            {
                 // An independent authority must conduct the poll already due today.
                 // Earlier rule packs keep their published confidence timing.
                 if content.elections.is_none() || c.next_election != Some(self.day) {
@@ -1532,7 +1546,10 @@ impl World {
             .map(crate::CampaignDay::new);
         }
         let mut transition = None;
-        if c.next_election.is_some_and(|day| day <= self.day) {
+        if election_held {
+            // The strategy layer has counted the votes and formed a government.
+            c.next_election = Some(crate::CampaignDay::new(self.day.units() + 1460));
+        } else if c.next_election.is_some_and(|day| day <= self.day) {
             let current = c.ruling_party.clone();
             let outgoing = if self.rules >= 24 {
                 "governing party"

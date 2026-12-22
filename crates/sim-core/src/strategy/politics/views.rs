@@ -263,6 +263,9 @@ impl World {
             t.add("Loyalty of the inner circle", (p.loyalty - 50) / 4);
             t.add("Succession", (p.succession - 50) / 5);
         }
+        for (label, v) in self.electoral_reasons(id) {
+            t.add(label, v);
+        }
         t.add("Old grievances", -opening(id).grievances / 2);
         if p.transition.is_some() {
             t.add("Provisional government", -10);

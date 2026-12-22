@@ -64,8 +64,56 @@ The standoff lasts 45 days. You can negotiate, send in loyal units or step down.
 - **Closed**: propaganda, patronage, purges, settling the succession, sacking ministers.
 - **Both**: a state of emergency, for 180 days, in wartime or from strikes upwards.
 
+## Parties and elections
+
+The Politics panel has two views for this. **Elections** (called **Leadership** in closed systems) shows the countdown, polls, regions, chambers and results. **My party** (or the committee, family, council, junta or inner circle) shows the people the government depends on.
+
+### Systems of rule
+
+| System | What decides who governs | Also voted on |
+| --- | --- | --- |
+| Parliamentary | The lower house; talks follow a hung result | The upper house where it is elected |
+| Presidential | The presidency: electoral college in the United States, two rounds elsewhere | Both houses, including midterms |
+| Semi-presidential | The lower house, except in Russia, where the presidency decides | The presidency, so a president can face a rival cabinet |
+| Closed | A congress, family council, clerical council, rotation or review | An arranged vote, or in Iran a vetted one |
+
+Votes become seats by first past the post, proportional count with a bar, a mix of the two, or two rounds. Houses are renewed whole or in part. Losing never ends the campaign: you go on through the new government, which arrives with its own promises, party and supporters. A fifth of your influence leaves with the old ministers.
+
+### Support and polls
+
+Each party returns slowly to its natural strength, pushed by approval, years in office, its chair, its unity, its organisation and the mood of the voters. That mood moves against whoever governs, so support drains the longer a government lasts. Three polling houses publish monthly, and weekly during a campaign. Each leans a little and misses a little.
+
+### Campaigns
+
+A campaign opens 60 days before a vote.
+
+- **Message**: six issues. A message works when voters care about it and believe you on it. An attack hurts the leading rival and makes later partners harder to win.
+- **Regions**: a tour or adverts move the vote in one region. The target marks the closest fight that matters.
+- **Debate**: once, in the last five weeks. Stay calm, attack or stay away.
+- **Promises**: up to three laws. Pass each within three years of taking office, or lose legitimacy and support. Rival parties promise too, and you inherit theirs if they win.
+
+Without a majority the leading party has 42 days to find partners. A parliamentary government that loses its backing for three months faces a vote of confidence.
+
+### Dishonest elections
+
+Five methods, from leaning on state media to falsifying the count, add votes to the governing party. Each is tested separately after the vote. The chance of exposure depends on the method, the electoral commission, the press, foreign observers and policing. Exposure costs legitimacy for three years, brings crowds out, costs standing abroad, raises infamy and sends the result to court for 30 days. You can hold the vote again or defy the court. Even an unproven fraud leaves rumours. A stronger commission makes fraud worth less and easier to find, for you and for whoever follows.
+
+### My party
+
+A governing party has three wings with a leader, a weight, a mood and a law each wants. You can give way, call a wing to order, hold a congress, change the chair, recruit and raise funds. A divided party loses votes and support in the chamber, faces challenges to its chair, and can split. New parties appear when many voters back nobody. Parties without voters dissolve into their nearest neighbour.
+
+### Closed systems
+
+The decisive meeting confirms or replaces the leadership. The odds follow loyalty, legitimacy, succession and the mood of each wing, and you can promise one wing the vacant seats in the last 180 days. Arranged votes have a result you choose: a modest one is believed, a unanimous one impresses the circle and amuses everyone else. In Iran you decide how strictly candidates are vetted; a strict list costs turnout, legitimacy and calm.
+
+### Modelled, authored and left out
+
+- **Modelled**: support, polls, regional counts, seats, coalitions, promises, party splits, fraud and its exposure all follow the rules above. Governments of other countries use the same orders at the same price.
+- **Authored**: vote regions, their weights and leanings, party positions, natural strength, polling houses, chairs, wing leaders and new parties are invented for play. Regions are broad groupings, not electoral districts. Opening dates of votes follow the historical calendar where the campaign has one; every result is fictional and says nothing about a real election.
+- **Left out**: individual candidates and legislators, real district maps, local elections, primaries, spending limits, and postal or overseas votes. The United States' electoral college is shared out by region, not by state. No new parties can be founded by the player.
+
 ## What is modelled, authored and left out
 
-- **Modelled**: clout, approval, legitimacy, unrest, loyalty and bills change by the rules above. Elections, seats, leadership changes and the constitution stay with the older systems; politics feeds them and follows their results.
+- **Modelled**: clout, approval, legitimacy, unrest, loyalty and bills change by the rules above. The dates of deciding votes, leadership changes and the constitution stay with the older systems; politics feeds them and follows their results.
 - **Authored**: opening clout, laws, coalitions, grievances, group and leader names, law effects and incidents are game values. They are not measurements, and no leader is a real person. On the Regime map, smaller states carry a one-word simplification of their system around 2000, which does not change during play.
-- **Not modelled**: individual legislators, regional politics, party programmes, courts as an actor, and domestic politics inside smaller states. On the Unrest map those show their stability instead.
+- **Not modelled**: individual legislators, regional governments, courts as an actor outside election disputes, and domestic politics inside smaller states. On the Unrest map those show their stability instead.
