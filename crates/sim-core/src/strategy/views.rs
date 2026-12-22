@@ -180,7 +180,7 @@ static ACHIEVEMENTS: [AchievementDefinition; 20] = [
     trophy(
         "dragons_hoard",
         "The Dragon Has a Budget Line",
-        "Hold free cash worth a fifth of opening GDP.",
+        "Hold free cash worth a tenth of opening GDP.",
         "vault",
     ),
     trophy(
@@ -387,9 +387,9 @@ impl World {
     }
     pub(super) fn force_unit_cost(&self, content: &Content, id: &CountryId, branch: Branch) -> i64 {
         let base = match branch {
-            Branch::Army => 120,
-            Branch::Navy => 600,
-            Branch::Air => 400,
+            Branch::Army => 240,
+            Branch::Navy => 1200,
+            Branch::Air => 800,
         };
         let discount = i64::from(
             self.nation(id)
@@ -411,6 +411,40 @@ impl World {
             .map(|b| i64::from(n.force(*b)) * self.force_unit_cost(content, id, *b))
             .sum();
         value * excess / total * 8 / 100
+    }
+    /// Yearly cost in millions of keeping the whole establishment equipped and paid.
+    fn standing_force_upkeep(&self, content: &Content, id: &CountryId) -> i64 {
+        let n = self.nation(id);
+        Branch::ALL
+            .iter()
+            .map(|b| i64::from(n.force(*b)) * self.force_unit_cost(content, id, *b))
+            .sum::<i64>()
+            * FORCE_UPKEEP_PERCENT
+            / 100
+    }
+    /// Yearly rate at which ministries find uses for cash nobody has claimed.
+    pub(super) fn idle_cash_spending(&self, content: &Content, id: &CountryId) -> i64 {
+        let idle = self.cash_reserve(content, id, IDLE_CASH_BPS).max(0);
+        idle * IDLE_CASH_PERCENT / 100
+    }
+    /// Where readiness settles: temperament and world tension in peace, orders otherwise.
+    pub(super) fn readiness_target(
+        &self,
+        content: &Content,
+        id: &CountryId,
+        level: Mobilisation,
+    ) -> i32 {
+        let temper = content
+            .strategy
+            .as_ref()
+            .and_then(|s| s.nation(id))
+            .map_or(0, |n| n.assertiveness);
+        let peace = (35 + temper / 3 + self.st().tension / 5).min(70);
+        match level {
+            Mobilisation::Peacetime => peace,
+            Mobilisation::Heightened => peace.max(75),
+            Mobilisation::Mobilised => 100,
+        }
     }
     pub(super) fn intervention_cost(&self, content: &Content, id: &CountryId, weight: i32) -> i64 {
         bps(content, id, 4 + 2 * weight).max(1)
@@ -557,6 +591,12 @@ impl World {
                         date(active.ready)
                     ));
                 }
+                (q.influence, q.cash) = match d.tier {
+                    0..=1 => (10, Money(bps(content, actor, 5))),
+                    2 => (25, Money(bps(content, actor, 15))),
+                    3 => (40, Money(bps(content, actor, 25))),
+                    _ => (60, Money(bps(content, actor, 40))),
+                };
                 q.days = Some(d.days);
                 q.lines = d
                     .effects
@@ -609,6 +649,7 @@ impl World {
                 if nation.envoys.len() as i32 >= slots {
                     return Err(format!("All {slots} envoys are posted; recall one first."));
                 }
+                q.influence = 5;
                 if is_major {
                     q.lines.push(format!(
                         "{} opinion with {place} each month",
@@ -874,10 +915,11 @@ impl World {
                 if *level == nation.mobilisation {
                     return Err(format!("Already at {}.", level.label().to_lowercase()));
                 }
-                let (target, yearly) = match level {
-                    Mobilisation::Peacetime => (50, 0),
-                    Mobilisation::Heightened => (75, bps(content, actor, 30)),
-                    Mobilisation::Mobilised => (100, bps(content, actor, 120)),
+                let target = self.readiness_target(content, actor, *level);
+                let yearly = match level {
+                    Mobilisation::Peacetime => 0,
+                    Mobilisation::Heightened => bps(content, actor, 30),
+                    Mobilisation::Mobilised => bps(content, actor, 120),
                 };
                 if *level > nation.mobilisation {
                     q.influence = 10;
@@ -1202,7 +1244,7 @@ impl World {
             let held = state.partners(target, Pact::Alliance).len() as i32;
             a.add("Already tied to other allies", -6 * (held - 2).max(0));
             if rules.nation(target).is_some_and(|n| n.nuclear) {
-                a.add("A nuclear guarantee is not given lightly", -12);
+                a.add("A nuclear guarantee is not given lightly", -15);
             }
             let mine = state.partners(actor, Pact::Alliance).len() as i32;
             a.add("Your alliances could drag them in", -4 * (mine - 3).max(0));
@@ -1403,7 +1445,7 @@ impl World {
     }
     pub(super) fn influence_parts(
         &self,
-        _content: &Content,
+        content: &Content,
         id: &CountryId,
         add: &mut dyn FnMut(&str, i32),
     ) {
@@ -1418,7 +1460,7 @@ impl World {
                 sum.set(sum.get() + v);
             }
         };
-        push("Foreign ministry", 100);
+        push("Foreign ministry", 85);
         push("Domestic approval", country.approval - 50);
         push("Prestige", n.prestige / 3);
         for m in n
@@ -1428,6 +1470,13 @@ impl World {
         {
             push(&m.source, m.amount);
         }
+        // Standing commitments keep the diplomatic service busy before any new idea.
+        push("Embassies", -ENVOY_UPKEEP * n.envoys.len() as i32);
+        push("Sphere commitments", -self.sphere_weight(content, id) / 2);
+        push(
+            "Alliance obligations",
+            -ALLIANCE_UPKEEP * state.partners(id, Pact::Alliance).len() as i32,
+        );
         push("War exhaustion", -n.exhaustion);
         push("Wars", -10 * state.wars_of(id).count() as i32);
         let adjustment = if id == &self.player {
@@ -1447,6 +1496,11 @@ impl World {
             let floor = 20 - sum.get();
             push("Minimum diplomatic service", floor);
         }
+        // Goodwill nobody calls in is slowly forgotten.
+        push(
+            "Unused goodwill fades",
+            -(n.influence / 100 - INFLUENCE_COMFORT).max(0) * 6 / 10,
+        );
     }
     pub(super) fn influence_total(&self, content: &Content, id: &CountryId) -> i32 {
         let mut sum = 0;
@@ -1504,7 +1558,15 @@ impl World {
         if n.overlord.is_some() {
             push("Tribute paid", -bps(content, id, 30));
         }
-        push("Force upkeep", -self.extra_force_upkeep(content, id));
+        push(
+            "Force upkeep",
+            -self.standing_force_upkeep(content, id) - self.extra_force_upkeep(content, id),
+        );
+        push("Embassies", -bps(content, id, n.envoys.len() as i32));
+        push(
+            "Departments spend idle cash",
+            -self.idle_cash_spending(content, id),
+        );
         push(
             "Mobilisation",
             -match n.mobilisation {
@@ -1572,7 +1634,9 @@ impl World {
             }
             let floor = natural.get(id).copied().unwrap_or(0);
             let held = minor.sphere.as_ref() == Some(id);
-            if *share > if held { 75 } else { floor } {
+            // A wide sphere cannot be minded from the capital alone.
+            let hold = (80 - self.sphere_weight(content, id) * 2 / 3).clamp(35, 75);
+            if *share > if held { hold.max(floor) } else { floor } {
                 *share -= 1;
             }
         }
@@ -1612,15 +1676,27 @@ impl World {
         let size = scale(content, id);
         match ambition {
             Ambition::Prosperity => vec![
-                at_least("Public approval", c.approval.into(), 75),
-                at_least("Energy delivered (%)", c.report.energy_coverage.into(), 95),
-                at_least("Food delivered (%)", c.report.food_coverage.into(), 95),
+                at_least("Public approval", c.approval.into(), 68),
+                at_least(
+                    "Energy and food delivered (%)",
+                    c.report.energy_coverage.min(c.report.food_coverage).into(),
+                    95,
+                ),
                 at_most(
                     "Public debt, % of GDP (ceiling)",
                     c.debt.0 * 100 / gdp(content, id),
-                    50,
+                    20,
                 ),
                 at_most("Unpaid bills, $M (ceiling)", c.arrears.0, 0),
+                at_least(
+                    "Prestige",
+                    n.prestige.into(),
+                    content
+                        .strategy
+                        .as_ref()
+                        .and_then(|s| s.nation(id))
+                        .map_or(60, |p| i64::from(p.prestige + 10).clamp(40, 90)),
+                ),
                 at_least("Completed agendas", n.completed.len() as i64, 15),
             ],
             Ambition::Concert => vec![
@@ -1635,7 +1711,7 @@ impl World {
                     3,
                 ),
                 at_least("Sphere weight", weight, (10 + size / 100).clamp(10, 30)),
-                at_most("World tension (ceiling)", state.tension.into(), 25),
+                at_most("World tension (ceiling)", state.tension.into(), 35),
             ],
             Ambition::Hegemony => {
                 let opening = self.opening_rank(content, id) as i64;

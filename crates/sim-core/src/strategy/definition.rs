@@ -153,6 +153,15 @@ impl StrategyDefinition {
     pub fn event(&self, id: &str) -> Option<&StrategyEvent> {
         self.events.iter().find(|e| e.id == id)
     }
+    /// True when both powers have authored interests in at least one common region.
+    pub fn neighbourhood(&self, a: &CountryId, b: &CountryId) -> bool {
+        let shares = |m: &&MinorProfile, id| m.leanings.get(id).is_some_and(|v| *v >= 20);
+        self.minors.iter().filter(|m| shares(m, a)).any(|x| {
+            self.minors
+                .iter()
+                .any(|y| x.region == y.region && shares(&y, b))
+        })
+    }
     pub fn adjacent(&self, a: &CountryId, b: &CountryId) -> bool {
         self.nation(a).is_some_and(|n| n.neighbours.contains(b))
     }

@@ -209,6 +209,7 @@ impl World {
             StrategyAction::StartAgenda { agenda } => {
                 let days = quote.days.unwrap_or(1);
                 let started = self.day;
+                self.strategy_spend(id, Account::Firms, quote.cash.0, "National agenda", false);
                 self.nation_mut(id).agenda = Some(ActiveAgenda {
                     id: agenda.clone(),
                     started,

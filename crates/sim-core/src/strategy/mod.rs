@@ -22,6 +22,17 @@ use std::collections::BTreeMap;
 pub const STRATEGY_RULES: u32 = 42;
 /// One influence point is stored as 100 centi-points.
 pub const INFLUENCE_CAP: i32 = 40_000;
+/// Influence a government can hold before unused goodwill starts to fade.
+pub const INFLUENCE_COMFORT: i32 = 100;
+/// Hundredths of influence a day per posted envoy and per alliance.
+pub const ENVOY_UPKEEP: i32 = 5;
+pub const ALLIANCE_UPKEEP: i32 = 4;
+/// Yearly upkeep as a share of what the standing forces would cost to raise.
+pub const FORCE_UPKEEP_PERCENT: i64 = 8;
+/// Cash above this many basis points of GDP attracts departmental spending.
+pub const IDLE_CASH_BPS: i32 = 600;
+/// Share of that excess spent per year.
+pub const IDLE_CASH_PERCENT: i64 = 120;
 pub const SPHERE_THRESHOLD: i32 = 60;
 pub const SPHERE_LOSS: i32 = 45;
 pub const RECRUIT_POINTS: i32 = 4;
@@ -109,6 +120,12 @@ pub struct Nation {
     /// State capacity changed by agendas and decisions rather than policy delivery.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub capacity_changes: Vec<CapacityChange>,
+    /// Approval points households now take for granted after a run of good delivery.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub expectations: i32,
+}
+fn is_zero(v: &i32) -> bool {
+    *v == 0
 }
 /// Audit record that lets settled reports reconcile with historical policy levels.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -339,7 +356,7 @@ impl StrategyState {
                 (
                     p.country.clone(),
                     Nation {
-                        influence: 4000,
+                        influence: 6000,
                         prestige: p.prestige,
                         army: p.army,
                         navy: p.navy,
@@ -367,6 +384,7 @@ impl StrategyState {
                         overlord_since: None,
                         disarmed_until: None,
                         capacity_changes: vec![],
+                        expectations: 0,
                     },
                 )
             })

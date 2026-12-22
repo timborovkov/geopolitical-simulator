@@ -94,28 +94,32 @@ MINORS = {
 # Presentation only: which chart-atlas feature is drawn and clicked as part of which 2000 government.
 TERRITORIES = dict(pair.split(":") for pair in """GRL:DNK FRO:DNK PRI:USA GUM:USA VIR:USA ASM:USA MNP:USA UMI:USA USG:USA NCL:FRA PYF:FRA ATF:FRA WLF:FRA SPM:FRA MAF:FRA BLM:FRA CLP:FRA FLK:GBR SGS:GBR SHN:GBR GIB:GBR IMN:GBR JEY:GBR GGY:GBR BMU:GBR CYM:GBR TCA:GBR VGB:GBR AIA:GBR MSR:GBR IOT:GBR PCN:GBR ESB:GBR WSB:GBR HKG:CHN MAC:CHN KAB:KAZ SDS:SDN SOL:SOM KOS:SRB MNE:SRB ALD:FIN ABW:NLD CUW:NLD SXM:NLD NFK:AUS HMD:AUS IOA:AUS ATC:AUS CSI:AUS COK:NZL NIU:NZL""".split())
 
-# id, branch, tier, name, icon, days, requires, text, effects
+# id, branch, tier, name, icon, requires, text, effects
+# Days per tier: a quick first step, then programmes that define a presidency. One
+# agenda at a time makes the full tree of 20 shared and 3 national ones about 12 years.
+AGENDA_DAYS = {1: 45, 2: 160, 3: 240, 4: 330}
+NATIONAL_DAYS = {1: 120, 2: 220, 3: 320}
 AGENDAS = [
-    ("growth_compact", "economy", 1, "Growth Compact", "coins", 40, "", "Bring ministries, unions and business to one table and commit to investment first.", "income:14 approval:2"),
-    ("energy_security", "economy", 2, "Energy Security Act", "lightning", 55, "growth_compact", "Diversify suppliers and stretch domestic generation.", "energy_capacity:8 influence:10"),
-    ("harvest_guarantee", "economy", 2, "Harvest Guarantee", "grains", 55, "growth_compact", "Storage, seed and credit: no farmer plants without a floor price.", "food_capacity:8 approval:2"),
-    ("export_offensive", "economy", 3, "Export Offensive", "package", 70, "energy_security", "Trade missions follow every state visit.", "income:22 prestige:3"),
-    ("sovereign_fund", "economy", 4, "National Wealth Fund", "vault", 90, "export_offensive harvest_guarantee", "Turn today's surplus into tomorrow's leverage.", "income:26 influence_gain:15"),
-    ("open_government", "state", 1, "Open Government", "megaphone", 40, "", "Publish more, promise less, deliver on time.", "influence:20 approval:3"),
-    ("civil_service", "state", 2, "Civil Service Academy", "graduation", 55, "open_government", "Recruit for competence and pay for it.", "administration:6"),
-    ("social_contract", "state", 2, "New Social Contract", "users", 55, "open_government", "Tell households what they can count on.", "public_mood:4 approval:2"),
-    ("national_story", "state", 3, "A National Story", "book", 70, "social_contract", "Museums, broadcasts and a reason to stay up for the anthem.", "public_mood:4 prestige:6"),
-    ("iron_consensus", "state", 4, "Iron Consensus", "scales", 90, "national_story civil_service", "The big argument is settled; now it is only about the details.", "influence_gain:35 elite_support:8 legislative_support:6"),
-    ("foreign_service", "diplomacy", 1, "Expand the Foreign Service", "briefcase", 40, "", "More embassies, better coffee, sharper cables.", "envoy_slots:1"),
-    ("summit_circuit", "diplomacy", 2, "Summit Circuit", "handshake", 55, "foreign_service", "Never miss a chance to be in the photograph.", "opinion:6>all prestige:4"),
-    ("aid_programme", "diplomacy", 2, "Development Partnerships", "heart", 55, "foreign_service", "Wells, clinics and road-builders with your flag on the crate.", "envoy_effect:20"),
-    ("listening_posts", "diplomacy", 3, "Listening Posts", "ear", 70, "summit_circuit", "You would be amazed what people say near a potted plant.", "covert:25 influence:20"),
-    ("grand_bargain", "diplomacy", 4, "The Grand Bargain", "globe", 90, "listening_posts aid_programme", "Offer the world a settlement drafted in your capital.", "envoy_slots:1 prestige:12 tension:-10"),
-    ("force_review", "military", 1, "Strategic Defence Review", "shield", 40, "", "Decide what the armed forces are for before deciding what to buy.", "readiness:15 procurement:10"),
-    ("rapid_reaction", "military", 2, "Rapid Reaction Corps", "airplane", 55, "force_review", "Forty-eight hours, anywhere.", "army:12 air:10"),
-    ("blue_water", "military", 2, "Blue-Water Programme", "anchor", 55, "force_review", "A fleet that does not need permission to be somewhere.", "navy:18"),
-    ("joint_command", "military", 3, "Joint Command", "target", 70, "rapid_reaction", "One map, one plan, one set of radios.", "combat:12"),
-    ("deterrence", "military", 4, "Doctrine of Deterrence", "crown", 90, "joint_command blue_water", "The best war is the one nobody dares to start.", "combat:12 prestige:8 influence_gain:15"),
+    ("growth_compact", "economy", 1, "Growth Compact", "coins", "", "Bring ministries, unions and business to one table and commit to investment first.", "income:14 approval:2"),
+    ("energy_security", "economy", 2, "Energy Security Act", "lightning", "growth_compact", "Diversify suppliers and stretch domestic generation.", "energy_capacity:8 influence:10"),
+    ("harvest_guarantee", "economy", 2, "Harvest Guarantee", "grains", "growth_compact", "Storage, seed and credit: no farmer plants without a floor price.", "food_capacity:8 approval:2"),
+    ("export_offensive", "economy", 3, "Export Offensive", "package", "energy_security", "Trade missions follow every state visit.", "income:22 prestige:3"),
+    ("sovereign_fund", "economy", 4, "National Wealth Fund", "vault", "export_offensive harvest_guarantee", "Turn today's surplus into tomorrow's leverage.", "income:26 influence_gain:15"),
+    ("open_government", "state", 1, "Open Government", "megaphone", "", "Publish more, promise less, deliver on time.", "influence:20 approval:3"),
+    ("civil_service", "state", 2, "Civil Service Academy", "graduation", "open_government", "Recruit for competence and pay for it.", "administration:6"),
+    ("social_contract", "state", 2, "New Social Contract", "users", "open_government", "Tell households what they can count on.", "public_mood:4 approval:2"),
+    ("national_story", "state", 3, "A National Story", "book", "social_contract", "Museums, broadcasts and a reason to stay up for the anthem.", "public_mood:4 prestige:6"),
+    ("iron_consensus", "state", 4, "Iron Consensus", "scales", "national_story civil_service", "The big argument is settled; now it is only about the details.", "influence_gain:35 elite_support:8 legislative_support:6"),
+    ("foreign_service", "diplomacy", 1, "Expand the Foreign Service", "briefcase", "", "More embassies, better coffee, sharper cables.", "envoy_slots:1"),
+    ("summit_circuit", "diplomacy", 2, "Summit Circuit", "handshake", "foreign_service", "Never miss a chance to be in the photograph.", "opinion:6>all prestige:4"),
+    ("aid_programme", "diplomacy", 2, "Development Partnerships", "heart", "foreign_service", "Wells, clinics and road-builders with your flag on the crate.", "envoy_effect:20"),
+    ("listening_posts", "diplomacy", 3, "Listening Posts", "ear", "summit_circuit", "You would be amazed what people say near a potted plant.", "covert:25 influence:20"),
+    ("grand_bargain", "diplomacy", 4, "The Grand Bargain", "globe", "listening_posts aid_programme", "Offer the world a settlement drafted in your capital.", "envoy_slots:1 prestige:12 tension:-10"),
+    ("force_review", "military", 1, "Strategic Defence Review", "shield", "", "Decide what the armed forces are for before deciding what to buy.", "readiness:15 procurement:10"),
+    ("rapid_reaction", "military", 2, "Rapid Reaction Corps", "airplane", "force_review", "Forty-eight hours, anywhere.", "army:12 air:10"),
+    ("blue_water", "military", 2, "Blue-Water Programme", "anchor", "force_review", "A fleet that does not need permission to be somewhere.", "navy:18"),
+    ("joint_command", "military", 3, "Joint Command", "target", "rapid_reaction", "One map, one plan, one set of radios.", "combat:12"),
+    ("deterrence", "military", 4, "Doctrine of Deterrence", "crown", "joint_command blue_water", "The best war is the one nobody dares to start.", "combat:12 prestige:8 influence_gain:15"),
 ]
 
 UNIQUE = {
@@ -210,12 +214,12 @@ def build():
     minors.sort(key=lambda m: m["code"])
     codes = {m["code"] for m in minors}
     assert len(codes) == len(minors) and all(v in codes | roster for v in TERRITORIES.values())
-    agendas = [{"id": i, "branch": b, "tier": t, "name": n, "icon": ic, "days": d, "requires": r.split(), "text": tx, "effects": fx(e)} for i, b, t, n, ic, d, r, tx, e in AGENDAS]
+    agendas = [{"id": i, "branch": b, "tier": t, "name": n, "icon": ic, "days": AGENDA_DAYS[t], "requires": r.split(), "text": tx, "effects": fx(e)} for i, b, t, n, ic, r, tx, e in AGENDAS]
     for country, rows in UNIQUE.items():
         previous = []
         for tier, (name, text, effects, icon) in enumerate(rows, 1):
             identity = f"{country.lower()}_{tier}"
-            agendas.append({"id": identity, "branch": "national", "tier": tier, "name": name, "icon": icon, "days": 45 + 15 * tier, "requires": previous, "country": country, "text": text, "effects": fx(effects)})
+            agendas.append({"id": identity, "branch": "national", "tier": tier, "name": name, "icon": icon, "days": NATIONAL_DAYS[tier], "requires": previous, "country": country, "text": text, "effects": fx(effects)})
             previous = [identity]
     events = [{"id": i, "title": t, "icon": ic, "trigger": trig, "text": tx, "options": [{"label": a, "text": b, "effects": fx(e)} for a, b, e in options]} for i, t, ic, trig, tx, options in EVENTS]
     pack["strategy"] = {
