@@ -100,6 +100,9 @@ Changes reach `main` through pull requests that pass CI. See [CONTRIBUTING.md](C
 
 ```sh
 cargo fmt --all
-cargo clippy --workspace --all-targets --locked -- -D warnings
-python3 scripts/validate.py --docs-only
+python3 scripts/validate.py --quick
 ```
+
+## License
+
+Released under the [MIT License](LICENSE). Bundled third-party data keeps its own terms: World Bank figures need attribution under CC BY 4.0, and Natural Earth map data is public domain. See the [data notes](data/README.md) for details.

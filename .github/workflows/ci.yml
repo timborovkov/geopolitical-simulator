@@ -17,13 +17,12 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  # Quick feedback; the long validation below starts only once this passes.
-  lint:
-    name: Lint
+  # The status check that the main branch ruleset requires. Release builds, long
+  # replays and the other platforms run nightly in full-validation.yml.
+  ci:
+    name: CI
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    outputs:
-      code: ${{ steps.changes.outputs.code }}
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -52,71 +51,6 @@ jobs:
         if: steps.changes.outputs.code == 'true'
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
-      - name: Check formatting
+      - name: Check formatting, lints, tests and Rust docs
         if: steps.changes.outputs.code == 'true'
-        run: cargo fmt --all -- --check
-      - name: Run Clippy
-        if: steps.changes.outputs.code == 'true'
-        run: cargo clippy --workspace --all-targets --locked -- -D warnings
-
-  check:
-    name: Check (${{ matrix.os }})
-    needs: lint
-    if: needs.lint.outputs.code == 'true'
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 360
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: '3.12'
-      - name: Install pinned Rust toolchain
-        run: rustup toolchain install
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          save-if: ${{ github.ref == 'refs/heads/main' }}
-      - name: Install Linux native render support
-        if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y xvfb xauth libvulkan1 mesa-vulkan-drivers libxkbcommon-x11-0
-      - name: Validate documents, formatting, lints, tests, Rust docs and release runner
-        run: python scripts/validate.py
-      - name: Check native Linux window and renderer
-        if: runner.os == 'Linux'
-        env:
-          LIBGL_ALWAYS_SOFTWARE: '1'
-        run: xvfb-run -a -s "-screen 0 1600x1000x24" python scripts/check_native_launch.py --report "${{ runner.temp }}/native-launch.json"
-      - name: Check native macOS or Windows window and renderer
-        if: runner.os != 'Linux'
-        run: python scripts/check_native_launch.py --report "${{ runner.temp }}/native-launch.json"
-      - name: Retain native launch evidence
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: native-launch-${{ matrix.os }}
-          path: ${{ runner.temp }}/native-launch.json
-          if-no-files-found: warn
-
-  # The one status check that the main branch ruleset requires.
-  ci:
-    name: CI
-    needs: [lint, check]
-    if: always()
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Require every needed job to pass
-        env:
-          LINT: ${{ needs.lint.result }}
-          CODE: ${{ needs.lint.outputs.code }}
-          CHECK: ${{ needs.check.result }}
-        run: |
-          echo "lint=$LINT code=$CODE check=$CHECK"
-          [ "$LINT" = success ]
-          # Full validation may be skipped only for document-only pull requests.
-          [ "$CHECK" = success ] || { [ "$CHECK" = skipped ] && [ "$CODE" = false ]; }
+        run: python scripts/validate.py --quick
