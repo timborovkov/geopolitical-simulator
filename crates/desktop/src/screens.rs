@@ -1432,10 +1432,7 @@ impl GameApp {
         if !opening {
             versus(
                 ui,
-                &[
-                    ("Raised", income, GOOD),
-                    ("Due to pay", outgoings, BAD),
-                ],
+                &[("Raised", income, GOOD), ("Due to pay", outgoings, BAD)],
             );
         }
         let ceiling = d.gdp.units() * 3 / 2;
