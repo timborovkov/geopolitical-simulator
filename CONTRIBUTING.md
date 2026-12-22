@@ -26,7 +26,9 @@ cargo build --workspace --release --locked
 
 The test profile compiles `sim-core` at optimization level 1 for long campaign/replay checks, retaining debug assertions and overflow checks. The other workspace packages keep their default test settings, and the release runner separately validates the production build. Hosted validation allows 360 minutes per operating system for cold builds and the expanded transactional campaign/recovery suite.
 
-Use `cargo fmt --all` to apply formatting. Add meaningful behavioral tests as game systems are implemented. A passing empty test harness only verifies the initial workspace compiles. GitHub Actions runs these checks and the release runner on macOS, Linux and Windows; platform checks are only confirmed after those jobs run. CPU UI rendering tests cover the current screens without a GPU. Native interaction checks require a display; packaging and installer validation remain future work.
+Use `cargo fmt --all` to apply formatting. Add meaningful behavioral tests as game systems are implemented. A passing empty test harness only verifies the initial workspace compiles. GitHub Actions runs these checks and the release runner on macOS, Linux and Windows for every pull request that changes more than documents; platform checks are only confirmed after those jobs run. CPU UI rendering tests cover the current screens without a GPU. Native interaction checks require a display; packaging and installer validation remain future work.
+
+Dependencies are checked by [cargo-deny](https://embarkstudios.github.io/cargo-deny/) for known vulnerabilities, licences and sources, using `deny.toml`. It runs when dependencies change and weekly. Run it locally with `cargo install cargo-deny --locked` and `cargo deny check`. Dependabot proposes monthly updates to Cargo dependencies and GitHub Actions. Actions are pinned to commit hashes, with the version in a comment.
 
 Keep the simulation independent of graphics, databases, networking and wall-clock time. Follow the boundaries in the [technical overview](docs/technical-research.md); introduce additional crates and dependencies as implemented features require them.
 
@@ -42,4 +44,13 @@ Keep requirements in `docs/implementation-order.md` synchronized with `docs/impl
 
 Before committing, run `python3 scripts/validate.py` for code, manifests, toolchain, validation or CI changes; use `--docs-only` for document-only edits. The document checks compare each requirement's ID, priority, subsystem, order and text between Markdown and CSV, summary counts, source counts, CSV structure and local Markdown file links. They do not verify remote URLs or Markdown fragment anchors. Review `git status --short` and the full diff, including new files, for unintended files or credentials. Keep build output and secrets ignored; keep `Cargo.lock` tracked.
 
-Use descriptive commits. For ongoing work, use focused branches and pull requests when requested or appropriate; do not rewrite shared history without authorization. After an authorized push, verify the remote commit and inspect the configured CI checks. There is no deployment or release process yet.
+Use descriptive commits and focused branches; do not rewrite shared history without authorization. After an authorized push, verify the remote commit and inspect the configured CI checks. There is no deployment or release process yet.
+
+## Pull requests and branch protection
+
+`main` accepts changes only through pull requests. It cannot be deleted or force-pushed, and merging needs the **CI** status check, which combines two stages:
+
+1. **Lint** checks documents, formatting and Clippy, and gives quick feedback.
+2. **Check** runs the full validation and native launch check on Linux, macOS and Windows. It starts after Lint passes and can take well over an hour. Pull requests that change only `docs/` or Markdown files skip it.
+
+No approving review is required, so a sole maintainer can merge their own work. The rules are recorded in [`.github/rulesets/main.json`](.github/rulesets/main.json); GitHub does not read that file, so change the ruleset in the repository settings and the file together.
