@@ -232,7 +232,7 @@ impl World {
                     return Err("The next step down is to break off relations.".into());
                 };
                 q.lines = Self::level_lines(next, &them);
-                q.lines.push(format!("−8 opinion with {them}"));
+                q.lines.push(format!("−6 opinion with {them}"));
                 q.lines.push(
                     "They need not agree. Going back up takes both sides and half a year".into(),
                 );
@@ -251,7 +251,7 @@ impl World {
                 }
                 q.influence = 10;
                 q.lines = vec![
-                    format!("−25 opinion and −15 trust with {them}"),
+                    format!("−20 opinion and −15 trust with {them}"),
                     "+2 world tension".into(),
                     "All diplomats go home on both sides".into(),
                     "No new treaties or pacts; those in force run on".into(),
@@ -299,7 +299,7 @@ impl World {
                 }
                 q.influence = 3;
                 q.lines = vec![
-                    format!("−5 opinion with {them}"),
+                    format!("−4 opinion with {them}"),
                     "In a crisis your demands and refusals carry more weight".into(),
                     "The embassy goes on without its ambassador's help or warnings".into(),
                     format!(
@@ -340,7 +340,7 @@ impl World {
                 }
                 q.influence = if answer { 3 } else { 8 };
                 q.lines = vec![
-                    format!("−{} opinion with {them}", if answer { 5 } else { 12 }),
+                    format!("−{} opinion with {them}", if answer { 4 } else { 8 }),
                     "Their embassy loses staff for about half a year: less cover, fewer reports"
                         .into(),
                     "−8 strength for any network they run here".into(),
@@ -405,7 +405,7 @@ impl World {
                         "Without an envoy your share in {place} stops drifting down {REGIONAL_HOLD} points sooner"
                     ),
                     format!("An envoy posted there wins {REGIONAL_HELP} point a month more"),
-                    "Costs 0.01% of GDP a year and 0.03 influence a day".into(),
+                    "Costs 0.01% of GDP a year and 0.01 influence a day".into(),
                     format!(
                         "Uses 1 of the {} regional embassies you can staff",
                         self.regional_embassy_slots(content, actor)
@@ -474,7 +474,7 @@ impl World {
         }
         match level {
             Ties::Embassy => lines.push("You can send an ambassador of your choice".into()),
-            Ties::Mission => lines.push("Costs each side 0.03 influence a day".into()),
+            Ties::Mission => lines.push("Costs each side 0.01 influence a day".into()),
             _ => {}
         }
         lines
@@ -666,7 +666,7 @@ impl World {
             } else {
                 "Diplomats expelled"
             },
-            if answer { -5 } else { -12 },
+            if answer { -4 } else { -8 },
         );
         self.em_mut().link_mut(id, target).post_mut(id).expel_after = Some(later(day, EXPEL_REST));
         self.lose_staff(content, target, id);
@@ -792,8 +792,10 @@ impl World {
                     return;
                 };
                 self.set_ties(id, target, next);
-                self.em_mut().link_mut(id, target).settled_until = Some(later(day, 180));
-                self.incident(id, target, "Relations downgraded", -8);
+                let link = self.em_mut().link_mut(id, target);
+                link.settled_until = Some(later(day, 180));
+                link.last_quarrel = Some(day);
+                self.incident(id, target, "Relations downgraded", -6);
                 let them = name(content, target);
                 self.world_news(
                     &[id, target],
@@ -806,7 +808,7 @@ impl World {
             E::Sever { target } => {
                 self.sever_ties(id, target);
                 self.em_mut().link_mut(id, target).settled_until = Some(later(day, 360));
-                self.incident(id, target, "Relations broken off", -25);
+                self.incident(id, target, "Relations broken off", -20);
                 self.add_ground(content, target, id, GroundKind::EmbassyAffair, None, 12);
                 self.shift_trust(id, target, -15);
                 self.shift_trust(target, id, -15);
@@ -841,11 +843,10 @@ impl World {
                 });
             }
             E::Recall { target } => {
-                self.em_mut()
-                    .link_mut(id, target)
-                    .post_mut(id)
-                    .recalled_until = Some(later(day, RECALL_DAYS));
-                self.incident(id, target, "An ambassador called home", -5);
+                let link = self.em_mut().link_mut(id, target);
+                link.last_quarrel = Some(day);
+                link.post_mut(id).recalled_until = Some(later(day, RECALL_DAYS));
+                self.incident(id, target, "An ambassador called home", -4);
                 let them = name(content, target);
                 self.event(
                     id,
