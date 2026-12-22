@@ -343,6 +343,7 @@ impl World {
             + (x.society - p.elections.mood_society).abs())
             / 2;
         t.push(("National mood".into(), scaled(28 - gap)));
+        t.push(("Interest groups".into(), scaled(self.party_backing(id, x))));
         t.retain(|(_, v)| *v != 0);
         t
     }

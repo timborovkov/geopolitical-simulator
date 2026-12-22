@@ -20,6 +20,7 @@ macro_rules! political_enum {
         }
     };
 }
+mod agitators;
 mod ai;
 mod apply;
 mod bills;
@@ -39,16 +40,20 @@ mod laws;
 mod movements;
 mod nations;
 mod orders;
+mod society;
 mod upheaval;
 mod views;
+pub use agitators::*;
 pub use campaign::*;
 pub use chambers::*;
 pub use contests::*;
 pub use elections::*;
 pub use laws::*;
+pub use movements::*;
 pub use parties::*;
 pub use party_data::VoteRegion;
 pub use party_orders::*;
+pub use society::*;
 pub use views::*;
 
 use super::*;
@@ -103,7 +108,7 @@ pub const FAILED_LAW_REST_DAYS: u32 = 240;
 pub const MAX_STALLS: i32 = 3;
 const MAX_MEMORIES: usize = 32;
 const HISTORY_MONTHS: usize = 60;
-const RECORDS: usize = 24;
+const RECORDS: usize = 36;
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
 pub struct PoliticsState {
@@ -148,6 +153,7 @@ pub struct Polity {
     pub legitimacy_history: Vec<i32>,
     pub unrest_history: Vec<i32>,
     pub records: Vec<PoliticalRecord>,
+    pub society: Society,
     /// Lower house first; empty where no assembly sits.
     pub chambers: Vec<Chamber>,
     pub parties: Vec<Party>,
@@ -285,6 +291,7 @@ pub enum PoliticsOrder {
     AnswerUpheaval {
         answer: UpheavalAnswer,
     },
+    Society(SocietyOrder),
     /// Orders to the governing party and the electoral machinery.
     Party(PartyOrder),
 }
@@ -349,6 +356,7 @@ impl Polity {
             legitimacy_history: vec![],
             unrest_history: vec![],
             records: vec![],
+            society: Society::opening(d, day, o),
             chambers: chambers::opening_chambers(d),
             parties: vec![],
             elections: ElectionState::opening(d, commission, day),
@@ -547,6 +555,9 @@ impl World {
                 || p.records.len() > RECORDS
             {
                 return fail("records");
+            }
+            if let Err(what) = self.society_validate(id) {
+                return fail(&what);
             }
         }
         Ok(())
