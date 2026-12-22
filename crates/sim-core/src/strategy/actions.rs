@@ -199,6 +199,7 @@ impl World {
                 self.statecraft_apply(content, id, order, &quote)?
             }
             StrategyAction::Theatre(order) => self.theatre_apply(content, id, order, &quote)?,
+            StrategyAction::Trade(order) => self.trade_apply(content, id, order, &quote)?,
             StrategyAction::Configure {
                 difficulty,
                 ambition,
@@ -265,19 +266,14 @@ impl World {
             StrategyAction::ProposePact { target, pact } => {
                 let them = name(content, target);
                 if *pact == Pact::Sanctions {
-                    let r = self.st_mut().relation_mut(id, target);
-                    r.pacts
-                        .retain(|p| *p != Pact::Trade && *p != Pact::Nonaggression);
-                    r.pacts.push(Pact::Sanctions);
-                    r.pacts.sort();
-                    r.sanctioned_by = Some(id.clone());
-                    r.opinion = (r.opinion - 20).max(-100);
-                    self.event(id, false, format!("Sanctions imposed on {them}."));
-                    self.event(
-                        target,
-                        target == &player,
-                        format!("{me} imposes sanctions on you."),
-                    );
+                    let (reason, _) = self.best_sanction_reason(content, id, target);
+                    let demand = self
+                        .sanction_demands(content, id, target, reason)
+                        .into_iter()
+                        .next()
+                        .unwrap_or(SanctionDemand::Contain);
+                    let plan = SanctionsPlan::full(reason, demand);
+                    self.impose_sanctions(content, id, target, &plan, None);
                 } else if target == &player {
                     let expires = CampaignDay::new(self.day.units() + PROPOSAL_DAYS);
                     let state = self.st_mut();
@@ -316,6 +312,10 @@ impl World {
                     self.event(target, false, format!("{} signed with {me}.", pact.label()));
                 }
             }
+            StrategyAction::BreakPact {
+                target,
+                pact: Pact::Sanctions,
+            } => self.lift_sanctions(content, id, target),
             StrategyAction::BreakPact { target, pact } => {
                 let them = name(content, target);
                 let truce = CampaignDay::new(self.day.units() + 180);
@@ -323,33 +323,20 @@ impl World {
                 let r = state.relation_mut(id, target);
                 r.pacts.retain(|p| p != pact);
                 let shift = match pact {
-                    Pact::Sanctions => {
-                        r.sanctioned_by = None;
-                        10
-                    }
                     Pact::Alliance => -30,
                     Pact::Nonaggression => {
                         r.truce_until = Some(r.truce_until.map_or(truce, |t| t.max(truce)));
                         -15
                     }
-                    Pact::Trade => -15,
+                    Pact::Trade | Pact::Sanctions => -15,
                 };
                 r.opinion = (r.opinion + shift).clamp(-100, 100);
                 if *pact == Pact::Alliance {
                     self.nation_mut(id).gain_prestige(-10);
                 }
-                let (own, foreign) = if *pact == Pact::Sanctions {
-                    (
-                        format!("Sanctions on {them} lifted."),
-                        format!("{me} lifts its sanctions."),
-                    )
-                } else {
-                    let label = pact.label().to_lowercase();
-                    (
-                        format!("You end the {label} with {them}."),
-                        format!("{me} ends the {label} with you."),
-                    )
-                };
+                let label = pact.label().to_lowercase();
+                let own = format!("You end the {label} with {them}.");
+                let foreign = format!("{me} ends the {label} with you.");
                 self.event(id, false, own);
                 self.event(target, target == &player, foreign);
             }
@@ -564,6 +551,8 @@ impl World {
             }
         }
         self.statecraft_witness(content, id, action, refused);
+        // Only orders that close trade further carry a price in influence.
+        self.trade_witness(content, id, action, quote.influence > 0);
         Ok(())
     }
     /// Apply a decision option; the budget only pays what is actually available.
@@ -675,7 +664,11 @@ impl World {
             (ProposalKind::CallToArms { war }, true) => {
                 self.call_answered(&p.from, &id, true);
                 self.nation_mut(&id).gain_prestige(5);
-                self.join_war(content, war, &id, false);
+                let attacking = self.called_to_attack(&p.from, war);
+                self.join_war(content, war, &id, attacking);
+            }
+            (ProposalKind::CallToArms { war }, false) if self.called_to_attack(&p.from, war) => {
+                self.refuse_to_attack(content, &p.from);
             }
             (ProposalKind::CallToArms { .. }, false) => {
                 self.call_answered(&p.from, &id, false);

@@ -192,6 +192,7 @@ impl World {
             if !near && !(global && stake)
                 || m.stability >= 60
                 || m.sphere.as_ref() == Some(id)
+                || self.warned_off(id, code)
                 || m.sphere.as_ref() == Some(&self.player) && self.player_is_new(content)
             {
                 continue;
@@ -252,7 +253,8 @@ impl World {
         // Middling powers fight where their interests are; only a few reach across oceans.
         let global = Self::projection(n) >= 80;
         // World tension makes gambles look reasonable; recent wars make them unthinkable.
-        let permille = will * 3 + state.tension - self.command_of(id).weariness * 3;
+        let permille =
+            will * 3 + state.tension + 2 * self.hot_dispute(id) - self.command_of(id).weariness * 3;
         if self.roll(&format!("ai:{}:war", id.0), 1000) >= permille {
             return false;
         }
@@ -276,6 +278,11 @@ impl World {
             if !near && (!global || state.opinion(id, c) > -50) {
                 continue;
             }
+            // Dislike alone starts no wars; there has to be something to fight about.
+            let quarrel = self.quarrel(content, id, c);
+            if quarrel < if near { 8 } else { 17 } {
+                continue;
+            }
             let pretext = self.pretext_total(content, id, &c.0);
             if pretext + CASE_VALUE < needed {
                 continue;
@@ -291,6 +298,7 @@ impl World {
                 continue;
             }
             let score = ratio.min(300) / 4 - state.opinion(id, c)
+                + quarrel
                 + if near { 60 } else { 0 }
                 + self.roll(&format!("ai:{}:prey:{}", id.0, c.0), 60);
             if best.as_ref().is_none_or(|b| score > b.0) {

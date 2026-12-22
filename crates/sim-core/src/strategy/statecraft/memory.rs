@@ -36,7 +36,12 @@ impl World {
             entry.notes.remove(0);
         }
     }
-    pub(super) fn shift_trust(&mut self, observer: &CountryId, subject: &CountryId, by: i32) {
+    pub(in crate::strategy) fn shift_trust(
+        &mut self,
+        observer: &CountryId,
+        subject: &CountryId,
+        by: i32,
+    ) {
         if observer != subject {
             nudge(
                 &mut self.sc_mut().esteem_mut(observer, subject).trust,
@@ -58,7 +63,7 @@ impl World {
         let e = self.sc_mut().esteem_mut(creditor, debtor);
         e.favours = (e.favours + 1).min(FAVOUR_CAP);
     }
-    pub(super) fn spend_favour(&mut self, creditor: &CountryId, debtor: &CountryId) {
+    pub(in crate::strategy) fn spend_favour(&mut self, creditor: &CountryId, debtor: &CountryId) {
         let e = self.sc_mut().esteem_mut(creditor, debtor);
         e.favours = (e.favours - 1).max(0);
     }
@@ -128,9 +133,11 @@ impl World {
                 -(dread(self.infamy(a)) + dread(self.infamy(b))).min(14),
             );
         }
+        add("Embassies and ambassadors", self.embassy_warmth(a, b));
         if s.is_rival(a, b) || s.is_rival(b, a) {
             add("Declared rivalry", -12);
         }
+        parts.extend(self.interest_opinion(a, b));
         parts
     }
     /// Extra settling level for every stored relationship, in the same order.
@@ -176,7 +183,7 @@ impl World {
         if rest != 0 {
             parts.push((
                 if rest > 0 {
-                    "Embassies and recent goodwill"
+                    "Envoys and recent goodwill"
                 } else {
                     "Still cooling towards the rest"
                 }
@@ -233,33 +240,21 @@ impl World {
                 }
             }
             StrategyAction::ProposePact { target, pact } => {
-                if *pact == Pact::Sanctions {
-                    self.remember(id, target, "Sanctions imposed", -8);
-                    self.add_infamy(id, 2, "Imposed sanctions");
-                } else if self.st().has_pact(id, target, *pact) {
+                // Sanctions keep their own record in the trade module.
+                if *pact != Pact::Sanctions && self.st().has_pact(id, target, *pact) {
                     self.shift_trust(id, target, 4);
                     self.shift_trust(target, id, 4);
                 }
             }
-            StrategyAction::BreakPact { target, pact } => {
+            StrategyAction::BreakPact { target, pact } if *pact != Pact::Sanctions => {
                 let them = super::super::views::name(content, target);
                 let (trust, infamy, amount) = match pact {
                     Pact::Alliance => (-35, 6, -20),
                     Pact::Nonaggression => (-25, 4, -10),
-                    Pact::Trade => (-8, 0, -5),
-                    Pact::Sanctions => (3, 0, 4),
+                    Pact::Trade | Pact::Sanctions => (-8, 0, -5),
                 };
                 self.shift_trust(target, id, trust);
-                self.remember(
-                    id,
-                    target,
-                    if amount > 0 {
-                        "Sanctions lifted"
-                    } else {
-                        "A broken agreement"
-                    },
-                    amount,
-                );
+                self.remember(id, target, "A broken agreement", amount);
                 if infamy > 0 {
                     self.shift_world_trust(id, target, -4);
                     self.add_infamy(
@@ -290,6 +285,7 @@ impl World {
         self.remember(id, target, "Agents caught in the act", -15);
         self.shift_trust(target, id, -15);
         self.add_infamy(id, 4, "Caught running agents abroad");
+        self.add_case(target, id, CaseKind::CaughtAgents, 60);
     }
     /// An ally answered, or failed to answer, a call to arms.
     pub(in crate::strategy) fn call_answered(

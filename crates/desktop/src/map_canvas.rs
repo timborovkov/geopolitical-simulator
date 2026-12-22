@@ -3,6 +3,7 @@ use super::{field, labels, *};
 use crate::{
     grand::lens::{self, Lens, Shade},
     map_gpu::{Draw, Style, WATER},
+    material,
     reference_atlas::{self, Atlas, City, TileKey},
     theme,
 };
@@ -41,8 +42,11 @@ pub(super) struct State {
     pub started: bool,
     flight: Option<Camera>,
     /// Points at the left edge hidden behind the rail and a docked panel.
-    covered: f32,
-    size: Option<Vec2>,
+    pub covered: f32,
+    pub size: Option<Vec2>,
+    /// Current colour of every atlas feature, for the small world map.
+    pub fills: Vec<Color32>,
+    pub miniature: super::miniature::Cached,
     pub field: Arc<OnceLock<field::Field>>,
     palette: Option<(String, Arc<Vec<[f32; 3]>>)>,
     lines: Option<Arc<Vec<usize>>>,
@@ -496,7 +500,7 @@ impl WorldMap {
                 };
                 if let Some(player) = cast.player() {
                     if &id == player {
-                        style.edge = with_alpha(rgb(theme::BRASS), 0.34);
+                        style.edge = with_alpha([1.0, 0.62, 0.37], 0.34);
                         style.meta[1] = 1.0;
                     } else if cast.state.as_ref().is_some_and(|s| s.at_war(player, &id)) {
                         style.edge = with_alpha([0.86, 0.16, 0.16], 0.80);
@@ -735,6 +739,10 @@ impl WorldMap {
         self.canvas.hovered = hovered.map(|i| cast.owners[i]);
         let highlight = self.highlight(atlas, &cast, selected);
         let styles = self.styles(atlas, &cast, highlight, reports);
+        self.canvas.fills = styles
+            .iter()
+            .map(|s| ink([s.fill[0], s.fill[1], s.fill[2]]))
+            .collect();
         let window = frame.window();
         if self.gpu {
             let ppp = ui.ctx().pixels_per_point();
@@ -1129,9 +1137,9 @@ impl WorldMap {
         for (own, major, city, p, alpha) in visible {
             let strong = major || own;
             let font = if strong {
-                theme::bold(12.5)
+                theme::place(12.5, true)
             } else {
-                theme::body(if city.capital { 12.5 } else { 11.5 })
+                theme::place(if city.capital { 12.5 } else { 11.5 }, false)
             };
             let color = if major {
                 Color32::from_rgb(250, 226, 170)
@@ -1325,17 +1333,17 @@ impl WorldMap {
             }
             painter.rect_filled(
                 rect.translate(Vec2::new(0.0, 2.0)).expand(1.0),
-                4.0,
+                0.0,
                 Color32::from_black_alpha(120),
             );
-            painter.rect_filled(*rect, 7.0, theme::INK);
+            painter.rect_filled(*rect, 0.0, theme::INK);
             theme::gradient(
                 painter,
                 Rect::from_min_size(rect.min, Vec2::new(26.0, rect.height())).shrink(1.0),
                 color.gamma_multiply(0.85),
                 color.gamma_multiply(0.45),
             );
-            painter.rect_stroke(*rect, 7.0, Stroke::new(1.2_f32, color), StrokeKind::Inside);
+            painter.rect_stroke(*rect, 0.0, Stroke::new(1.2_f32, color), StrokeKind::Inside);
             crossed_swords(painter, rect.min + Vec2::new(13.0, 12.0), 15.0);
             painter.text(
                 rect.min + Vec2::new(44.0, 12.0),
@@ -1647,7 +1655,10 @@ impl WorldMap {
                         Layer::Spheres,
                         Layer::Lens(Lens::Blocs),
                         Layer::Lens(Lens::Crises),
+                        Layer::Lens(Lens::Alliances),
+                        Layer::Lens(Lens::Flashpoints),
                         Layer::Lens(Lens::Infamy),
+                        Layer::Lens(Lens::Embassies),
                     ],
                 ),
                 (
@@ -1681,12 +1692,20 @@ impl WorldMap {
             .iter()
             .find(|g| g.2.contains(&self.layer))
             .map_or(theme::BRASS, |g| g.1);
+        const CELL: f32 = 28.0;
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 3.0;
-            let chooser = mode_chip(ui, self.layer, hue, 168.0, true, "Map mode");
+            let width = (ui.available_width() - 2.0 * (CELL + 3.0)).clamp(150.0, 260.0);
+            let chooser = mode_chip(ui, self.layer, hue, width, false, "Map mode");
+            for (icon, name, factor) in [("minus", "Zoom out", 1.0 / 1.6), ("plus", "Zoom in", 1.6)]
+            {
+                if icon_button(ui, icon, false, name, "").clicked() {
+                    self.zoom_by(factor);
+                }
+            }
             egui::Popup::from_toggle_button_response(&chooser)
-                .align(egui::RectAlign::TOP_START)
-                .gap(12.0)
+                .align(egui::RectAlign::TOP_END)
+                .gap(10.0)
                 .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
                 .frame(theme::window_frame())
                 .show(|ui| {
@@ -1714,6 +1733,9 @@ impl WorldMap {
                         ui.add_space(4.0);
                     }
                 });
+        });
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 3.0;
             if content.strategy.is_some() {
                 for layer in [
                     Layer::Countries,
@@ -1754,13 +1776,6 @@ impl WorldMap {
             ] {
                 if icon_button(ui, icon, *on, name, about).clicked() {
                     *on = !*on;
-                }
-            }
-            divider(ui);
-            for (icon, name, factor) in [("minus", "Zoom out", 1.0 / 1.6), ("plus", "Zoom in", 1.6)]
-            {
-                if icon_button(ui, icon, false, name, "").clicked() {
-                    self.zoom_by(factor);
                 }
             }
         });
@@ -1819,16 +1834,15 @@ impl WorldMap {
             layer => vec![(statistic_color(layer, None), "No published figure".into())],
         };
         egui::Frame::new()
-            .fill(Color32::from_rgba_unmultiplied(18, 23, 32, 238))
-            .stroke(Stroke::new(1.0_f32, Color32::from_white_alpha(22)))
-            .corner_radius(12)
-            .inner_margin(egui::Margin::symmetric(13, 10))
+            .fill(theme::PANEL)
+            .stroke(Stroke::new(1.0_f32, theme::BRASS_DIM))
+            .inner_margin(egui::Margin::symmetric(11, 8))
             .show(ui, |ui| {
                 ui.set_max_width(190.0);
                 ui.spacing_mut().item_spacing = Vec2::new(7.0, 3.0);
                 ui.label(
                     RichText::new(self.layer.title())
-                        .font(theme::display(15.0))
+                        .font(theme::display(16.0))
                         .color(theme::BRASS_BRIGHT),
                 );
                 let ramp: Option<(Vec<Rgb>, &str, &str)> = match self.layer {
@@ -1886,10 +1900,10 @@ impl WorldMap {
                 for (color, text) in swatches {
                     ui.horizontal(|ui| {
                         let (r, _) = ui.allocate_exact_size(Vec2::splat(12.0), Sense::hover());
-                        ui.painter().rect_filled(r, 7.0, ink(color));
+                        ui.painter().rect_filled(r, 0.0, ink(color));
                         ui.painter().rect_stroke(
                             r,
-                            7.0,
+                            0.0,
                             Stroke::new(1.0_f32, Color32::BLACK),
                             StrokeKind::Outside,
                         );
@@ -1917,8 +1931,12 @@ impl WorldMap {
         } else {
             vec![]
         };
-        ui.horizontal(|ui| {
-            ui.spacing_mut().item_spacing.x = 4.0;
+        ui.horizontal_wrapped(|ui| {
+            ui.spacing_mut().item_spacing = Vec2::new(3.0, 4.0);
+            ui.spacing_mut().button_padding = Vec2::new(5.0, 2.0);
+            ui.style_mut()
+                .text_styles
+                .insert(egui::TextStyle::Button, theme::body(12.5));
             let atlas = self.reference.clone();
             crate::persistent_menu(ui, "Map", |ui| {
                 if ui.button("Fit world").clicked() {
@@ -2225,14 +2243,14 @@ fn crossed_swords(painter: &egui::Painter, center: Pos2, size: f32) {
     }
 }
 fn divider(ui: &mut Ui) {
-    let (r, _) = ui.allocate_exact_size(Vec2::new(7.0, 34.0), Sense::hover());
+    let (r, _) = ui.allocate_exact_size(Vec2::new(7.0, 28.0), Sense::hover());
     ui.painter().vline(
         r.center().x,
-        r.shrink(5.0).y_range(),
+        r.shrink(4.0).y_range(),
         Stroke::new(1.0_f32, theme::BRASS_DIM),
     );
 }
-/// A map mode with its name, tinted in the hue of its group.
+/// A map mode with its name; the sign keeps the hue of its group.
 fn mode_chip(
     ui: &mut Ui,
     layer: Layer,
@@ -2241,86 +2259,46 @@ fn mode_chip(
     on: bool,
     name: &str,
 ) -> Response {
-    let (rect, response) = ui.allocate_exact_size(Vec2::new(width, 34.0), Sense::click());
+    let (rect, response) = ui.allocate_exact_size(Vec2::new(width, 28.0), Sense::click());
     response.widget_info(|| {
         egui::WidgetInfo::selected(egui::WidgetType::SelectableLabel, true, on, name)
     });
     if ui.is_rect_visible(rect) {
-        let hot = response.hovered() || response.has_focus();
         let p = ui.painter();
-        theme::tile(p, rect, 10.0);
-        let strength = if on {
-            0.26
-        } else if hot {
-            0.13
-        } else {
-            0.0
-        };
-        p.rect(
-            rect,
-            10.0,
-            color.gamma_multiply(strength),
-            Stroke::new(1.0_f32, color.gamma_multiply(strength * 2.2)),
-            StrokeKind::Inside,
-        );
+        let state = material::State::of(&response, true).on(on);
+        let (words, _) = material::button(p, rect, material::Tone::Plain, state);
         p.text(
-            rect.left_center() + Vec2::new(18.0, 0.0),
+            rect.left_center() + Vec2::new(17.0, 0.0),
             Align2::CENTER_CENTER,
             theme::icon(layer.icon()),
-            theme::icon_font(17.0),
+            theme::icon_font(15.0),
             color,
         );
         p.text(
-            rect.left_center() + Vec2::new(34.0, 0.0),
+            rect.left_center() + Vec2::new(32.0, 0.0),
             Align2::LEFT_CENTER,
             layer.title(),
             theme::bold(13.0),
-            if on || hot {
-                Color32::WHITE
-            } else {
-                theme::PARCHMENT
-            },
+            words,
         );
     }
     response.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 fn icon_button(ui: &mut Ui, icon: &str, on: bool, name: &str, about: &str) -> Response {
-    let (rect, response) = ui.allocate_exact_size(Vec2::splat(34.0), Sense::click());
+    let (rect, response) = ui.allocate_exact_size(Vec2::splat(28.0), Sense::click());
     response.widget_info(|| {
         egui::WidgetInfo::selected(egui::WidgetType::SelectableLabel, true, on, name)
     });
     if ui.is_rect_visible(rect) {
-        let hot = response.hovered() || response.has_focus();
         let p = ui.painter();
-        if on {
-            theme::rounded(
-                p,
-                rect,
-                10.0,
-                theme::BRASS.gamma_multiply(0.34),
-                theme::EMBER.gamma_multiply(0.20),
-            );
-            p.rect_stroke(
-                rect,
-                10.0,
-                Stroke::new(1.0_f32, theme::BRASS.gamma_multiply(0.7)),
-                StrokeKind::Inside,
-            );
-        } else if hot {
-            p.rect_filled(rect, 10.0, theme::RAISED_HOVER);
-        }
+        let state = material::State::of(&response, true).on(on);
+        let (words, accent) = material::button(p, rect, material::Tone::Plain, state);
         p.text(
             rect.center(),
             Align2::CENTER_CENTER,
             theme::icon(icon),
-            theme::icon_font(18.0),
-            if on {
-                theme::BRASS
-            } else if hot {
-                Color32::WHITE
-            } else {
-                theme::MUTED
-            },
+            theme::icon_font(15.0),
+            if on { accent } else { words },
         );
     }
     response.on_hover_ui(|ui| {

@@ -186,10 +186,10 @@ fn card(
                 rect.top() + y + 4.0,
             ),
         );
-        p.rect_filled(track, 3.0, INK);
+        p.rect_filled(track, 1.0, INK);
         let mut fill = track;
         fill.set_width(track.width() * share.clamp(0.0, 1.0));
-        p.rect_filled(fill, 3.0, color);
+        p.rect_filled(fill, 1.0, color);
     }
     response.on_hover_ui(|ui| {
         ui.set_max_width(300.0);
@@ -377,7 +377,7 @@ fn doctrine(
     egui::Frame::new()
         .fill(ROW)
         .stroke(Stroke::new(1.0_f32, if held { BRASS } else { LINE }))
-        .corner_radius(4)
+        .corner_radius(1)
         .inner_margin(egui::Margin::same(10))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
@@ -410,7 +410,7 @@ fn doctrine(
                     Pos2::new(x, rect.top() + 4.0),
                     Vec2::new(width - 4.0, 6.0),
                 );
-                p.rect_filled(bar, 3.0, if known { BRASS } else { INK });
+                p.rect_filled(bar, 1.0, if known { BRASS } else { INK });
                 line(
                     p,
                     Pos2::new(x, rect.top() + 21.0),

@@ -610,7 +610,7 @@ fn climate_strip(ui: &mut Ui, world: &World, p: &Polity) {
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 30.0), Sense::hover());
     let painter = ui.painter();
-    painter.rect_filled(rect, 6.0, ROW);
+    painter.rect_filled(rect, 1.0, ROW);
     glyph(
         painter,
         rect.left_center() + Vec2::new(17.0, 0.0),
@@ -1393,7 +1393,7 @@ fn stations(ui: &mut Ui, polity: &Polity, ahead: &Outlook) {
             Pos2::new(rect.left() + step * i as f32 + 2.0, rect.top()),
             Vec2::new(step - 4.0, 50.0),
         );
-        p.rect_filled(cell, 6.0, INK);
+        p.rect_filled(cell, 1.0, INK);
         let weak = toothless(polity, s);
         let color = weak.map_or(grade(*chance, 35, 60), |_| MUTED);
         glyph(
@@ -1567,7 +1567,7 @@ fn programmes(ui: &mut Ui, content: &Content, world: &World, p: &Polity) -> Opti
                     let (rect, response) = ui
                         .allocate_exact_size(Vec2::new(ui.available_width(), 26.0), Sense::hover());
                     let painter = ui.painter();
-                    painter.rect_filled(rect, 6.0, INK);
+                    painter.rect_filled(rect, 1.0, INK);
                     let (name, color) = match (have, level >= 40) {
                         (true, true) => ("check_circle", GOOD),
                         (true, false) => ("hourglass", WARN),
@@ -1649,7 +1649,7 @@ fn division_row(ui: &mut Ui, d: &Division) {
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 34.0), Sense::hover());
     let p = ui.painter();
-    p.rect_filled(rect, 6.0, ROW);
+    p.rect_filled(rect, 1.0, ROW);
     let color = if d.passed { GOOD } else { BAD };
     let votes = p.text(
         rect.right_center() - Vec2::new(9.0, 0.0),

@@ -11,6 +11,19 @@ fn campaign(player: &str) -> (Content, World) {
 fn state(world: &mut World) -> &mut StrategyState {
     world.strategy.as_mut().unwrap()
 }
+/// Set the level of relations between two powers by hand.
+fn relations(world: &mut World, a: &str, b: &str, level: Ties) {
+    let link = state(world)
+        .statecraft
+        .embassies
+        .links
+        .iter_mut()
+        .find(|l| (l.a.0 == a && l.b.0 == b) || (l.a.0 == b && l.b.0 == a))
+        .unwrap();
+    link.level = level;
+    link.a_post = Default::default();
+    link.b_post = Default::default();
+}
 /// Tests about one rule should not wait years for the diplomatic service to fill up.
 fn fund(world: &mut World) {
     let player = world.player.clone();
@@ -150,6 +163,13 @@ fn agendas_and_envoys_check_slots_and_prerequisites() {
 fn treaties_explain_answers_and_respect_cooldowns() {
     let (content, mut world) = campaign("GBR");
     fund(&mut world);
+    no(
+        &mut world,
+        &content,
+        propose("PRK", Pact::Trade),
+        "no diplomatic relations",
+    );
+    relations(&mut world, "GBR", "PRK", Ties::Charge);
     // An unpopular offer still has a price and a transparent refusal.
     let quote = ok(&mut world, &content, propose("PRK", Pact::Trade));
     let answer = quote.acceptance.unwrap();
@@ -566,6 +586,8 @@ fn an_attacked_ally_calls_the_player_and_silence_has_a_price() {
         kind: ProposalKind::CallToArms { war },
         expires: CampaignDay::new(day.units() + 5),
     });
+    // A declared war breaks relations; this one is put in place by hand.
+    relations(&mut world, "RUS", "DEU", Ties::Severed);
     let mut faithful = world.clone();
     let call = defend(&faithful)[0].id;
     ok(
@@ -652,7 +674,7 @@ fn achievements_and_ambitions_are_awarded_once() {
     assert_eq!(s.achievements["frequent_flyer"].units(), 30);
     let day = world.day.units();
     assert_eq!(s.score_history.len(), 1);
-    // Completing the goals for 180 consecutive days wins the chosen ambition.
+    // An ambition is a long-term aim, and a fresh campaign is far from it.
     let goals = world.ambition_goals(&content, Ambition::Prosperity);
     assert!(goals.iter().any(|g| !g.met));
     order(
@@ -860,7 +882,7 @@ fn standing_commitments_and_idle_stockpiles_have_a_price() {
             target: "NOR".into(),
         },
     );
-    assert_eq!(part(&world, "Embassies"), -ENVOY_UPKEEP);
+    assert_eq!(part(&world, "Envoys"), -ENVOY_UPKEEP);
     let (_, income) = world.strategy_income(&content, &id("USA"));
     assert!(income.iter().any(|(l, v)| l == "Force upkeep" && *v < 0));
     // Exceptional approval becomes the expected standard and stops lifting the mood.

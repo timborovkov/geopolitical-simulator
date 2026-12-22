@@ -1194,7 +1194,7 @@ impl World {
             since: day,
         })
     }
-    fn demand_met(&self, id: &CountryId, d: &GroupDemand) -> bool {
+    fn group_demand_met(&self, id: &CountryId, d: &GroupDemand) -> bool {
         let p = self.polity(id);
         match d.kind {
             DemandKind::Law(law) => {
@@ -1215,7 +1215,7 @@ impl World {
         let day = self.day;
         if let Some(d) = self.society(id).demand.clone() {
             let who = self.group_name(id, d.group);
-            if self.demand_met(id, &d) {
+            if self.group_demand_met(id, &d) {
                 self.close_demand(id, 420);
                 self.group_remember(id, MemoryTopic::Group(d.group), 9, 365, "Demand met");
                 self.record_politics(id, false, format!("{who}: they got what they asked for."));

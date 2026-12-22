@@ -468,7 +468,7 @@ impl World {
             .as_ref()
             .and_then(|s| s.nation(id))
             .map_or(0, |n| n.assertiveness);
-        let peace = (35 + temper / 3 + self.st().tension / 5).min(70);
+        let peace = (35 + temper / 3 + self.st().tension / 5 + self.base_readiness(id)).min(70);
         match level {
             Mobilisation::Peacetime => peace,
             Mobilisation::Heightened => peace.max(75),
@@ -610,6 +610,7 @@ impl World {
                 return self.statecraft_terms(content, actor, order);
             }
             StrategyAction::Theatre(order) => return self.theatre_terms(content, actor, order),
+            StrategyAction::Trade(order) => return self.trade_terms(content, actor, order),
             StrategyAction::Configure {
                 difficulty,
                 ambition,
@@ -754,7 +755,13 @@ impl World {
             }
             StrategyAction::ProposePact { target, pact } => {
                 let them = foreign(target)?;
-                if state.has_pact(actor, target, *pact) {
+                // Two governments can hold sanctions against each other.
+                let held = if *pact == Pact::Sanctions {
+                    state.trade.case(actor, target).is_some()
+                } else {
+                    state.has_pact(actor, target, *pact)
+                };
+                if held {
                     return Err(format!("{} with {them} is already in force.", pact.label()));
                 }
                 if state.at_war(actor, target) {
@@ -771,6 +778,7 @@ impl World {
                         "Makes a later declaration of war cheaper".into(),
                     ];
                 } else {
+                    self.embassy_bar(content, actor, target)?;
                     if state.has_pact(actor, target, Pact::Sanctions) {
                         return Err("Sanctions stand in the way; they must be lifted first.".into());
                     }
@@ -838,7 +846,9 @@ impl World {
                     return Err(format!("No {} is in force.", pact.label().to_lowercase()));
                 };
                 if *pact == Pact::Sanctions {
-                    if relation.sanctioned_by.as_ref() != Some(actor) {
+                    if relation.sanctioned_by.as_ref() != Some(actor)
+                        && state.trade.case(actor, target).is_none()
+                    {
                         return Err(format!("Only {them} can lift these sanctions."));
                     }
                     q.lines = vec![format!("+10 opinion with {them}")];
@@ -890,6 +900,14 @@ impl World {
                             )
                         ));
                         q.lines.push("+5 prestige".into());
+                    }
+                    (ProposalKind::CallToArms { war }, false)
+                        if self.called_to_attack(&p.from, *war) =>
+                    {
+                        q.lines = vec![
+                            format!("The alliance with {them} survives with +20 strain"),
+                            format!("−4 prestige and −15 trust with {them}"),
+                        ];
                     }
                     (ProposalKind::CallToArms { .. }, false) => {
                         q.lines = vec![
@@ -1352,6 +1370,7 @@ impl World {
             },
         );
         a.add("Opinion of you", state.opinion(actor, target));
+        self.embassy_reasons(actor, target, Some(pact), &mut a);
         a.add(
             "Your international standing",
             (state.nations[actor].prestige - 40) / 5,
@@ -1420,6 +1439,9 @@ impl World {
             .any(|ally| state.at_war(actor, ally) || state.opinion(actor, ally) <= -50)
         {
             a.add("You are at odds with their ally", -20);
+        }
+        if pact == Pact::Alliance {
+            self.alliance_interest(content, actor, target, &mut a);
         }
         if pact == Pact::Alliance && state.wars_of(actor).next().is_some() {
             a.add("You are at war", -30);
@@ -1582,7 +1604,7 @@ impl World {
             push(&m.source, m.amount);
         }
         // Standing commitments keep the diplomatic service busy before any new idea.
-        push("Embassies", -ENVOY_UPKEEP * n.envoys.len() as i32);
+        push("Envoys", -ENVOY_UPKEEP * n.envoys.len() as i32);
         push("Sphere commitments", -self.sphere_weight(content, id) / 2);
         push(
             "Alliance obligations",
@@ -1627,9 +1649,8 @@ impl World {
     /// Yearly value in millions of a trade agreement for `id`.
     pub fn trade_value(&self, content: &Content, id: &CountryId, with: &CountryId) -> i64 {
         let product = i128::from(gdp(content, id)) * i128::from(gdp(content, with));
-        ((product.isqrt() * 15 / 10_000) as i64)
-            .min(bps(content, id, 80))
-            .max(1)
+        let base = ((product.isqrt() * 15 / 10_000) as i64).min(bps(content, id, 80));
+        (base * i64::from(100 + self.embassy_trade(id, with)) / 100).max(1)
     }
     /// What the national budget gains or loses on an average day. Much tax arrives in
     /// one monthly payment, so a single settled day says little. Receipts are averaged
@@ -1718,7 +1739,7 @@ impl World {
             "Force upkeep",
             -self.standing_force_upkeep(content, id) - self.extra_force_upkeep(content, id),
         );
-        push("Embassies", -bps(content, id, n.envoys.len() as i32));
+        push("Envoys", -bps(content, id, n.envoys.len() as i32));
         push(
             "Departments spend idle cash",
             -self.idle_cash_spending(content, id),
@@ -1731,16 +1752,9 @@ impl World {
                 Mobilisation::Mobilised => bps(content, id, 120),
             },
         );
-        let imposers = state
-            .relations
-            .iter()
-            .filter(|r| {
-                (&r.a == id || &r.b == id)
-                    && r.pacts.contains(&Pact::Sanctions)
-                    && r.sanctioned_by.as_ref() != Some(id)
-            })
-            .count() as i32;
-        push("Foreign sanctions", -bps(content, id, 5 * imposers));
+        let (lost, enforcing) = self.sanction_bills(content, id);
+        push("Foreign sanctions", -lost);
+        push("Sanctions you enforce", -enforcing);
         (parts.iter().map(|(_, v)| v).sum(), parts)
     }
     pub fn envoy_slots(&self, content: &Content, id: &CountryId) -> i32 {
@@ -1777,7 +1791,8 @@ impl World {
             * i64::from(self.envoy_effect(id))
             * i64::from(115 - stability * 6 / 10)
             / i64::from(spread);
-        ((milli + 5_000) / 10_000).clamp(1, 15) as i32
+        let help = self.regional_help(id, code);
+        ((milli + 5_000) / 10_000).clamp(1, 15) as i32 + help
     }
     /// One month of competition in a regional state, shared by forecast and runtime.
     pub(super) fn stepped_minor(&self, content: &Content, code: &str) -> Option<Minor> {
@@ -1798,6 +1813,7 @@ impl World {
             let held = minor.sphere.as_ref() == Some(id);
             // A wide sphere cannot be minded from the capital alone.
             let hold = (80 - self.sphere_weight(content, id) * 2 / 3).clamp(35, 75);
+            let floor = floor + self.regional_hold(id, code);
             if *share > if held { hold.max(floor) } else { floor } {
                 *share -= 1;
             }
@@ -1834,7 +1850,7 @@ impl World {
                 return Some(month);
             }
             for (c, share) in &mut minor.influence {
-                if *share > natural.get(c).copied().unwrap_or(0)
+                if *share > natural.get(c).copied().unwrap_or(0) + self.regional_hold(c, code)
                     && !posted.iter().any(|(p, _)| *p == c)
                 {
                     *share -= 1;
@@ -1876,7 +1892,7 @@ impl World {
         let size = scale(content, id);
         match ambition {
             Ambition::Prosperity => vec![
-                at_least("Public approval", c.approval.into(), 65),
+                at_least("Public approval", c.approval.into(), 68),
                 at_least(
                     "Energy and food delivered (%)",
                     c.report.energy_coverage.min(c.report.food_coverage).into(),
@@ -1897,21 +1913,21 @@ impl World {
                         .and_then(|s| s.nation(id))
                         .map_or(60, |p| i64::from(p.prestige + 10).clamp(40, 90)),
                 ),
-                at_least("Completed agendas", n.completed.len() as i64, 15),
+                at_least("Completed agendas", n.completed.len() as i64, 20),
             ],
             Ambition::Concert => vec![
                 at_least(
                     "Trade agreements",
                     state.partners(id, Pact::Trade).len() as i64,
-                    8,
+                    10,
                 ),
                 at_least(
                     "Alliances",
                     state.partners(id, Pact::Alliance).len() as i64,
-                    3,
+                    4,
                 ),
-                at_least("Sphere weight", weight, (8 + size / 170).clamp(8, 22)),
-                at_most("World tension (ceiling)", state.tension.into(), 45),
+                at_least("Sphere weight", weight, (10 + size / 100).clamp(10, 30)),
+                at_most("World tension (ceiling)", state.tension.into(), 30),
             ],
             Ambition::Hegemony => {
                 let opening = self.opening_rank(content, id) as i64;
@@ -1920,13 +1936,9 @@ impl World {
                     .iter()
                     .position(|s| &s.country == id)
                     .unwrap_or(0) as i64;
-                let target = match opening {
-                    0..=1 => 1,
-                    2..=5 => 2,
-                    // The next places up are one step apart; below them the gaps are wide.
-                    6..=8 => opening - 3,
-                    _ => opening - 1,
-                };
+                // The five strongest must come first; a smaller power may settle for a seat
+                // among the great ones.
+                let target = (opening / 3).max(1);
                 let triumphs = state
                     .concluded
                     .iter()
@@ -1941,7 +1953,7 @@ impl World {
                         if opening <= 1 {
                             80
                         } else {
-                            (12 + size / 100).clamp(12, 40)
+                            (12 + size / 80).clamp(12, 45)
                         },
                     ),
                     at_least("Prestige", n.prestige.into(), 60),
@@ -1949,7 +1961,7 @@ impl World {
                         "Wars won or clients held",
                         triumphs as i64,
                         // The strongest power has to prove more than that it is strong.
-                        if opening <= 1 { 3 } else { 1 },
+                        if opening <= 1 { 5 } else { 3 },
                     ),
                 ]
             }

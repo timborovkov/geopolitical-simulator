@@ -143,6 +143,8 @@ impl World {
             .iter()
             .filter(|(c, n)| *c != id && n.envoys.iter().any(|e| e.target == m.code))
             .count() as i32;
+        // Ministries spend first where the country has something at stake.
+        value = value * (5 + 2 * interest_in(id, &m.code)) / 5;
         value / (1 + crowd) + own / 5 + self.roll(&format!("post:{}:{}", id.0, m.code), 8)
     }
     fn ai_envoys(&mut self, content: &Content, id: &CountryId) {
@@ -222,24 +224,8 @@ impl World {
             .filter(|c| *c != id)
             .cloned()
             .collect();
-        // Sanctions that have outlived their quarrel are lifted for free.
-        if self.ai_chance(id, "lift", 20)
-            && let Some(target) = others.iter().find(|c| {
-                self.st().opinion(id, c) > -15
-                    && self
-                        .st()
-                        .relation(id, c)
-                        .is_some_and(|r| r.sanctioned_by.as_ref() == Some(id))
-            })
-        {
-            return self.ai_order(
-                content,
-                id,
-                StrategyAction::BreakPact {
-                    target: target.clone(),
-                    pact: Pact::Sanctions,
-                },
-            );
+        if self.ai_lift_sanctions(content, id) {
+            return true;
         }
         let eager = influence >= 110;
         if influence >= 30 && self.ai_chance(id, "treaty", if eager { 65 } else { 40 }) {
@@ -300,14 +286,7 @@ impl World {
             if influence >= 70
                 && self.ai_chance(id, "sanction", hostile / if eager { 3 } else { 6 })
             {
-                return self.ai_order(
-                    content,
-                    id,
-                    StrategyAction::ProposePact {
-                        target: enemy,
-                        pact: Pact::Sanctions,
-                    },
-                );
+                return self.ai_sanction(content, id, &enemy);
             }
             if influence >= 60
                 && self.ai_chance(id, "destabilise", hostile / if eager { 4 } else { 8 })

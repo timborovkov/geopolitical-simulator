@@ -394,13 +394,193 @@ fn industry_and_research_render_in_every_view() {
                     research::Research {
                         branch: *branch,
                         picked,
+                        ..Default::default()
                     }
                     .show(ui, &content, &world);
                 });
-                expect(&words, &["State funding", "Technology", "Research this"]);
+                expect(&words, &["State funding", "National focus", "Technology"]);
+                expect(&words, &["Research "]);
             }
         }
         assert_eq!(world.hash(), before);
+    }
+}
+/// A country with something to answer, share and finish in its laboratories.
+fn busy_laboratories(content: &Content) -> World {
+    let mut world = World::new(content, id("FRA"), 3).unwrap();
+    let day = world.day;
+    let s = world.strategy.as_mut().unwrap();
+    for r in &mut s.relations {
+        if r.a == id("DEU") && r.b == id("FRA") {
+            r.opinion = 80;
+        }
+    }
+    let (moment, offer) = (s.next_id, s.next_id + 1);
+    s.next_id += 2;
+    s.industry.labs.offers.push(LabOffer {
+        id: offer,
+        from: id("DEU"),
+        kind: LabOfferKind::Joint {
+            tech: "genome_mapping".into(),
+        },
+        expires: CampaignDay::new(day.units() + 30),
+    });
+    let r = &mut s.industry.nations.get_mut(&id("FRA")).unwrap().research;
+    for key in project("great_collider").unwrap().requires {
+        for t in tech_path(&r.known, tech(key).unwrap()) {
+            r.known.insert(t.key.into());
+        }
+    }
+    r.moment = Some(LabMoment {
+        id: moment,
+        kind: MomentKind::Overrun,
+        subject: "great_collider".into(),
+        day,
+        expires: CampaignDay::new(day.units() + 30),
+    });
+    for order in [
+        LabOrder::StartProject {
+            project: "great_collider".into(),
+        },
+        LabOrder::ProposeJoint {
+            target: id("DEU"),
+            tech: "computer_aided_design".into(),
+        },
+        LabOrder::Plan {
+            tech: "autonomous_factories".into(),
+        },
+    ] {
+        world
+            .strategy
+            .as_mut()
+            .unwrap()
+            .nations
+            .get_mut(&id("FRA"))
+            .unwrap()
+            .influence = INFLUENCE_CAP;
+        world
+            .issue(
+                content,
+                Action::Strategy {
+                    action: StrategyAction::Industry(IndustryOrder::Lab(order)),
+                },
+            )
+            .unwrap();
+    }
+    world.validate(content).unwrap();
+    world
+}
+#[test]
+fn laboratories_show_decisions_projects_partners_and_the_world() {
+    use research::{Research, View};
+    let content = Content::grand_strategy_bundled().unwrap();
+    let world = busy_laboratories(&content);
+    let before = world.hash();
+    for width in [360.0, 580.0] {
+        let view = |view: View| {
+            panel(width, |ui| {
+                Research {
+                    view,
+                    partner: Some(id("DEU")),
+                    ..Default::default()
+                }
+                .show(ui, &content, &world);
+            })
+        };
+        expect(
+            &view(View::Tree),
+            &[
+                "Over budget, naturally",
+                "Stretch it out",
+                "Otherwise:",
+                "Research plan",
+                "Open the whole tree",
+            ],
+        );
+        expect(
+            &view(View::Projects),
+            &[
+                "Great Collider",
+                "Under way",
+                "Out of reach",
+                "Abandon it",
+                "left",
+            ],
+        );
+        expect(
+            &view(View::Partners),
+            &[
+                "Germany offers to study",
+                "Accept",
+                "Joint programmes",
+                "Buy a licence",
+                "Keep technology from them",
+            ],
+        );
+        expect(&view(View::World), &["United States", " a day"]);
+    }
+    assert_eq!(world.hash(), before);
+    let found = alerts::alerts(&content, &world);
+    assert!(found.iter().any(|a| a.title == "Over budget, naturally"));
+}
+#[test]
+fn the_whole_tree_fits_every_screen_and_plans_a_path() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let world = World::new(&content, id("GBR"), 3).unwrap();
+    for (width, height) in [(1600.0, 1000.0), (1000.0, 640.0), (680.0, 560.0)] {
+        let ctx = context();
+        let map = RefCell::new(techmap::TechMap::default());
+        let picked = RefCell::new(None);
+        let result = RefCell::new(None);
+        map.borrow_mut().show_at(Some("computer_aided_design"));
+        let run = |events| {
+            texts(&ctx.run(input(width, height, events), |ctx| {
+                let mut map = map.borrow_mut();
+                if let Some(o) = map.show(ctx, &content, &world, &mut picked.borrow_mut()) {
+                    result.replace(Some(o));
+                }
+            }))
+        };
+        for _ in 0..3 {
+            run(vec![]);
+        }
+        let words = run(vec![]);
+        for label in ["Technology", "Industry", "Computer-Aided Design"] {
+            assert!(words.iter().any(|(t, _)| t == label), "missing {label}");
+        }
+        // Pick by pressing the card, then ask for the way there.
+        picked.replace(Some("industrial_robotics"));
+        run(vec![]);
+        let words = run(vec![]);
+        let (_, at) = words
+            .iter()
+            .find(|(t, _)| t.starts_with("Research everything needed"))
+            .expect("the way there");
+        let screen = Rect::from_min_size(Pos2::ZERO, Vec2::new(width, height));
+        if screen.shrink(20.0).contains(at.center()) {
+            run(press(at.center(), true));
+            run(press(at.center(), false));
+            assert_eq!(
+                result.borrow().clone(),
+                Some(Outcome::Order(labs::lab(LabOrder::Plan {
+                    tech: "industrial_robotics".into()
+                })))
+            );
+        }
+    }
+}
+#[test]
+fn every_laboratory_icon_exists() {
+    let names = TECHS
+        .iter()
+        .map(|t| t.icon)
+        .chain(PROJECTS.iter().map(|p| p.icon))
+        .chain(MomentKind::ALL.iter().map(|m| m.icon()))
+        .chain(ResearchFocus::ALL.iter().map(|f| f.icon()))
+        .chain(TechBranch::ALL.iter().map(|b| research::branch_symbol(*b)));
+    let missing = theme::icon("no-such-icon");
+    for name in names {
+        assert_ne!(theme::icon(name), missing, "{name}");
     }
 }
 #[test]

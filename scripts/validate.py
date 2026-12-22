@@ -76,7 +76,9 @@ def check_documents():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--docs-only", action="store_true", help="skip Rust checks")
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--docs-only", action="store_true", help="skip Rust checks")
+    scope.add_argument("--quick", action="store_true", help="skip release builds and long replay/recovery checks")
     parser.add_argument("--recovery-workers", type=int, choices=range(1, 5), default=4, help="parallel independent replay commands (1..4; default 4)")
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
@@ -262,6 +264,9 @@ def main():
             ["cargo", "run", "-p", "headless", "--example", "recovery", "--release", "--locked", "--", "--content", "data/synthetic-undertakings-test.json", "--contested-transition"],
         ]
     env = dict(os.environ, RUSTDOCFLAGS="-D warnings")
+    if args.quick:
+        commands = [command for command in commands if "--release" not in command]
+
     independent = []
     for command in commands:
         if is_recovery(command):

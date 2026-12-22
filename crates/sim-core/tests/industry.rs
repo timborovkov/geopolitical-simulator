@@ -693,7 +693,7 @@ fn research_runs_can_be_shelved_and_spreads() {
 
 #[test]
 fn the_technology_tree_is_sound() {
-    assert!((45..=60).contains(&TECHS.len()));
+    assert!((110..=135).contains(&TECHS.len()));
     for (i, t) in TECHS.iter().enumerate() {
         assert!(TECHS[..i].iter().all(|o| o.key != t.key), "{} twice", t.key);
         assert!(!t.effects.is_empty() && !t.text.is_empty());

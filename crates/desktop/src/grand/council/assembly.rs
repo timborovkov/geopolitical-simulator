@@ -377,7 +377,7 @@ fn lobby(
         let (rect, response) =
             ui.allocate_exact_size(Vec2::new(width - 84.0, 28.0), Sense::hover());
         let p = ui.painter();
-        p.rect_filled(rect, 2.0, ROW);
+        p.rect_filled(rect, 1.0, ROW);
         let y = rect.center().y;
         p.rect_filled(
             Rect::from_min_size(rect.min, Vec2::new(3.0, rect.height())),
@@ -471,7 +471,7 @@ pub(super) fn small_button(
     let p = ui.painter();
     p.rect_filled(
         rect,
-        2.0,
+        1.0,
         if live && response.hovered() {
             RAISED_HOVER
         } else if live {
@@ -481,7 +481,7 @@ pub(super) fn small_button(
         },
     );
     if live {
-        p.rect_stroke(rect, 2.0, Stroke::new(1.0_f32, LINE), StrokeKind::Inside);
+        p.rect_stroke(rect, 1.0, Stroke::new(1.0_f32, LINE), StrokeKind::Inside);
     }
     glyph(
         p,
@@ -611,7 +611,7 @@ fn past(ui: &mut Ui, content: &Content, v: &VoteRecord) {
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 24.0), Sense::hover());
     let p = ui.painter();
-    p.rect_filled(rect, 2.0, ROW);
+    p.rect_filled(rect, 1.0, ROW);
     let y = rect.center().y;
     glyph(
         p,

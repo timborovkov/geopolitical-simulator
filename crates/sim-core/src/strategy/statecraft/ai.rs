@@ -17,7 +17,11 @@ impl World {
         self.ai_blocs(content, id);
         self.ai_council(content, id);
         self.ai_intelligence(content, id);
+        self.ai_service(content, id);
         self.ai_rivalry(content, id);
+        self.ai_embassies(content, id);
+        self.ai_alliances(content, id);
+        self.ai_flashpoints(content, id);
         if self.ai_chance(id, "confront", 2 + self.assertiveness(content, id) / 7) {
             self.ai_confront(content, id, None);
         }
@@ -543,24 +547,14 @@ impl World {
             }
             if influence < 60
                 || n.strength < 45
-                || !self.ai_chance(id, &format!("operate:{}", n.target.0), 6 + will / 8)
+                || !self.ai_chance(id, &format!("operate:{}", n.target.0), 4 + will / 12)
             {
                 continue;
             }
-            let hostile = opinion <= -30;
-            let liked: &[OperationKind] = if hostile {
-                &[
-                    OperationKind::LeakScandal,
-                    OperationKind::SupportMovement,
-                    OperationKind::Sabotage,
-                    OperationKind::StealTechnology,
-                ]
-            } else {
-                &[
-                    OperationKind::StealTechnology,
-                    OperationKind::InfluencePolitics,
-                ]
-            };
+            let liked = self.ai_methods(content, id, &n.target);
+            if liked.is_empty() {
+                continue;
+            }
             let kind = liked[self.roll(
                 &format!("method:{}:{}", id.0, n.target.0),
                 liked.len() as i32,

@@ -194,7 +194,7 @@ impl People {
         }
         if ui.is_rect_visible(rect) {
             let painter = ui.painter();
-            painter.rect_filled(rect, 8.0, ROW);
+            painter.rect_filled(rect, 1.0, ROW);
             for v in [25, 50, 75] {
                 painter.hline(inner.x_range(), y(v), Stroke::new(1.0_f32, LINE));
             }
@@ -290,7 +290,7 @@ impl People {
         for (value, sign, ink) in [(s.radical, -1.0, BAD), (s.loyal, 1.0, GOOD)] {
             let end = middle + sign * value as f32 * scale;
             let bar = Rect::from_x_y_ranges(middle.min(end)..=middle.max(end), y - 3.0..=y + 3.0);
-            painter.rect_filled(bar, 2.0, ink);
+            painter.rect_filled(bar, 1.0, ink);
         }
         painter.vline(middle, y - 6.0..=y + 6.0, Stroke::new(1.0_f32, PARCHMENT));
         painter.text(

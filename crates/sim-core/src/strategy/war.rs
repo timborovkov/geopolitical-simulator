@@ -16,50 +16,6 @@ pub(super) fn goal_infamy(goal: WarGoal) -> i32 {
 }
 
 impl World {
-    /// Governments expected to enter on the defender's side, and the player when bound.
-    pub(super) fn defending_allies(
-        &self,
-        content: &Content,
-        attacker: &CountryId,
-        defender: &CountryId,
-    ) -> Vec<CountryId> {
-        let state = self.st();
-        let mut result: Vec<CountryId> = state
-            .nations
-            .keys()
-            .filter(|id| {
-                if *id == attacker
-                    || *id == defender
-                    || state.at_war(id, defender)
-                    || state.has_pact(id, attacker, Pact::Alliance)
-                    || state.nations[*id].overlord.as_ref() == Some(attacker)
-                    || state.nations[attacker].overlord.as_ref() == Some(*id)
-                {
-                    return false;
-                }
-                let bound = *id != &self.player && self.statecraft_bound(id, attacker, defender)
-                    || state.nations[*id].overlord.as_ref() == Some(defender)
-                    || state.nations[defender].overlord.as_ref() == Some(*id);
-                bound
-                    || state.has_pact(id, defender, Pact::Alliance)
-                        && (*id == &self.player
-                            || state.opinion(id, defender) >= 20
-                                && self.would_march(content, id, attacker, defender))
-            })
-            .cloned()
-            .collect();
-        // Nobody stands in a line beside a government it cannot abide: the closer
-        // friend of the victim comes, the other stays at home.
-        result.sort_by_key(|id| (std::cmp::Reverse(state.opinion(id, defender)), id.clone()));
-        let mut line: Vec<CountryId> = vec![];
-        for id in result {
-            if id == self.player || !line.iter().any(|other| self.estranged(&id, other)) {
-                line.push(id);
-            }
-        }
-        line.sort();
-        line
-    }
     /// Two governments that will not fight on the same side.
     pub(super) fn estranged(&self, a: &CountryId, b: &CountryId) -> bool {
         let state = self.st();
@@ -67,33 +23,6 @@ impl World {
             && !state.has_pact(a, b, Pact::Alliance)
             && state.nations[a].overlord.as_ref() != Some(b)
             && state.nations[b].overlord.as_ref() != Some(a)
-    }
-    /// Whether an allied cabinet sees this war as its own. Friendship with the
-    /// attacker keeps it neutral, and so does distance without the ships to cross it.
-    fn would_march(
-        &self,
-        content: &Content,
-        id: &CountryId,
-        attacker: &CountryId,
-        defender: &CountryId,
-    ) -> bool {
-        let state = self.st();
-        let rules = content.strategy.as_ref().expect("strategy rules");
-        let (friend, foe) = (state.opinion(id, defender), state.opinion(id, attacker));
-        friend - foe.max(0) >= 20
-            && (friend >= 50
-                || Self::projection(&state.nations[id]) >= 60
-                || rules.adjacent(id, attacker)
-                || rules.adjacent(id, defender)
-                || rules.neighbourhood(id, defender))
-    }
-    fn attacking_clients(&self, attacker: &CountryId, defender: &CountryId) -> Vec<CountryId> {
-        let state = self.st();
-        state
-            .clients(attacker)
-            .filter(|c| *c != defender && *c != &self.player)
-            .cloned()
-            .collect()
     }
     pub fn war_forecast(
         &self,
@@ -121,9 +50,17 @@ impl World {
             .find(|w| &w.attacker == attacker && &w.defender == defender);
         let war = current.cloned().unwrap_or_else(|| {
             let mut attackers = vec![attacker.clone()];
-            attackers.extend(self.attacking_clients(attacker, defender));
+            let coming = |leader, foe, defending| {
+                self.allied_answers(content, leader, foe, defending)
+                    .into_iter()
+                    .filter(move |c| {
+                        c.answer == CallAnswer::Comes || defending && c.answer == CallAnswer::Asked
+                    })
+                    .map(|c| c.ally)
+            };
+            attackers.extend(coming(attacker, defender, false));
             let mut defenders = vec![defender.clone()];
-            defenders.extend(self.defending_allies(content, attacker, defender));
+            defenders.extend(coming(defender, attacker, true));
             War {
                 id: 0,
                 attacker: attacker.clone(),
@@ -205,8 +142,8 @@ impl World {
         defender: &CountryId,
         goal: WarGoal,
     ) {
-        let allies = self.defending_allies(content, attacker, defender);
-        let clients = self.attacking_clients(attacker, defender);
+        let helpers = self.allied_answers(content, attacker, defender, false);
+        let allies = self.allied_answers(content, defender, attacker, true);
         let day = self.day;
         let opinion = self.st().opinion(attacker, defender);
         let sanctioned = self.st().has_pact(attacker, defender, Pact::Sanctions);
@@ -259,31 +196,18 @@ impl World {
             ),
         );
         self.tire(attacker, 35);
-        for client in clients {
-            self.join_war(content, id, &client, true);
-        }
-        for ally in allies {
-            if ally == self.player {
-                let state = self.strategy.as_mut().expect("state");
-                let proposal = state.allocate();
-                state.proposals.push(Proposal {
-                    id: proposal,
-                    from: defender.clone(),
-                    kind: ProposalKind::CallToArms { war: id },
-                    expires: CampaignDay::new(day.units() + 30),
-                });
-                self.event(
-                    &ally,
-                    true,
-                    format!(
-                        "{} calls on your alliance: {} has attacked. Answer within 30 days.",
-                        name(content, defender),
-                        name(content, attacker)
-                    ),
-                );
-            } else {
-                self.join_war(content, id, &ally, false);
+        for (calls, leader, foe, attacking) in [
+            (&helpers, attacker, defender, true),
+            (&allies, defender, attacker, false),
+        ] {
+            for call in calls {
+                match call.answer {
+                    CallAnswer::Comes => self.join_war(content, id, &call.ally, attacking),
+                    CallAnswer::Asked => self.call_player(content, id, leader, foe, attacking),
+                    _ => {}
+                }
             }
+            self.settle_calls(content, leader, foe, calls, !attacking);
         }
         self.open_fronts(content, id);
         self.statecraft_war_began(content, id, attacker, defender, opinion, sanctioned);
@@ -303,6 +227,8 @@ impl World {
                 .envoys
                 .retain(|e| e.target != b.0);
         }
+        self.sever_ties(x, y);
+        let state = self.st_mut();
         if x == &player || y == &player {
             let other = if x == &player { y } else { x };
             state

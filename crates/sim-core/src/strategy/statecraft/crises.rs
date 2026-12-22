@@ -720,7 +720,7 @@ impl World {
             self.shift_trust(&p.to, &p.from, 8);
         }
     }
-    pub(super) fn enforce_demand(
+    pub(in crate::strategy) fn enforce_demand(
         &mut self,
         content: &Content,
         actor: &CountryId,
@@ -834,10 +834,10 @@ impl World {
                     &format!("Carried a crisis with {them} to war"),
                 );
                 for b in &c.claimant_backers {
-                    self.join_war(content, war, b, true);
+                    self.backer_acts(content, war, b, attacker, defender, true);
                 }
                 for b in &c.target_backers {
-                    self.join_war(content, war, b, false);
+                    self.backer_acts(content, war, b, defender, attacker, false);
                 }
                 self.sc_mut().stakes.push(WarStake {
                     war,
@@ -939,4 +939,4 @@ impl World {
         }
     }
 }
-pub(super) const HALTED: &str = "Weapons programme halted under pressure";
+pub(in crate::strategy) const HALTED: &str = "Weapons programme halted under pressure";

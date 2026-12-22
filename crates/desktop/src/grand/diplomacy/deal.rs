@@ -414,7 +414,12 @@ fn add_article(
                         TreatyArticle::SphereRecognition { state },
                     ]
                 });
-            for x in TreatyArticle::GENERAL.into_iter().chain(places) {
+            let trade = world.trade_options(content, giver, taker);
+            for x in TreatyArticle::GENERAL
+                .into_iter()
+                .chain(places)
+                .chain(trade)
+            {
                 if list.contains(&x) {
                     continue;
                 }

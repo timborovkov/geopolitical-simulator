@@ -28,7 +28,7 @@ pub(super) fn gauge(ui: &mut Ui, name: &str, label: &str, value: i32, color: Col
     let p = ui.painter();
     p.rect_filled(
         rect,
-        6.0,
+        1.0,
         if response.hovered() {
             RAISED_HOVER
         } else {
@@ -334,7 +334,7 @@ pub(super) fn supporters(ui: &mut Ui, world: &World, law: Statute) {
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 26.0), Sense::hover());
     let p = ui.painter();
-    p.rect_filled(rect, 5.0, INK);
+    p.rect_filled(rect, 1.0, INK);
     let mut left = rect.left() + 2.0;
     let mut right = rect.right() - 2.0;
     let room = rect.width() - 4.0;
@@ -355,7 +355,7 @@ pub(super) fn supporters(ui: &mut Ui, world: &World, law: Statute) {
             Pos2::new(x, rect.top() + 2.0),
             Vec2::new((width - 1.5).max(1.0), rect.height() - 4.0),
         );
-        p.rect_filled(part, 3.0, color);
+        p.rect_filled(part, 1.0, color);
         if l.governs {
             p.hline(
                 part.x_range(),
@@ -418,7 +418,7 @@ pub(super) fn ladder(ui: &mut Ui, world: &World, p: &Polity) {
         let part = Rect::from_x_y_ranges(x(from) + 1.0..=x(to) - 1.0, track.y_range());
         painter.rect_filled(
             part,
-            3.0,
+            1.0,
             if here {
                 color
             } else {
@@ -545,7 +545,7 @@ pub(super) fn history(ui: &mut Ui, p: &Polity) {
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 74.0), Sense::hover());
     let painter = ui.painter();
-    painter.rect_filled(rect, 6.0, ROW);
+    painter.rect_filled(rect, 1.0, ROW);
     let plot = rect.shrink2(Vec2::new(10.0, 9.0));
     painter.hline(plot.x_range(), plot.center().y, Stroke::new(1.0_f32, LINE));
     let n = p.unrest_history.len().max(2);

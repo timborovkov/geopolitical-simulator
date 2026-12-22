@@ -4,7 +4,15 @@ This repository contains research documents and an initial playable Rust game. `
 
 ## Rust development
 
-Install [rustup](https://rustup.rs/) and your platform's native linker as described in the [README](README.md). The repository pins the Rust toolchain, rustfmt and Clippy in `rust-toolchain.toml`. Keep `Cargo.lock` committed, including when only local workspace packages are present.
+Install [rustup](https://rustup.rs/) and your platform's native linker:
+
+| Platform | Also needed |
+|---|---|
+| macOS | Xcode Command Line Tools |
+| Windows | Visual Studio Build Tools with *Desktop development with C++* |
+| Linux | A C compiler and linker. The desktop game also needs an X11 or Wayland session, libxkbcommon (`libxkbcommon-x11-0` on Debian/Ubuntu) and a Vulkan or OpenGL driver |
+
+The repository pins the Rust toolchain, rustfmt and Clippy in `rust-toolchain.toml`. Keep `Cargo.lock` committed, including when only local workspace packages are present.
 
 Run from the repository root:
 
@@ -12,7 +20,7 @@ Run from the repository root:
 python3 scripts/validate.py
 ```
 
-This requires Python 3.11+ (use `python` on Windows). It runs the same checks as CI, including document consistency, Rust documentation and the release runner. Dependent build, lint and test commands complete first. Independent in-memory recovery examples then use four bounded workers; every original command and its complete output remain grouped in input order, and any nonzero result fails validation. Use `--recovery-workers 1` to run those examples serially when diagnosing a failure. Only the memory-only recovery example is eligible; future commands that write saves or depend on another case must remain serial. Use `--docs-only` for document-only changes. It has no third-party Python dependencies and works from any current directory.
+This requires Python 3.11+ (use `python` on Windows). It runs every check, including document consistency, Rust documentation, the release runner and long replays. Use `--quick` for the subset that pull requests must pass, which skips release builds and the replay and recovery checks. Dependent build, lint and test commands complete first. Independent in-memory recovery examples then use four bounded workers; every original command and its complete output remain grouped in input order, and any nonzero result fails validation. Use `--recovery-workers 1` to run those examples serially when diagnosing a failure. Only the memory-only recovery example is eligible; future commands that write saves or depend on another case must remain serial. Use `--docs-only` for document-only changes. It has no third-party Python dependencies and works from any current directory.
 
 Individual Rust commands:
 
@@ -24,9 +32,11 @@ cargo test --workspace --locked
 cargo build --workspace --release --locked
 ```
 
-The test profile compiles `sim-core` at optimization level 1 for long campaign/replay checks, retaining debug assertions and overflow checks. The other workspace packages keep their default test settings, and the release runner separately validates the production build. Hosted validation allows 360 minutes per operating system for cold builds and the expanded transactional campaign/recovery suite.
+The test profile compiles `sim-core` at optimization level 3 because the long campaign/replay checks run several times faster that way, retaining debug assertions and overflow checks. The other workspace packages keep their default test settings, and the release runner separately validates the production build. Hosted validation allows 360 minutes per operating system for cold builds and the expanded transactional campaign/recovery suite.
 
-Use `cargo fmt --all` to apply formatting. Add meaningful behavioral tests as game systems are implemented. A passing empty test harness only verifies the initial workspace compiles. GitHub Actions runs these checks and the release runner on macOS, Linux and Windows; platform checks are only confirmed after those jobs run. CPU UI rendering tests cover the current screens without a GPU. Native interaction checks require a display; packaging and installer validation remain future work.
+Use `cargo fmt --all` to apply formatting. Add meaningful behavioral tests as game systems are implemented. A passing empty test harness only verifies the initial workspace compiles. GitHub Actions runs the quick checks on Linux for pull requests, and the full validation on macOS, Linux and Windows nightly; platform checks are only confirmed after those jobs run. CPU UI rendering tests cover the current screens without a GPU. Native interaction checks require a display; packaging and installer validation remain future work.
+
+Dependencies are checked by [cargo-deny](https://embarkstudios.github.io/cargo-deny/) for known vulnerabilities, licences and sources, using `deny.toml`. It runs when dependencies change and weekly. Run it locally with `cargo install cargo-deny --locked` and `cargo deny check`. Dependabot proposes monthly updates to Cargo dependencies and GitHub Actions. Actions are pinned to commit hashes, with the version in a comment.
 
 Keep the simulation independent of graphics, databases, networking and wall-clock time. Follow the boundaries in the [technical overview](docs/technical-research.md); introduce additional crates and dependencies as implemented features require them.
 
@@ -34,7 +44,7 @@ Keep the simulation independent of graphics, databases, networking and wall-cloc
 
 After the release build, run `python3 scripts/check_native_launch.py`. On Linux use a display or `xvfb-run -a -s "-screen 0 1600x1000x24" python3 scripts/check_native_launch.py` with Mesa/Vulkan and the X11 keyboard runtime (`libxkbcommon-x11-0` on Debian/Ubuntu) installed. The launcher uses an isolated temporary working directory, requires a nonuniform screenshot read back from the actual wgpu viewport and waits for a clean process exit. It refuses missing reports, failed exits, hangs and unexpected files. `--report NEWFILE.json` retains the platform, backend, adapter, dimensions and executable hash without overwriting existing evidence.
 
-The underlying `desktop --developer --native-launch-check NEWFILE.json` mode opens the ordinary start screen with default preferences, requests renderer readback and closes without starting or advancing a campaign. It writes its report only after the native event loop returns successfully. The `frames` counter records app updates, including any extra egui layout passes; it is not a GPU presentation or performance counter. Readiness comes from actual image readback and a clean exit. This is a launch check, not full interaction, installer or platform certification. CI runs it on each supported operating system after standard validation. A configured check is not a passing result; record observed platform outcomes separately.
+The underlying `desktop --developer --native-launch-check NEWFILE.json` mode opens the ordinary start screen with default preferences, requests renderer readback and closes without starting or advancing a campaign. It writes its report only after the native event loop returns successfully. The `frames` counter records app updates, including any extra egui layout passes; it is not a GPU presentation or performance counter. Readiness comes from actual image readback and a clean exit. This is a launch check, not full interaction, installer or platform certification. The nightly workflow runs it on each supported operating system after full validation. A configured check is not a passing result; record observed platform outcomes separately.
 
 ## Documents and review
 
@@ -42,4 +52,12 @@ Keep requirements in `docs/implementation-order.md` synchronized with `docs/impl
 
 Before committing, run `python3 scripts/validate.py` for code, manifests, toolchain, validation or CI changes; use `--docs-only` for document-only edits. The document checks compare each requirement's ID, priority, subsystem, order and text between Markdown and CSV, summary counts, source counts, CSV structure and local Markdown file links. They do not verify remote URLs or Markdown fragment anchors. Review `git status --short` and the full diff, including new files, for unintended files or credentials. Keep build output and secrets ignored; keep `Cargo.lock` tracked.
 
-Use descriptive commits. For ongoing work, use focused branches and pull requests when requested or appropriate; do not rewrite shared history without authorization. After an authorized push, verify the remote commit and inspect the configured CI checks. There is no deployment or release process yet.
+Use descriptive commits and focused branches; do not rewrite shared history without authorization. After an authorized push, verify the remote commit and inspect the configured CI checks. There is no deployment or release process yet.
+
+## Pull requests and branch protection
+
+`main` accepts changes only through pull requests. It cannot be deleted or force-pushed, and merging needs the **CI** status check. That check runs `validate.py --quick` on Linux: documents, formatting, Clippy, tests and Rust docs. Pull requests that change only `docs/` or Markdown files run just the document checks.
+
+The **Full validation** workflow adds release builds, long replay and recovery checks, and native launch checks on Linux, macOS and Windows. It runs nightly when `main` has new commits, and does not block merging. Start it by hand from the Actions tab before merging changes to simulation rules, saves, replay or platform code.
+
+No approving review is required, so a sole maintainer can merge their own work. The rules are recorded in [`.github/rulesets/main.json`](.github/rulesets/main.json); GitHub does not read that file, so change the ruleset in the repository settings and the file together.

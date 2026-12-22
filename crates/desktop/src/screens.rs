@@ -930,12 +930,12 @@ impl GameApp {
         ui.push_id(("policy", &id.0), |ui| {
             let frame = egui::Frame::new()
                 .fill(if open {
-                    Color32::from_rgb(27, 38, 53)
+                    Color32::from_rgb(38, 36, 34)
                 } else {
-                    Color32::from_rgb(21, 31, 45)
+                    Color32::from_rgb(32, 30, 28)
                 })
                 .stroke(Stroke::new(1.0_f32, if open { BRASS } else { theme::LINE }))
-                .corner_radius(9)
+                .corner_radius(1)
                 .inner_margin(egui::Margin::symmetric(10, 7));
             let shown = frame.show(ui, |ui| {
                 ui.set_width(ui.available_width());
@@ -2111,12 +2111,12 @@ impl GameApp {
             }
         }
         if self.content.strategy.is_some() {
-            heading(ui, "How to win");
+            heading(ui, "How to play");
             for (icon, title, text) in [
                 (
                     "trophy",
-                    "Chase your ambition",
-                    "Standing lists the goals that complete your ambition and ranks the powers. You can keep playing after you win.",
+                    "Set your own course",
+                    "The world has no finish line. Your ambition is a long-term aim that takes a decade or more to secure, and the campaign goes on after it. Standing shows its goals and ranks the powers.",
                 ),
                 (
                     "target",
@@ -2127,6 +2127,11 @@ impl GameApp {
                     "briefcase",
                     "Put your envoys to work",
                     "Each envoy slowly raises your share in a smaller state. Reach 60% with a clear lead and the state joins your sphere, which pays income and prestige. Shares fade once you leave, and rivals want the same states.",
+                ),
+                (
+                    "suitcase",
+                    "Look after your embassies",
+                    "Envoys travel and work on one country at a time. An embassy is a house with an ambassador of your choice. It makes treaties easier, earns more from trade, hides agents and warns you early. It can also be emptied or closed when a quarrel grows.",
                 ),
                 (
                     "hexagon",

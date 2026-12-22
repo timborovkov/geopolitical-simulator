@@ -554,7 +554,7 @@ impl World {
             + if d.defied { 30 } else { 0 })
         .clamp(5, 95)
     }
-    pub(super) fn settle_dispute(&mut self, id: &CountryId) {
+    pub(super) fn settle_election_dispute(&mut self, id: &CountryId) {
         let due = self
             .polity(id)
             .elections
