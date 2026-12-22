@@ -510,7 +510,7 @@ impl World {
         if rich < 80 {
             return;
         }
-        if self.ai_chance(id, "embassy-raise", 12) {
+        if self.ai_chance(id, "embassy-raise", 5) {
             let mut best: Option<(i32, CountryId)> = None;
             for c in self.others(id) {
                 let Some(next) = self.ties(id, &c).raised() else {
