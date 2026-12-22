@@ -446,16 +446,7 @@ pub fn proposal_popup(ctx: &egui::Context, content: &Content, world: &World) -> 
     let proposal = next_proposal(ctx, world, state)?;
     let (title, terms, scene) = proposal_text(content, state, proposal);
     modal(ctx, "proposal-popup", |ui| {
-        let rect = banner(
-            ui,
-            scene,
-            &title,
-            if matches!(letter, Letter::Dilemma(_)) {
-                "For your eyes only"
-            } else {
-                "Diplomatic message"
-            },
-        );
+        let rect = banner(ui, scene, &title, "Diplomatic message");
         paint_flag(
             ui.ctx(),
             ui.painter(),
@@ -534,7 +525,16 @@ pub fn letter_popup(ctx: &egui::Context, content: &Content, world: &World) -> Op
         ),
     };
     modal(ctx, "letter-popup", |ui| {
-        let rect = banner(ui, scene, &title, "Diplomatic message");
+        let rect = banner(
+            ui,
+            scene,
+            &title,
+            if matches!(letter, Letter::Dilemma(_)) {
+                "For your eyes only"
+            } else {
+                "Diplomatic message"
+            },
+        );
         paint_flag(
             ui.ctx(),
             ui.painter(),

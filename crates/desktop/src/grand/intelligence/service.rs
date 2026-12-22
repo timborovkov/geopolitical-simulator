@@ -30,7 +30,9 @@ impl Office {
                     ui.spacing_mut().item_spacing.y = 1.0;
                     ui.add(
                         egui::Label::new(
-                            RichText::new(&s.chief.name).font(bold(15.0)).color(PARCHMENT),
+                            RichText::new(&s.chief.name)
+                                .font(bold(15.0))
+                                .color(PARCHMENT),
                         )
                         .wrap(),
                     );
@@ -41,7 +43,11 @@ impl Office {
                 ui,
                 "plus",
                 GOOD,
-                &format!("{}: {}", s.chief.quality.label(), s.chief.quality.strength()),
+                &format!(
+                    "{}: {}",
+                    s.chief.quality.label(),
+                    s.chief.quality.strength()
+                ),
             );
             bullet(ui, "minus", WARN, s.chief.quality.weakness());
             let loyalty = s.chief.loyalty;
@@ -65,9 +71,13 @@ impl Office {
                     ui.add_space(4.0);
                     ui.add(
                         egui::Label::new(
-                            RichText::new(format!("{}, {}", c.name, c.quality.label().to_lowercase()))
-                                .font(bold(14.5))
-                                .color(PARCHMENT),
+                            RichText::new(format!(
+                                "{}, {}",
+                                c.name,
+                                c.quality.label().to_lowercase()
+                            ))
+                            .font(bold(14.5))
+                            .color(PARCHMENT),
                         )
                         .wrap(),
                     );
@@ -136,7 +146,10 @@ impl Office {
                 });
             });
         }
-        caption(ui, &format!("First in line: {}", s.focus.label().to_lowercase()));
+        caption(
+            ui,
+            &format!("First in line: {}", s.focus.label().to_lowercase()),
+        );
         let rest: Vec<ServiceBranch> = ServiceBranch::ALL
             .iter()
             .copied()
@@ -199,10 +212,17 @@ impl Office {
             .iter()
             .filter(|o| &o.owner == me)
             .collect();
-        theme::section(ui, &format!("Senior officers {}/{MAX_OFFICERS}", mine.len()));
+        theme::section(
+            ui,
+            &format!("Senior officers {}/{MAX_OFFICERS}", mine.len()),
+        );
         for o in &mine {
             let place = if let Some(c) = &o.posting {
-                format!("in {}, as: {}", name_of(content, &c.0), o.cover.label().to_lowercase())
+                format!(
+                    "in {}, as: {}",
+                    name_of(content, &c.0),
+                    o.cover.label().to_lowercase()
+                )
             } else if let Some(c) = &o.held_by {
                 format!("in a cell in {}", name_of(content, &c.0))
             } else if let Some(day) = o.rest_until.filter(|d| *d > world.day) {
@@ -216,7 +236,14 @@ impl Office {
                 if o.held_by.is_some() { BAD } else { BRASS },
                 &format!("{}, skill {}, {place}", o.name, o.skill),
             );
-            note(ui, format!("{}: {}.", o.quality.label(), o.quality.text().to_lowercase()));
+            note(
+                ui,
+                format!(
+                    "{}: {}.",
+                    o.quality.label(),
+                    o.quality.text().to_lowercase()
+                ),
+            );
         }
         if mine.len() < MAX_OFFICERS {
             outcome = order_button(
@@ -239,7 +266,10 @@ impl Office {
             );
         } else {
             let names: Vec<String> = partners.iter().map(|c| name_of(content, &c.0)).collect();
-            note(ui, format!("You read part of what they know: {}.", names.join(", ")));
+            note(
+                ui,
+                format!("You read part of what they know: {}.", names.join(", ")),
+            );
         }
         outcome
     }

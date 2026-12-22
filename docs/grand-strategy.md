@@ -32,7 +32,7 @@ choices and consequences are fictional.
 | System | What it does | Limits |
 |---|---|---|
 | Standing | Ranks powers by economy, military, reach, prestige and society | A game score, not a measure of national power |
-| [Statecraft](statecraft.md) | Opinion, trust, favours, infamy, treaties by article, crises, assembly votes, blocs, intelligence networks | No treaty texts or ratification; smaller states do not negotiate |
+| [Statecraft](statecraft.md) | Opinion, trust, favours, infamy, treaties by article, crises, assembly votes, blocs, a secret service with officers, estimates and operations | No treaty texts or ratification; smaller states do not negotiate |
 | Influence | Shares in 159 smaller states, spheres, stability, interventions | An abstract percentage. It does **not** satisfy P23-08, which asks for influence built from concrete dependencies |
 | [Politics](politics.md) | Interest groups, legitimacy, 56 laws, movements, unrest, coups and revolutions for elected and closed systems | No individual legislators or regional politics |
 | [Industry and research](industry-and-research.md) | 14 goods, construction, methods, tariffs, quotas, embargoes, 131 technologies, great projects | One world market; no companies, routes or currencies |

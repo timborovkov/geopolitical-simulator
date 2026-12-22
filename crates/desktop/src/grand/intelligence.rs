@@ -162,7 +162,12 @@ pub fn dilemma_flag<'a>(world: &'a World, d: &'a Dilemma) -> &'a CountryId {
     }
 }
 /// The story and every answer with its price and results.
-pub fn dilemma_terms(ui: &mut Ui, content: &Content, world: &World, d: &Dilemma) -> Option<Outcome> {
+pub fn dilemma_terms(
+    ui: &mut Ui,
+    content: &Content,
+    world: &World,
+    d: &Dilemma,
+) -> Option<Outcome> {
     note(ui, d.story(content, world));
     let answers = d.answers();
     let mut outcome = None;
@@ -235,7 +240,10 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
             icon: "eye",
             color: WARN,
             title: "Somebody is asking odd questions".into(),
-            text: format!("They are about this: {}. You can put a guard on it.", p.label().to_lowercase()),
+            text: format!(
+                "They are about this: {}. You can put a guard on it.",
+                p.label().to_lowercase()
+            ),
             target: AlertTarget::Intelligence(None),
         });
     }
@@ -279,7 +287,10 @@ pub fn hint(world: &World, code: &str) -> Option<String> {
     }
     let c = world.coverage(me, &who);
     Some(match world.network(me, &who) {
-        Some(n) => format!("You see {c}% of what goes on. Network strength {}", n.strength),
+        Some(n) => format!(
+            "You see {c}% of what goes on. Network strength {}",
+            n.strength
+        ),
         None => format!("You see {c}% of what goes on. No network"),
     })
 }

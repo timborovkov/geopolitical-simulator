@@ -98,7 +98,8 @@ fn every_page_fits_narrow_wide_and_scaled_panels() {
             (
                 Page::Intelligence,
                 &[
-                    "Counter-intelligence at home",
+                    "Abroad",
+                    "At home",
                     "Strength 62",
                     "Steal technology",
                     "Recruit agents",
@@ -209,8 +210,9 @@ fn buttons_send_the_order_they_name() {
         })
     );
     assert_eq!(
-        click(Page::Intelligence, "Severe"),
-        order(StatecraftOrder::SetCounterIntelligence { level: 3 })
+        click(Page::Intelligence, "Steal technology"),
+        None,
+        "the plan comes before the order"
     );
 }
 #[test]

@@ -152,7 +152,9 @@ impl Office {
                     ui.spacing_mut().item_spacing.y = 1.0;
                     ui.add(
                         egui::Label::new(
-                            RichText::new(c.kind.label()).font(bold(14.0)).color(PARCHMENT),
+                            RichText::new(c.kind.label())
+                                .font(bold(14.0))
+                                .color(PARCHMENT),
                         )
                         .wrap(),
                     );
@@ -162,7 +164,11 @@ impl Office {
                             "Weight {} of 100, worth showing until {}.{}",
                             c.weight,
                             short_date(c.until),
-                            if c.forged() { " Forged by your service." } else { "" }
+                            if c.forged() {
+                                " Forged by your service."
+                            } else {
+                                ""
+                            }
                         ),
                     );
                 });
@@ -172,7 +178,12 @@ impl Office {
     }
 }
 /// The part of another power's page that is about what you know of it.
-pub fn section(ui: &mut Ui, content: &Content, world: &World, other: &CountryId) -> Option<Outcome> {
+pub fn section(
+    ui: &mut Ui,
+    content: &Content,
+    world: &World,
+    other: &CountryId,
+) -> Option<Outcome> {
     let state = state(world)?;
     let me = &world.player;
     theme::section(ui, "Intelligence");

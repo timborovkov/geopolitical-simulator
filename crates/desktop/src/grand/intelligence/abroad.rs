@@ -38,7 +38,11 @@ impl Office {
             self.target = mine.first().map(|n| n.target.clone());
         }
         let mut outcome = None;
-        if let Some(target) = self.target.clone().filter(|t| state.nations.contains_key(t)) {
+        if let Some(target) = self
+            .target
+            .clone()
+            .filter(|t| state.nations.contains_key(t))
+        {
             theme::card(ui, |ui| {
                 outcome = self.country(ui, content, world, state, &target);
             });
@@ -179,9 +183,7 @@ impl Office {
                 ),
             );
         });
-        outcome = self
-            .resident(ui, content, world, state, target)
-            .or(outcome);
+        outcome = self.resident(ui, content, world, state, target).or(outcome);
         let busy = state
             .statecraft
             .operations
@@ -247,7 +249,12 @@ impl Office {
                 ui,
                 "user",
                 BRASS,
-                &format!("{}, skill {}, as: {}", o.name, o.skill, o.cover.label().to_lowercase()),
+                &format!(
+                    "{}, skill {}, as: {}",
+                    o.name,
+                    o.skill,
+                    o.cover.label().to_lowercase()
+                ),
             );
             return order_button(
                 ui,

@@ -71,7 +71,10 @@ pub(super) fn show(
             ui.label(RichText::new(t.word()).font(body(13.5)).color(color));
         });
     }
-    note(ui, "Signs can mislead. They grow clearer with better spy hunters.");
+    note(
+        ui,
+        "Signs can mislead. They grow clearer with better spy hunters.",
+    );
     let s = world.service(me)?;
     if let Some(day) = s.inquiry {
         bullet(
@@ -125,7 +128,12 @@ pub(super) fn show(
         })
         .collect();
     if let Some(p) = s.protected {
-        bullet(ui, "lock", GOOD, &format!("{}: {}.", p.label(), p.text().to_lowercase()));
+        bullet(
+            ui,
+            "lock",
+            GOOD,
+            &format!("{}: {}.", p.label(), p.text().to_lowercase()),
+        );
         guards.push((
             IntelligenceOrder::Protect { programme: None },
             "Send the guards home",

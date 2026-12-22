@@ -9,11 +9,11 @@ pub(super) use board::demands;
 pub(super) use maps::{hint, legend, shade};
 
 use super::alerts::{Alert, AlertTarget};
+use super::intelligence::Office;
 use super::*;
 use assembly::Assembly;
 use blocs::Blocs;
 use board::Board;
-use super::intelligence::Office;
 
 pub(super) const FOR: Color32 = GOOD;
 pub(super) const AGAINST: Color32 = BAD;
