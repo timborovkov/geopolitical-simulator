@@ -172,6 +172,7 @@ impl World {
                         x.imposed = false;
                     }
                 }
+                self.reprice_contracts(*treaty);
                 self.shift_trust(id, &other, 6);
                 self.shift_trust(&other, id, 6);
                 self.event(id, false, format!("Treaty with {them} renewed."));
@@ -184,8 +185,20 @@ impl World {
             _ => {}
         }
     }
-    /// Put a draft written by `from` into force.
+    /// Agree to a draft written by `from`; trade deals may need a parliament first.
     pub(super) fn sign_treaty(
+        &mut self,
+        content: &Content,
+        from: &CountryId,
+        to: &CountryId,
+        draft: &TreatyDraft,
+    ) {
+        if !self.hold_for_approval(content, from, to, draft) {
+            self.seal_treaty(content, from, to, draft);
+        }
+    }
+    /// Put a draft written by `from` into force.
+    pub(in crate::strategy) fn seal_treaty(
         &mut self,
         content: &Content,
         from: &CountryId,
@@ -204,6 +217,8 @@ impl World {
             draft.years,
             false,
         );
+        self.feel_deal(content, from, to, &draft.give, &draft.want);
+        self.feel_deal(content, to, from, &draft.want, &draft.give);
         self.shift_trust(from, to, 4);
         self.shift_trust(to, from, 4);
         self.st_mut().shift_opinion(from, to, 6);
@@ -321,7 +336,12 @@ impl World {
     pub(super) fn recall_from(&mut self, id: &CountryId, code: &str) {
         self.nation_mut(id).envoys.retain(|e| e.target != code);
     }
-    pub(super) fn break_treaty(&mut self, content: &Content, id: &CountryId, treaty: u64) {
+    pub(in crate::strategy) fn break_treaty(
+        &mut self,
+        content: &Content,
+        id: &CountryId,
+        treaty: u64,
+    ) {
         let list = &mut self.sc_mut().treaties;
         let Some(index) = list.iter().position(|t| t.id == treaty) else {
             return;

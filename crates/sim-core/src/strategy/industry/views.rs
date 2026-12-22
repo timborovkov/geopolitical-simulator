@@ -293,7 +293,11 @@ impl World {
                 .iter()
                 .any(|e| &e.target == id && e.good == good);
             if weight > 0 && !refused && n.exported[k] > 0 {
-                rows.push((n.exported[k] * weight, Origin::Power(other.clone())));
+                let open = 1000 - state.trade.denial(other, id, good);
+                if open > 0 {
+                    let v = n.exported[k] * weight * open / 1000;
+                    rows.push((v, Origin::Power(other.clone())));
+                }
             }
         }
         let rest = market.rest_base[k] * i64::from(market.rest_capacity[k]) / 1000 * 45 / 100;

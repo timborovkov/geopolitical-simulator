@@ -1190,6 +1190,11 @@ impl World {
                     q.lines.push(format!("−12 opinion with {them}"));
                     q.lines.push("+1 world tension".into());
                 } else {
+                    if self.technology_sanctioned(actor, target) {
+                        return Err(format!(
+                            "Your sanctions on {them} include technology. Change those instead."
+                        ));
+                    }
                     q.lines.push(format!("+4 opinion with {them}"));
                 }
             }

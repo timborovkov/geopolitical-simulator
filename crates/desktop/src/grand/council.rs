@@ -121,7 +121,8 @@ pub(super) fn offer_title(
             "{them} invites you to the {}",
             s.bloc(*bloc).map_or("bloc", |b| b.name.as_str())
         ),
-        kind @ StatecraftOfferKind::Ally(_) => ally_request_title(&them, kind),
+        StatecraftOfferKind::Trade(appeal) => appeal_title(content, &them, appeal),
+        StatecraftOfferKind::Ally(_) => ally_request_title(&them, &offer.kind),
     }
 }
 fn offer_card(
@@ -250,6 +251,7 @@ pub(super) fn article_icon(article: &TreatyArticle) -> &'static str {
         A::CouncilSupport => "gavel",
         A::Favour => "handshake",
         A::Cash { .. } => "coins",
+        A::Trade(t) => super::trade::trade_article_icon(t),
     }
 }
 /// A row of flags to choose one government from. Returns the hovered flag's code.

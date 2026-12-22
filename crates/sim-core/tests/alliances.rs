@@ -246,6 +246,18 @@ fn leaving_with_notice_keeps_a_good_name() {
     assert!(world.infamy(&id("FRA")) <= infamy);
     world.validate(&content).unwrap();
 }
+fn relations(world: &mut World, a: &str, b: &str, level: Ties) {
+    let link = state(world)
+        .statecraft
+        .embassies
+        .links
+        .iter_mut()
+        .find(|l| (l.a.0 == a && l.b.0 == b) || (l.a.0 == b && l.b.0 == a))
+        .unwrap();
+    link.level = level;
+    link.a_post = Default::default();
+    link.b_post = Default::default();
+}
 /// A war in which `caller` asks the player for help.
 fn relations(world: &mut World, a: &str, b: &str, level: Ties) {
     let link = state(world)

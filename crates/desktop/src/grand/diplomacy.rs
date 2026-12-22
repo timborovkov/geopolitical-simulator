@@ -16,6 +16,7 @@ pub struct Diplomacy {
     goal: WarGoal,
     deal: deal::Deal,
     embassies: super::embassies::Desk,
+    sanctions: super::trade::Window,
     /// Demands stay folded until the player looks for trouble.
     confront: bool,
 }
@@ -26,6 +27,7 @@ impl Default for Diplomacy {
             goal: WarGoal::Humiliate,
             deal: Default::default(),
             embassies: Default::default(),
+            sanctions: Default::default(),
             confront: false,
         }
     }
@@ -248,6 +250,8 @@ impl Diplomacy {
             .section(ui, content, world, other)
             .or(outcome);
 
+        super::trade::between(ui, content, world, other);
+
         theme::section(ui, "Offers and agreements");
         let columns = action_columns(ui);
         let mut offers: Vec<(StrategyAction, String, &str, bool)> = vec![];
@@ -329,7 +333,6 @@ impl Diplomacy {
         );
 
         theme::section(ui, "Pressure");
-        let sanctioned = relation.pacts.contains(&Pact::Sanctions);
         let pressure = [
             (
                 StrategyAction::Denounce {
@@ -338,25 +341,6 @@ impl Diplomacy {
                 "Denounce",
                 "megaphone",
             ),
-            if sanctioned {
-                (
-                    StrategyAction::BreakPact {
-                        target: other.clone(),
-                        pact: Pact::Sanctions,
-                    },
-                    "Lift sanctions",
-                    "prohibit",
-                )
-            } else {
-                (
-                    StrategyAction::ProposePact {
-                        target: other.clone(),
-                        pact: Pact::Sanctions,
-                    },
-                    "Impose sanctions",
-                    "prohibit",
-                )
-            },
             (
                 StrategyAction::Destabilise {
                     target: other.clone(),
@@ -386,6 +370,9 @@ impl Diplomacy {
             outcome =
                 order_button(ui, content, world, action.clone(), label, icon).or(outcome.take());
         });
+
+        outcome = self.sanctions.show(ui, content, world, other).or(outcome);
+        outcome = super::trade::fuel_tap(ui, content, world, other).or(outcome);
 
         let crisis = state
             .statecraft

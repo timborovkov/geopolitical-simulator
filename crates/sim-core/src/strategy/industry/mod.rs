@@ -28,6 +28,7 @@ pub use events::{MarketEvent, Shock};
 pub use goods::*;
 pub use labs::*;
 pub use market::region_share;
+pub(super) use market::tie_weight;
 pub use moments::*;
 pub use orders::{bond_text, tech_effect_text};
 pub use projects::*;
@@ -110,6 +111,12 @@ pub struct Embargo {
     pub target: CountryId,
     pub good: Good,
     pub since: CampaignDay,
+    /// Days other sellers need to step in; zero stands for the ordinary 400.
+    #[serde(default, skip_serializing_if = "is_zero_days")]
+    pub replace_days: u32,
+}
+fn is_zero_days(v: &u32) -> bool {
+    *v == 0
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct NationIndustry {

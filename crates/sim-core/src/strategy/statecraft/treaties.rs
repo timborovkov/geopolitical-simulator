@@ -43,6 +43,8 @@ pub enum TreatyArticle {
     Cash {
         size: i32,
     },
+    /// A promise about trade; see the trade module.
+    Trade(TradeArticle),
 }
 impl TreatyArticle {
     /// Every article that does not name a regional state.
@@ -84,6 +86,7 @@ impl TreatyArticle {
             Self::Cash { size: 1 } => "Modest payment",
             Self::Cash { size: 2 } => "Large payment",
             Self::Cash { .. } => "Very large payment",
+            Self::Trade(t) => t.label(),
         }
     }
     /// What cannot be read from its effects.
@@ -107,8 +110,12 @@ impl TreatyArticle {
         })
     }
     /// Same promise, ignoring the size of a payment.
-    fn kind(&self) -> std::mem::Discriminant<Self> {
-        std::mem::discriminant(self)
+    fn kind(&self) -> (std::mem::Discriminant<Self>, Option<(u8, Option<Good>)>) {
+        let trade = match self {
+            Self::Trade(t) => Some(t.kind()),
+            _ => None,
+        };
+        (std::mem::discriminant(self), trade)
     }
     /// Settled on signature instead of running for the treaty's term.
     pub fn immediate(&self) -> bool {
@@ -120,17 +127,21 @@ impl TreatyArticle {
             _ => None,
         }
     }
-    pub(super) fn known(&self, state: &StrategyState) -> bool {
+    pub(in crate::strategy) fn known(&self, state: &StrategyState) -> bool {
         match self {
             Self::NonInterference { state: s } | Self::SphereRecognition { state: s } => {
                 state.minors.contains_key(s)
             }
             Self::Cash { size } => (1..=3).contains(size),
+            Self::Trade(t) => t.sane(),
             _ => true,
         }
     }
 }
 pub fn article_text(content: &Content, article: &TreatyArticle) -> String {
+    if let TreatyArticle::Trade(t) = article {
+        return t.text();
+    }
     match article.place() {
         Some(state) => format!("{}: {}", article.label(), target_name(content, state)),
         None => article.label().into(),
@@ -228,6 +239,7 @@ impl World {
             ),
             A::Extradition => (vec![], vec![(E::Covert, 6)]),
             A::PoliticalReform => (vec![(E::PublicMood, 1)], vec![(E::InfluenceGain, 4)]),
+            A::Trade(t) => self.trade_article_effects(content, giver, taker, t),
             A::DebtRelief
             | A::NonInterference { .. }
             | A::SphereRecognition { .. }
@@ -327,6 +339,7 @@ impl World {
             return Err(format!("{who} already promises this in a treaty in force."));
         }
         match article {
+            A::Trade(t) => self.trade_article_legal(content, giver, taker, t)?,
             A::EnergySupply => {
                 if !ENERGY_EXPORTERS.contains(&giver.0.as_str())
                     && self.countries[giver].energy_capacity < 130
@@ -374,7 +387,7 @@ impl World {
         Ok(())
     }
     /// Legality of a whole draft written by `from`.
-    pub(super) fn treaty_legal(
+    pub(in crate::strategy) fn treaty_legal(
         &self,
         content: &Content,
         from: &CountryId,
@@ -420,6 +433,16 @@ impl World {
                 ));
             }
         }
+        if state
+            .trade
+            .pending
+            .iter()
+            .any(|p| p.binds(from) && p.binds(to))
+        {
+            return Err(format!(
+                "A trade deal with {them} is still before parliament."
+            ));
+        }
         if draft.favour && self.sc().esteem(from, to).favours == 0 {
             return Err(format!("{them} owes you no favour."));
         }
@@ -438,6 +461,10 @@ impl World {
             && draft.want.contains(&TreatyArticle::JointResearch)
         {
             return Err("Joint research already serves both sides; list it once.".into());
+        }
+        let free = TreatyArticle::Trade(TradeArticle::FreeTrade);
+        if draft.give.contains(&free) && draft.want.contains(&free) {
+            return Err("Free trade already binds both sides; list it once.".into());
         }
         Ok(())
     }
@@ -473,6 +500,7 @@ impl World {
                 .map_or(0, |m| m.weight)
         };
         let special = match (article, for_giver) {
+            (A::Trade(t), _) => self.trade_article_points(content, giver, taker, t, for_giver),
             (A::TradeAccess, true) => -4,
             (A::MilitaryTransit, true) => -9 - self.temper(content, giver) / 6,
             (A::BasingRights, true) => {
@@ -555,6 +583,7 @@ impl World {
                     .take(1)
                     .map(|state| TreatyArticle::NonInterference { state }),
             )
+            .chain(self.trade_options(content, from, to))
             .filter(|x| self.article_legal(content, from, to, x).is_ok())
             .map(|x| {
                 let v = self.article_points(content, from, to, &x, false);
@@ -616,6 +645,9 @@ impl World {
             lines.push(money_text(cash));
         }
         lines.extend(article.about().map(String::from));
+        if let TreatyArticle::Trade(t) = article {
+            lines.extend(self.trade_article_lines(giver, taker, t));
+        }
         lines
     }
     /// What the drafting government gains or loses, in the same points.
@@ -719,7 +751,7 @@ impl World {
             d.give.push(extra.clone());
             d
         };
-        let sweeteners: Vec<TreatyArticle> = TreatyArticle::GENERAL
+        let mut sweeteners: Vec<TreatyArticle> = TreatyArticle::GENERAL
             .into_iter()
             .filter(|x| {
                 !draft.give.iter().any(|y| y.kind() == x.kind())
@@ -727,7 +759,17 @@ impl World {
                     && self.article_points(content, from, to, x, false) > 0
             })
             .collect();
-        let mut options: Vec<TreatyDraft> = vec![];
+        // Trade ministries put their few best offers next to the general ones.
+        sweeteners.extend(
+            self.trade_options(content, from, to)
+                .into_iter()
+                .filter(|x| {
+                    !draft.give.iter().any(|y| y.kind() == x.kind())
+                        && self.article_points(content, from, to, x, false) > 0
+                })
+                .take(4),
+        );
+        let mut options: Vec<TreatyDraft> = Self::price_counters(draft);
         for x in &sweeteners {
             options.push(with(draft, x));
         }
@@ -799,6 +841,21 @@ impl World {
                     target: None,
                 },
             ));
+        }
+        let voters = self.approval_needed(content, from, reader, draft);
+        if !voters.is_empty() {
+            let names: Vec<String> = voters.iter().map(|c| name(content, c)).collect();
+            lines.push(format!(
+                "Takes effect after a vote in {}, in about {APPROVAL_DAYS} days",
+                and_list(&names)
+            ));
+            if voters.contains(reader) {
+                let odds = self.approval_odds(content, reader, from, &draft.want, &draft.give, 0);
+                lines.push(format!(
+                    "Your parliament approves with {}% likelihood",
+                    Self::approval_chance(&odds)
+                ));
+            }
         }
         lines.push(format!(
             "Runs {} year{}; breaking it early costs trust, prestige and infamy",

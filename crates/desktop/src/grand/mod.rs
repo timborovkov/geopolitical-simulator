@@ -24,6 +24,7 @@ mod techmap;
 #[cfg(test)]
 mod tests;
 pub mod theatre;
+mod trade;
 
 use crate::{
     material,
