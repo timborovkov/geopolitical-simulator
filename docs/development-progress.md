@@ -2,7 +2,15 @@
 
 The goal is the full documented game. The current implementation is a playable foundation; it is **not complete**. The [requirement register](implementation-register.csv) retains all 341 original requirements and their IDs, plus nine proposed war/diplomacy additions (350 total). No unimplemented system is silently excluded. There are no delivery dates or workload estimates here.
 
-Current audited register: **10 complete, 105 partial and 235 proposed**. Completion applies to the stated scope of an individual requirement; the overall kernel and full roadmap remain incomplete.
+Current audited register: **10 complete, 109 partial and 231 proposed**. Completion applies to the stated scope of an individual requirement; the overall kernel and full roadmap remain incomplete.
+
+## Grand-strategy campaign and interface overhaul
+
+The desktop now starts a [grand-strategy campaign](grand-strategy.md) (rules 42 / snapshot 43) on top of the integrated starter: ranked powers, ambitions, agenda trees, influence, envoys and spheres over 159 smaller states, pacts, sanctions, covert action, recruitment, wars and peace terms, and illustrated decisions. AI governments use the same command handler. All strategy values are authored for play. Fronts, occupation, logistics, treaty clauses and subjects are not implemented here.
+
+The interface is redesigned as a map-first game: main menu with a national line-up, resource bar, ministry rail, docked panels, alerts, outliner, decision and war cards, and a redrawn political map with sphere and relation modes. Panels only read the world and return orders; no interface state enters the simulation.
+
+P25-01, P26-01, P26-07 and P40-01 advance to partial. P23-08 stays proposed, because abstract influence shares are what it rules out. The terminal default and every earlier pack are unchanged. VALIDATION_PLACEHOLDER
 
 ## Map PR integration
 

@@ -1,6 +1,6 @@
 # War, diplomacy and territorial change
 
-Design baseline: **11 November 2026**. This is an original proposed game design, not implemented behavior or a claim about historical law. The [implementation register](implementation-register.csv) is authoritative for status; P23-03/P23-05/P23-09/P23-11 are partial for the first fictional agreement slice; other requirements in priorities 23–27 remain proposed. Existing domestic territorial charters do not implement sovereign subjects, warfare or international transfers. Historical examples such as the Alaska purchase describe a category of agreement; no historical scenario or price calibration is claimed here.
+Design baseline: **11 November 2026**. This is an original proposed game design, largely not implemented behavior, or a claim about historical law. The [implementation register](implementation-register.csv) is authoritative for status; P23-03/P23-05/P23-09/P23-11 are partial for the first fictional agreement slice; P25-01, P26-01 and P26-07 are partial through the abstract [grand-strategy campaign](grand-strategy.md); other requirements in priorities 23–27 remain proposed. Existing domestic territorial charters do not implement sovereign subjects, warfare or international transfers. Historical examples such as the Alaska purchase describe a category of agreement; no historical scenario or price calibration is claimed here.
 
 ## Player outcomes and scope
 

@@ -29,10 +29,12 @@ roads and railways. Label collision rejection takes priority over completeness.
 ## Interface
 
 The campaign map fills its central viewport without outer scrolling or permanent
-navigation sidebar. A compact national/date/playback bar and ministry navigation
+analytical sidebar. A national/date/playback bar, ministry rail, alerts and outliner
 remain visible. Country search and file controls move to menus. One inspector
-shows the selected country or settlement; analytical screens retain full width.
-Map modes are Political, Terrain, Approval, Needs and Debt. Terrain is the default.
+shows the selected country or settlement.
+Map modes are Political, Terrain, Spheres, Relations, Approval, Needs and Debt.
+Political is the default in the grand-strategy campaign. Ministries open in a panel
+docked beside the map, and a legend explains modes that need one.
 Navigation history preserves the camera, layers and reference selection.
 
 ## Acceptance and evidence

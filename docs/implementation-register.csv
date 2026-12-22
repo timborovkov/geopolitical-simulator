@@ -197,7 +197,7 @@ P24-06,24,"International organizations, unions and blocs","Regional and economic
 P24-07,24,"International organizations, unions and blocs","Producer coordination, G7/G20-style summits, non-aligned cooperation, later BRICS-style institutions and custom organizations.",proposed
 P24-08,24,"International organizations, unions and blocs","Health, education, labor, children, culture and humanitarian agencies linked to their actual simulation domains.",proposed
 P24-09,24,"International organizations, unions and blocs",All membership and existence dates come from the bookmark. Later organizations can emerge through rules or scenario conditions.,proposed
-P25-01,25,"Military establishment, procurement and logistics","Service branches, formations, personnel, recruitment, reserves, conscription, training, morale and readiness.",proposed
+P25-01,25,"Military establishment, procurement and logistics","Service branches, formations, personnel, recruitment, reserves, conscription, training, morale and readiness.",partial
 P25-02,25,"Military establishment, procurement and logistics","Equipment stocks, age, condition, maintenance, ammunition, fuel and spare parts.",proposed
 P25-03,25,"Military establishment, procurement and logistics","Domestic/foreign procurement, production lines, industrial capacity, delivery schedules, upgrades and export restrictions.",proposed
 P25-04,25,"Military establishment, procurement and logistics","Private military companies and contracted forces: payment, mission limits, command authority, accountability, reliability and termination.",proposed
@@ -206,13 +206,13 @@ P25-06,25,"Military establishment, procurement and logistics","Doctrine, command
 P25-07,25,"Military establishment, procurement and logistics","Strategic logistics graph; supply and deployment constrained by routes, lift, access and infrastructure.",proposed
 P25-08,25,"Military establishment, procurement and logistics","Land, air, sea, missile and support roles; unit design only as detailed as decisions warrant.",proposed
 P25-09,25,"Military establishment, procurement and logistics",Military expenditure reconciles with treasury and industry; nominal unit count does not equal usable strength.,proposed
-P26-01,26,Conventional warfare and operational AI,"War participants, goals, escalation, declarations, intervention and rules of engagement.",proposed
+P26-01,26,Conventional warfare and operational AI,"War participants, goals, escalation, declarations, intervention and rules of engagement.",partial
 P26-02,26,Conventional warfare and operational AI,"Operational areas, fronts, territorial control, movement and supply; map geometry remains independent of state ownership.",proposed
 P26-03,26,Conventional warfare and operational AI,"Combat aggregates by forces and objectives, with terrain, weather, reconnaissance, readiness and logistics.",proposed
 P26-04,26,Conventional warfare and operational AI,"Land maneuver, air missions/interception, naval movement/blockade, amphibious operations and long-range strikes.",proposed
 P26-05,26,Conventional warfare and operational AI,"Fortifications, trenches, obstacles, mines, air/missile defense and electronic warfare.",proposed
 P26-06,26,Conventional warfare and operational AI,"Drones, unmanned surface/subsurface/ground systems, AWACS, jamming and swarms gated by technology and industrial capability.",proposed
-P26-07,26,Conventional warfare and operational AI,"Casualties, displaced civilians, infrastructure damage, war expenditure, public support and war exhaustion.",proposed
+P26-07,26,Conventional warfare and operational AI,"Casualties, displaced civilians, infrastructure damage, war expenditure, public support and war exhaustion.",partial
 P26-08,26,Conventional warfare and operational AI,Orders to military staff with objectives and constraints; manual interventions coexist with operational delegation.,proposed
 P26-09,26,Conventional warfare and operational AI,"Tactical city encounters and street fighting remain an optional later presentation of these rules, not a separate incompatible simulation.",proposed
 P26-10,26,Conventional warfare and operational AI,"Coalition participation, delegated command, reinforcement, retreat, surrender and battle reporting reconcile personnel, equipment, supply, civilian impacts and separate-peace authority.",proposed
@@ -326,7 +326,7 @@ P39-05,39,Full AI depth and long-campaign behavior,Distinct personalities withou
 P39-06,39,Full AI depth and long-campaign behavior,AI budgets expressed in bounded candidate evaluations; relevant-country detail can increase without breaking basic world obligations.,proposed
 P39-07,39,Full AI depth and long-campaign behavior,"Automated campaigns compare outcomes and detect loops, stagnation, universal bankruptcies, endless wars or unrealistic convergence.",proposed
 P39-08,39,Full AI depth and long-campaign behavior,"Difficulty changes planning quality, uncertainty or resources only through declared settings; no undisclosed access to hidden world truth.",proposed
-P40-01,40,"Presentation, learning and accessibility polish","Consistent map language, icons, flags, charts, typography, spacing, audio cues and color usage.",proposed
+P40-01,40,"Presentation, learning and accessibility polish","Consistent map language, icons, flags, charts, typography, spacing, audio cues and color usage.",partial
 P40-02,40,"Presentation, learning and accessibility polish",Rich tooltips and encyclopedia entries linked to live state and formulas.,proposed
 P40-03,40,"Presentation, learning and accessibility polish","Visual explanation of flows: money, trade, electricity, logistics, migration and political support.",proposed
 P40-04,40,"Presentation, learning and accessibility polish","Configurable dashboards, comparisons, saved filters, bookmarks, layout persistence and multiple-display behavior where supported.",proposed
