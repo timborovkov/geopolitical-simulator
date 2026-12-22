@@ -5,7 +5,12 @@ use crate::developer::CommandOrigin;
 
 impl World {
     /// Issue one order through the shared command path; false when it is not legal today.
-    fn ai_order(&mut self, content: &Content, id: &CountryId, action: StrategyAction) -> bool {
+    pub(super) fn ai_order(
+        &mut self,
+        content: &Content,
+        id: &CountryId,
+        action: StrategyAction,
+    ) -> bool {
         if self.strategy_quote(content, id, &action).is_err() {
             return false;
         }
@@ -21,7 +26,7 @@ impl World {
         }
     }
     /// One indexed chance in a hundred for this government this month.
-    fn ai_chance(&self, id: &CountryId, what: &str, percent: i32) -> bool {
+    pub(super) fn ai_chance(&self, id: &CountryId, what: &str, percent: i32) -> bool {
         self.roll(&format!("ai:{}:{what}", id.0), 100) < percent
     }
     fn assertiveness(&self, content: &Content, id: &CountryId) -> i32 {

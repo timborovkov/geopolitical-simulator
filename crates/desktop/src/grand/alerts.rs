@@ -13,6 +13,7 @@ pub enum AlertTarget {
     Military,
     Treasury,
     Policies,
+    Politics,
     Diplomacy(CountryId),
     Minor(String),
 }
@@ -128,6 +129,9 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
                 AlertTarget::Treasury,
             );
         }
+    }
+    for a in politics::alerts(content, world) {
+        add(a.icon, a.color, a.title, a.text, a.target);
     }
     let settled = c.report.energy_coverage > 0 || c.report.food_coverage > 0;
     for (value, icon, title, thing) in [
