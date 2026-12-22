@@ -59,7 +59,7 @@ the brink. Undecided governments commit once they lean 42 either way.
 | Demand met | +8 prestige for the claimant, −10 for the target, demand enforced |
 | Demand dropped | −10 for the claimant, +6 for the target |
 | Compromise | Half the demand, +3 prestige each, more trust |
-| War | Backers who can get there fight; the others send money and arms.  The demand is enforced if the claimant wins |
+| War | Backers who can get there fight until three powers stand on that side; the others send money and arms. The demand is enforced if the claimant wins |
 
 A war out of a crisis costs 8 infamy at the declaration. A war without one costs 22 to
 28 and shakes everyone's trust. Each other war you started in the last five years adds 6,
@@ -97,7 +97,8 @@ Breaking an alliance on the spot still costs trust everywhere and infamy.
 **Calls to arms.** Each ally weighs its promise, its regard for both sides, strain,
 weariness, other wars and distance. Without a border or neighbourhood, an army needs 45
 reach. The answer is soldiers, money and arms only, or nothing, and the list with every
-reason is on screen before a war. At most two allies join an attacker, and governments
+reason is on screen before a war. A client that loathes its overlord (opinion -40 or lower)
+stays out of its attacks. At most two allies join an attacker, and governments
 that detest each other will not fight side by side. The player is asked and has 30 days:
 join, send aid only (+10 strain, −5 trust, −2 prestige) or refuse. Refusing a defensive
 call ends the alliance; refusing to join an attack only strains it.
