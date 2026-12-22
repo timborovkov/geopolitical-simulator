@@ -18,6 +18,10 @@ pub struct Shell {
     /// Speed restored when the clock is resumed.
     pub resume: u32,
     pub outliner: bool,
+    /// Headlines already shown this session, by day and text.
+    pub announced: std::collections::BTreeSet<(u32, String)>,
+    /// Next panel frame starts at the top.
+    pub reset_scroll: bool,
     pub outliner_height: f32,
     pub nation: grand::power::Nation,
     pub agendas: grand::agendas::Agendas,
@@ -40,6 +44,8 @@ impl Default for Shell {
             difficulty: sim_core::Difficulty::Standard,
             resume: 1,
             outliner: true,
+            announced: Default::default(),
+            reset_scroll: false,
             outliner_height: 60.0,
             nation: Default::default(),
             agendas: Default::default(),
@@ -888,6 +894,31 @@ impl GameApp {
                 },
             );
         });
+    }
+
+    /// Important news waits as a card until dismissed or read in the chronicle.
+    pub(crate) fn news(&mut self, ctx: &egui::Context) {
+        if self.pending.is_some()
+            || self.speed > 0
+            || self.new_setup.is_some()
+            || self.shell.browse_saves
+            || self.headline(ctx)
+        {
+            return;
+        }
+        let area = self.map_window(ctx);
+        let area = if area.width() < 320.0 {
+            ctx.available_rect()
+        } else {
+            area
+        };
+        if let Some(world) = &self.world
+            && self.briefing.show(ctx, world, area)
+        {
+            self.selected = world.player.clone();
+            self.tab = Tab::Chronicle;
+            self.shell.reset_scroll = true;
+        }
     }
 
     /// Newest result of an order, shown briefly over the map.

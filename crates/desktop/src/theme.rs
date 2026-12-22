@@ -404,26 +404,6 @@ pub fn section(ui: &mut Ui, title: &str) {
 pub fn icon_text(name: &str, size: f32, color: Color32) -> RichText {
     RichText::new(icon(name)).font(icon_font(size)).color(color)
 }
-/// Icon + figure + caption, for header strips and summaries.
-pub fn stat(
-    ui: &mut Ui,
-    name: &str,
-    value: impl Into<String>,
-    caption: &str,
-    color: Color32,
-) -> Response {
-    ui.horizontal(|ui| {
-        ui.spacing_mut().item_spacing.x = 7.0;
-        ui.label(icon_text(name, 22.0, BRASS));
-        ui.vertical(|ui| {
-            ui.spacing_mut().item_spacing.y = 0.0;
-            ui.label(RichText::new(value).font(bold(17.0)).color(color));
-            ui.label(RichText::new(caption).font(body(12.0)).color(MUTED));
-        });
-    })
-    .response
-    .interact(Sense::hover())
-}
 /// Labelled progress bar with an inset track. `fraction` is clamped to 0–1.
 pub fn meter(ui: &mut Ui, fraction: f32, color: Color32, text: &str) -> Response {
     let (rect, response) =

@@ -4,6 +4,9 @@ use super::*;
 impl GameApp {
     /// The world map fills everything behind the interface.
     pub(crate) fn world_map(&mut self, ctx: &egui::Context) {
+        if self.world.is_some() {
+            self.map.advance_benchmark(ctx);
+        }
         let click = egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(theme::INK))
             .show(ctx, |ui| {
@@ -168,6 +171,53 @@ impl GameApp {
             self.open_alert(ctx, target);
         }
     }
+    /// Wars, peace, ambitions and achievements get a full card, one at a time.
+    /// Returns true while such a card covers the screen.
+    pub(crate) fn headline(&mut self, ctx: &egui::Context) -> bool {
+        let Some(world) = &self.world else {
+            return false;
+        };
+        if world.strategy.is_none() || grand::decisions::blocking(ctx, &self.content, world) {
+            return false;
+        }
+        let headline = world
+            .events
+            .iter()
+            .rev()
+            .take_while(|event| event.day == world.day)
+            .filter(|event| event.important && event.country == world.player)
+            .find_map(|event| {
+                let (title, icon) = headline_kind(&event.text)?;
+                let key = (event.day.units(), event.text.clone());
+                (!self.shell.announced.contains(&key)).then_some((title, icon, key))
+            });
+        let Some((title, icon, key)) = headline else {
+            return false;
+        };
+        let text = key
+            .1
+            .split_once(": ")
+            .map_or(key.1.as_str(), |(kind, rest)| {
+                if matches!(kind, "Achievement" | "Ambition fulfilled") {
+                    rest
+                } else {
+                    key.1.as_str()
+                }
+            });
+        // Show the other belligerent's flag where one is named first.
+        let code = self
+            .content
+            .countries
+            .iter()
+            .filter(|c| c.id != world.player)
+            .filter_map(|c| key.1.find(&c.name).map(|at| (at, c.id.0.clone())))
+            .min()
+            .map_or_else(|| world.player.0.clone(), |(_, code)| code);
+        if grand::decisions::announcement(ctx, title, text, icon, &code) {
+            self.shell.announced.insert(key);
+        }
+        true
+    }
     fn open_alert(&mut self, ctx: &egui::Context, target: grand::alerts::AlertTarget) {
         use grand::alerts::AlertTarget;
         if let Some(world) = &self.world {
@@ -208,5 +258,20 @@ impl GameApp {
                 .collect();
             self.shell.ranking_key = Some(key);
         }
+    }
+}
+
+/// Which events deserve a full card. Text prefixes come from the strategy rules.
+fn headline_kind(text: &str) -> Option<(&'static str, &'static str)> {
+    if text.contains(" declares war on ") {
+        Some(("War is declared", "sword"))
+    } else if text.starts_with("Ambition fulfilled") {
+        Some(("A place in history", "trophy"))
+    } else if text.starts_with("Achievement:") {
+        Some(("Achievement unlocked", "trophy"))
+    } else if text.contains(": white peace between ") || text.contains(" defeats ") {
+        Some(("The guns fall silent", "dove"))
+    } else {
+        None
     }
 }

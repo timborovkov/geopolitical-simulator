@@ -21,7 +21,7 @@ mod fiscal_plans;
 mod funding;
 mod geometry;
 mod governing_institutions;
-#[allow(dead_code)]
+
 mod grand;
 mod help;
 mod hydrology;
@@ -51,7 +51,7 @@ mod sovereignty;
 mod strategy_ui;
 mod subnational;
 mod technologies;
-#[allow(dead_code)]
+
 mod theme;
 mod undertakings;
 mod walkthrough;
@@ -62,7 +62,6 @@ use std::{
     time::{Duration, Instant},
 };
 
-const MINT: Color32 = theme::BRASS_BRIGHT;
 const MUTED: Color32 = theme::MUTED;
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 enum Tab {
@@ -752,16 +751,6 @@ impl GameApp {
         self.tick();
         self.refresh_ranking();
         self.resource_bar_if_active(ctx);
-        let mut opened_chronicle = false;
-        if self.pending.is_none()
-            && self.speed == 0
-            && let Some(world) = &self.world
-            && self.briefing.show(ctx, world)
-        {
-            self.selected = world.player.clone();
-            self.tab = Tab::Chronicle;
-            opened_chronicle = true;
-        }
         if !self.recovery.is_empty() {
             let mut chosen = None;
             let mut close = false;
@@ -817,7 +806,9 @@ impl GameApp {
         } else {
             self.main_menu(ctx);
         }
-        self.docked_panel(ctx, opened_chronicle);
+        let reset_scroll = std::mem::take(&mut self.shell.reset_scroll);
+        self.docked_panel(ctx, reset_scroll);
+        self.news(ctx);
         self.strategy_windows(ctx);
         self.toast(ctx);
         self.save_browser(ctx);
@@ -1727,6 +1718,8 @@ mod interface_tests {
                 }
             };
             let original = app.world.as_ref().unwrap().hash();
+            // A new window takes pointer input from its second frame.
+            let _ = ctx.run(input.clone(), |ctx| app.render(ctx));
             let output = ctx.run(input.clone(), |ctx| app.render(ctx));
             assert!(
                 text(&output).contains("OWN IMPORTANT DECISION"),
@@ -2557,7 +2550,7 @@ mod interface_tests {
             &mut app,
             0.2,
             vec![
-                egui::Event::PointerMoved(egui::pos2(1100.0, 450.0)),
+                egui::Event::PointerMoved(egui::pos2(450.0, 450.0)),
                 egui::Event::MouseWheel {
                     unit: egui::MouseWheelUnit::Point,
                     delta: egui::vec2(0.0, -600.0),

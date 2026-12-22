@@ -70,7 +70,13 @@ impl WorldMap {
             }
         }
     }
-    /// Returns a request for the existing full country analytical workspace.
+    pub fn advance_benchmark(&mut self, ctx: &egui::Context) {
+        if let Some(benchmark) = &mut self.benchmark {
+            benchmark.advance(ctx, &mut self.camera);
+        }
+    }
+    /// The earlier stand-alone screen, kept to exercise its controls in tests.
+    #[cfg(test)]
     pub fn world_screen(
         &mut self,
         ui: &mut egui::Ui,
@@ -91,9 +97,6 @@ impl WorldMap {
             );
             return false;
         };
-        if let Some(benchmark) = &mut self.benchmark {
-            benchmark.advance(ui.ctx(), &mut self.camera);
-        }
         let projection = world.map(|w| w.project(content, Viewer::Observer));
         let reports = projection.as_ref().and_then(|p| p.as_ref().ok());
         if let Some(Err(error)) = &projection {
@@ -336,7 +339,7 @@ pub(super) struct Benchmark {
     samples: Vec<f64>,
 }
 impl Benchmark {
-    fn advance(&mut self, ctx: &egui::Context, camera: &mut Camera) {
+    pub(super) fn advance(&mut self, ctx: &egui::Context, camera: &mut Camera) {
         if self.frame >= 420 {
             return;
         }
