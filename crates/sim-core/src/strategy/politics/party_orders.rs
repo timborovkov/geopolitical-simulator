@@ -73,6 +73,30 @@ pub enum PartyOrder {
     Script {
         script: Script,
     },
+    /// Found a new party and govern through it; a licensed one in closed systems.
+    Found {
+        /// The wing that walks out with you, or the whole government.
+        with: Option<Wing>,
+        course: PartyCourse,
+        name: u8,
+        color: u8,
+    },
+    /// Stand together at the next deciding vote.
+    JointList {
+        party: PartyId,
+    },
+    /// Absorb a smaller party.
+    Merge {
+        party: PartyId,
+    },
+    /// Let an underground party work in the open.
+    License {
+        party: PartyId,
+    },
+    /// Arrest the members of an underground party.
+    Raid {
+        party: PartyId,
+    },
 }
 fn signed(v: i32) -> String {
     if v < 0 {
@@ -96,7 +120,13 @@ impl World {
     }
     fn running(&self, id: &CountryId) -> Result<&ElectionCampaign, String> {
         self.polity(id).elections.campaign.as_ref().ok_or_else(|| {
-            match self.polity(id).elections.calendar.first() {
+            match self
+                .polity(id)
+                .elections
+                .calendar
+                .iter()
+                .find(|c| c.office != ElectedOffice::Regional)
+            {
                 Some(c) => format!(
                     "Campaigns open {CAMPAIGN_DAYS} days before a vote. The next one is on {}.",
                     spelled(c.day)
@@ -677,6 +707,16 @@ impl World {
                     q.lines.push(format!("+{unrest} unrest: few believe it"));
                 }
             }
+            PartyOrder::Found {
+                with,
+                course,
+                name,
+                color,
+            } => return self.found_terms(content, id, *with, *course, *name, *color),
+            PartyOrder::JointList { party } => return self.list_terms(id, party),
+            PartyOrder::Merge { party } => return self.merge_terms(content, id, party),
+            PartyOrder::License { party } => return self.licence_terms(id, party),
+            PartyOrder::Raid { party } => return self.raid_terms(id, party),
         }
         Ok(q)
     }
@@ -1044,6 +1084,28 @@ impl World {
                 );
                 return Ok(());
             }
+            PartyOrder::Found {
+                with,
+                course,
+                name,
+                color,
+            } => {
+                let day = CampaignDay::new(self.day.units() + FOUNDING_DAYS);
+                self.call_founding(
+                    id,
+                    FoundingPlan {
+                        day,
+                        with: *with,
+                        course: *course,
+                        name: *name,
+                        color: *color,
+                    },
+                )
+            }
+            PartyOrder::JointList { party } => self.propose_list(content, id, party),
+            PartyOrder::Merge { party } => self.propose_merger(content, id, party),
+            PartyOrder::License { party } => self.license(id, party),
+            PartyOrder::Raid { party } => self.raid(id, party),
         };
         self.record_politics(id, false, text);
         Ok(())

@@ -310,6 +310,26 @@ pub(super) fn sort_benches(chambers: &mut [Chamber]) {
             .sort_by(|a, b| b.seats.cmp(&a.seats).then_with(|| a.party.cmp(&b.party)));
     }
 }
+/// Members who change sides between elections.
+pub(super) fn cross_floor(c: &mut Chamber, from: &PartyId, to: &PartyId, seats: i32) {
+    let seats = seats.min(c.seats_of(from));
+    if seats <= 0 || from == to {
+        return;
+    }
+    for b in &mut c.benches {
+        if &b.party == from {
+            b.seats -= seats;
+        }
+    }
+    c.benches.retain(|b| b.seats > 0);
+    match c.benches.iter_mut().find(|b| &b.party == to) {
+        Some(b) => b.seats += seats,
+        None => c.benches.push(Bench {
+            party: to.clone(),
+            seats,
+        }),
+    }
+}
 /// Move every seat of one party to another.
 pub(super) fn hand_over(c: &mut Chamber, from: &PartyId, to: &PartyId) {
     let seats = c.seats_of(from);
