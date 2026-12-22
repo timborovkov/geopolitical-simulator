@@ -23,6 +23,7 @@ macro_rules! political_enum {
 mod ai;
 mod apply;
 mod bills;
+mod chambers;
 mod engine;
 pub(crate) use engine::generated_government;
 mod incidents;
@@ -32,6 +33,7 @@ mod nations;
 mod orders;
 mod upheaval;
 mod views;
+pub use chambers::*;
 pub use laws::*;
 pub use views::*;
 
@@ -132,6 +134,8 @@ pub struct Polity {
     pub legitimacy_history: Vec<i32>,
     pub unrest_history: Vec<i32>,
     pub records: Vec<PoliticalRecord>,
+    /// Lower house first; empty where no assembly sits.
+    pub chambers: Vec<Chamber>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct InterestGroup {
@@ -320,6 +324,7 @@ impl Polity {
             legitimacy_history: vec![],
             unrest_history: vec![],
             records: vec![],
+            chambers: chambers::opening_chambers(d),
         };
         // Groups open where today's laws and seats at the table would leave them.
         for kind in GroupKind::ALL {
@@ -491,6 +496,9 @@ impl World {
                     .is_some_and(|t| t.target == p.regime || t.since > day)
             {
                 return fail("movements");
+            }
+            if !chambers::chambers_valid(&p.chambers) {
+                return fail("chambers");
             }
             if p.memories.len() > MAX_MEMORIES
                 || p.memories.iter().any(|m| m.until <= day || m.amount == 0)
