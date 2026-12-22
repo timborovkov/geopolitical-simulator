@@ -463,10 +463,13 @@ pub fn paint_meter(painter: &egui::Painter, rect: Rect, fraction: f32, color: Co
 }
 /// Main call to action. Disabled buttons still explain themselves on hover.
 pub fn primary_button(ui: &mut Ui, enabled: bool, label: &str) -> Response {
+    primary_button_sized(ui, enabled, label, 120.0)
+}
+pub fn primary_button_sized(ui: &mut Ui, enabled: bool, label: &str, least: f32) -> Response {
     let galley = ui
         .painter()
         .layout_no_wrap(label.to_owned(), bold(15.5), PARCHMENT);
-    let size = Vec2::new((galley.size().x + 34.0).max(120.0), 32.0);
+    let size = Vec2::new((galley.size().x + 34.0).max(least), 32.0);
     let (rect, response) = ui.allocate_exact_size(
         size,
         if enabled {

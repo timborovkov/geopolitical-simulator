@@ -1119,9 +1119,7 @@ mod interface_tests {
                 .shapes
                 .iter()
                 .find_map(|shape| match &shape.shape {
-                    egui::Shape::Text(text)
-                        if text.galley.text() == "Begin as United Kingdom >" =>
-                    {
+                    egui::Shape::Text(text) if text.galley.text() == "Begin as United Kingdom" => {
                         let rect = egui::Rect::from_min_size(text.pos, text.galley.size());
                         shape.clip_rect.contains_rect(rect).then_some(rect.center())
                     }

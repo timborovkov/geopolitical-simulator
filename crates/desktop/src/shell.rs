@@ -157,6 +157,21 @@ fn tab_icon(tab: Tab) -> &'static str {
     }
 }
 
+/// A fixed region over the map in the same layer. Later widgets in a layer win
+/// the pointer, so the ground also shields the map from clicks, drags and wheel.
+fn ground(ctx: &egui::Context, id: &str, rect: Rect, content: impl FnOnce(&mut egui::Ui)) {
+    let mut ui = egui::Ui::new(
+        ctx.clone(),
+        Id::new(id),
+        egui::UiBuilder::new()
+            .layer_id(egui::LayerId::background())
+            .max_rect(rect),
+    );
+    ui.set_clip_rect(rect);
+    ui.interact(rect, Id::new((id, "ground")), Sense::click_and_drag());
+    content(&mut ui);
+}
+
 impl GameApp {
     pub(crate) fn resume_clock(&mut self) {
         self.speed = self.shell.resume.clamp(1, 5);
@@ -554,43 +569,37 @@ impl GameApp {
         .collect();
         let area = ctx.available_rect();
         let width = self.rail_width(ctx);
-        Area::new(Id::new("ministry_rail"))
-            .order(Order::Middle)
-            .fixed_pos(area.left_top())
-            .constrain(false)
-            .show(ctx, |ui| {
-                let rect = Rect::from_min_size(area.left_top(), vec2(width, area.height()));
-                ui.expand_to_include_rect(rect);
-                ui.interact(rect, Id::new("rail_ground"), Sense::click());
-                theme::gradient(
-                    ui.painter(),
-                    rect,
-                    Color32::from_rgba_unmultiplied(20, 29, 43, 245),
-                    Color32::from_rgba_unmultiplied(10, 15, 24, 245),
-                );
-                ui.painter().vline(
-                    rect.right() - 1.0,
-                    rect.y_range(),
-                    Stroke::new(1.0_f32, BRASS_DIM),
-                );
-                let row = ((rect.height() - 8.0) / (tabs.len() + 1) as f32).clamp(24.0, 46.0);
-                ui.scope_builder(
-                    egui::UiBuilder::new().max_rect(rect.shrink2(vec2(0.0, 4.0))),
-                    |ui| {
-                        ui.spacing_mut().item_spacing = Vec2::ZERO;
-                        for tab in tabs {
-                            if self.rail_row(ui, tab, width, row) {
-                                self.tab = if self.tab == tab { Tab::Overview } else { tab };
-                            }
+        let rect = Rect::from_min_size(area.left_top(), vec2(width, area.height()));
+        ground(ctx, "ministry_rail", rect, |ui| {
+            theme::gradient(
+                ui.painter(),
+                rect,
+                Color32::from_rgba_unmultiplied(20, 29, 43, 245),
+                Color32::from_rgba_unmultiplied(10, 15, 24, 245),
+            );
+            ui.painter().vline(
+                rect.right() - 1.0,
+                rect.y_range(),
+                Stroke::new(1.0_f32, BRASS_DIM),
+            );
+            let row = ((rect.height() - 8.0) / (tabs.len() + 1) as f32).clamp(24.0, 46.0);
+            ui.scope_builder(
+                egui::UiBuilder::new().max_rect(rect.shrink2(vec2(0.0, 4.0))),
+                |ui| {
+                    ui.spacing_mut().item_spacing = Vec2::ZERO;
+                    for tab in tabs {
+                        if self.rail_row(ui, tab, width, row) {
+                            self.tab = if self.tab == tab { Tab::Overview } else { tab };
                         }
-                        ui.add_space(4.0);
-                        ui.horizontal(|ui| {
-                            ui.add_space(8.0);
-                            persistent_menu(ui, "Campaign", |ui| self.campaign_menu(ui));
-                        });
-                    },
-                );
-            });
+                    }
+                    ui.add_space(4.0);
+                    ui.horizontal(|ui| {
+                        ui.add_space(8.0);
+                        persistent_menu(ui, "Campaign", |ui| self.campaign_menu(ui));
+                    });
+                },
+            );
+        });
     }
     fn rail_row(&self, ui: &mut egui::Ui, tab: Tab, width: f32, height: f32) -> bool {
         let (rect, response) = ui.allocate_exact_size(vec2(width, height), Sense::click());
@@ -704,67 +713,61 @@ impl GameApp {
         };
         let width = PANEL_WIDTH.min(area.right() - left - 8.0);
         let rect = Rect::from_min_size(pos2(left, area.top()), vec2(width, area.height()));
-        Area::new(Id::new("ministry_panel"))
-            .order(Order::Middle)
-            .fixed_pos(rect.min)
-            .constrain(false)
-            .show(ctx, |ui| {
-                ui.expand_to_include_rect(rect);
-                ui.interact(rect, Id::new("panel_ground"), Sense::click());
-                theme::plate(ui.painter(), rect);
-                let header = Rect::from_min_size(rect.min, vec2(width, 42.0));
-                theme::gradient(
-                    ui.painter(),
-                    header.shrink(2.0),
-                    Color32::from_rgb(44, 60, 84),
-                    Color32::from_rgb(24, 35, 51),
-                );
-                ui.painter().hline(
-                    header.shrink(3.0).x_range(),
-                    header.bottom(),
-                    Stroke::new(1.0_f32, BRASS_DIM),
-                );
-                ui.scope_builder(
-                    egui::UiBuilder::new().max_rect(header.shrink2(vec2(14.0, 6.0))),
-                    |ui| {
-                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                            ui.spacing_mut().item_spacing.x = 5.0;
-                            if bar_button(ui, "close", 26.0, false, "Close panel") {
-                                self.tab = Tab::Overview;
-                            }
-                            if !menu {
-                                self.history_buttons(ui);
-                            }
-                            ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
-                                ui.label(theme::icon_text(tab_icon(self.tab), 21.0, BRASS));
-                                ui.label(
-                                    RichText::new(tab_title(self.tab))
-                                        .font(theme::display(21.0))
-                                        .color(BRASS_BRIGHT),
-                                );
-                            });
+        ground(ctx, "ministry_panel", rect, |ui| {
+            theme::plate(ui.painter(), rect);
+            let header = Rect::from_min_size(rect.min, vec2(width, 42.0));
+            theme::gradient(
+                ui.painter(),
+                header.shrink(2.0),
+                Color32::from_rgb(44, 60, 84),
+                Color32::from_rgb(24, 35, 51),
+            );
+            ui.painter().hline(
+                header.shrink(3.0).x_range(),
+                header.bottom(),
+                Stroke::new(1.0_f32, BRASS_DIM),
+            );
+            ui.scope_builder(
+                egui::UiBuilder::new().max_rect(header.shrink2(vec2(14.0, 6.0))),
+                |ui| {
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        ui.spacing_mut().item_spacing.x = 5.0;
+                        if bar_button(ui, "close", 26.0, false, "Close panel") {
+                            self.tab = Tab::Overview;
+                        }
+                        if !menu {
+                            self.history_buttons(ui);
+                        }
+                        ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
+                            ui.label(theme::icon_text(tab_icon(self.tab), 21.0, BRASS));
+                            ui.label(
+                                RichText::new(tab_title(self.tab))
+                                    .font(theme::display(21.0))
+                                    .color(BRASS_BRIGHT),
+                            );
                         });
-                    },
-                );
-                let body = Rect::from_min_max(
-                    pos2(rect.left() + 14.0, header.bottom() + 6.0),
-                    rect.right_bottom() - vec2(8.0, 8.0),
-                );
-                ui.scope_builder(egui::UiBuilder::new().max_rect(body), |ui| {
-                    ui.set_clip_rect(body.expand(3.0).intersect(ui.clip_rect()));
-                    let mut scroll = egui::ScrollArea::vertical()
-                        .auto_shrink([false, false])
-                        .id_salt(("main_scroll", self.tab, self.selected.0.as_str()));
-                    if reset_scroll {
-                        scroll = scroll.vertical_scroll_offset(0.0);
-                    }
-                    scroll.show(ui, |ui| {
-                        ui.set_max_width(body.width() - 14.0);
-                        self.tab_body(ui);
-                        ui.add_space(20.0);
                     });
+                },
+            );
+            let body = Rect::from_min_max(
+                pos2(rect.left() + 14.0, header.bottom() + 6.0),
+                rect.right_bottom() - vec2(8.0, 8.0),
+            );
+            ui.scope_builder(egui::UiBuilder::new().max_rect(body), |ui| {
+                ui.set_clip_rect(body.expand(3.0).intersect(ui.clip_rect()));
+                let mut scroll = egui::ScrollArea::vertical()
+                    .auto_shrink([false, false])
+                    .id_salt(("main_scroll", self.tab, self.selected.0.as_str()));
+                if reset_scroll {
+                    scroll = scroll.vertical_scroll_offset(0.0);
+                }
+                scroll.show(ui, |ui| {
+                    ui.set_max_width(body.width() - 14.0);
+                    self.tab_body(ui);
+                    ui.add_space(20.0);
                 });
             });
+        });
     }
     fn history_buttons(&mut self, ui: &mut egui::Ui) {
         let free = self.new_setup.is_none() && self.recovery.is_empty();

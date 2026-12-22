@@ -406,7 +406,14 @@ impl GameApp {
                             }
                         });
                     ui.add_space(2.0);
-                    if theme::primary_button(ui, true, &format!("Begin as {}", d.name)).clicked() {
+                    if theme::primary_button_sized(
+                        ui,
+                        true,
+                        &format!("Begin as {}", d.name),
+                        width - 32.0,
+                    )
+                    .clicked()
+                    {
                         self.begin_from_menu();
                     }
                 });
