@@ -315,11 +315,7 @@ impl World {
         let Some((_, pretext, target)) = best else {
             return false;
         };
-        // Hatred is not a reason one can print. Most cabinets want something better first.
-        let weight = self
-            .war_case(content, id, &target, WarGoal::Humiliate)
-            .weight;
-        if pretext < needed || weight < THIN_CASE && !self.ai_chance(id, "shameless", will / 2) {
+        if pretext < needed {
             // Not enough of a reason yet: make one, in public, where everyone can see it.
             return self.order(content, id, TheatreOrder::BuildCase { target: target.0 });
         }
@@ -327,7 +323,7 @@ impl World {
         let wish = WarGoal::ALL[self.roll(&format!("ai:{}:goal", id.0), 4) as usize];
         let possible = wish != WarGoal::Client || self.client_legal(content, id, &target).is_ok();
         let covered = self.war_case(content, id, &target, wish).covers;
-        let greedy = will >= 40 && self.ai_chance(id, "greed", 40);
+        let greedy = self.ai_chance(id, "greed", 20 + will);
         let goal = if possible && (covered || greedy) {
             wish
         } else {
@@ -340,6 +336,11 @@ impl World {
         }
         if !reckless && self.crisis_legal(content, id, &target).is_ok() {
             return false;
+        }
+        // Hatred is not a reason one can print. Many cabinets look for a better one first.
+        let case = self.war_case(content, id, &target, goal);
+        if case.weight < THIN_CASE && self.ai_chance(id, "scruple", 50 - will / 2) {
+            return self.order(content, id, TheatreOrder::BuildCase { target: target.0 });
         }
         self.ai_order(content, id, StrategyAction::DeclareWar { target, goal })
     }
