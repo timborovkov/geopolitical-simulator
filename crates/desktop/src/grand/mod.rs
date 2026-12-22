@@ -10,6 +10,7 @@ pub mod decisions;
 pub mod diplomacy;
 pub mod embassies;
 pub mod industry;
+pub mod intelligence;
 mod labs;
 pub mod lens;
 pub mod military;
@@ -46,6 +47,8 @@ pub enum Outcome {
     /// Country or regional state code.
     FocusMap(String),
     OpenDiplomacy(CountryId),
+    /// The secret service, at one country's file or at matters at home.
+    OpenIntelligence(Option<CountryId>),
     /// Another ministry's panel.
     Open(crate::Tab),
 }

@@ -2,8 +2,9 @@
 
 How governments remember, bargain, threaten and vote. Statecraft is part of the
 [grand-strategy campaign](grand-strategy.md) and lives in two panels: **Diplomacy**
-(one other power, and your embassies) and **World council** (crises, flashpoints, alliances, the assembly,
-blocs, intelligence). Three map modes, Alliances, Flashpoints and Embassies, colour the world by them.
+(one other power, and your embassies) and **World council** (crises, flashpoints, alliances,
+the assembly, blocs, intelligence). Map modes for alliances, flashpoints, embassies and
+intelligence colour the world by them.
 
 **Every number here is authored for play.** Opening trust, infamy, blocs, vote
 weights and article values are design choices for a January 2000 start, not
@@ -226,10 +227,46 @@ the charter from level 1 to 3; below 12 the bloc falls apart.
 
 ## Intelligence
 
-Up to four networks. Each grows monthly against the target's counter-intelligence, and
-at strength 45 shows the cabinet's private firmness in a crisis. Operations list their
-chance of success and of exposure. Getting caught costs 20 opinion, 20 trust and most
-of the network, and adds 5 infamy.
+The **Intelligence** page of the World council has four parts: abroad, reports, at home and
+the service itself. Everything here is abstract and authored. Services, chiefs and officers
+are invented; nothing describes a real agency, its people or its methods.
+
+**The service.** Five branches (human sources, signals, analysis, counter-intelligence,
+covert action) run from 0 to 100 and move a point at a time towards what size, budget and
+attention allow. The chief has one strength, one weakness and a loyalty. Below 40 loyalty the
+chief starts to follow plans of his own. Oversight follows the regime: a committee of
+parliament, the ruling party, the ruling officers or the ruler alone. Wide powers at home
+help against spies and find plotters in the barracks sooner, and cost public mood. The
+abuses they cause become a scandal in a democracy and unrest elsewhere.
+
+**Officers.** At most three senior officers. Each has a skill, a trait and a cover (diplomat,
+business, scholar, false name) and can run one network. A caught diplomat is sent home;
+others go to prison, where they can be turned, exchanged, bought back or let go.
+
+**Networks and operations.** Up to four networks. Each grows monthly, and at strength 45 it
+shows the cabinet's private firmness in a crisis. There are fourteen kinds of operation. Each
+lists its odds with every reason, and can be prepared quickly, steadily or patiently. Halfway
+through, about half of your plans meet a complication with a choice. The result is one of
+three: nobody knows; they suspect you (−5 opinion and trust, no infamy); or your agents are
+caught (−20 opinion, −20 trust, +5 infamy, most of the network lost, and proof in their
+hands). Some of the odds are hidden from you: false papers or a turned officer make plans fail.
+
+**What you know.** Coverage of each power, 5 to 95%, adds up networks, branches, embassy,
+officers, insiders, alliances and friends who share. It sets how narrow and how fresh the
+estimates of forces, readiness and treasury are. From 30% your service also writes reports: a
+demand being prepared, a plot, unrest, a split cabinet, mobilisation, an empty treasury, their
+agents here. Reports come from the true state of the game and can be wrong. The diplomacy
+panel shows foreign forces as estimates, and a map mode shows coverage.
+
+**At home.** Signs of foreign work can mislead. An investigation takes 60 days and may name a
+traitor, an innocent person or nobody; you decide what follows. A sweep weakens every foreign
+network and costs approval. One programme at a time can be put under guard.
+
+**Evidence.** Caught agents, unmasked insiders and forged papers are kept as evidence for two
+years. Forged papers may be unmasked, which costs their holder 6 infamy.
+
+**Sharing.** A treaty article, or a bloc with that principle, passes on part of what a partner
+knows. If somebody has an insider with your partner, your own network can suffer.
 
 ## What other governments do
 
@@ -247,5 +284,9 @@ Ruthless, nine on Standard, eighteen on Relaxed), nor again soon after a crisis.
 - Warnings do not stop the player: marching past one costs 18 opinion with whoever gave it
 - Borders changing hands by treaty
 - Refugees
-- Named agents; stolen designs copy part of the work on something the target knows and
-  cheapen forces for two years
+- Cyber operations, satellites and separate civil and military services
+- Uncertain figures everywhere: power rankings, rival lists, war forecasts, the economy
+  panels and the war map still show exact foreign figures, and other governments decide on
+  the true state
+- Intelligence work in and by smaller states; stolen designs copy part of the work on
+  something the target knows and cheapen forces for two years

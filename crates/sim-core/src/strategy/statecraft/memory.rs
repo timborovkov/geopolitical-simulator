@@ -285,6 +285,7 @@ impl World {
         self.remember(id, target, "Agents caught in the act", -15);
         self.shift_trust(target, id, -15);
         self.add_infamy(id, 4, "Caught running agents abroad");
+        self.add_case(target, id, CaseKind::CaughtAgents, 60);
     }
     /// An ally answered, or failed to answer, a call to arms.
     pub(in crate::strategy) fn call_answered(

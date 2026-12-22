@@ -31,6 +31,8 @@ pub enum TreatyArticle {
         state: String,
     },
     JointResearch,
+    /// Pass on what the giver's service knows of others.
+    IntelligenceSharing,
     /// Hand over the other government's exiled opponents.
     Extradition,
     /// Loosen political controls at home.
@@ -48,11 +50,12 @@ pub enum TreatyArticle {
 }
 impl TreatyArticle {
     /// Every article that does not name a regional state.
-    pub const GENERAL: [Self; 16] = [
+    pub const GENERAL: [Self; 17] = [
         Self::TradeAccess,
         Self::Investment,
         Self::TechnologySharing,
         Self::JointResearch,
+        Self::IntelligenceSharing,
         Self::EnergySupply,
         Self::ArmsSales,
         Self::MilitaryTransit,
@@ -79,6 +82,7 @@ impl TreatyArticle {
             Self::NonInterference { .. } => "Non-interference",
             Self::SphereRecognition { .. } => "Recognition of a sphere",
             Self::JointResearch => "Joint research",
+            Self::IntelligenceSharing => "Intelligence sharing",
             Self::Extradition => "Extradition of dissidents",
             Self::PoliticalReform => "Political reform",
             Self::CouncilSupport => "Council support",
@@ -99,6 +103,9 @@ impl TreatyArticle {
             Self::NonInterference { .. } => "The giver withdraws its envoys and stays out.",
             Self::SphereRecognition { .. } => {
                 "The giver stays out and the taker gains 10% influence at once."
+            }
+            Self::IntelligenceSharing => {
+                "The taker sees part of what the giver knows of others. An insider with the taker can cost the giver agents."
             }
             Self::Extradition => "The giver hands over people the taker wants back.",
             Self::PoliticalReform => "The giver loosens its grip at home. Hard to win.",
@@ -237,6 +244,7 @@ impl World {
                 vec![(E::Income, 3), (E::Procurement, 2)],
                 vec![(E::Income, 3), (E::Procurement, 2)],
             ),
+            A::IntelligenceSharing => (vec![], vec![(E::Covert, 3)]),
             A::Extradition => (vec![], vec![(E::Covert, 6)]),
             A::PoliticalReform => (vec![(E::PublicMood, 1)], vec![(E::InfluenceGain, 4)]),
             A::Trade(t) => self.trade_article_effects(content, giver, taker, t),
@@ -508,6 +516,16 @@ impl World {
             }
             (A::TechnologySharing, true) => {
                 -8 - ((scale(content, giver) - scale(content, taker)) / 300).clamp(0, 8) as i32
+            }
+            (A::IntelligenceSharing, true) => {
+                if state.has_pact(giver, taker, Pact::Alliance) {
+                    -3
+                } else {
+                    -9
+                }
+            }
+            (A::IntelligenceSharing, false) => {
+                2 + self.branch_level(giver, ServiceBranch::Signals) / 15
             }
             (A::ArmsSales, true) => {
                 let worries = state

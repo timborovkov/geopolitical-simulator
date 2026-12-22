@@ -498,7 +498,7 @@ impl World {
         self.open_campaign(id);
         self.campaign_daily(id);
         self.settle_challenge(id);
-        self.settle_dispute(id);
+        self.settle_election_dispute(id);
         self.confidence_crisis(id);
     }
     fn schedule_next(&mut self, id: &CountryId, office: ElectedOffice) {

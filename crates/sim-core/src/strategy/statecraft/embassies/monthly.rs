@@ -14,7 +14,7 @@ impl World {
     // ---- What the other cabinet intends --------------------------------------
 
     /// What `them` intends towards the player, read from the same rules they act on.
-    pub(super) fn cabinet_intention(
+    pub(in crate::strategy::statecraft) fn cabinet_intention(
         &self,
         content: &Content,
         them: &CountryId,

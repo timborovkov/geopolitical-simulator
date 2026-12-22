@@ -377,7 +377,7 @@ impl Polity {
     pub fn group(&self, kind: GroupKind) -> &InterestGroup {
         &self.groups[kind as usize]
     }
-    pub(super) fn group_mut(&mut self, kind: GroupKind) -> &mut InterestGroup {
+    pub(in crate::strategy) fn group_mut(&mut self, kind: GroupKind) -> &mut InterestGroup {
         &mut self.groups[kind as usize]
     }
     pub fn governs(&self, kind: GroupKind) -> bool {
