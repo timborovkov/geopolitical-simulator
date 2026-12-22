@@ -243,6 +243,9 @@ impl Country {
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub enum Action {
+    Strategy {
+        action: StrategyAction,
+    },
     Diplomacy {
         action: TreatyAction,
     },
@@ -434,6 +437,8 @@ impl Scenario {
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct World {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub strategy: Option<crate::StrategyState>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub diplomacy: Option<crate::DiplomacyState>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -688,6 +693,7 @@ impl World {
             })
             .collect();
         let mut world = Self {
+            strategy: crate::StrategyState::opening(content),
             diplomacy: content
                 .diplomacy
                 .as_ref()
@@ -863,6 +869,7 @@ impl World {
         if self.rules != content.rules || self.content_hash != content.hash() {
             return Err("Rules or content pack mismatch".into());
         }
+        self.validate_strategy(content)?;
         self.validate_treaties(content)?;
         self.validate_business_costs(content)?;
         self.validate_private_investment(content)?;
@@ -886,6 +893,7 @@ impl World {
             self.validate_governing_context(content, entry)?;
             let command = &entry.command;
             let valid_action = match &command.action {
+                Action::Strategy { .. } => content.strategy.is_some(),
                 Action::Diplomacy { action } => {
                     self.valid_treaty_command_shape(content, &command.issuer, action)
                 }

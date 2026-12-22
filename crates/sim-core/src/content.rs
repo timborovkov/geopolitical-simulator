@@ -250,6 +250,8 @@ pub struct Content {
     pub fiscal_plans: Option<crate::FiscalPlanDefinition>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub income_taxes: Option<crate::IncomeTaxDefinition>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub strategy: Option<crate::StrategyDefinition>,
 }
 impl Content {
     /// Preserved governing starter for existing callers and compatibility fixtures.
@@ -260,6 +262,13 @@ impl Content {
     /// production, consumption and business-finance systems. Old saves retain their pack.
     pub fn recommended_bundled() -> Result<Self, String> {
         Self::business_finance_bundled()
+    }
+    /// The full grand-strategy campaign: every recommended system plus diplomacy,
+    /// spheres, agendas, decision events, forces and wars.
+    pub fn grand_strategy_bundled() -> Result<Self, String> {
+        Self::from_json(include_str!(
+            "../../../data/initial-2000-grand-strategy.json"
+        ))
     }
     /// Preserved paid public equipment exercise.
     pub fn industry_bundled() -> Result<Self, String> {
@@ -473,6 +482,7 @@ impl Content {
         for factory in [
             Self::bundled as fn() -> Result<Self, String>,
             Self::diplomacy_bundled,
+            Self::grand_strategy_bundled,
             Self::legislation_bundled,
             Self::executive_identities_bundled,
             Self::statistical_history_bundled,
@@ -524,7 +534,7 @@ impl Content {
     pub fn from_json(json: &str) -> Result<Self, String> {
         let header: serde_json::Value =
             serde_json::from_str(json).map_err(|e| format!("Content JSON: {e}"))?;
-        if !matches!(header.get("schema").and_then(|v| v.as_u64()), Some(2..=41)) {
+        if !matches!(header.get("schema").and_then(|v| v.as_u64()), Some(2..=42)) {
             return Err("Unsupported content schema: expected version 2 through 41".into());
         }
         let mut content: Self =
@@ -586,7 +596,7 @@ impl Content {
             .map_err(|_| "Bookmark must permit a five-year review no later than 2100-01-01".into())
     }
     pub fn validate(&self) -> Result<(), String> {
-        if !matches!(self.schema, 2..=41) || self.countries.is_empty() {
+        if !matches!(self.schema, 2..=42) || self.countries.is_empty() {
             return Err("Unsupported content schema, bookmark or empty roster".into());
         }
         self.start_day()?;
@@ -597,149 +607,154 @@ impl Content {
             (4, Some(markets), Some(finance), None) if self.schema == 4 => {
                 markets.validate(self)?; finance.validate(self)?;
             }
-            (5..=41, Some(markets), Some(finance), Some(constitutions)) if self.schema == self.rules => {
+            (5..=42, Some(markets), Some(finance), Some(constitutions)) if self.schema == self.rules => {
                 markets.validate(self)?; finance.validate(self)?; constitutions.validate(self)?;
             }
-            _ => return Err("Supported rules/content definitions are 2 (fixed prices), 3 (markets), 4 (financing authority), 5 (constitutional transitions), 6 (commitment lifecycle), 7 (ministerial appointments), 8 (electoral authorities), 9 (subnational mandates), 10 (territorial reforms), 11 (delivery undertakings), 12 (fiscal plans), 13 (private-income bands), 14 (national fiscal AI), 15 (dated loan principal), 16 (temporary cash retention), 17 (carried daily interest), 18 (dated technology eligibility), 19 (bookmark sovereignty references), 20 (party policy preferences), 21 (national commodity reserves), 22 (stable event references), 23 (linked programme outcomes), 24 (stable political selection), 25 (archived review statistics), 26 (statutory authority), 27 (live executive identities), 28 (governing institutions), 29 (demographic balances), 30 (overlapping social memberships), 31 (auxiliary infrastructure production), 32 (paid industrial capacity), 33 (public industry retirement), 34 (paid auxiliary trade), 35 (household-owned aggregate enterprises), 36 (delivery-based household settlement), 37 (business production costs), 38 (earnings-protected payouts), 39 (private productive equipment), 40 (private payroll obligations), and 41 (bilateral agreements)".into()),
+            _ => return Err("Supported rules/content definitions are 2 (fixed prices), 3 (markets), 4 (financing authority), 5 (constitutional transitions), 6 (commitment lifecycle), 7 (ministerial appointments), 8 (electoral authorities), 9 (subnational mandates), 10 (territorial reforms), 11 (delivery undertakings), 12 (fiscal plans), 13 (private-income bands), 14 (national fiscal AI), 15 (dated loan principal), 16 (temporary cash retention), 17 (carried daily interest), 18 (dated technology eligibility), 19 (bookmark sovereignty references), 20 (party policy preferences), 21 (national commodity reserves), 22 (stable event references), 23 (linked programme outcomes), 24 (stable political selection), 25 (archived review statistics), 26 (statutory authority), 27 (live executive identities), 28 (governing institutions), 29 (demographic balances), 30 (overlapping social memberships), 31 (auxiliary infrastructure production), 32 (paid industrial capacity), 33 (public industry retirement), 34 (paid auxiliary trade), 35 (household-owned aggregate enterprises), 36 (delivery-based household settlement), 37 (business production costs), 38 (earnings-protected payouts), 39 (private productive equipment), 40 (private payroll obligations), 41 (bilateral agreements), and 42 (grand strategy)".into()),
+        }
+        match (&self.strategy, self.rules) {
+            (Some(definition), 42) => definition.validate(self)?,
+            (None, 2..=41) => {}
+            _ => return Err("Grand strategy requires its rules-42 definitions".into()),
         }
         match (&self.diplomacy, self.rules) {
             (Some(definition), 41) => definition.validate(self)?,
-            (None, 2..=40) => {}
+            (None, 2..=40 | 42) => {}
             _ => return Err("Bilateral agreements require their rules-41 definitions".into()),
         }
         match (&self.production, self.rules) {
-            (Some(definition), 31..=41) => definition.validate(self)?,
+            (Some(definition), 31..=42) => definition.validate(self)?,
             (None, 2..=30) => {}
             _ => return Err("Auxiliary production requires rules/content 31 or later".into()),
         }
         match (&self.industry, self.rules) {
-            (Some(definition), 32..=41) => definition.validate(self)?,
+            (Some(definition), 32..=42) => definition.validate(self)?,
             (None, 2..=31) => {}
             _ => return Err("Industrial investment requires rules/content 32 or later".into()),
         }
         match (&self.private_payroll, self.rules) {
-            (Some(d), 40..=41) => d.validate(self)?,
-            (None, 2..=39) => {}
+            (Some(d), 40..=42) => d.validate(self)?,
+            (None, 2..=39 | 42) => {}
             _ => return Err("Private payroll requires rules/content 40".into()),
         }
         match (&self.private_investment, self.rules) {
-            (Some(d), 39..=41) => d.validate(self)?,
-            (None, 2..=38) => {}
+            (Some(d), 39..=42) => d.validate(self)?,
+            (None, 2..=38 | 42) => {}
             _ => return Err("Private equipment requires rules/content 39 or 40".into()),
         }
         match (&self.business_finance, self.rules) {
-            (Some(d), 38..=41) => d.validate(self)?,
+            (Some(d), 38..=42) => d.validate(self)?,
             (None, 2..=37) => {}
             _ => return Err("Business finance requires rules/content 38 through 40".into()),
         }
         match (&self.business_costs, self.rules) {
-            (Some(d), 37..=41) => d.validate(self)?,
+            (Some(d), 37..=42) => d.validate(self)?,
             (None, 2..=36) => {}
             _ => return Err("Business valuation requires rules/content 37 through 40".into()),
         }
         match (&self.consumption, self.rules) {
-            (Some(definition), 36..=41) => definition.validate(self)?,
+            (Some(definition), 36..=42) => definition.validate(self)?,
             (None, 2..=35) => {}
             _ => return Err("Delivered consumption requires rules/content 36".into()),
         }
         match (&self.businesses, self.rules) {
-            (Some(definition), 35..=41) => definition.validate(self)?,
+            (Some(definition), 35..=42) => definition.validate(self)?,
             (None, 2..=34) => {}
             _ => return Err("Business ownership requires rules/content 35".into()),
         }
         match (&self.industrial_trade, self.rules) {
-            (Some(definition), 34..=41) => definition.validate(self)?,
+            (Some(definition), 34..=42) => definition.validate(self)?,
             (None, 2..=33) => {}
             _ => return Err("Industrial trade requires rules/content 34".into()),
         }
         match (&self.social_memberships, self.rules) {
-            (Some(definition), 30..=41) => definition.validate(self)?,
+            (Some(definition), 30..=42) => definition.validate(self)?,
             (None, 2..=29) => {}
             _ => return Err("Joint social memberships require rules/content 30".into()),
         }
         match (&self.demographics, self.rules) {
-            (Some(definition), 29..=41) => definition.validate(self)?,
+            (Some(definition), 29..=42) => definition.validate(self)?,
             (None, 2..=28) => {}
             _ => return Err("Population balances require rules/content 29".into()),
         }
         match (&self.governing_institutions, self.rules) {
-            (Some(definition), 28..=41) => definition.validate(self)?,
+            (Some(definition), 28..=42) => definition.validate(self)?,
             (None, 2..=27) => {}
             _ => return Err("Governing institution context requires rules/content 28".into()),
         }
         match (&self.executive_identities, self.rules) {
-            (Some(definition), 27..=41) => definition.validate(self)?,
+            (Some(definition), 27..=42) => definition.validate(self)?,
             (None, 2..=26) => {}
             _ => return Err("Live executive identities require rules/content 27".into()),
         }
         match (&self.legislation, self.rules) {
-            (Some(rules), 26..=41) => rules.validate(self)?,
+            (Some(rules), 26..=42) => rules.validate(self)?,
             (None, 2..=25) => {}
             _ => return Err("Statutory legislation requires rules/content 26".into()),
         }
         match (&self.reserves, self.rules) {
-            (Some(rules), 21..=41) => rules.validate(self)?,
+            (Some(rules), 21..=42) => rules.validate(self)?,
             (None, 2..=20) => {}
             _ => return Err("National reserves require rules/content 21".into()),
         }
         match (&self.party_preferences, self.rules) {
-            (Some(rules), 20..=41) => rules.validate(self)?,
+            (Some(rules), 20..=42) => rules.validate(self)?,
             (None, 2..=19) => {}
             _ => return Err("Party policy preferences require rules/content 20".into()),
         }
         match (&self.sovereignty, self.rules) {
-            (Some(catalogue), 19..=41) => catalogue.validate(self)?,
+            (Some(catalogue), 19..=42) => catalogue.validate(self)?,
             // Later rule sets may leave unrelated reference geography unknown.
-            (None, 2..=18 | 20..=41) => {}
+            (None, 2..=18 | 20..=42) => {}
             _ => return Err("Bookmark sovereignty references require rules/content 19".into()),
         }
         match (&self.technologies, self.rules) {
-            (Some(rules), 18..=41) => rules.validate(self)?,
+            (Some(rules), 18..=42) => rules.validate(self)?,
             (None, 2..=17) => {}
             _ => return Err("Dated technology eligibility requires rules/content 18".into()),
         }
         match (&self.cash_management, self.rules) {
-            (Some(rules), 16..=41) => rules.validate(self)?,
+            (Some(rules), 16..=42) => rules.validate(self)?,
             (None, 2..=15) => {}
             _ => return Err("Temporary cash retention requires rules/content 16".into()),
         }
         match (&self.commitments, self.rules) {
-            (Some(rules), 6..=41) => rules.validate(self)?,
+            (Some(rules), 6..=42) => rules.validate(self)?,
             (None, 2..=5) => {}
             _ => return Err("Commitment lifecycle requires rules/content 6".into()),
         }
         match (&self.cabinet, self.rules) {
-            (Some(rules), 7..=41) => rules.validate(self)?,
+            (Some(rules), 7..=42) => rules.validate(self)?,
             (None, 2..=6) => {}
             _ => return Err("Ministerial appointments require rules/content 7".into()),
         }
         match (&self.elections, self.rules) {
-            (Some(rules), 8..=41) => rules.validate(self)?,
+            (Some(rules), 8..=42) => rules.validate(self)?,
             (None, 2..=7) => {}
             _ => return Err("Electoral authority workflow requires rules/content 8".into()),
         }
         match (&self.subnational, self.rules) {
-            (Some(rules), 9..=41) => rules.validate(self)?,
+            (Some(rules), 9..=42) => rules.validate(self)?,
             (None, 2..=8) => {}
             _ => return Err("Subnational mandates require rules/content 9".into()),
         }
         match (&self.territorial, self.rules) {
-            (Some(rules), 10..=41) => rules.validate(self)?,
+            (Some(rules), 10..=42) => rules.validate(self)?,
             (None, 2..=9) => {}
             _ => return Err("Territorial reform requires rules/content 10".into()),
         }
         match (&self.income_taxes, self.rules) {
-            (Some(rules), 13..=41) => rules.validate(self)?,
+            (Some(rules), 13..=42) => rules.validate(self)?,
             (None, 2..=12) => {}
             _ => return Err("Private-income bands require rules/content 13".into()),
         }
         match (&self.fiscal_plans, self.rules) {
-            (Some(rules), 12..=41) => rules.validate(self)?,
+            (Some(rules), 12..=42) => rules.validate(self)?,
             (None, 2..=11) => {}
             _ => return Err("Fiscal plans require rules/content 12".into()),
         }
         match (&self.undertakings, self.rules) {
-            (Some(rules), 11..=41) => rules.validate(self)?,
+            (Some(rules), 11..=42) => rules.validate(self)?,
             (None, 2..=10) => {}
             _ => return Err("Delivery undertakings require rules/content 11".into()),
         }

@@ -266,6 +266,7 @@ impl World {
             .and_then(|sequences| sequences.get(&outcome_country))
             .copied();
         match &command.action {
+            Action::Strategy { action } => self.apply_strategy(content, &id, action)?,
             Action::Diplomacy { action } => {
                 self.apply_treaty_action(content, &id, command.id, action)?
             }
@@ -633,6 +634,7 @@ impl World {
                     }
                 }
             }
+            self.step_strategy(content)?;
             self.lapse_treaty_sponsorship()?;
             self.treaty_ai_turn(content)?;
             self.validate_treaties(content)?;
