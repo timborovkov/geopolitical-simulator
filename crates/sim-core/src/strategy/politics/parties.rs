@@ -147,7 +147,13 @@ pub(super) fn invented(id: &CountryId, key: &str) -> String {
     engine::invented_name(id, (h >> 40) as usize, (h >> 48) as usize)
 }
 /// The law a wing would most like to add to the book.
-pub(super) fn wing_wish(p: &Polity, speaks_for: &[GroupKind], wing: Wing, turn: u64) -> Statute {
+pub(super) fn wing_wish(
+    p: &Polity,
+    speaks_for: &[GroupKind],
+    wing: Wing,
+    turn: u32,
+    taken: &[Statute],
+) -> Statute {
     let taste = |s: Statute| {
         let d = s.definition();
         let now = p.law(d.category).definition();
@@ -169,6 +175,7 @@ pub(super) fn wing_wish(p: &Polity, speaks_for: &[GroupKind], wing: Wing, turn: 
         .copied()
         .filter(|s| {
             s.category() != LawCategory::Rule
+                && !taken.contains(s)
                 && p.law(s.category()) != *s
                 && s.suits(&p.regime).is_ok()
                 && !(p.regime.competitive() && s.repressive())
@@ -178,14 +185,19 @@ pub(super) fn wing_wish(p: &Polity, speaks_for: &[GroupKind], wing: Wing, turn: 
 }
 fn factions(id: &CountryId, party: &str, p: &Polity, speaks_for: &[GroupKind]) -> Vec<Faction> {
     let weights = [30, 42, 28];
+    let mut taken: Vec<Statute> = vec![];
     Wing::ALL
         .iter()
-        .map(|w| Faction {
-            wing: *w,
-            leader: invented(id, &format!("{party}:{}", w.label())),
-            weight: weights[*w as usize],
-            mood: 56,
-            wants: wing_wish(p, speaks_for, *w, 0),
+        .map(|w| {
+            let wants = wing_wish(p, speaks_for, *w, 0, &taken);
+            taken.push(wants);
+            Faction {
+                wing: *w,
+                leader: invented(id, &format!("{party}:{}", w.label())),
+                weight: weights[*w as usize],
+                mood: 56,
+                wants,
+            }
         })
         .collect()
 }
@@ -384,6 +396,9 @@ impl World {
                 )
             })
             .collect();
+        // Even loyal voters drift off after eight years of the same faces.
+        let ruling = self.countries[id].ruling_party.clone();
+        let tired = (self.years_in_power(id) >= 8).then_some(&ruling);
         let p = self.polity_mut(id);
         for ((x, want), (wobble, drift)) in p.parties.iter_mut().zip(wanted).zip(noise) {
             let target = (i64::from(want) * 1000 / all) as i32;
@@ -394,7 +409,8 @@ impl World {
                     .clamp(2, 900);
             if competitive {
                 // Loyalties follow lasting success or failure, but slowly.
-                let pull = (x.support - x.base).clamp(-120, 120) / 40;
+                let pull =
+                    (x.support - x.base).clamp(-120, 120) / 40 - i32::from(tired == Some(&x.id));
                 x.base = (x.base + pull + if small { drift / 2 } else { drift }).clamp(4, 700);
             }
         }
@@ -427,15 +443,11 @@ impl World {
             let in_force: Vec<Statute> = self.polity(id).statutes().collect();
             let legitimacy = self.polity(id).legitimacy;
             let governs = party == ruling;
+            self.grant_wishes(id, &party, governs, &in_force);
             let p = self.polity_mut(id);
             let x = p.party_mut(&party).expect("listed party");
             let swing = (x.support - x.base) / 12;
             for f in &mut x.factions {
-                let pleased = if governs && in_force.contains(&f.wants) {
-                    22
-                } else {
-                    0
-                };
                 let restless = if governs {
                     (legitimacy - 50) / 5
                 } else {
@@ -446,7 +458,7 @@ impl World {
                 } else {
                     0
                 };
-                let goal = (52 + pleased + restless + swing).clamp(10, 90);
+                let goal = (52 + restless + swing).clamp(10, 90);
                 f.mood =
                     (f.mood + (goal - f.mood) / 6 + (goal - f.mood).signum() + quirk).clamp(0, 100);
             }
@@ -459,6 +471,41 @@ impl World {
             let dues = 1 + x.organisation / 30 + x.support / 200;
             x.funds = (x.funds + dues).min(if regime.competitive() { 120 } else { 80 });
             x.appeal = (x.appeal + whim / 3 - 1 - (x.appeal - 50) / 12).clamp(10, 90);
+        }
+    }
+    /// A wing that gets its law is pleased for a while and then wants the next one.
+    fn grant_wishes(
+        &mut self,
+        id: &CountryId,
+        party: &PartyId,
+        governs: bool,
+        in_force: &[Statute],
+    ) {
+        let turn = self.day.units() / 30;
+        let regime = self.polity(id).regime.clone();
+        for wing in Wing::ALL {
+            let p = self.polity(id);
+            let x = p.party(party).expect("listed party");
+            let old = x.faction(*wing).wants;
+            let granted = in_force.contains(&old);
+            if !granted && old.suits(&regime).is_ok() {
+                continue;
+            }
+            let taken: Vec<Statute> = x.factions.iter().map(|f| f.wants).collect();
+            let wants = wing_wish(p, &x.speaks_for, *wing, turn, &taken);
+            let x = self.polity_mut(id).party_mut(party).expect("listed party");
+            let f = &mut x.factions[*wing as usize];
+            f.wants = wants;
+            if granted && governs {
+                f.mood = (f.mood + 24).min(100);
+                let text = format!(
+                    "The {} celebrate {} and now want {}.",
+                    lower(wing_name(&regime, *wing)),
+                    lower(old.label()),
+                    lower(wants.label())
+                );
+                self.record_politics(id, false, text);
+            }
         }
     }
     /// Promises kept and promises broken, once a party is in office.

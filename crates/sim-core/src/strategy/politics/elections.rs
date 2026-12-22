@@ -688,10 +688,11 @@ impl World {
         let p = self.polity_mut(id);
         if deciding {
             for x in &mut p.parties {
-                let polled = votes
+                // Stolen votes change the result, not anybody's mind.
+                let polled = honest
                     .iter()
                     .find(|(v, _)| *v == x.id)
-                    .map_or(0, |(_, v)| *v);
+                    .map_or(0, |(_, v)| (*v / 10) as i32);
                 x.support = (x.support + (polled - x.support) / 2).clamp(2, 900);
             }
         }

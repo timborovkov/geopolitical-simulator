@@ -18,6 +18,7 @@ impl World {
         self.ai_authority(content, id);
         self.ai_answer_movements(content, id);
         self.ai_coalition(content, id);
+        self.party_programme(content, id);
         self.ai_bill(content, id);
         self.ai_groups(content, id);
         self.party_ai(content, id);

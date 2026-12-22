@@ -641,7 +641,11 @@ impl World {
                 let (left, turnout, mood) = Self::vetting_effects(*vetting);
                 q.influence = 4;
                 q.lines = vec![
-                    format!("Rivals keep {left}% of their natural vote"),
+                    if left > 100 {
+                        format!("Rivals do {}% better than usual", left - 100)
+                    } else {
+                        format!("Rivals keep {left}% of their usual vote")
+                    },
                     format!("Turnout about {turnout}%"),
                     format!("{} legitimacy for two years", signed(mood)),
                 ];

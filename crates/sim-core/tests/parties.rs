@@ -217,6 +217,8 @@ fn nobody_wins_and_the_player_builds_a_coalition() {
         let v = if x.id == lead { 330 } else { 200 };
         (x.support, x.base) = (v, v);
     }
+    // The old partners go their own way, so nobody starts with a majority.
+    world.countries.get_mut(&id("DEU")).unwrap().coalition = vec![lead.clone()];
     vote_in(&mut world, &content, 2);
     days(&mut world, &content, 2);
     let f = mine(&world)

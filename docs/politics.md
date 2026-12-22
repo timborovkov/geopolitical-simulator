@@ -81,7 +81,7 @@ Votes become seats by first past the post, proportional count with a bar, a mix 
 
 ### Support and polls
 
-Each party returns slowly to its natural strength, pushed by approval, years in office, its chair, its unity, its organisation and the mood of the voters. That mood moves against whoever governs, so support drains the longer a government lasts. Three polling houses publish monthly, and weekly during a campaign. Each leans a little and misses a little.
+Each party returns slowly to its natural strength, pushed by approval, years in office, its chair, its unity, its organisation and the mood of the voters. That mood moves against whoever governs, so support drains the longer a government lasts; after eight years even loyal voters drift away. Three polling houses publish monthly, and weekly during a campaign. Each leans a little and misses a little.
 
 ### Campaigns
 
@@ -100,7 +100,7 @@ Five methods, from leaning on state media to falsifying the count, add votes to 
 
 ### My party
 
-A governing party has three wings with a leader, a weight, a mood and a law each wants. You can give way, call a wing to order, hold a congress, change the chair, recruit and raise funds. A divided party loses votes and support in the chamber, faces challenges to its chair, and can split. New parties appear when many voters back nobody. Parties without voters dissolve into their nearest neighbour.
+A governing party has three wings with a leader, a weight, a mood and a law each wants. A wing that gets its law is pleased, and then wants the next one. You can give way, call a wing to order, hold a congress, change the chair, recruit and raise funds. A divided party loses votes and support in the chamber, faces challenges to its chair, and can split. New parties appear when many voters back nobody. Parties without voters dissolve into their nearest neighbour.
 
 ### Closed systems
 

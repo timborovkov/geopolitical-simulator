@@ -141,7 +141,7 @@ fn head(ui: &mut Ui, content: &Content, world: &World, p: &Polity, x: &Party) {
     let elected = p.regime.competitive();
     let color = party_color(p, &x.id);
     theme::card(ui, |ui| {
-        ui.horizontal(|ui| {
+        ui.horizontal_top(|ui| {
             let (rect, _) = ui.allocate_exact_size(Vec2::splat(58.0), Sense::hover());
             portrait(ui.painter(), rect, &x.chair, color);
             ui.vertical(|ui| {
@@ -170,6 +170,7 @@ fn head(ui: &mut Ui, content: &Content, world: &World, p: &Polity, x: &Party) {
                 .on_hover_text("An invented figure who runs the organisation. The head of government is somebody else.");
             });
         });
+        ui.add_space(6.0);
         ui.columns(3, |cells| {
             let years = world.years_in_power(me);
             plate(

@@ -189,6 +189,36 @@ impl World {
             self.party_order(content, id, PartyOrder::Confidence);
         }
     }
+    /// Bring promises, and now and then a wing's wish, before the house.
+    pub(super) fn party_programme(&mut self, content: &Content, id: &CountryId) {
+        if self.polity(id).bill.is_some() {
+            return;
+        }
+        let Some(x) = self.own_party(id) else { return };
+        let mut wanted: Vec<Statute> = x
+            .pledges
+            .iter()
+            .filter(|g| g.due.is_some())
+            .map(|g| g.law)
+            .collect();
+        if x.cohesion < 50
+            && let Some(f) = x.factions.iter().max_by_key(|f| (f.weight, f.wing))
+        {
+            wanted.push(f.wants);
+        }
+        for law in wanted {
+            if self.law_odds(id, law).advance >= 38
+                && self.ai_chance(id, "programme", 40)
+                && self.ai_order(
+                    content,
+                    id,
+                    StrategyAction::Politics(PoliticsOrder::Propose { law, decree: false }),
+                )
+            {
+                return;
+            }
+        }
+    }
     fn closed_ai(&mut self, content: &Content, id: &CountryId) {
         let e = &self.polity(id).elections;
         let ready = |world: &Self, circle: bool| {

@@ -75,6 +75,9 @@ fn share(v: i32) -> String {
     format!("{:.1}%", v as f32 / 10.0)
 }
 fn points(v: i32) -> String {
+    if v == 0 {
+        return "0.0".into();
+    }
     format!("{:+.1}", v as f32 / 10.0).replace('-', "−")
 }
 /// What the vote is called here.
@@ -1344,6 +1347,17 @@ fn gathering(ui: &mut Ui, content: &Content, world: &World, p: &Polity) -> Optio
         ui,
         "If the meeting turns, a new leader is presented and you govern through them.",
     );
+    let ready = p
+        .elections
+        .calendar
+        .first()
+        .is_some_and(|c| days_left(world, c.day) <= GATHERING_DAYS);
+    if !ready {
+        note(
+            ui,
+            format!("Preparations open {GATHERING_DAYS} days before each date."),
+        );
+    }
     if let Some(x) = world.own_party(me) {
         circle(ui, p, x);
         for f in &x.factions {
@@ -1405,7 +1419,13 @@ fn gathering(ui: &mut Ui, content: &Content, world: &World, p: &Polity) -> Optio
             note(
                 ui,
                 format!(
-                    "Rivals keep {left}% of their vote · turnout {turnout}% · legitimacy {mood:+}"
+                    "{} · turnout {turnout}% · {}",
+                    if left > 100 {
+                        format!("Rivals do {}% better", left - 100)
+                    } else {
+                        format!("Rivals keep {left}% of their vote")
+                    },
+                    effects(&[("legitimacy", mood)])
                 ),
             );
         }
@@ -1435,12 +1455,30 @@ fn gathering(ui: &mut Ui, content: &Content, world: &World, p: &Polity) -> Optio
             note(
                 ui,
                 format!(
-                    "{share}% on a turnout of {turnout}% · legitimacy {authority:+} · loyalty {loyalty:+} · unrest {unrest:+}"
+                    "{share}% on a turnout of {turnout}% · {}",
+                    effects(&[
+                        ("legitimacy", authority),
+                        ("loyalty", loyalty),
+                        ("unrest", unrest),
+                    ])
                 ),
             );
         }
     }
     outcome
+}
+/// Consequences in one line, without the ones that do not change.
+fn effects(list: &[(&str, i32)]) -> String {
+    let parts: Vec<String> = list
+        .iter()
+        .filter(|(_, v)| *v != 0)
+        .map(|(l, v)| format!("{l} {}", theme::signed(i64::from(*v))))
+        .collect();
+    if parts.is_empty() {
+        "no further effect".into()
+    } else {
+        parts.join(" · ")
+    }
 }
 pub(super) fn wing_color(wing: Wing) -> Color32 {
     match wing {
