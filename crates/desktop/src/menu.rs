@@ -90,16 +90,12 @@ fn entry(ui: &mut egui::Ui, icon: &str, label: &str, enabled: bool) -> bool {
     response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, label));
     let lit = enabled && (response.hovered() || response.has_focus());
     if lit {
-        theme::gradient(
+        theme::rounded(
             ui.painter(),
             rect,
-            Color32::from_rgba_unmultiplied(120, 92, 44, 150),
-            Color32::from_rgba_unmultiplied(88, 65, 29, 120),
-        );
-        ui.painter().rect_filled(
-            egui::Rect::from_min_size(rect.min, Vec2::new(3.0, rect.height())),
-            0.0,
-            BRASS_BRIGHT,
+            10.0,
+            BRASS.gamma_multiply(0.24),
+            theme::EMBER.gamma_multiply(0.14),
         );
     }
     let color = if !enabled {
@@ -120,7 +116,7 @@ fn entry(ui: &mut egui::Ui, icon: &str, label: &str, enabled: bool) -> bool {
         rect.left_center() + Vec2::new(44.0, 0.0),
         egui::Align2::LEFT_CENTER,
         label,
-        theme::display(19.0),
+        theme::bold(16.0),
         color,
     );
     response.clicked()
@@ -165,7 +161,7 @@ impl GameApp {
         mesh.add_triangle(0, 1, 2);
         mesh.add_triangle(1, 2, 3);
         shade.add(egui::Shape::mesh(mesh));
-        theme::gradient(
+        theme::wash(
             &shade,
             egui::Rect::from_min_max(
                 egui::pos2(screen.left(), screen.bottom() - 190.0),
@@ -180,15 +176,15 @@ impl GameApp {
             .show(ctx, |ui| {
                 ui.spacing_mut().item_spacing.y = 3.0;
                 ui.label(
-                    RichText::new("STATECRAFT")
-                        .font(theme::display(50.0))
-                        .extra_letter_spacing(3.0)
-                        .color(BRASS_BRIGHT),
+                    RichText::new("Statecraft")
+                        .font(theme::display(58.0))
+                        .extra_letter_spacing(-1.5)
+                        .color(Color32::WHITE),
                 );
                 ui.label(
                     RichText::new("A New Century")
-                        .font(theme::display(20.0))
-                        .color(PARCHMENT),
+                        .font(theme::bold(18.0))
+                        .color(BRASS),
                 );
                 ui.add_space(12.0);
                 if self.shell.saves.is_none() {
@@ -275,7 +271,7 @@ impl GameApp {
                             if selected {
                                 ui.painter().rect_stroke(
                                     flag_rect.expand(3.0),
-                                    1.0,
+                                    8.0,
                                     Stroke::new(2.0_f32, BRASS_BRIGHT),
                                     egui::StrokeKind::Outside,
                                 );
@@ -439,15 +435,16 @@ impl GameApp {
             let selected = self.shell.ambition == ambition;
             let response = egui::Frame::new()
                 .fill(if selected {
-                    Color32::from_rgb(70, 55, 28)
+                    theme::CHOSEN
                 } else {
                     theme::RAISED
                 })
                 .stroke(Stroke::new(
                     1.0_f32,
-                    if selected { BRASS_BRIGHT } else { theme::LINE },
+                    if selected { BRASS } else { theme::LINE },
                 ))
-                .inner_margin(egui::Margin::symmetric(8, 5))
+                .corner_radius(10)
+                .inner_margin(egui::Margin::symmetric(11, 8))
                 .show(ui, |ui| {
                     ui.set_width(ui.available_width());
                     ui.horizontal(|ui| {
@@ -553,7 +550,8 @@ impl GameApp {
                             let response = egui::Frame::new()
                                 .fill(theme::RAISED)
                                 .stroke(Stroke::new(1.0_f32, BRASS_DIM))
-                                .inner_margin(egui::Margin::symmetric(10, 6))
+                                .corner_radius(10)
+                                .inner_margin(egui::Margin::symmetric(12, 9))
                                 .show(ui, |ui| {
                                     ui.set_width(ui.available_width());
                                     ui.horizontal(|ui| {

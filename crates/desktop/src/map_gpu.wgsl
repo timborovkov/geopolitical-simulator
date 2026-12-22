@@ -49,9 +49,6 @@ fn present(color: vec3<f32>, ndc: vec2<f32>, alpha: f32) -> vec4<f32> {
  }
  return vec4<f32>(c * alpha, alpha);
 }
-fn ring(px: f32, at: f32, width: f32) -> f32 {
- return 1.0 - smoothstep(width * 0.5, width * 0.5 + 0.9, abs(px - at));
-}
 
 @fragment fn fs(v: Fill) -> @location(0) vec4<f32> {
  let scale = camera.view.z;
@@ -66,28 +63,21 @@ fn ring(px: f32, at: f32, width: f32) -> f32 {
  let stripes = (v.map.x + v.map.y) * scale / (11.0 * ppp);
  let style = styles.values[min(v.country, 511u)];
  if v.country == WATER {
-  // Ink-blue water; the sea bed survives as a faint relief.
+  // Night-blue water, lighter over the shelf; the sea bed survives as faint relief.
   let depth = luma(tex);
   let relief = depth - low.a;
-  var c = mix(vec3<f32>(0.060, 0.112, 0.168), vec3<f32>(0.112, 0.200, 0.268), smoothstep(0.16, 0.46, depth));
-  c += vec3<f32>(0.75, 0.95, 1.05) * clamp(relief, -0.16, 0.16) * 0.42;
+  var c = mix(vec3<f32>(0.045, 0.078, 0.125), vec3<f32>(0.082, 0.140, 0.205), smoothstep(0.16, 0.46, depth));
+  c += vec3<f32>(0.75, 0.95, 1.05) * clamp(relief, -0.16, 0.16) * 0.34;
   if ready && d.y <= 0.0 {
    let shore = -d.y * scale / ppp;
    let near = smoothstep(5.0, 18.0, scale / ppp);
    let shelf = exp(-shore / clamp(1.5 * scale / ppp, 9.0, 64.0));
-   c = mix(c, vec3<f32>(0.205, 0.345, 0.405), shelf * mix(0.38, 0.60, near));
-   // Engraver's waterlines: evenly inked at the shore, dissolving offshore.
-   var lines = 0.0;
-   lines += ring(shore, 4.0, 0.7) * 0.30;
-   lines += ring(shore, 9.0, 0.6) * 0.20;
-   lines += ring(shore, 15.5, 0.5) * 0.13;
-   lines += ring(shore, 23.5, 0.4) * 0.07;
-   c = mix(c, vec3<f32>(0.50, 0.66, 0.70), lines * mix(0.35, 0.85, near));
+   c = mix(c, vec3<f32>(0.130, 0.300, 0.420), shelf * mix(0.42, 0.66, near));
+   // Shallows catch the light right at the shore.
+   c += vec3<f32>(0.10, 0.22, 0.28) * exp(-shore / mix(2.2, 5.0, near)) * mix(0.35, 0.75, near);
    // Land lit from the north-west casts a short shadow on the water.
    c *= 1.0 - 0.50 * smoothstep(-0.6, 1.6, light.y * scale / ppp);
   }
-  let grid = abs(fract(vec2<f32>(v.map.x, lat) / 15.0 + 0.5) - 0.5) * 15.0 * scale / ppp;
-  c += vec3<f32>(0.028, 0.036, 0.038) * (1.0 - smoothstep(0.3, 1.1, min(grid.x, grid.y)));
   return present(c, v.ndc, 1.0);
  }
  var coast = 1000.0;
@@ -102,9 +92,9 @@ fn ring(px: f32, at: f32, width: f32) -> f32 {
  let soil = mix(low.rgb, tex, inland);
  let relief = clamp((luma(tex) - luma(low.rgb)) * inland, -0.32, 0.32);
  let grey = vec3<f32>(luma(soil));
- var natural = mix(grey, soil, 0.80) * vec3<f32>(1.00, 0.97, 0.90) * 0.94 + 0.015;
+ var natural = mix(grey, soil, 0.80) * vec3<f32>(0.97, 0.98, 0.98) * 0.92 + 0.015;
  // Terrain mode keeps more of the land cover, printed a little darker.
- let printed = clamp((mix(grey, soil, 1.12) - 0.5) * 1.10 + 0.43, vec3<f32>(0.0), vec3<f32>(1.0)) * vec3<f32>(1.0, 0.97, 0.89);
+ let printed = clamp((mix(grey, soil, 1.12) - 0.5) * 1.10 + 0.43, vec3<f32>(0.0), vec3<f32>(1.0)) * vec3<f32>(0.98, 0.98, 0.95);
  natural = mix(natural, printed + relief * 0.35, camera.field.z);
 
  var paint = style.fill.rgb;
@@ -113,12 +103,11 @@ fn ring(px: f32, at: f32, width: f32) -> f32 {
  // Paradox-style inward glow: saturated at the frontier, calm in the interior.
  let reach = clamp(1.05 * scale / ppp, 7.0, 44.0);
  let frontier = max(exp(-border / reach), 0.40 * exp(-coast / (reach * 0.6)));
- let parchment = mix(vec3<f32>(0.70, 0.66, 0.57), natural * 1.12, 0.45);
- let muted = mix(vec3<f32>(luma(paint)), paint, 0.82);
- let calm = mix(muted, parchment, 0.40);
- let deep = mix(vec3<f32>(luma(paint)), paint, 1.18) * 0.74;
+ let vivid = mix(vec3<f32>(luma(paint)), paint, 1.10);
+ let calm = mix(vivid, natural * 1.05, 0.20) * 0.86;
+ let deep = mix(vec3<f32>(luma(paint)), paint, 1.32) * 0.62;
  var political = mix(calm, deep, frontier);
- political *= 1.0 + relief * 1.55;
+ political *= 1.0 + relief * 1.35;
  var c = mix(natural, political, style.fill.a * mix(1.0, 0.45 + 0.75 * frontier, camera.field.z));
  // Bevel: a lit north-west shore and a shaded south-east one.
  if ready {
@@ -170,11 +159,11 @@ fn stroke(a0: vec2<f32>, b0: vec2<f32>, p0: vec2<f32>, n0: vec2<f32>, ids: u32, 
  } else if left == WATER {
   width = 0.9; ink = vec4<f32>(0.05, 0.09, 0.12, mix(0.35, 0.7, near));
  } else if right == COAST {
-  width = mix(0.9, 1.7, near); ink = vec4<f32>(0.030, 0.045, 0.062, mix(0.72, 0.95, near));
+  width = mix(0.8, 1.3, near); ink = vec4<f32>(0.62, 0.78, 0.86, mix(0.30, 0.55, near));
  } else if same {
   width = 0.7; ink = vec4<f32>(0.05, 0.05, 0.05, 0.16);
  } else {
-  width = mix(0.9, 1.9, near); ink = vec4<f32>(0.075, 0.060, 0.050, mix(0.62, 0.88, near));
+  width = mix(0.9, 1.9, near); ink = vec4<f32>(0.030, 0.040, 0.060, mix(0.62, 0.86, near));
  }
  // Each segment picks its nearest world copy.
  let shift = vec2<f32>(round((camera.view.x - a0.x) / 360.0) * 360.0, 0.0);

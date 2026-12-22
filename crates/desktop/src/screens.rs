@@ -935,7 +935,7 @@ impl GameApp {
                     Color32::from_rgb(21, 31, 45)
                 })
                 .stroke(Stroke::new(1.0_f32, if open { BRASS } else { theme::LINE }))
-                .corner_radius(2)
+                .corner_radius(9)
                 .inner_margin(egui::Margin::symmetric(10, 7));
             let shown = frame.show(ui, |ui| {
                 ui.set_width(ui.available_width());
@@ -2305,7 +2305,7 @@ fn policy_header(
     painter.circle_filled(
         rect.left_center() + Vec2::new(20.0, 0.0),
         19.0,
-        Color32::from_rgb(48, 43, 32),
+        theme::CHOSEN,
     );
     painter.text(
         rect.left_center() + Vec2::new(20.0, 0.0),
@@ -2366,7 +2366,7 @@ fn household_card(ui: &mut egui::Ui, name: &str, h: &Household, population: u64,
             ui.spacing_mut().item_spacing.x = 12.0;
             let (icon, _) = ui.allocate_exact_size(Vec2::splat(38.0), egui::Sense::hover());
             ui.painter()
-                .circle_filled(icon.center(), 19.0, Color32::from_rgb(48, 43, 32));
+                .circle_filled(icon.center(), 19.0, theme::CHOSEN);
             ui.painter().text(
                 icon.center(),
                 egui::Align2::CENTER_CENTER,

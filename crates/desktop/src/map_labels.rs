@@ -86,8 +86,8 @@ impl Fit {
         )
     }
 }
-/// Mean advance of Marcellus capitals, in ems.
-const ADVANCE: f32 = 0.70;
+/// Mean advance of the display capitals, in ems.
+const ADVANCE: f32 = 0.74;
 
 pub fn fit_all(atlas: &Atlas, names: &Names, ids: &[u16], width: usize) -> Vec<Fit> {
     let height = ids.len() / width;
@@ -449,19 +449,13 @@ impl Lettering {
         alpha: f32,
     ) -> Vec<Rect> {
         // Two soft rings under the ink read as a blurred dark halo.
-        for (radius, strength) in [(0.085, 0.11), (0.045, 0.24)] {
+        for (radius, strength) in [(0.11, 0.05), (0.05, 0.13)] {
             let radius = (size * radius).clamp(0.7, 4.5);
-            let halo = Color32::from_rgb(8, 10, 14).gamma_multiply(strength * alpha * alpha);
+            let halo = Color32::from_rgb(6, 10, 18).gamma_multiply(strength * alpha * alpha);
             for (glyph, p, angle) in placed {
                 for i in 0..8 {
                     let offset = Vec2::angled(i as f32 * std::f32::consts::FRAC_PI_4) * radius;
-                    self.quad(
-                        glyph,
-                        *p + offset + Vec2::new(0.0, radius * 0.35),
-                        *angle,
-                        k,
-                        halo,
-                    );
+                    self.quad(glyph, *p + offset, *angle, k, halo);
                 }
             }
         }

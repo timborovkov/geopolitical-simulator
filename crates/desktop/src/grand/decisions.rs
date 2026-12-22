@@ -224,7 +224,7 @@ fn option_button(
         (c3(34, 48, 68), c3(24, 35, 50), c3(76, 94, 118))
     };
     gradient(p, rect, top, bottom);
-    p.rect_stroke(rect, 2.0, Stroke::new(1.0_f32, edge), StrokeKind::Inside);
+    p.rect_stroke(rect, 7.0, Stroke::new(1.0_f32, edge), StrokeKind::Inside);
     if hot {
         p.rect_filled(
             Rect::from_min_size(rect.min, Vec2::new(4.0, rect.height())),
@@ -483,7 +483,7 @@ pub fn announcement(
         let seal = rect.right_top() + Vec2::new(-50.0, 50.0);
         ui.painter().add(Shape::convex_polygon(
             hexagon(seal, 28.0),
-            Color32::from_rgb(62, 48, 25),
+            theme::CHOSEN,
             Stroke::new(1.5_f32, BRASS_BRIGHT),
         ));
         glyph(ui.painter(), seal, icon, 28.0, BRASS_BRIGHT);

@@ -144,13 +144,7 @@ impl GameApp {
             rect.set_height((self.shell.outliner_height + 18.0).min(rect.height()));
             let mut height = self.shell.outliner_height;
             shell::ground(ctx, "outliner", rect, |ui| {
-                ui.painter().rect(
-                    rect,
-                    3.0,
-                    Color32::from_rgba_unmultiplied(14, 21, 32, 215),
-                    Stroke::new(1.0_f32, theme::BRASS_DIM),
-                    egui::StrokeKind::Inside,
-                );
+                theme::glass(ui.painter(), rect, 14.0);
                 ui.scope_builder(
                     egui::UiBuilder::new().max_rect(rect.shrink2(Vec2::new(8.0, 8.0))),
                     |ui| {
@@ -222,7 +216,7 @@ impl GameApp {
             let country = grand::name_of(&self.content, &world.player.0);
             let ambition = world.strategy.as_ref().map_or("", |s| s.ambition.label());
             let text = format!(
-                "The century is hours old and {country} is yours to lead. Your ambition: {ambition}.\n\nBefore you start the clock, choose a first agenda and send your envoys abroad. The gold icons at the top left take you there. Then press Space."
+                "The century is hours old and {country} is yours to lead. Your ambition: {ambition}.\n\nBefore you start the clock, choose a first agenda and send your envoys abroad. The round icons above the map take you there. Then press Space."
             );
             if grand::decisions::announcement(
                 ctx,

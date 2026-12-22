@@ -169,30 +169,16 @@ pub fn clipped(
 
 /// Title band at the top of a ministry screen.
 pub fn page(ui: &mut Ui, icon: &str, title: &str, subtitle: &str) {
-    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 50.0), Sense::hover());
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 54.0), Sense::hover());
     let painter = ui.painter();
-    theme::gradient(
-        painter,
-        rect,
-        Color32::from_rgb(38, 45, 54),
-        Color32::from_rgb(20, 29, 42),
-    );
-    painter.rect_filled(
-        Rect::from_min_size(rect.min, Vec2::new(3.0, rect.height())),
-        0.0,
-        BRASS,
-    );
-    painter.hline(
-        rect.x_range(),
-        rect.bottom(),
-        Stroke::new(1.0_f32, BRASS_DIM),
-    );
+    theme::tile(painter, rect, theme::R_CARD);
+    theme::glow(painter, rect.shrink(3.0), BRASS, 0.13);
     painter.text(
         rect.left_center() + Vec2::new(28.0, 0.0),
         Align2::CENTER_CENTER,
         theme::icon(icon),
-        theme::icon_font(26.0),
-        BRASS_BRIGHT,
+        theme::icon_font(24.0),
+        BRASS,
     );
     let width = rect.width() - 62.0;
     let up = if subtitle.is_empty() { 0.0 } else { -8.0 };
@@ -201,7 +187,7 @@ pub fn page(ui: &mut Ui, icon: &str, title: &str, subtitle: &str) {
         rect.left_center() + Vec2::new(52.0, up),
         Align2::LEFT_CENTER,
         title,
-        theme::display(22.0),
+        theme::display(19.0),
         PARCHMENT,
         width,
     );
@@ -260,11 +246,11 @@ pub fn figure(ui: &mut Ui, icon: &str, value: &str, caption: &str, color: Color3
         theme::gradient(
             ui.painter(),
             rect,
-            Color32::from_rgb(16, 24, 35),
-            Color32::from_rgb(24, 35, 50),
+            Color32::from_rgb(22, 28, 38),
+            Color32::from_rgb(28, 36, 48),
         );
         ui.painter()
-            .rect_stroke(rect, 2.0, Stroke::new(1.0_f32, LINE), StrokeKind::Inside);
+            .rect_stroke(rect, 7.0, Stroke::new(1.0_f32, LINE), StrokeKind::Inside);
         ui.painter().text(
             rect.left_center() + Vec2::new(21.0, 0.0),
             Align2::CENTER_CENTER,
@@ -412,7 +398,7 @@ pub fn callout(ui: &mut Ui, color: Color32, text: impl Into<String>) -> Response
     egui::Frame::new()
         .fill(color.gamma_multiply(0.10))
         .stroke(Stroke::new(1.0_f32, color.gamma_multiply(0.45)))
-        .corner_radius(2)
+        .corner_radius(9)
         .inner_margin(egui::Margin::symmetric(9, 6))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
@@ -432,10 +418,10 @@ pub fn pill(ui: &mut Ui, text: &str, color: Color32) -> Response {
     let (rect, response) =
         ui.allocate_exact_size(galley.size() + Vec2::new(14.0, 5.0), Sense::hover());
     ui.painter()
-        .rect_filled(rect, 2.0, color.gamma_multiply(0.14));
+        .rect_filled(rect, 7.0, color.gamma_multiply(0.14));
     ui.painter().rect_stroke(
         rect,
-        2.0,
+        7.0,
         Stroke::new(1.0_f32, color.gamma_multiply(0.55)),
         StrokeKind::Inside,
     );
@@ -466,12 +452,8 @@ pub fn chip(ui: &mut Ui, on: bool, icon: &str, text: &str) -> Response {
     };
     ui.painter().rect(
         rect,
-        3.0,
-        if on {
-            Color32::from_rgb(58, 49, 32)
-        } else {
-            theme::RAISED
-        },
+        7.0,
+        if on { theme::CHOSEN } else { theme::RAISED },
         Stroke::new(1.0_f32, edge),
         StrokeKind::Inside,
     );
@@ -572,11 +554,11 @@ impl Drawer {
                 } else {
                     theme::RAISED
                 },
-                Color32::from_rgb(20, 30, 43),
+                Color32::from_rgb(25, 32, 43),
             );
             ui.painter().rect_stroke(
                 rect,
-                1.0,
+                7.0,
                 Stroke::new(1.0_f32, if lit { BRASS } else { LINE }),
                 StrokeKind::Inside,
             );
@@ -622,8 +604,9 @@ impl Drawer {
         }
         let body = state.show_body_unindented(ui, |ui| {
             egui::Frame::new()
-                .fill(Color32::from_rgb(14, 21, 31))
+                .fill(Color32::from_rgb(14, 18, 25))
                 .stroke(Stroke::new(1.0_f32, LINE.gamma_multiply(0.6)))
+                .corner_radius(9)
                 .inner_margin(egui::Margin::same(10))
                 .show(ui, |ui| {
                     ui.set_width(ui.available_width());
@@ -649,9 +632,9 @@ pub fn advice(
 ) -> Option<usize> {
     let mut clicked = None;
     let shown = egui::Frame::new()
-        .fill(Color32::from_rgb(23, 34, 49))
+        .fill(Color32::from_rgb(26, 33, 45))
         .stroke(Stroke::new(1.0_f32, LINE))
-        .corner_radius(2)
+        .corner_radius(9)
         .inner_margin(egui::Margin {
             left: 14,
             right: 10,
@@ -696,7 +679,7 @@ pub fn advice(
     let rect = shown.response.rect;
     ui.painter().rect_filled(
         Rect::from_min_size(rect.min, Vec2::new(4.0, rect.height())),
-        1.0,
+        7.0,
         color,
     );
     clicked
@@ -761,8 +744,8 @@ pub fn score_trend(ui: &mut Ui, points: &[(u32, i32)], target: i32, color: Color
         rect.max - Vec2::new(10.0, 22.0),
     );
     let painter = ui.painter();
-    painter.rect_filled(rect, 2.0, INK);
-    painter.rect_stroke(rect, 2.0, Stroke::new(1.0_f32, LINE), StrokeKind::Inside);
+    painter.rect_filled(rect, 7.0, INK);
+    painter.rect_stroke(rect, 7.0, Stroke::new(1.0_f32, LINE), StrokeKind::Inside);
     let y = |value: f32| plot.bottom() - value / 100.0 * plot.height();
     for tick in [0, 25, 50, 75, 100] {
         painter.hline(

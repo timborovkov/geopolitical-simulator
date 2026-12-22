@@ -46,7 +46,7 @@ pub const VIOLET: Color32 = Color32::from_rgb(176, 148, 226);
 pub const INFLUENCE_ICON: &str = "hexagon";
 pub const INFLUENCE_COLOR: Color32 = VIOLET;
 const FAINT: Color32 = Color32::from_rgb(108, 122, 140);
-const ROW: Color32 = Color32::from_rgb(22, 32, 46);
+const ROW: Color32 = Color32::from_rgb(24, 31, 42);
 
 pub(crate) fn state(world: &World) -> Option<&StrategyState> {
     world.strategy.as_ref()
@@ -254,15 +254,18 @@ pub(crate) fn row(ui: &mut Ui, height: f32, label: &str, marked: bool) -> (Rect,
         let fill = if response.hovered() || response.has_focus() {
             RAISED_HOVER
         } else if marked {
-            Color32::from_rgb(52, 46, 34)
+            theme::CHOSEN
         } else {
             ROW
         };
-        ui.painter().rect_filled(rect, 2.0, fill);
+        ui.painter().rect_filled(rect, 7.0, fill);
         if marked {
             ui.painter().rect_filled(
-                Rect::from_min_size(rect.min, Vec2::new(3.0, rect.height())),
-                0.0,
+                Rect::from_center_size(
+                    rect.left_center() + Vec2::new(3.5, 0.0),
+                    Vec2::new(3.0, rect.height() * 0.5),
+                ),
+                1.5,
                 BRASS,
             );
         }
@@ -272,7 +275,7 @@ pub(crate) fn row(ui: &mut Ui, height: f32, label: &str, marked: bool) -> (Rect,
 }
 /// Stacked bar. Values are drawn against `total`, with a hairline between parts.
 pub(crate) fn segments(painter: &Painter, rect: Rect, parts: &[(f32, Color32)], total: f32) {
-    painter.rect_filled(rect, 1.0, INK);
+    painter.rect_filled(rect, 7.0, INK);
     let inner = rect.shrink(1.0);
     let mut x = inner.left();
     for (value, color) in parts {
@@ -288,11 +291,11 @@ pub(crate) fn segments(painter: &Painter, rect: Rect, parts: &[(f32, Color32)], 
         gradient(painter, part, *color, color.lerp_to_gamma(INK, 0.38));
         x = right;
     }
-    painter.rect_stroke(rect, 1.0, Stroke::new(1.0_f32, LINE), StrokeKind::Inside);
+    painter.rect_stroke(rect, 7.0, Stroke::new(1.0_f32, LINE), StrokeKind::Inside);
 }
 /// A -100 to 100 track filled from its centre, with a needle.
 pub(crate) fn opinion_bar(painter: &Painter, rect: Rect, value: i32) {
-    painter.rect_filled(rect, 1.0, INK);
+    painter.rect_filled(rect, 7.0, INK);
     let inner = rect.shrink(1.0);
     let center = inner.center().x;
     let x = center + inner.width() * 0.5 * (value as f32 / 100.0).clamp(-1.0, 1.0);
@@ -305,7 +308,7 @@ pub(crate) fn opinion_bar(painter: &Painter, rect: Rect, value: i32) {
             color.lerp_to_gamma(INK, 0.4),
         );
     }
-    painter.rect_stroke(rect, 1.0, Stroke::new(1.0_f32, LINE), StrokeKind::Inside);
+    painter.rect_stroke(rect, 7.0, Stroke::new(1.0_f32, LINE), StrokeKind::Inside);
     painter.vline(center, rect.y_range(), Stroke::new(1.0_f32, MUTED));
     painter.vline(
         x,
@@ -331,10 +334,10 @@ pub(crate) fn chip(ui: &mut Ui, name: &str, text: &str, color: Color32) -> Respo
     response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Label, true, text));
     if ui.is_rect_visible(rect) {
         let p = ui.painter();
-        p.rect_filled(rect, 2.0, color.gamma_multiply(0.16));
+        p.rect_filled(rect, 7.0, color.gamma_multiply(0.16));
         p.rect_stroke(
             rect,
-            2.0,
+            7.0,
             Stroke::new(1.0_f32, color.gamma_multiply(0.55)),
             StrokeKind::Inside,
         );
@@ -366,7 +369,7 @@ pub(crate) fn note(ui: &mut Ui, text: impl Into<String>) {
 pub(crate) fn empty(ui: &mut Ui, name: &str, text: &str) {
     egui::Frame::new()
         .fill(ROW)
-        .corner_radius(2)
+        .corner_radius(9)
         .inner_margin(egui::Margin::symmetric(12, 9))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
@@ -467,7 +470,7 @@ fn cost_line(ui: &mut Ui, quote: &Quote) {
             );
         }
         if quote.cash.0 != 0 {
-            ui.label(icon_text("coins", 15.0, BRASS_BRIGHT));
+            ui.label(icon_text("coins", 15.0, WARN));
             ui.label(
                 RichText::new(money(quote.cash.0))
                     .font(bold(14.0))
@@ -528,39 +531,45 @@ fn paint_order(
     let down = enabled && response.is_pointer_button_down_on();
     let (mut top, mut bottom, mut edge, mut accent) = match tone {
         Tone::Plain => (
-            Color32::from_rgb(38, 54, 76),
-            Color32::from_rgb(25, 36, 52),
-            Color32::from_rgb(70, 90, 116),
+            Color32::from_rgb(42, 53, 69),
+            Color32::from_rgb(31, 39, 52),
+            Color32::from_rgb(66, 80, 100),
             BRASS,
         ),
         Tone::Danger => (
-            Color32::from_rgb(94, 36, 34),
-            Color32::from_rgb(56, 22, 24),
-            Color32::from_rgb(158, 70, 60),
-            Color32::from_rgb(244, 150, 134),
+            Color32::from_rgb(104, 36, 46),
+            Color32::from_rgb(72, 25, 34),
+            Color32::from_rgb(178, 66, 80),
+            Color32::from_rgb(255, 160, 166),
         ),
         Tone::Prime => (
-            Color32::from_rgb(140, 107, 52),
-            Color32::from_rgb(88, 65, 29),
             BRASS,
-            BRASS_BRIGHT,
+            theme::EMBER,
+            Color32::from_rgb(255, 196, 148),
+            theme::ON_ACCENT,
         ),
     };
-    let mut ink = PARCHMENT;
+    let mut ink = if tone == Tone::Prime {
+        theme::ON_ACCENT
+    } else {
+        PARCHMENT
+    };
     if !enabled {
-        (top, bottom) = (Color32::from_rgb(22, 31, 44), Color32::from_rgb(18, 26, 37));
-        (edge, accent, ink) = (Color32::from_rgb(40, 53, 70), FAINT, FAINT);
+        (top, bottom) = (Color32::from_rgb(24, 30, 40), Color32::from_rgb(21, 27, 36));
+        (edge, accent, ink) = (Color32::from_rgb(38, 47, 61), FAINT, FAINT);
     } else if down {
         std::mem::swap(&mut top, &mut bottom);
     } else if hot {
         top = top.lerp_to_gamma(Color32::WHITE, 0.10);
         bottom = bottom.lerp_to_gamma(Color32::WHITE, 0.06);
-        edge = BRASS_BRIGHT;
-        ink = Color32::WHITE;
+        if tone != Tone::Prime {
+            edge = BRASS;
+            ink = Color32::WHITE;
+        }
     }
     let p = ui.painter();
     gradient(p, rect, top, bottom);
-    p.rect_stroke(rect, 2.0, Stroke::new(1.0_f32, edge), StrokeKind::Inside);
+    p.rect_stroke(rect, 7.0, Stroke::new(1.0_f32, edge), StrokeKind::Inside);
     let mut left = rect.left() + 9.0;
     if !name.is_empty() {
         glyph(
@@ -613,12 +622,16 @@ fn paint_order(
                     Pos2::new(drawn.left() - 11.0, rect.center().y),
                     name,
                     13.0,
-                    color,
+                    if tone == Tone::Prime && enabled {
+                        ink
+                    } else {
+                        color
+                    },
                 );
                 right = drawn.left() - 26.0;
             };
             if quote.cash.0 != 0 {
-                cost(money(quote.cash.0), "coins", BRASS_BRIGHT);
+                cost(money(quote.cash.0), "coins", WARN);
             }
             if quote.influence != 0 {
                 cost(quote.influence.to_string(), INFLUENCE_ICON, INFLUENCE_COLOR);
@@ -722,9 +735,9 @@ fn confirm(
     ui.data_mut(|d| d.insert_temp(key, pass));
     let mut outcome = None;
     egui::Frame::new()
-        .fill(Color32::from_rgb(46, 22, 24))
+        .fill(Color32::from_rgb(50, 24, 31))
         .stroke(Stroke::new(1.0_f32, BAD))
-        .corner_radius(2)
+        .corner_radius(9)
         .inner_margin(egui::Margin::same(8))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
@@ -778,17 +791,17 @@ pub(crate) fn tabs<T: Copy + PartialEq>(ui: &mut Ui, value: &mut T, options: &[(
                 egui::WidgetInfo::selected(egui::WidgetType::SelectableLabel, true, chosen, *label)
             });
             let (fill, ink) = if chosen {
-                (Color32::from_rgb(92, 72, 36), Color32::WHITE)
+                (theme::CHOSEN, Color32::WHITE)
             } else if response.hovered() {
                 (RAISED_HOVER, PARCHMENT)
             } else {
                 (ROW, MUTED)
             };
-            ui.painter().rect_filled(rect, 2.0, fill);
+            ui.painter().rect_filled(rect, 7.0, fill);
             if chosen {
                 ui.painter().rect_stroke(
                     rect,
-                    2.0,
+                    7.0,
                     Stroke::new(1.0_f32, BRASS),
                     StrokeKind::Inside,
                 );
@@ -827,9 +840,9 @@ pub(crate) fn order_choice(
                 });
                 let (top, bottom, edge, accent, ink) = if chosen {
                     (
-                        Color32::from_rgb(108, 83, 41),
-                        Color32::from_rgb(66, 50, 26),
-                        BRASS_BRIGHT,
+                        theme::CHOSEN,
+                        Color32::from_rgb(44, 34, 34),
+                        BRASS,
                         BRASS_BRIGHT,
                         Color32::WHITE,
                     )
@@ -838,11 +851,11 @@ pub(crate) fn order_choice(
                 } else if live {
                     (RAISED, ROW, LINE, BRASS, PARCHMENT)
                 } else {
-                    (ROW, ROW, Color32::from_rgb(40, 53, 70), FAINT, FAINT)
+                    (ROW, ROW, Color32::from_rgb(38, 47, 61), FAINT, FAINT)
                 };
                 let p = ui.painter();
                 gradient(p, rect, top, bottom);
-                p.rect_stroke(rect, 2.0, Stroke::new(1.0_f32, edge), StrokeKind::Inside);
+                p.rect_stroke(rect, 7.0, Stroke::new(1.0_f32, edge), StrokeKind::Inside);
                 glyph(
                     p,
                     Pos2::new(rect.center().x, rect.top() + 20.0),

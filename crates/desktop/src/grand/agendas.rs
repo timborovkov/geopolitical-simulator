@@ -105,7 +105,7 @@ impl Agendas {
         let (rect, _) =
             ui.allocate_exact_size(Vec2::new(ui.available_width(), height), Sense::hover());
         let p = ui.painter().clone();
-        p.rect_filled(rect, 2.0, Color32::from_rgb(13, 20, 30));
+        p.rect_filled(rect, 7.0, Color32::from_rgb(13, 20, 30));
         let column = rect.width() / per_deck as f32;
         for (index, ((_, label, name), slots)) in deck.iter().zip(&layout).enumerate() {
             let area = Rect::from_min_size(
@@ -267,10 +267,10 @@ fn paint_node(
 ) {
     let (top, bottom, edge, hex, mark, ink) = match status {
         AgendaStatus::Completed => (
-            Color32::from_rgb(98, 76, 38),
-            Color32::from_rgb(54, 42, 24),
+            theme::CHOSEN,
+            Color32::from_rgb(44, 34, 34),
             BRASS,
-            Color32::from_rgb(166, 128, 62),
+            theme::BRASS,
             Color32::WHITE,
             PARCHMENT,
         ),
@@ -286,7 +286,7 @@ fn paint_node(
             Color32::from_rgb(36, 50, 70),
             Color32::from_rgb(24, 35, 50),
             BRASS,
-            Color32::from_rgb(56, 45, 26),
+            theme::CHOSEN,
             BRASS_BRIGHT,
             PARCHMENT,
         ),
@@ -305,7 +305,7 @@ fn paint_node(
     gradient(p, rect, top, bottom);
     p.rect_stroke(
         rect,
-        2.0,
+        7.0,
         Stroke::new(
             if chosen { 2.0_f32 } else { 1.0_f32 },
             if chosen || hovered {

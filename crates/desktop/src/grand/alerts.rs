@@ -297,17 +297,17 @@ pub fn alert_button(ui: &mut Ui, alert: &Alert) -> Response {
     let p = ui.painter();
     let center = rect.center();
     let hot = response.hovered();
-    p.circle_filled(
-        center + Vec2::new(0.0, 1.5),
-        18.0,
-        Color32::from_black_alpha(140),
-    );
-    p.circle_filled(center, 17.0, if hot { RAISED_HOVER } else { PANEL });
-    p.circle_filled(center, 14.0, alert.color.gamma_multiply(0.22));
-    p.circle_stroke(
-        center,
-        17.0,
-        Stroke::new(if hot { 2.5_f32 } else { 1.8_f32 }, alert.color),
+    let ground = rect.shrink(1.0);
+    theme::glass(p, ground, 12.0);
+    p.rect(
+        ground,
+        12.0,
+        alert.color.gamma_multiply(if hot { 0.30 } else { 0.14 }),
+        Stroke::new(
+            1.0_f32,
+            alert.color.gamma_multiply(if hot { 1.0 } else { 0.55 }),
+        ),
+        egui::StrokeKind::Inside,
     );
     glyph(p, center, alert.icon, 18.0, alert.color);
     response

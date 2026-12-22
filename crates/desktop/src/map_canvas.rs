@@ -178,25 +178,25 @@ pub(super) fn ink(c: Rgb) -> Color32 {
 fn with_alpha(c: Rgb, a: f32) -> [f32; 4] {
     [c[0], c[1], c[2], a]
 }
-const NEUTRAL: Rgb = [0.56, 0.55, 0.52];
+const NEUTRAL: Rgb = [0.50, 0.53, 0.58];
 const ALLY: Rgb = [0.27, 0.47, 0.74];
 const HOSTILE: Rgb = [0.70, 0.12, 0.15];
 const SUBJECT: Rgb = [0.20, 0.58, 0.55];
 const OWN: Rgb = [0.83, 0.67, 0.35];
-/// Printed-atlas tints for regional states: close in value, distinct in hue.
+/// Tints for regional states: close in value, distinct in hue.
 const MUTED: [Rgb; 12] = [
-    [0.73, 0.62, 0.40],
-    [0.52, 0.62, 0.45],
-    [0.71, 0.51, 0.47],
-    [0.46, 0.57, 0.68],
-    [0.60, 0.53, 0.67],
-    [0.42, 0.60, 0.57],
-    [0.62, 0.43, 0.43],
-    [0.70, 0.52, 0.38],
-    [0.60, 0.60, 0.39],
-    [0.65, 0.48, 0.58],
-    [0.55, 0.61, 0.64],
-    [0.47, 0.56, 0.40],
+    [0.80, 0.63, 0.36],
+    [0.42, 0.63, 0.48],
+    [0.80, 0.50, 0.44],
+    [0.38, 0.56, 0.74],
+    [0.60, 0.51, 0.77],
+    [0.31, 0.62, 0.61],
+    [0.72, 0.41, 0.49],
+    [0.82, 0.54, 0.34],
+    [0.62, 0.64, 0.37],
+    [0.74, 0.48, 0.67],
+    [0.47, 0.59, 0.67],
+    [0.45, 0.58, 0.36],
 ];
 fn opinion_color(opinion: i32) -> Rgb {
     let t = opinion.clamp(-100, 100) as f32 / 100.0;
@@ -528,7 +528,7 @@ impl WorldMap {
         self.steer(ui, rect, &response);
         let frame = Frame::new(self.camera, rect);
         let painter = ui.painter_at(rect);
-        painter.rect_filled(rect, 0.0, Color32::from_rgb(15, 28, 42));
+        painter.rect_filled(rect, 0.0, Color32::from_rgb(14, 23, 35));
         let click = match self.reference.clone() {
             Some(atlas) => self.paint_atlas(
                 ui, &painter, &response, frame, &atlas, content, world, selected,
@@ -947,9 +947,9 @@ impl WorldMap {
         let mut lettering = labels::Lettering::new(ui.ctx());
         let color = |owner: u16| {
             if highlight == Some(owner) {
-                Color32::from_rgb(255, 232, 178)
+                Color32::from_rgb(255, 214, 178)
             } else {
-                Color32::from_rgb(240, 233, 214)
+                Color32::from_rgb(244, 247, 252)
             }
         };
         if let Some(field) = self.canvas.field.get() {
@@ -1062,7 +1062,7 @@ impl WorldMap {
                     .into_iter()
                     .find(|r| !occupied.iter().any(|o| o.intersects(*r)))
                     .unwrap_or(at(26.0));
-                painter.rect_filled(plate, 2.0, Color32::from_rgba_unmultiplied(9, 14, 22, 205));
+                painter.rect_filled(plate, 7.0, Color32::from_rgba_unmultiplied(9, 14, 22, 205));
                 painter.galley(plate.center() - galley.size() * 0.5, galley, Color32::WHITE);
                 occupied.push(plate);
             }
@@ -1288,14 +1288,14 @@ impl WorldMap {
                 4.0,
                 Color32::from_black_alpha(120),
             );
-            painter.rect_filled(*rect, 3.0, theme::INK);
+            painter.rect_filled(*rect, 7.0, theme::INK);
             theme::gradient(
                 painter,
                 Rect::from_min_size(rect.min, Vec2::new(26.0, rect.height())).shrink(1.0),
                 color.gamma_multiply(0.85),
                 color.gamma_multiply(0.45),
             );
-            painter.rect_stroke(*rect, 3.0, Stroke::new(1.2_f32, color), StrokeKind::Inside);
+            painter.rect_stroke(*rect, 7.0, Stroke::new(1.2_f32, color), StrokeKind::Inside);
             crossed_swords(painter, rect.min + Vec2::new(13.0, 12.0), 15.0);
             painter.text(
                 rect.min + Vec2::new(44.0, 12.0),
@@ -1590,49 +1590,110 @@ impl WorldMap {
     }
 
     /// Compact map-mode and layer buttons.
+    /// The current mode as a button that opens the full, grouped choice.
     pub fn mode_bar(&mut self, ui: &mut Ui, content: &Content) {
+        let groups: &[(&str, Color32, &[Layer])] = if content.strategy.is_some() {
+            &[
+                (
+                    "Map",
+                    theme::NATION,
+                    &[Layer::Countries, Layer::Terrain, Layer::Lens(Lens::Regime)],
+                ),
+                (
+                    "Diplomacy",
+                    theme::DIPLOMACY,
+                    &[
+                        Layer::Relations,
+                        Layer::Spheres,
+                        Layer::Lens(Lens::Blocs),
+                        Layer::Lens(Lens::Crises),
+                        Layer::Lens(Lens::Infamy),
+                    ],
+                ),
+                (
+                    "Economy",
+                    theme::ECONOMY,
+                    &[
+                        Layer::Lens(Lens::Industry),
+                        Layer::Lens(Lens::Resources),
+                        Layer::Lens(Lens::Research),
+                        Layer::Debt,
+                    ],
+                ),
+                (
+                    "War",
+                    theme::MILITARY,
+                    &[Layer::Lens(Lens::Front), Layer::Lens(Lens::Supply)],
+                ),
+                ("People", theme::POLITICS, &[Layer::Approval, Layer::Needs]),
+            ]
+        } else {
+            &[
+                ("Map", theme::NATION, &[Layer::Countries, Layer::Terrain]),
+                (
+                    "Published figures",
+                    theme::ECONOMY,
+                    &[Layer::Approval, Layer::Needs, Layer::Debt],
+                ),
+            ]
+        };
+        let hue = groups
+            .iter()
+            .find(|g| g.2.contains(&self.layer))
+            .map_or(theme::BRASS, |g| g.1);
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 3.0;
-            let modes: &[Layer] = if content.strategy.is_some() {
-                &[
+            let chooser = mode_chip(ui, self.layer, hue, 168.0, true, "Map mode");
+            egui::Popup::from_toggle_button_response(&chooser)
+                .align(egui::RectAlign::TOP_START)
+                .gap(12.0)
+                .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
+                .frame(theme::window_frame())
+                .show(|ui| {
+                    ui.spacing_mut().item_spacing = Vec2::new(6.0, 4.0);
+                    for (name, color, layers) in groups {
+                        ui.label(
+                            RichText::new(*name)
+                                .font(theme::bold(12.0))
+                                .color(color.lerp_to_gamma(theme::MUTED, 0.4)),
+                        );
+                        for row in layers.chunks(3) {
+                            ui.horizontal(|ui| {
+                                for layer in row {
+                                    let chosen = self.layer == *layer;
+                                    if mode_chip(ui, *layer, *color, 172.0, chosen, layer.title())
+                                        .on_hover_text(layer.about())
+                                        .clicked()
+                                    {
+                                        self.layer = *layer;
+                                        ui.close();
+                                    }
+                                }
+                            });
+                        }
+                        ui.add_space(4.0);
+                    }
+                });
+            if content.strategy.is_some() {
+                for layer in [
                     Layer::Countries,
-                    Layer::Terrain,
-                    Layer::Spheres,
                     Layer::Relations,
                     Layer::Lens(Lens::Regime),
-                    Layer::Lens(Lens::Unrest),
                     Layer::Lens(Lens::Industry),
-                    Layer::Lens(Lens::Resources),
-                    Layer::Lens(Lens::Research),
                     Layer::Lens(Lens::Blocs),
-                    Layer::Lens(Lens::Crises),
-                    Layer::Lens(Lens::Infamy),
                     Layer::Lens(Lens::Front),
-                    Layer::Lens(Lens::Supply),
-                    Layer::Approval,
-                    Layer::Needs,
-                    Layer::Debt,
-                ]
-            } else {
-                &[
-                    Layer::Countries,
-                    Layer::Terrain,
-                    Layer::Approval,
-                    Layer::Needs,
-                    Layer::Debt,
-                ]
-            };
-            for layer in modes {
-                if icon_button(
-                    ui,
-                    layer.icon(),
-                    self.layer == *layer,
-                    layer.title(),
-                    layer.about(),
-                )
-                .clicked()
-                {
-                    self.layer = *layer;
+                ] {
+                    if icon_button(
+                        ui,
+                        layer.icon(),
+                        self.layer == layer,
+                        layer.title(),
+                        layer.about(),
+                    )
+                    .clicked()
+                    {
+                        self.layer = layer;
+                    }
                 }
             }
             divider(ui);
@@ -1718,10 +1779,10 @@ impl WorldMap {
             layer => vec![(statistic_color(layer, None), "No published figure".into())],
         };
         egui::Frame::new()
-            .fill(Color32::from_rgba_unmultiplied(13, 20, 30, 228))
-            .stroke(Stroke::new(1.0_f32, theme::BRASS_DIM))
-            .corner_radius(2)
-            .inner_margin(egui::Margin::symmetric(10, 7))
+            .fill(Color32::from_rgba_unmultiplied(18, 23, 32, 238))
+            .stroke(Stroke::new(1.0_f32, Color32::from_white_alpha(22)))
+            .corner_radius(12)
+            .inner_margin(egui::Margin::symmetric(13, 10))
             .show(ui, |ui| {
                 ui.set_max_width(190.0);
                 ui.spacing_mut().item_spacing = Vec2::new(7.0, 3.0);
@@ -1785,10 +1846,10 @@ impl WorldMap {
                 for (color, text) in swatches {
                     ui.horizontal(|ui| {
                         let (r, _) = ui.allocate_exact_size(Vec2::splat(12.0), Sense::hover());
-                        ui.painter().rect_filled(r, 1.0, ink(color));
+                        ui.painter().rect_filled(r, 7.0, ink(color));
                         ui.painter().rect_stroke(
                             r,
-                            1.0,
+                            7.0,
                             Stroke::new(1.0_f32, Color32::BLACK),
                             StrokeKind::Outside,
                         );
@@ -2131,6 +2192,58 @@ fn divider(ui: &mut Ui) {
         Stroke::new(1.0_f32, theme::BRASS_DIM),
     );
 }
+/// A map mode with its name, tinted in the hue of its group.
+fn mode_chip(
+    ui: &mut Ui,
+    layer: Layer,
+    color: Color32,
+    width: f32,
+    on: bool,
+    name: &str,
+) -> Response {
+    let (rect, response) = ui.allocate_exact_size(Vec2::new(width, 34.0), Sense::click());
+    response.widget_info(|| {
+        egui::WidgetInfo::selected(egui::WidgetType::SelectableLabel, true, on, name)
+    });
+    if ui.is_rect_visible(rect) {
+        let hot = response.hovered() || response.has_focus();
+        let p = ui.painter();
+        theme::tile(p, rect, 10.0);
+        let strength = if on {
+            0.26
+        } else if hot {
+            0.13
+        } else {
+            0.0
+        };
+        p.rect(
+            rect,
+            10.0,
+            color.gamma_multiply(strength),
+            Stroke::new(1.0_f32, color.gamma_multiply(strength * 2.2)),
+            StrokeKind::Inside,
+        );
+        p.text(
+            rect.left_center() + Vec2::new(18.0, 0.0),
+            Align2::CENTER_CENTER,
+            theme::icon(layer.icon()),
+            theme::icon_font(17.0),
+            color,
+        );
+        p.text(
+            rect.left_center() + Vec2::new(34.0, 0.0),
+            Align2::LEFT_CENTER,
+            layer.title(),
+            theme::bold(13.0),
+            if on || hot {
+                Color32::WHITE
+            } else {
+                theme::PARCHMENT
+            },
+        );
+    }
+    response.on_hover_cursor(egui::CursorIcon::PointingHand)
+}
 fn icon_button(ui: &mut Ui, icon: &str, on: bool, name: &str, about: &str) -> Response {
     let (rect, response) = ui.allocate_exact_size(Vec2::splat(34.0), Sense::click());
     response.widget_info(|| {
@@ -2138,37 +2251,36 @@ fn icon_button(ui: &mut Ui, icon: &str, on: bool, name: &str, about: &str) -> Re
     });
     if ui.is_rect_visible(rect) {
         let hot = response.hovered() || response.has_focus();
-        let (top, bottom, edge, glyph) = if on {
-            (
-                Color32::from_rgb(140, 107, 52),
-                Color32::from_rgb(84, 62, 28),
-                theme::BRASS_BRIGHT,
-                Color32::WHITE,
-            )
+        let p = ui.painter();
+        if on {
+            theme::rounded(
+                p,
+                rect,
+                10.0,
+                theme::BRASS.gamma_multiply(0.34),
+                theme::EMBER.gamma_multiply(0.20),
+            );
+            p.rect_stroke(
+                rect,
+                10.0,
+                Stroke::new(1.0_f32, theme::BRASS.gamma_multiply(0.7)),
+                StrokeKind::Inside,
+            );
         } else if hot {
-            (
-                theme::RAISED_HOVER,
-                theme::RAISED,
-                theme::BRASS,
-                theme::BRASS_BRIGHT,
-            )
-        } else {
-            (
-                Color32::from_rgb(30, 42, 60),
-                Color32::from_rgb(17, 25, 37),
-                theme::LINE,
-                theme::MUTED,
-            )
-        };
-        theme::gradient(ui.painter(), rect, top, bottom);
-        ui.painter()
-            .rect_stroke(rect, 2.0, Stroke::new(1.0_f32, edge), StrokeKind::Inside);
-        ui.painter().text(
+            p.rect_filled(rect, 10.0, theme::RAISED_HOVER);
+        }
+        p.text(
             rect.center(),
             Align2::CENTER_CENTER,
             theme::icon(icon),
-            theme::icon_font(19.0),
-            glyph,
+            theme::icon_font(18.0),
+            if on {
+                theme::BRASS
+            } else if hot {
+                Color32::WHITE
+            } else {
+                theme::MUTED
+            },
         );
     }
     response.on_hover_ui(|ui| {

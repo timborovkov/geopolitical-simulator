@@ -1,34 +1,55 @@
 //! Visual identity: palette, type, icons, flags and the shared widget kit.
 //!
-//! The look is a night-shift situation room: ink-blue lacquer panels, brass
-//! hairlines and parchment text, so the lit map stays the brightest thing on
-//! screen. Every screen draws through these helpers instead of raw egui styling.
+//! Smoked glass over a lit map: layered translucent panels with soft shadows and a
+//! light upper edge, one contemporary grotesk, an apricot accent for whatever the
+//! player can act on, and a hue per area of government so screens stay
+//! recognisable. Every screen draws through these helpers, never raw egui styling.
 use eframe::egui::{
     self, Align2, Color32, CornerRadius, FontFamily, FontId, Pos2, Rect, Response, RichText, Sense,
     Shape, Stroke, StrokeKind, Ui, Vec2, epaint::Mesh,
 };
 use std::{collections::BTreeMap, sync::Arc};
 
-pub const INK: Color32 = Color32::from_rgb(9, 14, 22);
-pub const PANEL: Color32 = Color32::from_rgb(17, 25, 37);
-pub const RAISED: Color32 = Color32::from_rgb(27, 39, 56);
-pub const RAISED_HOVER: Color32 = Color32::from_rgb(38, 54, 76);
-pub const LINE: Color32 = Color32::from_rgb(52, 68, 90);
-pub const BRASS: Color32 = Color32::from_rgb(201, 162, 90);
-pub const BRASS_DIM: Color32 = Color32::from_rgb(122, 99, 58);
-pub const BRASS_BRIGHT: Color32 = Color32::from_rgb(242, 211, 145);
-pub const PARCHMENT: Color32 = Color32::from_rgb(233, 226, 208);
-pub const MUTED: Color32 = Color32::from_rgb(154, 168, 184);
-pub const GOOD: Color32 = Color32::from_rgb(120, 190, 118);
-pub const BAD: Color32 = Color32::from_rgb(226, 98, 84);
-pub const WARN: Color32 = Color32::from_rgb(232, 178, 82);
-pub const INFO: Color32 = Color32::from_rgb(112, 170, 220);
+pub const INK: Color32 = Color32::from_rgb(9, 12, 17);
+pub const PANEL: Color32 = Color32::from_rgb(17, 22, 30);
+pub const RAISED: Color32 = Color32::from_rgb(29, 37, 49);
+pub const RAISED_HOVER: Color32 = Color32::from_rgb(42, 53, 69);
+pub const LINE: Color32 = Color32::from_rgb(46, 57, 73);
+/// Accent: selection, primary actions, things worth clicking.
+pub const BRASS: Color32 = Color32::from_rgb(255, 158, 94);
+/// Hairlines around raised surfaces.
+pub const BRASS_DIM: Color32 = Color32::from_rgb(58, 70, 88);
+/// Headings and selected text.
+pub const BRASS_BRIGHT: Color32 = Color32::from_rgb(255, 247, 238);
+pub const PARCHMENT: Color32 = Color32::from_rgb(228, 233, 240);
+pub const MUTED: Color32 = Color32::from_rgb(147, 160, 178);
+pub const GOOD: Color32 = Color32::from_rgb(72, 211, 154);
+pub const BAD: Color32 = Color32::from_rgb(255, 98, 110);
+pub const WARN: Color32 = Color32::from_rgb(255, 207, 92);
+pub const INFO: Color32 = Color32::from_rgb(98, 184, 255);
+/// Lower end of the accent gradient, and the dark ink set on it.
+pub const EMBER: Color32 = Color32::from_rgb(243, 108, 70);
+pub const ON_ACCENT: Color32 = Color32::from_rgb(38, 16, 8);
+/// Fill behind a chosen row or option.
+pub const CHOSEN: Color32 = Color32::from_rgb(70, 48, 40);
+/// Hues that identify areas of government.
+pub const NATION: Color32 = Color32::from_rgb(255, 178, 92);
+pub const POLITICS: Color32 = Color32::from_rgb(255, 122, 156);
+pub const ECONOMY: Color32 = Color32::from_rgb(76, 214, 166);
+pub const SCIENCE: Color32 = Color32::from_rgb(170, 148, 255);
+pub const DIPLOMACY: Color32 = Color32::from_rgb(92, 178, 255);
+pub const MILITARY: Color32 = Color32::from_rgb(255, 112, 92);
 
-/// Marcellus: headings, titles, country names.
+/// Corner radii: controls, cards, floating panels.
+pub const R: f32 = 7.0;
+pub const R_CARD: f32 = 10.0;
+pub const R_PANEL: f32 = 16.0;
+
+/// Archivo, widened: headings, titles, country names.
 pub fn display(size: f32) -> FontId {
     FontId::new(size, FontFamily::Name("display".into()))
 }
-/// Barlow SemiBold: figures, buttons, emphasis.
+/// Archivo Strong: figures, buttons, emphasis.
 pub fn bold(size: f32) -> FontId {
     FontId::new(size, FontFamily::Name("bold".into()))
 }
@@ -242,16 +263,40 @@ pub fn install(ctx: &egui::Context) {
     let mut fonts = FontDefinitions::default();
     for (name, bytes) in [
         (
-            "marcellus",
-            include_bytes!("../assets/fonts/Marcellus-Regular.ttf").as_slice(),
+            "text0",
+            include_bytes!("../assets/fonts/Archivo-Text-latin.ttf").as_slice(),
         ),
         (
-            "barlow",
-            include_bytes!("../assets/fonts/Barlow-Medium.ttf").as_slice(),
+            "text1",
+            include_bytes!("../assets/fonts/Archivo-Text-latin-ext.ttf").as_slice(),
         ),
         (
-            "barlow-bold",
-            include_bytes!("../assets/fonts/Barlow-SemiBold.ttf").as_slice(),
+            "text2",
+            include_bytes!("../assets/fonts/Archivo-Text-vietnamese.ttf").as_slice(),
+        ),
+        (
+            "strong0",
+            include_bytes!("../assets/fonts/Archivo-Strong-latin.ttf").as_slice(),
+        ),
+        (
+            "strong1",
+            include_bytes!("../assets/fonts/Archivo-Strong-latin-ext.ttf").as_slice(),
+        ),
+        (
+            "strong2",
+            include_bytes!("../assets/fonts/Archivo-Strong-vietnamese.ttf").as_slice(),
+        ),
+        (
+            "display0",
+            include_bytes!("../assets/fonts/Archivo-Display-latin.ttf").as_slice(),
+        ),
+        (
+            "display1",
+            include_bytes!("../assets/fonts/Archivo-Display-latin-ext.ttf").as_slice(),
+        ),
+        (
+            "display2",
+            include_bytes!("../assets/fonts/Archivo-Display-vietnamese.ttf").as_slice(),
         ),
         (
             "phosphor",
@@ -263,20 +308,19 @@ pub fn install(ctx: &egui::Context) {
             .insert(name.into(), Arc::new(FontData::from_static(bytes)));
     }
     let fallback = fonts.families[&FontFamily::Proportional].clone();
-    let family = |first: &str| {
-        std::iter::once(first.to_owned())
+    let family = |style: &str| {
+        (0..3)
+            .map(|i| format!("{style}{i}"))
             .chain(fallback.iter().cloned())
             .collect::<Vec<_>>()
     };
-    fonts
-        .families
-        .insert(FontFamily::Proportional, family("barlow"));
-    fonts
-        .families
-        .insert(FontFamily::Name("bold".into()), family("barlow-bold"));
-    fonts
-        .families
-        .insert(FontFamily::Name("display".into()), family("marcellus"));
+    for (slot, style) in [
+        (FontFamily::Proportional, "text"),
+        (FontFamily::Name("bold".into()), "strong"),
+        (FontFamily::Name("display".into()), "display"),
+    ] {
+        fonts.families.insert(slot, family(style));
+    }
     fonts
         .families
         .insert(FontFamily::Name("icons".into()), vec!["phosphor".into()]);
@@ -286,14 +330,16 @@ pub fn install(ctx: &egui::Context) {
     v.panel_fill = PANEL;
     v.window_fill = PANEL;
     v.extreme_bg_color = INK;
-    v.faint_bg_color = Color32::from_rgb(22, 32, 46);
+    v.faint_bg_color = Color32::from_rgb(22, 29, 39);
     v.override_text_color = None;
     v.window_stroke = Stroke::new(1.0_f32, BRASS_DIM);
-    v.window_corner_radius = CornerRadius::same(3);
-    v.menu_corner_radius = CornerRadius::same(3);
-    v.selection.bg_fill = Color32::from_rgb(92, 72, 36);
-    v.selection.stroke = Stroke::new(1.0_f32, BRASS_BRIGHT);
-    v.hyperlink_color = BRASS_BRIGHT;
+    v.window_corner_radius = CornerRadius::same(12);
+    v.menu_corner_radius = CornerRadius::same(12);
+    v.window_shadow = shadow_style(0.55);
+    v.popup_shadow = shadow_style(0.45);
+    v.selection.bg_fill = CHOSEN;
+    v.selection.stroke = Stroke::new(1.0_f32, BRASS);
+    v.hyperlink_color = BRASS;
     v.warn_fg_color = WARN;
     v.error_fg_color = BAD;
     v.slider_trailing_fill = true;
@@ -301,7 +347,7 @@ pub fn install(ctx: &egui::Context) {
     w.noninteractive.bg_fill = PANEL;
     w.noninteractive.weak_bg_fill = PANEL;
     w.noninteractive.bg_stroke = Stroke::new(1.0_f32, LINE);
-    w.noninteractive.fg_stroke = Stroke::new(1.0_f32, Color32::from_rgb(204, 208, 206));
+    w.noninteractive.fg_stroke = Stroke::new(1.0_f32, Color32::from_rgb(203, 211, 222));
     w.inactive.bg_fill = RAISED;
     w.inactive.weak_bg_fill = RAISED;
     w.inactive.bg_stroke = Stroke::new(1.0_f32, LINE);
@@ -310,9 +356,9 @@ pub fn install(ctx: &egui::Context) {
     w.hovered.weak_bg_fill = RAISED_HOVER;
     w.hovered.bg_stroke = Stroke::new(1.0_f32, BRASS);
     w.hovered.fg_stroke = Stroke::new(1.0_f32, BRASS_BRIGHT);
-    w.active.bg_fill = Color32::from_rgb(92, 72, 36);
-    w.active.weak_bg_fill = Color32::from_rgb(92, 72, 36);
-    w.active.bg_stroke = Stroke::new(1.0_f32, BRASS_BRIGHT);
+    w.active.bg_fill = CHOSEN;
+    w.active.weak_bg_fill = CHOSEN;
+    w.active.bg_stroke = Stroke::new(1.0_f32, BRASS);
     w.active.fg_stroke = Stroke::new(1.0_f32, Color32::WHITE);
     w.open = w.hovered;
     for s in [
@@ -322,20 +368,20 @@ pub fn install(ctx: &egui::Context) {
         &mut w.active,
         &mut w.open,
     ] {
-        s.corner_radius = CornerRadius::same(2);
+        s.corner_radius = CornerRadius::same(7);
         s.expansion = 0.0;
     }
     ctx.set_visuals(v);
     let mut style = (*ctx.style()).clone();
     style.spacing.item_spacing = Vec2::new(8.0, 6.0);
-    style.spacing.button_padding = Vec2::new(10.0, 5.0);
-    style.spacing.window_margin = egui::Margin::same(12);
+    style.spacing.button_padding = Vec2::new(12.0, 6.0);
+    style.spacing.window_margin = egui::Margin::same(14);
     style.text_styles = [
-        (egui::TextStyle::Small, body(12.5)),
-        (egui::TextStyle::Body, body(15.0)),
-        (egui::TextStyle::Button, bold(15.0)),
-        (egui::TextStyle::Heading, display(21.0)),
-        (egui::TextStyle::Monospace, bold(15.0)),
+        (egui::TextStyle::Small, body(12.0)),
+        (egui::TextStyle::Body, body(14.0)),
+        (egui::TextStyle::Button, bold(13.5)),
+        (egui::TextStyle::Heading, display(19.0)),
+        (egui::TextStyle::Monospace, bold(14.0)),
     ]
     .into();
     ctx.set_style(style);
@@ -370,12 +416,13 @@ fn flag_sheet(ctx: &egui::Context) -> (egui::TextureId, Arc<BTreeMap<&'static st
     let rows = sheet.1.len().div_ceil(16) as f32;
     (sheet.0.id(), sheet.1, rows)
 }
-/// Paint a framed flag; unknown codes get a neutral pennant.
+/// Paint a flag with softened corners; unknown codes get a neutral pennant.
 pub fn paint_flag(ctx: &egui::Context, painter: &egui::Painter, rect: Rect, code: &str) {
+    let radius = (rect.height() * 0.14).clamp(1.5, 6.0);
     painter.rect_filled(
-        rect.translate(Vec2::new(0.0, 1.5)).expand(1.0),
-        1.0,
-        Color32::from_black_alpha(130),
+        rect.translate(Vec2::new(0.0, 1.5)).expand(0.5),
+        radius,
+        Color32::from_black_alpha(110),
     );
     let (texture, index, rows) = flag_sheet(ctx);
     if let Some(i) = index.get(code) {
@@ -385,9 +432,11 @@ pub fn paint_flag(ctx: &egui::Context, painter: &egui::Painter, rect: Rect, code
             Pos2::new((x + inset) / 16.0, (y + inset) / rows),
             Pos2::new((x + 1.0 - inset) / 16.0, (y + 1.0 - inset) / rows),
         );
-        painter.image(texture, rect, uv, Color32::WHITE);
+        painter.add(
+            egui::epaint::RectShape::filled(rect, radius, Color32::WHITE).with_texture(texture, uv),
+        );
     } else {
-        painter.rect_filled(rect, 0.0, RAISED);
+        painter.rect_filled(rect, radius, RAISED);
         painter.text(
             rect.center(),
             Align2::CENTER_CENTER,
@@ -398,9 +447,9 @@ pub fn paint_flag(ctx: &egui::Context, painter: &egui::Painter, rect: Rect, code
     }
     painter.rect_stroke(
         rect,
-        0.0,
-        Stroke::new(1.0_f32, Color32::from_black_alpha(170)),
-        StrokeKind::Outside,
+        radius,
+        Stroke::new(1.0_f32, Color32::from_white_alpha(38)),
+        StrokeKind::Inside,
     );
 }
 pub fn flag(ui: &mut Ui, code: &str, height: f32) -> Response {
@@ -412,8 +461,8 @@ pub fn flag(ui: &mut Ui, code: &str, height: f32) -> Response {
     response
 }
 
-/// Two-tone vertical gradient, used behind headers and buttons.
-pub fn gradient(painter: &egui::Painter, rect: Rect, top: Color32, bottom: Color32) {
+/// Square vertical gradient for full-bleed grounds and fades.
+pub fn wash(painter: &egui::Painter, rect: Rect, top: Color32, bottom: Color32) {
     let mut mesh = Mesh::default();
     mesh.colored_vertex(rect.left_top(), top);
     mesh.colored_vertex(rect.right_top(), top);
@@ -423,80 +472,180 @@ pub fn gradient(painter: &egui::Painter, rect: Rect, top: Color32, bottom: Color
     mesh.add_triangle(0, 2, 3);
     painter.add(Shape::mesh(mesh));
 }
-/// Standard panel ground: soft gradient, dark keyline and brass inner hairline.
-pub fn plate(painter: &egui::Painter, rect: Rect) {
-    painter.rect_filled(rect, 3.0, PANEL);
-    gradient(
+/// Rounded vertical gradient, used by buttons, meters and tiles.
+pub fn gradient(painter: &egui::Painter, rect: Rect, top: Color32, bottom: Color32) {
+    rounded(painter, rect, R, top, bottom);
+}
+pub fn rounded(painter: &egui::Painter, rect: Rect, radius: f32, top: Color32, bottom: Color32) {
+    if !rect.is_positive() {
+        return;
+    }
+    let radius = radius.min(rect.height() / 2.0).min(rect.width() / 2.0);
+    let steps = if radius > 9.0 { 8 } else { 4 };
+    let mut mesh = Mesh::default();
+    let shade = |y: f32| top.lerp_to_gamma(bottom, (y - rect.top()) / rect.height());
+    mesh.colored_vertex(rect.center(), shade(rect.center().y));
+    let inner = rect.shrink(radius);
+    let corners = [
+        (inner.right_top(), -0.25),
+        (inner.right_bottom(), 0.0),
+        (inner.left_bottom(), 0.25),
+        (inner.left_top(), 0.5),
+    ];
+    for (center, turn) in corners {
+        for i in 0..=steps {
+            let angle = std::f32::consts::TAU * (turn + 0.25 * i as f32 / steps as f32);
+            let p = center + radius * Vec2::angled(angle);
+            mesh.colored_vertex(p, shade(p.y));
+        }
+    }
+    let rim = mesh.vertices.len() as u32 - 1;
+    for i in 0..rim {
+        mesh.add_triangle(0, 1 + i, 1 + (i + 1) % rim);
+    }
+    painter.add(Shape::mesh(mesh));
+}
+fn shadow_style(strength: f32) -> egui::Shadow {
+    egui::Shadow {
+        offset: [0, 10],
+        blur: 34,
+        spread: 0,
+        color: Color32::from_black_alpha((255.0 * strength) as u8),
+    }
+}
+/// Soft drop shadow under a floating surface.
+pub fn shadow(painter: &egui::Painter, rect: Rect, radius: f32, strength: f32) {
+    painter.add(shadow_style(strength).as_shape(rect, radius));
+}
+/// Coloured light that fades out sideways and downwards from a rounded top edge.
+pub fn glow(painter: &egui::Painter, rect: Rect, color: Color32, strength: f32) {
+    let lit = color.gamma_multiply(strength);
+    let mut mesh = Mesh::default();
+    for (x, amount) in [(0.0, 1.0), (0.45, 0.42), (1.0, 0.0)] {
+        let x = rect.left() + rect.width() * x;
+        mesh.colored_vertex(Pos2::new(x, rect.top()), lit.gamma_multiply(amount));
+        mesh.colored_vertex(Pos2::new(x, rect.bottom()), Color32::TRANSPARENT);
+    }
+    for i in [0, 2] {
+        mesh.add_triangle(i, i + 1, i + 2);
+        mesh.add_triangle(i + 1, i + 2, i + 3);
+    }
+    painter.add(Shape::mesh(mesh));
+}
+/// Floating smoked glass: shadow, translucent body, light upper edge.
+pub fn glass(painter: &egui::Painter, rect: Rect, radius: f32) {
+    shadow(painter, rect, radius, 0.45);
+    rounded(
         painter,
-        rect.shrink(1.0),
-        Color32::from_rgb(24, 35, 51),
-        Color32::from_rgb(13, 20, 30),
+        rect,
+        radius,
+        Color32::from_rgba_unmultiplied(27, 34, 46, 246),
+        Color32::from_rgba_unmultiplied(12, 16, 23, 250),
     );
     painter.rect_stroke(
         rect,
-        3.0,
-        Stroke::new(1.0_f32, Color32::BLACK),
-        StrokeKind::Outside,
+        radius,
+        Stroke::new(1.0_f32, Color32::from_white_alpha(20)),
+        StrokeKind::Inside,
+    );
+    rim(painter, rect, radius);
+}
+/// The catch-light along the top of a surface.
+pub fn rim(painter: &egui::Painter, rect: Rect, radius: f32) {
+    let (left, right) = (rect.left() + radius, rect.right() - radius);
+    if right <= left {
+        return;
+    }
+    let line = Rect::from_min_max(
+        Pos2::new(left, rect.top()),
+        Pos2::new(right, rect.top() + 1.0),
+    );
+    let mut mesh = Mesh::default();
+    for (x, alpha) in [(0.0, 10), (0.3, 70), (1.0, 8)] {
+        let x = line.left() + line.width() * x;
+        mesh.colored_vertex(Pos2::new(x, line.top()), Color32::from_white_alpha(alpha));
+        mesh.colored_vertex(
+            Pos2::new(x, line.bottom()),
+            Color32::from_white_alpha(alpha),
+        );
+    }
+    for i in [0, 2] {
+        mesh.add_triangle(i, i + 1, i + 2);
+        mesh.add_triangle(i + 1, i + 2, i + 3);
+    }
+    painter.add(Shape::mesh(mesh));
+}
+/// Feature ground inside a panel: a tile with a wash of light from the left.
+pub fn plate(painter: &egui::Painter, rect: Rect) {
+    tile(painter, rect, R_CARD);
+    glow(painter, rect.shrink(3.0), INFO, 0.08);
+}
+/// Raised tile inside a panel.
+pub fn tile(painter: &egui::Painter, rect: Rect, radius: f32) {
+    rounded(
+        painter,
+        rect,
+        radius,
+        Color32::from_rgb(34, 43, 57),
+        Color32::from_rgb(24, 31, 42),
     );
     painter.rect_stroke(
-        rect.shrink(2.0),
-        2.0,
-        Stroke::new(1.0_f32, BRASS_DIM),
+        rect,
+        radius,
+        Stroke::new(1.0_f32, Color32::from_white_alpha(14)),
         StrokeKind::Inside,
     );
 }
 /// Frame for floating windows whose ground is painted by egui itself.
 pub fn window_frame() -> egui::Frame {
     egui::Frame::new()
-        .fill(Color32::from_rgb(16, 24, 35))
-        .stroke(Stroke::new(1.5_f32, BRASS_DIM))
-        .corner_radius(3)
-        .inner_margin(egui::Margin::same(14))
-        .shadow(egui::Shadow {
-            offset: [0, 8],
-            blur: 28,
-            spread: 2,
-            color: Color32::from_black_alpha(170),
-        })
+        .fill(Color32::from_rgba_unmultiplied(18, 23, 32, 250))
+        .stroke(Stroke::new(1.0_f32, Color32::from_white_alpha(26)))
+        .corner_radius(R_PANEL)
+        .inner_margin(egui::Margin::same(16))
+        .shadow(shadow_style(0.6))
 }
 /// Raised card for grouped content.
 pub fn card<R>(ui: &mut Ui, content: impl FnOnce(&mut Ui) -> R) -> egui::InnerResponse<R> {
-    egui::Frame::new()
-        .fill(Color32::from_rgb(23, 34, 49))
-        .stroke(Stroke::new(1.0_f32, LINE))
-        .corner_radius(2)
-        .inner_margin(egui::Margin::same(10))
+    let ground = ui.painter().add(Shape::Noop);
+    let result = egui::Frame::new()
+        .inner_margin(egui::Margin::same(12))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
             content(ui)
-        })
+        });
+    let rect = result.response.rect;
+    ui.painter().set(
+        ground,
+        egui::epaint::RectShape::new(
+            rect,
+            R_CARD,
+            Color32::from_rgb(26, 33, 45),
+            Stroke::new(1.0_f32, Color32::from_white_alpha(14)),
+            StrokeKind::Inside,
+        ),
+    );
+    result
 }
-/// Section heading: display type followed by a fading brass rule.
+/// Section heading with room to breathe above it.
 pub fn section(ui: &mut Ui, title: &str) {
-    ui.add_space(6.0);
-    let width = ui.available_width();
-    let (rect, _) = ui.allocate_exact_size(Vec2::new(width, 24.0), Sense::hover());
-    let text = ui.painter().text(
-        rect.left_center(),
+    ui.add_space(8.0);
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 24.0), Sense::hover());
+    ui.painter().rect_filled(
+        Rect::from_center_size(
+            rect.left_center() + Vec2::new(1.5, 0.0),
+            Vec2::new(3.0, 14.0),
+        ),
+        1.5,
+        BRASS,
+    );
+    ui.painter().text(
+        rect.left_center() + Vec2::new(11.0, 0.0),
         Align2::LEFT_CENTER,
         title,
-        display(18.0),
+        display(15.5),
         BRASS_BRIGHT,
     );
-    if text.right() + 12.0 < rect.right() {
-        let mut mesh = Mesh::default();
-        let line = Rect::from_min_max(
-            Pos2::new(text.right() + 10.0, rect.center().y),
-            Pos2::new(rect.right(), rect.center().y + 1.0),
-        );
-        mesh.colored_vertex(line.left_top(), BRASS_DIM);
-        mesh.colored_vertex(line.right_top(), Color32::TRANSPARENT);
-        mesh.colored_vertex(line.right_bottom(), Color32::TRANSPARENT);
-        mesh.colored_vertex(line.left_bottom(), BRASS_DIM);
-        mesh.add_triangle(0, 1, 2);
-        mesh.add_triangle(0, 2, 3);
-        ui.painter().add(Shape::mesh(mesh));
-    }
 }
 pub fn icon_text(name: &str, size: f32, color: Color32) -> RichText {
     RichText::new(icon(name)).font(icon_font(size)).color(color)
@@ -509,33 +658,39 @@ pub fn meter(ui: &mut Ui, fraction: f32, color: Color32, text: &str) -> Response
     response
 }
 pub fn paint_meter(painter: &egui::Painter, rect: Rect, fraction: f32, color: Color32, text: &str) {
-    painter.rect_filled(rect, 1.0, INK);
+    let radius = rect.height() / 2.0;
+    painter.rect_filled(rect, radius, INK);
     let mut fill = rect.shrink(1.5);
-    fill.set_width(fill.width() * fraction.clamp(0.0, 1.0));
-    if fill.width() > 0.5 {
-        gradient(
+    let fraction = fraction.clamp(0.0, 1.0);
+    if fraction > 0.0 {
+        fill.set_width((fill.width() * fraction).max(fill.height()));
+        rounded(
             painter,
             fill,
-            color.gamma_multiply(0.95),
-            color.gamma_multiply(0.55),
+            radius,
+            color.lerp_to_gamma(Color32::WHITE, 0.14),
+            color.lerp_to_gamma(INK, 0.30),
         );
     }
-    painter.rect_stroke(rect, 1.0, Stroke::new(1.0_f32, LINE), StrokeKind::Inside);
+    painter.rect_stroke(
+        rect,
+        radius,
+        Stroke::new(1.0_f32, Color32::from_white_alpha(16)),
+        StrokeKind::Inside,
+    );
     if !text.is_empty() {
-        painter.text(
-            rect.center() + Vec2::new(0.0, 1.0),
-            Align2::CENTER_CENTER,
-            text,
-            bold(12.5),
-            Color32::BLACK,
-        );
-        painter.text(
-            rect.center(),
-            Align2::CENTER_CENTER,
-            text,
-            bold(12.5),
-            PARCHMENT,
-        );
+        for (offset, ink) in [
+            (Vec2::new(0.0, 1.0), Color32::from_black_alpha(190)),
+            (Vec2::ZERO, Color32::WHITE),
+        ] {
+            painter.text(
+                rect.center() + offset,
+                Align2::CENTER_CENTER,
+                text,
+                bold(12.0),
+                ink,
+            );
+        }
     }
 }
 /// Main call to action. Disabled buttons still explain themselves on hover.
@@ -545,8 +700,8 @@ pub fn primary_button(ui: &mut Ui, enabled: bool, label: &str) -> Response {
 pub fn primary_button_sized(ui: &mut Ui, enabled: bool, label: &str, least: f32) -> Response {
     let galley = ui
         .painter()
-        .layout_no_wrap(label.to_owned(), bold(15.5), PARCHMENT);
-    let size = Vec2::new((galley.size().x + 34.0).max(least), 32.0);
+        .layout_no_wrap(label.to_owned(), bold(14.5), PARCHMENT);
+    let size = Vec2::new((galley.size().x + 34.0).max(least), 36.0);
     let (rect, response) = ui.allocate_exact_size(
         size,
         if enabled {
@@ -557,33 +712,35 @@ pub fn primary_button_sized(ui: &mut Ui, enabled: bool, label: &str, least: f32)
     );
     response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, label));
     if ui.is_rect_visible(rect) {
-        let (top, bottom, edge, text) = if !enabled {
-            (RAISED, PANEL, LINE, Color32::from_rgb(112, 122, 134))
+        let hot = response.hovered() || response.has_focus();
+        let (top, bottom, text) = if !enabled {
+            (RAISED, PANEL, Color32::from_rgb(112, 124, 140))
         } else if response.is_pointer_button_down_on() {
-            (
-                Color32::from_rgb(88, 66, 30),
-                Color32::from_rgb(120, 92, 44),
-                BRASS,
-                PARCHMENT,
-            )
-        } else if response.hovered() || response.has_focus() {
-            (
-                Color32::from_rgb(170, 132, 66),
-                Color32::from_rgb(108, 80, 36),
-                BRASS_BRIGHT,
-                Color32::WHITE,
-            )
+            (EMBER, BRASS, ON_ACCENT)
+        } else if hot {
+            (Color32::from_rgb(255, 190, 132), BRASS, ON_ACCENT)
         } else {
-            (
-                Color32::from_rgb(140, 107, 52),
-                Color32::from_rgb(88, 65, 29),
-                BRASS,
-                PARCHMENT,
-            )
+            (BRASS, EMBER, ON_ACCENT)
         };
-        gradient(ui.painter(), rect, top, bottom);
-        ui.painter()
-            .rect_stroke(rect, 2.0, Stroke::new(1.0_f32, edge), StrokeKind::Inside);
+        if enabled {
+            let light = egui::Shadow {
+                offset: [0, 4],
+                blur: if hot { 22 } else { 14 },
+                spread: 0,
+                color: EMBER.gamma_multiply(if hot { 0.55 } else { 0.32 }),
+            };
+            ui.painter().add(light.as_shape(rect, R + 2.0));
+        }
+        rounded(ui.painter(), rect, R + 2.0, top, bottom);
+        ui.painter().rect_stroke(
+            rect,
+            R + 2.0,
+            Stroke::new(
+                1.0_f32,
+                Color32::from_white_alpha(if enabled { 60 } else { 12 }),
+            ),
+            StrokeKind::Inside,
+        );
         ui.painter().galley_with_override_text_color(
             rect.center() - galley.size() / 2.0,
             galley,

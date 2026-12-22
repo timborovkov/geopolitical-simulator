@@ -2,12 +2,14 @@
 //! outliner and notices. Panels float over one continuous world map.
 use super::*;
 use egui::{Align, Align2, Area, Id, Layout, Order, Pos2, Rect, Sense, pos2, vec2};
-use theme::{BAD, BRASS, BRASS_BRIGHT, BRASS_DIM, GOOD, INK, LINE, PARCHMENT, WARN};
+use theme::{BAD, BRASS, BRASS_BRIGHT, GOOD, LINE, MUTED, PARCHMENT, WARN};
 
 /// Days per step and pause between steps for speeds one to five.
 pub const SPEEDS: [(u32, u64); 5] = [(1, 600), (1, 260), (1, 110), (3, 90), (10, 60)];
-pub const TOP: f32 = 54.0;
-const PANEL_WIDTH: f32 = 620.0;
+pub const TOP: f32 = 56.0;
+const PANEL_WIDTH: f32 = 636.0;
+/// Gap between floating panels and the edges of the map.
+const GAP: f32 = 10.0;
 const OUTLINER_WIDTH: f32 = 276.0;
 
 pub struct Shell {
@@ -45,6 +47,8 @@ pub struct Shell {
     pub ranking_key: Option<(u64, CountryId, u32)>,
     toast: String,
     toast_since: f64,
+    shown_tab: Option<Tab>,
+    shown_since: f64,
 }
 impl Default for Shell {
     fn default() -> Self {
@@ -75,83 +79,123 @@ impl Default for Shell {
             ranking_key: None,
             toast: String::new(),
             toast_since: 0.0,
+            shown_tab: None,
+            shown_since: 0.0,
         }
     }
 }
 
-/// Icon + figure + optional change, with the detail left to the tooltip.
+/// A figure in the top bar: icon in its hue, value, small change beside it.
 fn resource(
     ui: &mut egui::Ui,
-    icon: &str,
+    icon: (&str, Color32),
     value: String,
     change: Option<(String, Color32)>,
     color: Color32,
 ) -> egui::Response {
-    let value = ui.painter().layout_no_wrap(value, theme::bold(16.0), color);
+    let value = ui.painter().layout_no_wrap(value, theme::bold(15.0), color);
     let change =
-        change.map(|(text, color)| ui.painter().layout_no_wrap(text, theme::bold(12.0), color));
-    let width = 26.0
-        + value
-            .size()
-            .x
-            .max(change.as_ref().map_or(0.0, |c| c.size().x))
-        + 6.0;
-    let (rect, response) = ui.allocate_exact_size(vec2(width, 40.0), Sense::click());
-    if response.hovered() {
-        ui.painter()
-            .rect_filled(rect, 2.0, Color32::from_white_alpha(14));
+        change.map(|(text, color)| ui.painter().layout_no_wrap(text, theme::bold(11.0), color));
+    let width = 34.0 + value.size().x + change.as_ref().map_or(0.0, |c| c.size().x + 6.0) + 11.0;
+    let (rect, response) = ui.allocate_exact_size(vec2(width, 34.0), Sense::click());
+    let hot = response.hovered() || response.has_focus();
+    let p = ui.painter();
+    theme::tile(p, rect, 10.0);
+    if hot {
+        p.rect(
+            rect,
+            10.0,
+            icon.1.gamma_multiply(0.14),
+            Stroke::new(1.0_f32, icon.1.gamma_multiply(0.7)),
+            egui::StrokeKind::Inside,
+        );
     }
-    ui.painter().text(
-        pos2(rect.left() + 12.0, rect.center().y),
+    p.text(
+        pos2(rect.left() + 18.0, rect.center().y),
         Align2::CENTER_CENTER,
-        theme::icon(icon),
-        theme::icon_font(19.0),
-        BRASS,
+        theme::icon(icon.0),
+        theme::icon_font(17.0),
+        icon.1,
     );
-    let left = rect.left() + 26.0;
+    let mut left = rect.left() + 34.0;
+    let y = rect.center().y - value.size().y / 2.0;
+    let baseline = y + value.size().y;
+    let wide = value.size().x;
+    p.galley(pos2(left, y), value, color);
     if let Some(change) = change {
-        ui.painter()
-            .galley(pos2(left, rect.top() + 3.0), value, color);
-        ui.painter()
-            .galley(pos2(left, rect.bottom() - 17.0), change, color);
-    } else {
-        let y = rect.center().y - value.size().y / 2.0;
-        ui.painter().galley(pos2(left, y), value, color);
+        left += wide + 6.0;
+        p.galley(pos2(left, baseline - change.size().y - 1.0), change, color);
     }
-    response
+    response.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 fn bar_button(ui: &mut egui::Ui, icon: &str, size: f32, lit: bool, hint: &str) -> bool {
     let (rect, response) = ui.allocate_exact_size(vec2(size, size), Sense::click());
     response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, hint));
     let hot = response.hovered() || response.has_focus();
-    theme::gradient(
-        ui.painter(),
-        rect,
-        if lit {
-            Color32::from_rgb(140, 107, 52)
-        } else {
-            theme::RAISED_HOVER
-        },
-        if lit {
-            Color32::from_rgb(88, 65, 29)
-        } else {
-            theme::PANEL
-        },
-    );
-    ui.painter().rect_stroke(
-        rect,
-        2.0,
-        Stroke::new(1.0_f32, if hot { BRASS_BRIGHT } else { BRASS_DIM }),
-        egui::StrokeKind::Inside,
-    );
-    ui.painter().text(
+    let p = ui.painter();
+    if lit {
+        theme::rounded(p, rect, size * 0.32, BRASS, theme::EMBER);
+    } else if hot {
+        p.rect_filled(rect, size * 0.32, theme::RAISED_HOVER);
+    } else {
+        p.rect_filled(rect, size * 0.32, Color32::from_white_alpha(12));
+    }
+    p.text(
         rect.center(),
         Align2::CENTER_CENTER,
         theme::icon(icon),
-        theme::icon_font(size * 0.56),
-        if hot { Color32::WHITE } else { PARCHMENT },
+        theme::icon_font(size * 0.5),
+        if lit {
+            theme::ON_ACCENT
+        } else if hot {
+            Color32::WHITE
+        } else {
+            PARCHMENT
+        },
     );
-    response.on_hover_text(hint).clicked()
+    response
+        .on_hover_cursor(egui::CursorIcon::PointingHand)
+        .on_hover_text(hint)
+        .clicked()
+}
+/// Areas of government, in the order they appear in the sidebar.
+const AREAS: [(&str, Color32, &[Tab]); 6] = [
+    ("", PARCHMENT, &[Tab::Overview]),
+    (
+        "Nation",
+        theme::NATION,
+        &[Tab::Country, Tab::Standing, Tab::Agendas],
+    ),
+    (
+        "Home affairs",
+        theme::POLITICS,
+        &[Tab::Politics, Tab::Factions, Tab::Policies, Tab::Society],
+    ),
+    (
+        "Economy",
+        theme::ECONOMY,
+        &[Tab::Treasury, Tab::Industry, Tab::Research],
+    ),
+    (
+        "Abroad",
+        theme::DIPLOMACY,
+        &[Tab::Diplomacy, Tab::Influence, Tab::Council, Tab::Military],
+    ),
+    (
+        "Records",
+        MUTED,
+        &[Tab::Chronicle, Tab::Analysis, Tab::Guide],
+    ),
+];
+fn tab_color(tab: Tab) -> Color32 {
+    match tab {
+        Tab::Military => theme::MILITARY,
+        Tab::Research => theme::SCIENCE,
+        _ => AREAS
+            .iter()
+            .find(|area| area.2.contains(&tab))
+            .map_or(BRASS, |area| area.1),
+    }
 }
 /// Panel title for a tab; the world map has none.
 pub fn tab_title(tab: Tab) -> &'static str {
@@ -238,7 +282,8 @@ pub(crate) fn ground(
             .layer_id(egui::LayerId::background())
             .max_rect(rect),
     );
-    ui.set_clip_rect(rect);
+    // Room for the soft shadow around the panel.
+    ui.set_clip_rect(rect.expand(40.0));
     ui.interact(rect, Id::new((id, "ground")), Sense::click_and_drag());
     content(&mut ui);
 }
@@ -274,18 +319,18 @@ impl GameApp {
             .show_separator_line(false)
             .show(ctx, |ui| {
                 let rect = ui.max_rect();
-                theme::gradient(
+                theme::wash(
                     ui.painter(),
                     rect,
-                    Color32::from_rgb(32, 45, 64),
-                    Color32::from_rgb(12, 18, 28),
+                    Color32::from_rgb(24, 30, 41),
+                    Color32::from_rgb(13, 17, 24),
                 );
                 ui.painter().hline(
                     rect.x_range(),
-                    rect.bottom() - 1.0,
-                    Stroke::new(2.0_f32, BRASS_DIM),
+                    rect.bottom() - 0.5,
+                    Stroke::new(1.0_f32, Color32::from_white_alpha(22)),
                 );
-                let inner = rect.shrink2(vec2(10.0, 6.0));
+                let inner = rect.shrink2(vec2(12.0, 8.0));
                 ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         ui.spacing_mut().item_spacing.x = 5.0;
@@ -308,7 +353,7 @@ impl GameApp {
         let c = world.player_country();
         let roomy = ui.available_width() > 700.0;
         let mut open = None;
-        if theme::flag(ui, &player.0, 34.0)
+        if theme::flag(ui, &player.0, 32.0)
             .on_hover_text("Open your country")
             .clicked()
         {
@@ -317,10 +362,10 @@ impl GameApp {
         if ui.available_width() > 520.0 {
             ui.vertical(|ui| {
                 ui.spacing_mut().item_spacing.y = 0.0;
-                ui.add_space(1.0);
+                ui.add_space(3.0);
                 ui.label(
                     RichText::new(&definition.name)
-                        .font(theme::display(18.0))
+                        .font(theme::display(15.5))
                         .color(BRASS_BRIGHT),
                 );
                 ui.label(
@@ -337,7 +382,7 @@ impl GameApp {
         let cash = c.available_cash().0;
         let response = resource(
             ui,
-            "coins",
+            ("coins", theme::WARN),
             theme::money(cash),
             started.then(|| {
                 (
@@ -368,7 +413,7 @@ impl GameApp {
             let (rate, parts) = world.influence_rate(&self.content, &player);
             let response = resource(
                 ui,
-                grand::INFLUENCE_ICON,
+                (grand::INFLUENCE_ICON, theme::SCIENCE),
                 (nation.influence / 100).to_string(),
                 Some((
                     format!(
@@ -396,7 +441,7 @@ impl GameApp {
         }
         let response = resource(
             ui,
-            "smiley",
+            ("smiley", theme::POLITICS),
             format!("{}%", c.approval),
             None,
             theme::grade(c.approval, 40, 55),
@@ -409,7 +454,7 @@ impl GameApp {
             let needs = report.energy_coverage.min(report.food_coverage);
             let response = resource(
                 ui,
-                "heart",
+                ("heart", theme::ECONOMY),
                 format!("{needs}%"),
                 None,
                 theme::grade(needs, 80, 92),
@@ -430,7 +475,7 @@ impl GameApp {
                 let rank = ranking.iter().position(|id| *id == player);
                 let response = resource(
                     ui,
-                    "trophy",
+                    ("trophy", theme::NATION),
                     rank.map_or("–".into(), |i| format!("#{}", i + 1)),
                     None,
                     PARCHMENT,
@@ -444,7 +489,7 @@ impl GameApp {
                 }
                 let response = resource(
                     ui,
-                    "shield",
+                    ("shield", theme::MILITARY),
                     (nation.army + nation.navy + nation.air).to_string(),
                     None,
                     if state.wars.iter().any(|w| w.side(&player).is_some()) {
@@ -480,28 +525,38 @@ impl GameApp {
         };
         self.advance_menu(ui);
         let running = self.speed > 0 || self.pending.is_some();
-        let (rect, response) = ui.allocate_exact_size(vec2(70.0, 34.0), Sense::click());
+        let (rect, response) = ui.allocate_exact_size(vec2(72.0, 34.0), Sense::click());
         let level = if self.speed > 0 {
             self.speed
         } else {
             self.shell.resume
         };
+        let pulse = if running {
+            let t = ui.input(|i| i.time) as f32;
+            0.82 + 0.18 * (t * 3.2).sin()
+        } else {
+            1.0
+        };
         for i in 0..5u32 {
-            let height = 9.0 + i as f32 * 4.5;
+            let height = 8.0 + i as f32 * 4.0;
+            let left = rect.left() + i as f32 * 14.0 + 3.0;
             let bar = Rect::from_min_max(
-                pos2(rect.left() + i as f32 * 14.0, rect.bottom() - 2.0 - height),
-                pos2(rect.left() + i as f32 * 14.0 + 10.0, rect.bottom() - 2.0),
+                pos2(left, rect.bottom() - 5.0 - height),
+                pos2(left + 8.0, rect.bottom() - 5.0),
             );
             let hovered = response
                 .hover_pos()
-                .is_some_and(|p| p.x >= bar.left() - 2.0 && p.x < bar.right() + 2.0);
-            let color = if i < level {
-                if running { BRASS_BRIGHT } else { BRASS_DIM }
-            } else {
+                .is_some_and(|p| p.x >= bar.left() - 3.0 && p.x < bar.right() + 3.0);
+            let color = if hovered {
+                Color32::WHITE
+            } else if i >= level {
                 LINE
+            } else if running {
+                BRASS.gamma_multiply(if i + 1 == level { pulse } else { 1.0 })
+            } else {
+                MUTED
             };
-            ui.painter()
-                .rect_filled(bar, 1.0, if hovered { Color32::WHITE } else { color });
+            ui.painter().rect_filled(bar, 3.0, color);
         }
         let response = response.on_hover_text("Speed 1–5. Number keys work too.");
         if response.clicked()
@@ -522,20 +577,13 @@ impl GameApp {
                 self.resume_clock();
             }
         }
-        let (rect, _) = ui.allocate_exact_size(vec2(168.0, 40.0), Sense::hover());
-        ui.painter().rect_filled(rect, 2.0, INK);
-        ui.painter().rect_stroke(
-            rect,
-            2.0,
-            Stroke::new(1.0_f32, BRASS_DIM),
-            egui::StrokeKind::Inside,
-        );
+        let (rect, _) = ui.allocate_exact_size(vec2(158.0, 40.0), Sense::hover());
         ui.painter().text(
-            pos2(rect.center().x, rect.top() + 13.0),
-            Align2::CENTER_CENTER,
+            pos2(rect.right() - 4.0, rect.top() + 12.0),
+            Align2::RIGHT_CENTER,
             theme::long_date(day),
-            theme::display(16.5),
-            PARCHMENT,
+            theme::display(15.0),
+            BRASS_BRIGHT,
         );
         let label = if self.speed > 0 {
             format!("Speed {}", self.speed)
@@ -545,15 +593,12 @@ impl GameApp {
         let mut job = egui::text::LayoutJob::simple_singleline(
             label,
             theme::body(11.5),
-            if running { GOOD } else { WARN },
+            if running { GOOD } else { MUTED },
         );
         job.wrap = egui::text::TextWrapping::truncate_at_width(rect.width() - 10.0);
         let galley = ui.painter().layout_job(job);
         ui.painter().galley(
-            pos2(
-                rect.center().x - galley.size().x / 2.0,
-                rect.bottom() - 17.0,
-            ),
+            pos2(rect.right() - 4.0 - galley.size().x, rect.bottom() - 17.0),
             galley,
             PARCHMENT,
         );
@@ -603,129 +648,140 @@ impl GameApp {
         if self.world.is_none() {
             0.0
         } else if ctx.content_rect().height() < 700.0 {
-            118.0
+            138.0
         } else {
-            128.0
+            162.0
         }
     }
 
+    /// The sidebar: every screen one click away, grouped by area of government.
     pub(crate) fn rail(&mut self, ctx: &egui::Context) {
         if self.world.is_none() {
             return;
         }
         let strategic = self.content.strategy.is_some();
-        let tabs: Vec<Tab> = [
-            Tab::Overview,
-            Tab::Country,
-            Tab::Standing,
-            Tab::Agendas,
-            Tab::Policies,
-            Tab::Treasury,
-            Tab::Society,
-            Tab::Politics,
-            Tab::Diplomacy,
-            Tab::Influence,
-            Tab::Military,
-            Tab::Factions,
-            Tab::Industry,
-            Tab::Research,
-            Tab::Council,
-            Tab::Chronicle,
-            Tab::Analysis,
-            Tab::Guide,
-        ]
-        .into_iter()
-        .filter(|tab| {
-            strategic
-                || !matches!(
-                    tab,
-                    Tab::Standing
-                        | Tab::Agendas
-                        | Tab::Influence
-                        | Tab::Military
-                        | Tab::Factions
-                        | Tab::Industry
-                        | Tab::Research
-                        | Tab::Council
-                )
-        })
-        .collect();
+        let areas: Vec<(&str, Color32, Vec<Tab>)> = AREAS
+            .iter()
+            .map(|(name, color, tabs)| {
+                let tabs = tabs.iter().copied().filter(|tab| {
+                    strategic
+                        || !matches!(
+                            tab,
+                            Tab::Standing
+                                | Tab::Agendas
+                                | Tab::Influence
+                                | Tab::Military
+                                | Tab::Factions
+                                | Tab::Industry
+                                | Tab::Research
+                                | Tab::Council
+                        )
+                });
+                (*name, *color, tabs.collect())
+            })
+            .collect();
+        let rows: usize = areas.iter().map(|a| a.2.len()).sum();
         let area = ctx.available_rect();
-        let width = self.rail_width(ctx);
-        let rect = Rect::from_min_size(area.left_top(), vec2(width, area.height()));
+        let room = area.height() - 2.0 * GAP - 52.0;
+        // Group names give way first when the window is short.
+        let named = room >= rows as f32 * 27.0 + 5.0 * 22.0;
+        let gap = if named { 22.0 } else { 5.0 };
+        let row = ((room - 5.0 * gap) / rows as f32).clamp(20.0, 34.0);
+        let width = self.rail_width(ctx) - GAP;
+        let rect = Rect::from_min_size(
+            area.left_top() + vec2(GAP, GAP),
+            vec2(
+                width,
+                (rows as f32 * row + 5.0 * gap + 52.0).min(area.height() - 2.0 * GAP),
+            ),
+        );
         ground(ctx, "ministry_rail", rect, |ui| {
-            theme::gradient(
-                ui.painter(),
-                rect,
-                Color32::from_rgb(20, 29, 43),
-                Color32::from_rgb(10, 15, 24),
-            );
-            ui.painter().vline(
-                rect.right() - 1.0,
-                rect.y_range(),
-                Stroke::new(1.0_f32, BRASS_DIM),
-            );
-            let row = ((rect.height() - 8.0) / (tabs.len() + 1) as f32).clamp(24.0, 46.0);
+            theme::glass(ui.painter(), rect, theme::R_PANEL);
             ui.scope_builder(
-                egui::UiBuilder::new().max_rect(rect.shrink2(vec2(0.0, 4.0))),
+                egui::UiBuilder::new().max_rect(rect.shrink2(vec2(7.0, 8.0))),
                 |ui| {
                     ui.spacing_mut().item_spacing = Vec2::ZERO;
-                    for tab in tabs {
-                        if self.rail_row(ui, tab, width, row) {
-                            self.tab = if self.tab == tab { Tab::Overview } else { tab };
+                    for (index, (name, color, tabs)) in areas.into_iter().enumerate() {
+                        if index > 0 {
+                            let (space, _) = ui.allocate_exact_size(
+                                vec2(ui.available_width(), gap),
+                                Sense::hover(),
+                            );
+                            if named {
+                                ui.painter().text(
+                                    pos2(space.left() + 9.0, space.bottom() - 7.0),
+                                    Align2::LEFT_CENTER,
+                                    name,
+                                    theme::bold(11.0),
+                                    color.lerp_to_gamma(MUTED, 0.55),
+                                );
+                            }
+                        }
+                        for tab in tabs {
+                            if self.rail_row(ui, tab, row) {
+                                self.tab = if self.tab == tab { Tab::Overview } else { tab };
+                            }
                         }
                     }
-                    ui.add_space(4.0);
+                    ui.add_space(7.0);
                     ui.horizontal(|ui| {
-                        ui.add_space(8.0);
+                        ui.add_space(4.0);
                         persistent_menu(ui, "Campaign", |ui| self.campaign_menu(ui));
                     });
                 },
             );
         });
     }
-    fn rail_row(&self, ui: &mut egui::Ui, tab: Tab, width: f32, height: f32) -> bool {
-        let (rect, response) = ui.allocate_exact_size(vec2(width, height), Sense::click());
+    fn rail_row(&self, ui: &mut egui::Ui, tab: Tab, height: f32) -> bool {
+        let (rect, response) =
+            ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::click());
         let label = tab_title(tab);
         let selected = self.tab == tab;
         response.widget_info(|| {
             egui::WidgetInfo::selected(egui::WidgetType::SelectableLabel, true, selected, label)
         });
+        let color = tab_color(tab);
         let hot = response.hovered() || response.has_focus();
-        if selected || hot {
-            theme::gradient(
-                ui.painter(),
-                rect.shrink2(vec2(1.0, 0.0)),
-                Color32::from_rgba_unmultiplied(110, 84, 40, if selected { 230 } else { 110 }),
-                Color32::from_rgba_unmultiplied(70, 52, 24, if selected { 230 } else { 90 }),
+        let lit = ui
+            .ctx()
+            .animate_bool_with_time(response.id.with("lit"), selected || hot, 0.12);
+        let pill = rect.shrink2(vec2(0.0, 1.0));
+        let p = ui.painter();
+        if lit > 0.0 {
+            let strength = lit * if selected { 0.26 } else { 0.10 };
+            theme::rounded(
+                p,
+                pill,
+                9.0,
+                color.gamma_multiply(strength),
+                color.gamma_multiply(strength * 0.55),
             );
         }
         if selected {
-            ui.painter().rect_filled(
-                Rect::from_min_size(rect.min, vec2(3.0, height)),
-                0.0,
-                BRASS_BRIGHT,
+            p.rect_stroke(
+                pill,
+                9.0,
+                Stroke::new(1.0_f32, color.gamma_multiply(0.45)),
+                egui::StrokeKind::Inside,
             );
         }
-        ui.painter().text(
-            pos2(rect.left() + 21.0, rect.center().y),
+        p.text(
+            pos2(rect.left() + 17.0, rect.center().y),
             Align2::CENTER_CENTER,
             theme::icon(tab_icon(tab)),
-            theme::icon_font((height * 0.56).clamp(16.0, 21.0)),
-            if selected { BRASS_BRIGHT } else { BRASS },
+            theme::icon_font((height * 0.54).clamp(13.0, 18.0)),
+            color.lerp_to_gamma(Color32::WHITE, 0.25 * lit),
         );
-        ui.painter().text(
-            pos2(rect.left() + 39.0, rect.center().y),
+        p.text(
+            pos2(rect.left() + 33.0, rect.center().y),
             Align2::LEFT_CENTER,
             label,
-            theme::bold(14.0),
-            if selected || hot {
-                Color32::WHITE
-            } else {
-                PARCHMENT
-            },
+            theme::bold((height * 0.44).clamp(11.5, 13.5)),
+            PARCHMENT.lerp_to_gamma(Color32::WHITE, lit),
         );
-        response.clicked()
+        response
+            .on_hover_cursor(egui::CursorIcon::PointingHand)
+            .clicked()
     }
 
     fn campaign_menu(&mut self, ui: &mut egui::Ui) {
@@ -786,43 +842,62 @@ impl GameApp {
     pub(crate) fn docked_panel(&mut self, ctx: &egui::Context, reset_scroll: bool) {
         let menu = self.world.is_none();
         if self.tab == Tab::Overview || (menu && self.tab == Tab::Country) {
+            self.shell.shown_tab = None;
             return;
         }
         let area = ctx.available_rect();
         let left = if menu {
             area.left() + (area.width() - PANEL_WIDTH - 24.0).max(8.0)
         } else {
-            area.left() + self.rail_width(ctx)
+            area.left() + self.rail_width(ctx) + GAP
         };
-        let width = PANEL_WIDTH.min(area.right() - left - 8.0);
-        let rect = Rect::from_min_size(pos2(left, area.top()), vec2(width, area.height()));
+        let width = (PANEL_WIDTH - 2.0 * GAP).min(area.right() - left - 8.0);
+        // A new screen settles in from the sidebar instead of blinking into place.
+        let now = ctx.input(|i| i.time);
+        if self.shell.shown_tab != Some(self.tab) {
+            self.shell.shown_tab = Some(self.tab);
+            self.shell.shown_since = now;
+        }
+        let age = if cfg!(test) {
+            1.0
+        } else {
+            ((now - self.shell.shown_since) as f32 / 0.18).clamp(0.0, 1.0)
+        };
+        if age < 1.0 {
+            ctx.request_repaint();
+        }
+        let slide = -18.0 * (1.0 - age).powi(3);
+        let color = tab_color(self.tab);
+        let rect = Rect::from_min_size(
+            pos2(left + slide, area.top() + GAP),
+            vec2(width, area.height() - 2.0 * GAP),
+        );
         ground(ctx, "ministry_panel", rect, |ui| {
-            theme::plate(ui.painter(), rect);
-            let header = Rect::from_min_size(rect.min, vec2(width, 42.0));
-            theme::gradient(
+            ui.set_opacity(0.4 + 0.6 * age);
+            theme::glass(ui.painter(), rect, theme::R_PANEL);
+            let header = Rect::from_min_size(rect.min, vec2(width, 52.0));
+            theme::glow(
                 ui.painter(),
-                header.shrink(2.0),
-                Color32::from_rgb(44, 60, 84),
-                Color32::from_rgb(24, 35, 51),
-            );
-            ui.painter().hline(
-                header.shrink(3.0).x_range(),
-                header.bottom(),
-                Stroke::new(1.0_f32, BRASS_DIM),
+                Rect::from_min_max(
+                    rect.min + vec2(theme::R_PANEL, 1.0),
+                    pos2(rect.right() - theme::R_PANEL, rect.top() + 130.0),
+                ),
+                color,
+                0.17,
             );
             ui.scope_builder(
-                egui::UiBuilder::new().max_rect(header.shrink2(vec2(14.0, 6.0))),
+                egui::UiBuilder::new().max_rect(header.shrink2(vec2(18.0, 8.0))),
                 |ui| {
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         ui.spacing_mut().item_spacing.x = 5.0;
-                        if bar_button(ui, "close", 26.0, false, "Close panel") {
+                        if bar_button(ui, "close", 28.0, false, "Close panel") {
                             self.tab = Tab::Overview;
                         }
                         if !menu {
                             self.history_buttons(ui);
                         }
                         ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
-                            ui.label(theme::icon_text(tab_icon(self.tab), 21.0, BRASS));
+                            ui.label(theme::icon_text(tab_icon(self.tab), 22.0, color));
                             ui.label(
                                 RichText::new(tab_title(self.tab))
                                     .font(theme::display(21.0))
@@ -833,8 +908,8 @@ impl GameApp {
                 },
             );
             let body = Rect::from_min_max(
-                pos2(rect.left() + 14.0, header.bottom() + 6.0),
-                rect.right_bottom() - vec2(8.0, 8.0),
+                pos2(rect.left() + 16.0, header.bottom() + 2.0),
+                rect.right_bottom() - vec2(8.0, 10.0),
             );
             ui.scope_builder(egui::UiBuilder::new().max_rect(body), |ui| {
                 ui.set_clip_rect(body.expand(3.0).intersect(ui.clip_rect()));
@@ -929,27 +1004,21 @@ impl GameApp {
         if self.world.is_none() || area.width() < 480.0 {
             return;
         }
-        let rows = if area.width() < 1010.0 { 2.0 } else { 1.0 };
-        let width = (area.width() - 20.0).min(if rows > 1.0 { 620.0 } else { 855.0 });
+        let rows = if area.width() < 1080.0 { 2.0 } else { 1.0 };
+        let width = (area.width() - 20.0).min(if rows > 1.0 { 640.0 } else { 1000.0 });
         let rect = Rect::from_min_size(
             pos2(
                 area.center().x - width / 2.0,
-                area.bottom() - 10.0 - (rows * 40.0 + 6.0),
+                area.bottom() - 10.0 - (rows * 40.0 + 8.0),
             ),
-            vec2(width, rows * 40.0 + 6.0),
+            vec2(width, rows * 40.0 + 8.0),
         );
         ground(ctx, "map_strip", rect, |ui| {
-            ui.painter().rect(
-                rect,
-                3.0,
-                Color32::from_rgba_unmultiplied(14, 21, 32, 225),
-                Stroke::new(1.0_f32, BRASS_DIM),
-                egui::StrokeKind::Inside,
-            );
+            theme::glass(ui.painter(), rect, 14.0);
             ui.scope_builder(
-                egui::UiBuilder::new().max_rect(rect.shrink2(vec2(8.0, 4.0))),
+                egui::UiBuilder::new().max_rect(rect.shrink2(vec2(8.0, 7.0))),
                 |ui| {
-                    ui.spacing_mut().item_spacing = vec2(5.0, 4.0);
+                    ui.spacing_mut().item_spacing = vec2(5.0, 6.0);
                     let history = self.tab == Tab::Overview
                         && (self.navigation.can_back() || self.navigation.can_forward());
                     if rows > 1.0 {
@@ -1065,14 +1134,21 @@ impl GameApp {
             .interactable(false)
             .fixed_pos(Pos2::new(
                 area.center().x,
-                area.bottom() - if area.width() < 1010.0 { 106.0 } else { 66.0 },
+                area.bottom() - if area.width() < 1080.0 { 116.0 } else { 66.0 },
             ))
             .pivot(Align2::CENTER_BOTTOM)
             .show(ctx, |ui| {
                 egui::Frame::new()
-                    .fill(Color32::from_rgba_unmultiplied(14, 21, 32, 240))
-                    .stroke(Stroke::new(1.0_f32, if bad { BAD } else { BRASS_DIM }))
-                    .corner_radius(3)
+                    .fill(Color32::from_rgba_unmultiplied(20, 26, 36, 246))
+                    .stroke(Stroke::new(
+                        1.0_f32,
+                        if bad {
+                            BAD
+                        } else {
+                            Color32::from_white_alpha(30)
+                        },
+                    ))
+                    .corner_radius(12)
                     .inner_margin(egui::Margin::symmetric(14, 8))
                     .show(ui, |ui| {
                         ui.set_max_width((area.width() - 60.0).clamp(200.0, 560.0));

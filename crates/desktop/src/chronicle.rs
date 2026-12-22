@@ -1,5 +1,5 @@
 use crate::{screens::kit::*, theme};
-use eframe::egui::{self, Color32, RichText, Vec2};
+use eframe::egui::{self, RichText, Vec2};
 use sim_core::*;
 
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
@@ -288,7 +288,7 @@ fn show_event(ui: &mut egui::Ui, event: &Event, details: bool) -> Option<EventId
                 node,
                 12.0,
                 if event.important {
-                    Color32::from_rgb(58, 49, 32)
+                    theme::CHOSEN
                 } else {
                     theme::RAISED
                 },

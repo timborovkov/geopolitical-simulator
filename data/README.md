@@ -288,7 +288,7 @@ The optional [private payroll campaign](initial-2000-private-payroll.json) and [
 
 [initial-2000-grand-strategy.json](initial-2000-grand-strategy.json) (content/rules 42, snapshot 43) extends the business-finance starter with 15 strategic powers, 159 smaller states in 12 regions, opening relations, agendas and decision events. Run `python3 scripts/build_grand_strategy_world.py --check` to verify it. All added numbers are authored gameplay values, not observations. Dated events use well-known occasions as prompts only.
 
-The desktop bundles country flags from flag-icons and Phosphor icons (both MIT), and the Barlow and Marcellus fonts (SIL Open Font License). Licence texts sit beside them in `crates/desktop/assets`.
+The desktop bundles country flags from flag-icons and Phosphor icons (both MIT), and the Archivo font (SIL Open Font License). Licence texts sit beside them in `crates/desktop/assets`.
 
 ## Global display atlas
 

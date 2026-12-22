@@ -380,11 +380,11 @@ fn view(
             let p = ui.painter();
             let y = rect.center().y;
             if own {
-                p.rect_filled(rect, 2.0, Color32::from_rgb(42, 38, 30));
+                p.rect_filled(rect, 7.0, theme::CHOSEN);
             }
             p.rect_filled(
                 Rect::from_center_size(Pos2::new(rect.left() + 9.0, y), Vec2::splat(9.0)),
-                1.0,
+                7.0,
                 *color,
             );
             paint_flag(
