@@ -253,7 +253,8 @@ impl World {
         // Middling powers fight where their interests are; only a few reach across oceans.
         let global = Self::projection(n) >= 80;
         // World tension makes gambles look reasonable; recent wars make them unthinkable.
-        let permille = will * 3 + state.tension - self.command_of(id).weariness * 3;
+        let permille =
+            will * 3 + state.tension + 2 * self.hot_dispute(id) - self.command_of(id).weariness * 3;
         if self.roll(&format!("ai:{}:war", id.0), 1000) >= permille {
             return false;
         }
@@ -279,7 +280,7 @@ impl World {
             }
             // Dislike alone starts no wars; there has to be something to fight about.
             let quarrel = self.quarrel(content, id, c);
-            if quarrel < if near { 8 } else { 21 } {
+            if quarrel < if near { 8 } else { 17 } {
                 continue;
             }
             let pretext = self.pretext_total(content, id, &c.0);

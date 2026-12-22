@@ -477,6 +477,13 @@ pub fn proposal_popup(ctx: &egui::Context, content: &Content, world: &World) -> 
                 )
                 .or(outcome.take());
             });
+            if matches!(proposal.kind, ProposalKind::CallToArms { .. }) {
+                let aid = StrategyAction::Statecraft(StatecraftOrder::AnswerCallWithAid {
+                    proposal: proposal.id,
+                });
+                outcome = order_button(ui, content, world, aid, "Send aid only", "coins")
+                    .or(outcome.take());
+            }
             later(ui, world, proposal.expires, proposal.id);
             outcome
         })
