@@ -65,19 +65,27 @@ impl World {
                     let c = self.countries.get_mut(id).expect("country");
                     c.legislative_support = (c.legislative_support + v).clamp(0, 100);
                 }
-                E::Administration => {
+                E::Administration | E::EnergyCapacity | E::FoodCapacity => {
                     let c = self.countries.get_mut(id).expect("country");
-                    c.administration = (c.administration + v).clamp(1, 100);
-                }
-                E::EnergyCapacity | E::FoodCapacity => {
-                    let c = self.countries.get_mut(id).expect("country");
-                    let capacity = if e.kind == E::EnergyCapacity {
-                        &mut c.energy_capacity
-                    } else {
-                        &mut c.food_capacity
+                    let (field, level) = match e.kind {
+                        E::Administration => ("administration", &mut c.administration),
+                        E::EnergyCapacity => ("energy_capacity", &mut c.energy_capacity),
+                        _ => ("food_capacity", &mut c.food_capacity),
                     };
-                    // Programmes already above 200 keep what they built.
-                    *capacity = (*capacity + v).clamp(1, (*capacity).max(200));
+                    let ceiling = if e.kind == E::Administration {
+                        100
+                    } else {
+                        // Programmes already above 200 keep what they built.
+                        (*level).max(200)
+                    };
+                    *level = (*level + v).clamp(1, ceiling);
+                    let change = CapacityChange {
+                        day: self.day,
+                        before: self.next_command,
+                        field: field.into(),
+                        after: *level,
+                    };
+                    self.nation_mut(id).capacity_changes.push(change);
                 }
                 E::Cash => {
                     let amount = bps(content, id, v);
@@ -266,7 +274,7 @@ impl World {
                         kind: ProposalKind::Pact(*pact),
                         expires,
                     });
-                    self.set_cooldown(id, target, 90);
+                    self.set_cooldown(id, target, 360);
                     self.event(id, false, format!("{} offered to {them}.", pact.label()));
                     self.event(
                         target,
@@ -390,7 +398,7 @@ impl World {
                 if exposed {
                     self.st_mut().shift_opinion(id, target, -25);
                     self.nation_mut(id).gain_prestige(-4);
-                    self.shift_tension(4);
+                    self.shift_tension(2);
                     self.event(
                         id,
                         false,
@@ -438,7 +446,7 @@ impl World {
                 self.nation_mut(id).mobilisation = *level;
                 if *level > before {
                     self.shift_tension(if *level == Mobilisation::Mobilised {
-                        4
+                        2
                     } else {
                         1
                     });
@@ -490,7 +498,7 @@ impl World {
                     ready: CampaignDay::new(started.units() + 120),
                     chance,
                 });
-                self.shift_tension(4);
+                self.shift_tension(2);
                 let place = target_name(content, target);
                 self.event(
                     id,

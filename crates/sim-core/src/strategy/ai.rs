@@ -10,7 +10,15 @@ impl World {
             return false;
         }
         let command = self.command(id.clone(), Action::Strategy { action });
-        self.apply(content, command, CommandOrigin::Ai).is_ok()
+        // The quote above is the legality check, so a failure here is a defect: it
+        // poisons the surrounding daily transaction instead of being swallowed.
+        match self.apply_checked(content, command, CommandOrigin::Ai) {
+            Ok(()) => true,
+            Err(reason) => {
+                self.event_error.get_or_insert(reason);
+                false
+            }
+        }
     }
     /// One indexed chance in a hundred for this government this month.
     fn ai_chance(&self, id: &CountryId, what: &str, percent: i32) -> bool {
@@ -101,7 +109,7 @@ impl World {
                 .nations
                 .iter()
                 .any(|(c, n)| c != id && n.envoys.iter().any(|e| e.target == m.code));
-            return if contested && own < 85 {
+            return if contested && own < 70 {
                 m.weight * 60 / (own - SPHERE_LOSS + 5).max(5)
             } else {
                 0
@@ -115,7 +123,12 @@ impl World {
         {
             value /= 4;
         }
-        value + own / 5 + self.roll(&format!("post:{}:{}", id.0, m.code), 8)
+        let crowd = state
+            .nations
+            .iter()
+            .filter(|(c, n)| *c != id && n.envoys.iter().any(|e| e.target == m.code))
+            .count() as i32;
+        value / (1 + crowd) + own / 5 + self.roll(&format!("post:{}:{}", id.0, m.code), 8)
     }
     fn ai_envoys(&mut self, content: &Content, id: &CountryId) {
         let rules = content.strategy.as_ref().expect("strategy rules");
@@ -123,11 +136,11 @@ impl World {
             let age = self.day.units() - e.since.units();
             if let Some(m) = self.st().minors.get(&e.target) {
                 let own = m.influence.get(id).copied().unwrap_or(0);
-                let secure = m.sphere.as_ref() == Some(id) && own >= 75;
+                let secure = m.sphere.as_ref() == Some(id) && own >= 78;
                 secure || age > 720 && m.sphere.as_ref() != Some(id)
             } else {
                 let opinion = self.st().opinion(id, &CountryId(e.target.clone()));
-                opinion >= 75 || age > 540
+                opinion >= 65 || age > 360
             }
         });
         if let Some(target) = stale.map(|e| e.target.clone()) {
@@ -147,12 +160,12 @@ impl World {
             let friend = (!courting && turn == 0).then(|| {
                 self.countries
                     .keys()
-                    .filter(|c| *c != id && !self.st().at_war(id, c))
+                    .filter(|c| *c != id && (-10..60).contains(&self.st().opinion(id, c)))
                     .max_by_key(|c| {
                         let opinion = self.st().opinion(id, c);
                         let strength = self.nation(c).total_force() / 6;
                         let near = if rules.adjacent(id, c) { 15 } else { 0 };
-                        let useful = if (0..65).contains(&opinion) {
+                        let useful = if (5..60).contains(&opinion) {
                             opinion
                         } else {
                             0
@@ -213,14 +226,15 @@ impl World {
                 },
             );
         }
-        if influence >= 45 && self.ai_chance(id, "treaty", 45) {
+        let eager = influence >= 200;
+        if influence >= 45 && self.ai_chance(id, "treaty", if eager { 65 } else { 40 }) {
             let mut best: Option<(i32, CountryId, Pact)> = None;
             for c in &others {
                 for pact in [Pact::Trade, Pact::Alliance, Pact::Nonaggression] {
                     if pact == Pact::Alliance && influence < 70
                         || pact == Pact::Nonaggression && self.st().has_pact(id, c, Pact::Alliance)
                         || pact == Pact::Alliance
-                            && self.st().partners(id, Pact::Alliance).len() >= 4
+                            && self.st().partners(id, Pact::Alliance).len() >= 3
                         || self
                             .st()
                             .relation(id, c)
@@ -230,7 +244,8 @@ impl World {
                     }
                     // Their answer, or for the player the offer this cabinet would itself accept.
                     let score = if c == &self.player {
-                        if self.st().proposals.len() >= 2 {
+                        // Courteous neighbours do not write every month.
+                        if !self.st().proposals.is_empty() || !self.ai_chance(id, "court", 12) {
                             continue;
                         }
                         self.pact_acceptance(content, c, id, pact).score() - 5
@@ -258,7 +273,9 @@ impl World {
             .cloned();
         if let Some(enemy) = enemy {
             let hostile = self.assertiveness(content, id);
-            if influence >= 70 && self.ai_chance(id, "sanction", hostile / 4) {
+            if influence >= 70
+                && self.ai_chance(id, "sanction", hostile / if eager { 3 } else { 6 })
+            {
                 return self.ai_order(
                     content,
                     id,
@@ -268,13 +285,15 @@ impl World {
                     },
                 );
             }
-            if influence >= 90 && self.ai_chance(id, "destabilise", hostile / 6) {
+            if influence >= 90
+                && self.ai_chance(id, "destabilise", hostile / if eager { 4 } else { 8 })
+            {
                 return self.ai_order(content, id, StrategyAction::Destabilise { target: enemy });
             }
         }
         if influence >= 110
             && self.cash_reserve(content, id, 300) > 0
-            && self.ai_chance(id, "intervene", self.assertiveness(content, id) / 6)
+            && self.ai_chance(id, "intervene", self.assertiveness(content, id) / 12)
         {
             let rules = content.strategy.as_ref().expect("strategy rules");
             let target = rules
@@ -298,7 +317,7 @@ impl World {
         }
         if influence >= 60
             && self.cash_reserve(content, id, 400) > 0
-            && self.ai_chance(id, "aid", 8)
+            && self.ai_chance(id, "aid", 4)
         {
             let target = others
                 .iter()
@@ -360,8 +379,28 @@ impl World {
         }
         let rules = content.strategy.as_ref().expect("strategy rules");
         let will = self.assertiveness(content, id);
+        let today = self.day.units();
+        let recent = |who: &CountryId, days: u32| {
+            state.concluded.iter().any(|w| {
+                (&w.attacker == who || &w.defender == who) && today - w.ended.units() < days
+            })
+        };
+        if recent(id, 540) {
+            return false;
+        }
+        // Middling powers fight where their interests are; only a few reach across oceans.
+        let regions = |who: &CountryId| -> std::collections::BTreeSet<&str> {
+            rules
+                .minors
+                .iter()
+                .filter(|m| m.leanings.get(who).is_some_and(|v| *v >= 20))
+                .map(|m| m.region.as_str())
+                .collect()
+        };
+        let sphere = regions(id);
+        let global = Self::projection(n) >= 80;
         // World tension makes gambles look reasonable.
-        let permille = will + state.tension / 2;
+        let permille = will * 2 + state.tension;
         if self.roll(&format!("ai:{}:war", id.0), 1000) >= permille {
             return false;
         }
@@ -378,8 +417,14 @@ impl World {
                 || nuclear(c)
                 || state.opinion(id, c) > -45
                 || c == &self.player && self.day.units() < start + grace
+                || state.wars_of(c).next().is_some()
+                || recent(c, 1460)
                 || self.war_legal(content, id, c).is_err()
             {
+                continue;
+            }
+            let near = rules.adjacent(id, c) || regions(c).iter().any(|r| sphere.contains(r));
+            if !near && !global {
                 continue;
             }
             let Some(f) = self.war_forecast(content, id, c) else {
@@ -387,10 +432,11 @@ impl World {
             };
             // Readiness doubles for both sides once mobilised, so the ratio is what matters.
             let ratio = f.attacker_power * 100 / f.defender_power.max(1);
-            if ratio < 140 || f.defender_allies.iter().any(nuclear) {
+            if ratio < if near { 110 } else { 130 } || f.defender_allies.iter().any(nuclear) {
                 continue;
             }
             let score = ratio.min(300) / 4 - state.opinion(id, c)
+                + if near { 40 } else { 0 }
                 + self.roll(&format!("ai:{}:prey:{}", id.0, c.0), 60);
             if best.as_ref().is_none_or(|b| score > b.0) {
                 best = Some((score, c.clone()));
@@ -467,7 +513,7 @@ impl World {
             |terms| to_player || self.peace_acceptance(content, w, id, terms).accepted();
         let terms = if score <= -85 || score <= -60 && tired >= 50 {
             Some(PeaceTerms::Concede)
-        } else if score >= 40 && agreeable(PeaceTerms::Enforce) && (!to_player || score >= 60) {
+        } else if score >= 50 && agreeable(PeaceTerms::Enforce) && (!to_player || score >= 60) {
             Some(PeaceTerms::Enforce)
         } else if (score < 0 && tired + months as i32 >= 30
             || months >= 9 && score < 30

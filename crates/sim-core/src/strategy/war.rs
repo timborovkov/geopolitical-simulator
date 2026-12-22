@@ -260,7 +260,7 @@ impl World {
             defender_losses: 0,
             offensives: vec![],
         });
-        state.tension = (state.tension + 12).clamp(0, 100);
+        state.tension = (state.tension + 8).clamp(0, 100);
         if opinion > -30 {
             state
                 .nations
@@ -407,11 +407,12 @@ impl World {
             Stance::Defensive => 80,
         };
         let raw = (ratio + luck) * pace(sa) / 100 * pace(sd) / 100;
-        let mut change = (raw + raw.signum() * 5) / 10;
+        let mut change = (raw + raw.signum() * 6) / 13;
         if change == 0 {
             change = if luck >= 0 { 1 } else { -1 };
         }
-        let change = change.clamp(-12, 12);
+        let pace = if war.offensives.is_empty() { 6 } else { 8 };
+        let change = change.clamp(-pace, pace);
         let mut losses = [0_i64; 2];
         for (side, members, enemy) in [(0, &war.attackers, defence), (1, &war.defenders, attack)] {
             for member in members {
@@ -615,7 +616,11 @@ impl World {
                     false,
                 );
                 let received = self.strategy_receive(winner, paid, "War reparations received");
-                format!("{them} pays {} in reparations.", money_text(received))
+                if received == 0 {
+                    format!("{them} has nothing left to pay.")
+                } else {
+                    format!("{them} pays {} in reparations.", money_text(received))
+                }
             }
             WarGoal::Disarm => {
                 let until = CampaignDay::new(self.day.units() + 1825);

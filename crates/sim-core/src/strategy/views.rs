@@ -816,7 +816,7 @@ impl World {
                 q.lines = vec![
                     format!("−6 approval and −5 elite support in {them}"),
                     format!(
-                        "{}% chance of exposure: −25 opinion, −4 prestige, +4 world tension",
+                        "{}% chance of exposure: −25 opinion, −4 prestige, +2 world tension",
                         self.exposure_chance(actor)
                     ),
                 ];
@@ -876,7 +876,7 @@ impl World {
                     q.lines.push(format!(
                         "+{} world tension",
                         if *level == Mobilisation::Mobilised {
-                            4
+                            2
                         } else {
                             1
                         }
@@ -927,7 +927,7 @@ impl World {
                     }
                 }
                 q.lines
-                    .push("+12 world tension; other governments think less of you".into());
+                    .push("+8 world tension; other governments think less of you".into());
                 if opinion > -30 {
                     q.lines.push("−6 prestige: an unprovoked war".into());
                 }
@@ -1186,6 +1186,9 @@ impl World {
             );
             let held = state.partners(target, Pact::Alliance).len() as i32;
             a.add("Already tied to other allies", -6 * (held - 2).max(0));
+            if rules.nation(target).is_some_and(|n| n.nuclear) {
+                a.add("A nuclear guarantee is not given lightly", -12);
+            }
             let mine = state.partners(actor, Pact::Alliance).len() as i32;
             a.add("Your alliances could drag them in", -4 * (mine - 3).max(0));
         }
@@ -1268,7 +1271,7 @@ impl World {
         if terms == PeaceTerms::White {
             a.add("Hope of a better outcome", -30);
         } else {
-            a.add("Accepting defeat", -65);
+            a.add("Accepting defeat", -85);
             let goal = if &war.attacker == actor {
                 war.goal
             } else {
@@ -1594,7 +1597,7 @@ impl World {
         let size = scale(content, id);
         match ambition {
             Ambition::Prosperity => vec![
-                at_least("Public approval", c.approval.into(), 65),
+                at_least("Public approval", c.approval.into(), 75),
                 at_least("Energy delivered (%)", c.report.energy_coverage.into(), 95),
                 at_least("Food delivered (%)", c.report.food_coverage.into(), 95),
                 at_most(
@@ -1603,7 +1606,7 @@ impl World {
                     50,
                 ),
                 at_most("Unpaid bills, $M (ceiling)", c.arrears.0, 0),
-                at_least("Completed agendas", n.completed.len() as i64, 6),
+                at_least("Completed agendas", n.completed.len() as i64, 15),
             ],
             Ambition::Concert => vec![
                 at_least(
@@ -1627,8 +1630,8 @@ impl World {
                     .position(|s| &s.country == id)
                     .unwrap_or(0) as i64;
                 let target = match opening {
-                    0..=3 => 1,
-                    4..=6 => 2,
+                    0..=1 => 1,
+                    2..=7 => 2,
                     _ => opening - 5,
                 };
                 let triumphs = state

@@ -217,6 +217,16 @@ impl World {
         if self.content_hash != content.hash() {
             return Err("Command content pack differs from campaign".into());
         }
+        self.apply_checked(content, command, origin)
+    }
+    /// Apply inside a daily transaction whose boundary already verified the content
+    /// pack and will roll the whole day back on error. Every other gate is unchanged.
+    pub(crate) fn apply_checked(
+        &mut self,
+        content: &Content,
+        command: Command,
+        origin: CommandOrigin,
+    ) -> Result<(), String> {
         self.validate_business_cash_accounts(content)?;
         if command.id != self.next_command || command.day != self.day {
             return Err("Stale or duplicate command: refresh the current state".into());

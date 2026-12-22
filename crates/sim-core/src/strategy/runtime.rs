@@ -166,7 +166,7 @@ impl World {
                         ),
                     );
                 }
-                self.shift_tension(8);
+                self.shift_tension(4);
                 self.event(
                     &i.actor,
                     own,
@@ -177,7 +177,7 @@ impl World {
                 n.gain_prestige(-10);
                 n.army -= n.army * 5 / 100;
                 n.exhaustion = (n.exhaustion + 8).min(100);
-                self.shift_tension(4);
+                self.shift_tension(2);
                 self.event(
                     &i.actor,
                     own,
@@ -249,8 +249,14 @@ impl World {
                     event.options.len() as i32,
                 ) as usize;
                 let option = &event.options[choice];
-                // Other cabinets answer inside the influence they actually have.
-                self.apply_effects(content, id, &option.effects, &event.title);
+                // World tension follows the player's answer, not fourteen echoes of it.
+                let effects: Vec<Effect> = option
+                    .effects
+                    .iter()
+                    .filter(|e| e.kind != EffectKind::Tension)
+                    .cloned()
+                    .collect();
+                self.apply_effects(content, id, &effects, &event.title);
                 self.event(id, false, format!("{}: \"{}\".", event.title, option.label));
             }
         }
@@ -328,7 +334,8 @@ impl World {
                 .iter()
                 .any(|(x, y, _)| (x == &r.a && y == &r.b) || (x == &r.b && y == &r.a));
             if !courted || r.opinion < natural {
-                r.opinion += (natural - r.opinion).signum();
+                let gap = natural - r.opinion;
+                r.opinion += gap.signum() * (1 + gap.abs() / 40);
             }
             r.opinion = r.opinion.clamp(-100, 100);
             if r.truce_until.is_some_and(|d| d <= day) {
@@ -347,7 +354,8 @@ impl World {
             };
             state.shift_opinion(x, y, gain);
         }
-        state.tension += (5 - state.tension).signum();
+        let calm = 5 - state.tension;
+        state.tension += calm.signum() * (1 + calm.abs() / 30);
         let codes: Vec<String> = state.minors.keys().cloned().collect();
         let next: Vec<Minor> = codes
             .iter()
@@ -361,7 +369,13 @@ impl World {
         self.review_clients(content);
         for profile in &rules.nations {
             let fighting = self.st().wars_of(&profile.country).next().is_some();
+            // Reputation settles around history, reach and tutelage.
+            let settled = (profile.prestige
+                + self.sphere_weight(content, &profile.country) / 4
+                + 8 * self.st().clients(&profile.country).count() as i32)
+                .min(95);
             let n = self.nation_mut(&profile.country);
+            n.prestige += (settled - n.prestige).signum();
             if !fighting {
                 n.exhaustion = (n.exhaustion - 2).max(0);
                 // Reconstitution up to 80% of the opening establishment is routine work.
@@ -377,9 +391,6 @@ impl World {
                         }
                     }
                 }
-            }
-            if day.units().is_multiple_of(60) {
-                n.prestige += (profile.prestige - n.prestige).signum();
             }
         }
     }
@@ -437,24 +448,29 @@ impl World {
             }
         }
     }
-    /// Embassies competing for the same capital sour their own relations.
+    /// The two leading contenders for a state sour their own relations while both court it.
     fn sphere_friction(&mut self) {
-        let mut rivals: BTreeMap<String, Vec<CountryId>> = BTreeMap::new();
-        for (id, n) in &self.st().nations {
-            for e in &n.envoys {
-                if self.st().minors.contains_key(&e.target) {
-                    rivals.entry(e.target.clone()).or_default().push(id.clone());
-                }
+        let mut pairs = std::collections::BTreeSet::new();
+        let state = self.st();
+        for (code, m) in &state.minors {
+            let mut rivals: Vec<(i32, &CountryId)> = m
+                .influence
+                .iter()
+                .filter(|(id, v)| {
+                    **v >= 20 && state.nations[*id].envoys.iter().any(|e| &e.target == code)
+                })
+                .map(|(id, v)| (-v, id))
+                .collect();
+            rivals.sort();
+            if let [(_, x), (_, y), ..] = rivals.as_slice()
+                && !state.has_pact(x, y, Pact::Alliance)
+                && state.opinion(x, y) > -40
+            {
+                pairs.insert(((*x).min(*y).clone(), (*x).max(*y).clone()));
             }
         }
-        for group in rivals.values().filter(|g| g.len() > 1) {
-            for (i, x) in group.iter().enumerate() {
-                for y in &group[i + 1..] {
-                    if !self.st().has_pact(x, y, Pact::Alliance) {
-                        self.st_mut().shift_opinion(x, y, -2);
-                    }
-                }
-            }
+        for (x, y) in pairs {
+            self.st_mut().shift_opinion(&x, &y, -2);
         }
     }
     /// Award and withdraw spheres after any change in alignment.
@@ -527,7 +543,7 @@ impl World {
     }
     /// Now and then two governments simply collide. Assertive ones collide more.
     fn regional_crisis(&mut self, content: &Content, ids: &[CountryId]) {
-        if self.day.units() < 60 || self.roll("crisis", 100) >= 16 {
+        if self.day.units() < 60 || self.roll("crisis", 100) >= 22 {
             return;
         }
         let rules = content.strategy.as_ref().expect("strategy rules");
@@ -571,7 +587,7 @@ impl World {
             "an arrested engineer",
         ][self.roll("crisis:cause", 6) as usize];
         self.st_mut().shift_opinion(x, y, -25);
-        self.shift_tension(5);
+        self.shift_tension(3);
         self.world_news(
             &[x, y],
             &format!(
@@ -740,6 +756,9 @@ impl World {
                 })
                 || n.overlord.as_ref().is_some_and(|o| o == id || !known(o))
                 || n.overlord.is_some() != n.overlord_since.is_some()
+                || n.capacity_changes
+                    .iter()
+                    .any(|c| c.day.units() > day || c.before > self.next_command)
             {
                 return fail(&format!("nation {}", id.0));
             }
