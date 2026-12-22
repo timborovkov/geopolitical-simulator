@@ -1876,7 +1876,7 @@ impl World {
         let size = scale(content, id);
         match ambition {
             Ambition::Prosperity => vec![
-                at_least("Public approval", c.approval.into(), 65),
+                at_least("Public approval", c.approval.into(), 68),
                 at_least(
                     "Energy and food delivered (%)",
                     c.report.energy_coverage.min(c.report.food_coverage).into(),
@@ -1897,21 +1897,21 @@ impl World {
                         .and_then(|s| s.nation(id))
                         .map_or(60, |p| i64::from(p.prestige + 10).clamp(40, 90)),
                 ),
-                at_least("Completed agendas", n.completed.len() as i64, 15),
+                at_least("Completed agendas", n.completed.len() as i64, 20),
             ],
             Ambition::Concert => vec![
                 at_least(
                     "Trade agreements",
                     state.partners(id, Pact::Trade).len() as i64,
-                    8,
+                    10,
                 ),
                 at_least(
                     "Alliances",
                     state.partners(id, Pact::Alliance).len() as i64,
-                    3,
+                    4,
                 ),
-                at_least("Sphere weight", weight, (8 + size / 170).clamp(8, 22)),
-                at_most("World tension (ceiling)", state.tension.into(), 45),
+                at_least("Sphere weight", weight, (10 + size / 100).clamp(10, 30)),
+                at_most("World tension (ceiling)", state.tension.into(), 30),
             ],
             Ambition::Hegemony => {
                 let opening = self.opening_rank(content, id) as i64;
@@ -1920,13 +1920,9 @@ impl World {
                     .iter()
                     .position(|s| &s.country == id)
                     .unwrap_or(0) as i64;
-                let target = match opening {
-                    0..=1 => 1,
-                    2..=5 => 2,
-                    // The next places up are one step apart; below them the gaps are wide.
-                    6..=8 => opening - 3,
-                    _ => opening - 1,
-                };
+                // The five strongest must come first; a smaller power may settle for a seat
+                // among the great ones.
+                let target = (opening / 3).max(1);
                 let triumphs = state
                     .concluded
                     .iter()
@@ -1941,7 +1937,7 @@ impl World {
                         if opening <= 1 {
                             80
                         } else {
-                            (12 + size / 100).clamp(12, 40)
+                            (12 + size / 80).clamp(12, 45)
                         },
                     ),
                     at_least("Prestige", n.prestige.into(), 60),
@@ -1949,7 +1945,7 @@ impl World {
                         "Wars won or clients held",
                         triumphs as i64,
                         // The strongest power has to prove more than that it is strong.
-                        if opening <= 1 { 3 } else { 1 },
+                        if opening <= 1 { 5 } else { 3 },
                     ),
                 ]
             }

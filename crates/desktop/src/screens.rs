@@ -2096,12 +2096,12 @@ impl GameApp {
             }
         }
         if self.content.strategy.is_some() {
-            heading(ui, "How to win");
+            heading(ui, "How to play");
             for (icon, title, text) in [
                 (
                     "trophy",
-                    "Chase your ambition",
-                    "Standing lists the goals that complete your ambition and ranks the powers. You can keep playing after you win.",
+                    "Set your own course",
+                    "The world has no finish line. Your ambition is a long-term aim that takes a decade or more to secure, and the campaign goes on after it. Standing shows its goals and ranks the powers.",
                 ),
                 (
                     "target",

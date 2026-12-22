@@ -23,7 +23,9 @@ choices and consequences are fictional.
 7. Fight on **fronts** when bargaining fails, and settle for terms you can defend.
 8. Keep the country fed, solvent and governable. Strategy costs are paid from the
    same Treasury as every ministry programme.
-9. Meet every goal of your ambition to win. Play can continue afterwards.
+9. Steer by your **ambition**. It is a long-term aim, not a finish line: every day with all
+   its goals met counts towards ten years, days without them count back, and the world
+   goes on afterwards.
 
 ## Systems
 
@@ -71,8 +73,7 @@ to 22 crises, and three to eight wars came to an end. These are observations, no
 rough edges:
 
 - Fragile states such as Cuba and Iran can fall to a revolution if you do nothing.
-- Coups and coalitions against an aggressor are rare.
-- Governments sometimes back unlikely partners in a war.
+- Coalitions against an aggressor are rare.
 
 ## Requirement status
 

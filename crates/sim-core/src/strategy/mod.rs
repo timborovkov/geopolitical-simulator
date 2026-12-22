@@ -57,8 +57,8 @@ pub const DEAL_DAYS: u32 = 270;
 pub const DEAL_STABILITY: i32 = 5;
 pub const DECISION_DAYS: u32 = 60;
 pub const TRUCE_DAYS: u32 = 1095;
-/// Days every ambition goal must hold together to win.
-pub const AMBITION_DAYS: u32 = 180;
+/// Days that must be banked before an ambition counts as secured: about ten years.
+pub const AMBITION_DAYS: u32 = 3650;
 
 /// "25 March 2000", for text that players read.
 pub(crate) fn spelled(day: CampaignDay) -> String {
@@ -115,7 +115,8 @@ simple_enum!(PeaceTerms { Enforce => "Enforce war goal", White => "White peace",
 pub struct StrategyState {
     pub difficulty: Difficulty,
     pub ambition: Ambition,
-    /// Consecutive days on which every ambition goal has been met.
+    /// Days banked towards the ambition: one gained while every goal is met, one lost
+    /// while any is not.
     pub ambition_days: u32,
     pub ambition_won: Option<CampaignDay>,
     pub tension: i32,

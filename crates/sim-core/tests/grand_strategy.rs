@@ -652,7 +652,7 @@ fn achievements_and_ambitions_are_awarded_once() {
     assert_eq!(s.achievements["frequent_flyer"].units(), 30);
     let day = world.day.units();
     assert_eq!(s.score_history.len(), 1);
-    // Completing the goals for 180 consecutive days wins the chosen ambition.
+    // An ambition is a long-term aim, and a fresh campaign is far from it.
     let goals = world.ambition_goals(&content, Ambition::Prosperity);
     assert!(goals.iter().any(|g| !g.met));
     order(

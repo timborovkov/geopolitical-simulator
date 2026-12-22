@@ -679,7 +679,11 @@ impl World {
         let met = self.ambition_goals(content, ambition).iter().all(|g| g.met);
         let day = self.day;
         let state = self.st_mut();
-        state.ambition_days = if met { state.ambition_days + 1 } else { 0 };
+        state.ambition_days = if met {
+            state.ambition_days + 1
+        } else {
+            state.ambition_days.saturating_sub(1)
+        };
         if state.ambition_days >= AMBITION_DAYS {
             state.ambition_won = Some(day);
             let player = self.player.clone();

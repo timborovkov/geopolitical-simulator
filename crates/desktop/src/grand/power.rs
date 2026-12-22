@@ -126,13 +126,18 @@ impl Nation {
                     },
                     BRASS,
                     &if held > 0 {
-                        format!("All goals held for {held} of {HOLD_DAYS} days")
+                        format!(
+                            "{:.1} of {} years secured",
+                            held as f32 / 365.0,
+                            HOLD_DAYS / 365
+                        )
                     } else {
                         format!("{met} of {} goals met", goals.len())
                     },
                 )
                 .on_hover_text(format!(
-                    "Meet every goal and hold them together for {HOLD_DAYS} days to win."
+                    "A lifetime's work, not a finish line. Every day with all goals met counts towards {} years; days without them count back. The campaign goes on either way.",
+                    HOLD_DAYS / 365
                 ));
             }
         });
@@ -410,7 +415,7 @@ impl Nation {
         );
     }
 }
-/// Days every ambition goal must hold together before the campaign is won.
+/// Days that must be banked before an ambition counts as secured.
 pub(crate) use sim_core::AMBITION_DAYS as HOLD_DAYS;
 
 fn nice_step(top: i32) -> i32 {

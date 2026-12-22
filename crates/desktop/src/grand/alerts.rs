@@ -264,8 +264,8 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
                 GOOD,
                 format!("{} within reach", state.ambition.label()),
                 format!(
-                    "Every goal is met. Hold on for {} more days.",
-                    HOLD_DAYS.saturating_sub(state.ambition_days)
+                    "Every goal is met. Keep it up for {:.1} more years.",
+                    HOLD_DAYS.saturating_sub(state.ambition_days) as f32 / 365.0
                 ),
                 AlertTarget::Nation,
             );
