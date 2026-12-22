@@ -9,6 +9,7 @@ pub mod council;
 pub mod decisions;
 pub mod diplomacy;
 pub mod industry;
+pub mod lens;
 pub mod military;
 pub mod politics;
 pub mod power;
@@ -19,6 +20,7 @@ mod sample;
 mod scenes;
 #[cfg(test)]
 mod tests;
+pub mod theatre;
 
 use crate::theme::{self, *};
 use eframe::egui::{

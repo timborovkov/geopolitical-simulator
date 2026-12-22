@@ -1,6 +1,7 @@
 //! The strategic map surface: projection, colouring, lettering, overlays and controls.
 use super::{field, labels, *};
 use crate::{
+    grand::lens::{self, Lens, Shade},
     map_gpu::{Draw, Style, WATER},
     reference_atlas::{self, Atlas, City, TileKey},
     theme,
@@ -446,6 +447,13 @@ impl WorldMap {
                 let (fill, stripe) = match self.layer {
                     Layer::Spheres if nation.is_none() => cast.sphere(code),
                     Layer::Relations => cast.relation(code),
+                    Layer::Lens(lens) => {
+                        let shade = cast
+                            .world
+                            .and_then(|w| lens.shade(content, w, code))
+                            .unwrap_or(Shade::plain(lens::QUIET));
+                        (rgb(shade.fill), shade.stripe.map(rgb))
+                    }
                     layer if layer.statistical() => (
                         statistic_color(
                             layer,
@@ -1375,6 +1383,13 @@ impl WorldMap {
                     theme::PARCHMENT,
                 );
             }
+            if let Layer::Lens(lens) = self.layer
+                && let Some(text) = cast
+                    .world
+                    .and_then(|w| lens.hint(cast.content, w, &owner.code))
+            {
+                fact(ui, lens.icon(), text, theme::PARCHMENT);
+            }
             let Some(rules) = &cast.content.strategy else {
                 if cast.content.country(&id).is_none() {
                     muted(ui, "Reference only · outside this scenario".into());
@@ -1584,6 +1599,16 @@ impl WorldMap {
                     Layer::Terrain,
                     Layer::Spheres,
                     Layer::Relations,
+                    Layer::Lens(Lens::Regime),
+                    Layer::Lens(Lens::Unrest),
+                    Layer::Lens(Lens::Industry),
+                    Layer::Lens(Lens::Resources),
+                    Layer::Lens(Lens::Research),
+                    Layer::Lens(Lens::Blocs),
+                    Layer::Lens(Lens::Crises),
+                    Layer::Lens(Lens::Infamy),
+                    Layer::Lens(Lens::Front),
+                    Layer::Lens(Lens::Supply),
                     Layer::Approval,
                     Layer::Needs,
                     Layer::Debt,
@@ -1678,6 +1703,12 @@ impl WorldMap {
                 rows.push(([0.50, 0.50, 0.49], "Unaligned".into()));
                 rows
             }
+            Layer::Lens(lens) => world.map_or(vec![], |w| {
+                lens.legend(content, w)
+                    .into_iter()
+                    .map(|(color, text)| (rgb(color), text))
+                    .collect()
+            }),
             Layer::Relations => vec![
                 (OWN, "Your nation".into()),
                 (ALLY, "Ally".into()),
@@ -2179,6 +2210,18 @@ impl Preview {
             "terrain" => Layer::Terrain,
             "spheres" => Layer::Spheres,
             "relations" => Layer::Relations,
+            other
+                if Lens::ALL
+                    .iter()
+                    .any(|l| l.title().eq_ignore_ascii_case(other)) =>
+            {
+                Layer::Lens(
+                    *Lens::ALL
+                        .iter()
+                        .find(|l| l.title().eq_ignore_ascii_case(other))
+                        .expect("checked"),
+                )
+            }
             "approval" => Layer::Approval,
             "needs" => Layer::Needs,
             "debt" => Layer::Debt,
@@ -2284,6 +2327,7 @@ impl eframe::App for Preview {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::grand::lens::{Lens, Shade};
     fn screen() -> Rect {
         Rect::from_min_size(Pos2::ZERO, Vec2::new(1600.0, 1000.0))
     }

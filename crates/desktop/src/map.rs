@@ -77,6 +77,7 @@ enum Layer {
     Terrain,
     Spheres,
     Relations,
+    Lens(crate::grand::lens::Lens),
     Approval,
     Needs,
     Debt,
@@ -149,6 +150,7 @@ impl Layer {
             Self::Terrain => "mountains",
             Self::Spheres => "globe",
             Self::Relations => "handshake",
+            Self::Lens(lens) => lens.icon(),
             Self::Approval => "smiley",
             Self::Needs => "package",
             Self::Debt => "coins",
@@ -162,6 +164,7 @@ impl Layer {
                 "Whose influence leads in each regional state. Stripes mark a contest."
             }
             Self::Relations => "How each government sees yours.",
+            Self::Lens(lens) => lens.about(),
             Self::Approval => "Published public approval.",
             Self::Needs => "Published share of household needs met.",
             Self::Debt => "Published debt against opening annual GDP.",
@@ -173,6 +176,7 @@ impl Layer {
             Self::Terrain => "Terrain",
             Self::Spheres => "Spheres of influence",
             Self::Relations => "Relations",
+            Self::Lens(lens) => lens.title(),
             Self::Approval => "Approval",
             Self::Needs => "Needs met",
             Self::Debt => "Debt / opening GDP",
@@ -292,7 +296,9 @@ fn layer_value(
     let report = report?;
     let release = time.release(report)?;
     match layer {
-        Layer::Countries | Layer::Terrain | Layer::Spheres | Layer::Relations => None,
+        Layer::Countries | Layer::Terrain | Layer::Spheres | Layer::Relations | Layer::Lens(_) => {
+            None
+        }
         Layer::Approval => Some(release.approval),
         Layer::Needs => Some(release.needs),
         Layer::Debt => Some((release.debt.0 * 100 / report.opening_gdp.0) as i32),

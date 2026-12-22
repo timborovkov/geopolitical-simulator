@@ -1,0 +1,118 @@
+//! Map modes supplied by the strategy systems. Each system colours its own modes.
+use super::*;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Lens {
+    Regime,
+    Unrest,
+    Industry,
+    Resources,
+    Research,
+    Blocs,
+    Crises,
+    Infamy,
+    Front,
+    Supply,
+}
+/// How one country is drawn; stripes mark a contest or a second owner.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Shade {
+    pub fill: Color32,
+    pub stripe: Option<Color32>,
+}
+impl Shade {
+    pub fn plain(fill: Color32) -> Self {
+        Self { fill, stripe: None }
+    }
+}
+/// Countries a mode has nothing to say about.
+pub const QUIET: Color32 = Color32::from_rgb(78, 84, 94);
+
+impl Lens {
+    pub const ALL: &'static [Self] = &[
+        Self::Regime,
+        Self::Unrest,
+        Self::Industry,
+        Self::Resources,
+        Self::Research,
+        Self::Blocs,
+        Self::Crises,
+        Self::Infamy,
+        Self::Front,
+        Self::Supply,
+    ];
+    pub fn title(self) -> &'static str {
+        match self {
+            Self::Regime => "Government type",
+            Self::Unrest => "Unrest",
+            Self::Industry => "Industry",
+            Self::Resources => "Resources",
+            Self::Research => "Technology",
+            Self::Blocs => "Blocs",
+            Self::Crises => "Crises",
+            Self::Infamy => "Infamy",
+            Self::Front => "War fronts",
+            Self::Supply => "Supply",
+        }
+    }
+    pub fn icon(self) -> &'static str {
+        match self {
+            Self::Regime => "bank",
+            Self::Unrest => "fist",
+            Self::Industry => "factory",
+            Self::Resources => "drop",
+            Self::Research => "flask",
+            Self::Blocs => "flag_banner",
+            Self::Crises => "warning",
+            Self::Infamy => "skull",
+            Self::Front => "sword",
+            Self::Supply => "truck",
+        }
+    }
+    pub fn about(self) -> &'static str {
+        match self {
+            Self::Regime => {
+                "Who rules and how: democracies, one-party states, monarchies and juntas."
+            }
+            Self::Unrest => "Where governments are losing their grip.",
+            Self::Industry => "Industrial strength by country.",
+            Self::Resources => "Who produces the good you have selected, and who runs short.",
+            Self::Research => "How advanced each country is.",
+            Self::Blocs => "Alliances, customs unions and pacts.",
+            Self::Crises => "Disputes in progress and who backs whom.",
+            Self::Infamy => "How far the world distrusts each power.",
+            Self::Front => "Front lines, occupation and pressure.",
+            Self::Supply => "How well forces can be sustained.",
+        }
+    }
+    /// Colour for a map code, major or regional; `None` leaves it quiet.
+    pub fn shade(self, content: &Content, world: &World, code: &str) -> Option<Shade> {
+        match self {
+            Self::Regime | Self::Unrest => politics::shade(self, content, world, code),
+            Self::Industry | Self::Resources => industry::shade(self, content, world, code),
+            Self::Research => research::shade(self, content, world, code),
+            Self::Blocs | Self::Crises | Self::Infamy => council::shade(self, content, world, code),
+            Self::Front | Self::Supply => theatre::shade(self, content, world, code),
+        }
+    }
+    /// Colour key, most useful first.
+    pub fn legend(self, content: &Content, world: &World) -> Vec<(Color32, String)> {
+        match self {
+            Self::Regime | Self::Unrest => politics::legend(self, content, world),
+            Self::Industry | Self::Resources => industry::legend(self, content, world),
+            Self::Research => research::legend(self, content, world),
+            Self::Blocs | Self::Crises | Self::Infamy => council::legend(self, content, world),
+            Self::Front | Self::Supply => theatre::legend(self, content, world),
+        }
+    }
+    /// One short line for the map tooltip.
+    pub fn hint(self, content: &Content, world: &World, code: &str) -> Option<String> {
+        match self {
+            Self::Regime | Self::Unrest => politics::hint(self, content, world, code),
+            Self::Industry | Self::Resources => industry::hint(self, content, world, code),
+            Self::Research => research::hint(self, content, world, code),
+            Self::Blocs | Self::Crises | Self::Infamy => council::hint(self, content, world, code),
+            Self::Front | Self::Supply => theatre::hint(self, content, world, code),
+        }
+    }
+}
