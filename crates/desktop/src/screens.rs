@@ -930,12 +930,12 @@ impl GameApp {
         ui.push_id(("policy", &id.0), |ui| {
             let frame = egui::Frame::new()
                 .fill(if open {
-                    Color32::from_rgb(27, 38, 53)
+                    Color32::from_rgb(38, 36, 34)
                 } else {
-                    Color32::from_rgb(21, 31, 45)
+                    Color32::from_rgb(32, 30, 28)
                 })
                 .stroke(Stroke::new(1.0_f32, if open { BRASS } else { theme::LINE }))
-                .corner_radius(9)
+                .corner_radius(1)
                 .inner_margin(egui::Margin::symmetric(10, 7));
             let shown = frame.show(ui, |ui| {
                 ui.set_width(ui.available_width());
@@ -1724,7 +1724,7 @@ impl GameApp {
         });
         let benches: Vec<_> = parties
             .iter()
-            .map(|(p, color)| Bench {
+            .map(|(p, color)| kit::Bench {
                 name: p.name.clone(),
                 color: *color,
                 seats: u32::from(seats.get(&p.id).copied().unwrap_or(0)),
@@ -1799,6 +1799,21 @@ impl GameApp {
             return;
         };
         let c = world.player_country();
+        // Parties founded in play sit in the chamber beside the ones the campaign opened with.
+        let mut d = d;
+        if let Some(p) = world.politics_of(&self.selected) {
+            for x in &p.parties {
+                if d.party(&x.id).is_none() {
+                    d.parties.push(PartyDefinition {
+                        id: x.id.clone(),
+                        name: x.name.clone(),
+                        leader: x.chair.clone(),
+                        ideology: "new party".into(),
+                        seats: 0,
+                    });
+                }
+            }
+        }
         let regime = world
             .governing_regime(&self.content, &self.selected)
             .unwrap_or(&d.regime);

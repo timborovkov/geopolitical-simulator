@@ -35,6 +35,19 @@ pub fn tech_effect_text(content: &Content, id: &CountryId, e: &TechEffect) -> St
         TechEffect::Crew => "+1 construction crew".into(),
         TechEffect::CleanAir(v) if *v < 0 => format!("+{}% smoke", -v),
         TechEffect::CleanAir(v) => format!("−{v}% smoke"),
+        TechEffect::Team => "+1 research team".into(),
+        TechEffect::Freight(v) => format!("−{v}% freight costs"),
+        TechEffect::Force(branch, v) => format!(
+            "+{v}% {} strength",
+            match branch {
+                Branch::Army => "army",
+                Branch::Navy => "naval",
+                Branch::Air => "air",
+            }
+        ),
+        TechEffect::Spying(v) => format!("+{v}% skill at stealing technology"),
+        TechEffect::Secrecy(v) => format!("+{v}% protection against thieves"),
+        TechEffect::Learning(v) => format!("−{v}% work on what others know"),
         TechEffect::Prestige(v) => format!("+{v} prestige"),
         TechEffect::Nation(kind, amount) => effect_text(
             content,
@@ -47,6 +60,11 @@ pub fn tech_effect_text(content: &Content, id: &CountryId, e: &TechEffect) -> St
             },
         ),
     }
+}
+/// "With free market: +2% industrial output"
+pub fn bond_text(content: &Content, id: &CountryId, b: &Bond) -> String {
+    let effect = tech_effect_text(content, id, &TechEffect::Nation(b.effect.0, b.effect.1));
+    format!("{}: {effect}", b.climate.text())
 }
 impl World {
     /// Price, legality and plain-language consequences. The shared quote then checks
@@ -336,7 +354,7 @@ impl World {
                         "You have an agreement with {who}. End it before cutting them off."
                     ));
                 }
-                if state.has_pact(actor, target, Pact::Sanctions) || state.at_war(actor, target) {
+                if state.trade.denial(actor, target, *good) > 0 || state.at_war(actor, target) {
                     return Err(format!("Trade with {who} is already closed."));
                 }
                 if n.exported[k] == 0 || them.imported[k] == 0 {
@@ -349,8 +367,14 @@ impl World {
                     "{who} loses about {cut}% of its {} at first",
                     good.lower()
                 ));
-                q.lines
-                    .push("Other sellers step in over the next year or so".into());
+                q.lines.push(format!(
+                    "Other sellers need about {} months to step in",
+                    self.replacement_days(actor, *good).div_ceil(30)
+                ));
+                if matches!(good, Good::Grain | Good::Pharma) {
+                    q.lines
+                        .push("+3 infamy: food and medicine are different".into());
+                }
                 q.lines.push(format!("−20 opinion with {who}"));
                 q.lines.push("+1 world tension".into());
             }
@@ -425,6 +449,9 @@ impl World {
                 for e in t.effects {
                     q.lines.push(tech_effect_text(content, actor, e));
                 }
+                if let Some(b) = t.bond {
+                    q.lines.push(bond_text(content, actor, &b));
+                }
                 if !market.discovered.contains_key(t.key) {
                     q.lines.push("First to master it wins prestige".into());
                 }
@@ -438,6 +465,7 @@ impl World {
                 }
                 q.lines.push("The work so far is kept for later".into());
             }
+            IndustryOrder::Lab(order) => return self.lab_terms(content, actor, order),
             IndustryOrder::FundResearch { level } => {
                 if n.research.budget == *level {
                     return Err("This is the budget today.".into());
@@ -628,13 +656,10 @@ impl World {
                 format!("{}: {}.", good.label(), control.label().to_lowercase())
             }
             IndustryOrder::Embargo { target, good } => {
-                let since = self.day;
-                self.my_industry(id).embargoes.push(Embargo {
-                    target: target.clone(),
-                    good: *good,
-                    since,
-                });
-                self.st_mut().shift_opinion(id, target, -20);
+                self.close_tap(id, target, *good);
+                if matches!(good, Good::Grain | Good::Pharma) {
+                    self.add_infamy(id, 3, "Cut off food or medicine");
+                }
                 self.shift_tension(1);
                 let them = name(content, target);
                 self.world_news(
@@ -668,12 +693,7 @@ impl World {
                 format!("{} reserve sold for {}.", good.label(), money_text(got))
             }
             IndustryOrder::Research { tech: key } => {
-                let r = &mut self.my_industry(id).research;
-                let done = r.shelved.remove(key).unwrap_or(0);
-                r.active.push(ActiveResearch {
-                    tech: key.clone(),
-                    done,
-                });
+                self.begin_research(id, key);
                 let title = tech(key).map_or(key.as_str(), |t| t.name);
                 format!("Research begun: {title}.")
             }
@@ -686,6 +706,7 @@ impl World {
                 let title = tech(key).map_or(key.as_str(), |t| t.name);
                 format!("Research set aside: {title}.")
             }
+            IndustryOrder::Lab(order) => self.lab_apply(content, id, order, quote)?,
             IndustryOrder::FundResearch { level } => {
                 self.my_industry(id).research.budget = *level;
                 let cost = level.cost();
@@ -694,7 +715,9 @@ impl World {
                 format!("Research budget: {}.", level.label().to_lowercase())
             }
         };
-        self.event(id, false, say);
+        if !say.is_empty() {
+            self.event(id, false, say);
+        }
         Ok(())
     }
     /// Tell the player when an order lands on them; other governments just know.

@@ -52,7 +52,7 @@ fn ladder(p: &Painter, rect: Rect, level: Ties) {
         let x = rect.left() + i as f32 * (width + 2.0);
         let step = Rect::from_min_size(Pos2::new(x, rect.top()), Vec2::new(width, rect.height()));
         let on = i <= level as usize;
-        p.rect_filled(step, 2.0, if on { level_color(level) } else { INK });
+        p.rect_filled(step, 1.0, if on { level_color(level) } else { INK });
     }
 }
 fn title(world: &World, content: &Content, owner: &CountryId, calling: Calling) -> &'static str {

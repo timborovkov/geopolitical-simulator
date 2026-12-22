@@ -1,3 +1,4 @@
+use crate::{material, theme};
 use eframe::egui;
 use sim_core::*;
 
@@ -93,6 +94,7 @@ mod tests {
             for scale in [1., 1.4] {
                 let content = Content::grand_strategy_bundled().unwrap();
                 let ctx = egui::Context::default();
+                theme::install(&ctx);
                 ctx.set_zoom_factor(scale);
                 let mut setup = Setup::new(&content, &CountryId("GBR".into()), 17, true).unwrap();
                 assert_eq!(setup.content.rules, 42);
@@ -304,6 +306,20 @@ pub struct Setup {
     pack: Pack,
     bundled_catalog: bool,
 }
+/// A setting's name on the left, its control beside it.
+fn field(ui: &mut egui::Ui, name: &str, control: impl FnOnce(&mut egui::Ui)) {
+    ui.horizontal(|ui| {
+        let (rect, _) = ui.allocate_exact_size(egui::vec2(190.0, 28.0), egui::Sense::hover());
+        ui.painter().text(
+            rect.left_center(),
+            egui::Align2::LEFT_CENTER,
+            name,
+            theme::body(14.0),
+            theme::MUTED,
+        );
+        control(ui);
+    });
+}
 impl Setup {
     pub fn new(
         current: &Content,
@@ -364,12 +380,13 @@ impl Setup {
         let height = (ctx.content_rect().height() - 100.0).clamp(280.0, 650.0);
         let id = egui::Id::new("new_campaign_setup");
         let response = egui::Modal::new(id)
-            .area(egui::Modal::default_area(id).default_size(egui::vec2(width + 16.0, height + 16.0)))
-            .show(ctx, |ui| {
+            .area(egui::Modal::default_area(id).default_size(egui::vec2(width + 32.0, height + 32.0)))
+            .frame(theme::window_frame())
+            .show(ctx, |ui| theme::on_material(ui, egui::Vec2::splat(14.0), |ui| {
             ui.set_min_size(egui::vec2(width, height));
             ui.set_max_width(width);
-            ui.heading("New campaign");
-            egui::ScrollArea::vertical().max_height(height - 80.0).auto_shrink([false, false]).show(ui, |ui| {
+            theme::section(ui, "New campaign");
+            egui::ScrollArea::vertical().max_height(height - 96.0).auto_shrink([false, false]).show(ui, |ui| {
                 if active { ui.label("Starting replaces the active campaign. Save and start keeps a permanent archive of its current state. Starting without saving discards unsaved progress."); }
                 if active { ui.label(format!("Save active campaign to: {current_save_path}. A separate archived snapshot will also be retained.")); }
                 if self.bundled_catalog {
@@ -434,7 +451,7 @@ impl Setup {
                     });
                 } else { ui.label(format!("Pinned world pack: {}", self.content.name)); }
                 if self.pack == Pack::Grand {
-                    ui.strong("A New Century · grand strategy");
+                    ui.label(egui::RichText::new("A New Century").font(theme::display(22.0)).color(theme::BRASS_BRIGHT));
                     ui.label("Lead one of fifteen powers. Pursue agendas, court smaller states, sign pacts, build forces and answer crises while keeping your country fed, solvent and governable.");
                 } else if self.pack == Pack::Current {
                     ui.strong("A New Century · integrated campaign");
@@ -449,32 +466,35 @@ impl Setup {
                     ui.label(format!("Loaded scenario: {}", self.content.name));
                     if self.content.private_payroll.is_some() { ui.label("Private employment contracts, wage claims, earnings and equipment are enabled. Only actual wages paid enter household cash; hiring, dismissals and formal insolvency remain unfinished."); } else if self.content.private_investment.is_some() { ui.label("Private businesses can purchase, install and depreciate equipment against observed import costs and protected cash. Formal insolvency remains unfinished."); } else if self.content.business_finance.is_some() { ui.label("Industry, delivered household consumption and earnings-based business payouts are enabled. Businesses protect unfinished client advances; private investment and formal insolvency remain unfinished."); }
                 });
-                egui::ComboBox::from_label("Country").selected_text(&self.content.country(&self.player).expect("selected country").name).show_ui(ui, |ui| {
+                theme::section(ui, "Your country");
+                field(ui, "Country", |ui| { egui::ComboBox::from_id_salt("setup_country").width(260.0).selected_text(&self.content.country(&self.player).expect("selected country").name).show_ui(ui, |ui| {
                     for country in &self.content.countries { ui.selectable_value(&mut self.player, country.id.clone(), format!("{} · {}", country.id.0, country.name)); }
-                });
+                }); });
                 let country = self.content.country(&self.player).expect("selected country");
                 ui.label(format!("{} · {}", country.regime.label(), country.government.label()));
-                ui.label(format!("Bookmark baseline: {:.1}m people · GDP {}m/year · domestic energy/food {}%/{}% · administration {}%", country.population.0 as f64 / 1_000_000.0, country.gdp.units(), country.energy, country.food, country.capacity));
-                ui.horizontal(|ui| { ui.label("World seed"); ui.add(egui::TextEdit::singleline(&mut self.seed).desired_width(180.0)); });
-                egui::ComboBox::from_label("Scenario").selected_text(self.scenario.id()).show_ui(ui, |ui| {
+                ui.label(format!("{:.1} million people · GDP {:.0} billion a year · makes {}% of its energy and {}% of its food · administration {}%", country.population.0 as f64 / 1_000_000.0, country.gdp.units() as f64 / 1_000.0, country.energy, country.food, country.capacity));
+                theme::section(ui, "Scenario");
+                field(ui, "World seed", |ui| { ui.add(egui::TextEdit::singleline(&mut self.seed).desired_width(252.0)); });
+                let scenario = match self.scenario { Scenario::Sandbox => "Sandbox", Scenario::FiscalSupplyCrisis => "Fiscal and supply crisis" };
+                field(ui, "Opening", |ui| { egui::ComboBox::from_id_salt("setup_scenario").width(260.0).selected_text(scenario).show_ui(ui, |ui| {
                     ui.selectable_value(&mut self.scenario, Scenario::Sandbox, "Sandbox");
                     ui.selectable_value(&mut self.scenario, Scenario::FiscalSupplyCrisis, "Fiscal and supply crisis (authored)");
-                });
+                }); });
                 if self.scenario == Scenario::FiscalSupplyCrisis { ui.label("Crisis starts with reduced supply/administration, low tax, high spending and weak approval. GDP and population observations are retained."); }
                 ui.label("Five-year objective: energy and food at least 90%, approval at least 50%, no arrears or overdue loan principal, and debt no greater than opening GDP.");
                 ui.label(format!("Five-year review: {}. Country play continues afterward.", date(self.content.review_day().expect("validated content"))));
-                ui.label("New campaign save path");
-                ui.text_edit_singleline(&mut self.save_path);
-                if let Some(error) = &self.error { ui.colored_label(egui::Color32::LIGHT_YELLOW, error); }
+                field(ui, "New campaign save path", |ui| { ui.add(egui::TextEdit::singleline(&mut self.save_path).desired_width(252.0)); });
+                if let Some(error) = &self.error { ui.colored_label(theme::WARN, error); }
                 if !can_start { ui.label("Stopping the current advance at a day boundary. Starting is available once it finishes."); }
             });
-            ui.separator();
+            ui.add_space(10.0);
                 ui.horizontal_wrapped(|ui| {
-                    if active && ui.add_enabled(can_start, egui::Button::new("Save and start")).clicked() { choice = Choice::Start { save_current: true }; }
-                    if ui.add_enabled(can_start, egui::Button::new(if active { "Start without saving" } else { "Start campaign" })).clicked() { choice = Choice::Start { save_current: false }; }
-                    if ui.button("Cancel").clicked() { choice = Choice::Cancel; }
+                    if active && theme::primary_button(ui, can_start, "Save and start").clicked() { choice = Choice::Start { save_current: true }; }
+                    let start = if active { material::text_button(ui, can_start, "Start without saving", 14.0) } else { theme::primary_button(ui, can_start, "Start campaign") };
+                    if start.clicked() { choice = Choice::Start { save_current: false }; }
+                    if material::text_button(ui, true, "Cancel", 14.0).clicked() { choice = Choice::Cancel; }
                 });
-        });
+        }));
         if response.should_close() {
             Choice::Cancel
         } else {

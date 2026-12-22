@@ -50,7 +50,8 @@ come from events in the game:
 | Attack on a friend | A power attacks your ally, or a state you guaranteed |
 | Broken treaty, ceasefire or peace | The other side breaks its word |
 | Armed incident | A clash or strike |
-| Exposed operation, embassy affair | Agents caught, relations broken off |
+| Agents exposed, embassy affair | Agents caught or an insider unmasked, relations broken off |
+| Evidence of a plot | Papers your own service forged |
 | Refused demand | A crisis in which they stood firm |
 | Contested state, occupied land | Both hold influence there, or they occupy a country you care about |
 | Council mandate | A standing condemnation |
@@ -62,7 +63,9 @@ The best ground counts in full, every other by half, up to 60 together. From 40 
 lowers the infamy of the attack, moves allies and council votes and lifts approval. Below 20 it is thin.
 War is still possible, but a government that answers to a parliament pays influence and approval, and
 one that does not pays in elite support. A goal that no ground supports costs 5 more infamy. Declaring
-war uses the grounds up.
+war uses the grounds up. Forged papers weigh more than a real arrest, but in a war fought over them
+there is a 7% chance each month that the truth comes out: 8 infamy, 4 approval and the ground is gone.
+Earlier sanctions make a surprise attack easier to explain only if they cover finance, energy or all trade.
 
 ## Alarm
 

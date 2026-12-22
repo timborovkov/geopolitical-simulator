@@ -189,7 +189,7 @@ impl World {
             .iter()
             .filter(|(id, n)| {
                 *id != taker
-                    && state.has_pact(id, taker, Pact::Sanctions)
+                    && self.sanctions_from(id, taker)
                     && (*id == giver
                         || n.overlord.as_ref() == Some(giver)
                         || state
@@ -199,13 +199,13 @@ impl World {
             .map(|(id, _)| id.clone())
             .collect()
     }
-    /// Ends every measure those governments have in force against `taker`.
-    pub(crate) fn lift_sanctions(&mut self, taker: &CountryId, by: &[CountryId]) {
-        for id in by {
-            let r = self.st_mut().relation_mut(taker, id);
-            r.pacts.retain(|p| *p != Pact::Sanctions);
-            r.sanctioned_by = None;
-        }
+    fn sanctions_from(&self, by: &CountryId, target: &CountryId) -> bool {
+        let state = self.st();
+        state.trade.case(by, target).is_some()
+            || state.has_pact(by, target, Pact::Sanctions)
+                && state
+                    .relation(by, target)
+                    .is_some_and(|r| r.sanctioned_by.as_ref() == Some(by))
     }
     pub fn demand_name(&self, content: &Content, demand: &Demand) -> String {
         match demand {
@@ -772,6 +772,8 @@ impl World {
                 format!("{them} withdraws from {}.", target_name(content, state))
             }
             Demand::Realign => {
+                self.lift_sanctions(content, giver, taker);
+                self.lift_sanctions(content, taker, giver);
                 let state = self.st_mut();
                 for r in &mut state.relations {
                     let other = if &r.a == giver {
@@ -782,8 +784,6 @@ impl World {
                         continue;
                     };
                     if other == taker {
-                        r.pacts.retain(|p| *p != Pact::Sanctions);
-                        r.sanctioned_by = None;
                         r.opinion = (r.opinion + 25).min(100);
                     }
                 }
@@ -903,7 +903,9 @@ impl World {
             }
             Demand::LiftSanctions => {
                 let by = self.sanctioners(taker, giver);
-                self.lift_sanctions(taker, &by);
+                for id in by {
+                    self.lift_sanctions(content, &id, taker);
+                }
                 format!("Sanctions on {us} are lifted.")
             }
         }

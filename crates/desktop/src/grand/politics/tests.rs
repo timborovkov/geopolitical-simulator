@@ -148,7 +148,14 @@ fn every_view_fits_every_width_for_every_power() {
     let content = Content::grand_strategy_bundled().unwrap();
     for c in &content.countries {
         let world = World::new(&content, c.id.clone(), 1).unwrap();
-        for view in [View::Government, View::Laws, View::Streets] {
+        for view in [
+            View::Government,
+            View::Laws,
+            View::People,
+            View::Elections,
+            View::Party,
+            View::Streets,
+        ] {
             for (width, scale) in [(380.0, 1.0), (620.0, 1.0), (400.0, 1.4)] {
                 let words = Bench::new(width, scale, at(view)).words(&content, &world);
                 has(&words, "Legitimacy");
@@ -157,6 +164,10 @@ fn every_view_fits_every_width_for_every_power() {
                     match view {
                         View::Government => "Tools of government",
                         View::Laws => "The statute book",
+                        View::People => "How people live",
+                        View::Elections if c.regime.competitive() => "Opinion polls",
+                        View::Elections => "chance the leadership is confirmed",
+                        View::Party => "Machine and money",
                         View::Streets => "Movements",
                     },
                 );
@@ -277,4 +288,255 @@ fn map_modes_colour_every_known_state() {
         }
         assert!(shade(lens, &content, &world, "ATA").is_none());
     }
+}
+/// A society with everything the People view can show.
+fn restless(content: &Content, player: &str) -> World {
+    let mut world = World::new(content, id(player), 5).unwrap();
+    let day = world.day;
+    let later = |days: u32| CampaignDay::new(day.units() + days);
+    let person = |serial: u64, name: &str, place: Place| Agitator {
+        id: serial,
+        name: name.into(),
+        calling: AgitatorCalling::RetiredGeneral,
+        quality: AgitatorTrait::Incorruptible,
+        cause: Cause::Belonging,
+        base: SocialGroup::Precarious,
+        popularity: 44,
+        place,
+        since: day,
+        retires: later(2000),
+        movement: None,
+        backer: None,
+        backed_until: None,
+        exposed: false,
+        protected: false,
+        next_approach: day,
+        mentor: Some("An Older Teacher".into()),
+    };
+    let mut speaker = person(41, "Speaker At Home", Place::Home);
+    speaker.movement = Some(9_001);
+    let jailed = person(42, "Speaker In Prison", Place::Prison { until: later(400) });
+    let p = polity(&mut world);
+    p.movements.push(movement(Statute::GreenTransition, false));
+    p.society.agitators = vec![speaker, jailed];
+    p.society.currents.push(Current {
+        cause: Cause::Belonging,
+        since: day,
+        until: later(900),
+        peak: 8,
+    });
+    p.society.demand = Some(GroupDemand {
+        group: GroupKind::Farmers,
+        kind: DemandKind::Funds,
+        since: day,
+        deadline: later(180),
+        promised: false,
+    });
+    p.society.lives.push(MovementLife {
+        movement: 9_001,
+        law: Statute::GreenTransition,
+        step: MovementStep::Marches,
+        since: day,
+        counter: 22,
+        settled: vec![],
+    });
+    let abroad = if player == "BRA" { "RUS" } else { "BRA" };
+    let politics = &mut world.strategy.as_mut().unwrap().politics;
+    politics
+        .countries
+        .get_mut(&id(abroad))
+        .unwrap()
+        .society
+        .agitators = vec![person(
+        43,
+        "Speaker In Flight",
+        Place::Transit { until: later(40) },
+    )];
+    world
+}
+#[test]
+fn people_and_agitators_open_at_every_width() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    for player in ["GBR", "PRK", "ZAF"] {
+        let world = restless(&content, player);
+        for (width, scale) in [(380.0, 1.0), (620.0, 1.0), (400.0, 1.4)] {
+            for (agitator, action) in [(41, "Meet them"), (42, "Set free"), (43, "Offer refuge")] {
+                let mut panel = at(View::People);
+                panel.people.agitator = Some(agitator);
+                let words = Bench::new(width, scale, panel).words(&content, &world);
+                has(&words, action);
+                has(&words, "Causes of the day");
+                has(&words, "An Older Teacher");
+            }
+            for kind in SocialGroup::ALL {
+                let mut panel = at(View::People);
+                panel.people.group = Some(*kind);
+                let words = Bench::new(width, scale, panel).words(&content, &world);
+                has(&words, "Laws they would like");
+                has(&words, "Who speaks for them");
+            }
+            let words = Bench::new(width, scale, at(View::Streets)).words(&content, &world);
+            has(&words, "Marches");
+            has(&words, "Public hearing");
+            let panel = Politics {
+                group: Some(GroupKind::Labour),
+                ..Default::default()
+            };
+            let words = Bench::new(width, scale, panel).words(&content, &world);
+            for label in ["Laws they campaign for", "Back the challenger", "Refuse"] {
+                has(&words, label);
+            }
+        }
+        let titles: Vec<_> = alerts(&content, &world)
+            .into_iter()
+            .map(|a| a.title)
+            .collect();
+        assert!(titles.contains(&"Somebody seeks refuge".to_string()));
+        assert!(titles.iter().any(|t| t.ends_with("want an answer")));
+    }
+}
+#[test]
+fn society_buttons_return_their_orders() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut world = restless(&content, "GBR");
+    let me = world.player.clone();
+    let nations = &mut world.strategy.as_mut().unwrap().nations;
+    nations.get_mut(&me).unwrap().influence = 20_000;
+    let mut panel = at(View::People);
+    panel.people.agitator = Some(41);
+    let outcome = Bench::new(560.0, 1.0, panel).click(&content, &world, "Meet them");
+    let expected = act(PoliticsOrder::Society(SocietyOrder::Approach {
+        home: me,
+        agitator: 41,
+        approach: Approach::Meet,
+    }));
+    assert_eq!(outcome, Some(Outcome::Order(expected)));
+    let outcome = Bench::new(560.0, 1.0, at(View::Streets)).click(&content, &world, "Refuse");
+    let expected = act(PoliticsOrder::Society(SocietyOrder::Demand {
+        answer: DemandAnswer::Refuse,
+    }));
+    assert_eq!(outcome, Some(Outcome::Order(expected)));
+}
+/// Play a country to the day before its deciding vote, with everything on show.
+fn on_the_trail(content: &Content, player: &str) -> World {
+    let mut world = World::new(content, id(player), 7).unwrap();
+    let me = world.player.clone();
+    world.countries.get_mut(&me).unwrap().next_election = Some(CampaignDay::new(40));
+    for _ in 0..30 {
+        world.advance(content, DaySpan::new(1)).unwrap();
+    }
+    world
+}
+#[test]
+fn campaigns_polls_and_election_night_fit_and_speak_plainly() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    for player in ["GBR", "DEU", "USA", "FRA", "RUS"] {
+        let mut world = on_the_trail(&content, player);
+        for (width, scale) in [(380.0, 1.0), (620.0, 1.0), (400.0, 1.4)] {
+            let words = Bench::new(width, scale, at(View::Elections)).words(&content, &world);
+            for label in [
+                "Your campaign",
+                "War chest",
+                "Campaign under way",
+                "Battlegrounds",
+                "Behind closed doors",
+                "Average of the last three polls",
+                "No vote has been held",
+            ] {
+                has(&words, label);
+            }
+        }
+        let titles: Vec<_> = alerts(&content, &world)
+            .into_iter()
+            .map(|a| a.title)
+            .collect();
+        assert!(titles.contains(&"Election campaign".to_string()));
+        for _ in 0..12 {
+            world.advance(&content, DaySpan::new(1)).unwrap();
+        }
+        for (width, scale) in [(380.0, 1.0), (620.0, 1.0), (400.0, 1.4)] {
+            let words = Bench::new(width, scale, at(View::Elections)).words(&content, &world);
+            has(&words, "comes first");
+            has(&words, "exit poll");
+            has(&words, "Turnout");
+        }
+    }
+}
+#[test]
+fn courts_talks_and_challenges_offer_answers() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut world = World::new(&content, id("DEU"), 1).unwrap();
+    let day = world.day;
+    let soon = CampaignDay::new(day.units() + 20);
+    let lead = world.player_country().ruling_party.clone();
+    let e = &mut polity(&mut world).elections;
+    e.formation = Some(CoalitionTalks {
+        since: day,
+        deadline: soon,
+        lead,
+        partners: vec![],
+        refused: vec![],
+        settled: false,
+    });
+    e.dispute = Some(Dispute {
+        deadline: soon,
+        methods: vec![FraudMethod::BuyVotes],
+        defied: false,
+    });
+    e.challenge = Some(ChairContest {
+        wing: Wing::OldGuard,
+        challenger: "Karin Vogt".into(),
+        deadline: soon,
+        fighting: false,
+    });
+    for width in [380.0, 620.0] {
+        let words = Bench::new(width, 1.0, at(View::Elections)).words(&content, &world);
+        for label in [
+            "Forming a government",
+            "Invite ",
+            "Govern without a majority",
+            "The result is in court",
+            "Hold the vote again",
+        ] {
+            has(&words, label);
+        }
+        let words = Bench::new(width, 1.0, at(View::Party)).words(&content, &world);
+        has(&words, "The chair is challenged");
+        has(&words, "chance the chair survives");
+    }
+    assert!(alerts(&content, &world).len() >= 3);
+}
+#[test]
+fn party_buttons_return_their_orders() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut world = on_the_trail(&content, "GBR");
+    let me = world.player.clone();
+    let nations = &mut world.strategy.as_mut().unwrap().nations;
+    nations.get_mut(&me).unwrap().influence = 20_000;
+    let party = |order| Some(Outcome::Order(act(PoliticsOrder::Party(order))));
+    let outcome = Bench::new(620.0, 1.0, at(View::Elections)).click(&content, &world, "Stay calm");
+    assert_eq!(
+        outcome,
+        party(PartyOrder::Debate {
+            stance: DebateStance::Steady
+        })
+    );
+    let mut panel = at(View::Party);
+    panel.party.wing = Some(Wing::Reform);
+    let outcome = Bench::new(620.0, 1.0, panel).click(&content, &world, "Give way");
+    assert_eq!(outcome, party(PartyOrder::Heed { wing: Wing::Reform }));
+
+    let mut world = World::new(&content, id("CHN"), 1).unwrap();
+    let nations = &mut world.strategy.as_mut().unwrap().nations;
+    nations.get_mut(&id("CHN")).unwrap().influence = 20_000;
+    let soon = CampaignDay::new(world.day.units() + 90);
+    for c in &mut polity(&mut world).elections.calendar {
+        c.day = soon;
+    }
+    let outcome = Bench::new(620.0, 1.0, at(View::Elections)).click(
+        &content,
+        &world,
+        "Promise seats to: Technocrats",
+    );
+    assert_eq!(outcome, party(PartyOrder::Elevate { wing: Wing::Centre }));
 }

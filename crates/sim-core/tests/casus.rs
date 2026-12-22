@@ -516,3 +516,132 @@ fn a_tense_world_saves_and_replays_exactly() {
     copy.advance(&content, DaySpan::new(200)).unwrap();
     assert_eq!(copy.hash(), world.hash());
 }
+fn sanctioned(world: &mut World, by: &str, target: &str, measures: Vec<SanctionMeasure>) {
+    let since = world.day;
+    let (by, target) = (id(by), id(target));
+    let s = state(world);
+    let r = s
+        .relations
+        .iter_mut()
+        .find(|r| (r.a == by && r.b == target) || (r.a == target && r.b == by))
+        .unwrap();
+    if !r.pacts.contains(&Pact::Sanctions) {
+        r.pacts.push(Pact::Sanctions);
+    }
+    r.sanctioned_by = Some(by.clone());
+    s.trade.sanctions.push(SanctionsCase {
+        by,
+        target,
+        measures,
+        reason: SanctionReason::Hostility,
+        demand: SanctionDemand::Contain,
+        since,
+        exempt: true,
+        secondary: false,
+        bite: 1000,
+        adapted: 0,
+        fatigue: 0,
+        labs: false,
+        led_by: None,
+        answer: None,
+    });
+}
+#[test]
+fn a_peace_can_end_the_sanctions_of_a_partner() {
+    let (content, mut world) = campaign("IND");
+    let war = declare(&mut world, &content, "MMR", WarGoal::Humiliate);
+    let w = state(&mut world)
+        .wars
+        .iter_mut()
+        .find(|w| w.id == war)
+        .unwrap();
+    w.defenders.retain(|c| c == &id("MMR"));
+    if !w.attackers.contains(&id("ZAF")) {
+        w.attackers.push(id("ZAF"));
+    }
+    w.score = -60;
+    let by = id("ZAF");
+    if st(&world).trade.case(&by, &id("MMR")).is_none() {
+        sanctioned(&mut world, "ZAF", "MMR", vec![SanctionMeasure::Finance]);
+    }
+    let with = world.sanctioners(&id("MMR"), &id("IND"));
+    assert!(with.contains(&by));
+    ok(
+        &mut world,
+        &content,
+        TheatreOrder::OfferSettlement {
+            war,
+            demands: vec![],
+            concessions: vec![Demand::LiftSanctions],
+        },
+    );
+    if st(&world).war(war).is_none() {
+        assert!(st(&world).trade.case(&by, &id("MMR")).is_none());
+        assert!(!st(&world).has_pact(&by, &id("MMR"), Pact::Sanctions));
+    } else {
+        panic!("a winner should take a white peace with something on top");
+    }
+}
+#[test]
+fn only_sanctions_that_hurt_the_economy_excuse_an_attack() {
+    let blow = |measures: Vec<SanctionMeasure>| {
+        let (content, mut world) = campaign("IND");
+        set_opinion(&mut world, "IND", "BRA", 0);
+        if !measures.is_empty() {
+            sanctioned(&mut world, "IND", "BRA", measures);
+        }
+        declare(&mut world, &content, "BRA", WarGoal::Humiliate);
+        world.infamy(&id("IND"))
+    };
+    let plain = blow(vec![]);
+    assert_eq!(blow(vec![SanctionMeasure::Travel]), plain);
+    assert!(blow(vec![SanctionMeasure::Energy]) < plain);
+}
+#[test]
+fn proof_from_the_secret_service_is_a_ground_and_forged_papers_may_come_out() {
+    let (content, mut world) = campaign("IND");
+    hate(&mut world, "IND", "MMR");
+    let (day, until) = (world.day, CampaignDay::new(world.day.units() + 720));
+    for (kind, weight) in [(CaseKind::CaughtAgents, 70), (CaseKind::ForgedPapers, 55)] {
+        state(&mut world)
+            .statecraft
+            .espionage
+            .cases
+            .push(EspionageCase {
+                holder: id("IND"),
+                against: id("MMR"),
+                kind,
+                weight,
+                day,
+                until,
+            });
+    }
+    let grounds = world.war_grounds(&content, &id("IND"), &id("MMR"));
+    let strength = |k| grounds.iter().find(|g| g.kind == k).map(|g| g.strength);
+    assert_eq!(strength(GroundKind::ExposedOperation), Some(14));
+    assert_eq!(strength(GroundKind::ForgedEvidence), Some(22));
+    let quote = world
+        .strategy_quote(&content, &world.player, &attack("MMR", WarGoal::Humiliate))
+        .unwrap();
+    assert!(quote.lines.iter().any(|l| l.contains("papers are forged")));
+    let war = declare(&mut world, &content, "MMR", WarGoal::Humiliate);
+    assert!(world.espionage_case(&id("IND"), &id("MMR")).is_none());
+    assert_eq!(
+        st(&world).theatre.causes[&war].kind,
+        Some(GroundKind::ForgedEvidence)
+    );
+    // Sooner or later the truth is out, if the war lasts.
+    for _ in 0..60 {
+        let Some(w) = state(&mut world).wars.iter_mut().find(|w| w.id == war) else {
+            break;
+        };
+        w.score = 0;
+        advance(&mut world, &content, 30);
+        world.validate(&content).unwrap();
+        let cause = st(&world).theatre.causes.get(&war);
+        if cause.is_some_and(|c| c.kind.is_none()) {
+            assert!(world.events.iter().any(|e| e.text.contains("forged")));
+            return;
+        }
+    }
+}

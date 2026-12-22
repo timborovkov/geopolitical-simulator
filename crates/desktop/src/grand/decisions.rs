@@ -72,6 +72,7 @@ enum Letter<'a> {
     Offer(&'a StatecraftOffer),
     Trouble(&'a Trouble),
     Clash(&'a Skirmish),
+    Dilemma(&'a Dilemma),
 }
 fn next_letter<'a>(
     ctx: &egui::Context,
@@ -104,6 +105,13 @@ fn next_letter<'a>(
                 .map(Letter::Trouble)
                 .next()
         })
+        .or_else(|| {
+            let matters = state.statecraft.espionage.dilemmas.iter();
+            matters
+                .filter(|d| !shelved(ctx, world, d.id))
+                .map(Letter::Dilemma)
+                .next()
+        })
 }
 fn modal<R>(ctx: &egui::Context, id: &str, body: impl FnOnce(&mut Ui) -> R) -> R {
     egui::Modal::new(egui::Id::new(id))
@@ -112,7 +120,7 @@ fn modal<R>(ctx: &egui::Context, id: &str, body: impl FnOnce(&mut Ui) -> R) -> R
         .show(ctx, |ui| {
             ui.set_width(WIDTH.min(ctx.content_rect().width() - 40.0));
             ui.spacing_mut().item_spacing.y = 0.0;
-            body(ui)
+            theme::on_material(ui, Vec2::ZERO, body)
         })
         .inner
 }
@@ -141,7 +149,7 @@ fn banner(ui: &mut Ui, scene: Scene, title: &str, caption: &str) -> Rect {
             foot + offset,
             Align2::LEFT_BOTTOM,
             title,
-            shrink(p, title, 29.0, rect.width() - 44.0),
+            shrink(p, title, 31.0, rect.width() - 44.0),
             color,
             rect.width() - 44.0,
         );
@@ -149,7 +157,7 @@ fn banner(ui: &mut Ui, scene: Scene, title: &str, caption: &str) -> Rect {
     for (offset, color) in [(1.0, Color32::BLACK), (0.0, BRASS_BRIGHT)] {
         line(
             p,
-            foot - Vec2::new(-1.0, 37.0 - offset),
+            foot - Vec2::new(-1.0, 41.0 - offset),
             Align2::LEFT_BOTTOM,
             caption,
             bold(13.0),
@@ -157,6 +165,7 @@ fn banner(ui: &mut Ui, scene: Scene, title: &str, caption: &str) -> Rect {
             rect.width() - 44.0,
         );
     }
+    material::moulding(p, rect, rect.bottom() - 3.0);
     rect
 }
 fn body_frame<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
@@ -255,24 +264,15 @@ fn option_button(
     response.widget_info(|| {
         egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, &option.label)
     });
-    let hot = enabled && (response.hovered() || response.has_focus());
+    let state = material::State::of(&response, enabled);
     let p = ui.painter();
-    let (top, bottom, edge) = if response.is_pointer_button_down_on() && enabled {
-        (c3(34, 28, 20), c3(74, 57, 28), BRASS_BRIGHT)
-    } else if hot {
-        (c3(84, 66, 34), c3(48, 40, 28), BRASS_BRIGHT)
-    } else {
-        (c3(34, 48, 68), c3(24, 35, 50), c3(76, 94, 118))
-    };
-    gradient(p, rect, top, bottom);
-    p.rect_stroke(rect, 7.0, Stroke::new(1.0_f32, edge), StrokeKind::Inside);
-    if hot {
-        p.rect_filled(
-            Rect::from_min_size(rect.min, Vec2::new(4.0, rect.height())),
-            0.0,
-            BRASS_BRIGHT,
-        );
-    }
+    let (ink, _) = material::button(p, rect, material::Tone::Plain, state);
+    // A brass edge marks the option under the pointer.
+    p.rect_filled(
+        Rect::from_min_size(rect.min + Vec2::splat(1.0), Vec2::new(3.0, height - 2.0)),
+        0.0,
+        if state.hot { BRASS_BRIGHT } else { BRASS_DIM },
+    );
     let room = width - 32.0;
     line(
         p,
@@ -280,13 +280,7 @@ fn option_button(
         Align2::LEFT_TOP,
         &option.label,
         bold(16.5),
-        if !enabled {
-            FAINT
-        } else if hot {
-            Color32::WHITE
-        } else {
-            PARCHMENT
-        },
+        ink,
         room,
     );
     line(
@@ -316,9 +310,6 @@ fn option_button(
             ui.label(RichText::new(text).color(effect_color(effect)));
         }
     })
-}
-const fn c3(r: u8, g: u8, b: u8) -> Color32 {
-    Color32::from_rgb(r, g, b)
 }
 /// The first decision waiting for the player, as an illustrated modal.
 pub fn popup(ctx: &egui::Context, content: &Content, world: &World) -> Option<Outcome> {
@@ -530,9 +521,25 @@ pub fn letter_popup(ctx: &egui::Context, content: &Content, world: &World) -> Op
             casus::clash_title(content, world, c),
             Scene::Mountains,
         ),
+        Letter::Dilemma(d) => (
+            d.id,
+            intelligence::dilemma_flag(world, d),
+            d.expires,
+            d.title().to_owned(),
+            Scene::Hall,
+        ),
     };
     modal(ctx, "letter-popup", |ui| {
-        let rect = banner(ui, scene, &title, "Diplomatic message");
+        let rect = banner(
+            ui,
+            scene,
+            &title,
+            if matches!(letter, Letter::Dilemma(_)) {
+                "For your eyes only"
+            } else {
+                "Diplomatic message"
+            },
+        );
         paint_flag(
             ui.ctx(),
             ui.painter(),
@@ -540,12 +547,15 @@ pub fn letter_popup(ctx: &egui::Context, content: &Content, world: &World) -> Op
             &from.0,
         );
         body_frame(ui, |ui| {
-            sender(ui, content, world, state, from);
+            if !matches!(letter, Letter::Dilemma(_)) {
+                sender(ui, content, world, state, from);
+            }
             let outcome = match &letter {
                 Letter::Peace(o) => theatre::settlement_terms(ui, content, world, o),
                 Letter::Offer(o) => council::offer_terms(ui, content, world, o),
                 Letter::Trouble(t) => embassies::trouble_terms(ui, content, world, t),
                 Letter::Clash(c) => casus::clash_terms(ui, content, world, c),
+                Letter::Dilemma(d) => intelligence::dilemma_terms(ui, content, world, d),
             };
             later(ui, world, expires, id);
             outcome
@@ -603,7 +613,8 @@ pub fn announcement(
                     if theme::primary_button(ui, true, label).clicked() {
                         answer = Answer::Followed;
                     }
-                    if ui.button("Continue").clicked() {
+                    ui.add_space(4.0);
+                    if material::text_button(ui, true, "Continue", 14.0).clicked() {
                         answer = Answer::Closed;
                     }
                 });

@@ -1,6 +1,6 @@
 //! Main menu: choose a government over the live world map, resume or load.
 use super::*;
-use theme::{BRASS, BRASS_BRIGHT, BRASS_DIM, GOOD, PARCHMENT, WARN};
+use theme::{BRASS, BRASS_BRIGHT, GOOD, PARCHMENT, WARN};
 
 /// A campaign file found beside the current save path.
 #[derive(Clone)]
@@ -77,10 +77,10 @@ pub fn ambition_icon(ambition: Ambition) -> &'static str {
     }
 }
 
-/// Text-only menu row with an icon and a brass marker on hover.
+/// A plate of the main menu. The first one is the way on and carries brass.
 fn entry(ui: &mut egui::Ui, icon: &str, label: &str, enabled: bool) -> bool {
     let (rect, response) = ui.allocate_exact_size(
-        Vec2::new(232.0, 34.0),
+        Vec2::new(ui.available_width(), 40.0),
         if enabled {
             egui::Sense::click()
         } else {
@@ -88,38 +88,31 @@ fn entry(ui: &mut egui::Ui, icon: &str, label: &str, enabled: bool) -> bool {
         },
     );
     response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, label));
-    let lit = enabled && (response.hovered() || response.has_focus());
-    if lit {
-        theme::rounded(
-            ui.painter(),
-            rect,
-            10.0,
-            BRASS.gamma_multiply(0.24),
-            theme::EMBER.gamma_multiply(0.14),
-        );
-    }
-    let color = if !enabled {
-        Color32::from_rgb(100, 112, 126)
-    } else if lit {
-        Color32::WHITE
+    let p = ui.painter();
+    let state = material::State::of(&response, enabled);
+    let tone = if icon == "play" {
+        material::Tone::Prime
     } else {
-        PARCHMENT
+        material::Tone::Plain
     };
-    ui.painter().text(
-        rect.left_center() + Vec2::new(22.0, 0.0),
+    let (ink, accent) = material::button(p, rect, tone, state);
+    p.text(
+        rect.left_center() + Vec2::new(24.0, 0.0),
         egui::Align2::CENTER_CENTER,
         theme::icon(icon),
-        theme::icon_font(18.0),
-        if enabled { BRASS } else { color },
+        theme::icon_font(17.0),
+        accent,
     );
-    ui.painter().text(
-        rect.left_center() + Vec2::new(44.0, 0.0),
+    p.text(
+        rect.left_center() + Vec2::new(46.0, -1.0),
         egui::Align2::LEFT_CENTER,
         label,
-        theme::bold(16.0),
-        color,
+        theme::display(18.0),
+        ink,
     );
-    response.clicked()
+    response
+        .on_hover_cursor(egui::CursorIcon::PointingHand)
+        .clicked()
 }
 
 fn fact(ui: &mut egui::Ui, icon: &str, label: &str, value: String) {
@@ -142,51 +135,55 @@ fn fact(ui: &mut egui::Ui, icon: &str, label: &str, value: String) {
     });
 }
 
+/// Width of the board on the left and height of the row of nations.
+const MENU_WIDTH: f32 = 312.0;
+const STRIP_HEIGHT: f32 = 90.0;
+
 impl GameApp {
     /// Drawn over the map while no campaign is active.
     pub(crate) fn main_menu(&mut self, ctx: &egui::Context) {
         let screen = ctx.content_rect();
-        // Darken the edges so the title and nation strip read over any map.
-        let shade = ctx.layer_painter(egui::LayerId::new(
-            egui::Order::Background,
-            egui::Id::new("menu_shade"),
-        ));
-        let dark = Color32::from_rgba_unmultiplied(6, 10, 17, 235);
-        let mut mesh = egui::Mesh::default();
-        let edge = screen.left() + (screen.width() * 0.42).min(520.0);
-        for (x, color) in [(screen.left(), dark), (edge, Color32::TRANSPARENT)] {
-            mesh.colored_vertex(egui::pos2(x, screen.top()), color);
-            mesh.colored_vertex(egui::pos2(x, screen.bottom()), color);
-        }
-        mesh.add_triangle(0, 1, 2);
-        mesh.add_triangle(1, 2, 3);
-        shade.add(egui::Shape::mesh(mesh));
-        theme::wash(
-            &shade,
-            egui::Rect::from_min_max(
-                egui::pos2(screen.left(), screen.bottom() - 190.0),
-                screen.right_bottom(),
-            ),
-            Color32::TRANSPARENT,
-            dark,
-        );
-
-        egui::Area::new(egui::Id::new("menu_title"))
-            .fixed_pos(screen.left_top() + Vec2::new(36.0, 26.0))
-            .show(ctx, |ui| {
-                ui.spacing_mut().item_spacing.y = 3.0;
-                ui.label(
-                    RichText::new("Statecraft")
-                        .font(theme::display(58.0))
-                        .extra_letter_spacing(-1.5)
-                        .color(Color32::WHITE),
+        let board = egui::Rect::from_min_size(screen.min, Vec2::new(MENU_WIDTH, screen.height()));
+        shell::ground(ctx, "menu_title", board, |ui| {
+            let p = ui.painter();
+            theme::glass(p, board, 0.0);
+            p.with_clip_rect(board.shrink(3.0)).text(
+                egui::pos2(board.center().x, board.bottom() - 60.0),
+                egui::Align2::CENTER_CENTER,
+                theme::icon("globe"),
+                theme::icon_font(420.0),
+                BRASS.gamma_multiply(0.05),
+            );
+            // The title stands on a tall plate struck with a faint globe.
+            let head = egui::Rect::from_min_size(
+                board.min + Vec2::splat(1.0),
+                Vec2::new(board.width() - 2.0, 132.0),
+            );
+            shell::panel_header(ui, head, "globe", theme::NATION);
+            let p = ui.painter();
+            let at = head.left_top() + Vec2::new(24.0, 56.0);
+            for (drop, color) in [(2.0, Color32::from_black_alpha(200)), (0.0, BRASS_BRIGHT)] {
+                p.text(
+                    at + Vec2::new(0.0, drop),
+                    egui::Align2::LEFT_CENTER,
+                    "Statecraft",
+                    theme::display(50.0),
+                    color,
                 );
-                ui.label(
-                    RichText::new("A New Century")
-                        .font(theme::bold(18.0))
-                        .color(BRASS),
-                );
-                ui.add_space(12.0);
+            }
+            p.text(
+                head.left_top() + Vec2::new(26.0, 99.0),
+                egui::Align2::LEFT_CENTER,
+                "A New Century",
+                theme::bold(15.0),
+                BRASS,
+            );
+            let list = egui::Rect::from_min_max(
+                egui::pos2(board.left() + 24.0, head.bottom() + 22.0),
+                board.max - Vec2::splat(24.0),
+            );
+            ui.scope_builder(egui::UiBuilder::new().max_rect(list), |ui| {
+                ui.spacing_mut().item_spacing.y = 6.0;
                 if self.shell.saves.is_none() {
                     self.shell.saves = Some(saves(std::path::Path::new("saves")));
                 }
@@ -218,6 +215,7 @@ impl GameApp {
                     ctx.send_viewport_cmd(egui::ViewportCommand::Close);
                 }
             });
+        });
         if !matches!(self.tab, Tab::Overview | Tab::Country) {
             return;
         }
@@ -235,19 +233,29 @@ impl GameApp {
             .collect();
         countries.sort_by_key(|(_, _, gdp)| std::cmp::Reverse(*gdp));
         let count = countries.len().max(1) as f32;
-        let cell = ((screen.width() - 40.0) / count).clamp(44.0, 96.0);
-        let flag = (cell * 0.56).min(44.0);
-        egui::Area::new(egui::Id::new("menu_nations"))
-            .anchor(egui::Align2::CENTER_BOTTOM, Vec2::new(0.0, -12.0))
-            .show(ctx, |ui| {
-                ui.set_max_width(screen.width() - 24.0);
+        let strip = egui::Rect::from_min_max(
+            egui::pos2(screen.left() + MENU_WIDTH, screen.bottom() - STRIP_HEIGHT),
+            screen.max,
+        );
+        let cell = ((strip.width() - 16.0) / count).clamp(44.0, 96.0);
+        let flag = (cell * 0.54).min(40.0);
+        shell::ground(ctx, "menu_nations", strip, |ui| {
+            theme::glass(ui.painter(), strip, 0.0);
+            let row = egui::Rect::from_center_size(
+                strip.center(),
+                Vec2::new(
+                    (cell * count).min(strip.width() - 12.0),
+                    strip.height() - 12.0,
+                ),
+            );
+            ui.scope_builder(egui::UiBuilder::new().max_rect(row), |ui| {
                 egui::ScrollArea::horizontal().show(ui, |ui| {
                     ui.horizontal(|ui| {
                         ui.spacing_mut().item_spacing.x = 0.0;
                         for (id, name, _) in countries {
                             let selected = id == self.selected;
                             let (rect, response) = ui.allocate_exact_size(
-                                Vec2::new(cell, flag + 34.0),
+                                Vec2::new(cell, strip.height() - 14.0),
                                 egui::Sense::click(),
                             );
                             response.widget_info(|| {
@@ -259,22 +267,27 @@ impl GameApp {
                                 )
                             });
                             let lift = if selected || response.hovered() {
-                                5.0
+                                2.0
                             } else {
                                 0.0
                             };
                             let flag_rect = egui::Rect::from_center_size(
-                                egui::pos2(rect.center().x, rect.top() + 10.0 + flag / 2.0 - lift),
+                                egui::pos2(rect.center().x, rect.top() + 11.0 + flag / 2.0 - lift),
                                 Vec2::new(flag * 4.0 / 3.0, flag),
                             );
                             theme::paint_flag(ui.ctx(), ui.painter(), flag_rect, &id.0);
                             if selected {
-                                ui.painter().rect_stroke(
-                                    flag_rect.expand(3.0),
-                                    8.0,
-                                    Stroke::new(2.0_f32, BRASS_BRIGHT),
-                                    egui::StrokeKind::Outside,
-                                );
+                                // Framed like the emblem in the corner of the game.
+                                for (grow, width, color) in
+                                    [(4.0, 3.0_f32, BRASS), (2.0, 1.0, material::SEAM)]
+                                {
+                                    ui.painter().rect_stroke(
+                                        flag_rect.expand(grow),
+                                        0.0,
+                                        Stroke::new(width, color),
+                                        egui::StrokeKind::Inside,
+                                    );
+                                }
                             }
                             let short = match name.as_str() {
                                 "United States" => "USA",
@@ -287,7 +300,7 @@ impl GameApp {
                             ui.painter().text(
                                 egui::pos2(rect.center().x, rect.bottom() - 8.0),
                                 egui::Align2::CENTER_CENTER,
-                                if cell < 56.0 { &id.0 } else { short },
+                                if cell < 60.0 { &id.0 } else { short },
                                 theme::bold(12.5),
                                 if selected { BRASS_BRIGHT } else { PARCHMENT },
                             );
@@ -307,6 +320,7 @@ impl GameApp {
                     });
                 });
             });
+        });
     }
 
     fn nation_card(&mut self, ctx: &egui::Context) {
@@ -323,105 +337,134 @@ impl GameApp {
             .and_then(|rules| rules.nations.iter().find(|n| n.country == d.id))
             .cloned();
         let width = (screen.width() * 0.32).clamp(300.0, 372.0);
-        let height = (screen.height() - 130.0).max(260.0);
-        egui::Area::new(egui::Id::new("menu_nation"))
-            .anchor(egui::Align2::RIGHT_TOP, Vec2::new(-18.0, 18.0))
-            .show(ctx, |ui| {
-                theme::window_frame().show(ui, |ui| {
-                    ui.set_width(width - 30.0);
-                    ui.spacing_mut().item_spacing.y = 5.0;
-                    ui.horizontal(|ui| {
-                        theme::flag(ui, &d.id.0, 46.0);
-                        ui.vertical(|ui| {
-                            ui.spacing_mut().item_spacing.y = 1.0;
-                            ui.label(
-                                RichText::new(&d.name)
-                                    .font(theme::display(25.0))
-                                    .color(BRASS_BRIGHT),
-                            );
-                            ui.label(
-                                RichText::new(format!("{} {}", d.office, d.executive))
-                                    .color(PARCHMENT),
-                            );
-                        });
+        let tallest = screen.height() - STRIP_HEIGHT - 14.0;
+        let height = tallest.min(self.shell.card_height.max(300.0));
+        let card = egui::Rect::from_min_size(
+            egui::pos2(screen.right() - width, screen.top()),
+            Vec2::new(width, height),
+        );
+        let mut used = height;
+        shell::ground(ctx, "menu_nation", card, |ui| {
+            theme::glass(ui.painter(), card, 0.0);
+            let head = egui::Rect::from_min_size(
+                card.min + Vec2::splat(1.0),
+                Vec2::new(card.width() - 2.0, 84.0),
+            );
+            shell::panel_header(ui, head, "flag", theme::NATION);
+            let cloth =
+                egui::Rect::from_min_size(head.min + Vec2::new(15.0, 15.0), Vec2::new(66.0, 49.5));
+            ui.painter().rect_stroke(
+                cloth.expand(3.0),
+                0.0,
+                Stroke::new(1.0_f32, BRASS),
+                egui::StrokeKind::Inside,
+            );
+            theme::paint_flag(ui.ctx(), ui.painter(), cloth, &d.id.0);
+            let beside = cloth.right_top() + Vec2::new(14.0, 0.0);
+            let room = head.right() - beside.x - 8.0;
+            let font = grand::shrink(ui.painter(), &d.name, 25.0, room);
+            ui.painter().text(
+                beside + Vec2::new(0.0, 14.0),
+                egui::Align2::LEFT_CENTER,
+                &d.name,
+                font,
+                BRASS_BRIGHT,
+            );
+            ui.painter().text(
+                beside + Vec2::new(0.0, 39.0),
+                egui::Align2::LEFT_CENTER,
+                format!("{} {}", d.office, d.executive),
+                theme::body(13.5),
+                PARCHMENT,
+            );
+            let inner = egui::Rect::from_min_max(
+                egui::pos2(card.left() + 15.0, head.bottom() + 10.0),
+                card.max - Vec2::new(15.0, 12.0),
+            );
+            ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
+                ui.spacing_mut().item_spacing.y = 5.0;
+                ui.label(
+                    RichText::new(format!("{} · {}", d.regime.label(), d.capital))
+                        .font(theme::body(13.0))
+                        .color(theme::MUTED),
+                );
+                let footer = 40.0;
+                egui::ScrollArea::vertical()
+                    .id_salt("menu_nation_scroll")
+                    .max_height(tallest - 145.0 - footer)
+                    .show(ui, |ui| {
+                        egui::Grid::new("menu_facts")
+                            .num_columns(2)
+                            .min_col_width((width - 44.0) / 2.0)
+                            .spacing([8.0, 6.0])
+                            .show(ui, |ui| {
+                                fact(
+                                    ui,
+                                    "people",
+                                    "Population",
+                                    format!("{:.1} million", d.population.0 as f64 / 1e6),
+                                );
+                                fact(ui, "coins", "Opening GDP", theme::money(d.gdp.units()));
+                                ui.end_row();
+                                fact(
+                                    ui,
+                                    "lightning",
+                                    "Energy / food",
+                                    format!("{}% / {}%", d.energy, d.food),
+                                );
+                                fact(
+                                    ui,
+                                    "briefcase",
+                                    "Collection capacity",
+                                    format!("{}%", d.capacity),
+                                );
+                                ui.end_row();
+                                if let Some(p) = &profile {
+                                    fact(
+                                        ui,
+                                        "shield",
+                                        "Army / navy / air",
+                                        format!("{} / {} / {}", p.army, p.navy, p.air),
+                                    );
+                                    fact(
+                                        ui,
+                                        "envelope",
+                                        "Envoys / prestige",
+                                        format!("{} / {}", p.envoys, p.prestige),
+                                    );
+                                    ui.end_row();
+                                }
+                            });
+                        if let Some(p) = &profile {
+                            theme::card(ui, |ui| {
+                                ui.label(
+                                    RichText::new(&p.trait_name)
+                                        .font(theme::display(16.0))
+                                        .color(BRASS_BRIGHT),
+                                );
+                                ui.label(RichText::new(&p.trait_text).font(theme::body(13.5)));
+                            });
+                            self.mandate_choices(ui);
+                        }
                     });
-                    ui.label(
-                        RichText::new(format!("{} · {}", d.regime.label(), d.capital))
-                            .font(theme::body(13.0))
-                            .color(theme::MUTED),
-                    );
-                    let footer = 40.0;
-                    egui::ScrollArea::vertical()
-                        .id_salt("menu_nation_scroll")
-                        .max_height(height - 165.0 - footer)
-                        .show(ui, |ui| {
-                            egui::Grid::new("menu_facts")
-                                .num_columns(2)
-                                .min_col_width((width - 44.0) / 2.0)
-                                .spacing([8.0, 6.0])
-                                .show(ui, |ui| {
-                                    fact(
-                                        ui,
-                                        "people",
-                                        "Population",
-                                        format!("{:.1} million", d.population.0 as f64 / 1e6),
-                                    );
-                                    fact(ui, "coins", "Opening GDP", theme::money(d.gdp.units()));
-                                    ui.end_row();
-                                    fact(
-                                        ui,
-                                        "lightning",
-                                        "Energy / food",
-                                        format!("{}% / {}%", d.energy, d.food),
-                                    );
-                                    fact(
-                                        ui,
-                                        "briefcase",
-                                        "Collection capacity",
-                                        format!("{}%", d.capacity),
-                                    );
-                                    ui.end_row();
-                                    if let Some(p) = &profile {
-                                        fact(
-                                            ui,
-                                            "shield",
-                                            "Army / navy / air",
-                                            format!("{} / {} / {}", p.army, p.navy, p.air),
-                                        );
-                                        fact(
-                                            ui,
-                                            "envelope",
-                                            "Envoys / prestige",
-                                            format!("{} / {}", p.envoys, p.prestige),
-                                        );
-                                        ui.end_row();
-                                    }
-                                });
-                            if let Some(p) = &profile {
-                                theme::card(ui, |ui| {
-                                    ui.label(
-                                        RichText::new(&p.trait_name)
-                                            .font(theme::display(16.0))
-                                            .color(BRASS_BRIGHT),
-                                    );
-                                    ui.label(RichText::new(&p.trait_text).font(theme::body(13.5)));
-                                });
-                                self.mandate_choices(ui);
-                            }
-                        });
-                    ui.add_space(2.0);
-                    if theme::primary_button_sized(
-                        ui,
-                        true,
-                        &format!("Begin as {}", d.name),
-                        width - 32.0,
-                    )
-                    .clicked()
-                    {
-                        self.begin_from_menu();
-                    }
-                });
+                ui.add_space(2.0);
+                if theme::primary_button_sized(
+                    ui,
+                    true,
+                    &format!("Begin as {}", d.name),
+                    width - 32.0,
+                )
+                .clicked()
+                {
+                    self.begin_from_menu();
+                }
+                used = ui.min_rect().bottom() - card.top() + 13.0;
             });
+        });
+        if (used - self.shell.card_height).abs() > 0.5 {
+            self.shell.card_height = used;
+            ctx.request_repaint();
+        }
     }
 
     /// Ambition and difficulty are fixed by the opening-day order.
@@ -443,8 +486,7 @@ impl GameApp {
                     1.0_f32,
                     if selected { BRASS } else { theme::LINE },
                 ))
-                .corner_radius(10)
-                .inner_margin(egui::Margin::symmetric(11, 8))
+                .inner_margin(egui::Margin::symmetric(10, 6))
                 .show(ui, |ui| {
                     ui.set_width(ui.available_width());
                     ui.horizontal(|ui| {
@@ -539,50 +581,52 @@ impl GameApp {
             .frame(theme::window_frame())
             .show(ctx, |ui| {
                 ui.set_width(460.0);
-                theme::section(ui, "Load campaign");
-                if entries.is_empty() {
-                    ui.label("No saved campaigns yet. Autosaves appear here every month.");
-                }
-                egui::ScrollArea::vertical()
-                    .max_height(330.0)
-                    .show(ui, |ui| {
-                        for entry in entries.iter().take(40) {
-                            let response = egui::Frame::new()
-                                .fill(theme::RAISED)
-                                .stroke(Stroke::new(1.0_f32, BRASS_DIM))
-                                .corner_radius(10)
-                                .inner_margin(egui::Margin::symmetric(12, 9))
-                                .show(ui, |ui| {
-                                    ui.set_width(ui.available_width());
-                                    ui.horizontal(|ui| {
-                                        ui.label(theme::icon_text("save", 18.0, BRASS));
-                                        ui.label(
-                                            RichText::new(title(entry))
-                                                .font(theme::bold(15.0))
-                                                .color(PARCHMENT),
-                                        );
-                                        ui.with_layout(
-                                            egui::Layout::right_to_left(egui::Align::Center),
-                                            |ui| {
-                                                ui.label(
-                                                    RichText::new(age(entry)).color(theme::MUTED),
-                                                )
-                                            },
-                                        );
-                                    });
-                                })
-                                .response
-                                .interact(egui::Sense::click())
-                                .on_hover_text(entry.path.display().to_string());
-                            if response.clicked() {
-                                chosen = Some(entry.path.clone());
+                theme::on_material(ui, Vec2::splat(14.0), |ui| {
+                    theme::section(ui, "Load campaign");
+                    if entries.is_empty() {
+                        ui.label("No saved campaigns yet. Autosaves appear here every month.");
+                    }
+                    egui::ScrollArea::vertical()
+                        .max_height(330.0)
+                        .show(ui, |ui| {
+                            for entry in entries.iter().take(40) {
+                                let response = egui::Frame::new()
+                                    .fill(theme::RAISED)
+                                    .stroke(Stroke::new(1.0_f32, material::SEAM))
+                                    .inner_margin(egui::Margin::symmetric(12, 7))
+                                    .show(ui, |ui| {
+                                        ui.set_width(ui.available_width());
+                                        ui.horizontal(|ui| {
+                                            ui.label(theme::icon_text("save", 18.0, BRASS));
+                                            ui.label(
+                                                RichText::new(title(entry))
+                                                    .font(theme::bold(15.0))
+                                                    .color(PARCHMENT),
+                                            );
+                                            ui.with_layout(
+                                                egui::Layout::right_to_left(egui::Align::Center),
+                                                |ui| {
+                                                    ui.label(
+                                                        RichText::new(age(entry))
+                                                            .color(theme::MUTED),
+                                                    )
+                                                },
+                                            );
+                                        });
+                                    })
+                                    .response
+                                    .interact(egui::Sense::click())
+                                    .on_hover_text(entry.path.display().to_string());
+                                if response.clicked() {
+                                    chosen = Some(entry.path.clone());
+                                }
                             }
-                        }
-                    });
-                ui.add_space(6.0);
-                if ui.button("Close").clicked() {
-                    open = false;
-                }
+                        });
+                    ui.add_space(6.0);
+                    if material::text_button(ui, true, "Close", 14.0).clicked() {
+                        open = false;
+                    }
+                });
             });
         if modal.should_close() {
             open = false;

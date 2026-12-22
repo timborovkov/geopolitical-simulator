@@ -14,6 +14,7 @@ mod politics;
 mod runtime;
 mod statecraft;
 mod theatre;
+mod trade;
 mod views;
 mod war;
 pub use definition::*;
@@ -21,6 +22,7 @@ pub use industry::*;
 pub use politics::*;
 pub use statecraft::*;
 pub use theatre::*;
+pub use trade::*;
 pub use views::*;
 
 use crate::*;
@@ -140,6 +142,8 @@ pub struct StrategyState {
     pub industry: IndustryState,
     pub statecraft: StatecraftState,
     pub theatre: TheatreState,
+    #[serde(default)]
+    pub trade: TradeState,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ScoreRecord {
@@ -373,6 +377,7 @@ pub enum StrategyAction {
     Industry(IndustryOrder),
     Statecraft(StatecraftOrder),
     Theatre(TheatreOrder),
+    Trade(TradeOrder),
 }
 
 impl Nation {
@@ -473,13 +478,10 @@ impl StrategyState {
                 opinion: r.opinion,
                 pacts: r.pacts.clone(),
                 // Opening sanctions are authored as Western measures.
-                sanctioned_by: r.pacts.contains(&Pact::Sanctions).then(|| {
-                    if r.b.0 == "USA" || (r.b.0 == "GBR" && r.a.0 != "USA") {
-                        r.b.clone()
-                    } else {
-                        r.a.clone()
-                    }
-                }),
+                sanctioned_by: r
+                    .pacts
+                    .contains(&Pact::Sanctions)
+                    .then(|| Self::opening_imposer(&r.a, &r.b)),
                 truce_until: None,
                 cooldown_until: None,
             })
@@ -523,12 +525,21 @@ impl StrategyState {
             industry: IndustryState::opening(content),
             statecraft: StatecraftState::opening(content),
             theatre: TheatreState::opening(content),
+            trade: TradeState::opening(content),
         };
         state
             .relations
             .sort_by(|x, y| (&x.a, &x.b).cmp(&(&y.a, &y.b)));
+        state.trade.open_with(&mut state.industry.labs, start);
         debug_assert!(start <= CampaignDay::new(MAX_DAY));
         Some(state)
+    }
+    fn opening_imposer(a: &CountryId, b: &CountryId) -> CountryId {
+        if b.0 == "USA" || (b.0 == "GBR" && a.0 != "USA") {
+            b.clone()
+        } else {
+            a.clone()
+        }
     }
     pub(crate) fn allocate(&mut self) -> u64 {
         let id = self.next_id;

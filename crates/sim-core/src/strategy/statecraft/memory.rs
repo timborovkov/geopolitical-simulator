@@ -68,7 +68,7 @@ impl World {
         let e = self.sc_mut().esteem_mut(creditor, debtor);
         e.favours = (e.favours + 1).min(FAVOUR_CAP);
     }
-    pub(super) fn spend_favour(&mut self, creditor: &CountryId, debtor: &CountryId) {
+    pub(in crate::strategy) fn spend_favour(&mut self, creditor: &CountryId, debtor: &CountryId) {
         let e = self.sc_mut().esteem_mut(creditor, debtor);
         e.favours = (e.favours - 1).max(0);
     }
@@ -244,33 +244,21 @@ impl World {
                 }
             }
             StrategyAction::ProposePact { target, pact } => {
-                if *pact == Pact::Sanctions {
-                    self.remember(id, target, "Sanctions imposed", -8);
-                    self.add_infamy(id, 2, "Imposed sanctions");
-                } else if self.st().has_pact(id, target, *pact) {
+                // Sanctions keep their own record in the trade module.
+                if *pact != Pact::Sanctions && self.st().has_pact(id, target, *pact) {
                     self.shift_trust(id, target, 4);
                     self.shift_trust(target, id, 4);
                 }
             }
-            StrategyAction::BreakPact { target, pact } => {
+            StrategyAction::BreakPact { target, pact } if *pact != Pact::Sanctions => {
                 let them = super::super::views::name(content, target);
                 let (trust, infamy, amount) = match pact {
                     Pact::Alliance => (-35, 6, -20),
                     Pact::Nonaggression => (-25, 4, -10),
-                    Pact::Trade => (-8, 0, -5),
-                    Pact::Sanctions => (3, 0, 4),
+                    Pact::Trade | Pact::Sanctions => (-8, 0, -5),
                 };
                 self.shift_trust(target, id, trust);
-                self.remember(
-                    id,
-                    target,
-                    if amount > 0 {
-                        "Sanctions lifted"
-                    } else {
-                        "A broken agreement"
-                    },
-                    amount,
-                );
+                self.remember(id, target, "A broken agreement", amount);
                 if infamy > 0 {
                     let weight = if *pact == Pact::Alliance { 28 } else { 24 };
                     self.add_ground(content, target, id, GroundKind::BrokenTreaty, None, weight);
@@ -313,10 +301,10 @@ impl World {
         id: &CountryId,
         target: &CountryId,
     ) {
-        self.add_ground(content, target, id, GroundKind::ExposedOperation, None, 14);
         self.remember(id, target, "Agents caught in the act", -15);
         self.shift_trust(target, id, -15);
         self.add_infamy(id, 4, "Caught running agents abroad");
+        self.add_case(target, id, CaseKind::CaughtAgents, 60);
     }
     /// An ally answered, or failed to answer, a call to arms.
     pub(in crate::strategy) fn call_answered(

@@ -29,8 +29,8 @@ roads and railways. Label collision rejection takes priority over completeness.
 ## Interface
 
 The campaign map fills its central viewport without outer scrolling or permanent
-analytical sidebar. A national/date/playback bar, ministry rail, alerts and outliner
-remain visible. Country search and file controls move to menus. One inspector
+analytical sidebar. A national emblem with a resource bar, a clock, the ministry rail,
+alerts, the outliner and a map desk with a small world map remain visible. Country search and file controls move to menus. One inspector
 shows the selected country or settlement.
 Map modes cover politics, economy, war and published statistics; the
 [campaign document](grand-strategy.md#map-modes) lists them.

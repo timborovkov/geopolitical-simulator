@@ -17,6 +17,7 @@ fn ground_icon(kind: GroundKind) -> &'static str {
         GroundKind::BrokenCeasefire | GroundKind::FrozenConflict => "hourglass",
         GroundKind::BorderIncident => "crosshair",
         GroundKind::ExposedOperation => "detective",
+        GroundKind::ForgedEvidence => "scroll",
         GroundKind::EmbassyAffair => "suitcase",
         GroundKind::RefusedDemand => "megaphone",
         GroundKind::ContestedState => "swap",

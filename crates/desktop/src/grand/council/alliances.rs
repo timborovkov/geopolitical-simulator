@@ -489,10 +489,10 @@ fn pair(ui: &mut Ui, content: &Content, world: &World, b: &AllianceBond) -> Opti
         Pos2::new(rect.right() - 34.0, rect.center().y),
         Vec2::new(48.0, 8.0),
     );
-    p.rect_filled(bar, 3.0, INK);
+    p.rect_filled(bar, 1.0, INK);
     let mut filled = bar;
     filled.set_width(bar.width() * strength.max(3) as f32 / 100.0);
-    p.rect_filled(filled, 3.0, theme::grade(strength, 25, 50));
+    p.rect_filled(filled, 1.0, theme::grade(strength, 25, 50));
     let left = rect.left() + 64.0;
     line(
         p,

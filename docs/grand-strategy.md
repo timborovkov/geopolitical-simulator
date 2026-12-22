@@ -32,10 +32,11 @@ choices and consequences are fictional.
 | System | What it does | Limits |
 |---|---|---|
 | Standing | Ranks powers by economy, military, reach, prestige and society | A game score, not a measure of national power |
-| [Statecraft](statecraft.md) | Opinion, trust, favours, infamy, treaties by article, crises, assembly votes, blocs, intelligence networks | No treaty texts or ratification; smaller states do not negotiate |
+| [Statecraft](statecraft.md) | Opinion, trust, favours, infamy, treaties by article, crises, assembly votes, blocs, a secret service with officers, estimates and operations | No treaty texts; only trade deals are ratified; smaller states do not negotiate |
 | Influence | Shares in 159 smaller states, spheres, stability, interventions | An abstract percentage. It does **not** satisfy P23-08, which asks for influence built from concrete dependencies |
 | [Politics](politics.md) | Interest groups, legitimacy, 56 laws, movements, unrest, coups and revolutions for elected and closed systems | No individual legislators or regional politics |
-| [Industry and research](industry-and-research.md) | 14 goods, construction, methods, tariffs, quotas, embargoes, 60 technologies | One world market; no companies, routes or currencies |
+| [Industry and research](industry-and-research.md) | 14 goods, construction, methods, tariffs, quotas, embargoes, 131 technologies, great projects | One world market; no companies, routes or currencies |
+| [Trade and sanctions](trade-and-sanctions.md) | Sanctions by measure, reason and demand, joint embargoes, trade deals with votes at home, disputes | Trade between two powers is an estimate; smaller states take no part |
 | [War](theatres-of-war.md) | Fronts, orders, formations, commanders, equipment, fuel, doctrine, blockades, occupation, peace terms, a nuclear ladder | No units moving between provinces; powers never lose their own land |
 | Decisions | Illustrated events with costs shown before you choose | Authored catalogue |
 
@@ -44,14 +45,17 @@ handler as the player. World decisions are deterministic and replayable.
 
 ## Controls
 
-Click a power to open diplomacy, or a smaller state to open influence. Icons at the
-top left are alerts and open the screen that resolves them. The panel at the top
-right tracks agendas and wars. Space plays and pauses, 1 to 5 set the speed, Escape
+Click a power to open diplomacy, or a smaller state to open influence. The icon rail on
+the left opens the ministries; point at an icon for its name and its letter key, or press
+the arrow at the foot of the rail to show all names. Pennants under the top bar are alerts
+and open the screen that resolves them. The panel at the top right tracks what is under
+way; click a heading to fold it. Space plays and pauses, 1 to 5 set the speed, Escape
 sets a decision aside.
 
 ### Map modes
 
-The chooser groups the modes, and the bar at the bottom keeps common ones a click away.
+The chooser groups the modes, and the map desk in the lower right corner keeps common ones a click away.
+Click or drag on its small world map to travel.
 They cover politics (Political, Terrain, Spheres, Relations, Blocs, Crises, Infamy, Embassies,
 Government type, Unrest),
 economy (Industry, Resources, Technology), war (War fronts, Supply) and the published statistics

@@ -147,7 +147,7 @@ impl World {
         let allies = self.allied_answers(content, defender, attacker, true);
         let day = self.day;
         let opinion = self.st().opinion(attacker, defender);
-        let sanctioned = self.st().has_pact(attacker, defender, Pact::Sanctions);
+        let sanctioned = self.hard_sanctions(attacker, defender);
         // Third parties judge the aggressor by how much they value the victim.
         let others: Vec<_> = self
             .st()

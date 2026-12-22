@@ -239,7 +239,7 @@ impl Nation {
         let (rect, response) =
             ui.allocate_exact_size(Vec2::new(ui.available_width(), 190.0), Sense::hover());
         let p = ui.painter().with_clip_rect(rect);
-        p.rect_filled(rect, 7.0, INK);
+        p.rect_filled(rect, 1.0, INK);
         let plot = Rect::from_min_max(
             rect.min + Vec2::new(34.0, 12.0),
             rect.max - Vec2::new(112.0, 24.0),
@@ -269,7 +269,7 @@ impl Nation {
             p.hline(
                 plot.x_range(),
                 y,
-                Stroke::new(1.0_f32, Color32::from_rgb(30, 41, 56)),
+                Stroke::new(1.0_f32, Color32::from_rgb(41, 39, 37)),
             );
             p.text(
                 Pos2::new(plot.left() - 7.0, y),
@@ -318,7 +318,7 @@ impl Nation {
         for id in state.nations.keys().filter(|id| !focus.contains(id)) {
             p.add(Shape::line(
                 points(id),
-                Stroke::new(1.0_f32, Color32::from_rgb(48, 62, 80)),
+                Stroke::new(1.0_f32, Color32::from_rgb(62, 60, 57)),
             ));
         }
         let mut labels = vec![];
@@ -431,7 +431,7 @@ pub(crate) fn legend(ui: &mut Ui) {
             let (rect, _) = ui.allocate_exact_size(Vec2::new(10.0, 14.0), Sense::hover());
             ui.painter().rect_filled(
                 Rect::from_center_size(rect.center(), Vec2::splat(10.0)),
-                7.0,
+                1.0,
                 color,
             );
             ui.label(RichText::new(label).font(body(12.5)).color(MUTED));
@@ -614,8 +614,8 @@ pub(crate) fn tile(
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 54.0), Sense::hover());
     let p = ui.painter();
-    p.rect_filled(rect, 7.0, if response.hovered() { RAISED } else { ROW });
-    p.rect_stroke(rect, 7.0, Stroke::new(1.0_f32, LINE), StrokeKind::Inside);
+    p.rect_filled(rect, 1.0, if response.hovered() { RAISED } else { ROW });
+    p.rect_stroke(rect, 1.0, Stroke::new(1.0_f32, LINE), StrokeKind::Inside);
     glyph(
         p,
         Pos2::new(rect.left() + 22.0, rect.top() + 25.0),
@@ -826,7 +826,7 @@ fn achievements(ui: &mut Ui, state: &StrategyState) {
             ui.allocate_exact_size(Vec2::new(ui.available_width(), 108.0), Sense::hover());
         let p = ui.painter();
         let center = Pos2::new(rect.center().x, rect.top() + 32.0);
-        p.rect_filled(rect, 7.0, ROW);
+        p.rect_filled(rect, 1.0, ROW);
         if won.is_some() {
             for (radius, alpha) in [(34.0, 0.07), (29.0, 0.12), (25.0, 0.18)] {
                 p.circle_filled(center, radius, BRASS_BRIGHT.gamma_multiply(alpha));
@@ -840,10 +840,10 @@ fn achievements(ui: &mut Ui, state: &StrategyState) {
         } else {
             p.add(Shape::convex_polygon(
                 hexagon(center, 22.0),
-                Color32::from_rgb(24, 33, 46),
+                Color32::from_rgb(34, 32, 30),
                 Stroke::new(1.0_f32, LINE),
             ));
-            glyph(p, center, item.icon, 20.0, Color32::from_rgb(78, 92, 112));
+            glyph(p, center, item.icon, 20.0, Color32::from_rgb(162, 160, 150));
         }
         centered(
             p,

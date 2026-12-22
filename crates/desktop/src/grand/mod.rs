@@ -11,6 +11,8 @@ pub mod decisions;
 pub mod diplomacy;
 pub mod embassies;
 pub mod industry;
+pub mod intelligence;
+mod labs;
 pub mod lens;
 pub mod military;
 pub mod politics;
@@ -20,11 +22,16 @@ pub mod research;
 #[cfg(test)]
 mod sample;
 mod scenes;
+mod techmap;
 #[cfg(test)]
 mod tests;
 pub mod theatre;
+mod trade;
 
-use crate::theme::{self, *};
+use crate::{
+    material,
+    theme::{self, *},
+};
 use eframe::egui::{
     self, Align, Align2, Color32, FontId, Galley, Painter, Pos2, Rect, Response, RichText, Sense,
     Shape, Stroke, StrokeKind, Ui, Vec2, text::LayoutJob,
@@ -41,16 +48,20 @@ pub enum Outcome {
     /// Country or regional state code.
     FocusMap(String),
     OpenDiplomacy(CountryId),
+    /// The secret service, at one country's file or at matters at home.
+    OpenIntelligence(Option<CountryId>),
     /// Another ministry's panel.
     Open(crate::Tab),
 }
 
-pub const VIOLET: Color32 = Color32::from_rgb(176, 148, 226);
+pub const VIOLET: Color32 = theme::SCIENCE;
 /// Icon and colour used for influence points throughout these panels.
 pub const INFLUENCE_ICON: &str = "hexagon";
 pub const INFLUENCE_COLOR: Color32 = VIOLET;
-const FAINT: Color32 = Color32::from_rgb(108, 122, 140);
-const ROW: Color32 = Color32::from_rgb(24, 31, 42);
+const FAINT: Color32 = Color32::from_rgb(150, 144, 133);
+const ROW: Color32 = Color32::from_rgb(35, 35, 34);
+/// Every other line of a table.
+const ROW_ALT: Color32 = Color32::from_rgb(42, 41, 39);
 
 pub(crate) fn state(world: &World) -> Option<&StrategyState> {
     world.strategy.as_ref()
@@ -150,7 +161,7 @@ pub(crate) fn branch_icon(branch: Branch) -> &'static str {
 }
 pub(crate) fn opinion_color(value: i32) -> Color32 {
     let mix = |a: Color32, b: Color32, t: f32| a.lerp_to_gamma(b, t);
-    let neutral = Color32::from_rgb(166, 166, 156);
+    let neutral = Color32::from_rgb(178, 172, 160);
     if value < 0 {
         mix(neutral, BAD, (value.abs() as f32 / 50.0).min(1.0))
     } else {
@@ -258,6 +269,12 @@ pub(crate) fn glyph(painter: &Painter, center: Pos2, name: &str, size: f32, colo
         color,
     );
 }
+/// Ground of a table line, alternating down the list and steady while it scrolls.
+pub(crate) fn stripe(ui: &Ui, rect: Rect) -> Color32 {
+    let pitch = rect.height() + ui.spacing().item_spacing.y;
+    let line = ((rect.top() - ui.min_rect().top()) / pitch.max(1.0)).round() as i64;
+    if line % 2 == 0 { ROW } else { ROW_ALT }
+}
 /// A clickable strip with a hover state, for tables and lists.
 pub(crate) fn row(ui: &mut Ui, height: f32, label: &str, marked: bool) -> (Rect, Response) {
     let (rect, response) =
@@ -269,16 +286,19 @@ pub(crate) fn row(ui: &mut Ui, height: f32, label: &str, marked: bool) -> (Rect,
         } else if marked {
             theme::CHOSEN
         } else {
-            ROW
+            stripe(ui, rect)
         };
-        ui.painter().rect_filled(rect, 7.0, fill);
+        let p = ui.painter();
+        p.rect_filled(rect, 0.0, fill);
+        p.hline(
+            rect.x_range(),
+            rect.top() + 0.5,
+            Stroke::new(1.0_f32, Color32::from_white_alpha(9)),
+        );
         if marked {
-            ui.painter().rect_filled(
-                Rect::from_center_size(
-                    rect.left_center() + Vec2::new(3.5, 0.0),
-                    Vec2::new(3.0, rect.height() * 0.5),
-                ),
-                1.5,
+            p.rect_filled(
+                Rect::from_min_size(rect.min, Vec2::new(2.0, rect.height())),
+                0.0,
                 BRASS,
             );
         }
@@ -288,7 +308,7 @@ pub(crate) fn row(ui: &mut Ui, height: f32, label: &str, marked: bool) -> (Rect,
 }
 /// Stacked bar. Values are drawn against `total`, with a hairline between parts.
 pub(crate) fn segments(painter: &Painter, rect: Rect, parts: &[(f32, Color32)], total: f32) {
-    painter.rect_filled(rect, 7.0, INK);
+    material::well(painter, rect);
     let inner = rect.shrink(1.0);
     let mut x = inner.left();
     for (value, color) in parts {
@@ -304,11 +324,10 @@ pub(crate) fn segments(painter: &Painter, rect: Rect, parts: &[(f32, Color32)], 
         gradient(painter, part, *color, color.lerp_to_gamma(INK, 0.38));
         x = right;
     }
-    painter.rect_stroke(rect, 7.0, Stroke::new(1.0_f32, LINE), StrokeKind::Inside);
 }
 /// A -100 to 100 track filled from its centre, with a needle.
 pub(crate) fn opinion_bar(painter: &Painter, rect: Rect, value: i32) {
-    painter.rect_filled(rect, 7.0, INK);
+    material::well(painter, rect);
     let inner = rect.shrink(1.0);
     let center = inner.center().x;
     let x = center + inner.width() * 0.5 * (value as f32 / 100.0).clamp(-1.0, 1.0);
@@ -321,7 +340,6 @@ pub(crate) fn opinion_bar(painter: &Painter, rect: Rect, value: i32) {
             color.lerp_to_gamma(INK, 0.4),
         );
     }
-    painter.rect_stroke(rect, 7.0, Stroke::new(1.0_f32, LINE), StrokeKind::Inside);
     painter.vline(center, rect.y_range(), Stroke::new(1.0_f32, MUTED));
     painter.vline(
         x,
@@ -337,29 +355,34 @@ pub(crate) fn hexagon(center: Pos2, radius: f32) -> Vec<Pos2> {
         })
         .collect()
 }
-/// Small framed tag: icon, words.
+/// Small tag: a coloured edge, an icon and a few words in a sunken field.
 pub(crate) fn chip(ui: &mut Ui, name: &str, text: &str, color: Color32) -> Response {
     let limit = (ui.max_rect().width() - 36.0).max(40.0);
-    let galley = fit(ui.painter(), text, bold(13.0), PARCHMENT, limit);
-    let icon_width = if name.is_empty() { 0.0 } else { 19.0 };
-    let size = Vec2::new(galley.size().x + icon_width + 16.0, 23.0);
+    let galley = fit(ui.painter(), text, bold(12.5), PARCHMENT, limit);
+    let icon_width = if name.is_empty() { 0.0 } else { 18.0 };
+    let size = Vec2::new(galley.size().x + icon_width + 15.0, 20.0);
     let (rect, response) = ui.allocate_exact_size(size, Sense::click());
     response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Label, true, text));
     if ui.is_rect_visible(rect) {
         let p = ui.painter();
-        p.rect_filled(rect, 7.0, color.gamma_multiply(0.16));
+        p.rect_filled(rect, 0.0, INK.lerp_to_gamma(color, 0.13));
         p.rect_stroke(
             rect,
-            7.0,
-            Stroke::new(1.0_f32, color.gamma_multiply(0.55)),
+            0.0,
+            Stroke::new(1.0_f32, material::SEAM),
             StrokeKind::Inside,
+        );
+        p.rect_filled(
+            Rect::from_min_size(rect.min, Vec2::new(2.0, rect.height())),
+            0.0,
+            color,
         );
         if !name.is_empty() {
             glyph(
                 p,
-                Pos2::new(rect.left() + 16.0, rect.center().y),
+                Pos2::new(rect.left() + 15.0, rect.center().y),
                 name,
-                14.0,
+                13.0,
                 color,
             );
         }
@@ -382,8 +405,8 @@ pub(crate) fn note(ui: &mut Ui, text: impl Into<String>) {
 pub(crate) fn empty(ui: &mut Ui, name: &str, text: &str) {
     egui::Frame::new()
         .fill(ROW)
-        .corner_radius(9)
-        .inner_margin(egui::Margin::symmetric(12, 9))
+        .stroke(Stroke::new(1.0_f32, LINE.gamma_multiply(0.6)))
+        .inner_margin(egui::Margin::symmetric(10, 6))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.horizontal(|ui| {
@@ -540,59 +563,24 @@ fn paint_order(
     tone: Tone,
 ) {
     let enabled = quote.is_ok();
-    let hot = enabled && (response.hovered() || response.has_focus());
-    let down = enabled && response.is_pointer_button_down_on();
-    let (mut top, mut bottom, mut edge, mut accent) = match tone {
-        Tone::Plain => (
-            Color32::from_rgb(42, 53, 69),
-            Color32::from_rgb(31, 39, 52),
-            Color32::from_rgb(66, 80, 100),
-            BRASS,
-        ),
-        Tone::Danger => (
-            Color32::from_rgb(104, 36, 46),
-            Color32::from_rgb(72, 25, 34),
-            Color32::from_rgb(178, 66, 80),
-            Color32::from_rgb(255, 160, 166),
-        ),
-        Tone::Prime => (
-            BRASS,
-            theme::EMBER,
-            Color32::from_rgb(255, 196, 148),
-            theme::ON_ACCENT,
-        ),
-    };
-    let mut ink = if tone == Tone::Prime {
-        theme::ON_ACCENT
-    } else {
-        PARCHMENT
-    };
-    if !enabled {
-        (top, bottom) = (Color32::from_rgb(24, 30, 40), Color32::from_rgb(21, 27, 36));
-        (edge, accent, ink) = (Color32::from_rgb(38, 47, 61), FAINT, FAINT);
-    } else if down {
-        std::mem::swap(&mut top, &mut bottom);
-    } else if hot {
-        top = top.lerp_to_gamma(Color32::WHITE, 0.10);
-        bottom = bottom.lerp_to_gamma(Color32::WHITE, 0.06);
-        if tone != Tone::Prime {
-            edge = BRASS;
-            ink = Color32::WHITE;
-        }
-    }
     let p = ui.painter();
-    gradient(p, rect, top, bottom);
-    p.rect_stroke(rect, 7.0, Stroke::new(1.0_f32, edge), StrokeKind::Inside);
+    let look = match tone {
+        Tone::Plain => material::Tone::Plain,
+        Tone::Danger => material::Tone::Grave,
+        Tone::Prime => material::Tone::Prime,
+    };
+    let state = material::State::of(response, enabled);
+    let (ink, accent) = material::button(p, rect, look, state);
     let mut left = rect.left() + 9.0;
     if !name.is_empty() {
         glyph(
             p,
             Pos2::new(left + 9.0, rect.center().y),
             name,
-            18.0,
+            16.0,
             accent,
         );
-        left += 25.0;
+        left += 24.0;
     }
     let mut right = rect.right() - 9.0;
     match quote {
@@ -656,7 +644,7 @@ fn paint_order(
         Pos2::new(left, rect.center().y),
         Align2::LEFT_CENTER,
         label,
-        bold(14.5),
+        bold(14.0),
         ink,
         right - left - 2.0,
     );
@@ -674,7 +662,7 @@ pub(crate) fn order_response(
     } else {
         Sense::hover()
     };
-    let (rect, response) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 34.0), sense);
+    let (rect, response) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 29.0), sense);
     response
         .widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, quote.is_ok(), label));
     if ui.is_rect_visible(rect) {
@@ -748,9 +736,8 @@ fn confirm(
     ui.data_mut(|d| d.insert_temp(key, pass));
     let mut outcome = None;
     egui::Frame::new()
-        .fill(Color32::from_rgb(50, 24, 31))
-        .stroke(Stroke::new(1.0_f32, BAD))
-        .corner_radius(9)
+        .fill(Color32::from_rgb(46, 27, 25))
+        .stroke(Stroke::new(1.0_f32, BAD.gamma_multiply(0.8)))
         .inner_margin(egui::Margin::same(8))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
@@ -789,48 +776,59 @@ fn confirm(
         });
     outcome
 }
-/// Compact segmented control for local view choices.
+/// Tabs standing on a brass rule. The front one is open to the page below it.
 pub(crate) fn tabs<T: Copy + PartialEq>(ui: &mut Ui, value: &mut T, options: &[(T, &str)]) {
-    ui.horizontal_wrapped(|ui| {
-        ui.spacing_mut().item_spacing = Vec2::new(4.0, 4.0);
-        for (option, label) in options {
-            let chosen = value == option;
-            let galley = ui
-                .painter()
-                .layout_no_wrap((*label).to_owned(), bold(13.0), PARCHMENT);
-            let (rect, response) =
-                ui.allocate_exact_size(Vec2::new(galley.size().x + 18.0, 24.0), Sense::click());
-            response.widget_info(|| {
-                egui::WidgetInfo::selected(egui::WidgetType::SelectableLabel, true, chosen, *label)
-            });
-            let (fill, ink) = if chosen {
-                (theme::CHOSEN, Color32::WHITE)
-            } else if response.hovered() {
-                (RAISED_HOVER, PARCHMENT)
-            } else {
-                (ROW, MUTED)
-            };
-            ui.painter().rect_filled(rect, 7.0, fill);
-            if chosen {
-                ui.painter().rect_stroke(
-                    rect,
-                    7.0,
-                    Stroke::new(1.0_f32, BRASS),
-                    StrokeKind::Inside,
+    let floor = ui
+        .horizontal_wrapped(|ui| {
+            ui.spacing_mut().item_spacing = Vec2::new(1.0, 2.0);
+            for (option, label) in options {
+                let chosen = value == option;
+                let galley =
+                    ui.painter()
+                        .layout_no_wrap((*label).to_owned(), bold(13.0), PARCHMENT);
+                let (rect, response) =
+                    ui.allocate_exact_size(Vec2::new(galley.size().x + 22.0, 26.0), Sense::click());
+                response.widget_info(|| {
+                    egui::WidgetInfo::selected(
+                        egui::WidgetType::SelectableLabel,
+                        true,
+                        chosen,
+                        *label,
+                    )
+                });
+                let p = ui.painter();
+                let hot = response.hovered() || response.has_focus();
+                let ink = if chosen {
+                    material::header(p, rect, false);
+                    p.rect_filled(
+                        Rect::from_min_size(rect.min, Vec2::new(rect.width(), 2.0)),
+                        0.0,
+                        BRASS,
+                    );
+                    BRASS_BRIGHT
+                } else {
+                    let face = Rect::from_min_max(rect.min + Vec2::new(0.0, 3.0), rect.max);
+                    p.rect_filled(face, 0.0, if hot { RAISED } else { INK });
+                    material::bevel(p, face, if hot { 30 } else { 12 });
+                    if hot { PARCHMENT } else { MUTED }
+                };
+                ui.painter().galley_with_override_text_color(
+                    rect.center() - galley.size() / 2.0 + Vec2::new(0.0, 1.0),
+                    galley,
+                    ink,
                 );
+                if response.clicked() {
+                    *value = *option;
+                }
             }
-            ui.painter().galley_with_override_text_color(
-                rect.center() - galley.size() / 2.0,
-                galley,
-                ink,
-            );
-            if response.clicked() {
-                *value = *option;
-            }
-        }
-    });
+        })
+        .response
+        .rect;
+    let (rule, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 3.0), Sense::hover());
+    let y = floor.bottom().max(rule.top() - ui.spacing().item_spacing.y);
+    material::rule(ui.painter(), rule.x_range(), y);
 }
-/// Three-way posture control whose options are priced orders.
+/// Joined posture control whose options are priced orders; the current one is pressed in.
 pub(crate) fn order_choice(
     ui: &mut Ui,
     content: &Content,
@@ -838,53 +836,63 @@ pub(crate) fn order_choice(
     options: Vec<(StrategyAction, &'static str, &'static str, bool)>,
 ) -> Option<Outcome> {
     let mut outcome = None;
+    // Words sit beside their icon while they fit, otherwise under it.
+    let room = ui.available_width() / options.len().max(1) as f32;
+    let beside = options.iter().all(|(_, label, ..)| {
+        let words = ui
+            .painter()
+            .layout_no_wrap((*label).to_owned(), bold(13.0), PARCHMENT);
+        words.size().x + 40.0 < room
+    });
     ui.scope(|ui| {
-        ui.spacing_mut().item_spacing.x = 4.0;
+        ui.spacing_mut().item_spacing.x = 0.0;
         ui.columns(options.len(), |cells| {
             for ((action, label, name, chosen), ui) in options.into_iter().zip(cells) {
                 let quote = world.strategy_quote(content, &world.player, &action);
                 let live = quote.is_ok() && !chosen;
                 let (rect, response) = ui.allocate_exact_size(
-                    Vec2::new(ui.available_width(), 58.0),
+                    Vec2::new(ui.available_width(), if beside { 30.0 } else { 44.0 }),
                     if live { Sense::click() } else { Sense::hover() },
                 );
                 response.widget_info(|| {
                     egui::WidgetInfo::selected(egui::WidgetType::RadioButton, live, chosen, label)
                 });
-                let (top, bottom, edge, accent, ink) = if chosen {
-                    (
-                        theme::CHOSEN,
-                        Color32::from_rgb(44, 34, 34),
-                        BRASS,
-                        BRASS_BRIGHT,
-                        Color32::WHITE,
-                    )
-                } else if live && response.hovered() {
-                    (RAISED_HOVER, RAISED, BRASS, BRASS_BRIGHT, PARCHMENT)
-                } else if live {
-                    (RAISED, ROW, LINE, BRASS, PARCHMENT)
-                } else {
-                    (ROW, ROW, Color32::from_rgb(38, 47, 61), FAINT, FAINT)
-                };
                 let p = ui.painter();
-                gradient(p, rect, top, bottom);
-                p.rect_stroke(rect, 7.0, Stroke::new(1.0_f32, edge), StrokeKind::Inside);
-                glyph(
-                    p,
-                    Pos2::new(rect.center().x, rect.top() + 20.0),
-                    name,
-                    20.0,
-                    accent,
-                );
-                line(
-                    p,
-                    Pos2::new(rect.center().x, rect.bottom() - 13.0),
-                    Align2::CENTER_CENTER,
-                    label,
-                    bold(13.0),
-                    ink,
-                    rect.width() - 8.0,
-                );
+                let state = material::State::of(&response, live).on(chosen);
+                let (ink, accent) = material::button(p, rect, material::Tone::Plain, state);
+                if beside {
+                    let words = fit(p, label, bold(13.0), ink, rect.width() - 30.0);
+                    let left = rect.center().x - (words.size().x + 21.0) / 2.0;
+                    glyph(
+                        p,
+                        Pos2::new(left + 7.0, rect.center().y),
+                        name,
+                        15.0,
+                        accent,
+                    );
+                    p.galley(
+                        Pos2::new(left + 21.0, rect.center().y - words.size().y / 2.0),
+                        words,
+                        ink,
+                    );
+                } else {
+                    glyph(
+                        p,
+                        Pos2::new(rect.center().x, rect.top() + 15.0),
+                        name,
+                        16.0,
+                        accent,
+                    );
+                    line(
+                        p,
+                        Pos2::new(rect.center().x, rect.bottom() - 11.0),
+                        Align2::CENTER_CENTER,
+                        label,
+                        bold(12.5),
+                        ink,
+                        rect.width() - 6.0,
+                    );
+                }
                 let response = response.on_hover_ui(|ui| {
                     if chosen {
                         ui.label(RichText::new(label).font(display(17.0)).color(BRASS_BRIGHT));

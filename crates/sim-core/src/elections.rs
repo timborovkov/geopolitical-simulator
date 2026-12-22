@@ -447,6 +447,10 @@ impl World {
             .and_then(CivilDate::campaign_day)
             .ok();
         if content.strategy.is_some() {
+            if let Some(next) = self.next_term(id) {
+                let next = next.min(crate::CampaignDay::new(MAX_DAY + 1460));
+                self.countries.get_mut(id).expect("country").next_election = Some(next);
+            }
             if let Some(next) = self.countries[id].next_election {
                 self.event(
                     id,
@@ -633,7 +637,8 @@ impl World {
                 || poll.government_after > country.government_number
                 || poll.government_after.saturating_sub(poll.government_before) > 1
                 || poll.seats.values().map(|v| u32::from(*v)).sum::<u32>() != 100
-                || poll.seats.keys().collect::<BTreeSet<_>>() != country.seats.keys().collect()
+                || (content.strategy.is_none()
+                    && poll.seats.keys().collect::<BTreeSet<_>>() != country.seats.keys().collect())
                 || !poll.seats.contains_key(&poll.governing_party)
                 || poll.contested != (content.country(id).expect("country").parties.len() > 1)
                 || poll.request.is_some_and(|request| {

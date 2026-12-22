@@ -5,7 +5,6 @@ mod blocs;
 mod board;
 mod flashpoints;
 mod maps;
-mod spies;
 #[cfg(test)]
 mod tests;
 pub(super) use alliances::{hesitant, interests};
@@ -13,13 +12,13 @@ pub(super) use board::demands;
 pub(super) use maps::{hint, legend, shade};
 
 use super::alerts::{Alert, AlertTarget};
+use super::intelligence::Office;
 use super::*;
 use alliances::Alliances;
 use assembly::Assembly;
 use blocs::Blocs;
 use board::Board;
 use flashpoints::Flashpoints;
-use spies::Spies;
 
 pub(super) const FOR: Color32 = GOOD;
 pub(super) const AGAINST: Color32 = BAD;
@@ -45,7 +44,7 @@ pub struct Council {
     alliances: Alliances,
     assembly: Assembly,
     blocs: Blocs,
-    spies: Spies,
+    spies: Office,
 }
 impl Council {
     pub fn show(&mut self, ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
@@ -89,6 +88,11 @@ impl Council {
         }
         .or(outcome.take())
     }
+    /// Turn to the secret service, at one country's file or at matters at home.
+    pub fn open_intelligence(&mut self, target: Option<CountryId>) {
+        self.page = Page::Intelligence;
+        self.spies.look_at(target);
+    }
 }
 pub(super) fn craft(order: StatecraftOrder) -> StrategyAction {
     StrategyAction::Statecraft(order)
@@ -121,7 +125,8 @@ pub(super) fn offer_title(
             "{them} invites you to the {}",
             s.bloc(*bloc).map_or("bloc", |b| b.name.as_str())
         ),
-        kind @ StatecraftOfferKind::Ally(_) => ally_request_title(&them, kind),
+        StatecraftOfferKind::Trade(appeal) => appeal_title(content, &them, appeal),
+        StatecraftOfferKind::Ally(_) => ally_request_title(&them, &offer.kind),
     }
 }
 fn offer_card(
@@ -245,11 +250,13 @@ pub(super) fn article_icon(article: &TreatyArticle) -> &'static str {
         A::NonInterference { .. } => "prohibit",
         A::SphereRecognition { .. } => "globe",
         A::JointResearch => "flask",
+        A::IntelligenceSharing => "detective",
         A::Extradition => "fingerprint",
         A::PoliticalReform => "scales",
         A::CouncilSupport => "gavel",
         A::Favour => "handshake",
         A::Cash { .. } => "coins",
+        A::Trade(t) => super::trade::trade_article_icon(t),
     }
 }
 /// A row of flags to choose one government from. Returns the hovered flag's code.
@@ -278,7 +285,7 @@ pub(super) fn flag_picker(
             if marked || response.hovered() {
                 p.rect_stroke(
                     rect,
-                    3.0,
+                    1.0,
                     Stroke::new(2.0_f32, if marked { BRASS_BRIGHT } else { LINE }),
                     StrokeKind::Inside,
                 );

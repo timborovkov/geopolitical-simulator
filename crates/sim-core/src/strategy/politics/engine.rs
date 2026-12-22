@@ -46,8 +46,13 @@ pub(crate) fn generated_government(
         crate::ExecutiveBodyKind::TransitionalAuthority => format!("Transitional rule of {who}"),
     }
 }
+/// A name for somebody who does not exist, in the style of the country.
+pub(super) fn invented_name(id: &CountryId, given: usize, family: usize) -> String {
+    let o = opening(id);
+    full_name(id, o.given[given % 8], o.family[family % 8])
+}
 /// Family name first where that is the custom.
-fn full_name(id: &CountryId, given: &str, family: &str) -> String {
+pub(super) fn full_name(id: &CountryId, given: &str, family: &str) -> String {
     if matches!(id.0.as_str(), "CHN" | "JPN" | "PRK") {
         format!("{family} {given}")
     } else if id.0 == "MMR" {
@@ -103,6 +108,10 @@ impl World {
                 self.weekly_politics(content, id);
             }
             self.resolve_upheaval(content, id);
+            self.elections_daily(content, id);
+            if weekly && id != &self.player {
+                self.party_ai_weekly(content, id);
+            }
         }
     }
     pub(in crate::strategy) fn politics_monthly(&mut self, content: &Content, ids: &[CountryId]) {
@@ -110,9 +119,11 @@ impl World {
             self.shift_clout(content, id);
             self.shift_moods(id);
             self.review_movements(id);
+            self.step_society(content, id);
             self.feed_institutions(id);
             self.political_incident(id);
             self.political_storm(content, id);
+            self.parties_monthly(content, id);
             self.refresh_effects(content, id);
             let p = self.polity_mut(id);
             let (legitimacy, unrest) = (p.legitimacy, p.unrest);
@@ -140,7 +151,7 @@ impl World {
         self.event(id, important && own, text);
     }
     /// Leave a mark that fades on a known date, and feel it at once.
-    pub(super) fn group_remember(
+    pub(in crate::strategy) fn group_remember(
         &mut self,
         id: &CountryId,
         topic: MemoryTopic,
@@ -189,7 +200,7 @@ impl World {
             .electoral_authority
             .as_ref()
             .and_then(|a| a.polls.last())
-            .is_some_and(|poll| poll.day == self.day && poll.contested);
+            .is_some_and(|poll| poll.day == self.day);
         let (old, seen) = {
             let p = self.polity(id);
             (p.regime.clone(), p.government)
@@ -241,11 +252,9 @@ impl World {
         let place = super::super::views::name(content, id);
         if elected {
             let party = self.countries[id].ruling_party.clone();
-            let coalition = self.assemble(id, party_bloc(&party.0));
-            let title = content
-                .country(id)
-                .and_then(|d| d.parties.iter().find(|p| p.id == party))
-                .map_or_else(|| "A new cabinet".to_string(), |p| p.name.clone());
+            let bloc = self.party_groups(id, &party);
+            let coalition = self.assemble(id, &bloc);
+            let title = self.party_name(content, id, &party);
             let p = self.polity_mut(id);
             p.coalition = coalition;
             p.office_since = day;
@@ -357,7 +366,7 @@ impl World {
         }
         let seeds: Vec<GroupKind> = match &achieved {
             Some(t) => vec![t.leader],
-            None if regime.competitive() => party_bloc(&party.0).to_vec(),
+            None if regime.competitive() => self.party_groups(id, &party),
             None => vec![],
         };
         let coalition = self.assemble(id, &seeds);
@@ -373,6 +382,7 @@ impl World {
         self.group_remember(id, MemoryTopic::Legitimacy, 10, 540, "A new beginning");
         self.group_remember(id, MemoryTopic::Unrest, -18, 540, "A new beginning");
         self.polity_mut(id).succession = 55;
+        self.restart_calendar(content, id);
         self.prune_movements(id);
         self.refresh_effects(content, id);
         let place = super::super::views::name(content, id);
@@ -458,7 +468,7 @@ impl World {
         let first = content.country(id).map_or(Statute::ParliamentaryRule, |d| {
             Statute::of_regime(&d.regime)
         });
-        let mut change = [0; 8];
+        let mut change = self.society_pull(id);
         let p = self.polity(id);
         for s in p.statutes() {
             for (k, v) in s.definition().clout {
@@ -521,13 +531,13 @@ impl World {
         if !elected && month.is_multiple_of(2) {
             p.succession = (p.succession - 1).max(15);
         }
-        // Leaders retire, fall ill or lose a vote about once in eight years.
+        // Leaders retire or fall ill; the rest wait for a challenger.
         let due: Vec<GroupKind> = GroupKind::ALL
             .iter()
             .copied()
             .filter(|k| {
                 self.day.units() - self.polity(id).group(*k).leader.since.units() > 700
-                    && self.roll(&format!("leader:{}:{}", id.0, k.label()), 72) == 0
+                    && self.roll(&format!("leader:{}:{}", id.0, k.label()), 144) == 0
             })
             .collect();
         for k in due {
@@ -535,8 +545,9 @@ impl World {
         }
     }
     pub(super) fn replace_leader(&mut self, id: &CountryId, kind: GroupKind, how: &str) {
-        let day = self.day;
-        let leader = new_leader(id, kind, u64::from(day.units()), day);
+        let leader = self
+            .successor(id, kind)
+            .unwrap_or_else(|| self.fresh_leader(id, kind));
         let text = format!(
             "{} {how} as leader of {}: {}.",
             leader.name,

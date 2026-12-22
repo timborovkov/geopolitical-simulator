@@ -130,7 +130,7 @@ fn weight_dots(p: &Painter, left: Pos2, weight: i32, size: f32) -> f32 {
             if i < weight {
                 BRASS_BRIGHT
             } else {
-                Color32::from_rgb(46, 59, 78)
+                Color32::from_rgb(59, 57, 54)
             },
         );
     }
@@ -380,7 +380,7 @@ fn view(
             let p = ui.painter();
             let y = rect.center().y;
             if own {
-                p.rect_filled(rect, 7.0, theme::CHOSEN);
+                p.rect_filled(rect, 1.0, theme::CHOSEN);
             }
             p.rect_filled(
                 Rect::from_center_size(Pos2::new(rect.left() + 9.0, y), Vec2::splat(9.0)),

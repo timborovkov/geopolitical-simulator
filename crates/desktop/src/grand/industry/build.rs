@@ -118,7 +118,7 @@ pub(super) fn queue(
         let (rect, response) =
             ui.allocate_exact_size(Vec2::new(ui.available_width(), 36.0), Sense::hover());
         let p = ui.painter().clone();
-        p.rect_filled(rect, 6.0, if active { RAISED } else { ROW });
+        p.rect_filled(rect, 1.0, if active { RAISED } else { ROW });
         let (name, color) = match works.kind {
             WorksKind::Expand { good } => (good_icon(good), good_color(good)),
             WorksKind::Modernise { good, .. } => ("wrench", good_color(good)),
@@ -198,7 +198,7 @@ pub(super) fn queue(
                 egui::WidgetInfo::labeled(egui::WidgetType::Button, quote.is_ok(), label)
             });
             if hit.hovered() && quote.is_ok() {
-                p.rect_filled(at, 5.0, RAISED_HOVER);
+                p.rect_filled(at, 1.0, RAISED_HOVER);
             }
             glyph(
                 &p,

@@ -342,6 +342,7 @@ impl World {
             }
         }
         self.settle_holdings(content);
+        self.unmask_forgeries(content);
         self.settle_clauses(content);
         self.settle_frozen(content);
         self.settle_alarm(content, ids);

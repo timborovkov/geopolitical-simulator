@@ -16,6 +16,7 @@ pub struct Diplomacy {
     goal: WarGoal,
     deal: deal::Deal,
     embassies: super::embassies::Desk,
+    sanctions: super::trade::Window,
     /// Demands stay folded until the player looks for trouble.
     confront: bool,
 }
@@ -26,6 +27,7 @@ impl Default for Diplomacy {
             goal: WarGoal::Humiliate,
             deal: Default::default(),
             embassies: Default::default(),
+            sanctions: Default::default(),
             confront: false,
         }
     }
@@ -248,6 +250,9 @@ impl Diplomacy {
             .section(ui, content, world, other)
             .or(outcome);
 
+        super::trade::between(ui, content, world, other);
+        outcome = super::intelligence::section(ui, content, world, other).or(outcome);
+
         theme::section(ui, "Offers and agreements");
         let columns = action_columns(ui);
         let mut offers: Vec<(StrategyAction, String, &str, bool)> = vec![];
@@ -329,7 +334,6 @@ impl Diplomacy {
         );
 
         theme::section(ui, "Pressure");
-        let sanctioned = relation.pacts.contains(&Pact::Sanctions);
         let pressure = [
             (
                 StrategyAction::Denounce {
@@ -338,25 +342,6 @@ impl Diplomacy {
                 "Denounce",
                 "megaphone",
             ),
-            if sanctioned {
-                (
-                    StrategyAction::BreakPact {
-                        target: other.clone(),
-                        pact: Pact::Sanctions,
-                    },
-                    "Lift sanctions",
-                    "prohibit",
-                )
-            } else {
-                (
-                    StrategyAction::ProposePact {
-                        target: other.clone(),
-                        pact: Pact::Sanctions,
-                    },
-                    "Impose sanctions",
-                    "prohibit",
-                )
-            },
             (
                 StrategyAction::Destabilise {
                     target: other.clone(),
@@ -386,6 +371,9 @@ impl Diplomacy {
             outcome =
                 order_button(ui, content, world, action.clone(), label, icon).or(outcome.take());
         });
+
+        outcome = self.sanctions.show(ui, content, world, other).or(outcome);
+        outcome = super::trade::fuel_tap(ui, content, world, other).or(outcome);
 
         let crisis = state
             .statecraft
@@ -423,7 +411,11 @@ impl Diplomacy {
         theme::section(ui, "What they want");
         council::interests(ui, content, world, other);
         theme::section(ui, "Balance of power");
-        comparison(ui, content, me, other, &ranking, state);
+        comparison(ui, content, me, other, &ranking, world);
+        note(
+            ui,
+            "Their forces are what your service believes. The rating of each power is public.",
+        );
         theme::section(ui, "Their circle");
         outcome = circle(ui, content, state, other).or(outcome);
         ui.add_space(4.0);
@@ -723,9 +715,11 @@ pub(crate) fn comparison(
     me: &CountryId,
     other: &CountryId,
     ranking: &[PowerScore],
-    state: &StrategyState,
+    world: &World,
 ) {
-    let mut lines: Vec<(&str, &str, i32, i32, Color32)> = vec![];
+    // Branches show what the service believes; the text replaces the plain number.
+    type Pair<'a> = (&'a str, &'a str, i32, i32, Option<String>, Color32);
+    let mut lines: Vec<Pair> = vec![];
     if let (Some((_, mine)), Some((_, theirs))) = (rank_of(ranking, me), rank_of(ranking, other)) {
         for (i, (label, name, color)) in PARTS.into_iter().enumerate() {
             lines.push((
@@ -733,18 +727,28 @@ pub(crate) fn comparison(
                 name,
                 part_values(&mine)[i],
                 part_values(&theirs)[i],
+                None,
                 color,
             ));
         }
     }
-    if let (Some(mine), Some(theirs)) = (state.nations.get(me), state.nations.get(other)) {
+    if let Some(mine) = state(world).and_then(|s| s.nations.get(me)) {
         for branch in Branch::ALL {
+            let subject = match branch {
+                Branch::Army => Subject::Army,
+                Branch::Navy => Subject::Navy,
+                Branch::Air => Subject::Air,
+            };
+            let Some(theirs) = world.estimate(other, subject) else {
+                continue;
+            };
             lines.push((
                 branch.label(),
                 branch_icon(*branch),
                 mine.force(*branch),
-                theirs.force(*branch),
-                Color32::from_rgb(140, 156, 176),
+                theirs.middle() as i32,
+                Some(super::intelligence::range(&theirs, subject)),
+                Color32::from_rgb(162, 160, 150),
             ));
         }
     }
@@ -762,7 +766,7 @@ pub(crate) fn comparison(
     });
     ui.scope(|ui| {
         ui.spacing_mut().item_spacing.y = 2.0;
-        for (index, (label, name, mine, theirs, color)) in lines.into_iter().enumerate() {
+        for (index, (label, name, mine, theirs, words, color)) in lines.into_iter().enumerate() {
             if index == PARTS.len() {
                 ui.add_space(5.0);
             }
@@ -771,7 +775,7 @@ pub(crate) fn comparison(
             let p = ui.painter();
             let y = rect.center().y;
             let middle = 98.0;
-            let side = (rect.width() - middle) / 2.0 - 38.0;
+            let side = (rect.width() - middle) / 2.0 - if words.is_some() { 62.0 } else { 38.0 };
             let top = mine.max(theirs).max(1) as f32;
             let tag = line(
                 p,
@@ -814,7 +818,10 @@ pub(crate) fn comparison(
                     } else {
                         Align2::LEFT_CENTER
                     },
-                    value,
+                    words
+                        .clone()
+                        .filter(|_| right)
+                        .unwrap_or_else(|| value.to_string()),
                     bold(13.5),
                     if ahead { PARCHMENT } else { MUTED },
                 );

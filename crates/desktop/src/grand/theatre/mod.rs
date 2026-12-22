@@ -122,10 +122,10 @@ fn gauge(ui: &mut Ui, icon: &str, label: &str, value: i32, color: Color32) -> Re
         Pos2::new(rect.left(), rect.bottom() - 9.0),
         Pos2::new(rect.right(), rect.bottom() - 4.0),
     );
-    p.rect_filled(track, 2.5, INK);
+    p.rect_filled(track, 1.0, INK);
     let mut fill = track;
     fill.set_width(track.width() * (value as f32 / 100.0).clamp(0.0, 1.0));
-    p.rect_filled(fill, 2.5, color);
+    p.rect_filled(fill, 1.0, color);
     response
 }
 

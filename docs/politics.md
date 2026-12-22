@@ -35,6 +35,42 @@ At each review the bill moves on, is debated or stalls. A debate adds momentum. 
 
 A change to the system of rule is agreed as a law and then carried out by the constitution, with its usual waiting time and cost.
 
+## Social groups
+
+Ten groups divide every population: industrial workers, farmers and rural poor, office workers, professionals, business owners, state employees, students, pensioners, soldiers and veterans, and unemployed and informal workers. Religious and minority communities cut across all ten and are shown separately. The **People** view draws each group as wide as its numbers and as tall as its standard of living.
+
+- **Living** follows food, power cuts, services, benefits, income tax, factory jobs, prices, shortages, smoke, war, unpaid state bills and the laws passed since 2000. Hover to see every part.
+- **Expectations** follow living upwards faster than downwards, so a gain stops earning thanks after a few years.
+- **Radicals and loyalists** come from the gap between life and hopes, the laws, legitimacy, war, who sits in government, the cause of the day and any agitator who speaks for the group. They move unrest by a few points.
+- **Political strength** depends on numbers, money and organisation, and on laws: a country without a ballot silences the crowd, banned unions weaken workers, a command economy strips owners.
+- **Shares drift** over decades: people leave the land, populations age, and jobs, services, schools, war and army laws pull groups up or down.
+
+Each group splits its backing between the interest groups. When society changes, clout follows, by at most 20% of a group's opening power. Interest groups list what they believe, which laws they campaign for, what they do when content or angry, where their followers come from and whom they sit well with.
+
+**Parties.** In elected systems each interest group backs one party that speaks for it, usually the largest. An angry group leaves a governing party for a rival or a breakaway that speaks for it too. A party gains a little support from the groups behind it and loses a little when its own groups stand elsewhere. When a party splits, appears or dissolves, the groups choose again.
+
+**Demands.** About once a year a group asks for a law, a seat or money and waits 180 days. Deliver, promise (90 days more, but a broken promise costs twice as much), refuse, or let it lapse. **Challengers.** Every group has somebody who wants the leader's chair and takes it at 100 strength, sooner if the group is unhappy or you help.
+
+**Causes of the day.** Up to two causes, such as fair wages, clean air or honest government, hold the public mood for one and a half to four years. A law that answers one ends it early. A spent cause rests for 7 to 15 years, so each generation argues about something else.
+
+## Agitators
+
+Agitators are invented people who rise from angry groups: journalists, union organisers, preachers, retired generals, poets, student leaders and others. Each has a cause, a trait and a popularity that follows their people, their cause and their movement. A country has four at most. Careers last 5 to 13 years; some leave a pupil who carries on.
+
+| Answer | Where | What it does |
+|---|---|---|
+| Meet | Everywhere | Cools their movement and tells you who pays them |
+| Offer a post | Everywhere | Two to four years inside the government; may be refused in public |
+| Debate | Elected systems | Win or lose popularity and legitimacy |
+| Give protection | Everywhere | Calms their movement; costs loyalty in closed systems |
+| Discredit | Everywhere | Cuts popularity by a third, or backfires |
+| Arrest | Everywhere | 150 days in elected systems, 900 elsewhere; a free press makes it far more costly, and it may create a martyr |
+| Exile | Closed systems | They look for a host within 45 days |
+| Invite home, set free | Everywhere | Wins legitimacy |
+| Offer refuge, hand over, fund in secret | Other countries' agitators | Changes relations; funding needs a network of strength 25 or a guest on your soil, and can come out |
+
+Price, odds and the reasons behind them are shown before the click. Governments run by the computer use the same orders. When the system of rule changes, prisoners are freed and exiles return. An operation to support a movement also pays its loudest speaker.
+
 ## Movements and unrest
 
 Unhappy groups start movements for a law they want, or against a bill they fear. Support says how many follow; radicalism says how far they will go. You can take up the demand, open talks for 120 days, or break the movement up. Breaking it up costs more legitimacy where the press is free.
@@ -48,6 +84,8 @@ Unhappy groups start movements for a law they want, or against a bill they fear.
 | | Uprising | Income falls by 0.80% of GDP a year |
 
 Incidents such as scandals, plant closures or a good harvest move these numbers for nine months. Only one bad incident can be live at a time.
+
+Movements pass through **stages**: petition, organising, marches and, if workers join, a general strike that tires after about two months. Later stages put more of their anger on the streets. Where the press is not free, a movement broken by force goes **underground**: it is smaller and quieter but half as easy to break again, and returns after eight months. Marches wake up opponents, and a counter-march wears support down; you can encourage one. Relief payments, an amnesty or a public hearing cool a movement once each without passing the law.
 
 ## Coups and revolutions
 
@@ -64,8 +102,56 @@ The standoff lasts 45 days. You can negotiate, send in loyal units or step down.
 - **Closed**: propaganda, patronage, purges, settling the succession, sacking ministers.
 - **Both**: a state of emergency, for 180 days, in wartime or from strikes upwards.
 
+## Parties and elections
+
+The Politics panel has two views for this. **Elections** (called **Leadership** in closed systems) shows the countdown, polls, regions, chambers and results. **My party** (or the committee, family, council, junta or inner circle) shows the people the government depends on.
+
+### Systems of rule
+
+| System | What decides who governs | Also voted on |
+| --- | --- | --- |
+| Parliamentary | The lower house; talks follow a hung result | The upper house where it is elected |
+| Presidential | The presidency: electoral college in the United States, two rounds elsewhere | Both houses, including midterms |
+| Semi-presidential | The lower house, except in Russia, where the presidency decides | The presidency, so a president can face a rival cabinet |
+| Closed | A congress, family council, clerical council, rotation or review | An arranged vote, or in Iran a vetted one |
+
+Votes become seats by first past the post, proportional count with a bar, a mix of the two, or two rounds. Houses are renewed whole or in part. Losing never ends the campaign: you go on through the new government, which arrives with its own promises, party and supporters. A fifth of your influence leaves with the old ministers.
+
+### Support and polls
+
+Each party returns slowly to its natural strength, pushed by approval, years in office, its chair, its unity, its organisation and the mood of the voters. That mood moves against whoever governs, so support drains the longer a government lasts; after eight years even loyal voters drift away. Three polling houses publish monthly, and weekly during a campaign. Each leans a little and misses a little.
+
+### Campaigns
+
+A campaign opens 60 days before a vote.
+
+- **Message**: six issues. A message works when voters care about it and believe you on it. An attack hurts the leading rival and makes later partners harder to win.
+- **Regions**: a tour or adverts move the vote in one region. The target marks the closest fight that matters.
+- **Debate**: once, in the last five weeks. Stay calm, attack or stay away.
+- **Promises**: up to three laws. Pass each within three years of taking office, or lose legitimacy and support. Rival parties promise too, and you inherit theirs if they win.
+
+Without a majority the leading party has 42 days to find partners. A parliamentary government that loses its backing for three months faces a vote of confidence.
+
+### Dishonest elections
+
+Five methods, from leaning on state media to falsifying the count, add votes to the governing party. Each is tested separately after the vote. The chance of exposure depends on the method, the electoral commission, the press, foreign observers and policing. Exposure costs legitimacy for three years, brings crowds out, costs standing abroad, raises infamy and sends the result to court for 30 days. You can hold the vote again or defy the court. Even an unproven fraud leaves rumours. A stronger commission makes fraud worth less and easier to find, for you and for whoever follows.
+
+### My party
+
+A governing party has three wings with a leader, a weight, a mood and a law each wants. A wing that gets its law is pleased, and then wants the next one. You can give way, call a wing to order, hold a congress, change the chair, recruit and raise funds. A divided party loses votes and support in the chamber, faces challenges to its chair, and can split. New parties appear when many voters back nobody. Parties without voters dissolve into their nearest neighbour.
+
+### Closed systems
+
+The decisive meeting confirms or replaces the leadership. The odds follow loyalty, legitimacy, succession and the mood of each wing, and you can promise one wing the vacant seats in the last 180 days. Arranged votes have a result you choose: a modest one is believed, a unanimous one impresses the circle and amuses everyone else. In Iran you decide how strictly candidates are vetted; a strict list costs turnout, legitimacy and calm.
+
+### Modelled, authored and left out
+
+- **Modelled**: support, polls, regional counts, seats, coalitions, promises, party splits, fraud and its exposure all follow the rules above. Governments of other countries use the same orders at the same price.
+- **Authored**: vote regions, their weights and leanings, party positions, natural strength, polling houses, chairs, wing leaders and new parties are invented for play. Regions are broad groupings, not electoral districts. Opening dates of votes follow the historical calendar where the campaign has one; every result is fictional and says nothing about a real election.
+- **Left out**: individual candidates and legislators, real district maps, local elections, primaries, spending limits, and postal or overseas votes. The United States' electoral college is shared out by region, not by state. No new parties can be founded by the player.
+
 ## What is modelled, authored and left out
 
-- **Modelled**: clout, approval, legitimacy, unrest, loyalty and bills change by the rules above. Elections, seats, leadership changes and the constitution stay with the older systems; politics feeds them and follows their results.
-- **Authored**: opening clout, laws, coalitions, grievances, group and leader names, law effects and incidents are game values. They are not measurements, and no leader is a real person. On the Regime map, smaller states carry a one-word simplification of their system around 2000, which does not change during play.
-- **Not modelled**: individual legislators, regional politics, party programmes, courts as an actor, and domestic politics inside smaller states. On the Unrest map those show their stability instead.
+- **Modelled**: clout, approval, legitimacy, unrest, loyalty and bills change by the rules above. The dates of deciding votes, leadership changes and the constitution stay with the older systems; politics feeds them and follows their results.
+- **Authored**: the size, living standard, tastes and political weight of social groups in all 15 countries (rounded for play, not census figures), every agitator, challenger and cause, opening clout, laws, coalitions, grievances, group and leader names, law effects and incidents are game values. They are not measurements, and no leader is a real person. On the Regime map, smaller states carry a one-word simplification of their system around 2000, which does not change during play.
+- **Not modelled**: individual religions or ethnic communities, incomes in money, migration between countries, individual legislators, regional governments, courts as an actor outside election disputes, and domestic politics inside smaller states. On the Unrest map those show their stability instead.

@@ -729,7 +729,7 @@ impl World {
             self.shift_trust(&p.to, &p.from, 8);
         }
     }
-    pub(super) fn enforce_demand(
+    pub(in crate::strategy) fn enforce_demand(
         &mut self,
         content: &Content,
         actor: &CountryId,
@@ -895,7 +895,7 @@ impl World {
                 Self::reasoned(8 + habit, case, true)
             )
         } else {
-            let sanctioned = self.st().has_pact(actor, target, Pact::Sanctions);
+            let sanctioned = self.hard_sanctions(actor, target);
             format!(
                 "+{} infamy: no crisis led up to this war{known}",
                 Self::reasoned(
@@ -964,4 +964,4 @@ impl World {
         }
     }
 }
-pub(super) const HALTED: &str = "Weapons programme halted under pressure";
+pub(in crate::strategy) const HALTED: &str = "Weapons programme halted under pressure";

@@ -54,7 +54,7 @@ impl GameApp {
         egui::Area::new(egui::Id::new("map_legend"))
             .order(egui::Order::Background)
             .interactable(false)
-            .fixed_pos(area.left_bottom() + Vec2::new(12.0, -118.0))
+            .fixed_pos(area.left_bottom() + Vec2::new(10.0, -10.0))
             .pivot(egui::Align2::LEFT_BOTTOM)
             .show(ctx, |ui| {
                 self.map.legend(ui, &self.content, self.world.as_ref());
@@ -123,6 +123,10 @@ impl GameApp {
             }
             grand::Outcome::FocusMap(code) => self.shell.focus = Some(code),
             grand::Outcome::Open(tab) => self.tab = tab,
+            grand::Outcome::OpenIntelligence(target) => {
+                self.shell.council.open_intelligence(target);
+                self.tab = Tab::Council;
+            }
             grand::Outcome::OpenDiplomacy(id) => {
                 self.selected = id;
                 self.tab = Tab::Diplomacy;
@@ -143,12 +147,27 @@ impl GameApp {
         let mut target = None;
         if let Some(mut rect) = self.outliner_rect(ctx) {
             // Hug last frame's content so a quiet month does not hide the map.
-            rect.set_height((self.shell.outliner_height + 18.0).min(rect.height()));
+            rect.set_height((self.shell.outliner_height + shell::OUTLINER_TRIM).min(rect.height()));
             let mut height = self.shell.outliner_height;
             shell::ground(ctx, "outliner", rect, |ui| {
-                theme::glass(ui.painter(), rect, 14.0);
+                theme::glass(ui.painter(), rect, 0.0);
+                let head = egui::Rect::from_min_size(
+                    rect.min + Vec2::splat(1.0),
+                    Vec2::new(rect.width() - 2.0, 28.0),
+                );
+                shell::panel_header(ui, head, "list", theme::NATION);
+                ui.painter().text(
+                    head.left_center() + Vec2::new(10.0, -1.5),
+                    egui::Align2::LEFT_CENTER,
+                    "Under way",
+                    theme::display(16.0),
+                    theme::BRASS_BRIGHT,
+                );
                 ui.scope_builder(
-                    egui::UiBuilder::new().max_rect(rect.shrink2(Vec2::new(8.0, 8.0))),
+                    egui::UiBuilder::new().max_rect(egui::Rect::from_min_max(
+                        rect.min + Vec2::new(6.0, 33.0),
+                        rect.max - Vec2::new(4.0, 6.0),
+                    )),
                     |ui| {
                         egui::ScrollArea::vertical()
                             .id_salt("outliner_scroll")
@@ -166,16 +185,24 @@ impl GameApp {
             }
         }
         let alerts = grand::alerts::alerts(&self.content, world);
+        let marks = alerts
+            .iter()
+            .filter(|a| matches!(a.color, theme::BAD | theme::WARN))
+            .rev()
+            .filter_map(|a| Some((alert_tab(&a.target)?, a.color)))
+            .collect();
         if !alerts.is_empty() && area.width() > 200.0 {
-            let columns = (((area.width() - 280.0) / 44.0) as usize).clamp(3, 14);
+            let pitch = grand::alerts::PENNANT.x + 5.0;
+            let origin = shell::alerts_origin(ctx, area);
+            let columns = (((area.right() - origin.x - 320.0) / pitch) as usize).clamp(3, 14);
             let shown = alerts.len().min(columns);
             let rect = egui::Rect::from_min_size(
-                area.left_top() + Vec2::new(12.0, 8.0),
-                Vec2::new(shown as f32 * 44.0, 42.0),
+                origin,
+                Vec2::new(shown as f32 * pitch, grand::alerts::PENNANT.y),
             );
             shell::ground(ctx, "alerts", rect, |ui| {
                 ui.horizontal(|ui| {
-                    ui.spacing_mut().item_spacing.x = 6.0;
+                    ui.spacing_mut().item_spacing.x = 5.0;
                     for alert in alerts.iter().take(shown) {
                         if grand::alerts::alert_button(ui, alert).clicked() {
                             target = Some(alert.target.clone());
@@ -184,6 +211,7 @@ impl GameApp {
                 });
             });
         }
+        self.shell.marks = marks;
         // Popups wait for the current day to settle so their orders are accepted.
         if self.pending.is_none() && self.new_setup.is_none() && !self.shell.browse_saves {
             if grand::decisions::blocking(ctx, &self.content, world) {
@@ -219,7 +247,7 @@ impl GameApp {
             let country = grand::name_of(&self.content, &world.player.0);
             let ambition = world.strategy.as_ref().map_or("", |s| s.ambition.label());
             let text = format!(
-                "The century is hours old and {country} is yours to lead. Your ambition: {ambition}.\n\nBefore you start the clock, choose a first agenda and send your envoys abroad. The round icons above the map take you there. Then press Space."
+                "The century is hours old and {country} is yours to lead. Your ambition: {ambition}.\n\nBefore you start the clock, choose a first agenda and send your envoys abroad. The pennants under the top bar take you there. Then press Space."
             );
             if grand::decisions::announcement(
                 ctx,
@@ -306,6 +334,10 @@ impl GameApp {
                 self.tab = Tab::Diplomacy;
             }
             AlertTarget::Council => self.tab = Tab::Council,
+            AlertTarget::Intelligence(target) => {
+                self.shell.council.open_intelligence(target);
+                self.tab = Tab::Council;
+            }
             AlertTarget::Minor(code) => {
                 self.tab = Tab::Influence;
                 self.shell.focus = Some(code.clone());
@@ -327,6 +359,25 @@ impl GameApp {
             self.shell.ranking_key = Some(key);
         }
     }
+}
+
+/// The ministry an alert belongs to, for the marks on the rail.
+fn alert_tab(target: &grand::alerts::AlertTarget) -> Option<Tab> {
+    use grand::alerts::AlertTarget;
+    Some(match target {
+        AlertTarget::Nation => Tab::Standing,
+        AlertTarget::Agendas => Tab::Agendas,
+        AlertTarget::Decisions => return None,
+        AlertTarget::Envoys | AlertTarget::Minor(_) => Tab::Influence,
+        AlertTarget::Military => Tab::Military,
+        AlertTarget::Treasury => Tab::Treasury,
+        AlertTarget::Policies => Tab::Policies,
+        AlertTarget::Industry => Tab::Industry,
+        AlertTarget::Research => Tab::Research,
+        AlertTarget::Politics => Tab::Factions,
+        AlertTarget::Diplomacy(_) => Tab::Diplomacy,
+        AlertTarget::Council => Tab::Council,
+    })
 }
 
 /// Which events deserve a full card. Text prefixes come from the strategy rules.

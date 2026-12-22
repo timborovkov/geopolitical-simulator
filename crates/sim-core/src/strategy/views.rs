@@ -610,6 +610,7 @@ impl World {
                 return self.statecraft_terms(content, actor, order);
             }
             StrategyAction::Theatre(order) => return self.theatre_terms(content, actor, order),
+            StrategyAction::Trade(order) => return self.trade_terms(content, actor, order),
             StrategyAction::Configure {
                 difficulty,
                 ambition,
@@ -754,7 +755,13 @@ impl World {
             }
             StrategyAction::ProposePact { target, pact } => {
                 let them = foreign(target)?;
-                if state.has_pact(actor, target, *pact) {
+                // Two governments can hold sanctions against each other.
+                let held = if *pact == Pact::Sanctions {
+                    state.trade.case(actor, target).is_some()
+                } else {
+                    state.has_pact(actor, target, *pact)
+                };
+                if held {
                     return Err(format!("{} with {them} is already in force.", pact.label()));
                 }
                 if state.at_war(actor, target) {
@@ -839,7 +846,9 @@ impl World {
                     return Err(format!("No {} is in force.", pact.label().to_lowercase()));
                 };
                 if *pact == Pact::Sanctions {
-                    if relation.sanctioned_by.as_ref() != Some(actor) {
+                    if relation.sanctioned_by.as_ref() != Some(actor)
+                        && state.trade.case(actor, target).is_none()
+                    {
                         return Err(format!("Only {them} can lift these sanctions."));
                     }
                     q.lines = vec![format!("+10 opinion with {them}")];
@@ -1757,16 +1766,9 @@ impl World {
                 Mobilisation::Mobilised => bps(content, id, 120),
             },
         );
-        let imposers = state
-            .relations
-            .iter()
-            .filter(|r| {
-                (&r.a == id || &r.b == id)
-                    && r.pacts.contains(&Pact::Sanctions)
-                    && r.sanctioned_by.as_ref() != Some(id)
-            })
-            .count() as i32;
-        push("Foreign sanctions", -bps(content, id, 5 * imposers));
+        let (lost, enforcing) = self.sanction_bills(content, id);
+        push("Foreign sanctions", -lost);
+        push("Sanctions you enforce", -enforcing);
         (parts.iter().map(|(_, v)| v).sum(), parts)
     }
     pub fn envoy_slots(&self, content: &Content, id: &CountryId) -> i32 {

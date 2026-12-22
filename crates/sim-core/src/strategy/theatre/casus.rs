@@ -14,6 +14,7 @@ simple_enum!(
         BrokenPeace => "Broken peace terms",
         BorderIncident => "Armed incident",
         ExposedOperation => "Agents exposed",
+        ForgedEvidence => "Evidence of a plot",
         EmbassyAffair => "Embassy affair",
         RefusedDemand => "Refused demand",
         ContestedState => "Contested state",
@@ -45,7 +46,10 @@ impl GroundKind {
             | Self::CouncilMandate => &[Humiliate, Reparations, Disarm],
             Self::Liberation => &[Humiliate, Disarm],
             Self::ClientRebellion => &[Humiliate, Client],
-            Self::BorderIncident | Self::ExposedOperation | Self::ContestedState => &[Humiliate],
+            Self::BorderIncident
+            | Self::ExposedOperation
+            | Self::ForgedEvidence
+            | Self::ContestedState => &[Humiliate],
             _ => &[Humiliate, Reparations],
         }
     }
@@ -57,6 +61,7 @@ impl GroundKind {
             Self::BrokenPeace => "They broke the terms that ended the last war.",
             Self::BorderIncident => "Their forces fired on yours, and people died.",
             Self::ExposedOperation => "Their agents were caught at work in your country.",
+            Self::ForgedEvidence => "Your own service wrote the papers. That may come out.",
             Self::EmbassyAffair => "They broke off relations and sent your diplomats home.",
             Self::RefusedDemand => "You made a demand in public and they let it lapse.",
             Self::ContestedState => "You both claim the leading part there, and nobody gives way.",
@@ -138,6 +143,10 @@ pub const SOUND_CASE: i32 = 40;
 /// Below this a war is called naked aggression.
 pub const THIN_CASE: i32 = 20;
 pub const HEAVIEST_CASE: i32 = 60;
+/// Chance in a hundred, each month of a war fought over forged papers, that the truth
+/// comes out, and the infamy it brings.
+pub const UNMASKING_CHANCE: i32 = 7;
+const UNMASKED_INFAMY: i32 = 8;
 
 impl World {
     pub(crate) fn add_ground(
@@ -254,6 +263,24 @@ impl World {
         {
             add(GroundKind::PreparedCase, None, CASE_VALUE, Some(c.expires));
         }
+        // Proof the secret service holds, the strongest file first.
+        let mut files: Vec<_> = state
+            .statecraft
+            .espionage
+            .cases
+            .iter()
+            .filter(|c| &c.holder == actor && &c.against == target && c.until > self.day)
+            .collect();
+        files.sort_by_key(|c| (-c.weight, c.kind));
+        for c in files {
+            // Papers written to order say exactly what is wanted.
+            let (kind, strength) = if c.forged() {
+                (GroundKind::ForgedEvidence, c.weight * 2 / 5)
+            } else {
+                (GroundKind::ExposedOperation, c.weight / 5)
+            };
+            add(kind, None, strength, Some(c.until));
+        }
         // One occupied country is reason enough; ten are not ten times the reason.
         let near = theatre
             .held_by(target)
@@ -355,6 +382,15 @@ impl World {
             Some(g) => lines.push(format!("A thin reason: {}", g.title)),
             None => lines.push("No grounds for war: naked aggression".into()),
         }
+        if case
+            .cited
+            .as_ref()
+            .is_some_and(|g| g.kind == GroundKind::ForgedEvidence)
+        {
+            lines.push(format!(
+                "The papers are forged: {UNMASKING_CHANCE}% a month that it comes out during the war, +{UNMASKED_INFAMY} infamy"
+            ));
+        }
         if !case.covers && case.cited.is_some() {
             lines.push("This goal goes beyond your reason: +5 infamy, +5 influence".into());
         }
@@ -390,6 +426,11 @@ impl World {
             let c = self.countries.get_mut(id).expect("country");
             c.elite_support = (c.elite_support + case.elite).clamp(0, 100);
         }
+        self.st_mut()
+            .statecraft
+            .espionage
+            .cases
+            .retain(|c| &c.holder != id || &c.against != target);
         let theatre = self.th_mut();
         theatre
             .grounds
@@ -405,6 +446,48 @@ impl World {
                 covers: case.covers,
             },
         );
+    }
+    /// Economic pressure that already amounts to a conflict; travel bans do not.
+    pub(crate) fn hard_sanctions(&self, a: &CountryId, b: &CountryId) -> bool {
+        let trade = &self.st().trade;
+        [(a, b), (b, a)].into_iter().any(|(by, target)| {
+            trade
+                .case(by, target)
+                .is_some_and(|c| c.measures.iter().any(|m| m.heavy()))
+        })
+    }
+    /// A war fought over papers one's own service wrote can lose its reason.
+    pub(super) fn unmask_forgeries(&mut self, content: &Content) {
+        let wars: Vec<(u64, CountryId, CountryId)> = self
+            .st()
+            .wars
+            .iter()
+            .filter(|w| {
+                self.th()
+                    .causes
+                    .get(&w.id)
+                    .is_some_and(|c| c.kind == Some(GroundKind::ForgedEvidence))
+            })
+            .map(|w| (w.id, w.attacker.clone(), w.defender.clone()))
+            .collect();
+        for (war, attacker, defender) in wars {
+            if self.roll(&format!("forgery:{war}"), 100) >= UNMASKING_CHANCE {
+                continue;
+            }
+            let cause = self.th_mut().causes.get_mut(&war).expect("cause");
+            *cause = WarCause {
+                kind: None,
+                weight: 0,
+                covers: false,
+            };
+            self.add_infamy(&attacker, UNMASKED_INFAMY, "Went to war over forged papers");
+            self.shift_approval(&attacker, -4);
+            let (me, them) = (name(content, &attacker), name(content, &defender));
+            self.world_news(
+                &[&attacker, &defender],
+                &format!("The papers over which {me} attacked {them} turn out to be forged."),
+            );
+        }
     }
     /// How far a running war of this attacker is understood abroad, 0 through 20.
     pub(crate) fn war_excuse(&self, id: &CountryId) -> i32 {

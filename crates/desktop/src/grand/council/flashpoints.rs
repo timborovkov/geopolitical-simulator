@@ -112,10 +112,10 @@ fn heat_row(
         Pos2::new(left, rect.bottom() - 13.0),
         Pos2::new(right, rect.bottom() - 7.0),
     );
-    p.rect_filled(bar, 3.0, INK);
+    p.rect_filled(bar, 1.0, INK);
     let mut filled = bar;
     filled.set_width(bar.width() * f.heat.clamp(2, 100) as f32 / 100.0);
-    p.rect_filled(filled, 3.0, color);
+    p.rect_filled(filled, 1.0, color);
     // Where shots begin to be fired.
     let edge = bar.left() + bar.width() * CLASH_AT as f32 / 100.0;
     p.vline(edge, bar.y_range().expand(1.5), Stroke::new(1.5_f32, MUTED));
