@@ -225,7 +225,8 @@ fn a_bill_passes_through_visible_stages_and_changes_the_country() {
         b.momentum = 80;
         seen = seen.max(b.phase);
     }
-    assert_eq!(seen, 3);
+    // Drafting, committee, two houses and assent.
+    assert_eq!(seen, 4);
     assert_eq!(world.law_in_force(&me, LawCategory::Welfare), law);
     assert!(mine(&world).phasing.contains_key(&LawCategory::Welfare));
     let nation = &world.strategy.as_ref().unwrap().nations[&me];

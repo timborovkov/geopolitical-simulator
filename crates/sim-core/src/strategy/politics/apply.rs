@@ -87,7 +87,9 @@ impl World {
                         b.clauses.push(Clause::Executive);
                     }
                 }
-                if *decree {
+                if executive {
+                    format!("{} is signed as an executive order.", law.label())
+                } else if *decree {
                     format!("{} is ordered by decree.", law.label())
                 } else {
                     format!("{} goes to drafting.", law.label())

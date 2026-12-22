@@ -196,6 +196,8 @@ impl World {
         }
         let until = CampaignDay::new(self.day.units() + 540);
         let old = Some(self.polity(id).law(category));
+        // Opponents are counted against the law that is about to go.
+        let risk = self.challenge_risk(id, law, bill.decree);
         self.install_law(id, law, bill.clauses.clone());
         let p = self.polity_mut(id);
         p.phasing.remove(&category);
@@ -220,7 +222,7 @@ impl World {
             self.group_remember(id, MemoryTopic::Unrest, -6, 365, "Demands met");
         }
         self.set_politics_cooldown(id, law_key(category), LAW_REST_DAYS);
-        self.start_challenge(id, bill);
+        self.start_challenge(id, bill, risk);
         self.prune_movements(id);
         self.refresh_effects(content, id);
         self.record_politics(id, true, format!("New law: {}.", law.label()));

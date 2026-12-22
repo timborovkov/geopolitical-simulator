@@ -216,6 +216,10 @@ impl World {
         if self.nation(id).influence < 5_000 || p.unrest >= 55 || !self.ai_chance(id, "reform", 9) {
             return;
         }
+        // A president short of votes may reach for the pen instead.
+        let pen = p.executive_orders()
+            && !p.cooldowns.contains_key("executive order")
+            && self.ai_chance(id, "order", 35);
         let mut best: Option<(i32, Statute)> = None;
         for d in &STATUTES {
             if d.category == LawCategory::Rule
@@ -253,7 +257,8 @@ impl World {
             if score > 60
                 && leanings.iter().any(|l| l.governs && l.lean > 0)
                 && best.is_none_or(|(v, _)| score > v)
-                && self.law_outlook(id, d.law).chance >= 40
+                && self.law_outlook(id, d.law).chance
+                    >= if pen && !constitutional(d.law) { 5 } else { 40 }
             {
                 best = Some((score, d.law));
             }
@@ -261,12 +266,9 @@ impl World {
         if let Some((_, law)) = best {
             let p = self.polity(id);
             let decree = if elected {
-                p.executive_orders()
-                    && !constitutional(law)
-                    && self.law_outlook(id, law).chance < 55
-                    && self.ai_chance(id, "order", 30)
+                pen && !constitutional(law) && self.law_outlook(id, law).chance < 65
             } else {
-                p.legitimacy >= 68 && self.ai_chance(id, "decree", 25)
+                p.legitimacy >= 60 && self.ai_chance(id, "decree", 25)
             };
             self.politics_order(content, id, PoliticsOrder::Propose { law, decree });
         }

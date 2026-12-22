@@ -374,15 +374,13 @@ impl World {
             })
         .clamp(0, 70)
     }
-    pub(super) fn start_challenge(&mut self, id: &CountryId, bill: &Bill) {
+    pub(super) fn start_challenge(&mut self, id: &CountryId, bill: &Bill, risk: i32) {
         let law = bill.law;
         if self.polity(id).challenge.is_some()
-            || self.roll(&format!("challenge:{}", id.0), 100)
-                >= self.challenge_risk(id, law, bill.decree)
+            || self.roll(&format!("challenge:{}", id.0), 100) >= risk
         {
             return;
         }
-        // Leanings are read after the law changed, so opponents are those it left worse off.
         let p = self.polity(id);
         let old = p.rollouts[&law.category()].old;
         let clout = p.clout();

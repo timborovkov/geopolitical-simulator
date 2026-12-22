@@ -61,6 +61,51 @@ pub fn alerts(_content: &Content, world: &World) -> Vec<Alert> {
             format!("{}: {}% support.", movement_title(m), m.support),
         );
     }
+    if let Some(c) = &p.challenge {
+        add(
+            "scales",
+            WARN,
+            c.kind.label().into(),
+            format!(
+                "{}: {}% to survive, {} left.",
+                c.law.label(),
+                world.challenge_odds(me),
+                span(days_left(world, c.deadline))
+            ),
+        );
+    }
+    if let Some(s) = &p.side_bill {
+        let left = span(days_left(world, s.next));
+        add(
+            "users_three",
+            WARN,
+            if s.passed {
+                "A bill waits on your desk"
+            } else {
+                "A bill from outside"
+            }
+            .into(),
+            format!("{}. {left} left to answer.", s.law.label()),
+        );
+    }
+    if let Some((r, day)) = p
+        .rollouts
+        .values()
+        .filter_map(|r| Some((r, r.until?)))
+        .filter(|(_, day)| days_left(world, *day) <= LAW_RENEWAL_DAYS)
+        .min_by_key(|(_, day)| *day)
+    {
+        add(
+            "hourglass",
+            WARN,
+            "A law is running out".into(),
+            format!(
+                "{} lapses in {} unless you renew it.",
+                r.law.label(),
+                span(days_left(world, day))
+            ),
+        );
+    }
     if p.legitimacy < 35 {
         add(
             "scales",

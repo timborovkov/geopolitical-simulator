@@ -15,9 +15,9 @@ pub(super) struct LawBook {
     pub page: Page,
     pub category: Option<LawCategory>,
     pub law: Option<Statute>,
-    bench: Option<BenchRef>,
+    pub bench: Option<BenchRef>,
     /// Voting body picked by hand, as a stage of the route.
-    body: Option<usize>,
+    pub body: Option<usize>,
 }
 fn order(o: LawOrder) -> StrategyAction {
     act(PoliticsOrder::Law(o))
@@ -30,6 +30,17 @@ fn stage_icon(kind: StageKind) -> &'static str {
         StageKind::Council => "users_four",
         StageKind::Ratification => "check_circle",
         StageKind::Assent => "signature",
+    }
+}
+/// What a house can do at most when it cannot stop a bill.
+fn toothless(p: &Polity, stage: &Stage) -> Option<&'static str> {
+    if stage.kind != StageKind::House {
+        return None;
+    }
+    match p.chambers.get(stage.house)?.power {
+        ChamberPower::Equal => None,
+        ChamberPower::Delay => Some("Can delay"),
+        ChamberPower::Advisory => Some("Advises"),
     }
 }
 fn climate_icon(climate: Climate) -> &'static str {
@@ -292,6 +303,9 @@ impl LawBook {
                     format!("{}–{}", d.yes, d.no),
                     if d.passed { GOOD } else { BAD },
                 ),
+                (None, Some(_)) if i >= now && toothless(p, s).is_some() => {
+                    (toothless(p, s).unwrap_or_default().into(), MUTED)
+                }
                 (None, Some((_, v))) if i >= now => (format!("{v}%"), grade(*v, 35, 60)),
                 _ => continue,
             };
@@ -1342,7 +1356,7 @@ fn law_details(
             Err(_) => reform_path(ui, world, me, d.law),
             Ok(()) => {
                 let ahead = world.law_outlook(me, d.law);
-                stations(ui, &ahead);
+                stations(ui, p, &ahead);
             }
         }
         let propose = act(PoliticsOrder::Propose {
@@ -1369,7 +1383,7 @@ fn law_details(
     outcome
 }
 /// Every stage ahead of a proposal with its odds, as a row of small gauges.
-fn stations(ui: &mut Ui, ahead: &Outlook) {
+fn stations(ui: &mut Ui, polity: &Polity, ahead: &Outlook) {
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 50.0), Sense::hover());
     let p = ui.painter();
@@ -1380,7 +1394,8 @@ fn stations(ui: &mut Ui, ahead: &Outlook) {
             Vec2::new(step - 4.0, 50.0),
         );
         p.rect_filled(cell, 6.0, INK);
-        let color = grade(*chance, 35, 60);
+        let weak = toothless(polity, s);
+        let color = weak.map_or(grade(*chance, 35, 60), |_| MUTED);
         glyph(
             p,
             Pos2::new(cell.center().x, cell.top() + 14.0),
@@ -1392,7 +1407,7 @@ fn stations(ui: &mut Ui, ahead: &Outlook) {
             p,
             Pos2::new(cell.center().x, cell.top() + 33.0),
             Align2::CENTER_CENTER,
-            &format!("{chance}%"),
+            &weak.map_or_else(|| format!("{chance}%"), str::to_owned),
             bold(12.5),
             color,
             step - 6.0,
