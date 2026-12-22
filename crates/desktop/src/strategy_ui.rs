@@ -290,6 +290,7 @@ impl GameApp {
                 self.selected = id;
                 self.tab = Tab::Diplomacy;
             }
+            AlertTarget::Council => self.tab = Tab::Council,
             AlertTarget::Minor(code) => {
                 self.tab = Tab::Influence;
                 self.shell.focus = Some(code.clone());
@@ -317,6 +318,13 @@ impl GameApp {
 fn headline_kind(text: &str) -> Option<(&'static str, &'static str)> {
     if text.contains(" declares war on ") {
         Some(("War is declared", "sword"))
+    } else if text.starts_with("Crisis: ") {
+        Some(("A crisis breaks out", "warning"))
+    } else if text.ends_with("on the brink of war.") {
+        Some(("The brink", "fire"))
+    } else if text.contains(" sends a treaty draft.") || text.contains(" invites you to join the ")
+    {
+        Some(("A proposal", "envelope"))
     } else if text.starts_with("Ambition fulfilled") {
         Some(("A place in history", "trophy"))
     } else if text.starts_with("Achievement:") {

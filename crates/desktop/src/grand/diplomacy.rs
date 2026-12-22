@@ -1,6 +1,8 @@
 //! Relations between the player's government and the other major powers.
 use super::power::{PARTS, hero, part_values, rank_of};
 use super::*;
+mod deal;
+use super::council::{craft, demands};
 
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
 enum Sort {
@@ -12,12 +14,17 @@ enum Sort {
 pub struct Diplomacy {
     sort: Sort,
     goal: WarGoal,
+    deal: deal::Deal,
+    /// Demands stay folded until the player looks for trouble.
+    confront: bool,
 }
 impl Default for Diplomacy {
     fn default() -> Self {
         Self {
             sort: Sort::Opinion,
             goal: WarGoal::Humiliate,
+            deal: Default::default(),
+            confront: false,
         }
     }
 }
@@ -225,6 +232,11 @@ impl Diplomacy {
         hero(ui, content, world, other, rank_of(&ranking, other));
         gauge(ui, content, world, other, relation.opinion);
         status_chips(ui, content, world, state, other, &relation);
+        deal::relationship(ui, content, world, state, other);
+
+        theme::section(ui, "Treaties");
+        outcome = deal::treaties(ui, content, world, state, other).or(outcome);
+        outcome = self.deal.show(ui, content, world, other).or(outcome);
 
         theme::section(ui, "Offers and agreements");
         let columns = action_columns(ui);
@@ -342,11 +354,57 @@ impl Diplomacy {
                 "Destabilise",
                 "detective",
             ),
+            if state.statecraft.is_rival(me, other) {
+                (
+                    craft(StatecraftOrder::EndRivalry {
+                        target: other.clone(),
+                    }),
+                    "End the rivalry",
+                    "dove",
+                )
+            } else {
+                (
+                    craft(StatecraftOrder::DeclareRivalry {
+                        target: other.clone(),
+                    }),
+                    "Name them your rival",
+                    "fire",
+                )
+            },
         ];
         grid(ui, &pressure, columns, |ui, (action, label, icon)| {
             outcome =
                 order_button(ui, content, world, action.clone(), label, icon).or(outcome.take());
         });
+
+        let crisis = state
+            .statecraft
+            .crises
+            .iter()
+            .any(|c| c.leads(me).is_some() && c.leads(other).is_some());
+        if crisis {
+            note(
+                ui,
+                "You face each other in a crisis. Its moves are in the world council.",
+            );
+        } else if order_response(
+            ui,
+            if self.confront {
+                "Hide demands"
+            } else {
+                "Press a demand"
+            },
+            "warning",
+            &Ok(Quote::default()),
+            Tone::Plain,
+        )
+        .clicked()
+        {
+            self.confront = !self.confront;
+        }
+        if self.confront && !crisis {
+            outcome = demands(ui, content, world, other).or(outcome);
+        }
 
         theme::section(ui, "War");
         outcome = self.war(ui, content, world, state, other).or(outcome);

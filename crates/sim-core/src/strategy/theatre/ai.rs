@@ -315,6 +315,14 @@ impl World {
         } else {
             wish
         };
+        // Most cabinets present a demand first; only the reckless strike without warning.
+        let reckless = self.assertiveness(content, id) >= 45 && self.ai_chance(id, "strike", 30);
+        if !reckless && self.ai_confront(content, id, Some(&target)) {
+            return true;
+        }
+        if !reckless && self.crisis_legal(content, id, &target).is_ok() {
+            return false;
+        }
         self.ai_order(content, id, StrategyAction::DeclareWar { target, goal })
     }
     pub(in super::super) fn ai_wage_war(&mut self, content: &Content, id: &CountryId) {

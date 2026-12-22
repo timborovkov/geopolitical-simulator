@@ -58,7 +58,11 @@ pub(super) fn panel(width: f32, mut draw: impl FnMut(&mut Ui)) -> Vec<String> {
     for (text, rect) in &last {
         assert!(
             rect.left() >= -1.0 && rect.right() <= width + 1.0,
-            "{text:?} leaves a {width}px panel at {rect:?}"
+            "{text:?} leaves a {width}px panel at {rect:?}, beside {:?}",
+            last.iter()
+                .filter(|(_, r)| (r.center().y - rect.center().y).abs() < 30.0)
+                .map(|(t, _)| t)
+                .collect::<Vec<_>>()
         );
     }
     last.into_iter().map(|(text, _)| text).collect()

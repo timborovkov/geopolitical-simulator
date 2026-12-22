@@ -106,7 +106,7 @@ impl World {
             }
         }
     }
-    pub(crate) fn demand_legal(
+    pub(crate) fn peace_demand_legal(
         &self,
         content: &Content,
         taker: &CountryId,
@@ -176,7 +176,7 @@ impl World {
         }
     }
     /// Every term one side could ask of the other today, cheapest first.
-    pub fn possible_demands(
+    pub fn possible_peace_demands(
         &self,
         content: &Content,
         taker: &CountryId,
@@ -204,7 +204,7 @@ impl World {
                 state: code.clone(),
             });
         }
-        all.retain(|d| self.demand_legal(content, taker, giver, d).is_ok());
+        all.retain(|d| self.peace_demand_legal(content, taker, giver, d).is_ok());
         all.sort_by_key(|d| (self.demand_price(content, d), d.clone()));
         all
     }
@@ -224,7 +224,7 @@ impl World {
             let mut places = std::collections::BTreeSet::new();
             let mut seen = std::collections::BTreeSet::new();
             for d in list {
-                self.demand_legal(content, taker, giver, d)?;
+                self.peace_demand_legal(content, taker, giver, d)?;
                 let place = match d {
                     Demand::Withdraw { state } | Demand::Cede { state } => Some(state),
                     _ => None,
@@ -332,7 +332,7 @@ impl World {
         };
         let mut wishes = vec![Demand::Goal(goal)];
         let mut places: Vec<Demand> = self
-            .possible_demands(content, from, other)
+            .possible_peace_demands(content, from, other)
             .into_iter()
             .filter(|d| !matches!(d, Demand::Goal(_) | Demand::Realign))
             .collect();
@@ -407,7 +407,10 @@ impl World {
         giver: &CountryId,
         demand: &Demand,
     ) -> String {
-        if self.demand_legal(content, taker, giver, demand).is_err() {
+        if self
+            .peace_demand_legal(content, taker, giver, demand)
+            .is_err()
+        {
             return String::new();
         }
         let them = name(content, giver);

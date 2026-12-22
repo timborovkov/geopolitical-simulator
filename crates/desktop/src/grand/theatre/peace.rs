@@ -43,10 +43,10 @@ pub(in super::super) fn table(
     // Terms that events have made impossible leave the table by themselves.
     draft
         .0
-        .retain(|d| world.possible_demands(content, me, other).contains(d));
+        .retain(|d| world.possible_peace_demands(content, me, other).contains(d));
     draft
         .1
-        .retain(|d| world.possible_demands(content, other, me).contains(d));
+        .retain(|d| world.possible_peace_demands(content, other, me).contains(d));
     let before = draft.clone();
     ui.columns(2, |cells| {
         side(
@@ -133,7 +133,7 @@ fn side(
     if !open || chosen.len() >= MAX_TERMS {
         return;
     }
-    let choices = world.possible_demands(content, taker, giver);
+    let choices = world.possible_peace_demands(content, taker, giver);
     egui::ScrollArea::vertical()
         .id_salt(key)
         .max_height(190.0)

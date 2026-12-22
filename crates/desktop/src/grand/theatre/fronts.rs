@@ -414,7 +414,7 @@ pub(in super::super) fn ladder(
             "hourglass",
             &format!(
                 "{} until both countries are ruined",
-                span(BRINK_DAYS.saturating_sub(waited))
+                span(NUCLEAR_BRINK_DAYS.saturating_sub(waited))
             ),
             BAD,
         );

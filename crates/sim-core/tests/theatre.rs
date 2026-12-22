@@ -623,7 +623,7 @@ fn nuclear_wars_climb_a_ladder_that_warns_at_every_step() {
     advance(&mut wise, &content, 7);
     assert!(st(&wise).concluded[0].outcome.contains("standoff"));
 
-    for _ in 0..BRINK_DAYS / 7 {
+    for _ in 0..NUCLEAR_BRINK_DAYS / 7 {
         if st(&world).war(war).is_some() {
             set_score(&mut world, war, 80);
             advance(&mut world, &content, 7);
@@ -719,7 +719,7 @@ fn regional_states_change_hands_at_the_table_but_powers_keep_their_land() {
     let cede = Demand::Cede {
         state: "LAO".into(),
     };
-    let choices = world.possible_demands(&content, &id("CHN"), &id("MMR"));
+    let choices = world.possible_peace_demands(&content, &id("CHN"), &id("MMR"));
     assert!(choices.contains(&cede));
     assert!(choices.iter().all(|d| match d {
         Demand::Cede { state } | Demand::Withdraw { state } =>

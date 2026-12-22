@@ -558,7 +558,9 @@ impl World {
                 q.influence = 40;
                 q.lines = vec![
                     "The war no longer ends by itself at war score 60".into(),
-                    format!("Above 60 you stand at the brink: {BRINK_DAYS} days to make peace"),
+                    format!(
+                        "Above 60 you stand at the brink: {NUCLEAR_BRINK_DAYS} days to make peace"
+                    ),
                     "After that both countries are ruined and nobody wins".into(),
                     "−10 prestige, +10 world tension".into(),
                 ];

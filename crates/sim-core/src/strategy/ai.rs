@@ -106,6 +106,9 @@ impl World {
     }
     /// How much a posting in a regional state is worth to this government.
     fn envoy_value(&self, content: &Content, id: &CountryId, m: &MinorProfile) -> i32 {
+        if self.pledged_out(id, &m.code).is_some() {
+            return 0;
+        }
         let state = self.st();
         let minor = &state.minors[&m.code];
         let own = minor.influence.get(id).copied().unwrap_or(0);

@@ -7,7 +7,7 @@ pub const NUCLEAR_TOP: i32 = 5;
 /// War score at which each of the first steps is reached.
 const STEPS: [i32; 3] = [25, 45, 60];
 /// Days at the brink before the war goes over it.
-pub const BRINK_DAYS: u32 = 28;
+pub const NUCLEAR_BRINK_DAYS: u32 = 28;
 
 pub fn ladder_name(step: i32) -> &'static str {
     match step {
@@ -66,7 +66,7 @@ impl World {
         let day = self.day;
         let waited = day.units() - room.ladder_since.map_or(day.units(), CampaignDay::units);
         let step = if over {
-            if room.ladder >= 4 && waited >= BRINK_DAYS {
+            if room.ladder >= 4 && waited >= NUCLEAR_BRINK_DAYS {
                 NUCLEAR_TOP
             } else {
                 4
@@ -141,7 +141,7 @@ impl World {
         {
             return;
         }
-        let expires = CampaignDay::new(self.day.units() + BRINK_DAYS);
+        let expires = CampaignDay::new(self.day.units() + NUCLEAR_BRINK_DAYS);
         let state = self.st_mut();
         let id = state.allocate();
         state.proposals.push(Proposal {

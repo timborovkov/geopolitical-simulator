@@ -24,19 +24,10 @@ pub use nuclear::*;
 pub use peace::*;
 
 // ---- Connections to the other systems --------------------------------------
-// LEAD: these three functions are the only places that stand in for the industry
-// and statecraft systems. Point them at `arms_supply`, `fuel_supply` and `add_infamy`.
 impl World {
-    /// Percent of the equipment our arsenals want that industry can deliver.
-    pub(crate) fn theatre_arms_supply(&self, _id: &CountryId) -> i32 {
-        100
-    }
-    /// Percent of the fuel our forces want that the economy can deliver.
-    pub(crate) fn theatre_fuel_supply(&self, _id: &CountryId) -> i32 {
-        100
-    }
-    /// The world's reaction to conquest until infamy has a ledger of its own.
-    pub(crate) fn theatre_infamy(&mut self, id: &CountryId, amount: i32, _reason: &str) {
+    /// The world's reaction to conquest: lasting infamy and an immediate chill.
+    pub(crate) fn theatre_infamy(&mut self, id: &CountryId, amount: i32, reason: &str) {
+        self.add_infamy(id, amount, reason);
         self.nation_mut(id).gain_prestige(-amount / 4);
         self.shift_tension(amount / 6);
         let others: Vec<CountryId> = self

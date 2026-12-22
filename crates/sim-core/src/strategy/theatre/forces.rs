@@ -741,7 +741,7 @@ impl World {
     pub(super) fn refill_stores(&mut self, ids: &[CountryId]) {
         for id in ids {
             let blockaded = self.blockaded(id).is_some();
-            let (arms, fuel) = (self.theatre_arms_supply(id), self.theatre_fuel_supply(id));
+            let (arms, fuel) = (self.arms_supply(id), self.fuel_supply(id));
             let round = |v: i32, roll: i32| v / 100 + i32::from(v % 100 > roll);
             let (a, b) = (
                 self.roll(&format!("stores:arms:{}", id.0), 100),

@@ -1,23 +1,378 @@
-//! World council panel.
-use super::lens::{Lens, Shade};
-use super::*;
+//! World council panel: crises, the assembly, blocs and intelligence.
+mod assembly;
+mod blocs;
+mod board;
+mod maps;
+mod spies;
+#[cfg(test)]
+mod tests;
+pub(super) use board::demands;
+pub(super) use maps::{hint, legend, shade};
 
+use super::alerts::{Alert, AlertTarget};
+use super::*;
+use assembly::Assembly;
+use blocs::Blocs;
+use board::Board;
+use spies::Spies;
+
+pub(super) const FOR: Color32 = GOOD;
+pub(super) const AGAINST: Color32 = BAD;
+/// Colours of the two sides of a crisis: the one demanding, the one resisting.
+pub(super) const CLAIMANT: Color32 = Color32::from_rgb(236, 146, 74);
+pub(super) const DEFENDER: Color32 = Color32::from_rgb(92, 164, 226);
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum Page {
+    #[default]
+    Crises,
+    Assembly,
+    Blocs,
+    Intelligence,
+}
 #[derive(Default)]
-pub struct Council {}
+pub struct Council {
+    page: Page,
+    board: Board,
+    assembly: Assembly,
+    blocs: Blocs,
+    spies: Spies,
+}
 impl Council {
-    pub fn show(&mut self, ui: &mut Ui, _content: &Content, _world: &World) -> Option<Outcome> {
-        ui.colored_label(MUTED, "Nothing to show yet.");
-        None
+    pub fn show(&mut self, ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
+        let Some(state) = state(world) else {
+            empty(ui, "gavel", "This campaign has no grand-strategy layer.");
+            return None;
+        };
+        let s = &state.statecraft;
+        let mut outcome = offers(ui, content, world, s);
+        let count = |label: &str, n: usize| {
+            if n == 0 {
+                label.to_owned()
+            } else {
+                format!("{label} ({n})")
+            }
+        };
+        let labels = [
+            (Page::Crises, count("Crises", s.crises.len())),
+            (Page::Assembly, count("Assembly", s.docket.len())),
+            (Page::Blocs, "Blocs".into()),
+            (Page::Intelligence, "Intelligence".into()),
+        ];
+        let options: Vec<(Page, &str)> = labels.iter().map(|(p, l)| (*p, l.as_str())).collect();
+        tabs(ui, &mut self.page, &options);
+        ui.add_space(2.0);
+        match self.page {
+            Page::Crises => self.board.show(ui, content, world, state),
+            Page::Assembly => self.assembly.show(ui, content, world, state),
+            Page::Blocs => self.blocs.show(ui, content, world, state),
+            Page::Intelligence => self.spies.show(ui, content, world, state),
+        }
+        .or(outcome.take())
     }
 }
+pub(super) fn craft(order: StatecraftOrder) -> StrategyAction {
+    StrategyAction::Statecraft(order)
+}
+/// Offers from other governments wait at the top of every page.
+fn offers(ui: &mut Ui, content: &Content, world: &World, s: &StatecraftState) -> Option<Outcome> {
+    let mut outcome = None;
+    for offer in &s.offers {
+        theme::card(ui, |ui| {
+            outcome = offer_card(ui, content, world, s, offer).or(outcome.take());
+        });
+    }
+    outcome
+}
+pub(super) fn offer_card(
+    ui: &mut Ui,
+    content: &Content,
+    world: &World,
+    s: &StatecraftState,
+    offer: &StatecraftOffer,
+) -> Option<Outcome> {
+    let them = name_of(content, &offer.from.0);
+    ui.horizontal(|ui| {
+        theme::flag(ui, &offer.from.0, 22.0);
+        ui.vertical(|ui| {
+            ui.spacing_mut().item_spacing.y = 1.0;
+            let title = match &offer.kind {
+                StatecraftOfferKind::Treaty(_) => format!("{them} proposes a treaty"),
+                StatecraftOfferKind::JoinBloc { bloc } => format!(
+                    "{them} invites you to the {}",
+                    s.bloc(*bloc).map_or("bloc", |b| b.name.as_str())
+                ),
+            };
+            ui.add(egui::Label::new(RichText::new(title).font(bold(15.0)).color(PARCHMENT)).wrap());
+            note(
+                ui,
+                format!("Answer within {}.", span(days_left(world, offer.expires))),
+            );
+        });
+    });
+    let answer = |accept| {
+        craft(StatecraftOrder::AnswerOffer {
+            offer: offer.id,
+            accept,
+        })
+    };
+    if let StatecraftOfferKind::Treaty(draft) = &offer.kind {
+        two_lists(
+            ui,
+            content,
+            ("You receive", &draft.give),
+            ("You promise", &draft.want),
+        );
+    }
+    match world.strategy_quote(content, &world.player, &answer(true)) {
+        Ok(q) => {
+            for text in q
+                .lines
+                .iter()
+                .filter(|l| !l.starts_with("You promise") && !l.starts_with("You receive"))
+            {
+                note(ui, text);
+            }
+        }
+        Err(reason) => note(ui, reason),
+    }
+    let mut outcome = None;
+    ui.columns(2, |cells| {
+        outcome = prime_order_button(
+            &mut cells[0],
+            content,
+            world,
+            answer(true),
+            "Accept",
+            "check",
+        );
+        outcome = order_button(
+            &mut cells[1],
+            content,
+            world,
+            answer(false),
+            "Decline",
+            "close",
+        )
+        .or(outcome.take());
+    });
+    outcome
+}
+/// Articles of a deal side by side.
+pub(super) fn two_lists(
+    ui: &mut Ui,
+    content: &Content,
+    left: (&str, &[TreatyArticle]),
+    right: (&str, &[TreatyArticle]),
+) {
+    ui.columns(2, |cells| {
+        for (ui, ((title, list), color)) in cells.iter_mut().zip([(left, GOOD), (right, WARN)]) {
+            ui.spacing_mut().item_spacing.y = 2.0;
+            ui.label(RichText::new(title).font(bold(13.0)).color(color));
+            if list.is_empty() {
+                note(ui, "Nothing");
+            }
+            for x in list {
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = 5.0;
+                    ui.label(icon_text(article_icon(x), 15.0, color));
+                    ui.add(
+                        egui::Label::new(
+                            RichText::new(article_text(content, x))
+                                .font(body(13.5))
+                                .color(PARCHMENT),
+                        )
+                        .truncate(),
+                    );
+                });
+            }
+        }
+    });
+}
+pub(super) fn article_icon(article: &TreatyArticle) -> &'static str {
+    use TreatyArticle as A;
+    match article {
+        A::TradeAccess => "package",
+        A::MilitaryTransit => "truck",
+        A::BasingRights => "anchor",
+        A::Investment => "factory",
+        A::TechnologySharing => "cpu",
+        A::ArmsSales => "crosshair",
+        A::EnergySupply => "lightning",
+        A::DebtRelief => "vault",
+        A::NonInterference { .. } => "prohibit",
+        A::SphereRecognition { .. } => "globe",
+        A::JointResearch => "flask",
+        A::Extradition => "fingerprint",
+        A::PoliticalReform => "scales",
+        A::CouncilSupport => "gavel",
+        A::Favour => "handshake",
+        A::Cash { .. } => "coins",
+    }
+}
+/// A row of flags to choose one government from. Returns the hovered flag's code.
+pub(super) fn flag_picker(
+    ui: &mut Ui,
+    content: &Content,
+    options: &[CountryId],
+    chosen: &mut Option<CountryId>,
+    tip: impl Fn(&CountryId) -> Vec<String>,
+) {
+    if chosen.as_ref().is_some_and(|c| !options.contains(c)) {
+        *chosen = None;
+    }
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing = Vec2::new(5.0, 5.0);
+        for code in options {
+            let size = Vec2::new(38.0, 29.0);
+            let (rect, response) = ui.allocate_exact_size(size, Sense::click());
+            let name = name_of(content, &code.0);
+            let marked = chosen.as_ref() == Some(code);
+            response.widget_info(|| {
+                egui::WidgetInfo::selected(egui::WidgetType::SelectableLabel, true, marked, &name)
+            });
+            let p = ui.painter();
+            paint_flag(ui.ctx(), p, rect.shrink(4.0), &code.0);
+            if marked || response.hovered() {
+                p.rect_stroke(
+                    rect,
+                    3.0,
+                    Stroke::new(2.0_f32, if marked { BRASS_BRIGHT } else { LINE }),
+                    StrokeKind::Inside,
+                );
+            }
+            let response = response
+                .on_hover_cursor(egui::CursorIcon::PointingHand)
+                .on_hover_ui(|ui| {
+                    ui.set_max_width(260.0);
+                    ui.label(RichText::new(&name).font(display(16.0)).color(BRASS_BRIGHT));
+                    for text in tip(code) {
+                        note(ui, text);
+                    }
+                });
+            if response.clicked() {
+                *chosen = (!marked).then(|| code.clone());
+            }
+        }
+    });
+}
+/// Reasons behind a number, with a heading of the caller's choice.
+pub(super) fn reasons_ui(ui: &mut Ui, title: &str, a: &Acceptance, verdict: &str, color: Color32) {
+    let lines: Vec<_> = a
+        .reasons
+        .iter()
+        .map(|(label, v)| {
+            (
+                label.clone(),
+                theme::signed(i64::from(*v)),
+                sign_color(i64::from(*v)),
+            )
+        })
+        .collect();
+    breakdown(
+        ui,
+        title,
+        (theme::signed(i64::from(a.score())), color),
+        &lines,
+    );
+    ui.label(RichText::new(verdict).font(bold(15.0)).color(color));
+}
+/// A small caption above a control.
+pub(super) fn caption(ui: &mut Ui, text: &str) {
+    ui.label(RichText::new(text).font(bold(13.0)).color(MUTED));
+}
 
-// ---- Map modes ---------------------------------------------------------------
-pub(super) fn shade(_lens: Lens, _content: &Content, _world: &World, _code: &str) -> Option<Shade> {
-    None
-}
-pub(super) fn legend(_lens: Lens, _content: &Content, _world: &World) -> Vec<(Color32, String)> {
-    vec![]
-}
-pub(super) fn hint(_lens: Lens, _content: &Content, _world: &World, _code: &str) -> Option<String> {
-    None
+/// Crises, council votes and offers that want the player's attention.
+pub(super) fn alerts(content: &Content, world: &World) -> Vec<Alert> {
+    let mut found = vec![];
+    let Some(state) = state(world) else {
+        return found;
+    };
+    let s = &state.statecraft;
+    let me = &world.player;
+    let mut add = |icon, color, title: String, text: String| {
+        found.push(Alert {
+            icon,
+            color,
+            title,
+            text,
+            target: AlertTarget::Council,
+        });
+    };
+    for c in &s.crises {
+        let left = span(days_left(world, c.phase_ends));
+        if let Some(claimant) = c.leads(me) {
+            let them = name_of(content, &c.leader(!claimant).0);
+            let brink = c.phase == CrisisPhase::Brink;
+            add(
+                "warning",
+                if brink { BAD } else { WARN },
+                format!("Crisis with {them}"),
+                match (claimant, brink) {
+                    (true, true) => {
+                        format!("{left} left to go to war, settle or back down.")
+                    }
+                    (false, true) => format!("On the brink. {them} decides within {left}."),
+                    _ => format!("{}: {left} left in this phase.", c.phase.label()),
+                },
+            );
+        }
+    }
+    if let Some(o) = s.offers.iter().min_by_key(|o| o.expires) {
+        add(
+            "envelope",
+            BRASS_BRIGHT,
+            format!("Proposal from {}", name_of(content, &o.from.0)),
+            format!("{} left to answer.", span(days_left(world, o.expires))),
+        );
+    }
+    let mine = |m: &&CouncilMotion| m.motion.target() == Some(me);
+    if let Some(m) = s.docket.iter().find(mine) {
+        add(
+            "gavel",
+            BAD,
+            "The council debates us".into(),
+            format!(
+                "\"{}\" is voted on in {}. Lobby against it.",
+                motion_text(content, &m.motion),
+                span(days_left(world, m.vote_on))
+            ),
+        );
+    } else if let Some(m) = s
+        .docket
+        .iter()
+        .find(|m| !m.ballots.contains_key(me) && m.sponsor.as_ref() != Some(me))
+        && days_left(world, m.vote_on) <= 30
+    {
+        add(
+            "gavel",
+            BRASS_BRIGHT,
+            "A council vote is near".into(),
+            format!(
+                "Your delegation has no instructions on \"{}\".",
+                motion_text(content, &m.motion)
+            ),
+        );
+    }
+    let infamy = world.infamy(me);
+    if let Some(c) = s.containment(me) {
+        add(
+            "skull",
+            BAD,
+            "A coalition contains us".into(),
+            format!(
+                "{} governments work together against you. It dissolves once infamy falls below {}.",
+                c.members.len(),
+                CONTAINMENT_AT - 15
+            ),
+        );
+    } else if infamy >= CONTAINMENT_AT - 12 {
+        add(
+            "skull",
+            WARN,
+            "The world grows alarmed".into(),
+            format!("Infamy is {infamy}. At {CONTAINMENT_AT} others unite against you."),
+        );
+    }
+    found
 }
