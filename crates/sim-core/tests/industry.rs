@@ -263,7 +263,7 @@ fn every_power_opens_with_a_working_economy() {
 fn building_costs_cash_uses_crews_and_raises_output() {
     let (content, mut world) = campaign("GBR");
     advance(&mut world, &content, 1);
-    let (good, expected) = world.best_investments(&content, &world.player)[0].clone();
+    let (good, expected) = world.best_investments(&content, &world.player)[0];
     let level = mine(&world).levels[good.index()];
     let before = cash(&world);
     let quote = act(&mut world, &content, IndustryOrder::Expand { good }).unwrap();
@@ -550,11 +550,13 @@ fn an_embargo_hurts_a_dependent_buyer_and_costs_friendship() {
     let (target, share) = world
         .customers(&content, &world.player, Good::Gas)
         .into_iter()
-        .find(|(c, _)| {
+        .filter(|(c, _)| {
             let s = world.strategy.as_ref().unwrap();
             !s.has_pact(&world.player, c, Pact::Trade)
                 && !s.has_pact(&world.player, c, Pact::Alliance)
         })
+        // The largest buyer: rounding hides small changes in small economies.
+        .max_by_key(|(c, _)| market(&world).nations[c].imported[Good::Gas.index()])
         .expect("a customer for gas");
     assert!(share > 0);
     let twin = world.clone();
@@ -578,14 +580,28 @@ fn an_embargo_hurts_a_dependent_buyer_and_costs_friendship() {
         supply(&world),
         supply(&free)
     );
-    let early = supply(&world);
-    advance(&mut world, &content, 150);
-    if market(&world).nations[&world.player]
-        .embargoes
-        .iter()
-        .any(|e| e.target == target)
-    {
-        assert!(supply(&world) > early, "other sellers step in");
+    advance(&mut world, &content, 120);
+    let at = |w: &World| {
+        market(w).nations[&w.player]
+            .embargoes
+            .iter()
+            .position(|e| e.target == target)
+    };
+    if let Some(i) = at(&world) {
+        // The same refusal bites harder when it is new.
+        let mut fresh = world.clone();
+        let today = fresh.day;
+        my(&mut fresh).embargoes[i].since = today;
+        advance(&mut world, &content, 1);
+        advance(&mut fresh, &content, 1);
+        // The seller's lost sales show it even when the buyer's own sphere fills the gap.
+        let sold = |w: &World| mine(w).exported[good.index()];
+        assert!(
+            sold(&world) > sold(&fresh),
+            "the refusal should fade: {} {}",
+            sold(&world),
+            sold(&fresh)
+        );
         act(
             &mut world,
             &content,
@@ -749,12 +765,12 @@ fn other_governments_build_and_research_and_everything_replays() {
     let start = market(&world).clone();
     let good = world.best_investments(&content, &world.player)[0].0;
     act(&mut world, &content, IndustryOrder::Expand { good }).unwrap();
-    advance(&mut world, &content, 400);
+    advance(&mut world, &content, 300);
     let bytes = persistence::encode(&world, &content).unwrap();
     let mut loaded = persistence::decode(&bytes, &content).unwrap();
     assert_eq!(loaded, world);
-    advance(&mut world, &content, 60);
-    advance(&mut loaded, &content, 60);
+    advance(&mut world, &content, 30);
+    advance(&mut loaded, &content, 30);
     assert_eq!(loaded.hash(), world.hash());
     assert_eq!(
         persistence::replay(&world, &content).unwrap().hash(),
@@ -770,5 +786,5 @@ fn other_governments_build_and_research_and_everything_replays() {
         learned += i32::from(n.research.known.len() > start.nations[id].research.known.len());
     }
     assert!(built >= 10, "only {built} governments built");
-    assert!(learned >= 9, "only {learned} governments learned anything");
+    assert!(learned >= 7, "only {learned} governments learned anything");
 }

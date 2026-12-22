@@ -538,8 +538,7 @@ impl World {
         quote: &Quote,
     ) -> Result<(), String> {
         let me = name(content, id);
-        let say;
-        match order {
+        let say = match order {
             IndustryOrder::Expand { .. }
             | IndustryOrder::Modernise { .. }
             | IndustryOrder::TrainCrew => {
@@ -566,7 +565,7 @@ impl World {
                     paid,
                 };
                 self.my_industry(id).works.push(works);
-                say = format!("Construction ordered: {}.", kind.title());
+                format!("Construction ordered: {}.", kind.title())
             }
             IndustryOrder::Cancel { works } => {
                 let n = self.my_industry(id);
@@ -577,7 +576,7 @@ impl World {
                     .ok_or("That project is no longer in the queue.")?;
                 let w = n.works.remove(at);
                 self.strategy_receive(id, Self::refund(&w), "Cancelled construction");
-                say = format!("Construction cancelled: {}.", w.kind.title());
+                format!("Construction cancelled: {}.", w.kind.title())
             }
             IndustryOrder::Prioritise { works } => {
                 let n = self.my_industry(id);
@@ -588,7 +587,7 @@ impl World {
                     .ok_or("That project is no longer in the queue.")?;
                 let w = n.works.remove(at);
                 n.works.insert(0, w);
-                say = format!("First in the queue: {}.", w.kind.title());
+                format!("First in the queue: {}.", w.kind.title())
             }
             IndustryOrder::SetTariff { good, percent } => {
                 let now = self.my_industry(id).tariffs[good.index()];
@@ -603,7 +602,7 @@ impl World {
                         );
                     }
                 }
-                say = format!("{} tariff set to {percent}%.", good.label());
+                format!("{} tariff set to {percent}%.", good.label())
             }
             IndustryOrder::SetExports { good, control } => {
                 let tighter = *control > self.my_industry(id).controls[good.index()];
@@ -626,7 +625,7 @@ impl World {
                         ),
                     );
                 }
-                say = format!("{}: {}.", good.label(), control.label().to_lowercase());
+                format!("{}: {}.", good.label(), control.label().to_lowercase())
             }
             IndustryOrder::Embargo { target, good } => {
                 let since = self.day;
@@ -642,7 +641,7 @@ impl World {
                     &[target],
                     &format!("{me} stops selling {} to {them}.", good.lower()),
                 );
-                say = format!("No more {} for {them}.", good.lower());
+                format!("No more {} for {them}.", good.lower())
             }
             IndustryOrder::LiftEmbargo { target, good } => {
                 self.my_industry(id)
@@ -654,11 +653,11 @@ impl World {
                     target,
                     format!("{me} sells {} to {them} again.", good.lower()),
                 );
-                say = format!("{} flows to {them} again.", good.label());
+                format!("{} flows to {them} again.", good.label())
             }
             IndustryOrder::SetReserve { good, days } => {
                 self.my_industry(id).reserve_days[good.index()] = *days;
-                say = format!("{} reserve: {days} days.", good.label());
+                format!("{} reserve: {days} days.", good.label())
             }
             IndustryOrder::SellReserve { good } => {
                 let value = self.reserve_value(self.national_industry(id).expect("nation"), *good);
@@ -666,7 +665,7 @@ impl World {
                 n.stock[good.index()] = 0;
                 n.reserve_days[good.index()] = 0;
                 let got = self.strategy_receive(id, value, "Strategic reserve sold");
-                say = format!("{} reserve sold for {}.", good.label(), money_text(got));
+                format!("{} reserve sold for {}.", good.label(), money_text(got))
             }
             IndustryOrder::Research { tech: key } => {
                 let r = &mut self.my_industry(id).research;
@@ -676,7 +675,7 @@ impl World {
                     done,
                 });
                 let title = tech(key).map_or(key.as_str(), |t| t.name);
-                say = format!("Research begun: {title}.");
+                format!("Research begun: {title}.")
             }
             IndustryOrder::ShelveResearch { tech: key } => {
                 let r = &mut self.my_industry(id).research;
@@ -685,16 +684,16 @@ impl World {
                     r.shelved.insert(a.tech, a.done);
                 }
                 let title = tech(key).map_or(key.as_str(), |t| t.name);
-                say = format!("Research set aside: {title}.");
+                format!("Research set aside: {title}.")
             }
             IndustryOrder::FundResearch { level } => {
                 self.my_industry(id).research.budget = *level;
                 let cost = level.cost();
                 self.nation_mut(id)
                     .set_modifier("Research budget", EffectKind::Income, -cost);
-                say = format!("Research budget: {}.", level.label().to_lowercase());
+                format!("Research budget: {}.", level.label().to_lowercase())
             }
-        }
+        };
         self.event(id, false, say);
         Ok(())
     }

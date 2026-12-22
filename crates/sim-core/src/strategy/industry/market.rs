@@ -126,12 +126,13 @@ fn answer(price: i32, per_point: i64) -> i64 {
 /// Extra yearly growth in what the world wants of a good, in thousandths so far.
 fn taste(good: Good, day: Option<CampaignDay>) -> i64 {
     let yearly = match good {
-        Good::Services => 26,
-        Good::Pharma => 18,
-        Good::Electronics => 14,
+        Good::Services | Good::Arms => 36,
+        Good::Pharma => 32,
+        Good::Electronics => 28,
         Good::Chemicals => 12,
-        Good::Arms => 8,
-        _ => 0,
+        Good::Metals => 0,
+        Good::Grain => 4,
+        _ => 10,
     };
     day.map_or(0, |d| i64::from(d.units()) * yearly / 365)
 }
@@ -216,8 +217,8 @@ impl IndustryState {
                     need[i][input.index()] += made[i][k] * v / 1000;
                 }
             }
-            for k in 0..GOODS {
-                need[i][k] = need[i][k] * (100 - c.saves[k]).max(30) / 100;
+            for (need, saved) in need[i].iter_mut().zip(&c.saves) {
+                *need = *need * (100 - saved).max(30) / 100;
             }
         }
         // Trade agreements cut freight, paperwork and tolls.
@@ -340,13 +341,11 @@ impl IndustryState {
             .iter()
             .map(|id| Conditions::opening(content, id, &self.nations[id]))
             .collect();
-        for k in 0..GOODS {
-            self.rest_base[k] = WORLD_NEEDS[k] * 1000;
-        }
+        self.rest_base = WORLD_NEEDS.map(|v| v * 1000);
         for _ in 0..12 {
             self.trade(content, &ties, &conditions, None, 1000);
-            for k in 0..GOODS {
-                let floor = WORLD_NEEDS[k] * 150;
+            for (k, wanted) in WORLD_NEEDS.iter().enumerate() {
+                let floor = wanted * 150;
                 self.rest_base[k] =
                     (self.rest_base[k] + self.demand[k] - self.supply[k]).max(floor);
             }
@@ -368,7 +367,7 @@ impl IndustryState {
 fn embargo_bite(e: &Embargo, day: Option<CampaignDay>) -> i64 {
     let age = day.map_or(0, |d| d.units().saturating_sub(e.since.units()));
     // Other sellers step in over a year or so.
-    1000 - i64::from(age.min(500))
+    1000 - i64::from(age.min(400)) * 3 / 2
 }
 /// Share of all smaller states' output of a good made in one region, in millionths.
 pub fn region_share(content: &Content, region: &str, good: Good) -> i64 {
@@ -459,7 +458,7 @@ impl World {
         let market = &mut self.st_mut().industry;
         for k in 0..GOODS {
             let pull = (market.prices[k] - 10_000) / 400;
-            let growth = market.rest_capacity[k] * 18 / 10_000;
+            let growth = market.rest_capacity[k] * 13 / 10_000;
             market.rest_capacity[k] =
                 (market.rest_capacity[k] + growth + pull.clamp(-15, 15)).clamp(250, 20_000);
         }
