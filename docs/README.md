@@ -6,6 +6,7 @@
 - System pages: [statecraft](statecraft.md), [domestic politics](politics.md), [industry and research](industry-and-research.md), [war](theatres-of-war.md)
 - [Gameplay reference](gameplay-reference.md): campaign variants, terminal commands, saves and replay
 - [Packages](packaging.md): downloadable builds, unsigned-app warnings, save folders and start-up problems
+- [Sound](sound.md): what plays when, settings and where the sounds come from
 - [Map](map-presentation.md) and [bilateral agreements](bilateral-agreement-slice.md), a fictional exercise
 - [Initial-game scope](initial-game.md): what is implemented and where it is simplified
 

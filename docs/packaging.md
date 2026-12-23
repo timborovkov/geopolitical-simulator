@@ -6,7 +6,7 @@ The [Packages workflow](../.github/workflows/package.yml) builds the game for pl
 |---|---|---|
 | `statecraft-VERSION-windows-x64.zip` | 64-bit Windows with Direct3D 12 or Vulkan | `Statecraft.exe`, with its icon and no console window; needs no Visual C++ runtime |
 | `statecraft-VERSION-macos-universal.zip` | macOS 11 or later, Apple silicon and Intel | `Statecraft.app` |
-| `statecraft-VERSION-linux-x64.tar.gz` | 64-bit Linux with glibc 2.35 or later, X11 or Wayland, libxkbcommon and a Vulkan or OpenGL driver | `statecraft`, icon, `statecraft.desktop` and `add-to-menu.sh`, which adds it to the applications menu |
+| `statecraft-VERSION-linux-x64.tar.gz` | 64-bit Linux with glibc 2.35 or later, X11 or Wayland, libxkbcommon, the ALSA library (`libasound2`) and a Vulkan or OpenGL driver | `statecraft`, icon, `statecraft.desktop` and `add-to-menu.sh`, which adds it to the applications menu |
 
 Each also holds the terminal version (`statecraft-terminal`), the map, a short README, the MIT licence and a `licenses` folder. That folder covers the fonts, flags, data sources, Rust standard library and every linked crate. `scripts/package.py` collects the crate texts from the sources Cargo has already downloaded.
 

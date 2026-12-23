@@ -4,6 +4,7 @@
 mod administrative;
 mod advance;
 mod analysis;
+mod audio;
 mod briefing;
 mod business_costs;
 mod business_statement;
@@ -141,6 +142,7 @@ struct GameApp {
     guidance: guidance::Guidance,
     shell: shell::Shell,
     window_fitted: bool,
+    audio: audio::Sound,
 }
 impl GameApp {
     fn new(
@@ -152,6 +154,7 @@ impl GameApp {
         let mut app = Self::from_context(&cc.egui_ctx, content, settings::Preferences::load());
         app.map.install_renderer(cc);
         app.guidance = guidance::Guidance::load();
+        app.audio.start();
         app.developer_mode = developer_mode;
         app.bundled_catalog = bundled_catalog;
         app
@@ -214,6 +217,7 @@ impl GameApp {
             guidance: guidance::Guidance::default(),
             shell: shell::Shell::default(),
             window_fitted: false,
+            audio: audio::Sound::default(),
         }
     }
     fn advance(&mut self, elapsed: DaySpan) {
@@ -374,6 +378,8 @@ impl GameApp {
                 }
                 Err(e) => format!("Rejected: {e}"),
             };
+            let accepted = !self.status.starts_with("Rejected: ");
+            self.audio.answer(audio::Cue::Order, accepted);
         }
     }
     fn save(&mut self) {
@@ -395,6 +401,7 @@ impl GameApp {
             if result.is_ok() {
                 self.guidance.comfort.keep(w);
             }
+            self.audio.answer(audio::Cue::Saved, result.is_ok());
             self.status = match result {
                 Ok(()) => format!(
                     "Saved: {}, {}.",
@@ -444,6 +451,7 @@ impl GameApp {
                 self.world = Some(w);
                 self.navigation = navigation::History::default();
                 self.shell.forget_campaign();
+                self.audio.campaign_opened();
                 self.undertaking_panel = undertakings::Panel::default();
                 self.fiscal_panel = fiscal_plans::Panel::default();
                 self.legislation_panel = legislation::Panel::default();
@@ -473,6 +481,7 @@ impl GameApp {
                 self.recovery.clear();
             }
             Err(e) => {
+                self.audio.say(audio::Cue::Refused);
                 self.status = e;
                 self.inspect_recovery();
             }
@@ -543,6 +552,7 @@ impl GameApp {
         self.world = Some(world);
         self.navigation = navigation::History::default();
         self.shell.forget_campaign();
+        self.audio.campaign_opened();
         self.save_path = setup.save_path.clone();
         self.tab = Tab::Overview;
         self.speed = 0;
@@ -870,6 +880,7 @@ impl GameApp {
                         self.world = Some(world);
                         self.navigation = navigation::History::default();
                         self.shell.forget_campaign();
+                        self.audio.campaign_opened();
                         self.undertaking_panel = undertakings::Panel::default();
                         self.fiscal_panel = fiscal_plans::Panel::default();
                         self.legislation_panel = legislation::Panel::default();
@@ -916,6 +927,7 @@ impl GameApp {
             self.process_shortcuts(ctx, keyboard_owned_at_start);
         }
         self.navigation.observe(self.inspection());
+        self.sound(ctx);
         if self.speed > 0 || self.pending.is_some() {
             ctx.request_repaint_after(Duration::from_millis(16));
         }

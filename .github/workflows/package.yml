@@ -28,10 +28,10 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
-  # Needed to compile the game on Linux. A sound library belongs here: libasound2-dev.
-  LINUX_BUILD_PACKAGES: ''
-  # Needed to run it. A sound library belongs here: libasound2.
-  LINUX_RUN_PACKAGES: libxkbcommon-x11-0 libvulkan1 mesa-vulkan-drivers
+  # Needed to compile the game on Linux. libasound2-dev is for sound.
+  LINUX_BUILD_PACKAGES: libasound2-dev
+  # Needed to run it. libasound2 is for sound.
+  LINUX_RUN_PACKAGES: libasound2 libxkbcommon-x11-0 libvulkan1 mesa-vulkan-drivers
   # The oldest macOS the programs support, also in scripts/package.py.
   MACOSX_DEPLOYMENT_TARGET: '11.0'
 

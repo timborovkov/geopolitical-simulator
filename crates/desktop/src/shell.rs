@@ -292,10 +292,12 @@ fn tab_about(tab: Tab) -> &'static str {
         Tab::Chronicle => "Everything that has happened so far.",
         Tab::Analysis => "Tables and charts over time.",
         Tab::Guide => "How the game works.",
-        Tab::Settings => "Keys, display and comfort.",
+        Tab::Settings => "Keys, display, sound and comfort.",
         Tab::Inspector => "Developer view.",
     }
 }
+/// Turns the sound off and on: V for volume.
+const MUTE: egui::Key = egui::Key::V;
 /// Letter that opens a ministry. A key the player has given another job keeps that job.
 fn tab_key(tab: Tab) -> Option<egui::Key> {
     use egui::Key;
@@ -843,6 +845,18 @@ impl GameApp {
         });
     }
     fn clock_menus(&mut self, ui: &mut egui::Ui) {
+        let muted = self.preferences.active.sound.mute;
+        let (icon, hint) = if muted {
+            ("speaker-off", "Sound on")
+        } else {
+            ("speaker", "Mute")
+        };
+        let key = self
+            .mute_key()
+            .map_or_else(String::new, |k| format!(" ({})", k.name()));
+        if bar_button(ui, icon, 24.0, false, &format!("{hint}{key}")) {
+            self.toggle_mute();
+        }
         frame_menu(ui, "Campaign", |ui| self.campaign_menu(ui));
         self.advance_menu(ui);
     }
@@ -966,8 +980,18 @@ impl GameApp {
             .filter_map(|tab| Some((self.tab_letter(*tab)?.name().into(), tab_title(*tab).into())))
             .collect()
     }
+    fn mute_key(&self) -> Option<egui::Key> {
+        let keys = &self.preferences.active;
+        let taken = [keys.pause, keys.save, keys.load, keys.next_event].contains(&MUTE);
+        (!taken).then_some(MUTE)
+    }
     /// Letters open their ministry, and close it when it is already open.
     pub(crate) fn tab_shortcuts(&mut self, ctx: &egui::Context) {
+        if let Some(key) = self.mute_key()
+            && ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, key))
+        {
+            self.toggle_mute();
+        }
         for tab in AREAS.iter().flat_map(|area| area.2) {
             if self.tab_offered(*tab)
                 && let Some(key) = self.tab_letter(*tab)
@@ -1375,7 +1399,7 @@ impl GameApp {
             }
             Tab::Chronicle => self.chronicle(ui),
             Tab::Guide => self.guide(ui),
-            Tab::Settings => self.preferences.show(ui),
+            Tab::Settings => self.preferences.show(ui, self.audio.started()),
             Tab::Inspector => self.developer_inspector(ui),
         }
     }
@@ -1598,6 +1622,7 @@ mod tests {
         let mut keys: Vec<_> = tabs.iter().map(|tab| tab_key(*tab).unwrap()).collect();
         // N steps to the next event.
         keys.push(egui::Key::N);
+        keys.push(MUTE);
         for (i, key) in keys.iter().enumerate() {
             assert!(!keys[..i].contains(key), "{key:?} is used twice");
         }

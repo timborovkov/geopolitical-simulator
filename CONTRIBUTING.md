@@ -10,7 +10,7 @@ Install [rustup](https://rustup.rs/) and your platform's native linker:
 |---|---|
 | macOS | Xcode Command Line Tools |
 | Windows | Visual Studio Build Tools with *Desktop development with C++* |
-| Linux | A C compiler and linker. The desktop game also needs an X11 or Wayland session, libxkbcommon (`libxkbcommon-x11-0` on Debian/Ubuntu) and a Vulkan or OpenGL driver |
+| Linux | A C compiler and linker. The desktop game also needs `pkg-config` and the ALSA headers for sound (`libasound2-dev` on Debian/Ubuntu), an X11 or Wayland session, libxkbcommon (`libxkbcommon-x11-0` on Debian/Ubuntu) and a Vulkan or OpenGL driver |
 
 The repository pins the Rust toolchain, rustfmt and Clippy in `rust-toolchain.toml`. Keep `Cargo.lock` committed, including when only local workspace packages are present.
 
