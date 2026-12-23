@@ -265,8 +265,8 @@ impl Desk {
             let words = match next {
                 Ties::Severed | Ties::Interests => "Open interests sections",
                 Ties::Charge => "Send a chargé d'affaires",
-                Ties::Embassy => "Open full embassies",
-                Ties::Mission => "Build a large mission",
+                Ties::Embassy => "Open embassies",
+                Ties::Mission => "Enlarge the mission",
             };
             list.push((E::Raise { target: target() }, words.into(), "bank", None));
         }

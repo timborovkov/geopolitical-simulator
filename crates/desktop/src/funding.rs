@@ -21,7 +21,7 @@ pub fn blocked(ui: &mut Ui, content: &Content, world: &World) -> bool {
         theme::WARN,
         "Your backing is too weak to borrow. Win support first.",
     );
-    ui.button("Review governing-support agreement").clicked()
+    ui.button("Win more support").clicked()
 }
 
 /// Treasury calls this only after its foreign-information guard.

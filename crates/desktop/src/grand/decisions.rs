@@ -112,13 +112,26 @@ fn modal<R>(ctx: &egui::Context, id: &str, body: impl FnOnce(&mut Ui) -> R) -> R
         .show(ctx, |ui| {
             ui.set_width(WIDTH.min(ctx.content_rect().width() - 40.0));
             ui.spacing_mut().item_spacing.y = 0.0;
-            theme::on_material(ui, Vec2::ZERO, body)
+            // A long letter on a low screen scrolls instead of leaving the screen.
+            let room = ctx.content_rect().height() - 24.0;
+            theme::on_material(ui, Vec2::ZERO, |ui| {
+                egui::ScrollArea::vertical()
+                    .id_salt(id)
+                    .max_height(room)
+                    .min_scrolled_height(room)
+                    .auto_shrink([false, true])
+                    .show(ui, body)
+                    .inner
+            })
         })
         .inner
 }
 fn banner(ui: &mut Ui, scene: Scene, title: &str, caption: &str) -> Rect {
     let width = ui.available_width();
-    let (rect, _) = ui.allocate_exact_size(Vec2::new(width, width * 0.36), Sense::hover());
+    // The picture gives way first when the screen is low.
+    let low = (ui.ctx().content_rect().height() * 0.26).max(92.0);
+    let (rect, _) =
+        ui.allocate_exact_size(Vec2::new(width, (width * 0.36).min(low)), Sense::hover());
     scenes::paint(ui.painter(), rect, scene);
     let p = ui.painter();
     // A dark footing keeps the title legible over any scene.

@@ -132,6 +132,10 @@ impl MyParty {
             );
             theme::section(ui, "Where everyone stands");
             compass(ui, world, p);
+            note(
+                ui,
+                "The white ring is where voters lean today. Support is the average of the last three polls.",
+            );
         } else if p.parties.len() > 1 {
             theme::section(ui, "Other parties");
         }
@@ -266,8 +270,8 @@ fn wing_row(ui: &mut Ui, p: &Polity, f: &Faction, chosen: bool) -> Response {
     let number = painter.text(
         Pos2::new(rect.right() - 10.0, rect.top() + 16.0),
         Align2::RIGHT_CENTER,
-        format!("{}%", f.weight),
-        bold(15.0),
+        format!("weight {}%", f.weight),
+        bold(13.0),
         PARCHMENT,
     );
     line(
@@ -288,11 +292,18 @@ fn wing_row(ui: &mut Ui, p: &Polity, f: &Faction, chosen: bool) -> Response {
         MUTED,
         rect.right() - left - 10.0,
     );
+    let word = painter.text(
+        Pos2::new(rect.right() - 10.0, rect.bottom() - 10.5),
+        Align2::RIGHT_CENTER,
+        format!("mood {}", f.mood),
+        body(12.0),
+        mood_color(f.mood),
+    );
     bar(
         painter,
         Rect::from_min_max(
             Pos2::new(left, rect.bottom() - 13.0),
-            Pos2::new(rect.right() - 10.0, rect.bottom() - 8.0),
+            Pos2::new(word.left() - 8.0, rect.bottom() - 8.0),
         ),
         f.mood as f32 / 100.0,
         mood_color(f.mood),
@@ -335,6 +346,15 @@ fn wing_card(
         outcome = super::elections::buttons(ui, content, world, &list);
     });
     outcome
+}
+/// Support in tenths of a percent as the polls see it, so this page agrees with
+/// the poll chart. Without polls it is the party's own count.
+fn polled(world: &World, x: &Party) -> i32 {
+    world
+        .poll_average(&world.player)
+        .into_iter()
+        .find(|(party, _)| *party == x.id)
+        .map_or(x.support, |(_, share)| share)
 }
 /// Parties on two axes, with the mood of the voters as a ring.
 fn compass(ui: &mut Ui, world: &World, p: &Polity) {
@@ -388,7 +408,7 @@ fn compass(ui: &mut Ui, world: &World, p: &Polity) {
     let mut hovered = None;
     for x in &p.parties {
         let center = at(x.economy, x.society);
-        let r = 4.0 + (x.support.max(0) as f32).sqrt() * 0.42;
+        let r = 4.0 + (polled(world, x).max(0) as f32).sqrt() * 0.42;
         painter.circle_filled(center, r, party_color(p, &x.id));
         if x.id == *own {
             painter.circle_stroke(center, r + 2.0, Stroke::new(2.0_f32, BRASS_BRIGHT));
@@ -405,7 +425,7 @@ fn compass(ui: &mut Ui, world: &World, p: &Polity) {
             "The white ring is where voters lean today. It moves against whoever governs."
                 .to_string()
         },
-        |x| format!("{}: {:.1}% support", x.name, x.support as f32 / 10.0),
+        |x| format!("{}: {:.1}% support", x.name, polled(world, x) as f32 / 10.0),
     ));
 }
 impl MyParty {
@@ -420,7 +440,7 @@ impl MyParty {
         let mut outcome = None;
         let c = world.player_country();
         let mut list: Vec<&Party> = p.parties.iter().collect();
-        list.sort_by_key(|x| std::cmp::Reverse(x.support));
+        list.sort_by_key(|x| std::cmp::Reverse(polled(world, x)));
         for x in list {
             let (rect, response) = row(
                 ui,
@@ -437,7 +457,7 @@ impl MyParty {
             let number = painter.text(
                 rect.right_center() - Vec2::new(10.0, 0.0),
                 Align2::RIGHT_CENTER,
-                format!("{:.1}%", x.support as f32 / 10.0),
+                format!("{:.1}%", polled(world, x) as f32 / 10.0),
                 bold(14.0),
                 PARCHMENT,
             );

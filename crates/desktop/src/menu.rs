@@ -404,18 +404,23 @@ impl GameApp {
                                     "Population",
                                     format!("{:.1} million", d.population.0 as f64 / 1e6),
                                 );
-                                fact(ui, "coins", "Opening GDP", theme::money(d.gdp.units()));
+                                fact(
+                                    ui,
+                                    "coins",
+                                    "Economy a year",
+                                    format!("${}", theme::money(d.gdp.units())),
+                                );
                                 ui.end_row();
                                 fact(
                                     ui,
                                     "lightning",
-                                    "Energy / food",
+                                    "Own energy / food",
                                     format!("{}% / {}%", d.energy, d.food),
                                 );
                                 fact(
                                     ui,
                                     "briefcase",
-                                    "Collection capacity",
+                                    "Tax administration",
                                     format!("{}%", d.capacity),
                                 );
                                 ui.end_row();
@@ -451,7 +456,7 @@ impl GameApp {
                 if theme::primary_button_sized(
                     ui,
                     true,
-                    &format!("Begin as {}", d.name),
+                    &sim_core::with_articles(&format!("Begin as {}", d.name)),
                     width - 32.0,
                 )
                 .clicked()

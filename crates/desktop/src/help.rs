@@ -118,7 +118,7 @@ fn entries(content: &Content) -> Vec<Entry> {
     }));
     entries.extend(content.countries.iter().map(|country| Entry {
         title: format!("Country · {} ({})", country.name, country.id.0),
-        body: format!("Opening reference at {}: capital {}; executive {} ({}); currency {}; {}. {} Data quality: {}. These are bookmark definitions; the overview shows campaign developments and source records.", content.start, country.capital, country.executive, country.office, country.currency, country.regime.label(), country.government.label(), country.quality),
+        body: format!("Opening reference at {}: capital {}; executive {} ({}); currency {}; {}. {} Data quality: {}. These are bookmark definitions; the overview shows campaign developments and source records.", content.start, country.capital, country.executive, country.office, country.currency, country.regime.label(), decision_rules(&country.government), country.quality),
         destination: Destination { tab: Tab::Overview, country: Some(country.id.clone()), policy: None },
     }));
     entries.extend(bookmark_entries(content));

@@ -583,6 +583,57 @@ pub fn on_material<R>(ui: &mut Ui, margin: Vec2, content: impl FnOnce(&mut Ui) -
     }
     result
 }
+/// A small floating window with the same frame, heading and close button as the panels.
+pub fn framed<R>(
+    window: egui::Window<'_>,
+    ctx: &egui::Context,
+    title: &str,
+    open: &mut bool,
+    content: impl FnOnce(&mut Ui) -> R,
+) -> Option<R> {
+    window
+        .title_bar(false)
+        .collapsible(false)
+        .frame(window_frame())
+        .show(ctx, |ui| {
+            on_material(ui, Vec2::splat(14.0), |ui| {
+                ui.horizontal(|ui| {
+                    let words = ui.painter().layout(
+                        title.to_owned(),
+                        display(18.0),
+                        BRASS_BRIGHT,
+                        (ui.available_width() - 34.0).max(80.0),
+                    );
+                    ui.add(egui::Label::new(words).selectable(false));
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        let (rect, response) =
+                            ui.allocate_exact_size(Vec2::splat(22.0), egui::Sense::click());
+                        response.widget_info(|| {
+                            egui::WidgetInfo::labeled(egui::WidgetType::Button, true, "Close")
+                        });
+                        let lit = response.hovered() || response.has_focus();
+                        ui.painter().text(
+                            rect.center(),
+                            egui::Align2::CENTER_CENTER,
+                            icon("close"),
+                            icon_font(17.0),
+                            if lit { PARCHMENT } else { MUTED },
+                        );
+                        if response.clicked() {
+                            *open = false;
+                        }
+                    });
+                });
+                let (line, _) = ui.allocate_exact_size(
+                    Vec2::new(ui.available_width(), 3.0),
+                    egui::Sense::hover(),
+                );
+                material::rule(ui.painter(), line.x_range(), line.center().y);
+                content(ui)
+            })
+        })
+        .and_then(|shown| shown.inner)
+}
 /// Raised card for grouped content.
 pub fn card<R>(ui: &mut Ui, content: impl FnOnce(&mut Ui) -> R) -> egui::InnerResponse<R> {
     let ground = ui.painter().add(Shape::Noop);

@@ -1440,7 +1440,7 @@ impl WorldMap {
             }
             let Some(rules) = &cast.content.strategy else {
                 if cast.content.country(&id).is_none() {
-                    muted(ui, "Reference only · outside this scenario".into());
+                    muted(ui, "Not part of this campaign".into());
                 }
                 return;
             };
@@ -1659,6 +1659,7 @@ impl WorldMap {
                         Layer::Lens(Lens::Flashpoints),
                         Layer::Lens(Lens::Infamy),
                         Layer::Lens(Lens::Embassies),
+                        Layer::Lens(Lens::Coverage),
                     ],
                 ),
                 (
@@ -1676,7 +1677,11 @@ impl WorldMap {
                     theme::MILITARY,
                     &[Layer::Lens(Lens::Front), Layer::Lens(Lens::Supply)],
                 ),
-                ("People", theme::POLITICS, &[Layer::Approval, Layer::Needs]),
+                (
+                    "People",
+                    theme::POLITICS,
+                    &[Layer::Lens(Lens::Unrest), Layer::Approval, Layer::Needs],
+                ),
             ]
         } else {
             &[
@@ -1939,11 +1944,15 @@ impl WorldMap {
                 .insert(egui::TextStyle::Button, theme::body(12.5));
             let atlas = self.reference.clone();
             crate::persistent_menu(ui, "Map", |ui| {
-                if ui.button("Fit world").clicked() {
+                if ui.button("Show the whole world").clicked() {
                     self.focus(0.0, 20.0, 1.0);
                     ui.close();
                 }
-                if ui.button(format!("Focus {}", selected.0)).clicked() {
+                let name = content
+                    .country(selected)
+                    .map_or(selected.0.as_str(), |c| c.name.as_str());
+                let label = sim_core::with_articles(&format!("Go to {name}"));
+                if ui.button(label).clicked() {
                     if atlas.is_some() {
                         self.focus_code(&selected.0);
                     } else if let Some(c) = content.country(selected) {
@@ -1954,11 +1963,13 @@ impl WorldMap {
                 ui.checkbox(&mut self.lakes, "Lakes");
                 ui.checkbox(&mut self.rivers, "Rivers");
                 ui.checkbox(&mut self.cities, "Cities");
-                ui.checkbox(&mut self.infrastructure, "Reference infrastructure");
-                ui.checkbox(&mut self.divisions, "Reference divisions");
+                ui.checkbox(&mut self.infrastructure, "Roads and railways");
+                ui.checkbox(&mut self.divisions, "Regions");
                 ui.separator();
                 ui.small("Made with Natural Earth · public domain");
-                ui.small("Modern reference geography. Borders and infrastructure are not verified for 2000.");
+                ui.small(
+                    "Modern geography. Regions, roads and railways are not checked against 2000.",
+                );
             });
             if let Some(atlas) = &atlas {
                 crate::persistent_menu(ui, "Find place", |ui| {
@@ -2122,24 +2133,21 @@ impl WorldMap {
         let water = self.canvas.water.clone();
         let (mut open, mut details, mut focus) = (true, false, None);
         let width = 290.0_f32.min(bounds.width() - 24.0).max(160.0);
-        egui::Window::new("Map inspection")
+        let window = egui::Window::new("Map inspection")
             .id(egui::Id::new("atlas_inspector"))
-            .open(&mut open)
-            .frame(theme::window_frame())
             .default_pos(bounds.left_bottom() + Vec2::new(12.0, -260.0))
             .default_width(width)
             .resizable(false)
-            .collapsible(false)
-            .constrain_to(bounds)
-            .show(ctx, |ui| {
-                egui::ScrollArea::vertical()
+            .constrain_to(bounds);
+        theme::framed(window, ctx, "Map inspection", &mut open, |ui| {
+            egui::ScrollArea::vertical()
                     .max_height((bounds.height() - 80.0).max(60.0))
                     .show(ui, |ui| {
                         if let Some(water) = &water {
                             ui.strong(&water.name);
                             ui.small(match water.kind {
-                                crate::hydrology::WaterKind::Lake => "Reference lake",
-                                crate::hydrology::WaterKind::River => "Reference river",
+                                crate::hydrology::WaterKind::Lake => "Lake",
+                                crate::hydrology::WaterKind::River => "River",
                             });
                             if !water.alternate_name.is_empty() {
                                 ui.small(format!("Also {}", water.alternate_name));
@@ -2151,10 +2159,10 @@ impl WorldMap {
                             });
                             ui.small(about);
                             ui.horizontal(|ui| {
-                                if ui.button("Focus division").clicked() {
+                                if ui.button("Show on map").clicked() {
                                     focus = Some(Some(*area));
                                 }
-                                if ui.button("Clear division").clicked() {
+                                if ui.button("Deselect").clicked() {
                                     focus = Some(None);
                                 }
                             });
@@ -2165,9 +2173,9 @@ impl WorldMap {
                             if let Some(city) = city {
                                 ui.strong(&city.name);
                                 ui.small(if city.capital {
-                                    "Reference capital"
+                                    "Capital"
                                 } else {
-                                    "Reference settlement"
+                                    "City"
                                 });
                             }
                             if let Some(c) = country {
@@ -2187,10 +2195,10 @@ impl WorldMap {
                                             ));
                                             ui.small(format!(
                                                 "Published {}",
-                                                sim_core::date(release.day)
+                                                theme::long_date(release.day)
                                             ));
                                         } else {
-                                            ui.small("No statistical release yet");
+                                            ui.small("Nothing published yet");
                                         }
                                     }
                                     if ui.button("Country details →").clicked() {
@@ -2198,14 +2206,14 @@ impl WorldMap {
                                         details = true;
                                     }
                                 } else if content.strategy.as_ref().and_then(|r| r.minor(&c.code)).is_none() {
-                                    ui.label("Reference only · outside this scenario");
+                                    ui.label("Not part of this campaign");
                                 }
                             }
                         }
                         ui.separator();
-                        ui.small("Natural Earth · modern reference geography. Not verified for 2000; settlements and infrastructure have no simulation effects.");
+                        ui.small("Natural Earth, modern geography, not checked against 2000. Cities, roads and railways are for orientation only.");
                     });
-            });
+        });
         match focus {
             Some(Some(area)) => self.frame_bounds(area),
             Some(None) => self.selected_division = None,

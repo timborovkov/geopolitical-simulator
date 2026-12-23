@@ -71,10 +71,38 @@ impl Briefing {
         self.shown = true;
         let mut open = false;
         let mut dismiss = false;
-        let width = (area.width() - 24.0).clamp(300.0, 480.0);
+        let mut width = (area.width() - 24.0).clamp(300.0, 480.0);
+        if let Some(avoid) = &avoid {
+            // A narrower card keeps clear of the outliner and the small map below it.
+            let beside = avoid.left() - 10.0 - (area.left() + 12.0);
+            if beside >= 300.0 {
+                width = width.min(beside);
+            }
+        }
+        let mut lines: Vec<String> = events
+            .iter()
+            .take(3)
+            .map(|event| event_text(&event.text))
+            .collect();
+        if events.len() > 3 {
+            lines.push(format!("{} more in your chronicle.", events.len() - 3));
+        }
+        // As tall as the news, up to a limit, so one short line leaves no hole.
+        let room = ctx
+            .fonts_mut(|fonts| {
+                let mut height = |text: &String| {
+                    fonts
+                        .layout(text.clone(), theme::body(14.5), TEXT, width - 30.0)
+                        .size()
+                        .y
+                        + 6.0
+                };
+                lines.iter().map(&mut height).sum::<f32>()
+            })
+            .clamp(24.0, 110.0);
         let mut rect = egui::Rect::from_min_size(
             egui::pos2(area.center().x - width / 2.0, area.top() + 58.0),
-            egui::vec2(width, if events.len() > 1 { 196.0 } else { 158.0 }),
+            egui::vec2(width, room + 80.0),
         );
         if let Some(avoid) = avoid.filter(|avoid| avoid.intersects(rect)) {
             // Beside the outliner when there is room, otherwise under it.
@@ -102,20 +130,17 @@ impl Briefing {
                 });
                 egui::ScrollArea::vertical()
                     .id_salt("government_event_brief_text")
-                    .max_height(rect.height() - 96.0)
-                    .min_scrolled_height(rect.height() - 96.0)
+                    .max_height(room)
+                    .min_scrolled_height(room)
                     .auto_shrink([false, false])
                     .show(ui, |ui| {
-                        for event in events.iter().take(3) {
-                            ui.line(event_text(&event.text));
-                        }
-                        if events.len() > 3 {
-                            ui.line(format!("{} more in your chronicle.", events.len() - 3));
+                        for text in &lines {
+                            ui.line(text);
                         }
                     });
                 ui.horizontal(|ui| {
                     dismiss = ui
-                        .button("Dismiss brief")
+                        .button("Dismiss")
                         .on_hover_text("The chronicle keeps the original records.")
                         .clicked();
                     open = ui.button("Open chronicle").clicked();

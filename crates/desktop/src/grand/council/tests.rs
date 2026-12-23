@@ -1,7 +1,7 @@
 use super::*;
 use crate::grand::lens::Lens;
 use crate::grand::sample;
-use crate::grand::tests::{context, expect, input, panel, press, texts};
+use crate::grand::tests::{context, dossier, expect, input, panel, press, texts};
 
 /// A demand on the player at the brink, a quarrel elsewhere, votes, offers and spies.
 fn tense(content: &Content, player: &str) -> World {
@@ -151,10 +151,7 @@ fn every_page_fits_narrow_wide_and_scaled_panels() {
             }
         }
         for width in [272.0, 380.0, 560.0] {
-            let mut diplomacy = crate::grand::diplomacy::Diplomacy::default();
-            let found = panel(width, |ui| {
-                diplomacy.show(ui, &content, &busy, &id("IND"));
-            });
+            let found = dossier(width, &content, &busy, "IND");
             if width > 300.0 {
                 expect(
                     &found,

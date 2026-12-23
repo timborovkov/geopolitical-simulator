@@ -222,66 +222,69 @@ impl Hydrology {
                 .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
                 .width(300.0)
                 .show(|ui| {
-                let mut cleared = false;
-                let edit = ui.horizontal(|ui| {
-                    let width = (ui.available_width() - 55.0).max(100.0);
-                    let edit = ui.add(
-                        egui::TextEdit::singleline(query)
-                            // The picker handles Enter; retain text ownership through this frame.
-                            .return_key(None)
-                            .hint_text("Name, alternative label, or source ID")
-                            .desired_width(width),
-                    );
-                    if ui.button("Clear").clicked() {
-                        query.clear();
-                        cleared = true;
-                        edit.request_focus();
-                    }
-                    edit
-                }).inner;
-                if button.clicked() {
-                    edit.request_focus();
-                }
-                let matches = self.matches(query);
-                ui.small(format!("Matches: {}", matches.len()));
-                ui.small("Choose to show its layer and focus the map. Country selection stays unchanged. Enter focuses a single match.");
-                let enter = ui.input(|i| i.key_pressed(egui::Key::Enter))
-                    && (edit.has_focus() || edit.lost_focus());
-                if enter && matches.len() == 1 {
-                    chosen = matches.first().cloned();
-                    ui.close();
-                } else {
-                    if enter {
-                        edit.request_focus();
-                    }
-                    let mut scroll = egui::ScrollArea::vertical()
-                        .id_salt("physical_feature_results")
-                        .max_height(230.0);
-                    if edit.changed() || cleared || button.clicked() {
-                        scroll = scroll.vertical_scroll_offset(0.0);
-                    }
-                    scroll.show(ui, |ui| {
-                        if matches.is_empty() {
-                            ui.label("No matching physical reference features.");
-                        }
-                        for item in matches {
-                            let response = ui.selectable_label(
-                                false,
-                                format!("{} · {}", item.name, item.id),
+                    let mut cleared = false;
+                    let edit = ui
+                        .horizontal(|ui| {
+                            let width = (ui.available_width() - 55.0).max(100.0);
+                            let edit = ui.add(
+                                egui::TextEdit::singleline(query)
+                                    // The picker handles Enter; retain text ownership through this frame.
+                                    .return_key(None)
+                                    .hint_text("Name")
+                                    .desired_width(width),
                             );
-                            if !item.alternate_name.is_empty() {
-                                response.clone().on_hover_text(format!(
-                                    "Alternate source label: {}", item.alternate_name,
-                                ));
+                            if ui.button("Clear").clicked() {
+                                query.clear();
+                                cleared = true;
+                                edit.request_focus();
                             }
-                            if response.clicked() {
-                                chosen = Some(item);
-                                ui.close();
-                            }
+                            edit
+                        })
+                        .inner;
+                    if button.clicked() {
+                        edit.request_focus();
+                    }
+                    let matches = self.matches(query);
+                    ui.small(format!("Matches: {}", matches.len()));
+                    ui.small("Pick one to see it on the map.");
+                    let enter = ui.input(|i| i.key_pressed(egui::Key::Enter))
+                        && (edit.has_focus() || edit.lost_focus());
+                    if enter && matches.len() == 1 {
+                        chosen = matches.first().cloned();
+                        ui.close();
+                    } else {
+                        if enter {
+                            edit.request_focus();
                         }
-                    });
-                }
-            });
+                        let mut scroll = egui::ScrollArea::vertical()
+                            .id_salt("physical_feature_results")
+                            .max_height(230.0);
+                        if edit.changed() || cleared || button.clicked() {
+                            scroll = scroll.vertical_scroll_offset(0.0);
+                        }
+                        scroll.show(ui, |ui| {
+                            if matches.is_empty() {
+                                ui.label("No matching physical reference features.");
+                            }
+                            for item in matches {
+                                let response = ui.selectable_label(
+                                    false,
+                                    format!("{} · {}", item.name, item.id),
+                                );
+                                if !item.alternate_name.is_empty() {
+                                    response.clone().on_hover_text(format!(
+                                        "Alternate source label: {}",
+                                        item.alternate_name,
+                                    ));
+                                }
+                                if response.clicked() {
+                                    chosen = Some(item);
+                                    ui.close();
+                                }
+                            }
+                        });
+                    }
+                });
         });
         chosen
     }

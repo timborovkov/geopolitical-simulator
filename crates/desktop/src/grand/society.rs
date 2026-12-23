@@ -261,7 +261,7 @@ impl People {
             18.0,
             color,
         );
-        let gauge = if rect.width() > 430.0 { 170.0 } else { 118.0 };
+        let gauge = if rect.width() > 430.0 { 180.0 } else { 136.0 };
         let left = rect.left() + 40.0;
         let right = rect.right() - 10.0;
         let room = rect.width() - 40.0 - gauge - 20.0;
@@ -278,7 +278,11 @@ impl People {
             painter,
             Pos2::new(left, rect.top() + 31.0),
             Align2::LEFT_CENTER,
-            &format!("{}% · living {}", (s.share + 5) / 10, s.living),
+            &format!(
+                "{}% of people · living standard {}",
+                (s.share + 5) / 10,
+                s.living
+            ),
             body(12.5),
             MUTED,
             room,
@@ -296,14 +300,14 @@ impl People {
         painter.text(
             Pos2::new(right - gauge, rect.top() + 14.0),
             Align2::LEFT_CENTER,
-            format!("{}%", s.radical),
+            format!("{}% angry", s.radical),
             bold(13.0),
             BAD,
         );
         painter.text(
             Pos2::new(right, rect.top() + 14.0),
             Align2::RIGHT_CENTER,
-            format!("{}%", s.loyal),
+            format!("{}% loyal", s.loyal),
             bold(13.0),
             GOOD,
         );

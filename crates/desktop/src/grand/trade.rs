@@ -135,8 +135,14 @@ pub(super) fn page(ui: &mut Ui, content: &Content, world: &World) -> Option<Outc
             outcome = Some(Outcome::OpenDiplomacy(d.seller.clone()));
         }
     }
+    if !rows.is_empty() {
+        note(ui, RELIANCE);
+    }
     outcome
 }
+/// What the two figures of a reliance row mean.
+const RELIANCE: &str =
+    "Share of all that is used, and how long other sellers would need to step in.";
 /// Industries that gain and lose at home.
 fn sectors(
     ui: &mut Ui,
@@ -168,12 +174,21 @@ fn suffered(ui: &mut Ui, content: &Content, world: &World, c: &SanctionsCase) ->
     let view = world.sanctions_view(content, c);
     let them = name_of(content, &c.by.0);
     theme::card(ui, |ui| {
-        head(ui, &c.by.0, &them, &world.sanctions_stage(content, c));
+        // The stage speaks of whoever suffers, which here is the player.
+        let stage = world
+            .sanctions_stage(content, c)
+            .replace("they are", "you are")
+            .replace("they have", "you have");
+        head(ui, &c.by.0, &format!("{them}: sanctions on you"), &stage);
         measures(ui, c);
         note(ui, format!("They want: {}.", c.demand.text(content)));
         note(
             ui,
-            format!("Costs you {} a year today.", money(view.target_loss)),
+            if view.target_loss == 0 {
+                "Costs you nothing today.".into()
+            } else {
+                format!("Costs you {} a year today.", money(view.target_loss))
+            },
         );
         let answers = [
             (SanctionsAnswer::Concede, "check"),
@@ -187,18 +202,22 @@ fn suffered(ui: &mut Ui, content: &Content, world: &World, c: &SanctionsCase) ->
                 by: c.by.clone(),
                 answer: *answer,
             });
+            let label = match answer {
+                SanctionsAnswer::Substitute => "Make it at home",
+                other => other.label(),
+            };
             let pressed = if *answer == SanctionsAnswer::Concede {
                 confirm_order_button(
                     ui,
                     content,
                     world,
                     action,
-                    answer.label(),
+                    label,
                     icon,
                     "Everyone will see that pressure works on you.",
                 )
             } else {
-                order_button(ui, content, world, action, answer.label(), icon)
+                order_button(ui, content, world, action, label, icon)
             };
             outcome = pressed.or(outcome.take());
         });
@@ -266,14 +285,18 @@ fn in_force(ui: &mut Ui, content: &Content, world: &World, c: &SanctionsCase) {
         note(ui, format!("{}% gets round it.", view.leak));
         note(ui, format!("Impatience at home: {} of 100.", c.fatigue));
     });
-    note(
-        ui,
-        format!(
-            "Costs them {} a year and you {}.",
-            money(view.target_loss),
-            money(view.own_loss)
-        ),
-    );
+    if view.target_loss == 0 && view.own_loss == 0 {
+        note(ui, "Neither side feels a cost yet.");
+    } else {
+        note(
+            ui,
+            format!(
+                "Costs them {} a year and you {}.",
+                money(view.target_loss),
+                money(view.own_loss)
+            ),
+        );
+    }
     if !view.routes.is_empty() {
         let names: Vec<String> = view
             .routes
@@ -484,7 +507,12 @@ impl Window {
         let mine = s.case(me, other);
         if let Some(c) = mine {
             theme::card(ui, |ui| {
-                note(ui, world.sanctions_stage(content, c));
+                head(
+                    ui,
+                    &me.0,
+                    "Your sanctions",
+                    &world.sanctions_stage(content, c),
+                );
                 in_force(ui, content, world, c);
                 outcome = lift_button(ui, content, world, other).or(outcome.take());
             });
@@ -653,7 +681,11 @@ fn price(ui: &mut Ui, content: &Content, world: &World, other: &CountryId, plan:
             ui,
             bps as f32 / top,
             color,
-            &format!("{who}: {} ({} of the economy)", money(amount), share(bps)),
+            &if amount == 0 {
+                format!("{who}: next to nothing")
+            } else {
+                format!("{who}: {} ({} of the economy)", money(amount), share(bps))
+            },
         );
     }
     if !p.goods.is_empty() {
@@ -760,10 +792,7 @@ pub(super) fn between(ui: &mut Ui, content: &Content, world: &World, other: &Cou
     for d in rows.iter().take(5) {
         reliance_row(ui, content, d, &world.player);
     }
-    note(
-        ui,
-        "Share of all that is used, and how long other sellers would need to step in.",
-    );
+    note(ui, RELIANCE);
 }
 /// Closing the oil or gas tap together with other producers.
 pub(super) fn fuel_tap(

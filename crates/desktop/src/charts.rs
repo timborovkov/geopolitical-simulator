@@ -304,7 +304,7 @@ impl Chart {
             painter.text(
                 position + Vec2::new(0.0, 10.0),
                 align,
-                sim_core::date(sim_core::CampaignDay::new(day)),
+                theme::long_date(sim_core::CampaignDay::new(day)),
                 theme::body(11.5),
                 theme::MUTED,
             );
@@ -375,7 +375,7 @@ impl Chart {
                         format!(
                             "{} · {}: {}",
                             s.label,
-                            sim_core::date(sim_core::CampaignDay::new(observed)),
+                            theme::long_date(sim_core::CampaignDay::new(observed)),
                             count(value.round() as i64)
                         ),
                     );
@@ -394,7 +394,7 @@ impl Chart {
                 for (day, value) in &s.points {
                     entry(
                         ui,
-                        &sim_core::date(sim_core::CampaignDay::new(*day)),
+                        &theme::long_date(sim_core::CampaignDay::new(*day)),
                         count(value.round() as i64),
                         theme::PARCHMENT,
                     );

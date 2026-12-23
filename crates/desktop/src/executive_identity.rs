@@ -32,7 +32,7 @@ pub fn show(ui: &mut egui::Ui, content: &Content, world: &World) {
         "{} · government #{} from {}. Reference records never replace the leader in play.",
         view.name,
         view.government.0,
-        date(view.mandate_since)
+        theme::long_date(view.mandate_since)
     ));
     if matches!(view.holder, ExecutiveHolder::Collective { .. }) {
         if view.members.is_empty() {
@@ -61,7 +61,7 @@ pub fn show(ui: &mut egui::Ui, content: &Content, world: &World) {
                     &format!("#{} · {}", tenure.government.0, term.name),
                     format!(
                         "{} to {}",
-                        date(tenure.from_day),
+                        theme::long_date(tenure.from_day),
                         tenure
                             .until_day
                             .map(date)

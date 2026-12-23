@@ -6,7 +6,9 @@ const COLUMN: f32 = 236.0;
 const ROW_STEP: f32 = 52.0;
 const NODE: Vec2 = Vec2::new(188.0, 42.0);
 const BAND_GAP: f32 = 22.0;
-const HEAD: f32 = 34.0;
+const HEAD: f32 = 14.0;
+/// Fixed strip on screen for the years.
+const RULER: f32 = 28.0;
 const SIDE: f32 = 26.0;
 /// Fixed margin on screen for the branch names.
 const GUTTER: f32 = 96.0;
@@ -100,6 +102,7 @@ impl TechMap {
     ) -> Option<Outcome> {
         let mut outcome = None;
         let head = Rect::from_min_size(all.min, Vec2::new(all.width(), 42.0));
+        crate::shell::panel_header(ui, head, "flask", theme::SCIENCE);
         line(
             ui.painter(),
             head.left_center() + Vec2::new(16.0, 0.0),
@@ -175,7 +178,11 @@ impl TechMap {
         picked: &mut Option<&'static str>,
     ) {
         let margin = Rect::from_min_max(view.min, Pos2::new(view.left() + GUTTER, view.bottom()));
-        let view = Rect::from_min_max(margin.right_top(), view.max);
+        let ruler = Rect::from_min_max(
+            margin.right_top(),
+            Pos2::new(view.right(), view.top() + RULER),
+        );
+        let view = Rect::from_min_max(ruler.left_bottom(), view.max);
         let ground = ui.interact(view, ui.id().with("canvas"), Sense::click_and_drag());
         if ground.dragged() {
             self.pan += ground.drag_delta();
@@ -195,7 +202,8 @@ impl TechMap {
         let room = view.size() - size() * z;
         self.pan.x = self.pan.x.clamp(room.x.min(0.0), 0.0);
         self.pan.y = self.pan.y.clamp(room.y.min(0.0), 0.0);
-        let origin = view.min + self.pan;
+        // A table narrower than the window stands in its middle.
+        let origin = view.min + self.pan + Vec2::new(room.x.max(0.0) / 2.0, 0.0);
         let at = |p: Pos2| origin + p.to_vec2() * z;
         let mut p = ui.painter().with_clip_rect(view);
         p.rect_filled(view, 0.0, theme::INK);
@@ -349,23 +357,15 @@ impl TechMap {
                 );
                 room -= 20.0 * z;
             }
-            let long = p
-                .layout_no_wrap(t.name.into(), bold(13.0 * z), ink)
-                .size()
-                .x
-                > room;
-            centered(
-                &p,
-                Pos2::new(
-                    rect.left() + 36.0 * z + room / 2.0,
-                    rect.top() + if long { 4.0 } else { 12.5 } * z,
-                ),
-                t.name,
-                bold(13.0 * z),
-                ink,
-                room,
-                2,
-            );
+            let mut job =
+                egui::text::LayoutJob::simple(t.name.to_owned(), bold(13.0 * z), ink, room);
+            job.wrap.max_rows = 2;
+            job.halign = Align::Center;
+            let name = p.layout_job(job);
+            // One line or two, the name stands in the middle of its box.
+            let top = rect.center().y - name.size().y / 2.0;
+            let middle = rect.left() + 36.0 * z + room / 2.0;
+            p.galley(Pos2::new(middle, top), name, ink);
             if response.clicked() {
                 *picked = (*picked != Some(t.key)).then_some(t.key);
             }
@@ -373,6 +373,10 @@ impl TechMap {
         // Branch names and years stay in sight while the table moves.
         p.set_clip_rect(margin);
         p.rect_filled(margin, 0.0, theme::INK);
+        p.set_clip_rect(Rect::from_min_max(
+            Pos2::new(margin.left(), view.top()),
+            margin.max,
+        ));
         for branch in TechBranch::ALL.iter().copied() {
             let top = at(Pos2::new(0.0, band_top(branch))).y;
             let mid = top + lanes(branch) as f32 * ROW_STEP * z / 2.0 - 5.0 * z;
@@ -397,7 +401,13 @@ impl TechMap {
                 82.0,
             );
         }
-        p.set_clip_rect(view);
+        p.set_clip_rect(ruler);
+        p.rect_filled(ruler, 0.0, theme::INK);
+        p.hline(
+            ruler.x_range(),
+            ruler.bottom() - 0.5,
+            Stroke::new(1.0_f32, LINE),
+        );
         for (era, starts) in ERA_YEARS.iter().enumerate() {
             let x = at(Pos2::new(SIDE + era as f32 * COLUMN, 0.0)).x;
             if x < view.left() || x > view.right() - 60.0 {
@@ -408,12 +418,9 @@ impl TechMap {
             } else {
                 starts.to_string()
             };
-            let tag =
-                Rect::from_min_size(Pos2::new(x - 6.0, view.top() + 4.0), Vec2::new(94.0, 20.0));
-            p.rect_filled(tag, 1.0, theme::INK.gamma_multiply(0.92));
             line(
                 &p,
-                tag.left_center() + Vec2::new(6.0, 0.0),
+                Pos2::new(x, ruler.center().y),
                 Align2::LEFT_CENTER,
                 &text,
                 bold(13.0),

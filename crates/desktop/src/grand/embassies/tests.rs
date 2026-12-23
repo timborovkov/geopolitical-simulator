@@ -1,7 +1,7 @@
 use super::*;
 use crate::grand::lens::Lens;
-use crate::grand::tests::{context, expect, input, panel, press, texts};
-use crate::grand::{decisions, diplomacy, regional, sample};
+use crate::grand::tests::{context, dossier, expect, input, panel, press, texts};
+use crate::grand::{decisions, regional, sample};
 
 /// A scandal in Moscow, an empty desk in Tokyo, a thinned staff and a warning.
 fn busy(content: &Content, player: &str) -> World {
@@ -111,9 +111,7 @@ fn the_network_and_each_capital_fit_every_panel() {
                     );
                 }
             }
-            let words = panel(width, |ui| {
-                diplomacy::Diplomacy::default().show(ui, &content, &world, &id("CHN"));
-            });
+            let words = dossier(width, &content, &world, "CHN");
             expect(&words, &["Embassies", "Post an envoy", "Report of"]);
             let words = panel(width, |ui| {
                 regional::Regional::default().show(ui, &content, &world, Some("NOR"));

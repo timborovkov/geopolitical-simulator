@@ -1,7 +1,7 @@
 //! Read-only aggregation of realized transfers, never spending authorization.
 use crate::{screens::kit::*, theme};
 use eframe::egui;
-use sim_core::{Account, Content, CountryId, World, date};
+use sim_core::{Account, Content, CountryId, World};
 
 const ACCOUNTS: [Account; 4] = [
     Account::Treasury,
@@ -95,7 +95,7 @@ impl CashFlows {
                 if ui.button("All routes").clicked() { self.route = None; }
             });
             let first = world.day.units().saturating_sub(self.days - 1).max((content.start_day().expect("validated bookmark")).units());
-            ui.line(format!("{} through {} inclusive · millions of constant-2000 USD-equivalent game credits", date(sim_core::CampaignDay::new(first)), date(world.day)));
+            ui.line(format!("{} through {} inclusive · millions of constant-2000 USD-equivalent game credits", theme::long_date(sim_core::CampaignDay::new(first)), theme::long_date(world.day)));
             ui.line("Rows pay columns. Select an amount to inspect its recorded transactions. Reservations and unpaid obligations are separate from these cash transfers; transfer totals are not GDP or net public expenditure.");
             let summary = match summarize(world, country, first) { Ok(summary) => summary, Err(error) => { callout(ui, theme::WARN, error); return; } };
             let max = summary.transfers.iter().flatten().copied().max().unwrap_or(0).max(1) as f32;
@@ -131,7 +131,7 @@ impl CashFlows {
             ui.lead(format!("{route} · {} transactions · latest 80 shown", entries.len()));
             if entries.is_empty() { ui.line("No recorded transfers on this route in the selected period."); }
             for entry in entries.into_iter().take(80) {
-                ui.line(format!("{} · {} to {} · {}m · {}", date(entry.day), NAMES[index(entry.from)], NAMES[index(entry.to)], entry.amount.0, entry.reason));
+                ui.line(format!("{} · {} to {} · {}m · {}", theme::long_date(entry.day), NAMES[index(entry.from)], NAMES[index(entry.to)], entry.amount.0, entry.reason));
             }
         });
     }

@@ -152,6 +152,20 @@ mod tests {
                 for _ in 0..20 {
                     frame(vec![]);
                 }
+                // The list opens below the fold on a small screen.
+                for _ in 0..5 {
+                    frame(vec![
+                        egui::Event::PointerMoved(point),
+                        egui::Event::MouseWheel {
+                            unit: egui::MouseWheelUnit::Point,
+                            delta: egui::vec2(0., -30.),
+                            modifiers: egui::Modifiers::NONE,
+                        },
+                    ]);
+                }
+                for _ in 0..10 {
+                    frame(vec![]);
+                }
                 let point = locate(&frame(vec![]), "Recommended · grand strategy");
                 for pressed in [true, false] {
                     frame(vec![
@@ -164,6 +178,8 @@ mod tests {
                         },
                     ]);
                 }
+                // The list opens upwards when there is no room below it.
+                let into = if point.y * scale > 470. { -65. } else { 65. };
                 let mut output = frame(vec![]);
                 let mut found = None;
                 for _ in 0..15 {
@@ -178,7 +194,7 @@ mod tests {
                         break;
                     }
                     output = frame(vec![
-                        egui::Event::PointerMoved(point + egui::vec2(50., 65.)),
+                        egui::Event::PointerMoved(point + egui::vec2(50., into)),
                         egui::Event::MouseWheel {
                             unit: egui::MouseWheelUnit::Point,
                             delta: egui::vec2(0., -70.),
@@ -387,8 +403,52 @@ impl Setup {
             ui.set_max_width(width);
             theme::section(ui, "New campaign");
             egui::ScrollArea::vertical().max_height(height - 96.0).auto_shrink([false, false]).show(ui, |ui| {
-                if active { ui.label("Starting replaces the active campaign. Save and start keeps a permanent archive of its current state. Starting without saving discards unsaved progress."); }
-                if active { ui.label(format!("Save active campaign to: {current_save_path}. A separate archived snapshot will also be retained.")); }
+                if active {
+                    ui.label("This replaces your active campaign. Save and start keeps a copy of it; without saving, unsaved progress is lost.")
+                        .on_hover_text(format!("Saved to {current_save_path}, with a separate archived copy."));
+                }
+                if self.pack == Pack::Grand {
+                    ui.label(egui::RichText::new("A New Century").font(theme::display(22.0)).color(theme::BRASS_BRIGHT));
+                    ui.label("Lead one of fifteen powers. Pursue agendas, court smaller states, sign pacts, build forces and answer crises while keeping your country fed, solvent and governable.");
+                } else if self.pack == Pack::Current {
+                    ui.strong("A New Century · integrated campaign");
+                    ui.label("Govern institutions, build industry, meet household needs and manage public finances. Businesses earn income and retain cash for their commitments.");
+                } else { ui.strong(&self.content.name); }
+                if self.pack != Pack::Grand {
+                    let start = theme::long_date(sim_core::CampaignDay::new(0));
+                    ui.label(format!("{} playable countries, starting {start}", self.content.countries.len()));
+                }
+                theme::section(ui, "Your country");
+                field(ui, "Country", |ui| { egui::ComboBox::from_id_salt("setup_country").width(260.0).selected_text(&self.content.country(&self.player).expect("selected country").name).show_ui(ui, |ui| {
+                    for country in &self.content.countries { ui.selectable_value(&mut self.player, country.id.clone(), &country.name); }
+                }); });
+                let country = self.content.country(&self.player).expect("selected country");
+                theme::card(ui, |ui| {
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 12.0;
+                        theme::flag(ui, &country.id.0, 44.0);
+                        ui.vertical(|ui| {
+                            ui.label(egui::RichText::new(&country.name).font(theme::display(20.0)).color(theme::BRASS_BRIGHT));
+                            ui.label(egui::RichText::new(format!("{} · {}", country.regime.label(), country.capital)).color(theme::MUTED));
+                        });
+                    });
+                    ui.label(format!("{:.1} million people and an economy of ${} a year.", country.population.0 as f64 / 1_000_000.0, theme::money(country.gdp.units())));
+                    ui.label(format!("It makes {}% of its energy and {}% of its food, and collects {}% of the taxes due.", country.energy, country.food, country.capacity));
+                    ui.label(crate::screens::kit::decision_rules(&country.government));
+                });
+                theme::section(ui, "Opening");
+                let scenario = match self.scenario { Scenario::Sandbox => "As it was in 2000", Scenario::FiscalSupplyCrisis => "Money and supply crisis" };
+                field(ui, "Situation", |ui| { egui::ComboBox::from_id_salt("setup_scenario").width(260.0).selected_text(scenario).show_ui(ui, |ui| {
+                    ui.selectable_value(&mut self.scenario, Scenario::Sandbox, "As it was in 2000");
+                    ui.selectable_value(&mut self.scenario, Scenario::FiscalSupplyCrisis, "Money and supply crisis");
+                }); });
+                if self.scenario == Scenario::FiscalSupplyCrisis { ui.label("An invented hard start: short supplies, a weak administration, low taxes, high spending and little approval. People and economy stay as they were."); }
+                ui.label(format!("The country judges you on {}: energy and food at 90% or more, approval at 50% or more, no unpaid bills, and debt no larger than the economy. You play on afterwards.", theme::long_date(self.content.review_day().expect("validated content"))));
+                ui.collapsing("Save file and world seed", |ui| {
+                    field(ui, "Save file", |ui| { ui.add(egui::TextEdit::singleline(&mut self.save_path).desired_width(252.0)); });
+                    field(ui, "World seed", |ui| { ui.add(egui::TextEdit::singleline(&mut self.seed).desired_width(252.0)); });
+                    ui.label(egui::RichText::new("The same seed and the same orders give the same world.").color(theme::MUTED));
+                });
                 if self.bundled_catalog {
                     ui.collapsing("Other campaign systems", |ui| {
                     let previous = self.pack;
@@ -449,16 +509,8 @@ impl Setup {
                         }
                     }
                     });
-                } else { ui.label(format!("Pinned world pack: {}", self.content.name)); }
-                if self.pack == Pack::Grand {
-                    ui.label(egui::RichText::new("A New Century").font(theme::display(22.0)).color(theme::BRASS_BRIGHT));
-                    ui.label("Lead one of fifteen powers. Pursue agendas, court smaller states, sign pacts, build forces and answer crises while keeping your country fed, solvent and governable.");
-                } else if self.pack == Pack::Current {
-                    ui.strong("A New Century · integrated campaign");
-                    ui.label("Govern institutions, build industry, meet household needs and manage public finances. Businesses earn income and retain cash for their commitments.");
-                } else { ui.strong(&self.content.name); }
-                ui.label(format!("{} playable countries · starts {}", self.content.countries.len(), self.content.start));
-                ui.collapsing("Campaign systems & assumptions", |ui| {
+                } else { ui.label(format!("World: {}", self.content.name)); }
+                ui.collapsing("What this world models", |ui| {
                 if self.content.production.is_some() { ui.label("Infrastructure sectors use paid worker-days, equipment and stored inputs. Funded construction needs actual assembly packages; service inputs and maintenance can constrain delivery. These auxiliary quantities are authored assumptions, separate from civilian food and energy."); }
                 if self.content.social_memberships.is_some() { ui.label("Social groups can overlap while each resident stays in one population account. Household inspection compares any/every selected membership through authored joint profiles; these are not observed national memberships or extra votes, cash or powers."); }
                 if self.content.demographics.is_some() { ui.label("Authored population change: residents and family units evolve; opening physical capacity stays fixed until funded construction. Statistical releases are dated estimates. These rates and migration corridors are scenario assumptions, not historical national vital statistics."); }
@@ -466,24 +518,6 @@ impl Setup {
                     ui.label(format!("Loaded scenario: {}", self.content.name));
                     if self.content.private_payroll.is_some() { ui.label("Private employment contracts, wage claims, earnings and equipment are enabled. Only actual wages paid enter household cash; hiring, dismissals and formal insolvency remain unfinished."); } else if self.content.private_investment.is_some() { ui.label("Private businesses can purchase, install and depreciate equipment against observed import costs and protected cash. Formal insolvency remains unfinished."); } else if self.content.business_finance.is_some() { ui.label("Industry, delivered household consumption and earnings-based business payouts are enabled. Businesses protect unfinished client advances; private investment and formal insolvency remain unfinished."); }
                 });
-                theme::section(ui, "Your country");
-                field(ui, "Country", |ui| { egui::ComboBox::from_id_salt("setup_country").width(260.0).selected_text(&self.content.country(&self.player).expect("selected country").name).show_ui(ui, |ui| {
-                    for country in &self.content.countries { ui.selectable_value(&mut self.player, country.id.clone(), format!("{} · {}", country.id.0, country.name)); }
-                }); });
-                let country = self.content.country(&self.player).expect("selected country");
-                ui.label(format!("{} · {}", country.regime.label(), country.government.label()));
-                ui.label(format!("{:.1} million people · GDP {:.0} billion a year · makes {}% of its energy and {}% of its food · administration {}%", country.population.0 as f64 / 1_000_000.0, country.gdp.units() as f64 / 1_000.0, country.energy, country.food, country.capacity));
-                theme::section(ui, "Scenario");
-                field(ui, "World seed", |ui| { ui.add(egui::TextEdit::singleline(&mut self.seed).desired_width(252.0)); });
-                let scenario = match self.scenario { Scenario::Sandbox => "Sandbox", Scenario::FiscalSupplyCrisis => "Fiscal and supply crisis" };
-                field(ui, "Opening", |ui| { egui::ComboBox::from_id_salt("setup_scenario").width(260.0).selected_text(scenario).show_ui(ui, |ui| {
-                    ui.selectable_value(&mut self.scenario, Scenario::Sandbox, "Sandbox");
-                    ui.selectable_value(&mut self.scenario, Scenario::FiscalSupplyCrisis, "Fiscal and supply crisis (authored)");
-                }); });
-                if self.scenario == Scenario::FiscalSupplyCrisis { ui.label("Crisis starts with reduced supply/administration, low tax, high spending and weak approval. GDP and population observations are retained."); }
-                ui.label("Five-year objective: energy and food at least 90%, approval at least 50%, no arrears or overdue loan principal, and debt no greater than opening GDP.");
-                ui.label(format!("Five-year review: {}. Country play continues afterward.", date(self.content.review_day().expect("validated content"))));
-                field(ui, "New campaign save path", |ui| { ui.add(egui::TextEdit::singleline(&mut self.save_path).desired_width(252.0)); });
                 if let Some(error) = &self.error { ui.colored_label(theme::WARN, error); }
                 if !can_start { ui.label("Stopping the current advance at a day boundary. Starting is available once it finishes."); }
             });

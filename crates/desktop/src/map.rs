@@ -184,7 +184,7 @@ impl Layer {
             Self::Lens(lens) => lens.title(),
             Self::Approval => "Approval",
             Self::Needs => "Needs met",
-            Self::Debt => "Debt / opening GDP",
+            Self::Debt => "Public debt",
         }
     }
     fn bands(self) -> (&'static str, &'static str) {
@@ -536,7 +536,7 @@ impl WorldMap {
                     ui.selectable_value(&mut self.layer, Layer::Countries, "Countries");
                     ui.selectable_value(&mut self.layer, Layer::Approval, "Approval");
                     ui.selectable_value(&mut self.layer, Layer::Needs, "Needs met");
-                    ui.selectable_value(&mut self.layer, Layer::Debt, "Debt / opening GDP");
+                    ui.selectable_value(&mut self.layer, Layer::Debt, "Public debt");
                 });
             if self.layer != Layer::Countries {
                 self.report_time.picker(ui, &dates);
@@ -1795,7 +1795,7 @@ mod tests {
                 vec![egui::Event::Text("Bavaria".into())],
             );
             assert_eq!(map.division_query, "Bavaria");
-            let row = history_text_position(&output, "Bayern · Germany · DEU-1591");
+            let row = history_text_position(&output, "Bayern · Germany");
             let _ = frame(
                 &ctx,
                 &mut map,

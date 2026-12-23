@@ -186,7 +186,7 @@ fn overview(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
     .or(outcome);
 
     theme::section(ui, "Neighbours and rivals");
-    outcome = neighbours(ui, content, state, rules, me).or(outcome);
+    outcome = neighbours(ui, content, world, state, rules).or(outcome);
 
     if wars.is_empty() {
         theme::section(ui, "Wars");
@@ -607,13 +607,30 @@ fn battle_row(ui: &mut Ui, battle: &Battle, attacking: bool) {
         thousands(theirs)
     ));
 }
+/// Army, navy and air force of a power as the player's service believes them.
+fn believed(world: &World, id: &CountryId) -> Option<[sim_core::Estimate; 3]> {
+    Some([
+        world.estimate(id, sim_core::Subject::Army)?,
+        world.estimate(id, sim_core::Subject::Navy)?,
+        world.estimate(id, sim_core::Subject::Air)?,
+    ])
+}
+/// One figure when it is known, the range when it is a guess.
+fn spread(low: i64, high: i64) -> String {
+    if low == high {
+        low.to_string()
+    } else {
+        format!("{low} to {high}")
+    }
+}
 fn neighbours(
     ui: &mut Ui,
     content: &Content,
+    world: &World,
     state: &StrategyState,
     rules: &StrategyDefinition,
-    me: &CountryId,
 ) -> Option<Outcome> {
+    let me = &world.player;
     let mut near: Vec<CountryId> = rules
         .nation(me)
         .map(|n| n.neighbours.clone())
@@ -640,7 +657,7 @@ fn neighbours(
     let everyone: Vec<_> = std::iter::once(me).chain(&near).collect();
     let top = everyone
         .iter()
-        .filter_map(|c| Some(state.nations.get(*c)?.total_force()))
+        .filter_map(|c| Some(believed(world, c)?.iter().map(|e| e.middle()).sum::<i64>()))
         .max()
         .unwrap_or(1)
         .max(1);
@@ -660,7 +677,7 @@ fn neighbours(
     ui.scope(|ui| {
         ui.spacing_mut().item_spacing.y = 2.0;
         for code in everyone {
-            let Some(nation) = state.nations.get(code) else {
+            let Some(seen) = believed(world, code) else {
                 continue;
             };
             let own = code == me;
@@ -684,15 +701,15 @@ fn neighbours(
                 if own { BRASS_BRIGHT } else { PARCHMENT },
                 name_width,
             );
-            let parts: Vec<_> = Branch::ALL
+            let parts: Vec<_> = seen
                 .iter()
                 .zip(colors)
-                .map(|(b, c)| (nation.force(*b) as f32, c))
+                .map(|(e, c)| (e.middle() as f32, c))
                 .collect();
             segments(
                 p,
                 Rect::from_x_y_ranges(
-                    rect.left() + 50.0 + name_width..=rect.right() - 46.0,
+                    rect.left() + 50.0 + name_width..=rect.right() - 84.0,
                     y - 6.0..=y + 6.0,
                 ),
                 &parts,
@@ -701,13 +718,21 @@ fn neighbours(
             p.text(
                 Pos2::new(rect.right() - 8.0, y),
                 Align2::RIGHT_CENTER,
-                nation.total_force(),
-                bold(15.0),
+                spread(
+                    seen.iter().map(|e| e.low).sum(),
+                    seen.iter().map(|e| e.high).sum(),
+                ),
+                bold(14.0),
                 PARCHMENT,
             );
+            let [army, navy, air] = seen.map(|e| spread(e.low, e.high));
             let response = response.on_hover_text(format!(
-                "{name}\nArmy {} · Navy {} · Air {}",
-                nation.army, nation.navy, nation.air
+                "{name}\nArmy {army} · Navy {navy} · Air {air}{}",
+                if own {
+                    ""
+                } else {
+                    "\nWhat your service believes."
+                }
             ));
             if response.clicked() && !own {
                 outcome = Some(Outcome::OpenDiplomacy(code.clone()));

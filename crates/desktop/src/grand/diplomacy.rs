@@ -11,8 +11,19 @@ enum Sort {
     Power,
     Name,
 }
+/// The pages of one country, so that no page is a scroll of everything.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(super) enum Desk {
+    #[default]
+    Treaties,
+    Embassy,
+    Intelligence,
+    Pressure,
+    Profile,
+}
 pub struct Diplomacy {
     sort: Sort,
+    desk: Desk,
     goal: WarGoal,
     deal: deal::Deal,
     embassies: super::embassies::Desk,
@@ -24,6 +35,7 @@ impl Default for Diplomacy {
     fn default() -> Self {
         Self {
             sort: Sort::Opinion,
+            desk: Desk::default(),
             goal: WarGoal::Humiliate,
             deal: Default::default(),
             embassies: Default::default(),
@@ -44,6 +56,13 @@ fn neutral(a: &CountryId, b: &CountryId) -> Relation {
     }
 }
 impl Diplomacy {
+    #[cfg(test)]
+    pub(super) fn at(desk: Desk) -> Self {
+        Self {
+            desk,
+            ..Self::default()
+        }
+    }
     /// The player's relations table, or the bilateral view of another power.
     pub fn show(
         &mut self,
@@ -236,102 +255,47 @@ impl Diplomacy {
             .cloned()
             .unwrap_or_else(|| neutral(me, other));
         let mut outcome = None;
+        if material::text_button(ui, true, "< All powers", 13.0).clicked() {
+            outcome = Some(Outcome::OpenDiplomacy(me.clone()));
+        }
         hero(ui, content, world, other, rank_of(&ranking, other));
         gauge(ui, content, world, other, relation.opinion);
         status_chips(ui, content, world, state, other, &relation);
         deal::relationship(ui, content, world, state, other);
 
-        theme::section(ui, "Treaties");
-        outcome = deal::treaties(ui, content, world, state, other).or(outcome);
-        outcome = self.deal.show(ui, content, world, other).or(outcome);
-
-        outcome = self
-            .embassies
-            .section(ui, content, world, other)
-            .or(outcome);
-
-        super::trade::between(ui, content, world, other);
-        outcome = super::intelligence::section(ui, content, world, other).or(outcome);
-
-        theme::section(ui, "Offers and agreements");
-        let columns = action_columns(ui);
-        let mut offers: Vec<(StrategyAction, String, &str, bool)> = vec![];
-        for pact in [Pact::Trade, Pact::Nonaggression, Pact::Alliance] {
-            let held = relation.pacts.contains(&pact);
-            let target = other.clone();
-            let (action, label) = if held {
-                (
-                    StrategyAction::BreakPact { target, pact },
-                    match pact {
-                        Pact::Alliance => "Break the alliance",
-                        Pact::Trade => "End trade agreement",
-                        _ => "Leave non-aggression pact",
-                    },
-                )
-            } else {
-                (
-                    StrategyAction::ProposePact { target, pact },
-                    match pact {
-                        Pact::Alliance => "Offer an alliance",
-                        Pact::Trade => "Offer trade agreement",
-                        _ => "Offer non-aggression pact",
-                    },
-                )
-            };
-            offers.push((action, label.into(), pact_icon(pact).0, held));
-        }
-        offers.push((
-            StrategyAction::SendAid {
-                target: other.clone(),
-            },
-            "Send aid".into(),
-            "heart",
-            false,
-        ));
-        let posted = state
-            .nations
-            .get(me)
-            .is_some_and(|n| n.envoys.iter().any(|e| e.target == other.0));
-        offers.push(if posted {
-            (
-                StrategyAction::RecallEnvoy {
-                    target: other.0.clone(),
-                },
-                "Recall envoy".into(),
-                "briefcase",
-                false,
-            )
-        } else {
-            (
-                StrategyAction::AssignEnvoy {
-                    target: other.0.clone(),
-                },
-                "Post an envoy".into(),
-                "briefcase",
-                false,
-            )
-        });
-        grid(
+        tabs(
             ui,
-            &offers,
-            columns,
-            |ui, (action, label, icon, breaking)| {
-                let pressed = if *breaking {
-                    confirm_order_button(
-                        ui,
-                        content,
-                        world,
-                        action.clone(),
-                        label,
-                        icon,
-                        "Other governments will remember this.",
-                    )
-                } else {
-                    order_button(ui, content, world, action.clone(), label, icon)
-                };
-                outcome = pressed.or(outcome.take());
-            },
+            &mut self.desk,
+            &[
+                (Desk::Treaties, "Agreements"),
+                (Desk::Embassy, "Embassy"),
+                (Desk::Intelligence, "Intelligence"),
+                (Desk::Pressure, "Pressure and war"),
+                (Desk::Profile, "Profile"),
+            ],
         );
+        match self.desk {
+            Desk::Treaties => {
+                theme::section(ui, "Treaties");
+                outcome = deal::treaties(ui, content, world, state, other).or(outcome);
+                outcome = self.deal.show(ui, content, world, other).or(outcome);
+                outcome = offers(ui, content, world, state, other, &relation).or(outcome);
+                super::trade::between(ui, content, world, other);
+                return outcome;
+            }
+            Desk::Embassy => {
+                return self
+                    .embassies
+                    .section(ui, content, world, other)
+                    .or(outcome);
+            }
+            Desk::Intelligence => {
+                return super::intelligence::section(ui, content, world, other).or(outcome);
+            }
+            Desk::Profile => return profile(ui, content, world, state, other).or(outcome),
+            Desk::Pressure => {}
+        }
+        let columns = action_columns(ui);
 
         theme::section(ui, "Pressure");
         let pressure = [
@@ -406,20 +370,6 @@ impl Diplomacy {
 
         theme::section(ui, "War");
         outcome = self.war(ui, content, world, state, other).or(outcome);
-        theme::section(ui, "What they want");
-        council::interests(ui, content, world, other);
-        theme::section(ui, "Balance of power");
-        comparison(ui, content, me, other, &ranking, world);
-        note(
-            ui,
-            "Their forces are what your service believes. The rating of each power is public.",
-        );
-        theme::section(ui, "Their circle");
-        outcome = circle(ui, content, state, other).or(outcome);
-        ui.add_space(4.0);
-        if order_response(ui, "Show on map", "map", &Ok(Quote::default()), Tone::Plain).clicked() {
-            outcome = Some(Outcome::FocusMap(other.0.clone()));
-        }
         outcome
     }
     fn war(
@@ -474,6 +424,125 @@ impl Diplomacy {
             ),
         )
     }
+}
+/// Standing offers beside the treaty table: pacts, aid and the envoy.
+fn offers(
+    ui: &mut Ui,
+    content: &Content,
+    world: &World,
+    state: &StrategyState,
+    other: &CountryId,
+    relation: &Relation,
+) -> Option<Outcome> {
+    let me = &world.player;
+    let mut outcome = None;
+    theme::section(ui, "Offers and agreements");
+    let columns = action_columns(ui);
+    let mut offers: Vec<(StrategyAction, String, &str, bool)> = vec![];
+    for pact in [Pact::Trade, Pact::Nonaggression, Pact::Alliance] {
+        let held = relation.pacts.contains(&pact);
+        let target = other.clone();
+        let (action, label) = if held {
+            (
+                StrategyAction::BreakPact { target, pact },
+                match pact {
+                    Pact::Alliance => "Break the alliance",
+                    Pact::Trade => "End trade agreement",
+                    _ => "Leave non-aggression pact",
+                },
+            )
+        } else {
+            (
+                StrategyAction::ProposePact { target, pact },
+                match pact {
+                    Pact::Alliance => "Offer an alliance",
+                    Pact::Trade => "Offer trade agreement",
+                    _ => "Offer non-aggression pact",
+                },
+            )
+        };
+        offers.push((action, label.into(), pact_icon(pact).0, held));
+    }
+    offers.push((
+        StrategyAction::SendAid {
+            target: other.clone(),
+        },
+        "Send aid".into(),
+        "heart",
+        false,
+    ));
+    let posted = state
+        .nations
+        .get(me)
+        .is_some_and(|n| n.envoys.iter().any(|e| e.target == other.0));
+    offers.push(if posted {
+        (
+            StrategyAction::RecallEnvoy {
+                target: other.0.clone(),
+            },
+            "Recall envoy".into(),
+            "briefcase",
+            false,
+        )
+    } else {
+        (
+            StrategyAction::AssignEnvoy {
+                target: other.0.clone(),
+            },
+            "Post an envoy".into(),
+            "briefcase",
+            false,
+        )
+    });
+    grid(
+        ui,
+        &offers,
+        columns,
+        |ui, (action, label, icon, breaking)| {
+            let pressed = if *breaking {
+                confirm_order_button(
+                    ui,
+                    content,
+                    world,
+                    action.clone(),
+                    label,
+                    icon,
+                    "Other governments will remember this.",
+                )
+            } else {
+                order_button(ui, content, world, action.clone(), label, icon)
+            };
+            outcome = pressed.or(outcome.take());
+        },
+    );
+    outcome
+}
+/// What kind of power this is: its aims, its strength and its friends.
+fn profile(
+    ui: &mut Ui,
+    content: &Content,
+    world: &World,
+    state: &StrategyState,
+    other: &CountryId,
+) -> Option<Outcome> {
+    let me = &world.player;
+    let ranking = world.power_ranking(content);
+    let mut outcome = None;
+    theme::section(ui, "What they want");
+    council::interests(ui, content, world, other);
+    theme::section(ui, "Balance of power");
+    comparison(ui, content, me, other, &ranking, world);
+    note(
+        ui,
+        "Their forces are what your service believes. The rating of each power is public.",
+    );
+    theme::section(ui, "Their circle");
+    outcome = circle(ui, content, state, other).or(outcome);
+    ui.add_space(4.0);
+    if order_response(ui, "Show on map", "map", &Ok(Quote::default()), Tone::Plain).clicked() {
+        outcome = Some(Outcome::FocusMap(other.0.clone()));
+    }
+    outcome
 }
 pub(crate) fn goal_text(goal: WarGoal) -> &'static str {
     match goal {

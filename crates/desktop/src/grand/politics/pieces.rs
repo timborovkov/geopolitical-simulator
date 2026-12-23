@@ -804,10 +804,28 @@ pub(super) fn movement_card(
 }
 pub(super) fn history(ui: &mut Ui, p: &Polity) {
     let (rect, response) =
-        ui.allocate_exact_size(Vec2::new(ui.available_width(), 74.0), Sense::hover());
+        ui.allocate_exact_size(Vec2::new(ui.available_width(), 88.0), Sense::hover());
     let painter = ui.painter();
     painter.rect_filled(rect, 1.0, ROW);
-    let plot = rect.shrink2(Vec2::new(10.0, 9.0));
+    // Two lines need two names.
+    let first = painter.text(
+        rect.left_top() + Vec2::new(10.0, 10.0),
+        Align2::LEFT_CENTER,
+        "Legitimacy",
+        bold(12.0),
+        BRASS_BRIGHT,
+    );
+    painter.text(
+        first.right_center() + Vec2::new(14.0, 0.0),
+        Align2::LEFT_CENTER,
+        "Unrest",
+        bold(12.0),
+        BAD,
+    );
+    let plot = Rect::from_min_max(
+        rect.left_top() + Vec2::new(10.0, 22.0),
+        rect.right_bottom() - Vec2::new(10.0, 9.0),
+    );
     painter.hline(plot.x_range(), plot.center().y, Stroke::new(1.0_f32, LINE));
     let n = p.unrest_history.len().max(2);
     for (list, color) in [

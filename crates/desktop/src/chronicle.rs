@@ -215,7 +215,7 @@ impl Panel {
                 });
         }
         if content.governing_institutions.is_some() {
-            Drawer::new("Command governing context").icon("bank").show(ui, |ui| {
+            Drawer::new("Who stood behind an order").icon("bank").show(ui, |ui| {
                 ui.line("See which institutions stood behind an order when you gave it. Approval may have come later.");
                 ui.horizontal_wrapped(|ui| {
                     ui.label("Order number");
@@ -231,7 +231,7 @@ impl Panel {
                 if let Some(command) = self.command_selected {
                     match world.command_governing_context(content, Viewer::Government(world.player.clone()), command) {
                         Ok(Some(context)) => {
-                            ui.line(format!("Command #{} · government #{} · {:?}", command.0, context.government, context.route));
+                            ui.line(format!("Order {}. {}.", command.0, decided_by(&context.route)));
                             if let Some(definition) = &content.governing_institutions {
                                 if let Some(primary) = definition.institution(&context.primary) { ui.lead(&primary.name); }
                                 if let Some(council) = context.council.and_then(|id| definition.institution(&id)) { ui.line(format!("Also consulted: {}", council.name)); }
@@ -529,7 +529,7 @@ mod context_tests {
                     .unwrap_or_else(|| panic!("Visible control missing: {label}"))
             };
             frame(vec![]);
-            for label in ["Command governing context", "#1"] {
+            for label in ["Who stood behind an order", "#1"] {
                 let point = locate(&frame(vec![]), label);
                 for pressed in [true, false] {
                     frame(vec![
@@ -553,10 +553,7 @@ mod context_tests {
                 })
                 .collect::<Vec<_>>()
                 .join("\n");
-            assert!(
-                labels.contains("Command #1 · government #1 · Legislature"),
-                "{labels}"
-            );
+            assert!(labels.contains("Order 1. Parliament decides."), "{labels}");
             assert!(labels.contains("Modeled national legislature"), "{labels}");
             assert_eq!(world, before);
         }

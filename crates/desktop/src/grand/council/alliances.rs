@@ -528,6 +528,12 @@ fn kind_icon(kind: InterestKind) -> &'static str {
 pub(in crate::grand) fn interests(ui: &mut Ui, content: &Content, world: &World, who: &CountryId) {
     for i in interests_of(who) {
         let (standing, why) = world.interest_standing(content, i);
+        let why = with_articles(&why);
+        let status = if standing == InterestStanding::Open {
+            "Not secured"
+        } else {
+            standing.label()
+        };
         let color = match standing {
             InterestStanding::Safe => GOOD,
             InterestStanding::Open => WARN,
@@ -538,12 +544,7 @@ pub(in crate::grand) fn interests(ui: &mut Ui, content: &Content, world: &World,
             2 => "important",
             _ => "wished for",
         };
-        let (rect, response) = row(
-            ui,
-            38.0,
-            &format!("{}: {}", i.title, standing.label()),
-            false,
-        );
+        let (rect, response) = row(ui, 38.0, &format!("{}: {status}", i.title), false);
         let p = ui.painter();
         glyph(
             p,
@@ -556,7 +557,7 @@ pub(in crate::grand) fn interests(ui: &mut Ui, content: &Content, world: &World,
         let word = p.text(
             Pos2::new(rect.right() - 10.0, rect.top() + 12.0),
             Align2::RIGHT_CENTER,
-            standing.label(),
+            status,
             bold(12.5),
             color,
         );

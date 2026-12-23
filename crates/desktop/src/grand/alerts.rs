@@ -312,11 +312,8 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
 }
 /// Size of one alert pennant.
 pub const PENNANT: Vec2 = Vec2::new(34.0, 41.0);
-/// One alert as a pennant hanging from the bar, with its explanation on hover.
-pub fn alert_button(ui: &mut Ui, alert: &Alert) -> Response {
-    let (rect, response) = ui.allocate_exact_size(PENNANT, Sense::click());
-    response
-        .widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, &alert.title));
+/// The hanging cloth of a pennant. Returns the place for its sign.
+fn pennant(ui: &Ui, rect: Rect, response: &Response, color: Color32) -> Pos2 {
     let p = ui.painter();
     let hot = response.hovered() || response.has_focus();
     // It drops a little when the pointer is on it.
@@ -341,11 +338,81 @@ pub fn alert_button(ui: &mut Ui, alert: &Alert) -> Response {
     material::shaped(
         p,
         &shape,
-        material::PLATE.0.lerp_to_gamma(alert.color, tint),
-        material::BODY.1.lerp_to_gamma(alert.color, tint * 0.6),
-        alert.color.gamma_multiply(if hot { 1.0 } else { 0.75 }),
+        material::PLATE.0.lerp_to_gamma(color, tint),
+        material::BODY.1.lerp_to_gamma(color, tint * 0.6),
+        color.gamma_multiply(if hot { 1.0 } else { 0.75 }),
     );
-    let at = rect.center_top() + Vec2::new(0.0, 16.0 + drop);
+    rect.center_top() + Vec2::new(0.0, 16.0 + drop)
+}
+/// A pennant with the number of alerts that had no room. It opens a list of them.
+pub fn more_button(ui: &mut Ui, rest: &[Alert]) -> Option<AlertTarget> {
+    let worst = rest.first()?;
+    let (rect, response) = ui.allocate_exact_size(PENNANT, Sense::click());
+    let label = match rest.len() {
+        1 => "1 more alert".to_owned(),
+        n => format!("{n} more alerts"),
+    };
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, &label));
+    let at = pennant(ui, rect, &response, worst.color);
+    ui.painter().text(
+        at,
+        Align2::CENTER_CENTER,
+        format!("+{}", rest.len()),
+        bold(14.0),
+        Color32::WHITE,
+    );
+    let response = response
+        .on_hover_cursor(egui::CursorIcon::PointingHand)
+        .on_hover_text(format!("{label}. Click to list them."));
+    let mut chosen = None;
+    egui::Popup::menu(&response)
+        .gap(6.0)
+        .frame(theme::window_frame().inner_margin(8))
+        .show(|ui| {
+            ui.set_width(270.0);
+            egui::ScrollArea::vertical()
+                .max_height(340.0)
+                .show(ui, |ui| {
+                    ui.spacing_mut().item_spacing.y = 3.0;
+                    for alert in rest {
+                        let (rect, response) = row(ui, 32.0, &alert.title, false);
+                        let p = ui.painter();
+                        glyph(
+                            p,
+                            rect.left_center() + Vec2::new(17.0, 0.0),
+                            alert.icon,
+                            16.0,
+                            alert.color,
+                        );
+                        line(
+                            p,
+                            rect.left_center() + Vec2::new(33.0, 0.0),
+                            Align2::LEFT_CENTER,
+                            &alert.title,
+                            bold(13.0),
+                            PARCHMENT,
+                            rect.width() - 40.0,
+                        );
+                        if response
+                            .on_hover_cursor(egui::CursorIcon::PointingHand)
+                            .on_hover_text(&alert.text)
+                            .clicked()
+                        {
+                            chosen = Some(alert.target.clone());
+                            ui.close();
+                        }
+                    }
+                });
+        });
+    chosen
+}
+/// One alert as a pennant hanging from the bar, with its explanation on hover.
+pub fn alert_button(ui: &mut Ui, alert: &Alert) -> Response {
+    let (rect, response) = ui.allocate_exact_size(PENNANT, Sense::click());
+    response
+        .widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, &alert.title));
+    let at = pennant(ui, rect, &response, alert.color);
+    let p = ui.painter();
     glyph(
         p,
         at + Vec2::new(0.0, 1.0),

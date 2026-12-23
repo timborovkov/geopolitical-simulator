@@ -27,7 +27,7 @@ fn body(
     let (all, today) = (&detail.cumulative, &detail.current_day);
     ui.line(format!(
         "{} · millions of constant-2000 USD-equivalent game credits",
-        date(report.day)
+        theme::long_date(report.day)
     ));
     ui.fine("Modeled business result after actual factor costs and stock consumption. Cash receipts can be advances; cash purchases can remain in stock. This is not a complete corporate income statement.");
     egui::Grid::new(("business_cost_statement", country.0.as_str()))
@@ -154,7 +154,7 @@ fn body(
             if let Some(day) = &detail.latest_costs {
                 ui.line(format!(
                     "{} production receipt · actual private factor payments {}m",
-                    date(day.day),
+                    theme::long_date(day.day),
                     day.factors_paid.0
                 ));
                 stock(ui, "Food", &day.food, Food::units);

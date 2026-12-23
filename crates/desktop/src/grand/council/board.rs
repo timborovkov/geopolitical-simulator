@@ -171,12 +171,12 @@ impl Board {
             let options = [
                 (
                     CrisisMove::Back { claimant: true },
-                    format!("Back {}", name_of(content, &c.claimant.0)),
+                    with_articles(&format!("Back {}", name_of(content, &c.claimant.0))),
                     "caret_left",
                 ),
                 (
                     CrisisMove::Back { claimant: false },
-                    format!("Back {}", name_of(content, &c.target.0)),
+                    with_articles(&format!("Back {}", name_of(content, &c.target.0))),
                     "caret_right",
                 ),
                 (CrisisMove::Mediate, "Mediate".into(), "dove"),
@@ -333,7 +333,7 @@ pub(in crate::grand) fn demands(
             demand: demand.clone(),
         });
         let quote = world.strategy_quote(content, me, &action);
-        let label = demand_text(content, demand);
+        let label = format!("Demand: “{}”", demand_text(content, demand));
         let (word, color) = yield_word(odds.score());
         let pressed = confirm_order_button(
             ui,

@@ -51,7 +51,7 @@ impl Office {
         note(
             ui,
             if mine.len() < MAX_NETWORKS {
-                "Recruit agents where you want to see more. Choose a country."
+                "The bars show how much you see of each country. Recruit agents where you want to see more."
             } else {
                 "All your people are busy. Close a network to open another."
             },
@@ -75,6 +75,9 @@ impl Office {
                 let name = name_of(content, &code.0);
                 let marked = self.target.as_ref() == Some(code);
                 let (rect, response) = row(ui, 34.0, &format!("Coverage of {name}"), marked);
+                let response = response.on_hover_text(format!(
+                    "You see {coverage}% of what goes on there. A figure beside the bar marks your own network."
+                ));
                 let p = ui.painter();
                 let y = rect.center().y;
                 paint_flag(

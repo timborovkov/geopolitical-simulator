@@ -1,7 +1,7 @@
 use super::*;
 use crate::grand::lens::Lens;
-use crate::grand::tests::{context, expect, input, panel, press, texts};
-use crate::grand::{decisions, diplomacy, sample};
+use crate::grand::tests::{context, dossier, expect, input, panel, press, texts};
+use crate::grand::{decisions, sample};
 
 /// A network with an officer, a prisoner on each side, a report, proof and a decision.
 fn busy(content: &Content, player: &str) -> World {
@@ -152,9 +152,7 @@ fn every_page_fits_every_panel() {
                 });
                 expect(&found, &["Give the order"]);
             }
-            let found = panel(width, |ui| {
-                diplomacy::Diplomacy::default().show(ui, &content, &world, &id("CHN"));
-            });
+            let found = dossier(width, &content, &world, "CHN");
             expect(&found, &["Intelligence", "Confidence"]);
         }
         assert_eq!(world.hash(), before, "panels only read the world");
@@ -166,9 +164,7 @@ fn foreign_forces_are_shown_as_the_service_believes() {
     let world = busy(&content, "GBR");
     let estimate = world.estimate(&id("PRK"), Subject::Army).unwrap();
     assert!(!estimate.exact(), "{estimate:?}");
-    let words = panel(620.0, |ui| {
-        diplomacy::Diplomacy::default().show(ui, &content, &world, &id("PRK"));
-    });
+    let words = dossier(620.0, &content, &world, "PRK");
     expect(&words, &[&range(&estimate, Subject::Army)]);
 }
 #[test]

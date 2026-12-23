@@ -766,6 +766,10 @@ fn headline(ui: &mut Ui, content: &Content, world: &World, nation: &sim_core::Na
                     (signed_money(income), sign_color(income)),
                     &lines,
                 );
+                note(
+                    ui,
+                    "Already counted in your daily balance, next to taxes and public spending.",
+                );
             });
         }
     });

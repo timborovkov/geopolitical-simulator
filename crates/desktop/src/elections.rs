@@ -94,13 +94,13 @@ pub fn show(ui: &mut Ui, content: &Content, world: &World) -> Option<Action> {
                 entry(
                     ui,
                     &format!("Request #{} · {:?}", case.id.0, case.status),
-                    format!("for {}", date(case.vote_day)),
+                    format!("for {}", theme::long_date(case.vote_day)),
                     theme::PARCHMENT,
                 )
                 .on_hover_text(format!(
                     "Proposed {}, decided {}, fee {}.",
-                    date(case.proposed_day),
-                    date(case.decision_day),
+                    theme::long_date(case.proposed_day),
+                    theme::long_date(case.decision_day),
                     exact(case.paid.0)
                 ));
             }

@@ -60,8 +60,8 @@ impl Panel {
                     match world.preview_amendment(content,&world.player,p.id,*value) {
                         Ok(preview)=>{
                             entry(ui,"Fee, paid now",exact(preview.fee.0),theme::WARN);
-                            entry(ui,"New decision date",date(preview.consent_day),theme::PARCHMENT).on_hover_text(&preview.route);
-                            entry(ui,"New delivery date",date(preview.due_day),theme::PARCHMENT);
+                            entry(ui,"New decision date",theme::long_date(preview.consent_day),theme::PARCHMENT).on_hover_text(plain_rules(&preview.route));
+                            entry(ui,"New delivery date",theme::long_date(preview.due_day),theme::PARCHMENT);
                             if preview.preparation_days.units() > 0 { entry(ui,"Ministry preparation, included",format!("{} days",preview.preparation_days.units()),theme::MUTED); }
                             entry(ui,"Yearly spending, net",signed_money(preview.annual_budget_change.0),if preview.annual_budget_change.0>0 {theme::WARN} else {theme::GOOD});
                             for impact in &preview.household_impacts {entry(ui,&format!("{}, per day",impact.group),signed_money(impact.daily_disposable_change.0),if impact.daily_disposable_change.0<0 {theme::BAD} else {theme::GOOD});}
@@ -100,11 +100,11 @@ impl Panel {
         Drawer::new(format!("Programme history · {count} record{}",if count == 1 { "" } else { "s" })).default_open(true).open(reveal_history.then_some(true)).show(ui,|ui| {
             for r in records.iter().rev().filter(|r| self.focused.is_none_or(|id| r.id == id)) {
                 Drawer::new(format!("#{} · {} · {:?}",r.id.0,policy_name(content, &r.project.policy),r.stage())).aside(format!("{} paid",theme::money(r.paid.0)),theme::MUTED).id_salt(r.id.0).open(self.focused.map(|id| id == r.id)).show(ui,|ui| {
-                    for m in &r.milestones {entry(ui,&format!("{:?}",m.stage),date(m.day),theme::PARCHMENT);}
+                    for m in &r.milestones {entry(ui,&format!("{:?}",m.stage),theme::long_date(m.day),theme::PARCHMENT);}
                     for e in &r.direct_effects {entry(ui,effect_label(&e.field),format!("{} to {}",e.before,e.after),theme::GOOD);}
-                    if let Some(day)=r.review_due {entry(ui,"Results reviewed",date(day),theme::MUTED);}
+                    if let Some(day)=r.review_due {entry(ui,"Results reviewed",theme::long_date(day),theme::MUTED);}
                     if let Some(e)=&r.evaluation {
-                        ui.lead(format!("Observed review · {}",date(e.day)));
+                        ui.lead(format!("Observed review · {}",theme::long_date(e.day)));
                         let after=&e.after;
                         for (label,before,now) in [
                             ("Revenue per day",e.before.as_ref().map(|b|exact(b.revenue.0)),exact(after.revenue.0)),

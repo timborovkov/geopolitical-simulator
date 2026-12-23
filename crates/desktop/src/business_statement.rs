@@ -70,8 +70,8 @@ fn body(ui: &mut egui::Ui, content: &Content, world: &World, country: &CountryId
     }
     ui.line(format!(
         "{} through {} inclusive · millions of constant-2000 USD-equivalent game credits",
-        date(report.first_day),
-        date(report.last_day)
+        theme::long_date(report.first_day),
+        theme::long_date(report.last_day)
     ));
     let receipts = total(&statement.receipts);
     let payments = total(&statement.payments);
@@ -111,7 +111,7 @@ fn body(ui: &mut egui::Ui, content: &Content, world: &World, country: &CountryId
     if let Some(day) = statement.days.iter().find(|d| d.day == selected) {
         ui.line(format!(
             "Inspected {} · receipts {}m · payments {}m · opening cash {}m · closing cash {}m",
-            date(day.day),
+            theme::long_date(day.day),
             total(&day.receipts),
             total(&day.payments),
             day.opening_cash.0,
@@ -135,7 +135,7 @@ fn body(ui: &mut egui::Ui, content: &Content, world: &World, country: &CountryId
     for e in entries.into_iter().take(80) {
         ui.line(format!(
             "{} · {} to {} · {}m · {}",
-            date(e.day),
+            theme::long_date(e.day),
             counterpart(e.from),
             counterpart(e.to),
             e.amount.0,
@@ -230,7 +230,7 @@ fn chart(ui: &mut egui::Ui, days: &[BusinessCashDay], inspection: &mut Inspectio
         painter.text(
             position(day, 0) + Vec2::new(0.0, 8.0),
             align,
-            date(day),
+            theme::long_date(day),
             egui::FontId::monospace(10.0),
             Color32::LIGHT_GRAY,
         );
@@ -297,7 +297,7 @@ fn show_ownership(ui: &mut egui::Ui, content: &Content, world: &World, country: 
         ui.fine("Operating cash is household/external receipts less all payments, including distributions. Opening cash and every government receipt are excluded. This is not accrual profit. Public industrial assets remain public.");
         let elapsed = world.day.units() - content.start_day().expect("bookmark").units();
         if content.business_finance.is_some() {
-            ui.line(format!("Autonomous review every 30 elapsed days · next {} · at most {:.0}% of prior closed-day retained modeled earnings",date(CampaignDay::new(world.day.units()+30-elapsed%30)),f64::from(definition.distribution_bps.units())/100.));
+            ui.line(format!("Autonomous review every 30 elapsed days · next {} · at most {:.0}% of prior closed-day retained modeled earnings",theme::long_date(CampaignDay::new(world.day.units()+30-elapsed%30)),f64::from(definition.distribution_bps.units())/100.));
             if content.private_payroll.is_some() {
                 ui.fine("Unpaid private wage claims are also protected before owner distributions. Inspect Private employment & payroll for assessed and paid wages.");
             }
@@ -308,12 +308,12 @@ fn show_ownership(ui: &mut egui::Ui, content: &Content, world: &World, country: 
                 ui.fine("Private investment and insolvency remain unfinished.");
             }
         } else {
-            ui.line(format!("Autonomous review every 30 elapsed days · next {} · share at most {:.0}% of positive earned cash, while retaining trailing 30-day payments",date(CampaignDay::new(world.day.units()+30-elapsed%30)), f64::from(definition.distribution_bps.units())/100.));
+            ui.line(format!("Autonomous review every 30 elapsed days · next {} · share at most {:.0}% of positive earned cash, while retaining trailing 30-day payments",theme::long_date(CampaignDay::new(world.day.units()+30-elapsed%30)), f64::from(definition.distribution_bps.units())/100.));
         }
         if let Some(decision) = &business.last_decision {
-            ui.line(format!("Last decision {}: cash {}m · protected payment buffer {}m · earned cash {:+}m · paid {}m",date(decision.day),decision.opening_cash.0,decision.protected_cash.0,decision.undistributed_cash.0,decision.paid.0));
+            ui.line(format!("Last decision {}: cash {}m · protected payment buffer {}m · earned cash {:+}m · paid {}m",theme::long_date(decision.day),decision.opening_cash.0,decision.protected_cash.0,decision.undistributed_cash.0,decision.paid.0));
             if let Some(p) = &decision.earnings_protection {
-                ui.line(format!("Earnings closed {} · retained result {:+}m · unfinished client advances {}m · available cash {}m", date(p.closed_day),p.retained_earnings.0,p.client_advances.0,p.available_cash.0));
+                ui.line(format!("Earnings closed {} · retained result {:+}m · unfinished client advances {}m · available cash {}m", theme::long_date(p.closed_day),p.retained_earnings.0,p.client_advances.0,p.available_cash.0));
             }
             ui.line(decision.reason.explanation());
         } else {
@@ -403,7 +403,7 @@ mod tests {
                 text = render(&ctx, &content, &world, &world.player, vec![]).0;
             }
             assert!(text.contains("Household-owned civilian businesses"));
-            assert!(text.contains("Last decision 2000-01-31"));
+            assert!(text.contains("Last decision 31 January 2000"));
             assert!(text.contains("Undistributed operating cash"));
             assert!(text.contains("This is not accrual profit"));
             let (foreign, _) = render(&ctx, &content, &world, &CountryId("USA".into()), vec![]);
@@ -435,7 +435,7 @@ mod tests {
                 text = render(&ctx, &content, &world, &world.player, vec![]).0;
             }
             assert!(text.contains("prior closed-day retained modeled earnings"));
-            assert!(text.contains("Earnings closed 2000-01-30"));
+            assert!(text.contains("Earnings closed 30 January 2000"));
             assert!(text.contains("unfinished client advances"));
             assert!(text.contains("available cash"));
             let (foreign, _) = render(&ctx, &content, &world, &CountryId("USA".into()), vec![]);
@@ -484,8 +484,8 @@ mod tests {
             let (text, _) = render(&ctx, &content, &world, &world.player, vec![]);
             assert!(text.contains(&format!(
                 "{} through {} inclusive",
-                date(CampaignDay::new(6)),
-                date(world.day)
+                theme::long_date(CampaignDay::new(6)),
+                theme::long_date(world.day)
             )));
             let (foreign, _) = render(&ctx, &content, &world, &CountryId("COR".into()), vec![]);
             assert!(foreign.contains("not published"));

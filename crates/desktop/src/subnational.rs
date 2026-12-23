@@ -80,9 +80,9 @@ impl Panel {
                 entry(ui,"Cash in hand",exact(local.cash.0),theme::PARCHMENT).on_hover_text(format!("Received {} in tax and spent {} so far.",exact(local.tax_received.0),exact(local.base_spent.0)));
                 if let Some(last)=&local.last {entry(ui,"Last day: tax received",exact(last.tax_receipts.0),theme::GOOD);entry(ui,"Last day: services bought",exact(last.paid_base.0+last.paid_supplement.0),if last.paid_base.0<last.requested_base.0 {theme::BAD} else {theme::PARCHMENT}).on_hover_text(format!("Wanted {}, paid {}, plus {} from grants.",exact(last.requested_base.0),exact(last.paid_base.0),exact(last.paid_supplement.0)));}
                 for order in state.orders.iter().filter(|o|o.region==mandate.id && matches!(o.status,RegionalOrderStatus::Pending|RegionalOrderStatus::Implementing)) {
-                    ui.line(format!("Order #{} · {:?} · decided {} · fee {}m · held {}m · grant left {}m",order.id.0,order.status,date(order.decision_day),order.paid_administration.0,order.escrow.0,order.remaining.0));
+                    ui.line(format!("Order #{} · {:?} · decided {} · fee {}m · held {}m · grant left {}m",order.id.0,order.status,theme::long_date(order.decision_day),order.paid_administration.0,order.escrow.0,order.remaining.0));
                     if order.status==RegionalOrderStatus::Pending && ui.button(format!("Withdraw order #{}",order.id.0)).clicked() {action=Some(Action::CancelRegionalOrder {order:order.id});}
-                    if order.status==RegionalOrderStatus::Implementing {ui.line(format!("Grant running: {}m a day until {}. You cannot take it back.",order.daily_supplement.0,date(order.end_day.expect("term"))));}
+                    if order.status==RegionalOrderStatus::Implementing {ui.line(format!("Grant running: {}m a day until {}. You cannot take it back.",order.daily_supplement.0,theme::long_date(order.end_day.expect("term"))));}
                 }
                 ui.lead("Offer a grant");
                 ui.horizontal_wrapped(|ui| {ui.label("Extra service levels");ui.add(egui::DragValue::new(&mut settings.0).range(1..=3));ui.label("for days");ui.add(egui::DragValue::new(&mut settings.1).range(30..=180));});
@@ -92,7 +92,7 @@ impl Panel {
                         entry(ui,"Fee, paid now",exact(preview.fee.0),theme::WARN);
                         entry(ui,"Grant, held until they answer",exact(preview.principal.0),theme::PARCHMENT);
                         entry(ui,"They answer on",theme::long_date(preview.decision_day),theme::PARCHMENT);
-                        entry(ui,"They would spend",format!("{} a day until {}",exact(preview.daily_supplement.0),date(preview.end_day.expect("term"))),theme::PARCHMENT);
+                        entry(ui,"They would spend",format!("{} a day until {}",exact(preview.daily_supplement.0),theme::long_date(preview.end_day.expect("term"))),theme::PARCHMENT);
                         ui.fine("If they refuse, you get the grant back but not the fee. Once accepted, a grant outlasts your government.");
                         if ui.button("Offer grant").clicked() {action=Some(Action::RegionalOrder {region:mandate.id.clone(),kind});}
                     }
@@ -127,7 +127,7 @@ impl Panel {
         }
         Drawer::new("Past regional orders").icon("clock").show(ui,|ui| {
             if state.orders.is_empty() {ui.line("None yet.");}
-            for order in state.orders.iter().rev() {ui.line(format!("#{} · {} · {:?} · {:?} · review {} · administration {}m · grant principal/spent/remaining {}/{}/{}m · escrow {}m",order.id.0,order.region.0,order.kind,order.status,date(order.decision_day),order.paid_administration.0,order.principal.0,order.spent.0,order.remaining.0,order.escrow.0));}
+            for order in state.orders.iter().rev() {ui.line(format!("#{} · {} · {:?} · {:?} · review {} · administration {}m · grant principal/spent/remaining {}/{}/{}m · escrow {}m",order.id.0,order.region.0,order.kind,order.status,theme::long_date(order.decision_day),order.paid_administration.0,order.principal.0,order.spent.0,order.remaining.0,order.escrow.0));}
         });
         action
     }
@@ -165,8 +165,8 @@ impl Panel {
                 Ok(p)=>{entry(ui,"Pay now",exact(p.upfront.0),theme::WARN);entry(ui,"Hold in reserve",exact(p.reserved.0),theme::PARCHMENT).on_hover_text(format!("Administration {} in all, compensation {} to {} local governments.",exact(p.admin_cost.0),exact(p.compensations.iter().map(|r|r.amount.0).sum::<i64>()),p.compensations.len()));if theme::primary_button(ui,true,"Propose reform").on_hover_text(format!("Decided on {}",theme::long_date(p.decision_day))).clicked(){action=Some(Action::ReformTerritory{target:target.clone(),contested:self.contested_territorial});}}
                 Err(reason)=>{ui.line(format!("Cannot reform: {reason}"));}
             }
-            for record in state.reforms.iter().rev(){ui.line(format!("#{} · {} to {} · {:?} · decided {} · paid {}m · held {}m",record.id.0,record.from.label(),record.target.label(),record.status,date(record.decision_day),record.paid_admin.0,record.reserved.0));if record.status==TerritorialReformStatus::Pending&&ui.button(format!("Withdraw reform #{}",record.id.0)).clicked(){action=Some(Action::WithdrawTerritorialReform{request:record.id});}}
-            for claim in state.requisitions.iter().rev(){ui.line(format!("{} · seizure #{} · {} · {}m taken · fee {}m",date(claim.day),claim.id.0,claim.region.0,claim.amount.0,claim.fee.0));}
+            for record in state.reforms.iter().rev(){ui.line(format!("#{} · {} to {} · {:?} · decided {} · paid {}m · held {}m",record.id.0,record.from.label(),record.target.label(),record.status,theme::long_date(record.decision_day),record.paid_admin.0,record.reserved.0));if record.status==TerritorialReformStatus::Pending&&ui.button(format!("Withdraw reform #{}",record.id.0)).clicked(){action=Some(Action::WithdrawTerritorialReform{request:record.id});}}
+            for claim in state.requisitions.iter().rev(){ui.line(format!("{} · seizure #{} · {} · {}m taken · fee {}m",theme::long_date(claim.day),claim.id.0,claim.region.0,claim.amount.0,claim.fee.0));}
         });
         action
     }

@@ -626,3 +626,31 @@ fn founding_partners_and_banned_parties_fit_and_answer() {
         })
     );
 }
+/// Pressing a page name must not send the row of names somewhere else.
+#[test]
+fn page_names_stay_put_from_page_to_page() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    for player in ["GBR", "CHN", "SAU"] {
+        let world = World::new(&content, id(player), 5).unwrap();
+        for width in [420.0, 620.0] {
+            let bar = |view| {
+                let bench = Bench::new(width, 1.0, at(view));
+                bench.words(&content, &world);
+                let (found, _) = bench.frame(&content, &world, vec![]);
+                let name = found.iter().find(|(text, _)| text == "People").unwrap();
+                name.1.center().y
+            };
+            let first = bar(View::Government);
+            assert!(first < 60.0, "the page names lead the panel");
+            for view in [
+                View::Laws,
+                View::People,
+                View::Elections,
+                View::Party,
+                View::Streets,
+            ] {
+                assert!((bar(view) - first).abs() < 1.0);
+            }
+        }
+    }
+}
