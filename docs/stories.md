@@ -72,6 +72,7 @@ is told once per campaign. A shared one can begin again after nine years at the 
 | Theocracies | The Scholars Disagree; The Poor-Box |
 | Military governments | The Officers' Mess; Temporary Measures |
 | Personal rule | The Hall of Mirrors; The Court |
+| Every closed system | The Man Who Told a Joke; The List |
 | Any government | A Morning in the Capital; The State of Your Health*; The River Is Rising; The Locked Archive; The Bridge That Needs a Name |
 | The whole world | The Day the Tills Stood Still; The Tap and the Tanker; The New Fever; The Next Big Thing; The Ground Moved; People on the Road; The Summit on the Weather; The Price of Bread |
 

@@ -363,4 +363,69 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Loyal(4), Now(Administration, -2), Mood(Of::Security, -3)]),
             ]),
     ]).again(12),
+    // ---- Every closed system ------------------------------------------------------
+    chain("closed_joke", "The Man Who Told a Joke", System(CLOSED), &[], &[
+        step("stage", "Eleven Seconds of Laughter", "megaphone",
+            "A comedian on state television has read out the weather forecast in the tone of a victory bulletin. Rain, he said, had been defeated in all districts. The studio audience laughed for eleven seconds before it noticed. The head of broadcasting has sent you the recording and his resignation.",
+            &[
+                choose("Give him a weekly programme", "He asks for it in writing. Then he asks whether the writing is a joke.")
+                    .pay(10, 0).does(&[Legit(6), Now(Approval, 3), Mood(Of::Civic, 6), Loyal(-5)]).mark("closed_laughter").then("copy", 400, 800),
+                choose("Accept neither the resignation nor the recording", "Nothing happened. Eleven seconds are missing from the archive.")
+                    .does(&[Loyal(1), Legit(-1)]).then("copy", 400, 800),
+                choose("Move him to the weather service", "He reads the forecast now. People listen to it with great attention.")
+                    .does(&[Loyal(4), Mood(Of::Civic, -6), Now(Approval, -1)]).then("copy", 400, 800),
+            ]),
+        step("copy", "Carbon Paper", "newspaper",
+            "Somebody is copying out a little newspaper. Four pages, blue ink, passed from hand to hand and always folded the same way. It contains no slogans. It contains prices, bus times and the names of the streets without water. Your own ministry of supply has started to use it.",
+            &[
+                choose("Let it be printed properly", "The first legal issue apologises for the quality of the paper.")
+                    .pay(15, 0).odds(60, Home, &[(Did("closed_laughter"), 10, "people have learned that a joke is not a crime")], &[Legit(8), Mood(Of::Civic, 9), Now(Administration, 2)], &[Unrest(5), Loyal(-6)]).mark("closed_paper").then("square", 500, 900),
+                choose("Repair the streets it names", "The next issue thanks nobody and lists eleven more.")
+                    .pay(0, 9).does(&[Now(Approval, 3), Legit(3), Loyal(-1)]).then("square", 500, 900),
+                choose("Register every typewriter", "It is a large country. The forms are filled in by typewriter.")
+                    .does(&[Loyal(5), Now(Administration, -3), Mood(Of::Civic, -8)]).then("square", 500, 900),
+            ]),
+        step("square", "They Are Only Standing There", "people",
+            "Every evening at seven some two hundred people stand in the main square and do nothing. They hold no banners and answer every question politely. The chief of police has read the entire penal code. Standing, he reports, is mentioned once, in connection with horses.",
+            &[
+                choose("Go down and stand with them", "It is cold. Somebody lends you a scarf, and then they begin to talk after all.")
+                    .odds(58, Home, &[(Did("closed_paper"), 10, "they have read that you can listen")], &[Legit(11), Now(Approval, 4), Unrest(-5)], &[Loyal(-8), Unrest(4)]),
+                choose("Put up benches", "Forty of them, with backs. The movement splits over whether to sit.")
+                    .pay(5, 2).does(&[Unrest(-3), Legit(2), Mood(Of::Security, -3)]),
+                choose("Extend the paragraph about the horses", "The square is empty. From behind the curtains it is being looked at.")
+                    .does(&[Loyal(6), Unrest(-4), Legit(-8), Mood(Of::Civic, -8), Infamy(2)]),
+            ]),
+    ]).again(12),
+    chain("closed_list", "The List", System(CLOSED), &[Over(G::Years, 4)], &[
+        step("mothers", "Thursday at the Ministry", "scroll",
+            "Every Thursday nineteen women come to the Ministry of Justice and ask for their sons by name. The porter has kept a list for years, on his own account, because he thought that somebody ought to. It has reached you by mistake. It is written very neatly and it does not agree with the official one.",
+            &[
+                choose("Compare the two lists, name by name", "It takes a month. Four of the men have been in the wrong prison under the wrong name.")
+                    .pay(15, 0).does(&[Legit(8), Now(Administration, 2), Loyal(-6), Mood(Of::Professionals, 5)]).mark("closed_names").then("amnesty", 500, 900),
+                choose("Let the women visit", "On Thursdays, for an hour. They bring soup for people they have never met.")
+                    .does(&[Legit(3), Mood(Of::Faith, 4), Loyal(-2)]).then("amnesty", 500, 900),
+                choose("Give the porter another door", "He takes his pencil with him. On Thursday they ask for him as well.")
+                    .does(&[Loyal(4), Legit(-6), Mood(Of::Civic, -5)]).then("amnesty", 500, 900),
+            ]),
+        step("amnesty", "A Holiday Is Coming", "heart",
+            "For the national holiday an amnesty is customary: pickpockets, drunk drivers, a forger with good manners. This year the draft contains eighty names of a different kind. The security service has marked them in red. Three embassies have asked, quite by chance, how the preparations are going.",
+            &[
+                choose("Release all eighty", "They come out blinking. One of them turns back because he has forgotten his chess set.")
+                    .pay(20, 0).does(&[Legit(9), Now(Prestige, 4), With("all", 2), Loyal(-9), Mood(Of::Civic, 10)]).mark("closed_released").then("teacher", 600, 1000),
+                choose("Release those whom nobody would follow", "The service prepares an opinion on who that is. Two of them are offended.")
+                    .does(&[Legit(3), Loyal(-2), With("all", 1)]).then("teacher", 600, 1000),
+                choose("The forger and the drivers, as always", "The forger sends a card of thanks. The signature is yours.")
+                    .does(&[Loyal(5), Legit(-4), Now(Prestige, -2)]).then("teacher", 600, 1000),
+            ]),
+        step("teacher", "The Chapter That Is Missing", "book",
+            "In the new history textbook the years run from the great harvest straight to the great dam. A girl of twelve has asked her teacher what happened in between, since her grandfather was in it. The teacher has asked the headmaster, and he the ministry. The question has been climbing for six weeks and has now arrived.",
+            &[
+                choose("Print the chapter", "Fourteen pages. Many families read it aloud, and then for a while nobody says anything.")
+                    .pay(20, 3).odds(56, Home, &[(Did("closed_names"), 8, "the lists have already been compared"), (Did("closed_released"), 6, "those concerned can tell it themselves")], &[Legit(12), Mood(Of::Civic, 8), Mood(Of::Professionals, 7)], &[Loyal(-10), Unrest(4)]),
+                choose("Open the archive to scholars", "By appointment, in gloves. There is a waiting list before there is a door sign.")
+                    .pay(10, 0).does(&[Legit(5), Science(30), Loyal(-3), Mood(Of::Professionals, 5)]),
+                choose("Answer that it was raining", "She writes it down. She underlines it twice.")
+                    .does(&[Loyal(4), Legit(-6), Mood(Of::Professionals, -5)]),
+            ]).echo(&[(Did("closed_released"), "The grandfather, it turns out, is one of the eighty. He plays chess.")]),
+    ]).again(12),
 ];

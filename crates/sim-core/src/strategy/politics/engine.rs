@@ -39,7 +39,7 @@ pub(crate) fn generated_government(
     let h = (h ^ (h >> 31)).wrapping_mul(0x9e37_79b9_7f4a_7c15);
     let who = full_name(
         id,
-        agitators::given_name(id, (h >> 40) as usize & 0xff),
+        opening(id).given[(h >> 40) as usize % 8],
         agitators::family_name(id, (h >> 48) as usize & 0xff),
     );
     match kind {
@@ -52,7 +52,7 @@ pub(crate) fn generated_government(
 pub(super) fn invented_name(id: &CountryId, given: usize, family: usize) -> String {
     full_name(
         id,
-        agitators::given_name(id, given),
+        opening(id).given[given % 8],
         agitators::family_name(id, family),
     )
 }
@@ -77,7 +77,7 @@ pub(super) fn new_leader(
     let pick = |shift: u32, n: usize| ((h >> shift) % n as u64) as usize;
     // Each group draws different names, so no two opening leaders are namesakes.
     let shared = crate::stable_hash(format!("leaders:{}:{serial}", id.0).as_bytes());
-    let given = agitators::given_name(id, (shared >> 33) as usize % 64 + kind as usize);
+    let given = opening(id).given[((shared >> 33) as usize % 8 + kind as usize) % 8];
     let family = agitators::family_name(id, (shared >> 45) as usize % 64 + 5 * kind as usize);
     let name = full_name(id, given, family);
     GroupLeader {

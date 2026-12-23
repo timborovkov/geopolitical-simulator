@@ -304,7 +304,7 @@ pub fn advice(content: &Content, world: &World) -> Vec<Advice> {
             "gavel",
             GOOD,
             format!("Pass a law: {}", law.label()),
-            format!("It has a {odds}% chance to move ahead at each review."),
+            format!("It has a {odds}% chance to become law."),
             Go::Law(law),
         );
     }

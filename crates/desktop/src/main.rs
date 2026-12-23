@@ -767,12 +767,17 @@ impl GameApp {
     }
 }
 impl GameApp {
+    /// Whether a field, list or button has the keys. The map keeps them after a click
+    /// for its arrows, and shares the rest with the game.
+    fn typing(&self, ctx: &egui::Context) -> bool {
+        ctx.wants_keyboard_input() && !self.map.has_keys(ctx)
+    }
     fn process_shortcuts(&mut self, ctx: &egui::Context, keyboard_owned_at_start: bool) {
         // Enter can surrender focus before shortcuts run. Include editors that
         // claimed and released input during this frame, as well as prior focus.
         let keyboard_owned = keyboard_owned_at_start
             || ctx.memory(|memory| memory.top_modal_layer().is_some())
-            || ctx.wants_keyboard_input()
+            || self.typing(ctx)
             || ctx.output(|output| {
                 output
                     .events
@@ -837,7 +842,7 @@ impl GameApp {
         }
     }
     fn render(&mut self, ctx: &egui::Context) {
-        let keyboard_owned_at_start = ctx.wants_keyboard_input();
+        let keyboard_owned_at_start = self.typing(ctx);
         self.navigation.observe(self.inspection());
         self.poll_advance();
         if self.preferences.active.pause_on_focus_loss
@@ -1502,6 +1507,39 @@ mod interface_tests {
             events.push(key_event(egui::Key::Enter, false));
         }
         events
+    }
+    #[test]
+    fn the_clock_keys_work_after_a_click_on_the_map() {
+        let content =
+            Content::from_json(include_str!("../../../data/synthetic-test.json")).unwrap();
+        let ctx = egui::Context::default();
+        let mut app =
+            GameApp::from_context(&ctx, content.clone(), settings::Preferences::default());
+        app.world = Some(World::new(&content, CountryId("AUR".into()), 17).unwrap());
+        for _ in 0..3 {
+            editor_shortcut_frame(&ctx, &mut app, 1.0, vec![]);
+        }
+        let middle = ctx.content_rect().center();
+        for pressed in [true, false] {
+            editor_shortcut_frame(
+                &ctx,
+                &mut app,
+                1.0,
+                vec![
+                    egui::Event::PointerMoved(middle),
+                    egui::Event::PointerButton {
+                        pos: middle,
+                        button: egui::PointerButton::Primary,
+                        pressed,
+                        modifiers: egui::Modifiers::NONE,
+                    },
+                ],
+            );
+        }
+        assert!(app.map.has_keys(&ctx), "the click reached the map");
+        let space = editor_shortcut_keys(egui::Key::Space, None, false);
+        editor_shortcut_frame(&ctx, &mut app, 1.0, space);
+        assert!(app.speed > 0 || app.pending.is_some());
     }
     #[test]
     fn ending_or_newly_claiming_an_editor_cannot_seek_pause_or_navigate_at_two_scales() {

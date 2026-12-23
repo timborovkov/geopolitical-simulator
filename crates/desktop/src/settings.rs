@@ -140,7 +140,7 @@ pub fn shortcut(ctx: &egui::Context, key: Key, keyboard_owned: bool) -> bool {
         .name()
         .strip_prefix('F')
         .is_some_and(|name| name.parse::<u8>().is_ok());
-    if (keyboard_owned || ctx.wants_keyboard_input()) && !function_key {
+    if keyboard_owned && !function_key {
         return false;
     }
     ctx.input_mut(|input| input.consume_key(egui::Modifiers::NONE, key))

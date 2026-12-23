@@ -24,7 +24,7 @@ pub fn begin(focus: &str) -> StrategyAction {
         focus: focus.to_owned(),
     })
 }
-/// The law most likely to pass, with its chance at each stage.
+/// The law most likely to pass, with its chance to become law.
 pub fn law(content: &Content, world: &World) -> Option<(Statute, i32)> {
     let me = &world.player;
     let polity = world.politics_of(me)?;
@@ -48,6 +48,8 @@ pub fn law(content: &Content, world: &World) -> Option<(Statute, i32)> {
         })
         .map(|law| (law, world.law_odds(me, law).advance))
         .max_by_key(|(law, odds)| (*odds, std::cmp::Reverse(*law as usize)))
+        // Quote the figure the law page shows: the whole way to the statute book.
+        .map(|(law, _)| (law, world.law_outlook(me, law).chance))
 }
 /// The smaller state one more envoy wins soonest for its weight, in months.
 pub fn posting(content: &Content, world: &World) -> Option<(String, u32)> {

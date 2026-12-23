@@ -392,6 +392,10 @@ impl Society {
                 }
             })
             .collect();
+        let leaders: Vec<String> = GroupKind::ALL
+            .iter()
+            .map(|k| engine::new_leader(&d.id, *k, 0, day).name)
+            .collect();
         let mut society = Self {
             strata,
             currents: vec![],
@@ -399,6 +403,7 @@ impl Society {
             rivals: GroupKind::ALL.iter().fold(vec![], |mut list, k| {
                 list.push(new_rival(&d.id, *k, 0, |n, kin| {
                     list.iter().any(|r: &Rival| alike(&r.name, n, kin))
+                        || leaders.iter().any(|l| alike(l, n, kin))
                 }));
                 list
             }),

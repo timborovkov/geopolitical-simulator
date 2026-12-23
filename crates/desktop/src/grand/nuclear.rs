@@ -261,10 +261,14 @@ fn triad(ui: &mut Ui, content: &Content, world: &World, n: &NuclearNation) -> Op
         );
         note(
             ui,
-            format!(
-                "Upkeep of all nuclear forces: {} a year.",
-                money(world.nuclear_upkeep(me))
-            ),
+            match world.nuclear_upkeep(me) {
+                0 => "The ordinary budget already pays for these forces.".to_owned(),
+                more @ 1.. => format!(
+                    "On top of what the ordinary budget pays: {} a year.",
+                    money(more)
+                ),
+                less => format!("Saved from the ordinary budget: {} a year.", money(-less)),
+            },
         );
         for leg in NuclearLeg::ALL {
             theme::section(ui, leg.label());

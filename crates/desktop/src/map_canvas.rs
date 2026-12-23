@@ -2462,6 +2462,10 @@ impl WorldMap {
     pub fn set_comfort(&mut self, comfort: Comfort) {
         self.canvas.comfort = comfort;
     }
+    /// The map itself holds the focus after a click.
+    pub fn has_keys(&self, ctx: &egui::Context) -> bool {
+        self.canvas.id.is_some() && ctx.memory(|m| m.focused()) == self.canvas.id
+    }
     /// Alt and a digit pick a mode, a full stop visits the next trouble spot. `taken` are
     /// keys the player gave another meaning.
     pub fn shortcuts(&mut self, ctx: &egui::Context, taken: &[egui::Key]) {
@@ -2473,10 +2477,9 @@ impl WorldMap {
             egui::Key::Num5,
             egui::Key::Num6,
         ];
-        // The map itself holds the focus after a click; only other widgets own the keys.
-        let owner = ctx.memory(|m| m.focused());
+        let taken_by_other = ctx.wants_keyboard_input() && !self.has_keys(ctx);
         let modal = ctx.memory(|m| m.top_modal_layer().is_some());
-        if owner.is_some() && owner != self.canvas.id || modal || egui::Popup::is_any_open(ctx) {
+        if taken_by_other || modal || egui::Popup::is_any_open(ctx) {
             return;
         }
         for (key, layer) in DIGITS.into_iter().zip(QUICK) {

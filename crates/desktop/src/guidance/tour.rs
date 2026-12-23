@@ -170,7 +170,7 @@ pub fn lesson(step: Step, content: &Content, world: &World, keys: &str) -> Optio
             led(
                 "Propose a law",
                 format!(
-                    "{who} decide whether a law gets through. {} has a {odds}% chance at each review.",
+                    "{who} decide whether a law gets through. {} has a {odds}% chance.",
                     law.label()
                 ),
                 "Show me this law".into(),
@@ -465,6 +465,16 @@ impl GameApp {
             }
             _ => false,
         }
+    }
+    /// Where the card of a running tour stands.
+    pub(crate) fn tour_rect(&self, ctx: &egui::Context) -> Option<Rect> {
+        let strategic = self.world.as_ref().is_some_and(|w| w.strategy.is_some());
+        if !strategic || !self.guidance.saved.running {
+            return None;
+        }
+        let slot = self.guide_slot(ctx)?;
+        let height = self.guidance.tour.height.clamp(80.0, slot.height());
+        Some(Rect::from_min_size(slot.min, vec2(slot.width(), height)))
     }
     pub(super) fn tour_card(&mut self, ctx: &egui::Context, marks: &[(Spot, Rect)]) {
         let now = ctx.input(|i| i.time);

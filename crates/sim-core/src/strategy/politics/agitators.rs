@@ -459,16 +459,12 @@ fn names(id: &CountryId) -> &'static Names {
         .find(|n| n.country == id.0)
         .unwrap_or(&NAMES[0])
 }
-/// Every given name and family name on file for a country, `NAME_POOL` of each.
-pub(super) const NAME_POOL: usize = 18;
-pub(super) fn given_name(id: &CountryId, i: usize) -> &'static str {
-    let (a, b) = (&opening(id).given, &names(id).given);
-    let i = i % NAME_POOL;
-    a.get(i).unwrap_or_else(|| &b[i - a.len()])
-}
+/// Family names on file for a country. Given names stay apart: a leader and an agitator
+/// may share one part of a name, never the whole.
+pub(super) const FAMILY_NAMES: usize = 18;
 pub(super) fn family_name(id: &CountryId, i: usize) -> &'static str {
     let (a, b) = (&opening(id).family, &names(id).family);
-    let i = i % NAME_POOL;
+    let i = i % FAMILY_NAMES;
     a.get(i).unwrap_or_else(|| &b[i - a.len()])
 }
 fn invent_name(id: &CountryId, h: u64) -> String {

@@ -1485,11 +1485,17 @@ impl GameApp {
             return;
         }
         let area = self.map_window(ctx);
-        let area = if area.width() < 320.0 {
+        let mut area = if area.width() < 320.0 {
             ctx.available_rect()
         } else {
             area
         };
+        // Below the guided tour where the two would meet.
+        if let Some(tour) = self.tour_rect(ctx)
+            && tour.right() + 10.0 > area.center().x - 240.0
+        {
+            area.min.y = area.min.y.max(tour.bottom() + 10.0 - 58.0);
+        }
         let outliner = self
             .world
             .as_ref()
@@ -1549,7 +1555,12 @@ impl GameApp {
         if self.shell.toast.is_empty() || shown > 7.0 {
             return;
         }
-        let area = self.map_window(ctx);
+        let mut area = self.map_window(ctx);
+        if let Some((desk, _)) = self.desk_rect(ctx)
+            && desk.left() - area.left() > 320.0
+        {
+            area.max.x = desk.left();
+        }
         let area = if area.width() < 260.0 {
             ctx.available_rect()
         } else {
