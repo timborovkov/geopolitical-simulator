@@ -145,6 +145,12 @@ fn overview(world: &World, content: &Content) -> Result<(), String> {
     }
     for d in &state.decisions {
         println!("Decision #{} · {} · by {}", d.id, d.event, date(d.expires));
+        if let Some(card) = world.decision_card(content, d) {
+            println!("  {}: {}", card.title, card.text);
+            for o in &card.options {
+                println!("  {}. {}: {}", o.index, o.label, o.summary());
+            }
+        }
     }
     for p in &state.proposals {
         println!(

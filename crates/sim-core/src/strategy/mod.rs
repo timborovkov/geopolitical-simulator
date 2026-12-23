@@ -13,6 +13,7 @@ mod industry;
 mod politics;
 mod runtime;
 mod statecraft;
+mod stories;
 mod theatre;
 mod trade;
 mod views;
@@ -21,6 +22,7 @@ pub use definition::*;
 pub use industry::*;
 pub use politics::*;
 pub use statecraft::*;
+pub use stories::*;
 pub use theatre::*;
 pub use trade::*;
 pub use views::*;
@@ -144,6 +146,8 @@ pub struct StrategyState {
     pub theatre: TheatreState,
     #[serde(default)]
     pub trade: TradeState,
+    #[serde(default)]
+    pub stories: StoryState,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ScoreRecord {
@@ -526,6 +530,7 @@ impl StrategyState {
             statecraft: StatecraftState::opening(content),
             theatre: TheatreState::opening(content),
             trade: TradeState::opening(content),
+            stories: StoryState::default(),
         };
         state
             .relations

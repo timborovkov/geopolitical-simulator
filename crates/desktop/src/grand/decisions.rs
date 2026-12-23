@@ -38,15 +38,15 @@ pub fn blocking(ctx: &egui::Context, content: &Content, world: &World) -> bool {
 }
 fn next_decision<'a>(
     ctx: &egui::Context,
-    content: &'a Content,
+    content: &Content,
     world: &World,
     state: &'a StrategyState,
-) -> Option<(&'a PendingDecision, &'a StrategyEvent)> {
+) -> Option<(&'a PendingDecision, StoryCard)> {
     state
         .decisions
         .iter()
         .filter(|d| !shelved(ctx, world, d.id))
-        .find_map(|d| Some((d, rules(content)?.event(&d.event)?)))
+        .find_map(|d| Some((d, world.decision_card(content, d)?)))
 }
 fn next_proposal<'a>(
     ctx: &egui::Context,
@@ -215,36 +215,99 @@ fn later(ui: &mut Ui, world: &World, expires: CampaignDay, id: u64) {
         });
     });
 }
-/// Height-measured option: label, flavour and what it does.
-fn option_button(
-    ui: &mut Ui,
-    content: &Content,
-    world: &World,
-    option: &EventOption,
-    quote: &Result<Quote, String>,
-) -> Response {
+fn tone_color(tone: i32) -> Color32 {
+    match tone.signum() {
+        1 => GOOD,
+        -1 => BAD,
+        _ => MUTED,
+    }
+}
+/// One line of an option before it is painted: where it goes, its text and its icon.
+struct Piece<'a> {
+    at: Vec2,
+    galley: std::sync::Arc<egui::Galley>,
+    icon: Option<&'a str>,
+    color: Color32,
+}
+/// Lays out an option's words from top to bottom so the button can grow to fit them.
+struct Sheet<'a> {
+    pieces: Vec<Piece<'a>>,
+    room: f32,
+    y: f32,
+}
+impl<'a> Sheet<'a> {
+    fn text(&mut self, p: &Painter, text: String, font: FontId, color: Color32) {
+        let galley = p.layout(text, font, color, self.room);
+        let height = galley.size().y;
+        self.pieces.push(Piece {
+            at: Vec2::new(0.0, self.y),
+            galley,
+            icon: None,
+            color,
+        });
+        self.y += height + 2.0;
+    }
+    fn tags(&mut self, p: &Painter, tags: &'a [StoryTag], indent: f32) {
+        let mut x = indent;
+        for tag in tags {
+            let color = tone_color(tag.tone);
+            let room = self.room - indent - 21.0;
+            let galley = fit(p, &tag.text, bold(13.0), color, room);
+            let wide = galley.size().x + 19.0;
+            if x > indent && x + wide > self.room {
+                (x, self.y) = (indent, self.y + 20.0);
+            }
+            self.pieces.push(Piece {
+                at: Vec2::new(x, self.y),
+                galley,
+                icon: Some(tag.icon),
+                color,
+            });
+            x += wide + 14.0;
+        }
+        if !tags.is_empty() {
+            self.y += 21.0;
+        }
+    }
+}
+/// Height-measured option: label, flavour, what it does and what might go wrong.
+fn option_button(ui: &mut Ui, option: &StoryOption, quote: &Result<Quote, String>) -> Response {
     let enabled = quote.is_ok();
     let width = ui.available_width();
-    let effects: Vec<_> = option
-        .effects
-        .iter()
-        .filter(|e| e.amount != 0)
-        .map(|e| (effect_text(content, &world.player, e), e))
-        .collect();
-    // Measure the effect tags first so the button can grow to fit them.
-    let mut placed = vec![];
-    let (mut x, mut y) = (0.0, 0.0);
-    for (text, effect) in &effects {
-        let color = effect_color(effect);
-        let galley = fit(ui.painter(), text, bold(13.0), color, width - 60.0);
-        let size = galley.size().x + 21.0;
-        if x > 0.0 && x + size > width - 32.0 {
-            (x, y) = (0.0, y + 21.0);
+    let mut sheet = Sheet {
+        pieces: vec![],
+        room: width - 32.0,
+        y: 27.0,
+    };
+    let p = ui.painter().clone();
+    sheet.text(&p, option.text.clone(), body(13.5), MUTED);
+    sheet.y += 2.0;
+    sheet.tags(&p, &option.tags, 0.0);
+    if let Some(odds) = &option.odds {
+        for (percent, word, tags, color) in [
+            (odds.percent, "it works", &odds.good, GOOD),
+            (100 - odds.percent, "it goes wrong", &odds.bad, BAD),
+        ] {
+            sheet.text(&p, format!("{percent}% chance {word}:"), bold(13.0), color);
+            if tags.is_empty() {
+                sheet.y -= 2.0;
+            }
+            sheet.tags(&p, tags, 14.0);
         }
-        placed.push((Vec2::new(x, y), galley, effect_icon(effect.kind), color));
-        x += size + 14.0;
+        let why = format!("Why: {}.", odds.reasons.join(", "));
+        sheet.text(&p, why, body(12.5), MUTED);
     }
-    let height = 47.0 + if placed.is_empty() { 4.0 } else { y + 24.0 };
+    let mut notes = vec![];
+    if option.silent {
+        notes.push("Your staff will choose this if you do not answer.");
+    }
+    if option.returns {
+        notes.push("The matter will come back.");
+    }
+    if !notes.is_empty() {
+        sheet.text(&p, notes.join(" "), body(12.5), BRASS);
+    }
+    let height = sheet.y + 7.0;
     let (rect, response) = ui.allocate_exact_size(
         Vec2::new(width, height),
         if enabled {
@@ -265,83 +328,81 @@ fn option_button(
         0.0,
         if state.hot { BRASS_BRIGHT } else { BRASS_DIM },
     );
-    let room = width - 32.0;
+    let corner = rect.min + Vec2::new(16.0, 0.0);
     line(
         p,
-        rect.min + Vec2::new(16.0, 7.0),
+        corner + Vec2::new(0.0, 7.0),
         Align2::LEFT_TOP,
         &option.label,
         bold(16.5),
         ink,
-        room,
+        width - 32.0,
     );
-    line(
-        p,
-        rect.min + Vec2::new(16.0, 27.0),
-        Align2::LEFT_TOP,
-        &option.text,
-        body(13.5),
-        MUTED,
-        room,
-    );
-    for (offset, galley, name, color) in placed {
-        let at = rect.min + Vec2::new(16.0, 48.0) + offset;
-        glyph(
-            p,
-            at + Vec2::new(7.0, galley.size().y / 2.0),
-            name,
-            14.0,
-            color,
-        );
-        p.galley(at + Vec2::new(19.0, 0.0), galley, color);
+    for piece in sheet.pieces {
+        let at = corner + piece.at;
+        let indent = if let Some(name) = piece.icon {
+            let middle = at + Vec2::new(7.0, piece.galley.size().y / 2.0);
+            glyph(p, middle, name, 14.0, piece.color);
+            19.0
+        } else {
+            0.0
+        };
+        p.galley(at + Vec2::new(indent, 0.0), piece.galley, piece.color);
     }
-    response.on_hover_ui(|ui| {
-        quote_tooltip(ui, &option.label, quote);
-        let quoted = quote.as_ref().map_or(&[][..], |q| &q.lines);
-        for (text, effect) in effects.iter().filter(|(t, _)| !quoted.contains(t)) {
-            ui.label(RichText::new(text).color(effect_color(effect)));
-        }
-    })
+    response.on_hover_ui(|ui| quote_tooltip(ui, &option.label, quote))
 }
 /// The first decision waiting for the player, as an illustrated modal.
 pub fn popup(ctx: &egui::Context, content: &Content, world: &World) -> Option<Outcome> {
     let state = state(world)?;
-    let (pending, event) = next_decision(ctx, content, world, state)?;
+    let (pending, card) = next_decision(ctx, content, world, state)?;
     let waiting = state.decisions.len();
     let position = state.decisions.iter().position(|d| d.id == pending.id)? + 1;
     modal(ctx, "decision-popup", |ui| {
         let mut caption = theme::long_date(pending.day);
+        if !card.caption.is_empty() {
+            caption = format!("{}  ·  {caption}", card.caption);
+        }
         if waiting > 1 {
             caption.push_str(&format!("  ·  {position} of {waiting}"));
         }
-        banner(ui, scene_for(event), &event.title, &caption);
+        banner(
+            ui,
+            scene_for(&pending.event, &card.icon),
+            &card.title,
+            &caption,
+        );
         body_frame(ui, |ui| {
-            story(ui, &event.text);
-            ui.add_space(2.0);
+            // Long cards scroll on small screens; the answers stay within reach.
+            let room = (ui.ctx().content_rect().height() - 340.0).max(220.0);
             let mut outcome = None;
-            for (index, option) in event.options.iter().enumerate() {
-                let action = StrategyAction::ResolveDecision {
-                    decision: pending.id,
-                    option: index,
-                };
-                let quote = world.strategy_quote(content, &world.player, &action);
-                if option_button(ui, content, world, option, &quote).clicked() {
-                    outcome = Some(Outcome::Order(action));
-                }
-            }
+            egui::ScrollArea::vertical()
+                .max_height(room)
+                .show(ui, |ui| {
+                    story(ui, &card.text);
+                    ui.add_space(2.0);
+                    for option in &card.options {
+                        let action = StrategyAction::ResolveDecision {
+                            decision: pending.id,
+                            option: option.index,
+                        };
+                        let quote = world.strategy_quote(content, &world.player, &action);
+                        if option_button(ui, option, &quote).clicked() {
+                            outcome = Some(Outcome::Order(action));
+                        }
+                    }
+                });
             later(ui, world, pending.expires, pending.id);
             outcome
         })
     })
 }
-fn scene_for(event: &StrategyEvent) -> Scene {
+fn scene_for(event: &str, icon: &str) -> Scene {
     // A few stories deserve a setting their icon does not suggest.
-    match event.id.as_str() {
-        "tsunami" | "whales" => Scene::Harbour,
+    match event {
+        "whales" => Scene::Harbour,
         "border_incident" => Scene::Mountains,
         "arms_fair" => Scene::Launch,
-        "epidemic" => Scene::NightCity,
-        _ => Scene::for_icon(&event.icon),
+        _ => Scene::for_icon(icon),
     }
 }
 /// Title, explanation and scene for a foreign government's offer.

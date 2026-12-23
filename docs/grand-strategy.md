@@ -38,7 +38,7 @@ choices and consequences are fictional.
 | [Industry and research](industry-and-research.md) | 14 goods, construction, methods, tariffs, quotas, embargoes, 131 technologies, great projects | One world market; no companies, routes or currencies |
 | [Trade and sanctions](trade-and-sanctions.md) | Sanctions by measure, reason and demand, joint embargoes, trade deals with votes at home, disputes | Trade between two powers is an estimate; smaller states take no part |
 | [War](theatres-of-war.md) | Fronts, orders, formations, commanders, equipment, fuel, doctrine, blockades, occupation, peace terms, a nuclear ladder | No units moving between provinces; powers never lose their own land |
-| Decisions | Illustrated events with costs shown before you choose | Authored catalogue |
+| [Stories](stories.md) and decisions | Chains of decisions for every power, every system of rule and the whole world, with price, odds and reasons shown before you choose | Authored fiction; consequences only through existing systems |
 
 AI governments give the same strategy orders through the same validated command
 handler as the player. World decisions are deterministic and replayable.

@@ -671,6 +671,10 @@ impl World {
                     .iter()
                     .find(|d| d.id == *decision)
                     .ok_or("That decision is no longer open.")?;
+                if is_story(&pending.event) {
+                    self.story_quote(content, actor, &pending.event, *option, &mut q)?;
+                    return Ok(q);
+                }
                 let chosen = rules
                     .event(&pending.event)
                     .and_then(|e| e.options.get(*option))

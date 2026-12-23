@@ -72,9 +72,8 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
             .iter()
             .min_by_key(|d| d.expires)
             .expect("a pending decision");
-        let title = rules(content)
-            .and_then(|r| r.event(&first.event))
-            .map_or("A decision", |e| e.title.as_str());
+        let title = (world.decision_card(content, first))
+            .map_or_else(|| "A decision".to_string(), |card| card.title);
         add(
             "scroll",
             BRASS_BRIGHT,
@@ -229,8 +228,7 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
     if nation.agenda.is_none()
         && let Some(rules) = rules(content)
         && rules
-            .agendas
-            .iter()
+            .all_agendas()
             .any(|a| world.agenda_status(content, me, &a.id) == AgendaStatus::Available)
     {
         add(
