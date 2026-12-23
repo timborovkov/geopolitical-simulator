@@ -1012,42 +1012,38 @@ fn main() -> eframe::Result {
         renderer: eframe::Renderer::Wgpu,
         ..Default::default()
     };
-    let run = || {
-        eframe::run_native(
-            "Statecraft · A New Century",
-            options,
-            Box::new(move |cc| {
-                if let Some(request) = map::Preview::requested() {
-                    Ok(Box::new(map::Preview::new(cc, &request)?))
-                } else if checking_launch {
-                    // A launch check never reads or writes player preferences or saves.
-                    let app = GameApp::from_context(
-                        &cc.egui_ctx,
-                        content,
-                        settings::Preferences::default(),
-                    );
-                    Ok(Box::new(launch_check::LaunchCheck::new(
-                        app,
-                        cc,
-                        launch_outcome,
-                    )?))
-                } else {
-                    Ok(Box::new(GameApp::new(
-                        cc,
-                        content,
-                        developer_mode,
-                        bundled_catalog,
-                    )))
-                }
-            }),
-        )
-    };
-    let failure = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(run)) {
-        Ok(Ok(())) => None,
-        Ok(Err(error)) => Some(player_files::explain(&error)),
-        Err(reason) => Some(player_files::explain_crash(&*reason)),
-    };
-    if let Some(message) = failure {
+    if !checking_launch {
+        player_files::report_crashes();
+    }
+    let ended = eframe::run_native(
+        "Statecraft · A New Century",
+        options,
+        Box::new(move |cc| {
+            if let Some(request) = map::Preview::requested() {
+                Ok(Box::new(map::Preview::new(cc, &request)?))
+            } else if checking_launch {
+                // A launch check never reads or writes player preferences or saves.
+                let mut app =
+                    GameApp::from_context(&cc.egui_ctx, content, settings::Preferences::default());
+                // Its shaders must compile on every graphics system.
+                app.map.install_renderer(cc);
+                Ok(Box::new(launch_check::LaunchCheck::new(
+                    app,
+                    cc,
+                    launch_outcome,
+                )?))
+            } else {
+                Ok(Box::new(GameApp::new(
+                    cc,
+                    content,
+                    developer_mode,
+                    bundled_catalog,
+                )))
+            }
+        }),
+    );
+    if let Err(error) = ended {
+        let message = player_files::explain(&error);
         if checking_launch {
             eprintln!("{message}");
         } else {

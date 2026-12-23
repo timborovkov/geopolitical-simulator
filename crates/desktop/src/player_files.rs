@@ -162,6 +162,20 @@ pub fn explain_crash(reason: &(dyn std::any::Any + Send)) -> String {
     )
 }
 
+/// Explains a crash of the main thread. This happens inside the panic itself, because on macOS
+/// the window system aborts the program instead of letting the panic return to `main`.
+/// Worker threads report their own failures in the game.
+pub fn report_crashes() {
+    static REPORTED: std::sync::Once = std::sync::Once::new();
+    let usual = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |panic| {
+        usual(panic);
+        if std::thread::current().name() == Some("main") {
+            REPORTED.call_once(|| report(&explain_crash(panic.payload())));
+        }
+    }));
+}
+
 /// Tells the player why the game ended. Without a terminal to read, the message opens as a
 /// text file, because the game's own window is what failed.
 pub fn report(message: &str) {
