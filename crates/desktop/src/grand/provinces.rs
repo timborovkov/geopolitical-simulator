@@ -514,7 +514,7 @@ pub(super) fn abroad(
     {
         return site(ui, content, world, w, false);
     }
-    let coast = province_profile(province).is_none_or(|p| p.port);
+    let coast = province_has_coast(province);
     if !coast && *work == ProvinceWork::Port {
         *work = ProvinceWork::Rail;
     }

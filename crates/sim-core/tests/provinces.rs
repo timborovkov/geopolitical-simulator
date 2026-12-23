@@ -336,6 +336,13 @@ fn building_in_a_smaller_state_buys_influence() {
         work: ProvinceWork::Port,
         terms,
     };
+    let inland = ProvinceOrder::Offer {
+        province: "MDA".into(),
+        work: ProvinceWork::Port,
+        terms: ProvinceTerms::Loan,
+    };
+    let refused = quote(&content, &world, "FRA", inland).unwrap_err();
+    assert!(refused.contains("no coast"), "{refused}");
     let q = quote(&content, &world, "FRA", offer(ProvinceTerms::Loan)).unwrap();
     assert!(q.acceptance.is_none());
     world
