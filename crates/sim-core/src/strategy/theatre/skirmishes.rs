@@ -299,7 +299,7 @@ impl World {
         foe: &CountryId,
         kind: ClashKind,
     ) -> i32 {
-        let nuclear = if Self::nuclear_power(content, foe) {
+        let nuclear = if self.nuclear_power(content, foe) {
             14
         } else {
             0
@@ -741,7 +741,7 @@ impl World {
             .filter(|c| {
                 *c != id
                     && self.st().opinion(id, c) <= -50
-                    && !Self::nuclear_power(content, c)
+                    && !self.nuclear_power(content, c)
                     && !(new && *c == &self.player)
                     && !self.clash_risk(content, id, c).is_empty()
             })

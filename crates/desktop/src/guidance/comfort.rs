@@ -116,14 +116,20 @@ fn pressing(stops: Stops, world: &World) -> BTreeSet<String> {
 
 /// One file a month: the campaign's fixed name with the date written into it.
 pub fn autosave_path(world: &World) -> PathBuf {
-    dated(&persistence::autosave_path(world), &date(world.day))
+    dated(
+        &persistence::autosave_path(world),
+        &date(world.day),
+        world.seed,
+    )
 }
-fn dated(fixed: &Path, day: &str) -> PathBuf {
+fn dated(fixed: &Path, day: &str, seed: u64) -> PathBuf {
     let name = fixed.file_name().unwrap_or_default().to_string_lossy();
     let mut parts = name.splitn(3, '-');
     match (parts.next(), parts.next(), parts.next()) {
         (Some(kind), Some(country), Some(rest)) => {
-            fixed.with_file_name(format!("{kind}-{country}-{day}-{rest}"))
+            // Two campaigns with the same country keep their own files.
+            let rest = rest.strip_suffix(".json").unwrap_or(rest);
+            fixed.with_file_name(format!("{kind}-{country}-{day}-{rest}-{seed:x}.json"))
         }
         _ => fixed.to_owned(),
     }

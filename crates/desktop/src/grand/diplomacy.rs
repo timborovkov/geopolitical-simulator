@@ -680,7 +680,7 @@ fn status_chips(
                 chip(ui, "map", "Land border", MUTED);
                 any = true;
             }
-            if rules.nation(other).is_some_and(|n| n.nuclear) {
+            if world.nuclear_estimate(me, other).rank == NuclearRank::Armed {
                 chip(ui, "warning", "Nuclear power", WARN);
                 any = true;
             }

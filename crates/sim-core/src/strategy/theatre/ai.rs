@@ -273,7 +273,7 @@ impl World {
         }
         let needed = scruples(content, id, self);
         let rules = content.strategy.as_ref().expect("strategy rules");
-        let nuclear = |c: &CountryId| Self::nuclear_power(content, c);
+        let nuclear = |c: &CountryId| self.nuclear_power(content, c);
         let mut best: Option<(i32, i32, CountryId)> = None;
         for c in self.countries.keys() {
             if c == id

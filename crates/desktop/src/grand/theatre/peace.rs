@@ -21,6 +21,7 @@ fn demand_icon(demand: &Demand) -> &'static str {
         Demand::Recognition => "seal",
         Demand::Spoils { .. } => "handshake",
         Demand::LiftSanctions => "scales",
+        Demand::NuclearDisarmament => "radioactive",
     }
 }
 /// Offers received, and the table on which the player lays out terms.

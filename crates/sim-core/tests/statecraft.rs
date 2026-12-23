@@ -115,6 +115,12 @@ fn round_trip(world: &World, content: &Content) {
     assert_eq!(&persistence::decode(&bytes, content).unwrap(), world);
 }
 
+/// The world opens with one treaty between other powers; this one is ours.
+fn own_treaty<'a>(world: &'a World, code: &str) -> &'a Treaty {
+    let mut list = sc(world).treaties.iter();
+    list.find(|t| t.binds(&id(code))).unwrap()
+}
+
 #[test]
 fn opinion_is_always_the_sum_of_its_reasons() {
     let (content, mut world) = campaign("GBR");
@@ -138,7 +144,7 @@ fn treaties_are_signed_kept_renewed_and_broken() {
     let gift = treaty("FRA", vec![A::Investment], vec![]);
     let q = ok(&mut world, &content, gift);
     assert!(q.acceptance.unwrap().accepted());
-    let t = sc(&world).treaties[0].clone();
+    let t = own_treaty(&world, "GBR").clone();
     assert_eq!(
         (t.gives(&id("GBR")), t.gives(&id("FRA")).len()),
         (&[A::Investment][..], 0)
@@ -168,13 +174,18 @@ fn treaties_are_signed_kept_renewed_and_broken() {
     round_trip(&world, &content);
     // Inside the renewal window the habit of keeping it helps.
     let day = world.day.units();
-    craft(&mut world).treaties[0].expires = CampaignDay::new(day + 100);
+    let list = &mut craft(&mut world).treaties;
+    let own = list.iter_mut().find(|t| t.binds(&id("GBR"))).unwrap();
+    own.expires = CampaignDay::new(day + 100);
     ok(
         &mut world,
         &content,
         StatecraftOrder::RenewTreaty { treaty: t.id },
     );
-    assert_eq!(sc(&world).treaties[0].expires.units(), day + 100 + 365 * 5);
+    assert_eq!(
+        own_treaty(&world, "GBR").expires.units(),
+        day + 100 + 365 * 5
+    );
     let (trust, infamy, pride) = (
         world.trust(&id("FRA"), &id("GBR")),
         world.infamy(&id("GBR")),
@@ -186,7 +197,7 @@ fn treaties_are_signed_kept_renewed_and_broken() {
         &content,
         StatecraftOrder::BreakTreaty { treaty: t.id },
     );
-    assert!(sc(&world).treaties.is_empty());
+    assert!(sc(&world).treaties.iter().all(|t| !t.binds(&id("GBR"))));
     assert_eq!(world.trust(&id("FRA"), &id("GBR")), trust - 35);
     assert_eq!(world.trust(&id("USA"), &id("GBR")), bystander - 6);
     assert_eq!(world.infamy(&id("GBR")), infamy + 7);
@@ -209,7 +220,9 @@ fn a_kept_treaty_ends_with_more_trust() {
         treaty("USA", vec![TreatyArticle::CouncilSupport], vec![]),
     );
     let day = world.day.units();
-    craft(&mut world).treaties[0].expires = CampaignDay::new(day + 2);
+    let list = &mut craft(&mut world).treaties;
+    let own = list.iter_mut().find(|t| t.binds(&id("GBR"))).unwrap();
+    own.expires = CampaignDay::new(day + 2);
     let before = world.trust(&id("USA"), &id("GBR"));
     advance(&mut world, &content, 3);
     assert!(sc(&world).treaties.iter().all(|t| !t.binds(&id("GBR"))));
@@ -351,7 +364,7 @@ fn an_offer_waits_for_the_player_and_lapses() {
             accept: true,
         },
     );
-    assert!(sc(&world).treaties[0].receives(&id("GBR")) == [TreatyArticle::Investment]);
+    assert!(own_treaty(&world, "GBR").receives(&id("GBR")) == [TreatyArticle::Investment]);
     round_trip(&world, &content);
     advance(&mut world, &content, 21);
     assert!(sc(&world).offers.iter().all(|o| o.id != n - 2));

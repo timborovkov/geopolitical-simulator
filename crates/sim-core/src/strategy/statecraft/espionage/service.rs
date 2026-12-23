@@ -183,14 +183,9 @@ pub(in crate::strategy::statecraft) const POWERS_SOURCE: &str = "Powers of the s
 pub const CHIEF_REST_DAYS: u32 = 360;
 
 /// What a branch settles at with an ordinary budget and no special attention.
-fn natural_level(content: &Content, id: &CountryId, branch: ServiceBranch) -> i32 {
+fn natural_level(content: &Content, id: &CountryId, branch: ServiceBranch, nuclear: bool) -> i32 {
     use ServiceBranch as B;
     let size = (scale(content, id) / 100).clamp(0, 20) as i32;
-    let nuclear = content
-        .strategy
-        .as_ref()
-        .and_then(|s| s.nation(id))
-        .is_some_and(|n| n.nuclear);
     let open = content.country(id).is_some_and(|d| d.regime.competitive());
     let habit = match (branch, open) {
         (B::HumanSources, true) => 0,
@@ -209,10 +204,17 @@ fn natural_level(content: &Content, id: &CountryId, branch: ServiceBranch) -> i3
 impl Service {
     pub(super) fn opening(content: &Content, id: &CountryId, start: CampaignDay) -> Self {
         let open = content.country(id).is_some_and(|d| d.regime.competitive());
+        let nuclear = content
+            .strategy
+            .as_ref()
+            .and_then(|s| s.nation(id))
+            .is_some_and(|n| n.nuclear);
         let h = crate::stable_hash(format!("opening-chief:{}", id.0).as_bytes());
         let pick = ((h ^ (h >> 29)) >> 7) as usize % ChiefTrait::ALL.len();
         Self {
-            levels: std::array::from_fn(|i| natural_level(content, id, ServiceBranch::ALL[i])),
+            levels: std::array::from_fn(|i| {
+                natural_level(content, id, ServiceBranch::ALL[i], nuclear)
+            }),
             budget: 1,
             focus: if open {
                 ServiceBranch::Analysis
@@ -302,7 +304,7 @@ impl World {
         let mut parts = vec![
             (
                 "Size and tradition".into(),
-                natural_level(content, id, branch),
+                natural_level(content, id, branch, self.nuclear_power(content, id)),
             ),
             (
                 format!(

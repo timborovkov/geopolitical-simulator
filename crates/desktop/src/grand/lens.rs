@@ -20,6 +20,7 @@ pub enum Lens {
     Front,
     Supply,
     Credit,
+    Nuclear,
 }
 /// How one country is drawn; stripes mark a contest or a second owner.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -54,6 +55,7 @@ impl Lens {
         Self::Front,
         Self::Supply,
         Self::Credit,
+        Self::Nuclear,
     ];
     pub fn title(self) -> &'static str {
         match self {
@@ -74,6 +76,7 @@ impl Lens {
             Self::Front => "War fronts",
             Self::Supply => "Supply",
             Self::Credit => "Credit",
+            Self::Nuclear => "Nuclear",
         }
     }
     pub fn icon(self) -> &'static str {
@@ -95,6 +98,7 @@ impl Lens {
             Self::Front => "sword",
             Self::Supply => "truck",
             Self::Credit => "vault",
+            Self::Nuclear => "radioactive",
         }
     }
     pub fn about(self) -> &'static str {
@@ -120,6 +124,9 @@ impl Lens {
             Self::Front => "Front lines, occupation and pressure.",
             Self::Supply => "How well forces can be sustained.",
             Self::Credit => "How far lenders trust each government to pay its debts.",
+            Self::Nuclear => {
+                "Nuclear powers, suspected programmes, who protects whom, strikes and fallout."
+            }
         }
     }
     /// Colour for a map code, major or regional; `None` leaves it quiet.
@@ -138,6 +145,7 @@ impl Lens {
             }
             Self::Alarm => casus::shade(world, code),
             Self::Front | Self::Supply => theatre::shade(self, content, world, code),
+            Self::Nuclear => nuclear::shade(world, code),
         }
     }
     /// Colour key, most useful first.
@@ -156,6 +164,7 @@ impl Lens {
             }
             Self::Alarm => casus::legend(),
             Self::Front | Self::Supply => theatre::legend(self, content, world),
+            Self::Nuclear => nuclear::legend(world),
         }
     }
     /// One short line for the map tooltip.
@@ -174,6 +183,7 @@ impl Lens {
             }
             Self::Alarm => casus::hint(world, code),
             Self::Front | Self::Supply => theatre::hint(self, content, world, code),
+            Self::Nuclear => nuclear::hint(content, world, code),
         }
     }
 }

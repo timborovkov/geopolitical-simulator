@@ -22,6 +22,9 @@ use Reach::*;
 /// checks that every phrase still stands in the rules.
 const REPORTS: &[(At, &str, Reach, Cue)] = &[
     (Start, "Nuclear catastrophe", Anyone, Cue::Nuclear),
+    (Start, "Nuclear weapons used:", Anyone, Cue::Nuclear),
+    (Start, "Nuclear test:", Anyone, Cue::Brink),
+    (Start, "Nuclear warning:", Ours, Cue::Alarm),
     (End, "catastrophe.", Anyone, Cue::Nuclear),
     (Within, " declares war on ", Anyone, Cue::War),
     (End, " on the brink of war.", Anyone, Cue::Brink),

@@ -21,6 +21,7 @@ pub enum AlertTarget {
     Council,
     Intelligence(Option<CountryId>),
     Minor(String),
+    Nuclear,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Alert {
@@ -303,6 +304,7 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
     found.extend(embassies::alerts(content, world));
     found.extend(super::trade::alerts(content, world));
     found.extend(finance::alerts(content, world));
+    found.extend(nuclear::alerts(content, world));
     found.extend(intelligence::alerts(content, world));
     let urgency = |a: &Alert| match a.color {
         BAD => 0,

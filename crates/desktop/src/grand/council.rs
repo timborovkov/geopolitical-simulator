@@ -257,6 +257,7 @@ pub(super) fn article_icon(article: &TreatyArticle) -> &'static str {
         A::Favour => "handshake",
         A::Cash { .. } => "coins",
         A::Trade(t) => super::trade::trade_article_icon(t),
+        A::Nuclear(_) => "radioactive",
     }
 }
 /// Governments to choose one from, each by flag and name.

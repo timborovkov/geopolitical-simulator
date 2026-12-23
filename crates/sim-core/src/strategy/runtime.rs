@@ -33,6 +33,7 @@ impl World {
         self.theatre_daily(content, &ids);
         self.trade_daily(content);
         self.finance_daily(content, &ids);
+        self.nuclear_daily(content);
         self.expire_offers(content);
         self.dated_events(content, &ids);
         if day % 15 == 7
@@ -49,6 +50,7 @@ impl World {
             self.theatre_monthly(content, &ids);
             self.trade_monthly(content);
             self.finance_monthly(content, &ids);
+            self.nuclear_monthly(content, &ids);
         }
         if day % 30 == 12 {
             for id in &ids {
@@ -59,6 +61,7 @@ impl World {
                     self.theatre_ai(content, id);
                     self.trade_ai(content, id);
                     self.finance_ai(content, id);
+                    self.nuclear_ai(content, id);
                 }
             }
             self.regional_crisis(content, &ids);
@@ -751,6 +754,7 @@ impl World {
         self.stories_validate()?;
         self.finance_validate(content)?;
         self.focus_validate(content)?;
+        self.nuclear_validate()?;
         let fail = |what: &str| Err(format!("Invalid grand-strategy state: {what}"));
         let day = self.day.units();
         let percent = |v: i32| (0..=100).contains(&v);

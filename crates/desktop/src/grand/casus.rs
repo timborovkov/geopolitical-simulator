@@ -25,6 +25,7 @@ fn ground_icon(kind: GroundKind) -> &'static str {
         GroundKind::ClientRebellion => "crown",
         GroundKind::Liberation => "key",
         GroundKind::PreparedCase => "briefcase",
+        GroundKind::WeaponsProgramme | GroundKind::NuclearUse => "radioactive",
     }
 }
 fn weight_word(weight: i32) -> (&'static str, Color32) {

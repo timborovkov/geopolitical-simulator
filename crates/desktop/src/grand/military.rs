@@ -10,6 +10,7 @@ pub enum Page {
     Stores,
     Campaigns,
     Peace,
+    Nuclear,
 }
 fn page_key() -> egui::Id {
     egui::Id::new("military-page")
@@ -30,6 +31,7 @@ pub fn show(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
         (Page::Formations, "Formations"),
         (Page::Stores, "Stores and doctrine"),
         (Page::Campaigns, "Campaigns"),
+        (Page::Nuclear, "Nuclear"),
     ];
     if !led.is_empty() {
         pages.insert(1, (Page::Peace, "Peace table"));
@@ -48,6 +50,7 @@ pub fn show(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
         Page::Formations => theatre::formations(ui, content, world),
         Page::Stores => theatre::stores(ui, content, world),
         Page::Campaigns => theatre::campaigns(ui, content, world),
+        Page::Nuclear => nuclear::page(ui, content, world),
         Page::Peace => {
             let mut outcome = None;
             for war in led {
@@ -458,6 +461,14 @@ fn war_card(ui: &mut Ui, content: &Content, world: &World, war: &War) -> Option<
         });
         outcome = theatre::ceasefire(ui, content, world, war);
         outcome = theatre::ladder(ui, content, world, war).or(outcome.take());
+        if war.leads(&world.player) {
+            let foe = if war.attacker == world.player {
+                &war.defender
+            } else {
+                &war.attacker
+            };
+            outcome = nuclear::standoff(ui, content, world, foe).or(outcome.take());
+        }
         outcome = theatre::war_fronts(ui, content, world, war).or(outcome.take());
         outcome = blockade(ui, content, world, war).or(outcome.take());
         ui.scope(|ui| {

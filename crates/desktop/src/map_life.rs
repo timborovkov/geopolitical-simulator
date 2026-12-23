@@ -11,7 +11,8 @@ use crate::{
 };
 use eframe::egui::{self, Align2, Color32, Pos2, Rect, Stroke, StrokeKind, Vec2};
 use sim_core::{
-    Content, CountryId, CrisisPhase, FlashpointId, Shock, StrategyState, Ties, UnrestStage, World,
+    Content, CountryId, CrisisPhase, FlashpointId, NuclearRank, Shock, StrategyState, Ties,
+    UnrestStage, World,
 };
 
 /// Position and name of a settlement.
@@ -89,6 +90,7 @@ const SOURCES: &[fn(&Scene, &mut Vec<Mark>)] = &[
     envoys,
     embassies,
     forces,
+    weapons,
 ];
 /// The world fits on screen at about 5 points per degree, Europe at 25.
 const WORLD: f32 = 0.0;
@@ -172,6 +174,42 @@ fn crises(s: &Scene, out: &mut Vec<Mark>) {
             progress: Some(c.escalation as f32 / 100.0),
             code: c.target.0.clone(),
             tab: Tab::Council,
+        });
+    }
+}
+/// Nuclear powers and suspected programmes, as the player's own service sees them.
+fn weapons(s: &Scene, out: &mut Vec<Mark>) {
+    let me = &s.world.player;
+    for id in s.state.nations.keys() {
+        let known = s.world.nuclear_estimate(me, id);
+        let (weight, from, tone) = match known.rank {
+            NuclearRank::Armed => (22, REGION, theme::MUTED),
+            NuclearRank::Unconfirmed | NuclearRank::Suspected => (44, CONTINENT, theme::WARN),
+            NuclearRank::Proven => (66, WORLD, theme::BAD),
+            _ => continue,
+        };
+        let Some(at) = (s.seat)(&id.0) else { continue };
+        let stage = known.stage.map_or(String::new(), |p| {
+            format!(" Stage: {}.", p.label().to_lowercase())
+        });
+        let size = if known.high > 0 {
+            format!(" Arsenal: {}.", known.size.to_lowercase())
+        } else {
+            String::new()
+        };
+        out.push(Mark {
+            at,
+            key: id.0.clone(),
+            icon: "radioactive",
+            tone,
+            title: format!("{}: {}", s.name(&id.0), known.rank.label().to_lowercase()),
+            text: format!("{size}{stage}").trim().into(),
+            weight,
+            from: if s.lens(Lens::Nuclear) { WORLD } else { from },
+            progress: None,
+            count: None,
+            code: id.0.clone(),
+            tab: Tab::Military,
         });
     }
 }

@@ -97,7 +97,7 @@ impl World {
         });
         let nuclear: Vec<_> = [attacker, defender]
             .into_iter()
-            .filter(|id| rules.nation(id).is_some_and(|n| n.nuclear))
+            .filter(|id| self.nuclear_power(content, id))
             .map(|id| name(content, id))
             .collect();
         if !nuclear.is_empty() {
@@ -108,12 +108,24 @@ impl World {
             ));
         }
         for id in [attacker, defender] {
-            let n = &state.nations[id];
-            if n.readiness < 60 {
+            if id != &self.player {
+                // Of others the ministry knows what the service reports.
+                if let Some(e) = self
+                    .estimate(id, Subject::Readiness)
+                    .filter(|e| e.high < 60)
+                {
+                    notes.push(format!(
+                        "{} is thought to be at {} to {}% readiness",
+                        name(content, id),
+                        e.low,
+                        e.high
+                    ));
+                }
+            } else if state.nations[id].readiness < 60 {
                 notes.push(format!(
                     "{} is at {}% readiness",
                     name(content, id),
-                    n.readiness
+                    state.nations[id].readiness
                 ));
             }
         }
@@ -233,7 +245,7 @@ impl World {
         );
     }
     /// Belligerents lose every pact and embassy between them.
-    fn sever(&mut self, x: &CountryId, y: &CountryId) {
+    pub(super) fn sever(&mut self, x: &CountryId, y: &CountryId) {
         let player = self.player.clone();
         let state = self.st_mut();
         let r = state.relation_mut(x, y);

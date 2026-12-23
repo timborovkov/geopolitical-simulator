@@ -348,7 +348,6 @@ impl World {
         self.settle_alarm(content, ids);
         for id in ids {
             self.territory_accounts(content, id);
-            self.recover_from_ruin(id);
         }
         // The month's drift of influence passes held states by.
         self.keep_holdings();

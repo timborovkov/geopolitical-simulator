@@ -377,7 +377,10 @@ impl World {
                 }
             }
             CrisisDemand::StopProgramme => {
-                if self.temper(content, target) < 25 && !self.is_nuclear(content, target) {
+                if self.temper(content, target) < 25
+                    && !self.is_nuclear(content, target)
+                    && self.offence_proof(target, NuclearOffenceKind::Programme) == 0
+                {
                     return Err(format!("{them} runs no programme that alarms anyone."));
                 }
                 if self

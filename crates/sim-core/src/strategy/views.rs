@@ -268,7 +268,20 @@ pub(super) fn name(content: &Content, id: &CountryId) -> String {
 }
 /// Names that take an article inside a sentence, written as a person would write them.
 pub fn with_articles(text: &str) -> String {
-    const NAMES: [&str; 2] = ["United States", "United Kingdom"];
+    const NAMES: [&str; 12] = [
+        "United States",
+        "United Kingdom",
+        "United Arab Emirates",
+        "Netherlands",
+        "Philippines",
+        "Central African Republic",
+        "Dominican Republic",
+        "Bahamas",
+        "Comoros",
+        "Gambia",
+        "Maldives",
+        "Solomon Islands",
+    ];
     let mut out = String::with_capacity(text.len() + 8);
     let mut rest = text;
     while let Some((at, found)) = NAMES
@@ -617,6 +630,7 @@ impl World {
             StrategyAction::Theatre(order) => return self.theatre_terms(content, actor, order),
             StrategyAction::Trade(order) => return self.trade_terms(content, actor, order),
             StrategyAction::Finance(order) => return self.finance_terms(content, actor, order),
+            StrategyAction::Nuclear(order) => return self.nuclear_terms(content, actor, order),
             StrategyAction::Configure {
                 difficulty,
                 ambition,
@@ -1323,12 +1337,7 @@ impl World {
     ) -> Result<(), String> {
         let state = self.st();
         let them = name(content, target);
-        if content
-            .strategy
-            .as_ref()
-            .and_then(|s| s.nation(target))
-            .is_none_or(|n| n.nuclear)
-        {
+        if self.nuclear_power(content, target) {
             return Err(format!("{them} is a nuclear power; it cannot be a client."));
         }
         if state.nations[target].overlord.is_some() {
@@ -1369,6 +1378,9 @@ impl World {
             "Alarm at what you have taken",
             -self.alarm(target, actor) / 3,
         );
+        if self.nuclear_outcast(actor) {
+            a.add("You used nuclear weapons", -45);
+        }
         self.embassy_reasons(actor, target, Some(pact), &mut a);
         a.add(
             "Your international standing",
@@ -1393,7 +1405,7 @@ impl World {
             );
             let held = state.partners(target, Pact::Alliance).len() as i32;
             a.add("Already tied to other allies", -6 * (held - 2).max(0));
-            if rules.nation(target).is_some_and(|n| n.nuclear) {
+            if self.nuclear_power(content, target) {
                 a.add("A nuclear guarantee is not given lightly", -15);
             }
             let mine = state.partners(actor, Pact::Alliance).len() as i32;

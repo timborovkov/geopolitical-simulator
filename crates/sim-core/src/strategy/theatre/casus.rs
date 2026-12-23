@@ -23,6 +23,8 @@ simple_enum!(
         Liberation => "Occupied land",
         FrozenConflict => "Unfinished war",
         PreparedCase => "Prepared case",
+        WeaponsProgramme => "Weapons programme",
+        NuclearUse => "Use of nuclear weapons",
     }
 );
 impl GroundKind {
@@ -43,8 +45,9 @@ impl GroundKind {
             Self::AllyAttacked
             | Self::BrokenCeasefire
             | Self::BrokenPeace
-            | Self::CouncilMandate => &[Humiliate, Reparations, Disarm],
-            Self::Liberation => &[Humiliate, Disarm],
+            | Self::CouncilMandate
+            | Self::NuclearUse => &[Humiliate, Reparations, Disarm],
+            Self::Liberation | Self::WeaponsProgramme => &[Humiliate, Disarm],
             Self::ClientRebellion => &[Humiliate, Client],
             Self::BorderIncident
             | Self::ExposedOperation
@@ -70,6 +73,8 @@ impl GroundKind {
             Self::Liberation => "Their soldiers stand in a country that matters to you.",
             Self::FrozenConflict => "The last war stopped without a peace.",
             Self::PreparedCase => "Your ministries have made the case in public.",
+            Self::WeaponsProgramme => "They are proven to be working on nuclear weapons.",
+            Self::NuclearUse => "They used nuclear weapons. Nobody has forgotten.",
         }
     }
 }
@@ -313,6 +318,16 @@ impl World {
         }
         if self.council_condemns(target) {
             add(GroundKind::CouncilMandate, None, 25, None);
+        }
+        for (kind, offence, each) in [
+            (
+                GroundKind::WeaponsProgramme,
+                NuclearOffenceKind::Programme,
+                2,
+            ),
+            (GroundKind::NuclearUse, NuclearOffenceKind::Use, 4),
+        ] {
+            add(kind, None, each * self.offence_proof(target, offence), None);
         }
         if self.frozen_between(actor, target).is_some() {
             add(GroundKind::FrozenConflict, None, 20, None);

@@ -45,6 +45,8 @@ pub enum Demand {
     },
     /// Everyone who follows them lifts sanctions; see [`World::sanctioners`].
     LiftSanctions,
+    /// End a weapons programme, or give up the whole arsenal.
+    NuclearDisarmament,
 }
 simple_enum!(
     /// What a letter from an enemy proposes.
@@ -113,6 +115,7 @@ impl World {
             Demand::Recognition => 8,
             Demand::Spoils { .. } => 14,
             Demand::LiftSanctions => 10,
+            Demand::NuclearDisarmament => 40,
         }
     }
     /// The same term at this table: grounds and ground held move the price.
@@ -142,6 +145,7 @@ impl World {
         let harsh = matches!(
             demand,
             Demand::Goal(WarGoal::Reparations | WarGoal::Disarm | WarGoal::Client)
+                | Demand::NuclearDisarmament
                 | Demand::Tribute
                 | Demand::Cede { .. }
         );
@@ -154,6 +158,10 @@ impl World {
             } else if !attacking && thin && *demand == Demand::Goal(WarGoal::Reparations) {
                 reasons.push(("They attacked without grounds".into(), -20));
             }
+        }
+        if *demand == Demand::NuclearDisarmament && self.nuclear_nation(war.opponent(taker)).armed()
+        {
+            reasons.push(("They already have the weapons".into(), 75));
         }
         let place = match demand {
             Demand::Withdraw { state } | Demand::Cede { state } | Demand::HandsOff { state } => {
@@ -226,6 +234,7 @@ impl World {
             Demand::Recognition => "Recognition".into(),
             Demand::Spoils { country } => format!("Pay {} as well", name(content, country)),
             Demand::LiftSanctions => "Lift sanctions".into(),
+            Demand::NuclearDisarmament => "Give up nuclear weapons".into(),
         }
     }
     pub fn demand_text(&self, content: &Content, demand: &Demand) -> String {
@@ -275,6 +284,10 @@ impl World {
             ),
             Demand::LiftSanctions => {
                 "they, their clients and their partners in this war lift sanctions on you".into()
+            }
+            Demand::NuclearDisarmament => {
+                "their weapons programme ends, and an arsenal is taken apart over three years"
+                    .into()
             }
         }
     }
@@ -403,6 +416,15 @@ impl World {
                     ))
                 }
             }
+            Demand::NuclearDisarmament => {
+                // What nobody has shown stays unsaid: asking would tell the asker.
+                let known = self.nuclear_estimate(taker, giver).rank >= NuclearRank::Suspected;
+                if known && self.nuclear_nation(giver).disarming.is_none() {
+                    Ok(())
+                } else {
+                    Err(format!("{them} has no known nuclear weapons to give up."))
+                }
+            }
             Demand::LiftSanctions => {
                 if self.sanctioners(taker, giver).is_empty() {
                     Err("Nobody on their side has sanctions on you.".into())
@@ -430,6 +452,7 @@ impl World {
             Demand::Prisoners,
             Demand::Recognition,
             Demand::LiftSanctions,
+            Demand::NuclearDisarmament,
         ]);
         for country in state.nations.keys().cloned() {
             all.push(Demand::Spoils {
@@ -540,7 +563,7 @@ impl World {
         }
         if asked > given {
             a.add("Accepting defeat", -15);
-            if Self::nuclear_power(content, other) {
+            if self.nuclear_power(content, other) {
                 a.add("Nuclear deterrent", -25);
             }
         }
@@ -551,7 +574,7 @@ impl World {
     pub fn peace_budget(&self, content: &Content, war: &War, from: &CountryId) -> i32 {
         let other = war.opponent(from);
         let defeat = 15
-            + if Self::nuclear_power(content, other) {
+            + if self.nuclear_power(content, other) {
                 25
             } else {
                 0
@@ -646,6 +669,9 @@ impl World {
             WarGoal::Humiliate
         };
         let mut wishes = vec![Demand::Goal(goal)];
+        if !self.nuclear_nation(other).armed() {
+            wishes.push(Demand::NuclearDisarmament);
+        }
         let mut places: Vec<Demand> = self
             .possible_peace_demands(content, from, other)
             .into_iter()
@@ -902,6 +928,11 @@ impl World {
                     name(content, country),
                     money_text(got)
                 )
+            }
+            Demand::NuclearDisarmament => {
+                self.end_nuclear_programme(content, giver, true);
+                self.begin_disarmament(content, giver);
+                format!("{them} gives up nuclear weapons.")
             }
             Demand::LiftSanctions => {
                 // Lifted as the war closed; see `settle_war`.

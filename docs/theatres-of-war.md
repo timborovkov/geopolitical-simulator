@@ -142,6 +142,11 @@ Alert (45), The brink (over 60). It normally ends there in a standoff. A leader 
 has 28 days to step back or make peace. After that both countries are ruined and nobody wins. The game
 warns at every step. The steps are abstract game states.
 
+Governments also climb by choice, in crises as well as wars, and when only one side has weapons: a show
+of force, an alert, an ultimatum, a demonstration, use at the front, a limited strike, a general
+exchange. Threats made this way raise the ladder of the war as well, so there is one danger and not two.
+[Nuclear weapons](nuclear.md) describes the whole system.
+
 ## What is authored
 
 Grounds, alarm, clash odds and losses, opening formations, commanders, traits, doctrines, terrain and seasons per front, campaign garrisons,

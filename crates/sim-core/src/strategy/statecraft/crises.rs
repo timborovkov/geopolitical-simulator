@@ -776,6 +776,7 @@ impl World {
                 }
             }
             CrisisDemand::StopProgramme => {
+                self.freeze_nuclear_programme(target);
                 let until = Some(CampaignDay::new(self.day.units() + 1095));
                 let n = self.nation_mut(target);
                 n.readiness = (n.readiness - pick(15, 8)).max(0);

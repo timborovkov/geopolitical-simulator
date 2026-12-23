@@ -17,6 +17,7 @@ pub mod intelligence;
 mod labs;
 pub mod lens;
 pub mod military;
+pub mod nuclear;
 pub mod politics;
 pub mod power;
 pub mod regional;

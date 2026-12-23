@@ -151,7 +151,8 @@ pub fn explain_crash(reason: &(dyn std::any::Any + Send)) -> String {
         return format!(
             "Statecraft could not start because this computer lacks a system library.\n\n\
              Install it with your package manager and try again. On Debian and Ubuntu the \
-             packages are libxkbcommon0 and libxkbcommon-x11-0.\n\nDetails: {reason}\n"
+             packages are libasound2 (libasound2t64 on newer releases), libxkbcommon0 and \
+             libxkbcommon-x11-0.\n\nDetails: {reason}\n"
         );
     }
     format!(

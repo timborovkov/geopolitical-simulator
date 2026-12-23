@@ -2,6 +2,12 @@ use crate::{material, theme};
 use eframe::egui;
 use sim_core::*;
 
+/// A world of its own for every new campaign: the clock picks the number.
+pub fn fresh_seed() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(2000, |t| t.as_millis() as u64 % 1_000_000)
+}
 /// Keep the expanded roster's manual files separate from the preserved rules-8 baseline.
 pub fn default_save_path(content: &Content) -> String {
     let suffix = if content.id == "initial-2000-bookmark-identities-v24" {

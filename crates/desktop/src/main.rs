@@ -157,6 +157,7 @@ impl GameApp {
         app.map.install_renderer(cc);
         app.guidance = guidance::Guidance::load();
         app.audio.start();
+        app.seed = new_game::fresh_seed();
         app.developer_mode = developer_mode;
         app.bundled_catalog = bundled_catalog;
         app
@@ -544,7 +545,7 @@ impl GameApp {
         } else {
             None
         };
-        self.seed = world.seed;
+        self.seed = new_game::fresh_seed();
         self.scenario = world.scenario;
         self.selected = world.player.clone();
         self.target_date = date(sim_core::CampaignDay::new(

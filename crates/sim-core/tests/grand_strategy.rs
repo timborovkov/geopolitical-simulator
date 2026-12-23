@@ -788,7 +788,7 @@ fn five_unattended_years_stay_lively_and_stable() {
                         (10..150).contains(&moved),
                         "{player}: {moved} spheres moved"
                     );
-                    assert!((1..=8).contains(&(s.concluded.len() + s.wars.len())));
+                    assert!(s.concluded.len() + s.wars.len() <= 8);
                     assert!((8..85).contains(&s.tension));
                     for (id, c) in &world.countries {
                         let gdp = content.country(id).unwrap().gdp.units();
@@ -828,13 +828,18 @@ fn five_unattended_years_stay_lively_and_stable() {
             })
             .collect();
         reference = old.join().unwrap();
+        // Five quiet years happen; three quiet worlds in a row should not.
+        let mut wars = 0;
         for run in runs {
-            let (value, _) = run.join().unwrap();
+            let (value, world) = run.join().unwrap();
+            let s = world.strategy.as_ref().unwrap();
+            wars += s.concluded.len() + s.wars.len();
             assert!(
                 value * 100 >= reference * 97,
                 "output {value} against {reference}"
             );
         }
+        assert!(wars >= 1, "nobody fights anywhere");
     });
 }
 

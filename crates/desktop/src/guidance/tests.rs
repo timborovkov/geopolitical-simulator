@@ -253,7 +253,9 @@ fn autosaves_rotate_and_leave_other_files_alone() {
     let name = |day: &str| {
         let fixed = persistence::autosave_path(&world);
         let fixed = fixed.file_name().unwrap().to_str().unwrap().to_owned();
-        fixed.replacen("DEU-", &format!("DEU-{day}-"), 1)
+        fixed
+            .replacen("DEU-", &format!("DEU-{day}-"), 1)
+            .replace(".json", &format!("-{:x}.json", world.seed))
     };
     let own = comfort::autosave_path(&world);
     assert_eq!(

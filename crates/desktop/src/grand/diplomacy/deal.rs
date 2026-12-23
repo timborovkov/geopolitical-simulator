@@ -415,10 +415,12 @@ fn add_article(
                     ]
                 });
             let trade = world.trade_options(content, giver, taker);
+            let arms = world.nuclear_options(content, giver, taker);
             for x in TreatyArticle::GENERAL
                 .into_iter()
                 .chain(places)
                 .chain(trade)
+                .chain(arms)
             {
                 if list.contains(&x) {
                     continue;

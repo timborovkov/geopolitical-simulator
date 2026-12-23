@@ -1282,7 +1282,7 @@ impl World {
             promised: false,
         };
         let text = format!(
-            "{} make a demand: {}. They will wait until {}.",
+            "New demand from {}: {}. They will wait until {}.",
             self.group_name(id, group),
             lower(&self.demand_title(&demand)),
             spelled(demand.deadline)

@@ -13,6 +13,7 @@ mod explain;
 mod finance;
 mod focus;
 mod industry;
+mod nuclear;
 mod politics;
 mod runtime;
 mod statecraft;
@@ -26,6 +27,7 @@ pub use explain::*;
 pub use finance::*;
 pub use focus::*;
 pub use industry::*;
+pub use nuclear::*;
 pub use politics::*;
 pub use statecraft::*;
 pub use stories::*;
@@ -156,6 +158,7 @@ pub struct StrategyState {
     pub stories: StoryState,
     pub finance: FinanceState,
     pub focuses: FocusState,
+    pub nuclear: NuclearState,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ScoreRecord {
@@ -394,6 +397,8 @@ pub enum StrategyAction {
     Theatre(TheatreOrder),
     Trade(TradeOrder),
     Finance(FinanceOrder),
+    /// Weapons, programmes, treaties about them, and the order nobody wants to give.
+    Nuclear(NuclearOrder),
 }
 
 impl Nation {
@@ -546,7 +551,12 @@ impl StrategyState {
             stories: StoryState::default(),
             finance: FinanceState::opening(content),
             focuses,
+            nuclear: NuclearState::opening(content),
         };
+        if let Some(t) = state.nuclear.opening_treaty(state.next_id, start) {
+            state.next_id += 1;
+            state.statecraft.treaties.push(t);
+        }
         state
             .relations
             .sort_by(|x, y| (&x.a, &x.b).cmp(&(&y.a, &y.b)));
