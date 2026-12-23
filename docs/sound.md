@@ -33,7 +33,7 @@ From most to least important:
 | Cue | When | Also shown |
 | --- | --- | --- |
 | Nuclear catastrophe | A war ends in one | News |
-| War | War is declared | Full card |
+| War | War is declared | Full card or news |
 | Coup or revolution | It begins, or a government falls | News |
 | Brink | A crisis or a nuclear standoff reaches it | Full card or news |
 | Peace | A war ends, or your terms are signed | Full card or news |
