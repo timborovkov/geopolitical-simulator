@@ -228,7 +228,8 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
     if nation.agenda.is_none()
         && let Some(rules) = rules(content)
         && rules
-            .all_agendas()
+            .agendas
+            .iter()
             .any(|a| world.agenda_status(content, me, &a.id) == AgendaStatus::Available)
     {
         add(

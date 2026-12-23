@@ -10,7 +10,6 @@
 //! is common knowledge about the country around 1 January 2000. Everything that happens
 //! in a chain is invented: no event after that date is retold, no person, company, party
 //! or armed group is named, and every price, chance and effect is an authored game value.
-mod agendas;
 mod effects;
 mod run;
 mod view;
@@ -24,7 +23,6 @@ mod russia;
 mod shared;
 mod world;
 
-pub use agendas::*;
 pub use view::*;
 
 use super::*;

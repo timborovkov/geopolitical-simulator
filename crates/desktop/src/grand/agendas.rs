@@ -1,6 +1,5 @@
 //! National agendas: a focus tree with one column per branch.
 use super::*;
-use sim_core::LATE_BRANCHES;
 
 const BRANCHES: [(&str, &str, &str); 5] = [
     ("economy", "Economy", "coins"),
@@ -23,14 +22,13 @@ struct Slot<'a> {
 /// Order a branch so prerequisites always sit above their successors. Side
 /// projects that feed only the capstone go first, which keeps every connector
 /// either vertical or in a gutter.
-fn arrange<'a>(rules: &'a StrategyDefinition, branch: &str, player: &CountryId) -> Vec<Slot<'a>> {
-    let mut nodes: Vec<_> = rules
-        .all_agendas()
+fn arrange<'a>(all: &'a [AgendaDefinition], branch: &str, player: &CountryId) -> Vec<Slot<'a>> {
+    let mut nodes: Vec<_> = all
+        .iter()
         .filter(|a| a.branch == branch && a.country.as_ref().is_none_or(|c| c == player))
         .collect();
     let feeds_next_tier = |a: &AgendaDefinition| {
-        rules
-            .all_agendas()
+        all.iter()
             .any(|n| n.tier == a.tier + 1 && n.requires.contains(&a.id))
     };
     nodes.sort_by_key(|a| (a.tier, feeds_next_tier(a)));
@@ -62,7 +60,8 @@ impl Agendas {
         {
             self.selected = nation.agenda.as_ref().map(|a| a.id.clone()).or_else(|| {
                 rules
-                    .all_agendas()
+                    .agendas
+                    .iter()
                     .filter(|a| a.country.as_ref().is_none_or(|c| c == &world.player))
                     .find(|a| status(a) == AgendaStatus::Available)
                     .or(rules.agendas.first())
@@ -79,9 +78,6 @@ impl Agendas {
             self.deck(ui, content, world, rules, deck, per_deck);
             ui.add_space(8.0);
         }
-        // What the second and third decade are for.
-        self.deck(ui, content, world, rules, &LATE_BRANCHES, 3);
-        ui.add_space(8.0);
         key(ui);
         outcome
     }
@@ -97,7 +93,7 @@ impl Agendas {
         let head = 38.0;
         let layout: Vec<_> = deck
             .iter()
-            .map(|(id, ..)| arrange(rules, id, &world.player))
+            .map(|(id, ..)| arrange(&rules.agendas, id, &world.player))
             .collect();
         let depth = layout
             .iter()

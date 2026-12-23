@@ -77,12 +77,6 @@ is told once per campaign. A shared one rests for at least nine years.
 
 Stories marked * begin only in later years.
 
-## Later agendas
-
-The pack's agenda tree fills ten to fifteen years. Two later branches of three agendas for each
-power, one at home and one abroad, and six common ones extend it to more than twenty. They follow the
-same rules and prices as the last tier of the original tree.
-
 ## Measuring
 
 `cargo run --release -p sim-core --example story_pace -- YEARS SEEDS CODE...` plays idle

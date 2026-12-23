@@ -155,8 +155,6 @@ fn every_panel_renders_at_both_widths_without_changing_the_world() {
                     "Expand the Foreign Service",
                     "National Wealth Fund",
                     "Doctrine of Deterrence",
-                    "The long view",
-                    "School for Life",
                 ],
             );
         }

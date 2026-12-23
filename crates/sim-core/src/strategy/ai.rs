@@ -86,12 +86,12 @@ impl World {
         let military = self.assertiveness(content, id) >= 40 || self.st().tension >= 40;
         let poor = self.cash_reserve(content, id, 200) < 0;
         let choice = rules
-            .all_agendas()
+            .agendas
+            .iter()
             .filter(|a| self.agenda_status(content, id, &a.id) == AgendaStatus::Available)
             .max_by_key(|a| {
                 let taste = match a.branch.as_str() {
                     "national" => 60,
-                    "later_home" | "later_abroad" => 15,
                     "economy" if poor => 50,
                     "military" if military => 40,
                     _ => 10,

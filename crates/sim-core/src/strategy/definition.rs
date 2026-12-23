@@ -152,7 +152,7 @@ impl StrategyDefinition {
         self.minors.iter().find(|m| m.code == code)
     }
     pub fn agenda(&self, id: &str) -> Option<&AgendaDefinition> {
-        self.all_agendas().find(|a| a.id == id)
+        self.agendas.iter().find(|a| a.id == id)
     }
     pub fn event(&self, id: &str) -> Option<&StrategyEvent> {
         self.events.iter().find(|e| e.id == id)
