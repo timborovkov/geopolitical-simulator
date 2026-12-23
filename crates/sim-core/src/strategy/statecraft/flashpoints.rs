@@ -1220,3 +1220,21 @@ impl World {
             })
     }
 }
+
+impl World {
+    /// Let a national focus warm or cool a dispute, or move its talks along.
+    pub(in crate::strategy) fn focus_stir_flashpoint(
+        &mut self,
+        id: FlashpointId,
+        heat: i32,
+        talks: i32,
+    ) {
+        let f = self.sc_mut().flash_mut(id);
+        if f.is_settled() {
+            return;
+        }
+        f.pressure = (f.pressure + heat).clamp(-60, 60);
+        // The last clause is left to the mediators.
+        f.talks = (f.talks + talks).clamp(0, f.talks.max(90));
+    }
+}

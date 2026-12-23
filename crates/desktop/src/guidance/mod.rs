@@ -37,7 +37,7 @@ pub enum Spot {
 /// The kinds of order the guide teaches.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Task {
-    Agenda,
+    Focus,
     Envoy,
     Law,
     Build,
@@ -48,7 +48,7 @@ pub enum Task {
 impl Task {
     pub fn of(action: &StrategyAction) -> Option<Self> {
         Some(match action {
-            StrategyAction::StartAgenda { .. } => Self::Agenda,
+            StrategyAction::Focus(sim_core::FocusOrder::Start { .. }) => Self::Focus,
             StrategyAction::AssignEnvoy { .. } => Self::Envoy,
             StrategyAction::Politics(PoliticsOrder::Propose { .. }) => Self::Law,
             StrategyAction::Industry(IndustryOrder::Expand { .. }) => Self::Build,
@@ -107,7 +107,7 @@ fn seek_id() -> Id {
 pub enum Go {
     Alert(AlertTarget),
     Open(Tab),
-    Agenda(String),
+    Focus(&'static str),
     Law(Statute),
     /// The bilateral page of another power.
     Country(CountryId),
@@ -246,7 +246,7 @@ impl GameApp {
         };
         self.shell.reset_scroll = true;
         let task = match &go {
-            Go::Agenda(_) => Some(Task::Agenda),
+            Go::Focus(_) => Some(Task::Focus),
             Go::Law(_) => Some(Task::Law),
             Go::Posting(_) => Some(Task::Envoy),
             Go::Country(_) => Some(Task::Deal),
@@ -264,9 +264,9 @@ impl GameApp {
                 self.selected = me;
                 self.tab = tab;
             }
-            Go::Agenda(id) => {
+            Go::Focus(id) => {
                 self.selected = me;
-                self.shell.agendas.open(&id);
+                self.shell.agendas.open(id);
                 self.tab = Tab::Agendas;
             }
             Go::Law(law) => {

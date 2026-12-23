@@ -3,8 +3,8 @@
 ## Playing
 
 - [Grand strategy](grand-strategy.md): every system in the default campaign, with controls and map modes
-- System pages: [statecraft](statecraft.md), [domestic politics](politics.md), [industry and research](industry-and-research.md), [war](theatres-of-war.md), [stories](stories.md)
-- System pages: [statecraft](statecraft.md), [domestic politics](politics.md), [industry and research](industry-and-research.md), [public finance](public-finance.md), [war](theatres-of-war.md)
+- System pages: [statecraft](statecraft.md), [domestic politics](politics.md), [industry and research](industry-and-research.md), [public finance](public-finance.md), [war](theatres-of-war.md), [stories](stories.md)
+- [National focus trees](focus-trees.md): one plan per power, with choices, missions and national spirits
 - [Gameplay reference](gameplay-reference.md): campaign variants, terminal commands, saves and replay
 - [Packages](packaging.md): downloadable builds, unsigned-app warnings, save folders and start-up problems
 - [Sound](sound.md): what plays when, settings and where the sounds come from

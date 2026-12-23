@@ -1,4 +1,4 @@
-//! Grand-strategy panels: nation, diplomacy, regional states, military, agendas,
+//! Grand-strategy panels: nation, diplomacy, regional states, military, the national plan,
 //! decisions, alerts and the outliner.
 //!
 //! Panels only read the world. Every order they offer is priced by
@@ -10,6 +10,7 @@ pub mod decisions;
 pub mod diplomacy;
 pub mod embassies;
 pub mod finance;
+mod focus_tree;
 pub mod industry;
 pub mod intelligence;
 mod labs;
@@ -959,17 +960,4 @@ pub(crate) fn effect_color(effect: &Effect) -> Color32 {
         effect.amount
     };
     sign_color(i64::from(good))
-}
-pub(crate) fn effect_chips(ui: &mut Ui, content: &Content, player: &CountryId, effects: &[Effect]) {
-    ui.horizontal_wrapped(|ui| {
-        ui.spacing_mut().item_spacing = Vec2::new(5.0, 5.0);
-        for effect in effects {
-            chip(
-                ui,
-                effect_icon(effect.kind),
-                &effect_text(content, player, effect),
-                effect_color(effect),
-            );
-        }
-    });
 }

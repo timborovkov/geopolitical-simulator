@@ -8,7 +8,7 @@ use super::*;
 pub enum Step {
     Map,
     Numbers,
-    Agenda,
+    Focus,
     Envoy,
     Law,
     Build,
@@ -24,7 +24,7 @@ impl Step {
     pub const ALL: [Self; 13] = [
         Self::Map,
         Self::Numbers,
-        Self::Agenda,
+        Self::Focus,
         Self::Envoy,
         Self::Law,
         Self::Build,
@@ -41,7 +41,7 @@ impl Step {
         match self {
             Self::Map => "map",
             Self::Numbers => "numbers",
-            Self::Agenda => "agenda",
+            Self::Focus => "agenda",
             Self::Envoy => "envoy",
             Self::Law => "law",
             Self::Build => "build",
@@ -66,7 +66,7 @@ impl Step {
     /// Orders given before the guide got here count as done.
     fn task(self) -> Option<Task> {
         Some(match self {
-            Self::Agenda => Task::Agenda,
+            Self::Focus => Task::Focus,
             Self::Envoy => Task::Envoy,
             Self::Law => Task::Law,
             Self::Build => Task::Build,
@@ -79,7 +79,7 @@ impl Step {
     /// Ministry in which the step happens.
     fn tab(self) -> Option<Tab> {
         Some(match self {
-            Self::Agenda => Tab::Agendas,
+            Self::Focus => Tab::Agendas,
             Self::Envoy => Tab::Influence,
             Self::Law | Self::Power => Tab::Factions,
             Self::Build => Tab::Industry,
@@ -131,17 +131,17 @@ pub fn lesson(step: Step, content: &Content, world: &World, keys: &str) -> Optio
             "Rest the pointer on your free cash. Every number up here tells you what it is made of.".into(),
             vec![Spot::Readout("coins".into())],
         ),
-        Step::Agenda => {
-            let agenda = suggest::agenda(content, world)?;
+        Step::Focus => {
+            let focus = suggest::focus(content, world)?;
             led(
-                "Pick an agenda",
+                "Choose a national focus",
                 format!(
-                    "Your government works on one main project at a time. {} is a good first one.",
-                    agenda.name
+                    "Your government follows one step of its national plan at a time. {} is a good first one.",
+                    focus.name
                 ),
-                "Open agendas".into(),
-                Go::Agenda(agenda.id.clone()),
-                vec![Spot::Order(Task::Agenda), Spot::Ministry(Tab::Agendas)],
+                "Open the focus tree".into(),
+                Go::Focus(focus.id),
+                vec![Spot::Order(Task::Focus), Spot::Ministry(Tab::Agendas)],
             )
         }
         Step::Envoy => {

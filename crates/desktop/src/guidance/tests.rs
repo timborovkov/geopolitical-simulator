@@ -133,18 +133,18 @@ fn advice_is_short_reasoned_and_leaves_the_world_alone() {
 #[test]
 fn a_suggestion_disappears_once_it_is_followed() {
     let mut world = start("DEU");
-    let agenda = suggest::agenda(content(), &world).unwrap().id.clone();
+    let focus = suggest::focus(content(), &world).unwrap().id;
     let starting = |world: &World| {
         advisor::advice(content(), world)
             .iter()
-            .any(|a| matches!(a.go, Go::Agenda(_)))
+            .any(|a| matches!(a.go, Go::Focus(_)))
     };
-    assert!(starting(&world) && !suggest::ever(&world, Task::Agenda));
-    let action = StrategyAction::StartAgenda { agenda };
+    assert!(starting(&world) && !suggest::ever(&world, Task::Focus));
+    let action = suggest::begin(focus);
     world
         .issue_with_receipt(content(), Action::Strategy { action })
         .unwrap();
-    assert!(!starting(&world) && suggest::ever(&world, Task::Agenda));
+    assert!(!starting(&world) && suggest::ever(&world, Task::Focus));
 }
 
 #[test]
@@ -191,18 +191,15 @@ fn the_tour_follows_real_orders_and_can_be_left_and_resumed() {
         click(&ctx, &mut app, size, "Next");
         assert!(shows(&settle(&ctx, &mut app, size), "Read your numbers"));
         click(&ctx, &mut app, size, "Next");
-        click(&ctx, &mut app, size, "Open agendas");
+        click(&ctx, &mut app, size, "Open the focus tree");
         assert!(app.tab == Tab::Agendas);
         // The real button gives the real order, and the guide moves on by itself.
         let words = settle(&ctx, &mut app, size);
         assert!(shows(&words, "Press the framed button"), "{words:?}");
-        let agenda = suggest::agenda(content(), app.world.as_ref().unwrap())
+        let focus = suggest::focus(content(), app.world.as_ref().unwrap())
             .unwrap()
-            .id
-            .clone();
-        app.carry_out(grand::Outcome::Order(StrategyAction::StartAgenda {
-            agenda,
-        }));
+            .id;
+        app.carry_out(grand::Outcome::Order(suggest::begin(focus)));
         let words = settle(&ctx, &mut app, size);
         assert!(shows(&words, "Send an envoy") && shows(&words, "Well done."));
         click(&ctx, &mut app, size, "End the tour");

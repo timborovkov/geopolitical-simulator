@@ -24,9 +24,8 @@ const fn term(
 }
 #[rustfmt::skip]
 pub const TERMS: &[Term] = &[
-    term("Agenda", "Your government's main project. One runs at a time, takes weeks to months, costs influence and money, and opens the next ones in its branch.", &["Influence", "Ambition"], Tab::Agendas),
     term("Alliance", "A promise to fight on each other's side. It costs a little influence every day, and refusing the call damages your name.", &["Pact", "Infamy"], Tab::Diplomacy),
-    term("Ambition", "The direction you chose for your country. It is a long-term aim that takes a decade or more, not a race, and the campaign goes on after it.", &["Agenda", "World ranking"], Tab::Standing),
+    term("Ambition", "The direction you chose for your country. It is a long-term aim that takes a decade or more, not a race, and the campaign goes on after it.", &["National focus", "World ranking"], Tab::Standing),
     term("Approval", "Share of the people content with your government. Food, energy, services, wages, tax and jobs decide it. It moves about a quarter of the way at each monthly poll.", &["Unrest", "Legitimacy"], Tab::Society),
     term("Arrears", "Bills the state could not pay. They cost 20 points of approval until they are settled.", &["Free cash", "Debt"], Tab::Treasury),
     term("Bill", "A law on its way through the stages. Each review moves it on, holds it up or stalls it. After three stalls it dies.", &["Law", "Clout"], Tab::Factions),
@@ -41,12 +40,13 @@ pub const TERMS: &[Term] = &[
     term("Factory level", "One step of capacity in one good. Build where prices are high and the inputs arrive.", &["Construction crew", "Trade agreement"], Tab::Industry),
     term("Free cash", "Money you can spend today. What is set aside for programmes is already taken out.", &["Debt", "Arrears"], Tab::Treasury),
     term("Infamy", "How dangerous others think you are. Surprise wars and broken promises raise it, and quiet years lower it. High infamy turns the world against you.", &["Crisis", "Prestige"], Tab::Standing),
-    term("Influence", "Your word abroad and at home. You spend it on agendas, laws, envoys, treaties and pressure. A store above 100 slowly fades.", &["Envoy", "Agenda", "Prestige"], Tab::Influence),
+    term("Influence", "Your word abroad and at home. You spend it on focuses, laws, envoys, treaties and pressure. A store above 100 slowly fades.", &["Envoy", "National focus", "Prestige"], Tab::Influence),
     term("Interest group", "Business, labour, farmers, the civil service and others. Groups in government back your laws. Groups outside can protest.", &["Clout", "Law", "Unrest"], Tab::Factions),
     term("Law", "A lasting rule for the country. A law needs a group in government to propose it. Every group likes or dislikes it, and it changes money, approval and power at home.", &["Bill", "Decree", "Clout"], Tab::Factions),
     term("Legitimacy", "How far people accept your right to govern. It speeds up laws, calms the streets and earns influence. Below 40 your backers start to leave.", &["Loyalty", "Unrest", "Approval"], Tab::Factions),
     term("Loyalty", "In closed systems: how far your inner circle can be trusted. Below 35, unhappy officers begin to plot.", &["Succession", "Legitimacy"], Tab::Factions),
     term("Mobilisation", "How far the forces are called up. A higher level makes them ready and costs money every day.", &["Readiness"], Tab::Military),
+    term("National focus", "One step of your national plan. One runs at a time, takes weeks to months, costs influence and money, and opens the next steps. Some choices close others for good.", &["Influence", "Ambition"], Tab::Agendas),
     term("Needs met", "How much of the energy and food your people need reaches them. The bar shows the scarcer of the two.", &["Approval", "Programme"], Tab::Society),
     term("Opinion", "What another government thinks of you, from −100 to +100. Above all it decides whether they say yes.", &["Embassy", "Treaty"], Tab::Diplomacy),
     term("Pact", "A standing promise between two powers: an alliance, a trade agreement or a promise not to attack.", &["Treaty", "Alliance"], Tab::Diplomacy),

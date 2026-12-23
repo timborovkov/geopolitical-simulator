@@ -62,7 +62,7 @@ impl World {
                 },
             );
         }
-        self.ai_agenda(content, id);
+        self.focus_ai(content, id);
         self.ai_envoys(content, id);
         if !fighting && self.ai_declare_war(content, id) {
             return;
@@ -76,32 +76,6 @@ impl World {
         }
         if !acted || fighting {
             self.ai_forces(content, id, fighting);
-        }
-    }
-    fn ai_agenda(&mut self, content: &Content, id: &CountryId) {
-        if self.nation(id).agenda.is_some() {
-            return;
-        }
-        let rules = content.strategy.as_ref().expect("strategy rules");
-        let military = self.assertiveness(content, id) >= 40 || self.st().tension >= 40;
-        let poor = self.cash_reserve(content, id, 200) < 0;
-        let choice = rules
-            .agendas
-            .iter()
-            .filter(|a| self.agenda_status(content, id, &a.id) == AgendaStatus::Available)
-            .max_by_key(|a| {
-                let taste = match a.branch.as_str() {
-                    "national" => 60,
-                    "economy" if poor => 50,
-                    "military" if military => 40,
-                    _ => 10,
-                };
-                let whim = self.roll(&format!("agenda:{}:{}", id.0, a.id), 30);
-                (taste + whim - i32::from(a.tier) * 5, a.id.as_str())
-            })
-            .map(|a| a.id.clone());
-        if let Some(agenda) = choice {
-            self.ai_order(content, id, StrategyAction::StartAgenda { agenda });
         }
     }
     /// How much a posting in a regional state is worth to this government.

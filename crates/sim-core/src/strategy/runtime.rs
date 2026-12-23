@@ -27,6 +27,7 @@ impl World {
         self.finish_interventions(content);
         self.step_wars(content);
         self.politics_daily(content, &ids);
+        self.focus_daily(content, &ids);
         self.industry_daily(content, &ids);
         self.statecraft_daily(content, &ids);
         self.theatre_daily(content, &ids);
@@ -113,28 +114,8 @@ impl World {
             );
         }
         if let Some(done) = done {
-            self.complete_agenda(content, id, &done.id);
+            self.focus_complete(content, id, &done.id);
         }
-    }
-    fn complete_agenda(&mut self, content: &Content, id: &CountryId, agenda: &str) {
-        let Some(d) = content.strategy.as_ref().and_then(|s| s.agenda(agenda)) else {
-            return;
-        };
-        self.apply_effects(content, id, &d.effects, &d.name);
-        self.nation_mut(id).completed.push(agenda.into());
-        let summary = d
-            .effects
-            .iter()
-            .map(|e| effect_text(content, id, e))
-            .collect::<Vec<_>>()
-            .join(", ");
-        let important = id == &self.player;
-        self.event(
-            id,
-            important,
-            format!("Agenda complete: {} ({summary}).", d.name),
-        );
-        self.review_spheres(content);
     }
     fn finish_interventions(&mut self, content: &Content) {
         let day = self.day;
@@ -377,7 +358,7 @@ impl World {
             let fighting = self.st().wars_of(&profile.country).next().is_some();
             // Reputation settles around history, reach and tutelage.
             let settled = (profile.prestige
-                + self.nation(&profile.country).completed.len() as i32 / 2
+                + self.nation(&profile.country).completed.len().min(24) as i32 / 2
                 + self.sphere_weight(content, &profile.country) / 4
                 + 8 * self.st().clients(&profile.country).count() as i32)
                 .min(95);
@@ -699,13 +680,6 @@ impl World {
                 .iter()
                 .filter(|w| w.winner.as_ref() == Some(id))
         };
-        let national = || {
-            content
-                .strategy
-                .iter()
-                .flat_map(|s| &s.agendas)
-                .filter(|a| a.country.as_ref() == Some(id))
-        };
         match achievement {
             "frequent_flyer" => {
                 n.envoys.len() as i32 >= self.envoy_slots(content, id) && !n.envoys.is_empty()
@@ -721,10 +695,11 @@ impl World {
             "duty_free" => state.partners(id, Pact::Trade).len() >= 8,
             "group_photo" => state.partners(id, Pact::Alliance).len() >= 5,
             "to_do_list" => n.completed.len() >= 5,
-            "inbox_zero" => n.completed.len() >= 20,
-            "main_character" => {
-                national().next().is_some() && national().all(|a| n.completed.contains(&a.id))
-            }
+            "inbox_zero" => n.completed.len() >= 30,
+            "main_character" => focus_plan(id).is_some_and(|p| {
+                let own = |f: &&String| p.focus(f).is_some_and(|f| !f.shared);
+                n.completed.iter().filter(own).count() >= 15
+            }),
             "terms_and_conditions" => won().next().is_some(),
             "home_before_christmas" => {
                 won().any(|w| &w.attacker == id && w.ended.units() - w.started.units() < 200)
@@ -773,6 +748,7 @@ impl World {
         self.trade_validate()?;
         self.stories_validate()?;
         self.finance_validate(content)?;
+        self.focus_validate(content)?;
         let fail = |what: &str| Err(format!("Invalid grand-strategy state: {what}"));
         let day = self.day.units();
         let percent = |v: i32| (0..=100).contains(&v);
@@ -800,12 +776,9 @@ impl World {
                 || n.recruits
                     .iter()
                     .any(|r| !(1..=RECRUIT_POINTS).contains(&r.points) || !soon(r.ready, 400))
-                || n.agenda.as_ref().is_some_and(|a| {
-                    rules.agenda(&a.id).is_none()
-                        || !soon(a.ready, 400)
-                        || n.completed.contains(&a.id)
-                })
-                || n.completed.iter().any(|a| rules.agenda(a).is_none())
+                || n.agenda
+                    .as_ref()
+                    .is_some_and(|a| !soon(a.ready, 400) || n.completed.contains(&a.id))
                 || n.modifiers
                     .iter()
                     .any(|m| !m.kind.lasting() || m.until.is_some_and(|d| !soon(d, 3650)))

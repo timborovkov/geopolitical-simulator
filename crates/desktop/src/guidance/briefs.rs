@@ -47,7 +47,7 @@ pub const BRIEFS: &[Brief] = &[
             "Voters judge you at home, not abroad",
         ],
         plan: [
-            "Start a diplomatic or economic agenda",
+            "Open the focus tree and choose a road",
             "Hold your sphere before you widen it",
             "Add trade agreements while you are liked",
         ],
@@ -77,7 +77,7 @@ pub const BRIEFS: &[Brief] = &[
             "Idle money and influence gain you nothing",
         ],
         plan: [
-            "Start the Growth Compact agenda",
+            "Begin your first national focus",
             "Send envoys to neighbours in Central Europe",
             "Build factories while the budget is sound",
         ],

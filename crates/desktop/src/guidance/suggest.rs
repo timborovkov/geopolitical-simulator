@@ -1,32 +1,28 @@
 //! Good first choices, worked out from the same quotes and forecasts the panels show.
 use super::*;
-use sim_core::{AgendaDefinition, AgendaStatus, Good, Investment, Pact, TECHS, Tech};
+use sim_core::{FocusOrder, FocusStatus, Good, Investment, NationalFocus, Pact, TECHS, Tech};
 
 fn quoted(content: &Content, world: &World, action: &StrategyAction) -> bool {
     world.strategy_quote(content, &world.player, action).is_ok()
 }
-/// An agenda that can start today: early in the tree, close to the ambition, quick.
-pub fn agenda<'a>(content: &'a Content, world: &World) -> Option<&'a AgendaDefinition> {
-    let rules = content.strategy.as_ref()?;
-    let branch = match world.strategy.as_ref()?.ambition {
-        sim_core::Ambition::Prosperity => "economy",
-        sim_core::Ambition::Concert => "diplomacy",
-        sim_core::Ambition::Hegemony => "military",
-    };
-    rules
-        .agendas
+/// A focus that can start today: at the root of the plan, quick, and closing no other road.
+pub fn focus(content: &Content, world: &World) -> Option<&'static NationalFocus> {
+    let me = &world.player;
+    let plan = sim_core::focus_plan(me)?;
+    plan.focuses
         .iter()
-        .filter(|a| {
-            world.agenda_status(content, &world.player, &a.id) == AgendaStatus::Available
-                && quoted(
-                    content,
-                    world,
-                    &StrategyAction::StartAgenda {
-                        agenda: a.id.clone(),
-                    },
-                )
+        .filter(|f| !f.is_mission() && plan.rivals(f.id).is_empty())
+        .filter(|f| {
+            world.focus_status(content, me, f.id) == FocusStatus::Open
+                && quoted(content, world, &begin(f.id))
         })
-        .min_by_key(|a| (a.tier, a.branch != branch, a.days, a.id.clone()))
+        .min_by_key(|f| (plan.depth(f.id), f.days, f.id))
+}
+/// The order that starts a focus.
+pub fn begin(focus: &str) -> StrategyAction {
+    StrategyAction::Focus(FocusOrder::Start {
+        focus: focus.to_owned(),
+    })
 }
 /// The law most likely to pass, with its chance at each stage.
 pub fn law(content: &Content, world: &World) -> Option<(Statute, i32)> {

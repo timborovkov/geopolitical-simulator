@@ -4,7 +4,7 @@ This is an initial game with a differentiated governing-term loop, not completio
 
 ## Playable result
 
-The desktop default is now the [grand-strategy campaign](grand-strategy.md), which adds agendas, spheres, diplomacy, forces, wars and decisions to the loop below. The integrated campaign described here remains the terminal default and is available in the desktop under **Campaign setup → Other campaign systems**.
+The desktop default is now the [grand-strategy campaign](grand-strategy.md), which adds national focus trees, spheres, diplomacy, forces, wars and decisions to the loop below. The integrated campaign described here remains the terminal default and is available in the desktop under **Campaign setup → Other campaign systems**.
 
 Choose one of 15 countries, then select **Sandbox** or **Fiscal and supply crisis**. Advance a day, inspect household needs and fiscal execution, compare a policy, secure its institutional consent, fund delivery and respond to shortages or political change. At five years the review checks national food/energy delivery ≥90%, approval ≥50%, no arrears or overdue loan principal and debt ≤100% of opening GDP. Country play continues after failure, elections or leadership replacement.
 

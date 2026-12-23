@@ -76,6 +76,13 @@ pub(super) fn expect(words: &[String], labels: &[&str]) {
     }
 }
 
+/// The desk of the national plan without the tree on top of it.
+fn desk() -> agendas::Agendas {
+    let mut desk = agendas::Agendas::default();
+    desk.greet = false;
+    desk
+}
+
 #[test]
 fn every_panel_renders_at_both_widths_without_changing_the_world() {
     let content = Content::grand_strategy_bundled().unwrap();
@@ -146,22 +153,28 @@ fn every_panel_renders_at_both_widths_without_changing_the_world() {
             );
 
             let words = panel(width, |ui| {
-                agendas::Agendas::default().show(ui, &content, &world);
+                desk().show(ui, &content, &world);
             });
+            let plan = focus_plan(&world.player).unwrap();
             expect(
                 &words,
                 &[
-                    "Current agenda",
-                    "Expand the Foreign Service",
-                    "National Wealth Fund",
-                    "Doctrine of Deterrence",
+                    "Current focus",
+                    plan.focus("foreign_service").unwrap().name,
+                    plan.tree.motto,
+                    "Open the focus tree",
+                    "Open to you",
+                    "National spirits",
                 ],
             );
         }
         let words = panel(260.0, |ui| {
             alerts::outliner(ui, &content, &world);
         });
-        expect(&words, &["Agenda", "Wars", "Training", "Envoys", "Norway"]);
+        expect(
+            &words,
+            &["National focus", "Wars", "Training", "Envoys", "Norway"],
+        );
         assert_eq!(world.hash(), before, "rendering changed {player}'s world");
     }
 }
@@ -173,7 +186,7 @@ fn quiet_openings_render_for_every_power() {
         panel(420.0, |ui| {
             power::Nation::default().show(ui, &content, &world);
             military::show(ui, &content, &world);
-            agendas::Agendas::default().show(ui, &content, &world);
+            desk().show(ui, &content, &world);
             regional::Regional::default().show(ui, &content, &world, None);
             alerts::outliner(ui, &content, &world);
         });
@@ -568,6 +581,154 @@ fn the_whole_tree_fits_every_screen_and_plans_a_path() {
             );
         }
     }
+}
+#[test]
+fn every_plan_has_its_icons_and_a_tidy_table() {
+    let missing = theme::icon("no-such-icon");
+    for tree in focus_trees() {
+        let plan = focus_plan(&id(tree.country)).unwrap();
+        let rewards = plan.focuses.iter().flat_map(|f| f.rewards());
+        for name in plan
+            .focuses
+            .iter()
+            .map(|f| f.icon)
+            .chain(tree.all_spirits().map(|s| s.icon))
+            .chain(rewards.map(|r| r.icon()))
+            .chain(FocusLimb::ALL.iter().map(|l| l.icon()))
+        {
+            assert_ne!(theme::icon(name), missing, "{name}");
+        }
+        // Every focus has a place of its own, under everything it follows.
+        let table = focus_tree::Layout::of(plan);
+        assert_eq!(table.at.len(), plan.focuses.len());
+        let node = Vec2::new(172.0, 58.0);
+        let spots: Vec<_> = table
+            .at
+            .iter()
+            .map(|(k, p)| (*k, Rect::from_min_size(*p, node)))
+            .collect();
+        for (i, (k, a)) in spots.iter().enumerate() {
+            assert!(
+                Rect::from_min_size(Pos2::ZERO, table.size).contains_rect(*a),
+                "{k}"
+            );
+            for (other, b) in &spots[i + 1..] {
+                assert!(!a.intersects(*b), "{k} covers {other}");
+            }
+        }
+        for f in &plan.focuses {
+            for k in f
+                .all
+                .iter()
+                .filter(|k| plan.focus(k).unwrap().limb == f.limb)
+            {
+                assert!(table.at[k].y < table.at[f.id].y, "{k} above {}", f.id);
+            }
+        }
+    }
+}
+#[test]
+fn the_focus_tree_fits_every_screen_and_takes_orders() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    for (player, width, height) in [
+        ("GBR", 1600.0, 1000.0),
+        ("PRK", 1280.0, 720.0),
+        // 1280 by 720 at 140% scale.
+        ("SAU", 914.0, 514.0),
+        ("CUB", 680.0, 560.0),
+    ] {
+        let world = World::new(&content, id(player), 3).unwrap();
+        let before = world.hash();
+        let plan = focus_plan(&world.player).unwrap();
+        let screen = Rect::from_min_size(Pos2::ZERO, Vec2::new(width, height));
+        let ctx = context();
+        let table = RefCell::new(focus_tree::FocusTable::default());
+        let result = RefCell::new(None);
+        let run = |events| {
+            texts(&ctx.run(input(width, height, events), |ctx| {
+                if let Some(o) = table.borrow_mut().show(ctx, &content, &world) {
+                    result.replace(Some(o));
+                }
+            }))
+        };
+        let settle = || {
+            for _ in 0..3 {
+                run(vec![]);
+            }
+            run(vec![])
+        };
+        table.borrow_mut().show_at(Some("growth_compact"));
+        let words = settle();
+        let f = plan.focus("growth_compact").unwrap();
+        for label in [
+            name_of(&content, player).as_str(),
+            f.name,
+            "Open",
+            "What it brings",
+        ] {
+            assert!(
+                words.iter().any(|(t, _)| t == label),
+                "{player}: missing {label}"
+            );
+        }
+        // The price and the days stand on the card.
+        assert!(
+            words
+                .iter()
+                .any(|(t, _)| t.contains("60 days · 10 influence"))
+        );
+        let (_, at) = words
+            .iter()
+            .find(|(t, _)| t.starts_with("Begin (60 days)"))
+            .expect("a button to begin");
+        assert!(screen.contains(at.center()), "{player}: {at:?}");
+        run(press(at.center(), true));
+        run(press(at.center(), false));
+        assert_eq!(
+            result.borrow_mut().take(),
+            Some(Outcome::Order(StrategyAction::Focus(FocusOrder::Start {
+                focus: "growth_compact".into()
+            })))
+        );
+        // A focus far down the tree shows the way there.
+        let far = plan
+            .focuses
+            .iter()
+            .filter(|f| world.focus_path(&content, &world.player, f.id).len() > 2)
+            .max_by_key(|f| plan.depth(f.id))
+            .unwrap();
+        table.borrow_mut().show_at(Some(far.id));
+        let words = settle();
+        assert!(words.iter().any(|(t, _)| t == far.name));
+        if height >= 1000.0 {
+            // On shorter screens the card scrolls down to it.
+            assert!(words.iter().any(|(t, _)| t.starts_with("The way there: ")));
+        }
+        assert_eq!(world.hash(), before);
+    }
+}
+#[test]
+fn a_letter_shows_both_answers_and_what_they_do() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut world = World::new(&content, id("IRN"), 3).unwrap();
+    let me = world.player.clone();
+    let text = focus_plan(&me).unwrap().tree.letters[0];
+    let arrives = world.day;
+    let state = world.strategy.as_mut().unwrap();
+    state.focuses.nations.get_mut(&me).unwrap().letters = vec![PendingLetter {
+        id: 1,
+        key: text.key.into(),
+        arrives,
+    }];
+    for width in [420.0, 604.0] {
+        // With a letter on the desk the tree does not cover it.
+        let words = panel(width, |ui| {
+            agendas::Agendas::default().show(ui, &content, &world);
+        });
+        expect(&words, &[text.title, text.answers[0].0, text.answers[1].0]);
+    }
+    let found = alerts::alerts(&content, &world);
+    assert!(found.iter().any(|a| a.title == text.title));
 }
 #[test]
 fn every_laboratory_icon_exists() {

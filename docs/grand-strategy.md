@@ -7,14 +7,15 @@ Earlier packs keep their exact definitions and replay behaviour, and the termina
 client still starts the rules-38 pack unless you pass `--content`.
 
 **Every strategy value is authored for play.** Force points, opinions, regional
-weights, leanings, agenda effects and event outcomes are design values, not
+weights, leanings, focus effects and event outcomes are design values, not
 historical measurements. Dated events use well-known occasions as prompts; their
 choices and consequences are fictional.
 
 ## The loop
 
 1. Pick one of 15 powers, an ambition and a difficulty.
-2. Run one **agenda** at a time from a branching tree. Each unlocks the next.
+2. Follow your country's **[national focus tree](focus-trees.md)**: one focus at a time, with paths that rule
+   each other out and missions to claim.
 3. Post **envoys** to smaller states. A large enough share brings a state into your
    sphere, which adds reach and strategic income. Rivals compete for the same states.
 4. Keep a **coalition** of interest groups behind you and pass laws through it.
@@ -32,6 +33,7 @@ choices and consequences are fictional.
 | System | What it does | Limits |
 |---|---|---|
 | Standing | Ranks powers by economy, military, reach, prestige and society | A game score, not a measure of national power |
+| [National focus trees](focus-trees.md) | A plan for each power with choices, missions, letters and national spirits | Regional states have none; authored, not a forecast |
 | [Statecraft](statecraft.md) | Opinion, trust, favours, infamy, treaties by article, crises, assembly votes, blocs, a secret service with officers, estimates and operations | No treaty texts; only trade deals are ratified; smaller states do not negotiate |
 | Influence | Shares in 159 smaller states, spheres, stability, interventions | An abstract percentage. It does **not** satisfy P23-08, which asks for influence built from concrete dependencies |
 | [Politics](politics.md) | Interest groups, legitimacy, 98 laws in 23 fields, the legislature and its votes, movements, unrest, coups and revolutions for elected and closed systems | No individual legislators or regional politics |

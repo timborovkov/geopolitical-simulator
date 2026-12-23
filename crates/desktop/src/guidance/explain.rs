@@ -137,10 +137,10 @@ pub fn influence(ui: &mut egui::Ui, content: &Content, world: &World) {
     sheet(
         ui,
         "Influence",
-        "Your word abroad and at home. You spend it on agendas, laws, envoys, treaties and pressure.",
+        "Your word abroad and at home. You spend it on focuses, laws, envoys, treaties and pressure.",
         &rows,
         &[
-            ("arrow_up", "Public approval, prestige and some agendas."),
+            ("arrow_up", "Public approval, prestige and some focuses."),
             (
                 "arrow_down",
                 "Envoys, alliances and spheres to look after. A store above 100 fades, so use it.",

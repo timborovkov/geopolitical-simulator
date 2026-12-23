@@ -11,6 +11,7 @@ mod ai;
 mod definition;
 mod explain;
 mod finance;
+mod focus;
 mod industry;
 mod politics;
 mod runtime;
@@ -23,6 +24,7 @@ mod war;
 pub use definition::*;
 pub use explain::*;
 pub use finance::*;
+pub use focus::*;
 pub use industry::*;
 pub use politics::*;
 pub use statecraft::*;
@@ -153,6 +155,7 @@ pub struct StrategyState {
     #[serde(default)]
     pub stories: StoryState,
     pub finance: FinanceState,
+    pub focuses: FocusState,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ScoreRecord {
@@ -321,9 +324,12 @@ pub enum StrategyAction {
         difficulty: Difficulty,
         ambition: Ambition,
     },
+    /// The older name for starting a national focus.
     StartAgenda {
         agenda: String,
     },
+    /// Everything else about the national plan.
+    Focus(FocusOrder),
     ResolveDecision {
         decision: u64,
         option: usize,
@@ -439,7 +445,7 @@ impl StrategyState {
     pub fn opening(content: &Content) -> Option<Self> {
         let rules = content.strategy.as_ref()?;
         let start = content.start_day().ok()?;
-        let nations = rules
+        let mut nations = rules
             .nations
             .iter()
             .map(|p| {
@@ -479,6 +485,7 @@ impl StrategyState {
                 )
             })
             .collect();
+        let focuses = FocusState::opening(&mut nations, start);
         let relations = rules
             .relations
             .iter()
@@ -538,6 +545,7 @@ impl StrategyState {
             trade: TradeState::opening(content),
             stories: StoryState::default(),
             finance: FinanceState::opening(content),
+            focuses,
         };
         state
             .relations

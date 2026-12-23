@@ -218,18 +218,18 @@ pub fn advice(content: &Content, world: &World) -> Vec<Advice> {
 
     // Standing work of a government.
     if nation.agenda.is_none()
-        && let Some(agenda) = suggest::agenda(content, world)
+        && let Some(focus) = suggest::focus(content, world)
     {
         add(
             76,
             "target",
             BRASS_BRIGHT,
-            format!("Start an agenda: {}", agenda.name),
+            format!("Begin a focus: {}", focus.name),
             format!(
-                "Your government has no main project. This one takes {}.",
-                time(agenda.days)
+                "Nothing in your national plan is under way. This takes {}.",
+                time(focus.days)
             ),
-            Go::Agenda(agenda.id.clone()),
+            Go::Focus(focus.id),
         );
     }
     let idle = world.envoy_slots(content, me) - nation.envoys.len() as i32;

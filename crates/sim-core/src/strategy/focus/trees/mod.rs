@@ -1,0 +1,96 @@
+//! One plan per power, written by hand.
+//!
+//! Each module opens with the background it starts from. That background is common
+//! knowledge about the year 2000; the names, choices and effects are authored.
+use super::*;
+
+mod brazil;
+mod britain;
+mod china;
+mod cuba;
+mod france;
+mod germany;
+mod india;
+mod iran;
+mod japan;
+mod late;
+mod myanmar;
+mod north_korea;
+mod russia;
+mod saudi_arabia;
+mod south_africa;
+mod united_states;
+
+/// Short names, so that a tree reads like a plan rather than like code.
+mod short {
+    use super::super::FocusLimb;
+    pub(super) use super::super::trunk::local;
+    pub(super) use super::super::{
+        FocusCondition as C, FocusDeal as D, FocusLetter, FocusReward as R, FocusSpiritEnd as End,
+        FocusTree, NationalFocus, spirit,
+    };
+    pub(super) use crate::strategy::{
+        BlocKind, Doctrine, EffectKind as E, FlashpointId as F, Good, GroupKind as G, Pact,
+        PlantMethod, Regime, ServiceBranch as B, Statute as S, Wing,
+    };
+    pub(super) const ECO: FocusLimb = FocusLimb::Economy;
+    pub(super) const SOC: FocusLimb = FocusLimb::Society;
+    pub(super) const STA: FocusLimb = FocusLimb::State;
+    pub(super) const WOR: FocusLimb = FocusLimb::World;
+    pub(super) const ARM: FocusLimb = FocusLimb::Arms;
+    /// Work that takes time.
+    pub(super) const fn focus(
+        id: &'static str,
+        limb: FocusLimb,
+        name: &'static str,
+        icon: &'static str,
+        days: u32,
+        text: &'static str,
+    ) -> NationalFocus {
+        NationalFocus::new(id, limb, name, icon, days, text)
+    }
+    /// A goal in the world, claimed when it is reached.
+    pub(super) const fn mission(
+        id: &'static str,
+        limb: FocusLimb,
+        name: &'static str,
+        icon: &'static str,
+        text: &'static str,
+    ) -> NationalFocus {
+        NationalFocus::new(id, limb, name, icon, 0, text)
+    }
+    pub(super) const fn letter(
+        key: &'static str,
+        title: &'static str,
+        text: &'static str,
+        answers: &'static [(&'static str, &'static [R])],
+    ) -> FocusLetter {
+        FocusLetter {
+            key,
+            title,
+            text,
+            answers,
+        }
+    }
+}
+/// Every national plan, in the order of country codes.
+pub fn focus_trees() -> &'static [FocusTree; 15] {
+    static TREES: [FocusTree; 15] = [
+        brazil::TREE,
+        china::TREE,
+        cuba::TREE,
+        germany::TREE,
+        france::TREE,
+        britain::TREE,
+        india::TREE,
+        iran::TREE,
+        japan::TREE,
+        myanmar::TREE,
+        north_korea::TREE,
+        russia::TREE,
+        saudi_arabia::TREE,
+        united_states::TREE,
+        south_africa::TREE,
+    ];
+    &TREES
+}

@@ -262,7 +262,7 @@ impl GameApp {
             let country = grand::name_of(&self.content, &world.player.0);
             let ambition = world.strategy.as_ref().map_or("", |s| s.ambition.label());
             let text = format!(
-                "The century is hours old and {country} is yours to lead. Your ambition: {ambition}.\n\nNew to the job? Let us show you around, one short step at a time. If you know your way, \"What now?\" beside the map lists the best first moves."
+                "The century is hours old and {country} is yours to lead. Your ambition: {ambition}.\n\nNew to the job? Let us show you around, one short step at a time. If you know your way, choose a first national focus and send your envoys abroad: \"What now?\" beside the map lists the best first moves."
             );
             let answer = grand::decisions::announcement(
                 ctx,

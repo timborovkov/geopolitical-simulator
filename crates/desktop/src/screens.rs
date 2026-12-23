@@ -2157,8 +2157,8 @@ impl GameApp {
                 ),
                 (
                     "target",
-                    "Always have an agenda running",
-                    "Agendas are your national focus tree. You run one at a time, and each one unlocks the next. They cost influence and money, more so further down the tree. Start one now.",
+                    "Follow your focus tree",
+                    "Every country has a plan of its own. You work on one focus at a time and can put others in line. Some paths rule each other out, and a new system of rule redraws the tree. Missions cost nothing: claim them when the world is right.",
                 ),
                 (
                     "briefcase",
@@ -2173,7 +2173,7 @@ impl GameApp {
                 (
                     "hexagon",
                     "Spend influence",
-                    "Influence pays for agendas, envoys, pacts, denunciations and covert action. Envoys and alliances cost some to keep, and a stock above 100 fades, so put it to use.",
+                    "Influence pays for national focuses, envoys, pacts, denunciations and covert action. Envoys and alliances cost some to keep, and a stock above 100 fades, so put it to use.",
                 ),
                 (
                     "shield",

@@ -188,7 +188,7 @@ fn play(
                         println!("The five-year objective also requires zero overdue loan principal; inspect finance for contractual dates.");
                     }
                     println!("Diplomacy: treaties [COUNTRY] | pact-preview offer|counter|sign|ratify|reject|withdraw|notice ... | pact-offer COUNTRY DURATION_DAYS NOTICE_DAYS | pact-counter ID REVISION DURATION_DAYS NOTICE_DAYS | pact-sign|pact-ratify|pact-reject|pact-withdraw|pact-notice ID REVISION");
-                    println!("Grand strategy: strategy | rank | quote JSON | order JSON, for example order {{\"start_agenda\":{{\"agenda\":\"open_government\"}}}}");
+                    println!("Grand strategy: strategy | rank | quote JSON | order JSON, for example order {{\"start_agenda\":{{\"agenda\":\"open_government\"}}}} or {{\"focus\":{{\"queue\":{{\"focus\":\"civil_service\"}}}}}}; also pause, abandon, claim and answer");
                     if developer {
                         println!(
                             "dev-fields | dev-inspect COUNTRY | dev-ai-log COUNTRY [LIMIT] | dev COUNTRY FIELD VALUE (explicit developer edits)\ndev-trace-replay NEWFILE | dev-compare-traces REFERENCE ACTUAL (read-only replay evidence)"

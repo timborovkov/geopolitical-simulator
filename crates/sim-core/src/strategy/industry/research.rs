@@ -317,3 +317,15 @@ impl World {
         }
     }
 }
+
+impl World {
+    /// A national focus hands over a finished technology.
+    pub(in crate::strategy) fn focus_learn(
+        &mut self,
+        content: &Content,
+        id: &CountryId,
+        t: &'static Tech,
+    ) {
+        self.learn(content, id, t, 0);
+    }
+}
