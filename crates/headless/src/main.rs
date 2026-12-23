@@ -1016,7 +1016,7 @@ fn play(
                                 loan.original_principal.0,
                                 loan.outstanding.0,
                                 date(loan.issued_day),
-                                if world.strategy.is_some() {sim_core::rate_text(loan.annual_rate_bps)} else {"4%".into()},
+                                if world.strategy.is_some() {sim_core::rate_text(loan.annual_rate_bps.units_i64() as i32)} else {"4%".into()},
                                 loan.origin
                             );
                             if let Some(day) = loan.maturity_day {
