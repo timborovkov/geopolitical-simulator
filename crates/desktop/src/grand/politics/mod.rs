@@ -45,8 +45,11 @@ impl Politics {
     /// The Laws page with one law laid open.
     pub fn open_law(&mut self, law: Statute) {
         self.view = View::Laws;
-        self.category = Some(law.category());
-        self.law = Some(law);
+        self.laws = laws::LawBook {
+            category: Some(law.category()),
+            law: Some(law),
+            ..Default::default()
+        };
     }
 }
 fn act(order: PoliticsOrder) -> StrategyAction {
