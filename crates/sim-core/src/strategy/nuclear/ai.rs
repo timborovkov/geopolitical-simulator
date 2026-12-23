@@ -22,7 +22,7 @@ impl World {
         let mut a = Acceptance::default();
         let state = self.st();
         let n = self.nuclear_nation(id);
-        a.add("The price and the shame", -62);
+        a.add("The price and the shame", -58);
         let foe = self
             .nu()
             .nations
@@ -90,7 +90,7 @@ impl World {
         match &n.programme {
             None => {
                 if hunger >= 0
-                    && self.roll(&format!("nuclear-want:{}", id.0), 1000) < 1 + hunger / 6
+                    && self.roll(&format!("nuclear-want:{}", id.0), 1000) < 2 + hunger / 4
                 {
                     self.nuclear_order(
                         content,
@@ -103,8 +103,8 @@ impl World {
                 }
             }
             Some(p) if p.frozen => {
-                if hunger >= 6
-                    && self.roll(&format!("nuclear-resume:{}", id.0), 1000) < 5 + hunger / 5
+                if hunger >= 0
+                    && self.roll(&format!("nuclear-resume:{}", id.0), 1000) < 6 + hunger / 4
                 {
                     self.nuclear_order(content, id, NuclearOrder::PauseProgramme { paused: false });
                 } else if hunger < -12 && self.roll(&format!("nuclear-end:{}", id.0), 1000) < 6 {
@@ -205,6 +205,47 @@ impl World {
                     },
                 );
             }
+        }
+        // A fearful or ambitious government adds a little, within its promises and its means.
+        let bound = self.st().statecraft.treaties.iter().any(|t| {
+            t.binds(id)
+                && t.gives(id).iter().any(|x| match x {
+                    TreatyArticle::Nuclear(NuclearArticle::Limit { cap }) => {
+                        n.total() + NUCLEAR_BLOCK > *cap
+                    }
+                    TreatyArticle::Nuclear(NuclearArticle::Cut) => true,
+                    _ => false,
+                })
+        }) || self
+            .nu()
+            .conference
+            .as_ref()
+            .is_some_and(|c| c.members.contains(id));
+        let opened: i32 = n.legs.iter().map(|l| l.baseline).sum();
+        if !bound
+            && n.disarming.is_none()
+            && n.works.is_empty()
+            && rich >= 12
+            && n.total() < opened.max(4) + 10
+            && self
+                .nuclear_powers()
+                .iter()
+                .any(|c| c != id && self.st().opinion(id, c) <= -30)
+            && self.roll(&format!("nuclear-build:{}", id.0), 1000)
+                < 6 + self.assertiveness(content, id) / 5
+            && let Some(leg) = NuclearLeg::ALL
+                .iter()
+                .copied()
+                .filter(|l| n.leg(*l).strength > 0)
+                .min_by_key(|l| (n.leg(*l).strength, *l))
+        {
+            self.nuclear_order(
+                content,
+                id,
+                NuclearOrder::Work {
+                    kind: NuclearWorkKind::Build { leg },
+                },
+            );
         }
         if self.nu().standoffs.iter().any(|s| s.binds(id)) {
             self.ai_nuclear_standoff(content, id);

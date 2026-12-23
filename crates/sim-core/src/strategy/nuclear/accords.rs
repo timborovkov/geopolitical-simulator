@@ -20,6 +20,8 @@ impl NuclearAccord {
 simple_enum!(
     AccordStage { Outside => "Outside", Signed => "Signed, not ratified", Member => "Member" }
 );
+// The macro above takes no attribute on a variant.
+#[allow(clippy::derivable_impls)]
 impl Default for AccordStage {
     fn default() -> Self {
         Self::Outside
@@ -662,8 +664,11 @@ impl World {
                 .conference
                 .as_ref()
                 .is_some_and(|c| c.until > day && c.members.contains(id));
+            // Agreed cuts leave a deterrent; the last weapons go only by renouncing them all.
+            let opened: i32 = n.legs.iter().map(|l| l.baseline).sum();
+            let keep = (opened / if agreed && !cut { 2 } else { 3 }).max(4);
             let quarter = (day.units() / 30).is_multiple_of(3);
-            if quarter && total > 4 && (cut || agreed) {
+            if quarter && total > keep && (cut || agreed) {
                 (total / 40).max(1)
             } else {
                 0

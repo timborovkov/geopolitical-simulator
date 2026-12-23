@@ -31,10 +31,8 @@ impl World {
                     return Err(format!("There is nothing to show against {them}."));
                 }
             }
-            Motion::DisarmamentConference => {
-                if self.nuclear_powers().len() < 2 {
-                    return Err("There are no arsenals left to talk about.".into());
-                }
+            Motion::DisarmamentConference if self.nuclear_powers().len() < 2 => {
+                return Err("There are no arsenals left to talk about.".into());
             }
             _ => {}
         }

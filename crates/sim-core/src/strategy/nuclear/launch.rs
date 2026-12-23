@@ -429,16 +429,15 @@ impl World {
         let winter = Self::nuclear_winter(strike);
         let s = self.nu_mut();
         s.winter = (s.winter + winter).min(100);
-        if strike == NuclearStrike::Tactical {
-            if let Some(w) = self
+        if strike == NuclearStrike::Tactical
+            && let Some(w) = self
                 .st_mut()
                 .wars
                 .iter_mut()
                 .find(|w| w.opposes(by, target))
-            {
-                let sign = if w.side(by) == Some(true) { 1 } else { -1 };
-                w.score = (w.score + 10 * sign).clamp(-100, 100);
-            }
+        {
+            let sign = if w.side(by) == Some(true) { 1 } else { -1 };
+            w.score = (w.score + 10 * sign).clamp(-100, 100);
         }
         // Silence at the top: nobody is left to give an order, unless officers may act alone.
         let n = self.nuclear_nation(target);
