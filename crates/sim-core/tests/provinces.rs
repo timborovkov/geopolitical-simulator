@@ -71,7 +71,17 @@ fn every_reference_division_belongs_to_exactly_one_province() {
             assert!(owner.insert(d, &p.country.0).is_none(), "{d} is used twice");
         }
     }
-    let rows = atlas["subdivisions"].as_array().unwrap();
+    // Countries that became playable later have a file each.
+    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/playable");
+    let added: Vec<serde_json::Value> = added_powers()
+        .map(|code| {
+            let file = format!("{folder}/{code}-divisions-10m.json");
+            serde_json::from_str(&std::fs::read_to_string(file).unwrap()).unwrap()
+        })
+        .collect();
+    let rows: Vec<_> = (std::iter::once(&atlas).chain(&added))
+        .flat_map(|a| a["subdivisions"].as_array().unwrap())
+        .collect();
     assert_eq!(rows.len(), owner.len());
     for row in rows {
         let country = row["country"].as_str().unwrap();

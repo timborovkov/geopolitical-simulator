@@ -132,7 +132,7 @@ hold the line or use the hotline, each with its odds. Silence for 14 days means 
 leave both sides with grounds for war; no clash declares war by itself. You can also order a single
 strike, at most once in 270 days.
 
-The fifteen powers never lose their own territory. Client status is the most a power can be made to
+The eighteen powers never lose their own territory. Client status is the most a power can be made to
 accept.
 
 ## The nuclear ladder

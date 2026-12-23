@@ -122,6 +122,14 @@ pub fn roster_gaps(content: &Content, code: &str) -> Vec<String> {
         "data/provinces.json",
     );
     need(focus_plan(&id).is_some(), "national plan", "focus/trees");
+    let own = (content.strategy.iter()).flat_map(|s| s.agendas.iter());
+    for a in own.filter(|a| a.country.as_ref() == Some(&id)) {
+        need(
+            focus_plan(&id).is_some_and(|p| p.focus(&a.id).is_some()),
+            &format!("focus with the id {} of its national agenda", a.id),
+            "focus/trees",
+        );
+    }
     need(own_chains(code) > 0, "story of its own", "stories");
     gaps
 }

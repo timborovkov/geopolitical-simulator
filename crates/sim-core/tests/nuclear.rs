@@ -166,12 +166,12 @@ fn the_world_of_2000_opens_with_its_public_record() {
             c.country
         );
     }
-    assert_eq!(world.nuclear_powers().len(), 6);
+    assert_eq!(world.nuclear_powers().len(), 7);
     assert!(of(&world, "RUS").total() > of(&world, "GBR").total());
     assert!(of(&world, "USA").total() > of(&world, "CHN").total());
-    // India and Cuba stood outside the non-proliferation treaty on that day.
+    // India, Pakistan and Cuba stood outside the non-proliferation treaty on that day.
     for (code, n) in &st(&world).nuclear.nations {
-        let outside = ["IND", "CUB"].contains(&code.0.as_str());
+        let outside = ["IND", "PAK", "CUB"].contains(&code.0.as_str());
         assert_eq!(
             !n.member(NuclearAccord::NonProliferation),
             outside,
@@ -1377,7 +1377,7 @@ fn replays_and_invalid_records_are_handled() {
     state(&mut old).nuclear = NuclearState::default();
     assert!(old.nuclear_power(&content, &id("FRA")));
     run(&mut old, &content, 1);
-    assert_eq!(old.nuclear_powers().len(), 6);
+    assert_eq!(old.nuclear_powers().len(), 7);
     type Break = fn(&mut World);
     let cases: [Break; 7] = [
         |w| arms(w, "FRA").legs[0].quality = 200,

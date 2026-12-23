@@ -408,6 +408,31 @@ fn affordable(state: &Nation, free_cash: i64, quote: Quote) -> Result<Quote, Str
     }
     Ok(quote)
 }
+/// The opening strength of every power. It depends on the pack alone and takes a whole
+/// opening state to work out, so the last answer is kept for as long as the pack is used.
+fn opening_scores(content: &Content) -> std::sync::Arc<Vec<(CountryId, i32)>> {
+    type Kept = Option<(u64, std::sync::Arc<Vec<(CountryId, i32)>>)>;
+    static KEPT: std::sync::Mutex<Kept> = std::sync::Mutex::new(None);
+    let hash = content.hash();
+    let mut kept = KEPT.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some((of, scores)) = &*kept
+        && *of == hash
+    {
+        return scores.clone();
+    }
+    let scores = StrategyState::opening(content).map_or(vec![], |state| {
+        let list = World::scores(content, &state, |c| {
+            let approval = content.country(c).map_or(50, |d| d.approval.units() as i32);
+            (100, approval, 95)
+        });
+        list.iter()
+            .map(|s| (s.country.clone(), s.total()))
+            .collect()
+    });
+    let scores = std::sync::Arc::new(scores);
+    *kept = Some((hash, scores.clone()));
+    scores
+}
 impl World {
     pub(super) fn st(&self) -> &StrategyState {
         self.strategy.as_ref().expect("grand-strategy state")
@@ -1579,21 +1604,9 @@ impl World {
     }
     /// Place in the opening order of powers, starting at one.
     pub fn opening_rank(&self, content: &Content, id: &CountryId) -> usize {
-        let Some(state) = StrategyState::opening(content) else {
-            return 1;
-        };
-        let scores = Self::scores(content, &state, |c| {
-            (
-                100,
-                content.country(c).map_or(50, |d| d.approval.units() as i32),
-                95,
-            )
-        });
-        let own = scores
-            .iter()
-            .find(|s| &s.country == id)
-            .map_or(0, PowerScore::total);
-        1 + scores.iter().filter(|s| s.total() > own).count()
+        let scores = opening_scores(content);
+        let own = (scores.iter().find(|s| &s.0 == id)).map_or(0, |s| s.1);
+        1 + scores.iter().filter(|s| s.1 > own).count()
     }
     pub(super) fn influence_parts(
         &self,

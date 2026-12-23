@@ -48,9 +48,9 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::EndSpirit("pak_debt"), R::Gain(E::Cash, 60), R::Law(S::NationalChampion), R::Group(G::Labour, -7), R::Group(G::Business, 5)]),
         focus("pak_mills", ECO, "Twelve Million Spindles", "factory", 150, "Faisalabad hums in one key, day and night, except on Thursdays from two to four.").any(&["pak_paris", "pak_own_feet"])
             .gives(&[R::Factory(Good::Consumer), R::Factory(Good::Consumer), R::Factory(Good::Machinery), R::Group(G::Labour, 3)]).lean(10),
-        focus("pak_big_dam", ECO, "The Dam Everyone Has Marched Against", "waves", 200, "The engineers agree. The provinces agree as well: against.").all(&["energy_security"]).not(&["pak_small_water"])
+        focus("pak_big_dam", ECO, "The Dam Everyone Has Marched Against", "waves", 200, "The engineers agree. The provinces agree as well: against.").all(&["energy_security"]).not(&["pak_3"])
             .gives(&[R::Gain(E::EnergyCapacity, 12), R::Gain(E::FoodCapacity, 6), R::Unrest(8), R::Gain(E::Cash, -30)]),
-        focus("pak_small_water", ECO, "Line the Canals", "drop", 160, "Four litres in ten never reach a field. The frogs are doing well.").all(&["energy_security"]).not(&["pak_big_dam"])
+        focus("pak_3", ECO, "Line the Canals", "drop", 160, "Four litres in ten never reach a field. The frogs are doing well.").all(&["energy_security"]).not(&["pak_big_dam"])
             .gives(&[R::EndSpirit("pak_salt"), R::Tech("drip_irrigation"), R::Gain(E::FoodCapacity, 7), R::Group(G::Farmers, 6)]).lean(8),
         focus("pak_gas", ECO, "The Flame at Sui", "fire", 140, "It has lit Lahore since 1955. The village next to the wellhead cooks with wood.").all(&["energy_security"])
             .gives(&[R::Factory(Good::Gas), R::Gain(E::EnergyCapacity, 5), R::Unrest(4), R::Letter("pak_sui", 600)]),
@@ -69,7 +69,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Law(S::EqualRights), R::Group(G::Civic, 9), R::Group(G::Faith, -8), R::World(4), R::Legitimacy(3)]).lean(4),
         focus("pak_health_workers", SOC, "Fifty Thousand Lady Health Workers", "first_aid", 140, "She knows every kitchen in the village, and every kitchen knows her.").all(&["harvest_guarantee"])
             .gives(&[R::Gain(E::PublicMood, 1), R::Tech("modern_pharmacology"), R::Group(G::Labour, 4), R::Unrest(-3)]).lean(6),
-        focus("pak_land", SOC, "Whose Field Is It?", "grains", 170, "Two reforms so far. After both of them the same families signed the register.").any(&["pak_health_workers", "pak_small_water"])
+        focus("pak_land", SOC, "Whose Field Is It?", "grains", 170, "Two reforms so far. After both of them the same families signed the register.").any(&["pak_health_workers", "pak_3"])
             .gives(&[R::Law(S::LandReform), R::Group(G::Farmers, -8), R::Gain(E::FoodCapacity, 5), R::Unrest(-6), R::Legitimacy(5)]),
 
         focus("pak_2", WOR, "A Friend Higher than the Mountains", "mountains", 130, "Four thousand seven hundred metres up, two sentries share a thermos.").all(&["foreign_service"])
@@ -129,13 +129,13 @@ const LATE: FocusLate = FocusLate {
             .gives(&[R::Spirit("pak_cleared"), R::Gain(E::Army, -5), R::Unrest(6), R::Legitimacy(7), R::Toward("USA", 5)]).lean(4),
         focus("pak_valley_truce", ARM, "A Truce with the Radio Mullah", "broadcast", 90, "He gets the court and the frequency. He asks for the next valley as well.").any(&["pak_blind_eye", "pak_seminaries"]).not(&["pak_valley"]).needs(&[C::Year(2010)])
             .gives(&[R::Unrest(-4), R::Legitimacy(-9), R::World(-4), R::Group(G::Faith, 6), R::Group(G::Civic, -8)]),
-        focus("pak_corridor", ECO, "The Corridor", "path", 210, "Three thousand kilometres from Kashgar to the sea. On the map it is already finished.").all(&["pak_gwadar"]).not(&["pak_many_doors"]).needs(&[C::Year(2013)])
+        focus("pak_corridor", ECO, "The Corridor", "path", 210, "Three thousand kilometres from Kashgar to the sea. On the map it is already finished.").all(&["pak_gwadar"]).not(&["pak_many_doors"]).needs(&[C::Year(2015)])
             .gives(&[R::Gain(E::EnergyCapacity, 10), R::Treaty("CHN", D::Transit, D::Investment), R::Gain(E::Income, 7), R::Toward("IND", -6), R::Toward("USA", -4)]).lean(8),
-        focus("pak_many_doors", ECO, "A Harbour with Many Doors", "door_open", 180, "Tehran, Muscat and Tokyo would like a pier each. Let them.").all(&["pak_gwadar"]).not(&["pak_corridor"]).needs(&[C::Year(2013)])
+        focus("pak_many_doors", ECO, "A Harbour with Many Doors", "door_open", 180, "Tehran, Muscat and Tokyo would like a pier each. Let them.").all(&["pak_gwadar"]).not(&["pak_corridor"]).needs(&[C::Year(2015)])
             .gives(&[R::Law(S::OpenTrade), R::Region("eurasia", 4), R::Toward("IRN", 5), R::Toward("JPN", 7), R::Gain(E::Income, 6)]),
-        focus("pak_flood", SOC, "When the River Took a Fifth", "waves", 170, "The water was as wide as a sea and moved at walking pace. Next time have boats, and maps.").any(&["pak_big_dam", "pak_small_water"]).needs(&[C::Year(2010)])
+        focus("pak_flood", SOC, "When the River Took a Fifth", "waves", 170, "The water was as wide as a sea and moved at walking pace. Next time have boats, and maps.").any(&["pak_big_dam", "pak_3"]).needs(&[C::Year(2010)])
             .gives(&[R::Tech("earth_observation"), R::Gain(E::Administration, 4), R::Gain(E::Cash, -25), R::Group(G::Farmers, 6), R::World(2)]),
-        focus("pak_solar", ECO, "A Panel on Every Roof", "leaf", 160, "Nobody planned it. The bazaar simply began to sell them by weight.").any(&["pak_gas", "pak_big_dam", "pak_small_water"]).needs(&[C::Year(2018)])
+        focus("pak_solar", ECO, "A Panel on Every Roof", "leaf", 160, "Nobody planned it. The bazaar simply began to sell them by weight.").any(&["pak_gas", "pak_big_dam", "pak_3"]).needs(&[C::Year(2018)])
             .gives(&[R::Tech("cheap_solar"), R::Gain(E::EnergyCapacity, 9), R::Group(G::Business, 4)]).lean(6),
         focus("pak_million_trees", SOC, "A Billion Trees, Counted", "tree", 180, "The auditor stands in a forest and asks to see the receipts.").any(&["pak_land", "pak_flood"]).needs(&[C::Year(2015)])
             .gives(&[R::Law(S::CleanAir), R::Gain(E::Prestige, 5), R::Gain(E::FoodCapacity, 3), R::Group(G::Labour, 4)]),

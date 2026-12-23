@@ -189,10 +189,9 @@ impl World {
     }
     /// Percent by which a producers' agreement cuts a member's oil output.
     pub fn org_oil_cut(&self, code: &str) -> i32 {
-        self.sc()
-            .orgs
-            .of(code)
-            .filter(|o| o.in_force() && o.binds(code, OrgArticle::ProductionQuotas))
+        // Few organisations set quotas: ask for that before looking through the members.
+        (self.sc().orgs.list.iter())
+            .filter(|o| o.binds(code, OrgArticle::ProductionQuotas) && o.in_force())
             // Members cheat, and the more so the less they trust one another.
             .map(|o| o.quota * 5 * (30 + o.cohesion).min(100) / 100)
             .max()

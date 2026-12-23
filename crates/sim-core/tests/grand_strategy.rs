@@ -798,7 +798,9 @@ fn five_unattended_years_stay_lively_and_stable() {
                         assert!((8..85).contains(&s.tension));
                         for (id, c) in &world.countries {
                             let gdp = content.country(id).unwrap().gdp.units();
-                            assert!(c.debt.0 <= gdp);
+                            // Nobody sinks into debt; Italy began above a year's output.
+                            let opening = credit_opening(id).debt;
+                            assert!(c.debt.0 <= gdp * (opening + 20).max(100) / 100, "{id:?}");
                             // Nobody hoards: money, goodwill and popularity all have a pull.
                             assert!(c.available_cash().0 < gdp / 4, "{id:?} hoards cash");
                             assert!((35..=75).contains(&c.approval), "{id:?} {}", c.approval);
@@ -882,7 +884,7 @@ fn standing_commitments_and_idle_stockpiles_have_a_price() {
         let (_, parts) = w.influence_rate(&content, &id("USA"));
         parts.iter().filter(|p| p.0 == label).map(|p| p.1).sum()
     };
-    assert_eq!(part(&world, "Alliance obligations"), -4 * ALLIANCE_UPKEEP);
+    assert_eq!(part(&world, "Alliance obligations"), -6 * ALLIANCE_UPKEEP);
     assert!(part(&world, "Sphere commitments") < 0);
     assert_eq!(part(&world, "Unused goodwill fades"), 0);
     fund(&mut world);

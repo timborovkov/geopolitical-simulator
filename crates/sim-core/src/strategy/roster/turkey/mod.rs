@@ -116,7 +116,7 @@ pub(super) static KIT: PowerKit = PowerKit {
             S::ManagedTrade, S::ConsumptionTax, S::FreeUnions, S::SocialInsurance,
             S::NationalSchools, S::ClosedBorders, S::EnergyIndependence,
         ],
-        unrest: 26, grievances: 8, loyalty: 58, succession: 60,
+        unrest: 22, grievances: 8, loyalty: 58, succession: 60,
         groups: [
             "Holding Families", "Shipyard and Mill Unions", "Hazelnut and Cotton Unions", "Chambers of Engineers",
             "General Staff Circle", "Ankara Bureaus", "Endowments and Brotherhoods", "Saturday Assemblies",

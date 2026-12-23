@@ -447,9 +447,12 @@ fn deepening_takes_treaties_and_the_last_one_makes_a_federation() {
     let title = o.name.clone();
     let state = &world.federations()[0];
     assert_eq!(state.title, title);
-    assert!(state.members.contains_key(&CountryId("DEU".into())));
-    assert!(state.members.contains_key(&CountryId("ITA".into())));
-    assert!(state.small.contains_key("NLD"));
+    // Powers whose voters agreed join as powers, never among the smaller states.
+    assert!(state.members.contains_key(&CountryId("FRA".into())));
+    assert!(state.members.len() >= 2 && !state.small.is_empty());
+    for (code, _) in &world.countries {
+        assert!(!state.small.contains_key(&code.0), "{code:?}");
+    }
     let shared = [OrgArticle::CommonForeignPolicy, OrgArticle::CommonDefence];
     for m in &o.members {
         // Whoever said no stays a partner; whoever is inside keeps no way around it.

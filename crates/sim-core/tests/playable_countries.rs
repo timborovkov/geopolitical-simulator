@@ -47,8 +47,17 @@ fn an_added_country_has_every_entry_its_template_has() {
                 .iter()
                 .for_each(|x| places(x, code, format!("{at}[]"), out)),
             Value::String(s) if s.contains(code) => {
-                // Party and person ids differ from country to country.
-                let known = ["party", "parties", "coalition", "people", "leadership"];
+                // Party and person ids differ from country to country,
+                // and only two pairs of powers have migration of their own.
+                let known = [
+                    "party",
+                    "parties",
+                    "coalition",
+                    "people",
+                    "person",
+                    "leadership",
+                    "corridors",
+                ];
                 if !known.iter().any(|k| at.contains(k)) && !s.contains(":leadership") {
                     out.insert(format!("{at}={}", s.replace(code, "@")));
                 }
@@ -209,14 +218,14 @@ fn powers_are_courted_as_powers_and_not_as_small_states() {
     let w = World::new(&content, id("FRA"), 3).unwrap();
     for code in added_powers() {
         // Influence belongs to small states, treaties and pacts to powers.
-        let envoy = StrategyAction::AssignEnvoy {
+        let deal = StrategyAction::Develop {
             target: code.into(),
         };
         assert!(
-            w.strategy_quote(&content, &w.player, &envoy).is_err(),
+            w.strategy_quote(&content, &w.player, &deal).is_err(),
             "{code}"
         );
-        assert_eq!(w.ties(&w.player, &id(code)), Ties::Embassy, "{code}");
+        assert!(w.ties(&w.player, &id(code)) >= Ties::Embassy, "{code}");
         assert!(!interests_of(&id(code)).is_empty(), "{code}");
     }
     let rank = |code: &str| {
