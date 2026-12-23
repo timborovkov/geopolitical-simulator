@@ -28,9 +28,15 @@ pub struct HouseholdConsumption {
     pub food_paid: Money,
     pub other_paid: Money,
     pub cash_kept: Money,
+    /// Savings lent to the treasury (negative) or paid back since these purchases.
+    #[serde(default, skip_serializing_if = "nothing_moved")]
+    pub moved_after: Money,
     pub food_need: Food,
     pub affordable_food: Food,
     pub delivered_food: Food,
+}
+fn nothing_moved(money: &Money) -> bool {
+    money.0 == 0
 }
 impl HouseholdConsumption {
     pub(crate) fn empty(day: CampaignDay) -> Self {
@@ -42,6 +48,7 @@ impl HouseholdConsumption {
             food_paid: Money(0),
             other_paid: Money(0),
             cash_kept: Money(0),
+            moved_after: Money(0),
             food_need: Food::ZERO,
             affordable_food: Food::ZERO,
             delivered_food: Food::ZERO,
@@ -266,7 +273,18 @@ impl World {
                     .max((h.income.0 - h.tax.0) * 90 / 100)
                     .max(1)
             };
-            let budget = desired.min(h.cash.0 + h.consumption.0);
+            if self.strategy.is_none() && p.moved_after.0 != 0 {
+                return Err(
+                    "Only a campaign with public credit moves savings after purchases".into(),
+                );
+            }
+            let budget = desired.min(
+                h.cash
+                    .0
+                    .checked_sub(p.moved_after.0)
+                    .and_then(|cash| cash.checked_add(h.consumption.0))
+                    .ok_or("Household savings overflow")?,
+            );
             let food_budget = quoted_food_budget(
                 budget.min(h.basket_cost.0),
                 markets.food_budget_share_bps.units(),
