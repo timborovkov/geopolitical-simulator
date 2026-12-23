@@ -225,19 +225,21 @@ impl World {
         self.settle_provinces();
         Ok(())
     }
-    /// Percent of extra output from better roads and better sites than at the start.
+    /// Percent of extra output from better roads and better sites than at the start, less
+    /// what stands idle behind enemy lines.
     pub fn province_bonus(&self, id: &CountryId) -> [i64; GOODS] {
         let state = &self.st().provinces;
         let Some(usual) = state.usual.get(id) else {
             return [0; GOODS];
         };
         let now = state.placement(id);
+        let idle = self.ground_idle(id);
         let levels = &self.st().industry.nations[id].levels;
         std::array::from_fn(|k| {
             if levels[k] == 0 {
                 0
             } else {
-                i64::from((now[k] - usual[k]) / 100).clamp(-10, 12)
+                i64::from((now[k] - usual[k]) / 100).clamp(-10, 12) - idle[k]
             }
         })
     }

@@ -101,14 +101,15 @@ fn front_card(
                 note(
                     ui,
                     format!(
-                        "Ground gained so far: {}. Reaching 100 breaks the front.",
+                        "Ground gained so far: {}. A complete breakthrough at 100 holds about six provinces in ten.",
                         theme::signed(i64::from(front.progress * own))
                     ),
                 );
             });
             conditions(ui, front, &report, side);
+            outcome = axis::advance(ui, content, world, war, front, side);
             if front.sides[side] == world.player || war.leads(&world.player) {
-                outcome = orders(ui, content, world, front, ours.order, side);
+                outcome = orders(ui, content, world, front, ours.order, side).or(outcome.take());
             } else {
                 note(
                     ui,

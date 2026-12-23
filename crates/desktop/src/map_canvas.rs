@@ -1548,6 +1548,7 @@ impl WorldMap {
                 world,
                 state,
                 seats: &place,
+                provinces: ProvinceMap::ready(painter.ctx()),
                 still: self.canvas.comfort.still,
             },
         );
@@ -1683,7 +1684,8 @@ impl WorldMap {
                     fact(ui, icon, text, color);
                 }
                 if let Some(by) = world.occupied_provinces().get(province) {
-                    let text = format!("Occupied by {}", cast.name(&by.0));
+                    let by = sim_core::with_articles(&cast.name(&by.0));
+                    let text = format!("Occupied by {by}");
                     fact(ui, "sword", text, theme::BAD);
                 }
             }

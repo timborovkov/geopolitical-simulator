@@ -175,9 +175,20 @@ impl Provinces {
         theme::section(ui, "Industry here");
         industry_grid(ui, state, profile, p);
         let mut outcome = None;
+        if let Some(h) = state.theatre.ground.get(&profile.id) {
+            theme::section(ui, "Under occupation");
+            theme::meter(
+                ui,
+                h.resistance as f32 / 100.0,
+                grade(100 - h.resistance, 30, 55),
+                &format!("Resistance {}%", h.resistance),
+            )
+            .on_hover_ui(|ui| theatre::resistance_tip(ui, content, world, &profile.id, h));
+        }
+        outcome = theatre::objective(ui, content, world, &profile.id).or(outcome);
         if own {
             theme::section(ui, "Build here");
-            outcome = build_here(ui, content, world, profile);
+            outcome = build_here(ui, content, world, profile).or(outcome);
             theme::section(ui, "Roads, ports and power");
             outcome = improve(ui, content, world, state, profile, p).or(outcome);
         } else {
@@ -1112,6 +1123,31 @@ pub fn map_notes(
             work_icon(w.work),
             format!("{}: {}% built", w.work.label(), w.percent()),
             theme::ECONOMY,
+        ));
+    }
+    for (front, axis) in &state.theatre.axes {
+        for side in [0, 1] {
+            if axis.target[side].as_deref() == Some(id)
+                && axis.ground[side] > 0
+                && let Some(f) = state.theatre.front(*front)
+            {
+                out.push((
+                    "caret_double_right",
+                    format!(
+                        "{}% taken by {}",
+                        axis.ground[side] / 10,
+                        name_of(content, &f.sides[side].0)
+                    ),
+                    BAD,
+                ));
+            }
+        }
+    }
+    if let Some(h) = state.theatre.ground.get(id) {
+        out.push((
+            "fist",
+            format!("Resistance {}%", h.resistance),
+            grade(100 - h.resistance, 30, 55),
         ));
     }
     if p.holder != profile.country.0 {

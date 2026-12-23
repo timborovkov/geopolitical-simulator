@@ -428,6 +428,7 @@ impl World {
         let command = self.command_of(id);
         let empty = command.equipment.min(command.fuel) < 25;
         for f in fronts {
+            self.ai_axis(content, id, &f, side);
             let Some(report) = self.front_report(content, f.id) else {
                 continue;
             };

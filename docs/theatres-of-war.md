@@ -132,8 +132,8 @@ hold the line or use the hotline, each with its odds. Silence for 14 days means 
 leave both sides with grounds for war; no clash declares war by itself. You can also order a single
 strike, at most once in 270 days.
 
-The fifteen powers never lose their own territory. Client status is the most a power can be made to
-accept.
+A power can lose provinces, but only ones an enemy holds or that once belonged to the winner, at most two
+in one peace, and never its capital. See [land and loyalty](provincial-war-and-rebellion.md).
 
 ## The nuclear ladder
 
@@ -156,5 +156,5 @@ Commanders are invented people.
 ## Not modelled
 
 Individual units and movement between provinces, historical orders of battle, weapon types and stocks,
-civilian casualties, individual prisoners, and partial annexation of a power. Front lines on the map show progress
-along the real border or coast; they do not track which towns are held.
+civilian casualties and individual prisoners. Front lines on the map follow the provinces each side holds,
+or the real border or coast before any has fallen; they do not track which towns are held.

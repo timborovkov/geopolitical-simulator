@@ -657,7 +657,8 @@ impl World {
             s.theatre
                 .held_by(id)
                 .map(|(_, h)| h.garrison_points())
-                .sum()
+                .sum::<i32>()
+                + self.ground_garrisons(id)
         })
     }
     /// Strength of every formation, in the order of [`HighCommand::formations`].

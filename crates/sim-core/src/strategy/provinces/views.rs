@@ -143,59 +143,9 @@ impl World {
         add("Under enemy occupation", if occupied { -30 } else { 0 });
         out
     }
-    /// Provinces of the powers held by an enemy, read off the fighting. Land fronts
-    /// take the nearest provinces first; landings take the coast.
-    pub fn occupied_provinces(&self) -> BTreeMap<String, CountryId> {
-        let mut out = BTreeMap::new();
-        let Some(state) = &self.strategy else {
-            return out;
-        };
-        for front in &state.theatre.fronts {
-            if front.kind == FrontKind::Proxy || front.progress.abs() < 15 {
-                continue;
-            }
-            let landing = front.kind == FrontKind::Landing;
-            if landing && front.progress < 0 {
-                continue;
-            }
-            let (winner, loser) = if front.progress > 0 {
-                (&front.sides[0], &front.sides[1])
-            } else {
-                (&front.sides[1], &front.sides[0])
-            };
-            let spots = |id: &CountryId| -> Vec<&'static ProvinceProfile> {
-                state
-                    .provinces_of(&id.0)
-                    .filter_map(|(key, _)| province_profile(key))
-                    .collect()
-            };
-            let near = spots(winner);
-            let theirs = spots(loser);
-            let total = theirs.len();
-            let mut reach: Vec<(i64, &str)> = theirs
-                .iter()
-                .filter(|p| !landing || p.port)
-                .map(|p| {
-                    let gap = near
-                        .iter()
-                        .map(|q| distance(p.at, q.at))
-                        .min()
-                        .unwrap_or(i64::MAX);
-                    (gap, p.id.as_str())
-                })
-                .collect();
-            reach.sort();
-            // A complete breakthrough holds six provinces in ten.
-            let taken = (total as i32 * front.progress.abs() * 6 / 1000).max(1) as usize;
-            for (_, id) in reach.into_iter().take(taken) {
-                out.entry(id.to_string()).or_insert_with(|| winner.clone());
-            }
-        }
-        out
-    }
 }
 /// Rough squared distance between two places in tenths of a degree.
-pub(super) fn distance(a: [i32; 2], b: [i32; 2]) -> i64 {
+pub(in crate::strategy) fn province_distance(a: [i32; 2], b: [i32; 2]) -> i64 {
     let mut dx = i64::from((a[0] - b[0]).abs());
     if dx > 1800 {
         dx = 3600 - dx;

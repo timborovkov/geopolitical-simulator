@@ -50,6 +50,8 @@ pub const TERMS: &[Term] = &[
     term("Mobilisation", "How far the forces are called up. A higher level makes them ready and costs money every day.", &["Readiness"], Tab::Military),
     term("National focus", "One step of your national plan. One runs at a time, takes weeks to months, costs influence and money, and opens the next steps. Some choices close others for good.", &["Influence", "Ambition"], Tab::Agendas),
     term("Needs met", "How much of the energy and food your people need reaches them. The bar shows the scarcer of the two.", &["Approval", "Programme"], Tab::Society),
+    term("Objective", "The province a general has been told to reach. The army takes what lies on the way first. Mountains, bad roads, great cities and long distances slow it down.", &["Occupied province", "Province"], Tab::Military),
+    term("Occupied province", "Land the enemy holds while the war lasts. Its industry stands idle, its garrison ties down soldiers and resistance grows. At the peace it goes home, unless the treaty hands it over.", &["Objective", "Province", "Infamy"], Tab::Military),
     term("Opinion", "What another government thinks of you, from −100 to +100. Above all it decides whether they say yes.", &["Embassy", "Treaty"], Tab::Diplomacy),
     term("Organisation", "States that signed a charter together, such as the European Union or NATO. Its articles say what members gain and owe, and members vote on every change.", &["Alliance", "World council"], Tab::Council),
     term("Pact", "A standing promise between two powers: an alliance, a trade agreement or a promise not to attack.", &["Treaty", "Alliance"], Tab::Diplomacy),

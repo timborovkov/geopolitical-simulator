@@ -440,6 +440,11 @@ impl World {
             _ => {}
         }
         add("Stretched supply lines", -advance.max(0) / 6);
+        if !all && front.kind != FrontKind::Proxy {
+            let (roads, partisans) = self.road_ahead(front, side);
+            add("Bad roads ahead", roads);
+            add("Partisans behind the lines", partisans);
+        }
         if front.season(self.day).is_some() {
             add("Weather", -6);
         }

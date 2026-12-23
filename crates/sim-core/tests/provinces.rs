@@ -460,6 +460,7 @@ fn a_breakthrough_occupies_the_nearest_provinces() {
         .expect("a land front");
     front.sides = [id("RUS"), id("CHN")];
     front.progress = 60;
+    wait(&content, &mut world, 1);
     let held = world.occupied_provinces();
     assert!((3..=8).contains(&held.len()), "{held:?}");
     assert!(held.contains_key("CHN.jilin_heilongjiang"), "{held:?}");

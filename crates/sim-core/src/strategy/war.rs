@@ -369,9 +369,13 @@ impl World {
                 } else {
                     goal
                 };
+            let terms = std::iter::once(Demand::Goal(goal))
+                .chain(self.reclaimed_ground(content, winner, loser))
+                .map(|d| (winner.clone(), loser.clone(), d))
+                .collect();
             Verdict {
                 winner: Some(winner.clone()),
-                terms: vec![(winner.clone(), loser.clone(), Demand::Goal(goal))],
+                terms,
             }
         });
         self.settle_war(content, id, &verdict, manner);
@@ -493,6 +497,10 @@ impl World {
                         .and_then(|s| s.minor(state))
                         .map_or(1, |m| m.weight)
                         * 2,
+                ),
+                Demand::CedeProvince { province } => (
+                    giver.0.clone(),
+                    6 + province_profile(province).map_or(0, |p| p.economy) / 9,
                 ),
                 _ => continue,
             };

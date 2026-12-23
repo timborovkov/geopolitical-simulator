@@ -436,6 +436,19 @@ impl ProvinceMap {
         let size = self.sizes.get(country).copied().unwrap_or(0.0) * scale;
         ((size - 34.0) / 26.0).clamp(0.0, 1.0)
     }
+    /// Pieces of every border with one camp on this side and the other beyond it.
+    pub(super) fn divide(&self, camp: &dyn Fn(&str) -> Option<bool>) -> Vec<(Point, Point)> {
+        let camps: Vec<Option<bool>> = self.shapes.iter().map(|s| camp(s.id)).collect();
+        let of = |i: u16| camps.get(usize::from(i)).copied().flatten();
+        self.borders
+            .iter()
+            .filter(|b| match (of(b.sides[0]), of(b.sides[1])) {
+                (Some(x), Some(y)) => x != y,
+                _ => false,
+            })
+            .flat_map(|b| b.lines[1].windows(2).map(|w| (w[0], w[1])))
+            .collect()
+    }
     pub(super) fn shape(&self, id: &str) -> Option<&Shapes> {
         self.shapes.iter().find(|s| s.id == id)
     }

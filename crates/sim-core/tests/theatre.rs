@@ -709,7 +709,7 @@ fn settlements_price_terms_explain_answers_and_counter() {
 }
 
 #[test]
-fn regional_states_change_hands_at_the_table_but_powers_keep_their_land() {
+fn regional_states_change_hands_at_the_table_but_powers_keep_land_nobody_took() {
     let (content, mut world) = campaign("CHN");
     let war = declare(&mut world, &content, "MMR", WarGoal::Humiliate);
     let m = state(&mut world).minors.get_mut("LAO").unwrap();
@@ -725,6 +725,7 @@ fn regional_states_change_hands_at_the_table_but_powers_keep_their_land() {
     assert!(choices.iter().all(|d| match d {
         Demand::Cede { state } | Demand::Withdraw { state } =>
             !st(&world).nations.contains_key(&CountryId(state.clone())),
+        Demand::CedeProvince { .. } => false,
         _ => true,
     }));
     let quote = ok(
