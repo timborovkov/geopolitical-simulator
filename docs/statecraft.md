@@ -21,8 +21,9 @@ measurements. Bloc names are descriptions, not the names of real institutions.
 | Rivals | Up to 2 | Demands on a rival are cheaper, and humbling one brings more prestige |
 
 Incidents fade over about a year and a half. From 25 infamy, relations cool. At 32,
-other powers may form a **coalition**: each member costs the target 0.04% of GDP a year
-(at most 0.24%), and members defend one another against it. It dissolves below 17.
+or when two governments are [alarmed](theatres-of-war.md#alarm), other powers may form a **coalition**: each member costs the target 0.04% of GDP a year
+(at most 0.24%), and members defend one another against it. It dissolves below 17,
+once its members are no longer alarmed.
 
 ## Embassies
 
@@ -130,9 +131,10 @@ the brink. Undecided governments commit once they lean 42 either way.
 | War | Backers who can get there fight until three powers stand on that side; the others send money and arms. The demand is enforced if the claimant wins |
 
 A war out of a crisis costs 8 infamy at the declaration. A war without one costs 22 to
-28 and shakes everyone's trust. Each other war you started in the last five years adds 6,
-up to 12, and harsh peace terms cost 4 to 14 more. Allies decide as described under
-[Alliances](#alliances). Promises to backers are honoured however it ends.
+28 and shakes everyone's trust. [Grounds for war](theatres-of-war.md#grounds-for-war)
+lower that; a goal they do not support raises it. Each other war you started in the last
+five years adds 6, up to 12, and harsh peace terms cost 4 to 14 more. Allies decide as
+described under [Alliances](#alliances). Promises to backers are honoured however it ends.
 If your own demand runs out of time and you do nothing, you back down. A demand on
 you is never accepted for you.
 

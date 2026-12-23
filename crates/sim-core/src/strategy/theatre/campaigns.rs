@@ -195,16 +195,13 @@ impl World {
                 found.push((label, v));
             }
         };
-        if state
-            .theatre
-            .cases
-            .iter()
-            .any(|c| &c.actor == actor && c.target == target && c.ready <= self.day)
-        {
-            add("Your prepared case".into(), CASE_VALUE);
-        }
         let other = CountryId(target.into());
         if state.nations.contains_key(&other) {
+            // Named grounds first; the best counts in full, the others by half.
+            let grounds = self.war_grounds(content, actor, &other);
+            for (g, v) in grounds.iter().zip(Self::ground_weights(&grounds)) {
+                add(g.title.clone(), v);
+            }
             add(
                 "Open hostility".into(),
                 (-state.opinion(actor, &other)).max(0) / 2,
@@ -223,17 +220,15 @@ impl World {
             {
                 add(g.reason.clone(), g.amount);
             }
-            let near = state.theatre.held_by(&other).any(|(code, h)| {
-                !h.annexed
-                    && rules
-                        .minor(code)
-                        .is_some_and(|m| m.leanings.get(actor).is_some_and(|v| *v >= 20))
-            });
-            add(
-                "They occupy a state you care about".into(),
-                if near { 20 } else { 0 },
-            );
         } else if let (Some(minor), Some(d)) = (state.minors.get(target), rules.minor(target)) {
+            if state
+                .theatre
+                .cases
+                .iter()
+                .any(|c| &c.actor == actor && c.target == target && c.ready <= self.day)
+            {
+                add("Your prepared case".into(), CASE_VALUE);
+            }
             if minor.stability < 30 {
                 add("A failing state".into(), 18);
             }
@@ -379,6 +374,10 @@ impl World {
         if let Some(patron) = minor.sphere.as_ref().filter(|p| *p != actor) {
             factors.push((format!("Arms from {}", name(content, patron)), 35));
         }
+        if let Some(g) = self.guarantor_of(code).find(|g| &g.guarantor != actor) {
+            let who = name(content, &g.guarantor);
+            factors.push((format!("Guaranteed by {who}"), 25));
+        }
         let mut raw = 25 + weight * 26;
         for (_, v) in &factors {
             raw = raw * (100 + v) / 100;
@@ -491,7 +490,15 @@ impl World {
             }
         }
         let (me, place) = (name(content, actor), target_name(content, code));
-        self.theatre_infamy(actor, forecast.infamy, &format!("Invasion of {place}"));
+        let title = format!("Invasion of {place}");
+        self.theatre_infamy(actor, forecast.infamy, &title);
+        let weight = content
+            .strategy
+            .as_ref()
+            .and_then(|s| s.minor(code))
+            .map_or(1, |m| m.weight);
+        let shock = invasion_alarm(weight, forecast.justified);
+        self.raise_alarm(content, actor, code, shock, &title);
         self.tire(actor, if forecast.justified { 10 } else { 20 });
         let concerned: Vec<CountryId> = content
             .strategy
@@ -511,7 +518,14 @@ impl World {
         }
         if let Some(patron) = &patron {
             self.st_mut().shift_opinion(actor, patron, -40);
-            self.hold_grievance(patron, actor, 45, format!("The invasion of {place}"));
+            self.add_ground(
+                content,
+                patron,
+                actor,
+                GroundKind::Liberation,
+                Some(code),
+                45,
+            );
         }
         let player = self.player.clone();
         let line = format!(
@@ -727,9 +741,9 @@ pub(crate) fn invasion_infamy(weight: i32, justified: bool) -> i32 {
     if justified {
         8 + weight
     } else {
-        20 + weight * 3
+        17 + weight * 5 / 2
     }
 }
 pub(crate) fn annexation_infamy(weight: i32) -> i32 {
-    30 + weight * 5
+    22 + weight * 4
 }

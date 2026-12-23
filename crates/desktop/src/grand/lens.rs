@@ -15,6 +15,7 @@ pub enum Lens {
     Coverage,
     Alliances,
     Flashpoints,
+    Alarm,
     Front,
     Supply,
     Credit,
@@ -47,6 +48,7 @@ impl Lens {
         Self::Coverage,
         Self::Alliances,
         Self::Flashpoints,
+        Self::Alarm,
         Self::Front,
         Self::Supply,
         Self::Credit,
@@ -65,6 +67,7 @@ impl Lens {
             Self::Coverage => "Intelligence",
             Self::Alliances => "Alliances",
             Self::Flashpoints => "Flashpoints",
+            Self::Alarm => "Alarm",
             Self::Front => "War fronts",
             Self::Supply => "Supply",
             Self::Credit => "Credit",
@@ -84,6 +87,7 @@ impl Lens {
             Self::Coverage => "detective",
             Self::Alliances => "handshake",
             Self::Flashpoints => "fire",
+            Self::Alarm => "bell",
             Self::Front => "sword",
             Self::Supply => "truck",
             Self::Credit => "vault",
@@ -105,6 +109,7 @@ impl Lens {
             }
             Self::Flashpoints => "Long-running disputes and how hot they are.",
             Self::Infamy => "How far the world distrusts each power.",
+            Self::Alarm => "Which governments fear what you may take next.",
             Self::Embassies => "Where your embassies stand, and how close relations are.",
             Self::Coverage => "How well your secret service sees into each power.",
             Self::Front => "Front lines, occupation and pressure.",
@@ -124,6 +129,7 @@ impl Lens {
             Self::Blocs | Self::Crises | Self::Infamy | Self::Alliances | Self::Flashpoints => {
                 council::shade(self, content, world, code)
             }
+            Self::Alarm => casus::shade(world, code),
             Self::Front | Self::Supply => theatre::shade(self, content, world, code),
         }
     }
@@ -139,6 +145,7 @@ impl Lens {
             Self::Blocs | Self::Crises | Self::Infamy | Self::Alliances | Self::Flashpoints => {
                 council::legend(self, content, world)
             }
+            Self::Alarm => casus::legend(),
             Self::Front | Self::Supply => theatre::legend(self, content, world),
         }
     }
@@ -154,6 +161,7 @@ impl Lens {
             Self::Blocs | Self::Crises | Self::Infamy | Self::Alliances | Self::Flashpoints => {
                 council::hint(self, content, world, code)
             }
+            Self::Alarm => casus::hint(world, code),
             Self::Front | Self::Supply => theatre::hint(self, content, world, code),
         }
     }

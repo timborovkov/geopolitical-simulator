@@ -14,6 +14,13 @@ fn demand_icon(demand: &Demand) -> &'static str {
         Demand::ReleaseClient { .. } => "key",
         Demand::RecogniseOccupation { .. } => "seal",
         Demand::Cede { .. } => "flag",
+        Demand::Tribute => "coins",
+        Demand::DemilitarisedZone => "shield",
+        Demand::HandsOff { .. } => "prohibit",
+        Demand::Prisoners => "users",
+        Demand::Recognition => "seal",
+        Demand::Spoils { .. } => "handshake",
+        Demand::LiftSanctions => "scales",
     }
 }
 /// Offers received, and the table on which the player lays out terms.
@@ -30,7 +37,7 @@ pub(in super::super) fn table(
     }
     if !war.leads(&world.player) {
         note(ui, "The leading powers will negotiate for you.");
-        return outcome;
+        return separate(ui, content, world, war).or(outcome);
     }
     let me = &world.player;
     let other = if &war.attacker == me {
@@ -48,12 +55,30 @@ pub(in super::super) fn table(
         .1
         .retain(|d| world.possible_peace_demands(content, other, me).contains(d));
     let before = draft.clone();
+    outcome = ceasefire(ui, content, world, war).or(outcome);
+    budget(ui, content, world, war, &draft);
+    if ui
+        .add(
+            egui::Label::new(
+                RichText::new("What would they accept?")
+                    .font(body(13.5))
+                    .color(INFO),
+            )
+            .sense(Sense::click()),
+        )
+        .on_hover_cursor(egui::CursorIcon::PointingHand)
+        .on_hover_text("Lay out the best peace they would sign today: gains if you are winning, the smallest price if you are not.")
+        .clicked()
+    {
+        suggest(ui, content, world, war, &mut draft);
+    }
     ui.columns(2, |cells| {
         side(
             &mut cells[0],
             content,
             world,
             "We ask",
+            war,
             (me, other),
             &mut draft.0,
         );
@@ -62,6 +87,7 @@ pub(in super::super) fn table(
             content,
             world,
             "We give",
+            war,
             (other, me),
             &mut draft.1,
         );
@@ -97,18 +123,147 @@ pub(in super::super) fn table(
         "signature",
     )
     .or(outcome)
+    .or_else(|| separate(ui, content, world, war))
+}
+/// What the war so far is worth, against what is asked for.
+fn budget(ui: &mut Ui, content: &Content, world: &World, war: &War, draft: &Draft) {
+    let me = &world.player;
+    let sum = |taker: &CountryId, list: &[Demand]| -> i32 {
+        list.iter()
+            .filter(|d| **d != Demand::Prisoners)
+            .map(|d| world.term_price(content, war, taker, d))
+            .sum()
+    };
+    let worth = world.peace_budget(content, war, me) + sum(war.opponent(me), &draft.1);
+    let asked = sum(me, &draft.0);
+    theme::meter(
+        ui,
+        asked as f32 / worth.max(1) as f32,
+        if asked <= worth { GOOD } else { BAD },
+        &format!("What the war buys: {asked} of {worth} used"),
+    )
+    .on_hover_text(
+        "Victories, a tired enemy, a long war and anything you give in return raise it.",
+    );
+}
+/// The best peace the enemy would sign now, laid on the table.
+fn suggest(ui: &Ui, content: &Content, world: &World, war: &War, draft: &mut Draft) {
+    let me = &world.player;
+    let asked = world.fitting_demands(content, war, me);
+    if !asked.is_empty() {
+        *draft = (asked, vec![]);
+    } else if let Some(given) = world.lightest_concessions(content, war, me) {
+        *draft = (vec![], given);
+    }
+    ui.ctx().request_repaint();
+}
+/// Talks that take a single partner out of the war.
+fn separate(ui: &mut Ui, content: &Content, world: &World, war: &War) -> Option<Outcome> {
+    let me = &world.player;
+    let foes = if war.side(me)? {
+        &war.defenders
+    } else {
+        &war.attackers
+    };
+    let leader = war.opponent(war.leader_of(me));
+    let choices: Vec<(CountryId, String)> = if war.leads(me) {
+        foes.iter()
+            .filter(|f| *f != leader)
+            .map(|f| {
+                let label = format!("Separate peace: {}", name_of(content, &f.0));
+                (f.clone(), label)
+            })
+            .collect()
+    } else {
+        vec![(leader.clone(), "Make a separate peace".into())]
+    };
+    let mut outcome = None;
+    for (with, label) in choices {
+        let order = TheatreOrder::SeparatePeace { war: war.id, with };
+        outcome = order_button(ui, content, world, act(order), &label, "exit").or(outcome);
+    }
+    outcome
+}
+/// A halt in the fighting: its date, its violations and what can be done about it.
+pub(in super::super) fn ceasefire(
+    ui: &mut Ui,
+    content: &Content,
+    world: &World,
+    war: &War,
+) -> Option<Outcome> {
+    let standing = world.ceasefire(war.id);
+    if let Some(c) = standing {
+        chip(
+            ui,
+            "hourglass",
+            &format!("Ceasefire until {}", theme::long_date(c.until)),
+            GOOD,
+        )
+        .on_hover_text(format!(
+            "The fronts are frozen. After {ARMISTICE_DAYS} days of quiet the war turns into an armistice."
+        ));
+        let mine = usize::from(war.side(&world.player) != Some(true));
+        note(
+            ui,
+            format!(
+                "Violations: ours {}, theirs {}.",
+                c.violations[mine],
+                c.violations[1 - mine]
+            ),
+        );
+        if let Some((day, text)) = &c.last {
+            note(ui, format!("{}: {text}", short_date(*day)));
+        }
+    }
+    if !war.leads(&world.player) {
+        return None;
+    }
+    let mut outcome = order_button(
+        ui,
+        content,
+        world,
+        act(TheatreOrder::ProposeCeasefire { war: war.id }),
+        if standing.is_some() {
+            "Extend the ceasefire"
+        } else {
+            "Propose a ceasefire"
+        },
+        "hourglass",
+    );
+    if standing.is_some() {
+        outcome = confirm_order_button(
+            ui,
+            content,
+            world,
+            act(TheatreOrder::BreakCeasefire { war: war.id }),
+            "Open fire again",
+            "fire",
+            "You will be the one who broke the ceasefire.",
+        )
+        .or(outcome);
+    }
+    outcome
+}
+pub(in super::super) fn letter_title(content: &Content, offer: &Settlement) -> String {
+    let from = name_of(content, &offer.from.0);
+    match offer.kind {
+        SettlementKind::Peace => format!("{from} sends peace terms"),
+        SettlementKind::Separate => format!("{from} offers a separate peace"),
+        SettlementKind::Ceasefire => format!("{from} proposes a ceasefire"),
+    }
 }
 fn side(
     ui: &mut Ui,
     content: &Content,
     world: &World,
     title: &str,
+    war: &War,
     (taker, giver): (&CountryId, &CountryId),
     chosen: &mut Vec<Demand>,
 ) {
     ui.label(RichText::new(title).font(display(16.0)).color(BRASS_BRIGHT));
     for (i, demand) in chosen.clone().iter().enumerate() {
-        if term(ui, content, world, demand, true).clicked() {
+        if term(ui, content, world, (war, taker), demand, true).clicked() {
             chosen.remove(i);
             return;
         }
@@ -140,7 +295,7 @@ fn side(
         .auto_shrink([false, true])
         .show(ui, |ui| {
             for demand in choices.iter().filter(|d| !chosen.contains(d)) {
-                if term(ui, content, world, demand, false).clicked() {
+                if term(ui, content, world, (war, taker), demand, false).clicked() {
                     // Only one war goal fits in a treaty.
                     if matches!(demand, Demand::Goal(_)) {
                         chosen.retain(|d| !matches!(d, Demand::Goal(_)));
@@ -151,7 +306,15 @@ fn side(
             }
         });
 }
-fn term(ui: &mut Ui, content: &Content, world: &World, demand: &Demand, on: bool) -> Response {
+fn term(
+    ui: &mut Ui,
+    content: &Content,
+    world: &World,
+    (war, taker): (&War, &CountryId),
+    demand: &Demand,
+    on: bool,
+) -> Response {
+    let weight = world.term_price(content, war, taker, demand);
     let name = world.demand_name(content, demand);
     let (rect, response) = row(ui, 28.0, &name, on);
     let p = ui.painter();
@@ -167,7 +330,7 @@ fn term(ui: &mut Ui, content: &Content, world: &World, demand: &Demand, on: bool
     let price = p.text(
         Pos2::new(rect.right() - 8.0, y),
         Align2::RIGHT_CENTER,
-        world.demand_price(content, demand),
+        weight,
         bold(13.0),
         color,
     );
@@ -188,7 +351,7 @@ fn term(ui: &mut Ui, content: &Content, world: &World, demand: &Demand, on: bool
             ui,
             format!(
                 "Weighs {} on the scales. {}",
-                world.demand_price(content, demand),
+                weight,
                 if on {
                     "Press to take it off."
                 } else {
@@ -196,6 +359,12 @@ fn term(ui: &mut Ui, content: &Content, world: &World, demand: &Demand, on: bool
                 }
             ),
         );
+        for (reason, percent) in world.term_reasons(war, taker, demand) {
+            note(
+                ui,
+                format!("{reason}: {}%", theme::signed(i64::from(percent))),
+            );
+        }
     })
 }
 fn received(ui: &mut Ui, content: &Content, world: &World, offer: &Settlement) -> Option<Outcome> {
@@ -204,7 +373,7 @@ fn received(ui: &mut Ui, content: &Content, world: &World, offer: &Settlement) -
         ui.horizontal(|ui| {
             theme::flag(ui, &offer.from.0, 20.0);
             ui.label(
-                RichText::new(format!("{} offers", name_of(content, &offer.from.0)))
+                RichText::new(letter_title(content, offer))
                     .font(display(17.0))
                     .color(PARCHMENT),
             );
@@ -253,7 +422,18 @@ pub(in crate::grand) fn settlement_terms(
         }
     }
     if offer.demands.is_empty() && offer.concessions.is_empty() {
-        note(ui, "Peace with no gains on either side.");
+        note(
+            ui,
+            match offer.kind {
+                SettlementKind::Peace => "Peace with no gains on either side.",
+                SettlementKind::Separate => {
+                    "One government leaves the war. Everybody else fights on."
+                }
+                SettlementKind::Ceasefire => {
+                    "The guns fall silent for a while. Nothing is settled yet."
+                }
+            },
+        );
     }
     ui.columns(2, |cells| {
         let answer = |accept| {

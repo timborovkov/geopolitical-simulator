@@ -397,7 +397,7 @@ pub(crate) fn tug_of_war(ui: &mut Ui, content: &Content, war: &War, viewer: &Cou
         names(right_side)
     ));
 }
-fn thousands(value: i64) -> String {
+pub(crate) fn thousands(value: i64) -> String {
     match value {
         0..=999 => value.to_string(),
         1000..=99_999 => format!("{:.1}k", value as f64 / 1000.0),
@@ -456,7 +456,8 @@ fn war_card(ui: &mut Ui, content: &Content, world: &World, war: &War) -> Option<
                 );
             });
         });
-        outcome = theatre::ladder(ui, content, world, war);
+        outcome = theatre::ceasefire(ui, content, world, war);
+        outcome = theatre::ladder(ui, content, world, war).or(outcome.take());
         outcome = theatre::war_fronts(ui, content, world, war).or(outcome.take());
         outcome = blockade(ui, content, world, war).or(outcome.take());
         ui.scope(|ui| {
@@ -468,7 +469,7 @@ fn war_card(ui: &mut Ui, content: &Content, world: &World, war: &War) -> Option<
         ui.add_space(4.0);
         if war.offensives.contains(me) {
             chip(ui, "sword", "Offensive ordered for this week", BRASS_BRIGHT);
-        } else {
+        } else if world.ceasefire(war.id).is_none() {
             outcome = prime_order_button(
                 ui,
                 content,

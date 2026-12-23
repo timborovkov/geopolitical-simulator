@@ -1043,7 +1043,9 @@ impl World {
                 let justified = opinion < -60
                     || state.has_pact(actor, target, Pact::Sanctions)
                     || pretext >= JUSTIFIED_WAR;
-                q.influence = if justified { 30 } else { 60 };
+                let case = self.war_case(content, actor, target, *goal);
+                q.influence = if justified { 30 } else { 60 } + case.influence;
+                q.lines.extend(Self::case_lines(&case));
                 if !justified {
                     q.lines.push(format!(
                         "Pretext {pretext} of {JUSTIFIED_WAR}: a prepared case would halve the cost"
@@ -1072,9 +1074,17 @@ impl World {
                 if opinion > -30 {
                     q.lines.push("−6 prestige: an unprovoked war".into());
                 }
-                q.lines.push(self.war_infamy_line(actor, target, opinion));
+                q.lines
+                    .push(self.war_infamy_line(actor, target, opinion, &case));
+                q.lines.extend(self.alarm_line(
+                    content,
+                    actor,
+                    &target.0,
+                    attack_alarm(case.weight),
+                ));
             }
             StrategyAction::LaunchOffensive { war } => {
+                self.guns_silent(*war)?;
                 let w = state.war(*war).ok_or("That war is over.")?;
                 if w.side(actor).is_none() {
                     return Err("You are not fighting this war.".into());
@@ -1355,6 +1365,10 @@ impl World {
             },
         );
         a.add("Opinion of you", state.opinion(actor, target));
+        a.add(
+            "Alarm at what you have taken",
+            -self.alarm(target, actor) / 3,
+        );
         self.embassy_reasons(actor, target, Some(pact), &mut a);
         a.add(
             "Your international standing",

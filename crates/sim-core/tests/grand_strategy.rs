@@ -441,7 +441,8 @@ fn war_survives_saving_and_replays_exactly_to_a_settlement() {
         },
         "nuclear",
     );
-    assert_eq!(ok(&mut world, &content, war.clone()).influence, 30);
+    // Hostility halves the price; having no grounds for such a goal adds 20.
+    assert_eq!(ok(&mut world, &content, war.clone()).influence, 50);
     no(&mut world, &content, war, "already at war");
     let number = world.strategy.as_ref().unwrap().wars[0].id;
     no(

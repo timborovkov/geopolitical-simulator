@@ -460,6 +460,8 @@ impl World {
                     ),
                     "Resistance never quite ends; a garrison stays".into(),
                 ];
+                q.lines
+                    .extend(self.alarm_line(content, actor, code, annexation_alarm(h.weight)));
             }
             TheatreOrder::OfferSettlement {
                 war,
@@ -501,6 +503,27 @@ impl World {
                 }
                 q.lines
                     .push(format!("A {}-year truce follows", TRUCE_DAYS / 365));
+                let unpaid: Vec<String> = w
+                    .partners_of(actor)
+                    .filter(|p| {
+                        !demands
+                            .iter()
+                            .any(|d| matches!(d, Demand::Spoils { country } if country == *p))
+                    })
+                    .map(|p| name(content, p))
+                    .collect();
+                if !unpaid.is_empty()
+                    && demands
+                        .iter()
+                        .map(|d| self.demand_price(content, d))
+                        .sum::<i32>()
+                        >= 45
+                {
+                    q.lines.push(format!(
+                        "{} fought beside you and would get nothing",
+                        and_list(&unpaid)
+                    ));
+                }
                 if other != &self.player {
                     let answer =
                         self.settlement_acceptance(content, w, actor, demands, concessions);
@@ -525,7 +548,24 @@ impl World {
                     .find(|o| o.id == *offer)
                     .filter(|_| actor == &self.player)
                     .ok_or("That offer has lapsed.")?;
-                if *accept {
+                if *accept && o.kind != SettlementKind::Peace {
+                    q.lines = if o.kind == SettlementKind::Ceasefire {
+                        vec![
+                            format!("The guns fall silent for {CEASEFIRE_DAYS} days"),
+                            "Talks are easier meanwhile, and both armies recover".into(),
+                        ]
+                    } else if state.war(o.war).is_some_and(|w| w.leads(actor)) {
+                        vec![format!(
+                            "{} leaves the war; the others fight on",
+                            name(content, &o.from)
+                        )]
+                    } else {
+                        vec![
+                            "You leave the war; a truce follows".into(),
+                            "Your partner fights on alone: −20 opinion, −20 trust".into(),
+                        ]
+                    };
+                } else if *accept {
                     for d in &o.concessions {
                         q.lines.push(format!(
                             "You gain: {}",
@@ -543,7 +583,54 @@ impl World {
                     q.lines.push("The war goes on; no talks for 30 days".into());
                 }
             }
+            TheatreOrder::ProposeCeasefire { war } => {
+                self.ceasefire_terms(content, actor, *war, &mut q)?;
+            }
+            TheatreOrder::BreakCeasefire { war } => {
+                let (w, _) = self.war_side(actor, *war)?;
+                if !w.leads(actor) {
+                    return Err("Only the leading belligerents decide this.".into());
+                }
+                self.ceasefire(*war).ok_or("There is no ceasefire.")?;
+                q.lines = vec![
+                    "Fighting starts again today on every front".into(),
+                    "+6 infamy; the world's trust in you falls by 5".into(),
+                    format!(
+                        "{} gains strong grounds for war",
+                        name(content, w.opponent(actor))
+                    ),
+                ];
+            }
+            TheatreOrder::SeparatePeace { war, with } => {
+                self.separate_terms(content, actor, *war, with, &mut q)?;
+            }
+            TheatreOrder::BreakClause { clause } => {
+                self.break_terms(content, actor, *clause, &mut q)?;
+            }
+            TheatreOrder::SignPeace { with } => {
+                self.final_peace_terms(content, actor, with, &mut q)?;
+            }
+            TheatreOrder::AnswerClash { clash, answer } => {
+                self.clash_terms(content, actor, *clash, *answer, &mut q)?;
+            }
+            TheatreOrder::Strike { target, kind } => {
+                self.strike_terms(content, actor, target, *kind, &mut q)?;
+            }
+            TheatreOrder::GuaranteeState { state: code } => {
+                self.guarantee_legal(content, actor, code)?;
+                q.influence = 15;
+                q.lines = vec![
+                    format!(
+                        "For {} years you promise to answer an attack on {}",
+                        GUARANTEE_DAYS / 365,
+                        target_name(content, code)
+                    ),
+                    "Whoever invades it gives you strong grounds for war".into(),
+                    "Invaders meet 25% stronger resistance, and most think twice".into(),
+                ];
+            }
             TheatreOrder::Defy { war } => {
+                self.guns_silent(*war)?;
                 let (w, side) = self.war_side(actor, *war)?;
                 if !w.leads(actor) {
                     return Err("Only the leading belligerents decide this.".into());
@@ -659,6 +746,20 @@ impl World {
             "{} infamy; prestige, opinion and tension suffer",
             forecast.infamy
         ));
+        let weight = content
+            .strategy
+            .as_ref()
+            .and_then(|s| s.minor(target))
+            .map_or(1, |m| m.weight);
+        let shock = invasion_alarm(weight, forecast.justified);
+        q.lines
+            .extend(self.alarm_line(content, actor, target, shock));
+        for g in self.guarantor_of(target).filter(|g| &g.guarantor != actor) {
+            q.lines.push(format!(
+                "{} has guaranteed {place} and gains strong grounds for war",
+                name(content, &g.guarantor)
+            ));
+        }
         q.lines.push(format!(
             "Afterwards: {} garrison strength, resistance near {}%",
             forecast.garrisons[1], forecast.resistance[1]

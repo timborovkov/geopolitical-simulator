@@ -374,7 +374,7 @@ impl World {
                     return;
                 };
                 if w.score.abs() < 60 {
-                    self.conclude_war(content, *war, None, "Council ceasefire");
+                    self.silence_guns(content, *war, true);
                 } else {
                     let leader = if w.score > 0 {
                         &w.attacker

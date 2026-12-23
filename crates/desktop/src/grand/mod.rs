@@ -5,6 +5,7 @@
 //! `World::strategy_quote` and handed back to the caller as an [`Outcome`].
 pub mod agendas;
 pub mod alerts;
+pub mod casus;
 pub mod council;
 pub mod decisions;
 pub mod diplomacy;

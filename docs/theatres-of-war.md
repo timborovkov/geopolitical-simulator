@@ -39,9 +39,49 @@ sea control.
 - **Exercises** can be held every 180 days in peacetime.
 - **Blockades** need 25 command of the sea and end when you lose it.
 
+## Grounds for war
+
+A ground is one named reason a government holds against another. It has a strength, supports certain
+war goals and fades: full strength for half its life, then down to a third, then forgotten. Grounds
+come from events in the game:
+
+| Ground | Comes from |
+| --- | --- |
+| Attack on a friend | A power attacks your ally, or a state you guaranteed |
+| Broken treaty, ceasefire or peace | The other side breaks its word |
+| Armed incident | A clash or strike |
+| Agents exposed, embassy affair | Agents caught or an insider unmasked, relations broken off |
+| Evidence of a plot | Papers your own service forged |
+| Refused demand | A crisis in which they stood firm |
+| Contested state, occupied land | Both hold influence there, or they occupy a country you care about |
+| Council mandate | A standing condemnation |
+| Client's rebellion | Your client throws you off |
+| War without a peace | An armistice that never became a treaty |
+| Prepared case | 90 days of preparation |
+
+The best ground counts in full, every other by half, up to 60 together. From 40 a case is sound: it
+lowers the infamy of the attack, moves allies and council votes and lifts approval. Below 20 it is thin.
+War is still possible, but a government that answers to a parliament pays influence and approval, and
+one that does not pays in elite support. A goal that no ground supports costs 5 more infamy. Declaring
+war uses the grounds up. Forged papers weigh more than a real arrest, but in a war fought over them
+there is a 7% chance each month that the truth comes out: 8 infamy, 4 approval and the ground is gone.
+Earlier sanctions make a surprise attack easier to explain only if they cover finance, energy or all trade.
+
+## Alarm
+
+Infamy is what the world thinks of you. Alarm is what each government fears for itself, from 0 to 100.
+Taking a country, attacking a power and dictating harsh terms raise it, most for the victim, its
+neighbours, its allies and those with interests there. It fades slowly. From 35 a government will join a
+coalition even when general infamy is low; governments that are far away and not afraid stay out of one.
+In relations only the louder of infamy and alarm counts. Forecasts name who would be alarmed before you
+act, and the Alarm map shows who fears you.
+
+A government may guarantee up to two regional states for five years. An invader then meets stronger
+resistance and hands the guarantor grounds for war.
+
 ## Pretext and regional campaigns
 
-Hostility, disputed borders, grievances and a prepared case (90 days, worth 30) add up to a pretext.
+Grounds, hostility, disputed borders and grievances add up to a pretext.
 A war is justified at 40 and a campaign against a regional state at 30. Below that, influence costs
 rise and the world reacts far more sharply.
 
@@ -64,6 +104,34 @@ of a client, recognition of an occupation, or a regional state changing hands. E
 The other side weighs it against the military position, exhaustion, the length of the war, blockades
 and nuclear fear, and shows its reasons. A refusal can bring a counter-offer.
 
+Other terms are reparations for five years (0.8% of GDP a year), a demilitarised border zone, a promise
+to leave a regional state alone, an exchange of prisoners, recognition, a share for a partner, and the
+end of sanctions. Prices move with the case: a goal the war was declared over costs less, harsh terms
+after a war without grounds cost more, and places your army holds cost less. "What would they accept?"
+lays out the best peace on offer, or the smallest price for a way out. Partners who fought for 90 days
+and got nothing from a rich peace resent it.
+
+Lasting terms can be broken. That ends any truce within 60 days and gives the other side grounds. Half a
+year of missed payments has a milder effect. A junior belligerent can make a separate peace.
+
+## Ceasefires
+
+A ceasefire stops the war for 120 days. Fronts freeze, exhaustion eases and terms are easier to agree.
+Now and then somebody fires across the line; the screen says who and counts it. Violations cool the
+other side and may end the ceasefire. Breaking it on purpose costs 6 infamy. It can be renewed near its
+end, and the world council can order one. After 360 days it hardens into an armistice: the war is over,
+but no peace is signed. A war nobody ends in three years freezes the same way. The two may sign a real
+peace later; until then clashes are likelier and the unfinished war remains a ground.
+
+## Clashes below war
+
+Governments on bad terms that share a border, an unfinished war or a hot dispute may clash on the
+ground, in the air or at sea. The monthly chance and its reasons are shown in Diplomacy. At most one new
+clash a month comes from this, and none twice in 90 days for the same pair. You choose to strike back,
+hold the line or use the hotline, each with its odds. Silence for 14 days means holding. Three rounds
+leave both sides with grounds for war; no clash declares war by itself. You can also order a single
+strike, at most once in 270 days.
+
 The fifteen powers never lose their own territory. Client status is the most a power can be made to
 accept.
 
@@ -76,12 +144,12 @@ warns at every step. The steps are abstract game states.
 
 ## What is authored
 
-Opening formations, commanders, traits, doctrines, terrain and seasons per front, campaign garrisons,
+Grounds, alarm, clash odds and losses, opening formations, commanders, traits, doctrines, terrain and seasons per front, campaign garrisons,
 land access to regional states, prices and every percentage above are game values, not measurements.
 Commanders are invented people.
 
 ## Not modelled
 
 Individual units and movement between provinces, historical orders of battle, weapon types and stocks,
-civilian casualties, prisoners, and partial annexation of a power. Front lines on the map show progress
+civilian casualties, individual prisoners, and partial annexation of a power. Front lines on the map show progress
 along the real border or coast; they do not track which towns are held.

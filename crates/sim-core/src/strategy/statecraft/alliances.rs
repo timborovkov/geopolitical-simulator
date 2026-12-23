@@ -414,6 +414,8 @@ impl World {
             a.add(format!("Their promise to {fn_}"), 10);
         } else {
             a.add("A war they did not choose", -8);
+            let case = self.war_case(content, friend, foe, WarGoal::Humiliate);
+            a.add("The grounds for this war", case.allies);
             a.add(
                 "Their own quarrel with the target",
                 self.quarrel(content, id, foe).min(24) / 2,

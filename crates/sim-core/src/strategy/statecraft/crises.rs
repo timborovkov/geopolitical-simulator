@@ -657,6 +657,15 @@ impl World {
                 self.nation_mut(a).gain_prestige(-10);
                 let rival = self.sc().is_rival(b, a);
                 self.nation_mut(b).gain_prestige(if rival { 11 } else { 6 });
+                let place = c.demand.place().map(str::to_string);
+                self.add_ground(
+                    content,
+                    a,
+                    b,
+                    GroundKind::RefusedDemand,
+                    place.as_deref(),
+                    15,
+                );
                 self.incident(a, b, "An ultimatum that came to nothing", -6);
                 format!("{an} backs down: {bn} will not {what}.")
             }
@@ -815,8 +824,8 @@ impl World {
         war: u64,
         attacker: &CountryId,
         defender: &CountryId,
-        opinion: i32,
-        sanctioned: bool,
+        (opinion, sanctioned): (i32, bool),
+        case: &WarCase,
     ) {
         let them = name(content, defender);
         let index = self
@@ -830,7 +839,7 @@ impl World {
             Some(c) if &c.claimant == attacker && c.phase == CrisisPhase::Brink => {
                 self.add_infamy(
                     attacker,
-                    8 + habit,
+                    Self::reasoned(8 + habit, case, true),
                     &format!("Carried a crisis with {them} to war"),
                 );
                 for b in &c.claimant_backers {
@@ -850,6 +859,7 @@ impl World {
             }
             other => {
                 let blow = Self::surprise_infamy(opinion, sanctioned) + habit;
+                let blow = Self::reasoned(blow, case, false);
                 self.add_infamy(attacker, blow, &format!("Attacked {them} without warning"));
                 self.shift_world_trust(attacker, defender, -10);
                 if let Some(c) = other {
@@ -867,6 +877,7 @@ impl World {
         actor: &CountryId,
         target: &CountryId,
         opinion: i32,
+        case: &WarCase,
     ) -> String {
         let ready =
             self.sc().crises.iter().any(|c| {
@@ -881,15 +892,29 @@ impl World {
         if ready {
             format!(
                 "+{} infamy: you went through a crisis first{known}",
-                8 + habit
+                Self::reasoned(8 + habit, case, true)
             )
         } else {
-            let sanctioned = self.st().has_pact(actor, target, Pact::Sanctions);
+            let sanctioned = self.hard_sanctions(actor, target);
             format!(
                 "+{} infamy: no crisis led up to this war{known}",
-                Self::surprise_infamy(opinion, sanctioned) + habit
+                Self::reasoned(
+                    Self::surprise_infamy(opinion, sanctioned) + habit,
+                    case,
+                    false
+                )
             )
         }
+    }
+    /// Good grounds take some of the sting out of an attack, greed adds to it. A crisis
+    /// that was carried to the brink has already had that discount.
+    fn reasoned(blow: i32, case: &WarCase, crisis: bool) -> i32 {
+        let change = if crisis {
+            case.infamy.max(0)
+        } else {
+            case.infamy
+        };
+        (blow + change).max(4)
     }
     /// One war can be explained; the second and third in five years start to look like a habit.
     fn habitual_infamy(&self, id: &CountryId) -> i32 {
