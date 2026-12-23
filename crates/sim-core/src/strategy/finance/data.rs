@@ -5,8 +5,14 @@
 //! entries marked `Authored` are chosen for play because no official figure could be
 //! opened and read exactly. Russia's figure is for the end of 2000; a recovering economy
 //! had already shrunk the 1999 share of 101 percent. Everything else in the table (who
-//! holds the debt, what it costs, how lenders remember the state, inflation and the
-//! freedom of the central bank) is authored.
+//! holds the debt, what it costs, how lenders remember the state and the freedom of the
+//! central bank) is authored.
+//!
+//! `inflation` is the average rise of consumer prices in 2000, rounded to a tenth of a
+//! percent, from World Bank indicator FP.CPI.TOTL.ZG (read on 23 December 2026 at
+//! <https://api.worldbank.org/v2/country/BRA/indicator/FP.CPI.TOTL.ZG?date=1999:2000> and
+//! the same address for the others). Cuba and North Korea publish none there; their
+//! figures are authored.
 use super::*;
 
 simple_enum!(
@@ -84,21 +90,21 @@ use BankMandate as M;
 use CreditSource as S;
 #[rustfmt::skip]
 pub const CREDIT_OPENINGS: [CreditOpening; 15] = [
-    c("BRA", 65, S::CentralGovernment, 45, 60, 300, 47, 500, M::Guided),
-    c("CHN", 22, S::WorldEconomicOutlook, 15, 50, 290, 66, 200, M::Controlled),
+    c("BRA", 65, S::CentralGovernment, 45, 60, 300, 48, 700, M::Guided),
+    c("CHN", 22, S::WorldEconomicOutlook, 15, 50, 290, 66, 30, M::Controlled),
     c("CUB", 45, S::Authored, 70, 100, 230, 26, 300, M::Controlled),
-    c("DEU", 60, S::GeneralGovernment, 35, 0, 270, 88, 200, M::Independent),
-    c("FRA", 61, S::GeneralGovernment, 30, 0, 275, 86, 200, M::Independent),
-    c("GBR", 40, S::GeneralGovernment, 20, 0, 290, 84, 200, M::Independent),
+    c("DEU", 60, S::GeneralGovernment, 35, 0, 270, 88, 140, M::Independent),
+    c("FRA", 61, S::GeneralGovernment, 30, 0, 275, 86, 170, M::Independent),
+    c("GBR", 40, S::GeneralGovernment, 20, 0, 290, 84, 120, M::Independent),
     c("IND", 71, S::GeneralGovernment, 15, 90, 260, 56, 400, M::Guided),
-    c("IRN", 22, S::WorldEconomicOutlook, 35, 100, 330, 38, 700, M::Controlled),
-    c("JPN", 81, S::CentralGovernment, 8, 0, 130, 92, 100, M::Independent),
-    c("MMR", 90, S::Authored, 55, 100, 120, 40, 800, M::Controlled),
+    c("IRN", 22, S::WorldEconomicOutlook, 35, 100, 330, 44, 1450, M::Controlled),
+    c("JPN", 81, S::CentralGovernment, 8, 0, 130, 92, -70, M::Independent),
+    c("MMR", 90, S::Authored, 55, 100, 120, 38, -10, M::Controlled),
     c("PRK", 40, S::Authored, 80, 100, 130, 24, 400, M::Controlled),
-    c("RUS", 62, S::WorldBank, 70, 85, 260, 52, 800, M::Guided),
-    c("SAU", 95, S::Authored, 5, 0, 170, 76, 150, M::Guided),
-    c("USA", 59, S::GeneralGovernment, 30, 0, 285, 92, 250, M::Independent),
-    c("ZAF", 41, S::CentralGovernment, 20, 25, 380, 58, 450, M::Independent),
+    c("RUS", 62, S::WorldBank, 70, 85, 260, 65, 2080, M::Guided),
+    c("SAU", 95, S::Authored, 5, 0, 170, 76, -110, M::Guided),
+    c("USA", 59, S::GeneralGovernment, 30, 0, 285, 92, 340, M::Independent),
+    c("ZAF", 41, S::CentralGovernment, 20, 25, 380, 58, 530, M::Independent),
 ];
 pub fn credit_opening(id: &CountryId) -> &'static CreditOpening {
     static OTHER: CreditOpening = c("", 33, S::Authored, 50, 50, 300, 50, 300, M::Guided);

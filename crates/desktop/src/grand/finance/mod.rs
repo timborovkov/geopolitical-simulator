@@ -5,6 +5,7 @@ use super::council::caption;
 use super::lens::Shade;
 use super::*;
 
+mod money;
 mod pages;
 #[cfg(test)]
 mod tests;
@@ -17,6 +18,8 @@ pub(crate) enum Page {
     #[default]
     Debt,
     Bank,
+    Currency,
+    Prices,
     Fund,
     Lending,
 }
@@ -50,6 +53,10 @@ pub struct Finance {
     margin: i32,
     host: Option<CountryId>,
     stake: i32,
+    /// Percent by which to move a fixed rate.
+    shift: i32,
+    reserve_move: i32,
+    friend: Option<CountryId>,
 }
 impl Default for Finance {
     fn default() -> Self {
@@ -72,10 +79,16 @@ impl Default for Finance {
             margin: 100,
             host: None,
             stake: 50,
+            shift: -10,
+            reserve_move: 100,
+            friend: None,
         }
     }
 }
 impl Finance {
+    pub fn open_prices(&mut self) {
+        self.page = Page::Prices;
+    }
     pub fn show(&mut self, ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
         let me = &world.player;
         world.public_finance(me)?;
@@ -95,6 +108,8 @@ impl Finance {
             &[
                 (Page::Debt, "Debt"),
                 (Page::Bank, "Central bank"),
+                (Page::Currency, "Currency"),
+                (Page::Prices, "Prices"),
                 (Page::Fund, "Wealth fund"),
                 (Page::Lending, "Lending"),
             ],
@@ -102,6 +117,8 @@ impl Finance {
         match self.page {
             Page::Debt => self.debt(ui, content, world),
             Page::Bank => self.bank(ui, content, world),
+            Page::Currency => self.currency(ui, content, world),
+            Page::Prices => self.prices(ui, content, world),
             Page::Fund => self.fund(ui, content, world),
             Page::Lending => self.lending(ui, content, world),
         }
@@ -132,7 +149,7 @@ pub fn doorway(ui: &mut Ui, world: &World) -> bool {
                 theme::INFO,
             );
         }
-        ui.button("Bonds, rating, central bank and savings")
+        ui.button("Bonds, rating, currency, prices and savings")
             .clicked()
     })
     .inner
@@ -456,6 +473,7 @@ pub(super) fn credit_card(
             &format!("Prices {}", signed_rate(p.inflation)),
             if p.inflation > 600 { WARN } else { MUTED },
         );
+        money::currency_chip(ui, content, world, other);
         if p.rescue.is_some() {
             chip(ui, "handshake", "Rescue programme", WARN)
                 .on_hover_text("Lives on loans from the international lender, and on its terms.");
@@ -487,6 +505,9 @@ pub(super) fn credit_card(
 }
 
 // ---- Map mode ----------------------------------------------------------------
+
+pub use money::price_reading;
+pub(super) use money::{currency_hint, currency_legend, currency_shade};
 
 pub(super) fn shade(world: &World, code: &str) -> Option<Shade> {
     let p = world.public_finance(&id(code))?;
@@ -602,17 +623,7 @@ pub(super) fn alerts(content: &Content, world: &World) -> Vec<Alert> {
             ),
         );
     }
-    if p.inflation > 900 {
-        add(
-            "trend_up",
-            WARN,
-            "Prices run away",
-            format!(
-                "Prices rise {} a year. People feel poorer.",
-                percent(i64::from(p.inflation))
-            ),
-        );
-    }
+    money::money_alerts(content, world, &mut add);
     if let Some(r) = world.finance_state().and_then(|f| f.requests.first()) {
         add(
             "envelope",

@@ -313,7 +313,7 @@ fn tab_about(tab: Tab) -> &'static str {
         Tab::Agendas => "National projects and what they unlock.",
         Tab::Policies => "Spending, services and public programmes.",
         Tab::Treasury => "Cash, taxes, budgets and debt.",
-        Tab::Finance => "Bonds, rating, central bank and savings.",
+        Tab::Finance => "Bonds, rating, currency, prices and savings.",
         Tab::Society => "Households, incomes and daily needs.",
         Tab::Politics => "Institutions, offices and how decisions pass.",
         Tab::Diplomacy => "Relations, treaties and offers.",
@@ -875,6 +875,23 @@ impl GameApp {
                 if response.clicked() {
                     open = Some(Tab::Military);
                 }
+            }
+        }
+        if let Some((text, color)) = grand::finance::price_reading(world)
+            && ui.available_width() > 78.0
+        {
+            let response = resource(ui, ("trend_up", theme::ECONOMY), text, None, color)
+                .on_hover_ui(|ui| {
+                    explain(
+                        ui,
+                        "Rising prices",
+                        "How fast prices rise in a year. Above 4% people begin to feel it. Click to see why.",
+                        &[],
+                    );
+                });
+            if response.clicked() {
+                self.shell.finance.open_prices();
+                open = Some(Tab::Finance);
             }
         }
         if world.is_developer_modified() {

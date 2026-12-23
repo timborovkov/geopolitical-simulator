@@ -52,7 +52,7 @@ An **independent** bank sets its own rate. A **guided** one listens to the gover
 bank **under orders** sets the rate you name and prints more money. Changing this is a decision your system
 has to agree to. Leaning on a bank that does not take orders lowers its rate for a while and
 costs trust. Cheap money and printing raise prices over the following months, weaken the
-currency and make later bonds dearer. Printed money is taken from savings: the sum of all
+currency and make later bonds dearer; see [currencies and prices](currencies-and-prices.md). Printed money is taken from savings: the sum of all
 accounts stays the same.
 
 ## When the state cannot pay
@@ -136,7 +136,7 @@ Debt at the end of 1999 as a share of GDP. The figures were read on 23 December 
 | Saudi Arabia 95%, Myanmar 90%, Cuba 45%, North Korea 40% | | Game values. No official figure could be opened. |
 
 Measures differ between countries, so compare them with care. **Everything else is a game value:**
-who holds the debt, its rates and due days, each country's record with lenders, inflation, the
+who holds the debt, its rates and due days, each country's record with lenders, the
 standing of central banks and all effects.
 
 Saudi Arabia opens with a wealth fund. Its investment fund dates from 1971 according to
@@ -150,6 +150,5 @@ to the federal government, and is left out.
 ## Limits
 
 - Smaller states have no public debt of their own and cannot borrow.
-- One currency strength per country stands in for exchange rates.
 - Savers at home are one group; banks and pension funds are not modelled.
 - Rates are per bond issue. There is no daily trading.

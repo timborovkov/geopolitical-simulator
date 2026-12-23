@@ -85,6 +85,8 @@ pub enum FinanceOrder {
     SellStake {
         target: CountryId,
     },
+    /// The currency and prices.
+    Money(MoneyOrder),
 }
 simple_enum!(RescueAnswer { Accept => "Accept", Bargain => "Bargain", Refuse => "Refuse" });
 
@@ -100,6 +102,10 @@ pub enum CreditMatter {
     Default(DefaultScope),
     Fund,
     RaidFund,
+    Controls,
+    JoinUnion,
+    LeaveUnion,
+    Reform,
 }
 impl CreditMatter {
     fn key(self) -> &'static str {
@@ -111,6 +117,9 @@ impl CreditMatter {
             Self::Default(_) => "default",
             Self::Fund => "fund",
             Self::RaidFund => "raid",
+            Self::Controls => "controls",
+            Self::JoinUnion | Self::LeaveUnion => "union",
+            Self::Reform => "reform",
         }
     }
     /// The case for it, then each group from −3 to 3 in `GroupKind::ALL` order: business,
@@ -139,6 +148,10 @@ impl CreditMatter {
             }
             Self::Fund => ("Savings for the country", 8, [1, -1, 0, 2, 0, 1, 0, 1]),
             Self::RaidFund => ("The money is there", 0, [-1, 1, 1, -2, 1, 0, -1, -2]),
+            Self::Controls => ("Money must not flee", 6, [-3, 1, 0, -2, 1, 1, 0, 0]),
+            Self::JoinUnion => ("A currency others trust", 4, [3, 0, -1, 2, -1, 1, 0, 0]),
+            Self::LeaveUnion => ("Our own money again", -14, [-3, 1, 1, -3, 1, -1, 0, 0]),
+            Self::Reform => ("Nobody trusts the old notes", 12, [2, 0, 0, -1, 0, 1, 0, 0]),
         }
     }
     fn title(self) -> &'static str {
@@ -152,6 +165,10 @@ impl CreditMatter {
             Self::Default(_) => "a default",
             Self::Fund => "a wealth fund",
             Self::RaidFund => "taking the savings of future generations",
+            Self::Controls => "limits on moving money abroad",
+            Self::JoinUnion => "joining the shared currency",
+            Self::LeaveUnion => "leaving the shared currency",
+            Self::Reform => "new money",
         }
     }
 }
@@ -259,6 +276,15 @@ impl World {
                     a.add("Payments are already being missed", 10);
                 }
             }
+            CreditMatter::LeaveUnion => {
+                if desperate {
+                    a.add("The coffers are empty", 14);
+                }
+                a.add("Anger in the streets", (polity.unrest - 40).max(0) / 3);
+            }
+            CreditMatter::Controls => {
+                a.add("Pressure on the currency", self.coin(id).pressure / 5);
+            }
             _ => {}
         }
         a
@@ -272,7 +298,38 @@ impl World {
             }
         }
     }
-    fn matter_open(&self, id: &CountryId, matter: CreditMatter) -> Result<(), String> {
+    /// Record how the matter ended at home. True when it may go ahead.
+    pub(super) fn settle_matter(
+        &mut self,
+        content: &Content,
+        id: &CountryId,
+        m: CreditMatter,
+        refused: bool,
+    ) -> bool {
+        if !refused {
+            self.credit_reaction(id, m, &format!("What was decided on {}", m.title()));
+            return true;
+        }
+        let route = self.credit_route(content, id).0;
+        self.rest(id, m.key(), REFUSED_DAYS);
+        self.group_remember(
+            id,
+            MemoryTopic::Legitimacy,
+            -2,
+            180,
+            "Turned down on public finance",
+        );
+        self.event(
+            id,
+            true,
+            format!(
+                "{route}, and the answer is no to {}. The matter rests for {REFUSED_DAYS} days.",
+                m.title()
+            ),
+        );
+        false
+    }
+    pub(super) fn matter_open(&self, id: &CountryId, matter: CreditMatter) -> Result<(), String> {
         match self.purse(id).rests.get(matter.key()) {
             Some(day) if *day > self.day => {
                 Err(format!("The matter is closed until {}.", spelled(*day)))
@@ -464,7 +521,9 @@ impl World {
                         .push("The rating loses 4 points and trust suffers".into()),
                 }
             }
+            FinanceOrder::Money(order) => return self.money_terms(content, id, order),
             FinanceOrder::SetMandate { mandate } => {
+                self.shared_money_bars(id)?;
                 if *mandate == p.bank.mandate {
                     return Err("That is already the law.".into());
                 }
@@ -507,6 +566,7 @@ impl World {
                 q.lines.push("It cannot change again for two years".into());
             }
             FinanceOrder::LeanOnBank => {
+                self.shared_money_bars(id)?;
                 if p.bank.mandate == BankMandate::Controlled {
                     return Err("The bank already takes orders. Set the rate.".into());
                 }
@@ -533,6 +593,7 @@ impl World {
                 ));
             }
             FinanceOrder::PrintMoney { amount } => {
+                self.shared_money_bars(id)?;
                 let amount = positive(*amount)?;
                 let limit = self.printing_limit(content, id);
                 if limit == 0 {
@@ -913,7 +974,7 @@ impl World {
             _ => Ok(()),
         }
     }
-    fn rest(&mut self, id: &CountryId, key: &str, days: u32) {
+    pub(super) fn rest(&mut self, id: &CountryId, key: &str, days: u32) {
         let day = self.day;
         let p = self.purse_mut(id);
         p.rests.retain(|_, d| *d > day);
@@ -929,7 +990,6 @@ impl World {
     ) -> Result<(), String> {
         let refused = quote.acceptance.as_ref().is_some_and(|a| !a.accepted());
         let me = name(content, id);
-        let route = self.credit_route(content, id).0;
         // A matter of domestic approval that failed.
         let matter = match order {
             FinanceOrder::SellBonds { .. } => Some(CreditMatter::Sale),
@@ -954,20 +1014,10 @@ impl World {
             }
             _ => None,
         };
-        if let Some(m) = matter {
-            if refused {
-                self.rest(id, m.key(), REFUSED_DAYS);
-                self.group_remember(
-                    id,
-                    MemoryTopic::Legitimacy,
-                    -2,
-                    180,
-                    "Turned down on public finance",
-                );
-                self.event(id, true, format!("{route}, and the answer is no to {}. The matter rests for {REFUSED_DAYS} days.", m.title()));
-                return Ok(());
-            }
-            self.credit_reaction(id, m, &format!("What was decided on {}", m.title()));
+        if let Some(m) = matter
+            && !self.settle_matter(content, id, m, refused)
+        {
+            return Ok(());
         }
         let day = self.day;
         match order {
@@ -1064,6 +1114,7 @@ impl World {
                     },
                 );
             }
+            FinanceOrder::Money(order) => self.money_apply(content, id, order, quote)?,
             FinanceOrder::SetMandate { mandate } => {
                 let p = self.purse_mut(id);
                 p.bank.mandate = *mandate;

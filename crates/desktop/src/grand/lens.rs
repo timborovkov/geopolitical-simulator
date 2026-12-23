@@ -18,6 +18,7 @@ pub enum Lens {
     Front,
     Supply,
     Credit,
+    Currencies,
 }
 /// How one country is drawn; stripes mark a contest or a second owner.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -50,6 +51,7 @@ impl Lens {
         Self::Front,
         Self::Supply,
         Self::Credit,
+        Self::Currencies,
     ];
     pub fn title(self) -> &'static str {
         match self {
@@ -68,6 +70,7 @@ impl Lens {
             Self::Front => "War fronts",
             Self::Supply => "Supply",
             Self::Credit => "Credit",
+            Self::Currencies => "Currencies",
         }
     }
     pub fn icon(self) -> &'static str {
@@ -87,6 +90,7 @@ impl Lens {
             Self::Front => "sword",
             Self::Supply => "truck",
             Self::Credit => "vault",
+            Self::Currencies => "coins",
         }
     }
     pub fn about(self) -> &'static str {
@@ -110,6 +114,7 @@ impl Lens {
             Self::Front => "Front lines, occupation and pressure.",
             Self::Supply => "How well forces can be sustained.",
             Self::Credit => "How far lenders trust each government to pay its debts.",
+            Self::Currencies => "Whose money gained and whose fell over the last year.",
         }
     }
     /// Colour for a map code, major or regional; `None` leaves it quiet.
@@ -118,6 +123,7 @@ impl Lens {
             Self::Regime | Self::Unrest => politics::shade(self, content, world, code),
             Self::Industry | Self::Resources => industry::shade(self, content, world, code),
             Self::Credit => finance::shade(world, code),
+            Self::Currencies => finance::currency_shade(world, code),
             Self::Research => research::shade(self, content, world, code),
             Self::Embassies => embassies::shade(world, code),
             Self::Coverage => intelligence::shade(world, code),
@@ -133,6 +139,7 @@ impl Lens {
             Self::Regime | Self::Unrest => politics::legend(self, content, world),
             Self::Industry | Self::Resources => industry::legend(self, content, world),
             Self::Credit => finance::legend(),
+            Self::Currencies => finance::currency_legend(),
             Self::Research => research::legend(self, content, world),
             Self::Embassies => embassies::legend(),
             Self::Coverage => intelligence::legend(),
@@ -148,6 +155,7 @@ impl Lens {
             Self::Regime | Self::Unrest => politics::hint(self, content, world, code),
             Self::Industry | Self::Resources => industry::hint(self, content, world, code),
             Self::Credit => finance::hint(content, world, code),
+            Self::Currencies => finance::currency_hint(world, code),
             Self::Research => research::hint(self, content, world, code),
             Self::Embassies => embassies::hint(content, world, code),
             Self::Coverage => intelligence::hint(world, code),

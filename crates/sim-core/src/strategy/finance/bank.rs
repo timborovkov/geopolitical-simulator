@@ -1,92 +1,68 @@
-//! The central bank, prices and the printing press.
+//! The central bank, old debt and the printing press.
 use super::*;
 
-pub const MAX_INFLATION: i32 = 6000;
+pub const MAX_INFLATION: i32 = 50_000;
 pub const MAX_BANK_RATE: i32 = 3000;
 pub const PRINTING_REST_DAYS: u32 = 90;
 pub const PRESSURE_DAYS: u32 = 270;
+/// What the bank adds to its rate while it defends the currency.
+pub const DEFENCE_BPS: i32 = 300;
 
 impl World {
-    /// Where prices are heading, reason by reason, in basis points a year.
-    pub fn inflation_parts(&self, content: &Content, id: &CountryId) -> Vec<(String, i32)> {
-        let p = self.purse(id);
-        let mut out = vec![(
-            "Ordinary rise".to_string(),
-            match p.bank.mandate {
-                BankMandate::Independent => 200,
-                BankMandate::Guided => 280,
-                BankMandate::Controlled => 340,
-            },
-        )];
-        let mut add = |label: &str, v: i32| {
-            if v != 0 {
-                out.push((label.into(), v));
-            }
-        };
-        add(
-            "Money printed",
-            (p.printed * 10_000 / gdp(content, id) * 5 / 2) as i32,
-        );
-        let stance = p.bank.rate - NEUTRAL_RATE - (p.expected_inflation - ORDINARY_INFLATION) / 2;
-        add("Central bank rate", (-stance * 3 / 4).clamp(-900, 400));
-        add("What people expect", (p.expected_inflation - 250) * 6 / 10);
-        add(
-            "Weak currency",
-            ((10_000 - p.currency) / 14).clamp(-60, 500),
-        );
-        add(
-            "War economy",
-            self.st().wars_of(id).count().min(2) as i32 * 80,
-        );
-        add(
-            "Mobilisation",
-            if self.nation(id).mobilisation == Mobilisation::Mobilised {
-                120
-            } else {
-                0
-            },
-        );
-        out
-    }
-    /// The rate an unpressed central bank would choose.
+    /// The rate this central bank would choose today.
     fn bank_choice(&self, id: &CountryId) -> i32 {
         let p = self.purse(id);
-        let excess = p.inflation - ORDINARY_INFLATION;
+        let m = &p.money;
+        let excess = p.inflation - m.target;
+        let base = NEUTRAL_RATE + (m.target - ORDINARY_INFLATION) / 2;
         let world = (self.fin().world_rate - 260) / 3;
         let rate = match p.bank.mandate {
-            BankMandate::Independent => NEUTRAL_RATE + excess * 4 / 5 + world,
-            BankMandate::Guided => NEUTRAL_RATE - 20 + excess * 13 / 20 + world,
+            BankMandate::Independent => base + excess * 4 / 5 + world,
+            BankMandate::Guided => base - 20 + excess * 13 / 20 + world,
             BankMandate::Controlled => p.bank.ordered,
         };
-        rate - p.bank.pressed_until.map_or(0, |_| 150)
+        // A fixed rate has to be paid for with interest when the market doubts it.
+        let guard = if m.regime == CurrencyRegime::Peg {
+            m.pressure * 3
+        } else {
+            0
+        };
+        rate + guard - p.bank.pressed_until.map_or(0, |_| 150)
+            + m.defended_until.map_or(0, |_| DEFENCE_BPS)
     }
-    pub(super) fn step_bank(&mut self, content: &Content, id: &CountryId) {
+    /// Banks move in quarter points and dislike surprises.
+    fn bank_step(now: i32, choice: i32) -> i32 {
+        let gap = choice.clamp(0, MAX_BANK_RATE) - now;
+        (now + (gap / 25 * 25).clamp(-100, 150)).clamp(0, MAX_BANK_RATE)
+    }
+    /// One rate for all who share the currency, from their prices weighed by size.
+    pub(super) fn step_shared_bank(&mut self, content: &Content) {
+        let Some(u) = self.fin().currency_union.clone() else {
+            return;
+        };
+        let (mut weight, mut sum) = (0i64, 0i64);
+        for id in &u.members {
+            let w = gdp(content, id) / 1000;
+            weight += w;
+            sum += w * i64::from(self.bank_choice(id));
+        }
+        let choice = (sum / weight.max(1)) as i32;
+        let rate = Self::bank_step(self.purse(&u.members[0]).bank.rate, choice);
+        for id in &u.members {
+            self.purse_mut(id).bank.rate = rate;
+        }
+    }
+    pub(super) fn step_bank(&mut self, id: &CountryId) {
         let day = self.day;
         if self.purse(id).bank.pressed_until.is_some_and(|d| d <= day) {
             self.purse_mut(id).bank.pressed_until = None;
         }
-        let choice = self.bank_choice(id).clamp(0, MAX_BANK_RATE);
-        let goal: i32 = self.inflation_parts(content, id).iter().map(|p| p.1).sum();
-        let shock = self.roll(&format!("prices:{}", id.0), 61) - 30;
-        let peers = self.fin().panic * (19 - self.purse(id).rating) * 2;
-        let (stopped, printed) = (self.stopped_debt(id) > 0, self.purse(id).printed);
-        let size = gdp(content, id);
-        let p = self.purse_mut(id);
-        let gap = choice - p.bank.rate;
-        // Banks move in quarter points and dislike surprises.
-        let step = (gap / 25 * 25).clamp(-100, 150);
-        p.bank.rate = (p.bank.rate + step).clamp(0, MAX_BANK_RATE);
-        p.inflation = (p.inflation + (goal - p.inflation) / 6 + shock).clamp(0, MAX_INFLATION);
-        p.expected_inflation += (p.inflation - p.expected_inflation) / 9;
-        p.printed -= (printed + 11) / 12;
-        let excess = (p.inflation - ORDINARY_INFLATION - 150).max(0);
-        let weak = 10_000
-            - excess
-            - peers.min(1500) / 2
-            - if stopped { 2500 } else { 0 }
-            - (printed * 40_000 / size).min(3000) as i32;
-        let weak = weak.clamp(3000, 11_000);
-        p.currency = (p.currency + (weak - p.currency) / 8).clamp(1000, 20_000);
+        if self.currency_union_of(id).is_some() {
+            return;
+        }
+        let choice = self.bank_choice(id);
+        let bank = &mut self.purse_mut(id).bank;
+        bank.rate = Self::bank_step(bank.rate, choice);
     }
     /// Rising prices eat bonds in home money; a weak currency swells those in foreign money.
     pub(super) fn revalue_bonds(&mut self, content: &Content, id: &CountryId) {

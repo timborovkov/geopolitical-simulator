@@ -336,7 +336,11 @@ impl GameApp {
             if !offices.is_empty() {
                 Drawer::new(format!("Reference offices at {}", self.content.start)).show(ui, |ui| {
                     ui.line("Who held office on the start date. The campaign decides who comes next.");
-                    ui.fine(format!("Primary currency: {}. The game counts money in one shared credit and does not model exchange rates.", d.currency));
+                    ui.fine(if self.content.strategy.is_some() {
+                        format!("Primary currency: {}. Accounts are kept in one shared credit; the exchange rate is on the Public finance page.", d.currency)
+                    } else {
+                        format!("Primary currency: {}. The game counts money in one shared credit and does not model exchange rates.", d.currency)
+                    });
                     for office in &offices {
                         ui.lead(format!("{} · {}: {}", office.role.label(), office.title, office.holder));
                         if let Some(term) = &office.term {
