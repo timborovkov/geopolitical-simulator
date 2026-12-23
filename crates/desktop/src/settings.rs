@@ -220,7 +220,8 @@ impl Preferences {
                         }
                     }
                     None => {
-                        ui.add_space(46.0);
+                        // As wide as the button on the other rows.
+                        ui.allocate_space(egui::vec2(46.0, 1.0));
                     }
                 }
                 let slider = ui.add(egui::Slider::new(volume, 0..=100).suffix("%"));
