@@ -50,7 +50,8 @@ the left opens the ministries; point at an icon for its name and its letter key,
 the arrow at the foot of the rail to show all names. Pennants under the top bar are alerts
 and open the screen that resolves them. The panel at the top right tracks what is under
 way; click a heading to fold it. Space plays and pauses, 1 to 5 set the speed, Escape
-sets a decision aside.
+sets a decision aside. Alt with 1 to 6 picks a map mode, the full stop flies to the next
+trouble spot, and F10 hides everything but the map until you press it or Escape again.
 
 ### Map modes
 
@@ -61,6 +62,12 @@ Government type, Unrest),
 economy (Industry, Resources, Technology), war (War fronts, Supply) and the published statistics
 (Approval, Needs, Debt). A legend explains every mode that needs one. Land held by a foreign army is
 striped in the holder's colour in the Political mode.
+
+Small plates on the map mark unrest, crises, flashpoints, sanctions, market shocks, your envoys
+and embassies, great projects and building sites. Point at one to read it, click to open its panel.
+More appear as you zoom in. The Industry, Resources and Supply modes also draw the largest trade of
+the selected power as streams; a button beside the modes shows them everywhere.
+[Global map presentation](map-presentation.md#living-marks) has the details.
 
 In the terminal, load the pack with `--content data/initial-2000-grand-strategy.json`,
 then use `strategy`, `rank`, `quote JSON` and `order JSON`.

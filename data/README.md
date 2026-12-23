@@ -292,7 +292,7 @@ The desktop bundles country flags from flag-icons and Phosphor icons (both MIT),
 
 ## Global display atlas
 
-**Editorial correction:** the pinned Natural Earth layer draws de facto control and gives Crimea to Russia. The compiled atlas assigns the peninsula and its settlements to Ukraine, which held it on the start date and to which it still belongs under international law. `build_map_atlas.py` applies this on every build, `--correct` reapplies it to the packaged files, and `--validate` rejects an atlas without it. Other disputed borders have not been reviewed.
+**Editorial correction:** the pinned Natural Earth layer draws de facto control and gives Crimea to Russia. The compiled atlas assigns the peninsula and its settlements to Ukraine, which held it on the start date and to which it still belongs under international law. `build_map_atlas.py` applies this on every build, `--correct` reapplies it to the packaged files, and `--validate` rejects an atlas without it. Other disputed borders keep the source's lines and are marked as disputed on the map; see below.
 
 `map-atlas/` contains a versioned offline Natural Earth atlas: 258 reference
 country/territory features, 7,325 settlement records, hydrology and generalized
@@ -314,6 +314,20 @@ commit: `f04832c819e7a203d159dffe93cd9245332d6b33` in
 [natural-earth-raster](https://github.com/nvkelso/natural-earth-raster), file
 `10m_rasters/NE2_LR_LC_SR_W/NE2_LR_LC_SR_W.tif`. Required vector source paths
 are listed in the checksum lock. Sources are not downloaded by the game.
+
+`map-disputed-borders.json` holds the lines the map draws as neutral dashes, and the outline of
+Crimea for its hatching. `scripts/build_disputed_borders.py --source-dir FOLDER` compiles it with
+standard Python from three public-domain layers of the same vector commit
+(`10m_cultural/ne_10m_admin_0_boundary_lines_land`, `ne_10m_admin_0_boundary_lines_disputed_areas`
+and `ne_10m_admin_0_disputed_areas`, `.shp` and `.dbf`). The script and the file both record their
+SHA-256 values; `--check` compares a rebuild with the committed file. Pieces that meet are joined,
+simplified at 0.012° (Crimea at 0.02°) and rounded to three decimal places.
+
+The selection is editorial. It keeps disputed, undefined and unrecognized lines, lines of control
+and claims. It leaves out the lines around Crimea, which is Ukrainian land, claims that arose well
+after 2000 such as those in the Donbas, the borders of South Sudan (independent since 2011, so the
+Ilemi dispute with Kenya is missing too) and specks too small to see. The lines are modern and have
+not been verified for 2000. The atlas outlines have no other corrections for disputed land.
 
 The display projection stays equirectangular: longitude increases eastward and
 latitude northward in WGS84 degrees. Country geometry is repaired with

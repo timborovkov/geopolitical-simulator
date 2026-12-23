@@ -12,6 +12,10 @@ use wgpu::util::DeviceExt;
 
 /// Slot used by inland water in the country palette and line identities.
 pub const WATER: u32 = 511;
+/// The open sea, drawn below all land.
+const SEA: u32 = 510;
+/// Edge of the square wave texture.
+const SWELL: usize = 256;
 const SLOTS: usize = 512;
 
 /// Presentation of one map feature. Colours are gamma-encoded, straight alpha.
@@ -24,7 +28,7 @@ pub struct Style {
     pub edge: [f32; 4],
     /// Diagonal secondary colour.
     pub stripe: [f32; 4],
-    /// Owner slot, edge priority, brightness lift, unused.
+    /// Owner slot, edge priority, brightness lift, border weight from 0 to 1.
     pub meta: [f32; 4],
 }
 
@@ -104,6 +108,8 @@ pub struct Renderer {
     tile_layout: wgpu::BindGroupLayout,
     clamp: wgpu::Sampler,
     wrap: wgpu::Sampler,
+    waves: wgpu::TextureView,
+    repeat: wgpu::Sampler,
     blank: wgpu::BindGroup,
     quad: wgpu::Buffer,
     geometry: Vec<Geometry>,
@@ -193,6 +199,48 @@ fn tile_bind(
         ],
     })
 }
+/// Tileable long waves from whole-number sine trains: height, then slope east and north,
+/// all centred on one half. The same on every machine and start.
+fn swell() -> Vec<u8> {
+    const TRAINS: [(f32, f32, f32); 11] = [
+        (2.0, 1.0, 1.0),
+        (3.0, 2.0, 0.9),
+        (1.0, 3.0, 0.8),
+        (4.0, -1.0, 0.8),
+        (5.0, 3.0, 0.7),
+        (3.0, -5.0, 0.6),
+        (7.0, 2.0, 0.55),
+        (6.0, 6.0, 0.45),
+        (9.0, -4.0, 0.4),
+        (4.0, 10.0, 0.35),
+        (13.0, 5.0, 0.25),
+    ];
+    let mut out = Vec::with_capacity(SWELL * SWELL * 4);
+    let turn = std::f32::consts::TAU / SWELL as f32;
+    for y in 0..SWELL {
+        for x in 0..SWELL {
+            let (x, y) = (x as f32 * turn, y as f32 * turn);
+            // Bent coordinates break up the regular interference of plain sines.
+            let (u, v) = (
+                x + 0.45 * (y * 2.0 + (x * 3.0).sin()).sin(),
+                y + 0.45 * (x * 2.0 + (y * 3.0).cos()).sin(),
+            );
+            let mut sum = [0.0f32; 3];
+            for (i, (a, b, size)) in TRAINS.iter().enumerate() {
+                let phase = a * u + b * v + i as f32 * 1.7;
+                sum[0] += size * phase.sin();
+                sum[1] += size * a * phase.cos();
+                sum[2] += size * b * phase.cos();
+            }
+            for (v, reach) in sum.into_iter().zip([4.6, 16.0, 16.0]) {
+                out.push(((v / reach).clamp(-1.0, 1.0) * 127.0 + 128.0) as u8);
+            }
+            out.push(255);
+        }
+    }
+    out
+}
+#[allow(clippy::too_many_arguments)]
 fn shared_bind(
     device: &wgpu::Device,
     layout: &wgpu::BindGroupLayout,
@@ -201,6 +249,7 @@ fn shared_bind(
     sampler: &wgpu::Sampler,
     field: &wgpu::TextureView,
     ground: &wgpu::TextureView,
+    (swell, repeat): (&wgpu::TextureView, &wgpu::Sampler),
 ) -> wgpu::BindGroup {
     device.create_bind_group(&wgpu::BindGroupDescriptor {
         label: Some("Atlas shared"),
@@ -225,6 +274,14 @@ fn shared_bind(
             wgpu::BindGroupEntry {
                 binding: 4,
                 resource: wgpu::BindingResource::Sampler(sampler),
+            },
+            wgpu::BindGroupEntry {
+                binding: 5,
+                resource: wgpu::BindingResource::TextureView(swell),
+            },
+            wgpu::BindGroupEntry {
+                binding: 6,
+                resource: wgpu::BindingResource::Sampler(repeat),
             },
         ],
     })
@@ -387,7 +444,7 @@ impl Renderer {
                 mapped_at_creation: false,
             })
         };
-        let uniform = buffer("Atlas camera", 48);
+        let uniform = buffer("Atlas camera", 64);
         let styles = buffer("Atlas styles", (SLOTS * size_of::<Style>()) as u64);
         let both = wgpu::ShaderStages::VERTEX_FRAGMENT;
         let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
@@ -398,6 +455,8 @@ impl Renderer {
                 texture_entry(2),
                 texture_entry(3),
                 sampler_entry(4),
+                texture_entry(5),
+                sampler_entry(6),
             ],
         });
         let tile_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
@@ -408,22 +467,41 @@ impl Renderer {
                 uniform_entry(2, wgpu::ShaderStages::FRAGMENT),
             ],
         });
-        let sampler = |address| {
+        let sampler = |across, down| {
             device.create_sampler(&wgpu::SamplerDescriptor {
-                address_mode_u: address,
+                address_mode_u: across,
+                address_mode_v: down,
                 mag_filter: wgpu::FilterMode::Linear,
                 min_filter: wgpu::FilterMode::Linear,
                 mipmap_filter: wgpu::FilterMode::Linear,
                 ..Default::default()
             })
         };
-        let clamp = sampler(wgpu::AddressMode::ClampToEdge);
-        let wrap = sampler(wgpu::AddressMode::Repeat);
+        use wgpu::AddressMode::{ClampToEdge, Repeat};
+        let clamp = sampler(ClampToEdge, ClampToEdge);
+        let wrap = sampler(Repeat, ClampToEdge);
+        let repeat = sampler(Repeat, Repeat);
+        let edge = SWELL as u32;
+        let waves = upload(
+            device,
+            &state.queue,
+            wgpu::TextureFormat::Rgba8Unorm,
+            &[(edge, edge, &swell())],
+        );
         let pixel =
             |format, bytes: [u8; 4]| upload(device, &state.queue, format, &[(1, 1, &bytes)]);
         let grey = pixel(wgpu::TextureFormat::Rgba8Unorm, [118, 118, 118, 90]);
         let empty = pixel(wgpu::TextureFormat::Rg16Float, [0; 4]);
-        let bind = shared_bind(device, &layout, &uniform, &styles, &wrap, &empty, &grey);
+        let bind = shared_bind(
+            device,
+            &layout,
+            &uniform,
+            &styles,
+            &wrap,
+            &empty,
+            &grey,
+            (&waves, &repeat),
+        );
         let blank = tile_bind(
             device,
             &tile_layout,
@@ -486,7 +564,7 @@ impl Renderer {
             contents: bytemuck::cast_slice(&[(0, 0), (1, 0), (1, 1), (0, 0), (1, 1), (0, 1)].map(
                 |(x, y)| Vertex {
                     position: [-180.0 + 360.0 * x as f32, -131.0 + 262.0 * y as f32],
-                    country: WATER,
+                    country: SEA,
                 },
             )),
             usage: wgpu::BufferUsages::VERTEX,
@@ -535,6 +613,8 @@ impl Renderer {
             tile_layout,
             clamp,
             wrap,
+            waves,
+            repeat,
             blank,
             quad,
             geometry,
@@ -581,6 +661,11 @@ pub struct Draw {
     /// Dims rings, glow and vignette for calm backdrops; one is normal.
     pub vignette: f32,
     pub lakes: bool,
+    /// Seconds within [`Draw::period`], for the slow movement of the sea.
+    pub time: f32,
+    pub period: f32,
+    /// Fine relief, waves and surf.
+    pub detail: bool,
     pub styles: Vec<Style>,
     pub lod: usize,
     /// Visible tiles of a single pyramid level.
@@ -625,7 +710,14 @@ impl egui_wgpu::CallbackTrait for Draw {
                 &[(size.0, size.1, &ground)],
             );
             r.bind = shared_bind(
-                device, &r.layout, &r.uniform, &r.styles, &r.wrap, &distances, &ground,
+                device,
+                &r.layout,
+                &r.uniform,
+                &r.styles,
+                &r.wrap,
+                &distances,
+                &ground,
+                (&r.waves, &r.repeat),
             );
             r.field_ready = true;
         }
@@ -642,6 +734,10 @@ impl egui_wgpu::CallbackTrait for Draw {
             self.vignette,
             2.0 / self.size[0],
             2.0 / self.size[1],
+            0.0,
+            self.time,
+            self.period,
+            f32::from(u8::from(self.detail)),
             0.0,
         ];
         queue.write_buffer(&r.uniform, 0, bytemuck::cast_slice(&camera));
@@ -823,6 +919,40 @@ impl egui_wgpu::CallbackTrait for Draw {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn the_shader_is_valid_without_a_graphics_chip() {
+        use wgpu::naga::{front::wgsl, valid};
+        let module = wgsl::parse_str(include_str!("map_gpu.wgsl"))
+            .unwrap_or_else(|e| panic!("{}", e.emit_to_string(include_str!("map_gpu.wgsl"))));
+        valid::Validator::new(valid::ValidationFlags::all(), valid::Capabilities::empty())
+            .validate(&module)
+            .unwrap();
+    }
+    #[test]
+    fn waves_use_the_whole_range_and_tile_without_a_seam() {
+        let pixels = swell();
+        assert_eq!(pixels.len(), SWELL * SWELL * 4);
+        let at = |x: usize, y: usize, c: usize| i32::from(pixels[(y * SWELL + x) * 4 + c]);
+        for channel in 0..3 {
+            let values = || pixels.iter().skip(channel).step_by(4);
+            assert!(*values().min().unwrap() < 60 && *values().max().unwrap() > 195);
+            // The step across the edge is no larger than the steps between other columns.
+            let step = |a: usize, b: usize, turned: bool| {
+                let gap = |i| {
+                    if turned {
+                        at(i, a, channel) - at(i, b, channel)
+                    } else {
+                        at(a, i, channel) - at(b, i, channel)
+                    }
+                };
+                (0..SWELL).map(|i| gap(i).abs()).max().unwrap()
+            };
+            for turned in [false, true] {
+                let inside = (1..SWELL).map(|i| step(i - 1, i, turned)).max().unwrap();
+                assert!(step(SWELL - 1, 0, turned) <= inside);
+            }
+        }
+    }
     #[test]
     fn sections_batch_only_when_adjacent_and_visible() {
         let sections: Sections = vec![

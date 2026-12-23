@@ -1,5 +1,5 @@
 //! The strategic map surface: projection, colouring, lettering, overlays and controls.
-use super::{field, labels, *};
+use super::{disputed, field, labels, life, motion, tones, trade, *};
 use crate::{
     grand::lens::{self, Lens, Shade},
     map_gpu::{Draw, Style, WATER},
@@ -8,6 +8,7 @@ use crate::{
     theme,
 };
 use eframe::egui::{Align2, Response, RichText, Shape, StrokeKind, Ui};
+use life::Placed;
 use sim_core::{Pact, StrategyState};
 use std::{
     borrow::Cow,
@@ -25,6 +26,11 @@ pub enum MapClick {
     Reference(String),
     City(CityRef),
     Ocean,
+    /// A living mark: open this panel for this government or state.
+    Mark {
+        code: String,
+        tab: crate::Tab,
+    },
 }
 #[derive(Clone, Debug, PartialEq)]
 #[allow(dead_code)]
@@ -40,6 +46,7 @@ pub struct CityRef {
 #[derive(Clone, Default)]
 pub(super) struct State {
     pub started: bool,
+    id: Option<egui::Id>,
     flight: Option<Camera>,
     /// Points at the left edge hidden behind the rail and a docked panel.
     pub covered: f32,
@@ -54,12 +61,28 @@ pub(super) struct State {
     hovered: Option<u16>,
     /// Front lines traced from the atlas.
     fronts: super::war::Cache,
+    pub comfort: Comfort,
+    motion: motion::Motion,
+    ambience: motion::Ambience,
+    routes: trade::Cache,
+    /// Trade streams in every mode, not only in those about the economy.
+    streams: bool,
+    /// A mark on screen pulses.
+    pulsing: bool,
+    /// Living marks are on unless the player hides them.
+    quiet: bool,
+    /// Trouble to visit next, and whether the key was just pressed.
+    trouble: usize,
+    seek: bool,
+    /// Second at which the clean view began.
+    clean: Option<f64>,
 }
 
 impl State {
     /// A camera set from outside wins over any flight in progress.
     pub fn release(&mut self) {
         self.flight = None;
+        self.motion.stop();
     }
     pub fn fresh(&self) -> Self {
         Self {
@@ -67,6 +90,7 @@ impl State {
             lines: self.lines.clone(),
             palette: self.palette.clone(),
             fronts: self.fronts.clone(),
+            comfort: self.comfort,
             ..Default::default()
         }
     }
@@ -479,6 +503,8 @@ impl WorldMap {
                     Some((holder, false)) => (fill, Some(cast.tint(&holder))),
                     None => (fill, stripe),
                 };
+                let tone = |c| tones::tone(self.canvas.comfort, self.layer, c);
+                let (fill, stripe) = (tone(fill), stripe.map(tone));
                 // Client governments carry their overlord's colour.
                 let stripe = stripe.or_else(|| {
                     let overlord = nation?.overlord.as_ref()?;
@@ -495,7 +521,12 @@ impl WorldMap {
                         },
                     ),
                     stripe: stripe.map_or([0.0; 4], |c| with_alpha(c, 0.80)),
-                    meta: [f32::from(owner), 0.0, 0.0, 0.0],
+                    meta: [
+                        f32::from(owner),
+                        0.0,
+                        0.0,
+                        f32::from(u8::from(content.country(&id).is_some())),
+                    ],
                     ..Default::default()
                 };
                 if let Some(player) = cast.player() {
@@ -530,11 +561,13 @@ impl WorldMap {
         world: Option<&World>,
         selected: &mut CountryId,
     ) -> MapClick {
+        let since = std::time::Instant::now();
         let (rect, response) = ui.allocate_exact_size(
             ui.available_size().max(Vec2::splat(1.0)),
             Sense::click_and_drag(),
         );
         self.canvas.size = Some(rect.size());
+        self.canvas.id = Some(response.id);
         if !self.canvas.started {
             self.canvas.started = true;
             if content.strategy.is_some() && self.reference.is_some() {
@@ -554,6 +587,9 @@ impl WorldMap {
         if response.clicked() {
             response.request_focus();
         }
+        if let Some(benchmark) = &mut self.benchmark {
+            benchmark.painted(since);
+        }
         click
     }
 
@@ -566,6 +602,12 @@ impl WorldMap {
             let mut moved = frame;
             moved.center = [frame.center[0] - d.x, frame.center[1] + d.y];
             manual = Some(moved);
+        }
+        let still = self.canvas.comfort.still;
+        if response.drag_stopped() && !still {
+            self.canvas.motion.throw(ui.input(|i| i.pointer.velocity()));
+        } else if response.is_pointer_button_down_on() {
+            self.canvas.motion.stop();
         }
         if response.hovered() {
             let (scroll, pinch) = ui.ctx().input_mut(|i| {
@@ -581,8 +623,13 @@ impl WorldMap {
             }
         }
         if let Some(moved) = manual {
-            self.canvas.flight = None;
+            self.canvas.release();
             self.camera = Frame::new(moved.camera(), rect).camera();
+        } else if self.canvas.flight.is_some() {
+            self.canvas.motion.stop();
+        } else if let Some(next) = self.canvas.motion.step(frame, ui.input(|i| i.stable_dt)) {
+            self.camera = Frame::new(next.camera(), rect).camera();
+            ui.ctx().request_repaint();
         }
         if response.has_focus() {
             ui.memory_mut(|m| {
@@ -625,7 +672,7 @@ impl WorldMap {
             let dx = wrap_longitude(to.center[0] - frame.center[0]);
             let dy = to.center[1] - frame.center[1];
             let ratio = to.scale / frame.scale;
-            if dx.hypot(dy) * frame.scale < 0.4 && (ratio - 1.0).abs() < 0.002 {
+            if still || dx.hypot(dy) * frame.scale < 0.4 && (ratio - 1.0).abs() < 0.002 {
                 self.camera = to.camera();
                 self.canvas.flight = None;
             } else {
@@ -744,6 +791,12 @@ impl WorldMap {
             .map(|s| ink([s.fill[0], s.fill[1], s.fill[2]]))
             .collect();
         let window = frame.window();
+        let comfort = self.canvas.comfort;
+        let urgent = self.canvas.pulsing;
+        let time =
+            self.canvas
+                .ambience
+                .tick(ui.ctx(), comfort, urgent || self.gpu && !comfort.light);
         if self.gpu {
             let ppp = ui.ctx().pixels_per_point();
             let level = ((scale * ppp * 360.0 / 1024.0).log2().ceil() as i32).clamp(0, 4) as u8;
@@ -758,6 +811,9 @@ impl WorldMap {
                         terrain: f32::from(u8::from(self.layer == Layer::Terrain)),
                         vignette: 0.50,
                         lakes: self.lakes,
+                        time,
+                        period: motion::PERIOD as f32,
+                        detail: !comfort.light,
                         styles,
                         lod,
                         tiles: self
@@ -817,13 +873,49 @@ impl WorldMap {
                     .map(|city| (feature.code.as_str(), city))
             })
             .collect();
+        let mut notes: Vec<disputed::Note> = disputed::paint(painter, &frame, window, pointer)
+            .into_iter()
+            .collect();
+        let seat = |code: &str| {
+            capitals.get(code).map(|c| c.position).or_else(|| {
+                let feature = atlas.countries.iter().find(|c| c.code == code)?;
+                let mut own = atlas.cities.iter().filter(|c| c.country == feature.id);
+                own.find(|c| c.capital)
+                    .map_or(Some(feature.anchor), |c| Some(c.position))
+            })
+        };
+        if let Some(world) = world.filter(|_| self.shows_trade()) {
+            let of = if world
+                .strategy
+                .as_ref()
+                .is_some_and(|s| s.nations.contains_key(selected))
+            {
+                &*selected
+            } else {
+                &world.player
+            };
+            let routes = trade::routes(&mut self.canvas.routes, content, world, of);
+            let time = (!comfort.still).then_some(time);
+            notes.extend(trade::paint(
+                painter, &frame, content, &routes, &seat, pointer, time,
+            ));
+        }
         let mut occupied = self.paint_names(
             ui, painter, frame, atlas, &cast, highlight, reports, &capitals,
         );
+        let names = occupied.len();
         let badges = self.paint_conflicts(painter, frame, atlas, &cast, &capitals, &mut occupied);
         occupied.extend(&badges);
+        let marks = self.place_marks(atlas, &cast, frame, &seat, &mut occupied, names);
         let cities = self.paint_cities(painter, frame, atlas, &capitals, &mut occupied);
         self.paint_badges(painter, &cast, &badges);
+        let on_mark = life::paint(
+            painter,
+            &marks,
+            pointer,
+            &|p| frame.project(p),
+            (!comfort.still).then_some(time),
+        );
         let city = pointer.and_then(|cursor| {
             cities
                 .iter()
@@ -832,10 +924,14 @@ impl WorldMap {
                 .map(|(c, _)| *c)
         });
         if pointer.is_some() {
-            if let Some(index) = hovered {
-                self.tooltip(ui, response, atlas, &cast, index, city, reports);
+            if let Some(index) = on_mark {
+                hint(ui, response, |ui| life::explain(ui, &marks[index].mark));
+            } else if let Some(index) = hovered {
+                self.tooltip(ui, response, atlas, &cast, index, city, reports, &notes);
+            } else if !notes.is_empty() {
+                hint(ui, response, |ui| notes.iter().for_each(|n| n.show(ui)));
             }
-            ui.ctx().set_cursor_icon(if hovered.is_some() {
+            ui.ctx().set_cursor_icon(if hovered.or(on_mark).is_some() {
                 egui::CursorIcon::PointingHand
             } else {
                 egui::CursorIcon::Default
@@ -850,6 +946,12 @@ impl WorldMap {
         let Some(cursor) = response.interact_pointer_pos() else {
             return MapClick::None;
         };
+        if let Some(Placed { mark, .. }) = marks.iter().find(|m| m.rect.contains(cursor)) {
+            return MapClick::Mark {
+                code: mark.code.clone(),
+                tab: mark.tab,
+            };
+        }
         self.canvas.water = None;
         if self.divisions
             && let Some(d) = self
@@ -886,6 +988,84 @@ impl WorldMap {
         } else {
             MapClick::Reference(atlas.countries[index].code.clone())
         }
+    }
+
+    fn shows_trade(&self) -> bool {
+        self.canvas.streams
+            || matches!(
+                self.layer,
+                Layer::Lens(Lens::Industry | Lens::Resources | Lens::Supply)
+            )
+    }
+    /// Find the living marks of this moment and give each its place on screen.
+    fn place_marks(
+        &mut self,
+        atlas: &Atlas,
+        cast: &Cast,
+        frame: Frame,
+        seat: &dyn Fn(&str) -> Option<[f32; 2]>,
+        occupied: &mut Vec<Rect>,
+        names: usize,
+    ) -> Vec<Placed> {
+        self.canvas.pulsing = false;
+        let seek = std::mem::take(&mut self.canvas.seek);
+        let (Some(world), Some(state)) = (cast.world, cast.state.as_deref()) else {
+            return vec![];
+        };
+        let towns = |code: &str| {
+            let Some(feature) = atlas.countries.iter().find(|c| c.code == code) else {
+                return vec![];
+            };
+            let mut own: Vec<&City> = atlas
+                .cities
+                .iter()
+                .filter(|c| c.country == feature.id && !c.capital)
+                .collect();
+            own.sort_by_key(|c| c.rank);
+            own.iter().map(|c| (c.position, c.name.clone())).collect()
+        };
+        let region = |region: &str| {
+            let rules = cast.content.strategy.as_ref()?;
+            atlas
+                .countries
+                .iter()
+                .filter(|c| rules.minor(&c.code).is_some_and(|m| m.region == region))
+                .max_by(|a, b| a.area.total_cmp(&b.area))
+                .map(|c| c.anchor)
+        };
+        let scene = life::Scene {
+            content: cast.content,
+            world,
+            state,
+            layer: self.layer,
+            scale: frame.scale,
+            seat,
+            towns: &towns,
+            region: &region,
+        };
+        if seek {
+            let troubles = life::troubles(&scene);
+            if let Some(next) = troubles.get(self.canvas.trouble % troubles.len().max(1)) {
+                self.canvas.trouble += 1;
+                let zoom = self.camera.zoom.max(4.0);
+                self.focus(next.at[0], next.at[1], zoom);
+            }
+        }
+        if self.canvas.quiet {
+            return vec![];
+        }
+        let mut taken = occupied.split_off(names);
+        let marks = life::arrange(
+            life::gather(&scene),
+            frame.scale,
+            frame.rect,
+            &|p| frame.project(p),
+            occupied,
+            &mut taken,
+        );
+        occupied.append(&mut taken);
+        self.canvas.pulsing = marks.iter().any(Placed::urgent);
+        marks
     }
 
     /// Rivers and optional reference infrastructure.
@@ -1271,6 +1451,7 @@ impl WorldMap {
                 world,
                 state,
                 seats: &place,
+                still: self.canvas.comfort.still,
             },
         );
         taken.extend(&fronts.taken);
@@ -1365,20 +1546,12 @@ impl WorldMap {
         index: usize,
         city: Option<&City>,
         reports: Option<&PlayerView>,
+        notes: &[disputed::Note],
     ) {
         let feature = &atlas.countries[index];
         let owner = &atlas.countries[cast.owners[index] as usize];
         let id = CountryId(owner.code.clone());
-        egui::Tooltip::always_open(
-            ui.ctx().clone(),
-            ui.layer_id(),
-            response.id.with("map-tooltip"),
-            egui::PopupAnchor::Pointer,
-        )
-        .gap(16.0)
-        .show(|ui| {
-            ui.set_max_width(300.0);
-            ui.spacing_mut().item_spacing = Vec2::new(8.0, 3.0);
+        hint(ui, response, |ui| {
             ui.horizontal(|ui| {
                 theme::flag(ui, &owner.code, 21.0);
                 ui.label(
@@ -1418,6 +1591,7 @@ impl WorldMap {
                     theme::PARCHMENT,
                 );
             }
+            notes.iter().for_each(|n| n.show(ui));
             if let Some(report) = reports.and_then(|r| r.reports.get(&id)) {
                 let value = layer_value(self.layer, Some(report), self.report_time);
                 fact(
@@ -1737,20 +1911,13 @@ impl WorldMap {
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 3.0;
             if content.strategy.is_some() {
-                for layer in [
-                    Layer::Countries,
-                    Layer::Relations,
-                    Layer::Lens(Lens::Regime),
-                    Layer::Lens(Lens::Industry),
-                    Layer::Lens(Lens::Blocs),
-                    Layer::Lens(Lens::Front),
-                ] {
+                for (i, layer) in QUICK.into_iter().enumerate() {
                     if icon_button(
                         ui,
                         layer.icon(),
                         self.layer == layer,
                         layer.title(),
-                        layer.about(),
+                        &format!("{} Alt+{}.", layer.about(), i + 1),
                     )
                     .clicked()
                     {
@@ -1759,6 +1926,7 @@ impl WorldMap {
                 }
             }
             divider(ui);
+            let mut marks = !self.canvas.quiet;
             for (icon, name, about, on) in [
                 (
                     "buildings",
@@ -1766,24 +1934,31 @@ impl WorldMap {
                     "Show settlements when zoomed in.",
                     &mut self.cities,
                 ),
-                ("waves", "Rivers", "Show major rivers.", &mut self.rivers),
                 (
-                    "path",
-                    "Infrastructure",
-                    "Modern reference roads and railways, visible close up. No effect on play.",
-                    &mut self.infrastructure,
+                    "swap",
+                    "Trade streams",
+                    "The largest trade of the selected power, in every map mode.",
+                    &mut self.canvas.streams,
+                ),
+                (
+                    "warning",
+                    "Living marks",
+                    "Unrest, crises, sanctions, envoys, building sites and more. Zoom in to see more of them. The full stop key visits the worst in turn.",
+                    &mut marks,
                 ),
             ] {
                 if icon_button(ui, icon, *on, name, about).clicked() {
                     *on = !*on;
                 }
             }
+            self.canvas.quiet = !marks;
         });
     }
     /// Key to the current map mode. Draws nothing where the map explains itself.
     pub fn legend(&self, ui: &mut Ui, content: &Content, world: Option<&World>) {
         let swatches: Vec<(Rgb, String)> = match self.layer {
-            Layer::Countries | Layer::Terrain => return,
+            Layer::Countries | Layer::Terrain if !self.canvas.streams => return,
+            Layer::Countries | Layer::Terrain => vec![],
             Layer::Spheres => {
                 let opening;
                 let state = match world.map(|w| w.strategy.as_ref()) {
@@ -1833,6 +2008,7 @@ impl WorldMap {
             ],
             layer => vec![(statistic_color(layer, None), "No published figure".into())],
         };
+        let tone = |c| tones::tone(self.canvas.comfort, self.layer, c);
         egui::Frame::new()
             .fill(theme::PANEL)
             .stroke(Stroke::new(1.0_f32, theme::BRASS_DIM))
@@ -1872,8 +2048,9 @@ impl WorldMap {
                     let mut mesh = egui::Mesh::default();
                     for (i, stop) in stops.iter().enumerate() {
                         let x = bar.left() + bar.width() * i as f32 / (stops.len() - 1) as f32;
-                        mesh.colored_vertex(Pos2::new(x, bar.top()), ink(*stop));
-                        mesh.colored_vertex(Pos2::new(x, bar.bottom()), ink(*stop));
+                        let color = ink(tone(*stop));
+                        mesh.colored_vertex(Pos2::new(x, bar.top()), color);
+                        mesh.colored_vertex(Pos2::new(x, bar.bottom()), color);
                         if i > 0 {
                             let n = i as u32 * 2;
                             mesh.add_triangle(n - 2, n - 1, n);
@@ -1900,7 +2077,7 @@ impl WorldMap {
                 for (color, text) in swatches {
                     ui.horizontal(|ui| {
                         let (r, _) = ui.allocate_exact_size(Vec2::splat(12.0), Sense::hover());
-                        ui.painter().rect_filled(r, 0.0, ink(color));
+                        ui.painter().rect_filled(r, 0.0, ink(tone(color)));
                         ui.painter().rect_stroke(
                             r,
                             0.0,
@@ -1913,6 +2090,25 @@ impl WorldMap {
                                 .color(theme::PARCHMENT),
                         );
                     });
+                }
+                if world.is_some() && self.shows_trade() {
+                    ui.label(
+                        RichText::new("Largest trade")
+                            .font(theme::bold(12.0))
+                            .color(theme::MUTED),
+                    );
+                    for (color, text) in trade::legend() {
+                        ui.horizontal(|ui| {
+                            let (r, _) = ui.allocate_exact_size(Vec2::splat(12.0), Sense::hover());
+                            let line = Stroke::new(3.0_f32, color);
+                            ui.painter().hline(r.x_range(), r.center().y, line);
+                            ui.label(
+                                RichText::new(text)
+                                    .font(theme::body(13.0))
+                                    .color(theme::PARCHMENT),
+                            );
+                        });
+                    }
                 }
             });
     }
@@ -2219,6 +2415,94 @@ impl WorldMap {
         details
     }
 }
+/// The box that follows the pointer over the map.
+fn hint(ui: &Ui, response: &Response, content: impl FnOnce(&mut Ui)) {
+    egui::Tooltip::always_open(
+        ui.ctx().clone(),
+        ui.layer_id(),
+        response.id.with("map-tooltip"),
+        egui::PopupAnchor::Pointer,
+    )
+    .gap(16.0)
+    .show(|ui| {
+        ui.set_max_width(300.0);
+        ui.spacing_mut().item_spacing = Vec2::new(8.0, 3.0);
+        content(ui);
+    });
+}
+/// Modes one key away, in the order of their buttons.
+const QUICK: [Layer; 6] = [
+    Layer::Countries,
+    Layer::Relations,
+    Layer::Lens(Lens::Regime),
+    Layer::Lens(Lens::Industry),
+    Layer::Lens(Lens::Blocs),
+    Layer::Lens(Lens::Front),
+];
+impl WorldMap {
+    pub fn set_comfort(&mut self, comfort: Comfort) {
+        self.canvas.comfort = comfort;
+    }
+    /// Alt and a digit pick a mode, a full stop visits the next trouble spot. `taken` are
+    /// keys the player gave another meaning.
+    pub fn shortcuts(&mut self, ctx: &egui::Context, taken: &[egui::Key]) {
+        const DIGITS: [egui::Key; 6] = [
+            egui::Key::Num1,
+            egui::Key::Num2,
+            egui::Key::Num3,
+            egui::Key::Num4,
+            egui::Key::Num5,
+            egui::Key::Num6,
+        ];
+        // The map itself holds the focus after a click; only other widgets own the keys.
+        let owner = ctx.memory(|m| m.focused());
+        let modal = ctx.memory(|m| m.top_modal_layer().is_some());
+        if owner.is_some() && owner != self.canvas.id || modal || egui::Popup::is_any_open(ctx) {
+            return;
+        }
+        for (key, layer) in DIGITS.into_iter().zip(QUICK) {
+            if ctx.input_mut(|i| i.consume_key(egui::Modifiers::ALT, key)) {
+                self.layer = layer;
+            }
+        }
+        if !taken.contains(&egui::Key::Period)
+            && ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Period))
+        {
+            self.canvas.seek = true;
+        }
+    }
+    pub fn is_clean(&self) -> bool {
+        self.canvas.clean.is_some()
+    }
+    /// Only the map, for a photo or a quiet look. The same key or Escape brings the
+    /// interface back. `free` is false while the player uses the key for something else.
+    pub fn clean_view(&mut self, ctx: &egui::Context, free: bool) -> bool {
+        let pressed = |key| ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, key));
+        let now = ctx.input(|i| i.time);
+        match self.canvas.clean {
+            None if free && pressed(egui::Key::F10) => self.canvas.clean = Some(now),
+            Some(_) if pressed(egui::Key::F10) || pressed(egui::Key::Escape) => {
+                self.canvas.clean = None;
+            }
+            _ => {}
+        }
+        let Some(since) = self.canvas.clean else {
+            return false;
+        };
+        if now - since < 3.0 {
+            egui::Area::new(egui::Id::new("clean_view_hint"))
+                .anchor(Align2::CENTER_BOTTOM, Vec2::new(0.0, -28.0))
+                .interactable(false)
+                .show(ctx, |ui| {
+                    theme::window_frame().show(ui, |ui| {
+                        ui.label("F10 or Esc brings the interface back");
+                    });
+                });
+            ctx.request_repaint_after(std::time::Duration::from_millis(200));
+        }
+        true
+    }
+}
 /// The reference atlas is modern; print the name in use at the 2000 start.
 fn settlement_name(city: &City) -> &str {
     match city.name.as_str() {
@@ -2317,7 +2601,7 @@ fn icon_button(ui: &mut Ui, icon: &str, on: bool, name: &str, about: &str) -> Re
     })
 }
 
-/// Developer view for map work: `STATECRAFT_MAP_PREVIEW="mode,lon,lat,zoom[,select][,war][,fronts]"`.
+/// Developer view for map work: `STATECRAFT_MAP_PREVIEW="mode,lon,lat,zoom[,select][,war][,fronts][,streams][,safe][,still][,light][,bare][,days:N]"`.
 pub struct Preview {
     map: WorldMap,
     content: Content,
@@ -2398,6 +2682,21 @@ impl Preview {
                 .advance(&content, sim_core::DaySpan::new(31))
                 .map_err(|e| format!("{e:?}"))?;
         }
+        for days in parts
+            .iter()
+            .filter_map(|p| p.strip_prefix("days:")?.parse().ok())
+        {
+            world
+                .advance(&content, sim_core::DaySpan::new(days))
+                .map_err(|e| format!("{e:?}"))?;
+        }
+        map.canvas.streams = parts.contains(&"streams");
+        map.canvas.clean = parts.contains(&"bare").then_some(0.0);
+        map.set_comfort(Comfort {
+            still: parts.contains(&"still"),
+            light: parts.contains(&"light"),
+            distinct: parts.contains(&"safe"),
+        });
         let selected = parts
             .get(4)
             .filter(|c| c.len() == 3 && **c != "war")
@@ -2464,6 +2763,7 @@ impl Preview {
 impl eframe::App for Preview {
     fn update(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
         let screen = ctx.content_rect();
+        self.map.advance_benchmark(ctx);
         egui::CentralPanel::default()
             .frame(egui::Frame::NONE)
             .show(ctx, |ui| {
@@ -2474,6 +2774,10 @@ impl eframe::App for Preview {
                     eprintln!("{click:?}");
                 }
             });
+        self.map.shortcuts(ctx, &[]);
+        if self.map.clean_view(ctx, true) {
+            return;
+        }
         egui::Area::new("preview_modes".into())
             .anchor(Align2::CENTER_BOTTOM, Vec2::new(0.0, -12.0))
             .show(ctx, |ui| {
@@ -2481,7 +2785,8 @@ impl eframe::App for Preview {
                     .fill(theme::PANEL)
                     .inner_margin(6)
                     .show(ui, |ui| {
-                        ui.horizontal(|ui| {
+                        ui.set_max_width(560.0);
+                        ui.vertical(|ui| {
                             self.map.mode_bar(ui, &self.content);
                             self.map.tools(
                                 ui,
@@ -2613,6 +2918,84 @@ mod tests {
                 .color
                 .map(|v| f32::from(v) / 255.0)
         );
+    }
+    #[test]
+    fn living_marks_open_their_panel_and_keys_steer_the_map() {
+        let (atlas, _, _) = Atlas::load().unwrap();
+        let content = Content::grand_strategy_bundled().unwrap();
+        let mut world = World::new(&content, CountryId("GBR".into()), 17).unwrap();
+        let france = CountryId("FRA".into());
+        let state = world.strategy.as_mut().unwrap();
+        state.politics.countries.get_mut(&france).unwrap().stage = sim_core::UnrestStage::Uprising;
+        let before = world.hash();
+        let ctx = egui::Context::default();
+        theme::install(&ctx);
+        let mut map = WorldMap::new();
+        map.reference = Some(atlas);
+        map.set_comfort(Comfort {
+            still: true,
+            ..Default::default()
+        });
+        let mut selected = world.player.clone();
+        let mut frame = |map: &mut WorldMap, events| {
+            run(map, &content, Some(&world), &mut selected, &ctx, events)
+        };
+        let key = |key, modifiers| egui::Event::Key {
+            key,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers,
+        };
+        // The shell reads keys at the start of a frame; here a frame of their own will do.
+        let press = |map: &mut WorldMap, event: egui::Event, taken: &[egui::Key]| {
+            let input = egui::RawInput {
+                events: vec![event],
+                ..Default::default()
+            };
+            let _ = ctx.run(input, |ctx| {
+                map.shortcuts(ctx, taken);
+                map.clean_view(ctx, true);
+            });
+        };
+        frame(&mut map, vec![]);
+        let stop = key(egui::Key::Period, egui::Modifiers::NONE);
+        press(&mut map, stop.clone(), &[egui::Key::Period]);
+        assert!(!map.canvas.seek, "a key with another meaning is left alone");
+        press(&mut map, stop, &[]);
+        // Reduced motion arrives at once: the uprising is the worst trouble of all.
+        frame(&mut map, vec![]);
+        frame(&mut map, vec![]);
+        assert!((map.camera.longitude - 2.3).abs() < 0.5 && map.camera.zoom >= 4.0);
+        let paris = Frame::new(map.camera, screen()).project([2.35, 48.86]);
+        let pos = paris - Vec2::new(0.0, 23.0);
+        frame(&mut map, vec![egui::Event::PointerMoved(pos)]);
+        let mut click = MapClick::None;
+        for pressed in [true, false] {
+            let event = egui::Event::PointerButton {
+                pos,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: Default::default(),
+            };
+            click = frame(&mut map, vec![event]);
+        }
+        let expected = MapClick::Mark {
+            code: "FRA".into(),
+            tab: crate::Tab::Diplomacy,
+        };
+        assert_eq!(click, expected);
+        // Hidden marks leave the country below them to the click.
+        map.canvas.quiet = true;
+        frame(&mut map, vec![]);
+        assert!(!map.canvas.pulsing);
+        press(&mut map, key(egui::Key::Num2, egui::Modifiers::ALT), &[]);
+        assert!(map.layer == Layer::Relations);
+        press(&mut map, key(egui::Key::F10, egui::Modifiers::NONE), &[]);
+        assert!(map.is_clean());
+        press(&mut map, key(egui::Key::Escape, egui::Modifiers::NONE), &[]);
+        assert!(!map.is_clean());
+        assert_eq!(world.hash(), before);
     }
     #[test]
     fn map_canvas_reports_clicks_by_government_and_settles_after_focus() {

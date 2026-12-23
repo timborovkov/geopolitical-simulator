@@ -818,7 +818,9 @@ impl GameApp {
         }
         self.tick();
         self.refresh_ranking();
-        self.resource_bar_if_active(ctx);
+        if !self.map.is_clean() {
+            self.resource_bar_if_active(ctx);
+        }
         if !self.recovery.is_empty() {
             let mut chosen = None;
             let mut close = false;
@@ -869,6 +871,11 @@ impl GameApp {
             }
         }
         self.world_map(ctx);
+        let free = !self.preferences.active.keys().contains(&egui::Key::F10);
+        if self.map.clean_view(ctx, free && self.world.is_some()) {
+            self.process_shortcuts(ctx, keyboard_owned_at_start);
+            return;
+        }
         if self.world.is_some() {
             self.rail(ctx);
             self.map_strip(ctx);

@@ -13,6 +13,10 @@ impl GameApp {
         if let Some(code) = self.shell.focus.take() {
             self.map.focus_code(&code);
         }
+        self.map.set_comfort(self.preferences.active.map);
+        if self.world.is_some() && self.new_setup.is_none() {
+            self.map.shortcuts(ctx, &self.preferences.active.keys());
+        }
         let click = egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(theme::INK))
             .show(ctx, |ui| {
@@ -32,6 +36,15 @@ impl GameApp {
             map::MapClick::Minor(code) => {
                 self.shell.minor = Some(code);
                 self.tab = Tab::Influence;
+            }
+            map::MapClick::Mark { code, tab } => {
+                let id = CountryId(code);
+                if self.content.country(&id).is_some() {
+                    self.selected = id;
+                } else {
+                    self.shell.minor = Some(id.0);
+                }
+                self.tab = tab;
             }
             map::MapClick::None
             | map::MapClick::Reference(_)

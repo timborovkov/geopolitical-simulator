@@ -42,6 +42,8 @@ pub(super) struct Scene<'a> {
     pub state: &'a StrategyState,
     /// Capital of a government, as longitude and latitude.
     pub seats: &'a dyn Fn(&str) -> Option<[f32; 2]>,
+    /// Reduced motion: nothing marches or pulses.
+    pub still: bool,
 }
 /// Boxes for the war-score badges and everything else that labels should avoid.
 #[derive(Default)]
@@ -397,7 +399,11 @@ pub(super) fn paint(
 ) -> Drawn {
     let ink = Ink {
         painter,
-        time: (ctx.input(|i| i.time) % 3600.0) as f32,
+        time: if scene.still {
+            0.0
+        } else {
+            (ctx.input(|i| i.time) % 3600.0) as f32
+        },
     };
     let mut drawn = Drawn::default();
     for war in &scene.state.wars {
@@ -408,7 +414,7 @@ pub(super) fn paint(
     }
     paint_campaigns(&ink, ctx, scene, &mut drawn);
     let busy = !scene.state.theatre.fronts.is_empty() || !scene.state.theatre.campaigns.is_empty();
-    if busy {
+    if busy && !scene.still {
         ctx.request_repaint_after(std::time::Duration::from_millis(60));
     }
     drawn

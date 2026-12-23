@@ -1,4 +1,4 @@
-use crate::{screens::kit::*, theme};
+use crate::{map::Comfort, screens::kit::*, theme};
 use eframe::egui::{self, Key};
 use serde_json::{Value, json};
 use std::path::Path;
@@ -10,6 +10,7 @@ pub struct Settings {
     pub next_event: Key,
     pub ui_scale: f32,
     pub pause_on_focus_loss: bool,
+    pub map: Comfort,
 }
 impl Default for Settings {
     fn default() -> Self {
@@ -20,6 +21,7 @@ impl Default for Settings {
             next_event: Key::N,
             ui_scale: 1.0,
             pause_on_focus_loss: true,
+            map: Comfort::default(),
         }
     }
 }
@@ -41,11 +43,15 @@ fn allowed(key: Key) -> bool {
     )
 }
 impl Settings {
+    /// Keys the player chose, so fixed shortcuts can stay out of their way.
+    pub fn keys(&self) -> [Key; 4] {
+        [self.pause, self.save, self.load, self.next_event]
+    }
     fn validate(&self) -> Result<(), String> {
         if !self.ui_scale.is_finite() || !(0.75..=2.0).contains(&self.ui_scale) {
             return Err("UI scale must be 0.75–2.0".into());
         }
-        let keys = [self.pause, self.save, self.load, self.next_event];
+        let keys = self.keys();
         if keys.iter().any(|k| !allowed(*k)) {
             return Err("Navigation keys and F1 are reserved".into());
         }
@@ -55,7 +61,7 @@ impl Settings {
         Ok(())
     }
     fn json(&self) -> Value {
-        json!({"version":1,"pause":self.pause.name(),"save":self.save.name(),"load":self.load.name(),"next_event":self.next_event.name(),"ui_scale":self.ui_scale,"pause_on_focus_loss":self.pause_on_focus_loss})
+        json!({"version":1,"pause":self.pause.name(),"save":self.save.name(),"load":self.load.name(),"next_event":self.next_event.name(),"ui_scale":self.ui_scale,"pause_on_focus_loss":self.pause_on_focus_loss,"map":self.map.json()})
     }
     fn parse(value: &Value) -> Result<Self, String> {
         if value["version"].as_u64() != Some(1) {
@@ -76,6 +82,7 @@ impl Settings {
             pause_on_focus_loss: value["pause_on_focus_loss"]
                 .as_bool()
                 .ok_or("Missing focus preference")?,
+            map: Comfort::parse(&value["map"])?,
         };
         settings.validate()?;
         Ok(settings)
@@ -176,6 +183,9 @@ impl Preferences {
             ("Settings", "F1"),
             ("Pause and return to the map", "Esc"),
             ("Back and forward", "Alt + arrows"),
+            ("Map modes", "Alt + 1 to 6"),
+            ("Next trouble spot", "."),
+            ("Only the map", "F10"),
         ] {
             row(ui, label, |ui| {
                 ui.label(egui::RichText::new(key).color(theme::MUTED));
@@ -188,6 +198,11 @@ impl Preferences {
         row(ui, "Pause when you switch windows", |ui| {
             ui.checkbox(&mut self.draft.pause_on_focus_loss, "");
         });
+        for (label, about, on) in self.draft.map.entries() {
+            row(ui, label, |ui| {
+                ui.checkbox(on, "").on_hover_text(about);
+            });
+        }
         ui.add_space(8.0);
         let validation = self.draft.validate();
         if let Err(error) = &validation {

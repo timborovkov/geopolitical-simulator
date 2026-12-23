@@ -7,7 +7,9 @@ impl WorldMap {
         let diagnostic = self.diagnostic.clone();
         let gpu = self.gpu;
         let canvas = self.canvas.fresh();
+        let benchmark = self.benchmark.take();
         *self = Self::new();
+        self.benchmark = benchmark;
         self.canvas = canvas;
         self.reference = reference;
         self.tile_keys = tiles;
@@ -337,8 +339,15 @@ pub(super) struct Benchmark {
     frame: u32,
     last: Option<std::time::Instant>,
     samples: Vec<f64>,
+    /// Time spent describing the map on the processor, without the graphics driver.
+    canvas: Vec<f64>,
 }
 impl Benchmark {
+    pub(super) fn painted(&mut self, since: std::time::Instant) {
+        if (60..420).contains(&self.frame) {
+            self.canvas.push(since.elapsed().as_secs_f64() * 1000.0);
+        }
+    }
     pub(super) fn advance(&mut self, ctx: &egui::Context, camera: &mut Camera) {
         if self.frame >= 420 {
             return;
@@ -369,6 +378,13 @@ impl Benchmark {
                 self.samples[self.samples.len() / 2],
                 self.samples[self.samples.len() * 95 / 100],
                 self.samples.last().unwrap()
+            );
+            self.canvas.sort_by(f64::total_cmp);
+            eprintln!(
+                "MAP_CANVAS frames={} p50_ms={:.2} p95_ms={:.2}",
+                self.canvas.len(),
+                self.canvas[self.canvas.len() / 2],
+                self.canvas[self.canvas.len() * 95 / 100],
             );
         } else {
             ctx.request_repaint();
