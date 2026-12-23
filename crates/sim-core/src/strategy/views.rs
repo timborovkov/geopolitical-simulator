@@ -122,17 +122,22 @@ static ACHIEVEMENTS: [AchievementDefinition; 20] = [
         "Hold five alliances at once. Everyone squeeze in.",
         "handshake",
     ),
-    trophy("to_do_list", "To-Do List", "Complete five agendas.", "book"),
+    trophy(
+        "to_do_list",
+        "To-Do List",
+        "Finish five national focuses.",
+        "book",
+    ),
     trophy(
         "inbox_zero",
         "Inbox Zero",
-        "Complete twenty agendas.",
+        "Finish thirty national focuses.",
         "graduation",
     ),
     trophy(
         "main_character",
         "Main Character Energy",
-        "Complete your entire national programme.",
+        "Finish fifteen focuses that only your country has.",
         "crown",
     ),
     trophy(
@@ -633,35 +638,10 @@ impl World {
                 }
             }
             StrategyAction::StartAgenda { agenda } => {
-                let d = rules.agenda(agenda).ok_or("Unknown agenda.")?;
-                match self.agenda_status(content, actor, agenda) {
-                    AgendaStatus::Completed => return Err("Already completed.".into()),
-                    AgendaStatus::Active(..) => return Err("Already under way.".into()),
-                    AgendaStatus::Locked(reason) => return Err(reason),
-                    AgendaStatus::Available => {}
-                }
-                if let Some(active) = &nation.agenda {
-                    let current = rules
-                        .agenda(&active.id)
-                        .map_or(active.id.as_str(), |a| a.name.as_str());
-                    return Err(format!(
-                        "One agenda at a time; {current} finishes {}.",
-                        spelled(active.ready)
-                    ));
-                }
-                (q.influence, q.cash) = match d.tier {
-                    0..=1 => (10, Money(bps(content, actor, 5))),
-                    2 => (25, Money(bps(content, actor, 15))),
-                    3 => (40, Money(bps(content, actor, 25))),
-                    _ => (60, Money(bps(content, actor, 40))),
-                };
-                q.days = Some(d.days);
-                q.lines = d
-                    .effects
-                    .iter()
-                    .map(|e| effect_text(content, actor, e))
-                    .collect();
+                let focus = agenda.clone();
+                q = self.focus_terms(content, actor, &FocusOrder::Start { focus })?;
             }
+            StrategyAction::Focus(order) => q = self.focus_terms(content, actor, order)?,
             StrategyAction::ResolveDecision { decision, option } => {
                 if !is_player {
                     return Err("This decision belongs to another government.".into());
@@ -1913,7 +1893,7 @@ impl World {
                         .and_then(|s| s.nation(id))
                         .map_or(60, |p| i64::from(p.prestige + 10).clamp(40, 90)),
                 ),
-                at_least("Completed agendas", n.completed.len() as i64, 20),
+                at_least("Finished national focuses", n.completed.len() as i64, 30),
             ],
             Ambition::Concert => vec![
                 at_least(
@@ -1967,35 +1947,14 @@ impl World {
             }
         }
     }
+    /// The older, shorter form of `focus_status`.
     pub fn agenda_status(&self, content: &Content, id: &CountryId, agenda: &str) -> AgendaStatus {
-        let (Some(state), Some(rules)) = (&self.strategy, &content.strategy) else {
-            return AgendaStatus::Locked("Unavailable".into());
-        };
-        let (Some(n), Some(d)) = (state.nations.get(id), rules.agenda(agenda)) else {
-            return AgendaStatus::Locked("Unavailable".into());
-        };
-        if n.completed.iter().any(|c| c == agenda) {
-            return AgendaStatus::Completed;
-        }
-        if let Some(active) = n.agenda.as_ref().filter(|a| a.id == agenda) {
-            return AgendaStatus::Active(
-                self.day.units().saturating_sub(active.started.units()),
-                active.ready.units() - active.started.units(),
-            );
-        }
-        if let Some(country) = d.country.as_ref().filter(|c| *c != id) {
-            return AgendaStatus::Locked(format!("Only for {}.", name(content, country)));
-        }
-        let missing: Vec<_> = d
-            .requires
-            .iter()
-            .filter(|r| !n.completed.contains(r))
-            .filter_map(|r| rules.agenda(r).map(|a| a.name.as_str()))
-            .collect();
-        if missing.is_empty() {
-            AgendaStatus::Available
-        } else {
-            AgendaStatus::Locked(format!("Complete {} first.", missing.join(" and ")))
+        match self.focus_status(content, id, agenda) {
+            FocusStatus::Done(_) => AgendaStatus::Completed,
+            FocusStatus::Running(done, days) => AgendaStatus::Active(done, days),
+            FocusStatus::Open | FocusStatus::Paused(..) => AgendaStatus::Available,
+            FocusStatus::Locked(why) => AgendaStatus::Locked(why.join(" ")),
+            FocusStatus::Closed(why) => AgendaStatus::Locked(why),
         }
     }
 }

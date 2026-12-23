@@ -305,3 +305,66 @@ impl World {
         });
     }
 }
+
+/// Doors for national focuses; the rules behind them stay the ordinary ones.
+impl World {
+    /// Open a bill without a sponsor. False when the statute book is busy or the
+    /// subject was settled recently.
+    pub(in crate::strategy) fn focus_bill(&mut self, id: &CountryId, law: Statute) -> bool {
+        let p = self.polity(id);
+        let busy = p.bill.is_some()
+            || p.transition.is_some()
+            || p.upheaval.is_some()
+            || p.cooldowns
+                .contains_key(&super::engine::law_key(law.category()));
+        if !busy {
+            self.open_bill(id, law, false, false);
+        }
+        !busy
+    }
+    pub(in crate::strategy) fn focus_shift_wing(&mut self, id: &CountryId, wing: Wing, by: i32) {
+        let factions = &mut self.own_party_mut(id).factions;
+        if by >= 0 {
+            super::contests::shift_weight(factions, wing, by);
+            return;
+        }
+        // What one wing loses, the others share.
+        let others = factions.iter().filter(|f| f.wing != wing).count() as i32;
+        let Some(f) = factions.iter_mut().find(|f| f.wing == wing) else {
+            return;
+        };
+        let lost = (-by).min(f.weight - 5).max(0);
+        if others == 0 {
+            return;
+        }
+        f.weight -= lost;
+        for (i, f) in factions.iter_mut().filter(|f| f.wing != wing).enumerate() {
+            f.weight += lost / others + i32::from((i as i32) < lost % others);
+        }
+    }
+    /// Tenths of a percent of the vote move to (or from) the governing party.
+    pub(in crate::strategy) fn focus_lift_party(&mut self, id: &CountryId, by: i32) {
+        let own = self.countries[id].ruling_party.clone();
+        let p = self.polity_mut(id);
+        let Some(party) = p.party(&own) else {
+            return;
+        };
+        let by = by.clamp(-party.support, 1000 - party.support);
+        let rival = p
+            .parties
+            .iter_mut()
+            .filter(|x| x.id != own)
+            .max_by_key(|x| x.support);
+        let moved = match rival {
+            Some(r) => {
+                let taken = by.min((r.support - 10).max(0));
+                r.support = (r.support - taken).clamp(0, 1000);
+                taken
+            }
+            None => 0,
+        };
+        let party = p.party_mut(&own).expect("governing party");
+        party.support = (party.support + moved).clamp(0, 1000);
+        party.cohesion = (party.cohesion + by.signum() * 4).clamp(0, 100);
+    }
+}

@@ -98,7 +98,7 @@ fn overview(world: &World, content: &Content) -> Result<(), String> {
             .map(|m| m.weight)
             .sum();
         println!(
-            "{} influence {} ({:+}/100 a day) · cash {}% GDP ({}% free) · arrears {}% · debt {}% · approval {} · force {}/{}/{} ready {} · prestige {} · income {} · agendas {} · allies {} trade {} · spheres {weight}: {}{}",
+            "{} influence {} ({:+}/100 a day) · cash {}% GDP ({}% free) · arrears {}% · debt {}% · approval {} · force {}/{}/{} ready {} · prestige {} · income {} · focuses {} · allies {} trade {} · spheres {weight}: {}{}",
             id.0,
             n.influence / 100,
             world.influence_rate(content, id).0,
@@ -121,6 +121,35 @@ fn overview(world: &World, content: &Content) -> Result<(), String> {
                 .as_ref()
                 .map_or(String::new(), |o| format!(" · client of {}", o.0))
         );
+    }
+    if let (Some(plan), Some(n)) = (focus_plan(&world.player), state.nations.get(&world.player)) {
+        println!("National plan: {}", plan.tree.motto);
+        if let Some(a) = &n.agenda {
+            println!(
+                "  Under way: {} until {}",
+                focus_title(content, &world.player, &a.id),
+                date(a.ready)
+            );
+        }
+        for (spirit, _) in world.focus_spirits(&world.player) {
+            println!(
+                "  Spirit: {} ({})",
+                spirit.name,
+                focus_spirit_text(content, &world.player, spirit).join(", ")
+            );
+        }
+        for (letter, pending) in world.focus_desk(&world.player) {
+            println!("  Letter {}: {}. {}", pending.id, letter.title, letter.text);
+            for (i, (answer, _)) in letter.answers.iter().enumerate() {
+                println!("    {i}: {answer}");
+            }
+        }
+        for f in &plan.focuses {
+            if world.focus_status(content, &world.player, f.id) == FocusStatus::Open {
+                let kind = if f.is_mission() { "Claim" } else { "Open" };
+                println!("  {kind}: {} [{}]", f.name, f.id);
+            }
+        }
     }
     for w in &state.wars {
         println!(

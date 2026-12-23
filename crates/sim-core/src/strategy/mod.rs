@@ -9,6 +9,7 @@
 mod actions;
 mod ai;
 mod definition;
+mod focus;
 mod industry;
 mod politics;
 mod runtime;
@@ -18,6 +19,7 @@ mod trade;
 mod views;
 mod war;
 pub use definition::*;
+pub use focus::*;
 pub use industry::*;
 pub use politics::*;
 pub use statecraft::*;
@@ -144,6 +146,8 @@ pub struct StrategyState {
     pub theatre: TheatreState,
     #[serde(default)]
     pub trade: TradeState,
+    #[serde(default)]
+    pub focuses: FocusState,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ScoreRecord {
@@ -312,9 +316,12 @@ pub enum StrategyAction {
         difficulty: Difficulty,
         ambition: Ambition,
     },
+    /// The older name for starting a national focus.
     StartAgenda {
         agenda: String,
     },
+    /// Everything else about the national plan.
+    Focus(FocusOrder),
     ResolveDecision {
         decision: u64,
         option: usize,
@@ -429,7 +436,7 @@ impl StrategyState {
     pub fn opening(content: &Content) -> Option<Self> {
         let rules = content.strategy.as_ref()?;
         let start = content.start_day().ok()?;
-        let nations = rules
+        let mut nations = rules
             .nations
             .iter()
             .map(|p| {
@@ -469,6 +476,7 @@ impl StrategyState {
                 )
             })
             .collect();
+        let focuses = FocusState::opening(&mut nations, start);
         let relations = rules
             .relations
             .iter()
@@ -526,6 +534,7 @@ impl StrategyState {
             statecraft: StatecraftState::opening(content),
             theatre: TheatreState::opening(content),
             trade: TradeState::opening(content),
+            focuses,
         };
         state
             .relations

@@ -6,9 +6,9 @@ A grand-strategy game in Rust for macOS, Linux and Windows. Lead one of 15 power
 
 ![The world map at the start of a campaign](docs/images/campaign.png)
 
-| Agendas | Decisions | War |
+| Focus trees | Decisions | War |
 |---|---|---|
-| ![National agenda tree](docs/images/agendas.png) | ![A decision with its costs](docs/images/decision.png) | ![Military panel during a war](docs/images/war.png) |
+| ![National focus tree](docs/images/focus-tree.png) | ![A decision with its costs](docs/images/decision.png) | ![Military panel during a war](docs/images/war.png) |
 
 ## Play
 

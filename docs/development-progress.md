@@ -6,7 +6,7 @@ Current audited register: **10 complete, 140 partial and 200 proposed**. Complet
 
 ## Grand-strategy campaign and interface overhaul
 
-The desktop now starts a [grand-strategy campaign](grand-strategy.md) (rules 42 / snapshot 43) on top of the integrated starter. It has four connected parts besides agendas, influence, spheres and decisions:
+The desktop now starts a [grand-strategy campaign](grand-strategy.md) (rules 42 / snapshot 43) on top of the integrated starter. It has four connected parts besides [national focus trees](focus-trees.md), influence, spheres and decisions:
 
 - [Statecraft](statecraft.md): trust, favours, infamy, treaties by article, crises with a brink, assembly votes and vetoes, blocs and intelligence networks.
 - [Politics](politics.md): interest groups, legitimacy, staged laws, movements, unrest, coups and revolutions, with separate tools for elected and closed systems.

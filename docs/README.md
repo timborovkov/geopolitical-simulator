@@ -3,6 +3,7 @@
 ## Playing
 
 - [Grand strategy](grand-strategy.md): every system in the default campaign, with controls and map modes
+- [National focus trees](focus-trees.md): one plan per power, with choices, missions and national spirits
 - System pages: [statecraft](statecraft.md), [domestic politics](politics.md), [industry and research](industry-and-research.md), [war](theatres-of-war.md)
 - [Gameplay reference](gameplay-reference.md): campaign variants, terminal commands, saves and replay
 - [Map](map-presentation.md) and [bilateral agreements](bilateral-agreement-slice.md), a fictional exercise

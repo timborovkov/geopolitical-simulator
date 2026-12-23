@@ -221,25 +221,10 @@ impl World {
                 );
             }
             StrategyAction::StartAgenda { agenda } => {
-                let days = quote.days.unwrap_or(1);
-                let started = self.day;
-                self.strategy_spend(id, Account::Firms, quote.cash.0, "National agenda", false);
-                self.nation_mut(id).agenda = Some(ActiveAgenda {
-                    id: agenda.clone(),
-                    started,
-                    ready: CampaignDay::new(started.units() + days),
-                });
-                let title = content
-                    .strategy
-                    .as_ref()
-                    .and_then(|s| s.agenda(agenda))
-                    .map_or(agenda.as_str(), |a| a.name.as_str());
-                self.event(
-                    id,
-                    false,
-                    format!("Agenda begun: {title}, ready in {days} days."),
-                );
+                let focus = agenda.clone();
+                self.focus_apply(content, id, &FocusOrder::Start { focus }, &quote);
             }
+            StrategyAction::Focus(order) => self.focus_apply(content, id, order, &quote),
             StrategyAction::ResolveDecision { decision, option } => {
                 self.resolve_decision(content, *decision, *option, false);
             }

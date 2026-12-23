@@ -95,7 +95,7 @@ fn campaign_opens_with_strategic_state_and_advances() {
 }
 
 #[test]
-fn agendas_and_envoys_check_slots_and_prerequisites() {
+fn focuses_and_envoys_check_slots_and_prerequisites() {
     let (content, mut world) = campaign("GBR");
     let agenda = |a: &str| StrategyAction::StartAgenda { agenda: a.into() };
     let post = |t: &str| StrategyAction::AssignEnvoy { target: t.into() };
@@ -103,7 +103,7 @@ fn agendas_and_envoys_check_slots_and_prerequisites() {
         &mut world,
         &content,
         agenda("civil_service"),
-        "Open Government",
+        "Freedom of Information",
     );
     no(&mut world, &content, agenda("usa_1"), "United States");
     let quote = ok(&mut world, &content, agenda("open_government"));
@@ -114,7 +114,7 @@ fn agendas_and_envoys_check_slots_and_prerequisites() {
         &mut world,
         &content,
         agenda("growth_compact"),
-        "One agenda at a time",
+        "One national focus at a time",
     );
     let trend = world.minor_trend(&content, "NOR", &world.player);
     assert_eq!(trend, 0);
@@ -838,29 +838,27 @@ fn five_unattended_years_stay_lively_and_stable() {
 }
 
 #[test]
-fn a_full_agenda_tree_takes_ten_to_fifteen_years() {
+fn a_national_plan_lasts_a_generation() {
     let content = Content::grand_strategy_bundled().unwrap();
-    let rules = content.strategy.as_ref().unwrap();
-    for nation in &rules.nations {
-        let days: u32 = rules
-            .agendas
+    for nation in &content.strategy.as_ref().unwrap().nations {
+        let plan = focus_plan(&nation.country).unwrap();
+        // Of every choice only one side can be worked on.
+        let days: u32 = plan
+            .focuses
             .iter()
-            .filter(|a| a.country.as_ref().is_none_or(|c| c == &nation.country))
-            .map(|a| a.days)
+            .filter(|f| plan.rivals(f.id).iter().all(|r| *r > f.id))
+            .map(|f| f.days)
             .sum();
-        assert!(
-            (3650..=5480).contains(&days),
-            "{:?}: {days}",
-            nation.country
-        );
+        assert!(days >= 4700, "{:?}: {days}", nation.country);
+        let late = plan.focuses.iter().filter(|f| {
+            f.needs
+                .iter()
+                .any(|c| matches!(c, FocusCondition::Year(y) if *y >= 2015))
+        });
+        assert!(late.count() >= 4, "{:?}", nation.country);
+        let first = plan.focuses.iter().filter(|f| f.shared && f.all.is_empty());
+        assert!(first.filter(|f| f.days <= 60).count() >= 3);
     }
-    assert!(
-        rules
-            .agendas
-            .iter()
-            .filter(|a| a.tier == 1 && a.country.is_none())
-            .all(|a| a.days <= 60)
-    );
 }
 
 #[test]

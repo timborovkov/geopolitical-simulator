@@ -59,6 +59,8 @@ impl Nation {
         ui.add_space(8.0);
         headline(ui, content, world, nation);
         self.ambition(ui, content, world, state);
+        theme::section(ui, "National spirits");
+        focus_tree::spirits(ui, content, world, player);
         theme::section(ui, "The powers");
         outcome = self.ladder(ui, content, world, &ranking).or(outcome);
         theme::section(ui, "Power over time");

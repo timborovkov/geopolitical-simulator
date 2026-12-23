@@ -226,20 +226,44 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
             );
         }
     }
-    if nation.agenda.is_none()
-        && let Some(rules) = rules(content)
-        && rules
-            .agendas
-            .iter()
-            .any(|a| world.agenda_status(content, me, &a.id) == AgendaStatus::Available)
-    {
+    for (letter, pending) in world.focus_desk(me) {
+        let until = CampaignDay::new(pending.arrives.units() + FOCUS_LETTER_DAYS);
         add(
-            "hexagon",
-            BRASS_BRIGHT,
-            "No agenda chosen".into(),
-            "Your government has no national project. Pick one from the tree.".into(),
+            "envelope",
+            WARN,
+            letter.title.into(),
+            format!(
+                "A letter wants an answer within {}.",
+                span(days_left(world, until))
+            ),
             AlertTarget::Agendas,
         );
+    }
+    if let Some(plan) = focus_plan(me) {
+        let open = |mission: bool| {
+            plan.focuses.iter().find(|f| {
+                f.is_mission() == mission
+                    && world.focus_status(content, me, f.id) == FocusStatus::Open
+            })
+        };
+        if let Some(f) = open(true) {
+            add(
+                "flag_banner",
+                GOOD,
+                "A mission can be claimed".into(),
+                format!("{}: the world is as your plan wanted it.", f.name),
+                AlertTarget::Agendas,
+            );
+        }
+        if nation.agenda.is_none() && open(false).is_some() {
+            add(
+                "hexagon",
+                BRASS_BRIGHT,
+                "No national focus chosen".into(),
+                "Your government is drifting. Pick a focus from the tree.".into(),
+                AlertTarget::Agendas,
+            );
+        }
     }
     let idle = world.envoy_slots(content, me) - nation.envoys.len() as i32;
     if idle > 0 {
@@ -501,14 +525,14 @@ pub fn outliner(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome
             );
         }
         if let Some(run) = &nation.agenda {
-            heading(ui, "Agenda");
-            let agenda = rules(content).and_then(|r| r.agenda(&run.id));
+            heading(ui, "National focus");
+            let (title, icon) = agendas::focus_label(content, me, &run.id);
             show(
                 ui,
                 Entry {
-                    icon: agenda.map_or("scroll", |a| a.icon.as_str()),
+                    icon,
                     flag: None,
-                    title: agenda.map_or_else(|| run.id.clone(), |a| a.name.clone()),
+                    title,
                     detail: format!("{}d", days_left(world, run.ready)),
                     color: INFO,
                     progress: Some(progress(world, run.started, run.ready)),
