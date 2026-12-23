@@ -2070,6 +2070,9 @@ impl GameApp {
             }
         });
         ui.add_space(4.0);
+        if !self.help.reference {
+            self.guide_intro(ui);
+        }
         if self.help.reference {
             if let Some(destination) = self.help.show(ui, &self.content) {
                 if let Some(country) = destination.country {
@@ -2202,7 +2205,7 @@ impl GameApp {
             (
                 "gear",
                 "Controls",
-                "Space pauses and plays. N skips to the next big event. F5 saves, F9 loads and F1 opens settings, where you can change the keys. The game also saves itself every month.",
+                "Open Keys at the top of this page for the full list, and Settings to change them. The game saves itself every month and keeps the last few saves.",
             ),
         ] {
             advice(ui, BRASS, icon, title, text, &[]);

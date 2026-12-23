@@ -210,6 +210,7 @@ impl GameApp {
                     }
                 });
             });
+            guidance::mark_at(ctx, rect, || guidance::Spot::Alerts);
         }
         self.shell.marks = marks;
         // Popups wait for the current day to settle so their orders are accepted.
@@ -247,18 +248,21 @@ impl GameApp {
             let country = grand::name_of(&self.content, &world.player.0);
             let ambition = world.strategy.as_ref().map_or("", |s| s.ambition.label());
             let text = format!(
-                "The century is hours old and {country} is yours to lead. Your ambition: {ambition}.\n\nBefore you start the clock, choose a first agenda and send your envoys abroad. The pennants under the top bar take you there. Then press Space."
+                "The century is hours old and {country} is yours to lead. Your ambition: {ambition}.\n\nNew to the job? Let us show you around, one short step at a time. If you know your way, \"What now?\" beside the map lists the best first moves."
             );
-            if grand::decisions::announcement(
+            let answer = grand::decisions::announcement(
                 ctx,
                 "Your mandate begins",
                 &theme::long_date(world.day),
                 &text,
                 ("flag", &world.player.0),
-                None,
-            ) != Answer::Open
-            {
+                Some("Show me around"),
+            );
+            if answer != Answer::Open {
                 self.shell.announced.insert(opening);
+            }
+            if answer == Answer::Followed {
+                self.tour_start(true);
             }
             return true;
         }
@@ -310,7 +314,7 @@ impl GameApp {
         }
         true
     }
-    fn open_alert(&mut self, ctx: &egui::Context, target: grand::alerts::AlertTarget) {
+    pub(crate) fn open_alert(&mut self, ctx: &egui::Context, target: grand::alerts::AlertTarget) {
         use grand::alerts::AlertTarget;
         if let Some(world) = &self.world {
             self.selected = world.player.clone();

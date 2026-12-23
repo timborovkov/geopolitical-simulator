@@ -55,6 +55,15 @@ fn title(entry: &SaveEntry) -> String {
     })
 }
 
+/// How a save came to be, for the list.
+fn kind(entry: &SaveEntry) -> &'static str {
+    if title(entry).starts_with("Autosave") {
+        "autosave"
+    } else {
+        "saved by you"
+    }
+}
+
 pub fn difficulty_text(difficulty: Difficulty) -> &'static str {
     match difficulty {
         Difficulty::Relaxed => "More influence, calmer rivals",
@@ -66,7 +75,7 @@ pub fn ambition_text(ambition: Ambition) -> &'static str {
     match ambition {
         Ambition::Prosperity => "Raise a well-fed, solvent and contented nation",
         Ambition::Concert => "Bind the world together with treaties and influence",
-        Ambition::Hegemony => "Climb the ranking until no power stands above you",
+        Ambition::Hegemony => "Make yours the leading power, by wealth, reach and arms",
     }
 }
 pub fn ambition_icon(ambition: Ambition) -> &'static str {
@@ -193,10 +202,21 @@ impl GameApp {
                     .as_ref()
                     .and_then(|saves| saves.first())
                     .cloned();
+                let standing = newest.as_ref().and_then(|save| {
+                    let about = self.guidance.comfort.describe(&self.content, save)?;
+                    Some(format!("{about} · saved {}", age(save)))
+                });
                 if entry(ui, "play", "Continue", newest.is_some())
                     && let Some(save) = newest
                 {
                     self.load_file(save.path);
+                }
+                if let Some(text) = &standing {
+                    ui.label(
+                        RichText::new(text)
+                            .font(theme::body(12.5))
+                            .color(theme::MUTED),
+                    );
                 }
                 if entry(ui, "folder", "Load campaign", true) {
                     self.shell.browse_saves = true;
@@ -221,6 +241,13 @@ impl GameApp {
         }
         self.nation_strip(ctx);
         self.nation_card(ctx);
+        let card = (screen.width() * 0.32).clamp(300.0, 372.0);
+        self.country_brief(
+            ctx,
+            screen.left() + MENU_WIDTH,
+            screen.right() - card,
+            screen.bottom() - STRIP_HEIGHT,
+        );
     }
 
     fn nation_strip(&mut self, ctx: &egui::Context) {
@@ -304,7 +331,10 @@ impl GameApp {
                                 theme::bold(12.5),
                                 if selected { BRASS_BRIGHT } else { PARCHMENT },
                             );
-                            if response.on_hover_text(&name).clicked() {
+                            if response
+                                .on_hover_text(guidance::briefs::hint(&id, &name))
+                                .clicked()
+                            {
                                 if let Some(c) = self.content.country(&id) {
                                     // Aim left of the country so the card does not cover it.
                                     self.map.focus(
@@ -474,6 +504,11 @@ impl GameApp {
                 .font(theme::display(16.0))
                 .color(BRASS_BRIGHT),
         );
+        ui.label(
+            RichText::new("A direction for decades, not a race. Nothing ends when you get there.")
+                .font(theme::body(12.5))
+                .color(theme::MUTED),
+        );
         for ambition in Ambition::ALL.iter().copied() {
             let selected = self.shell.ambition == ambition;
             let response = egui::Frame::new()
@@ -599,9 +634,19 @@ impl GameApp {
                                         ui.horizontal(|ui| {
                                             ui.label(theme::icon_text("save", 18.0, BRASS));
                                             ui.label(
-                                                RichText::new(title(entry))
-                                                    .font(theme::bold(15.0))
-                                                    .color(PARCHMENT),
+                                                RichText::new(
+                                                    self.guidance
+                                                        .comfort
+                                                        .describe(&self.content, entry)
+                                                        .map_or_else(
+                                                            || title(entry),
+                                                            |about| {
+                                                                format!("{about} · {}", kind(entry))
+                                                            },
+                                                        ),
+                                                )
+                                                .font(theme::bold(15.0))
+                                                .color(PARCHMENT),
                                             );
                                             ui.with_layout(
                                                 egui::Layout::right_to_left(egui::Align::Center),
@@ -632,7 +677,7 @@ impl GameApp {
             open = false;
         }
         if let Some(path) = chosen {
-            self.load_file(path);
+            self.request_load(path);
             open = false;
         }
         self.shell.browse_saves = open;
