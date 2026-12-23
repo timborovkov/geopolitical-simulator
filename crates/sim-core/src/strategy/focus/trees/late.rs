@@ -92,7 +92,7 @@ pub(super) const DEU: FocusLate = FocusLate {
         focus("deu_welcome", SOC, "We Can Manage This", "door_open", 160, "Trains full of tired people, platforms full of teddy bears.").any(&["deu_new_germans", "deu_schools"]).not(&["deu_quota"]).needs(&[C::Year(2013)])
             .gives(&[R::World(3), R::Spirit("deu_arrivals"), R::Unrest(5), R::Party(-10)]),
         focus("deu_quota", SOC, "A Number and a Fence", "barricade", 140, "So many and no more. The number is debated for a year.").any(&["deu_leitkultur", "deu_schools"]).not(&["deu_welcome"]).needs(&[C::Year(2013)])
-            .gives(&[R::Law(S::ClosedBorders), R::Party(10), R::World(-1), R::Group(G::Civic, -6)]),
+            .gives(&[R::Law(S::ClosedBorders), R::Party(10), R::World(-3), R::Group(G::Civic, -6)]),
         focus("deu_trains", ECO, "The Punctual Train", "train", 200, "Today it arrives in reverse order, without carriage seven.").any(&["deu_solidarity", "deu_factory_four"]).needs(&[C::Year(2016)])
             .gives(&[R::Project("rail_network"), R::Gain(E::Approval, 5), R::Gain(E::Cash, -40)]),
         focus("deu_last_pit", ECO, "The Last Shift Underground", "hard_hat", 170, "The miners hand the final lump of coal to the head of state. He does not know where to put it.").all(&["deu_2"]).needs(&[C::Year(2014)])
@@ -127,9 +127,9 @@ pub(super) const RUS: FocusLate = FocusLate {
         focus("rus_after_oil", ECO, "Life After the Barrel", "gear_six", 210, "The minister explains it with a chart. The chart ends in a question mark.").any(&["rus_fund", "rus_import_swap", "rus_silicon_forest"]).not(&["rus_last_barrel"]).needs(&[C::Year(2019)])
             .gives(&[R::Factory(Good::Machinery), R::Tech("advanced_alloys"), R::Gain(E::Cash, -45), R::Group(G::Professionals, 5)]),
         focus("rus_last_barrel", ECO, "To the Last Barrel", "gas_pump", 170, "If the world is going to stop buying, sell faster.").any(&["rus_fund", "rus_tycoons"]).not(&["rus_after_oil"]).needs(&[C::Year(2019)])
-            .gives(&[R::Factory(Good::Oil), R::Gain(E::Cash, 60), R::Group(G::Business, 6), R::World(-1)]),
+            .gives(&[R::Factory(Good::Oil), R::Gain(E::Cash, 60), R::Group(G::Business, 6), R::World(-2)]),
         focus("rus_quiet_house", WOR, "Good Fences, Open Gates", "peace", 210, "Fourteen neighbours. Ask each what would let them sleep, and write it down.").any(&["rus_after_oil", "rus_last_barrel", "rus_partner"]).needs(&[C::Year(2023), C::Peace, C::Finished(22)])
-            .gives(&[R::World(6), R::Infamy(-10), R::Heat(F::Caucasus, -7), R::Region("europe", 3), R::Group(G::Security, -4)]),
+            .gives(&[R::World(6), R::Infamy(-10), R::Heat(F::Caucasus, -12), R::Region("europe", 3), R::Group(G::Security, -4)]),
     ],
     spirits: &[
         spirit("rus_breadbasket", "The Black Earth Pays", "grains", "The combine drives itself. The farmer still talks to it.", &[(E::Income, 9), (E::EnvoyEffect, 4)], End::While(C::Exports(Good::Grain))),
@@ -225,7 +225,7 @@ pub(super) const BRA: FocusLate = FocusLate {
         focus("bra_nation_songs", SOC, "The First Peoples Decide", "users_three", 190, "Three hundred peoples were here before the map. Ask them where the road may go.").any(&["bra_forest", "bra_quotas"]).not(&["bra_through_road"]).needs(&[C::Year(2017)])
             .gives(&[R::Group(G::Civic, 9), R::World(4), R::Group(G::Farmers, -7), R::Legitimacy(4)]),
         focus("bra_through_road", ECO, "The Road Through", "path", 180, "Red earth, straight as a ruler. The birds go quiet for a mile on each side.").any(&["bra_frontier", "bra_agribusiness"]).not(&["bra_nation_songs"]).needs(&[C::Year(2017)])
-            .gives(&[R::Factory(Good::Grain), R::Group(G::Farmers, 7), R::World(-2), R::Group(G::Civic, -7)]).lean(-3),
+            .gives(&[R::Factory(Good::Grain), R::Group(G::Farmers, 7), R::World(-5), R::Group(G::Civic, -7)]).lean(-3),
         focus("bra_green_fuel", ECO, "Fly on Sugar", "airplane", 200, "The aeroplane smells faintly of caramel.").any(&["bra_ethanol", "bra_nation_songs"]).needs(&[C::Year(2020)])
             .gives(&[R::Tech("green_hydrogen"), R::Gain(E::Income, 7), R::Region("latin_america", 3)]),
         focus("bra_two_centuries", STA, "Two Hundred Years of Tomorrow", "confetti", 210, "The country of the future celebrates its past, and is late for the parade.").any(&["bra_pix", "bra_green_fuel"]).needs(&[C::Year(2022), C::Finished(22)])
@@ -280,7 +280,7 @@ pub(super) const SAU: FocusLate = FocusLate {
         focus("sau_rock_tombs", ECO, "The City in the Rock", "mountains", 180, "Two thousand years empty. Reservations are advised.").any(&["sau_beyond", "sau_stadium"]).needs(&[C::Year(2019)])
             .gives(&[R::Gain(E::Income, 8), R::World(2), R::Group(G::Business, 5)]),
         focus("sau_balance", WOR, "Three Chairs at the Table", "swap", 190, "One guest buys the oil, one sells the arms, one lives next door. Seat them well apart.").any(&["sau_look_east", "sau_gulf_calm"]).not(&["sau_one_patron"]).needs(&[C::Year(2020)])
-            .gives(&[R::Toward("CHN", 7), R::Toward("IRN", 7), R::Toward("USA", -4), R::Heat(F::Gulf, -6), R::Gain(E::InfluenceGain, 4)]),
+            .gives(&[R::Toward("CHN", 7), R::Toward("IRN", 7), R::Toward("USA", -4), R::Heat(F::Gulf, -10), R::Gain(E::InfluenceGain, 4)]),
         focus("sau_one_patron", WOR, "One Old Friend, in Writing", "scroll", 180, "Seventy years on a handshake. Get it signed.").any(&["sau_american_roof", "sau_quiet_friend"]).not(&["sau_balance"]).needs(&[C::Year(2020)])
             .gives(&[R::Offer("USA", Pact::Alliance), R::Toward("USA", 8), R::Toward("IRN", -6), R::Toward("CHN", -4)]),
         focus("sau_vision_due", STA, "The Year on the Poster", "calendar", 210, "The poster promised a year. It is nearly here, and people have kept the poster.").any(&["sau_balance", "sau_one_patron", "sau_rock_tombs"]).needs(&[C::Year(2023), C::Finished(24)])
@@ -305,7 +305,7 @@ pub(super) const IRN: FocusLate = FocusLate {
         focus("irn_cameras", SOC, "Cameras at the Crossing", "eye", 150, "The fine arrives by text message, with a photograph.").all(&["irn_patrols"]).open(&[C::Unelected]).not(&["irn_loosen_scarf"]).needs(&[C::Year(2016)])
             .gives(&[R::Service(B::CounterIntelligence, 1), R::Group(G::Faith, 6), R::Unrest(10), R::Legitimacy(-8), R::Gain(E::Approval, -7)]).lean(-6),
         focus("irn_gulf_bridge", WOR, "Coffee Across the Water", "chats", 180, "Two foreign ministers, one small pot, no photographs until the second cup.").all(&["irn_riyadh"]).needs(&[C::Year(2018)])
-            .gives(&[R::Offer("SAU", Pact::Trade), R::Heat(F::Gulf, -7), R::Toward("SAU", 8), R::Region("middle_east", 3)]),
+            .gives(&[R::Offer("SAU", Pact::Trade), R::Heat(F::Gulf, -12), R::Toward("SAU", 8), R::Region("middle_east", 3)]),
         focus("irn_scholars_home", SOC, "Come Home, Doctor", "graduation", 190, "The best surgeons in California cook their grandmothers' stew. Ask them back.").any(&["irn_young_firms", "irn_loosen_scarf"]).needs(&[C::Year(2020)])
             .gives(&[R::Gain(E::Research, 5), R::Tech("targeted_therapies"), R::Group(G::Professionals, 6)]),
         focus("irn_new_settlement", STA, "A Settlement Between Generations", "scales", 210, "Those who made the revolution and those who were born into the queue. One table, one night, no cameras.").any(&["irn_loosen_scarf", "irn_foundations", "irn_scholars_home"]).needs(&[C::Year(2022), C::UnrestBelow(45), C::Finished(20)])
@@ -360,9 +360,9 @@ pub(super) const PRK: FocusLate = FocusLate {
         focus("prk_clinics", SOC, "Medicine in the Provinces", "first_aid", 180, "The doctor has a stethoscope, a garden and no aspirin.").any(&["prk_grandmothers", "prk_3"]).needs(&[C::Year(2018)])
             .gives(&[R::Tech("universal_vaccination"), R::Gain(E::Approval, 6), R::Unrest(-5), R::World(2)]),
         focus("prk_open_sea", WOR, "Fishing Boats with Permission", "boat", 180, "Three navies agree to look the other way, at the squid.").any(&["prk_peace_treaty", "prk_singapore"]).not(&["prk_locked_bay"]).needs(&[C::Year(2019)])
-            .gives(&[R::Heat(F::Korea, -8), R::Talks(F::Korea, 6), R::Foothold("KOR", 5), R::Group(G::Security, -5)]),
+            .gives(&[R::Heat(F::Korea, -14), R::Talks(F::Korea, 10), R::Foothold("KOR", 5), R::Group(G::Security, -5)]),
         focus("prk_locked_bay", WOR, "A Locked Bay", "lock", 160, "No one in, no one out, not even the seagulls without papers.").any(&["prk_brink", "prk_mountain_fort"]).not(&["prk_open_sea"]).needs(&[C::Year(2019)])
-            .gives(&[R::Heat(F::Korea, 8), R::Loyalty(8), R::Gain(E::FoodCapacity, -3), R::World(-1)]).lean(-3),
+            .gives(&[R::Heat(F::Korea, 8), R::Loyalty(8), R::Gain(E::FoodCapacity, -3), R::World(-3)]).lean(-3),
         focus("prk_ordinary", STA, "An Ordinary Country", "house", 210, "Visas, football results, a complaint about the trains. It sounds dull. It would be a miracle.").any(&["prk_open_sea", "prk_clinics"]).needs(&[C::Year(2022), C::InfamyBelow(45), C::Finished(20)])
             .gives(&[R::Law(S::OpenRecords), R::World(7), R::Legitimacy(8), R::Loyalty(-6), R::Gain(E::Approval, 6)]),
     ],

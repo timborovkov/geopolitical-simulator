@@ -55,7 +55,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("ind_strong_centre", STA, "A Decisive Centre", "gavel", 120, "Delhi decides, the states applaud, some of them loudly.").all(&["open_government"]).not(&["ind_coalition"])
             .gives(&[R::Gain(E::Administration, 6), R::Party(8), R::Unrest(4), R::Law(S::Gendarmerie)]),
         focus("ind_midnight_order", STA, "The Order Signed at Midnight", "siren", 60, "It happened once before. The printers know the font.").open(&[C::Unelected])
-            .gives(&[R::Spirit("ind_emergency"), R::Unrest(-8), R::World(-3)]),
+            .gives(&[R::Spirit("ind_emergency"), R::Unrest(-8), R::World(-6)]),
         focus("ind_ballot_returns", STA, "The Ballot Boxes Return", "scroll", 90, "Six hundred million voters have waited politely. Not all of them politely.").open(&[C::Unelected])
             .gives(&[R::Law(S::ParliamentaryRule), R::Gain(E::Approval, 8), R::World(5)]).lean(18),
         focus("ind_3", WOR, "Look East", "globe", 130, "The monsoon knew the way long ago.").all(&["foreign_service"])
@@ -65,7 +65,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("ind_old_friend", WOR, "The Friend in Moscow", "handshake", 130, "Old tanks, old songs, old favours.").all(&["foreign_service"]).not(&["ind_strategic_partner"])
             .gives(&[R::Offer("RUS", Pact::Alliance), R::Treaty("RUS", D::Trade, D::Arms), R::Toward("USA", -4)]),
         focus("ind_bus", WOR, "The Bus Across the Line", "steering_wheel", 150, "Grandmothers on both sides pack sweets.").all(&["summit_circuit"]).not(&["ind_hard_line"])
-            .gives(&[R::Talks(F::Kashmir, 12), R::Heat(F::Kashmir, -8), R::Foothold("PAK", 8), R::Letter("ind_attack", 700)]).lean(4),
+            .gives(&[R::Talks(F::Kashmir, 20), R::Heat(F::Kashmir, -14), R::Foothold("PAK", 8), R::Letter("ind_attack", 700)]).lean(4),
         focus("ind_hard_line", WOR, "No Talks Under Fire", "barricade", 110, "The gates close, the guns stay oiled, the valley waits.").all(&["force_review"]).not(&["ind_bus"])
             .gives(&[R::Heat(F::Kashmir, 12), R::Gain(E::Readiness, 12), R::Group(G::Security, 6), R::Party(8), R::Infamy(4)]),
         focus("ind_neighbourhood", WOR, "Neighbours First", "house", 150, "Dams, doctors and cricket pitches, with no lectures attached.").any(&["ind_bus", "ind_3"])
@@ -77,7 +77,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("ind_voice_south", WOR, "Voice of the South", "megaphone", 200, "A hundred and thirty countries, one microphone.").any(&["ind_pharmacy", "ind_old_friend", "ind_strategic_partner"]).needs(&[C::Year(2018)])
             .gives(&[R::Gain(E::EnvoySlots, 1), R::World(4), R::Region("africa", 4)]),
         focus("ind_restraint", ARM, "Credible and Minimum", "scales", 110, "Never first, says the paper. The paper is signed.").all(&["force_review"]).not(&["ind_open_test"])
-            .gives(&[R::Heat(F::Kashmir, -3), R::Toward("USA", 6), R::Toward("JPN", 6), R::Gain(E::Prestige, 3)]).lean(5),
+            .gives(&[R::Heat(F::Kashmir, -6), R::Toward("USA", 6), R::Toward("JPN", 6), R::Gain(E::Prestige, 3)]).lean(5),
         focus("ind_open_test", ARM, "Thunder in the Desert", "warning", 120, "Seismographs on four continents take an interest.").all(&["force_review"]).not(&["ind_restraint"])
             .gives(&[R::Gain(E::Prestige, 6), R::Gain(E::Combat, 3), R::Heat(F::Kashmir, 10), R::Toward("USA", -10), R::Toward("JPN", -12), R::Infamy(5)]),
         focus("ind_carrier", ARM, "A Navy That Travels", "anchor", 190, "Built in Kochi, launched twice, finished eventually.").any(&["joint_command", "ind_restraint"])
@@ -95,7 +95,7 @@ pub(super) const TREE: FocusTree = FocusTree {
     ],
     letters: &[
         letter("ind_attack", "Gunfire in the City", "Armed men have attacked a crowded station. The trail points across the border.", &[
-            ("Share the evidence, keep talking", &[R::Talks(F::Kashmir, 4), R::Party(-10), R::Gain(E::Prestige, 5)]),
+            ("Share the evidence, keep talking", &[R::Talks(F::Kashmir, 6), R::Party(-10), R::Gain(E::Prestige, 5)]),
             ("Break off the talks", &[R::Heat(F::Kashmir, 14), R::Party(10), R::Gain(E::Readiness, 8)]),
         ]),
     ],

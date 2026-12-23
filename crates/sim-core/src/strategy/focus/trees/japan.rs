@@ -63,7 +63,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("jpn_politicians_lead", STA, "Politicians Lead, Officials Follow", "briefcase", 130, "For fifty years it was the other way round.").all(&["civil_service"])
             .gives(&[R::Gain(E::Administration, 4), R::Gain(E::Influence, 20), R::Group(G::CivilService, -7)]),
         focus("jpn_directorate", STA, "The Directorate", "siren", 60, "Grey suits, no elections, impeccable punctuality.").open(&[C::Unelected])
-            .gives(&[R::Spirit("jpn_silence"), R::World(-3), R::Loyalty(8)]),
+            .gives(&[R::Spirit("jpn_silence"), R::World(-6), R::Loyalty(8)]),
         focus("jpn_restoration", STA, "The Diet Sits Again", "bank", 90, "Members bow to the empty chair and take their seats.").open(&[C::Unelected])
             .gives(&[R::Law(S::ParliamentaryRule), R::Gain(E::Approval, 7), R::World(5)]).lean(18),
         focus("jpn_pacific_partner", WOR, "The Unsinkable Friend", "handshake", 130, "The treaty is forty years old and still wears a tie.").all(&["foreign_service"]).not(&["jpn_asia_first"]).open(&[C::Ally("USA")])
@@ -77,13 +77,13 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("jpn_islands_north", WOR, "Four Islands in the Fog", "map", 150, "Two for now, two for later, says one draft. The other draft says fish.").any(&["jpn_apology", "jpn_asia_first"])
             .gives(&[R::Toward("RUS", 14), R::Treaty("RUS", D::Investment, D::Energy), R::Letter("jpn_fishermen", 240)]),
         mission("jpn_free_seas", WOR, "Lanes of Light", "waves", "Hold four South-East Asian states in the sphere.").any(&["jpn_asia_first", "jpn_pacific_partner"])
-            .needs(&[C::Region("southeast_asia", 4)]).gives(&[R::Gain(E::Income, 7), R::Heat(F::SouthChinaSea, -4), R::Gain(E::InfluenceGain, 4)]),
+            .needs(&[C::Region("southeast_asia", 4)]).gives(&[R::Gain(E::Income, 7), R::Heat(F::SouthChinaSea, -8), R::Gain(E::InfluenceGain, 4)]),
         focus("jpn_climate_city", WOR, "The Protocol", "leaf", 130, "A promise made in an old capital full of temples.").any(&["jpn_no_atoms", "jpn_hybrid", "jpn_reactors"])
             .gives(&[R::World(4), R::Gain(E::Prestige, 5), R::Tech("clean_production")]),
         focus("jpn_3", ARM, "Normal Nation", "anchor", 170, "Nine short lines in the constitution, read again with new glasses.").all(&["joint_command"]).not(&["jpn_article"])
             .gives(&[R::Gain(E::Navy, 12), R::Gain(E::Air, 8), R::Toward("CHN", -8), R::Foothold("KOR", -6), R::Group(G::Civic, -6), R::Law(S::SelectiveService)]),
         focus("jpn_article", ARM, "Keep the Ninth Article", "dove", 100, "The shortest defence policy in the world, and the only one with a fan club.").all(&["force_review"]).not(&["jpn_3"])
-            .gives(&[R::Gain(E::Procurement, 8), R::Gain(E::Prestige, 4), R::Toward("CHN", 6), R::Group(G::Civic, 7), R::Heat(F::Korea, -3)]).lean(10),
+            .gives(&[R::Gain(E::Procurement, 8), R::Gain(E::Prestige, 4), R::Toward("CHN", 6), R::Group(G::Civic, 7), R::Heat(F::Korea, -5)]).lean(10),
         focus("jpn_shield", ARM, "A Net over the Sea", "shield_chevron", 180, "One test flight over the northern islands settled the argument.").any(&["jpn_3", "jpn_article"])
             .gives(&[R::Tech("missile_defence"), R::Gain(E::Combat, 3), R::Toward("PRK", -5)]).lean(4),
         focus("jpn_blue_helmets", ARM, "Engineers with Blue Helmets", "wrench", 120, "They build a well, drink nothing and go home.").all(&["force_review"])

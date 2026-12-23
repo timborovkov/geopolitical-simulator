@@ -63,17 +63,17 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("irn_cinema", SOC, "Films About Shoes", "television", 100, "A lost pair of trainers wins prizes from Venice to Seoul.").any(&["irn_women", "irn_1"])
             .gives(&[R::Gain(E::Prestige, 5), R::World(3), R::Factory(Good::Services)]),
         focus("irn_1", WOR, "Dialogue Among Civilisations", "handshake", 130, "Quote a poet, then propose a trade agreement.").all(&["foreign_service"]).not(&["irn_3"])
-            .gives(&[R::World(4), R::Toward("DEU", 8), R::Toward("FRA", 8), R::Toward("GBR", 8), R::Heat(F::Gulf, -6)]).lean(6),
+            .gives(&[R::World(4), R::Toward("DEU", 8), R::Toward("FRA", 8), R::Toward("GBR", 8), R::Heat(F::Gulf, -10)]).lean(6),
         focus("irn_3", WOR, "Axis of Friends", "target", 140, "Money, rockets and sermons for friends in awkward places.").all(&["foreign_service"]).not(&["irn_1"])
             .gives(&[R::Foothold("LBN", 14), R::Foothold("SYR", 12), R::Foothold("IRQ", 10), R::Heat(F::Levant, 10), R::Infamy(4), R::Toward("USA", -10)]).lean(4),
         focus("irn_great_deal", WOR, "The Longest Negotiation", "scroll", 190, "Nineteen days in a hotel. The pens run out before the arguments.").all(&["irn_1"]).needs(&[C::Year(2005)])
-            .gives(&[R::Toward("USA", 20), R::Embassy("USA"), R::Heat(F::Gulf, -7), R::Loyalty(-6), R::Gain(E::Prestige, 5)]),
+            .gives(&[R::Toward("USA", 20), R::Embassy("USA"), R::Heat(F::Gulf, -12), R::Loyalty(-6), R::Gain(E::Prestige, 5)]),
         mission("irn_free_trade", WOR, "The Banks Answer the Phone", "bank", "Live without sanctions from any power.").any(&["irn_great_deal", "irn_foreign_money"])
             .needs(&[C::NoSanctions]).gives(&[R::Spirit("irn_reconnected"), R::Gain(E::Approval, 5)]),
         focus("irn_land_bridge", WOR, "The Road to the Sea", "path", 170, "By lorry from Tehran to the Mediterranean, with many checkpoints and few questions.").all(&["irn_3"]).needs(&[C::Foothold("IRQ", 25)])
             .gives(&[R::Region("middle_east", 5), R::Heat(F::Levant, 8), R::Toward("SAU", -8), R::Service(B::CovertAction, 10)]),
         focus("irn_riyadh", WOR, "Prayer Rugs in Riyadh", "peace", 140, "They agree on the direction of prayer. It is a start.").all(&["summit_circuit"])
-            .gives(&[R::Toward("SAU", 16), R::Talks(F::Gulf, 10), R::Heat(F::Gulf, -4), R::Embassy("SAU")]),
+            .gives(&[R::Toward("SAU", 16), R::Talks(F::Gulf, 16), R::Heat(F::Gulf, -8), R::Embassy("SAU")]),
         focus("irn_look_east", WOR, "Look to the East", "globe", 160, "The West lectures. The East buys.").any(&["irn_3", "irn_2"])
             .gives(&[R::Offer("CHN", Pact::Trade), R::Treaty("RUS", D::Trade, D::Arms), R::Toward("IND", 6)]).lean(4),
         mission("irn_crescent", WOR, "Friends from Herat to Beirut", "map", "Hold three Middle Eastern states in the sphere.").any(&["irn_3", "irn_riyadh"])
@@ -101,7 +101,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         ]),
         letter("irn_headscarf", "A Name on Every Wall", "A young woman has died after an arrest over her scarf. Her name is written on walls in every city.", &[
             ("Withdraw the patrols", &[R::Unrest(-8), R::Group(G::Faith, -7), R::Gain(E::PublicMood, 1), R::Loyalty(-5)]),
-            ("Hold the line", &[R::Unrest(12), R::Legitimacy(-10), R::World(-2), R::Infamy(4)]),
+            ("Hold the line", &[R::Unrest(12), R::Legitimacy(-10), R::World(-4), R::Infamy(4)]),
         ]),
     ],
 };

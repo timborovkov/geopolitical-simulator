@@ -58,7 +58,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("deu_brake", STA, "The Debt Brake", "vault", 130, "No new loans, says the constitution. The minister frames the page.").any(&["deu_grand_coalition", "deu_states"]).needs(&[C::Year(2008)])
             .gives(&[R::Spirit("deu_black_zero"), R::Group(G::Labour, -4)]),
         focus("deu_dark_hour", STA, "Suspended Sentences", "siren", 60, "The Basic Law is laid in a drawer. Everyone remembers the last time.").open(&[C::Unelected])
-            .gives(&[R::Spirit("deu_drawer"), R::World(-5), R::Unrest(-5), R::Infamy(5)]).lean(-10),
+            .gives(&[R::Spirit("deu_drawer"), R::World(-10), R::Unrest(-5), R::Infamy(5)]).lean(-10),
         focus("deu_never_again", STA, "Never Again", "scales", 90, "Take it out of the drawer. Read article one aloud.").open(&[C::Unelected])
             .gives(&[R::Law(S::ParliamentaryRule), R::World(8), R::Gain(E::Approval, 8), R::Gain(E::Prestige, 5)]).lean(20),
         focus("deu_3", WOR, "Heart of Europe", "flag", 140, "Nine neighbours, and for once all of them are friends.").all(&["foreign_service"])
@@ -76,7 +76,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("deu_council", WOR, "A Seat of One's Own", "bank", 180, "Pays like a great power, sits like a guest.").all(&["deu_ostpolitik"])
             .needs(&[C::Prestige(45), C::InfamyBelow(15)]).gives(&[R::Gain(E::Prestige, 5), R::Gain(E::InfluenceGain, 5), R::Toward("JPN", 6), R::Toward("IND", 6)]),
         focus("deu_civil_power", ARM, "Civilian Power", "dove", 120, "Field hospitals, water pumps and policemen on loan.").all(&["force_review"]).not(&["deu_turning"])
-            .gives(&[R::Gain(E::EnvoyEffect, 10), R::Talks(F::Balkans, 8), R::Gain(E::Prestige, 4), R::Heat(F::Balkans, -6)]).lean(14),
+            .gives(&[R::Gain(E::EnvoyEffect, 10), R::Talks(F::Balkans, 14), R::Gain(E::Prestige, 4), R::Heat(F::Balkans, -10)]).lean(14),
         focus("deu_turning", ARM, "The Turning of the Times", "shield_star", 180, "A long silence in the chamber, then a very large number.").all(&["force_review"]).not(&["deu_civil_power"])
             .needs(&[C::Any(&[C::TensionAbove(45), C::Hot(F::Balkans, 60), C::Year(2014)])]).gives(&[R::Gain(E::Army, 12), R::Gain(E::Air, 8), R::Factory(Good::Arms), R::Group(G::Civic, -6), R::Gain(E::Cash, -40)]),
         focus("deu_citizens", ARM, "Citizens in Uniform", "users", 110, "Do orders bind a conscience? The manual says think first.").any(&["deu_civil_power", "deu_turning", "joint_command"])

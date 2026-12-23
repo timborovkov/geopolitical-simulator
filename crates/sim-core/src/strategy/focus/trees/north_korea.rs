@@ -30,7 +30,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("prk_open_kitchens", SOC, "Let the Aid Workers In", "hand_heart", 110, "They ask to see the villages. That is the condition, and the danger.").all(&["prk_3"]).not(&["prk_closed_door"])
             .gives(&[R::World(5), R::Tech("universal_vaccination"), R::Gain(E::PublicMood, 1), R::Loyalty(-4), R::Infamy(-6)]),
         focus("prk_closed_door", SOC, "No Foreign Eyes", "eye_slash", 80, "The clinics empty again, and nobody will be counting.").all(&["prk_3"]).not(&["prk_open_kitchens"])
-            .gives(&[R::Law(S::ClosedBorders), R::Gain(E::Covert, 10), R::Gain(E::Approval, -4), R::World(-1), R::Loyalty(5)]),
+            .gives(&[R::Law(S::ClosedBorders), R::Gain(E::Covert, 10), R::Gain(E::Approval, -4), R::World(-3), R::Loyalty(5)]),
         focus("prk_grandmothers", SOC, "The Frog Market", "storefront", 130, "Grandmothers sell batteries by the road and hop away when the inspectors come.").any(&["prk_open_kitchens", "prk_closed_door"]).not(&["prk_whistle"])
             .gives(&[R::Spirit("prk_markets"), R::Law(S::GuidedMarket), R::Loyalty(-4), R::Gain(E::Approval, 5)]).lean(5),
         focus("prk_whistle", SOC, "Blow the Whistle on the Markets", "megaphone", 90, "New banknotes overnight. The savings of a generation become kindling.").any(&["prk_open_kitchens", "prk_closed_door"]).not(&["prk_grandmothers"])
@@ -40,7 +40,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("prk_camps", SOC, "Open the Gates in the Mountains", "key", 170, "The camps are on no map. People walk out who had stopped counting years.").any(&["prk_open_kitchens", "prk_after"]).needs(&[C::Any(&[C::Elected, C::Year(2006)])])
             .gives(&[R::World(9), R::Infamy(-14), R::Legitimacy(8), R::Loyalty(-10), R::Gain(E::Prestige, 5)]).lean(-14),
         focus("prk_zone", ECO, "The Zone Behind the Fence", "factory", 150, "Southern machines, northern hands, one gate and four hundred cameras.").all(&["growth_compact"]).not(&["prk_juche_steel"])
-            .gives(&[R::Spirit("prk_joint_zone"), R::Factory(Good::Consumer), R::Foothold("KOR", 8), R::Heat(F::Korea, -4)]).lean(5),
+            .gives(&[R::Spirit("prk_joint_zone"), R::Factory(Good::Consumer), R::Foothold("KOR", 8), R::Heat(F::Korea, -8)]).lean(5),
         focus("prk_juche_steel", ECO, "Steel from Our Own Coal", "hammer", 140, "It costs three times as much and is entirely ours.").all(&["growth_compact"]).not(&["prk_zone"])
             .gives(&[R::Factory(Good::Steel), R::Factory(Good::Machinery), R::Law(S::SelfReliance), R::Loyalty(5)]).lean(5),
         focus("prk_mines", ECO, "What the Mountain Holds", "mountains", 150, "Magnesite, zinc, and a buyer across the river who drives a hard bargain.").all(&["export_offensive"])
@@ -64,7 +64,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("prk_after", STA, "The First Free Morning", "door_open", 110, "Someone turns off the loudspeaker. The silence is enormous.").open(&[C::Elected])
             .gives(&[R::Law(S::FreePress), R::Law(S::CommunityPolicing), R::World(10), R::Legitimacy(12), R::Spirit("prk_morning")]).lean(20),
         focus("prk_2", WOR, "Sunshine Channel", "handshake", 130, "Grandparents meet for two hours after fifty years. They bring photographs and socks.").all(&["foreign_service"]).not(&["prk_brink"])
-            .gives(&[R::Talks(F::Korea, 10), R::Heat(F::Korea, -8), R::Foothold("KOR", 10), R::Gain(E::Cash, 20)]).lean(5),
+            .gives(&[R::Talks(F::Korea, 16), R::Heat(F::Korea, -14), R::Foothold("KOR", 10), R::Gain(E::Cash, 20)]).lean(5),
         focus("prk_brink", WOR, "The Art of the Brink", "warning", 110, "Walk to the edge, look down, send an invoice.").all(&["foreign_service"]).not(&["prk_2"])
             .gives(&[R::Heat(F::Korea, 16), R::Gain(E::Tension, 3), R::Gain(E::Cash, 30), R::Infamy(6), R::Toward("JPN", -8), R::Toward("USA", -6)]).lean(3),
         focus("prk_lips_teeth", WOR, "Lips and Teeth", "handshake", 110, "When the lips are gone, the teeth are cold, says the older brother, checking the bill.").all(&["foreign_service"])
@@ -72,7 +72,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("prk_abducted", WOR, "The Names on the List", "envelope", 130, "Thirteen people taken from foreign beaches. Tell the families the truth.").any(&["prk_2", "summit_circuit"])
             .gives(&[R::Toward("JPN", 16), R::Infamy(-6), R::Group(G::Security, -6), R::Embassy("JPN")]),
         focus("prk_singapore", WOR, "Two Chairs and Twelve Flags", "chats", 170, "The handshake lasts thirteen seconds. The preparations took seventy years.").any(&["prk_2", "prk_brink"]).needs(&[C::Year(2010)])
-            .gives(&[R::Toward("USA", 22), R::Talks(F::Korea, 11), R::Gain(E::Prestige, 8), R::Embassy("USA")]),
+            .gives(&[R::Toward("USA", 22), R::Talks(F::Korea, 18), R::Gain(E::Prestige, 8), R::Embassy("USA")]),
         mission("prk_peace_treaty", WOR, "The War Is Over", "dove", "See the Korean dispute cool below twenty-five, or settled.").any(&["prk_2", "prk_singapore"])
             .needs(&[C::Quiet(F::Korea, 25)]).gives(&[R::Gain(E::Procurement, 12), R::Gain(E::PublicMood, 2), R::Gain(E::Prestige, 10)]),
         mission("prk_no_embargo", WOR, "Ships in the Harbour", "boat", "Live without sanctions from any power.").any(&["prk_singapore", "prk_abducted"])
@@ -82,7 +82,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("prk_1", ARM, "Military First", "shield", 130, "The soldier eats first. The song about it has nine verses.").all(&["force_review"]).not(&["prk_swords"])
             .gives(&[R::Gain(E::Army, 9), R::Gain(E::Readiness, 12), R::Group(G::Security, 8), R::Gain(E::PublicMood, -1), R::Spirit("prk_army_first")]).lean(8),
         focus("prk_swords", ARM, "Soldiers Build Houses", "wrench", 130, "A quarter of a million men get trowels and, for the first time, a weekend.").all(&["force_review"]).not(&["prk_1"])
-            .gives(&[R::Gain(E::Army, -8), R::Gain(E::Procurement, 10), R::Gain(E::Production, 2), R::Group(G::Security, -7), R::Heat(F::Korea, -3)]),
+            .gives(&[R::Gain(E::Army, -8), R::Gain(E::Procurement, 10), R::Gain(E::Production, 2), R::Group(G::Security, -7), R::Heat(F::Korea, -6)]),
         focus("prk_catalogue", ARM, "The Travelling Salesman", "package", 130, "A cargo ship changes its name twice on the way.").any(&["prk_1", "prk_brink"])
             .gives(&[R::Factory(Good::Arms), R::Gain(E::Income, 7), R::Toward("IRN", 8), R::Infamy(5)]),
         focus("prk_keyboard", ARM, "The Keyboard Battalion", "device_mobile", 180, "The country has one cable to the outside. It is very busy at night.").all(&["listening_posts"]).needs(&[C::Year(2009)])

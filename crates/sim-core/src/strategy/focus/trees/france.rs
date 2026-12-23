@@ -59,7 +59,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("fra_regions", STA, "Paris Lets Go", "map", 130, "Regions receive powers, budgets and roundabouts.").all(&["civil_service"])
             .gives(&[R::Gain(E::Administration, 4), R::Unrest(-4), R::Legitimacy(3)]),
         focus("fra_salvation", STA, "Committee of Public Order", "siren", 60, "A tired general reads a statement in front of a flag.").open(&[C::Unelected])
-            .gives(&[R::Spirit("fra_order"), R::Unrest(-7), R::World(-2)]),
+            .gives(&[R::Spirit("fra_order"), R::Unrest(-7), R::World(-5)]),
         focus("fra_barricades", STA, "The Return of the Assembly", "bank", 110, "Reopen the chamber before someone else does it for you.").all(&["fra_salvation"]).open(&[C::Unelected])
             .gives(&[R::Law(S::SemiPresidentialRule), R::Gain(E::Approval, 7), R::World(4)]).lean(14),
         focus("fra_2", WOR, "Europe Puissance", "flag", 150, "A Europe that speaks. Preferably in French.").all(&["foreign_service"]).not(&["fra_gaullist"])
@@ -71,9 +71,9 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("fra_end_afrique", WOR, "Close the Old Accounts", "door_open", 130, "No more telephone calls at midnight. Embassies, not governors.").all(&["summit_circuit"]).not(&["fra_3"])
             .gives(&[R::Region("africa", -2), R::Gain(E::Prestige, 6), R::Infamy(-6), R::Toward("ZAF", 10), R::Gain(E::Income, 6)]),
         focus("fra_middle_sea", WOR, "Union of the Middle Sea", "waves", 160, "Everyone who shares the water shares a secretariat.").any(&["fra_3", "fra_end_afrique"])
-            .gives(&[R::Region("north_africa", 6), R::Talks(F::Levant, 6), R::Foothold("LBN", 12)]),
+            .gives(&[R::Region("north_africa", 6), R::Talks(F::Levant, 10), R::Foothold("LBN", 12)]),
         mission("fra_sahel", WOR, "The Wells of the Sahel", "drop", "Hold four African states in the sphere.").any(&["fra_3", "fra_middle_sea"])
-            .needs(&[C::Region("africa", 4)]).gives(&[R::Gain(E::EnvoyEffect, 8), R::Heat(F::GreatLakes, -6), R::Gain(E::Prestige, 4)]),
+            .needs(&[C::Region("africa", 4)]).gives(&[R::Gain(E::EnvoyEffect, 8), R::Heat(F::GreatLakes, -10), R::Gain(E::Prestige, 4)]),
         mission("fra_mediator", WOR, "The Honest Broker", "dove", "See the Levant quiet, or settled.").any(&["fra_middle_sea", "fra_gaullist"])
             .needs(&[C::Quiet(F::Levant, 30)]).gives(&[R::Gain(E::Prestige, 8), R::Gain(E::Influence, 30)]),
         focus("fra_bomb_doctrine", ARM, "Strictly Sufficient", "shield_star", 130, "Enough to be left alone, and not one euro more.").all(&["force_review"]).not(&["fra_euro_army"])
