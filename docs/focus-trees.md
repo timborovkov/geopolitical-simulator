@@ -93,7 +93,18 @@ They weigh their purse, unrest, tension, character, the groups in government and
 that differs in every campaign. At a fork they wait for the road they prefer. They rest
 between undertakings and finish about twenty focuses in ten years.
 
-FOCUS_MEASURE
+Six sample campaigns with an idle player, before and after the trees (totals over all six):
+
+| | Ten years before | Ten years after | Thirty years before | Thirty years after |
+|---|---|---|---|---|
+| Crises | 75 | 68 | 302 | 247 |
+| Wars | 17 | 11 | 60 | 48 |
+| Changes of regime | 10 | 12 | 23 | 35 |
+| Focuses or agendas per computer government | 16 to 19 | 17 to 23 | 23, the whole list | 35 to 51 |
+
+Cash, approval and the ranking stay close to what they were. The long game is somewhat
+calmer: plans keep costing influence that governments once saved up for demands. These are
+observations from a few runs, not guarantees.
 
 ## Limits
 

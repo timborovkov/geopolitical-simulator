@@ -73,9 +73,9 @@ then use `strategy`, `rank`, `quote JSON` and `order JSON`.
 
 ## What to expect from a long game
 
-In six sample runs of ten years with an idle player, the other governments ended with 10 to 21% of
-GDP in cash and 45 to 71% approval. Idle players ended with 0 to 13% and 47 to 63%. Each run saw 13
-to 22 crises, and three to eight wars came to an end. These are observations, not guarantees. Known
+In six sample runs of ten years with an idle player, the other governments ended with 12 to 20% of
+GDP in cash and 50 to 73% approval. Idle players ended with 0 to 10% and 49 to 66%. Each run saw 7
+to 16 crises, and one to four wars came to an end. These are observations, not guarantees. Known
 rough edges:
 
 - Fragile states such as Cuba and Iran can fall to a revolution if you do nothing.
