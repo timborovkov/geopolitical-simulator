@@ -225,7 +225,7 @@ pub(super) fn price_page(ui: &mut Ui, content: &Content, world: &World, good: Go
     }
     price_chart(ui, world, good);
     small_head(ui, "Why this price");
-    let mut lines = vec![("World price".to_string(), abroad / 100, false)];
+    let mut lines = vec![("World price".to_string(), (abroad + 50) / 100, false)];
     lines.extend(
         world
             .home_price_reasons(me, good)

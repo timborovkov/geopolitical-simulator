@@ -536,15 +536,30 @@ fn headline(
             MUTED,
             (half - sum.width()).max(10.0),
         );
+        // Sales taxes and support are paid apart from the income above.
+        let mut facts = format!(
+            "Makes {} a year; trade {}",
+            money(made),
+            signed_money(books.balance)
+        );
+        if let Some(home) = world.home_market(&world.player) {
+            let (mut tax, mut support) = (0, 0);
+            for (g, rule) in Good::ALL.iter().zip(&home.policy) {
+                tax += world.home_tax_take(&world.player, *g, rule.tax);
+                support += world.home_subsidy_bill(&world.player, *g, rule.subsidy);
+            }
+            if tax > 0 {
+                facts += &format!("; sales tax {}", signed_money(tax));
+            }
+            if support > 0 {
+                facts += &format!("; support {}", signed_money(-support));
+            }
+        }
         line(
             p,
             rect.left_bottom() + Vec2::new(0.0, -4.0),
             Align2::LEFT_CENTER,
-            &format!(
-                "Makes {} a year; trade {}",
-                money(made),
-                signed_money(books.balance)
-            ),
+            &facts,
             body(12.5),
             MUTED,
             half,
