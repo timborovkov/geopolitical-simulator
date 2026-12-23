@@ -34,7 +34,7 @@ choices and consequences are fictional.
 | Standing | Ranks powers by economy, military, reach, prestige and society | A game score, not a measure of national power |
 | [Statecraft](statecraft.md) | Opinion, trust, favours, infamy, treaties by article, crises, assembly votes, blocs, a secret service with officers, estimates and operations | No treaty texts; only trade deals are ratified; smaller states do not negotiate |
 | Influence | Shares in 159 smaller states, spheres, stability, interventions | An abstract percentage. It does **not** satisfy P23-08, which asks for influence built from concrete dependencies |
-| [Politics](politics.md) | Interest groups, legitimacy, 56 laws, movements, unrest, coups and revolutions for elected and closed systems | No individual legislators or regional politics |
+| [Politics](politics.md) | Interest groups, legitimacy, 98 laws in 23 fields, the legislature and its votes, movements, unrest, coups and revolutions for elected and closed systems | No individual legislators or regional politics |
 | [Industry and research](industry-and-research.md) | 14 goods, construction, methods, tariffs, quotas, embargoes, 131 technologies, great projects | One world market; no companies, routes or currencies |
 | [Trade and sanctions](trade-and-sanctions.md) | Sanctions by measure, reason and demand, joint embargoes, trade deals with votes at home, disputes | Trade between two powers is an estimate; smaller states take no part |
 | [War](theatres-of-war.md) | Fronts, orders, formations, commanders, equipment, fuel, doctrine, blockades, occupation, peace terms, a nuclear ladder | No units moving between provinces; powers never lose their own land |

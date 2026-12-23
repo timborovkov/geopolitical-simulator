@@ -1,13 +1,14 @@
-//! The statute book: thirteen categories of law with authored stances and effects.
+//! The statute book: the categories of law with authored stances and effects.
+use super::laws_modern::MODERN;
 use super::*;
 
 political_enum!(
     /// One question every country has answered somehow.
-    LawCategory { Rule => "System of rule", Ballot => "Elections", Speech => "Press and assembly", Policing => "Policing", Army => "Army", Economy => "Economic system", Trade => "Trade policy", Taxation => "Taxation", Labour => "Work and unions", Welfare => "Health and welfare", Schools => "Education", Migration => "Migration", Environment => "Energy and environment" }
+    LawCategory { Rule => "System of rule", Ballot => "Elections", Speech => "Press and assembly", Policing => "Policing", Army => "Army", Economy => "Economic system", Trade => "Trade policy", Taxation => "Taxation", Labour => "Work and unions", Welfare => "Welfare", Schools => "Education", Migration => "Migration", Environment => "Energy and environment", Courts => "Courts", Health => "Health care", Resources => "Oil, gas and power", Money => "Central bank", Privacy => "Privacy and surveillance", Integrity => "Money in politics", Land => "Land and housing", Family => "Family and women's rights", Regions => "Local autonomy", Pensions => "Pensions and retirement" }
 );
 political_enum!(
     /// A law on the books or on the table.
-    Statute { ParliamentaryRule => "Parliamentary government", PresidentialRule => "Presidential government", SemiPresidentialRule => "Semi-presidential government", OnePartyRule => "One-party state", RoyalRule => "Royal rule", ClericalRule => "Clerical rule", PersonalRule => "Personal rule", MilitaryRule => "Military rule", NoBallot => "No national ballot", ApprovedLists => "Approved candidates only", OpenBallot => "Open elections", ProportionalBallot => "Proportional elections", StatePress => "State press only", LicensedPress => "Licensed press and permits", FreePress => "Free press and assembly", OpenRecords => "Open government records", CommunityPolicing => "Community policing", NationalPolice => "National police", Gendarmerie => "Militarised police", SecretPolice => "Secret police", VolunteerArmy => "Volunteer army", SelectiveService => "Selective service", NationalService => "National service", PoliticalArmy => "Politically controlled army", FreeMarket => "Free market", SocialMarket => "Social market", GuidedMarket => "State-guided market", CommandEconomy => "Command economy", OpenTrade => "Open trade", ManagedTrade => "Managed trade", ProtectedMarkets => "Protected markets", SelfReliance => "Self-reliance", FlatTax => "One flat rate", ProgressiveTax => "Progressive income tax", ConsumptionTax => "Sales and value taxes", StateLevies => "State rents and levies", UnionsBanned => "Independent unions banned", OfficialUnions => "Official unions only", FreeUnions => "Free unions", BoardSeats => "Workers on the board", FamilyCare => "Family and charity", WorkTested => "Work-tested benefits", SocialInsurance => "Social insurance", UniversalCare => "Universal welfare", BasicSchools => "Basic schooling", FaithSchools => "Religious schooling", NationalSchools => "National curriculum", OpenUniversities => "Universities for all", ClosedBorders => "Closed borders", GuestWorkers => "Guest workers", SkilledEntry => "Skilled entry", OpenDoor => "Open door", ExtractFirst => "Extraction first", EnergyIndependence => "Energy independence", CleanAir => "Clean air and water", GreenTransition => "Green transition" }
+    Statute { ParliamentaryRule => "Parliamentary government", PresidentialRule => "Presidential government", SemiPresidentialRule => "Semi-presidential government", OnePartyRule => "One-party state", RoyalRule => "Royal rule", ClericalRule => "Clerical rule", PersonalRule => "Personal rule", MilitaryRule => "Military rule", NoBallot => "No national ballot", ApprovedLists => "Approved candidates only", OpenBallot => "Open elections", ProportionalBallot => "Proportional elections", StatePress => "State press only", LicensedPress => "Licensed press and permits", FreePress => "Free press and assembly", OpenRecords => "Open government records", CommunityPolicing => "Community policing", NationalPolice => "National police", Gendarmerie => "Militarised police", SecretPolice => "Secret police", VolunteerArmy => "Volunteer army", SelectiveService => "Selective service", NationalService => "National service", PoliticalArmy => "Politically controlled army", FreeMarket => "Free market", SocialMarket => "Social market", GuidedMarket => "State-guided market", CommandEconomy => "Command economy", OpenTrade => "Open trade", ManagedTrade => "Managed trade", ProtectedMarkets => "Protected markets", SelfReliance => "Self-reliance", FlatTax => "One flat rate", ProgressiveTax => "Progressive income tax", ConsumptionTax => "Sales and value taxes", StateLevies => "State rents and levies", UnionsBanned => "Independent unions banned", OfficialUnions => "Official unions only", FreeUnions => "Free unions", BoardSeats => "Workers on the board", FamilyCare => "Family and charity", WorkTested => "Work-tested benefits", SocialInsurance => "Social insurance", UniversalCare => "Universal welfare", BasicSchools => "Basic schooling", FaithSchools => "Religious schooling", NationalSchools => "National curriculum", OpenUniversities => "Universities for all", ClosedBorders => "Closed borders", GuestWorkers => "Guest workers", SkilledEntry => "Skilled entry", OpenDoor => "Open door", ExtractFirst => "Extraction first", EnergyIndependence => "Energy independence", CleanAir => "Clean air and water", GreenTransition => "Green transition", LoyalCourts => "Loyal courts", LimitedReview => "Judges defer to lawmakers", IndependentCourts => "Independent courts", ConstitutionalCourt => "Constitutional court", OutOfPocket => "Pay at the clinic", PrivateCover => "Private insurance", HealthFunds => "Health insurance funds", NationalHealth => "National health service", StateMonopoly => "State energy monopoly", NationalChampion => "National champion", Concessions => "Foreign concessions", PrivateEnergy => "Private energy market", TreasuryBank => "Treasury runs the bank", GrowthMandate => "Jobs and prices", IndependentBank => "Independent central bank", FixedAnchor => "Currency anchor", BulkCollection => "Mass surveillance", WarrantOnly => "A judge's warrant", DataRights => "Data protection", HandsOffNet => "Hands-off internet", QuietFavours => "No questions asked", OpenDonations => "Declared donations", PublicFunding => "Public party funding", WatchdogAgency => "Anti-corruption agency", DisciplineInspectors => "Discipline inspectors", StateLand => "State and collective land", GreatEstates => "Protected estates", LandMarket => "Free land market", LandReform => "Land reform", PublicHousing => "Public housing", Guardianship => "Male guardianship", TraditionalFamily => "Traditional family law", EqualRights => "Equal rights", FamilyLeave => "Equal rights and family leave", CentralRule => "Rule from the capital", AppointedGovernors => "Appointed governors", ElectedCouncils => "Elected local councils", FederalStates => "Federal states", OldAgeAtHome => "Old age at home", StatePension => "State pension at 60", LaterPension => "Retire at 67", PensionAccounts => "Private pension accounts" }
 );
 /// Authored definition of one law.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -41,6 +42,16 @@ impl LawCategory {
             Self::Schools => "What the next generation learns.",
             Self::Migration => "Who may come and stay.",
             Self::Environment => "What the land is for.",
+            Self::Courts => "Who tells the government it broke the law.",
+            Self::Health => "Who pays when somebody falls ill.",
+            Self::Resources => "Who owns the wells, the grid and the profits.",
+            Self::Money => "Who can print money, and when.",
+            Self::Privacy => "What the state and companies may know about you.",
+            Self::Integrity => "What a favour costs and who has to declare it.",
+            Self::Land => "Who owns the ground and who can afford a home on it.",
+            Self::Family => "What the law expects of husbands, wives and employers.",
+            Self::Regions => "How much the capital lets others decide.",
+            Self::Pensions => "When people may stop working, and who pays then.",
         }
     }
     pub fn laws(self) -> impl Iterator<Item = &'static StatuteDefinition> {
@@ -95,6 +106,8 @@ impl Statute {
                 | Self::ApprovedLists
                 | Self::ClosedBorders
                 | Self::CommandEconomy
+                | Self::Guardianship
+                | Self::BulkCollection
         )
     }
     /// Whether the law can exist under a system of rule, and what to do if not.
@@ -110,12 +123,51 @@ impl Statute {
             Self::PoliticalArmy if regime.competitive() => {
                 refuse("An elected government cannot put commissars in the army.")
             }
+            Self::LoyalCourts if regime.competitive() => {
+                refuse("An elected government cannot appoint the verdicts.")
+            }
+            Self::ConstitutionalCourt if !regime.competitive() => {
+                refuse("A court above the government needs an elected system of rule.")
+            }
+            Self::OpenDonations | Self::PublicFunding if !regime.competitive() => {
+                refuse("There are no rival parties here to pay for.")
+            }
+            Self::DisciplineInspectors if regime.competitive() => {
+                refuse("No leadership here can investigate everybody else. Set up an agency.")
+            }
             _ => Ok(()),
+        }
+    }
+    /// The nearest law a new system of rule can live with.
+    pub(super) fn conformed(self, regime: &Regime) -> Self {
+        if self.suits(regime).is_ok() {
+            return self;
+        }
+        match self {
+            Self::LoyalCourts => Self::LimitedReview,
+            Self::ConstitutionalCourt => Self::LoyalCourts,
+            Self::OpenDonations | Self::PublicFunding | Self::DisciplineInspectors => {
+                Self::QuietFavours
+            }
+            other => other,
         }
     }
 }
 /// Every law, in `Statute::ALL` order.
-pub static STATUTES: [StatuteDefinition; 56] = [
+pub static STATUTES: [StatuteDefinition; FOUNDING.len() + MODERN.len()] = {
+    let mut all = [FOUNDING[0]; FOUNDING.len() + MODERN.len()];
+    let mut i = 0;
+    while i < all.len() {
+        all[i] = if i < FOUNDING.len() {
+            FOUNDING[i]
+        } else {
+            MODERN[i - FOUNDING.len()]
+        };
+        i += 1;
+    }
+    all
+};
+const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::ParliamentaryRule,
         category: LawCategory::Rule,

@@ -275,7 +275,7 @@ impl World {
             wanted.push(f.wants);
         }
         for law in wanted {
-            if self.law_odds(id, law).advance >= 38
+            if self.law_outlook(id, law).chance >= 30
                 && self.ai_chance(id, "programme", 40)
                 && self.ai_order(
                     content,

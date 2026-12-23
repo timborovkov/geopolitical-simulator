@@ -422,7 +422,7 @@ impl World {
                 if p.law(law.category()) == *law {
                     return Err("That is the law already.".into());
                 }
-                law.suits(&p.regime)?;
+                p.law_open(*law)?;
                 if x.pledges.iter().any(|g| g.law.category() == law.category()) {
                     return Err("You have already made a promise in this field.".into());
                 }

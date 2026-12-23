@@ -213,11 +213,14 @@ impl SocialGroup {
     fn own_taste(self, law: Statute) -> i32 {
         use Statute::*;
         match (self, law) {
-            (Self::Pensioners, SocialInsurance | UniversalCare)
-            | (Self::Precarious, UniversalCare)
-            | (Self::Students, OpenUniversities)
-            | (Self::Minorities, OpenDoor) => 1,
-            (Self::Pensioners | Self::Precarious, FamilyCare)
+            (Self::Pensioners, SocialInsurance | UniversalCare | StatePension | NationalHealth)
+            | (Self::Precarious, UniversalCare | PublicHousing | NationalHealth)
+            | (Self::Farmers, LandReform)
+            | (Self::Students, OpenUniversities | DataRights)
+            | (Self::Minorities, OpenDoor | FederalStates) => 1,
+            (Self::Pensioners | Self::Precarious, FamilyCare | OutOfPocket)
+            | (Self::Pensioners, OldAgeAtHome | LaterPension)
+            | (Self::Farmers, GreatEstates | StateLand)
             | (Self::Students, NationalService | BasicSchools)
             | (Self::Minorities, SecretPolice | ClosedBorders)
             | (Self::Precarious, WorkTested | GuestWorkers)
@@ -256,24 +259,65 @@ impl Cause {
         use Statute::*;
         match self {
             Self::Wages => &[BoardSeats, FreeUnions, SocialMarket],
-            Self::Prices => &[UniversalCare, ProgressiveTax, ManagedTrade],
-            Self::Land => &[ProtectedMarkets, ManagedTrade],
-            Self::Care => &[UniversalCare, SocialInsurance],
+            Self::Prices => &[
+                UniversalCare,
+                ProgressiveTax,
+                PublicHousing,
+                NationalHealth,
+                ManagedTrade,
+            ],
+            Self::Land => &[LandReform, ProtectedMarkets, ManagedTrade],
+            Self::Care => &[
+                UniversalCare,
+                NationalHealth,
+                HealthFunds,
+                StatePension,
+                SocialInsurance,
+            ],
             Self::Schooling => &[OpenUniversities, NationalSchools],
             Self::Freedoms => &[
                 FreePress,
                 OpenRecords,
+                WarrantOnly,
+                DataRights,
+                IndependentCourts,
                 ProportionalBallot,
                 CommunityPolicing,
             ],
-            Self::CleanHands => &[OpenRecords, ProportionalBallot],
-            Self::Faith => &[FaithSchools, FamilyCare],
-            Self::Nation => &[SelfReliance, ProtectedMarkets, EnergyIndependence],
+            Self::CleanHands => &[
+                WatchdogAgency,
+                OpenRecords,
+                OpenDonations,
+                PublicFunding,
+                DisciplineInspectors,
+                ProportionalBallot,
+            ],
+            Self::Faith => &[FaithSchools, TraditionalFamily, FamilyCare],
+            Self::Nation => &[
+                SelfReliance,
+                NationalChampion,
+                ProtectedMarkets,
+                EnergyIndependence,
+            ],
             Self::Order => &[NationalPolice, Gendarmerie],
             Self::Peace => &[VolunteerArmy, SelectiveService],
             Self::Nature => &[CleanAir, GreenTransition],
-            Self::Belonging => &[OpenDoor, CommunityPolicing, ProportionalBallot],
-            Self::Enterprise => &[FreeMarket, OpenTrade, FlatTax],
+            Self::Belonging => &[
+                OpenDoor,
+                EqualRights,
+                FederalStates,
+                ElectedCouncils,
+                CommunityPolicing,
+                ProportionalBallot,
+            ],
+            Self::Enterprise => &[
+                FreeMarket,
+                OpenTrade,
+                FlatTax,
+                PrivateEnergy,
+                LandMarket,
+                IndependentBank,
+            ],
         }
     }
     /// The groups that feel it first, most concerned first.
@@ -688,6 +732,9 @@ impl World {
                         | LawCategory::Labour
                         | LawCategory::Welfare
                         | LawCategory::Schools
+                        | LawCategory::Health
+                        | LawCategory::Pensions
+                        | LawCategory::Land
                 )
             })
             .map(|((_, now), then)| kind.taste(*now) - kind.taste(*then))
@@ -786,7 +833,7 @@ impl World {
                 let now = taste(p.law(*category));
                 category
                     .laws()
-                    .filter(|d| d.law.suits(&p.regime).is_ok())
+                    .filter(|d| d.law == p.law(*category) || p.law_open(d.law).is_ok())
                     .map(|d| (taste(d.law) - now, d.law))
                     .max_by_key(|(v, l)| (*v, std::cmp::Reverse(*l)))
             })

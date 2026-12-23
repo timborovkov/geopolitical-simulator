@@ -210,8 +210,11 @@ fn every_group_and_law_opens() {
         for d in &STATUTES {
             let panel = Politics {
                 view: View::Laws,
-                category: Some(d.category),
-                law: Some(d.law),
+                laws: laws::LawBook {
+                    category: Some(d.category),
+                    law: Some(d.law),
+                    ..Default::default()
+                },
                 ..Default::default()
             };
             has(
@@ -237,8 +240,11 @@ fn buttons_return_their_orders() {
     let law = Statute::UniversalCare;
     let panel = Politics {
         view: View::Laws,
-        category: Some(law.category()),
-        law: Some(law),
+        laws: laws::LawBook {
+            category: Some(law.category()),
+            law: Some(law),
+            ..Default::default()
+        },
         ..Default::default()
     };
     let outcome = Bench::new(560.0, 1.0, panel).click(&content, &world, "Propose this law");
@@ -289,6 +295,156 @@ fn map_modes_colour_every_known_state() {
         assert!(shade(lens, &content, &world, "ATA").is_none());
     }
 }
+
+fn law_page(page: laws::Page, law: Option<Statute>) -> Politics {
+    Politics {
+        view: View::Laws,
+        laws: laws::LawBook {
+            page,
+            category: law.map(Statute::category),
+            law,
+            ..Default::default()
+        },
+        ..Default::default()
+    }
+}
+#[test]
+fn the_law_book_shows_votes_challenges_and_outside_bills() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    // One country for every kind of route.
+    for player in [
+        "GBR", "USA", "FRA", "CHN", "SAU", "IRN", "PRK", "MMR", "RUS",
+    ] {
+        let mut world = World::new(&content, id(player), 5).unwrap();
+        let day = world.day;
+        let elected = polity(&mut world).regime.competitive();
+        let me = world.player.clone();
+        let free = [LawCategory::Rule, LawCategory::Schools, LawCategory::Land];
+        let law = STATUTES
+            .iter()
+            .filter(|d| !free.contains(&d.category) && !constitutional(d.law))
+            .map(|d| d.law)
+            .find(|l| {
+                let action = act(PoliticsOrder::Propose {
+                    law: *l,
+                    decree: false,
+                });
+                world.strategy_quote(&content, &me, &action).is_ok()
+            })
+            .unwrap();
+        let action = act(PoliticsOrder::Propose { law, decree: false });
+        world
+            .issue(&content, Action::Strategy { action })
+            .unwrap_or_else(|e| panic!("{player}: {e}"));
+        let deadline = CampaignDay::new(day.units() + 50);
+        let p = polity(&mut world);
+        let contested = p.law(LawCategory::Schools);
+        p.rollouts.insert(
+            LawCategory::Schools,
+            Rollout {
+                law: contested,
+                old: Statute::OpenUniversities,
+                since: day,
+                level: 35,
+                clauses: vec![BillClause::Sunset],
+                until: Some(deadline),
+            },
+        );
+        let b = p.bill.as_mut().unwrap();
+        b.delaying = 1;
+        b.clauses = vec![
+            BillClause::Exempt(GroupKind::Labour),
+            BillClause::PoisonPill,
+        ];
+        p.challenge = Some(Challenge {
+            kind: ChallengeKind::of(&p.regime),
+            law: contested,
+            leader: GroupKind::Business,
+            started: day,
+            deadline,
+            defended: false,
+        });
+        p.side_bill = Some(SideBill {
+            law: Statute::PublicHousing,
+            sponsor: GroupKind::Farmers,
+            started: day,
+            next: deadline,
+            passed: false,
+            share: 0,
+        });
+        for (width, scale) in [(380.0, 1.0), (620.0, 1.0), (400.0, 1.4)] {
+            let panel = law_page(laws::Page::Fields, Some(contested));
+            let words = Bench::new(width, scale, panel).words(&content, &world);
+            for label in [
+                "to become law",
+                "undecided",
+                "Strike the amendment",
+                "to survive",
+                "Adopt it",
+                "Obeyed in 35%",
+                "Send inspectors",
+                "Make it permanent",
+                if elected {
+                    "Cut off debate"
+                } else {
+                    "Find the files"
+                },
+            ] {
+                has(&words, label);
+            }
+            for page in [laws::Page::Web, laws::Page::Programmes] {
+                let words = Bench::new(width, scale, law_page(page, None)).words(&content, &world);
+                has(
+                    &words,
+                    if page == laws::Page::Web {
+                        "Strengthens"
+                    } else {
+                        "Make it your programme"
+                    },
+                );
+            }
+        }
+        let titles: Vec<_> = alerts(&content, &world)
+            .into_iter()
+            .map(|a| a.title)
+            .collect();
+        for title in ["A bill from outside", "A law is running out"] {
+            assert!(titles.contains(&title.to_string()), "{player}: {titles:?}");
+        }
+        polity(&mut world).side_bill.as_mut().unwrap().passed = true;
+        let panel = law_page(laws::Page::Fields, None);
+        has(
+            &Bench::new(400.0, 1.0, panel).words(&content, &world),
+            "Veto",
+        );
+        polity(&mut world).side_bill = None;
+        polity(&mut world).challenge = None;
+        let panel = law_page(laws::Page::Fields, None);
+        let outcome = Bench::new(560.0, 1.0, panel).click(&content, &world, "Fast track");
+        assert!(matches!(outcome, Some(Outcome::Order(_))), "{player}");
+    }
+}
+#[test]
+fn a_locked_law_shows_the_way_there() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut shown = 0;
+    for player in ["GBR", "CHN", "SAU"] {
+        let world = World::new(&content, id(player), 1).unwrap();
+        let me = world.player.clone();
+        let p = world.politics_of(&me).unwrap();
+        for d in &STATUTES {
+            if p.has(d.law) || p.law_open(d.law).is_ok() || world.reform_path(&me, d.law).is_err() {
+                continue;
+            }
+            shown += 1;
+            let panel = law_page(laws::Page::Fields, Some(d.law));
+            let words = Bench::new(400.0, 1.4, panel).words(&content, &world);
+            has(&words, "The way there");
+        }
+    }
+    assert!(shown > 0);
+}
+
 /// A society with everything the People view can show.
 fn restless(content: &Content, player: &str) -> World {
     let mut world = World::new(content, id(player), 5).unwrap();

@@ -19,21 +19,68 @@ Legitimacy (0 to 100) comes from the clout in government, how well the partners 
 
 ## Laws
 
-There are 13 fields and 56 laws. A law needs a sponsor in government, unless you take up a movement's demand.
+There are 23 fields and 98 laws. A law needs a sponsor in government, unless you take up a movement's demand or adopt a bill from outside.
 
-| System | Stages |
+The opening laws of each country are simplified sketches of its position around 2000, written for the game. Ten fields (courts, health, oil and gas, the central bank, privacy, money in politics, land, family, local autonomy and pensions) count only from the moment they change: what a country was used to in 2000 neither pleases nor angers anyone.
+
+### The road to a law
+
+Each system has its own road. The Politics tab draws it as a track with the odds of each stop and the votes once they are cast.
+
+| System | Road |
 | --- | --- |
-| Elected | Drafting, committee, floor debate, final vote; a review every 21 days |
-| Closed | Three stages with local names; a review every 18 days |
+| Parliamentary | Drafting, committee, each house, formal assent |
+| Presidential and semi-presidential | Drafting, committee, each house, the president's desk |
+| One-party | Drafting, cadre review, politburo, then the assembly |
+| Monarchy | Drafting, consultative assembly if there is one, royal council, royal decree |
+| Theocracy | Drafting, the assembly, the clerical council, the leader's approval |
+| Personal rule | Drafting, inner circle, the assembly, the leader's signature |
+| Military | Drafting, staff review, junta council, council order |
 
-At each review the bill moves on, is debated or stalls. A debate adds momentum. Three stalls kill the bill, and the field rests for 240 days. A passed law rests for two years.
+- **Drafting and committee** are decided by the groups. A stop comes every 21 days in elected systems and every 18 in closed ones. The bill moves on, is debated or stalls.
+- **Houses and councils** vote. Every party bench or council group shows its firm yes, firm no and undecided members with reasons. The undecided make up their minds on the day.
+- Three setbacks kill a bill. A stall is one and a lost vote is two. The field then rests for 240 days. A passed law rests for two years.
+- An upper house with equal power can send the text back once. One that can only delay costs 90 days. An advisory one can only complain.
+- The ballot, the courts, local autonomy and the system of rule need more than a simple majority. A new system of rule also needs a referendum in elected countries.
+- In a semi-presidential country the president and the government can come from rival camps. That president can demand a second reading once.
 
-- **Call in favours**: 20 influence for +15 on the next review.
-- **Compromise**: opponents fight half as hard, but benefits arrive at half strength for 18 months.
+### Winning votes
+
+- **Call in favours**: 20 influence for +15 momentum in drafting and committee.
+- **Deals**: buy the goodwill of one bench, three times per bill, for influence and money.
+- **Wording**: a compromise, a five-year limit, an exemption for one group, inspectors, or a gradual start. Each shows what it does to the odds. A bill carries three clauses at most.
+- **Opponents** may talk a bill out or attach a wrecking amendment. You can cut off debate or strike the amendment. In closed systems, files go missing and drafts change overnight.
+- **Floor time**: one slot every three months, four at most. The fast track, cutting off debate, renewals and answers to outside bills each use one.
+- **Confidence** (parliamentary and semi-presidential): your benches fall into line. If you lose, the bill dies and the country votes early.
 - **Referendum** (elected only): decided in 45 days, for better or worse.
-- **Decree**: certain in 12 days, but costs legitimacy and calm. Elected governments need a state of emergency. No decree can replace the constitution.
+- **Decree**: certain in 12 days, but costs legitimacy and calm. Elected governments need a state of emergency.
+- **Executive order** (presidential and semi-presidential): works without an emergency, but not for the rules of the game. It is enforced less, and a new government may revoke it.
 
 A change to the system of rule is agreed as a law and then carried out by the constitution, with its usual waiting time and cost.
+
+### Bills from outside
+
+Now and then the opposition, a member or a rival faction tables a law of its own. You can adopt it, deny it time or let it be voted on. A president can veto one that passes, unless it won two thirds of the vote.
+
+### After the vote
+
+- A new law starts weak and takes hold over months. The share of the country that obeys it is shown with its reasons: administration, clauses, resistance and laws that help or hinder it. The old law still counts where the new one is not obeyed.
+- **Inspectors** raise enforcement at once, once a year for each field.
+- Laws can be **contested**: in court where judges are independent, and by elite bargaining, royal, clerical or military objections elsewhere. The case takes four months. You can defend the law or settle. A lost case cuts the law back or ends it.
+- Groups that lose a law they cared about remember it for three years.
+- A law with a five-year limit lapses unless you renew it in its last year.
+
+### How laws connect
+
+Some laws need another law first, some rule each other out, and some work better together. The web in the law book shows all of these. A locked law lists the steps that lead to it.
+
+### Programmes
+
+Nine named sets of three or four laws give a lasting bonus when all of them stand and are obeyed in 40% of the country. Three make sense only in closed systems and one only in elected ones. The bonus stops if any of the laws falls.
+
+### Why nothing is settled for good
+
+The mood of the times turns every few years and tips groups without firm views. A law older than eight years becomes easier to replace. Limits run out, new governments revoke orders, and losers come back with bills of their own.
 
 ## Social groups
 
@@ -166,4 +213,5 @@ In Iran you decide how strictly candidates are vetted; a strict list costs turno
 
 - **Modelled**: clout, approval, legitimacy, unrest, loyalty and bills change by the rules above. The dates of deciding votes, leadership changes and the constitution stay with the older systems; politics feeds them and follows their results.
 - **Authored**: the size, living standard, tastes and political weight of social groups in all 15 countries (rounded for play, not census figures), every agitator, challenger and cause, opening clout, laws, coalitions, grievances, group and leader names, law effects and incidents are game values. They are not measurements, and no leader is a real person. On the Regime map, smaller states carry a one-word simplification of their system around 2000, which does not change during play.
-- **Not modelled**: individual religions or ethnic communities, incomes in money, migration between countries, individual legislators, the powers of regional governments, courts as an actor outside election disputes, and domestic politics inside smaller states. On the Unrest map those show their stability instead.
+- **Authored for laws**: voting positions, ties, programmes, enforcement and the mood of the times are game rules. Chamber sizes follow the seats described in the chambers of each country; benches vote by party, not by named member.
+- **Not modelled**: individual religions or ethnic communities, incomes in money, migration between countries, individual legislators, the powers of regional governments, judges as people, and domestic politics inside smaller states. On the Unrest map those show their stability instead.

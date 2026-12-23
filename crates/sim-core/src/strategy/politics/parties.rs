@@ -183,7 +183,7 @@ pub(super) fn wing_wish(
             s.category() != LawCategory::Rule
                 && !taken.contains(s)
                 && p.law(s.category()) != *s
-                && s.suits(&p.regime).is_ok()
+                && p.law_open(*s).is_ok()
                 && !(p.regime.competitive() && s.repressive())
         })
         .max_by_key(|s| (taste(*s), std::cmp::Reverse(*s)))

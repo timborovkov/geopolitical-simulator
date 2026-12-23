@@ -579,9 +579,7 @@ pub fn outliner(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome
                     title: bill.law.label().into(),
                     detail: format!("{}d", days_left(world, bill.next_review)),
                     color: BRASS_BRIGHT,
-                    progress: Some(
-                        f32::from(bill.phase) / world.bill_phases(me, bill).len() as f32,
-                    ),
+                    progress: Some(f32::from(bill.phase) / world.bill_route(me, bill).len() as f32),
                 },
                 Outcome::Open(crate::Tab::Factions),
             );

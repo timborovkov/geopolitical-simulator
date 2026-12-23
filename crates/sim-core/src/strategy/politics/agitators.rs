@@ -1870,7 +1870,7 @@ impl World {
             let law = a.cause.laws().iter().copied().find_map(|law| {
                 let category = law.category();
                 let free = p.law(category) != law
-                    && law.suits(&p.regime).is_ok()
+                    && p.law_open(law).is_ok()
                     && !(p.regime.competitive() && law.repressive())
                     && !p.cooldowns.contains_key(&engine::law_key(category))
                     && !p.cooldowns.contains_key(&movements::tired_key(category))

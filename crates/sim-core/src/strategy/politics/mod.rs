@@ -39,10 +39,16 @@ mod regional;
 pub(crate) use elections::opening_election;
 pub(crate) use engine::generated_government;
 mod incidents;
+mod law_ai;
+mod law_life;
+mod law_orders;
+mod law_web;
 mod laws;
+mod laws_modern;
 mod movements;
 mod nations;
 mod orders;
+mod procedure;
 mod society;
 mod upheaval;
 mod views;
@@ -53,11 +59,15 @@ pub use contests::*;
 pub use elections::*;
 pub use founding::*;
 pub use fusion::*;
+pub use law_life::*;
+pub use law_orders::*;
+pub use law_web::*;
 pub use laws::*;
 pub use movements::*;
 pub use parties::*;
 pub use party_data::VoteRegion;
 pub use party_orders::*;
+pub use procedure::*;
 pub use society::*;
 pub use views::*;
 
@@ -111,7 +121,7 @@ pub const LAW_REST_DAYS: u32 = 730;
 pub const FAILED_LAW_REST_DAYS: u32 = 240;
 /// Stalled reviews after which a bill dies.
 pub const MAX_STALLS: i32 = 3;
-const MAX_MEMORIES: usize = 32;
+const MAX_MEMORIES: usize = 40;
 const HISTORY_MONTHS: usize = 60;
 const RECORDS: usize = 36;
 
@@ -149,6 +159,22 @@ pub struct Polity {
     pub memories: Vec<Memory>,
     /// First day an order or law category may be used again.
     pub cooldowns: BTreeMap<String, CampaignDay>,
+    /// Laws passed in play, how far they are obeyed and what they replaced.
+    pub rollouts: BTreeMap<LawCategory, Rollout>,
+    /// What the country was used to in the modern fields when the campaign opened.
+    pub customs: BTreeMap<LawCategory, Statute>,
+    /// First day of the campaign.
+    pub opened: CampaignDay,
+    pub challenge: Option<Challenge>,
+    /// Slots of parliamentary or council time in hand.
+    pub floor_time: i32,
+    /// Latest recorded votes, newest last.
+    pub divisions: Vec<Division>,
+    pub side_bill: Option<SideBill>,
+    pub climate: PublicTemper,
+    pub climate_since: CampaignDay,
+    pub programme: Option<LawProgramme>,
+    pub programmes_done: Vec<LawProgramme>,
     /// Compromise laws whose benefits arrive in full on this day.
     pub phasing: BTreeMap<LawCategory, CampaignDay>,
     pub regime: Regime,
@@ -210,6 +236,15 @@ pub struct Bill {
     pub conceded: bool,
     pub referendum: Option<CampaignDay>,
     pub reviews: Vec<BillReview>,
+    pub clauses: Vec<BillClause>,
+    /// Benches or council groups whose votes were bought for this bill.
+    pub deals: Vec<BenchRef>,
+    pub urgent: bool,
+    pub confidence: bool,
+    /// Reviews that opponents will still talk out.
+    pub delaying: u8,
+    /// Sent back once by the upper house or the president.
+    pub returned: bool,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct BillReview {
@@ -296,6 +331,8 @@ pub enum PoliticsOrder {
     AnswerUpheaval {
         answer: UpheavalAnswer,
     },
+    /// Wording, votes, enforcement and programmes.
+    Law(LawOrder),
     Society(SocietyOrder),
     /// Orders to the governing party and the electoral machinery.
     Party(PartyOrder),
@@ -332,10 +369,8 @@ impl Polity {
                     leader: engine::new_leader(&d.id, *kind, 0, day),
                 })
                 .collect(),
-            laws: LawCategory::ALL[1..]
-                .iter()
-                .copied()
-                .zip(o.laws.iter().copied())
+            laws: laws_modern::opening_laws(&d.id)
+                .map(|l| (l.category(), l))
                 .collect(),
             coalition: o.coalition.to_vec(),
             next_reshuffle: day,
@@ -354,6 +389,20 @@ impl Polity {
             transition: None,
             memories: vec![],
             cooldowns: BTreeMap::new(),
+            rollouts: BTreeMap::new(),
+            customs: laws_modern::opening_laws(&d.id)
+                .filter(|l| l.category().modern())
+                .map(|l| (l.category(), l))
+                .collect(),
+            opened: day,
+            challenge: None,
+            floor_time: 2,
+            divisions: vec![],
+            side_bill: None,
+            climate: PublicTemper::Settled,
+            climate_since: day,
+            programme: None,
+            programmes_done: vec![],
             phasing: BTreeMap::new(),
             regime: d.regime.clone(),
             government: GovernmentId(1),
@@ -372,7 +421,7 @@ impl Polity {
         for kind in GroupKind::ALL {
             let laws: i32 = polity
                 .statutes()
-                .map(|s| engine::LAW_WEIGHT * s.stance(*kind))
+                .map(|s| engine::LAW_WEIGHT * polity.felt(s, |s| s.stance(*kind)))
                 .sum();
             let place = if polity.governs(*kind) { 10 } else { -7 };
             polity.groups[*kind as usize].mood = (47 + laws + place).clamp(0, 75);
@@ -426,7 +475,9 @@ impl Polity {
     }
     /// How firmly the state holds the street, from the laws in force.
     pub fn order(&self) -> i32 {
-        self.statutes().map(|s| s.definition().order).sum()
+        self.statutes()
+            .map(|s| self.felt(s, |s| s.definition().order))
+            .sum()
     }
     pub(super) fn remembered(&self, topic: MemoryTopic) -> impl Iterator<Item = &Memory> {
         self.memories.iter().filter(move |m| m.topic == topic)
@@ -517,13 +568,16 @@ impl World {
             if p.bill.as_ref().is_some_and(|b| {
                 p.law(b.law.category()) == b.law
                     || b.next_review <= day
-                    || usize::from(b.phase) >= self.bill_phases(id, b).len()
+                    || usize::from(b.phase) >= self.bill_route(id, b).len()
                     || !(0..MAX_STALLS).contains(&b.stalls)
                     || !(-60..=80).contains(&b.momentum)
                     || b.reviews.len() > 64
                     || b.referendum.is_some_and(|d| d <= day)
             }) {
                 return fail("the bill under way");
+            }
+            if !self.law_life_valid(p) {
+                return fail("the life of its laws");
             }
             if p.movements.len() > MAX_MOVEMENTS + 1
                 || p.movements.iter().any(|m| {

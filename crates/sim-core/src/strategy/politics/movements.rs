@@ -148,8 +148,8 @@ impl World {
                     .as_ref()
                     .is_some_and(|b| b.law.category() == category)
                 || p.cooldowns.contains_key(&law_key(category))
+                || p.law_open(d.law).is_err()
                 || p.cooldowns.contains_key(&tired_key(category))
-                || d.law.suits(&p.regime).is_err()
                 || p.regime.competitive() && d.law.repressive()
             {
                 continue;
@@ -520,6 +520,10 @@ impl World {
                         | LawCategory::Labour
                         | LawCategory::Welfare
                         | LawCategory::Schools
+                        | LawCategory::Health
+                        | LawCategory::Pensions
+                        | LawCategory::Land
+                        | LawCategory::Resources
                 ) {
                     return Err("This one is not about money.".into());
                 }
