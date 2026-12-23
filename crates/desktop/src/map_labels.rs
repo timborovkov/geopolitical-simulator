@@ -74,6 +74,15 @@ pub struct Fit {
     pub extent: f32,
 }
 impl Fit {
+    /// The same place under another name, set no wider than before.
+    pub fn renamed(&self, name: &str) -> Self {
+        let (old, new) = (self.name.chars().count(), name.chars().count());
+        Self {
+            name: name.to_owned(),
+            size: self.size * (old as f32 / new.max(1) as f32).min(1.0),
+            ..self.clone()
+        }
+    }
     pub fn at(&self, u: f32) -> ([f32; 2], f32) {
         let v = self.curve[0] + self.curve[1] * u + self.curve[2] * u * u;
         let (s, c) = self.angle.sin_cos();

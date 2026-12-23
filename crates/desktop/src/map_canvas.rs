@@ -494,6 +494,17 @@ impl WorldMap {
                     ),
                     _ => (palette[i], None),
                 };
+                // A union with one foreign policy stands as one country.
+                let fill = match cast.world.filter(|_| {
+                    matches!(
+                        self.layer,
+                        Layer::Countries | Layer::Terrain | Layer::Spheres
+                    )
+                }) {
+                    Some(w) => crate::grand::unions::map_seat(w, code)
+                        .map_or(fill, |seat| cast.tint(&seat)),
+                    None => fill,
+                };
                 // Occupied states are striped in their holder's colour, annexed ones filled.
                 let held = matches!(self.layer, Layer::Countries | Layer::Spheres)
                     .then(|| super::war::holder(cast.state.as_deref()?, code))
@@ -1159,7 +1170,17 @@ impl WorldMap {
                     .is_some()
             };
             let mut small = Vec::new();
+            let titles: Vec<labels::Fit> = field
+                .labels
+                .iter()
+                .filter_map(|fit| {
+                    let code = &atlas.countries[fit.owner as usize].code;
+                    let title = crate::grand::unions::map_title(cast.world?, code)?;
+                    Some(fit.renamed(&title.to_uppercase()))
+                })
+                .collect();
             for fit in &field.labels {
+                let fit = titles.iter().find(|t| t.owner == fit.owner).unwrap_or(fit);
                 let beside = fit.origin[0];
                 let size = fit.size * scale;
                 let center = frame.place(fit.at((fit.from + fit.to) * 0.5).0, beside);
@@ -1835,6 +1856,7 @@ impl WorldMap {
                         Layer::Lens(Lens::Blocs),
                         Layer::Lens(Lens::Crises),
                         Layer::Lens(Lens::Alliances),
+                        Layer::Lens(Lens::Unions),
                         Layer::Lens(Lens::Flashpoints),
                         Layer::Lens(Lens::Infamy),
                         Layer::Lens(Lens::Embassies),

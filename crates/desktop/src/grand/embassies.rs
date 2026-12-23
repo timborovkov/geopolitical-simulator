@@ -6,10 +6,18 @@ use super::*;
 #[cfg(test)]
 mod tests;
 
+/// The pages behind the overview of diplomacy.
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+enum Board {
+    #[default]
+    Relations,
+    Embassies,
+    Statehood,
+}
 /// What the diplomacy screen remembers about embassies between frames.
 #[derive(Default)]
 pub struct Desk {
-    network: bool,
+    network: Board,
     /// The list of candidates is open for this capital.
     choosing: Option<CountryId>,
 }
@@ -128,19 +136,30 @@ fn marks(world: &World, host: &CountryId) -> Vec<(&'static str, Color32, String)
     found
 }
 impl Desk {
-    /// Two pages on the diplomacy screen. `Some` means this page drew itself.
+    /// Three pages on the diplomacy screen. `Some` means this page drew itself.
     pub fn page(
         &mut self,
         ui: &mut Ui,
         content: &Content,
         world: &World,
     ) -> Option<Option<Outcome>> {
+        if unions::asked_for(ui.ctx()) {
+            self.network = Board::Statehood;
+        }
         tabs(
             ui,
             &mut self.network,
-            &[(false, "Relations"), (true, "Embassies")],
+            &[
+                (Board::Relations, "Relations"),
+                (Board::Embassies, "Embassies"),
+                (Board::Statehood, "Union and statehood"),
+            ],
         );
-        self.network.then(|| network(ui, content, world))
+        match self.network {
+            Board::Relations => None,
+            Board::Embassies => Some(network(ui, content, world)),
+            Board::Statehood => Some(unions::show(ui, content, world)),
+        }
     }
     /// The part of another power's page that is about diplomats.
     pub fn section(

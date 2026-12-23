@@ -33,6 +33,7 @@ pub fn blocking(ctx: &egui::Context, content: &Content, world: &World) -> bool {
     state(world).is_some_and(|s| {
         nuclear::matter_waiting(ctx, world)
             || nuclear::launch_open(ctx, world)
+            || unions::matter_waiting(ctx, world)
             || next_decision(ctx, content, world, s).is_some()
             || next_proposal(ctx, world, s).is_some()
             || next_letter(ctx, world, s).is_some()

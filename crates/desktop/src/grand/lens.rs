@@ -22,6 +22,7 @@ pub enum Lens {
     Credit,
     Currencies,
     Nuclear,
+    Unions,
 }
 /// How one country is drawn; stripes mark a contest or a second owner.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -58,6 +59,7 @@ impl Lens {
         Self::Credit,
         Self::Currencies,
         Self::Nuclear,
+        Self::Unions,
     ];
     pub fn title(self) -> &'static str {
         match self {
@@ -80,6 +82,7 @@ impl Lens {
             Self::Credit => "Credit",
             Self::Currencies => "Currencies",
             Self::Nuclear => "Nuclear",
+            Self::Unions => "Unions",
         }
     }
     pub fn icon(self) -> &'static str {
@@ -103,6 +106,7 @@ impl Lens {
             Self::Credit => "vault",
             Self::Currencies => "coins",
             Self::Nuclear => "radioactive",
+            Self::Unions => "arrows_merge",
         }
     }
     pub fn about(self) -> &'static str {
@@ -129,6 +133,7 @@ impl Lens {
             Self::Supply => "How well forces can be sustained.",
             Self::Credit => "How far lenders trust each government to pay its debts.",
             Self::Currencies => "Whose money gained and whose fell over the last year.",
+            Self::Unions => "Federations, and smaller states tied to a power by treaty.",
             Self::Nuclear => {
                 "Nuclear powers, suspected programmes, who protects whom, strikes and fallout."
             }
@@ -152,6 +157,7 @@ impl Lens {
             Self::Alarm => casus::shade(world, code),
             Self::Front | Self::Supply => theatre::shade(self, content, world, code),
             Self::Nuclear => nuclear::shade(world, code),
+            Self::Unions => unions::shade(content, world, code),
         }
     }
     /// Colour key, most useful first.
@@ -172,6 +178,7 @@ impl Lens {
             Self::Alarm => casus::legend(),
             Self::Front | Self::Supply => theatre::legend(self, content, world),
             Self::Nuclear => nuclear::legend(world),
+            Self::Unions => unions::legend(content, world),
         }
     }
     /// One short line for the map tooltip.
@@ -192,6 +199,7 @@ impl Lens {
             Self::Alarm => casus::hint(world, code),
             Self::Front | Self::Supply => theatre::hint(self, content, world, code),
             Self::Nuclear => nuclear::hint(content, world, code),
+            Self::Unions => unions::hint(content, world, code),
         }
     }
 }

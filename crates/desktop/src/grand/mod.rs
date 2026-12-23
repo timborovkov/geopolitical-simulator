@@ -30,6 +30,7 @@ mod techmap;
 mod tests;
 pub mod theatre;
 mod trade;
+pub mod unions;
 
 use crate::{
     material,

@@ -63,7 +63,7 @@ fn the_network_and_each_capital_fit_every_panel() {
         // 380 px at a 1.4 interface scale leaves about 270 points.
         for width in [272.0, 380.0, 420.0, 620.0] {
             let mut desk = Desk {
-                network: true,
+                network: Board::Embassies,
                 ..Default::default()
             };
             let words = panel(width, |ui| {
@@ -86,7 +86,7 @@ fn the_network_and_each_capital_fit_every_panel() {
             }
             for other in ["RUS", "USA", "CHN"] {
                 let mut desk = Desk {
-                    network: false,
+                    network: Board::Relations,
                     choosing: Some(id(other)),
                 };
                 let words = panel(width, |ui| {

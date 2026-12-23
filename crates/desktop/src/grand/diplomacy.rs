@@ -281,6 +281,7 @@ impl Diplomacy {
                 outcome = self.deal.show(ui, content, world, other).or(outcome);
                 outcome = offers(ui, content, world, state, other, &relation).or(outcome);
                 super::trade::between(ui, content, world, other);
+                outcome = unions::between(ui, world, other).or(outcome);
                 return outcome;
             }
             Desk::Embassy => {

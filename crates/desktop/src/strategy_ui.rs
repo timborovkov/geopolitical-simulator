@@ -251,6 +251,8 @@ impl GameApp {
                 grand::nuclear::matter_popup(ctx, &self.content, world)
             } else if grand::nuclear::launch_open(ctx, world) {
                 grand::nuclear::launch_popup(ctx, &self.content, world)
+            } else if grand::unions::matter_waiting(ctx, world) {
+                grand::unions::matter_popup(ctx, &self.content, world)
             } else if grand::decisions::deciding(ctx, &self.content, world) {
                 grand::decisions::popup(ctx, &self.content, world)
             } else {
@@ -390,6 +392,19 @@ impl GameApp {
                 self.selected = id;
                 self.tab = Tab::Diplomacy;
             }
+            AlertTarget::Statehood => {
+                let page = if self
+                    .world
+                    .as_ref()
+                    .is_some_and(|w| w.federation_of(&w.player).is_some())
+                {
+                    grand::unions::Page::Union
+                } else {
+                    grand::unions::Page::Powers
+                };
+                grand::unions::open_page(ctx, page);
+                self.tab = Tab::Diplomacy;
+            }
             AlertTarget::Council => self.tab = Tab::Council,
             AlertTarget::Intelligence(target) => {
                 self.shell.council.open_intelligence(target);
@@ -433,7 +448,7 @@ fn alert_tab(target: &grand::alerts::AlertTarget) -> Option<Tab> {
         AlertTarget::Industry => Tab::Industry,
         AlertTarget::Research => Tab::Research,
         AlertTarget::Politics => Tab::Factions,
-        AlertTarget::Diplomacy(_) => Tab::Diplomacy,
+        AlertTarget::Diplomacy(_) | AlertTarget::Statehood => Tab::Diplomacy,
         AlertTarget::Council | AlertTarget::Intelligence(_) => Tab::Council,
     })
 }

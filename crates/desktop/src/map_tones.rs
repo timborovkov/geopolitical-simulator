@@ -6,7 +6,10 @@ use crate::grand::lens::Lens;
 pub(super) fn rated(layer: Layer) -> bool {
     match layer {
         Layer::Countries | Layer::Terrain | Layer::Spheres => false,
-        Layer::Lens(lens) => !matches!(lens, Lens::Regime | Lens::Blocs | Lens::Alliances),
+        Layer::Lens(lens) => !matches!(
+            lens,
+            Lens::Regime | Lens::Blocs | Lens::Alliances | Lens::Unions
+        ),
         _ => true,
     }
 }
