@@ -499,6 +499,13 @@ fn view(
         outcome = pressed.or(outcome.take());
     });
     outcome = embassies::regional(ui, content, world, &profile.code).or(outcome);
+    if world.holder_of(&profile.code).is_none() {
+        theme::section(ui, "Build roads and ports");
+        let key = egui::Id::new("regional-work");
+        let mut work = ui.data(|d| d.get_temp(key)).unwrap_or(ProvinceWork::Port);
+        outcome = provinces::abroad(ui, content, world, &profile.code, &mut work).or(outcome);
+        ui.data_mut(|d| d.insert_temp(key, work));
+    }
     if order_response(ui, "Show on map", "map", &Ok(Quote::default()), Tone::Plain).clicked() {
         outcome = Some(Outcome::FocusMap(profile.code.clone()));
     }

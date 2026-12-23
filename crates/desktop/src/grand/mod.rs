@@ -20,6 +20,7 @@ pub mod military;
 pub mod nuclear;
 pub mod politics;
 pub mod power;
+pub mod provinces;
 pub mod regional;
 pub mod research;
 #[cfg(test)]
@@ -48,7 +49,8 @@ pub enum Outcome {
     Order(StrategyAction),
     Select(CountryId),
     SelectMinor(String),
-    /// Country or regional state code.
+    SelectProvince(String),
+    /// Country, regional state or province.
     FocusMap(String),
     OpenDiplomacy(CountryId),
     /// The secret service, at one country's file or at matters at home.

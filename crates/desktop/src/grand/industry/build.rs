@@ -57,7 +57,13 @@ pub(super) fn investment_card(
             p,
             Pos2::new(left, rect.top() + 32.0),
             Align2::LEFT_CENTER,
-            &format!("{why}. {} a year.", signed_money(investment.gain)),
+            &match provinces::first_site(content, world, good) {
+                Some(place) => format!(
+                    "{why}. {} a year. In {place}.",
+                    signed_money(investment.gain)
+                ),
+                None => format!("{why}. {} a year.", signed_money(investment.gain)),
+            },
             body(13.0),
             MUTED,
             width,
@@ -113,7 +119,10 @@ pub(super) fn queue(
     }
     for (i, works) in mine.works.iter().enumerate() {
         let active = i < mine.crews as usize;
-        let title = works.kind.title();
+        let title = match provinces::works_site(content, world, works.id) {
+            Some(place) => format!("{} in {place}", works.kind.title()),
+            None => works.kind.title(),
+        };
         let left = works.days - works.done;
         let (rect, response) =
             ui.allocate_exact_size(Vec2::new(ui.available_width(), 36.0), Sense::hover());
@@ -385,6 +394,8 @@ pub(super) fn industry_detail(
             "Build a level",
             "hammer",
         );
+        small_head(ui, "Or choose the province");
+        outcome = provinces::site_choice(ui, content, world, good).or(outcome.take());
         if mine.levels[k] > 0 {
             small_head(ui, "How it is run");
             let method = |m: PlantMethod| {

@@ -10,6 +10,11 @@ impl GameApp {
         }
         self.map
             .set_covered(self.map_window(ctx).left() - ctx.available_rect().left());
+        self.map.mark_province(
+            (self.tab == Tab::Provinces)
+                .then(|| self.shell.provinces.selected.clone())
+                .flatten(),
+        );
         if let Some(code) = self.shell.focus.take() {
             self.map.focus_code(&code);
         }
@@ -37,9 +42,17 @@ impl GameApp {
                 self.shell.minor = Some(code);
                 self.tab = Tab::Influence;
             }
+            map::MapClick::Province(id) => {
+                self.shell.provinces.selected = Some(id);
+                self.shell.reset_scroll = true;
+                self.tab = Tab::Provinces;
+            }
             map::MapClick::Mark { code, tab } => {
                 let id = CountryId(code);
-                if self.content.country(&id).is_some() {
+                if sim_core::province_profile(&id.0).is_some() {
+                    self.shell.provinces.selected = Some(id.0);
+                    self.shell.reset_scroll = true;
+                } else if self.content.country(&id).is_some() {
                     self.selected = id;
                 } else {
                     self.shell.minor = Some(id.0);
@@ -109,6 +122,7 @@ impl GameApp {
             Tab::Factions => self.shell.politics.show(ui, content, world),
             Tab::Finance => self.shell.finance.show(ui, content, world),
             Tab::Industry => self.shell.industry.show(ui, content, world),
+            Tab::Provinces => self.shell.provinces.show(ui, content, world),
             Tab::Research => self.shell.research.show(ui, content, world),
             Tab::Council => self.shell.council.show(ui, content, world),
             _ => None,
@@ -140,6 +154,12 @@ impl GameApp {
                 // An empty code returns to the envoy board.
                 self.shell.minor = (!code.is_empty()).then_some(code);
                 self.tab = Tab::Influence;
+            }
+            grand::Outcome::SelectProvince(id) => {
+                self.shell.focus = Some(id.clone());
+                self.shell.provinces.selected = Some(id);
+                self.shell.reset_scroll = true;
+                self.tab = Tab::Provinces;
             }
             grand::Outcome::FocusMap(code) => self.shell.focus = Some(code),
             grand::Outcome::Open(tab) => self.tab = tab,
@@ -384,6 +404,10 @@ impl GameApp {
             AlertTarget::Finance => self.tab = Tab::Finance,
             AlertTarget::Policies => self.tab = Tab::Policies,
             AlertTarget::Industry => self.tab = Tab::Industry,
+            AlertTarget::Province(id) => {
+                self.shell.provinces.selected = id;
+                self.tab = Tab::Provinces;
+            }
             AlertTarget::Research => self.tab = Tab::Research,
             AlertTarget::Politics => self.tab = Tab::Factions,
             AlertTarget::Diplomacy(id) => {
@@ -431,6 +455,7 @@ fn alert_tab(target: &grand::alerts::AlertTarget) -> Option<Tab> {
         AlertTarget::Finance => Tab::Finance,
         AlertTarget::Policies => Tab::Policies,
         AlertTarget::Industry => Tab::Industry,
+        AlertTarget::Province(_) => Tab::Provinces,
         AlertTarget::Research => Tab::Research,
         AlertTarget::Politics => Tab::Factions,
         AlertTarget::Diplomacy(_) => Tab::Diplomacy,

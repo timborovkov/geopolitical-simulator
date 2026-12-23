@@ -22,6 +22,8 @@ pub enum AlertTarget {
     Intelligence(Option<CountryId>),
     Minor(String),
     Nuclear,
+    /// The provinces, or one of them.
+    Province(Option<String>),
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Alert {
@@ -43,6 +45,7 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
     };
     found.extend(casus::alerts(content, world));
     found.extend(theatre::alerts(content, world));
+    found.extend(provinces::alerts(content, world));
     let c = world.player_country();
     let mut add = |icon, color, title: String, text: String, target| {
         found.push(Alert {

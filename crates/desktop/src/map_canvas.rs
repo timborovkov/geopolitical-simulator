@@ -1,5 +1,9 @@
 //! The strategic map surface: projection, colouring, lettering, overlays and controls.
-use super::{disputed, field, labels, life, motion, tones, trade, *};
+use super::{
+    disputed, field, labels, life, motion,
+    provinces::{self, ProvinceMap},
+    tones, trade, *,
+};
 use crate::{
     grand::lens::{self, Lens, Shade},
     map_gpu::{Draw, Style, WATER},
@@ -22,6 +26,8 @@ pub enum MapClick {
     None,
     Major(CountryId),
     Minor(String),
+    /// A province of a power, once its borders are plain to see.
+    Province(String),
     /// Atlas feature without a government in the current rules.
     Reference(String),
     City(CityRef),
@@ -59,6 +65,7 @@ pub(super) struct State {
     lines: Option<Arc<Vec<usize>>>,
     water: Option<crate::hydrology::ReferenceMatch>,
     hovered: Option<u16>,
+    provinces: super::provinces::Cache,
     /// Front lines traced from the atlas.
     fronts: super::war::Cache,
     pub comfort: Comfort,
@@ -696,9 +703,25 @@ impl WorldMap {
     pub fn set_covered(&mut self, points: f32) {
         self.canvas.covered = points.max(0.0);
     }
-    /// Frame a country, regional state or territory by atlas code.
+    /// Outline the province whose panel is open.
+    pub fn mark_province(&mut self, id: Option<String>) {
+        self.canvas.provinces.selected = id;
+    }
+    /// Frame a country, regional state or territory by atlas code, or a province.
     #[allow(dead_code)]
     pub fn focus_code(&mut self, code: &str) {
+        if sim_core::province_profile(code).is_some() {
+            if let Some(bounds) = provinces::province_bounds(code) {
+                let size = self.canvas.size.unwrap_or(Vec2::new(1600.0, 1000.0));
+                let base = Frame::base(size);
+                let span = bounds.width().max(bounds.height() * 1.5).max(0.5);
+                let open = (size.x - self.canvas.covered).max(size.x * 0.25);
+                let zoom = (open.min(size.y * 1.4) * 0.42 / span / base).clamp(2.0, 12.0);
+                let shift = (size.x - open) * 0.5 / (base * zoom);
+                self.focus(bounds.center().x - shift, bounds.center().y, zoom);
+            }
+            return;
+        }
         let Some(atlas) = self.reference.clone() else {
             return;
         };
@@ -847,6 +870,33 @@ impl WorldMap {
             }
         }
         self.paint_lines(painter, frame, atlas, window);
+        let lands = world
+            .filter(|w| w.strategy.is_some())
+            .and_then(|w| Some((w, ProvinceMap::ready(ui.ctx())?)));
+        let local = matches!(self.layer, Layer::Lens(l) if l.provincial());
+        self.canvas.provinces.hovered = pointer.zip(lands).and_then(|(p, (_, map))| {
+            provinces::province_under(map, frame.unproject(p), scale, local)
+        });
+        if let Some((w, map)) = lands {
+            let fills = match self.layer {
+                Layer::Lens(l) if local => Some(
+                    crate::grand::provinces::fills(l, w)
+                        .into_iter()
+                        .map(|(id, c)| {
+                            (
+                                id,
+                                ink(tones::tone(comfort, self.layer, rgb(c))).gamma_multiply(0.88),
+                            )
+                        })
+                        .collect::<BTreeMap<_, _>>(),
+                ),
+                _ => None,
+            };
+            let tint = |id: &CountryId| ink(cast.tint(id));
+            let shown = &mut self.canvas.provinces;
+            shown.paint(painter, map, &frame, fills.as_ref());
+            shown.paint_occupation(painter, map, &frame, w, &tint);
+        }
         if self.divisions {
             self.administrative.paint(
                 painter,
@@ -903,6 +953,11 @@ impl WorldMap {
         let mut occupied = self.paint_names(
             ui, painter, frame, atlas, &cast, highlight, reports, &capitals,
         );
+        if let Some((_, map)) = lands {
+            self.canvas
+                .provinces
+                .paint_names(ui, painter, map, &frame, &mut occupied);
+        }
         let names = occupied.len();
         let badges = self.paint_conflicts(painter, frame, atlas, &cast, &capitals, &mut occupied);
         occupied.extend(&badges);
@@ -976,6 +1031,13 @@ impl WorldMap {
             });
         }
         self.reference_selection = Some(ReferenceSelection::Country(owner.id.clone()));
+        if let Some((_, map)) = lands
+            && let Some(province) =
+                provinces::province_under(map, frame.unproject(cursor), scale, local)
+        {
+            *selected = id;
+            return MapClick::Province(province.to_owned());
+        }
         if content.country(&id).is_some() {
             *selected = id.clone();
             MapClick::Major(id)
@@ -1579,6 +1641,22 @@ impl WorldMap {
                     ui.label(RichText::new(text).font(theme::body(13.5)).color(color));
                 });
             };
+            if let (Some(province), Some(world)) = (self.canvas.provinces.hovered, cast.world) {
+                ui.label(
+                    RichText::new(world.province_name(cast.content, province))
+                        .font(theme::bold(15.0))
+                        .color(theme::PARCHMENT),
+                );
+                for (icon, text, color) in
+                    crate::grand::provinces::map_notes(cast.content, world, province)
+                {
+                    fact(ui, icon, text, color);
+                }
+                if let Some(by) = world.occupied_provinces().get(province) {
+                    let text = format!("Occupied by {}", cast.name(&by.0));
+                    fact(ui, "sword", text, theme::BAD);
+                }
+            }
             if let Some(city) = city {
                 let role = if city.capital { "Capital" } else { "City" };
                 fact(
@@ -1846,6 +1924,8 @@ impl WorldMap {
                     theme::ECONOMY,
                     &[
                         Layer::Lens(Lens::Industry),
+                        Layer::Lens(Lens::Factories),
+                        Layer::Lens(Lens::Roads),
                         Layer::Lens(Lens::Market),
                         Layer::Lens(Lens::Resources),
                         Layer::Lens(Lens::Research),
@@ -1866,7 +1946,12 @@ impl WorldMap {
                 (
                     "People",
                     theme::POLITICS,
-                    &[Layer::Lens(Lens::Unrest), Layer::Approval, Layer::Needs],
+                    &[
+                        Layer::Lens(Lens::Unrest),
+                        Layer::Lens(Lens::Mood),
+                        Layer::Approval,
+                        Layer::Needs,
+                    ],
                 ),
             ]
         } else {

@@ -86,6 +86,7 @@ const SOURCES: &[fn(&Scene, &mut Vec<Mark>)] = &[
     sanctions,
     projects,
     works,
+    connections,
     markets,
     envoys,
     embassies,
@@ -346,9 +347,16 @@ fn projects(s: &Scene, out: &mut Vec<Mark>) {
         }
     }
 }
-/// Building sites stand by the player's larger towns; the choice of town is symbolic.
+/// Middle of a province, or the seat of a smaller state.
+fn ground(s: &Scene, province: &str) -> Option<[f32; 2]> {
+    match sim_core::province_profile(province) {
+        Some(p) => Some(p.at.map(|v| v as f32 / 10.0)),
+        None => (s.seat)(province),
+    }
+}
+/// The player's building sites stand in the province where they are.
 fn works(s: &Scene, out: &mut Vec<Mark>) {
-    let from = if s.lens(Lens::Industry) {
+    let from = if s.lens(Lens::Industry) || s.lens(Lens::Factories) {
         CONTINENT
     } else {
         COUNTRY
@@ -357,19 +365,46 @@ fn works(s: &Scene, out: &mut Vec<Mark>) {
     let Some(n) = s.state.industry.nations.get(me).filter(|_| s.scale >= from) else {
         return;
     };
-    for (work, (at, town)) in n.works.iter().zip((s.towns)(&me.0)) {
+    // Crews in training and modernised plants have no single place.
+    let mut towns = (s.towns)(&me.0).into_iter();
+    for work in &n.works {
+        let site = s.state.provinces.sites.get(&work.id);
+        let place = site.map(|x| s.world.province_name(s.content, &x.province));
+        let (at, key, place, code, tab) = match (site, place) {
+            (Some(x), Some(name)) => {
+                let Some(at) = ground(s, &x.province) else {
+                    continue;
+                };
+                let key = format!("works:{}", x.province);
+                (
+                    at,
+                    key,
+                    format!("In {name}."),
+                    x.province.clone(),
+                    Tab::Provinces,
+                )
+            }
+            _ => {
+                let Some((at, town)) = towns.next() else {
+                    continue;
+                };
+                let key = format!("works:{town}");
+                let place = format!("Shown near {town} as a symbol.");
+                (at, key, place, me.0.clone(), Tab::Industry)
+            }
+        };
         let share = work.done as f32 / work.days.max(1) as f32;
         out.push(Mark {
             at,
-            key: format!("works:{town}"),
+            key,
             icon: "hard_hat",
             tone: theme::ECONOMY,
             title: work.kind.title(),
             text: if work.done == 0 {
-                format!("Waiting for a crew. Shown near {town} as a symbol.")
+                format!("Waiting for a crew. {place}")
             } else {
                 format!(
-                    "{:.0}% built, {} days of work left. Shown near {town} as a symbol.",
+                    "{:.0}% built, {} days of work left. {place}",
                     share * 100.0,
                     work.days.saturating_sub(work.done)
                 )
@@ -378,8 +413,65 @@ fn works(s: &Scene, out: &mut Vec<Mark>) {
             from,
             count: None,
             progress: Some(share),
-            code: me.0.clone(),
-            tab: Tab::Industry,
+            code,
+            tab,
+        });
+    }
+}
+/// Roads, ports and grids the player pays for or hosts.
+fn connections(s: &Scene, out: &mut Vec<Mark>) {
+    let me = &s.world.player;
+    for w in &s.state.provinces.projects {
+        let hosted = s.state.province_holder(&w.province) == Some(me.0.as_str());
+        if &w.payer != me && !hosted {
+            continue;
+        }
+        let Some(at) = ground(s, &w.province) else {
+            continue;
+        };
+        let powers = sim_core::province_profile(&w.province).is_some();
+        let stuck = w.trouble.filter(|_| &w.payer == me);
+        let payer = if &w.payer == me {
+            String::new()
+        } else {
+            format!(" Paid by {}.", s.name(&w.payer.0))
+        };
+        out.push(Mark {
+            at,
+            key: format!("works:{}", w.province),
+            icon: crate::grand::provinces::work_icon(w.work),
+            tone: if stuck.is_some() {
+                theme::WARN
+            } else {
+                theme::ECONOMY
+            },
+            title: format!(
+                "{} in {}",
+                w.work.label(),
+                s.world.province_name(s.content, &w.province)
+            ),
+            text: match stuck {
+                Some((kind, _)) => format!("Work has stopped: {}.{payer}", lower(kind.label())),
+                None => format!(
+                    "{}% built, {} days of work left.{payer}",
+                    w.percent(),
+                    w.days.saturating_sub(w.done)
+                ),
+            },
+            weight: if stuck.is_some() { 52 } else { 26 },
+            from: if stuck.is_some() || s.lens(Lens::Roads) {
+                CONTINENT
+            } else {
+                COUNTRY
+            },
+            count: None,
+            progress: Some(w.done as f32 / w.days.max(1) as f32),
+            code: w.province.clone(),
+            tab: if powers {
+                Tab::Provinces
+            } else {
+                Tab::Influence
+            },
         });
     }
 }

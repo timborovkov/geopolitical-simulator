@@ -14,6 +14,8 @@ mod miniature;
 mod motion;
 #[path = "map_presentation.rs"]
 mod presentation;
+#[path = "map_provinces.rs"]
+mod provinces;
 #[path = "map_tones.rs"]
 mod tones;
 #[path = "map_trade.rs"]

@@ -22,6 +22,9 @@ pub enum Lens {
     Credit,
     Currencies,
     Nuclear,
+    Roads,
+    Factories,
+    Mood,
 }
 /// How one country is drawn; stripes mark a contest or a second owner.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -58,6 +61,9 @@ impl Lens {
         Self::Credit,
         Self::Currencies,
         Self::Nuclear,
+        Self::Roads,
+        Self::Factories,
+        Self::Mood,
     ];
     pub fn title(self) -> &'static str {
         match self {
@@ -80,6 +86,9 @@ impl Lens {
             Self::Credit => "Credit",
             Self::Currencies => "Currencies",
             Self::Nuclear => "Nuclear",
+            Self::Roads => "Infrastructure",
+            Self::Factories => "Province industry",
+            Self::Mood => "Province mood",
         }
     }
     pub fn icon(self) -> &'static str {
@@ -103,6 +112,9 @@ impl Lens {
             Self::Credit => "vault",
             Self::Currencies => "coins",
             Self::Nuclear => "radioactive",
+            Self::Roads => "train",
+            Self::Factories => "buildings",
+            Self::Mood => "smiley",
         }
     }
     pub fn about(self) -> &'static str {
@@ -129,6 +141,9 @@ impl Lens {
             Self::Supply => "How well forces can be sustained.",
             Self::Credit => "How far lenders trust each government to pay its debts.",
             Self::Currencies => "Whose money gained and whose fell over the last year.",
+            Self::Roads => "Roads, railways, ports and power, province by province.",
+            Self::Factories => "Where industry stands, province by province.",
+            Self::Mood => "Where people are content and where they are not, province by province.",
             Self::Nuclear => {
                 "Nuclear powers, suspected programmes, who protects whom, strikes and fallout."
             }
@@ -152,6 +167,7 @@ impl Lens {
             Self::Alarm => casus::shade(world, code),
             Self::Front | Self::Supply => theatre::shade(self, content, world, code),
             Self::Nuclear => nuclear::shade(world, code),
+            Self::Roads | Self::Factories | Self::Mood => provinces::shade(self, world, code),
         }
     }
     /// Colour key, most useful first.
@@ -172,6 +188,7 @@ impl Lens {
             Self::Alarm => casus::legend(),
             Self::Front | Self::Supply => theatre::legend(self, content, world),
             Self::Nuclear => nuclear::legend(world),
+            Self::Roads | Self::Factories | Self::Mood => provinces::legend(self),
         }
     }
     /// One short line for the map tooltip.
@@ -192,6 +209,7 @@ impl Lens {
             Self::Alarm => casus::hint(world, code),
             Self::Front | Self::Supply => theatre::hint(self, content, world, code),
             Self::Nuclear => nuclear::hint(content, world, code),
+            Self::Roads | Self::Factories | Self::Mood => provinces::hint(self, world, code),
         }
     }
 }

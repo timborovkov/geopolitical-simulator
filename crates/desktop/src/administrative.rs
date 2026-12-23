@@ -159,6 +159,13 @@ impl AdministrativeAtlas {
     pub fn division(&self, id: &ReferenceDivisionId) -> Option<&Division> {
         self.divisions.get(id)
     }
+    /// Closed rings of every part of a division, outer edge first.
+    pub fn rings(&self, id: &str) -> impl Iterator<Item = &Vec<Vec<[f32; 2]>>> {
+        self.divisions
+            .get(&ReferenceDivisionId(id.into()))
+            .into_iter()
+            .flat_map(|d| d.polygons.iter().map(|p| &p.rings))
+    }
     pub fn coverage(&self, country: &CountryId) -> usize {
         self.divisions
             .values()
