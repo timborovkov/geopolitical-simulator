@@ -30,11 +30,11 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("rus_federation", STA, "A Federation in Earnest", "map", 140, "Eighty-nine regions with budgets, courts and opinions of their own.").all(&["open_government"]).not(&["rus_1"])
             .gives(&[R::Legitimacy(8), R::Law(S::FreePress), R::Wing(Wing::Reform, 7), R::Group(G::Security, -6)]).lean(-4),
         focus("rus_managed", STA, "Managed Democracy", "eye", 130, "The ballot is printed, the result is resting.").all(&["rus_1"]).open(&[C::Elected]).not(&["rus_rule_law"])
-            .gives(&[R::Law(S::ApprovedLists), R::Law(S::StatePress), R::Party(20), R::Legitimacy(-8), R::World(-3)]),
+            .gives(&[R::Law(S::ApprovedLists), R::Law(S::StatePress), R::Party(20), R::Legitimacy(-8), R::World(-1)]),
         focus("rus_rule_law", STA, "Judges Without Telephones", "scales", 160, "Cut the line between the court and the ministry.").any(&["rus_1", "rus_federation"]).open(&[C::Elected]).not(&["rus_managed"])
             .gives(&[R::Spirit("rus_courts"), R::Legitimacy(8), R::Group(G::Business, 6), R::Group(G::Security, -6)]),
         focus("rus_strong_hand", STA, "The Strong Hand", "fist", 100, "The constitution is a thin book. Move it to a high shelf.").all(&["rus_managed"])
-            .open(&[C::Elected]).gives(&[R::Law(S::PersonalRule), R::Group(G::Security, 8), R::World(-6)]).lean(-14),
+            .open(&[C::Elected]).gives(&[R::Law(S::PersonalRule), R::Group(G::Security, 8), R::World(-3)]).lean(-14),
         focus("rus_court", STA, "The Inner Circle", "users_four", 110, "Four men, one sauna, all the decisions.").open(&[C::Unelected])
             .gives(&[R::Loyalty(12), R::Succession(12), R::Spirit("rus_vertical"), R::Group(G::Civic, -8)]),
         focus("rus_square", STA, "The Square Is Full", "megaphone", 100, "Songs, thermos flasks and a stage. This time let them speak.").open(&[C::Unelected])
@@ -66,7 +66,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("rus_soul", SOC, "Bells and Ballads", "church", 110, "Old songs, old churches, new gold leaf.").any(&["rus_mothers", "rus_pensions"])
             .gives(&[R::Group(G::Faith, 9), R::Party(8), R::Gain(E::PublicMood, 1), R::Group(G::Professionals, -4)]),
         focus("rus_partner", WOR, "A Common European Home", "handshake", 150, "One continent, one gas bill, fewer missiles.").all(&["foreign_service"]).not(&["rus_3"])
-            .gives(&[R::Toward("DEU", 10), R::Toward("FRA", 10), R::Offer("DEU", Pact::Nonaggression), R::Heat(F::Balkans, -10), R::Spirit("rus_european")]),
+            .gives(&[R::Toward("DEU", 10), R::Toward("FRA", 10), R::Offer("DEU", Pact::Nonaggression), R::Heat(F::Balkans, -6), R::Spirit("rus_european")]),
         focus("rus_3", WOR, "Near Abroad", "target", 140, "The neighbours have their own flags. Moscow has their gas meters. They will not thank you.").all(&["foreign_service"]).not(&["rus_partner"])
             .gives(&[R::Region("eurasia", 6), R::Heat(F::Caucasus, 10), R::Region("europe", -3), R::Infamy(3)]).lean(8),
         focus("rus_union", WOR, "A Union of Neighbours", "users_three", 170, "A customs union with one very large member. Entry is voluntary, says the brochure.").all(&["rus_3"])
@@ -107,7 +107,7 @@ pub(super) const TREE: FocusTree = FocusTree {
     letters: &[
         letter("rus_owner", "An Owner Breaks the Deal", "One of the richest men in the country has started to fund newspapers. And parties.", &[
             ("Take the case to court, openly", &[R::Legitimacy(3), R::Group(G::Business, -3)]),
-            ("Arrest him on the runway", &[R::Gain(E::Cash, 40), R::Group(G::Business, -10), R::World(-3), R::Group(G::Security, 6)]),
+            ("Arrest him on the runway", &[R::Gain(E::Cash, 40), R::Group(G::Business, -10), R::World(-1), R::Group(G::Security, 6)]),
         ]),
     ],
 };

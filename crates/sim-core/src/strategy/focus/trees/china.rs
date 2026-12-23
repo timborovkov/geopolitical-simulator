@@ -69,11 +69,11 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("chn_many_voices", STA, "Many Voices, One River", "megaphone", 140, "Thirty provinces, forty parties, one very long ballot paper.").open(&[C::Elected])
             .gives(&[R::Law(S::FreePress), R::Legitimacy(10), R::Spirit("chn_spring")]).lean(12),
         focus("chn_3", WOR, "Peaceful Rise", "globe", 120, "A large guest enters the room and tries not to break anything.").all(&["foreign_service"]).not(&["chn_great_power"])
-            .gives(&[R::World(5), R::Gain(E::InfluenceGain, 5), R::Heat(F::SouthChinaSea, -8), R::Infamy(-4)]).lean(10),
+            .gives(&[R::World(5), R::Gain(E::InfluenceGain, 5), R::Heat(F::SouthChinaSea, -4), R::Infamy(-4)]).lean(10),
         focus("chn_great_power", WOR, "Standing Up Straight", "flag_banner", 130, "The smile was a policy. So is this.").all(&["foreign_service"]).not(&["chn_3"])
             .gives(&[R::Heat(F::SouthChinaSea, 12), R::Toward("JPN", -8), R::Toward("USA", -6), R::Gain(E::Prestige, 6), R::Infamy(4), R::Wing(Wing::OldGuard, 4)]),
         focus("chn_strait_trade", WOR, "Three Links", "swap", 150, "Post, ships and planes across the strait. No flags on the table.").any(&["chn_3", "export_offensive"]).not(&["chn_strait_pressure"])
-            .gives(&[R::Heat(F::Taiwan, -14), R::Talks(F::Taiwan, 14), R::Foothold("TWN", 6), R::Gain(E::Income, 6)]),
+            .gives(&[R::Heat(F::Taiwan, -8), R::Talks(F::Taiwan, 8), R::Foothold("TWN", 6), R::Gain(E::Income, 6)]),
         focus("chn_strait_pressure", WOR, "Exercises off the Island", "target", 130, "Missiles splash into empty sea. The message is not empty. Factories on both shores hold their breath.").any(&["chn_great_power", "joint_command"]).not(&["chn_strait_trade"])
             .gives(&[R::Heat(F::Taiwan, 16), R::Gain(E::Readiness, 12), R::Toward("USA", -10), R::Toward("JPN", -8), R::Infamy(5), R::Gain(E::Income, -5)]),
         focus("chn_pearls", WOR, "Harbours on the Way", "anchor", 160, "A crane here, a pier there. On a map it looks like a necklace.").all(&["chn_1"])
@@ -83,7 +83,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         mission("chn_silk_friends", WOR, "All Roads Lead Here", "map", "Hold ten smaller states in the sphere.").all(&["chn_silk_road"])
             .needs(&[C::Sphere(10)]).gives(&[R::Gain(E::Income, 8), R::Gain(E::InfluenceGain, 6)]),
         focus("chn_korea", WOR, "Six Chairs in Beijing", "chats", 140, "Seat everyone around one table and serve duck until they talk.").all(&["summit_circuit"])
-            .gives(&[R::Talks(F::Korea, 20), R::Heat(F::Korea, -10), R::Toward("PRK", 5), R::Gain(E::Prestige, 3)]).lean(4),
+            .gives(&[R::Talks(F::Korea, 12), R::Heat(F::Korea, -6), R::Toward("PRK", 5), R::Gain(E::Prestige, 3)]).lean(4),
         focus("chn_blue_navy", ARM, "Past the First Islands", "anchor", 190, "An old hull is towed home to become a casino. It becomes something else.").all(&["force_review"]).not(&["chn_missile_wall"])
             .gives(&[R::Gain(E::Navy, 14), R::Tech("missile_ships"), R::Heat(F::SouthChinaSea, 6)]),
         focus("chn_missile_wall", ARM, "The Assassin's Mace", "rocket", 160, "Cheap things that frighten expensive things.").all(&["force_review"]).not(&["chn_blue_navy"])

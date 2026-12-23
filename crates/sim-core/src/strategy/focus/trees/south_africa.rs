@@ -65,7 +65,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("zaf_state_repair", STA, "Repair the State", "wrench", 180, "A commission hears four hundred witnesses. Some even attend.").any(&["zaf_broad_church", "zaf_open_contest"]).needs(&[C::Year(2016)])
             .gives(&[R::Gain(E::Administration, 7), R::Gain(E::Income, 7), R::Legitimacy(5)]),
         focus("zaf_curfew", STA, "The Old Curfew, New Uniforms", "siren", 60, "People know what this is. They have a word for it.").open(&[C::Unelected])
-            .gives(&[R::Spirit("zaf_shadow"), R::World(-8), R::Unrest(5), R::Group(G::Security, 7)]).lean(-10),
+            .gives(&[R::Spirit("zaf_shadow"), R::World(-4), R::Unrest(5), R::Group(G::Security, 7)]).lean(-10),
         focus("zaf_long_queue", STA, "The Long Queue Again", "users", 90, "They waited in line once before, for a day and for three hundred years.").open(&[C::Unelected])
             .gives(&[R::Law(S::ParliamentaryRule), R::Gain(E::Approval, 9), R::World(7), R::Gain(E::Prestige, 4)]).lean(20),
         focus("zaf_2", WOR, "African Renaissance", "globe", 150, "The century is new. The speech is excellent. Now the roads.").all(&["foreign_service"])
@@ -75,7 +75,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("zaf_loud", WOR, "The Moral Voice", "megaphone", 110, "Others spoke up for us once.").all(&["zaf_2"]).not(&["zaf_quiet"])
             .gives(&[R::Foothold("ZWE", -8), R::Toward("GBR", 8), R::Toward("USA", 6), R::Gain(E::Prestige, 6), R::Group(G::Civic, 7)]),
         focus("zaf_3", WOR, "Peacemaker's Mandate", "handshake", 150, "Lock the generals in a safari lodge until they sign.").all(&["summit_circuit"])
-            .gives(&[R::Talks(F::GreatLakes, 22), R::Heat(F::GreatLakes, -12), R::Foothold("BDI", 12), R::Foothold("COD", 10)]).lean(10),
+            .gives(&[R::Talks(F::GreatLakes, 13), R::Heat(F::GreatLakes, -7), R::Foothold("BDI", 12), R::Foothold("COD", 10)]).lean(10),
         mission("zaf_quiet_lakes", WOR, "Silence on the Lakes", "dove", "See the war of the Great Lakes cool below thirty, or settled.").all(&["zaf_3"])
             .needs(&[C::Quiet(F::GreatLakes, 30)]).gives(&[R::Gain(E::Prestige, 8), R::Gain(E::EnvoyEffect, 8), R::Region("africa", 3)]),
         mission("zaf_union", WOR, "First Among Fifty", "map", "Hold eight African states in the sphere.").all(&["zaf_2"])
@@ -83,7 +83,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("zaf_fifth_letter", WOR, "The Extra Letter", "plus", 160, "The club adds a seat, and a capital letter to its name.").any(&["zaf_quiet", "zaf_loud"]).needs(&[C::Year(2010)])
             .gives(&[R::Offer("CHN", Pact::Trade), R::Offer("IND", Pact::Trade), R::Offer("BRA", Pact::Trade), R::Gain(E::Influence, 20)]),
         focus("zaf_no_bomb", ARM, "The Country That Gave It Up", "peace", 100, "It built the bomb, took it apart and kept the diagram as a warning.").all(&["force_review"])
-            .gives(&[R::Gain(E::Prestige, 6), R::Gain(E::Tension, -2), R::Gain(E::EnvoyEffect, 5), R::Talks(F::Korea, 4)]).lean(8),
+            .gives(&[R::Gain(E::Prestige, 6), R::Gain(E::Tension, -2), R::Gain(E::EnvoyEffect, 5), R::Talks(F::Korea, 3)]).lean(8),
         focus("zaf_corvettes", ARM, "The Arms Deal", "anchor", 150, "Four ships, three submarines, one shoebox of receipts.").all(&["force_review"]).not(&["zaf_ploughshares"])
             .gives(&[R::Gain(E::Navy, 14), R::Gain(E::Air, 8), R::Legitimacy(-6), R::Toward("DEU", 5)]),
         focus("zaf_ploughshares", ARM, "Ploughshares First", "plant", 100, "The enemy is poverty, and it has no navy.").all(&["force_review"]).not(&["zaf_corvettes"])

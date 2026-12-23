@@ -16,7 +16,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("Reinventing Government", "Fourteen agencies regulate pizza. Start there.", &[]),
         local("The Kitchen Table", "Wages, school fees, the doctor's bill. Win here and you win.", &[R::Group(G::Labour, 4)]),
         local("The Long Telegram", "More posts, more languages, fewer surprises.", &[]),
-        local("Shuttle Diplomacy", "The secretary's plane has its own weather.", &[R::Talks(F::Levant, 8)]),
+        local("Shuttle Diplomacy", "The secretary's plane has its own weather.", &[R::Talks(F::Levant, 5)]),
         local("The Big Ear", "Every signal, everywhere. Sorting them is the hard part.", &[R::Service(B::Analysis, 5)]),
         local("The Quadrennial Review", "A thousand pages on what the next war will not look like.", &[]),
         local("Jointness", "The Navy borrows an Army radio. It works.", &[R::Commander]),
@@ -60,7 +60,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("usa_liberties", STA, "The Fourth Amendment", "scales", 110, "Get a warrant. Yes, for that too.").all(&["civil_service"]).not(&["usa_homeland"])
             .open(&[C::Elected]).gives(&[R::Law(S::CommunityPolicing), R::Group(G::Civic, 8), R::Legitimacy(5), R::Service(B::Signals, -5)]),
         focus("usa_emergency", STA, "The Permanent Emergency", "siren", 60, "It was meant to last thirty days. The posters are being reprinted.").open(&[C::Unelected])
-            .gives(&[R::Spirit("usa_command"), R::Law(S::SecretPolice), R::World(-6)]),
+            .gives(&[R::Spirit("usa_command"), R::Law(S::SecretPolice), R::World(-3)]),
         focus("usa_restore", STA, "We the People", "scroll", 100, "Read the old parchment aloud, on every channel, at eight.").all(&["usa_emergency"]).open(&[C::Unelected])
             .gives(&[R::Law(S::PresidentialRule), R::Gain(E::Approval, 8), R::World(5)]).lean(14),
         focus("usa_2", WOR, "Indispensable Nation", "globe", 130, "If something happens, someone calls. Usually here.").all(&["foreign_service"]).not(&["usa_come_home"])
@@ -70,13 +70,13 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("usa_pacific", WOR, "Pivot to the Pacific", "waves", 150, "Turn the big map round. Yes, that ocean.").all(&["usa_2"]).not(&["usa_engage"])
             .gives(&[R::Heat(F::Taiwan, 6), R::Region("southeast_asia", 4), R::Toward("JPN", 8), R::Toward("CHN", -10), R::Treaty("JPN", D::Technology, D::Basing)]),
         focus("usa_engage", WOR, "Engagement with Beijing", "handshake", 140, "Trade first, sermons second, ping-pong optional.").any(&["usa_2", "usa_come_home"]).not(&["usa_pacific"])
-            .gives(&[R::Offer("CHN", Pact::Trade), R::Heat(F::Taiwan, -10), R::Group(G::Labour, -5), R::Factory(Good::Consumer)]),
+            .gives(&[R::Offer("CHN", Pact::Trade), R::Heat(F::Taiwan, -6), R::Group(G::Labour, -5), R::Factory(Good::Consumer)]),
         focus("usa_holy_land", WOR, "Two Tents at the Lake", "peace", 160, "Lock the delegations in with bad coffee and one map.").all(&["summit_circuit"])
-            .gives(&[R::Talks(F::Levant, 22), R::Heat(F::Levant, -12), R::Gain(E::Prestige, 4)]),
+            .gives(&[R::Talks(F::Levant, 13), R::Heat(F::Levant, -7), R::Gain(E::Prestige, 4)]),
         focus("usa_havana", WOR, "Ninety Miles", "sailboat", 130, "Half a century of not speaking is a long time for neighbours.").any(&["usa_engage", "usa_come_home", "usa_holy_land"])
             .gives(&[R::Toward("CUB", 16), R::Embassy("CUB"), R::Letter("usa_exiles", 200)]),
         mission("usa_hemisphere", WOR, "Good Neighbours", "map", "Hold four Latin American states in the sphere.").all(&["summit_circuit"])
-            .needs(&[C::Region("latin_america", 4)]).gives(&[R::Gain(E::Income, 6), R::Heat(F::Andes, -8), R::Gain(E::EnvoyEffect, 6)]),
+            .needs(&[C::Region("latin_america", 4)]).gives(&[R::Gain(E::Income, 6), R::Heat(F::Andes, -4), R::Gain(E::EnvoyEffect, 6)]),
         mission("usa_seven_friends", WOR, "Arsenal of Friends", "shield_star", "Stand in alliance with five powers.").all(&["usa_2"])
             .needs(&[C::Allies(5)]).gives(&[R::Gain(E::Combat, 3), R::Gain(E::Influence, 40)]),
         focus("usa_3", ARM, "Full Spectrum Dominance", "airplane", 180, "Land, sea, air, space and the evening news.").all(&["joint_command"]).not(&["usa_dividend"])

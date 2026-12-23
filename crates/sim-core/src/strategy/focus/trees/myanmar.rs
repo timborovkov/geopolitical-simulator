@@ -28,7 +28,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("mmr_1", STA, "Roadmap to Discipline", "scales", 140, "Seven steps to a disciplined democracy. The word discipline appears first.").all(&["open_government"]).open(&[C::Rule(&[Regime::Military])]).not(&["mmr_iron"])
             .gives(&[R::Law(S::ApprovedLists), R::Legitimacy(7), R::Wing(Wing::Reform, 7), R::World(2)]).lean(8),
         focus("mmr_iron", STA, "The Council Stays", "fist", 100, "The army is father and mother, says the sign. The family has no say in it.").all(&["open_government"]).open(&[C::Rule(&[Regime::Military])]).not(&["mmr_1"])
-            .gives(&[R::Loyalty(10), R::Service(B::CounterIntelligence, 10), R::Unrest(5), R::World(-3), R::Letter("mmr_monks", 1200)]),
+            .gives(&[R::Loyalty(10), R::Service(B::CounterIntelligence, 10), R::Unrest(5), R::World(-1), R::Letter("mmr_monks", 1200)]),
         focus("mmr_lady", STA, "Unlock the House by the Lake", "key", 120, "The guard at the gate is told to go home. A crowd is already there.").all(&["mmr_1"]).open(&[C::Unelected])
             .gives(&[R::World(8), R::Gain(E::Approval, 7), R::Unrest(-6), R::Loyalty(-8), R::Toward("USA", 8), R::Toward("GBR", 8)]),
         focus("mmr_new_capital", STA, "A Capital in the Scrub", "buildings", 170, "At half past six one morning, chosen by astrologers, the ministries drive north.").any(&["mmr_iron", "mmr_1"]).open(&[C::Unelected]).needs(&[C::Year(2004)])
@@ -64,7 +64,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("mmr_all_peoples", SOC, "Citizens, All of Them", "users_four", 150, "A hundred and thirty-five peoples are on the official list. Some who were left off it live here too. Give them papers, land and a vote.").any(&["mmr_schools", "mmr_2"]).not(&["mmr_silence"])
             .gives(&[R::World(7), R::Infamy(-8), R::Unrest(-6), R::Group(G::Faith, -6), R::Foothold("BGD", 10), R::Legitimacy(5)]).lean(2),
         focus("mmr_silence", SOC, "Not on the Agenda", "eye_slash", 80, "Asked about the people without papers, the minister talks about the weather. The boats leave at night.").any(&["mmr_quiet_campus", "mmr_iron"]).not(&["mmr_all_peoples"])
-            .gives(&[R::Loyalty(4), R::Infamy(6), R::World(-4), R::Unrest(5), R::Foothold("BGD", -10), R::Legitimacy(-4)]).lean(-14),
+            .gives(&[R::Loyalty(4), R::Infamy(6), R::World(-2), R::Unrest(5), R::Foothold("BGD", -10), R::Legitimacy(-4)]).lean(-14),
         focus("mmr_storm", SOC, "Ready for the Great Storm", "wind", 130, "Mangroves, radios, mounds of earth. The delta is as flat as a plate.").all(&["harvest_guarantee"])
             .gives(&[R::Gain(E::FoodCapacity, 4), R::Gain(E::Administration, 3), R::Letter("mmr_cyclone", 1500)]),
         focus("mmr_clinics", SOC, "A Midwife for Every Village", "first_aid", 150, "She has a bicycle, a bag and forty villages.").any(&["mmr_schools", "mmr_quiet_campus"])
@@ -84,7 +84,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("mmr_2", ARM, "Border Ceasefires", "handshake", 140, "Seventeen signatures, seventeen interpretations.").all(&["force_review"]).not(&["mmr_four_cuts"])
             .gives(&[R::EndSpirit("mmr_hill_wars"), R::Unrest(-7), R::Gain(E::Procurement, 6), R::Factory(Good::Metals)]).lean(12),
         focus("mmr_four_cuts", ARM, "Cut Food, Funds, News and Men", "fire", 110, "The villages in between pay for it. The hills do not forget, and neither will the world.").all(&["force_review"]).not(&["mmr_2"])
-            .gives(&[R::Infamy(12), R::Unrest(10), R::World(-6), R::Gain(E::Army, 5), R::Gain(E::Combat, 2), R::Legitimacy(-6)]).lean(-16),
+            .gives(&[R::Infamy(12), R::Unrest(10), R::World(-3), R::Gain(E::Army, 5), R::Gain(E::Combat, 2), R::Legitimacy(-6)]).lean(-16),
         focus("mmr_federal", ARM, "A Union of Equals", "map", 200, "The promise was made in a hill town in 1947. Keep it.").all(&["mmr_2"]).needs(&[C::Year(2008), C::UnrestBelow(35)])
             .gives(&[R::Spirit("mmr_union"), R::Legitimacy(10), R::Law(S::CommunityPolicing), R::Gain(E::Prestige, 6)]).lean(4),
         focus("mmr_guard_force", ARM, "New Caps for Old Rebels", "shield", 140, "Same men, same hills, a government salary.").any(&["mmr_2", "mmr_four_cuts"])
@@ -101,11 +101,11 @@ pub(super) const TREE: FocusTree = FocusTree {
     letters: &[
         letter("mmr_monks", "Saffron in the Rain", "Fuel prices doubled overnight. Now ten thousand monks walk through the rain, bowls turned upside down.", &[
             ("Bring the prices down", &[R::Unrest(-8), R::Gain(E::Cash, -25), R::Group(G::Faith, 6), R::Loyalty(-4)]),
-            ("Close the monasteries at night", &[R::Unrest(8), R::Group(G::Faith, -14), R::Infamy(8), R::World(-5), R::Legitimacy(-8)]),
+            ("Close the monasteries at night", &[R::Unrest(8), R::Group(G::Faith, -14), R::Infamy(8), R::World(-2), R::Legitimacy(-8)]),
         ]),
         letter("mmr_cyclone", "The Cyclone", "The delta is under water. Foreign ships with food and doctors wait beyond the horizon.", &[
             ("Let them land", &[R::World(5), R::Gain(E::Approval, 5), R::Loyalty(-4), R::Gain(E::Cash, -20)]),
-            ("Refuse", &[R::World(-7), R::Gain(E::Approval, -8), R::Unrest(8), R::Infamy(6)]),
+            ("Refuse", &[R::World(-3), R::Gain(E::Approval, -8), R::Unrest(8), R::Infamy(6)]),
         ]),
     ],
 };

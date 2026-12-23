@@ -77,7 +77,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("cub_old_friend_east", WOR, "Letters from Moscow and Beijing", "envelope", 130, "One old friend wrote off the past. Another sends buses.").any(&["summit_circuit", "cub_3"])
             .gives(&[R::Offer("CHN", Pact::Trade), R::Offer("RUS", Pact::Trade), R::Toward("PRK", 4)]).lean(4),
         focus("cub_peace_table", WOR, "The Table in Havana", "peace", 160, "Guerrillas and generals share a buffet, and then a pen.").all(&["summit_circuit"])
-            .gives(&[R::Talks(F::Andes, 24), R::Heat(F::Andes, -12), R::Foothold("COL", 10), R::Gain(E::Prestige, 6)]).lean(6),
+            .gives(&[R::Talks(F::Andes, 14), R::Heat(F::Andes, -7), R::Foothold("COL", 10), R::Gain(E::Prestige, 6)]).lean(6),
         mission("cub_caribbean", WOR, "The Clinic of the Caribbean", "first_aid", "Hold three Caribbean states in the sphere.").all(&["cub_1"])
             .needs(&[C::Region("caribbean", 3)]).gives(&[R::Gain(E::InfluenceGain, 6), R::Gain(E::Income, 6)]),
         focus("cub_africa_again", WOR, "The Angola Veterans", "medal", 140, "Old soldiers are asked for directions. They remember every village.").any(&["cub_1", "joint_command"])

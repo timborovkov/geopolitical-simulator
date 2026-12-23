@@ -67,13 +67,13 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("sau_colonels", STA, "The House Falls", "siren", 80, "The portraits come down in one night. The oil flows on.").open(&[C::Rule(&[Regime::Military, Regime::Theocracy, Regime::Personalist, Regime::SingleParty])])
             .gives(&[R::Law(S::NationalPolice), R::Loyalty(10), R::Unrest(-6), R::Toward("USA", -8)]),
         focus("sau_2", WOR, "Custodian Diplomacy", "handshake", 120, "A quiet lunch in Jeddah has ended several wars and started one or two.").all(&["foreign_service"])
-            .gives(&[R::Region("middle_east", 6), R::Talks(F::Levant, 10), R::Gain(E::EnvoyEffect, 6)]).lean(10),
+            .gives(&[R::Region("middle_east", 6), R::Talks(F::Levant, 6), R::Gain(E::EnvoyEffect, 6)]).lean(10),
         focus("sau_peace_plan", WOR, "Land for Peace", "dove", 150, "One page, two states, twenty-two signatures.").all(&["sau_2"]).not(&["sau_quiet_friend"])
-            .gives(&[R::Talks(F::Levant, 20), R::Heat(F::Levant, -12), R::Gain(E::Prestige, 6), R::Toward("USA", 5)]).lean(5),
+            .gives(&[R::Talks(F::Levant, 12), R::Heat(F::Levant, -7), R::Gain(E::Prestige, 6), R::Toward("USA", 5)]).lean(5),
         focus("sau_quiet_friend", WOR, "The Enemy of My Enemy", "eye_slash", 140, "Meetings that did not happen, in a hotel that was not booked.").all(&["sau_2"]).not(&["sau_peace_plan"])
             .gives(&[R::Foothold("ISR", 14), R::Service(B::Signals, 10), R::Toward("IRN", -8), R::Group(G::Faith, -6), R::Region("middle_east", -2)]),
         focus("sau_gulf_calm", WOR, "Tea with Tehran", "handshake", 140, "Two neighbours, one gulf, forty years of slammed doors.").all(&["summit_circuit"]).not(&["sau_gulf_rival"])
-            .gives(&[R::Toward("IRN", 14), R::Heat(F::Gulf, -14), R::Talks(F::Gulf, 14), R::Embassy("IRN")]).lean(2),
+            .gives(&[R::Toward("IRN", 14), R::Heat(F::Gulf, -8), R::Talks(F::Gulf, 8), R::Embassy("IRN")]).lean(2),
         focus("sau_gulf_rival", WOR, "Hold the Line in the Gulf", "shield", 120, "Every quarrel from Beirut to Aden has two paymasters.").all(&["summit_circuit"]).not(&["sau_gulf_calm"])
             .gives(&[R::Rivalry("IRN"), R::Heat(F::Gulf, 10), R::Foothold("BHR", 14), R::Foothold("YEM", 10), R::Toward("USA", 8)]),
         mission("sau_peninsula", WOR, "One Peninsula", "map", "Hold five Middle Eastern states in the sphere.").all(&["sau_2"])

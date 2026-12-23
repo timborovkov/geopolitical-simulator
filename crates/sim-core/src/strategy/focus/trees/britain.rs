@@ -62,7 +62,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("gbr_fair_votes", STA, "Fair Votes", "scales", 150, "Seats that match the ballots. Every safe seat is suddenly nervous.").all(&["gbr_devolution"])
             .open(&[C::Elected]).gives(&[R::Law(S::ProportionalBallot), R::Legitimacy(6)]).lean(-12),
         focus("gbr_martial", STA, "Emergency Powers Act", "siren", 60, "The chamber is closed. The kettle, for now, still works.").open(&[C::Unelected])
-            .gives(&[R::Law(S::NationalPolice), R::Unrest(-8), R::World(-4), R::Loyalty(8)]),
+            .gives(&[R::Law(S::NationalPolice), R::Unrest(-8), R::World(-2), R::Loyalty(8)]),
         focus("gbr_council", STA, "A Council of the Realm", "crown", 120, "Peers, generals and two bishops advise. Nobody voted for any of them.").all(&["gbr_martial"]).open(&[C::Unelected])
             .gives(&[R::Spirit("gbr_realm"), R::Succession(15), R::Group(G::Civic, -8)]),
         focus("gbr_restoration", STA, "The Chamber Reopens", "door_open", 100, "Dust off the green benches and call an election.").all(&["gbr_martial"]).open(&[C::Unelected]).not(&["gbr_council"])
@@ -90,7 +90,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("gbr_carriers", ARM, "Two Carriers", "anchor", 200, "Four acres of deck each. The aircraft will follow, eventually.").all(&["force_review"]).not(&["gbr_peacekeepers"])
             .gives(&[R::Gain(E::Navy, 12), R::Tech("carrier_groups"), R::Gain(E::Procurement, -3)]),
         focus("gbr_peacekeepers", ARM, "Blue Berets First", "dove", 120, "An army built for bridges, clinics and road blocks.").all(&["force_review"]).not(&["gbr_carriers"])
-            .gives(&[R::Talks(F::Balkans, 12), R::Heat(F::Balkans, -12), R::Gain(E::Procurement, 5), R::Gain(E::Prestige, 3)]).lean(4),
+            .gives(&[R::Talks(F::Balkans, 7), R::Heat(F::Balkans, -7), R::Gain(E::Procurement, 5), R::Gain(E::Prestige, 3)]).lean(4),
         focus("gbr_quiet_service", ARM, "The Firm Goes Digital", "fingerprint", 140, "Less trench coat, more keyboard.").all(&["listening_posts"])
             .gives(&[R::Service(B::CounterIntelligence, 10), R::Tech("cyber_defence"), R::Commander]),
         focus("gbr_deep_boats", ARM, "The Silent Deep", "waves", 210, "Someone is always at sea, and nobody knows where.").any(&["gbr_carriers", "gbr_quiet_service"]).needs(&[C::Year(2010)])

@@ -53,7 +53,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("bra_forest", ECO, "The Standing Forest", "tree", 160, "A tree is worth more upright. Prove it, with satellites and salaries.").all(&["listening_posts"]).not(&["bra_frontier"])
             .gives(&[R::Law(S::CleanAir), R::World(5), R::Gain(E::Prestige, 6), R::Group(G::Farmers, -5), R::Spirit("bra_green_giant")]).lean(5),
         focus("bra_frontier", ECO, "Roads into the Green", "truck", 140, "First the road, then the saw, then the cattle. Smoke is visible from space.").all(&["listening_posts"]).not(&["bra_forest"])
-            .gives(&[R::Law(S::ExtractFirst), R::Factory(Good::Metals), R::Gain(E::Income, 8), R::World(-5), R::Group(G::Civic, -7)]),
+            .gives(&[R::Law(S::ExtractFirst), R::Factory(Good::Metals), R::Gain(E::Income, 8), R::World(-2), R::Group(G::Civic, -7)]),
         focus("bra_coalition", STA, "The Price of a Majority", "handshake", 100, "Thirty parties. Each would like a ministry, preferably one with roads.").all(&["open_government"]).not(&["bra_clean_hands"]).open(&[C::Elected])
             .gives(&[R::Gain(E::LegislativeSupport, 10), R::Legitimacy(-5), R::Wing(Wing::OldGuard, 6)]),
         focus("bra_clean_hands", STA, "Clean Hands", "scales", 150, "Independent prosecutors, plea deals, and very early mornings.").all(&["open_government"]).not(&["bra_coalition"]).open(&[C::Elected])
@@ -61,7 +61,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("bra_fewer_parties", STA, "Five Parties Are Enough", "list", 160, "A threshold. Twenty-five leaders discover a principle against it.").any(&["bra_coalition", "bra_clean_hands"]).open(&[C::Elected]).needs(&[C::Year(2006)])
             .gives(&[R::Law(S::OpenBallot), R::Gain(E::Administration, 4), R::Legitimacy(3)]),
         focus("bra_barracks", STA, "The Barracks Decide Again", "siren", 60, "The older people recognise the music on the radio.").open(&[C::Unelected])
-            .gives(&[R::Spirit("bra_leaden"), R::World(-5), R::Group(G::Security, 8)]),
+            .gives(&[R::Spirit("bra_leaden"), R::World(-2), R::Group(G::Security, 8)]),
         focus("bra_direct_now", STA, "Elections Now!", "megaphone", 90, "Yellow shirts, drums, a million voices in one avenue.").open(&[C::Unelected])
             .gives(&[R::Law(S::PresidentialRule), R::Gain(E::Approval, 8), R::World(5)]).lean(18),
         focus("bra_2", WOR, "Leader of the Continent", "flag", 150, "Half its land, half its people, and for once a plan.").all(&["foreign_service"]).not(&["bra_northern_star"])
@@ -69,9 +69,9 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("bra_northern_star", WOR, "The Northern Star", "star", 130, "One big market, one big partner, one big gamble.").all(&["foreign_service"]).not(&["bra_2"])
             .gives(&[R::Toward("USA", 12), R::Treaty("USA", D::Trade, D::Investment), R::Region("latin_america", -2)]),
         mission("bra_common_house", WOR, "The Common House of the South", "house", "Hold four Latin American states in the sphere.").all(&["bra_2"])
-            .needs(&[C::Region("latin_america", 4)]).gives(&[R::Gain(E::Income, 7), R::Heat(F::Andes, -12), R::Gain(E::Prestige, 5)]),
+            .needs(&[C::Region("latin_america", 4)]).gives(&[R::Gain(E::Income, 7), R::Heat(F::Andes, -7), R::Gain(E::Prestige, 5)]),
         focus("bra_andes_table", WOR, "Coffee for the Colombians", "chats", 140, "Fifty years of jungle war, and a long quiet table.").all(&["summit_circuit"])
-            .gives(&[R::Talks(F::Andes, 20), R::Heat(F::Andes, -10), R::Gain(E::Prestige, 3)]).lean(5),
+            .gives(&[R::Talks(F::Andes, 12), R::Heat(F::Andes, -6), R::Gain(E::Prestige, 3)]).lean(5),
         focus("bra_council_seat", WOR, "A Chair in New York", "bank", 170, "The world has changed since 1945. The furniture has not.").any(&["bra_2", "bra_northern_star"]).needs(&[C::Prestige(35)])
             .gives(&[R::Gain(E::InfluenceGain, 5), R::Toward("DEU", 6), R::Toward("JPN", 6), R::Toward("IND", 6)]),
         focus("bra_five_letters", WOR, "Five Letters", "globe", 180, "A banker invented the group for a brochure. The members liked it.").all(&["bra_council_seat"]).needs(&[C::Year(2009)])
