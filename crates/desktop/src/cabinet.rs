@@ -168,7 +168,7 @@ impl Panel {
                             theme::long_date(preview.decision_day),
                             theme::PARCHMENT,
                         )
-                        .on_hover_text(&preview.route);
+                        .on_hover_text(plain_rules(&preview.route));
                         entry(
                             ui,
                             "Policies would take",
@@ -234,7 +234,7 @@ impl Panel {
                     ),
                     format!(
                         "{} to {}",
-                        date(term.since),
+                        theme::long_date(term.since),
                         term.until.map_or_else(|| "present".into(), date)
                     ),
                     theme::PARCHMENT,

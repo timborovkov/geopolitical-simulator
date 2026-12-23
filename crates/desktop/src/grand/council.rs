@@ -259,7 +259,7 @@ pub(super) fn article_icon(article: &TreatyArticle) -> &'static str {
         A::Trade(t) => super::trade::trade_article_icon(t),
     }
 }
-/// A row of flags to choose one government from. Returns the hovered flag's code.
+/// Governments to choose one from, each by flag and name.
 pub(super) fn flag_picker(
     ui: &mut Ui,
     content: &Content,
@@ -273,16 +273,31 @@ pub(super) fn flag_picker(
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing = Vec2::new(5.0, 5.0);
         for code in options {
-            let size = Vec2::new(38.0, 29.0);
-            let (rect, response) = ui.allocate_exact_size(size, Sense::click());
             let name = name_of(content, &code.0);
+            let (rect, response) = ui.allocate_exact_size(Vec2::new(76.0, 46.0), Sense::click());
             let marked = chosen.as_ref() == Some(code);
             response.widget_info(|| {
                 egui::WidgetInfo::selected(egui::WidgetType::SelectableLabel, true, marked, &name)
             });
             let p = ui.painter();
-            paint_flag(ui.ctx(), p, rect.shrink(4.0), &code.0);
-            if marked || response.hovered() {
+            let lit = marked || response.hovered();
+            p.rect_filled(rect, 1.0, if lit { RAISED_HOVER } else { ROW });
+            let flag = Rect::from_center_size(
+                Pos2::new(rect.center().x, rect.top() + 16.0),
+                Vec2::new(30.0, 21.0),
+            );
+            paint_flag(ui.ctx(), p, flag, &code.0);
+            line(
+                p,
+                Pos2::new(rect.center().x, rect.bottom() - 9.0),
+                Align2::CENTER_CENTER,
+                // The one name too long for its place under the flag.
+                if code.0 == "GBR" { "Britain" } else { &name },
+                body(11.5),
+                if lit { PARCHMENT } else { MUTED },
+                rect.width() - 4.0,
+            );
+            if lit {
                 p.rect_stroke(
                     rect,
                     1.0,
@@ -404,7 +419,7 @@ pub(super) fn alerts(content: &Content, world: &World) -> Vec<Alert> {
             "The council debates us".into(),
             format!(
                 "\"{}\" is voted on in {}. Lobby against it.",
-                motion_text(content, &m.motion),
+                sim_core::with_articles(&motion_text(content, &m.motion)),
                 span(days_left(world, m.vote_on))
             ),
         );
@@ -420,7 +435,7 @@ pub(super) fn alerts(content: &Content, world: &World) -> Vec<Alert> {
             "A council vote is near".into(),
             format!(
                 "Your delegation has no instructions on \"{}\".",
-                motion_text(content, &m.motion)
+                sim_core::with_articles(&motion_text(content, &m.motion))
             ),
         );
     }
@@ -429,7 +444,7 @@ pub(super) fn alerts(content: &Content, world: &World) -> Vec<Alert> {
         add(
             "skull",
             BAD,
-            "A coalition contains us".into(),
+            "A coalition contains you".into(),
             format!(
                 "{} governments work together against you. It dissolves once infamy falls below {}.",
                 c.members.len(),

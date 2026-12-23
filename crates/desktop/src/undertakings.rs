@@ -56,7 +56,7 @@ impl Panel {
                 if template.kind==UndertakingKind::ProjectDeadline {
                     egui::ComboBox::from_id_salt(("deadline-project",&template.id)).selected_text(project.map_or("Choose a programme".into(),|id|format!("Programme #{}",id.0))).show_ui(ui,|ui| {
                         ui.selectable_value(project,None,"Choose a programme");
-                        for p in &world.player_country().projects {if p.policy!="coalition" {ui.selectable_value(project,Some(p.id),format!("#{} · {} · ready {}",p.id,content.policy(&p.policy).expect("policy").name,date(p.due_day)));}}
+                        for p in &world.player_country().projects {if p.policy!="coalition" {ui.selectable_value(project,Some(p.id),format!("#{} · {} · ready {}",p.id,content.policy(&p.policy).expect("policy").name,theme::long_date(p.due_day)));}}
                     });
                 }
                 match world.preview_undertaking(content,&world.player,&template.id,*project) {
@@ -95,7 +95,7 @@ impl Panel {
                         )
                         .on_hover_text(format!(
                             "Answered {}. Fee {}. Programme {}.",
-                            date(record.review_day),
+                            theme::long_date(record.review_day),
                             exact(record.fee.0),
                             record
                                 .linked_project

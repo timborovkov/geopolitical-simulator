@@ -311,11 +311,7 @@ impl Polls {
             self.nights(ui, content, world, p);
             theme::section(ui, "Rules of the game");
             commission(ui, p);
-            let mut tools = vec![(
-                PartyOrder::Commission,
-                "Strengthen the commission",
-                "scales",
-            )];
+            let mut tools = vec![(PartyOrder::Commission, "Fund the commission", "scales")];
             if world.deciding_office(&world.player) == Some(ElectedOffice::Lower) {
                 tools.push((PartyOrder::Dissolve, "Call an early election", "calendar"));
             }

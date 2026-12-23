@@ -54,7 +54,8 @@ the left opens the ministries; point at an icon for its name and its letter key,
 the arrow at the foot of the rail to show all names. Pennants under the top bar are alerts
 and open the screen that resolves them. The panel at the top right tracks what is under
 way; click a heading to fold it. Space plays and pauses, 1 to 5 set the speed, Escape
-sets a decision aside. Alt with 1 to 6 picks a map mode, the full stop flies to the next
+sets a decision aside or closes an announcement. When pennants run out of room, a numbered one
+opens the rest. Alt with 1 to 6 picks a map mode, the full stop flies to the next
 trouble spot, and F10 hides everything but the map until you press it or Escape again.
 
 ### Finding your way
@@ -79,7 +80,7 @@ trouble spot, and F10 hides everything but the map until you press it or Escape 
 The chooser groups the modes, and the map desk in the lower right corner keeps common ones a click away.
 Click or drag on its small world map to travel.
 They cover politics (Political, Terrain, Spheres, Relations, Blocs, Crises, Infamy, Embassies,
-Government type, Unrest),
+Government type, Intelligence, Unrest),
 economy (Industry, Market, Resources, Technology, Credit), war (War fronts, Supply) and the published statistics
 (Approval, Needs, Debt). A legend explains every mode that needs one. Land held by a foreign army is
 striped in the holder's colour in the Political mode.

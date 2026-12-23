@@ -197,6 +197,15 @@ impl GameApp {
             .as_ref()
             .map_or(d.office.as_str(), |r| r.government_title.as_str());
         let regime = report.as_ref().map_or(&d.regime, |r| &r.regime);
+        // Generated governments carry their office in the name already.
+        let leader = if ["Cabinet of ", "Leadership of ", "Transitional rule of "]
+            .iter()
+            .any(|p| leader.starts_with(p))
+        {
+            leader.to_owned()
+        } else {
+            format!("{office} {leader}")
+        };
         theme::card(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 14.0;
@@ -209,7 +218,7 @@ impl GameApp {
                             .color(BRASS_BRIGHT),
                     );
                     ui.label(
-                        RichText::new(format!("{office} {leader}"))
+                        RichText::new(leader)
                             .font(theme::bold(15.0))
                             .color(PARCHMENT),
                     );
@@ -232,7 +241,7 @@ impl GameApp {
                     "Energy / food",
                     format!("{}% / {}%", d.energy, d.food),
                 ),
-                _ => ("bank", "Collection capacity", format!("{}%", d.capacity)),
+                _ => ("bank", "Tax administration", format!("{}%", d.capacity)),
             };
             figure(ui, icon, &value, label, PARCHMENT);
         });
@@ -251,7 +260,10 @@ impl GameApp {
                 ""
             }
         ));
-        ui.fine(format!("Decisions pass by: {}. Every kind of government has to build and pay for its policies.", decision_rule(&d.government)));
+        ui.fine(format!(
+            "{} Every kind of government has to build and pay for its policies.",
+            decision_rules(&d.government)
+        ));
         egui::ComboBox::from_label("Scenario")
             .selected_text(match self.scenario {
                 Scenario::Sandbox => "Sandbox",
@@ -276,7 +288,9 @@ impl GameApp {
             ui.label("World seed");
             ui.add(egui::DragValue::new(&mut self.seed));
         });
-        if theme::primary_button(ui, true, &format!("Begin as {} >", d.name)).clicked() {
+        if theme::primary_button(ui, true, &with_articles(&format!("Begin as {} >", d.name)))
+            .clicked()
+        {
             match World::new_scenario(&self.content, d.id.clone(), self.seed, self.scenario) {
                 Ok(w) => {
                     self.world = Some(w);
@@ -633,7 +647,7 @@ impl GameApp {
                         .font(theme::bold(16.0))
                         .color(PARCHMENT),
                 );
-                ui.label(RichText::new(decision_rule(&report.government)).color(MUTED));
+                ui.label(RichText::new(decision_rules(&report.government)).color(MUTED));
             });
         });
         let latest = report.latest.as_ref();
@@ -732,14 +746,14 @@ impl GameApp {
                         ui.lead(format!(
                             "Fiscal plan {} · approved {}",
                             p.year,
-                            date(p.enacted_day)
+                            theme::long_date(p.enacted_day)
                         ));
                         ui.line(format!(
                             "Income tax {}% · services {}% GDP · welfare {}% GDP, starting {}.",
                             p.targets.income_tax,
                             p.targets.services,
                             p.targets.welfare,
-                            date(p.first_scheduled_delivery)
+                            theme::long_date(p.first_scheduled_delivery)
                         ));
                         fiscal_plans::published_delivery(
                             ui,
@@ -766,7 +780,7 @@ impl GameApp {
                         ui.line(format!(
                             "{} by {} · {}",
                             undertakings::goal_label(&self.content, &r.goal),
-                            date(r.deadline_day),
+                            theme::long_date(r.deadline_day),
                             r.status.label()
                         ));
                     }
@@ -779,7 +793,7 @@ impl GameApp {
                     if let Some(change) = &territory.last_change {
                         ui.line(format!(
                             "Charter changed {}{}.",
-                            date(change.day),
+                            theme::long_date(change.day),
                             if change.contested {
                                 " by a contested route"
                             } else {
@@ -790,7 +804,7 @@ impl GameApp {
                     if let Some(claim) = &territory.last_requisition {
                         ui.line(format!(
                             "{} · {}m seized from {}.",
-                            date(claim.day),
+                            theme::long_date(claim.day),
                             claim.amount.0,
                             claim.region.0
                         ));
@@ -1066,9 +1080,9 @@ impl GameApp {
                 });
                 let consent = preview.consent_delay.units();
                 if self.policy == "coalition" {
-                    ui.line("Authority: Direct governing negotiation. Backing changes when talks finish.");
+                    ui.line("You negotiate this yourself. Backing changes when the talks finish.");
                 } else {
-                    ui.line(format!("Authority: {}", preview.route));
+                    ui.line(plain_rules(&preview.route));
                 }
                 if theme::primary_button(
                     ui,
@@ -1143,7 +1157,7 @@ impl GameApp {
                 if e == "The proposed level is already in force" {
                     ui.line("This is the level in force. Move the slider to plan a change.");
                 } else {
-                    callout(ui, WARN, format!("Cannot approve: {e}"));
+                    callout(ui, WARN, format!("Cannot approve: {}", plain_rules(&e)));
                 }
                 let definition = self.content.country(&self.selected).expect("country");
                 ui.horizontal_wrapped(|ui| {
@@ -1152,7 +1166,7 @@ impl GameApp {
                         .check(c, self.policy.as_str(), self.value)
                         .is_err()
                         && self.content.policy(&"coalition".into()).is_some()
-                        && ui.button("Review governing-support agreement").clicked()
+                        && ui.button("Win more support").clicked()
                     {
                         talks = true;
                     }
@@ -1668,7 +1682,7 @@ impl GameApp {
                 {
                     entry(
                         ui,
-                        &format!("{} · {}", date(e.day), e.reason),
+                        &format!("{} · {}", theme::long_date(e.day), e.reason),
                         exact(e.amount.0),
                         if e.to == Account::Treasury {
                             GOOD
@@ -1878,7 +1892,7 @@ impl GameApp {
                 ui.vertical(|ui| {
                     ui.spacing_mut().item_spacing.y = 2.0;
                     ui.label(
-                        RichText::new("Executive authority")
+                        RichText::new("Head of government")
                             .font(theme::body(12.5))
                             .color(MUTED),
                     );
@@ -1951,21 +1965,34 @@ impl GameApp {
             );
         }
         if self.content.policy(&"coalition".into()).is_some()
-            && ui.button("Review governing-support agreement").clicked()
+            && ui.button("Win more support").clicked()
         {
             talks = true;
         }
-        ui.fine(format!("Decisions take {} days to approve. Backing is checked when you propose and again before work starts. Three weak months in parliament can trigger a confidence vote. Royal councils can block spending rises above 4 points of GDP unless their backing is 65.", government.consent_days.units()));
+        let wait = match government.consent_days.units() {
+            0 => "Decisions are approved at once.".to_string(),
+            1 => "Decisions take 1 day to approve.".to_string(),
+            days => format!("Decisions take {days} days to approve."),
+        };
+        ui.fine(format!("{wait} Backing is checked when you propose and again before work starts. Three weak months in parliament can trigger a confidence vote. Royal councils can block spending rises above 4 points of GDP unless their backing is 65."));
 
-        heading(
-            ui,
-            if legislature {
-                "Parliament"
-            } else {
-                "Assembly"
-            },
-        );
-        self.chamber(ui, &d, &c.seats, &c.coalition, Some(&c.ruling_party));
+        // Campaigns with parties of their own keep the real chambers in Politics.
+        let mut factions = false;
+        if world.politics_of(&self.selected).is_some() {
+            heading(ui, "Parties and elections");
+            ui.line("Chambers, parties, polls and laws have a panel of their own.");
+            factions = material::text_button(ui, true, "Open politics", 14.0).clicked();
+        } else {
+            heading(
+                ui,
+                if legislature {
+                    "Parliament"
+                } else {
+                    "Assembly"
+                },
+            );
+            self.chamber(ui, &d, &c.seats, &c.coalition, Some(&c.ruling_party));
+        }
 
         heading(
             ui,
@@ -2072,6 +2099,9 @@ impl GameApp {
         }
         for action in actions.into_iter().flatten() {
             self.issue(action);
+        }
+        if factions {
+            self.tab = Tab::Factions;
         }
         if talks {
             self.draft_support_talks();
@@ -2637,8 +2667,8 @@ fn fiscal_period(
     let plan = &c.budget;
     ui.lead(format!(
         "{} to {}",
-        date(plan.start_day),
-        date(plan.end_day)
+        theme::long_date(plan.start_day),
+        theme::long_date(plan.end_day)
     ));
     let expected = plan.expected_revenue(w.day);
     let variance = plan.revenue.0 - expected;
@@ -2692,7 +2722,10 @@ fn fiscal_period(
             ui.line("The first year has not closed yet.");
         }
         for review in c.budget_reviews.iter().rev() {
-            ui.lead(format!("Year to {}", date(review.period.end_day)));
+            ui.lead(format!(
+                "Year to {}",
+                theme::long_date(review.period.end_day)
+            ));
             ui.line(format!(
                 "Revenue {}m · payments {}m · investment {}m · closing cash {}m · unpaid {}m{}",
                 review.period.revenue.0,

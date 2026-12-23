@@ -82,7 +82,7 @@ pub(super) fn arc(p: &Painter, center: Pos2, radius: f32, from: f32, to: f32, st
     p.add(Shape::line(points, stroke));
 }
 /// A small drawn portrait; the same name always gives the same face.
-pub(super) fn portrait(p: &Painter, rect: Rect, name: &str, color: Color32) {
+pub(in crate::grand) fn portrait(p: &Painter, rect: Rect, name: &str, color: Color32) {
     let h = name.bytes().fold(2_166_136_261_u32, |h, b| {
         (h ^ u32::from(b)).wrapping_mul(16_777_619)
     });

@@ -23,8 +23,8 @@ impl Panel {
                 b.id.0,
                 b.year,
                 b.status.label(),
-                date(b.review_day),
-                date(b.effective_day)
+                theme::long_date(b.review_day),
+                theme::long_date(b.effective_day)
             ));
         }
         if !state.pending() {
@@ -58,7 +58,8 @@ impl Panel {
                 &mut self.annual,
                 "For next year (otherwise changes this year)",
             );
-            let year = date(world.day)[..4].parse::<u32>().expect("year") + u32::from(self.annual);
+            let year = sim_core::date(world.day)[..4].parse::<u32>().expect("year")
+                + u32::from(self.annual);
             // Only changed settings are dispatched as programmes by a fiscal plan.
             for (policy, value, current) in [
                 ("income_tax", targets.income_tax, c.tax),
@@ -86,7 +87,7 @@ impl Panel {
                         theme::long_date(p.review_day),
                         theme::PARCHMENT,
                     )
-                    .on_hover_text(&p.route);
+                    .on_hover_text(plain_rules(&p.route));
                     entry(
                         ui,
                         "Starts",
@@ -148,7 +149,7 @@ impl Panel {
                         entry(
                             ui,
                             &format!("{} to {value}%", policy_name(content, policy)),
-                            format!("ready {}", date(*due)),
+                            format!("ready {}", theme::long_date(*due)),
                             theme::PARCHMENT,
                         );
                     }
@@ -168,8 +169,8 @@ impl Panel {
             if state.bills.is_empty(){ui.line("No budgets yet.");}
             for b in state.bills.iter().rev(){ui.push_id(b.id.0,|ui|{
                 ui.lead(format!("Budget #{} · {} · {}",b.id.0,b.year,b.status.label()));
-                ui.line(format!("Income tax {}%, services {}% of GDP, welfare {}% of GDP. Decided {}, starts {}. Fee {}m, programmes {}m.",b.targets.income_tax,b.targets.services,b.targets.welfare,date(b.review_day),date(b.effective_day),b.fee.0,b.implementation_cost.0));
-                for p in &b.programmes {if let Some(r)=c.commitments.as_ref().and_then(|r|r.iter().find(|r|r.id==p.project)){entry(ui,&format!("{} · {:?}",policy_name(content,&p.policy),r.stage()),format!("due {}",date(r.project.due_day)),theme::PARCHMENT);}}
+                ui.line(format!("Income tax {}%, services {}% of GDP, welfare {}% of GDP. Decided {}, starts {}. Fee {}m, programmes {}m.",b.targets.income_tax,b.targets.services,b.targets.welfare,theme::long_date(b.review_day),theme::long_date(b.effective_day),b.fee.0,b.implementation_cost.0));
+                for p in &b.programmes {if let Some(r)=c.commitments.as_ref().and_then(|r|r.iter().find(|r|r.id==p.project)){entry(ui,&format!("{} · {:?}",policy_name(content,&p.policy),r.stage()),format!("due {}",theme::long_date(r.project.due_day)),theme::PARCHMENT);}}
                 if b.status==BudgetBillStatus::Pending && ui.button(format!("Withdraw budget #{}",b.id.0)).clicked(){action=Some(Action::WithdrawBudget{request:b.id});}
             });}
         });
@@ -206,8 +207,8 @@ pub fn published_delivery(
                     for row in &plan.delivery {
                         ui.line(policy_name(content,&row.policy));
                         ui.line(published_value(&row.policy,row.target));
-                        ui.line(date(row.scheduled_day));
-                        ui.line(row.operation.as_ref().map_or_else(||"Not yet".into(),|operation|format!("{} · {}",published_value(&row.policy,operation.value),date(operation.day))));
+                        ui.line(theme::long_date(row.scheduled_day));
+                        ui.line(row.operation.as_ref().map_or_else(||"Not yet".into(),|operation|format!("{} · {}",published_value(&row.policy,operation.value),theme::long_date(operation.day))));
                         ui.end_row();
                     }
                 });
@@ -261,10 +262,10 @@ mod tests {
                 .collect::<Vec<_>>()
                 .join("\n");
             for expected in [
-                "30% · 2000-04-18",
+                "30% · 18 April 2000",
                 "Not yet",
                 "8% GDP",
-                "2000-05-18",
+                "18 May 2000",
                 "historical policy-setting changes",
             ] {
                 assert!(

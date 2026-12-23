@@ -120,7 +120,8 @@ impl Analysis {
             }
         });
         ui.horizontal_wrapped(|ui| {
-            egui::ComboBox::from_label("Metric")
+            ui.label("Show");
+            egui::ComboBox::from_id_salt("analysis_metric")
                 .selected_text(self.metric.label())
                 .show_ui(ui, |ui| {
                     for metric in [
@@ -134,7 +135,8 @@ impl Analysis {
                         ui.selectable_value(&mut self.metric, metric, metric.label());
                     }
                 });
-            egui::ComboBox::from_label("History")
+            ui.label("over");
+            egui::ComboBox::from_id_salt("analysis_history")
                 .selected_text(match self.horizon {
                     360 => "Last year",
                     1080 => "Last three years",
@@ -197,8 +199,8 @@ impl Analysis {
                                     summary.year,
                                     summary.samples,
                                     if summary.samples == 1 { "" } else { "s" },
-                                    sim_core::date(summary.first_day),
-                                    sim_core::date(summary.last_day)
+                                    theme::long_date(summary.first_day),
+                                    theme::long_date(summary.last_day)
                                 ));
                             }
                         }
@@ -263,9 +265,10 @@ impl Analysis {
                                 );
                             }
                             ui.line(
-                                report
-                                    .latest
-                                    .map_or_else(|| "No release".into(), |o| sim_core::date(o.day)),
+                                report.latest.map_or_else(
+                                    || "No release".into(),
+                                    |o| theme::long_date(o.day),
+                                ),
                             );
                             ui.end_row();
                         }

@@ -786,47 +786,56 @@ fn confirm(
         });
     outcome
 }
+/// Up to this many tabs stay on one line; longer lists of kinds may wrap.
+const ONE_LINE: usize = 7;
 /// Tabs standing on a brass rule. The front one is open to the page below it.
+/// Where they would not fit on one line they close up, and then the last ones
+/// move into a list at the end of the row.
 pub(crate) fn tabs<T: Copy + PartialEq>(ui: &mut Ui, value: &mut T, options: &[(T, &str)]) {
+    let words = |text: &str| {
+        ui.painter()
+            .layout_no_wrap(text.to_owned(), bold(13.0), PARCHMENT)
+            .size()
+            .x
+    };
+    let widths: Vec<f32> = options.iter().map(|(_, label)| words(label)).collect();
+    let more = words("More") + 34.0;
+    let room = ui.available_width();
+    let needs = |pad: f32| widths.iter().map(|w| w + pad + 1.0).sum::<f32>();
+    let single = options.len() <= ONE_LINE;
+    let pad = [22.0, 16.0, 12.0]
+        .into_iter()
+        .find(|pad| !single || needs(*pad) <= room)
+        .unwrap_or(16.0);
+    let mut front: Vec<usize> = (0..options.len()).collect();
+    if single && needs(pad) > room {
+        // Keep the open tab in sight whatever has to move.
+        let open = options.iter().position(|(option, _)| option == value);
+        let mut left = room - more;
+        front.clear();
+        if let Some(open) = open {
+            left -= widths[open] + pad + 1.0;
+            front.push(open);
+        }
+        for (i, width) in widths.iter().enumerate() {
+            if Some(i) == open {
+                continue;
+            }
+            left -= width + pad + 1.0;
+            if left < 0.0 {
+                break;
+            }
+            front.push(i);
+        }
+        front.sort_unstable();
+    }
     let floor = ui
         .horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing = Vec2::new(1.0, 2.0);
-            for (option, label) in options {
+            for &i in &front {
+                let (option, label) = &options[i];
                 let chosen = value == option;
-                let galley =
-                    ui.painter()
-                        .layout_no_wrap((*label).to_owned(), bold(13.0), PARCHMENT);
-                let (rect, response) =
-                    ui.allocate_exact_size(Vec2::new(galley.size().x + 22.0, 26.0), Sense::click());
-                response.widget_info(|| {
-                    egui::WidgetInfo::selected(
-                        egui::WidgetType::SelectableLabel,
-                        true,
-                        chosen,
-                        *label,
-                    )
-                });
-                let p = ui.painter();
-                let hot = response.hovered() || response.has_focus();
-                let ink = if chosen {
-                    material::header(p, rect, false);
-                    p.rect_filled(
-                        Rect::from_min_size(rect.min, Vec2::new(rect.width(), 2.0)),
-                        0.0,
-                        BRASS,
-                    );
-                    BRASS_BRIGHT
-                } else {
-                    let face = Rect::from_min_max(rect.min + Vec2::new(0.0, 3.0), rect.max);
-                    p.rect_filled(face, 0.0, if hot { RAISED } else { INK });
-                    material::bevel(p, face, if hot { 30 } else { 12 });
-                    if hot { PARCHMENT } else { MUTED }
-                };
-                ui.painter().galley_with_override_text_color(
-                    rect.center() - galley.size() / 2.0 + Vec2::new(0.0, 1.0),
-                    galley,
-                    ink,
-                );
+                let response = tab(ui, label, widths[i] + pad, chosen, false);
                 if !chosen {
                     crate::guidance::mark(&response, || {
                         crate::guidance::Spot::Choice((*label).to_owned())
@@ -836,12 +845,87 @@ pub(crate) fn tabs<T: Copy + PartialEq>(ui: &mut Ui, value: &mut T, options: &[(
                     *value = *option;
                 }
             }
+            if front.len() < options.len() {
+                let button = tab(ui, "More", more, false, true);
+                for (i, (_, label)) in options.iter().enumerate() {
+                    if !front.contains(&i) {
+                        crate::guidance::mark(&button, || {
+                            crate::guidance::Spot::Choice((*label).to_owned())
+                        });
+                    }
+                }
+                egui::Popup::menu(&button)
+                    .frame(theme::window_frame().inner_margin(6))
+                    .show(|ui| {
+                        ui.spacing_mut().item_spacing.y = 2.0;
+                        for (i, (option, label)) in options.iter().enumerate() {
+                            if front.contains(&i) {
+                                continue;
+                            }
+                            let (rect, response) =
+                                ui.allocate_exact_size(Vec2::new(170.0, 27.0), Sense::click());
+                            response.widget_info(|| {
+                                egui::WidgetInfo::labeled(egui::WidgetType::Button, true, *label)
+                            });
+                            let p = ui.painter();
+                            let lit = response.hovered() || response.has_focus();
+                            p.rect_filled(rect, 1.0, if lit { RAISED_HOVER } else { ROW });
+                            line(
+                                p,
+                                rect.left_center() + Vec2::new(10.0, 0.0),
+                                Align2::LEFT_CENTER,
+                                label,
+                                bold(13.0),
+                                PARCHMENT,
+                                rect.width() - 16.0,
+                            );
+                            if response.clicked() {
+                                *value = *option;
+                                ui.close();
+                            }
+                        }
+                    });
+            }
         })
         .response
         .rect;
     let (rule, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 3.0), Sense::hover());
     let y = floor.bottom().max(rule.top() - ui.spacing().item_spacing.y);
     material::rule(ui.painter(), rule.x_range(), y);
+}
+fn tab(ui: &mut Ui, label: &str, width: f32, chosen: bool, list: bool) -> Response {
+    let (rect, response) = ui.allocate_exact_size(Vec2::new(width, 26.0), Sense::click());
+    response.widget_info(|| {
+        egui::WidgetInfo::selected(egui::WidgetType::SelectableLabel, true, chosen, label)
+    });
+    let p = ui.painter();
+    let hot = response.hovered() || response.has_focus();
+    let ink = if chosen {
+        material::header(p, rect, false);
+        p.rect_filled(
+            Rect::from_min_size(rect.min, Vec2::new(rect.width(), 2.0)),
+            0.0,
+            BRASS,
+        );
+        BRASS_BRIGHT
+    } else {
+        let face = Rect::from_min_max(rect.min + Vec2::new(0.0, 3.0), rect.max);
+        p.rect_filled(face, 0.0, if hot { RAISED } else { INK });
+        material::bevel(p, face, if hot { 30 } else { 12 });
+        if hot { PARCHMENT } else { MUTED }
+    };
+    let center = rect.center() + Vec2::new(if list { -7.0 } else { 0.0 }, 1.0);
+    p.text(center, Align2::CENTER_CENTER, label, bold(13.0), ink);
+    if list {
+        glyph(
+            p,
+            Pos2::new(rect.right() - 13.0, center.y),
+            "caret_down",
+            12.0,
+            ink,
+        );
+    }
+    response
 }
 /// Joined posture control whose options are priced orders; the current one is pressed in.
 pub(crate) fn order_choice(

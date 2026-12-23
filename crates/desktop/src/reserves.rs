@@ -75,10 +75,10 @@ pub fn show(ui: &mut egui::Ui, content: &Content, world: &World) -> Option<Actio
                                         "{} units at a price index of {:.2}. Decided {}, delivered from {}, ends {}. {}",
                                         count(p.quantity),
                                         f64::from(p.price_bps.units()) / 10000.0,
-                                        date(p.review_day),
-                                        date(p.earliest_delivery_day),
-                                        date(p.expiry_day),
-                                        p.route
+                                        theme::long_date(p.review_day),
+                                        theme::long_date(p.earliest_delivery_day),
+                                        theme::long_date(p.expiry_day),
+                                        plain_rules(&p.route)
                                     ))
                                     .clicked()
                                 {
@@ -128,7 +128,7 @@ pub fn show(ui: &mut egui::Ui, content: &Content, world: &World) -> Option<Actio
 fn flows(day: CampaignDay, [opening, bought, released, lost, closing]: [i64; 5]) -> String {
     format!(
         "{}: started with {}, bought {}, released {}, lost {}, ended with {}.",
-        date(day),
+        theme::long_date(day),
         count(opening),
         count(bought),
         count(released),
@@ -179,12 +179,16 @@ fn show_order(
             entry(
                 ui,
                 "Last delivery",
-                format!("{} units on {}", count(order.last_fill_quantity), date(day)),
+                format!(
+                    "{} units on {}",
+                    count(order.last_fill_quantity),
+                    theme::long_date(day)
+                ),
                 theme::PARCHMENT,
             );
         }
         if let Some(day) = order.resolved_day {
-            entry(ui, "Closed", date(day), theme::MUTED);
+            entry(ui, "Closed", theme::long_date(day), theme::MUTED);
         }
         if !order.status.open() {
             return;
@@ -204,15 +208,21 @@ fn show_order(
             exact(order.reserved.0),
             theme::PARCHMENT,
         );
-        entry(ui, "Decision", date(order.review_day), theme::PARCHMENT).on_hover_text(format!(
+        entry(
+            ui,
+            "Decision",
+            theme::long_date(order.review_day),
+            theme::PARCHMENT,
+        )
+        .on_hover_text(format!(
             "Proposed {}. Deliveries start {} at the earliest.",
-            date(order.proposed_day),
-            date(earliest)
+            theme::long_date(order.proposed_day),
+            theme::long_date(earliest)
         ));
         entry(
             ui,
             "Last delivery day",
-            date(order.expiry_day),
+            theme::long_date(order.expiry_day),
             theme::PARCHMENT,
         );
         entry(
@@ -352,8 +362,8 @@ mod tests {
             "An open contract must not disappear behind eight newer closed records"
         );
         assert!(visible.contains("Delivery days left\n90"));
-        assert!(visible.contains("Decision\n2000-01-15"));
-        assert!(visible.contains("Last delivery day\n2000-04-13"));
+        assert!(visible.contains("Decision\n15 January 2000"));
+        assert!(visible.contains("Last delivery day\n13 April 2000"));
         let history = click(&open_panel, "Closed contracts (9)");
         let visible = text(&history);
         assert!(visible.contains(&format!("#{} Food: Cancelled", closed.first().unwrap().0)));

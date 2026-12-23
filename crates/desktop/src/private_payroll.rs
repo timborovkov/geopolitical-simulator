@@ -21,7 +21,7 @@ pub fn show(ui: &mut egui::Ui, content: &Content, world: &World, country: &Count
         }
         if let Some(day)=&state.last {
             ui.add_space(4.0);
-            ui.lead(format!("{} payroll",date(day.day)));
+            ui.lead(format!("{} payroll",theme::long_date(day.day)));
             for r in &day.groups {
                 ui.line(format!("{}: opening claims {}m + today's wages {}m − payment {}m = closing claims {}m",r.group.0,r.opening_unpaid.0,r.due.0,r.paid.0,r.closing_unpaid.0));
                 ui.fine(format!("Paid toward older claims {}m; current wages paid {}m.",r.arrears_paid.0,r.current_paid.0));

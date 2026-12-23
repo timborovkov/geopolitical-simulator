@@ -279,7 +279,7 @@ impl Research {
                             order(IndustryOrder::Research {
                                 tech: best.key.into(),
                             }),
-                            &format!("Free team: {}", best.name),
+                            &format!("Start {}", best.name),
                             best.icon,
                         )
                         .or(outcome.take());

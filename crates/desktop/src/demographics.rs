@@ -18,7 +18,12 @@ pub fn show(ui: &mut egui::Ui, content: &Content, world: &World, id: &CountryId,
             people_exact(latest.resolution.0),
             latest.statistical_capacity
         ));
-        entry(ui, "Census date", date(latest.day), theme::PARCHMENT);
+        entry(
+            ui,
+            "Census date",
+            theme::long_date(latest.day),
+            theme::PARCHMENT,
+        );
         entry(
             ui,
             "Rounding range",
@@ -37,7 +42,10 @@ pub fn show(ui: &mut egui::Ui, content: &Content, world: &World, id: &CountryId,
         let total = |stock: fn(&OwnedDemographicGroup) -> u64| {
             groups.iter().map(|g| u128::from(stock(g))).sum::<u128>() as u64
         };
-        ui.lead(format!("Your own count, {}", date(report.as_of)));
+        ui.lead(format!(
+            "Your own count, {}",
+            theme::long_date(report.as_of)
+        ));
         for (label, value) in [
             ("Young, 0 to 14", total(|g| g.ages.young.0)),
             ("Working age, 15 to 64", total(|g| g.ages.working_age.0)),
@@ -156,9 +164,9 @@ mod tests {
                     },
                 );
                 let text = labels(output);
-                assert!(text.contains("Census date\n2000-01-01"));
+                assert!(text.contains("Census date\n1 January 2000"));
                 assert!(text.contains("Rounding range"));
-                assert_eq!(text.contains("Your own count, 2000-01-21"), owner);
+                assert_eq!(text.contains("Your own count, 21 January 2000"), owner);
                 assert_eq!(text.contains("Next census"), owner);
                 assert_eq!(text.contains("ages & changes"), owner);
             }

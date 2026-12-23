@@ -18,6 +18,7 @@ mod society;
 #[cfg(test)]
 mod tests;
 pub use alerts::alerts;
+pub(super) use draw::portrait;
 use draw::*;
 pub(super) use lenses::{hint, legend, shade};
 use pieces::*;
@@ -141,10 +142,6 @@ impl Politics {
             return None;
         };
         let mut outcome = None;
-        self.chamber(ui, world, p);
-        ui.add_space(4.0);
-        outcome = self.urgent(ui, content, world, p).or(outcome);
-        ui.add_space(4.0);
         tabs(
             ui,
             &mut self.view,
@@ -171,6 +168,15 @@ impl Politics {
                 (View::Streets, "Streets"),
             ],
         );
+        ui.add_space(4.0);
+        // The arch belongs to the government page; elsewhere the gauges say enough.
+        if self.view == View::Government {
+            self.chamber(ui, world, p);
+        } else {
+            self.gauges(ui, world, p, true);
+        }
+        ui.add_space(4.0);
+        outcome = self.urgent(ui, content, world, p).or(outcome);
         ui.add_space(4.0);
         match self.view {
             View::Government => self.government(ui, content, world, p),
@@ -329,11 +335,34 @@ impl Politics {
                 );
             });
         }
-        self.gauges(ui, world, p);
+        self.gauges(ui, world, p, false);
     }
-    fn gauges(&mut self, ui: &mut Ui, world: &World, p: &Polity) {
+    /// The figures that decide how the government stands, with legitimacy first
+    /// where the arch does not show it.
+    fn gauges(&mut self, ui: &mut Ui, world: &World, p: &Polity, whole: bool) {
         let me = &world.player;
         let elected = p.regime.competitive();
+        if whole
+            && gauge(
+                ui,
+                "bank",
+                "Legitimacy",
+                p.legitimacy,
+                grade(p.legitimacy, 35, 55),
+            )
+            .on_hover_ui(|ui| {
+                why(
+                    ui,
+                    "Legitimacy",
+                    p.legitimacy,
+                    &world.legitimacy_reasons(me),
+                    true,
+                );
+            })
+            .clicked()
+        {
+            self.view = View::Government;
+        }
         ui.columns(if elected { 2 } else { 3 }, |cells| {
             let (color, unrest) = (stage_color(p.stage), world.unrest_reasons(me));
             let roomy = cells[0].available_width() > 170.0;
@@ -564,7 +593,7 @@ impl Politics {
                     self.view = View::Laws;
                 }
             }
-        } else if p.transition.is_none() && p.upheaval.is_none() && self.view != View::Laws {
+        } else if p.transition.is_none() && p.upheaval.is_none() && self.view == View::Government {
             let (rect, response) = row(ui, 34.0, "Propose a law", false);
             glyph(
                 ui.painter(),
@@ -732,10 +761,14 @@ impl Politics {
             theme::section(ui, "Recent politics");
             for r in p.records.iter().rev().take(8) {
                 ui.horizontal(|ui| {
-                    ui.label(
-                        RichText::new(short_date(r.day))
-                            .font(bold(12.5))
-                            .color(FAINT),
+                    // One column of dates, so the news starts on one line.
+                    let (rect, _) = ui.allocate_exact_size(Vec2::new(74.0, 18.0), Sense::hover());
+                    ui.painter().text(
+                        rect.left_center(),
+                        Align2::LEFT_CENTER,
+                        short_date(r.day),
+                        bold(12.5),
+                        FAINT,
                     );
                     ui.add(
                         egui::Label::new(RichText::new(&r.text).font(body(13.5)).color(PARCHMENT))

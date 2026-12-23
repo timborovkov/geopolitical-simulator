@@ -73,9 +73,14 @@ pub(super) fn moment(ui: &mut Ui, content: &Content, world: &World) -> Option<Ou
                 ["check", "coins", "question"][i.min(2)],
             );
             outcome = pressed.or(outcome.take());
-            note(ui, o.lines(content, &world.player).join(". "));
+            // Set in under its own button, clear of the next one.
+            ui.horizontal(|ui| {
+                ui.add_space(26.0);
+                ui.vertical(|ui| note(ui, o.lines(content, &world.player).join(". ")));
+            });
+            ui.add_space(5.0);
         }
-        note(ui, "No answer counts as the first one.");
+        note(ui, "Without an answer, the first one is taken.");
     });
     ui.add_space(6.0);
     outcome
@@ -224,6 +229,11 @@ fn neighbours(world: &World) -> Vec<CountryId> {
     out.sort_by_key(|c| (-s.opinion(c, &world.player), c.clone()));
     out
 }
+/// What a great project costs its leader each year.
+pub(super) fn yearly_bill(content: &Content, id: &CountryId, p: &GreatProject) -> String {
+    let gdp = content.country(id).map_or(0, |d| d.gdp.units());
+    money_text(gdp * i64::from(p.yearly) / 10_000)
+}
 pub(super) fn projects(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
     let me = &world.player;
     let mut outcome = None;
@@ -259,7 +269,12 @@ pub(super) fn projects(ui: &mut Ui, content: &Content, world: &World) -> Option<
             let live = *rank < 2;
             let side = match status {
                 ProjectStatus::Built(day) => short_date(*day),
-                _ => format!("{} years", p.days / 365),
+                // The bill stands on the card, before the player presses anything.
+                _ => format!(
+                    "{} a year for {} years",
+                    yearly_bill(content, me, p),
+                    p.days / 365
+                ),
             };
             title(
                 ui,
@@ -495,11 +510,11 @@ pub(super) fn partners(
         let (rect, response) = row(ui, 40.0, &name_of(content, &c.0), open);
         let p = ui.painter();
         let opinion = s.opinion(&c, me);
-        p.circle_filled(
-            rect.left_center() + Vec2::new(14.0, 0.0),
-            5.0,
-            nation_color(content, &c),
+        let flag = Rect::from_center_size(
+            rect.left_center() + Vec2::new(24.0, 0.0),
+            Vec2::new(32.0, 22.0),
         );
+        theme::paint_flag(ui.ctx(), p, flag, &c.0);
         let ahead = theirs
             .research
             .known
@@ -513,16 +528,20 @@ pub(super) fn partners(
             &if closed {
                 "Doors closed".to_string()
             } else {
-                format!("knows {ahead} you do not")
+                match ahead {
+                    0 => "Nothing new to learn".to_string(),
+                    1 => "1 discovery ahead".to_string(),
+                    n => format!("{n} discoveries ahead"),
+                }
             },
             body(12.5),
             if closed { BAD } else { MUTED },
             rect.width() * 0.45,
         );
-        let width = side.left() - rect.left() - 34.0;
+        let width = side.left() - rect.left() - 54.0;
         line(
             p,
-            rect.left_top() + Vec2::new(28.0, 13.0),
+            rect.left_top() + Vec2::new(48.0, 13.0),
             Align2::LEFT_CENTER,
             &name_of(content, &c.0),
             bold(14.0),
@@ -531,7 +550,7 @@ pub(super) fn partners(
         );
         line(
             p,
-            rect.left_top() + Vec2::new(28.0, 29.0),
+            rect.left_top() + Vec2::new(48.0, 29.0),
             Align2::LEFT_CENTER,
             opinion_word(opinion),
             body(12.0),

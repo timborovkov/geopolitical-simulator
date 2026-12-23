@@ -169,8 +169,8 @@ impl Panel {
         }
         if let Some(template) = rules.template(&self.target) {
             ui.fine(format!(
-                "Afterwards, decisions pass by: {}. New democracies vote within a year.",
-                decision_rule(&template.government)
+                "Afterwards: {} New democracies vote within a year.",
+                decision_rules(&template.government)
             ));
         }
         ui.fine("Programmes already funded continue. Unapproved ones face the new government's rules, and any pending loan request is cancelled. These rules are a scenario simplification.");
@@ -184,7 +184,7 @@ impl Panel {
                     &format!("{} to {}", change.from.label(), change.to.label()),
                     format!(
                         "{}{}",
-                        date(change.day),
+                        theme::long_date(change.day),
                         if change.contested {
                             " · contested"
                         } else {

@@ -1,4 +1,4 @@
-use crate::screens::kit::*;
+use crate::{screens::kit::*, theme};
 use eframe::egui;
 use sim_core::*;
 
@@ -39,7 +39,7 @@ pub fn show(
         match world.preview_industrial_trade(content,country,&good,direction,quantity) {
             Ok(quote)=> {
                 if direction==IndustrialTradeDirection::Export && quote.quoted_cash.0<=quote.fee.0 {ui.line("Quoted sale proceeds do not cover the administration fee.");}
-                ui.line(format!("Quote {}m · fee {}m · quota {} units/day · consent no earlier than {} · expires {}. Route: {}",quote.quoted_cash.0,quote.fee.0,quote.daily_limit.0,date(quote.review_day),date(quote.expiry_day),quote.route));
+                ui.line(format!("Quote {}m · fee {}m · quota {} units/day · consent no earlier than {} · expires {}. {}",quote.quoted_cash.0,quote.fee.0,quote.daily_limit.0,theme::long_date(quote.review_day),theme::long_date(quote.expiry_day),plain_rules(&quote.route)));
                 if ui.button("Submit industrial trade order").clicked(){action=Some(Action::OrderIndustrialTrade{good:good.clone(),direction,quantity});}
             }
             Err(reason)=>{ui.line(reason);}
@@ -51,7 +51,7 @@ pub fn show(
             ui.group(|ui| {
                 let status=match &order.status {IndustrialTradeStatus::Pending=>"Awaiting consent".into(),IndustrialTradeStatus::Active=>"Filling".into(),IndustrialTradeStatus::Completed=>"Completed".into(),IndustrialTradeStatus::Cancelled=>"Cancelled".into(),IndustrialTradeStatus::Expired=>"Expired".into(),IndustrialTradeStatus::Refused{reason}=>format!("Refused: {reason}")};
                 ui.line(format!("#{} · {:?} {} · {} · {} / {} units · {}m settled · {}m reserved",order.id.0,order.direction,content.production.as_ref().unwrap().framework.goods[&order.good].name,status,order.filled().0,order.quantity.0,order.cash().0,order.reserved.0));
-                ui.fine(format!("Fee {}m · review {} · expiry {}",order.fee.0,date(order.review_day),date(order.expiry_day)));
+                ui.fine(format!("Fee {}m · review {} · expiry {}",order.fee.0,theme::long_date(order.review_day),theme::long_date(order.expiry_day)));
                 if order.status.open() && ui.button(format!("Cancel order #{}",order.id.0)).clicked() {action=Some(Action::CancelIndustrialTrade{request:order.id});}
             });
         }

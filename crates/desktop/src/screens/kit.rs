@@ -7,6 +7,8 @@ use eframe::egui::{
     StrokeKind, Ui, Vec2,
 };
 
+use sim_core::{DaySpan, DecisionRoute, GovernmentDefinition};
+
 pub const TEXT: Color32 = Color32::from_rgb(212, 206, 194);
 
 fn group_digits(digits: &str) -> String {
@@ -957,27 +959,6 @@ pub fn hemicycle(ui: &mut Ui, benches: &[Bench], majority: u32) {
             .on_hover_text(format!("{} · {} seats", bench.name, bench.seats));
     }
 }
-/// How a government passes decisions, in one line.
-pub fn decision_rule(government: &sim_core::GovernmentDefinition) -> String {
-    let label = government.label();
-    let route = label.split(':').next().unwrap_or_default();
-    let mut needs = Vec::new();
-    if government.threshold > 0 {
-        needs.push(format!("{} backing", government.threshold));
-    }
-    if government.council_threshold > 0 {
-        needs.push(format!("{} from the council", government.council_threshold));
-    }
-    format!(
-        "{route} · {}{} days",
-        if needs.is_empty() {
-            String::new()
-        } else {
-            format!("needs {} · ", needs.join(" and "))
-        },
-        government.consent_days.units()
-    )
-}
 /// Party colour from its ideology, kept distinct inside one chamber.
 pub fn party_colors(ideologies: &[&str]) -> Vec<Color32> {
     const SPARE: [Color32; 6] = [
@@ -1110,6 +1091,8 @@ pub fn candidate_name(name: &str) -> String {
 }
 /// Chronicle text opens with a policy key in places; give it its proper name.
 pub fn event_text(text: &str) -> String {
+    let text = &plain_rules(text);
+
     if text.starts_with("Welcome. Review supply gaps") {
         return "You take office. In five years the country will judge you: meet at least 90% of food and energy needs, hold approval at 50% or more, leave no bills unpaid and keep debt below a year of opening GDP.".into();
     }
@@ -1125,6 +1108,128 @@ pub fn event_text(text: &str) -> String {
         _ => return tidy(text),
     };
     tidy(format!("{name} {rest}"))
+}
+const ROUTES: [(DecisionRoute, &str); 6] = [
+    (DecisionRoute::Legislature, "Parliament decides"),
+    (DecisionRoute::PartyCouncil, "The party leadership decides"),
+    (DecisionRoute::RoyalDecree, "You decide by royal decree"),
+    (
+        DecisionRoute::ReligiousCouncil,
+        "The religious council decides",
+    ),
+    (
+        DecisionRoute::MilitaryCouncil,
+        "The military council decides",
+    ),
+    (DecisionRoute::ExecutiveDecree, "You decide by decree"),
+];
+/// Who decides, in a few words.
+pub fn decided_by(route: &DecisionRoute) -> &'static str {
+    ROUTES
+        .iter()
+        .find(|(known, _)| known == route)
+        .map_or("The government decides", |(_, who)| who)
+}
+/// Who must agree to a decision and how long that takes, as a person would say it.
+pub fn decision_rules(rules: &GovernmentDefinition) -> String {
+    let who = decided_by(&rules.route);
+    let days = rules.consent_days.units();
+    let wait = match days {
+        0 => "It takes effect at once.".to_owned(),
+        1 => "A decision takes 1 day.".to_owned(),
+        _ => format!("A decision takes {days} days."),
+    };
+    let mut needed = vec![];
+    if rules.threshold > 0 {
+        needed.push(format!(
+            "{}% of {}",
+            rules.threshold,
+            if rules.route == DecisionRoute::Legislature {
+                "parliament"
+            } else {
+                "the elite"
+            }
+        ));
+    }
+    if rules.council_threshold > 0 {
+        needed.push(format!("{}% of the council", rules.council_threshold));
+    }
+    if needed.is_empty() {
+        format!("{who}. {wait}")
+    } else {
+        format!(
+            "{who}. You need the backing of {}. {wait}",
+            needed.join(" and ")
+        )
+    }
+}
+/// Reports quote decision rules in shorthand. Put them in words.
+pub fn plain_rules(text: &str) -> String {
+    let shorthand = |route: &DecisionRoute| {
+        let rules = GovernmentDefinition {
+            route: route.clone(),
+            threshold: 0,
+            consent_days: DaySpan::ZERO,
+            council_threshold: 0,
+            leadership_review_days: None,
+        };
+        let label = rules.label();
+        label[..label.find('0').unwrap_or(label.len())].to_owned()
+    };
+    // The number at the start of what is left, and the text after it.
+    fn number<'a>(rest: &'a str, lead: &str) -> Option<(i32, &'a str)> {
+        let rest = rest.strip_prefix(lead)?;
+        let end = rest
+            .find(|c: char| !c.is_ascii_digit())
+            .unwrap_or(rest.len());
+        Some((rest[..end].parse().ok()?, &rest[end..]))
+    }
+    for (route, _) in &ROUTES {
+        let lead = shorthand(route);
+        let Some(at) = text.find(&lead) else {
+            continue;
+        };
+        let read = || {
+            let (threshold, rest) = number(&text[at..], &lead)?;
+            let (council_threshold, rest) = number(rest, ", council ≥")?;
+            let (days, rest) = number(rest, "; consent ")?;
+            let rest = rest.strip_prefix(" days")?;
+            let rules = GovernmentDefinition {
+                route: route.clone(),
+                threshold,
+                consent_days: DaySpan::new(u32::try_from(days).ok()?),
+                council_threshold,
+                leadership_review_days: None,
+            };
+            let mut words = decision_rules(&rules);
+            let have = number(rest, "; current backing ").and_then(|(backing, rest)| {
+                let (council, rest) = number(rest, ", council ")?;
+                Some((
+                    backing,
+                    council,
+                    rest.strip_prefix(". Negotiate governing support first.")?,
+                ))
+            });
+            let rest = if let Some((backing, council, rest)) = have {
+                words.push_str(&if council_threshold > 0 {
+                    format!(" You have {backing}% and {council}%.")
+                } else {
+                    format!(" You have {backing}%.")
+                });
+                words.push_str(" Win more support first.");
+                rest
+            } else {
+                rest
+            };
+            // Our sentence already ends in a full stop.
+            let rest = rest.strip_prefix('.').unwrap_or(rest);
+            Some(format!("{}{words}{rest}", &text[..at]))
+        };
+        if let Some(plain) = read() {
+            return plain;
+        }
+    }
+    text.to_owned()
 }
 
 #[cfg(test)]
@@ -1144,6 +1249,26 @@ mod tests {
         assert_eq!(exact(-1234567), "-1,234,567M");
         assert_eq!(people(58_892_514), "58.9M");
         assert_eq!(month(59), "Feb 2000");
+    }
+    #[test]
+    fn decision_rules_read_as_plain_english_wherever_they_are_quoted() {
+        let content = sim_core::Content::grand_strategy_bundled().unwrap();
+        for country in &content.countries {
+            let rules = &country.government;
+            let words = decision_rules(rules);
+            assert_eq!(plain_rules(&rules.label()), words);
+            let refusal = format!(
+                "Rejected: {}; current backing 31, council 12. Negotiate governing support first.",
+                rules.label()
+            );
+            let plain = plain_rules(&refusal);
+            assert!(plain.starts_with(&format!("Rejected: {words} You have 31%")));
+            assert!(plain.ends_with("Win more support first."), "{plain}");
+            for text in [&words, &plain] {
+                assert!(!text.contains('≥') && !text.contains("consent"), "{text}");
+            }
+        }
+        assert_eq!(plain_rules("Nothing to change"), "Nothing to change");
     }
     #[test]
     fn parties_in_one_chamber_never_share_a_colour() {

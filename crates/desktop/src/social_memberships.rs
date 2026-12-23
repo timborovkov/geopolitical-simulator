@@ -82,7 +82,7 @@ impl Panel {
         ui.lead(format!(
             "{} people · {}",
             counts.population.0,
-            date(report.day)
+            theme::long_date(report.day)
         ));
         if self.selected.is_empty() {
             ui.line("Select at least one group to inspect overlap.");

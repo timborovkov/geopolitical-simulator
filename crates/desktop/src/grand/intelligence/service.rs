@@ -32,7 +32,8 @@ impl Office {
         );
         theme::card(ui, |ui| {
             ui.horizontal(|ui| {
-                ui.label(icon_text("user", 22.0, BRASS));
+                let (face, _) = ui.allocate_exact_size(Vec2::splat(44.0), Sense::hover());
+                super::super::politics::portrait(ui.painter(), face, &s.chief.name, INFO);
                 ui.vertical(|ui| {
                     ui.spacing_mut().item_spacing.y = 1.0;
                     ui.add(

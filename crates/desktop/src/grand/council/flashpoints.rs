@@ -59,6 +59,10 @@ impl Flashpoints {
                 });
             }
         }
+        note(
+            ui,
+            "Past the mark, shots may be fired. Names in gold touch your interests.",
+        );
         outcome
     }
 }

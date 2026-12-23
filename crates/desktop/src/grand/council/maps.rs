@@ -248,7 +248,7 @@ pub(in crate::grand) fn hint(
             if let Some(side) = c.side(&who) {
                 let leader = name_of(content, &c.leader(side).0);
                 return Some(if c.leads(&who).is_some() {
-                    demand_text(content, &c.demand)
+                    sim_core::with_articles(&demand_text(content, &c.demand))
                 } else {
                     format!("Stands with {leader}")
                 });

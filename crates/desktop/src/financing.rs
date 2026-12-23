@@ -89,7 +89,7 @@ pub fn show(ui: &mut Ui, content: &Content, world: &World, money: &mut i64) -> O
                         )
                         .on_hover_text(format!(
                             "{} · {}",
-                            preview.route,
+                            plain_rules(&preview.route),
                             theme::long_date(preview.decision_day)
                         ));
                         entry(
@@ -98,7 +98,7 @@ pub fn show(ui: &mut Ui, content: &Content, world: &World, money: &mut i64) -> O
                             term.map_or_else(
                                 || "no fixed date".into(),
                                 |term| {
-                                    date(CampaignDay::new(
+                                    theme::long_date(CampaignDay::new(
                                         preview.decision_day.units() + term.units(),
                                     ))
                                 },
@@ -215,7 +215,7 @@ pub fn show(ui: &mut Ui, content: &Content, world: &World, money: &mut i64) -> O
                             |day| format!(
                                 "{} {}",
                                 if overdue { "overdue since" } else { "due" },
-                                date(day)
+                                theme::long_date(day)
                             )
                         )
                     ),
@@ -229,7 +229,7 @@ pub fn show(ui: &mut Ui, content: &Content, world: &World, money: &mut i64) -> O
                 .on_hover_text(format!(
                     "Borrowed {} on {} from {}. Repaid at maturity so far: {}.",
                     exact(loan.original_principal.0),
-                    date(loan.issued_day),
+                    theme::long_date(loan.issued_day),
                     loan.creditor.0,
                     exact(loan.maturity_repaid.unwrap_or(Money(0)).0)
                 ));
@@ -266,7 +266,7 @@ pub fn show(ui: &mut Ui, content: &Content, world: &World, money: &mut i64) -> O
                 if let Some(last) = &interest.last {
                     entry(
                         ui,
-                        &format!("Due on {}", date(last.day)),
+                        &format!("Due on {}", theme::long_date(last.day)),
                         exact(last.amount_due.0),
                         theme::PARCHMENT,
                     )
@@ -334,8 +334,8 @@ mod tests {
                 "Interest charged so far\n10M",
                 "Interest paid\n10M",
                 "Unsettled fraction 3,499,600/3,650,000",
-                "2000-01-04",
-                "Due on 2000-01-04\n3M",
+                "4 January 2000",
+                "Due on 4 January 2000\n3M",
             ] {
                 assert!(labels.contains(text), "{text} at {scale}");
             }
@@ -391,7 +391,7 @@ mod tests {
                 "180 days after the money arrives",
                 "Loans due in 30 days\n0M",
                 "asking for another loan",
-                "2000-06-29",
+                "29 June 2000",
             ] {
                 assert!(labels.contains(expected), "{expected} at scale {scale}");
             }

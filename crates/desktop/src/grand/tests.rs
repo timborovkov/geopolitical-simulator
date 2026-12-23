@@ -67,6 +67,24 @@ pub(super) fn panel(width: f32, mut draw: impl FnMut(&mut Ui)) -> Vec<String> {
     }
     last.into_iter().map(|(text, _)| text).collect()
 }
+/// Every page of one country's diplomacy panel, one after another.
+pub(super) fn dossier(width: f32, content: &Content, world: &World, other: &str) -> Vec<String> {
+    use diplomacy::{Desk, Diplomacy};
+    [
+        Desk::Treaties,
+        Desk::Embassy,
+        Desk::Intelligence,
+        Desk::Pressure,
+        Desk::Profile,
+    ]
+    .into_iter()
+    .flat_map(|desk| {
+        panel(width, |ui| {
+            Diplomacy::at(desk).show(ui, content, world, &id(other));
+        })
+    })
+    .collect()
+}
 pub(super) fn expect(words: &[String], labels: &[&str]) {
     for label in labels {
         assert!(
@@ -83,6 +101,109 @@ fn desk() -> agendas::Agendas {
     desk
 }
 
+/// Click the first text with this name, then return the words of the next frame.
+fn click_word(
+    ctx: &egui::Context,
+    size: Vec2,
+    word: &str,
+    draw: &mut impl FnMut(&egui::Context),
+) -> Vec<(String, Rect)> {
+    let mut frame = |events| texts(&ctx.run(input(size.x, size.y, events), &mut *draw));
+    let _ = frame(vec![]);
+    let at = frame(vec![])
+        .iter()
+        .find(|(text, _)| text == word)
+        .unwrap_or_else(|| panic!("no {word:?}"))
+        .1
+        .center();
+    let _ = frame(press(at, true));
+    let _ = frame(press(at, false));
+    let _ = frame(vec![]);
+    frame(vec![])
+}
+#[test]
+fn tabs_keep_to_one_line_and_put_the_rest_in_a_list() {
+    let options = [
+        (0, "Crises (2)"),
+        (1, "Flashpoints (3)"),
+        (2, "Alliances"),
+        (3, "Assembly (1)"),
+        (4, "Blocs"),
+        (5, "Intelligence"),
+    ];
+    for (width, all) in [(620.0, true), (420.0, false), (272.0, false)] {
+        for open in 0..options.len() {
+            let mut value = open;
+            let ctx = context();
+            let mut draw = |ctx: &egui::Context| {
+                egui::CentralPanel::default().show(ctx, |ui| tabs(ui, &mut value, &options));
+            };
+            let size = Vec2::new(width, 400.0);
+            let _ = ctx.run(input(size.x, size.y, vec![]), &mut draw);
+            let shown = texts(&ctx.run(input(size.x, size.y, vec![]), &mut draw));
+            let line = shown[0].1.center().y;
+            for (text, rect) in &shown {
+                assert!(
+                    (rect.center().y - line).abs() < 8.0,
+                    "{text} wraps at {width}"
+                );
+                assert!(rect.right() < width, "{text} leaves {width}");
+            }
+            assert!(shown.iter().any(|(text, _)| text == options[open].1));
+            assert_eq!(shown.iter().any(|(text, _)| text == "More"), !all);
+            if all {
+                continue;
+            }
+            let hidden = options
+                .iter()
+                .find(|(_, label)| shown.iter().all(|(text, _)| text != label))
+                .unwrap();
+            let listed = click_word(&ctx, size, "More", &mut draw);
+            assert!(listed.iter().any(|(text, _)| text == hidden.1));
+            let _ = click_word(&ctx, size, hidden.1, &mut draw);
+            assert_eq!(value, hidden.0, "the list opens the page it names");
+        }
+    }
+}
+#[test]
+fn alerts_without_room_are_counted_and_listed() {
+    let rest: Vec<alerts::Alert> = ["A strike", "A letter", "A bill"]
+        .into_iter()
+        .zip([
+            alerts::AlertTarget::Politics,
+            alerts::AlertTarget::Council,
+            alerts::AlertTarget::Treasury,
+        ])
+        .map(|(title, target)| alerts::Alert {
+            icon: "warning",
+            color: WARN,
+            title: title.into(),
+            text: "Something happened.".into(),
+            target,
+        })
+        .collect();
+    let ctx = context();
+    let mut chosen = None;
+    let mut draw = |ctx: &egui::Context| {
+        egui::CentralPanel::default().show(ctx, |ui| {
+            chosen = alerts::more_button(ui, &rest).or(chosen.take());
+        });
+    };
+    let size = Vec2::new(700.0, 500.0);
+    let listed = click_word(&ctx, size, "+3", &mut draw);
+    for alert in &rest {
+        assert!(listed.iter().any(|(text, _)| text == &alert.title));
+    }
+    let _ = click_word(&ctx, size, "A letter", &mut draw);
+    assert_eq!(chosen, Some(alerts::AlertTarget::Council));
+    let ctx = context();
+    let output = ctx.run(input(700.0, 500.0, vec![]), |ctx| {
+        egui::CentralPanel::default().show(ctx, |ui| {
+            alerts::more_button(ui, &[]);
+        });
+    });
+    assert!(texts(&output).is_empty(), "nothing is said when all fit");
+}
 #[test]
 fn every_panel_renders_at_both_widths_without_changing_the_world() {
     let content = Content::grand_strategy_bundled().unwrap();
@@ -104,9 +225,7 @@ fn every_panel_renders_at_both_widths_without_changing_the_world() {
             });
             expect(&words, &["Relations with the powers", "France", "Cuba"]);
 
-            let words = panel(width, |ui| {
-                diplomacy::Diplomacy::default().show(ui, &content, &world, &id("IND"));
-            });
+            let words = dossier(width, &content, &world, "IND");
             expect(
                 &words,
                 &[
@@ -857,7 +976,7 @@ fn building_and_researching_are_one_click() {
             IndustryOrder::Expand { good: best }
         )))
     );
-    let begun = press_first("Free team", &|ui| {
+    let begun = press_first("Start ", &|ui| {
         research::Research::default().show(ui, &content, &world)
     });
     assert!(matches!(
@@ -949,5 +1068,39 @@ fn a_story_card_names_the_price_the_odds_and_the_reasons() {
                 expect(&words, &[&o.label]);
             }
         }
+    }
+}
+#[test]
+fn great_projects_name_their_bill_before_the_player_commits() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let world = World::new(&content, id("GBR"), 3).unwrap();
+    let words = panel(620.0, |ui| {
+        labs::projects(ui, &content, &world);
+    });
+    for project in &PROJECTS {
+        let bill = labs::yearly_bill(&content, &world.player, project);
+        assert!(bill.starts_with('$') && bill != "$0M", "{bill}");
+        assert!(
+            words
+                .iter()
+                .any(|w| w.starts_with(&format!("{bill} a year for")))
+        );
+    }
+}
+/// 1280x720 at 140% interface scale leaves 914x514 points for the card.
+#[test]
+fn a_decision_card_fits_a_low_screen() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let world = sample::world(&content, "GBR");
+    let ctx = context();
+    let mut words = vec![];
+    for _ in 0..4 {
+        words = texts(&ctx.run(input(914.0, 514.0, vec![]), |ctx| {
+            decisions::popup(ctx, &content, &world);
+        }));
+    }
+    for label in ["A Currency You Can Hold", "Decide later"] {
+        let at = words.iter().find(|(text, _)| text == label).unwrap().1;
+        assert!(at.top() > 0.0 && at.bottom() < 514.0, "{label} at {at:?}");
     }
 }

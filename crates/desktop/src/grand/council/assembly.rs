@@ -59,7 +59,7 @@ impl Assembly {
                     outcome = motion(ui, content, world, m).or(outcome.take());
                 });
             } else {
-                let title = motion_text(content, &m.motion);
+                let title = sim_core::with_articles(&motion_text(content, &m.motion));
                 let (rect, response) = row(ui, 32.0, &title, false);
                 heading(ui, rect, content, world, m, &title);
                 if response.clicked() {
@@ -78,7 +78,7 @@ impl Assembly {
                 ui.label(icon_text("seal", 15.0, BRASS_BRIGHT));
                 ui.add(
                     egui::Label::new(
-                        RichText::new(motion_text(content, &r.motion))
+                        RichText::new(sim_core::with_articles(&motion_text(content, &r.motion)))
                             .font(bold(13.5))
                             .color(PARCHMENT),
                     )
@@ -256,7 +256,7 @@ impl Assembly {
             content,
             world,
             action,
-            &motion_text(content, &motion),
+            &sim_core::with_articles(&motion_text(content, &motion)),
             "gavel",
         )
     }
@@ -297,7 +297,7 @@ fn heading(ui: &Ui, rect: Rect, content: &Content, world: &World, m: &CouncilMot
 /// One motion with its projected vote and everything the player can do about it.
 fn motion(ui: &mut Ui, content: &Content, world: &World, m: &CouncilMotion) -> Option<Outcome> {
     let me = &world.player;
-    let title = motion_text(content, &m.motion);
+    let title = sim_core::with_articles(&motion_text(content, &m.motion));
     let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 28.0), Sense::hover());
     heading(ui, rect, content, world, m, &title);
     let p = world.council_projection(content, m);
@@ -635,7 +635,7 @@ fn past(ui: &mut Ui, content: &Content, v: &VoteRecord) {
         p,
         Pos2::new(rect.left() + 28.0, y),
         Align2::LEFT_CENTER,
-        &motion_text(content, &v.motion),
+        &sim_core::with_articles(&motion_text(content, &v.motion)),
         body(13.5),
         PARCHMENT,
         bar.left() - rect.left() - 36.0,

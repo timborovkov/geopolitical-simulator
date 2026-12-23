@@ -30,7 +30,7 @@ fn show_quote<Q: Copy + Display>(ui: &mut egui::Ui, quote: &MarketQuote<Q>, rule
         if let Some(last) = &quote.last {
             ui.line(format!(
                 "{} settlement price {:.4} · next settlement price {:.4}",
-                date(last.day),
+                theme::long_date(last.day),
                 f64::from(last.price_bps.units()) / 10000.0,
                 f64::from(quote.next_price_bps.units()) / 10000.0
             ));

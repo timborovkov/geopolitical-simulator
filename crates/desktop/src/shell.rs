@@ -1575,11 +1575,10 @@ impl GameApp {
                     .inner_margin(egui::Margin::symmetric(14, 8))
                     .show(ui, |ui| {
                         ui.set_max_width((area.width() - 60.0).clamp(200.0, 560.0));
-                        ui.label(RichText::new(&self.status).color(if bad {
-                            BAD
-                        } else {
-                            PARCHMENT
-                        }));
+                        ui.label(
+                            RichText::new(crate::screens::kit::plain_rules(&self.status))
+                                .color(if bad { BAD } else { PARCHMENT }),
+                        );
                     });
             });
         ctx.request_repaint_after(Duration::from_millis(500));

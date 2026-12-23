@@ -184,7 +184,7 @@ impl GameApp {
             scenario: Scenario::Sandbox,
             policy: "energy".into(),
             value: 1,
-            status: "Choose a country and begin your mandate, or load a saved campaign.".into(),
+            status: String::new(),
             speed: 0,
             last_tick: Instant::now(),
             save_path,
@@ -853,15 +853,62 @@ impl GameApp {
         }
         if !self.recovery.is_empty() {
             let mut chosen = None;
-            let mut close = false;
-            egui::Window::new("Save recovery · review before restoring").collapsible(false).show(ctx,|ui|{
-                ui.label("Restoration preserves the current file and interrupted writes before replacing the primary. The active campaign changes only after successful recovery.");
-                for candidate in &self.recovery {
-                    ui.separator();ui.label(format!("{:?}: {}",candidate.kind,candidate.path.display()));
-                    if let Some(error)=&candidate.error{ui.colored_label(Color32::LIGHT_YELLOW,error);}else if let Some(day)=candidate.day {ui.label(format!("Valid campaign at {} · snapshot format {} · {} · rules {}",date(day),candidate.schema.unwrap_or_default(),candidate.content_id.as_deref().unwrap_or("unknown pack"),candidate.rules.unwrap_or_default()));if ui.add_enabled(self.pending.is_none(),egui::Button::new(format!("Restore {:?} from {}",candidate.kind,date(day)))).clicked(){chosen=Some(candidate.path.clone());}}
+            let (mut open, mut self_close) = (true, false);
+            let window = egui::Window::new("Save recovery")
+                .default_width(520.0)
+                .pivot(egui::Align2::CENTER_CENTER)
+                .default_pos(ctx.content_rect().center());
+            theme::framed(window, ctx, "Recover a save", &mut open, |ui| {
+                ui.label("The current file and any interrupted writes are kept before the copy you choose takes their place. Your campaign changes only once that has worked.");
+                egui::ScrollArea::vertical()
+                    .max_height(380.0)
+                    .show(ui, |ui| {
+                        for candidate in &self.recovery {
+                            theme::card(ui, |ui| {
+                                ui.label(
+                                    egui::RichText::new(match candidate.day {
+                                        Some(day) => theme::long_date(day),
+                                        None => "Not readable".into(),
+                                    })
+                                    .font(theme::bold(15.0)),
+                                );
+                                if let Some(error) = &candidate.error {
+                                    ui.colored_label(theme::WARN, error);
+                                }
+                                let file = candidate.path.file_name().map_or_else(
+                                    || candidate.path.display().to_string(),
+                                    |name| name.to_string_lossy().into_owned(),
+                                );
+                                ui.colored_label(
+                                    theme::MUTED,
+                                    format!("{:?} copy, {file}", candidate.kind),
+                                )
+                                .on_hover_text(format!(
+                                    "{}\nSnapshot format {}, {}, rules {}",
+                                    candidate.path.display(),
+                                    candidate.schema.unwrap_or_default(),
+                                    candidate.content_id.as_deref().unwrap_or("unknown pack"),
+                                    candidate.rules.unwrap_or_default()
+                                ));
+                                if candidate.error.is_none()
+                                    && let Some(day) = candidate.day
+                                    && theme::primary_button(
+                                        ui,
+                                        self.pending.is_none(),
+                                        &format!("Restore {}", theme::long_date(day)),
+                                    )
+                                    .clicked()
+                                {
+                                    chosen = Some(candidate.path.clone());
+                                }
+                            });
+                        }
+                    });
+                if material::text_button(ui, true, "Close without changes", 14.0).clicked() {
+                    self_close = true;
                 }
-                close=ui.button("Close without changes").clicked();
             });
+            let close = self_close || !open;
             if let Some(candidate) = chosen {
                 let path = PathBuf::from(&self.save_path);
                 let restored = if self.bundled_catalog {
@@ -1269,9 +1316,9 @@ mod interface_tests {
             let output = frame(vec![]);
             for label in [
                 "Population",
-                "Opening GDP",
-                "Energy / food",
-                "Collection capacity",
+                "Economy a year",
+                "Own energy / food",
+                "Tax administration",
             ] {
                 assert!(
                     output.shapes.iter().any(|shape| match &shape.shape {
@@ -1287,7 +1334,9 @@ mod interface_tests {
                 .shapes
                 .iter()
                 .find_map(|shape| match &shape.shape {
-                    egui::Shape::Text(text) if text.galley.text() == "Begin as United Kingdom" => {
+                    egui::Shape::Text(text)
+                        if text.galley.text() == "Begin as the United Kingdom" =>
+                    {
                         let rect = egui::Rect::from_min_size(text.pos, text.galley.size());
                         shape.clip_rect.contains_rect(rect).then_some(rect.center())
                     }
@@ -1757,7 +1806,7 @@ mod interface_tests {
                     ..Default::default()
                 };
                 let before = app.world.clone();
-                click(&ctx, &mut app, &input, "Dismiss brief");
+                click(&ctx, &mut app, &input, "Dismiss");
                 click(
                     &ctx,
                     &mut app,
@@ -1889,7 +1938,7 @@ mod interface_tests {
                 text(&output)
             );
             assert!(!text(&output).contains("PRIVATE FOREIGN DECISION"));
-            click(&mut app, &output, "Dismiss brief");
+            click(&mut app, &output, "Dismiss");
             let output = ctx.run(input.clone(), |ctx| app.render(ctx));
             assert!(!text(&output).contains("OWN IMPORTANT DECISION"));
             assert_eq!(app.world.as_ref().unwrap().hash(), original);
@@ -2154,7 +2203,7 @@ mod interface_tests {
                 .iter()
                 .find_map(|shape| {
                     if let egui::Shape::Text(text) = &shape.shape
-                        && text.galley.text() == "Review governing-support agreement"
+                        && text.galley.text() == "Win more support"
                     {
                         let center = text.pos + text.galley.size() / 2.0;
                         assert!(shape.clip_rect.contains(center));
@@ -2184,12 +2233,7 @@ mod interface_tests {
             assert!(app.tab == Tab::Policies);
             assert_eq!(app.policy, "coalition");
             assert_eq!(app.world.as_ref().unwrap().hash(), expected);
-            scroll_to(
-                &ctx,
-                &mut app,
-                scale,
-                "Authority: Direct governing negotiation",
-            );
+            scroll_to(&ctx, &mut app, scale, "You negotiate this yourself");
             app.selected = CountryId("BOR".into());
             app.tab = Tab::Treasury;
             let output = ctx.run(input, |ctx| app.render(ctx));
@@ -2204,7 +2248,7 @@ mod interface_tests {
                 .join("\n");
             assert!(!text.contains("Funding forecast"));
             assert!(!text.contains("Uncommitted cash"));
-            assert!(!text.contains("Review governing-support agreement"));
+            assert!(!text.contains("Win more support"));
             assert_eq!(app.world.as_ref().unwrap().hash(), expected);
         }
     }
@@ -2789,7 +2833,7 @@ mod interface_tests {
                     })
                     .collect::<Vec<_>>()
                     .join("\n");
-                assert_eq!(labels.contains("Executive authority"), own, "{labels}");
+                assert_eq!(labels.contains("Head of government"), own, "{labels}");
                 assert_eq!(labels.contains("Past governments"), own, "{labels}");
                 assert_eq!(app.world.as_ref().unwrap(), &world);
             }
@@ -3954,7 +3998,7 @@ mod industry_loading_tests {
                 .iter()
                 .find_map(|shape| match &shape.shape {
                     egui::Shape::Text(text)
-                        if text.galley.text().starts_with("Restore Backup from ") =>
+                        if text.galley.text().starts_with("Restore 1 January 2000") =>
                     {
                         let rect = egui::Rect::from_min_size(text.pos, text.galley.size());
                         shape.clip_rect.contains_rect(rect).then_some(rect.center())

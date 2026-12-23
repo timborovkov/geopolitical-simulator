@@ -209,10 +209,16 @@ impl GameApp {
             let pitch = grand::alerts::PENNANT.x + 5.0;
             let origin = shell::alerts_origin(ctx, area);
             let columns = (((area.right() - origin.x - 320.0) / pitch) as usize).clamp(3, 14);
-            let shown = alerts.len().min(columns);
+            // The last place names what did not fit and opens the rest.
+            let shown = if alerts.len() > columns {
+                columns - 1
+            } else {
+                alerts.len()
+            };
+            let places = alerts.len().min(columns);
             let rect = egui::Rect::from_min_size(
                 origin,
-                Vec2::new(shown as f32 * pitch, grand::alerts::PENNANT.y),
+                Vec2::new(places as f32 * pitch, grand::alerts::PENNANT.y),
             );
             shell::ground(ctx, "alerts", rect, |ui| {
                 ui.horizontal(|ui| {
@@ -221,6 +227,9 @@ impl GameApp {
                         if grand::alerts::alert_button(ui, alert).clicked() {
                             target = Some(alert.target.clone());
                         }
+                    }
+                    if let Some(chosen) = grand::alerts::more_button(ui, &alerts[shown..]) {
+                        target = Some(chosen);
                     }
                 });
             });
@@ -261,9 +270,9 @@ impl GameApp {
         if world.day.units() == 0 && !self.shell.announced.contains(&opening) {
             let country = grand::name_of(&self.content, &world.player.0);
             let ambition = world.strategy.as_ref().map_or("", |s| s.ambition.label());
-            let text = format!(
+            let text = sim_core::with_articles(&format!(
                 "The century is hours old and {country} is yours to lead. Your ambition: {ambition}.\n\nNew to the job? Let us show you around, one short step at a time. If you know your way, choose a first national focus and send your envoys abroad: \"What now?\" beside the map lists the best first moves."
-            );
+            ));
             let answer = grand::decisions::announcement(
                 ctx,
                 "Your mandate begins",

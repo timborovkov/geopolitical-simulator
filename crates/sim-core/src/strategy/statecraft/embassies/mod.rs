@@ -719,8 +719,9 @@ impl World {
         if warmth != 0 {
             add(
                 format!(
-                    "Relations settle {} points {}",
+                    "Relations settle {} point{} {}",
                     warmth.abs(),
+                    if warmth.abs() == 1 { "" } else { "s" },
                     if warmth > 0 { "warmer" } else { "colder" }
                 ),
                 warmth > 0,

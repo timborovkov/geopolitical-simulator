@@ -167,7 +167,7 @@ fn inner(ui: &mut egui::Ui, report: &ProductionReport) {
         let labor = &last.physical.production;
         ui.line(format!(
             "Settled {} · network worker-days used {} / {} funded",
-            date(last.physical.day),
+            theme::long_date(last.physical.day),
             labor.labor_available.0 - labor.labor_unused.0,
             labor.labor_available.0
         ));
@@ -176,7 +176,7 @@ fn inner(ui: &mut egui::Ui, report: &ProductionReport) {
     } else {
         ui.line("Opening stocks · awaiting the first production settlement.");
     }
-    ui.lead(format!("Current stocks · {}", date(report.day)));
+    ui.lead(format!("Current stocks · {}", theme::long_date(report.day)));
     egui::ScrollArea::horizontal()
         .id_salt(("production-stock-scroll", &report.country.0))
         .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible)
@@ -290,7 +290,7 @@ fn inner(ui: &mut egui::Ui, report: &ProductionReport) {
                 "{} · #{} · {status} · earliest {} · {} required / {} currently stored",
                 project.name,
                 project.commitment,
-                date(project.earliest_day),
+                theme::long_date(project.earliest_day),
                 project.materials.required.0,
                 project.materials.available.0
             ));

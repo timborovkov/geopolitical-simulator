@@ -95,7 +95,7 @@ fn a_target_sees_what_is_wanted_and_its_four_answers() {
             "Costs you",
             "Give in",
             "Answer in kind",
-            "Pay for home production",
+            "Make it at home",
             "Wait it out",
         ],
     );
@@ -126,7 +126,7 @@ fn the_sanctions_window_shows_the_price_to_both_sides() {
                 &words,
                 &[
                     "Price at full strength",
-                    "of the economy",
+                    "You: ",
                     "You: ",
                     "Let food and medicine through",
                     "Technology controls",

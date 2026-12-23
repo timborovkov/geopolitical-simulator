@@ -221,11 +221,15 @@ impl Panel {
                         "#{} · {}m · {} to {} · {}",
                         record.id.0,
                         record.target.0,
-                        date(record.start_day),
-                        date(record.expiry_day),
+                        theme::long_date(record.start_day),
+                        theme::long_date(record.expiry_day),
                         record.ended.as_ref().map_or_else(
                             || "active".into(),
-                            |(day, reason)| format!("{} on {}", reason.label(), date(*day))
+                            |(day, reason)| format!(
+                                "{} on {}",
+                                reason.label(),
+                                theme::long_date(*day)
+                            )
                         )
                     ));
                 }
