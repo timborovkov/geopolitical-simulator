@@ -1958,10 +1958,15 @@ impl GameApp {
             callout(
                 ui,
                 BAD,
-                format!(
-                    "Confidence warning {} of 3. A third weak month forces an early vote.",
-                    c.confidence_crises
-                ),
+                if world.strategy.is_some() {
+                    "No working majority: new policies will not pass until you win more support."
+                        .into()
+                } else {
+                    format!(
+                        "Confidence warning {} of 3. A third weak month forces an early vote.",
+                        c.confidence_crises
+                    )
+                },
             );
         }
         if self.content.policy(&"coalition".into()).is_some()

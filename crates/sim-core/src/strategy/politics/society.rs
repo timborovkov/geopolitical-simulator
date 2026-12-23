@@ -836,7 +836,11 @@ impl World {
                 let now = taste(p.law(*category));
                 category
                     .laws()
-                    .filter(|d| d.law == p.law(*category) || p.law_open(d.law).is_ok())
+                    .filter(|d| {
+                        d.law == p.law(*category)
+                            || p.law_open(d.law).is_ok()
+                                && d.law.has_a_public(&p.regime, p.legitimacy)
+                    })
                     .map(|d| (taste(d.law) - now, d.law))
                     .max_by_key(|(v, l)| (*v, std::cmp::Reverse(*l)))
             })
@@ -1122,7 +1126,7 @@ impl World {
         });
         self.record_politics(
             id,
-            true,
+            false,
             format!(
                 "A new cause is in the air: {}. It moves {} most.",
                 lower(cause.label()),
@@ -1288,7 +1292,7 @@ impl World {
             spelled(demand.deadline)
         );
         self.polity_mut(id).society.demand = Some(demand);
-        self.record_politics(id, true, text);
+        self.record_politics(id, false, text);
     }
     fn close_demand(&mut self, id: &CountryId, rest: u32) {
         let next = CampaignDay::new(self.day.units() + rest);

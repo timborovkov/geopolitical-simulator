@@ -588,6 +588,7 @@ impl World {
                     || state.opinion(x, y) > 40
                     || state.nations[x].overlord.as_ref() == Some(y)
                     || state.nations[y].overlord.as_ref() == Some(x)
+                    || self.quarrelled_since(x, y, 300)
                 {
                     continue;
                 }
@@ -617,9 +618,13 @@ impl World {
             "an expelled ambassador",
             "a disputed fishing zone",
             "a leaked telephone call",
-            "a downed drone",
+            "a stray patrol plane",
             "an arrested engineer",
-        ][self.roll("crisis:cause", 6) as usize];
+            "a cut undersea cable",
+            "a defecting diplomat",
+            "a burned flag",
+            "a stopped convoy",
+        ][self.roll("crisis:cause", 10) as usize];
         self.st_mut().shift_opinion(x, y, -25);
         self.remember(x, y, &format!("Quarrel over {cause}"), -12);
         self.shift_tension(3);

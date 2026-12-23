@@ -565,3 +565,22 @@ fn groups_back_whichever_parties_exist() {
     let (_, closed) = campaign("CHN", 4);
     assert!(closed.group_party(&id("CHN"), GroupKind::Labour).is_none());
 }
+
+#[test]
+fn nobody_campaigns_for_less_freedom_in_a_healthy_democracy() {
+    let (_, mut world) = campaign("USA", 3);
+    polity(&mut world, "USA").legitimacy = 60;
+    let backward = |law: &Statute| {
+        law.repressive() || matches!(law, Statute::LicensedPress | Statute::CentralRule)
+    };
+    for kind in GroupKind::ALL {
+        let wants = world.group_wants(&id("USA"), *kind);
+        assert!(!wants.iter().any(backward), "{kind:?} wants {wants:?}");
+    }
+    // The conservatives next door to a clerical state still do.
+    assert!(GroupKind::ALL.iter().any(|kind| {
+        ["IRN", "SAU", "CHN", "PRK"]
+            .iter()
+            .any(|c| world.group_wants(&id(c), *kind).iter().any(backward))
+    }));
+}

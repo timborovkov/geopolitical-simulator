@@ -162,6 +162,7 @@ impl World {
     fn ai_debt_office(&mut self, content: &Content, id: &CountryId) {
         let share = self.debt_share(content, id);
         let rich = self.cash_share(content, id) > 600;
+        let usual = self.usual_debt(id);
         let world = self.fin().world_rate;
         // Lock in long when money is cheap, wait with short bonds when it is dear.
         let term = match world {
@@ -170,10 +171,9 @@ impl World {
             _ => BondTerm::Medium,
         };
         let paydown = match share {
-            ..=6000 => 0,
-            6001..=8000 if rich => 50,
-            _ if rich => 100,
-            _ => 0,
+            _ if !rich || share <= usual + 1500 => 0,
+            _ if share <= usual + 3500 => 50,
+            _ => 100,
         };
         let o = &self.purse(id).office;
         if (o.term != term || o.paydown != paydown) && self.ai_chance(id, "debt-office", 25) {
@@ -409,6 +409,11 @@ impl World {
             );
         }
     }
+    /// The debt a country has learned to live with, in basis points of GDP. Governments
+    /// pay it down to here and no further, so their habits stay different.
+    fn usual_debt(&self, id: &CountryId) -> i64 {
+        (credit_opening(id).debt * 100).clamp(2500, 9000)
+    }
     /// Cash beyond what a prudent treasury holds goes to work, a little at a time.
     fn ai_spare_cash(&mut self, content: &Content, id: &CountryId) {
         let size = gdp(content, id);
@@ -433,7 +438,7 @@ impl World {
             return;
         }
         let slice = (spare / 2).min(size / 250).max(1);
-        if share > 4500 && self.average_debt_rate(id) >= 220 {
+        if share > self.usual_debt(id) && self.average_debt_rate(id) >= 220 {
             let amount = Money(slice.min(self.talks_cover(id)));
             if self.finance_order(content, id, FinanceOrder::BuyBack { amount }) {
                 return;

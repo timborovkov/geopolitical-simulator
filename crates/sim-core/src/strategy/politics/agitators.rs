@@ -1829,7 +1829,7 @@ impl World {
             lower(a.cause.label())
         );
         self.polity_mut(id).society.agitators.push(a);
-        self.record_politics(id, true, text);
+        self.record_politics(id, false, text);
     }
     /// Join a movement that shares the cause, or start one when enough people listen.
     fn match_movements(&mut self, id: &CountryId) {
@@ -1871,7 +1871,7 @@ impl World {
                 let category = law.category();
                 let free = p.law(category) != law
                     && p.law_open(law).is_ok()
-                    && !(p.regime.competitive() && law.repressive())
+                    && law.has_a_public(&p.regime, p.legitimacy)
                     && !p.cooldowns.contains_key(&engine::law_key(category))
                     && !p.cooldowns.contains_key(&movements::tired_key(category))
                     && !p.movements.iter().any(|m| m.law.category() == category)

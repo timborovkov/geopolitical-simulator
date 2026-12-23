@@ -1719,7 +1719,12 @@ impl World {
         };
         let confidence_warning = c.confidence_crises == 1 || c.confidence_crises == 2;
         let warning_count = c.confidence_crises;
-        if confidence_warning {
+        if content.strategy.is_some() {
+            // Votes of confidence decide who stays; this only says why orders stall.
+            if warning_count == 1 {
+                self.event(id, false, "The government has lost its working majority: new policies will not pass until it wins more support.".to_string());
+            }
+        } else if confidence_warning {
             self.event(id,true,format!("Confidence warning {warning_count}/3: parliamentary backing is below the ordinary-policy threshold. Negotiate support before the third weak review triggers an early election in parliamentary systems."));
         }
         if let Some(message) = transition {

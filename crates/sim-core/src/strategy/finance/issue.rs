@@ -307,7 +307,8 @@ impl World {
                 .sum();
             if soon > 0 {
                 let share = self.refinancing_share(id);
-                self.event(id, true, format!(
+                // Only worth stopping for when lenders will not roll all of it over.
+                self.event(id, share < 100, format!(
                     "Bonds worth {} fall due on {}. Lenders would refinance about {share}%; the treasury must find {}.",
                     money_text(soon),
                     spelled(CampaignDay::new(day.units() + 30)),

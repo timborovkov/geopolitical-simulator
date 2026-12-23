@@ -97,6 +97,19 @@ impl World {
             list.remove(0);
         }
     }
+    /// Whether two governments fell out over a chance incident in the last `days`.
+    pub(in crate::strategy) fn quarrelled_since(
+        &self,
+        a: &CountryId,
+        b: &CountryId,
+        days: u32,
+    ) -> bool {
+        self.sc().incidents.iter().any(|i| {
+            i.day.units() + days > self.day.units()
+                && i.text.starts_with("Quarrel over ")
+                && (&i.actor == a && &i.target == b || &i.actor == b && &i.target == a)
+        })
+    }
     /// Move opinion now and remember why.
     pub(in crate::strategy) fn incident(
         &mut self,

@@ -150,7 +150,7 @@ impl World {
                 || p.cooldowns.contains_key(&law_key(category))
                 || p.law_open(d.law).is_err()
                 || p.cooldowns.contains_key(&tired_key(category))
-                || p.regime.competitive() && d.law.repressive()
+                || !d.law.has_a_public(&p.regime, p.legitimacy)
             {
                 continue;
             }
@@ -195,7 +195,7 @@ impl World {
             lower(&movement_title(&movement))
         );
         self.polity_mut(id).movements.push(movement);
-        self.record_politics(id, true, text);
+        self.record_politics(id, false, text);
     }
     /// Drop movements that got their way or lost their point.
     pub(super) fn prune_movements(&mut self, id: &CountryId) {

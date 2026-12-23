@@ -110,6 +110,17 @@ impl Statute {
                 | Self::BulkCollection
         )
     }
+    /// Whether people under this system would march for the law. Where voters choose
+    /// the government, nobody campaigns for less freedom until the state is failing.
+    pub(super) fn has_a_public(self, regime: &Regime, legitimacy: i32) -> bool {
+        !regime.competitive()
+            || !self.repressive()
+                && (legitimacy < 45
+                    || !matches!(
+                        self,
+                        Self::LicensedPress | Self::CentralRule | Self::AppointedGovernors
+                    ))
+    }
     /// Whether the law can exist under a system of rule, and what to do if not.
     pub fn suits(self, regime: &Regime) -> Result<(), String> {
         let refuse = |text: &str| Err(text.to_string());
