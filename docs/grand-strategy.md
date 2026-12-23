@@ -126,6 +126,7 @@ Money moves at once. What it buys takes time. The policy page lists both before 
 | Income tax | Revenue and take-home pay | Employers cut or add jobs over one to two years. The effect fades over decades as the economy grows around the rate |
 | Public services | The cost | Schools and clinics improve over two to three years, which moves approval and research. Cuts are felt sooner. Health, births and deaths follow over five to ten years |
 | Welfare | Benefits paid to households | Health, births and deaths, more weakly |
+| Medical research | Its usual bonuses | Health improves over years, which can make up for smaller budgets |
 | Laws | The statute itself | Obeyed in more of the country each month, faster with a capable administration |
 | Lasting bonuses to income, output or research from focuses, events and technology | About a sixth | Full strength after half a year |
 

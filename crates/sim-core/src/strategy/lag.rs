@@ -6,6 +6,8 @@ use super::*;
 pub const BONUS_MONTHS: i32 = 6;
 /// Thousandths of the workforce idle for each point of income tax above the usual.
 const JOBS_PER_TAX: i32 = 4;
+/// Thousandths of health for each medical technology learned.
+const HEALTH_PER_CURE: i32 = 8;
 
 /// How far a country has come in feeling what its budget has decided.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -18,6 +20,9 @@ pub struct LongRun {
     pub usual_tax: i32,
     /// Health of the people, 1000 when the campaign began.
     pub health: i32,
+    /// Medical technologies the country already had when the campaign began.
+    #[serde(default)]
+    pub old_medicine: i32,
 }
 /// When a consequence of a budget decision is felt.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -43,8 +48,8 @@ fn drift(now: i32, target: i32, months: i32) -> i32 {
 fn service_points(hundredths: i32) -> i32 {
     (hundredths * 5 / 100).min(90) / 3
 }
-fn healthy(services_above: i32, welfare_above: i32, hunger: i32) -> i32 {
-    (1000 + services_above * 20 + welfare_above * 8 - hunger * 4).clamp(700, 1300)
+fn healthy(services_above: i32, welfare_above: i32, medicine: i32) -> i32 {
+    (1000 + services_above * 20 + welfare_above * 8 + medicine).clamp(700, 1300)
 }
 impl LongRun {
     pub(super) fn valid(&self) -> bool {
@@ -64,6 +69,20 @@ impl World {
     pub fn long_run(&self, id: &CountryId) -> Option<&LongRun> {
         self.strategy.as_ref()?.nations.get(id)?.long_run.as_ref()
     }
+    fn medicine_known(&self, id: &CountryId) -> i32 {
+        self.national_industry(id).map_or(0, |n| {
+            n.research
+                .known()
+                .filter(|t| t.branch == TechBranch::Medicine)
+                .count() as i32
+        })
+    }
+    /// Health gained from medicine learned since the campaign began.
+    fn cures(&self, id: &CountryId) -> i32 {
+        self.long_run(id).map_or(0, |l| {
+            (self.medicine_known(id) - l.old_medicine) * HEALTH_PER_CURE
+        })
+    }
     /// Thousandths of the workforce idle because of what income tax has done to hiring.
     pub(super) fn tax_drag(&self, id: &CountryId) -> i32 {
         self.long_run(id).map_or(0, |l| {
@@ -82,6 +101,7 @@ impl World {
                 0
             };
             let (services, welfare, tax) = (c.services, c.welfare, c.tax);
+            let medicine = self.medicine_known(id);
             let usual = d.services.units() as i32;
             let above = welfare - d.welfare.units() as i32;
             let n = self.nation_mut(id);
@@ -90,12 +110,17 @@ impl World {
                 employers: tax * 100,
                 usual_tax: tax * 100,
                 health: 1000,
+                old_medicine: medicine,
             });
             let pace = if services * 100 < l.services { 10 } else { 16 };
             l.services = drift(l.services, services * 100, pace);
             l.employers = drift(l.employers, tax * 100, 8);
             l.usual_tax = drift(l.usual_tax, l.employers, 120);
-            let health = healthy(l.services / 100 - usual, above, hunger);
+            let health = healthy(
+                l.services / 100 - usual,
+                above,
+                (medicine - l.old_medicine) * HEALTH_PER_CURE - hunger * 4,
+            );
             l.health = drift(l.health, health, 40);
             for m in &mut n.modifiers {
                 if let Some(full) = m.growing_to {
@@ -138,7 +163,8 @@ impl World {
         };
         let usual = d.services.units() as i32;
         let above = c.welfare - d.welfare.units() as i32;
-        let health = healthy(c.services - usual, above, 0);
+        let cures = self.cures(id);
+        let health = healthy(c.services - usual, above, cures);
         match policy {
             "income_tax" if value != c.tax => {
                 let up = value > c.tax;
@@ -154,11 +180,19 @@ impl World {
                 ));
                 let able: u64 = c.households.iter().map(|h| h.working_age.0).sum();
                 let share = (value - c.tax).abs() * JOBS_PER_TAX;
-                let jobs = able as i64 * i64::from(share) / 1_000_000;
+                let jobs = able as i64 * i64::from(share) / 1000;
+                let jobs = match jobs {
+                    1_000_000.. => format!(
+                        "{}.{} million",
+                        jobs / 1_000_000,
+                        jobs % 1_000_000 / 100_000
+                    ),
+                    _ => format!("{},000", (jobs / 10_000 * 10).max(1)),
+                };
                 out.push((
                     FeltWhen::Later("Over one to two years"),
                     format!(
-                        "Employers adjust: about {jobs} thousand {} jobs",
+                        "Employers adjust: about {jobs} {} jobs",
                         if up { "fewer" } else { "more" }
                     ),
                     if up { -1 } else { 1 },
@@ -188,7 +222,7 @@ impl World {
                         v,
                     ));
                 }
-                out.extend(long(health, healthy(value - usual, above, 0)));
+                out.extend(long(health, healthy(value - usual, above, cures)));
             }
             "welfare" if value != c.welfare => {
                 out.push((
@@ -203,7 +237,7 @@ impl World {
                 ));
                 out.extend(long(
                     health,
-                    healthy(c.services - usual, value - d.welfare.units() as i32, 0),
+                    healthy(c.services - usual, value - d.welfare.units() as i32, cures),
                 ));
             }
             _ => {}
@@ -240,7 +274,7 @@ impl World {
         let health = healthy(
             c.services - d.services.units() as i32,
             c.welfare - d.welfare.units() as i32,
-            0,
+            self.cures(id),
         );
         if (health - l.health).abs() >= 15 {
             out.push(format!(

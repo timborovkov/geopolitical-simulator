@@ -92,3 +92,25 @@ fn slow_effects_survive_saving() {
     assert_eq!(back, world);
     assert!(back.long_run(&id).is_some());
 }
+#[test]
+fn new_medicine_slowly_makes_people_healthier() {
+    let (content, start, id) = campaign("ZAF");
+    let level = start.countries[&id].services;
+    let (mut plain, mut cured) = (start.clone(), start);
+    let hold = |c: &mut Country| c.services = level;
+    run(&mut plain, &content, 2, hold);
+    run(&mut cured, &content, 2, hold);
+    for key in ["genome_mapping", "universal_vaccination", "medical_imaging"] {
+        let state = cured.strategy.as_mut().unwrap();
+        let known = &mut state.industry.nations.get_mut(&id).unwrap().research.known;
+        known.insert(key.into());
+    }
+    let gain =
+        |a: &World, b: &World| a.long_run(&id).unwrap().health - b.long_run(&id).unwrap().health;
+    run(&mut cured, &content, 1, hold);
+    run(&mut plain, &content, 1, hold);
+    assert!(gain(&cured, &plain) <= 3);
+    run(&mut cured, &content, 35, hold);
+    run(&mut plain, &content, 35, hold);
+    assert!(gain(&cured, &plain) >= 10, "{}", gain(&cured, &plain));
+}
