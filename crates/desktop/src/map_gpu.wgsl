@@ -123,7 +123,8 @@ struct Stroke {
  @builtin(position) position: vec4<f32>,
  @location(0) side: f32,
  @location(1) ndc: vec2<f32>,
- @location(2) @interpolate(flat) half: f32,
+ // Not `half`: that is a Metal type, and the name reaches the Metal shader unchanged.
+ @location(2) @interpolate(flat) reach: f32,
  @location(3) @interpolate(flat) ink: vec4<f32>,
 }
 fn normal(a: vec2<f32>, b: vec2<f32>) -> vec2<f32> {
@@ -186,7 +187,7 @@ fn stroke(a0: vec2<f32>, b0: vec2<f32>, p0: vec2<f32>, n0: vec2<f32>, ids: u32, 
  o.ndc = p * camera.extra.yz;
  o.position = vec4<f32>(o.ndc, 0.0, 1.0);
  o.side = side * half;
- o.half = width * 0.5 * ppp;
+ o.reach = width * 0.5 * ppp;
  o.ink = ink;
  return o;
 }
@@ -197,6 +198,6 @@ fn stroke(a0: vec2<f32>, b0: vec2<f32>, p0: vec2<f32>, n0: vec2<f32>, ids: u32, 
  return stroke(a, b, p, n, ids, index, true);
 }
 @fragment fn fs_line(v: Stroke) -> @location(0) vec4<f32> {
- let cover = 1.0 - smoothstep(v.half - 0.5, v.half + 0.6, abs(v.side));
+ let cover = 1.0 - smoothstep(v.reach - 0.5, v.reach + 0.6, abs(v.side));
  return present(v.ink.rgb, v.ndc, v.ink.a * cover);
 }
