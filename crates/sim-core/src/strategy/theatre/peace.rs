@@ -492,6 +492,8 @@ impl World {
                         m.influence.remove(giver);
                         m.influence.values_mut().for_each(|v| *v = (*v).min(20));
                         m.influence.insert(taker.clone(), 70);
+                        // Two rivals at 20 leave no room for 70: trim them to fit.
+                        m.gain(taker, 0);
                         m.sphere = Some(taker.clone());
                     }
                     format!("{place} enters the sphere of {}.", name(content, taker))
