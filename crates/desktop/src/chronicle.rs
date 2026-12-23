@@ -553,7 +553,10 @@ mod context_tests {
                 })
                 .collect::<Vec<_>>()
                 .join("\n");
-            assert!(labels.contains("Order 1. Parliament decides."), "{labels}");
+            assert!(
+                labels.contains("Order 1. The legislature decides."),
+                "{labels}"
+            );
             assert!(labels.contains("Modeled national legislature"), "{labels}");
             assert_eq!(world, before);
         }

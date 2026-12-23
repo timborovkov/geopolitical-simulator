@@ -138,18 +138,23 @@ impl Panel {
         entry(
             ui,
             "Free cash",
-            exact(country.available_cash().0),
+            theme::money(country.available_cash().0),
             theme::PARCHMENT,
         );
         if country.arrears.0 > 0 {
-            entry(ui, "Unpaid bills", exact(country.arrears.0), theme::BAD);
+            entry(
+                ui,
+                "Unpaid bills",
+                theme::money(country.arrears.0),
+                theme::BAD,
+            );
         }
         if let Some(balance) = steady_balance(content, world) {
             if !crate::guidance::explain::first_month(content, world) {
                 entry(
                     ui,
                     "Daily balance",
-                    format!("{balance:+}M"),
+                    signed_money(balance),
                     if balance < 0 { theme::BAD } else { theme::GOOD },
                 );
             }
@@ -183,7 +188,7 @@ impl Panel {
             entry(
                 ui,
                 "Overdue loans",
-                exact(financing.principal_due_through(world.day).0),
+                theme::money(financing.principal_due_through(world.day).0),
                 theme::PARCHMENT,
             )
             .on_hover_text("The five-year review asks for none.");
@@ -212,9 +217,9 @@ impl Panel {
                 match world.preview(content, &world.player, &policy, value) {
                     Ok(preview) => {
                         ui.line(format!(
-                            "{} would cost {}m and take {} days.",
+                            "{} would cost {} and take {} days.",
                             policy_name(content, &policy),
-                            preview.cost.0,
+                            theme::money(preview.cost.0),
                             preview.delay.units()
                         ));
                     }
@@ -304,10 +309,10 @@ impl Panel {
                 policy.name.as_str()
             });
         ui.line(format!(
-            "{} · {:?} · {}m paid",
+            "{} · {:?} · {} paid",
             name,
             record.stage(),
-            record.paid.0
+            theme::money(record.paid.0)
         ));
         let operation = record
             .milestones

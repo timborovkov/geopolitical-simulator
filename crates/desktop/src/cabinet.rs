@@ -98,12 +98,12 @@ impl Panel {
                         ui,
                         theme::INFO,
                         format!(
-                            "{} awaits approval on {}. {}m paid.",
+                            "{} awaits approval on {}. {} paid.",
                             rules
                                 .candidate(&pending.person)
                                 .map_or_else(|| "Your nominee".into(), |p| candidate_name(&p.name)),
                             theme::long_date(pending.decision_day),
-                            pending.paid.0
+                            theme::money(pending.paid.0)
                         ),
                     );
                     if ui

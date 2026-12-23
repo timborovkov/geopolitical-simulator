@@ -184,7 +184,7 @@ pub(super) fn wing_wish(
                 && !taken.contains(s)
                 && p.law(s.category()) != *s
                 && p.law_open(*s).is_ok()
-                && !(p.regime.competitive() && s.repressive())
+                && s.has_a_public(&p.regime, p.legitimacy)
         })
         .max_by_key(|s| (taste(*s), std::cmp::Reverse(*s)))
         .unwrap_or(Statute::OpenRecords)

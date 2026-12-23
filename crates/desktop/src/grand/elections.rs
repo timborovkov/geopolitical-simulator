@@ -23,6 +23,24 @@ pub(super) fn order(order: PartyOrder) -> StrategyAction {
     act(PoliticsOrder::Party(order))
 }
 /// One colour per party, stable while the party lives and told apart from the others.
+/// Colours that voters already know these parties by.
+fn house_color(party: &str) -> Option<Color32> {
+    let red = Color32::from_rgb(206, 72, 70);
+    let blue = Color32::from_rgb(74, 124, 204);
+    let green = Color32::from_rgb(92, 160, 84);
+    let gold = Color32::from_rgb(222, 180, 74);
+    Some(match party {
+        "USA:republican" | "DEU:spd" | "GBR:labour" | "RUS:cprf" | "BRA:pt" => red,
+        "USA:democratic" | "GBR:conservative" | "FRA:rpr" | "BRA:psdb" | "ZAF:dp" => blue,
+        "DEU:greens" | "ZAF:anc" => green,
+        "DEU:fdp" | "GBR:libdem" => gold,
+        "DEU:cdu" => Color32::from_rgb(98, 98, 104),
+        "FRA:ps" => Color32::from_rgb(214, 104, 128),
+        "IND:bjp" => Color32::from_rgb(228, 142, 62),
+        "IND:inc" => Color32::from_rgb(88, 166, 200),
+        _ => return None,
+    })
+}
 pub(super) fn party_color(p: &Polity, party: &PartyId) -> Color32 {
     const SPARE: [Color32; 7] = [
         Color32::from_rgb(143, 124, 196),
@@ -40,13 +58,13 @@ pub(super) fn party_color(p: &Polity, party: &PartyId) -> Color32 {
     }
     let mut used: Vec<Color32> = p.parties.iter().filter_map(picked).collect();
     for x in p.parties.iter().filter(|x| x.color.is_none()) {
-        let first = match (x.economy, x.society) {
+        let first = house_color(&x.id.0).unwrap_or(match (x.economy, x.society) {
             (..=-45, _) => Color32::from_rgb(176, 44, 44),
             (-44..=-12, _) => Color32::from_rgb(214, 86, 84),
             (-11..=14, ..=20) => Color32::from_rgb(222, 180, 74),
             (_, 55..) => Color32::from_rgb(120, 96, 164),
             _ => Color32::from_rgb(82, 132, 206),
-        };
+        });
         let color = std::iter::once(first)
             .chain(SPARE)
             .find(|c| !used.contains(c))

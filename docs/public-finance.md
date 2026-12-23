@@ -106,7 +106,8 @@ with power behind them are heard. A refusal costs trust and closes the matter fo
 
 ## Other governments
 
-They swap and repay debt, keep a cushion, give spare cash back to households, found funds up to a
+Each has a level of debt it is used to, taken from where it began in 2000 but no less than 25 and no
+more than 90% of GDP. It pays down what goes well beyond that. They also swap debt, keep a cushion, give spare cash back to households, found funds up to a
 size that suits their purpose, borrow while money is cheap, ask for rescues, lend to friends and
 sometimes default. A closed state with a poor rating may stop paying foreigners in a crunch even
 while it still has money. They use the same orders and the same checks as you.

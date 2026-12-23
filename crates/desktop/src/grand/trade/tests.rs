@@ -63,7 +63,7 @@ fn the_trade_page_shows_everything_in_force() {
                 "Undo the measure",
                 "Pay compensation",
                 "Trade deal with United Kingdom",
-                "Your parliament",
+                "Your legislature",
                 "Win votes",
                 "Your sanctions",
                 "Since before 2000",

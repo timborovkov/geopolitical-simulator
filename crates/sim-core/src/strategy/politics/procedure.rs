@@ -115,7 +115,7 @@ pub fn constitutional(law: Statute) -> bool {
     )
 }
 impl Bill {
-    pub(super) fn new(law: Statute, day: CampaignDay, next_review: CampaignDay) -> Self {
+    pub fn new(law: Statute, day: CampaignDay, next_review: CampaignDay) -> Self {
         Self {
             law,
             decree: false,

@@ -223,7 +223,7 @@ impl World {
         if !ended.is_empty() {
             self.event(
                 &player,
-                true,
+                false,
                 format!(
                     "A posting ends: {}. Choose who goes next, or the ministry will within {VACANCY_DAYS} days.",
                     and_list(&ended)

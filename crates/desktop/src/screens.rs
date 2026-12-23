@@ -803,9 +803,9 @@ impl GameApp {
                     }
                     if let Some(claim) = &territory.last_requisition {
                         ui.line(format!(
-                            "{} · {}m seized from {}.",
+                            "{} · {} seized from {}.",
                             theme::long_date(claim.day),
-                            claim.amount.0,
+                            theme::money(claim.amount.0),
                             claim.region.0
                         ));
                     }
@@ -1979,7 +1979,7 @@ impl GameApp {
             1 => "Decisions take 1 day to approve.".to_string(),
             days => format!("Decisions take {days} days to approve."),
         };
-        ui.fine(format!("{wait} Backing is checked when you propose and again before work starts. Three weak months in parliament can trigger a confidence vote. Royal councils can block spending rises above 4 points of GDP unless their backing is 65."));
+        ui.fine(format!("{wait} Backing is checked when you propose and again before work starts. Three weak months in the legislature can trigger a confidence vote. Royal councils can block spending rises above 4 points of GDP unless their backing is 65."));
 
         // Campaigns with parties of their own keep the real chambers in Politics.
         let mut factions = false;
@@ -1991,7 +1991,7 @@ impl GameApp {
             heading(
                 ui,
                 if legislature {
-                    "Parliament"
+                    "Legislature"
                 } else {
                     "Assembly"
                 },
@@ -2264,7 +2264,7 @@ impl GameApp {
             (
                 "handshake",
                 "Keep your backers",
-                "Democracies need votes in parliament. Single-party, military, royal, personalist and religious governments need the elite. Negotiate when support runs low. If you lose power, you play on as the country.",
+                "Democracies need votes in the legislature. Single-party, military, royal, personalist and religious governments need the elite. Negotiate when support runs low. If you lose power, you play on as the country.",
             ),
             (
                 "trophy",

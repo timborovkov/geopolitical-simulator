@@ -312,6 +312,38 @@ pub(super) fn region_votes(id: &CountryId, p: &Polity, region: usize) -> Votes {
     normalise(&mut list);
     list
 }
+/// How long one person may lead, and how long the opening leader already had by 2000.
+struct TermLimit {
+    country: &'static str,
+    days: u32,
+    before_2000: u32,
+}
+/// Two terms each, as the constitutions in force in 2000 had it: the United States by its
+/// 22nd Amendment, Brazil by article 14 as amended in 1997, Russia by article 81 of 1993
+/// and South Africa by section 88 of 1996. Leaders took office on 20 January 1993,
+/// 1 January 1995, 31 December 1999 and 14 June 1999.
+const TERM_LIMITS: [TermLimit; 4] = [
+    TermLimit {
+        country: "USA",
+        days: 2922,
+        before_2000: 2537,
+    },
+    TermLimit {
+        country: "BRA",
+        days: 2922,
+        before_2000: 1826,
+    },
+    TermLimit {
+        country: "RUS",
+        days: 2922,
+        before_2000: 1,
+    },
+    TermLimit {
+        country: "ZAF",
+        days: 3652,
+        before_2000: 201,
+    },
+];
 impl World {
     pub fn elections_of(&self, id: &CountryId) -> Option<&ElectionState> {
         Some(&self.politics_of(id)?.elections)
@@ -928,8 +960,10 @@ impl World {
                 )
             }
         };
-        self.record_politics(id, true, text);
-        if r.office != ElectedOffice::Regional {
+        // Where the vote decides nothing, the result is a notice on page four.
+        let decides = self.polity(id).regime.competitive();
+        self.record_politics(id, decides, text);
+        if decides && r.office != ElectedOffice::Regional {
             self.world_politics(id, &format!("{place} votes. {name} comes first."));
         }
         let results = &mut self.polity_mut(id).elections.results;
@@ -1209,12 +1243,27 @@ impl World {
         c.legislative_support = share;
         c.confidence_crises = 0;
         if !changed {
+            let text = if self.term_is_up(id) {
+                let c = self.countries.get_mut(id).expect("country");
+                let leaving = c.executive.clone();
+                c.government_number = next;
+                c.replace_generated_executive(
+                    content,
+                    format!("{name} cabinet {next}"),
+                    ExecutiveBodyKind::Cabinet,
+                    Some(lead.clone()),
+                    None,
+                    day,
+                )?;
+                format!(
+                    "{name} stays in office with {share}% of the chamber. The constitution allows {leaving} no further term: {} takes over.",
+                    c.executive
+                )
+            } else {
+                format!("{name} stays in office with {share}% of the chamber.")
+            };
             self.due_pledges(id, lead);
-            self.record_politics(
-                id,
-                true,
-                format!("{name} stays in office with {share}% of the chamber."),
-            );
+            self.record_politics(id, true, text);
             return Ok(());
         }
         c.ruling_party = lead.clone();
@@ -1265,6 +1314,24 @@ impl World {
             );
         }
         Ok(())
+    }
+    /// Whether the head of government has served every term the constitution allows.
+    fn term_is_up(&self, id: &CountryId) -> bool {
+        let Some(limit) = TERM_LIMITS.iter().find(|l| l.country == id.0) else {
+            return false;
+        };
+        let c = &self.countries[id];
+        let Some(office) = &c.executive_identity else {
+            return false;
+        };
+        let served = self.day.units().saturating_sub(office.holder_since.units());
+        let before = if office.holder_since == CampaignDay::new(0) {
+            limit.before_2000
+        } else {
+            0
+        };
+        // Elections come a little before a term is full.
+        self.polity(id).regime.competitive() && served + before + 365 >= limit.days
     }
     /// Election promises become obligations on the day a party takes office.
     fn due_pledges(&mut self, id: &CountryId, lead: &PartyId) {

@@ -453,11 +453,26 @@ pub(super) fn mix(key: &str) -> u64 {
     let h = crate::stable_hash(key.as_bytes());
     (h ^ (h >> 31)).wrapping_mul(0x9e37_79b9_7f4a_7c15)
 }
-fn invent_name(id: &CountryId, h: u64) -> String {
-    let n = NAMES
+fn names(id: &CountryId) -> &'static Names {
+    NAMES
         .iter()
         .find(|n| n.country == id.0)
-        .unwrap_or(&NAMES[0]);
+        .unwrap_or(&NAMES[0])
+}
+/// Every given name and family name on file for a country, `NAME_POOL` of each.
+pub(super) const NAME_POOL: usize = 18;
+pub(super) fn given_name(id: &CountryId, i: usize) -> &'static str {
+    let (a, b) = (&opening(id).given, &names(id).given);
+    let i = i % NAME_POOL;
+    a.get(i).unwrap_or_else(|| &b[i - a.len()])
+}
+pub(super) fn family_name(id: &CountryId, i: usize) -> &'static str {
+    let (a, b) = (&opening(id).family, &names(id).family);
+    let i = i % NAME_POOL;
+    a.get(i).unwrap_or_else(|| &b[i - a.len()])
+}
+fn invent_name(id: &CountryId, h: u64) -> String {
+    let n = names(id);
     engine::full_name(
         id,
         n.given[(h >> 40) as usize % 10],

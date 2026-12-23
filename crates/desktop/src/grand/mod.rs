@@ -191,10 +191,7 @@ pub(crate) fn government(content: &Content, world: &World, id: &CountryId) -> (S
         .governing_regime(content, id)
         .map_or(d.regime.label(), Regime::label);
     let country = world.countries.get(id);
-    let title = country
-        .and_then(|c| c.constitution.as_ref()?.history.last())
-        .and_then(|change| content.constitutions.as_ref()?.template(&change.to))
-        .map_or(d.office.as_str(), |t| t.title.as_str());
+    let title = world.office_title(content, id);
     let leader = country.map_or(d.executive.as_str(), |c| c.executive.as_str());
     // Generated governments carry their office in the name already.
     let named = ["Cabinet of ", "Leadership of ", "Transitional rule of "]
@@ -759,16 +756,14 @@ fn confirm(
                         .wrap(),
                 );
             });
+            // A half-width box has no room to repeat the order's name.
+            let confirm = if ui.available_width() < 400.0 {
+                "Confirm".to_owned()
+            } else {
+                format!("Confirm: {label}")
+            };
             ui.columns(2, |cells| {
-                if order_response(
-                    &mut cells[0],
-                    &format!("Confirm: {label}"),
-                    "",
-                    quote,
-                    Tone::Danger,
-                )
-                .clicked()
-                {
+                if order_response(&mut cells[0], &confirm, "", quote, Tone::Danger).clicked() {
                     outcome = Some(Outcome::Order(action.clone()));
                 }
                 if order_response(

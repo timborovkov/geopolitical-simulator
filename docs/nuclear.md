@@ -106,8 +106,8 @@ victory for any of it.
 ## Other governments
 
 They use the same orders as you. They want weapons for reasons you can recognise: a hostile nuclear
-power, a hostile neighbour with a programme, a lost war, ambition. Allies, voters, treaties, sanctions
-and poverty hold them back. In long unattended campaigns few new powers appear, and some programmes are
+power, a hostile neighbour with a programme, a lost war, ambition, or a programme that is most of the
+way there already. Allies, voters, treaties, sanctions and poverty hold them back. In long unattended campaigns few new powers appear, and some programmes are
 given up. Governments reach for the ultimatum only when they are being beaten, and for the weapon only
 when the state itself is about to fall.
 

@@ -1110,7 +1110,7 @@ pub fn event_text(text: &str) -> String {
     tidy(format!("{name} {rest}"))
 }
 const ROUTES: [(DecisionRoute, &str); 6] = [
-    (DecisionRoute::Legislature, "Parliament decides"),
+    (DecisionRoute::Legislature, "The legislature decides"),
     (DecisionRoute::PartyCouncil, "The party leadership decides"),
     (DecisionRoute::RoyalDecree, "You decide by royal decree"),
     (
@@ -1145,7 +1145,7 @@ pub fn decision_rules(rules: &GovernmentDefinition) -> String {
             "{}% of {}",
             rules.threshold,
             if rules.route == DecisionRoute::Legislature {
-                "parliament"
+                "the legislature"
             } else {
                 "the elite"
             }

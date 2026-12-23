@@ -136,8 +136,8 @@ pub fn show(ui: &mut Ui, content: &Content, world: &World, amount: i64, chart: &
             ui,
             theme::INFO,
             format!(
-                "{}m is set aside and left out of this forecast.",
-                country.retained_cash().0
+                "{} is set aside and left out of this forecast.",
+                theme::money(country.retained_cash().0)
             ),
         );
     }
@@ -146,8 +146,8 @@ pub fn show(ui: &mut Ui, content: &Content, world: &World, amount: i64, chart: &
             ui,
             theme::WARN,
             format!(
-                "{}m in unpaid bills comes on top of this forecast.",
-                country.arrears.0
+                "{} in unpaid bills comes on top of this forecast.",
+                theme::money(country.arrears.0)
             ),
         );
     }
@@ -157,13 +157,13 @@ pub fn show(ui: &mut Ui, content: &Content, world: &World, amount: i64, chart: &
             |i| format!("{:.4}M", mean(i.additional_daily_numerator as f64)),
         );
         ui.line(format!(
-            "{} {}m on {}, costing {rate} a day in interest.",
+            "{} {} on {}, costing {rate} a day in interest.",
             if pending.is_some() {
                 "Pending loan:"
             } else {
                 "Loan being compared:"
             },
-            loan.amount.0,
+            theme::money(loan.amount.0),
             theme::long_date(loan.decision_day)
         ));
         if outlook

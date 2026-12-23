@@ -151,6 +151,20 @@ mod tests {
         }
     }
     #[test]
+    fn the_balance_holds_steady_on_the_day_monthly_bills_are_paid() {
+        let content = Content::grand_strategy_bundled().unwrap();
+        let mut world = World::new(&content, CountryId("DEU".into()), 3).unwrap();
+        world.advance(&content, DaySpan::new(35)).unwrap();
+        let mut last = world.average_daily_balance(&content);
+        let daily = world.player_country().report.spending.0;
+        for _ in 0..62 {
+            world.advance(&content, DaySpan::new(1)).unwrap();
+            let now = world.average_daily_balance(&content);
+            assert!((now - last).abs() < daily / 5, "{last} to {now}");
+            last = now;
+        }
+    }
+    #[test]
     fn balance_parts_add_up_to_the_figure_in_the_bar() {
         let content = Content::grand_strategy_bundled().unwrap();
         for days in [0, 5, 45] {

@@ -55,6 +55,12 @@ impl World {
         {
             a.add("They have been attacked and beaten", 14);
         }
+        if n.programme
+            .as_ref()
+            .is_some_and(|p| p.stage >= ProgrammeStage::BuildUp)
+        {
+            a.add("Most of the work is already done", 12);
+        }
         a.add("Their civil industry", (n.civil / 10).min(6));
         if let Some((_, v)) = self.nuclear_protector(id) {
             a.add("Protected by an ally", -v / 2);
@@ -103,8 +109,7 @@ impl World {
                 }
             }
             Some(p) if p.frozen => {
-                if hunger >= 0
-                    && self.roll(&format!("nuclear-resume:{}", id.0), 1000) < 6 + hunger / 4
+                if hunger >= 0 && self.roll(&format!("nuclear-resume:{}", id.0), 1000) < 8 + hunger
                 {
                     self.nuclear_order(content, id, NuclearOrder::PauseProgramme { paused: false });
                 } else if hunger < -12 && self.roll(&format!("nuclear-end:{}", id.0), 1000) < 6 {
@@ -135,7 +140,7 @@ impl World {
                 }
                 if p.stage == ProgrammeStage::Threshold {
                     // Most hesitate for years before the last step.
-                    if self.roll(&format!("nuclear-cross:{}", id.0), 1000) < 6 + hunger.max(0) / 2 {
+                    if self.roll(&format!("nuclear-cross:{}", id.0), 1000) < 10 + hunger.max(0) {
                         if n.member(NuclearAccord::NonProliferation)
                             && n.standing(NuclearAccord::NonProliferation)
                                 .leaving

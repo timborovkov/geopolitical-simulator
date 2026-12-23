@@ -120,7 +120,7 @@ Price, odds and the reasons behind them are shown before the click. Governments 
 
 ## Movements and unrest
 
-Unhappy groups start movements for a law they want, or against a bill they fear. Support says how many follow; radicalism says how far they will go. You can take up the demand, open talks for 120 days, or break the movement up. Breaking it up costs more legitimacy where the press is free.
+Unhappy groups start movements for a law they want, or against a bill they fear. Support says how many follow; radicalism says how far they will go. In a healthy democracy nobody campaigns for a law that takes freedoms away; that changes when legitimacy falls below 45. You can take up the demand, open talks for 120 days, or break the movement up. Breaking it up costs more legitimacy where the press is free.
 
 | Unrest | Stage | Effect |
 | --- | --- | --- |
@@ -163,6 +163,8 @@ The Politics panel has two views for this. **Elections** (called **Leadership** 
 | Closed | A congress, family council, clerical council, rotation or review | An arranged vote, or in Iran a vetted one |
 
 Votes become seats by first past the post, proportional count with a bar, a mix of the two, or two rounds. Houses are renewed whole or in part. Losing never ends the campaign: you go on through the new government, which arrives with its own promises, party and supporters. A fifth of your influence leaves with the old ministers.
+
+**Term limits.** Four heads of government may serve two terms and no more, as the constitutions in force in 2000 had it: the United States ([22nd Amendment](https://constitution.congress.gov/constitution/amendment-22/)), Brazil (article 14, amended in 1997), Russia (article 81) and South Africa (section 88). Years served before 2000 count, so a new person leads the United States after the vote of November 2000 whoever wins. If the same party wins, an invented successor takes over and your government, promises and partners stay. Limits elsewhere, and changing a limit by law, are not modelled.
 
 ### Support and polls
 

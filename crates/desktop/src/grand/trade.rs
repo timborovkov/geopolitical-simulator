@@ -369,7 +369,7 @@ fn waiting(ui: &mut Ui, content: &Content, world: &World, p: &PendingDeal) -> Op
             let odds = world.approval_odds(content, v, p.other(v), gives, gets, p.rounds(v));
             let chance = World::approval_chance(&odds);
             let label = if v == me {
-                format!("Your parliament: {chance}% likely")
+                format!("Your legislature: {chance}% likely")
             } else {
                 format!("{}: {chance}% likely", name_of(content, &v.0))
             };
@@ -905,7 +905,7 @@ pub(super) fn alerts(content: &Content, world: &World) -> Vec<alerts::Alert> {
                 "scales",
                 WARN,
                 "Trade deal in doubt".into(),
-                format!("Parliament passes it with {chance}% likelihood. Win votes for it."),
+                format!("The legislature passes it with {chance}% likelihood. Win votes for it."),
                 alerts::AlertTarget::Industry,
             );
         }

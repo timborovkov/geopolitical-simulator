@@ -6,12 +6,14 @@ Current audited register: **10 complete, 140 partial and 200 proposed**. Complet
 
 ## Grand-strategy campaign and interface overhaul
 
-The desktop now starts a [grand-strategy campaign](grand-strategy.md) (rules 42 / snapshot 43) on top of the integrated starter. It has four connected parts besides [national focus trees](focus-trees.md), influence, spheres and decisions:
+The desktop now starts a [grand-strategy campaign](grand-strategy.md) (rules 42 / snapshot 43) on top of the integrated starter. It began with four connected parts besides [national focus trees](focus-trees.md), influence, spheres and decisions:
 
 - [Statecraft](statecraft.md): trust, favours, infamy, treaties by article, crises with a brink, assembly votes and vetoes, blocs and intelligence networks.
 - [Politics](politics.md): interest groups, legitimacy, staged laws, movements, unrest, coups and revolutions, with separate tools for elected and closed systems.
 - [Industry and research](industry-and-research.md): fourteen goods on one market, construction, production methods, trade policy and sixty technologies.
-- [Theatres of war](theatres-of-war.md): fronts, orders, formations, commanders, stores, doctrine, blockades, occupation, negotiated peace and an abstract nuclear ladder.
+- [Theatres of war](theatres-of-war.md): fronts, orders, formations, commanders, stores, doctrine, blockades, occupation, negotiated peace.
+
+[The campaign document](grand-strategy.md) lists the parts joined to these since, among them [public finance](public-finance.md) and [nuclear weapons](nuclear.md).
 
 AI governments use the same command handler. All strategy values are authored for play.
 

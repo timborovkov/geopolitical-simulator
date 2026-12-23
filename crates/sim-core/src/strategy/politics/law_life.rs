@@ -304,6 +304,12 @@ impl World {
             },
         );
         p.challenge.take_if(|c| c.law.category() == category);
+        // A court or a new government may bring back the very law a bill asks for.
+        p.side_bill.take_if(|b| b.law == law);
+        if p.bill.take_if(|b| b.law == law).is_some() {
+            let text = format!("{} is in force again, so its bill lapses.", law.label());
+            self.record_politics(id, false, text);
+        }
     }
     /// Undo a law and bring back the one before it.
     pub(super) fn revert_law(

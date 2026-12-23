@@ -43,7 +43,7 @@ pub struct Shell {
     pub interrupted: bool,
     /// A strategic order given mid-step waits for the day to settle.
     pub queued: Option<sim_core::StrategyAction>,
-    news_open: bool,
+    pub(crate) news_open: bool,
     /// Atlas code to glide to on the next map frame.
     pub focus: Option<String>,
     pub nation: grand::power::Nation,

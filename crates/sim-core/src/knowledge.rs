@@ -71,6 +71,22 @@ pub struct PlayerView {
     pub reports: BTreeMap<CountryId, PublicCountryReport>,
 }
 impl World {
+    /// Title of the head of government. Whoever acted for a president is one after a vote.
+    pub fn office_title(&self, content: &Content, id: &CountryId) -> String {
+        let country = self.countries.get(id);
+        let template = country
+            .and_then(|c| c.constitution.as_ref()?.history.last())
+            .and_then(|change| content.constitutions.as_ref()?.template(&change.to));
+        if let Some(template) = template {
+            return template.title.clone();
+        }
+        let office = content.country(id).map_or("", |d| d.office.as_str());
+        let elected = self
+            .politics_of(id)
+            .is_some_and(|p| !p.elections.results.is_empty());
+        let confirmed = office.strip_prefix("Acting ").filter(|_| elected);
+        confirmed.unwrap_or(office).to_owned()
+    }
     pub fn public_report(
         &self,
         content: &Content,
@@ -110,12 +126,7 @@ impl World {
             executive: c.executive.clone(),
             regime: self.governing_regime(content, id)?.clone(),
             government: self.governing_rules(content, id)?.clone(),
-            government_title: c
-                .constitution
-                .as_ref()
-                .and_then(|state| state.history.last())
-                .and_then(|change| content.constitutions.as_ref()?.template(&change.to))
-                .map_or_else(|| d.office.clone(), |template| template.title.clone()),
+            government_title: self.office_title(content, id),
             ministers: self.published_ministers(content, id),
             bookmark_sovereignty: content.bookmark_sovereignty(id)?,
             electoral_authority: self.published_election(content, id),

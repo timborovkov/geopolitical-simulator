@@ -145,7 +145,7 @@ fn campaign_targets_open_and_invading_asks_twice() {
     let words = page(&content, &world, 560.0, Page::Campaigns);
     let target = "Nepal";
     expect(&words, &["Where force could settle it"]);
-    let labels = ["All", target, "Invade", "Confirm: Invade"];
+    let labels = ["All", target, "Invade", "Confirm"];
     let got = click(&content, &world, Page::Campaigns, &labels);
     let want = TheatreOrder::Invade {
         target: "NPL".into(),

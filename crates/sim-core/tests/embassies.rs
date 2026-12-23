@@ -292,7 +292,7 @@ fn an_empty_desk_is_reported_and_then_filled() {
         world
             .events
             .iter()
-            .any(|e| e.important && e.text.contains("A posting ends"))
+            .any(|e| e.text.contains("A posting ends"))
     );
     advance(&mut world, &content, 90);
     assert!(world.ambassador(&id("GBR"), &id("JPN")).is_some());

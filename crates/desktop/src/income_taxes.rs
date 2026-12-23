@@ -63,19 +63,19 @@ pub fn show(ui: &mut Ui, content: &Content, world: &World, draft: Option<i32>) -
                 Ok(rows) => {
                     let display: Vec<_> = rows.iter().map(|(group,a)| (group,a,a.collectible)).collect();
                     income_table(ui, ("income-tax-projection", draft.is_some()), d, &display, "Collected");
-                    ui.line(format!("About {}m a day, if the economy holds steady.", rows.iter().map(|(_,a)|a.collectible.0).sum::<i64>()));
+                    ui.line(format!("About {} a day, if the economy holds steady.", theme::money(rows.iter().map(|(_,a)|a.collectible.0).sum::<i64>())));
                 }
                 Err(reason) => { ui.line(reason); }
             }
             if let Some(report) = &c.income_tax_report {
                 ui.lead(format!("Collected on {} at {}%", theme::long_date(report.day), report.standard_rate));
-                ui.line(format!("{}m of {}m due. Households keep the rest; it is not owed to you later.", report.paid().0, report.potential().0));
+                ui.line(format!("{} of {} due. Households keep the rest; it is not owed to you later.", theme::money(report.paid().0), theme::money(report.potential().0)));
                 let display: Vec<_> = report.groups.iter().map(|line| (&line.group, &line.assessment, line.paid)).collect();
                 income_table(ui, ("income-tax-actual", draft.is_some()), d, &display, "Paid");
                 Drawer::new("By band").id_salt(("income-slices",draft.is_some())).show(ui,|ui| {
                     for line in &report.groups {
                         let name=&d.household(&line.group).expect("cohort").name;
-                        ui.lead(format!("{name}: {}m a day before tax",line.assessment.gross.0));
+                        ui.lead(format!("{name}: {} a day before tax",theme::money(line.assessment.gross.0)));
                         for slice in &line.assessment.slices {
                             entry(ui,&slice.band.0,format!("{} a year at {}",exact(slice.annual_base.0),percent(slice.marginal_rate_bps.units())),theme::PARCHMENT);
                         }

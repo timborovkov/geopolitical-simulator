@@ -366,7 +366,8 @@ impl Politics {
         ui.columns(if elected { 2 } else { 3 }, |cells| {
             let (color, unrest) = (stage_color(p.stage), world.unrest_reasons(me));
             let roomy = cells[0].available_width() > 170.0;
-            let label = if roomy { p.stage.label() } else { "Unrest" };
+            let stage = format!("Unrest: {}", p.stage.label().to_lowercase());
+            let label = if roomy { stage.as_str() } else { "Unrest" };
             if gauge(&mut cells[0], stage_icon(p.stage), label, p.unrest, color)
                 .on_hover_ui(|ui| {
                     why(ui, "Unrest", p.unrest, &unrest, false);

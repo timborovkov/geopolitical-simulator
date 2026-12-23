@@ -656,3 +656,22 @@ fn balance() {
         }
     }
 }
+
+#[test]
+fn a_president_leaves_when_the_constitution_allows_no_further_term() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let usa = CountryId("USA".into());
+    let mut world = World::new(&content, CountryId("BRA".into()), 4).unwrap();
+    let opening = world.countries[&usa].executive.clone();
+    world.advance(&content, DaySpan::new(365)).unwrap();
+    let second = world.countries[&usa].executive.clone();
+    assert_ne!(opening, second);
+    world.validate(&content).unwrap();
+    // The other two-term presidents still have years left.
+    let russia = CountryId("RUS".into());
+    let opened = World::new(&content, usa, 4).unwrap();
+    assert_eq!(
+        opened.countries[&russia].executive,
+        world.countries[&russia].executive
+    );
+}

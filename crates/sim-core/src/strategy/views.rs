@@ -1682,12 +1682,6 @@ impl World {
             .map(|e| e.amount.0)
             .sum::<i64>()
             / i64::from(window);
-        // Monthly strategic bills are counted through their yearly rate instead.
-        let monthly: i64 = entries()
-            .filter(|e| e.from == Account::Treasury && e.day == self.day)
-            .filter(|e| MONTHLY_COSTS.contains(&e.reason.to_string().as_str()))
-            .map(|e| e.amount.0)
-            .sum();
         let local: i64 = c.subnational.as_ref().map_or(0, |state| {
             state
                 .regions
@@ -1706,7 +1700,8 @@ impl World {
         } else {
             0
         };
-        let due = (c.report.spending.0 - monthly).max(0) + c.report.interest.0 + c.report.unpaid.0;
+        // The day's spending leaves out monthly strategic bills; their yearly rate counts them.
+        let due = c.report.spending.0 + c.report.interest.0 + c.report.unpaid.0;
         taxes + strategic - due - local
     }
     /// Net yearly strategic income in millions with labelled contributions.

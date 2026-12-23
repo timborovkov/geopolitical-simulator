@@ -35,13 +35,12 @@ pub(crate) fn generated_government(
     if content.strategy.is_none() {
         return plain;
     }
-    let o = opening(id);
     let h = crate::stable_hash(format!("government:{}:{}", id.0, government.0).as_bytes());
     let h = (h ^ (h >> 31)).wrapping_mul(0x9e37_79b9_7f4a_7c15);
     let who = full_name(
         id,
-        o.given[(h >> 40) as usize % 8],
-        o.family[(h >> 48) as usize % 8],
+        agitators::given_name(id, (h >> 40) as usize & 0xff),
+        agitators::family_name(id, (h >> 48) as usize & 0xff),
     );
     match kind {
         crate::ExecutiveBodyKind::Cabinet => format!("Cabinet of {who}"),
@@ -51,8 +50,11 @@ pub(crate) fn generated_government(
 }
 /// A name for somebody who does not exist, in the style of the country.
 pub(super) fn invented_name(id: &CountryId, given: usize, family: usize) -> String {
-    let o = opening(id);
-    full_name(id, o.given[given % 8], o.family[family % 8])
+    full_name(
+        id,
+        agitators::given_name(id, given),
+        agitators::family_name(id, family),
+    )
 }
 /// Family name first where that is the custom.
 pub(super) fn full_name(id: &CountryId, given: &str, family: &str) -> String {
@@ -70,14 +72,13 @@ pub(super) fn new_leader(
     serial: u64,
     day: CampaignDay,
 ) -> GroupLeader {
-    let o = opening(id);
     let h = crate::stable_hash(format!("leader:{}:{}:{serial}", id.0, kind.label()).as_bytes());
     let h = (h ^ (h >> 31)).wrapping_mul(0x9e37_79b9_7f4a_7c15);
     let pick = |shift: u32, n: usize| ((h >> shift) % n as u64) as usize;
-    // Each group draws a different given name, so no two opening leaders are namesakes.
+    // Each group draws different names, so no two opening leaders are namesakes.
     let shared = crate::stable_hash(format!("leaders:{}:{serial}", id.0).as_bytes());
-    let given = o.given[((shared >> 33) as usize % 8 + kind as usize) % 8];
-    let family = o.family[pick(48, 8)];
+    let given = agitators::given_name(id, (shared >> 33) as usize % 64 + kind as usize);
+    let family = agitators::family_name(id, (shared >> 45) as usize % 64 + 5 * kind as usize);
     let name = full_name(id, given, family);
     GroupLeader {
         name,

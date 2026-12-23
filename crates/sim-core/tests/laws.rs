@@ -511,6 +511,8 @@ fn laws_are_contested_in_courts_and_in_corridors() {
                 deadline: CampaignDay::new(day.units() + 10),
                 defended: false,
             });
+            // The government wants the old law back while the judges think.
+            p.bill = Some(Bill::new(old, day, CampaignDay::new(day.units() + 40)));
             world.validate(&content).unwrap();
             let me = world.player.clone();
             let odds = world.challenge_odds(&me);
@@ -529,8 +531,10 @@ fn laws_are_contested_in_courts_and_in_corridors() {
             assert!(world.challenge_odds(&me) > odds);
             no(&mut world, &content, defend, "already on it");
             days(&mut world, &content, 12);
+            world.validate(&content).unwrap();
             let p = mine(&world);
             assert!(p.challenge.is_none());
+            assert_eq!(p.bill.is_none(), !p.has(wanted));
             fates.insert(match p.rollouts.get(&category) {
                 _ if !p.has(wanted) => "fallen",
                 Some(r) if r.clauses.contains(&BillClause::Narrowed) => "cut back",

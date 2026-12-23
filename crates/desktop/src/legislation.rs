@@ -57,7 +57,7 @@ pub fn requirements(
                         ui.line(format!("Decided {}, in force from {} at the earliest.", theme::long_date(review_day), theme::long_date(enactment_day)));
                     }
                     LawPermissionProgress::Proposable(preview) => {
-                        ui.line(format!("Not passed. It would cost {}m, {}m of it now, and take force on {} at the earliest.", preview.total_cost.0, preview.upfront.0, theme::long_date(preview.enactment_day)));
+                        ui.line(format!("Not passed. It would cost {}, {} of it now, and take force on {} at the earliest.", theme::money(preview.total_cost.0), theme::money(preview.upfront.0), theme::long_date(preview.enactment_day)));
                     }
                     LawPermissionProgress::Blocked(reason) => { ui.line(format!("Not passed. {reason}")); }
                 }

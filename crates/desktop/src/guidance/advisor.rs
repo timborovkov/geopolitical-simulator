@@ -432,6 +432,10 @@ impl GameApp {
         let Some(slot) = self.guide_slot(ctx) else {
             return;
         };
+        // Beside an open page there is no room for both: the news comes first.
+        if self.shell.news_open && slot.right() > self.map_window(ctx).center().x - 250.0 {
+            return;
+        }
         let Some(world) = &self.world else {
             return;
         };
