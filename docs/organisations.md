@@ -38,7 +38,8 @@ Costs come at once. Benefits need five years to reach full strength, for new mem
 articles.
 
 **Votes.** Each matter has a rule: unanimity, qualified majority, simple majority, votes by
-weight, or the chair decides. A vote takes 45 days. Every member's position lists its reasons.
+weight, or the chair decides. Under unanimity one no is enough, and a third have to be for it.
+A vote takes 45 days. Every member's position lists its reasons.
 Lobbying moves one government 12 points, once each. Your delegation abstains until you instruct
 it. Nobody votes on its own case.
 
@@ -56,7 +57,8 @@ chair can call a summit twice a year. An organisation founded in play falls apar
 4. Your country decides within 120 days: the leadership, parliament or a referendum. You can
    campaign.
 
-Two defence pacts or two customs unions at once are not possible. Leaving a close organisation
+Two defence pacts or two customs unions at once are not possible, and members of a customs union
+make no separate free trade deals. Leaving a close organisation
 takes a decision at home, a year or more of notice, three years of lower income, and trust. Exit
 talks soften it. A country leaves the common currency first.
 

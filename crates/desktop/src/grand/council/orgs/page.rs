@@ -674,7 +674,7 @@ fn ladder(ui: &mut Ui, content: &Content, world: &World, o: &Organisation) {
     let w = (rect.width() - gap * (n - 1) as f32) / n as f32;
     let color = org_color(o.emblem);
     let (next, bar) = world.org_next_step(content, o);
-    for i in 0..n {
+    for (i, word) in SHORT_STEPS.iter().enumerate() {
         let done = ORG_LADDER.get(i).map_or(o.federal.is_some(), |a| o.has(*a));
         let cell = Rect::from_min_size(
             Pos2::new(rect.left() + i as f32 * (w + gap), rect.top() + 18.0),
@@ -692,7 +692,7 @@ fn ladder(ui: &mut Ui, content: &Content, world: &World, o: &Organisation) {
             p,
             cell.center(),
             Align2::CENTER_CENTER,
-            SHORT_STEPS[i],
+            word,
             bold(11.5),
             if done || up { PARCHMENT } else { MUTED },
             w - 6.0,

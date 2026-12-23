@@ -546,10 +546,7 @@ impl World {
                 _ if m.region == "europe" => 8,
                 _ => 3,
             };
-            if self.roll(&format!("org-elections:{}", m.code), 1000) < odds
-                && year >= 2000
-                && self.day.units() % 360 != 0
-            {
+            if self.roll(&format!("org-elections:{}", m.code), 1000) < odds {
                 self.sc_mut().orgs.opened_up.push(m.code.clone());
                 self.world_news(
                     &[],

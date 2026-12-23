@@ -55,7 +55,8 @@ pub(super) fn panel(width: f32, mut draw: impl FnMut(&mut Ui)) -> Vec<String> {
         });
         last = texts(&output);
     }
-    for (text, rect) in &last {
+    // An empty input field paints a text without letters, which has no extent to check.
+    for (text, rect) in last.iter().filter(|(t, _)| !t.is_empty()) {
         assert!(
             rect.left() >= -1.0 && rect.right() <= width + 1.0,
             "{text:?} leaves a {width}px panel at {rect:?}, beside {:?}",
