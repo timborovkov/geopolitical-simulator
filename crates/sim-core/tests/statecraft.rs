@@ -922,8 +922,10 @@ fn rivalries_have_rules() {
 /// same way every time.
 #[test]
 fn unattended_years_are_lively_and_repeatable() {
-    let run = |player: &str, days: u32| {
-        let (content, mut world) = campaign(player);
+    let run = |player: &str, seed: u64, days: u32| {
+        let content = Content::grand_strategy_bundled().unwrap();
+        let mut world = World::new(&content, id(player), seed).unwrap();
+        fund(&mut world, player);
         let (mut crises, mut treaties) = (0, 0);
         let mut last = 0;
         for _ in 0..days / 30 {
@@ -935,12 +937,29 @@ fn unattended_years_are_lively_and_repeatable() {
         }
         (world, crises, treaties, last)
     };
-    let (world, crises, treaties, votes) = run("ZAF", 540);
-    assert!((1..=9).contains(&crises), "{crises} crises");
-    assert!((6..=60).contains(&treaties), "{treaties} treaties");
-    assert!((3..=16).contains(&votes), "{votes} votes");
-    let s = sc(&world);
-    assert!(!s.networks.is_empty());
-    assert!(s.votes.iter().any(|v| v.passed));
-    assert_eq!(run("IRN", 120).0.hash(), run("IRN", 120).0.hash());
+    // Now and then a world stays free of ultimatums, so the floor is an average of one
+    // each over six of them. Every other bound holds in every world.
+    let worlds = 2000..2006_u64;
+    let quarrels: usize = std::thread::scope(|scope| {
+        let runs: Vec<_> = (worlds.clone())
+            .map(|seed| (seed, scope.spawn(move || run("ZAF", seed, 540))))
+            .collect();
+        let check = |(seed, run): (u64, std::thread::ScopedJoinHandle<_>)| {
+            let (world, crises, treaties, votes): (World, usize, usize, usize) =
+                run.join().unwrap();
+            assert!(crises <= 9, "{seed}: {crises} crises");
+            assert!((6..=60).contains(&treaties), "{seed}: {treaties} treaties");
+            assert!((3..=16).contains(&votes), "{seed}: {votes} votes");
+            let s = sc(&world);
+            assert!(!s.networks.is_empty());
+            assert!(s.votes.iter().any(|v| v.passed));
+            crises
+        };
+        runs.into_iter().map(check).sum()
+    });
+    assert!(quarrels >= worlds.count(), "{quarrels} crises");
+    assert_eq!(
+        run("IRN", 2000, 120).0.hash(),
+        run("IRN", 2000, 120).0.hash()
+    );
 }
