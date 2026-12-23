@@ -9,7 +9,7 @@ type Shelved = std::collections::BTreeSet<(u64, u64)>;
 fn shelf() -> egui::Id {
     egui::Id::new("shelved-decisions")
 }
-fn shelved(ctx: &egui::Context, world: &World, id: u64) -> bool {
+pub(super) fn shelved(ctx: &egui::Context, world: &World, id: u64) -> bool {
     ctx.data(|d| d.get_temp::<Shelved>(shelf()))
         .is_some_and(|s| s.contains(&(world.seed, id)))
 }
@@ -31,7 +31,9 @@ pub fn deciding(ctx: &egui::Context, content: &Content, world: &World) -> bool {
 /// True while a decision or proposal would cover the screen.
 pub fn blocking(ctx: &egui::Context, content: &Content, world: &World) -> bool {
     state(world).is_some_and(|s| {
-        next_decision(ctx, content, world, s).is_some()
+        nuclear::matter_waiting(ctx, world)
+            || nuclear::launch_open(ctx, world)
+            || next_decision(ctx, content, world, s).is_some()
             || next_proposal(ctx, world, s).is_some()
             || next_letter(ctx, world, s).is_some()
     })
@@ -105,7 +107,7 @@ fn next_letter<'a>(
                 .next()
         })
 }
-fn modal<R>(ctx: &egui::Context, id: &str, body: impl FnOnce(&mut Ui) -> R) -> R {
+pub(super) fn modal<R>(ctx: &egui::Context, id: &str, body: impl FnOnce(&mut Ui) -> R) -> R {
     egui::Modal::new(egui::Id::new(id))
         .frame(theme::window_frame().inner_margin(0))
         .backdrop_color(Color32::from_black_alpha(150))
@@ -116,7 +118,7 @@ fn modal<R>(ctx: &egui::Context, id: &str, body: impl FnOnce(&mut Ui) -> R) -> R
         })
         .inner
 }
-fn banner(ui: &mut Ui, scene: Scene, title: &str, caption: &str) -> Rect {
+pub(super) fn banner(ui: &mut Ui, scene: Scene, title: &str, caption: &str) -> Rect {
     let width = ui.available_width();
     let (rect, _) = ui.allocate_exact_size(Vec2::new(width, width * 0.36), Sense::hover());
     scenes::paint(ui.painter(), rect, scene);
@@ -160,7 +162,7 @@ fn banner(ui: &mut Ui, scene: Scene, title: &str, caption: &str) -> Rect {
     material::moulding(p, rect, rect.bottom() - 3.0);
     rect
 }
-fn body_frame<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
+pub(super) fn body_frame<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
     egui::Frame::new()
         .inner_margin(egui::Margin {
             left: 22,
@@ -175,7 +177,7 @@ fn body_frame<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
         })
         .inner
 }
-fn story(ui: &mut Ui, text: &str) {
+pub(super) fn story(ui: &mut Ui, text: &str) {
     ui.add(
         egui::Label::new(
             RichText::new(text)
@@ -187,7 +189,7 @@ fn story(ui: &mut Ui, text: &str) {
         .wrap(),
     );
 }
-fn later(ui: &mut Ui, world: &World, expires: CampaignDay, id: u64) {
+pub(super) fn later(ui: &mut Ui, world: &World, expires: CampaignDay, id: u64) {
     ui.horizontal(|ui| {
         ui.label(icon_text("hourglass", 14.0, MUTED));
         ui.label(

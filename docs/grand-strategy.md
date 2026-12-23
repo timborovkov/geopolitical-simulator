@@ -38,6 +38,7 @@ choices and consequences are fictional.
 | [Industry and research](industry-and-research.md) | 14 goods, construction, methods, tariffs, quotas, embargoes, 131 technologies, great projects | One world market; no companies, routes or currencies |
 | [Trade and sanctions](trade-and-sanctions.md) | Sanctions by measure, reason and demand, joint embargoes, trade deals with votes at home, disputes | Trade between two powers is an estimate; smaller states take no part |
 | [War](theatres-of-war.md) | Fronts, orders, formations, commanders, equipment, fuel, doctrine, blockades, occupation, peace terms, a nuclear ladder | No units moving between provinces; powers never lose their own land |
+| [Nuclear weapons](nuclear.md) | Three legs, policy, launch authority, doctrine, programmes, treaties and inspections, sanctions, standoffs, false alarms, use and its aftermath | Abstract strengths; no weapon types, sites or yields |
 | Decisions | Illustrated events with costs shown before you choose | Authored catalogue |
 
 AI governments give the same strategy orders through the same validated command
@@ -58,7 +59,7 @@ The chooser groups the modes, and the map desk in the lower right corner keeps c
 Click or drag on its small world map to travel.
 They cover politics (Political, Terrain, Spheres, Relations, Blocs, Crises, Infamy, Embassies,
 Government type, Unrest),
-economy (Industry, Resources, Technology), war (War fronts, Supply) and the published statistics
+economy (Industry, Resources, Technology), war (War fronts, Supply, Nuclear) and the published statistics
 (Approval, Needs, Debt). A legend explains every mode that needs one. Land held by a foreign army is
 striped in the holder's colour in the Political mode.
 

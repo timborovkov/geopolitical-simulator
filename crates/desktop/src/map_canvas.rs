@@ -1259,6 +1259,11 @@ impl WorldMap {
             }
             Rect::from_center_size(points[24], Vec2::new(62.0, 24.0))
         };
+        for (code, ruin, fallout) in crate::grand::nuclear::scars(world) {
+            if let Some(at) = place(&code) {
+                scar_mark(painter, frame.project(at), ruin, fallout);
+            }
+        }
         let fronts = super::war::paint(
             painter,
             painter.ctx(),
@@ -1674,7 +1679,11 @@ impl WorldMap {
                 (
                     "War",
                     theme::MILITARY,
-                    &[Layer::Lens(Lens::Front), Layer::Lens(Lens::Supply)],
+                    &[
+                        Layer::Lens(Lens::Front),
+                        Layer::Lens(Lens::Supply),
+                        Layer::Lens(Lens::Nuclear),
+                    ],
                 ),
                 ("People", theme::POLITICS, &[Layer::Approval, Layer::Needs]),
             ]
@@ -2317,6 +2326,27 @@ fn icon_button(ui: &mut Ui, icon: &str, on: bool, name: &str, about: &str) -> Re
     })
 }
 
+/// A place that was struck, or land where the dust came down.
+fn scar_mark(painter: &egui::Painter, at: Pos2, ruin: i32, fallout: i32) {
+    let struck = ruin > 0;
+    let color = if struck {
+        Color32::from_rgb(226, 96, 62)
+    } else {
+        Color32::from_rgb(196, 182, 74)
+    };
+    let radius = if struck { 11.0 } else { 7.5 };
+    let haze = radius + 4.0 + (ruin.max(fallout) as f32) * 0.12;
+    painter.circle_filled(at, haze, color.gamma_multiply(0.14));
+    painter.circle_filled(at, radius, Color32::from_black_alpha(200));
+    painter.circle_stroke(at, radius, Stroke::new(1.2_f32, color));
+    painter.text(
+        at,
+        egui::Align2::CENTER_CENTER,
+        theme::icon("radioactive"),
+        theme::icon_font(radius * 1.4),
+        color,
+    );
+}
 /// Developer view for map work: `STATECRAFT_MAP_PREVIEW="mode,lon,lat,zoom[,select][,war][,fronts]"`.
 pub struct Preview {
     map: WorldMap,

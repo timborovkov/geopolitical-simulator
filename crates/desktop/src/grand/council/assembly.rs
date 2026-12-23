@@ -13,6 +13,9 @@ enum Kind {
     Climate,
     Trade,
     Recognition,
+    Inspection,
+    TestBan,
+    Disarmament,
 }
 #[derive(Default)]
 pub struct Assembly {
@@ -130,6 +133,9 @@ impl Assembly {
                 (Kind::Climate, "Climate"),
                 (Kind::Trade, "Trade round"),
                 (Kind::Recognition, "Recognition"),
+                (Kind::Inspection, "Nuclear inspection"),
+                (Kind::TestBan, "Test ban"),
+                (Kind::Disarmament, "Disarmament"),
             ],
         );
         let mut places = |ui: &mut Ui, options: Vec<(String, String)>| -> Option<String> {
@@ -154,12 +160,16 @@ impl Assembly {
             Some(self.place.clone())
         };
         let motion = match self.kind {
-            Kind::Condemn | Kind::Sanctions => {
+            Kind::Condemn | Kind::Sanctions | Kind::Inspection => {
                 let mut options: Vec<CountryId> =
                     state.nations.keys().filter(|c| *c != me).cloned().collect();
                 options.sort_by_key(|c| (std::cmp::Reverse(world.infamy(c)), c.clone()));
                 flag_picker(ui, content, &options, &mut self.target, |c| {
-                    vec![format!("Infamy {}", world.infamy(c))]
+                    let mut tips = vec![format!("Infamy {}", world.infamy(c))];
+                    if let Some(o) = world.worst_offence(c) {
+                        tips.push(format!("Nuclear: {}", o.kind.label().to_lowercase()));
+                    }
+                    tips
                 });
                 let Some(target) = self.target.clone() else {
                     note(ui, "Choose the government to accuse, most infamous first.");
@@ -167,6 +177,8 @@ impl Assembly {
                 };
                 if self.kind == Kind::Condemn {
                     Motion::Condemn { target }
+                } else if self.kind == Kind::Inspection {
+                    Motion::NuclearInspection { target }
                 } else {
                     Motion::Sanctions { target }
                 }
@@ -234,6 +246,8 @@ impl Assembly {
                 Motion::AidProgramme { region }
             }
             Kind::Arms => Motion::ArmsLimits,
+            Kind::TestBan => Motion::TestBanAppeal,
+            Kind::Disarmament => Motion::DisarmamentConference,
             Kind::Climate => Motion::ClimateCompact,
             Kind::Trade => Motion::TradeRound,
         };

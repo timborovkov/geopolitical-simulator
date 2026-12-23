@@ -137,6 +137,8 @@ impl Board {
                 },
             );
             outcome = self.sway(ui, content, world, c, claimant).or(outcome);
+            outcome = super::super::nuclear::standoff(ui, content, world, c.leader(!claimant))
+                .or(outcome.take());
             ui.add_space(4.0);
             ui.columns(if claimant { 2 } else { 1 }, |cells| {
                 outcome = confirm_order_button(

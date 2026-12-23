@@ -17,6 +17,7 @@ pub enum Lens {
     Flashpoints,
     Front,
     Supply,
+    Nuclear,
 }
 /// How one country is drawn; stripes mark a contest or a second owner.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -48,6 +49,7 @@ impl Lens {
         Self::Flashpoints,
         Self::Front,
         Self::Supply,
+        Self::Nuclear,
     ];
     pub fn title(self) -> &'static str {
         match self {
@@ -65,6 +67,7 @@ impl Lens {
             Self::Flashpoints => "Flashpoints",
             Self::Front => "War fronts",
             Self::Supply => "Supply",
+            Self::Nuclear => "Nuclear",
         }
     }
     pub fn icon(self) -> &'static str {
@@ -83,6 +86,7 @@ impl Lens {
             Self::Flashpoints => "fire",
             Self::Front => "sword",
             Self::Supply => "truck",
+            Self::Nuclear => "radioactive",
         }
     }
     pub fn about(self) -> &'static str {
@@ -105,6 +109,9 @@ impl Lens {
             Self::Coverage => "How well your secret service sees into each power.",
             Self::Front => "Front lines, occupation and pressure.",
             Self::Supply => "How well forces can be sustained.",
+            Self::Nuclear => {
+                "Nuclear powers, suspected programmes, who protects whom, strikes and fallout."
+            }
         }
     }
     /// Colour for a map code, major or regional; `None` leaves it quiet.
@@ -119,6 +126,7 @@ impl Lens {
                 council::shade(self, content, world, code)
             }
             Self::Front | Self::Supply => theatre::shade(self, content, world, code),
+            Self::Nuclear => nuclear::shade(world, code),
         }
     }
     /// Colour key, most useful first.
@@ -133,6 +141,7 @@ impl Lens {
                 council::legend(self, content, world)
             }
             Self::Front | Self::Supply => theatre::legend(self, content, world),
+            Self::Nuclear => nuclear::legend(world),
         }
     }
     /// One short line for the map tooltip.
@@ -147,6 +156,7 @@ impl Lens {
                 council::hint(self, content, world, code)
             }
             Self::Front | Self::Supply => theatre::hint(self, content, world, code),
+            Self::Nuclear => nuclear::hint(content, world, code),
         }
     }
 }

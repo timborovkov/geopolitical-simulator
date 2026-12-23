@@ -257,6 +257,7 @@ pub(super) fn article_icon(article: &TreatyArticle) -> &'static str {
         A::Favour => "handshake",
         A::Cash { .. } => "coins",
         A::Trade(t) => super::trade::trade_article_icon(t),
+        A::Nuclear(_) => "radioactive",
     }
 }
 /// A row of flags to choose one government from. Returns the hovered flag's code.

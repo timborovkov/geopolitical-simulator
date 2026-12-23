@@ -217,7 +217,11 @@ impl GameApp {
             if grand::decisions::blocking(ctx, &self.content, world) {
                 self.speed = 0;
             }
-            let choice = if grand::decisions::deciding(ctx, &self.content, world) {
+            let choice = if grand::nuclear::matter_waiting(ctx, world) {
+                grand::nuclear::matter_popup(ctx, &self.content, world)
+            } else if grand::nuclear::launch_open(ctx, world) {
+                grand::nuclear::launch_popup(ctx, &self.content, world)
+            } else if grand::decisions::deciding(ctx, &self.content, world) {
                 grand::decisions::popup(ctx, &self.content, world)
             } else {
                 grand::decisions::proposal_popup(ctx, &self.content, world)
@@ -324,6 +328,10 @@ impl GameApp {
                 self.tab = Tab::Influence;
             }
             AlertTarget::Military => self.tab = Tab::Military,
+            AlertTarget::Nuclear => {
+                grand::military::open_page(ctx, grand::military::Page::Nuclear);
+                self.tab = Tab::Military;
+            }
             AlertTarget::Treasury => self.tab = Tab::Treasury,
             AlertTarget::Policies => self.tab = Tab::Policies,
             AlertTarget::Industry => self.tab = Tab::Industry,
@@ -369,7 +377,7 @@ fn alert_tab(target: &grand::alerts::AlertTarget) -> Option<Tab> {
         AlertTarget::Agendas => Tab::Agendas,
         AlertTarget::Decisions => return None,
         AlertTarget::Envoys | AlertTarget::Minor(_) => Tab::Influence,
-        AlertTarget::Military => Tab::Military,
+        AlertTarget::Military | AlertTarget::Nuclear => Tab::Military,
         AlertTarget::Treasury => Tab::Treasury,
         AlertTarget::Policies => Tab::Policies,
         AlertTarget::Industry => Tab::Industry,
@@ -382,7 +390,13 @@ fn alert_tab(target: &grand::alerts::AlertTarget) -> Option<Tab> {
 
 /// Which events deserve a full card. Text prefixes come from the strategy rules.
 fn headline_kind(text: &str) -> Option<(&'static str, &'static str)> {
-    if text.contains(" declares war on ") {
+    if text.starts_with(NUCLEAR_USE) {
+        Some(("Nuclear weapons have been used", "radioactive"))
+    } else if text.starts_with(NUCLEAR_TEST) {
+        Some(("A nuclear test", "radioactive"))
+    } else if text.starts_with(NUCLEAR_WARNING) {
+        Some(("Nuclear warning", "siren"))
+    } else if text.contains(" declares war on ") {
         Some(("War is declared", "sword"))
     } else if text.starts_with("Crisis: ") {
         Some(("A crisis breaks out", "warning"))
