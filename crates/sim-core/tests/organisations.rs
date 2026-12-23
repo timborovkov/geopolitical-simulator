@@ -445,10 +445,19 @@ fn deepening_takes_treaties_and_the_last_one_makes_a_federation() {
     assert_eq!(o.integration(), 8);
     // The federation is a state: its members appear in it, and it shares their powers.
     let title = o.name.clone();
-    let state = world.federation_of(&CountryId("FRA".into())).unwrap();
+    let state = &world.federations()[0];
     assert_eq!(state.title, title);
     assert!(state.members.contains_key(&CountryId("DEU".into())));
     assert!(state.small.contains_key("ITA"));
+    let shared = [OrgArticle::CommonForeignPolicy, OrgArticle::CommonDefence];
+    for m in &o.members {
+        // Whoever said no stays a partner; whoever is inside keeps no way around it.
+        let inside = state.small.contains_key(&m.code)
+            || state.members.contains_key(&CountryId(m.code.clone()));
+        for a in shared {
+            assert_eq!(o.binds(&m.code, a), inside, "{} {a:?}", m.code);
+        }
+    }
     round_trip(&world, &content);
     no(
         &world,

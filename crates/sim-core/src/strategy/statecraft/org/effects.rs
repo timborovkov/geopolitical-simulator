@@ -38,7 +38,11 @@ impl World {
                 .sum()
         };
         let trade = |a: A, per: i64, most: i64| (partners(a) / per).min(most) as i32;
-        let pays = self.org_pays(content, org, code);
+        // Only these ask who pays; finding out means weighing every member.
+        let pays = [A::CommonBudget, A::DevelopmentBank, A::FiscalUnion]
+            .into_iter()
+            .any(|a| org.binds(code, a))
+            && self.org_pays(content, org, code);
         for c in org.charter.iter().filter(|c| org.binds(code, c.article)) {
             let mut add = |kind: EffectKind, v: i32| out.push((c.article, kind, v));
             match c.article {

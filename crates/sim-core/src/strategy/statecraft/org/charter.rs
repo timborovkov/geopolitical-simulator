@@ -12,7 +12,7 @@ simple_enum!(OrgArticle {
     FreeTrade => "Free trade area",
     CustomsUnion => "Customs union",
     SingleMarket => "Single market",
-    FreeMovement => "Free movement of people",
+    FreeMovement => "Open borders",
     CommonBudget => "Common budget",
     DevelopmentBank => "Development bank",
     ProductionQuotas => "Production quotas",
@@ -115,7 +115,7 @@ impl OrgArticle {
                 16,
             ),
             Self::FreeMovement => (
-                "+0.01% of GDP a year; workers go where the work is",
+                "+0.01% of GDP a year; no passport checks between members",
                 "Open borders; some voters mind",
                 "airplane",
                 4,

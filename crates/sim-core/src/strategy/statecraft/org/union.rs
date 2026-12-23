@@ -348,8 +348,23 @@ impl World {
         if let Some(x) = self.sc_mut().orgs.get_mut(org) {
             x.federal = Some(day);
             x.note(day, "The members become one federation");
-            for m in x.members.iter_mut().filter(|m| outside.contains(&m.code)) {
-                m.opt_outs = ORG_LADDER.into_iter().filter(|a| a.may_opt_out()).collect();
+            let shared = [
+                OrgArticle::FiscalUnion,
+                OrgArticle::CommonForeignPolicy,
+                OrgArticle::CommonDefence,
+            ];
+            for m in x.members.iter_mut() {
+                if outside.contains(&m.code) {
+                    // Outside the state, but still in what it joined before.
+                    for a in shared {
+                        if !m.opt_outs.contains(&a) {
+                            m.opt_outs.push(a);
+                        }
+                    }
+                } else {
+                    // One state has one government: old exceptions end.
+                    m.opt_outs.retain(|a| !shared.contains(a));
+                }
             }
         }
         self.org_members_news(

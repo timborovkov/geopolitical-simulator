@@ -365,6 +365,14 @@ impl World {
                         .count() as i32;
                     a.add("Last newcomers still settling in", -fresh.min(12));
                 }
+                if org.has(OrgArticle::SingleMarket) {
+                    // Every newcomer makes it harder to agree on anything.
+                    let many = org.members.iter().filter(|m| m.active()).count() as i32;
+                    a.add(
+                        "Hard enough to agree already",
+                        -((many - 20).max(0) * 3 / 2),
+                    );
+                }
                 if org.has(OrgArticle::CommonBudget) && !pays(c) && pays(code) {
                     a.add("Will have to pay for it", -6);
                 }

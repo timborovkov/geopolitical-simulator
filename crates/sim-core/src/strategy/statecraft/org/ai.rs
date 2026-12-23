@@ -4,6 +4,27 @@ use super::*;
 fn order(o: OrgOrder) -> StrategyAction {
     StrategyAction::Statecraft(StatecraftOrder::Organisation(o))
 }
+/// Organisations are often named after the place where they were founded.
+fn founding_city(code: &str) -> &'static str {
+    match code {
+        "BRA" => "Brasília",
+        "CHN" => "Beijing",
+        "CUB" => "Havana",
+        "DEU" => "Berlin",
+        "FRA" => "Paris",
+        "GBR" => "London",
+        "IND" => "New Delhi",
+        "IRN" => "Tehran",
+        "JPN" => "Tokyo",
+        "MMR" => "Yangon",
+        "PRK" => "Pyongyang",
+        "RUS" => "Moscow",
+        "SAU" => "Riyadh",
+        "USA" => "Washington",
+        "ZAF" => "Pretoria",
+        _ => "New",
+    }
+}
 impl World {
     pub(in super::super) fn ai_orgs(&mut self, content: &Content, id: &CountryId) {
         let influence = self.spare_influence(id);
@@ -275,10 +296,7 @@ impl World {
         let pick = self.roll(&format!("org-place:{me}"), near.len() as i32 + 1) as usize;
         let scope = near.get(pick).copied().unwrap_or(OrgScope::Invited);
         let mut draft = OrgDraft {
-            name: format!("{} {noun}", super::super::super::views::name(content, id))
-                .chars()
-                .take(48)
-                .collect(),
+            name: format!("{} {noun}", founding_city(me)),
             purpose: String::new(),
             field,
             emblem,

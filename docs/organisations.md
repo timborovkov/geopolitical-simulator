@@ -25,7 +25,7 @@ play**: weights, cohesion, progress of entry talks, effects, costs, doubts and q
 | Free trade area | Up to 0.03% of GDP, first call on one another's goods | No sanctions between members |
 | Customs union | Up to 0.02% more | Raising a tariff costs 10 influence more |
 | Single market | Up to 0.05% more | A treaty |
-| Free movement of people | Up to 0.01% more | |
+| Open borders | Up to 0.01% more | |
 | Common budget, development bank | Poorer members gain | The richest quarter pays |
 | Production quotas | Dearer oil | 5, 10 or 15% less output, if members keep their word |
 | Common court, common parliament | +4 and +6 cohesion | |
