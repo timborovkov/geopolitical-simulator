@@ -11,21 +11,28 @@
 //! figures taken from public statistics are named in `data.rs`.
 mod ai;
 mod bank;
+mod currency;
 mod data;
 mod fund;
 mod issue;
 mod lending;
 mod market;
+mod money_ai;
+mod money_orders;
 mod orders;
+mod prices;
 mod trouble;
 mod views;
 pub use bank::*;
+pub use currency::*;
 pub use data::*;
 pub use fund::*;
 pub use issue::*;
 pub use lending::*;
 pub use market::*;
+pub use money_orders::*;
 pub use orders::*;
+pub use prices::*;
 pub use trouble::*;
 pub use views::*;
 
@@ -93,14 +100,29 @@ const BANK_STANCE: &str = "Central bank rate";
 const RESCUE_SOURCE: &str = "Rescue programme";
 const HOME_FUND: &str = "Home development fund";
 const BRAKE_SOURCE: &str = "Debt brake";
-const OWN: [&str; 5] = [
+const EXCHANGE_RATE: &str = "Exchange rate";
+const REAL_PAY: &str = "What wages buy";
+const PRICES_AND_TAXES: &str = "Prices and taxes";
+const MONEY_CONTROLS: &str = "Limits on moving money";
+const PRICE_CONTROLS: &str = "Price controls";
+const CHEAP_BREAD: &str = "Cheap food and fuel";
+const OWN: [&str; 11] = [
     RISING_PRICES,
     BANK_STANCE,
     RESCUE_SOURCE,
     HOME_FUND,
     BRAKE_SOURCE,
+    EXCHANGE_RATE,
+    REAL_PAY,
+    PRICES_AND_TAXES,
+    MONEY_CONTROLS,
+    PRICE_CONTROLS,
+    CHEAP_BREAD,
 ];
 
+fn ordinary_inflation() -> i32 {
+    ORDINARY_INFLATION
+}
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct FinanceState {
     /// What the safest borrower pays, in basis points.
@@ -114,6 +136,15 @@ pub struct FinanceState {
     /// Governments asking the player for a loan.
     pub requests: Vec<LoanRequest>,
     pub world_history: Vec<i32>,
+    /// The one shared currency, while it has members.
+    #[serde(default)]
+    pub currency_union: Option<CurrencyUnion>,
+    /// How far trade balances have moved on average, in basis points of output.
+    #[serde(default)]
+    pub trade_drift: i32,
+    /// Average yearly rise of prices in the world; what exchange rates are read against.
+    #[serde(default = "ordinary_inflation")]
+    pub world_prices: i32,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct PublicFinance {
@@ -129,7 +160,7 @@ pub struct PublicFinance {
     /// Money printed, fading over a year.
     pub printed: i64,
     pub next_printing: CampaignDay,
-    /// Value of the currency abroad; 10 000 at the start.
+    /// Real value of the currency abroad, after differences in prices; 10 000 at the start.
     pub currency: i32,
     /// The value at which bonds in foreign money were last counted.
     pub currency_mark: i32,
@@ -153,6 +184,8 @@ pub struct PublicFinance {
     pub borrowed: i64,
     /// First day a matter turned down at home may be put forward again.
     pub rests: BTreeMap<String, CampaignDay>,
+    #[serde(default)]
+    pub money: CurrencyRecord,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct CentralBank {
@@ -211,20 +244,29 @@ impl FinanceState {
     pub(in crate::strategy) fn opening(content: &Content) -> Self {
         let nations = content.strategy.iter().flat_map(|rules| &rules.nations);
         let start = content.start_day().unwrap_or(CampaignDay::new(0));
+        let mut nations: BTreeMap<CountryId, PublicFinance> = nations
+            .map(|n| {
+                (
+                    n.country.clone(),
+                    PublicFinance::opening(content, &n.country, start),
+                )
+            })
+            .collect();
+        let currency_union = opening_union(&nations);
+        for id in currency_union.iter().flat_map(|u| &u.members) {
+            let bank = &mut nations.get_mut(id).expect("member").bank;
+            bank.rate = NEUTRAL_RATE;
+        }
         Self {
             world_rate: 260,
             climate: CreditClimate::Normal,
             climate_until: CampaignDay::new(start.units() + 420),
             panic: 5,
             next_bond: FIRST_BOND,
-            nations: nations
-                .map(|n| {
-                    (
-                        n.country.clone(),
-                        PublicFinance::opening(content, &n.country, start),
-                    )
-                })
-                .collect(),
+            nations,
+            currency_union,
+            trade_drift: 0,
+            world_prices: ORDINARY_INFLATION,
             requests: vec![],
             world_history: vec![],
         }
@@ -239,7 +281,7 @@ impl PublicFinance {
             outlook_since: start,
             bank: CentralBank {
                 mandate: d.mandate,
-                rate: NEUTRAL_RATE + (d.inflation - ORDINARY_INFLATION) / 3,
+                rate: (NEUTRAL_RATE + (d.inflation - ORDINARY_INFLATION) / 3).max(0),
                 ordered: NEUTRAL_RATE,
                 pressed_until: None,
                 next_change: start,
@@ -270,6 +312,7 @@ impl PublicFinance {
             rating_history: vec![],
             borrowed: 0,
             rests: BTreeMap::new(),
+            money: CurrencyRecord::opening(content, id, d.inflation),
         }
     }
 }
@@ -327,8 +370,15 @@ impl World {
     }
     pub(in crate::strategy) fn finance_monthly(&mut self, content: &Content, ids: &[CountryId]) {
         self.step_world_credit();
+        self.open_older_currencies(content);
+        self.measure_world_trade(content);
+        self.step_shared_bank(content);
+        self.step_currency_union(content);
         for id in ids {
-            self.step_bank(content, id);
+            self.step_prices(content, id);
+            self.step_bank(id);
+            self.step_currency(content, id);
+            self.pay_subsidies(content, id);
             self.step_paydown(content, id);
             self.fund_month(content, id);
             self.collect_loan_interest(content, id);
@@ -368,6 +418,7 @@ impl World {
                     .clamp(-8, 6),
             ),
         ];
+        out.extend(self.money_effects(id));
         if let Some(r) = &p.rescue {
             out.push((RESCUE_SOURCE, EffectKind::Income, r.cuts));
             out.push((RESCUE_SOURCE, EffectKind::PublicMood, -(r.cuts / 11)));
@@ -412,13 +463,20 @@ impl World {
         }) {
             return fail("loan requests");
         }
+        if s.currency_union.as_ref().is_some_and(|u| {
+            u.members.len() < 2
+                || u.members.windows(2).any(|w| w[0] >= w[1])
+                || u.members.iter().any(|m| !state.nations.contains_key(m))
+        }) {
+            return fail("shared currency");
+        }
         for (id, p) in &s.nations {
             let size = gdp(content, id);
             if !(0..CREDIT_GRADES.len() as i32).contains(&p.rating)
                 || !(-1..=1).contains(&p.outlook)
                 || p.outlook_since > day
-                || !(0..=MAX_INFLATION).contains(&p.inflation)
-                || !(0..=MAX_INFLATION).contains(&p.expected_inflation)
+                || !(LOWEST_INFLATION..=MAX_INFLATION).contains(&p.inflation)
+                || !(LOWEST_INFLATION..=MAX_INFLATION).contains(&p.expected_inflation)
                 || !(0..=MAX_BANK_RATE).contains(&p.bank.rate)
                 || !(0..=MAX_BANK_RATE).contains(&p.bank.ordered)
                 || !(1000..=20_000).contains(&p.currency)
@@ -435,6 +493,18 @@ impl World {
                 || p.rating_history.len() > HISTORY
             {
                 return fail(&format!("record of {}", id.0));
+            }
+            let member = s
+                .currency_union
+                .as_ref()
+                .is_some_and(|u| u.members.contains(id));
+            if !p.money.valid(day, size, member)
+                || p.money
+                    .swap
+                    .as_ref()
+                    .is_some_and(|l| l.from == *id || !state.nations.contains_key(&l.from))
+            {
+                return fail(&format!("currency of {}", id.0));
             }
             if p.sale.as_ref().is_some_and(|x| {
                 x.sale_day <= day

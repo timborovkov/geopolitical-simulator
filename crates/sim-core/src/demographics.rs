@@ -80,6 +80,21 @@ pub struct CohortDemographicRates {
     pub household_dissolution_bps: BasisPoints,
 }
 impl CohortDemographicRates {
+    /// Healthier people have more children and die later; `health` is in thousandths.
+    pub(crate) fn in_health(&mut self, health: i32) {
+        let scale = |r: &mut BasisPoints, by: i32| {
+            let by = by.max(0) as u64;
+            *r = BasisPoints::new(((u64::from(r.units()) * by + 500) / 1000).min(10_000) as u32);
+        };
+        scale(&mut self.birth_per_working_age_bps, health);
+        for r in [
+            &mut self.young_mortality_bps,
+            &mut self.working_mortality_bps,
+            &mut self.older_mortality_bps,
+        ] {
+            scale(r, 2000 - health);
+        }
+    }
     pub fn validate(&self) -> Result<(), String> {
         if [
             self.birth_per_working_age_bps,

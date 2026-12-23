@@ -785,6 +785,7 @@ impl World {
                     amount: -pick(10, 5),
                     until,
                     source: HALTED.into(),
+                    growing_to: None,
                 });
             }
             CrisisDemand::RegimeConcession => {

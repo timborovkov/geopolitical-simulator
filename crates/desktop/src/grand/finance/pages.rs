@@ -1,4 +1,4 @@
-//! The four pages under the rating: debt, central bank, wealth fund and lending.
+//! Four of the pages under the rating: debt, central bank, wealth fund and lending.
 use super::*;
 
 const TERMS: [(BondTerm, &str); 3] = [
@@ -13,7 +13,7 @@ fn labels<T: Copy>(all: &[T], label: impl Fn(&T) -> &'static str) -> Vec<(T, Str
     all.iter().map(|v| (*v, label(v).to_owned())).collect()
 }
 /// A choice of government from a list, as its name.
-fn pick_country(
+pub(super) fn pick_country(
     ui: &mut Ui,
     content: &Content,
     world: &World,
@@ -588,21 +588,11 @@ impl Finance {
                 ui,
                 "Prices rise",
                 &format!("{} a year", rate_text(p.inflation)),
-                theme::grade(-p.inflation, -900, -400),
+                money::price_color(p.inflation),
             );
-            fact(
-                ui,
-                "People expect",
-                &format!("{} a year", rate_text(p.expected_inflation)),
-                PARCHMENT,
-            );
-            fact(
-                ui,
-                "Value of the currency",
-                &percent(i64::from(p.currency)),
-                theme::grade(p.currency, 7500, 9300),
-            )
-            .on_hover_text("Measured against the start of the campaign.");
+            if world.currency_union_of(me).is_some() {
+                note(ui, "One bank and one rate for all who share the currency.");
+            }
             if let Some(day) = p.bank.pressed_until {
                 note(
                     ui,
@@ -613,13 +603,6 @@ impl Finance {
                 );
             }
         });
-        theme::section(ui, "Why prices rise");
-        reasons(ui, &world.inflation_parts(content, me), signed_rate, true);
-        note(
-            ui,
-            "Prices move towards the sum of these over about half a year.",
-        );
-
         theme::section(ui, "Who decides the rate");
         outcome = order_choice(
             ui,

@@ -360,7 +360,11 @@ impl GameApp {
             if !offices.is_empty() {
                 Drawer::new(format!("Reference offices at {}", self.content.start)).show(ui, |ui| {
                     ui.line("Who held office on the start date. The campaign decides who comes next.");
-                    ui.fine(format!("Primary currency: {}. The game counts money in one shared credit and does not model exchange rates.", d.currency));
+                    ui.fine(if self.content.strategy.is_some() {
+                        format!("Primary currency: {}. Accounts are kept in one shared credit; the exchange rate is on the Public finance page.", d.currency)
+                    } else {
+                        format!("Primary currency: {}. The game counts money in one shared credit and does not model exchange rates.", d.currency)
+                    });
                     for office in &offices {
                         ui.lead(format!("{} · {}: {}", office.role.label(), office.title, office.holder));
                         if let Some(term) = &office.term {
@@ -869,6 +873,15 @@ impl GameApp {
         page(ui, "scroll", "Policies & implementation", &subtitle);
         if let Some(w) = &self.world {
             let c = w.player_country();
+            let coming = w.still_to_come(&self.content);
+            if !coming.is_empty() {
+                heading(ui, "Still to be felt");
+                theme::card(ui, |ui| {
+                    for line in &coming {
+                        ui.line(line);
+                    }
+                });
+            }
             if !c.projects.is_empty() {
                 heading(ui, "Under way");
                 theme::card(ui, |ui| {
@@ -1067,7 +1080,7 @@ impl GameApp {
                     } else {
                         entry(
                             ui,
-                            "Takes effect",
+                            "In force after",
                             format!("{} days", preview.delay.units()),
                             PARCHMENT,
                         )
@@ -1077,7 +1090,7 @@ impl GameApp {
                         let change = preview.annual_budget_change.0;
                         entry(
                             ui,
-                            "Yearly spending, net",
+                            "Yearly cost to the budget",
                             signed_money(change),
                             match change {
                                 1.. => WARN,
@@ -1088,6 +1101,24 @@ impl GameApp {
                         .on_hover_text("Extra yearly spending after any new revenue. Negative means the budget improves.");
                     }
                 });
+                let plan = w.policy_timeline(&self.content, self.policy.as_str(), self.value);
+                if !plan.is_empty() {
+                    ui.lead("What it brings, and when");
+                    for (when, what, good) in plan {
+                        let tone = match good {
+                            1.. => GOOD,
+                            0 => PARCHMENT,
+                            _ => BAD,
+                        };
+                        ui.label(
+                            RichText::new(when.label())
+                                .font(theme::body(12.0))
+                                .color(MUTED),
+                        );
+                        ui.label(RichText::new(what).font(theme::body(14.0)).color(tone));
+                    }
+                    ui.add_space(4.0);
+                }
                 let consent = preview.consent_delay.units();
                 if self.policy == "coalition" {
                     ui.line("You negotiate this yourself. Backing changes when the talks finish.");

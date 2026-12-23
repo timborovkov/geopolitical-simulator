@@ -130,12 +130,12 @@ P16-05,16,"Public services, welfare and labor policy","Childcare, parental leave
 P16-06,16,"Public services, welfare and labor policy",Universal income and alternative transfer designs funded through the actual fiscal system.,proposed
 P16-07,16,"Public services, welfare and labor policy","Civil-service hiring/training, digital administration and service backlogs.",proposed
 P16-08,16,"Public services, welfare and labor policy","Outcomes reported as access, quality, affordability and capacity—not only spending percentages.",proposed
-P17-01,17,"Monetary policy, banks and financial crises","Currency regimes, exchange rates, reserves, convertibility, pegs, currency unions and capital controls.",proposed
-P17-02,17,"Monetary policy, banks and financial crises","Central-bank mandate and independence; policy rate, liquidity facilities and monetary financing where legal.",proposed
+P17-01,17,"Monetary policy, banks and financial crises","Currency regimes, exchange rates, reserves, convertibility, pegs, currency unions and capital controls.",partial
+P17-02,17,"Monetary policy, banks and financial crises","Central-bank mandate and independence; policy rate, liquidity facilities and monetary financing where legal.",partial
 P17-03,17,"Monetary policy, banks and financial crises","Commercial-bank balance sheets, deposits, lending, loan losses, capital and liquidity; mortgage terms, interest resets and borrower-protection policies.",proposed
-P17-04,17,"Monetary policy, banks and financial crises","Inflation channels: demand, inputs/imports, monetary conditions, expectations and capacity constraints.",proposed
+P17-04,17,"Monetary policy, banks and financial crises","Inflation channels: demand, inputs/imports, monetary conditions, expectations and capacity constraints.",partial
 P17-05,17,"Monetary policy, banks and financial crises","Deposit insurance, bank runs, liquidity support, recapitalization, resolution and sovereign-bank feedback.",proposed
-P17-06,17,"Monetary policy, banks and financial crises","Sovereign wealth funds, asset ownership and returns; foreign-currency debt exposure.",proposed
+P17-06,17,"Monetary policy, banks and financial crises","Sovereign wealth funds, asset ownership and returns; foreign-currency debt exposure.",partial
 P17-07,17,"Monetary policy, banks and financial crises","Currency conversion with explicit handling of existing contracts, deposits and debt denominations.",proposed
 P17-08,17,"Monetary policy, banks and financial crises",Financial statistics reconciled to underlying accounts; no market value counted as government cash without a transaction.,proposed
 P18-01,18,"Trade, investment and commercial policy","Bilateral goods/services trade, capacity and transport costs; access to shipping lanes and chokepoints.",proposed

@@ -335,6 +335,8 @@ pub fn install(ctx: &egui::Context) {
         .insert(FontFamily::Name("icons".into()), one("Phosphor-Fill"));
     ctx.set_fonts(fonts);
 
+    // The game has one look: a computer set to light mode must not swap in egui's white one.
+    ctx.set_theme(egui::Theme::Dark);
     let mut v = egui::Visuals::dark();
     v.panel_fill = PANEL;
     v.window_fill = PANEL;
@@ -839,6 +841,23 @@ pub fn long_date(day: sim_core::CampaignDay) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn a_light_desktop_keeps_the_dark_look() {
+        let ctx = egui::Context::default();
+        // The system reports its mode only once the window runs, after the theme is set.
+        install(&ctx);
+        for system in [egui::Theme::Light, egui::Theme::Dark, egui::Theme::Light] {
+            let input = egui::RawInput {
+                system_theme: Some(system),
+                ..Default::default()
+            };
+            let _ = ctx.run(input, |ctx| {
+                let v = &ctx.style().visuals;
+                assert!(v.dark_mode);
+                assert_eq!((v.panel_fill, v.window_fill), (PANEL, PANEL));
+            });
+        }
+    }
     #[test]
     fn flags_cover_every_strategic_state_and_figures_are_compact() {
         let content = sim_core::Content::grand_strategy_bundled().unwrap();

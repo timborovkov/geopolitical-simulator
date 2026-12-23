@@ -59,8 +59,8 @@ Harvests differ from year to year.
 
 Industry employs unskilled, skilled and graduate workers. Pay rises when they are scarce, when
 prices rise and when unions are free, and falls when many look for work. Lost industrial jobs
-raise unemployment, which fades over about two years as people find other work. Low pay brings
-**strikes**: they stop a third of one industry for some weeks unless you settle.
+raise unemployment, which fades over about two years as people find other work. Low pay, or pay
+eaten by inflation, brings **strikes**: they stop a third of one industry for some weeks unless you settle.
 
 The figure for unemployment is the household economy's own count plus or minus what booms and
 slumps in this layer have done.
@@ -165,5 +165,6 @@ shaped to behave like an economy and are not statistics.
 - Smaller states trade at the world price and have no home market.
 - The published GDP figure belongs to the older accounts. Booms move industrial output, pay, prices
   and jobs, but hardly GDP.
-- Inflation, interest, exchange rates and debt belong to public finance. The home price index only
-  measures prices relative to an ordinary year.
+- Inflation, interest, exchange rates and debt belong to [public finance](public-finance.md) and
+  [currencies and prices](currencies-and-prices.md). The home price index only measures prices
+  relative to an ordinary year.

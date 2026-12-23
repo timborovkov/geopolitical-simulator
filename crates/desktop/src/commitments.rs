@@ -63,7 +63,7 @@ impl Panel {
                             entry(ui,"New decision date",theme::long_date(preview.consent_day),theme::PARCHMENT).on_hover_text(plain_rules(&preview.route));
                             entry(ui,"New delivery date",theme::long_date(preview.due_day),theme::PARCHMENT);
                             if preview.preparation_days.units() > 0 { entry(ui,"Ministry preparation, included",format!("{} days",preview.preparation_days.units()),theme::MUTED); }
-                            entry(ui,"Yearly spending, net",signed_money(preview.annual_budget_change.0),if preview.annual_budget_change.0>0 {theme::WARN} else {theme::GOOD});
+                            entry(ui,"Yearly cost to the budget",signed_money(preview.annual_budget_change.0),if preview.annual_budget_change.0>0 {theme::WARN} else {theme::GOOD});
                             for impact in &preview.household_impacts {entry(ui,&format!("{}, per day",impact.group),signed_money(impact.daily_disposable_change.0),if impact.daily_disposable_change.0<0 {theme::BAD} else {theme::GOOD});}
                             ui.fine("A forecast that holds the economy steady. Shocks, prices and other programmes can change the result.");
                             if ui.button("Change programme").clicked() {action=Some(Action::AmendCommitment{request:p.id,value:*value});}

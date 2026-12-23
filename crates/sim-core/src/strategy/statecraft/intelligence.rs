@@ -493,6 +493,7 @@ impl World {
             amount,
             until: Some(CampaignDay::new(day + days)),
             source: source.into(),
+            growing_to: None,
         };
         match o.kind {
             OperationKind::StealTechnology => {

@@ -21,7 +21,8 @@ impl World {
         let total = c.population.0.max(1) as i64;
         let mut sums = [0_i64; 6];
         let mut heading = 0_i64;
-        let service = (c.services * 5).min(90) * c.report.service_delivery / 100 / 3;
+        let service =
+            (self.felt_services(id) * 5 / 100).min(90) * c.report.service_delivery / 100 / 3;
         let energy = (c.report.energy_coverage - 90) / 2;
         let bills = if c.arrears.0 > 0 { -20 } else { 0 };
         let mood = self.strategy_mood(id);

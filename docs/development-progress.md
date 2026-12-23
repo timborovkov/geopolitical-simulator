@@ -2,7 +2,7 @@
 
 The goal is the full documented game. The current implementation is a playable foundation; it is **not complete**. The [requirement register](implementation-register.csv) retains all 341 original requirements and their IDs, plus nine proposed war/diplomacy additions (350 total). No unimplemented system is silently excluded. There are no delivery dates or workload estimates here.
 
-Current audited register: **10 complete, 140 partial and 200 proposed**. Completion applies to the stated scope of an individual requirement; the overall kernel and full roadmap remain incomplete.
+Current audited register: **10 complete, 144 partial and 196 proposed**. Completion applies to the stated scope of an individual requirement; the overall kernel and full roadmap remain incomplete.
 
 ## Grand-strategy campaign and interface overhaul
 
@@ -13,13 +13,13 @@ The desktop now starts a [grand-strategy campaign](grand-strategy.md) (rules 42 
 - [Industry and research](industry-and-research.md): fourteen goods on one market, construction, production methods, trade policy and sixty technologies.
 - [Theatres of war](theatres-of-war.md): fronts, orders, formations, commanders, stores, doctrine, blockades, occupation, negotiated peace.
 
-[The campaign document](grand-strategy.md) lists the parts joined to these since, among them [public finance](public-finance.md) and [nuclear weapons](nuclear.md).
+[The campaign document](grand-strategy.md) lists the parts joined to these since, among them [public finance](public-finance.md), [currencies and prices](currencies-and-prices.md) and [nuclear weapons](nuclear.md).
 
 AI governments use the same command handler. All strategy values are authored for play.
 
 The interface is redesigned as a map-first game: main menu with a national line-up, resource bar, ministry rail, docked panels, alerts, outliner, decision, letter and war cards, grouped map modes and front lines drawn on the map. Panels only read the world and return orders; no interface state enters the simulation.
 
-Thirty-five requirements advance to partial; the [campaign document](grand-strategy.md#requirement-status) lists them. Each covers an abstract part of its text. P23-08 stays proposed, because abstract influence shares are what it rules out. The terminal default and every earlier pack are unchanged. All 698 simulation and terminal tests and 165 desktop tests pass on Linux, with strict lints. Long idle campaigns were sampled for balance; the results and known rough edges are in the [campaign document](grand-strategy.md#what-to-expect-from-a-long-game).
+Thirty-nine requirements advance to partial; the [campaign document](grand-strategy.md#requirement-status) lists them. Each covers an abstract part of its text. P23-08 stays proposed, because abstract influence shares are what it rules out. The terminal default and every earlier pack are unchanged. All 698 simulation and terminal tests and 165 desktop tests pass on Linux, with strict lints. Long idle campaigns were sampled for balance; the results and known rough edges are in the [campaign document](grand-strategy.md#what-to-expect-from-a-long-game).
 
 ## Map PR integration
 

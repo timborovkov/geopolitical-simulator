@@ -483,6 +483,8 @@ fn printing_takes_from_savers_and_drives_prices() {
         "independent",
     );
     let (content, mut world) = campaign("CHN");
+    // A fixed rate would hide the fall for a while.
+    purse(&mut world, "CHN").money.regime = CurrencyRegime::Float;
     let amount = Money(gdp(&content, "CHN") / 50);
     let (sum, before) = (total(&world, "CHN"), cash(&world, "CHN"));
     let prices = mine(&world).inflation;
@@ -737,7 +739,7 @@ fn damaged_records_are_refused() {
     let (content, world) = campaign("GBR");
     let broken: [fn(&mut World); 7] = [
         |w| purse(w, "GBR").rating = 20,
-        |w| purse(w, "GBR").inflation = -1,
+        |w| purse(w, "GBR").inflation = LOWEST_INFLATION - 1,
         |w| purse(w, "GBR").office.paydown = 301,
         |w| state(w).finance.panic = 101,
         |w| w.countries.get_mut(&id("GBR")).unwrap().debt.0 += 1,

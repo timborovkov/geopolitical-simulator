@@ -669,7 +669,7 @@ impl World {
             );
         }
         if let Some(d) = opening {
-            let services = c.services - d.services.units() as i32;
+            let services = self.felt_services(id) / 100 - d.services.units() as i32;
             add(
                 "Public services",
                 match kind {

@@ -352,7 +352,9 @@ impl GameApp {
             self.shell.announced.insert(key);
         }
         if answer == Answer::Followed {
-            self.tab = if home.is_some() {
+            self.tab = if icon == "coins" {
+                Tab::Finance
+            } else if home.is_some() {
                 Tab::Factions
             } else {
                 Tab::Council
@@ -448,6 +450,10 @@ fn upheaval_note(title: &str) -> Option<(&'static str, &'static str)> {
             "The campaign goes on, and you keep governing the country: weaker, watched, and with a new deal to make.",
             "See who holds power",
         ),
+        "Currency crisis" => (
+            "Imports get dearer and prices will rise; exports get cheaper. Raise the bank's rate, rebuild reserves or ask a friend for support.",
+            "Open Public finance",
+        ),
         "A new order" => (
             "Other rules mean other powers. Look again at your supporters, your laws and the national focus tree.",
             "See who holds power",
@@ -480,6 +486,8 @@ fn headline_kind(text: &str) -> Option<(&'static str, &'static str)> {
         Some(("The brink", "fire"))
     } else if text.starts_with("Default: ") {
         Some(("The state stops paying", "vault"))
+    } else if text.starts_with("The currency breaks") {
+        Some(("Currency crisis", "coins"))
     } else if text.starts_with("Ambition fulfilled") {
         Some(("A place in history", "trophy"))
     } else if text.starts_with("Achievement:") {

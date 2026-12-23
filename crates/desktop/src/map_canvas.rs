@@ -1850,6 +1850,7 @@ impl WorldMap {
                         Layer::Lens(Lens::Resources),
                         Layer::Lens(Lens::Research),
                         Layer::Lens(Lens::Credit),
+                        Layer::Lens(Lens::Currencies),
                         Layer::Debt,
                     ],
                 ),

@@ -36,7 +36,29 @@ fn every_page_fits_narrow_and_wide_panels() {
                 ),
                 (
                     Page::Bank,
-                    &["Central bank rate", "Why prices rise", "Run the presses"][..],
+                    &["Central bank rate", "Prices rise", "Run the presses"][..],
+                ),
+                (
+                    Page::Currency,
+                    &[
+                        "Real value",
+                        "Reserves abroad",
+                        "What moves it",
+                        "How should the rate be set?",
+                        "Join the euro",
+                        "Other currencies",
+                    ][..],
+                ),
+                (
+                    Page::Prices,
+                    &[
+                        "People expect",
+                        "What a wage buys",
+                        "Why prices rise",
+                        "Ordinary rise",
+                        "Ask the unions for a wage pact",
+                        "Fix prices by law",
+                    ][..],
                 ),
                 (Page::Fund, &["Found a wealth fund", "Found the fund"][..]),
                 (Page::Lending, &["Offer a loan", "How others stand"][..]),
@@ -125,4 +147,62 @@ fn the_treasury_points_to_public_finance() {
         });
         expect(&words, &["Rating A", "Wealth fund", "Bonds, rating"]);
     }
+}
+#[test]
+fn members_of_the_shared_currency_see_what_they_gave_up() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let world = World::new(&content, id("FRA"), 3).unwrap();
+    for width in [272.0, 420.0] {
+        let words = panel(width, |ui| {
+            page(Page::Currency).show(ui, &content, &world);
+        });
+        expect(
+            &words,
+            &[
+                "Uses the euro",
+                "Shared with Germany",
+                "Leave the shared currency",
+            ],
+        );
+        assert!(!words.iter().any(|w| w.contains("Devalue")));
+    }
+}
+#[test]
+fn trouble_with_money_raises_alerts_and_colours_the_map() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut world = World::new(&content, id("CUB"), 3).unwrap();
+    let p = world.strategy.as_mut().unwrap();
+    let p = p.finance.nations.get_mut(&id("CUB")).unwrap();
+    (p.money.pressure, p.money.held_back, p.inflation) = (70, 900, 2500);
+    let found = alerts(&content, &world);
+    for title in [
+        "The currency is under attack",
+        "Shelves are emptying",
+        "Prices run away",
+    ] {
+        assert!(found.iter().any(|a| a.title == title), "{title}");
+    }
+    let words = panel(272.0, |ui| {
+        page(Page::Prices).show(ui, &content, &world);
+    });
+    expect(
+        &words,
+        &["Bring in new money", "Held back by price controls"],
+    );
+    assert!(lens::Lens::ALL.contains(&lens::Lens::Currencies));
+    assert_eq!(
+        currency_shade(&world, "CUB").unwrap().stripe,
+        Some(BRASS_BRIGHT)
+    );
+    assert!(currency_shade(&world, "BEL").is_none());
+    assert!(
+        currency_hint(&world, "DEU")
+            .unwrap()
+            .contains("Uses the euro")
+    );
+    assert_eq!(currency_legend().len(), 5);
+    let words = panel(272.0, |ui| {
+        credit_card(ui, &content, &world, &id("RUS"));
+    });
+    expect(&words, &["Currency"]);
 }

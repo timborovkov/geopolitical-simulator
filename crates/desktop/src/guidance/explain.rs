@@ -185,6 +185,35 @@ pub fn approval(ui: &mut egui::Ui, world: &World) {
     ));
     sheet(ui, "Public approval", about, &rows, &change);
 }
+/// How fast prices rise and the strongest reasons.
+pub fn prices(ui: &mut egui::Ui, content: &Content, world: &World) {
+    let mut parts = world.inflation_parts(content, &world.player);
+    parts.retain(|(_, v)| *v != 0);
+    parts.sort_by_key(|(_, v)| std::cmp::Reverse(v.abs()));
+    parts.truncate(6);
+    let rows: Vec<Row> = parts
+        .into_iter()
+        .map(|(label, v)| {
+            let sign = if v < 0 { "−" } else { "+" };
+            let v_abs = v.abs();
+            (
+                label,
+                format!("{sign}{}.{}%", v_abs / 100, v_abs % 100 / 10),
+                if v > 0 { WARN } else { GOOD },
+            )
+        })
+        .collect();
+    sheet(
+        ui,
+        "Rising prices",
+        "How fast prices rise in a year, and what pushes them most. Above 4% people begin to feel it.",
+        &rows,
+        &[(
+            "vault",
+            "Public finance, under Prices, has the full list and the tools: the bank's aim, a wage pact, subsidies and price controls.",
+        )],
+    );
+}
 /// The part of approval with most to gain: label, policy to open and advice.
 pub fn weakest(
     outlook: &sim_core::ApprovalOutlook,

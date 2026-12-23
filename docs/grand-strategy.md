@@ -37,9 +37,10 @@ choices and consequences are fictional.
 | [Statecraft](statecraft.md) | Opinion, trust, favours, infamy, treaties by article, crises, assembly votes, blocs, a secret service with officers, estimates and operations | No treaty texts; only trade deals are ratified; smaller states do not negotiate |
 | Influence | Shares in 159 smaller states, spheres, stability, interventions | An abstract percentage. It does **not** satisfy P23-08, which asks for influence built from concrete dependencies |
 | [Politics](politics.md) | Interest groups, legitimacy, 98 laws in 23 fields, the legislature and its votes, movements, unrest, coups and revolutions for elected and closed systems | No individual legislators or regional politics |
-| [Industry and research](industry-and-research.md) | 14 goods, construction, methods, tariffs, quotas, embargoes, 131 technologies, great projects | One world market; no provinces, routes or currencies |
+| [Industry and research](industry-and-research.md) | 14 goods, construction, methods, tariffs, quotas, embargoes, 131 technologies, great projects | One world market; no provinces or routes |
 | [Home markets](economy.md) | A home price per good, buyers with reasons, pay, strikes, private building, business cycles, price caps, subsidies, rationing and ownership | Companies have no names; smaller states trade at the world price |
-| [Public finance](public-finance.md) | Bonds by term and holder, moving rates, a credit rating, the central bank, default, settlement and rescue, loans between states, wealth funds | Smaller states have no debt; one currency strength instead of exchange rates |
+| [Public finance](public-finance.md) | Bonds by term and holder, moving rates, a credit rating, the central bank, default, settlement and rescue, loans between states, wealth funds | Smaller states have no debt |
+| [Currencies and prices](currencies-and-prices.md) | Exchange rates, reserves, fixed and floating rates, currency crises, the euro, inflation with its causes, wages and strikes, price controls, currency reform | Smaller states have no currency; one shared currency |
 | [Trade and sanctions](trade-and-sanctions.md) | Sanctions by measure, reason and demand, joint embargoes, trade deals with votes at home, disputes | Trade between two powers is an estimate; smaller states take no part |
 | [War](theatres-of-war.md) | Fronts, orders, formations, commanders, equipment, fuel, doctrine, blockades, occupation, peace terms, a nuclear ladder | No units moving between provinces; powers never lose their own land |
 | [Nuclear weapons](nuclear.md) | Three legs, policy, launch authority, doctrine, programmes, treaties and inspections, sanctions, standoffs, false alarms, use and its aftermath | Abstract strengths; no weapon types, sites or yields |
@@ -82,7 +83,7 @@ The chooser groups the modes, and the map desk in the lower right corner keeps c
 Click or drag on its small world map to travel.
 They cover politics (Political, Terrain, Spheres, Relations, Blocs, Crises, Infamy, Embassies,
 Government type, Intelligence, Unrest),
-economy (Industry, Market, Resources, Technology, Credit), war (War fronts, Supply, Nuclear) and the published statistics
+economy (Industry, Market, Resources, Technology, Credit, Currencies), war (War fronts, Supply, Nuclear) and the published statistics
 (Approval, Needs, Debt). A legend explains every mode that needs one. Land held by a foreign army is
 striped in the holder's colour in the Political mode.
 
@@ -115,11 +116,27 @@ These are observations, not guarantees. Known rough edges:
 - Fragile states such as Cuba and Iran can fall to a revolution if you do nothing.
 - Coalitions against an aggressor are rare.
 
+## What comes now and what comes later
+
+Money moves at once. What it buys takes time. The policy page lists both before you commit, and
+"Still to be felt" lists what is on its way.
+
+| Decision | At once | Later |
+|---|---|---|
+| Income tax | Revenue and take-home pay | Employers cut or add jobs over one to two years. The effect fades over decades as the economy grows around the rate |
+| Public services | The cost | Schools and clinics improve over two to three years, which moves approval and research. Cuts are felt sooner. Health, births and deaths follow over five to ten years |
+| Welfare | Benefits paid to households | Health, births and deaths, more weakly |
+| Laws | The statute itself | Obeyed in more of the country each month, faster with a capable administration |
+| Lasting bonuses to income, output or research from focuses, events and technology | About a sixth | Full strength after half a year |
+
+The speeds and sizes are authored for play. They are not estimates for any country.
+
 ## Requirement status
 
-Thirty-one requirements move from proposed to partial with this campaign, on top of P25-01, P26-01,
-P26-07 and P40-01: P11-13, P18-02, P18-06, P20-01, P20-04, P20-07, P23-01, P23-04, P23-06, P23-10,
+Thirty-five requirements move from proposed to partial with this campaign, on top of P25-01, P26-01,
+P26-07 and P40-01: P11-13, P17-01, P17-02, P17-04, P17-06, P18-02, P18-06, P20-01, P20-04, P20-07, P23-01, P23-04, P23-06, P23-10,
 P24-01, P24-02, P25-02, P25-06, P26-02, P26-03, P26-04, P26-08, P27-03, P27-04, P27-06, P27-08,
 P27-09, P28-01, P28-03, P28-04, P28-07, P32-01, P32-02, P32-08 and P33-03. None is complete: each
-covers an abstract part of its text with authored values. The
+covers an abstract part of its text with authored values. P17-07 stays proposed: accounts are kept in
+one constant credit, so contracts and deposits are never converted. The
 [register](implementation-register.csv) remains authoritative.

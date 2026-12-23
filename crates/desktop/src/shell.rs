@@ -284,7 +284,7 @@ fn tab_about(tab: Tab) -> &'static str {
         Tab::Agendas => "The national plan: choices, missions and letters.",
         Tab::Policies => "Spending, services and public programmes.",
         Tab::Treasury => "Cash, taxes, budgets and debt.",
-        Tab::Finance => "Bonds, rating, central bank and savings.",
+        Tab::Finance => "Bonds, rating, currency, prices and savings.",
         Tab::Society => "Households, incomes and daily needs.",
         Tab::Politics => "Institutions, offices and how decisions pass.",
         Tab::Diplomacy => "Relations, treaties and offers.",
@@ -763,6 +763,16 @@ impl GameApp {
                 if response.clicked() {
                     open = Some(Tab::Military);
                 }
+            }
+        }
+        if let Some((text, color)) = grand::finance::price_reading(world)
+            && ui.available_width() > 78.0
+        {
+            let response = resource(ui, ("trend_up", theme::ECONOMY), text, None, color)
+                .on_hover_ui(|ui| guidance::explain::prices(ui, &self.content, world));
+            if response.clicked() {
+                self.shell.finance.open_prices();
+                open = Some(Tab::Finance);
             }
         }
         if world.is_developer_modified() {

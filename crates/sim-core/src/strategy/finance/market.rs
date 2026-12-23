@@ -141,6 +141,10 @@ impl World {
             "Rising prices",
             -i64::from(((p.inflation - 500) / 120).clamp(0, 14)),
         );
+        if !self.currency_trusted(id) {
+            let cover = self.currency_cover(content, id);
+            add("Hardly any reserves", -((200 - cover) / 40).clamp(0, 5));
+        }
         add(
             "Central bank",
             match p.bank.mandate {
@@ -279,6 +283,7 @@ impl World {
                 "Fear of rising prices".into(),
                 ((p.expected_inflation - 300) / 5).clamp(0, 500),
             );
+            add("Pressure on the currency".into(), p.money.pressure);
         }
         add("Nervous lenders".into(), f.panic * (19 - p.rating) / 6);
         add(

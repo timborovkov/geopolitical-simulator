@@ -43,6 +43,7 @@ impl World {
         }
         self.stories_daily(content, &ids);
         if day.is_multiple_of(30) {
+            self.long_run_monthly(content, &ids);
             self.settle_strategy_month(content, &ids);
             self.politics_monthly(content, &ids);
             self.industry_monthly(content, &ids);
@@ -793,6 +794,7 @@ impl World {
                 || n.modifiers
                     .iter()
                     .any(|m| !m.kind.lasting() || m.until.is_some_and(|d| !soon(d, 3650)))
+                || n.long_run.as_ref().is_some_and(|l| !l.valid())
                 || n.envoys.len() > 32
                 || n.envoys.iter().any(|e| {
                     e.target == id.0

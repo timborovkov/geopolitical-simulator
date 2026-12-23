@@ -168,7 +168,7 @@ impl World {
             until,
         });
         for (kind, amount) in s.effects {
-            self.nation_mut(id).set_modifier(s.name, *kind, *amount);
+            self.nation_mut(id).grow_modifier(s.name, *kind, *amount);
         }
         if id == &self.player {
             let text = focus_spirit_text(content, id, s).join(", ");

@@ -150,12 +150,18 @@ impl World {
                     let until = e
                         .days
                         .map(|d| CampaignDay::new(self.day.units().saturating_add(d)));
-                    self.nation_mut(id).modifiers.push(Modifier {
+                    let mut change = Modifier {
                         kind: e.kind,
                         amount: v,
                         until,
                         source: source.into(),
-                    });
+                        growing_to: None,
+                    };
+                    // A passing windfall is felt at once; a lasting change has to settle in.
+                    if e.days.is_none_or(|d| d >= 720) {
+                        change.settle_in();
+                    }
+                    self.nation_mut(id).modifiers.push(change);
                 }
             }
         }

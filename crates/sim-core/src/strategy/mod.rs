@@ -13,6 +13,7 @@ mod explain;
 mod finance;
 mod focus;
 mod industry;
+mod lag;
 mod nuclear;
 mod politics;
 mod runtime;
@@ -27,6 +28,7 @@ pub use explain::*;
 pub use finance::*;
 pub use focus::*;
 pub use industry::*;
+pub use lag::*;
 pub use nuclear::*;
 pub use politics::*;
 pub use statecraft::*;
@@ -193,6 +195,9 @@ pub struct Nation {
     /// Approval points households now take for granted after a run of good delivery.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub expectations: i32,
+    /// Slow results of taxes and spending; set at the first monthly review.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub long_run: Option<LongRun>,
 }
 fn is_zero(v: &i32) -> bool {
     *v == 0
@@ -226,6 +231,9 @@ pub struct Modifier {
     pub amount: i32,
     pub until: Option<CampaignDay>,
     pub source: String,
+    /// The full amount while the change is still settling in.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub growing_to: Option<i32>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Envoy {
@@ -419,7 +427,17 @@ impl Nation {
                 amount,
                 until: None,
                 source: source.into(),
+                growing_to: None,
             });
+        }
+    }
+    /// As [`Self::set_modifier`], for changes that need half a year to settle in.
+    pub(crate) fn grow_modifier(&mut self, source: &str, kind: EffectKind, amount: i32) {
+        self.set_modifier(source, kind, amount);
+        if let Some(m) = self.modifiers.last_mut()
+            && amount != 0
+        {
+            m.settle_in();
         }
     }
     pub fn force(&self, branch: Branch) -> i32 {
@@ -478,6 +496,7 @@ impl StrategyState {
                                 amount: e.amount,
                                 until: None,
                                 source: p.trait_name.clone(),
+                                growing_to: None,
                             })
                             .collect(),
                         envoys: vec![],
@@ -486,6 +505,7 @@ impl StrategyState {
                         disarmed_until: None,
                         capacity_changes: vec![],
                         expectations: 0,
+                        long_run: None,
                     },
                 )
             })

@@ -240,13 +240,16 @@ impl World {
             - Self::home_unions(Self::law_at_start(id, LawCategory::Labour));
         let market = &self.st().industry;
         let n = &market.nations[id];
+        let drag = self.tax_drag(id);
         let mut home = n.home.clone();
         let jobs = IndustryState::skilled_jobs(n);
         let total: i64 = jobs.iter().sum();
         // Displaced people look for other work and mostly find it within two years.
         let change = (total - home.jobs_before) * INDUSTRY_SHARE / home.jobs_before.max(1);
         let boom = (home.confidence - 50) / 8;
-        home.slack -= change as i32 + home.slack * 6 / 100 + home.slack.signum() + boom;
+        // High income tax leaves some people idle for as long as it is new.
+        let above = home.slack - drag;
+        home.slack -= change as i32 + above * 6 / 100 + above.signum() + boom;
         home.slack = home.slack.clamp(-60, 400);
         home.jobs_before = total;
         let living = market.home_living(n);
@@ -525,9 +528,14 @@ impl World {
             }
             return;
         }
+        // Pay lost to inflation counts as well; a wage pact keeps the peace.
+        let Some(kept) = self.money_strike_pay(id) else {
+            return;
+        };
         let books = self.industry_books(content, id);
         let n = &self.st().industry.nations[id];
-        let real = i64::from(home.pay()) * n.usual_living.max(1) / books.living.max(1);
+        let real =
+            i64::from(home.pay()) * n.usual_living.max(1) / books.living.max(1) * kept / 10_000;
         let anger = ((9900 - real) / 25).clamp(0, 60) as i32;
         let voice = match self.polity(id).law(LawCategory::Labour) {
             Statute::UnionsBanned => 25,

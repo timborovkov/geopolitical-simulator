@@ -149,7 +149,7 @@ impl World {
             .map_or(country.services, |c| c.services.units() as i32);
         percent(
             "Schools and services",
-            ((country.services - services) * 3).clamp(-25, 25),
+            ((self.felt_services(id) - services * 100) * 3 / 100).clamp(-25, 25),
         );
         let clever = [Good::Electronics, Good::Services, Good::Pharma];
         let grown: i32 = clever

@@ -1464,6 +1464,7 @@ impl World {
             .clone();
         let regime = self.governing_regime(content, id).expect("regime").clone();
         let mood = self.strategy_mood(id);
+        let felt_services = self.felt_services(id);
         let election_held = content.strategy.is_some()
             && self.countries[id]
                 .next_election
@@ -1473,7 +1474,7 @@ impl World {
         }
         let c = self.countries.get_mut(id).expect("country");
         let needs = (c.report.energy_coverage + c.report.food_coverage) / 2;
-        let service_score = (c.services * 5).min(90) * c.report.service_delivery / 100;
+        let service_score = (felt_services * 5 / 100).min(90) * c.report.service_delivery / 100;
         for h in &mut c.households {
             let purchasing = if h.basket_cost.0 == 0 {
                 100

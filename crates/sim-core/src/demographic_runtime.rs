@@ -47,11 +47,12 @@ impl World {
             return Ok(());
         };
         let administration = self.demographic_administration()?;
+        let health = self.health_of_nations();
         let state = self
             .demographics
             .as_mut()
             .ok_or("Missing demographic campaign state")?;
-        state.advance_day(content, definition, &administration, self.day)?;
+        state.advance_day_in_health(content, definition, &administration, &health, self.day)?;
         for (id, country) in &mut self.countries {
             country.population = state.country_population(id)?;
             for group in &mut country.households {

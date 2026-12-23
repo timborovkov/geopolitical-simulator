@@ -387,7 +387,7 @@ impl World {
                     r.teams = (r.teams + 1).min(MAX_TEAMS);
                 }
                 TechEffect::Nation(kind, amount) => {
-                    self.nation_mut(id).set_modifier(source, *kind, *amount);
+                    self.nation_mut(id).grow_modifier(source, *kind, *amount);
                 }
                 TechEffect::Prestige(v) => self.nation_mut(id).gain_prestige(*v),
                 _ => {}

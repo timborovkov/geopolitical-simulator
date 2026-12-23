@@ -20,6 +20,7 @@ impl World {
             return;
         }
         self.ai_central_bank(content, id);
+        self.ai_money(content, id);
         self.ai_debt_office(content, id);
         self.ai_run_fund(content, id);
         if self.ai_find_cash(content, id) {
