@@ -87,8 +87,8 @@ pub fn relationship(
         if s.is_rival(me, other) {
             chip(ui, "fire", "Your declared rival", BAD);
         }
-        for b in s.blocs_of(me).filter(|b| b.members.contains(other)) {
-            chip(ui, "flag_banner", &b.name, INFO);
+        for o in s.orgs.of(&me.0).filter(|o| o.close() && o.active(&other.0)) {
+            chip(ui, "users_four", &o.short, INFO).on_hover_text(&o.name);
         }
         if let Some(c) = s.containment(other) {
             chip(

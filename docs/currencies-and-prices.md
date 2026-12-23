@@ -44,7 +44,7 @@ currency floats and loses 12% or more at once, people expect higher prices, trus
 weak currencies come under pressure. A promise from a friend is paid in first, and you owe it back.
 
 **The euro.** Germany and France share one rate and one central bank from the start. To join you need
-a trade bloc with all members, prices rising less than 4% a year, debt below 80% of GDP, no fresh
+a customs union with all members, prices rising less than 4% a year, debt below 80% of GDP, no fresh
 default, consent at home and eighteen months. Leaving costs about 15% of the currency's value, turns
 debt held abroad into foreign money and angers every other member.
 

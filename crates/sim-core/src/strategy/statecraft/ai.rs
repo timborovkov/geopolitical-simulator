@@ -14,7 +14,7 @@ impl World {
     /// Once a month for each government the player does not control.
     pub(in crate::strategy) fn statecraft_ai(&mut self, content: &Content, id: &CountryId) {
         self.ai_treaties(content, id);
-        self.ai_blocs(content, id);
+        self.ai_orgs(content, id);
         self.ai_council(content, id);
         self.ai_intelligence(content, id);
         self.ai_service(content, id);
@@ -229,110 +229,6 @@ impl World {
                     },
                 ]
             })
-    }
-
-    // ---- Blocs ---------------------------------------------------------------
-
-    pub(super) fn ai_blocs(&mut self, content: &Content, id: &CountryId) {
-        let influence = self.spare_influence(id);
-        let led: Vec<PowerBloc> = self
-            .sc()
-            .blocs_of(id)
-            .filter(|b| &b.leader == id)
-            .cloned()
-            .collect();
-        for b in led {
-            if b.principles.len() < 2 && b.cohesion >= SECOND_PRINCIPLE_AT + 10 && influence >= 90 {
-                for p in BlocPrinciple::ALL {
-                    if self.ai_chance(id, "charter", 12)
-                        && self.ai_order(
-                            content,
-                            id,
-                            order(StatecraftOrder::AdoptPrinciple {
-                                bloc: b.id,
-                                principle: *p,
-                            }),
-                        )
-                    {
-                        return;
-                    }
-                }
-            }
-            if b.cohesion < 60 && influence >= 60 && self.ai_chance(id, "summit", 40) {
-                self.ai_order(
-                    content,
-                    id,
-                    order(StatecraftOrder::HostSummit { bloc: b.id }),
-                );
-            }
-            if influence >= 60 && b.members.len() < 6 && self.ai_chance(id, "invite", 6) {
-                let mut best: Option<(i32, CountryId)> = None;
-                for c in self.others(id) {
-                    let score = self.bloc_appeal(content, &b, &c).score();
-                    if !blocs::outside_founding_circle(&b, &c)
-                        && self.bloc_join_legal(content, &c, b.id).is_ok()
-                        && score >= 0
-                        && self.bloc_welcome(content, &b, &c).accepted()
-                        && best.as_ref().is_none_or(|x| score > x.0)
-                        && (c != self.player || self.sc().offers.is_empty())
-                    {
-                        best = Some((score, c));
-                    }
-                }
-                if let Some((_, target)) = best {
-                    self.ai_order(
-                        content,
-                        id,
-                        order(StatecraftOrder::InviteToBloc { bloc: b.id, target }),
-                    );
-                    return;
-                }
-            }
-        }
-        // Founding is a rare act of ambition.
-        if influence >= 110
-            && self.sc().blocs.len() < 7
-            && self.nation(id).prestige >= 40
-            && self.ai_chance(id, "found", 3)
-        {
-            let open = self.is_competitive(content, id);
-            let wishes = if open {
-                [
-                    (BlocPrinciple::CustomsUnion, "Trade Partnership"),
-                    (BlocPrinciple::CommonDefence, "Mutual Defence Pact"),
-                    (
-                        BlocPrinciple::OpenGovernment,
-                        "Assembly of Free Governments",
-                    ),
-                ]
-            } else {
-                [
-                    (BlocPrinciple::CommonFund, "Development Union"),
-                    (BlocPrinciple::SharedIntelligence, "Security Dialogue"),
-                    (BlocPrinciple::Sovereignty, "Non-Interference League"),
-                ]
-            };
-            let (principle, noun) = wishes[self.roll(&format!("wish:{}", id.0), 3) as usize];
-            let title = format!("{} {noun}", super::super::views::name(content, id));
-            let partner = self
-                .others(id)
-                .into_iter()
-                .filter(|c| c != &self.player)
-                .max_by_key(|c| self.st().opinion(id, c));
-            if let Some(partner) = partner {
-                let action = order(StatecraftOrder::FoundBloc {
-                    name: title.chars().take(40).collect(),
-                    principle,
-                    partner,
-                });
-                if self
-                    .strategy_quote(content, id, &action)
-                    .is_ok_and(|q| q.acceptance.is_some_and(|a| a.accepted()))
-                {
-                    self.ai_order(content, id, action);
-                }
-            }
-        }
     }
 
     // ---- World council -------------------------------------------------------

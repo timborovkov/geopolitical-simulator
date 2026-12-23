@@ -63,7 +63,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Law(S::ParliamentaryRule), R::World(8), R::Gain(E::Approval, 8), R::Gain(E::Prestige, 5)]).lean(20),
         focus("deu_3", WOR, "Heart of Europe", "flag", 140, "Nine neighbours, and for once all of them are friends.").all(&["foreign_service"])
             .gives(&[R::Cohesion(10), R::Region("europe", 4), R::Gain(E::Income, 6)]).lean(12),
-        focus("deu_union", WOR, "Ever Closer", "arrows_merge", 180, "One market, one coin, and perhaps one day one telephone number.").all(&["deu_3"]).not(&["deu_paymaster"]).open(&[C::Bloc(BlocKind::Economic)])
+        focus("deu_union", WOR, "Ever Closer", "arrows_merge", 180, "One market, one coin, and perhaps one day one telephone number.").all(&["deu_3"]).not(&["deu_paymaster"]).open(&[C::Org(OrgField::Economic)])
             .gives(&[R::Spirit("deu_union"), R::Toward("FRA", 10), R::Letter("deu_bailout", 2600)]).lean(5),
         focus("deu_paymaster", WOR, "Not the Paymaster", "hand_coins", 130, "Friendship is one thing. The transfer order is another.").all(&["deu_3"]).not(&["deu_union"])
             .gives(&[R::Gain(E::Income, 12), R::Cohesion(-8), R::Toward("FRA", -8), R::Gain(E::Approval, 3)]),
@@ -90,7 +90,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         spirit("deu_cheap_gas", "Gas at a Friendly Price", "gas_pump", "Very friendly. Almost suspiciously friendly.", &[(E::Income, 10), (E::Production, 2)], End::While(C::Friend("RUS", 0))),
         spirit("deu_black_zero", "The Black Zero", "vault", "A finance minister smiles. The bridges do not.", &[(E::Income, 10), (E::Production, -1)], End::Years(10)),
         spirit("deu_drawer", "The Closed Drawer", "lock", "Nobody makes jokes in the tram.", &[(E::Covert, 12), (E::PublicMood, -2), (E::InfluenceGain, -5)], End::Rule),
-        spirit("deu_union", "Ever Closer Union", "flag", "The motorway has no customs shed.", &[(E::Income, 8), (E::InfluenceGain, 4)], End::While(C::Bloc(BlocKind::Economic))),
+        spirit("deu_union", "Ever Closer Union", "flag", "The motorway has no customs shed.", &[(E::Income, 8), (E::InfluenceGain, 4)], End::While(C::Org(OrgField::Economic))),
     ],
     letters: &[
         letter("deu_monday", "Monday Marches", "In the eastern towns they march on Mondays again, with candles and very rude placards.", &[

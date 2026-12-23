@@ -110,11 +110,11 @@ fn every_page_fits_narrow_wide_and_scaled_panels() {
                 ],
             ),
             (
-                Page::Blocs,
+                Page::Organisations,
                 &[
-                    "Atlantic Security Compact",
-                    "Cohesion",
-                    "Southern Sovereignty Forum",
+                    "United Nations",
+                    "World Trade Organization",
+                    "Found an organisation",
                 ],
             ),
             (
@@ -222,7 +222,7 @@ fn buttons_send_the_order_they_name() {
         })
     );
     assert_eq!(
-        click(Page::Blocs, "Accept"),
+        click(Page::Organisations, "Accept"),
         order(StatecraftOrder::AnswerOffer {
             offer: 904,
             accept: true
@@ -239,7 +239,7 @@ fn map_modes_and_alerts_tell_the_same_story() {
     let content = Content::grand_strategy_bundled().unwrap();
     let world = tense(&content, "GBR");
     for lens in [
-        Lens::Blocs,
+        Lens::Orgs,
         Lens::Crises,
         Lens::Infamy,
         Lens::Alliances,
@@ -257,7 +257,9 @@ fn map_modes_and_alerts_tell_the_same_story() {
             _ => 9,
         };
         assert!(shaded >= least, "{lens:?} shades {shaded}");
-        assert!(hint(lens, &content, &world, "RUS").is_some());
+        // Russia stands outside the European Union.
+        let known = if lens == Lens::Orgs { "FRA" } else { "RUS" };
+        assert!(hint(lens, &content, &world, known).is_some());
         assert!(shade(lens, &content, &world, "nowhere").is_none());
     }
     // The disputes themselves are mostly drawn over smaller states.
@@ -279,7 +281,10 @@ fn map_modes_and_alerts_tell_the_same_story() {
     ] {
         assert!(found.iter().any(|a| a.title == title), "missing {title}");
     }
-    assert!(found.iter().all(|a| a.target == AlertTarget::Council));
+    // Organisations have a page of their own; everything else opens the council.
+    assert!(found.iter().all(|a| {
+        a.target == AlertTarget::Council || matches!(a.target, AlertTarget::Organisation(..))
+    }));
 }
 #[test]
 fn alliances_and_flashpoints_open_up_and_give_orders() {
@@ -391,4 +396,131 @@ fn a_call_to_arms_offers_a_third_way() {
     for label in ["Accept", "Decline", "Send aid only"] {
         assert!(words.iter().any(|(t, _)| t == label), "missing {label}");
     }
+}
+
+/// The European Union with a vote under way, and a decision at home about it.
+fn voting(content: &Content) -> (World, u64) {
+    let mut world = World::new(content, id("GBR"), 7).unwrap();
+    let me = world.player.clone();
+    let now = world.day.units();
+    let state = world.strategy.as_mut().unwrap();
+    state.nations.get_mut(&me).unwrap().influence = INFLUENCE_CAP;
+    let orgs = &mut state.statecraft.orgs;
+    let eu = orgs.list.iter_mut().find(|o| o.key == "eu").unwrap();
+    eu.motions = vec![OrgMotion {
+        id: 950,
+        kind: OrgMotionKind::Admit { code: "CZE".into() },
+        sponsor: Some("DEU".into()),
+        vote_on: CampaignDay::new(now + 20),
+        pressure: Default::default(),
+        lobbied: Default::default(),
+        ballot: None,
+    }];
+    let org = eu.id;
+    orgs.home = vec![OrgHomeVote {
+        id: 951,
+        org,
+        who: me,
+        matter: OrgHomeMatter::Leave,
+        route: OrgRoute::Referendum,
+        on: CampaignDay::new(now + 60),
+        campaigned: 0,
+    }];
+    (world, org)
+}
+#[test]
+fn every_organisation_opens_and_explains_itself() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let (world, eu) = voting(&content);
+    let before = world.hash();
+    let all: Vec<u64> = world
+        .strategy
+        .as_ref()
+        .unwrap()
+        .statecraft
+        .orgs
+        .list
+        .iter()
+        .map(|o| o.id)
+        .collect();
+    for org in all {
+        for (section, words) in [
+            (
+                orgs::Section::Overview,
+                &[
+                    "European Union",
+                    "Portugal",
+                    "Growing together",
+                    "Single market",
+                ][..],
+            ),
+            (
+                orgs::Section::Charter,
+                &["Free trade area", "Common currency"],
+            ),
+            (
+                orgs::Section::Members,
+                &["Germany", "Finland", "Czechia", "Estonia"],
+            ),
+            (orgs::Section::Votes, &["Admit Czechia", "for", "against"]),
+        ] {
+            for width in [272.0, 380.0, 560.0] {
+                let mut council = Council {
+                    page: Page::Organisations,
+                    ..Default::default()
+                };
+                council.orgs.open = Some(org);
+                council.orgs.section = section;
+                let found = panel(width, |ui| {
+                    council.show(ui, &content, &world);
+                });
+                if width > 300.0 && org == eu {
+                    expect(&found, words);
+                }
+            }
+        }
+    }
+    let mut council = Council {
+        page: Page::Organisations,
+        ..Default::default()
+    };
+    council.orgs.founding = true;
+    let found = panel(560.0, |ui| {
+        council.show(ui, &content, &world);
+    });
+    expect(&found, &["Founders", "Contributions", "Sign the charter"]);
+    assert_eq!(world.hash(), before, "panels only read the world");
+}
+#[test]
+fn votes_in_organisations_reach_the_player_everywhere() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let (world, eu) = voting(&content);
+    let found = alerts(&content, &world);
+    assert!(
+        found
+            .iter()
+            .any(|a| matches!(a.target, AlertTarget::Organisation(org, _) if org == eu))
+    );
+    let letter = || {
+        let ctx = context();
+        let mut words = vec![];
+        for _ in 0..3 {
+            words = texts(&ctx.run(input(1200.0, 900.0, vec![]), |ctx| {
+                crate::grand::decisions::proposal_popup(ctx, &content, &world);
+            }));
+        }
+        words
+    };
+    let words = letter();
+    for label in ["Admit Czechia", "European Union"] {
+        assert!(
+            words.iter().any(|(t, _)| t.contains(label)),
+            "missing {label}: {words:?}"
+        );
+    }
+    // The map shows members, applicants and strangers apart.
+    let fill = |code: &str| orgs::map_shade(&world, code).map(|s| s.fill);
+    let (member, talks, applied) = (fill("FRA"), fill("CZE"), fill("TUR"));
+    assert!(member.is_some() && talks.is_some() && applied.is_some());
+    assert!(member != talks && talks != applied && fill("RUS").is_none());
 }

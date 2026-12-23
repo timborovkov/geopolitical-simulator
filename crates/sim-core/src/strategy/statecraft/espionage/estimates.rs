@@ -116,11 +116,13 @@ impl World {
             .filter(|t| t.binds(id) && t.receives(id).contains(&TreatyArticle::IntelligenceSharing))
             .map(|t| t.other(id).clone())
             .collect();
-        for b in s.blocs_of(id) {
-            if b.principles.contains(&BlocPrinciple::SharedIntelligence) {
-                list.extend(b.members.iter().filter(|m| *m != id).cloned());
-            }
-        }
+        list.extend(
+            state
+                .nations
+                .keys()
+                .filter(|m| *m != id && s.orgs.both(&id.0, &m.0, OrgArticle::SharedIntelligence))
+                .cloned(),
+        );
         list.sort();
         list.dedup();
         list

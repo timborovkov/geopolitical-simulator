@@ -30,7 +30,7 @@ mod short {
         FocusTree, NationalFocus, spirit,
     };
     pub(super) use crate::strategy::{
-        BlocKind, Doctrine, EffectKind as E, FlashpointId as F, Good, GroupKind as G, Pact,
+        Doctrine, EffectKind as E, FlashpointId as F, Good, GroupKind as G, OrgField, Pact,
         PlantMethod, Regime, ServiceBranch as B, Statute as S, Wing,
     };
     pub(super) const ECO: FocusLimb = FocusLimb::Economy;

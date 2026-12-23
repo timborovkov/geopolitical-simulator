@@ -462,7 +462,7 @@ impl World {
             || rules.neighbourhood(id, x)
     }
     /// Every government with a reason to stand by `leader` against `foe`, what it would
-    /// do and why. Governments bound by a bloc, a coalition or tutelage are included.
+    /// do and why. Governments bound by an organisation, a coalition or tutelage are included.
     pub fn allied_answers(
         &self,
         content: &Content,

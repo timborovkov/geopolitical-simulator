@@ -1,4 +1,4 @@
-//! Memory, treaties, crises, the world council, blocs and intelligence.
+//! Memory, treaties, crises, the world council, organisations and intelligence.
 use sim_core::*;
 
 fn id(code: &str) -> CountryId {
@@ -760,100 +760,100 @@ fn a_government_may_vote_to_condemn_itself() {
     round_trip(&world, &content);
 }
 
+fn org(world: &World, key: &str) -> Organisation {
+    sc(world).orgs.find(key).unwrap().clone()
+}
+fn members(order: OrgOrder) -> StatecraftOrder {
+    StatecraftOrder::Organisation(order)
+}
 #[test]
-fn blocs_open_grow_and_expel() {
-    let (content, mut world) = campaign("DEU");
-    assert_eq!(sc(&world).blocs.len(), 4);
-    let common = sc(&world)
-        .blocs
-        .iter()
-        .find(|b| b.leader == id("DEU"))
-        .unwrap()
-        .clone();
-    let cohesion = common.cohesion;
+fn organisations_open_grow_and_expel() {
+    let (content, mut world) = campaign("USA");
+    assert_eq!(sc(&world).orgs.list.len(), 23);
+    // A founded club: summit, a new article, a new member, and out again.
+    opinion(&mut world, "JPN", "USA", 90);
+    let draft = OrgDraft {
+        name: "Lantern League".into(),
+        purpose: "Elected governments of the Pacific.".into(),
+        field: OrgField::Political,
+        emblem: OrgEmblem::Lantern,
+        scope: OrgScope::Pacific,
+        charter: vec![OrgArticle::Consultation, OrgArticle::HumanRights],
+        rule: OrgRule::Majority,
+        dues: 0,
+        founders: vec!["JPN".into(), "AUS".into()],
+    };
+    let q = ok(&mut world, &content, members(OrgOrder::Found { draft }));
+    assert!(q.acceptance.unwrap().accepted());
+    let league = sc(&world).orgs.list.last().unwrap().id;
+    let get = |w: &World| sc(w).orgs.get(league).unwrap().clone();
+    assert!(get(&world).has_member("JPN"));
+    advance(&mut world, &content, ORG_HOME_DAYS + 1);
+    fund(&mut world, "USA");
+    let before = get(&world).cohesion;
     ok(
         &mut world,
         &content,
-        StatecraftOrder::HostSummit { bloc: common.id },
+        members(OrgOrder::Summit { org: league }),
     );
-    assert!(sc(&world).bloc(common.id).unwrap().cohesion > cohesion);
+    assert!(get(&world).cohesion > before);
     no(
         &mut world,
         &content,
-        StatecraftOrder::HostSummit { bloc: common.id },
+        members(OrgOrder::Summit { org: league }),
         "next summit",
     );
-    ok(
-        &mut world,
-        &content,
-        StatecraftOrder::AdoptPrinciple {
-            bloc: common.id,
-            principle: BlocPrinciple::CommonFund,
-        },
-    );
-    opinion(&mut world, "BRA", "DEU", 90);
-    let q = ok(
-        &mut world,
-        &content,
-        StatecraftOrder::InviteToBloc {
-            bloc: common.id,
-            target: id("BRA"),
-        },
-    );
-    assert!(q.acceptance.unwrap().accepted());
-    assert!(
-        sc(&world)
-            .bloc(common.id)
-            .unwrap()
-            .members
-            .contains(&id("BRA"))
-    );
+    // Elected governments only.
     no(
         &mut world,
         &content,
-        StatecraftOrder::ExpelFromBloc {
-            bloc: common.id,
-            target: id("BRA"),
-        },
-        "No grounds",
-    );
-    world.add_infamy(&id("BRA"), 60, "A change of character");
-    ok(
-        &mut world,
-        &content,
-        StatecraftOrder::ExpelFromBloc {
-            bloc: common.id,
-            target: id("BRA"),
-        },
-    );
-    // A bloc for elected governments does not admit a junta.
-    opinion(&mut world, "DEU", "JPN", 90);
-    ok(
-        &mut world,
-        &content,
-        StatecraftOrder::FoundBloc {
-            name: "Lantern League".into(),
-            principle: BlocPrinciple::OpenGovernment,
-            partner: id("JPN"),
-        },
-    );
-    let league = sc(&world).blocs.last().unwrap().id;
-    no(
-        &mut world,
-        &content,
-        StatecraftOrder::InviteToBloc {
-            bloc: league,
-            target: id("MMR"),
-        },
+        members(OrgOrder::Invite {
+            org: league,
+            code: "CHN".into(),
+        }),
         "elected governments only",
     );
-    round_trip(&world, &content);
+    let expel = |code: &str| {
+        members(OrgOrder::Propose {
+            org: league,
+            motion: OrgMotionKind::Suspend { code: code.into() },
+        })
+    };
+    no(&mut world, &content, expel("JPN"), "No grounds");
+    world.add_infamy(&id("JPN"), 60, "A change of character");
+    opinion(&mut world, "JPN", "USA", -60);
+    ok(&mut world, &content, expel("JPN"));
+    let motion = get(&world).motions[0].id;
+    fund(&mut world, "USA");
     ok(
         &mut world,
         &content,
-        StatecraftOrder::LeaveBloc { bloc: league },
+        members(OrgOrder::Lobby {
+            org: league,
+            motion,
+            voter: "AUS".into(),
+            support: true,
+        }),
     );
-    assert!(sc(&world).bloc(league).is_none(), "one member is no bloc");
+    round_trip(&world, &content);
+    advance(&mut world, &content, ORG_VOTE_DAYS + 1);
+    assert!(!get(&world).active("JPN"), "{:?}", get(&world).log);
+    ok(
+        &mut world,
+        &content,
+        members(OrgOrder::Leave {
+            org: league,
+            route: OrgRoute::Parliament,
+        }),
+    );
+    advance(&mut world, &content, 361);
+    assert!(
+        sc(&world)
+            .orgs
+            .get(league)
+            .is_none_or(|o| !o.has_member("USA"))
+    );
+    assert_eq!(org(&world, "nato").members.len(), 19);
 }
 
 #[test]

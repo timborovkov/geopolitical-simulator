@@ -27,7 +27,7 @@ reason and a demand. Change or lift it from the other power's diplomacy panel.
   barriers or make amends. When it is met you are told, and your own public tires quickly of
   sanctions that have done their work.
 - **Partners.** Ask others to join, now or later. Every answer lists its reasons: cost, fuel
-  they buy, opinions, trust, alliances, blocs, your case and any council resolution.
+  they buy, opinions, trust, alliances, organisations, your case and any council resolution.
 - **Time.** Pressure builds for about eight months. After six months the target begins to
   adapt and in the end avoids up to 60% of the damage, or 75% if it pays for home production;
   less when many countries take part. It never adapts completely and never loses more than

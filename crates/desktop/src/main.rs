@@ -4093,7 +4093,7 @@ mod industry_loading_tests {
         app.shell.interrupted = true;
         app.resume_after_event(&ctx);
         assert_eq!(app.speed, 0, "an open decision keeps the clock stopped");
-        // Treaty drafts and bloc invitations open their own letters too.
+        // Treaty drafts and invitations open their own letters too.
         let state = app.world.as_mut().unwrap().strategy.as_mut().unwrap();
         state.decisions.clear();
         state.proposals.clear();

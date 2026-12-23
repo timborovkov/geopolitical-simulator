@@ -101,14 +101,7 @@ impl World {
             a.add("The council condemned the other side", -8);
         }
         a.add("A reputation past saving", -(self.infamy(me) / 12));
-        let doctrine: i32 = self
-            .sc()
-            .blocs_of(me)
-            .filter(|b| b.has(BlocPrinciple::Sovereignty))
-            .map(|b| 5 * b.level)
-            .max()
-            .unwrap_or(0);
-        a.add("A bloc that defends sovereignty", -doctrine);
+        a.add("Friends who defend sovereignty", -self.org_resolve(me));
         if self.sc().is_rival(me, foe) {
             a.add("They will not bow to a rival", -6);
         }
@@ -167,8 +160,8 @@ impl World {
             if state.has_pact(id, who, Pact::Alliance) {
                 a.add(format!("Allied to {label}"), 26 * sign);
             }
-            if state.statecraft.share_bloc(id, who) {
-                a.add(format!("In a bloc with {label}"), 10 * sign);
+            if state.statecraft.share_org(id, who) {
+                a.add(format!("Partner of {label}"), 10 * sign);
             }
             if state.nations[id].overlord.as_ref() == Some(who) {
                 a.add(format!("Client of {label}"), 60 * sign);
@@ -238,7 +231,7 @@ impl World {
             rules.adjacent(id, x)
                 || rules.neighbourhood(id, x)
                 || state.has_pact(id, x, Pact::Alliance)
-                || state.statecraft.share_bloc(id, x)
+                || state.statecraft.share_org(id, x)
                 || state.statecraft.is_rival(id, x)
                 || state.nations[id].overlord.as_ref() == Some(x)
         });

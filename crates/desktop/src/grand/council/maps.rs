@@ -1,21 +1,8 @@
-//! Map modes for blocs, crises, infamy, alliances and flashpoints.
+//! Map modes for organisations, crises, infamy, alliances and flashpoints.
 use super::flashpoints::heat_color;
 use super::*;
 use crate::grand::lens::{Lens, QUIET, Shade};
 
-/// Bloc colours by their place in the list; the oldest blocs come first.
-pub(super) const BLOC_COLORS: [Color32; 7] = [
-    Color32::from_rgb(82, 142, 214),
-    Color32::from_rgb(226, 178, 72),
-    Color32::from_rgb(206, 88, 84),
-    Color32::from_rgb(104, 178, 122),
-    Color32::from_rgb(166, 122, 208),
-    Color32::from_rgb(86, 184, 190),
-    Color32::from_rgb(222, 132, 84),
-];
-pub(super) fn bloc_color(index: usize) -> Color32 {
-    BLOC_COLORS[index % BLOC_COLORS.len()]
-}
 fn infamy_color(level: i32) -> Color32 {
     let calm = Color32::from_rgb(92, 128, 112);
     let warm = Color32::from_rgb(222, 164, 70);
@@ -92,9 +79,11 @@ pub(in crate::grand) fn shade(
     code: &str,
 ) -> Option<Shade> {
     let state = state(world)?;
-    let s = &state.statecraft;
     if lens == Lens::Flashpoints {
         return dispute_shade(state, code);
+    }
+    if lens == Lens::Orgs {
+        return orgs::map_shade(world, code);
     }
     let (who, power) = holder(state, code)?;
     let soften = |c: Color32| {
@@ -105,18 +94,6 @@ pub(in crate::grand) fn shade(
         }
     };
     match lens {
-        Lens::Blocs => {
-            let mut colors = s
-                .blocs
-                .iter()
-                .enumerate()
-                .filter(|(_, b)| b.members.contains(&who))
-                .map(|(i, _)| soften(bloc_color(i)));
-            Some(Shade {
-                fill: colors.next()?,
-                stripe: colors.next(),
-            })
-        }
         Lens::Crises => {
             let c = main_crisis(world, state)?;
             if let Some(place) = c.demand.place()
@@ -173,14 +150,7 @@ pub(in crate::grand) fn legend(
         return vec![];
     };
     match lens {
-        Lens::Blocs => state
-            .statecraft
-            .blocs
-            .iter()
-            .enumerate()
-            .map(|(i, b)| (bloc_color(i), b.name.clone()))
-            .chain([(QUIET, "No bloc".into())])
-            .collect(),
+        Lens::Orgs => orgs::map_legend(world),
         Lens::Crises => match main_crisis(world, state) {
             Some(c) => vec![
                 (
@@ -228,18 +198,11 @@ pub(in crate::grand) fn hint(
     if lens == Lens::Flashpoints {
         return dispute_hint(state, code);
     }
+    if lens == Lens::Orgs {
+        return orgs::map_hint(world, code);
+    }
     let (who, power) = holder(state, code)?;
     match lens {
-        Lens::Blocs => {
-            let names: Vec<&str> = s.blocs_of(&who).map(|b| b.name.as_str()).collect();
-            if names.is_empty() {
-                None
-            } else if power {
-                Some(names.join(", "))
-            } else {
-                Some(format!("Through {}", name_of(content, &who.0)))
-            }
-        }
         Lens::Crises => {
             let c = main_crisis(world, state)?;
             if c.demand.place() == Some(code) {

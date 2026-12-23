@@ -231,6 +231,7 @@ impl World {
     }
     fn promising(&self, content: &Content, id: &CountryId, code: &str) -> bool {
         self.occupied_refusal(content, code).is_ok()
+            && self.org_guardian(code, id).is_none()
             && self
                 .campaign_forecast(content, id, code)
                 .is_some_and(|f| f.odds >= 80 && f.weeks.is_some_and(|w| w <= 26))

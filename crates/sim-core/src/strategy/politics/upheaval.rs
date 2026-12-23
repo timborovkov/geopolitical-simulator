@@ -300,7 +300,7 @@ impl World {
         self.record_politics(id, true, text);
         self.world_politics(id, &format!("The government of {place} has fallen."));
     }
-    pub(super) fn call_early_election(&mut self, id: &CountryId) {
+    pub(in crate::strategy) fn call_early_election(&mut self, id: &CountryId) {
         let soon = CampaignDay::new(self.day.units() + 30);
         let c = self.countries.get_mut(id).expect("country");
         let announced = c

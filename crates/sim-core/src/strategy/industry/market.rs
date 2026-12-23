@@ -190,6 +190,7 @@ impl IndustryState {
         let Some(day) = day else {
             return out;
         };
+        out.supply[Good::Oil.index()] -= i64::from(self.oil_cut);
         for e in &self.events {
             let bite = e.bite(day);
             if bite == 0 {
@@ -525,15 +526,22 @@ impl World {
             }
         }
         c.technology(&n.research);
+        c.per_good[Good::Oil.index()] -= i64::from(self.org_oil_cut(&id.0));
         c
     }
     pub(super) fn step_market(&mut self, content: &Content) {
         let state = self.st();
         let mut ties = Ties::new(state.nations.keys().cloned().collect(), |a, b| {
             let war = state.at_war(a, b);
-            state.relation(a, b).map_or(if war { 0 } else { 100 }, |r| {
+            let weight = state.relation(a, b).map_or(if war { 0 } else { 100 }, |r| {
                 tie_weight(r.opinion, &r.pacts, war)
-            })
+            });
+            // Members of one free trade area need no agreement of their own.
+            if !war && state.statecraft.orgs.free_trade(&a.0, &b.0) {
+                weight.max(160)
+            } else {
+                weight
+            }
         })
         .sanctioned(&state.trade);
         for (buyer, good, volume) in self.contracted_deliveries() {

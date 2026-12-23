@@ -50,7 +50,8 @@ pub enum FocusReward {
     /// Offer one article and ask for another.
     Treaty(&'static str, FocusDeal, FocusDeal),
     Embassy(&'static str),
-    JoinBloc(&'static str),
+    /// By key: "eu", "nato".
+    JoinOrg(&'static str),
     Cohesion(i32),
     Rivalry(&'static str),
     Factory(Good),
@@ -111,7 +112,7 @@ impl FocusReward {
             Self::Offer(..) => "handshake",
             Self::Treaty(..) => "scroll",
             Self::Embassy(_) => "buildings",
-            Self::JoinBloc(_) | Self::Cohesion(_) => "users_three",
+            Self::JoinOrg(_) | Self::Cohesion(_) => "users_three",
             Self::Rivalry(_) => "sword",
             Self::Factory(_) => "factory",
             Self::Method(..) => "gear",
@@ -303,8 +304,10 @@ impl World {
                     None => format!("+6 opinion with {who}"),
                 }
             }
-            R::JoinBloc(bloc) => format!("An application to join the {bloc}; its members decide"),
-            R::Cohesion(v) => format!("{} cohesion in every bloc you belong to", plus(*v)),
+            R::JoinOrg(org) => {
+                format!("An application to join the {}; its members decide", org.to_uppercase())
+            }
+            R::Cohesion(v) => format!("{} cohesion in every close organisation you belong to", plus(*v)),
             R::Rivalry(code) => format!("Declares {} a rival", place(content, code)),
             R::Factory(good) => format!(
                 "A new plant at no cost: {}, one more level",
@@ -480,26 +483,23 @@ impl World {
                     self.focus_free_order(content, id, &order);
                 }
             }
-            R::JoinBloc(bloc) => {
-                let found = self
-                    .st()
-                    .statecraft
-                    .blocs
-                    .iter()
-                    .find(|b| b.name == *bloc)
-                    .map(|b| b.id);
-                let Some(bloc) = found else {
+            R::JoinOrg(org) => {
+                let found = self.st().statecraft.orgs.find(org).map(|o| o.id);
+                let Some(org) = found else {
                     return Later;
                 };
-                let order = StrategyAction::Statecraft(StatecraftOrder::JoinBloc { bloc });
+                let order =
+                    StrategyAction::Statecraft(StatecraftOrder::Organisation(OrgOrder::Apply {
+                        org,
+                    }));
                 if self.strategy_terms(content, id, &order).is_err() {
                     return Later;
                 }
                 self.focus_free_order(content, id, &order);
             }
             R::Cohesion(v) => {
-                for b in &mut self.st_mut().statecraft.blocs {
-                    if b.members.contains(id) {
+                for b in &mut self.st_mut().statecraft.orgs.list {
+                    if b.close() && b.active(&id.0) {
                         b.cohesion = (b.cohesion + v).clamp(0, 100);
                     }
                 }

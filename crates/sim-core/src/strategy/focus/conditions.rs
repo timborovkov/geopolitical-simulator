@@ -29,8 +29,8 @@ pub enum FocusCondition {
     Cold(&'static str, i64),
     /// Full embassies on both sides.
     Embassy(&'static str),
-    Bloc(BlocKind),
-    LeadsBloc,
+    Org(OrgField),
+    ChairsOrg,
     /// Smaller states in the sphere.
     Sphere(i64),
     Region(&'static str, i64),
@@ -202,13 +202,22 @@ impl World {
                 self.ties(id, &power(code)) >= Ties::Embassy,
                 format!("Full embassies with {}", who(code)),
             ),
-            C::Bloc(kind) => yes(
-                state.statecraft.blocs_of(id).any(|b| b.kind == *kind),
-                format!("Member of a bloc: {}", kind.label().to_lowercase()),
+            C::Org(field) => yes(
+                (state.statecraft.orgs.of(&id.0))
+                    .any(|o| o.field == *field && o.close() && o.active(&id.0)),
+                match field {
+                    OrgField::Security => "Member of a defence pact".into(),
+                    OrgField::Economic => "Member of a customs union".into(),
+                    OrgField::Political => "Member of a political union".into(),
+                },
             ),
-            C::LeadsBloc => yes(
-                state.statecraft.blocs_of(id).any(|b| &b.leader == id),
-                "Leads a bloc".into(),
+            C::ChairsOrg => yes(
+                state
+                    .statecraft
+                    .orgs
+                    .of(&id.0)
+                    .any(|o| o.chair.as_ref() == Some(&id.0)),
+                "Holds the chair of an organisation".into(),
             ),
             C::Sphere(n) => least(
                 state.sphere_members(id).count() as i64,

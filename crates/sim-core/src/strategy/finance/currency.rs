@@ -692,10 +692,10 @@ impl World {
         let Some(u) = &self.fin().currency_union else {
             return vec!["There is no shared currency to join.".into()];
         };
-        let shared = self.st().statecraft.blocs.iter().any(|b| {
-            b.kind == BlocKind::Economic
-                && b.members.contains(id)
-                && u.members.iter().all(|m| b.members.contains(m))
+        let shared = self.st().statecraft.orgs.list.iter().any(|o| {
+            o.has(OrgArticle::CustomsUnion)
+                && o.active(&id.0)
+                && u.members.iter().all(|m| o.has_member(&m.0))
         });
         if !shared {
             out.push("You share no trade bloc with all its members.".into());

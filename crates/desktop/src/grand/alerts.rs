@@ -19,6 +19,8 @@ pub enum AlertTarget {
     Politics,
     Diplomacy(CountryId),
     Council,
+    /// One organisation; true opens its votes.
+    Organisation(u64, bool),
     Intelligence(Option<CountryId>),
     Minor(String),
     Nuclear,
