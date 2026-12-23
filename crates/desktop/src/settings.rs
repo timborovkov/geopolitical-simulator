@@ -1,7 +1,9 @@
-use crate::{map::Comfort, screens::kit::*, theme};
+use crate::{map::Comfort, menu, player_files, screens::kit::*, theme};
 use eframe::egui::{self, Key};
 use serde_json::{Value, json};
 use std::path::Path;
+const FILE: &str = "saves/ui-settings.json";
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct Settings {
     pub pause: Key,
@@ -140,7 +142,16 @@ pub struct Preferences {
 }
 impl Preferences {
     pub fn load() -> Self {
-        let path = Path::new("saves/ui-settings.json");
+        let current = Path::new(FILE);
+        // Until settings are applied here, use those of an earlier version.
+        let earlier = player_files::earlier_folders()
+            .iter()
+            .map(|folder| folder.join("ui-settings.json"))
+            .find(|path| path.exists());
+        let path = match &earlier {
+            Some(earlier) if !current.exists() => earlier,
+            _ => current,
+        };
         let (active, message) = if path.exists() {
             match Settings::read(path) {
                 Ok(settings) => (settings, String::new()),
@@ -212,7 +223,7 @@ impl Preferences {
             if theme::primary_button(ui, validation.is_ok(), "Apply settings").clicked() {
                 self.active = self.draft.clone();
                 ui.ctx().set_zoom_factor(self.active.ui_scale);
-                self.message = match self.active.write(Path::new("saves/ui-settings.json")) {
+                self.message = match self.active.write(Path::new(FILE)) {
                     Ok(()) => "Saved. Your campaign is unchanged.".into(),
                     Err(error) => {
                         format!("Applied for now, but the settings could not be saved: {error}")
@@ -226,6 +237,8 @@ impl Preferences {
         if !self.message.is_empty() {
             callout(ui, theme::INFO, &self.message);
         }
+        heading(ui, "Saved campaigns");
+        menu::save_folder_line(ui);
         ui.fine("Charts list their exact values and map overlays carry numbers. Interface scale adds to your system's own scaling. Screen-reader support and translations are unfinished.");
     }
 }

@@ -31,6 +31,30 @@ pub fn saves(folder: &std::path::Path) -> Vec<SaveEntry> {
     found
 }
 
+/// Campaigns in the save folder and in folders of earlier versions, newest first. Other
+/// programs also have `saves` folders, so an earlier one lists only this game's files.
+fn every_save() -> Vec<SaveEntry> {
+    let mut found = saves(std::path::Path::new(player_files::SAVES));
+    for folder in player_files::earlier_folders() {
+        found.extend(
+            saves(folder)
+                .into_iter()
+                .filter(|entry| is_campaign(&entry.path)),
+        );
+    }
+    found.sort_by(|a, b| b.modified.cmp(&a.modified).then(a.path.cmp(&b.path)));
+    found
+}
+
+fn is_campaign(path: &std::path::Path) -> bool {
+    use std::io::Read;
+    const OPENING: &[u8] = b"{\"schema\":";
+    let mut start = [0; OPENING.len()];
+    std::fs::File::open(path)
+        .and_then(|mut file| file.read_exact(&mut start))
+        .is_ok_and(|()| start == OPENING)
+}
+
 fn age(entry: &SaveEntry) -> String {
     let minutes = entry
         .modified
@@ -135,6 +159,33 @@ fn fact(ui: &mut egui::Ui, icon: &str, label: &str, value: String) {
     });
 }
 
+/// Where campaigns are kept, with a warning when they cannot be.
+pub fn save_folder_line(ui: &mut egui::Ui) {
+    let folder = player_files::save_folder();
+    ui.label(
+        RichText::new(format!("Save folder: {}", folder.display()))
+            .font(theme::body(12.5))
+            .color(theme::MUTED),
+    );
+    for earlier in player_files::earlier_folders() {
+        ui.label(
+            RichText::new(format!("Also listed: {}", earlier.display()))
+                .font(theme::body(12.5))
+                .color(theme::MUTED),
+        );
+    }
+    if let Some(problem) = player_files::problem() {
+        ui.label(RichText::new(problem).color(WARN));
+    }
+    if ui
+        .add_enabled(folder.is_dir(), egui::Button::new("Open save folder"))
+        .clicked()
+    {
+        player_files::open(&folder);
+    }
+    ui.add_space(6.0);
+}
+
 /// Width of the board on the left and height of the row of nations.
 const MENU_WIDTH: f32 = 312.0;
 const STRIP_HEIGHT: f32 = 90.0;
@@ -185,7 +236,7 @@ impl GameApp {
             ui.scope_builder(egui::UiBuilder::new().max_rect(list), |ui| {
                 ui.spacing_mut().item_spacing.y = 6.0;
                 if self.shell.saves.is_none() {
-                    self.shell.saves = Some(saves(std::path::Path::new("saves")));
+                    self.shell.saves = Some(every_save());
                 }
                 let newest = self
                     .shell
@@ -213,6 +264,9 @@ impl GameApp {
                 }
                 if entry(ui, "exit", "Quit", true) {
                     ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                }
+                if let Some(problem) = player_files::problem() {
+                    ui.label(RichText::new(problem).color(WARN));
                 }
             });
         });
@@ -572,7 +626,7 @@ impl GameApp {
             return;
         }
         if self.shell.saves.is_none() {
-            self.shell.saves = Some(saves(std::path::Path::new("saves")));
+            self.shell.saves = Some(every_save());
         }
         let entries = self.shell.saves.clone().unwrap_or_default();
         let mut open = true;
@@ -623,6 +677,7 @@ impl GameApp {
                             }
                         });
                     ui.add_space(6.0);
+                    save_folder_line(ui);
                     if material::text_button(ui, true, "Close", 14.0).clicked() {
                         open = false;
                     }
@@ -656,6 +711,9 @@ mod tests {
         let found = saves(&folder);
         assert_eq!(found.len(), 1);
         assert_eq!(title(&found[0]), "Autosave · GBR");
+        assert!(!is_campaign(&found[0].path));
+        std::fs::write(&found[0].path, "{\"schema\":43,\"checksum\":0}").unwrap();
+        assert!(is_campaign(&found[0].path));
         assert!(saves(&folder.join("missing")).is_empty());
         std::fs::remove_dir_all(folder).unwrap();
     }
