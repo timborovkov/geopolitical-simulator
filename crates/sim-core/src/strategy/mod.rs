@@ -9,6 +9,7 @@
 mod actions;
 mod ai;
 mod definition;
+mod explain;
 mod industry;
 mod politics;
 mod runtime;
@@ -18,6 +19,7 @@ mod trade;
 mod views;
 mod war;
 pub use definition::*;
+pub use explain::*;
 pub use industry::*;
 pub use politics::*;
 pub use statecraft::*;

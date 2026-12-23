@@ -26,6 +26,7 @@ mod geometry;
 mod governing_institutions;
 
 mod grand;
+mod guidance;
 mod help;
 mod hydrology;
 mod income_distribution;
@@ -108,7 +109,6 @@ struct GameApp {
     status: String,
     speed: u32,
     last_tick: Instant,
-    pause_alerts: bool,
     save_path: String,
     money: i64,
     cash_management: cash_management::Panel,
@@ -138,6 +138,7 @@ struct GameApp {
     new_setup: Option<new_game::Setup>,
     briefing: briefing::Briefing,
     walkthrough: walkthrough::Panel,
+    guidance: guidance::Guidance,
     shell: shell::Shell,
     window_fitted: bool,
 }
@@ -150,6 +151,7 @@ impl GameApp {
     ) -> Self {
         let mut app = Self::from_context(&cc.egui_ctx, content, settings::Preferences::load());
         app.map.install_renderer(cc);
+        app.guidance = guidance::Guidance::load();
         app.developer_mode = developer_mode;
         app.bundled_catalog = bundled_catalog;
         app
@@ -180,7 +182,6 @@ impl GameApp {
             status: "Choose a country and begin your mandate, or load a saved campaign.".into(),
             speed: 0,
             last_tick: Instant::now(),
-            pause_alerts: true,
             save_path,
             money: 1000,
             cash_management: cash_management::Panel::default(),
@@ -210,12 +211,13 @@ impl GameApp {
             new_setup: None,
             briefing: briefing::Briefing::default(),
             walkthrough: walkthrough::Panel::default(),
+            guidance: guidance::Guidance::default(),
             shell: shell::Shell::default(),
             window_fitted: false,
         }
     }
     fn advance(&mut self, elapsed: DaySpan) {
-        self.start_advance(elapsed, self.pause_alerts);
+        self.start_advance(elapsed, self.guidance.saved.stops);
     }
     fn next_event(&mut self) {
         self.speed = 0;
@@ -238,7 +240,7 @@ impl GameApp {
                     .into();
         }
     }
-    fn start_advance(&mut self, elapsed: DaySpan, important: bool) {
+    fn start_advance(&mut self, elapsed: DaySpan, stops: impl Into<guidance::comfort::Stops>) {
         let days = elapsed.units();
         if !self.recovery.is_empty() {
             self.speed = 0;
@@ -253,7 +255,7 @@ impl GameApp {
         let Some(world) = self.world.as_ref() else {
             return;
         };
-        match advance::AdvanceJob::start(world.clone(), self.content.clone(), elapsed, important) {
+        match advance::AdvanceJob::start(world.clone(), self.content.clone(), elapsed, stops) {
             Ok(job) => {
                 self.pending = Some(job);
                 self.status =
@@ -328,7 +330,8 @@ impl GameApp {
                 });
                 let world = self.world.as_ref().expect("world");
                 if world.day.units() / 30 != start / 30 {
-                    let path = persistence::autosave_path(world);
+                    let path = guidance::comfort::autosave_path(world);
+                    self.guidance.comfort.keep(world);
                     let (world, content) = (world.clone(), self.content.clone());
                     self.finish_autosave();
                     self.autosave = Some(std::thread::spawn(move || {
@@ -337,6 +340,7 @@ impl GameApp {
                             .and_then(|()| {
                                 content.pinned(|| persistence::save(&path, &world, &content))
                             })
+                            .map(|()| guidance::comfort::prune(&path))
                     }));
                 }
                 if let Some(action) = self.shell.queued.take() {
@@ -387,11 +391,15 @@ impl GameApp {
             } else {
                 Ok(())
             };
-            self.status = match result.and_then(|()| persistence::save(&path, w, &self.content)) {
+            let result = result.and_then(|()| persistence::save(&path, w, &self.content));
+            if result.is_ok() {
+                self.guidance.comfort.keep(w);
+            }
+            self.status = match result {
                 Ok(()) => format!(
-                    "Saved {} in format {}. Previous snapshot retained as .json.bak; converted older originals are archived.",
-                    path.display(),
-                    persistence::snapshot_schema(w)
+                    "Saved: {}, {}.",
+                    grand::name_of(&self.content, &w.player.0),
+                    theme::long_date(w.day)
                 ),
                 Err(e) => format!(
                     "Save failed: {} could not be written: {e}. The campaign is still open; choose another file in the Campaign menu.",
@@ -432,6 +440,7 @@ impl GameApp {
                 self.target_date = date(sim_core::CampaignDay::new(
                     (w.day.units() + 30).min(MAX_DAY),
                 ));
+                self.guidance.comfort.keep(&w);
                 self.world = Some(w);
                 self.navigation = navigation::History::default();
                 self.shell.forget_campaign();
@@ -669,7 +678,7 @@ impl GameApp {
                 self.selected = world.player.clone();
                 self.map.select_country(&self.selected);
             }
-            ui.checkbox(&mut self.pause_alerts, "Pause on important events");
+            self.stop_choices(ui);
         }
         ui.add_space(4.0);
         ui.label(
@@ -700,7 +709,7 @@ impl GameApp {
                 .inner
                 .clicked()
             {
-                self.load();
+                self.request_load(self.save_path.clone().into());
             }
         });
         if theme::menu_row(ui, "clock", "Inspect recovery snapshots").clicked() {
@@ -793,7 +802,7 @@ impl GameApp {
             self.save();
         }
         if settings::shortcut(ctx, self.preferences.active.load, keyboard_owned) {
-            self.load();
+            self.request_load(self.save_path.clone().into());
         }
         if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::F1)) {
             self.pause();
@@ -900,6 +909,7 @@ impl GameApp {
         self.resume_after_event(ctx);
         self.toast(ctx);
         self.save_browser(ctx);
+        self.guidance_windows(ctx);
         let setup_open = self.new_setup.is_some();
         self.new_campaign_dialog(ctx);
         if !setup_open {

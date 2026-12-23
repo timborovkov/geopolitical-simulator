@@ -161,37 +161,8 @@ fn resource(
         left += wide + 5.0;
         p.galley(pos2(left, baseline - change.size().y - 1.5), change, color);
     }
+    guidance::mark(&response, || guidance::Spot::Readout(icon.0.to_owned()));
     response.on_hover_cursor(egui::CursorIcon::PointingHand)
-}
-/// Heading and explained lines, for the tooltips of the frame.
-fn explain(ui: &mut egui::Ui, title: &str, about: &str, rows: &[(&str, String, Color32)]) {
-    ui.set_max_width(290.0);
-    ui.spacing_mut().item_spacing.y = 3.0;
-    ui.label(
-        RichText::new(title)
-            .font(theme::display(17.0))
-            .color(BRASS_BRIGHT),
-    );
-    if !about.is_empty() {
-        ui.add(egui::Label::new(RichText::new(about).color(MUTED)).wrap());
-    }
-    if rows.is_empty() {
-        return;
-    }
-    let (line, _) = ui.allocate_exact_size(vec2(210.0, 3.0), Sense::hover());
-    material::rule(ui.painter(), line.x_range(), line.top());
-    egui::Grid::new(("frame-tooltip", title))
-        .num_columns(2)
-        .spacing([22.0, 2.0])
-        .show(ui, |ui| {
-            for (label, value, color) in rows {
-                ui.label(RichText::new(*label).color(PARCHMENT));
-                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    ui.label(RichText::new(value).font(theme::bold(14.0)).color(*color));
-                });
-                ui.end_row();
-            }
-        });
 }
 fn bar_button(ui: &mut egui::Ui, icon: &str, size: f32, lit: bool, hint: &str) -> bool {
     let (rect, response) = ui.allocate_exact_size(vec2(size, size), Sense::click());
@@ -454,7 +425,7 @@ fn clock_size(ctx: &egui::Context) -> Vec2 {
     }
 }
 /// A key as printed on a keyboard.
-fn key_cap(ui: &mut egui::Ui, key: &str) {
+pub(crate) fn key_cap(ui: &mut egui::Ui, key: &str) {
     let galley = ui
         .painter()
         .layout_no_wrap(key.to_owned(), theme::bold(11.5), PARCHMENT);
@@ -564,7 +535,9 @@ impl GameApp {
             let hot = ui
                 .interact(rect, Id::new("emblem-flag"), Sense::click())
                 .on_hover_cursor(egui::CursorIcon::PointingHand)
-                .on_hover_ui(|ui| explain(ui, &name, tab_about(Tab::Country), &[]));
+                .on_hover_ui(|ui| {
+                    guidance::explain::sheet(ui, &name, tab_about(Tab::Country), &[], &[])
+                });
             hot.widget_info(|| {
                 egui::WidgetInfo::labeled(egui::WidgetType::Button, true, "Open your country")
             });
@@ -684,43 +657,24 @@ impl GameApp {
                         if flow > 0 { "+" } else { "" },
                         theme::money(flow)
                     ),
-                    if flow < 0 { BAD } else { GOOD },
+                    // Most tax has yet to come in during the first weeks.
+                    match flow {
+                        0.. => GOOD,
+                        _ if guidance::explain::first_month(&self.content, world) => MUTED,
+                        _ => BAD,
+                    },
                 )
             }),
             if cash <= 0 { BAD } else { PARCHMENT },
         )
-        .on_hover_ui(|ui| {
-            explain(
-                ui,
-                "Free cash",
-                "The daily figure averages the last month and leaves out one-off costs.",
-                &[
-                    ("Free cash", theme::money(cash), PARCHMENT),
-                    ("Treasury", theme::money(c.accounts.treasury.0), PARCHMENT),
-                    (
-                        "Debt",
-                        format!(
-                            "{} · {}% of opening GDP",
-                            theme::money(c.debt.0),
-                            c.debt.0 * 100 / definition.gdp.units().max(1)
-                        ),
-                        PARCHMENT,
-                    ),
-                    (
-                        "Unpaid bills",
-                        theme::money(c.arrears.0),
-                        if c.arrears.0 > 0 { BAD } else { PARCHMENT },
-                    ),
-                ],
-            );
-        });
+        .on_hover_ui(|ui| guidance::explain::cash(ui, &self.content, world));
         if response.clicked() {
             open = Some(Tab::Treasury);
         }
         if let Some(state) = &world.strategy
             && let Some(nation) = state.nations.get(&player)
         {
-            let (rate, parts) = world.influence_rate(&self.content, &player);
+            let (rate, _) = world.influence_rate(&self.content, &player);
             let response = resource(
                 ui,
                 (grand::INFLUENCE_ICON, theme::SCIENCE),
@@ -735,24 +689,7 @@ impl GameApp {
                 )),
                 PARCHMENT,
             )
-            .on_hover_ui(|ui| {
-                let rows: Vec<_> = parts
-                    .iter()
-                    .map(|(label, value)| {
-                        (
-                            &**label,
-                            format!("{:+.2}", *value as f32 / 100.0),
-                            if *value < 0 { BAD } else { GOOD },
-                        )
-                    })
-                    .collect();
-                explain(
-                    ui,
-                    "Influence",
-                    "Spent on treaties, pressure, war and other strategic orders. Each day brings:",
-                    &rows,
-                );
-            });
+            .on_hover_ui(|ui| guidance::explain::influence(ui, &self.content, world));
             if response.clicked() {
                 open = Some(Tab::Influence);
             }
@@ -764,14 +701,7 @@ impl GameApp {
             None,
             theme::grade(c.approval, 40, 55),
         )
-        .on_hover_ui(|ui| {
-            explain(
-                ui,
-                "Public approval",
-                "Share of the public content with your government. Low approval feeds unrest and lost votes.",
-                &[],
-            );
-        });
+        .on_hover_ui(|ui| guidance::explain::approval(ui, world));
         if response.clicked() {
             open = Some(Tab::Politics);
         }
@@ -784,25 +714,7 @@ impl GameApp {
                 None,
                 theme::grade(needs, 80, 92),
             )
-            .on_hover_ui(|ui| {
-                explain(
-                    ui,
-                    "Needs met",
-                    "The scarcer of energy and food sets the figure in the bar.",
-                    &[
-                        (
-                            "Energy",
-                            format!("{}%", report.energy_coverage),
-                            theme::grade(report.energy_coverage, 80, 92),
-                        ),
-                        (
-                            "Food",
-                            format!("{}%", report.food_coverage),
-                            theme::grade(report.food_coverage, 80, 92),
-                        ),
-                    ],
-                );
-            });
+            .on_hover_ui(|ui| guidance::explain::needs(ui, world));
             if response.clicked() {
                 open = Some(Tab::Society);
             }
@@ -820,17 +732,7 @@ impl GameApp {
                     None,
                     PARCHMENT,
                 )
-                .on_hover_ui(|ui| {
-                    explain(
-                        ui,
-                        "World ranking",
-                        "Your place among the fifteen powers.",
-                        &[
-                            ("Prestige", nation.prestige.to_string(), PARCHMENT),
-                            ("World tension", state.tension.to_string(), PARCHMENT),
-                        ],
-                    );
-                });
+                .on_hover_ui(|ui| guidance::explain::rank(ui, &self.content, world));
                 if response.clicked() {
                     open = Some(Tab::Standing);
                 }
@@ -847,23 +749,7 @@ impl GameApp {
                         PARCHMENT
                     },
                 )
-                .on_hover_ui(|ui| {
-                    explain(
-                        ui,
-                        "Forces",
-                        "",
-                        &[
-                            ("Army", nation.army.to_string(), PARCHMENT),
-                            ("Navy", nation.navy.to_string(), PARCHMENT),
-                            ("Air", nation.air.to_string(), PARCHMENT),
-                            (
-                                "Readiness",
-                                format!("{}%", nation.readiness),
-                                theme::grade(nation.readiness, 35, 60),
-                            ),
-                        ],
-                    );
-                });
+                .on_hover_ui(|ui| guidance::explain::forces(ui, world));
                 if response.clicked() {
                     open = Some(Tab::Military);
                 }
@@ -890,6 +776,7 @@ impl GameApp {
             rect.min + vec2(if tall { 16.0 } else { 6.0 }, 0.0),
             vec2(rect.width() - if tall { 24.0 } else { 10.0 }, TOP - 2.0),
         );
+        guidance::mark_at(ui.ctx(), rect.shrink(4.0), || guidance::Spot::Clock);
         let running = self.speed > 0 || self.pending.is_some();
         let label = if self.speed > 0 {
             format!("Speed {}", self.speed)
@@ -1070,6 +957,15 @@ impl GameApp {
         tab_key(tab)
             .filter(|key| ![keys.pause, keys.save, keys.load, keys.next_event].contains(key))
     }
+    /// Letters in use, for the list of keys.
+    pub(crate) fn ministry_keys(&self) -> Vec<(String, String)> {
+        AREAS
+            .iter()
+            .flat_map(|area| area.2)
+            .filter(|tab| self.tab_offered(**tab))
+            .filter_map(|tab| Some((self.tab_letter(*tab)?.name().into(), tab_title(*tab).into())))
+            .collect()
+    }
     /// Letters open their ministry, and close it when it is already open.
     pub(crate) fn tab_shortcuts(&mut self, ctx: &egui::Context) {
         for tab in AREAS.iter().flat_map(|area| area.2) {
@@ -1185,6 +1081,7 @@ impl GameApp {
         response.widget_info(|| {
             egui::WidgetInfo::selected(egui::WidgetType::SelectableLabel, true, selected, label)
         });
+        guidance::mark(&response, || guidance::Spot::Ministry(tab));
         let color = tab_color(tab);
         let hot = response.hovered() || response.has_focus();
         let lit = ui
@@ -1629,7 +1526,11 @@ impl GameApp {
         Area::new(Id::new("status_toast"))
             .order(Order::Foreground)
             .interactable(false)
-            .fixed_pos(Pos2::new(area.center().x, area.bottom() - 26.0))
+            .fixed_pos(Pos2::new(
+                area.center().x,
+                // Clear of the row of flags in the main menu.
+                area.bottom() - if self.world.is_some() { 26.0 } else { 110.0 },
+            ))
             .pivot(Align2::CENTER_BOTTOM)
             .show(ctx, |ui| {
                 egui::Frame::new()

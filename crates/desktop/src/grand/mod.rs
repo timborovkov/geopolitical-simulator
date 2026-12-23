@@ -679,9 +679,13 @@ pub fn order_button(
     icon: &str,
 ) -> Option<Outcome> {
     let quote = world.strategy_quote(content, &world.player, &action);
-    order_response(ui, label, icon, &quote, Tone::Plain)
-        .clicked()
-        .then_some(Outcome::Order(action))
+    crate::guidance::mark_order(
+        order_response(ui, label, icon, &quote, Tone::Plain),
+        &action,
+        quote.is_ok(),
+    )
+    .clicked()
+    .then_some(Outcome::Order(action))
 }
 /// A main call to action, otherwise identical to [`order_button`].
 pub fn prime_order_button(
@@ -693,9 +697,13 @@ pub fn prime_order_button(
     icon: &str,
 ) -> Option<Outcome> {
     let quote = world.strategy_quote(content, &world.player, &action);
-    order_response(ui, label, icon, &quote, Tone::Prime)
-        .clicked()
-        .then_some(Outcome::Order(action))
+    crate::guidance::mark_order(
+        order_response(ui, label, icon, &quote, Tone::Prime),
+        &action,
+        quote.is_ok(),
+    )
+    .clicked()
+    .then_some(Outcome::Order(action))
 }
 /// Two-step order: the first press arms it, the second one commits.
 /// An armed order stands down as soon as it leaves the screen.
@@ -816,6 +824,11 @@ pub(crate) fn tabs<T: Copy + PartialEq>(ui: &mut Ui, value: &mut T, options: &[(
                     galley,
                     ink,
                 );
+                if !chosen {
+                    crate::guidance::mark(&response, || {
+                        crate::guidance::Spot::Choice((*label).to_owned())
+                    });
+                }
                 if response.clicked() {
                     *value = *option;
                 }

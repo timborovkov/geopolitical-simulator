@@ -15,13 +15,19 @@ pub struct Panel {
     selected: Option<CommitmentId>,
     latest_seen: Option<CommitmentId>,
 }
+/// The monthly average the top bar shows, where the campaign keeps one. It reads
+/// zero until the first monthly tax receipts are in.
+fn steady_balance(content: &Content, world: &World) -> Option<i64> {
+    world.strategy.as_ref()?;
+    if crate::guidance::explain::first_month(content, world) {
+        return Some(0);
+    }
+    Some(world.average_daily_balance(content))
+}
 fn suggestion(content: &Content, world: &World) -> Option<(PolicyId, i32, String)> {
     let c = world.player_country();
-    let balance = world
-        .funding_outlook(content, 0, None)
-        .ok()?
-        .daily_balance
-        .0;
+    let forecast = world.funding_outlook(content, 0, None).ok()?;
+    let balance = steady_balance(content, world).unwrap_or(forecast.daily_balance.0);
     let government = world.governing_rules(content, &world.player).ok()?;
     let backing_blocked = if government.route == DecisionRoute::Legislature {
         c.legislative_support < government.threshold
@@ -107,7 +113,10 @@ impl Panel {
                     })
             })
             .collect();
-        ui.lead(format!("1 · Read the situation · {}", date(world.day)));
+        ui.lead(format!(
+            "1 · Read the situation · {}",
+            theme::long_date(world.day)
+        ));
         entry(
             ui,
             "Energy needs met",
@@ -135,7 +144,16 @@ impl Panel {
         if country.arrears.0 > 0 {
             entry(ui, "Unpaid bills", exact(country.arrears.0), theme::BAD);
         }
-        if let Ok(outlook) = world.funding_outlook(content, 0, None) {
+        if let Some(balance) = steady_balance(content, world) {
+            if !crate::guidance::explain::first_month(content, world) {
+                entry(
+                    ui,
+                    "Daily balance",
+                    format!("{balance:+}M"),
+                    if balance < 0 { theme::BAD } else { theme::GOOD },
+                );
+            }
+        } else if let Ok(outlook) = world.funding_outlook(content, 0, None) {
             let balance = outlook.interest_accrual.as_ref().map_or_else(
                 || format!("{:+}", outlook.daily_balance.0),
                 |i| {

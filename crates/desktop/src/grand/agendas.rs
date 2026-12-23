@@ -44,6 +44,10 @@ fn arrange<'a>(all: &'a [AgendaDefinition], branch: &str, player: &CountryId) ->
         .collect()
 }
 impl Agendas {
+    /// Lays one agenda open the next time the page is drawn.
+    pub fn open(&mut self, agenda: &str) {
+        self.selected = Some(agenda.to_owned());
+    }
     pub fn show(&mut self, ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
         let (Some(state), Some(rules)) = (state(world), rules(content)) else {
             empty(ui, "scroll", "This campaign has no agendas.");

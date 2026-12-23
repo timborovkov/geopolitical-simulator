@@ -247,6 +247,17 @@ impl Help {
                 edit.request_focus();
             }
         });
+        // Country packs with the grand-strategy layer get the plain words first.
+        let word = content
+            .strategy
+            .is_some()
+            .then(|| crate::guidance::glossary::show(ui, &mut self.query))
+            .flatten()
+            .map(|tab| Destination {
+                tab,
+                country: None,
+                policy: None,
+            });
         let results: Vec<_> = entries(content)
             .into_iter()
             .filter(|entry| matches(entry, &self.query))
@@ -263,7 +274,7 @@ impl Help {
         if results.is_empty() {
             ui.line("Nothing found. Try a shorter word or a name without accents.");
         }
-        let mut destination = None;
+        let mut destination = word;
         for entry in results {
             ui.push_id(&entry.title, |ui| {
                 theme::card(ui, |ui| {

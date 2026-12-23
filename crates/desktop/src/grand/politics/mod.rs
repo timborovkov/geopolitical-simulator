@@ -41,6 +41,14 @@ pub struct Politics {
     polls: elections::Polls,
     party: parties::MyParty,
 }
+impl Politics {
+    /// The Laws page with one law laid open.
+    pub fn open_law(&mut self, law: Statute) {
+        self.view = View::Laws;
+        self.category = Some(law.category());
+        self.law = Some(law);
+    }
+}
 fn act(order: PoliticsOrder) -> StrategyAction {
     StrategyAction::Politics(order)
 }
