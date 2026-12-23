@@ -156,7 +156,9 @@ impl World {
             D::AdmitInspectors,
         )];
         if !n.armed() {
-            list.push((kind == K::Programme, D::FreezeProgramme));
+            // A member that cheats is asked to stop; one that left is asked to come back.
+            let cheat = kind == K::TreatyBreach && n.member(NuclearAccord::NonProliferation);
+            list.push((kind == K::Programme || cheat, D::FreezeProgramme));
         }
         if !n.armed() || RECOGNISED_POWERS.contains(&target.0.as_str()) {
             list.push((kind == K::TreatyBreach, D::RejoinTreaty));

@@ -90,7 +90,7 @@ impl World {
         match &n.programme {
             None => {
                 if hunger >= 0
-                    && self.roll(&format!("nuclear-want:{}", id.0), 1000) < 2 + hunger / 4
+                    && self.roll(&format!("nuclear-want:{}", id.0), 1000) < 4 + hunger / 3
                 {
                     self.nuclear_order(
                         content,
