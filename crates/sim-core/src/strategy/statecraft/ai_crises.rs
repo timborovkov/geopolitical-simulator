@@ -164,6 +164,14 @@ impl World {
         {
             return false;
         }
+        // A demand is one thing; a war far from home needs more behind it.
+        let borders = content
+            .strategy
+            .as_ref()
+            .is_some_and(|r| r.adjacent(id, &c.target));
+        if !borders && !self.lasting_quarrel(id, &c.target) {
+            return false;
+        }
         if c.target_backers.iter().any(|b| self.is_nuclear(content, b))
             && !self.is_nuclear(content, id)
         {

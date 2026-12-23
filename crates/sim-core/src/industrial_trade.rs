@@ -109,10 +109,11 @@ impl IndustrialTradeDefinition {
         direction: IndustrialTradeDirection,
         quantity: ProductionQuantity,
     ) -> Result<Money, String> {
-        let rule = self
-            .goods
-            .get(good)
-            .ok_or("This good has no external industrial market")?;
+        let (gdp, unit) = Self::price_basis(content, id)?;
+        self.amount_at(gdp, unit, good, direction, quantity)
+    }
+    /// Annual output and lot size of a country, which every quote there shares.
+    fn price_basis(content: &Content, id: &CountryId) -> Result<(u128, u64), String> {
         let unit = content
             .production
             .as_ref()
@@ -122,21 +123,30 @@ impl IndustrialTradeDefinition {
             .ok_or("Unknown trade country")?
             .construction_unit
             .0;
+        let gdp = content.country(id).ok_or("Unknown trade country")?.gdp;
+        let gdp = u128::try_from(gdp.units()).map_err(|_| "Invalid trade GDP")?;
+        Ok((gdp, unit))
+    }
+    fn amount_at(
+        &self,
+        gdp: u128,
+        unit: u64,
+        good: &GoodId,
+        direction: IndustrialTradeDirection,
+        quantity: ProductionQuantity,
+    ) -> Result<Money, String> {
+        let rule = self
+            .goods
+            .get(good)
+            .ok_or("This good has no external industrial market")?;
         let rate = match direction {
             IndustrialTradeDirection::Import => rule.ask_bps.units(),
             IndustrialTradeDirection::Export => rule.bid_bps.units(),
         };
-        let numerator = u128::try_from(
-            content
-                .country(id)
-                .ok_or("Unknown trade country")?
-                .gdp
-                .units(),
-        )
-        .map_err(|_| "Invalid trade GDP")?
-        .checked_mul(u128::from(rate))
-        .and_then(|n| n.checked_mul(u128::from(quantity.0)))
-        .ok_or("Industrial quote overflow")?;
+        let numerator = gdp
+            .checked_mul(u128::from(rate))
+            .and_then(|n| n.checked_mul(u128::from(quantity.0)))
+            .ok_or("Industrial quote overflow")?;
         let denominator = u128::from(unit) * u128::from(self.price_lots) * 10000;
         if denominator == 0 {
             return Err("Industrial quote needs a positive unit".into());
@@ -741,6 +751,67 @@ impl World {
 }
 
 impl World {
+    /// Contracts at the front of each list that are closed never change again, so a
+    /// daily transaction does not have to copy them.
+    pub(crate) fn set_aside_settled_contracts(
+        &mut self,
+    ) -> BTreeMap<CountryId, Vec<IndustrialTradeOrder>> {
+        let mut settled = BTreeMap::new();
+        for (id, c) in &mut self.countries {
+            let Some(state) = &mut c.industrial_trade else {
+                continue;
+            };
+            let closed = state.orders.iter().take_while(|o| !o.status.open()).count();
+            if closed > 0 {
+                let rest = state.orders.split_off(closed);
+                settled.insert(id.clone(), std::mem::replace(&mut state.orders, rest));
+            }
+        }
+        settled
+    }
+    /// Put the closed contracts back and report how many each country has.
+    pub(crate) fn restore_settled_contracts(
+        &mut self,
+        settled: BTreeMap<CountryId, Vec<IndustrialTradeOrder>>,
+    ) -> BTreeMap<CountryId, usize> {
+        let mut counts = BTreeMap::new();
+        for (id, mut orders) in settled {
+            counts.insert(id.clone(), orders.len());
+            let state = self
+                .countries
+                .get_mut(&id)
+                .and_then(|c| c.industrial_trade.as_mut())
+                .expect("contracts were just set aside");
+            orders.append(&mut state.orders);
+            state.orders = orders;
+        }
+        counts
+    }
+    /// Move the closed contracts of a failed day back into the state before it.
+    pub(crate) fn recover_settled_contracts(
+        &mut self,
+        failed: &mut World,
+        counts: BTreeMap<CountryId, usize>,
+    ) {
+        for (id, count) in counts {
+            let state = |world: &mut World| {
+                world
+                    .countries
+                    .get_mut(&id)
+                    .and_then(|c| c.industrial_trade.as_mut())
+                    .map(|t| std::mem::take(&mut t.orders))
+                    .expect("a day never removes contracts")
+            };
+            let mut orders = state(failed);
+            orders.truncate(count);
+            orders.append(&mut state(self));
+            self.countries
+                .get_mut(&id)
+                .and_then(|c| c.industrial_trade.as_mut())
+                .expect("a day never removes contracts")
+                .orders = orders;
+        }
+    }
     /// Audit every contract against commands, physical stocks, cash and retained execution.
     /// Closed contracts remain visible for the campaign; only the ordinary ledger is pruned.
     pub(crate) fn validate_industrial_trade(&self, content: &Content) -> Result<(), String> {
@@ -768,12 +839,26 @@ impl World {
                 .as_ref()
                 .and_then(|p| p.countries.get(id))
                 .ok_or("Missing trade inventory")?;
+            let (gdp, unit) = IndustrialTradeDefinition::price_basis(content, id)?;
+            let cancelled: BTreeSet<_> = self
+                .journal
+                .iter()
+                .filter_map(|e| match e.command.action {
+                    Action::CancelIndustrialTrade { request } if e.command.issuer == *id => {
+                        Some((request, e.command.day))
+                    }
+                    _ => None,
+                })
+                .collect();
             let mut ids = BTreeSet::new();
             let mut open = BTreeSet::new();
             let mut previous = 0;
-            let mut totals: BTreeMap<(GoodId, IndustrialTradeDirection), u64> = BTreeMap::new();
-            let mut daily: BTreeMap<(CampaignDay, GoodId, IndustrialTradeDirection), u64> =
-                BTreeMap::new();
+            let mut totals: BTreeMap<(&GoodId, IndustrialTradeDirection), u64> = BTreeMap::new();
+            // Grouped by market first, so that a delivery is found by its day alone.
+            let mut daily: BTreeMap<
+                (&GoodId, IndustrialTradeDirection),
+                BTreeMap<CampaignDay, u64>,
+            > = BTreeMap::new();
             let mut expected_ledger = Vec::new();
             for order in &state.orders {
                 let entry = self
@@ -829,9 +914,9 @@ impl World {
                     || order.expiry_day != expiry
                     || expiry.units() > MAX_DAY
                     || order.quoted_cash
-                        != definition.amount(
-                            content,
-                            id,
+                        != definition.amount_at(
+                            gdp,
+                            unit,
                             &order.good,
                             order.direction,
                             order.quantity,
@@ -842,7 +927,7 @@ impl World {
                 {
                     return Err("Invalid industrial contract quote or calendar".into());
                 }
-                if order.status.open() && !open.insert((order.good.clone(), order.direction)) {
+                if order.status.open() && !open.insert((&order.good, order.direction)) {
                     return Err("Duplicate open industrial market".into());
                 }
                 let mut quantity = 0_u64;
@@ -859,6 +944,7 @@ impl World {
                         format!("Industrial trade administration #{}", order.id.0),
                     ));
                 }
+                let delivered = daily.entry((&order.good, order.direction)).or_default();
                 for fill in &order.fills {
                     if fill.day < review
                         || fill.day > expiry
@@ -873,9 +959,9 @@ impl World {
                         .checked_add(fill.quantity.0)
                         .ok_or("Industrial fill quantity overflow")?;
                     let quoted = definition
-                        .amount(
-                            content,
-                            id,
+                        .amount_at(
+                            gdp,
+                            unit,
                             &order.good,
                             order.direction,
                             ProductionQuantity(quantity),
@@ -891,9 +977,7 @@ impl World {
                     }
                     cash = quoted;
                     last = Some(fill.day);
-                    let value = daily
-                        .entry((fill.day, order.good.clone(), order.direction))
-                        .or_default();
+                    let value = delivered.entry(fill.day).or_default();
                     *value = value
                         .checked_add(fill.quantity.0)
                         .ok_or("Industrial quota sum overflow")?;
@@ -911,9 +995,7 @@ impl World {
                         ));
                     }
                 }
-                let total = totals
-                    .entry((order.good.clone(), order.direction))
-                    .or_default();
+                let total = totals.entry((&order.good, order.direction)).or_default();
                 *total = total
                     .checked_add(quantity)
                     .ok_or("Industrial lifetime quantity overflow")?;
@@ -934,13 +1016,41 @@ impl World {
                     );
                 }
                 match &order.status {
-                    IndustrialTradeStatus::Pending if !order.fills.is_empty() || self.day>=review => return Err("Overdue industrial consent".into()),
-                    IndustrialTradeStatus::Active if self.day<review || self.day>expiry || quantity==order.quantity.0 => return Err("Invalid active industrial contract".into()),
-                    IndustrialTradeStatus::Completed if quantity!=order.quantity.0 || order.resolved_day!=last => return Err("Incomplete industrial delivery marked complete".into()),
-                    IndustrialTradeStatus::Expired if order.resolved_day!=expiry.checked_add(DaySpan::new(1)) => return Err("Industrial expiry date differs".into()),
-                    IndustrialTradeStatus::Cancelled if !self.journal.iter().any(|e| e.command.issuer==*id && Some(e.command.day)==order.resolved_day && matches!(e.command.action,Action::CancelIndustrialTrade{request} if request==order.id)) => return Err("Industrial cancellation lacks command".into()),
-                    IndustrialTradeStatus::Refused{reason} if reason.trim().is_empty() || reason.len()>4096 => return Err("Industrial refusal lacks reason".into()),
-                    _=>{},
+                    IndustrialTradeStatus::Pending
+                        if !order.fills.is_empty() || self.day >= review =>
+                    {
+                        return Err("Overdue industrial consent".into());
+                    }
+                    IndustrialTradeStatus::Active
+                        if self.day < review
+                            || self.day > expiry
+                            || quantity == order.quantity.0 =>
+                    {
+                        return Err("Invalid active industrial contract".into());
+                    }
+                    IndustrialTradeStatus::Completed
+                        if quantity != order.quantity.0 || order.resolved_day != last =>
+                    {
+                        return Err("Incomplete industrial delivery marked complete".into());
+                    }
+                    IndustrialTradeStatus::Expired
+                        if order.resolved_day != expiry.checked_add(DaySpan::new(1)) =>
+                    {
+                        return Err("Industrial expiry date differs".into());
+                    }
+                    IndustrialTradeStatus::Cancelled
+                        if order
+                            .resolved_day
+                            .is_none_or(|day| !cancelled.contains(&(order.id, day))) =>
+                    {
+                        return Err("Industrial cancellation lacks command".into());
+                    }
+                    IndustrialTradeStatus::Refused { reason }
+                        if reason.trim().is_empty() || reason.len() > 4096 =>
+                    {
+                        return Err("Industrial refusal lacks reason".into());
+                    }
+                    _ => {}
                 }
             }
             if open.len() > definition.maximum_orders as usize {
@@ -950,27 +1060,34 @@ impl World {
                 .journal
                 .iter()
                 .filter(|e| {
-                    e.command.issuer == *id
-                        && matches!(e.command.action, Action::OrderIndustrialTrade { .. })
+                    matches!(e.command.action, Action::OrderIndustrialTrade { .. })
+                        && e.command.issuer == *id
                 })
                 .map(|e| IndustrialTradeId(e.command.id.0))
                 .collect::<BTreeSet<_>>();
             if ids != journal_ids {
                 return Err("Industrial history omits or invents a command".into());
             }
-            for ((_, good, direction), quantity) in &daily {
-                if *quantity > definition.daily_limit(content, id, good, *direction)?.0 {
+            for ((good, direction), days) in &daily {
+                let limit = definition.daily_limit(content, id, good, *direction)?.0;
+                if days.values().any(|quantity| *quantity > limit) {
                     return Err("Industrial fill exceeds external daily quota".into());
                 }
             }
+            let today = |good, direction| {
+                let days = daily.get(&(good, direction));
+                days.and_then(|days| days.get(&self.day))
+                    .copied()
+                    .unwrap_or(0)
+            };
             for (good, position) in &physical.inventory.positions {
                 if position.totals.imported.0
                     != *totals
-                        .get(&(good.clone(), IndustrialTradeDirection::Import))
+                        .get(&(good, IndustrialTradeDirection::Import))
                         .unwrap_or(&0)
                     || position.totals.exported.0
                         != *totals
-                            .get(&(good.clone(), IndustrialTradeDirection::Export))
+                            .get(&(good, IndustrialTradeDirection::Export))
                             .unwrap_or(&0)
                 {
                     return Err(
@@ -1026,13 +1143,9 @@ impl World {
                         );
                     }
                     if last.request.imports.get(good).map_or(0, |q| q.0)
-                        != *daily
-                            .get(&(self.day, good.clone(), IndustrialTradeDirection::Import))
-                            .unwrap_or(&0)
+                        != today(good, IndustrialTradeDirection::Import)
                         || last.request.exports.get(good).map_or(0, |q| q.0)
-                            != *daily
-                                .get(&(self.day, good.clone(), IndustrialTradeDirection::Export))
-                                .unwrap_or(&0)
+                            != today(good, IndustrialTradeDirection::Export)
                     {
                         return Err("Industrial deliveries differ from dated physical flows".into());
                     }
@@ -1232,6 +1345,58 @@ impl World {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn a_failed_day_gives_every_contract_back() {
+        let content = Content::from_json(include_str!(
+            "../../../data/synthetic-industrial-trade-test.json"
+        ))
+        .unwrap();
+        let id = CountryId("AUR".into());
+        let mut world = World::new(&content, id.clone(), 17).unwrap();
+        let order = |world: &mut World| {
+            world
+                .issue(
+                    &content,
+                    Action::OrderIndustrialTrade {
+                        good: GoodId("biomass".into()),
+                        direction: IndustrialTradeDirection::Import,
+                        quantity: ProductionQuantity(1),
+                    },
+                )
+                .unwrap();
+        };
+        order(&mut world);
+        world.advance(&content, DaySpan::new(120)).unwrap();
+        order(&mut world);
+        let orders = |world: &World| {
+            let state = world.countries[&id].industrial_trade.as_ref().unwrap();
+            state.orders.clone()
+        };
+        // One settled contract, which a day no longer copies, and one still open.
+        assert_eq!(
+            orders(&world)
+                .iter()
+                .map(|o| o.status.open())
+                .collect::<Vec<_>>(),
+            [false, true]
+        );
+        let before = world.clone();
+        let hash = content.hash();
+        let failed: Result<(), String> =
+            world.event_transaction_for_content(&content, hash, |world| {
+                world.advance_days(&content, DaySpan::new(1))?;
+                let state = world.countries.get_mut(&id).unwrap();
+                let state = state.industrial_trade.as_mut().unwrap();
+                state.orders[1].reserved = Money(0);
+                let copy = state.orders[1].clone();
+                state.orders.push(copy);
+                Err("stopped on purpose".into())
+            });
+        assert_eq!(failed, Err("stopped on purpose".into()));
+        assert_eq!(world, before);
+        assert_eq!(orders(&world), orders(&before));
+        world.advance(&content, DaySpan::new(30)).unwrap();
+    }
     #[test]
     fn finite_external_cash_clips_exports() {
         let content = Content::from_json(include_str!(

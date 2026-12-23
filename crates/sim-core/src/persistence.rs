@@ -1,18 +1,23 @@
 //! Versioned snapshots, checksums, atomic replacement and deterministic replay.
 use crate::developer::CommandOrigin;
 use crate::{Content, World};
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use std::{
     fs,
     io::{Read, Write},
     path::Path,
 };
 
-#[derive(Serialize, Deserialize)]
+#[derive(Deserialize)]
 struct Save {
     schema: u32,
     checksum: u64,
     world: World,
+}
+/// Read first, so that a save from another version is refused before its campaign is read.
+#[derive(Deserialize)]
+struct Header {
+    schema: Option<serde_json::Value>,
 }
 
 /// A century of orders and trade contracts fits well inside this bound.
@@ -92,12 +97,17 @@ pub fn autosave_path(world: &World) -> std::path::PathBuf {
 }
 pub fn encode(world: &World, content: &Content) -> Result<Vec<u8>, String> {
     world.validate(content)?;
-    let bytes = serde_json::to_vec(&Save {
-        schema: snapshot_schema(world),
-        checksum: world.hash(),
-        world: world.clone(),
-    })
-    .map_err(|e| e.to_string())?;
+    // The checksum covers exactly the bytes of the campaign, so they are written once.
+    let body = serde_json::to_vec(world).map_err(|e| e.to_string())?;
+    let mut bytes = format!(
+        "{{\"schema\":{},\"checksum\":{},\"world\":",
+        snapshot_schema(world),
+        crate::stable_hash(&body)
+    )
+    .into_bytes();
+    bytes.reserve_exact(body.len() + 1);
+    bytes.extend_from_slice(&body);
+    bytes.push(b'}');
     if bytes.len() > MAX_SAVE_BYTES {
         return Err("Campaign exceeds the 128 MiB snapshot limit".into());
     }
@@ -110,9 +120,11 @@ fn decode_save(bytes: &[u8], content: &Content) -> Result<Save, String> {
     if bytes.len() > MAX_SAVE_BYTES {
         return Err("Save exceeds the 128 MiB limit".into());
     }
-    let header: serde_json::Value =
-        serde_json::from_slice(bytes).map_err(|e| format!("Damaged save: {e}"))?;
-    if !matches!(header.get("schema").and_then(|v| v.as_u64()), Some(2..=43)) {
+    let header: Header = serde_json::from_slice(bytes).map_err(|e| format!("Damaged save: {e}"))?;
+    if !matches!(
+        header.schema.as_ref().and_then(|v| v.as_u64()),
+        Some(2..=43)
+    ) {
         return Err("Unsupported save version; supported snapshot formats are 2 through 43. The original file is preserved".into());
     }
     let save: Save = serde_json::from_slice(bytes).map_err(|e| format!("Damaged save: {e}"))?;
@@ -759,4 +771,32 @@ pub fn first_state_difference(expected: &World, actual: &World) -> Option<StateD
         Some(&serde_json::to_value(expected).expect("world serialization")),
         Some(&serde_json::to_value(actual).expect("world serialization")),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    /// A save is written by hand around the campaign, so its shape is pinned here.
+    #[test]
+    fn saves_keep_their_layout_and_refuse_other_files() {
+        let content = Content::bundled().unwrap();
+        let world = World::new(&content, crate::CountryId("GBR".into()), 5).unwrap();
+        let bytes = encode(&world, &content).unwrap();
+        let expected = serde_json::json!({
+            "schema": snapshot_schema(&world),
+            "checksum": world.hash(),
+            "world": world,
+        });
+        let written: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(written, expected);
+        assert!(bytes.starts_with(b"{\"schema\":"));
+        assert_eq!(decode(&bytes, &content).unwrap(), world);
+
+        let refusal = |text: &str| decode(text.as_bytes(), &content).unwrap_err();
+        assert!(refusal(r#"{"schema":1,"world":7}"#).contains("Unsupported save version"));
+        assert!(refusal(r#"{"schema":"43"}"#).contains("Unsupported save version"));
+        assert!(refusal(r#"{"world":{}}"#).contains("Unsupported save version"));
+        assert!(refusal(r#"{"schema":43,"#).contains("Damaged save"));
+        assert!(refusal("not a save").contains("Damaged save"));
+    }
 }

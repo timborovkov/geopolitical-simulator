@@ -156,6 +156,16 @@ impl World {
         }
         weight_of(a, R, &b.0).max(weight_of(b, R, &a.0))
     }
+    /// Whether two powers without a common border have a reason of their own to fight:
+    /// an old rivalry, or an open dispute that matters to both. Patronage too close to
+    /// home is answered with demands and influence, not with a war across a continent.
+    pub(in crate::strategy) fn lasting_quarrel(&self, id: &CountryId, other: &CountryId) -> bool {
+        self.old_rivalry(id, other) > 0
+            || self
+                .opposed_over(id, other)
+                .iter()
+                .any(|(f, _, mine, theirs)| !f.is_settled() && *mine.min(theirs) >= 2)
+    }
     /// What two powers gain from each other beyond any one quarrel.
     pub(super) fn partnership(&self, a: &CountryId, b: &CountryId) -> i32 {
         let either = |kind| weight_of(a, kind, &b.0).max(weight_of(b, kind, &a.0));
@@ -414,5 +424,20 @@ mod tests {
                 .map(|n| interests_of(&n.country).len())
                 .sum::<usize>()
         );
+    }
+
+    /// Governments used to cross the world to fight over nothing in particular.
+    #[test]
+    fn only_lasting_quarrels_reach_across_the_world() {
+        let content = Content::grand_strategy_bundled().unwrap();
+        let world = World::new(&content, CountryId("GBR".into()), 2000).unwrap();
+        let quarrel = |a: &str, b: &str| {
+            let (a, b) = (CountryId(a.into()), CountryId(b.into()));
+            assert_eq!(world.lasting_quarrel(&a, &b), world.lasting_quarrel(&b, &a));
+            world.lasting_quarrel(&a, &b)
+        };
+        assert!(quarrel("USA", "IRN") && quarrel("USA", "PRK") && quarrel("SAU", "IRN"));
+        assert!(!quarrel("RUS", "SAU") && !quarrel("RUS", "ZAF") && !quarrel("FRA", "PRK"));
+        assert!(!quarrel("CHN", "SAU") && !quarrel("IND", "SAU") && !quarrel("RUS", "BRA"));
     }
 }

@@ -713,7 +713,8 @@ fn regional_states_change_hands_at_the_table_but_powers_keep_their_land() {
     let (content, mut world) = campaign("CHN");
     let war = declare(&mut world, &content, "MMR", WarGoal::Humiliate);
     let m = state(&mut world).minors.get_mut("LAO").unwrap();
-    m.influence = [(id("MMR"), 70)].into();
+    // Two outsiders hold a share as well: the new patron must not push the total past 100.
+    m.influence = [(id("MMR"), 50), (id("RUS"), 25), (id("USA"), 25)].into();
     m.sphere = Some(id("MMR"));
     set_score(&mut world, war, 95);
     let cede = Demand::Cede {
@@ -737,6 +738,9 @@ fn regional_states_change_hands_at_the_table_but_powers_keep_their_land() {
     );
     assert!(quote.acceptance.unwrap().accepted());
     assert_eq!(st(&world).minors["LAO"].sphere, Some(id("CHN")));
+    let shares = &st(&world).minors["LAO"].influence;
+    assert_eq!(shares[&id("CHN")], 70);
+    assert!(shares.values().sum::<i32>() <= 100, "{shares:?}");
 }
 
 #[test]

@@ -595,7 +595,11 @@ impl World {
         Ok(())
     }
     // Content identity and calendar bounds are checked by the public boundary.
-    fn advance_days(&mut self, content: &Content, days: crate::DaySpan) -> Result<(), String> {
+    pub(crate) fn advance_days(
+        &mut self,
+        content: &Content,
+        days: crate::DaySpan,
+    ) -> Result<(), String> {
         let days = days.units();
         let review_day = content.review_day()?;
         let ids: Vec<_> = self.countries.keys().cloned().collect();

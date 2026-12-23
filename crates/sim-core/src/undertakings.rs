@@ -925,13 +925,22 @@ impl World {
             (Some(s), Some(r)) => (s, r),
             _ => return Err("Undertaking history differs from campaign definitions".into()),
         };
-        let origins: Vec<_> = self
+        // One pass over the journal serves every record below.
+        let issued: Vec<_> = self
             .journal
             .iter()
             .filter(|e| {
-                &e.command.issuer == id
-                    && matches!(e.command.action, Action::DeclareUndertaking { .. })
+                matches!(
+                    e.command.action,
+                    Action::DeclareUndertaking { .. }
+                        | Action::WithdrawUndertaking { .. }
+                        | Action::CancelCommitment { .. }
+                ) && &e.command.issuer == id
             })
+            .collect();
+        let origins: Vec<_> = issued
+            .iter()
+            .filter(|e| matches!(e.command.action, Action::DeclareUndertaking { .. }))
             .collect();
         if origins.len() != state.records.len()
             || state.credibility != state.computed_credibility()
@@ -1009,7 +1018,7 @@ impl World {
                     .as_ref()
                     .and_then(|rs| rs.iter().find(|p| p.id == request))
                     .ok_or("Unknown attached policy commitment")?;
-                if project.proposal_command>=command.id||project.project.policy!=r.goal.policy||self.journal.iter().any(|entry|entry.command.issuer==*id&&entry.command.id<command.id&&matches!(entry.command.action,Action::CancelCommitment{request} if request==project.id))||project.milestones.iter().any(|m|matches!(m.stage,CommitmentStage::Operating|CommitmentStage::Refused)&&m.day<=command.day){return Err("Undertaking attached a nonpending or unrelated project".into());}
+                if project.proposal_command>=command.id||project.project.policy!=r.goal.policy||issued.iter().any(|entry|entry.command.id<command.id&&matches!(entry.command.action,Action::CancelCommitment{request} if request==project.id))||project.milestones.iter().any(|m|matches!(m.stage,CommitmentStage::Operating|CommitmentStage::Refused)&&m.day<=command.day){return Err("Undertaking attached a nonpending or unrelated project".into());}
                 let target = match r.goal.policy.as_str() {
                     "energy" | "agriculture" => (r.baseline + 15).min(
                         content
@@ -1048,7 +1057,7 @@ impl World {
                         .into(),
                 );
             }
-            let withdrawn:Vec<_>=self.journal.iter().filter(|e|&e.command.issuer==id&&matches!(e.command.action,Action::WithdrawUndertaking{request} if request==r.id)).collect();
+            let withdrawn:Vec<_>=issued.iter().filter(|e|matches!(e.command.action,Action::WithdrawUndertaking{request} if request==r.id)).collect();
             if withdrawn.len() != usize::from(r.status == UndertakingStatus::Withdrawn)
                 || withdrawn.first().is_some_and(|e| {
                     Some(e.command.day.units()) != (r.resolved_day).map(|day| day.units())

@@ -153,7 +153,7 @@ impl World {
         let will = self.assertiveness(content, id);
         if self.th().campaigns.len() >= 2
             || self.th().held_by(id).count() >= 2
-            || n.influence < 9000
+            || n.influence < 7000
             || n.exhaustion > 8
             || self.command_of(id).weariness > 12
             || will < 20
@@ -178,7 +178,7 @@ impl World {
                 return;
             }
         }
-        if self.roll(&format!("ai:{}:prey", id.0), 1000) >= will / 2 {
+        if self.roll(&format!("ai:{}:prey", id.0), 1000) >= will * 3 / 4 {
             return;
         }
         let global = Self::projection(self.nation(id)) >= 80;
@@ -254,14 +254,20 @@ impl World {
                 (&w.attacker == who || &w.defender == who) && today - w.ended.units() < days
             })
         };
-        if recent(id, 540) {
+        // A government that keeps going to war needs longer to find the will for the next.
+        let started = state
+            .concluded
+            .iter()
+            .filter(|w| &w.attacker == id && today - w.started.units() < 3650)
+            .count() as u32;
+        if recent(id, 540 + 240 * started.min(4)) {
             return false;
         }
         // Middling powers fight where their interests are; only a few reach across oceans.
         let global = Self::projection(n) >= 80;
         // World tension makes gambles look reasonable; recent wars make them unthinkable.
         let permille =
-            will * 3 + state.tension + 2 * self.hot_dispute(id) - self.command_of(id).weariness * 3;
+            will * 5 + state.tension + 2 * self.hot_dispute(id) - self.command_of(id).weariness * 3;
         if self.roll(&format!("ai:{}:war", id.0), 1000) >= permille {
             return false;
         }
@@ -283,6 +289,10 @@ impl World {
             let near = rules.adjacent(id, c) || rules.neighbourhood(id, c);
             // Half a world away takes real hatred and a crushing advantage.
             if !near && (!global || state.opinion(id, c) > -50) {
+                continue;
+            }
+            // Nor does anyone cross a sea over a dispute that is not theirs.
+            if !rules.adjacent(id, c) && !self.lasting_quarrel(id, c) {
                 continue;
             }
             // Dislike alone starts no wars; there has to be something to fight about.
@@ -335,7 +345,11 @@ impl World {
         if !reckless && self.ai_confront(content, id, Some(&target)) {
             return true;
         }
-        if !reckless && self.crisis_legal(content, id, &target).is_ok() {
+        // While the world digests another crisis most wait for their turn; some do not.
+        if !reckless
+            && self.crisis_legal(content, id, &target).is_ok()
+            && !self.ai_chance(id, "impatient", 50)
+        {
             return false;
         }
         // Hatred is not a reason one can print. Many cabinets look for a better one first.

@@ -13,6 +13,9 @@ fn campaign(player: &str) -> (Content, World) {
 fn state(world: &mut World) -> &mut StrategyState {
     world.strategy.as_mut().unwrap()
 }
+fn st(world: &World) -> &StrategyState {
+    world.strategy.as_ref().unwrap()
+}
 fn sc(world: &World) -> &StatecraftState {
     &world.strategy.as_ref().unwrap().statecraft
 }
@@ -717,6 +720,31 @@ fn the_council_counts_lobbies_vetoes_and_enforces() {
                 .any(|r| r.motion.target() == Some(&id("PRK")))
         );
     }
+}
+
+/// Voting to condemn yourself is odd but legal; it used to leave a government with an
+/// opinion of itself, and a campaign that could no longer be saved.
+#[test]
+fn a_government_may_vote_to_condemn_itself() {
+    let (content, mut world) = campaign("GBR");
+    state(&mut world).next_id += 1;
+    let motion = st(&world).next_id - 1;
+    let ballots = st(&world).nations.keys();
+    let ballots = ballots.map(|c| (c.clone(), Ballot::Yes)).collect();
+    craft(&mut world).docket = vec![CouncilMotion {
+        id: motion,
+        motion: Motion::Condemn { target: id("GBR") },
+        sponsor: Some(id("JPN")),
+        tabled: world.day,
+        vote_on: CampaignDay::new(world.day.units() + 2),
+        pressure: Default::default(),
+        lobbied: vec![],
+        ballots,
+    }];
+    advance(&mut world, &content, 2);
+    assert!(sc(&world).votes.last().unwrap().passed);
+    assert!(st(&world).relations.iter().all(|r| r.a != r.b));
+    round_trip(&world, &content);
 }
 
 #[test]

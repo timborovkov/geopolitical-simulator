@@ -100,10 +100,16 @@ then use `strategy`, `rank`, `quote JSON` and `order JSON`.
 
 ## What to expect from a long game
 
-In six sample runs of ten years with an idle player, the other governments ended with 6 to 18% of
-GDP in cash and 53 to 74% approval. Idle players ended with 0 to 12% and 48 to 63%. Each run saw two
-to four wars and none to two defaults. These are observations, not guarantees. Known rough edges:
+In thirty sample runs of ten years with an idle player, two for each power, the other governments
+ended with 11 to 22% of GDP in cash and 49 to 77% approval. Idle players ended with 0 to 11% and 33
+to 67%. Each run saw 7 to 17 crises and up to five wars, usually two or three; a war lasted three
+weeks to nine months. One run in twelve goes five years without a war. These are observations, not
+guarantees. Known rough edges:
 
+- The United States starts most wars between powers, usually against Iran or Cuba. Few other powers
+  are both hostile and strong enough to try.
+- Most national agendas are finished after about fifteen years, and few laws change after the first
+  ten.
 - Fragile states such as Cuba and Iran can fall to a revolution if you do nothing.
 - Coalitions against an aggressor are rare.
 

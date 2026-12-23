@@ -577,6 +577,7 @@ impl StrategyState {
             .map(|i| &self.relations[i])
     }
     pub(crate) fn relation_mut(&mut self, x: &CountryId, y: &CountryId) -> &mut Relation {
+        debug_assert_ne!(x, y, "a government has no relations with itself");
         let (a, b) = Self::key(x, y);
         let index = match self
             .relations
@@ -605,6 +606,10 @@ impl StrategyState {
         self.relation(x, y).map_or(0, |r| r.opinion)
     }
     pub(crate) fn shift_opinion(&mut self, x: &CountryId, y: &CountryId, by: i32) {
+        // The yes votes for a condemnation can include its own target.
+        if x == y {
+            return;
+        }
         let r = self.relation_mut(x, y);
         r.opinion = (r.opinion + by).clamp(-100, 100);
     }
