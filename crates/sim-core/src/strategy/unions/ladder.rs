@@ -789,7 +789,7 @@ impl World {
                     "The ruler of {place} will not sign the {} with {me}.",
                     t.goal.treaty().to_lowercase()
                 ),
-                _ => format!("{place} says no to {me}: {how}, 50% were needed."),
+                _ => format!("{place} says no to {me}. {how}, 50% were needed."),
             }
         } else {
             format!("Events have overtaken the talks between {me} and {place}.")
@@ -913,7 +913,7 @@ impl World {
             if step == Some(StateStep::Associated) && trust < 25 && b.talks.is_none() {
                 self.un_mut().bonds.remove(&code);
                 let text = format!(
-                    "{} ends its association with {}: it no longer trusts its partner.",
+                    "{} ends its association with {}. Trust is gone.",
                     target_name(content, &code),
                     name(content, id)
                 );

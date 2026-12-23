@@ -295,7 +295,7 @@ impl World {
                 self.drop_union_project(p.id, None, "The partners have grown apart.");
                 continue;
             }
-            if day.units() % 30 == 0 {
+            if day.units().is_multiple_of(30) {
                 self.move_union_support(content, &p);
             }
             if p.ends > day {

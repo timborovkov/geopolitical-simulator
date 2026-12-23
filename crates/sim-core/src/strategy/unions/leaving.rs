@@ -240,7 +240,8 @@ impl World {
             let id = bond.patron.clone();
             let us = name(content, &id);
             if result >= vote.need {
-                let text = format!("{place} votes for independence from {us}: {result}% say yes.");
+                let text =
+                    format!("{place} votes for independence from {us}, with {result}% in favour.");
                 self.world_news(&[&id], &text);
                 self.record_statehood(&[&code, &id.0], &text);
                 self.grant_independence(content, &code, true);
@@ -250,7 +251,7 @@ impl World {
                 bond.bitterness /= 2;
                 bond.next_demand = Some(CampaignDay::new(day.units() + VERDICT_DAYS));
                 self.nation_mut(&id).gain_prestige(3);
-                let text = format!("{place} votes to stay with {us}: {result}% wanted to leave.");
+                let text = format!("{place} votes to stay with {us}. {result}% wanted to leave.");
                 self.world_news(&[&id], &text);
                 self.record_statehood(&[&code, &id.0], &text);
             }

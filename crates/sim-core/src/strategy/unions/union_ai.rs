@@ -206,7 +206,12 @@ impl World {
             self.un()
                 .bonds
                 .iter()
-                .find(|(_, b)| members.contains(&b.patron) && b.support >= 45)
+                .find(|(_, b)| {
+                    // Only states that already lean fully on a member are asked in.
+                    members.contains(&b.patron)
+                        && b.step >= Some(StateStep::Protected)
+                        && b.support >= 55
+                })
                 .map(|(c, _)| FederalMotion::Admit(c.clone()))
         };
         let Some(motion) = motion else {
