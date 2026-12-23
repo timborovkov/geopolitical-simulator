@@ -278,7 +278,10 @@ impl StatecraftState {
             let level = OPENING_INFAMY
                 .iter()
                 .find(|(c, _)| *c == n.country.0)
-                .map_or(0, |(_, v)| *v);
+                .map_or_else(
+                    || power_kit(&n.country.0).map_or(0, |k| k.infamy),
+                    |(_, v)| *v,
+                );
             state.infamy.insert(
                 n.country.clone(),
                 Infamy {

@@ -4,7 +4,7 @@ use super::*;
 use TechBranch as B;
 
 /// What a country is proud of studying, and the far goal it plans towards.
-struct Character {
+pub(in crate::strategy) struct Character {
     id: &'static str,
     likes: &'static [TechBranch],
     /// First focus that the laws allow is taken.
@@ -12,7 +12,7 @@ struct Character {
     goals: &'static [&'static str],
     projects: &'static [&'static str],
 }
-const fn c(
+pub(in crate::strategy) const fn character_of(
     id: &'static str,
     likes: &'static [TechBranch],
     focus: &'static [ResearchFocus],
@@ -31,32 +31,39 @@ use ResearchFocus as F;
 /// AUTHORED GAME VALUES: broad tendencies, not forecasts.
 #[rustfmt::skip]
 const CHARACTERS: [Character; 15] = [
-    c("BRA", &[B::Food, B::Energy], &[F::StateChampions, F::BorrowAndImprove], &["engineered_crops", "deepwater_fields", "earth_observation"], &["seed_vault", "great_port"]),
-    c("CHN", &[B::Industry, B::Transport, B::Computing], &[F::BorrowAndImprove, F::StateChampions], &["industrial_robotics", "electric_vehicles", "heavy_lift", "autonomous_factories"], &["rail_network", "great_port", "space_station", "navigation_fleet"]),
-    c("CUB", &[B::Medicine, B::Society], &[F::Universities], &["targeted_therapies", "messenger_vaccines", "ecological_farming"], &["vaccine_programme", "seed_vault"]),
-    c("DEU", &[B::Industry, B::Energy], &[F::StateChampions, F::Universities], &["cheap_solar", "printed_parts", "green_hydrogen"], &["fusion_experiment", "power_spine", "great_collider"]),
-    c("FRA", &[B::Energy, B::Transport, B::Society], &[F::GrandProjects, F::Universities], &["advanced_reactors", "automated_ports", "open_networks"], &["rail_network", "fusion_experiment", "great_collider", "navigation_fleet"]),
-    c("GBR", &[B::Medicine, B::Society, B::Strategic], &[F::Universities, F::StartupTowns], &["genome_mapping", "gene_editing", "machine_learning"], &["great_collider", "science_city", "vaccine_programme"]),
-    c("IND", &[B::Computing, B::Space, B::Food], &[F::StartupTowns, F::BorrowAndImprove], &["cloud_platforms", "precision_farming", "earth_observation"], &["seed_vault", "vaccine_programme", "supercomputer", "navigation_fleet"]),
-    c("IRN", &[B::Energy, B::Strategic, B::Land], &[F::ClosedInstitutes, F::DefenceLaboratories], &["unmanned_aircraft", "missile_ships", "watched_networks"], &["closed_city", "desalination_works"]),
-    c("JPN", &[B::Industry, B::Computing, B::Medicine], &[F::StateChampions, F::StartupTowns], &["industrial_robotics", "care_robotics", "electric_vehicles"], &["supercomputer", "rail_network", "space_station"]),
-    c("MMR", &[B::Food, B::Society, B::Energy], &[F::BorrowAndImprove], &["mass_schooling", "trunk_routes", "drip_irrigation"], &["seed_vault", "desalination_works"]),
-    c("PRK", &[B::Land, B::Strategic, B::Space], &[F::ClosedInstitutes, F::DefenceLaboratories], &["guided_weapons", "academy_cities", "mass_reserve", "offensive_cyber"], &["closed_city", "missile_shield"]),
-    c("RUS", &[B::Space, B::Energy, B::Land], &[F::DefenceLaboratories, F::ClosedInstitutes], &["satellite_navigation", "hypersonic_weapons", "heavy_lift"], &["navigation_fleet", "space_station", "closed_city"]),
-    c("SAU", &[B::Energy, B::Food], &[F::GrandProjects, F::BorrowAndImprove], &["deepwater_fields", "drip_irrigation", "vertical_farms"], &["desalination_works", "great_port", "motorway_ring"]),
-    c("USA", &[B::Computing, B::Space, B::AirSea], &[F::StartupTowns, F::DefenceLaboratories], &["cloud_platforms", "reusable_rockets", "general_ai", "carrier_groups"], &["supercomputer", "missile_shield", "space_station", "moon_base"]),
-    c("ZAF", &[B::Medicine, B::Society, B::Food], &[F::Universities, F::StateChampions], &["universal_vaccination", "cheap_solar", "ecological_farming"], &["vaccine_programme", "power_spine", "great_port"]),
+    character_of("BRA", &[B::Food, B::Energy], &[F::StateChampions, F::BorrowAndImprove], &["engineered_crops", "deepwater_fields", "earth_observation"], &["seed_vault", "great_port"]),
+    character_of("CHN", &[B::Industry, B::Transport, B::Computing], &[F::BorrowAndImprove, F::StateChampions], &["industrial_robotics", "electric_vehicles", "heavy_lift", "autonomous_factories"], &["rail_network", "great_port", "space_station", "navigation_fleet"]),
+    character_of("CUB", &[B::Medicine, B::Society], &[F::Universities], &["targeted_therapies", "messenger_vaccines", "ecological_farming"], &["vaccine_programme", "seed_vault"]),
+    character_of("DEU", &[B::Industry, B::Energy], &[F::StateChampions, F::Universities], &["cheap_solar", "printed_parts", "green_hydrogen"], &["fusion_experiment", "power_spine", "great_collider"]),
+    character_of("FRA", &[B::Energy, B::Transport, B::Society], &[F::GrandProjects, F::Universities], &["advanced_reactors", "automated_ports", "open_networks"], &["rail_network", "fusion_experiment", "great_collider", "navigation_fleet"]),
+    character_of("GBR", &[B::Medicine, B::Society, B::Strategic], &[F::Universities, F::StartupTowns], &["genome_mapping", "gene_editing", "machine_learning"], &["great_collider", "science_city", "vaccine_programme"]),
+    character_of("IND", &[B::Computing, B::Space, B::Food], &[F::StartupTowns, F::BorrowAndImprove], &["cloud_platforms", "precision_farming", "earth_observation"], &["seed_vault", "vaccine_programme", "supercomputer", "navigation_fleet"]),
+    character_of("IRN", &[B::Energy, B::Strategic, B::Land], &[F::ClosedInstitutes, F::DefenceLaboratories], &["unmanned_aircraft", "missile_ships", "watched_networks"], &["closed_city", "desalination_works"]),
+    character_of("JPN", &[B::Industry, B::Computing, B::Medicine], &[F::StateChampions, F::StartupTowns], &["industrial_robotics", "care_robotics", "electric_vehicles"], &["supercomputer", "rail_network", "space_station"]),
+    character_of("MMR", &[B::Food, B::Society, B::Energy], &[F::BorrowAndImprove], &["mass_schooling", "trunk_routes", "drip_irrigation"], &["seed_vault", "desalination_works"]),
+    character_of("PRK", &[B::Land, B::Strategic, B::Space], &[F::ClosedInstitutes, F::DefenceLaboratories], &["guided_weapons", "academy_cities", "mass_reserve", "offensive_cyber"], &["closed_city", "missile_shield"]),
+    character_of("RUS", &[B::Space, B::Energy, B::Land], &[F::DefenceLaboratories, F::ClosedInstitutes], &["satellite_navigation", "hypersonic_weapons", "heavy_lift"], &["navigation_fleet", "space_station", "closed_city"]),
+    character_of("SAU", &[B::Energy, B::Food], &[F::GrandProjects, F::BorrowAndImprove], &["deepwater_fields", "drip_irrigation", "vertical_farms"], &["desalination_works", "great_port", "motorway_ring"]),
+    character_of("USA", &[B::Computing, B::Space, B::AirSea], &[F::StartupTowns, F::DefenceLaboratories], &["cloud_platforms", "reusable_rockets", "general_ai", "carrier_groups"], &["supercomputer", "missile_shield", "space_station", "moon_base"]),
+    character_of("ZAF", &[B::Medicine, B::Society, B::Food], &[F::Universities, F::StateChampions], &["universal_vaccination", "cheap_solar", "ecological_farming"], &["vaccine_programme", "power_spine", "great_port"]),
 ];
+pub(in crate::strategy) fn has_character(code: &str) -> bool {
+    CHARACTERS.iter().any(|c| c.id == code) || power_kit(code).is_some()
+}
 fn character(id: &CountryId) -> &'static Character {
     CHARACTERS
         .iter()
+        .chain(power_kits().iter().map(|k| &k.character))
         .find(|c| c.id == id.0)
         .unwrap_or(&CHARACTERS[0])
 }
 #[cfg(test)]
 #[test]
 fn characters_name_real_things() {
-    for (c, p) in CHARACTERS.iter().zip(&PROFILES) {
+    let all = CHARACTERS
+        .iter()
+        .chain(power_kits().iter().map(|k| &k.character));
+    for (c, p) in all.zip(industry_profiles()) {
         assert_eq!(c.id, p.id);
         assert!(c.goals.iter().all(|k| tech(k).is_some()), "{}", c.id);
         assert!(c.projects.iter().all(|k| project(k).is_some()), "{}", c.id);
@@ -83,8 +90,15 @@ impl World {
         let open = !self.overrules_objections(content, id);
         let science = industry_profile(id).science;
         let hawk = self.assertiveness(content, id);
-        let seafarer = matches!(id.0.as_str(), "USA" | "GBR" | "FRA" | "CHN" | "IND");
-        let rail = !matches!(id.0.as_str(), "USA" | "SAU" | "BRA" | "ZAF");
+        let habit = power_kit(&id.0).map(|k| &k.habits);
+        let seafarer = habit.map_or(
+            matches!(id.0.as_str(), "USA" | "GBR" | "FRA" | "CHN" | "IND"),
+            |h| h.carriers,
+        );
+        let rail = habit.map_or(
+            !matches!(id.0.as_str(), "USA" | "SAU" | "BRA" | "ZAF"),
+            |h| h.fast_trains,
+        );
         match key {
             "open_networks" => open,
             "watched_networks" => !open,
@@ -100,9 +114,15 @@ impl World {
                 .and_then(|t| t.bond)
                 .is_some_and(|b| self.climate_holds(id, b.climate)),
             "heavy_lift" => !self.ai_fork(content, id, "reusable_rockets"),
-            "engineered_crops" => !matches!(id.0.as_str(), "FRA" | "DEU" | "CUB" | "ZAF"),
+            "engineered_crops" => habit.map_or(
+                !matches!(id.0.as_str(), "FRA" | "DEU" | "CUB" | "ZAF"),
+                |h| h.engineered_crops,
+            ),
             "ecological_farming" => !self.ai_fork(content, id, "engineered_crops"),
-            "advanced_reactors" => !matches!(id.0.as_str(), "DEU" | "JPN" | "SAU" | "BRA"),
+            "advanced_reactors" => habit.map_or(
+                !matches!(id.0.as_str(), "DEU" | "JPN" | "SAU" | "BRA"),
+                |h| h.new_reactors,
+            ),
             "green_hydrogen" => !self.ai_fork(content, id, "advanced_reactors"),
             "personal_medicine" => tech("prevention_first")
                 .and_then(|t| t.bond)

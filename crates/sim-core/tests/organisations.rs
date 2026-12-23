@@ -448,7 +448,8 @@ fn deepening_takes_treaties_and_the_last_one_makes_a_federation() {
     let state = &world.federations()[0];
     assert_eq!(state.title, title);
     assert!(state.members.contains_key(&CountryId("DEU".into())));
-    assert!(state.small.contains_key("ITA"));
+    assert!(state.members.contains_key(&CountryId("ITA".into())));
+    assert!(state.small.contains_key("NLD"));
     let shared = [OrgArticle::CommonForeignPolicy, OrgArticle::CommonDefence];
     for m in &o.members {
         // Whoever said no stays a partner; whoever is inside keeps no way around it.

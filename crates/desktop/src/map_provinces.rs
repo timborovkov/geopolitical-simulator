@@ -3,10 +3,13 @@
 use super::{canvas::Frame, field, labels};
 use crate::{administrative::AdministrativeAtlas, theme};
 use eframe::egui::{self, Color32, Mesh, Pos2, Rect, Shape, Vec2};
-use sim_core::{World, province_profiles};
+use sim_core::{ProvinceProfile, World, added_powers, province_profiles};
 use std::{
     collections::{BTreeMap, HashMap},
-    sync::{Arc, OnceLock},
+    sync::{
+        Arc, OnceLock,
+        atomic::{AtomicU64, Ordering},
+    },
 };
 
 type Point = [f32; 2];
@@ -213,32 +216,46 @@ fn name_place(rings: &[Vec<Point>]) -> (Point, f32) {
     (best.0, best.1)
 }
 
+/// One finished map for each number of added countries in the campaign.
+static MAPS: [OnceLock<ProvinceMap>; 64] = [const { OnceLock::new() }; 64];
+
 impl ProvinceMap {
     /// The finished map, if it is ready. The first call starts the work.
-    pub(crate) fn ready(ctx: &egui::Context) -> Option<&'static Self> {
-        static STARTED: OnceLock<()> = OnceLock::new();
-        if let Some(map) = Self::slot().get() {
+    /// Campaigns begun before a country became playable draw no provinces for it.
+    pub(crate) fn ready(ctx: &egui::Context, world: &World) -> Option<&'static Self> {
+        static STARTED: AtomicU64 = AtomicU64::new(0);
+        let added = added_powers()
+            .filter(|c| {
+                let id = sim_core::CountryId((*c).into());
+                world.countries.contains_key(&id)
+            })
+            .count();
+        if let Some(map) = MAPS[added].get() {
             return Some(map);
         }
-        STARTED.get_or_init(|| {
+        if STARTED.fetch_or(1 << added, Ordering::Relaxed) & (1 << added) == 0 {
             let ctx = ctx.clone();
             std::thread::spawn(move || {
-                Self::bundled();
+                Self::with_added(added);
                 ctx.request_repaint();
             });
-        });
+        }
         None
     }
-    fn slot() -> &'static OnceLock<ProvinceMap> {
-        static MAP: OnceLock<ProvinceMap> = OnceLock::new();
-        &MAP
-    }
+    #[cfg(test)]
     pub(crate) fn bundled() -> &'static Self {
-        Self::slot().get_or_init(Self::build)
+        Self::with_added(added_powers().count())
     }
-    fn build() -> Self {
+    fn with_added(added: usize) -> &'static Self {
+        MAPS[added].get_or_init(|| {
+            let late: Vec<_> = added_powers().skip(added).collect();
+            let all = province_profiles().iter();
+            let known = all.filter(|p| !late.contains(&p.country.0.as_str()));
+            Self::build(&known.collect::<Vec<_>>())
+        })
+    }
+    fn build(profiles: &[&'static ProvinceProfile]) -> Self {
         let atlas = AdministrativeAtlas::bundled();
-        let profiles = province_profiles();
         // Directed edges of each province after its own divisions cancel out.
         let mut edges: Vec<Edges> = Vec::with_capacity(profiles.len());
         for p in profiles {
@@ -442,7 +459,8 @@ impl ProvinceMap {
 }
 /// Province bounds in longitude and latitude, for framing the camera.
 pub(super) fn province_bounds(id: &str) -> Option<Rect> {
-    let b = ProvinceMap::slot().get()?.shape(id)?.bounds;
+    let mut maps = MAPS.iter().filter_map(OnceLock::get);
+    let b = maps.find_map(|m| m.shape(id))?.bounds;
     Some(Rect::from_min_max(
         Pos2::new(b.left(), field::unmiller(b.top())),
         Pos2::new(b.right(), field::unmiller(b.bottom())),

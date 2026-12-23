@@ -47,6 +47,9 @@ fn atlas() -> &'static Atlas {
             serde_json::from_str::<Table>(text)
                 .expect("the bundled province table is valid")
                 .provinces
+                .into_iter()
+                .chain(kit_provinces())
+                .collect()
         });
         Atlas {
             rows: rows.clone(),
@@ -58,7 +61,7 @@ fn atlas() -> &'static Atlas {
         }
     })
 }
-/// Every province of the fifteen powers. Smaller states have one each, under the
+/// Every province of a country that is played as a power in some campaign. Smaller states have one each, under the
 /// state's own code, and no entry here.
 pub fn province_profiles() -> &'static [ProvinceProfile] {
     &atlas().rows

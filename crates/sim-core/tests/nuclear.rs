@@ -186,7 +186,10 @@ fn the_world_of_2000_opens_with_its_public_record() {
     let prk = of(&world, "PRK");
     assert!(!prk.armed() && !prk.tested);
     assert!(prk.programme.as_ref().is_some_and(|p| p.frozen));
-    assert!(world.nuclear_smaller_state("PAK").unwrap().declared);
+    // Pakistan tested in 1998 and is a power of its own, no longer a smaller state.
+    let pak = of(&world, "PAK");
+    assert!(pak.armed() && pak.tested);
+    assert!(world.nuclear_smaller_state("PAK").is_none());
     assert!(!world.nuclear_smaller_state("ISR").unwrap().declared);
     // Germany stands under a protector.
     assert_eq!(world.nuclear_protector(&id("DEU")).unwrap().0, id("USA"));

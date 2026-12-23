@@ -557,7 +557,7 @@ pub(super) fn in_scope(content: &Content, scope: OrgScope, code: &str) -> bool {
         .strategy
         .as_ref()
         .and_then(|s| s.minor(code))
-        .map_or("", |m| m.region.as_str());
+        .map_or_else(|| home_region(code), |m| m.region.as_str());
     let among = |list: &str| list.split(' ').any(|c| c == code);
     match scope {
         S::World => true,

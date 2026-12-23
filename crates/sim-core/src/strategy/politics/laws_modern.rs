@@ -450,7 +450,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
 ];
 
 /// One law per modern field, in category order.
-type ModernLaws = [Statute; 10];
+pub(in crate::strategy) type ModernLaws = [Statute; 10];
 static OPENINGS: [(&str, ModernLaws); 15] = [
     (
         "GBR",
@@ -678,13 +678,22 @@ static OPENINGS: [(&str, ModernLaws); 15] = [
         ],
     ),
 ];
+pub(in crate::strategy) fn has_modern_laws(code: &str) -> bool {
+    OPENINGS.iter().any(|(c, _)| *c == code) || power_kit(code).is_some()
+}
 /// Every law of a country on 1 January 2000 except its system of rule.
 pub(super) fn opening_laws(id: &CountryId) -> impl Iterator<Item = Statute> {
-    let modern = OPENINGS
-        .iter()
-        .find(|(country, _)| *country == id.0)
-        .unwrap_or(&OPENINGS[0]);
-    opening(id).laws.iter().chain(&modern.1).copied()
+    let modern = power_kit(&id.0).map_or_else(
+        || {
+            &OPENINGS
+                .iter()
+                .find(|(country, _)| *country == id.0)
+                .unwrap_or(&OPENINGS[0])
+                .1
+        },
+        |kit| &kit.modern_laws,
+    );
+    opening(id).laws.iter().chain(modern).copied()
 }
 impl LawCategory {
     /// Fields that judge a government only by what it changes: people are used to

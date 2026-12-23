@@ -295,13 +295,6 @@ impl Content {
     pub fn recommended_bundled() -> Result<Self, String> {
         Self::business_finance_bundled()
     }
-    /// The full grand-strategy campaign: every recommended system plus diplomacy,
-    /// spheres, agendas, decision events, forces and wars.
-    pub fn grand_strategy_bundled() -> Result<Self, String> {
-        Self::from_json(include_str!(
-            "../../../data/initial-2000-grand-strategy.json"
-        ))
-    }
     /// Preserved paid public equipment exercise.
     pub fn industry_bundled() -> Result<Self, String> {
         Self::from_json(include_str!(
@@ -558,6 +551,9 @@ impl Content {
             if pack.hash() == hash {
                 return Ok(pack);
             }
+        }
+        if let Some(pack) = Self::earlier_roster(hash) {
+            return Ok(pack);
         }
         Err(format!(
             "Save requires content {hash:016x}, which is not a bundled pack. Launch with --content and the exact original pack; no replacement was applied."

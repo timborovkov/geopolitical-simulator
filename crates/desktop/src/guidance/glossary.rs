@@ -63,7 +63,7 @@ pub const TERMS: &[Term] = &[
     term("Treaty", "A bargain you write article by article: what you give, what you want. The other cabinet's answer changes as you write.", &["Opinion", "Pact"], Tab::Diplomacy),
     term("Unrest", "Anger on the streets, 0 to 100. It grows from protests to strikes and, if ignored for months, to an attempt to bring you down.", &["Approval", "Legitimacy"], Tab::Factions),
     term("World council", "Where states vote on common resolutions. Votes can be won with influence.", &["Organisation"], Tab::Council),
-    term("World ranking", "The fifteen powers in order, by economy, forces, reach, prestige and society. It shows where you stand; no prize hangs on it.", &["Prestige", "Ambition"], Tab::Standing),
+    term("World ranking", "The powers in order, by economy, forces, reach, prestige and society. It shows where you stand; no prize hangs on it.", &["Prestige", "Ambition"], Tab::Standing),
 ];
 
 /// Terms whose name matches come before those that only mention the words.

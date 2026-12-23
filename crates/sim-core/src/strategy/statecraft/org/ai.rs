@@ -5,7 +5,7 @@ fn order(o: OrgOrder) -> StrategyAction {
     StrategyAction::Statecraft(StatecraftOrder::Organisation(o))
 }
 /// Organisations are often named after the place where they were founded.
-fn founding_city(code: &str) -> &'static str {
+pub(in crate::strategy) fn founding_city(code: &str) -> &'static str {
     match code {
         "BRA" => "Brasília",
         "CHN" => "Beijing",
@@ -22,7 +22,7 @@ fn founding_city(code: &str) -> &'static str {
         "SAU" => "Riyadh",
         "USA" => "Washington",
         "ZAF" => "Pretoria",
-        _ => "New",
+        _ => power_kit(code).map_or("New", |k| k.city),
     }
 }
 impl World {

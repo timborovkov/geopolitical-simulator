@@ -13,6 +13,7 @@ mod orders;
 mod people;
 mod troubles;
 pub use people::*;
+pub(in crate::strategy) use people::{Pool, has_envoys};
 pub use troubles::*;
 
 use super::*;
@@ -420,20 +421,21 @@ const OPENING_TIES: [(&str, &str, Ties, &str); 24] = [
         "Full relations began in 1998, when South Africa moved its embassy from Taipei to Beijing.",
     ),
 ];
-fn opening_entry(
-    a: &CountryId,
-    b: &CountryId,
-) -> Option<&'static (&'static str, &'static str, Ties, &'static str)> {
+fn opening_entry(a: &CountryId, b: &CountryId) -> Option<(Ties, &'static str)> {
     let (a, b) = if a < b { (a, b) } else { (b, a) };
-    OPENING_TIES.iter().find(|t| t.0 == a.0 && t.1 == b.0)
+    OPENING_TIES
+        .iter()
+        .find(|t| t.0 == a.0 && t.1 == b.0)
+        .map(|t| (t.2, t.3))
+        .or_else(|| kit_ties(&a.0, &b.0))
 }
 /// The level of relations on 1 January 2000.
 pub fn opening_ties(a: &CountryId, b: &CountryId) -> Ties {
-    opening_entry(a, b).map_or(Ties::Embassy, |t| t.2)
+    opening_entry(a, b).map_or(Ties::Embassy, |t| t.0)
 }
 /// What was special about this pair on 1 January 2000, simplified.
 pub fn opening_ties_note(a: &CountryId, b: &CountryId) -> Option<&'static str> {
-    opening_entry(a, b).map(|t| t.3)
+    opening_entry(a, b).map(|t| t.1)
 }
 
 impl EmbassyState {

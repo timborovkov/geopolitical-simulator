@@ -98,7 +98,9 @@ fn every_country_has_a_brief_and_every_word_leads_somewhere() {
     for country in &content().countries {
         assert!(briefs::of(&country.id.0).is_some(), "{}", country.name);
     }
-    assert_eq!(briefs::BRIEFS.len(), content().countries.len());
+    let written = briefs::BRIEFS.iter().map(|b| b.country);
+    let known: std::collections::BTreeSet<_> = written.chain(sim_core::added_powers()).collect();
+    assert_eq!(known.len(), content().countries.len());
     let names: Vec<_> = glossary::TERMS.iter().map(|t| t.name).collect();
     for term in glossary::TERMS {
         assert_eq!(names.iter().filter(|n| **n == term.name).count(), 1);

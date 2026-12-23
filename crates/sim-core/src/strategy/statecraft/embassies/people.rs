@@ -139,8 +139,14 @@ pub struct Candidate {
 pub const LIST_DAYS: u32 = 90;
 
 /// Given names, family names, and whether the family name comes first.
-type Pool = ([&'static str; 6], [&'static str; 6], bool);
+pub(in crate::strategy) type Pool = ([&'static str; 6], [&'static str; 6], bool);
+pub(in crate::strategy) fn has_envoys(code: &str) -> bool {
+    pool(code) != pool("")
+}
 fn pool(code: &str) -> Pool {
+    if let Some(kit) = power_kit(code) {
+        return kit.envoys;
+    }
     match code {
         "GBR" => (
             ["Rosalind", "Adrian", "Judith", "Piers", "Harriet", "Colin"],

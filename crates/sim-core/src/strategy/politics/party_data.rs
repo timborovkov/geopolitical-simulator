@@ -6,7 +6,7 @@
 //! turns out is decided by the simulation.
 use super::*;
 
-pub(super) struct Profile {
+pub(in crate::strategy) struct Profile {
     pub party: &'static str,
     /// -100 left to 100 right on the economy.
     pub economy: i32,
@@ -15,7 +15,12 @@ pub(super) struct Profile {
     /// Tenths of a percent of the vote in an ordinary year.
     pub base: i32,
 }
-const fn profile(party: &'static str, economy: i32, society: i32, base: i32) -> Profile {
+pub(in crate::strategy) const fn profile(
+    party: &'static str,
+    economy: i32,
+    society: i32,
+    base: i32,
+) -> Profile {
     Profile {
         party,
         economy,
@@ -59,9 +64,16 @@ static PROFILES: [Profile; 34] = [
     profile("PRK:wpk", -90, 70, 700),
     profile("MMR:spdc", -20, 60, 700),
 ];
+pub(in crate::strategy) fn has_party_profile(party: &str) -> bool {
+    PROFILES.iter().any(|p| p.party == party) || kit_party(party).is_some()
+}
 pub(super) fn profile_of(party: &str) -> &'static Profile {
     static PLAIN: Profile = profile("", 0, 0, 300);
-    PROFILES.iter().find(|p| p.party == party).unwrap_or(&PLAIN)
+    PROFILES
+        .iter()
+        .find(|p| p.party == party)
+        .or_else(|| kit_party(party).map(|p| &p.profile))
+        .unwrap_or(&PLAIN)
 }
 
 /// A broad part of a country with its own political colour.
@@ -75,7 +87,7 @@ pub struct VoteRegion {
     /// Percent added to or taken from the vote of parties at home (or lost) here.
     pub strong: &'static [(&'static str, i32)],
 }
-const fn part(
+pub(in crate::strategy) const fn part(
     name: &'static str,
     weight: i32,
     economy: i32,
@@ -93,6 +105,9 @@ const fn part(
 pub(super) fn regions(country: &str) -> &'static [VoteRegion] {
     macro_rules! parts {
         ($($row:expr),* $(,)?) => {{ static P: &[VoteRegion] = &[$($row),*]; P }};
+    }
+    if let Some(kit) = power_kit(country) {
+        return kit.regions;
     }
     match country {
         "GBR" => parts![
@@ -222,14 +237,19 @@ pub(super) fn regions(country: &str) -> &'static [VoteRegion] {
 }
 
 /// One line of the opening calendar: which office, first date, years between votes.
-pub(super) struct Term {
+pub(in crate::strategy) struct Term {
     pub office: ElectedOffice,
     pub first: (u16, u8, u8),
     pub years: u16,
     /// Percent of the seats filled at each vote.
     pub share: i32,
 }
-const fn term(office: ElectedOffice, first: (u16, u8, u8), years: u16, share: i32) -> Term {
+pub(in crate::strategy) const fn term(
+    office: ElectedOffice,
+    first: (u16, u8, u8),
+    years: u16,
+    share: i32,
+) -> Term {
     Term {
         office,
         first,
@@ -244,6 +264,9 @@ pub(super) fn terms(country: &str) -> &'static [Term] {
     use ElectedOffice::*;
     macro_rules! terms {
         ($($row:expr),* $(,)?) => {{ static T: &[Term] = &[$($row),*]; T }};
+    }
+    if let Some(kit) = power_kit(country) {
+        return kit.terms;
     }
     match country {
         "GBR" => terms![

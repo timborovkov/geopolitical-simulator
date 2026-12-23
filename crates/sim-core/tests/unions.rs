@@ -750,9 +750,9 @@ fn a_merger_joins_armies_and_keeps_every_country_on_record() {
     assert!(world.constituent_state(&id("FRA")));
     assert_eq!(st(&world).nations[&id("FRA")].total_force(), 0);
     assert!((total(&world) - before).abs() <= 4);
-    assert_eq!(world.countries.len(), 15);
+    assert_eq!(world.countries.len(), content.countries.len());
     let ranking = world.power_ranking(&content);
-    assert_eq!(ranking.len(), 15);
+    assert_eq!(ranking.len(), content.countries.len());
     let error = world
         .strategy_quote(
             &content,

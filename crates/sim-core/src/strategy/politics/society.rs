@@ -104,7 +104,7 @@ pub struct GroupDemand {
     pub promised: bool,
 }
 
-struct SocialOpening {
+pub(in crate::strategy) struct SocialOpening {
     country: &'static str,
     /// Percent of adults in each of the ten groups.
     shares: [i32; STRATA],
@@ -113,7 +113,7 @@ struct SocialOpening {
     /// Everyday standard of living of an industrial worker, 0 to 100.
     living: i32,
 }
-const fn social(
+pub(in crate::strategy) const fn social(
     country: &'static str,
     shares: [i32; STRATA],
     shared: [i32; 2],
@@ -145,7 +145,13 @@ static OPENINGS: [SocialOpening; 15] = [
     social("PRK", [30, 28, 5, 6, 1, 14, 3, 4, 8, 1], [5, 5], 24),
     social("MMR", [10, 56, 4, 3, 5, 6, 2, 2, 5, 7], [70, 30], 28),
 ];
+pub(in crate::strategy) fn has_society(code: &str) -> bool {
+    OPENINGS.iter().any(|o| o.country == code) || power_kit(code).is_some()
+}
 fn social_opening(id: &CountryId) -> &'static SocialOpening {
+    if let Some(kit) = power_kit(&id.0) {
+        return &kit.society;
+    }
     OPENINGS
         .iter()
         .find(|o| o.country == id.0)

@@ -92,7 +92,7 @@ fn every_country_opens_with_its_own_debt_rate_and_rating() {
     let (content, world) = campaign("GBR");
     world.validate(&content).unwrap();
     assert_eq!(CREDIT_OPENINGS.len(), 15);
-    for o in &CREDIT_OPENINGS {
+    for o in credit_openings() {
         let who = id(o.country);
         let share = world.debt_share(&content, &who);
         assert!((share - o.debt * 100).abs() <= 2, "{}: {share}", o.country);

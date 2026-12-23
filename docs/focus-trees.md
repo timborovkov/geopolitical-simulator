@@ -2,7 +2,7 @@
 
 ![The British focus tree with a choice selected](images/focus-tree.png)
 
-Each of the fifteen powers in the [grand-strategy campaign](grand-strategy.md) has a
+Each of the 18 powers in the [grand-strategy campaign](grand-strategy.md) has a
 plan of its own. It replaces the shared agenda list of earlier builds; the ids of that
 list still work in orders and saves.
 
@@ -59,7 +59,7 @@ Rewards go through the systems that already exist, with their own rules and vote
 Others may refuse. What cannot happen on the day, such as a bill while another is before
 the house, is tried again for three years.
 
-## The fifteen plans
+## The 18 plans
 
 Each plan has a trunk of twelve focuses that every power shares in idea, but with local
 names, words and extra effects. Everything else belongs to the country.
@@ -81,6 +81,9 @@ names, words and extra effects. Everything else belongs to the country.
 | Cuba | 53 | Small trade or the battle of ideas, the old guard or younger faces, southern friends or the northern neighbour, militia or hotel colonels. |
 | North Korea | 53 | Aid workers or closed gates, markets or rations, a fenced zone or own steel, talks or the brink, army or party first. |
 | Myanmar | 53 | A staged opening or the council, gas for villages or for sale, schools, citizenship, ceasefires or the old hill campaigns, one giant or the other. |
+| Italy | 52 | Honest books or promises, large champions or small firms, landings or pushing back, a strong premier or everybody in the room, the first row of Europe or a friend to all, a bridge to Sicily or not. |
+| Turkey | 53 | The lender's doctor or the own way, Brussels or the other window, headscarf, mother tongue and founder's portrait, a palace or the European homework, peace or a line in the Aegean, trees or an airport. |
+| Pakistan | 52 | Elections or a uniform for longer, accountability or a deal, Paris or own feet, a dam or small canals, seminaries, a phone call from Washington, the bus to Delhi or the line. |
 
 Focuses count the shared twelve. Both sides of a choice are counted, so one campaign sees fewer.
 

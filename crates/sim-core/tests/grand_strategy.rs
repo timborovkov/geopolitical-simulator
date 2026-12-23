@@ -87,7 +87,10 @@ fn opinion(world: &World, a: &str, b: &str) -> i32 {
 #[test]
 fn campaign_opens_with_strategic_state_and_advances() {
     let (content, mut world) = campaign("GBR");
-    assert_eq!(world.strategy.as_ref().unwrap().nations.len(), 15);
+    assert_eq!(
+        world.strategy.as_ref().unwrap().nations.len(),
+        content.countries.len()
+    );
     advance(&mut world, &content, 3);
     validate(&world, &content);
     let bytes = persistence::encode(&world, &content).unwrap();
@@ -372,7 +375,7 @@ fn a_year_of_orders_keeps_every_account_reconciled() {
                 option: 1,
             })
             .collect();
-        for target in ["DZA", "ITA", "ROU", "IND", "SAU"] {
+        for target in ["DZA", "ESP", "ROU", "IND", "SAU"] {
             plan.push(StrategyAction::AssignEnvoy {
                 target: target.into(),
             });
@@ -698,7 +701,7 @@ fn achievements_and_ambitions_are_awarded_once() {
 fn projections_are_ordered_and_effects_read_like_a_briefing() {
     let (content, world) = campaign("GBR");
     let ranking = world.power_ranking(&content);
-    assert_eq!(ranking.len(), 15);
+    assert_eq!(ranking.len(), content.countries.len());
     assert_eq!(ranking[0].country, id("USA"));
     assert!(ranking.windows(2).all(|w| w[0].total() >= w[1].total()));
     let (rate, parts) = world.influence_rate(&content, &world.player);
@@ -745,14 +748,16 @@ fn projections_are_ordered_and_effects_read_like_a_briefing() {
 
 #[test]
 fn five_unattended_years_stay_lively_and_stable() {
+    // The average power, so that worlds with more of them compare fairly.
     let output = |world: &World, content: &Content| -> i64 {
-        world
+        let all: i64 = world
             .countries
             .iter()
             .map(|(id, c)| {
-                c.report.output.0 * 1000 * 365 / content.country(id).unwrap().gdp.units()
+                c.report.output.0 * 100_000 * 365 / content.country(id).unwrap().gdp.units()
             })
-            .sum()
+            .sum();
+        all / world.countries.len() as i64
     };
     let mut reference = 0;
     std::thread::scope(|scope| {
@@ -762,78 +767,74 @@ fn five_unattended_years_stay_lively_and_stable() {
             advance(&mut world, &content, 1800);
             output(&world, &content)
         });
-        let runs: Vec<_> = [("GBR", 2000), ("CUB", 7), ("SAU", 11)]
-            .into_iter()
-            .map(|(player, seed)| {
-                scope.spawn(move || {
-                    let content = Content::grand_strategy_bundled().unwrap();
-                    let mut world = World::new(&content, id(player), seed).unwrap();
-                    let opening = world.strategy.clone().unwrap();
-                    for _ in 0..20 {
-                        advance(&mut world, &content, 90);
-                        validate(&world, &content);
+        let runs: Vec<_> =
+            [("GBR", 2000), ("CUB", 7), ("SAU", 11)]
+                .into_iter()
+                .map(|(player, seed)| {
+                    scope.spawn(move || {
+                        let content = Content::grand_strategy_bundled().unwrap();
+                        let mut world = World::new(&content, id(player), seed).unwrap();
+                        let opening = world.strategy.clone().unwrap();
+                        for _ in 0..20 {
+                            advance(&mut world, &content, 90);
+                            validate(&world, &content);
+                            let s = world.strategy.as_ref().unwrap();
+                            assert!(s.decisions.len() <= 2);
+                            for w in &s.wars {
+                                assert!(world.day.units() - w.started.units() <= 1100);
+                            }
+                        }
                         let s = world.strategy.as_ref().unwrap();
-                        assert!(s.decisions.len() <= 2);
-                        for w in &s.wars {
-                            assert!(world.day.units() - w.started.units() <= 1100);
+                        let moved = s
+                            .minors
+                            .iter()
+                            .filter(|(code, m)| m.sphere != opening.minors[*code].sphere)
+                            .count();
+                        assert!(
+                            (10..150).contains(&moved),
+                            "{player}: {moved} spheres moved"
+                        );
+                        assert!(s.concluded.len() + s.wars.len() <= 8);
+                        assert!((8..85).contains(&s.tension));
+                        for (id, c) in &world.countries {
+                            let gdp = content.country(id).unwrap().gdp.units();
+                            assert!(c.debt.0 <= gdp);
+                            // Nobody hoards: money, goodwill and popularity all have a pull.
+                            assert!(c.available_cash().0 < gdp / 4, "{id:?} hoards cash");
+                            assert!((35..=75).contains(&c.approval), "{id:?} {}", c.approval);
+                            let n = &s.nations[id];
+                            assert!(n.influence < 360 * 100, "{id:?} hoards influence");
+                            if id != &world.player {
+                                assert!((6..=14).contains(&n.completed.len()), "{id:?} agendas");
+                            }
                         }
-                    }
-                    let s = world.strategy.as_ref().unwrap();
-                    let moved = s
-                        .minors
-                        .iter()
-                        .filter(|(code, m)| m.sphere != opening.minors[*code].sphere)
-                        .count();
-                    assert!(
-                        (10..150).contains(&moved),
-                        "{player}: {moved} spheres moved"
-                    );
-                    assert!(s.concluded.len() + s.wars.len() <= 8);
-                    assert!((8..85).contains(&s.tension));
-                    for (id, c) in &world.countries {
-                        let gdp = content.country(id).unwrap().gdp.units();
-                        assert!(c.debt.0 <= gdp);
-                        // Nobody hoards: money, goodwill and popularity all have a pull.
-                        assert!(c.available_cash().0 < gdp / 4, "{id:?} hoards cash");
-                        assert!((35..=75).contains(&c.approval), "{id:?} {}", c.approval);
-                        let n = &s.nations[id];
-                        assert!(n.influence < 360 * 100, "{id:?} hoards influence");
-                        if id != &world.player {
-                            assert!((6..=14).contains(&n.completed.len()), "{id:?} agendas");
+                        // The European Union keeps to Europe unless a player forces the door.
+                        if let Some(union) = s.statecraft.orgs.find("eu") {
+                            assert!(union.members.iter().all(|m| {
+                                let code = m.code.as_str();
+                                content.strategy.as_ref().unwrap().minor(code).map_or(
+                                    ["DEU", "FRA", "GBR", "ITA", "TUR"].contains(&code),
+                                    |m| m.region == "europe" || code == "CYP" || code == "TUR",
+                                ) || code == world.player.0
+                            }));
                         }
-                    }
-                    // The European Union keeps to Europe unless a player forces the door.
-                    if let Some(union) = s.statecraft.orgs.find("eu") {
-                        assert!(union.members.iter().all(|m| {
-                            let code = m.code.as_str();
-                            content
-                                .strategy
-                                .as_ref()
-                                .unwrap()
-                                .minor(code)
-                                .map_or(["DEU", "FRA", "GBR", "TUR"].contains(&code), |m| {
-                                    m.region == "europe" || code == "CYP" || code == "TUR"
-                                })
-                                || code == world.player.0
-                        }));
-                    }
-                    let readiness: std::collections::BTreeSet<_> =
-                        s.nations.values().map(|n| n.readiness).collect();
-                    assert!(
-                        readiness.len() >= 5,
-                        "peacetime readiness differs by country"
-                    );
-                    // An idle government is not on the verge of winning.
-                    let goals = world.ambition_goals(&content, Ambition::Prosperity);
-                    let unmet = goals.iter().filter(|g| !g.met).count();
-                    assert!(
-                        unmet >= 2,
-                        "{player}: only {unmet} goals left for an idle player"
-                    );
-                    (output(&world, &content), world)
+                        let readiness: std::collections::BTreeSet<_> =
+                            s.nations.values().map(|n| n.readiness).collect();
+                        assert!(
+                            readiness.len() >= 5,
+                            "peacetime readiness differs by country"
+                        );
+                        // An idle government is not on the verge of winning.
+                        let goals = world.ambition_goals(&content, Ambition::Prosperity);
+                        let unmet = goals.iter().filter(|g| !g.met).count();
+                        assert!(
+                            unmet >= 2,
+                            "{player}: only {unmet} goals left for an idle player"
+                        );
+                        (output(&world, &content), world)
+                    })
                 })
-            })
-            .collect();
+                .collect();
         reference = old.join().unwrap();
         // Five quiet years happen; three quiet worlds in a row should not.
         let mut wars = 0;

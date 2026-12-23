@@ -74,6 +74,15 @@ pub use views::*;
 use super::*;
 pub use nations::regional_regime;
 use nations::{opening, party_bloc};
+/// What one more playable country has to bring for its politics; see `roster`.
+pub(in crate::strategy) use {
+    agitators::{Names, has_agitators},
+    chambers::{House, house},
+    laws_modern::{ModernLaws, has_modern_laws},
+    nations::{Opening, has_politics},
+    party_data::{Profile, Term, has_party_profile, part, profile, term},
+    society::{SocialOpening, has_society, social},
+};
 
 political_enum!(
     /// The people any government has to live with.

@@ -28,6 +28,7 @@ pub use casus::*;
 pub use ceasefire::*;
 pub use clauses::*;
 pub use forces::*;
+pub(super) use forces::{Officers, has_officers};
 pub use fronts::*;
 pub use nuclear::*;
 pub use peace::*;

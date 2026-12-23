@@ -280,6 +280,7 @@ impl IndustryState {
             n.ease = ease as i32;
             n.cheap_freight = conditions[i].freight.min(60);
         }
+        let needs = world_needs(content);
         for g in Good::ALL {
             let k = g.index();
             let price = self.prices[k];
@@ -289,11 +290,10 @@ impl IndustryState {
                 / 1000
                 * shocks.supply[k].max(200)
                 / 1000;
-            let rest_need = WORLD_NEEDS[k] * 1000 * (1000 + years + taste(*g, day)) / 1000
-                * answer(price, -3)
-                / 1000
-                * shocks.demand[k]
-                / 1000;
+            let rest_need =
+                needs[k] * 1000 * (1000 + years + taste(*g, day)) / 1000 * answer(price, -3) / 1000
+                    * shocks.demand[k]
+                    / 1000;
             // A price held down at home sends part of the home supply abroad.
             let leak = |i: usize, id: &CountryId| {
                 let home = &self.nations[id].home;
@@ -426,10 +426,11 @@ impl IndustryState {
             .iter()
             .map(|id| Conditions::opening(content, id, &self.nations[id]))
             .collect();
-        self.rest_base = WORLD_NEEDS.map(|v| v * 1000);
+        let needs = world_needs(content);
+        self.rest_base = needs.map(|v| v * 1000);
         for _ in 0..12 {
             self.trade(content, &ties, &conditions, None, 1000);
-            for (k, wanted) in WORLD_NEEDS.iter().enumerate() {
+            for (k, wanted) in needs.iter().enumerate() {
                 let floor = wanted * 150;
                 self.rest_base[k] =
                     (self.rest_base[k] + self.demand[k] - self.supply[k]).max(floor);

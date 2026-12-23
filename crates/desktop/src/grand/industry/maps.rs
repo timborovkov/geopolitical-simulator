@@ -1,28 +1,26 @@
 //! The Industry, Resources and Market map modes.
 use super::super::lens::QUIET;
 use super::*;
-use std::sync::OnceLock;
+use std::{
+    collections::BTreeMap,
+    sync::{Mutex, PoisonError},
+};
 
 /// Shares of every smaller state, which depend only on the bundled world.
 fn minor_shares(content: &Content, code: &str) -> [i64; GOODS] {
-    static SHARES: OnceLock<std::collections::BTreeMap<String, [i64; GOODS]>> = OnceLock::new();
-    SHARES
-        .get_or_init(|| {
-            rules(content)
-                .iter()
-                .flat_map(|r| &r.minors)
-                .map(|m| {
-                    let mut row = [0; GOODS];
-                    for g in Good::ALL {
-                        row[g.index()] = minor_supply_share(content, &m.code, *g);
-                    }
-                    (m.code.clone(), row)
-                })
-                .collect()
+    type Known = (String, String);
+    // Campaigns differ in which countries are smaller states, so the content counts too.
+    static SHARES: Mutex<BTreeMap<Known, [i64; GOODS]>> = Mutex::new(BTreeMap::new());
+    let mut known = SHARES.lock().unwrap_or_else(PoisonError::into_inner);
+    *known
+        .entry((content.id.clone(), code.to_owned()))
+        .or_insert_with(|| {
+            let mut row = [0; GOODS];
+            for g in Good::ALL {
+                row[g.index()] = minor_supply_share(content, code, *g);
+            }
+            row
         })
-        .get(code)
-        .copied()
-        .unwrap_or([0; GOODS])
 }
 /// Yearly output of a good by any country, in millions.
 fn output(content: &Content, world: &World, code: &str, good: Good) -> i64 {
