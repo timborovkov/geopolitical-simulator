@@ -333,11 +333,15 @@ impl Panel {
                 ui.line(format!(
                     "{}. Decision {}, ready {}, {}m in reserve. {note}",
                     project.stage.label(),
-                    date(project.consent_day),
-                    date(project.due_day),
+                    theme::long_date(project.consent_day),
+                    theme::long_date(project.due_day),
                     project.reserved.0
                 ));
-                if next > world.day && ui.button(format!("Advance to {}", date(next))).clicked() {
+                if next > world.day
+                    && ui
+                        .button(format!("Advance to {}", theme::long_date(next)))
+                        .clicked()
+                {
                     navigation = Some(Navigation::Advance(DaySpan::new(
                         ((next).units() - world.day.units()).min(365),
                     )));
@@ -346,7 +350,7 @@ impl Panel {
         } else if let Some(operation) = operation {
             ui.line(format!(
                 "Running since {}. It changed:",
-                date(operation.day)
+                theme::long_date(operation.day)
             ));
             for effect in &record.direct_effects {
                 entry(
@@ -358,7 +362,10 @@ impl Panel {
             }
             if let Some(evaluation) = &record.evaluation {
                 ui.add_space(4.0);
-                ui.lead(format!("4 · Judge the results · {}", date(evaluation.day)));
+                ui.lead(format!(
+                    "4 · Judge the results · {}",
+                    theme::long_date(evaluation.day)
+                ));
                 if let Some(before) = &evaluation.before {
                     egui::ScrollArea::horizontal()
                         .id_salt("guided-review-table-scroll")
@@ -420,10 +427,16 @@ impl Panel {
                     "That is the whole cycle. Now pick your next problem.",
                 );
             } else if let Some(day) = record.review_due {
-                ui.line(format!("Results are reviewed on {}.", date(day)));
+                ui.line(format!(
+                    "Results are reviewed on {}.",
+                    theme::long_date(day)
+                ));
                 if day > world.day
                     && ui
-                        .button(format!("Advance to the review on {}", date(day)))
+                        .button(format!(
+                            "Advance to the review on {}",
+                            theme::long_date(day)
+                        ))
                         .clicked()
                 {
                     navigation = Some(Navigation::Advance(DaySpan::new(
@@ -540,7 +553,10 @@ mod tests {
         let project = world.player_country().projects[0].clone();
         for scale in [1.0, 1.4] {
             let text = render(&mut panel, &world, &content, true, scale);
-            assert!(text.contains(&format!("Advance to {}", date(project.consent_day))));
+            assert!(text.contains(&format!(
+                "Advance to {}",
+                theme::long_date(project.consent_day)
+            )));
             assert!(text.contains("nothing changes until the work is done"));
             assert!(!text.contains("Running since"));
         }
@@ -567,7 +583,10 @@ mod tests {
         for scale in [1.0, 1.4] {
             let text = render(&mut panel, &world, &content, true, scale);
             assert!(text.contains("80 to 95"));
-            assert!(text.contains(&format!("Advance to the review on {}", date(review))));
+            assert!(text.contains(&format!(
+                "Advance to the review on {}",
+                theme::long_date(review)
+            )));
             assert!(!text.contains("That is the whole cycle"));
         }
         world

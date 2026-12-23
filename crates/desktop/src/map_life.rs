@@ -177,13 +177,14 @@ fn crises(s: &Scene, out: &mut Vec<Mark>) {
         });
     }
 }
-/// Nuclear powers and suspected programmes, as the player's own service sees them.
+/// Suspected programmes, as the player's own service sees them. Known powers and what
+/// they have are marked on the nuclear map only.
 fn weapons(s: &Scene, out: &mut Vec<Mark>) {
     let me = &s.world.player;
     for id in s.state.nations.keys() {
         let known = s.world.nuclear_estimate(me, id);
         let (weight, from, tone) = match known.rank {
-            NuclearRank::Armed => (22, REGION, theme::MUTED),
+            NuclearRank::Armed if s.lens(Lens::Nuclear) => (22, WORLD, theme::MUTED),
             NuclearRank::Unconfirmed | NuclearRank::Suspected => (44, CONTINENT, theme::WARN),
             NuclearRank::Proven => (66, WORLD, theme::BAD),
             _ => continue,
@@ -203,7 +204,14 @@ fn weapons(s: &Scene, out: &mut Vec<Mark>) {
             icon: "radioactive",
             tone,
             title: format!("{}: {}", s.name(&id.0), known.rank.label().to_lowercase()),
-            text: format!("{size}{stage}").trim().into(),
+            text: if size.is_empty() && stage.is_empty() {
+                format!(
+                    "Your service is {}% sure.",
+                    known.suspicion.max(known.confidence)
+                )
+            } else {
+                format!("{size}{stage}").trim().into()
+            },
             weight,
             from: if s.lens(Lens::Nuclear) { WORLD } else { from },
             progress: None,

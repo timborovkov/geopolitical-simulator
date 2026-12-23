@@ -831,3 +831,45 @@ fn a_full_fund_stops_saving_and_starts_to_pay() {
     assert_eq!((fund.source, fund.payout), (FundSource::Reserves, 300));
     assert!(fund.paid_out > 0);
 }
+
+#[test]
+fn lending_to_the_state_leaves_the_accounts_of_a_poor_household_in_order() {
+    let (content, mut world) = campaign("BRA");
+    // The poorest spend everything they have, so a loan shows in their books at once.
+    let poor = &mut world.countries.get_mut(&id("BRA")).unwrap().households[0];
+    let taken = poor.cash.0;
+    poor.cash.0 = 0;
+    let rich = &mut world.countries.get_mut(&id("BRA")).unwrap().households[1];
+    rich.cash.0 += taken;
+    run(&mut world, &content, 1);
+    let spent_out = |world: &World| {
+        world.countries[&id("BRA")].households.iter().any(|h| {
+            let r = h.delivery.as_ref().unwrap();
+            r.planned_cash < r.desired_spending
+        })
+    };
+    assert!(spent_out(&world), "somebody lives from hand to mouth");
+    let before: Vec<i64> = saved(&world);
+    let mut plan = sale(&content, "BRA", 40, BondTerm::Medium);
+    plan.foreign = false;
+    plan.extra = 200;
+    let q = ok(&mut world, &content, FinanceOrder::SellBonds { plan });
+    // The books close on the very day the money changes hands.
+    for _ in 0..=q.days.unwrap() {
+        run(&mut world, &content, 1);
+    }
+    let bonds = &world.countries[&id("BRA")].financing.as_ref().unwrap();
+    assert!(
+        bonds.instruments.iter().any(|b| b
+            .bond_terms()
+            .is_some_and(|(h, ..)| h == &CreditHolder::Domestic)
+            && b.issued_day > content.start_day().unwrap()),
+        "savers at home lent the money"
+    );
+    round_trip(&world, &content);
+    assert_ne!(before, saved(&world));
+}
+fn saved(world: &World) -> Vec<i64> {
+    let c = &world.countries[&id("BRA")];
+    c.households.iter().map(|h| h.cash.0).collect()
+}
