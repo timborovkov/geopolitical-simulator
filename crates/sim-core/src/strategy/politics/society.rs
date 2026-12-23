@@ -659,10 +659,13 @@ impl World {
                 ("Smoke and dirty water", G::Owners) => 0,
                 ("Cost of living", G::Owners | G::Farmers) => 0,
                 ("Cost of living", _) if fragile => 2,
+                // Each group feels its own purse below.
+                ("Pay packets", _) => 0,
                 _ => 1,
             };
             add(label, weight * v);
         }
+        add("Household budget", self.home_purse_mood(id, kind));
         add("War economy", -nation.exhaustion / 8);
         if c.arrears.0 > 0 {
             add(

@@ -1666,6 +1666,7 @@ impl WorldMap {
                     theme::ECONOMY,
                     &[
                         Layer::Lens(Lens::Industry),
+                        Layer::Lens(Lens::Market),
                         Layer::Lens(Lens::Resources),
                         Layer::Lens(Lens::Research),
                         Layer::Debt,

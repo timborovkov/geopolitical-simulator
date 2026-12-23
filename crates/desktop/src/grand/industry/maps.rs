@@ -1,4 +1,5 @@
-//! The Industry and Resources map modes.
+//! The Industry, Resources and Market map modes.
+use super::super::lens::QUIET;
 use super::*;
 use std::sync::OnceLock;
 
@@ -67,6 +68,20 @@ fn scale_color(value: i64) -> Color32 {
         .unwrap_or(4);
     ramp(1.0 - step as f32 / 4.0)
 }
+/// Blue where a good is cheap, red where it is dear.
+fn heat(price: i32) -> Color32 {
+    let cheap = Color32::from_rgb(64, 132, 214);
+    let plain = Color32::from_rgb(150, 156, 160);
+    let dear = Color32::from_rgb(226, 72, 50);
+    let t = (price - 10_000) as f32 / 2_000.0;
+    if t < 0.0 {
+        plain.lerp_to_gamma(cheap, (-t).min(1.0))
+    } else {
+        plain.lerp_to_gamma(dear, t.min(1.0))
+    }
+}
+/// Stripes over a dear country must not look like another shade of red.
+const EMPTY: Color32 = Color32::from_rgb(38, 26, 34);
 const SELLER: Color32 = Color32::from_rgb(56, 196, 158);
 const BUYER: Color32 = Color32::from_rgb(120, 134, 196);
 const SHORT: Color32 = Color32::from_rgb(226, 92, 84);
@@ -86,6 +101,18 @@ pub(in crate::grand) fn shade(
             .map(|g| output(content, world, code, *g))
             .sum();
         return Some(Shade::plain(scale_color(total)));
+    }
+    if lens == Lens::Market {
+        return Some(match state.industry.nations.get(&id(code)) {
+            Some(n) if n.home.is_open() => Shade {
+                fill: heat(n.home.prices[chosen_good().index()]),
+                stripe: (n.supply[chosen_good().index()] < 920).then_some(EMPTY),
+            },
+            // Smaller states trade at the world price.
+            _ => Shade::plain(
+                heat(state.industry.prices[chosen_good().index()]).lerp_to_gamma(QUIET, 0.55),
+            ),
+        });
     }
     let good = chosen_good();
     let k = good.index();
@@ -130,10 +157,19 @@ pub(in crate::grand) fn legend(
             .collect();
     }
     let good = chosen_good();
+    if lens == Lens::Market {
+        return vec![
+            (heat(12_000), format!("{} at 120 or more", good.label())),
+            (heat(11_000), "110".into()),
+            (heat(10_000), "100, the ordinary price".into()),
+            (heat(8_000), "80 or less".into()),
+            (EMPTY, "Striped: runs short".into()),
+        ];
+    }
     vec![
         (SELLER, format!("Sells {}", good.lower())),
         (BUYER, format!("Buys {}", good.lower())),
-        (SHORT, "Striped: runs short".into()),
+        (EMPTY, "Striped: runs short".into()),
     ]
 }
 pub(in crate::grand) fn hint(
@@ -162,6 +198,31 @@ pub(in crate::grand) fn hint(
     }
     let good = chosen_good();
     let k = good.index();
+    if lens == Lens::Market {
+        return Some(match state.industry.nations.get(&id(code)) {
+            Some(n) if n.home.is_open() => {
+                let why = world
+                    .home_price_reasons(&id(code), good)
+                    .into_iter()
+                    .max_by_key(|(_, v)| v.abs())
+                    .filter(|(_, v)| v.abs() >= 2)
+                    .map_or(String::new(), |(label, v)| {
+                        format!("; {} {}", label.to_lowercase(), theme::signed(i64::from(v)))
+                    });
+                format!(
+                    "{}: {} here, {} in the world{why}",
+                    good.label(),
+                    index(n.home.prices[k]),
+                    index(state.industry.prices[k])
+                )
+            }
+            _ => format!(
+                "{}: world price, {}",
+                good.label(),
+                index(state.industry.prices[k])
+            ),
+        });
+    }
     let made = output(content, world, code, good);
     let share = made as f32 * 100.0 / state.industry.supply[k].max(1) as f32;
     let mut text = format!(
