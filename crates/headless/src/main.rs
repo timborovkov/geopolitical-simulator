@@ -993,7 +993,7 @@ fn play(
                     if let Some(financing) = &world.player_country().financing {
                         println!("Borrowing authority · pending funds are not treasury cash");
                         if let Some(interest) = &financing.interest_accrual {
-                            println!("Interest: fixed 4% annual actual/365, no compounding. Whole assessed {}m; actually paid {}m; unpaid whole interest {}m; unsettled fraction {}/{} of 1m. Fraction is a creditor claim, never available cash, and survives principal retirement.",interest.whole_assessed().0,interest.paid.0,world.player_country().arrears_external.0,interest.remainder,INTEREST_DENOMINATOR);
+                            println!("Interest: {} annual actual/365, no compounding. Whole assessed {}m; actually paid {}m; unpaid whole interest {}m; unsettled fraction {}/{} of 1m. Fraction is a creditor claim, never available cash, and survives principal retirement.",if world.strategy.is_some() {"each bond at its own rate,"} else {"fixed 4%"},interest.whole_assessed().0,interest.paid.0,world.player_country().arrears_external.0,interest.remainder,INTEREST_DENOMINATOR);
                             if let Some(last) = &interest.last { println!("Latest assessment {}: principal basis {}m, whole interest due {}m. Later manual finance commands affect tomorrow.",date(last.day),last.principal.0,last.amount_due.0); }
                         }
                         if let Some(request) = &financing.pending {
@@ -1009,13 +1009,14 @@ fn play(
                         println!("Principal due/overdue now {}m; including next 30 days {}m. Outstanding matured principal remains debt, not duplicated operating arrears.",financing.principal_due_through(world.day).0,financing.principal_due_through(sim_core::CampaignDay::new(world.day.units().saturating_add(30))).0);
                         for loan in &financing.instruments {
                             println!(
-                                "Debt #{} · {} · {:?} · original {}m · outstanding {}m · recognized/issued {} · fixed 4% annual, voluntary FIFO redemption · {:?}",
+                                "Debt #{} · {} · {:?} · original {}m · outstanding {}m · recognized/issued {} · fixed {} annual, voluntary FIFO redemption · {:?}",
                                 loan.id.0,
                                 loan.creditor.0,
                                 loan.currency,
                                 loan.original_principal.0,
                                 loan.outstanding.0,
                                 date(loan.issued_day),
+                                if world.strategy.is_some() {sim_core::rate_text(loan.annual_rate_bps)} else {"4%".into()},
                                 loan.origin
                             );
                             if let Some(day) = loan.maturity_day {

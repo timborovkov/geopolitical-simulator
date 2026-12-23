@@ -452,6 +452,18 @@ impl World {
                 if amount.0 <= 0 || amount.0 > c.debt.0 || amount.0 > c.available_cash().0 {
                     return Err("Repayment must be positive and covered by uncommitted cash and debt principal".into());
                 }
+                if self.strategy.is_some() {
+                    self.redeem_public_debt(content, &id, amount.0);
+                    self.event(
+                        &id,
+                        false,
+                        format!(
+                            "Repaid {} of public debt early.",
+                            crate::money_text(amount.0)
+                        ),
+                    );
+                    return Ok(());
+                }
                 self.pay(
                     &id,
                     Treasury,
@@ -1110,7 +1122,11 @@ impl World {
         let regional_payments = self.settle_subnational(content, id, revenue);
         self.notice_cash_hold(id);
         if content.rules >= 15 {
-            self.settle_maturities(id);
+            if self.strategy.is_some() {
+                self.settle_public_bonds(content, id);
+            } else {
+                self.settle_maturities(id);
+            }
         }
         let industry_opening = self.industry_factors(id);
         let industry_upkeep = self.assess_industry_upkeep(content, id)?.0;
@@ -1126,13 +1142,17 @@ impl World {
             / 15
             / 1000
             + industry_upkeep;
-        let interest = self.pay(
-            id,
-            Treasury,
-            External,
-            interest_due,
-            "Debt interest at 4% annual rate",
-        );
+        let interest = if self.strategy.is_some() {
+            self.pay_public_interest(id, interest_due)
+        } else {
+            self.pay(
+                id,
+                Treasury,
+                External,
+                interest_due,
+                "Debt interest at 4% annual rate",
+            )
+        };
         let public_weights: Vec<_> = d
             .households
             .iter()
@@ -1765,9 +1785,11 @@ impl World {
                 ))
                 .0
         });
-        let candidate = if c.available_cash().0 < d.gdp.units() / 100
-            || c.arrears.0 > 0
-            || upcoming_principal > c.available_cash().0
+        // With the strategy layer, `finance_ai` borrows and repays.
+        let candidate = if self.strategy.is_none()
+            && (c.available_cash().0 < d.gdp.units() / 100
+                || c.arrears.0 > 0
+                || upcoming_principal > c.available_cash().0)
         {
             Action::Borrow {
                 amount: Money(d.gdp.units() / 20),
@@ -1801,7 +1823,10 @@ impl World {
                 "agriculture"
             } else if c.administration < 85 {
                 "administration"
-            } else if c.debt.0 > d.gdp.units() / 5 && c.accounts.treasury.0 > d.gdp.units() / 10 {
+            } else if self.strategy.is_none()
+                && c.debt.0 > d.gdp.units() / 5
+                && c.accounts.treasury.0 > d.gdp.units() / 10
+            {
                 let command = self.command(
                     id.clone(),
                     Action::Repay {

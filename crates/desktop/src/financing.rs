@@ -196,10 +196,11 @@ pub fn show(ui: &mut Ui, content: &Content, world: &World, money: &mut i64) -> O
         .aside(state.instruments.len().to_string(), theme::MUTED)
         .show(ui, |ui| {
             for loan in &state.instruments {
-                let origin = match loan.origin {
+                let origin = match &loan.origin {
                     DebtOrigin::OpeningCalibration => "Debt you inherited",
                     DebtOrigin::AcceptedRequest { contested: false } => "Approved loan",
                     DebtOrigin::AcceptedRequest { contested: true } => "Emergency loan",
+                    DebtOrigin::Bond { .. } => "Bond",
                 };
                 let overdue = loan
                     .maturity_day

@@ -611,6 +611,7 @@ impl World {
             }
             StrategyAction::Theatre(order) => return self.theatre_terms(content, actor, order),
             StrategyAction::Trade(order) => return self.trade_terms(content, actor, order),
+            StrategyAction::Finance(order) => return self.finance_terms(content, actor, order),
             StrategyAction::Configure {
                 difficulty,
                 ambition,

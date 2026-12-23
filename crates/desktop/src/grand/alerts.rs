@@ -12,6 +12,7 @@ pub enum AlertTarget {
     Envoys,
     Military,
     Treasury,
+    Finance,
     Policies,
     Industry,
     Research,
@@ -110,30 +111,6 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
             ),
             AlertTarget::Treasury,
         );
-    }
-    if let Some(financing) = &c.financing {
-        let horizon = CampaignDay::new(world.day.units().saturating_add(90));
-        let due = financing.principal_due_through(horizon).0;
-        if due > c.available_cash().0 && due > 0 {
-            add(
-                "vault",
-                BAD,
-                "Debt falls due".into(),
-                format!(
-                    "{} must be repaid within 90 days, more than the cash available.",
-                    money(due)
-                ),
-                AlertTarget::Treasury,
-            );
-        } else if due > 0 {
-            add(
-                "vault",
-                WARN,
-                "Debt due soon".into(),
-                format!("{} must be repaid within 90 days.", money(due)),
-                AlertTarget::Treasury,
-            );
-        }
     }
     for a in politics::alerts(content, world) {
         add(a.icon, a.color, a.title, a.text, a.target);
@@ -301,6 +278,7 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
     found.extend(council::alerts(content, world));
     found.extend(embassies::alerts(content, world));
     found.extend(super::trade::alerts(content, world));
+    found.extend(finance::alerts(content, world));
     found.extend(intelligence::alerts(content, world));
     let urgency = |a: &Alert| match a.color {
         BAD => 0,

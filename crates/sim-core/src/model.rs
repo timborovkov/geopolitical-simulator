@@ -725,6 +725,7 @@ impl World {
             ledger: Vec::new(),
             milestone_reported: false,
         };
+        world.open_public_finance(content);
         world.seed_demographics(content)?;
         world.seed_private_payroll(content)?;
         world.seed_production(content)?;

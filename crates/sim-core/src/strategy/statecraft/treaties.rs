@@ -726,6 +726,9 @@ impl World {
         a.add("Trust in your word", self.trust(to, from) / 5);
         a.add("Your infamy", -(self.infamy(from) - 10).max(0) / 3);
         self.embassy_reasons(from, to, None, &mut a);
+        for (label, points) in self.credit_ties(content, from, to) {
+            a.add(label, points);
+        }
         if self.sc().is_rival(from, to) || self.sc().is_rival(to, from) {
             a.add("Declared rivalry", -20);
         }

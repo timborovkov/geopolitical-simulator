@@ -291,6 +291,10 @@ impl Country {
             .as_ref()
             .and_then(|f| f.interest_accrual.as_ref())
             .map(|state| {
+                if state.bonds.is_some() {
+                    let numerator = self.financing.as_ref().map_or(0, |f| f.bond_numerator().0);
+                    return InterestProjection::of_bonds(numerator, state.remainder);
+                }
                 InterestProjection::new(self.debt, state.remainder)
                     .expect("validated principal and interest remainder")
             });

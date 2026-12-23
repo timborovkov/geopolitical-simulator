@@ -144,9 +144,10 @@ impl World {
                 .0
                 - forecast.daily_interest.0;
         }
-        let principal_due = country.financing.as_ref().map_or(Money(0), |state| {
-            state.principal_due_through(crate::CampaignDay::new(self.day.units() + horizon))
-        });
+        let principal_due = Money(self.principal_in_cash(
+            &self.player,
+            crate::CampaignDay::new(self.day.units() + horizon),
+        ));
         let assumed_maturity = loan.and_then(|assumption| {
             content
                 .finance
@@ -178,9 +179,7 @@ impl World {
             let due = if offset == 0 {
                 0
             } else {
-                country.financing.as_ref().map_or(0, |state| {
-                    state.principal_due_through(crate::CampaignDay::new(day)).0
-                })
+                self.principal_in_cash(&self.player, crate::CampaignDay::new(day))
             };
             let mut baseline =
                 i128::from(available) + i128::from(balance) * i128::from(offset) - i128::from(due);

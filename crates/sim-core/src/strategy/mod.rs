@@ -9,6 +9,7 @@
 mod actions;
 mod ai;
 mod definition;
+mod finance;
 mod industry;
 mod politics;
 mod runtime;
@@ -18,6 +19,7 @@ mod trade;
 mod views;
 mod war;
 pub use definition::*;
+pub use finance::*;
 pub use industry::*;
 pub use politics::*;
 pub use statecraft::*;
@@ -144,6 +146,7 @@ pub struct StrategyState {
     pub theatre: TheatreState,
     #[serde(default)]
     pub trade: TradeState,
+    pub finance: FinanceState,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ScoreRecord {
@@ -378,6 +381,7 @@ pub enum StrategyAction {
     Statecraft(StatecraftOrder),
     Theatre(TheatreOrder),
     Trade(TradeOrder),
+    Finance(FinanceOrder),
 }
 
 impl Nation {
@@ -526,6 +530,7 @@ impl StrategyState {
             statecraft: StatecraftState::opening(content),
             theatre: TheatreState::opening(content),
             trade: TradeState::opening(content),
+            finance: FinanceState::opening(content),
         };
         state
             .relations

@@ -1668,6 +1668,7 @@ impl WorldMap {
                         Layer::Lens(Lens::Industry),
                         Layer::Lens(Lens::Resources),
                         Layer::Lens(Lens::Research),
+                        Layer::Lens(Lens::Credit),
                         Layer::Debt,
                     ],
                 ),

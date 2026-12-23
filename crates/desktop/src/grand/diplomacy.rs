@@ -251,6 +251,7 @@ impl Diplomacy {
             .or(outcome);
 
         super::trade::between(ui, content, world, other);
+        outcome = super::finance::credit_card(ui, content, world, other).or(outcome);
         outcome = super::intelligence::section(ui, content, world, other).or(outcome);
 
         theme::section(ui, "Offers and agreements");
