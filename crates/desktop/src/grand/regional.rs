@@ -506,10 +506,13 @@ fn view(
         outcome = provinces::abroad(ui, content, world, &profile.code, &mut work).or(outcome);
         ui.data_mut(|d| d.insert_temp(key, work));
     }
+    outcome = unions::regional(ui, content, world, &profile.code).or(outcome);
     if order_response(ui, "Show on map", "map", &Ok(Quote::default()), Tone::Plain).clicked() {
         outcome = Some(Outcome::FocusMap(profile.code.clone()));
     }
-    if let Some((owner, annexed)) = world.holder_of(&profile.code) {
+    if world.state_bond(&profile.code).and_then(|b| b.step) == Some(StateStep::United) {
+        // Joined by treaty; the section above says so.
+    } else if let Some((owner, annexed)) = world.holder_of(&profile.code) {
         theme::section(ui, "Under occupation");
         let who = name_of(content, &owner.0);
         note(

@@ -26,6 +26,8 @@ pub enum AlertTarget {
     Nuclear,
     /// The provinces, or one of them.
     Province(Option<String>),
+    /// The pages on unions and statehood.
+    Statehood,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Alert {
@@ -311,6 +313,7 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
     found.extend(finance::alerts(content, world));
     found.extend(nuclear::alerts(content, world));
     found.extend(intelligence::alerts(content, world));
+    found.extend(unions::alerts(content, world));
     let urgency = |a: &Alert| match a.color {
         BAD => 0,
         WARN => 1,

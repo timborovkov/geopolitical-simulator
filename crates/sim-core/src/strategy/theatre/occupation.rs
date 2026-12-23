@@ -4,7 +4,7 @@ use super::*;
 
 impl World {
     /// Occupied and annexed states answer to nobody but their holder.
-    pub(super) fn keep_holdings(&mut self) {
+    pub(in crate::strategy) fn keep_holdings(&mut self) {
         let state = self.strategy.as_mut().expect("strategy state");
         for (code, h) in &state.theatre.holdings {
             if let Some(m) = state.minors.get_mut(code)
@@ -36,6 +36,13 @@ impl World {
         let Some(h) = self.th().holdings.get(code) else {
             return (0, vec![]);
         };
+        // A state that joined by treaty resists only as far as it wants to leave.
+        let bond = self.state_bond(code);
+        if h.voluntary {
+            let wish = bond.map_or(0, |b| b.independence);
+            let parts = vec![("Wish for independence".into(), (wish - 25).max(0))];
+            return ((wish - 25).max(0), parts);
+        }
         let mut parts = vec![(
             "National feeling".to_string(),
             self.defiance(content, &h.owner, code),
@@ -46,6 +53,14 @@ impl World {
             }
         };
         add("Memory of the campaign", h.bitterness);
+        add(
+            "Home rule",
+            if bond.is_some_and(|b| b.home_rule) {
+                -22
+            } else {
+                0
+            },
+        );
         add("Garrison", -h.garrison.calm());
         add("Integration", -h.integration / 3);
         add("Recognised by treaty", if h.recognised { -6 } else { 0 });

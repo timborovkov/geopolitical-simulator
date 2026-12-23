@@ -72,7 +72,9 @@ foreign policy, armed forces, federation. Each big step is a treaty. It needs en
 between two treaties. Countries that say no may stay out of some articles, as long as no more
 than 35% of the weight does; otherwise the treaty fails and cohesion falls by 10. A federation
 needs every earlier step, common forces that are ten years old, 80 cohesion and a referendum in
-every power. Those who refuse stay outside it.
+every power. Those who refuse stay outside it as partners. The members then form one state, with the
+government, shared powers and ways out described in [unions and statehood](unions.md); a smaller union
+among some of them gives way to it. If that state falls apart, the treaties below it remain.
 
 ## What others do
 

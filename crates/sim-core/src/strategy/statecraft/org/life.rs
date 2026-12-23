@@ -194,6 +194,7 @@ impl World {
         parts
     }
     pub(in super::super) fn org_monthly(&mut self, content: &Content) {
+        self.org_follow_federations();
         let mut fallen = vec![];
         for o in self.sc().orgs.list.clone() {
             // States that no longer exist lose their seat.

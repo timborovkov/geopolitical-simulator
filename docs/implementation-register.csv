@@ -191,12 +191,12 @@ P23-11,23,Diplomacy and binding agreements,"Diplomatic AI and shared client work
 P24-01,24,"International organizations, unions and blocs","Generic organization engine: charter, members/observers, accession, suspension, withdrawal, offices, councils, voting, budget and mandate.",partial
 P24-02,24,"International organizations, unions and blocs","UN General Assembly/Security Council, vetoes, rotating seats, recognition/admission, resolutions, sanctions and peacekeeping authorization.",partial
 P24-03,24,"International organizations, unions and blocs","IMF/World Bank-style lending, conditions and development projects; WTO-style trade commitments and disputes.",proposed
-P24-04,24,"International organizations, unions and blocs","NATO-style defense and consultation, military cooperation and accession.",proposed
-P24-05,24,"International organizations, unions and blocs","EU institutions, legislation, budget, cohesion funding, accession, common market, customs, monetary arrangements and integration/withdrawal paths.",proposed
-P24-06,24,"International organizations, unions and blocs","Regional and economic organizations: ASEAN, OAS, Arab League, OAU/AU transitions, CIS, Mercosur, regional development banks and trade areas.",proposed
-P24-07,24,"International organizations, unions and blocs","Producer coordination, G7/G20-style summits, non-aligned cooperation, later BRICS-style institutions and custom organizations.",proposed
+P24-04,24,"International organizations, unions and blocs","NATO-style defense and consultation, military cooperation and accession.",partial
+P24-05,24,"International organizations, unions and blocs","EU institutions, legislation, budget, cohesion funding, accession, common market, customs, monetary arrangements and integration/withdrawal paths.",partial
+P24-06,24,"International organizations, unions and blocs","Regional and economic organizations: ASEAN, OAS, Arab League, OAU/AU transitions, CIS, Mercosur, regional development banks and trade areas.",partial
+P24-07,24,"International organizations, unions and blocs","Producer coordination, G7/G20-style summits, non-aligned cooperation, later BRICS-style institutions and custom organizations.",partial
 P24-08,24,"International organizations, unions and blocs","Health, education, labor, children, culture and humanitarian agencies linked to their actual simulation domains.",proposed
-P24-09,24,"International organizations, unions and blocs",All membership and existence dates come from the bookmark. Later organizations can emerge through rules or scenario conditions.,proposed
+P24-09,24,"International organizations, unions and blocs",All membership and existence dates come from the bookmark. Later organizations can emerge through rules or scenario conditions.,partial
 P25-01,25,"Military establishment, procurement and logistics","Service branches, formations, personnel, recruitment, reserves, conscription, training, morale and readiness.",partial
 P25-02,25,"Military establishment, procurement and logistics","Equipment stocks, age, condition, maintenance, ammunition, fuel and spare parts.",partial
 P25-03,25,"Military establishment, procurement and logistics","Domestic/foreign procurement, production lines, industrial capacity, delivery schedules, upgrades and export restrictions.",proposed

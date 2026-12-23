@@ -25,6 +25,7 @@ pub enum Lens {
     Roads,
     Factories,
     Mood,
+    Unions,
 }
 /// How one country is drawn; stripes mark a contest or a second owner.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -64,6 +65,7 @@ impl Lens {
         Self::Roads,
         Self::Factories,
         Self::Mood,
+        Self::Unions,
     ];
     pub fn title(self) -> &'static str {
         match self {
@@ -89,6 +91,7 @@ impl Lens {
             Self::Roads => "Infrastructure",
             Self::Factories => "Province industry",
             Self::Mood => "Province mood",
+            Self::Unions => "Unions",
         }
     }
     pub fn icon(self) -> &'static str {
@@ -115,6 +118,7 @@ impl Lens {
             Self::Roads => "train",
             Self::Factories => "buildings",
             Self::Mood => "smiley",
+            Self::Unions => "arrows_merge",
         }
     }
     pub fn about(self) -> &'static str {
@@ -144,6 +148,7 @@ impl Lens {
             Self::Roads => "Roads, railways, ports and power, province by province.",
             Self::Factories => "Where industry stands, province by province.",
             Self::Mood => "Where people are content and where they are not, province by province.",
+            Self::Unions => "Federations, and smaller states tied to a power by treaty.",
             Self::Nuclear => {
                 "Nuclear powers, suspected programmes, who protects whom, strikes and fallout."
             }
@@ -168,6 +173,7 @@ impl Lens {
             Self::Front | Self::Supply => theatre::shade(self, content, world, code),
             Self::Nuclear => nuclear::shade(world, code),
             Self::Roads | Self::Factories | Self::Mood => provinces::shade(self, world, code),
+            Self::Unions => unions::shade(content, world, code),
         }
     }
     /// Colour key, most useful first.
@@ -189,6 +195,7 @@ impl Lens {
             Self::Front | Self::Supply => theatre::legend(self, content, world),
             Self::Nuclear => nuclear::legend(world),
             Self::Roads | Self::Factories | Self::Mood => provinces::legend(self),
+            Self::Unions => unions::legend(content, world),
         }
     }
     /// One short line for the map tooltip.
@@ -210,6 +217,7 @@ impl Lens {
             Self::Front | Self::Supply => theatre::hint(self, content, world, code),
             Self::Nuclear => nuclear::hint(content, world, code),
             Self::Roads | Self::Factories | Self::Mood => provinces::hint(self, world, code),
+            Self::Unions => unions::hint(content, world, code),
         }
     }
 }

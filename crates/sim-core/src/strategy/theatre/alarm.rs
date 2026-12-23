@@ -346,6 +346,7 @@ impl World {
         let given: Vec<CountryId> = self
             .guarantor_of(code)
             .map(|g| g.guarantor.clone())
+            .chain(self.statehood_protectors(code))
             .filter(|g| g != actor)
             .collect();
         let place = target_name(content, code);

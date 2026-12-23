@@ -88,6 +88,9 @@ pub struct Holding {
     /// Recognised in a peace settlement.
     #[serde(default)]
     pub recognised: bool,
+    /// Joined by treaty and vote, not by force.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub voluntary: bool,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Case {
@@ -158,6 +161,9 @@ impl Garrison {
 }
 impl Holding {
     pub fn garrison_points(&self) -> i32 {
+        if self.voluntary {
+            return 0;
+        }
         self.garrison.points(self.weight)
     }
 }
@@ -697,6 +703,7 @@ impl World {
                 integrating: false,
                 integration: 0,
                 recognised: false,
+                voluntary: false,
             },
         );
         if let Some(m) = self.st_mut().minors.get_mut(code) {
@@ -747,6 +754,6 @@ pub(crate) fn invasion_infamy(weight: i32, justified: bool) -> i32 {
         17 + weight * 5 / 2
     }
 }
-pub(crate) fn annexation_infamy(weight: i32) -> i32 {
+pub fn annexation_infamy(weight: i32) -> i32 {
     22 + weight * 4
 }

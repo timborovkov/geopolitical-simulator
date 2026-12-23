@@ -625,7 +625,9 @@ impl World {
                 None => Ok(()),
             }
         };
+        self.statehood_bar(content, actor, action)?;
         match action {
+            StrategyAction::Union(order) => return self.union_terms(content, actor, order),
             StrategyAction::Politics(order) => return self.politics_terms(content, actor, order),
             StrategyAction::Industry(order) => return self.industry_terms(content, actor, order),
             StrategyAction::Statecraft(order) => {
@@ -1511,6 +1513,7 @@ impl World {
                 )
             }
         });
+        self.fold_merged(&mut scores);
         scores.sort_by(|a, b| {
             b.total()
                 .cmp(&a.total())

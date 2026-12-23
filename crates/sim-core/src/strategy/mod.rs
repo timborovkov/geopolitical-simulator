@@ -22,6 +22,7 @@ mod statecraft;
 mod stories;
 mod theatre;
 mod trade;
+mod unions;
 mod views;
 mod war;
 pub use definition::*;
@@ -37,6 +38,7 @@ pub use statecraft::*;
 pub use stories::*;
 pub use theatre::*;
 pub use trade::*;
+pub use unions::*;
 pub use views::*;
 
 use crate::*;
@@ -165,6 +167,8 @@ pub struct StrategyState {
     pub nuclear: NuclearState,
     #[serde(default)]
     pub provinces: ProvinceState,
+    #[serde(default)]
+    pub unions: UnionsState,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ScoreRecord {
@@ -413,6 +417,8 @@ pub enum StrategyAction {
     Nuclear(NuclearOrder),
     /// Where to build, what to connect, and building in the provinces of others.
     Province(ProvinceOrder),
+    /// Ladders, unions and federations, and ways out of them.
+    Union(UnionOrder),
 }
 
 impl Nation {
@@ -579,6 +585,7 @@ impl StrategyState {
             focuses,
             nuclear: NuclearState::opening(content),
             provinces: ProvinceState::default(),
+            unions: UnionsState::opening(content),
         };
         state.provinces = ProvinceState::opening(content, &state.industry);
         if let Some(t) = state.nuclear.opening_treaty(state.next_id, start) {

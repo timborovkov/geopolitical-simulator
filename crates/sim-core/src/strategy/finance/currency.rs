@@ -731,6 +731,16 @@ impl World {
             );
             return;
         }
+        self.adopt_shared_currency(content, id);
+    }
+    /// Members of a union with a common currency change over together.
+    pub(in crate::strategy) fn take_union_currency(&mut self, content: &Content, id: &CountryId) {
+        if self.currency_union_of(id).is_none() {
+            self.coin_mut(id).joining = None;
+            self.adopt_shared_currency(content, id);
+        }
+    }
+    fn adopt_shared_currency(&mut self, content: &Content, id: &CountryId) {
         let Some(u) = &mut self.fin_mut().currency_union else {
             return;
         };

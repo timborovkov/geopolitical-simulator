@@ -443,6 +443,12 @@ fn deepening_takes_treaties_and_the_last_one_makes_a_federation() {
     assert_eq!(treaties, 4);
     let o = org(&world, "eu");
     assert_eq!(o.integration(), 8);
+    // The federation is a state: its members appear in it, and it shares their powers.
+    let title = o.name.clone();
+    let state = world.federation_of(&CountryId("FRA".into())).unwrap();
+    assert_eq!(state.title, title);
+    assert!(state.members.contains_key(&CountryId("DEU".into())));
+    assert!(state.small.contains_key("ITA"));
     round_trip(&world, &content);
     no(
         &world,
@@ -454,6 +460,15 @@ fn deepening_takes_treaties_and_the_last_one_makes_a_federation() {
         "not dissolved",
     );
     advance(&mut world, &content, 60);
+    assert!(org(&world, "eu").federal.is_some());
+    // When the state falls apart, the treaties below it stay.
+    let unions = &mut world.strategy.as_mut().unwrap().unions;
+    unions.federations.clear();
+    advance(&mut world, &content, 31);
+    let o = org(&world, "eu");
+    assert!(o.federal.is_none());
+    assert_eq!(o.integration(), 7);
+    world.validate(&content).unwrap();
 }
 
 #[test]

@@ -333,14 +333,18 @@ impl World {
             return;
         };
         let title = o.name.clone();
+        // States that are not free to decide stay outside for now.
+        small.retain(|c| self.may_join_as_state(content, c, &powers).is_ok());
+        let before = self.clone();
+        self.end_smaller_unions(content, &powers, &title);
         if let Err(why) = self.begin_federation(content, &powers, &small, &title, &seat) {
+            *self = before;
             self.org_members_news(
                 org,
                 &format!("The federation of the {title} is put off. {why}"),
             );
             return;
         }
-        // The union system may have replaced the organisation altogether.
         if let Some(x) = self.sc_mut().orgs.get_mut(org) {
             x.federal = Some(day);
             x.note(day, "The members become one federation");
@@ -352,5 +356,46 @@ impl World {
             org,
             &format!("The members of the {title} become one federation."),
         );
+    }
+    /// The organisation follows the state it became: whoever is not in that state is
+    /// only a partner, and if the state falls apart the treaties below it remain.
+    pub(super) fn org_follow_federations(&mut self) {
+        for o in self.sc().orgs.list.clone() {
+            if o.federal.is_none() {
+                continue;
+            }
+            let day = self.day;
+            let state = self.federations().iter().find(|f| f.title == o.name);
+            let outside: Option<Vec<String>> = state.map(|f| {
+                o.members
+                    .iter()
+                    .map(|m| m.code.clone())
+                    .filter(|c| !f.small.contains_key(c) && !f.members.keys().any(|id| &id.0 == c))
+                    .collect()
+            });
+            let Some(x) = self.sc_mut().orgs.get_mut(o.id) else {
+                continue;
+            };
+            let Some(outside) = outside else {
+                x.federal = None;
+                x.last_treaty = Some(day);
+                x.note(
+                    day,
+                    "The federation ends; the treaties between members remain",
+                );
+                continue;
+            };
+            for m in x.members.iter_mut().filter(|m| outside.contains(&m.code)) {
+                for a in [
+                    OrgArticle::FiscalUnion,
+                    OrgArticle::CommonForeignPolicy,
+                    OrgArticle::CommonDefence,
+                ] {
+                    if !m.opt_outs.contains(&a) {
+                        m.opt_outs.push(a);
+                    }
+                }
+            }
+        }
     }
 }
