@@ -49,7 +49,12 @@ impl World {
             return 0;
         }
         for (h, part) in c.households.iter_mut().zip(apportion(paid, &saved)) {
-            h.cash.0 += if to_savers { part } else { -part };
+            let part = if to_savers { part } else { -part };
+            h.cash.0 += part;
+            // The day's purchases are settled already; their receipt has to say so.
+            if let Some(receipt) = &mut h.delivery {
+                receipt.moved_after.0 += part;
+            }
         }
         self.ledger.push(LedgerEntry {
             day: self.day,

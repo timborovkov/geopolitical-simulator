@@ -831,3 +831,37 @@ fn a_full_fund_stops_saving_and_starts_to_pay() {
     assert_eq!((fund.source, fund.payout), (FundSource::Reserves, 300));
     assert!(fund.paid_out > 0);
 }
+
+#[test]
+fn a_receipt_records_what_a_household_lends_after_its_purchases() {
+    let (content, mut world) = campaign("BRA");
+    let mut plan = sale(&content, "BRA", 40, BondTerm::Medium);
+    plan.foreign = false;
+    plan.extra = 200;
+    let amount = plan.amount.0;
+    let q = ok(&mut world, &content, FinanceOrder::SellBonds { plan });
+    let mut lent = 0;
+    for _ in 0..=q.days.unwrap() {
+        run(&mut world, &content, 1);
+        let c = &world.countries[&id("BRA")];
+        for h in &c.households {
+            let r = h.delivery.as_ref().unwrap();
+            lent -= r.moved_after.0.min(0);
+            // Their books close with the loan taken into account.
+            let budget = r
+                .desired_spending
+                .0
+                .min(h.cash.0 - r.moved_after.0 + h.consumption.0);
+            assert_eq!(r.planned_cash.0, budget);
+        }
+    }
+    assert!(lent > 0 && lent <= amount, "{lent} of {amount}");
+    round_trip(&world, &content);
+    // A receipt that hides the loan does not pass.
+    let day = world.day;
+    let h = &mut world.countries.get_mut(&id("BRA")).unwrap().households[0];
+    let r = h.delivery.as_mut().unwrap();
+    assert_eq!(r.day, day);
+    r.moved_after.0 = i64::MIN;
+    assert!(world.validate(&content).is_err());
+}
