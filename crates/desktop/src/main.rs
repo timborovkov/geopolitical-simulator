@@ -996,8 +996,10 @@ fn main() -> eframe::Result {
                 Ok(Box::new(map::Preview::new(cc, &request)?))
             } else if checking_launch {
                 // A launch check never reads or writes player preferences or saves.
-                let app =
+                let mut app =
                     GameApp::from_context(&cc.egui_ctx, content, settings::Preferences::default());
+                // Its shaders must compile on every graphics system.
+                app.map.install_renderer(cc);
                 Ok(Box::new(launch_check::LaunchCheck::new(
                     app,
                     cc,
