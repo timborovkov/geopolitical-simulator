@@ -34,7 +34,7 @@ fn buyer_color(buyer: HomeBuyer) -> Color32 {
 }
 const STORED: Color32 = Color32::from_rgb(178, 144, 240);
 const ABROAD: Color32 = Color32::from_rgb(56, 196, 158);
-const UNSOLD: Color32 = Color32::from_rgb(120, 124, 136);
+const UNSOLD: Color32 = Color32::from_rgb(162, 160, 150);
 
 /// One stacked bar with a caption and a colour key under it.
 fn flow_bar(ui: &mut Ui, title: &str, parts: &[(&str, i64, Color32)], total: i64) {
