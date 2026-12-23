@@ -97,7 +97,12 @@ const REPORTS: &[(At, &str, Reach, Cue)] = &[
     (Within, " signed with ", Ours, Cue::TreatySigned),
     (End, " renewed.", Ours, Cue::TreatySigned),
     (Within, " are allied on new terms", Ours, Cue::TreatySigned),
-    (End, " accepts your invitation.", Ours, Cue::TreatySigned),
+    (
+        Within,
+        " accepts your invitation to the ",
+        Ours,
+        Cue::TreatySigned,
+    ),
     (Within, " imposes sanctions on you", Ours, Cue::Alarm),
     (Start, "National crisis. ", Ours, Cue::Alarm),
     (Start, "Confidence warning ", Ours, Cue::Alarm),

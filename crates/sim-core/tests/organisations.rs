@@ -261,7 +261,7 @@ fn a_charter_has_rules_and_members_vote_by_them() {
     let kind = OrgMotionKind::Sanction { target: id("CHN") };
     let t = world.org_trial_tally(&content, &o, kind, Some("USA".into()));
     assert_eq!(t.rule, OrgRule::Unanimity);
-    assert_eq!(t.passes, t.no == 0);
+    assert_eq!(t.passes, t.no == 0 && t.yes * 3 >= t.seats.len() as i32);
     assert!(
         t.seats.iter().all(|s| !s.reasons.reasons.is_empty()),
         "everybody has reasons"

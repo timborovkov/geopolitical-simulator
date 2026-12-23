@@ -3,6 +3,9 @@ use super::votes::{country_box, proposal};
 use super::*;
 
 /// The steps from a free trade area to one state, in short words.
+const SHORT_STEPS: [&str; 8] = [
+    "Trade", "Customs", "Market", "Currency", "Taxes", "Foreign", "Army", "State",
+];
 const STEPS: [&str; 8] = [
     "Free trade",
     "Customs union",
@@ -664,7 +667,7 @@ fn meaning(ui: &mut Ui, content: &Content, world: &World, o: &Organisation) {
 /// How far the members have grown together, step by step.
 fn ladder(ui: &mut Ui, content: &Content, world: &World, o: &Organisation) {
     let (rect, response) =
-        ui.allocate_exact_size(Vec2::new(ui.available_width(), 34.0), Sense::hover());
+        ui.allocate_exact_size(Vec2::new(ui.available_width(), 40.0), Sense::hover());
     let p = ui.painter();
     let n = STEPS.len();
     let gap = 3.0;
@@ -675,7 +678,7 @@ fn ladder(ui: &mut Ui, content: &Content, world: &World, o: &Organisation) {
         let done = ORG_LADDER.get(i).map_or(o.federal.is_some(), |a| o.has(*a));
         let cell = Rect::from_min_size(
             Pos2::new(rect.left() + i as f32 * (w + gap), rect.top() + 18.0),
-            Vec2::new(w, 9.0),
+            Vec2::new(w, 20.0),
         );
         p.rect_filled(cell, 0.0, if done { color } else { ROW_ALT });
         let up = ORG_LADDER.get(i).copied() == next && !done;
@@ -684,6 +687,15 @@ fn ladder(ui: &mut Ui, content: &Content, world: &World, o: &Organisation) {
             0.0,
             Stroke::new(1.0_f32, if up { BRASS_BRIGHT } else { material::SEAM }),
             StrokeKind::Inside,
+        );
+        line(
+            p,
+            cell.center(),
+            Align2::CENTER_CENTER,
+            SHORT_STEPS[i],
+            bold(11.5),
+            if done || up { PARCHMENT } else { MUTED },
+            w - 6.0,
         );
     }
     line(
@@ -695,6 +707,11 @@ fn ladder(ui: &mut Ui, content: &Content, world: &World, o: &Organisation) {
         PARCHMENT,
         rect.width(),
     );
+    let what = next.map_or("one federation".to_string(), |a| lower(a.label()));
+    let coming = match bar {
+        Ok(()) => format!("Next: {what}. The members can be asked now."),
+        Err(why) => format!("Next: {what}. {why}"),
+    };
     response.on_hover_ui(|ui| {
         ui.set_max_width(290.0);
         ui.label(RichText::new("From market to state").font(display(16.0)).color(BRASS_BRIGHT));
@@ -705,13 +722,11 @@ fn ladder(ui: &mut Ui, content: &Content, world: &World, o: &Organisation) {
                 ui.label(RichText::new(*step).font(body(13.5)).color(if done { PARCHMENT } else { MUTED }));
             });
         }
-        let what = next.map_or("one federation".to_string(), |a| lower(a.label()));
-        match bar {
-            Ok(()) => note(ui, format!("Next: {what}. The members can be asked now.")),
-            Err(why) => note(ui, format!("Next: {what}. {why}")),
-        }
         note(ui, "Each big step is a treaty that every member ratifies at home, five years after the last.");
     });
+    if o.federal.is_none() {
+        note(ui, coming);
+    }
 }
 fn treaty(ui: &mut Ui, content: &Content, world: &World, o: &Organisation, t: &OrgTreaty) {
     theme::card(ui, |ui| {

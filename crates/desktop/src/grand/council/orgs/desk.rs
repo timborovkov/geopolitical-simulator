@@ -7,6 +7,8 @@ pub(super) struct Desk {
     draft: OrgDraft,
     named: bool,
     guest: Option<String>,
+    /// The most willing founders for a draft, kept while the draft stays the same.
+    likely: Option<(String, Vec<(i32, String)>)>,
 }
 impl Default for Desk {
     fn default() -> Self {
@@ -14,16 +16,17 @@ impl Default for Desk {
             draft: OrgDraft {
                 name: String::new(),
                 purpose: String::new(),
-                field: OrgField::Economic,
+                field: OrgField::Political,
                 emblem: OrgEmblem::Bridge,
                 scope: OrgScope::World,
-                charter: vec![OrgArticle::Consultation, OrgArticle::FreeTrade],
+                charter: vec![OrgArticle::Consultation],
                 rule: OrgRule::Qualified,
                 dues: 0,
                 founders: vec![],
             },
             named: false,
             guest: None,
+            likely: None,
         }
     }
 }
@@ -250,6 +253,51 @@ impl Desk {
             .filter(|c| *c != me.0 && !d.founders.contains(c))
             .filter(|c| World::org_scope_covers_draft(content, d, c))
             .collect();
+        let key = format!(
+            "{}{:?}{:?}{:?}{:?}{}",
+            world.day.units(),
+            d.charter,
+            d.field,
+            d.scope,
+            d.rule,
+            d.dues
+        );
+        if self.likely.as_ref().is_none_or(|l| l.0 != key) {
+            let mut list: Vec<(i32, String)> = options
+                .iter()
+                .map(|c| (world.org_founder_answer(content, d, me, c), c))
+                .filter(|(a, _)| a.accepted())
+                .map(|(a, c)| (a.score(), c.clone()))
+                .collect();
+            list.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.cmp(&b.1)));
+            list.truncate(24);
+            self.likely = Some((key, list));
+        }
+        let willing: Vec<&(i32, String)> = (self.likely.iter().flat_map(|l| &l.1))
+            .filter(|(_, c)| !d.founders.contains(c))
+            .take(12)
+            .collect();
+        if d.founders.len() < 14 && !willing.is_empty() {
+            caption(ui, "Would sign today");
+            let mut add = None;
+            ui.horizontal_wrapped(|ui| {
+                ui.spacing_mut().item_spacing = Vec2::new(5.0, 5.0);
+                for (score, code) in willing {
+                    let name = name_of(content, code);
+                    let (rect, response) =
+                        ui.allocate_exact_size(Vec2::new(33.0, 23.0), Sense::click());
+                    paint_flag(ui.ctx(), ui.painter(), rect, code);
+                    let tip = format!(
+                        "{name}: {}. Press to add.",
+                        theme::signed(i64::from(*score))
+                    );
+                    if response.on_hover_text(tip).clicked() {
+                        add = Some(code.clone());
+                    }
+                }
+            });
+            d.founders.extend(add);
+        }
         if d.founders.len() < 14
             && let Some(code) = country_box(ui, content, &options, &mut self.guest, "desk-founder")
             && theme::primary_button(ui, true, &format!("Ask {}", name_of(content, &code)))

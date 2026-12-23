@@ -40,7 +40,9 @@ simple_enum!(OrgRule {
 impl OrgRule {
     pub fn text(self) -> &'static str {
         match self {
-            Self::Unanimity => "One vote against is enough to stop it. Abstaining does not.",
+            Self::Unanimity => {
+                "One vote against is enough to stop it. Abstaining does not, as long as a third are for it."
+            }
             Self::Qualified => "Two thirds of the votes, with 60% of the weight behind them.",
             Self::Majority => "More votes for than against. Every member counts the same.",
             Self::Weighted => "Votes count by size of economy.",

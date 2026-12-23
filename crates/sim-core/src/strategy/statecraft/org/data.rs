@@ -421,7 +421,7 @@ pub(super) fn reluctance(key: &str, code: &str) -> i32 {
 pub(super) fn doubt(key: &str, code: &str, year: i32) -> i32 {
     let years = (year - 2000).max(0);
     let start = match (key, code) {
-        ("eu", "TUR") => 32,
+        ("eu", "TUR") => 40,
         ("eu", "UKR" | "MDA" | "GEO" | "ARM" | "AZE") => 38,
         ("eu", "SRB" | "ALB" | "BIH" | "MKD") => 30,
         ("eu", "HRV") => 26,
@@ -430,10 +430,11 @@ pub(super) fn doubt(key: &str, code: &str, year: i32) -> i32 {
         ("gcc", _) => 26,
         ("nafta", _) => 40,
         ("g8", _) => 22,
+        ("shanghai", _) => 20,
         _ => 0,
     };
     // Old doubts fade slowly.
-    (start - years).max(0)
+    (start - years * 3 / 4).max(0)
 }
 /// Neighbours who hold up one another's plans. AUTHORED from quarrels open in 2000.
 const QUARRELS: [(&str, &str); 14] = [

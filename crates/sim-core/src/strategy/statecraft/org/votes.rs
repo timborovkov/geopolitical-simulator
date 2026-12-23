@@ -98,7 +98,9 @@ impl OrgMotionKind {
                 format!("{}: {}", matter.label(), rule.label().to_lowercase())
             }
             Self::Sanction { target } => format!("Sanctions against {}", who(&target.0)),
-            Self::Dues { level } => format!("Contributions: {}", org_dues_text(*level)),
+            Self::Dues { level } => {
+                format!("Contributions: {}", org_dues_text(*level).to_lowercase())
+            }
             Self::Quota { cut } => format!("Oil production: {}", org_quota_text(*cut)),
             Self::Chair { code } => format!("{} takes the chair", who(code)),
             Self::Dissolve => "Dissolve the organisation".into(),
@@ -123,10 +125,10 @@ impl OrgMotionKind {
 }
 pub fn org_dues_text(level: i32) -> &'static str {
     match level {
-        0 => "none",
-        1 => "small",
-        2 => "large",
-        _ => "very large",
+        0 => "None",
+        1 => "Small",
+        2 => "Large",
+        _ => "Very large",
     }
 }
 pub fn org_quota_text(cut: i32) -> &'static str {
@@ -387,6 +389,16 @@ impl World {
             }
             K::Suspend { code: c } | K::Expel { code: c } => {
                 a.add("Nobody likes to shut a door", -16);
+                let all: i64 = org
+                    .members
+                    .iter()
+                    .map(|m| self.org_mass(content, &m.code))
+                    .sum();
+                let share = self.org_mass(content, c) * 100 / all.max(1);
+                a.add(
+                    "Too big to leave outside",
+                    -((share - 25).max(0) as i32).min(45),
+                );
                 self.org_grounds(content, org, c)
                     .into_iter()
                     .for_each(|(t, v)| a.add(t, v));
@@ -699,7 +711,7 @@ impl World {
         t.yes_weight = yes * 100 / all.max(1);
         t.no_weight = no * 100 / all.max(1);
         t.passes = match rule {
-            OrgRule::Unanimity => t.no == 0 && t.yes > 0,
+            OrgRule::Unanimity => t.no == 0 && t.yes > 0 && t.yes * 3 >= t.seats.len() as i32,
             OrgRule::Qualified => {
                 t.yes * 3 >= (t.yes + t.no) * 2 && yes * 5 >= (yes + no) * 3 && t.yes > 0
             }

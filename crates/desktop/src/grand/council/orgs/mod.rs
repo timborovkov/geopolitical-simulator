@@ -300,6 +300,21 @@ fn org_row(ui: &mut Ui, content: &Content, world: &World, o: &Organisation) -> R
         ],
         100.0,
     );
+    // What its charter holds, as small marks along the row.
+    let mut x = bar.left() - 18.0;
+    for c in o.charter.iter().rev() {
+        if x < left + 170.0 {
+            break;
+        }
+        p.text(
+            Pos2::new(x, bar.center().y),
+            Align2::CENTER_CENTER,
+            theme::icon(c.article.icon()),
+            theme::icon_font(13.0),
+            MUTED,
+        );
+        x -= 18.0;
+    }
     line(
         p,
         Pos2::new(left, rect.top() + 29.0),
@@ -490,7 +505,7 @@ fn on_map(world: &World) -> Option<&Organisation> {
     })
 }
 const TALKS: Color32 = Color32::from_rgb(222, 196, 110);
-const ASKING: Color32 = Color32::from_rgb(150, 140, 116);
+const ASKING: Color32 = Color32::from_rgb(158, 118, 150);
 pub(super) fn map_shade(world: &World, code: &str) -> Option<Shade> {
     let o = on_map(world)?;
     let color = org_color(o.emblem);

@@ -254,6 +254,8 @@ fn map_modes_and_alerts_tell_the_same_story() {
         // Powers without an ally, or without a dispute of their own, stay quiet.
         let least = match lens {
             Lens::Alliances | Lens::Flashpoints => 6,
+            // The European Union has three of the powers; smaller members are checked below.
+            Lens::Orgs => 3,
             _ => 9,
         };
         assert!(shaded >= least, "{lens:?} shades {shaded}");
@@ -261,6 +263,21 @@ fn map_modes_and_alerts_tell_the_same_story() {
         let known = if lens == Lens::Orgs { "FRA" } else { "RUS" };
         assert!(hint(lens, &content, &world, known).is_some());
         assert!(shade(lens, &content, &world, "nowhere").is_none());
+    }
+    let union = world
+        .strategy
+        .as_ref()
+        .unwrap()
+        .statecraft
+        .orgs
+        .find("eu")
+        .unwrap();
+    for m in &union.members {
+        assert!(
+            shade(Lens::Orgs, &content, &world, &m.code).is_some(),
+            "{}",
+            m.code
+        );
     }
     // The disputes themselves are mostly drawn over smaller states.
     for d in flashpoint_catalogue() {
@@ -450,7 +467,7 @@ fn every_organisation_opens_and_explains_itself() {
                 &[
                     "European Union",
                     "Portugal",
-                    "Growing together",
+                    "Integration: 4 of 8 steps",
                     "Single market",
                 ][..],
             ),
@@ -506,7 +523,7 @@ fn votes_in_organisations_reach_the_player_everywhere() {
         let mut words = vec![];
         for _ in 0..3 {
             words = texts(&ctx.run(input(1200.0, 900.0, vec![]), |ctx| {
-                crate::grand::decisions::proposal_popup(ctx, &content, &world);
+                crate::grand::decisions::letter_popup(ctx, &content, &world);
             }));
         }
         words

@@ -174,7 +174,7 @@ fn heading(ui: &mut Ui, content: &Content, world: &World, o: &Organisation, m: &
                 egui::Label::new(RichText::new(&title).font(bold(15.5)).color(PARCHMENT)).wrap(),
             );
             let from = m.sponsor.as_ref().map_or_else(String::new, |s| {
-                format!("Put forward by {}. ", name_of(content, s))
+                sim_core::with_articles(&format!("Put forward by {}. ", name_of(content, s)))
             });
             note(
                 ui,
@@ -453,7 +453,10 @@ impl Orgs {
             Kind::Money => {
                 note(
                     ui,
-                    format!("Contributions today: {}.", org_dues_text(o.dues)),
+                    format!(
+                        "Contributions today: {}.",
+                        org_dues_text(o.dues).to_lowercase()
+                    ),
                 );
                 return levels(
                     ui,

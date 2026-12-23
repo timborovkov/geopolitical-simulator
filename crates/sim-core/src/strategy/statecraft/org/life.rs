@@ -615,6 +615,18 @@ impl World {
                     }
                 }
             }
+            // A sure no is mostly not worth the asking.
+            let best = best.filter(|(_, org)| {
+                self.sc().orgs.get(*org).is_some_and(|o| {
+                    let kind = if o.light() {
+                        OrgMotionKind::Admit { code: code.clone() }
+                    } else {
+                        OrgMotionKind::OpenTalks { code: code.clone() }
+                    };
+                    self.org_trial_tally(content, o, kind, None).passes
+                        || self.roll(&format!("org-hope:{code}"), 5) == 0
+                })
+            });
             if let Some((score, org)) = best
                 && self.roll(&format!("org-apply:{code}"), 100) < score.min(45) / 2
             {

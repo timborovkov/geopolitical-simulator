@@ -143,6 +143,8 @@ fn next_letter<'a>(
             let orgs = &state.statecraft.orgs;
             (orgs.home.iter())
                 .filter(|h| h.who == world.player && !shelved(ctx, world, h.id))
+                // Whoever starts a farewell knows about it.
+                .filter(|h| h.matter != OrgHomeMatter::Leave)
                 .find_map(|h| Some(Letter::Home(orgs.get(h.org)?, h)))
         })
 }
