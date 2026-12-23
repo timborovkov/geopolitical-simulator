@@ -792,22 +792,38 @@ fn a_war_with_every_part_in_motion_saves_and_replays_exactly() {
 #[test]
 fn an_unattended_world_uses_its_armies_without_burning_down() {
     let content = Content::grand_strategy_bundled().unwrap();
-    let mut world = World::new(&content, id("BRA"), 2000).unwrap();
-    for _ in 0..72 {
-        world.advance(&content, DaySpan::new(30)).unwrap();
-        world.validate(&content).unwrap();
-    }
-    let s = st(&world);
-    let wars = s.wars.len() + s.concluded.len();
-    assert!((1..=10).contains(&wars), "{wars} wars in six years");
-    let steps = |s: &StrategyState| -> i32 { s.theatre.commands.values().map(|c| c.steps).sum() };
-    let opening = steps(st(&World::new(&content, id("BRA"), 2000).unwrap()));
-    assert!(steps(s) > opening, "governments study doctrine");
-    let us = s
-        .concluded
-        .iter()
-        .filter(|w| w.attacker == id("USA"))
-        .count();
-    assert!(us <= 3, "{us} American wars");
-    assert!(s.theatre.commands.values().any(|c| c.exercised.is_some()));
+    // Six quiet years happen in one world in seven; three such worlds at once should not.
+    let wars: Vec<usize> = std::thread::scope(|scope| {
+        let runs: Vec<_> = [("BRA", 2000), ("BRA", 2001), ("BRA", 2002)]
+            .into_iter()
+            .map(|(player, seed)| {
+                let content = &content;
+                scope.spawn(move || {
+                    let mut world = World::new(content, id(player), seed).unwrap();
+                    for _ in 0..72 {
+                        world.advance(content, DaySpan::new(30)).unwrap();
+                        world.validate(content).unwrap();
+                    }
+                    let s = st(&world);
+                    let wars = s.wars.len() + s.concluded.len();
+                    assert!(wars <= 10, "{seed}: {wars} wars in six years");
+                    let steps = |s: &StrategyState| -> i32 {
+                        s.theatre.commands.values().map(|c| c.steps).sum()
+                    };
+                    let opening = steps(st(&World::new(content, id(player), seed).unwrap()));
+                    assert!(steps(s) > opening, "{seed}: governments study doctrine");
+                    let us = s
+                        .concluded
+                        .iter()
+                        .filter(|w| w.attacker == id("USA"))
+                        .count();
+                    assert!(us <= 3, "{seed}: {us} American wars");
+                    assert!(s.theatre.commands.values().any(|c| c.exercised.is_some()));
+                    wars
+                })
+            })
+            .collect();
+        runs.into_iter().map(|r| r.join().unwrap()).collect()
+    });
+    assert!(wars.iter().sum::<usize>() >= 1, "nobody fights anywhere");
 }
