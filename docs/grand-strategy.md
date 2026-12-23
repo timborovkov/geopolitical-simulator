@@ -44,6 +44,7 @@ choices and consequences are fictional.
 | [Trade and sanctions](trade-and-sanctions.md) | Sanctions by measure, reason and demand, joint embargoes, trade deals with votes at home, disputes | Trade between two powers is an estimate; smaller states take no part |
 | [War](theatres-of-war.md) | Fronts, orders, formations, commanders, equipment, fuel, doctrine, blockades, occupation, peace terms, a nuclear ladder | No units moving between provinces; powers never lose their own land |
 | [Nuclear weapons](nuclear.md) | Three legs, policy, launch authority, doctrine, programmes, treaties and inspections, sanctions, standoffs, false alarms, use and its aftermath | Abstract strengths; no weapon types, sites or yields |
+| [Union and statehood](unions.md) | Smaller states that associate, join or leave by agreement; unions, federations and mergers of powers with votes at home, common powers, cohesion and secession | No purchase or lease of land; one shared currency in the world |
 | [Stories](stories.md) and decisions | Chains of decisions for every power, every system of rule and the whole world, with price, odds and reasons shown before you choose | Authored fiction; consequences only through existing systems |
 
 AI governments give the same strategy orders through the same validated command
