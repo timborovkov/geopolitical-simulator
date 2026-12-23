@@ -76,6 +76,8 @@ enum Tab {
     Country,
     Policies,
     Treasury,
+    /// Debt, the central bank, the wealth fund and loans to others.
+    Finance,
     Society,
     Analysis,
     Settings,

@@ -72,10 +72,12 @@ enum Letter<'a> {
     Offer(&'a StatecraftOffer),
     Trouble(&'a Trouble),
     Dilemma(&'a Dilemma),
+    Loan(&'a LoanRequest),
+    Rescue(&'a RescueOffer),
 }
 fn next_letter<'a>(
     ctx: &egui::Context,
-    world: &World,
+    world: &'a World,
     state: &'a StrategyState,
 ) -> Option<Letter<'a>> {
     let peace = state.theatre.offers.iter();
@@ -104,6 +106,23 @@ fn next_letter<'a>(
                 .map(Letter::Dilemma)
                 .next()
         })
+        .or_else(|| {
+            let offer = world.public_finance(&world.player)?.offer.as_ref();
+            offer
+                .filter(|o| !shelved(ctx, world, rescue_letter(o)))
+                .map(Letter::Rescue)
+        })
+        .or_else(|| {
+            let asked = state.finance.requests.iter();
+            asked
+                .filter(|r| !shelved(ctx, world, r.id))
+                .map(Letter::Loan)
+                .next()
+        })
+}
+/// A rescue offer has no number of its own; its last day tells it apart.
+fn rescue_letter(o: &RescueOffer) -> u64 {
+    u64::MAX - u64::from(o.expires.units())
 }
 fn modal<R>(ctx: &egui::Context, id: &str, body: impl FnOnce(&mut Ui) -> R) -> R {
     egui::Modal::new(egui::Id::new(id))
@@ -574,6 +593,20 @@ pub fn letter_popup(ctx: &egui::Context, content: &Content, world: &World) -> Op
             d.title().to_owned(),
             Scene::Hall,
         ),
+        Letter::Loan(r) => (
+            r.id,
+            &r.from,
+            r.expires,
+            format!("{} asks for a loan", name_of(content, &r.from.0)),
+            Scene::Hall,
+        ),
+        Letter::Rescue(o) => (
+            rescue_letter(o),
+            &world.player,
+            o.expires,
+            "The international lender's terms".to_owned(),
+            Scene::Hall,
+        ),
     };
     modal(ctx, "letter-popup", |ui| {
         let rect = banner(
@@ -593,7 +626,7 @@ pub fn letter_popup(ctx: &egui::Context, content: &Content, world: &World) -> Op
             &from.0,
         );
         body_frame(ui, |ui| {
-            if !matches!(letter, Letter::Dilemma(_)) {
+            if !matches!(letter, Letter::Dilemma(_) | Letter::Rescue(_)) {
                 sender(ui, content, world, state, from);
             }
             let outcome = match &letter {
@@ -601,6 +634,8 @@ pub fn letter_popup(ctx: &egui::Context, content: &Content, world: &World) -> Op
                 Letter::Offer(o) => council::offer_terms(ui, content, world, o),
                 Letter::Trouble(t) => embassies::trouble_terms(ui, content, world, t),
                 Letter::Dilemma(d) => intelligence::dilemma_terms(ui, content, world, d),
+                Letter::Loan(r) => finance::request_terms(ui, content, world, r),
+                Letter::Rescue(o) => finance::rescue_terms(ui, content, world, o),
             };
             later(ui, world, expires, id);
             outcome

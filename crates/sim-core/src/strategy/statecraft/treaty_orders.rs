@@ -283,7 +283,10 @@ impl World {
                 }
                 match x {
                     A::Favour => self.owe_favour(taker, giver),
-                    A::DebtRelief => self.nation_mut(giver).gain_prestige(1),
+                    A::DebtRelief => {
+                        self.nation_mut(giver).gain_prestige(1);
+                        self.redeem_public_debt(content, taker, cash);
+                    }
                     A::Extradition
                         if self.is_competitive(content, giver)
                             && !self.is_competitive(content, taker) =>

@@ -4,7 +4,7 @@ Detailed controls, campaign variants, terminal commands, save formats and modell
 
 ## Playing
 
-**Treasury & accounts** opens with nationally available cash, public debt, unpaid public obligations and the last-day fiscal balance, followed by borrowing controls. Protected local funds, policy reservations and retained cash stay separate from spendable money. Private-business and industrial reports remain available below the government accounts. Policy previews show total commitment cost alongside available national cash; the overview uses the same available-cash measure.
+**Treasury & accounts** opens with nationally available cash, public debt, unpaid public obligations and the last-day fiscal balance, followed by borrowing controls. Protected local funds, policy reservations and retained cash stay separate from spendable money. Private-business and industrial reports remain available below the government accounts. Policy previews show total commitment cost alongside available national cash; the overview uses the same available-cash measure. The default grand-strategy campaign borrows through bonds instead; see [public finance](public-finance.md).
 
 After the first settlement, **Households & needs → Income distribution · cohort means** opens a Lorenz curve of realized disposable income. Hover over a marked cohort boundary to inspect cumulative population and income, or read the same figures below the chart. It uses the existing population-weighted group-mean Gini and excludes inequality within each cohort. These daily simulated flows are not a national household survey or a wealth distribution. Terminal `households` also lists the cumulative shares. No campaign rules, default pack or save format change.
 

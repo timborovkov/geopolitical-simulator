@@ -36,6 +36,7 @@ choices and consequences are fictional.
 | Influence | Shares in 159 smaller states, spheres, stability, interventions | An abstract percentage. It does **not** satisfy P23-08, which asks for influence built from concrete dependencies |
 | [Politics](politics.md) | Interest groups, legitimacy, 98 laws in 23 fields, the legislature and its votes, movements, unrest, coups and revolutions for elected and closed systems | No individual legislators or regional politics |
 | [Industry and research](industry-and-research.md) | 14 goods, construction, methods, tariffs, quotas, embargoes, 131 technologies, great projects | One world market; no companies, routes or currencies |
+| [Public finance](public-finance.md) | Bonds by term and holder, moving rates, a credit rating, the central bank, default, settlement and rescue, loans between states, wealth funds | Smaller states have no debt; one currency strength instead of exchange rates |
 | [Trade and sanctions](trade-and-sanctions.md) | Sanctions by measure, reason and demand, joint embargoes, trade deals with votes at home, disputes | Trade between two powers is an estimate; smaller states take no part |
 | [War](theatres-of-war.md) | Fronts, orders, formations, commanders, equipment, fuel, doctrine, blockades, occupation, peace terms, a nuclear ladder | No units moving between provinces; powers never lose their own land |
 | [Stories](stories.md) and decisions | Chains of decisions for every power, every system of rule and the whole world, with price, odds and reasons shown before you choose | Authored fiction; consequences only through existing systems |
@@ -76,7 +77,7 @@ The chooser groups the modes, and the map desk in the lower right corner keeps c
 Click or drag on its small world map to travel.
 They cover politics (Political, Terrain, Spheres, Relations, Blocs, Crises, Infamy, Embassies,
 Government type, Unrest),
-economy (Industry, Resources, Technology), war (War fronts, Supply) and the published statistics
+economy (Industry, Resources, Technology, Credit), war (War fronts, Supply) and the published statistics
 (Approval, Needs, Debt). A legend explains every mode that needs one. Land held by a foreign army is
 striped in the holder's colour in the Political mode.
 
@@ -95,10 +96,9 @@ then use `strategy`, `rank`, `quote JSON` and `order JSON`.
 
 ## What to expect from a long game
 
-In six sample runs of ten years with an idle player, the other governments ended with 10 to 21% of
-GDP in cash and 45 to 71% approval. Idle players ended with 0 to 13% and 47 to 63%. Each run saw 13
-to 22 crises, and three to eight wars came to an end. These are observations, not guarantees. Known
-rough edges:
+In six sample runs of ten years with an idle player, the other governments ended with 6 to 18% of
+GDP in cash and 53 to 74% approval. Idle players ended with 0 to 12% and 48 to 63%. Each run saw two
+to four wars and none to two defaults. These are observations, not guarantees. Known rough edges:
 
 - Fragile states such as Cuba and Iran can fall to a revolution if you do nothing.
 - Coalitions against an aggressor are rare.

@@ -9,6 +9,7 @@ pub mod council;
 pub mod decisions;
 pub mod diplomacy;
 pub mod embassies;
+pub mod finance;
 pub mod industry;
 pub mod intelligence;
 mod labs;

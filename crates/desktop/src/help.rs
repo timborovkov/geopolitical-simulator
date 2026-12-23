@@ -40,7 +40,12 @@ fn entries(content: &Content) -> Vec<Entry> {
     ].into_iter().map(|(title, body, tab)| Entry {
         title: title.into(), body: body.into(), destination: Destination { tab, country: None, policy: None }
     }).collect();
-    if content
+    if content.strategy.is_some() {
+        entries.retain(|e| e.title != "Borrowing, repayment and interest");
+        entries.push(Entry {title:"Bonds, ratings and the central bank".into(),body:"The state borrows by selling bonds that fall due after one, five or fifteen years. The rate is fixed on the day of the sale: the world rate, plus what lenders ask for your rating, the term, rising prices, war and fear. The Public finance page shows every reason before you sell. Old bonds are swapped for new ones while lenders trust you; the rest is paid in cash. A better rating means cheaper debt: keep debt low, balance the books, keep prices and streets calm, and never miss a payment. A central bank that sets its own rate keeps prices steady. One that takes orders gives cheap money now and dearer goods later.".into(),destination:Destination {tab:Tab::Finance,country:None,policy:None}});
+        entries.push(Entry {title:"When the state cannot pay".into(),body:"Miss a payment and lenders wait 180 days. After that the state is in default. You can ask the international lender for a rescue, which brings cash and orders to cut spending. You can offer holders a settlement and pay back part of the debt. You can stop paying foreigners only, or everyone. A default shuts the market until you settle and is remembered for fifteen years, but the campaign goes on.".into(),destination:Destination {tab:Tab::Finance,country:None,policy:None}});
+        entries.push(Entry {title:"Wealth funds and loans to others".into(),body:"A wealth fund keeps savings outside the treasury. Its worth rises and falls with the world and is not cash: taking money out needs time, and often consent. Stakes in other countries buy influence and make their owners wary, and sanctions can freeze them. You can also lend to another government. It owes you a favour as well as money, and it may not pay.".into(),destination:Destination {tab:Tab::Finance,country:None,policy:None}});
+    } else if content
         .finance
         .as_ref()
         .is_some_and(|f| f.interest_accrual.is_some())

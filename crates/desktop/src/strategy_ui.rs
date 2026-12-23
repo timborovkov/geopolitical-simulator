@@ -107,6 +107,7 @@ impl GameApp {
             }
             Tab::Military => grand::military::show(ui, content, world),
             Tab::Factions => self.shell.politics.show(ui, content, world),
+            Tab::Finance => self.shell.finance.show(ui, content, world),
             Tab::Industry => self.shell.industry.show(ui, content, world),
             Tab::Research => self.shell.research.show(ui, content, world),
             Tab::Council => self.shell.council.show(ui, content, world),
@@ -342,6 +343,7 @@ impl GameApp {
             }
             AlertTarget::Military => self.tab = Tab::Military,
             AlertTarget::Treasury => self.tab = Tab::Treasury,
+            AlertTarget::Finance => self.tab = Tab::Finance,
             AlertTarget::Policies => self.tab = Tab::Policies,
             AlertTarget::Industry => self.tab = Tab::Industry,
             AlertTarget::Research => self.tab = Tab::Research,
@@ -388,6 +390,7 @@ fn alert_tab(target: &grand::alerts::AlertTarget) -> Option<Tab> {
         AlertTarget::Envoys | AlertTarget::Minor(_) => Tab::Influence,
         AlertTarget::Military => Tab::Military,
         AlertTarget::Treasury => Tab::Treasury,
+        AlertTarget::Finance => Tab::Finance,
         AlertTarget::Policies => Tab::Policies,
         AlertTarget::Industry => Tab::Industry,
         AlertTarget::Research => Tab::Research,
@@ -405,6 +408,8 @@ fn headline_kind(text: &str) -> Option<(&'static str, &'static str)> {
         Some(("A crisis breaks out", "warning"))
     } else if text.ends_with("on the brink of war.") {
         Some(("The brink", "fire"))
+    } else if text.starts_with("Default: ") {
+        Some(("The state stops paying", "vault"))
     } else if text.starts_with("Ambition fulfilled") {
         Some(("A place in history", "trophy"))
     } else if text.starts_with("Achievement:") {

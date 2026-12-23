@@ -52,6 +52,7 @@ pub struct Shell {
     pub regional: grand::regional::Regional,
     pub politics: grand::politics::Politics,
     pub industry: grand::industry::Industry,
+    pub finance: grand::finance::Finance,
     pub research: grand::research::Research,
     pub council: grand::council::Council,
     /// Regional state shown in the Influence panel.
@@ -89,6 +90,7 @@ impl Default for Shell {
             regional: Default::default(),
             politics: Default::default(),
             industry: Default::default(),
+            finance: Default::default(),
             research: Default::default(),
             council: Default::default(),
             minor: None,
@@ -198,7 +200,7 @@ const AREAS: [(&str, Color32, &[Tab]); 6] = [
     (
         "Economy",
         theme::ECONOMY,
-        &[Tab::Treasury, Tab::Industry, Tab::Research],
+        &[Tab::Treasury, Tab::Finance, Tab::Industry, Tab::Research],
     ),
     (
         "Abroad",
@@ -230,6 +232,7 @@ pub fn tab_title(tab: Tab) -> &'static str {
         Tab::Agendas => "Agendas",
         Tab::Policies => "Policies",
         Tab::Treasury => "Treasury",
+        Tab::Finance => "Public finance",
         Tab::Society => "Society",
         Tab::Politics => "Government",
         Tab::Diplomacy => "Diplomacy",
@@ -254,6 +257,7 @@ fn tab_icon(tab: Tab) -> &'static str {
         Tab::Agendas => "target",
         Tab::Policies => "scroll",
         Tab::Treasury => "coins",
+        Tab::Finance => "vault",
         Tab::Society => "people",
         Tab::Politics => "bank",
         Tab::Diplomacy => "handshake",
@@ -280,6 +284,7 @@ fn tab_about(tab: Tab) -> &'static str {
         Tab::Agendas => "National projects and what they unlock.",
         Tab::Policies => "Spending, services and public programmes.",
         Tab::Treasury => "Cash, taxes, budgets and debt.",
+        Tab::Finance => "Bonds, rating, central bank and savings.",
         Tab::Society => "Households, incomes and daily needs.",
         Tab::Politics => "Institutions, offices and how decisions pass.",
         Tab::Diplomacy => "Relations, treaties and offers.",
@@ -310,6 +315,7 @@ fn tab_key(tab: Tab) -> Option<egui::Key> {
         Tab::Policies => Key::L,
         Tab::Society => Key::S,
         Tab::Treasury => Key::T,
+        Tab::Finance => Key::B,
         Tab::Industry => Key::I,
         Tab::Research => Key::R,
         Tab::Diplomacy => Key::D,
@@ -331,6 +337,7 @@ fn strategic_only(tab: Tab) -> bool {
             | Tab::Influence
             | Tab::Military
             | Tab::Factions
+            | Tab::Finance
             | Tab::Industry
             | Tab::Research
             | Tab::Council
@@ -346,6 +353,7 @@ impl Shell {
         self.regional = Default::default();
         self.politics = Default::default();
         self.industry = Default::default();
+        self.finance = Default::default();
         self.research = Default::default();
         self.council = Default::default();
         self.minor = None;
@@ -1392,6 +1400,7 @@ impl GameApp {
             | Tab::Influence
             | Tab::Military
             | Tab::Factions
+            | Tab::Finance
             | Tab::Industry
             | Tab::Research
             | Tab::Council => {
@@ -1609,6 +1618,7 @@ mod tests {
             Tab::Policies,
             Tab::Society,
             Tab::Treasury,
+            Tab::Finance,
             Tab::Industry,
             Tab::Research,
             Tab::Diplomacy,

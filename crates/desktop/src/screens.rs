@@ -459,6 +459,7 @@ impl GameApp {
                 ],
             });
         }
+        let strategic = world.strategy.is_some();
         if let Some(financing) = &c.financing {
             let due = financing.principal_due_through(world.day).0;
             let upcoming = financing
@@ -474,8 +475,16 @@ impl GameApp {
                     } else {
                         format!("{} of debt falls due this month", theme::money(upcoming))
                     },
-                    text: "Loans are repaid from free cash when they mature. Nobody refinances them for you.".into(),
-                    actions: vec![("Review principal repayment calendar", Go::Tab(Tab::Treasury))],
+                    text: if strategic {
+                        "The debt office swaps old bonds for new ones as long as lenders agree. The rest comes out of your cash."
+                    } else {
+                        "Loans are repaid from free cash when they mature. Nobody refinances them for you."
+                    }
+                    .into(),
+                    actions: vec![(
+                        "Review principal repayment calendar",
+                        Go::Tab(if strategic { Tab::Finance } else { Tab::Treasury }),
+                    )],
                 });
             }
         }
@@ -523,7 +532,10 @@ impl GameApp {
                         "Compare income tax",
                         Go::Draft("income_tax", (c.tax + 3).min(45)),
                     ),
-                    ("Review financing", Go::Tab(Tab::Treasury)),
+                    (
+                        "Review financing",
+                        Go::Tab(if strategic { Tab::Finance } else { Tab::Treasury }),
+                    ),
                 ],
             });
         }
@@ -586,7 +598,10 @@ impl GameApp {
                 text: "Needs are met and the books balance. A good time to invest, or to pay down debt before the next shock.".into(),
                 actions: vec![
                     ("Browse policies", Go::Tab(Tab::Policies)),
-                    ("Review debt", Go::Tab(Tab::Treasury)),
+                    (
+                        "Review debt",
+                        Go::Tab(if strategic { Tab::Finance } else { Tab::Treasury }),
+                    ),
                 ],
             });
         }
@@ -1447,13 +1462,29 @@ impl GameApp {
                 theme::money(ceiling)
             ),
         )
-        .on_hover_text(format!(
-            "{} owed at 4% a year. Lenders stop at {}.",
-            exact(c.debt.0),
-            exact(ceiling)
-        ));
-        let mut review_support = funding::blocked(ui, &self.content, w);
-        let lending_action = financing::show(ui, &self.content, w, &mut self.money);
+        .on_hover_text(if w.strategy.is_some() {
+            format!(
+                "{} owed at {} a year on average. No lender goes beyond {}.",
+                exact(c.debt.0),
+                rate_text(w.average_debt_rate(&w.player)),
+                exact(ceiling)
+            )
+        } else {
+            format!(
+                "{} owed at 4% a year. Lenders stop at {}.",
+                exact(c.debt.0),
+                exact(ceiling)
+            )
+        });
+        let mut open_finance = false;
+        let mut review_support = false;
+        let mut lending_action = None;
+        if w.strategy.is_some() {
+            open_finance = crate::grand::finance::doorway(ui, w);
+        } else {
+            review_support = funding::blocked(ui, &self.content, w);
+            lending_action = financing::show(ui, &self.content, w, &mut self.money);
+        }
         let mut finance_action = lending_action;
         if self.content.finance.is_none() {
             ui.horizontal_wrapped(|ui| {
@@ -1667,6 +1698,9 @@ impl GameApp {
         }
         if let Some(action) = finance_action {
             self.issue(action);
+        }
+        if open_finance {
+            self.tab = Tab::Finance;
         }
         if std::mem::take(&mut review_support) {
             self.draft_support_talks();
@@ -2190,7 +2224,7 @@ impl GameApp {
             (
                 "scales",
                 "Balance the books and the people",
-                "Higher tax brings in more but leaves households with less. Services and welfare raise living standards but cost cash. Loans charge 4% a year. Run out of money and bills go unpaid.",
+                "Higher tax brings in more but leaves households with less. Services and welfare raise living standards but cost cash. Loans charge interest every day. Run out of money and bills go unpaid.",
             ),
             (
                 "handshake",
