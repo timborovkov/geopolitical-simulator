@@ -371,11 +371,11 @@ fn tenths(v: i32) -> String {
 // ---- Clashes waiting for an answer -------------------------------------------
 
 pub fn clash_title(content: &Content, world: &World, c: &Skirmish) -> String {
-    format!(
+    sim_core::with_articles(&format!(
         "{} with {}",
         c.kind.label(),
         name_of(content, &c.other(&world.player).0)
-    )
+    ))
 }
 /// The story, every answer with its odds, and what silence means.
 pub fn clash_terms(ui: &mut Ui, content: &Content, world: &World, c: &Skirmish) -> Option<Outcome> {
@@ -384,7 +384,7 @@ pub fn clash_terms(ui: &mut Ui, content: &Content, world: &World, c: &Skirmish) 
     let place = name_of(content, &c.place);
     note(
         ui,
-        if c.round > 1 {
+        sim_core::with_articles(&if c.round > 1 {
             format!(
                 "{them} has struck again near {place}. {} dead so far, and the generals want an answer.",
                 thousands(dead)
@@ -393,7 +393,7 @@ pub fn clash_terms(ui: &mut Ui, content: &Content, world: &World, c: &Skirmish) 
             format!("Our forces fired first near {place}, and {them} has answered. {dead} dead.")
         } else {
             format!("Forces of {them} opened fire near {place}. {dead} dead. What now?")
-        },
+        }),
     );
     let mut outcome = None;
     for (answer, icon) in [

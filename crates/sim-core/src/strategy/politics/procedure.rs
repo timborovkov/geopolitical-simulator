@@ -914,12 +914,12 @@ impl World {
             true,
             if elected {
                 format!(
-                    "Members close to {who} table a bill of their own: {}.",
+                    "Members close to the {who} table a bill of their own: {}.",
                     lower(law.label())
                 )
             } else {
                 format!(
-                    "A faction around {who} circulates its own draft: {}.",
+                    "A faction around the {who} circulates its own draft: {}.",
                     lower(law.label())
                 )
             },

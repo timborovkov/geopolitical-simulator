@@ -993,6 +993,30 @@ impl GameApp {
         let taken = [keys.pause, keys.save, keys.load, keys.next_event].contains(&MUTE);
         (!taken).then_some(MUTE)
     }
+    /// Opens a ministry, or closes it when it is already open. Pages about a government
+    /// show your own, even when the map last showed another country.
+    fn open_ministry(&mut self, tab: Tab) {
+        let own = matches!(
+            tab,
+            Tab::Country
+                | Tab::Politics
+                | Tab::Policies
+                | Tab::Society
+                | Tab::Chronicle
+                | Tab::Treasury
+                | Tab::Guide
+        );
+        let player = self.world.as_ref().map(|world| world.player.clone());
+        let elsewhere = own && player.as_ref().is_some_and(|p| *p != self.selected);
+        if let Some(player) = player.filter(|_| elsewhere) {
+            self.selected = player;
+        }
+        self.tab = if self.tab == tab && !elsewhere {
+            Tab::Overview
+        } else {
+            tab
+        };
+    }
     /// Letters open their ministry, and close it when it is already open.
     pub(crate) fn tab_shortcuts(&mut self, ctx: &egui::Context) {
         if let Some(key) = self.mute_key()
@@ -1005,11 +1029,7 @@ impl GameApp {
                 && let Some(key) = self.tab_letter(*tab)
                 && ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, key))
             {
-                self.tab = if self.tab == *tab {
-                    Tab::Overview
-                } else {
-                    *tab
-                };
+                self.open_ministry(*tab);
             }
         }
     }
@@ -1074,7 +1094,7 @@ impl GameApp {
                     }
                     for tab in tabs {
                         if self.rail_row(ui, tab, row) {
-                            self.tab = if self.tab == tab { Tab::Overview } else { tab };
+                            self.open_ministry(tab);
                         }
                     }
                 }
@@ -1646,5 +1666,29 @@ mod tests {
         for (i, key) in keys.iter().enumerate() {
             assert!(!keys[..i].contains(key), "{key:?} is used twice");
         }
+    }
+
+    #[test]
+    fn a_ministry_opens_on_your_own_government() {
+        let content = sim_core::Content::bundled().unwrap();
+        let player = sim_core::CountryId("DEU".into());
+        let world = sim_core::World::new(&content, player.clone(), 1).unwrap();
+        let ctx = egui::Context::default();
+        let mut app = GameApp::from_context(&ctx, content, crate::settings::Preferences::default());
+        app.world = Some(world);
+        let foreign = sim_core::CountryId("FRA".into());
+        app.selected = foreign.clone();
+        app.tab = Tab::Overview;
+        app.open_ministry(Tab::Diplomacy);
+        assert!(app.tab == Tab::Diplomacy && app.selected == foreign);
+        app.open_ministry(Tab::Treasury);
+        assert!(app.tab == Tab::Treasury && app.selected == player);
+        app.open_ministry(Tab::Treasury);
+        assert!(app.tab == Tab::Overview);
+        // An open page about another country turns to your own before it closes.
+        app.tab = Tab::Treasury;
+        app.selected = foreign;
+        app.open_ministry(Tab::Treasury);
+        assert!(app.tab == Tab::Treasury && app.selected == player);
     }
 }

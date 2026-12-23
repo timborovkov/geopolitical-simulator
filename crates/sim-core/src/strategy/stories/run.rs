@@ -233,7 +233,27 @@ impl World {
         };
         let rules = content.strategy.as_ref().expect("strategy rules");
         let pick = self.roll("story:world:where", rules.regions.len() as i32) as usize;
-        let region = rules.regions.keys().nth(pick).cloned();
+        let anywhere = rules.regions.keys().nth(pick).cloned();
+        // People leave where the ground has given way: one of the three shakiest regions.
+        let region = if chain.id == "world_exodus" {
+            let mut shaky: Vec<(i32, &String)> = (rules.regions.keys())
+                .filter_map(|region| {
+                    let states = rules.minors.iter().filter(|m| m.region == *region);
+                    let calm: Vec<i32> = states
+                        .filter_map(|m| state.minors.get(&m.code).map(|s| s.stability))
+                        .collect();
+                    let all = i32::try_from(calm.len()).unwrap_or(i32::MAX);
+                    (all > 0).then(|| (calm.iter().sum::<i32>() / all, region))
+                })
+                .collect();
+            shaky.sort_unstable();
+            shaky
+                .get(pick % shaky.len().clamp(1, 3))
+                .map(|(_, region)| (*region).clone())
+                .or(anywhere)
+        } else {
+            anywhere
+        };
         let day = self.day;
         (self.st_mut().stories.world).insert(chain.id.into(), day);
         if let Some((shock, percent)) = chain.market {

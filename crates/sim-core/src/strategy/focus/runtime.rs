@@ -352,7 +352,7 @@ impl World {
                     id,
                     true,
                     format!(
-                        "A new system of rule redraws the national plan: {opened} focuses open, {closed} close, and old choices no longer bind."
+                        "A new system of rule redraws the national plan. New focuses: {opened}. Closed: {closed}. Old choices no longer bind."
                     ),
                 );
             }

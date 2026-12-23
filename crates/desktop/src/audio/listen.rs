@@ -129,8 +129,8 @@ const REPORTS: &[(At, &str, Reach, Cue)] = &[
     (Start, "The blockade is broken", Ours, Cue::Battle),
     (Start, "Attack on the garrison", Ours, Cue::Battle),
     (Within, " rises and drives out ", Ours, Cue::Battle),
-    (Start, "A general strike begins: ", Ours, Cue::Protest),
-    (Start, "The marches begin: ", Ours, Cue::Protest),
+    (Start, "A general strike begins. ", Ours, Cue::Protest),
+    (Start, "The marches begin. ", Ours, Cue::Protest),
     (
         Start,
         "Protests spread through the cities",

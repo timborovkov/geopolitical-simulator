@@ -1089,9 +1089,147 @@ pub fn candidate_name(name: &str) -> String {
     let words: Vec<_> = generated.split(' ').collect();
     institution_name(&words[words.len().saturating_sub(2)..].join(" "))
 }
+/// Office notes that say again what the page of the decision already shows.
+const FINE_PRINT: [&str; 15] = [
+    "Administration remains spent",
+    "Administration and ",
+    "Administration, completed",
+    "administration remains spent",
+    "administration costs remain spent",
+    "administration and interval remain",
+    "administration and the ",
+    "administration and preparation",
+    "cooldown remains in force",
+    "will be rechecked",
+    "Withdrawal/refusal",
+    "Withdrawal or refusal",
+    "Cancellation/refusal",
+    "not a certified",
+    "This scenario does not model",
+];
+/// "2002-07-10" as "10 July 2002", and no file numbers.
+fn plain_figures(text: &str) -> String {
+    const MONTHS: [&str; 12] = [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+    ];
+    let date = |word: &str| {
+        let mut parts = word.split('-');
+        let (year, month, day) = (parts.next()?, parts.next()?, parts.next()?);
+        if parts.next().is_some() || (year.len(), month.len(), day.len()) != (4, 2, 2) {
+            return None;
+        }
+        let month = MONTHS.get(month.parse::<usize>().ok()?.checked_sub(1)?)?;
+        let (year, day) = (year.parse::<u32>().ok()?, day.parse::<u32>().ok()?);
+        Some(format!("{day} {month} {year}"))
+    };
+    let mut out: Vec<String> = vec![];
+    for word in text.split(' ') {
+        let core = word.trim_end_matches(['.', ',', ';', ':', ')']);
+        let tail = &word[core.len()..];
+        let number = core.strip_prefix('#');
+        if number.is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit())) {
+            match out.last_mut() {
+                Some(last) => last.push_str(tail),
+                None => out.push(word.into()),
+            }
+        } else if let Some(date) = date(core) {
+            out.push(date + tail);
+        } else {
+            out.push(word.into());
+        }
+    }
+    out.join(" ")
+}
+/// "OnePartyState" as "one party state".
+fn spaced(name: &str) -> String {
+    let mut out = String::new();
+    for c in name.chars() {
+        if c.is_uppercase() && !out.is_empty() {
+            out.push(' ');
+        }
+        out.extend(c.to_lowercase());
+    }
+    out
+}
+/// The state's own records are written for the file. Say them as news.
+fn plain_record(text: &str) -> String {
+    let between = |from: &str, to: &str| {
+        let (_, rest) = text.split_once(from)?;
+        rest.split_once(to).map(|(inner, _)| inner)
+    };
+    if text.contains(" constitutional request #") && text.contains(". Paid ") {
+        let target = spaced(between(": ", ". Paid ").unwrap_or("new"));
+        let how = if text.starts_with("CONTESTED") {
+            "A new constitution is being pushed through against the old rules"
+        } else {
+            "A new constitution is on the table"
+        };
+        let paid = between(". Paid ", "m,").unwrap_or("0");
+        let day = between("Decision ", ";").unwrap_or("the day of the vote");
+        return plain_figures(&format!(
+            "{how}: {target} rule. Preparing it costs {paid}m. The decision falls on {day}."
+        ));
+    }
+    if text.starts_with("Withdrew constitutional request") {
+        return "You drop the new constitution. The money set aside comes back; the work on it was for nothing.".into();
+    }
+    if text.starts_with("Constitutional request #") {
+        let reason = between("refused at decision: ", ". Released").unwrap_or("no majority");
+        return format!("The new constitution fails: {reason}.");
+    }
+    if let Some((from, to)) = between(" constitution enacted: ", ". Government")
+        .and_then(|change| change.split_once(" to "))
+    {
+        return format!(
+            "The new constitution is in force. {} rule gives way to {} rule.",
+            institution_name(&spaced(from)),
+            spaced(to)
+        );
+    }
+    for (start, plain) in [
+        (
+            "Successor cabinet ended prior ministerial terms",
+            "The old ministers leave with the old government. You can appoint new ones.",
+        ),
+        (
+            "Successor cabinet closed the previous cabinet's",
+            "The new cabinet is not bound by the old one's promises, but people remember the broken ones.",
+        ),
+        (
+            "Successor cabinet superseded pending regional offers",
+            "Offers to the regions lapse with the old cabinet. Agreements already made still hold.",
+        ),
+        (
+            "Successor cabinet superseded the pending territorial",
+            "The reform of regional powers lapses with the old cabinet. Rights already granted still hold.",
+        ),
+    ] {
+        if text.starts_with(start) {
+            return plain.into();
+        }
+    }
+    let kept: Vec<&str> = text
+        .split_inclusive(". ")
+        .enumerate()
+        .filter(|(i, part)| *i == 0 || !FINE_PRINT.iter().any(|note| part.contains(note)))
+        .map(|(_, part)| part)
+        .collect();
+    plain_figures(kept.concat().trim_end())
+}
 /// Chronicle text opens with a policy key in places; give it its proper name.
 pub fn event_text(text: &str) -> String {
-    let text = &plain_rules(text);
+    let text = &plain_record(&plain_rules(text));
 
     if text.starts_with("Welcome. Review supply gaps") {
         return "You take office. In five years the country will judge you: meet at least 90% of food and energy needs, hold approval at 50% or more, leave no bills unpaid and keep debt below a year of opening GDP.".into();
@@ -1235,6 +1373,25 @@ pub fn plain_rules(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn state_records_read_as_news() {
+        assert_eq!(
+            event_text(
+                "CONTESTED constitutional request #2495: Presidential. Paid 1095m, reserved 0m. Decision 2002-07-10; backing and sponsorship will be rechecked. Political costs apply if enacted."
+            ),
+            "A new constitution is being pushed through against the old rules: presidential rule. Preparing it costs 1,095M. The decision falls on 10 July 2002."
+        );
+        assert_eq!(
+            event_text(
+                "CONTESTED constitution enacted: OnePartyState to Presidential. Government #3 uses Majority. Approval -4."
+            ),
+            "The new constitution is in force. One party state rule gives way to presidential rule."
+        );
+        assert_eq!(
+            event_text("Loan #7 principal due 2001-02-03: paid 5m. Administration remains spent."),
+            "Loan principal due 3 February 2001: paid 5M."
+        );
+    }
     #[test]
     fn figures_stay_exact_while_becoming_readable() {
         assert_eq!(

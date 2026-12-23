@@ -336,14 +336,27 @@ impl GameApp {
             let mut crises = s.statecraft.crises.iter();
             crises.any(|c| c.side(&world.player).is_some())
         });
-        let link = (matches!(icon, "warning" | "fire") && mine).then_some("Go to the crisis");
+        let home = upheaval_note(title);
+        let link = home
+            .map(|(_, label)| label)
+            .or_else(|| (matches!(icon, "warning" | "fire") && mine).then_some("Go to the crisis"));
+        let caption = if home.is_some() {
+            "At home"
+        } else {
+            "World news"
+        };
+        let told = home.map_or_else(|| text.to_owned(), |(note, _)| format!("{text}\n\n{note}"));
         let art = (icon, code.as_str());
-        let answer = grand::decisions::announcement(ctx, title, "World news", text, art, link);
+        let answer = grand::decisions::announcement(ctx, title, caption, &told, art, link);
         if answer != Answer::Open {
             self.shell.announced.insert(key);
         }
         if answer == Answer::Followed {
-            self.tab = Tab::Council;
+            self.tab = if home.is_some() {
+                Tab::Factions
+            } else {
+                Tab::Council
+            };
         }
         true
     }
@@ -424,6 +437,24 @@ fn alert_tab(target: &grand::alerts::AlertTarget) -> Option<Tab> {
 }
 
 /// Which events deserve a full card. Text prefixes come from the strategy rules.
+/// What a change of power at home means for the player, and what the button is called.
+fn upheaval_note(title: &str) -> Option<(&'static str, &'static str)> {
+    Some(match title {
+        "A coup is under way" | "Revolution" => (
+            "You have a few weeks to answer. Politics shows who stands where, what you can still offer and how likely you are to hold on.",
+            "Answer in Politics",
+        ),
+        "The government falls" | "The inner circle turns" => (
+            "The campaign goes on, and you keep governing the country: weaker, watched, and with a new deal to make.",
+            "See who holds power",
+        ),
+        "A new order" => (
+            "Other rules mean other powers. Look again at your supporters, your laws and the national focus tree.",
+            "See who holds power",
+        ),
+        _ => return None,
+    })
+}
 fn headline_kind(text: &str) -> Option<(&'static str, &'static str)> {
     if text.starts_with(NUCLEAR_USE) {
         Some(("Nuclear weapons have been used", "radioactive"))
@@ -435,6 +466,16 @@ fn headline_kind(text: &str) -> Option<(&'static str, &'static str)> {
         Some(("War is declared", "sword"))
     } else if text.starts_with("Crisis: ") {
         Some(("A crisis breaks out", "warning"))
+    } else if text.starts_with("Tanks leave their barracks") {
+        Some(("A coup is under way", "fist"))
+    } else if text.starts_with("The square is full and will not empty") {
+        Some(("Revolution", "megaphone"))
+    } else if text.starts_with("The government falls") {
+        Some(("The government falls", "megaphone"))
+    } else if text.starts_with("The inner circle turns on the leader") {
+        Some(("The inner circle turns", "lock"))
+    } else if text.starts_with("The country now lives under ") {
+        Some(("A new order", "flag"))
     } else if text.ends_with("on the brink of war.") {
         Some(("The brink", "fire"))
     } else if text.starts_with("Default: ") {

@@ -424,12 +424,16 @@ impl World {
         let title = lower(&movement_title(m));
         if next != l.step {
             let news = match (l.step, next) {
-                (_, GeneralStrike) => Some(format!("A general strike begins: {title}.")),
-                (GeneralStrike, _) => {
-                    Some(format!("The general strike runs out of money: {title}."))
-                }
-                (Underground, _) => Some(format!("Out of the cellars again: {title}.")),
-                (_, Marches) => Some(format!("The marches begin: {title}.")),
+                (_, GeneralStrike) => Some(format!(
+                    "A general strike begins. Its banners read: {title}."
+                )),
+                (GeneralStrike, _) => Some(format!(
+                    "The strike fund is empty and the general strike ends. The demand stays: {title}."
+                )),
+                (Underground, _) => Some(format!(
+                    "A banned movement is out of the cellars again. Its banners read: {title}."
+                )),
+                (_, Marches) => Some(format!("The marches begin. The banners read: {title}.")),
                 _ => None,
             };
             if l.step == GeneralStrike

@@ -555,6 +555,8 @@ impl GameApp {
         self.world = Some(world);
         self.navigation = navigation::History::default();
         self.shell.forget_campaign();
+        // The opening card offers the tour anew; the guide can still take it up again.
+        self.guidance.saved.running = false;
         self.audio.campaign_opened();
         self.save_path = setup.save_path.clone();
         self.tab = Tab::Overview;
@@ -2383,7 +2385,9 @@ mod interface_tests {
         setup.scenario = Scenario::FiscalSupplyCrisis;
         setup.save_path = dir.join("new.json").display().to_string();
         let expected_new = setup.prepare().unwrap().hash();
+        app.guidance.saved.running = true;
         app.begin_new_campaign(&setup, true).unwrap();
+        assert!(!app.guidance.saved.running, "the tour is offered anew");
         assert_eq!(app.world.as_ref().unwrap().hash(), expected_new);
         assert_eq!(
             app.content.rules,
@@ -3455,7 +3459,7 @@ mod interface_tests {
             render(&mut app, vec![]);
             assert_eq!(app.selected.0, "DEU");
             let division_map = app.map.view();
-            render(&mut app, vec![key(egui::Key::L, egui::Modifiers::NONE)]);
+            render(&mut app, vec![key(egui::Key::D, egui::Modifiers::NONE)]);
             click(&mut app, "Campaign");
             let save_path = app.save_path.clone();
             click(&mut app, &save_path);
@@ -3464,7 +3468,7 @@ mod interface_tests {
                 vec![key(egui::Key::ArrowLeft, egui::Modifiers::ALT)],
             );
             assert!(
-                app.tab == Tab::Policies,
+                app.tab == Tab::Diplomacy,
                 "History shortcuts must leave focused text editors alone"
             );
             assert_eq!(app.selected.0, "DEU");
@@ -3475,7 +3479,7 @@ mod interface_tests {
             egui::Popup::close_all(&ctx);
             click(&mut app, "Back");
             assert_eq!(app.selected.0, "DEU");
-            assert!(app.tab == Tab::Policies);
+            assert!(app.tab == Tab::Diplomacy);
             click(&mut app, "Back");
             assert_eq!(app.selected.0, "DEU");
             assert!(app.tab == Tab::Overview);
