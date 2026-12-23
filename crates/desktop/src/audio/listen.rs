@@ -141,7 +141,7 @@ const REPORTS: &[(At, &str, Reach, Cue)] = &[
         Cue::Protest,
     ),
     (Within, " march the other way", Ours, Cue::Protest),
-    (Start, "Agenda complete: ", Ours, Cue::Agenda),
+    (Start, "National focus complete: ", Ours, Cue::Agenda),
     (Start, "Research complete: ", Ours, Cue::Technology),
     (Start, "Construction complete: ", Ours, Cue::Building),
     (Start, "Decision needed: ", Ours, Cue::Decision),

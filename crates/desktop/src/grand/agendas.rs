@@ -27,6 +27,10 @@ impl Agendas {
         self.table.show_at(Some(focus));
         self.led = true;
     }
+    /// Puts the tree away and leaves the desk.
+    pub fn close(&mut self) {
+        self.table.open = false;
+    }
     pub fn show(&mut self, ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
         let me = &world.player;
         let (Some(nation), Some(plan)) =

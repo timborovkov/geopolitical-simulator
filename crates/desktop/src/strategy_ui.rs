@@ -125,6 +125,12 @@ impl GameApp {
             grand::Outcome::Order(action) => {
                 // Strategic orders do not stop the clock or cancel its restart.
                 let (speed, interrupted) = (self.speed, self.shell.interrupted);
+                // The tree covers the guide, who has the next step ready.
+                if guidance::Task::of(&action) == Some(guidance::Task::Focus)
+                    && self.guidance.saved.running
+                {
+                    self.shell.agendas.close();
+                }
                 self.issue(Action::Strategy { action });
                 self.speed = speed;
                 self.shell.interrupted = interrupted;

@@ -193,12 +193,16 @@ fn the_tour_follows_real_orders_and_can_be_left_and_resumed() {
         click(&ctx, &mut app, size, "Next");
         click(&ctx, &mut app, size, "Open the focus tree");
         assert!(app.tab == Tab::Agendas);
-        // The real button gives the real order, and the guide moves on by itself.
-        let words = settle(&ctx, &mut app, size);
-        assert!(shows(&words, "Press the framed button"), "{words:?}");
+        // The tree opens on the suggested focus. Its button gives the real order, puts
+        // the tree away, and the guide moves on by itself.
         let focus = suggest::focus(content(), app.world.as_ref().unwrap())
             .unwrap()
             .id;
+        let words = settle(&ctx, &mut app, size);
+        assert!(
+            words.iter().any(|(text, _)| text.starts_with("Begin (")),
+            "{focus}: {words:?}"
+        );
         app.carry_out(grand::Outcome::Order(suggest::begin(focus)));
         let words = settle(&ctx, &mut app, size);
         assert!(shows(&words, "Send an envoy") && shows(&words, "Well done."));
