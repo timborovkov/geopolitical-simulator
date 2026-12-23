@@ -822,7 +822,10 @@ impl GameApp {
         if !self.recovery.is_empty() {
             let mut chosen = None;
             let (mut open, mut self_close) = (true, false);
-            let window = egui::Window::new("Save recovery").default_width(520.0);
+            let window = egui::Window::new("Save recovery")
+                .default_width(520.0)
+                .pivot(egui::Align2::CENTER_CENTER)
+                .default_pos(ctx.content_rect().center());
             theme::framed(window, ctx, "Recover a save", &mut open, |ui| {
                 ui.label("The current file and any interrupted writes are kept before the copy you choose takes their place. Your campaign changes only once that has worked.");
                 egui::ScrollArea::vertical()

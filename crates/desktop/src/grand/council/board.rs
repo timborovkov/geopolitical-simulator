@@ -434,7 +434,7 @@ fn face_off(ui: &mut Ui, content: &Content, world: &World, c: &Crisis) {
     centered(
         p,
         Pos2::new(mid, rect.top() + 6.0),
-        &demand_text(content, &c.demand),
+        &sim_core::with_articles(&demand_text(content, &c.demand)),
         display(17.0),
         PARCHMENT,
         inner,
@@ -700,7 +700,7 @@ fn settled(ui: &mut Ui, content: &Content, c: &SettledCrisis) {
         p,
         Pos2::new(rect.left() + 82.0, y),
         Align2::LEFT_CENTER,
-        &demand_text(content, &c.demand),
+        &sim_core::with_articles(&demand_text(content, &c.demand)),
         body(13.5),
         PARCHMENT,
         end.left() - rect.left() - 90.0,

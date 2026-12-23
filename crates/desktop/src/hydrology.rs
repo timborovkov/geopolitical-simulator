@@ -165,7 +165,7 @@ impl Hydrology {
         let alias = if feature.alternate_name.is_empty() {
             String::new()
         } else {
-            format!("\nAlternate source label: {}", feature.alternate_name)
+            format!("\nAlso called {}", feature.alternate_name)
         };
         format!(
             "{} · reference {kind}{alias}\nNatural Earth 1:110m · {} (source row {})\nGeneralized reference; not certified 2000 water extent, resources or territorial authority. Country selection follows the separate country outlines/markers.",
@@ -273,7 +273,7 @@ impl Hydrology {
                                 );
                                 if !item.alternate_name.is_empty() {
                                     response.clone().on_hover_text(format!(
-                                        "Alternate source label: {}",
+                                        "Also called {}",
                                         item.alternate_name,
                                     ));
                                 }

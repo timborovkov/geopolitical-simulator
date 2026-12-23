@@ -419,7 +419,7 @@ pub(super) fn alerts(content: &Content, world: &World) -> Vec<Alert> {
             "The council debates us".into(),
             format!(
                 "\"{}\" is voted on in {}. Lobby against it.",
-                motion_text(content, &m.motion),
+                sim_core::with_articles(&motion_text(content, &m.motion)),
                 span(days_left(world, m.vote_on))
             ),
         );
@@ -435,7 +435,7 @@ pub(super) fn alerts(content: &Content, world: &World) -> Vec<Alert> {
             "A council vote is near".into(),
             format!(
                 "Your delegation has no instructions on \"{}\".",
-                motion_text(content, &m.motion)
+                sim_core::with_articles(&motion_text(content, &m.motion))
             ),
         );
     }

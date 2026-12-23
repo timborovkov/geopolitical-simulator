@@ -373,15 +373,17 @@ impl TechMap {
         // Branch names and years stay in sight while the table moves.
         p.set_clip_rect(margin);
         p.rect_filled(margin, 0.0, theme::INK);
+        // A small table takes its branch names with it into the middle.
+        let beside = (origin.x - GUTTER / 2.0).max(margin.center().x);
         p.set_clip_rect(Rect::from_min_max(
             Pos2::new(margin.left(), view.top()),
-            margin.max,
+            Pos2::new(margin.right().max(origin.x), margin.bottom()),
         ));
         for branch in TechBranch::ALL.iter().copied() {
             let top = at(Pos2::new(0.0, band_top(branch))).y;
             let mid = top + lanes(branch) as f32 * ROW_STEP * z / 2.0 - 5.0 * z;
             let tag = Rect::from_center_size(
-                Pos2::new(margin.center().x, mid),
+                Pos2::new(beside, mid),
                 Vec2::new(86.0, 44.0 * z.clamp(0.8, 1.1)),
             );
             glyph(

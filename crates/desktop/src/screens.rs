@@ -1935,7 +1935,12 @@ impl GameApp {
         {
             talks = true;
         }
-        ui.fine(format!("Decisions take {} days to approve. Backing is checked when you propose and again before work starts. Three weak months in parliament can trigger a confidence vote. Royal councils can block spending rises above 4 points of GDP unless their backing is 65.", government.consent_days.units()));
+        let wait = match government.consent_days.units() {
+            0 => "Decisions are approved at once.".to_string(),
+            1 => "Decisions take 1 day to approve.".to_string(),
+            days => format!("Decisions take {days} days to approve."),
+        };
+        ui.fine(format!("{wait} Backing is checked when you propose and again before work starts. Three weak months in parliament can trigger a confidence vote. Royal councils can block spending rises above 4 points of GDP unless their backing is 65."));
 
         // Campaigns with parties of their own keep the real chambers in Politics.
         let mut factions = false;

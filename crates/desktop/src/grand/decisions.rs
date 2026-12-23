@@ -603,7 +603,10 @@ pub fn announcement(
         glyph(ui.painter(), seal, icon, 28.0, BRASS_BRIGHT);
         body_frame(ui, |ui| {
             story(ui, text);
-            let enter = ui.input(|i| i.key_pressed(egui::Key::Enter));
+            let enter = ui.input_mut(|i| {
+                i.consume_key(egui::Modifiers::NONE, egui::Key::Escape)
+                    || i.key_pressed(egui::Key::Enter)
+            });
             let mut answer = if enter { Answer::Closed } else { Answer::Open };
             if let Some(label) = link {
                 ui.horizontal(|ui| {

@@ -114,21 +114,16 @@ impl Division {
             .country(&self.country)
             .map_or(self.country.0.as_str(), |country| country.name.as_str());
         let kind = if self.kind.is_empty() {
-            "type unspecified"
+            "Region"
         } else {
             &self.kind
         };
         let alternate = if self.alternate_name.is_empty() {
             String::new()
         } else {
-            format!("\nAlternate source label: {}", self.alternate_name)
+            format!("\nAlso called {}", self.alternate_name)
         };
-        format!(
-            "{} · {} · geographic reference\n{country} · {}{alternate}\nScenario jurisdictions and their powers are shown under Institutions & parties.",
-            self.display_name(),
-            kind,
-            self.id.0
-        )
+        sim_core::with_articles(&format!("{kind} in {country}{alternate}"))
     }
 }
 pub struct AdministrativeAtlas {

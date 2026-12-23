@@ -414,6 +414,7 @@ fn reliance_row(ui: &mut Ui, content: &Content, d: &Dependence, me: &CountryId) 
     } else {
         format!("{} from {}", d.good.label(), name_of(content, &other.0))
     };
+    let title = sim_core::with_articles(&title);
     let (rect, response) = row(ui, 34.0, &title, false);
     let p = ui.painter();
     let mid = rect.center().y;
