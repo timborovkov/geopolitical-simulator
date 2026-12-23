@@ -10,7 +10,13 @@ A grand-strategy game in Rust for macOS, Linux and Windows. Lead one of 15 power
 |---|---|---|
 | ![National agenda tree](docs/images/agendas.png) | ![A decision with its costs](docs/images/decision.png) | ![Military panel during a war](docs/images/war.png) |
 
-## Play
+## Download and play
+
+Ready-to-run builds for Windows, macOS and Linux are attached to runs of the [Packages workflow](https://github.com/timborovkov/geopolitical-simulator/actions/workflows/package.yml), under **Artifacts** (GitHub sign-in needed). Unpack one and open Statecraft.
+
+The builds are not signed, so Windows and macOS warn before the first start. [How to open them, and where saves are kept](docs/packaging.md).
+
+## Play from source
 
 Install [Rust](https://rustup.rs/) and your platform's C linker ([details](CONTRIBUTING.md#rust-development)), then run:
 

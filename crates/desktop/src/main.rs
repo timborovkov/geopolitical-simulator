@@ -1,3 +1,6 @@
+// A game opened on Windows has no console window; development builds keep theirs.
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
 mod administrative;
 mod advance;
 mod analysis;
@@ -39,6 +42,7 @@ mod menu;
 mod navigation;
 mod new_game;
 mod party_preferences;
+mod player_files;
 mod private_investment;
 mod private_payroll;
 mod production;
@@ -135,6 +139,7 @@ struct GameApp {
     briefing: briefing::Briefing,
     walkthrough: walkthrough::Panel,
     shell: shell::Shell,
+    window_fitted: bool,
 }
 impl GameApp {
     fn new(
@@ -206,6 +211,7 @@ impl GameApp {
             briefing: briefing::Briefing::default(),
             walkthrough: walkthrough::Panel::default(),
             shell: shell::Shell::default(),
+            window_fitted: false,
         }
     }
     fn advance(&mut self, elapsed: DaySpan) {
@@ -387,7 +393,10 @@ impl GameApp {
                     path.display(),
                     persistence::snapshot_schema(w)
                 ),
-                Err(e) => e,
+                Err(e) => format!(
+                    "Save failed: {} could not be written: {e}. The campaign is still open; choose another file in the Campaign menu.",
+                    path.display()
+                ),
             };
         }
     }
@@ -903,10 +912,26 @@ impl Drop for GameApp {
 }
 impl eframe::App for GameApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        if !self.window_fitted
+            && let Some(monitor) = ctx.input(|input| input.viewport().monitor_size)
+        {
+            self.window_fitted = true;
+            if crowds(monitor * ctx.zoom_factor()) {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(true));
+            }
+        }
         // Drawing may replace the campaign, so keep this frame's pack alive.
         let content = self.content.clone();
         content.pinned(|| self.render(ctx));
     }
+}
+const WINDOW: Vec2 = Vec2::new(1440.0, 940.0);
+/// Low enough for a 1080p laptop at 150% scaling, below its title and task bars.
+const SMALLEST_WINDOW: Vec2 = Vec2::new(960.0, 600.0);
+
+/// Whether the usual window leaves no room for title and task bars on this monitor.
+fn crowds(monitor: Vec2) -> bool {
+    monitor.x < WINDOW.x + 40.0 || monitor.y < WINDOW.y + 100.0
 }
 fn persistent_menu(ui: &mut egui::Ui, label: &str, content: impl FnOnce(&mut egui::Ui)) {
     let response = ui.button(label);
@@ -928,6 +953,8 @@ fn main() -> eframe::Result {
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--developer" => developer_mode = true,
+            // Some macOS versions add a process number to an opened application.
+            _ if arg.starts_with("-psn_") => {}
             "--native-launch-check" if launch_report.is_none() => {
                 launch_report = args.next().map(PathBuf::from);
                 if launch_report.is_none() {
@@ -969,37 +996,65 @@ fn main() -> eframe::Result {
     let outcome = std::sync::Arc::new(std::sync::Mutex::new(launch_check::Outcome::default()));
     let launch_outcome = outcome.clone();
     let checking_launch = launch_report.is_some();
-    eframe::run_native(
-        "Statecraft · A New Century",
-        eframe::NativeOptions {
-            viewport: egui::ViewportBuilder::default()
-                .with_inner_size([1440.0, 940.0])
-                .with_min_inner_size([1000.0, 700.0]),
-            renderer: eframe::Renderer::Wgpu,
-            ..Default::default()
-        },
-        Box::new(move |cc| {
-            if let Some(request) = map::Preview::requested() {
-                Ok(Box::new(map::Preview::new(cc, &request)?))
-            } else if checking_launch {
-                // A launch check never reads or writes player preferences or saves.
-                let app =
-                    GameApp::from_context(&cc.egui_ctx, content, settings::Preferences::default());
-                Ok(Box::new(launch_check::LaunchCheck::new(
-                    app,
-                    cc,
-                    launch_outcome,
-                )?))
-            } else {
-                Ok(Box::new(GameApp::new(
-                    cc,
-                    content,
-                    developer_mode,
-                    bundled_catalog,
-                )))
-            }
-        }),
-    )?;
+    // Checks and map previews never touch a player's folder.
+    if !checking_launch && map::Preview::requested().is_none() {
+        player_files::prepare();
+    }
+    let icon = eframe::icon_data::from_png_bytes(include_bytes!("../assets/icon/statecraft.png"))
+        .expect("checked-in icon");
+    let options = eframe::NativeOptions {
+        viewport: egui::ViewportBuilder::default()
+            // Matches statecraft.desktop, so Linux docks show the right name and icon.
+            .with_app_id("statecraft")
+            .with_icon(icon)
+            .with_inner_size(WINDOW)
+            .with_min_inner_size(SMALLEST_WINDOW),
+        renderer: eframe::Renderer::Wgpu,
+        ..Default::default()
+    };
+    let run = || {
+        eframe::run_native(
+            "Statecraft · A New Century",
+            options,
+            Box::new(move |cc| {
+                if let Some(request) = map::Preview::requested() {
+                    Ok(Box::new(map::Preview::new(cc, &request)?))
+                } else if checking_launch {
+                    // A launch check never reads or writes player preferences or saves.
+                    let app = GameApp::from_context(
+                        &cc.egui_ctx,
+                        content,
+                        settings::Preferences::default(),
+                    );
+                    Ok(Box::new(launch_check::LaunchCheck::new(
+                        app,
+                        cc,
+                        launch_outcome,
+                    )?))
+                } else {
+                    Ok(Box::new(GameApp::new(
+                        cc,
+                        content,
+                        developer_mode,
+                        bundled_catalog,
+                    )))
+                }
+            }),
+        )
+    };
+    let failure = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(run)) {
+        Ok(Ok(())) => None,
+        Ok(Err(error)) => Some(player_files::explain(&error)),
+        Err(reason) => Some(player_files::explain_crash(&*reason)),
+    };
+    if let Some(message) = failure {
+        if checking_launch {
+            eprintln!("{message}");
+        } else {
+            player_files::report(&message);
+        }
+        std::process::exit(1);
+    }
     if let Some(path) = launch_report {
         let write_report = || -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
             let state = outcome

@@ -125,14 +125,15 @@ impl Atlas {
         let root = std::env::var_os("STATECRAFT_MAP_ASSETS")
             .map(PathBuf::from)
             .unwrap_or_else(|| {
-                let beside = std::env::current_exe()
-                    .unwrap_or_default()
-                    .with_file_name("map-atlas");
-                if beside.is_dir() {
-                    beside
-                } else {
-                    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data/map-atlas")
-                }
+                // Beside the program, or in the resources of a macOS bundle.
+                let program = crate::player_files::program_folder();
+                ["map-atlas", "../Resources/map-atlas"]
+                    .into_iter()
+                    .map(|folder| program.join(folder))
+                    .find(|folder| folder.is_dir())
+                    .unwrap_or_else(|| {
+                        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data/map-atlas")
+                    })
             });
         Self::load_from(root)
     }
