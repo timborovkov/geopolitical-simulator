@@ -456,6 +456,12 @@ pub fn pillar(regime: &Regime) -> Option<GroupKind> {
     }
 }
 impl World {
+    /// The law a country had in one field on the first day of the campaign.
+    pub(super) fn law_at_start(id: &CountryId, category: LawCategory) -> Option<Statute> {
+        society::opening_laws(id)
+            .into_iter()
+            .find(|law| law.definition().category == category)
+    }
     pub(super) fn polity(&self, id: &CountryId) -> &Polity {
         &self.st().politics.countries[id]
     }

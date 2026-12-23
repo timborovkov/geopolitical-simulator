@@ -92,8 +92,6 @@ pub struct CurrencyRecord {
     pub subsidies: bool,
     pub wage_pact: Option<CampaignDay>,
     pub reforms: u32,
-    /// Cost of living by month for a year.
-    pub living: Vec<i64>,
     pub real_history: Vec<i32>,
     /// The quote as a share of its opening, in ten-thousandths.
     pub quote_history: Vec<i32>,
@@ -122,7 +120,6 @@ impl Default for CurrencyRecord {
             subsidies: false,
             wage_pact: None,
             reforms: 0,
-            living: vec![],
             real_history: vec![],
             quote_history: vec![],
             price_history: vec![],
@@ -217,7 +214,6 @@ impl CurrencyRecord {
                 .iter()
                 .all(|c| c.day <= day && (0..=10_000).contains(&c.drop))
             && self.crises.len() <= 20
-            && self.living.len() <= 13
             && self.real_history.len() <= HISTORY
             && self.quote_history.len() <= HISTORY
             && self.price_history.len() <= HISTORY
@@ -360,7 +356,8 @@ impl World {
         (10_000 + sum).clamp(LOWEST + 500, HIGHEST - 2000)
     }
     pub(super) fn trade_share(&self, content: &Content, id: &CountryId) -> i32 {
-        (self.industry_books(content, id).balance * 10_000 / gdp(content, id)) as i32
+        let t = self.home_trade_value(id);
+        ((t.exports - t.imports) * 10_000 / gdp(content, id)) as i32
     }
     /// Real value now against `months` ago, in basis points.
     pub fn currency_change(&self, id: &CountryId, months: usize) -> i32 {

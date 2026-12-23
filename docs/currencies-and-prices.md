@@ -51,14 +51,15 @@ debt held abroad into foreign money and angers every other member.
 ## Rising prices
 
 One yearly figure per country, with its causes: the bank's aim, demand at home, printed money, the
-bank's rate, what people expect, dearer imports, the level of the currency, food and energy, factory
-inputs, wages, war and mobilisation. Food, energy and inputs come from the goods market in
-[industry and research](industry-and-research.md).
+bank's rate, what people expect, busy factories, dearer imports, the level of the currency, food and energy, other
+goods, wages, war and mobilisation. Food, energy and other goods, how busy
+factories are, pay and reliance on imports come from [home markets](economy.md). That page measures
+prices against an ordinary year; the rise of all prices is counted only here.
 
 - **Expectations** follow prices slowly and push them in turn. An independent bank is believed, so
   small misses pass. One under orders is not.
 - **Wages** ask for what people expect and for what they have lost. When a wage buys much less than
-  before, workers strike and factories slow.
+  before, the strikes of the home market grow more likely.
 - **Falling prices** are possible. Tax income sags and old debt weighs more.
 - **Hyperinflation** needs years of printing with cheap money: people must first expect rises above
   15% a year while more than 3% of a year's output keeps being printed.
@@ -82,8 +83,8 @@ with spare cash, return to a managed or fixed rate some years after a crash, fix
 and free them again.
 
 In three sample runs of ten years and three of thirty with an idle player, prices rose 4.3% a year on
-average at the start and between 1.8 and 3.4% after ten years. No country came near hyperinflation.
-Each world saw none to two currency crises, and real values stayed between 45 and 114. These are
+average at the start and between 1.7 and 3.9% after ten years. No country came near hyperinflation.
+Each world saw none to two currency crises, and real values stayed between 48 and 117. These are
 observations, not guarantees.
 
 ## Where the opening figures come from

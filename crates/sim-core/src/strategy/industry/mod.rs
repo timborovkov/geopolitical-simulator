@@ -14,6 +14,7 @@ use super::*;
 mod ai;
 mod events;
 mod goods;
+mod home;
 mod labs;
 mod labs_ai;
 mod market;
@@ -26,6 +27,7 @@ mod tree;
 mod views;
 pub use events::{MarketEvent, Shock};
 pub use goods::*;
+pub use home::*;
 pub use labs::*;
 pub use market::region_share;
 pub(super) use market::tie_weight;
@@ -158,6 +160,9 @@ pub struct NationIndustry {
     /// Share of smaller states' output made inside this power's sphere, in thousandths.
     pub sphere: [i32; GOODS],
     pub research: ResearchState,
+    /// Prices, buyers, companies and pay inside the country.
+    #[serde(default)]
+    pub home: HomeMarket,
 }
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
 pub struct IndustryState {
@@ -184,21 +189,55 @@ pub struct IndustryState {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum IndustryOrder {
-    Expand { good: Good },
-    Modernise { good: Good, method: PlantMethod },
+    Expand {
+        good: Good,
+    },
+    Modernise {
+        good: Good,
+        method: PlantMethod,
+    },
     TrainCrew,
-    Cancel { works: u64 },
-    Prioritise { works: u64 },
-    SetTariff { good: Good, percent: i32 },
-    SetExports { good: Good, control: ExportControl },
-    Embargo { target: CountryId, good: Good },
-    LiftEmbargo { target: CountryId, good: Good },
-    SetReserve { good: Good, days: i32 },
-    SellReserve { good: Good },
-    Research { tech: String },
-    ShelveResearch { tech: String },
-    FundResearch { level: ScienceBudget },
+    Cancel {
+        works: u64,
+    },
+    Prioritise {
+        works: u64,
+    },
+    SetTariff {
+        good: Good,
+        percent: i32,
+    },
+    SetExports {
+        good: Good,
+        control: ExportControl,
+    },
+    Embargo {
+        target: CountryId,
+        good: Good,
+    },
+    LiftEmbargo {
+        target: CountryId,
+        good: Good,
+    },
+    SetReserve {
+        good: Good,
+        days: i32,
+    },
+    SellReserve {
+        good: Good,
+    },
+    Research {
+        tech: String,
+    },
+    ShelveResearch {
+        tech: String,
+    },
+    FundResearch {
+        level: ScienceBudget,
+    },
     Lab(LabOrder),
+    /// Prices, taxes, ownership and stocks at home.
+    Home(HomeOrder),
 }
 
 impl NationIndustry {
@@ -229,6 +268,7 @@ impl NationIndustry {
             income: vec![],
             sphere: [0; GOODS],
             research: ResearchState::opening(p),
+            home: HomeMarket::default(),
         }
     }
     /// Levels standing plus those already queued.
@@ -307,6 +347,7 @@ impl World {
         self.grow_rest_of_world();
         self.stock_reserves(content, ids);
         self.trade_friction(content, ids);
+        self.home_monthly(content, ids);
         self.settle_industry_modifiers(content, ids);
         self.draw_market_event(content);
         self.labs_monthly(content, ids);
@@ -379,6 +420,9 @@ impl World {
                 || !n.income.iter().all(|v| (-400..=600).contains(v))
             {
                 return fail(&format!("industries of {}", id.0));
+            }
+            if !n.home.valid(day) {
+                return fail(&format!("home market of {}", id.0));
             }
             if !n.research.valid() {
                 return fail(&format!("research of {}", id.0));

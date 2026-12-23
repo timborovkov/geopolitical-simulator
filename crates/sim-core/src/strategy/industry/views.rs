@@ -21,7 +21,7 @@ pub struct IndustryBooks {
     /// Household price level, 10 000 at ordinary world prices.
     pub living: i64,
     /// Points of public mood by cause.
-    pub mood: [(&'static str, i32); 4],
+    pub mood: [(&'static str, i32); 6],
 }
 /// Where an imported good comes from.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -69,17 +69,10 @@ impl IndustryState {
     }
     /// What a good costs inside one country, on the same scale as the world price.
     pub fn national_price(&self, n: &NationIndustry, good: Good) -> i32 {
-        let k = good.index();
-        let world = i64::from(self.prices[k]);
-        let need = n.need[k].max(1);
-        // From 200 (imports a fifth or more) to -200 (exports as much).
-        let lean = ((need - n.made[k]) * 1000 / need).clamp(-200, 200);
-        let mut price = world * (1000 + Self::freight(n) * lean / 200) / 1000;
-        price += price * i64::from(n.tariffs[k]) * lean.max(0) / 20_000;
-        price += price * i64::from(1000 - n.supply[k]) * 6 / 10_000;
-        let unsold = (n.made[k] - n.need[k] - n.exported[k]).max(0) * 1000 / n.made[k].max(1);
-        price -= price * unsold * 3 / 10_000;
-        price.clamp(1500, 60_000) as i32
+        match n.home.prices[good.index()] {
+            0 => self.home_parts(n, good).total(),
+            price => price,
+        }
     }
     /// Profit in thousandths of the base value of output.
     pub(super) fn margin(&self, n: &NationIndustry, good: Good) -> i64 {
@@ -88,14 +81,18 @@ impl IndustryState {
         let abroad = (n.exported[k] * 1000 / made).clamp(0, 1000);
         let unsold =
             ((n.made[k] - n.need[k] - n.exported[k]).max(0) * 1000 / made).clamp(0, 1000 - abroad);
-        let home = i64::from(self.national_price(n, good));
+        let policy = n.home.policy(good);
+        // Buyers pay the sales tax, the Treasury adds the subsidy.
+        let home = i64::from(self.national_price(n, good)) * i64::from(100 + policy.subsidy)
+            / i64::from(100 + policy.tax);
         let away = i64::from(self.prices[k]) * (1000 - Self::freight(n)) / 1000;
         let sales = (home * (1000 - abroad - unsold) + away * abroad) / 10_000;
         let inputs: i64 = recipe(good, n.methods[k])
             .map(|(g, v)| i64::from(self.national_price(n, g)) * v / 10_000)
             .sum();
         let info = good.info();
-        sales - inputs - i64::from(info.running + n.methods[k].info().running)
+        let running = i64::from(info.running + n.methods[k].info().running);
+        sales - inputs - running * n.home.wage_bill(good) / 1000
     }
     pub(super) fn books(&self, content: &Content, id: &CountryId) -> IndustryBooks {
         let n = &self.nations[id];
@@ -107,7 +104,9 @@ impl IndustryState {
             let info = g.info();
             let method = n.methods[k].info();
             b.profit[k] = n.made[k] * self.margin(n, *g) / 1000;
-            taken += b.profit[k] * TREASURY_SHARE;
+            // State companies hand over their profits, or their losses.
+            taken += b.profit[k]
+                * (TREASURY_SHARE + i64::from(n.home.owned[k] - n.home.founded[k]) * 35 / 100);
             // Smugglers and exemptions take a cut of every tariff.
             let duty =
                 n.imported[k] * i64::from(self.prices[k]) / 10_000 * i64::from(n.tariffs[k]) * 7
@@ -116,7 +115,7 @@ impl IndustryState {
             taken += duty * 100;
             b.balance += (n.exported[k] - n.imported[k]) * i64::from(self.prices[k]) / 10_000;
             let levels = i64::from(n.levels[k]) * 100;
-            b.jobs += levels * i64::from(info.jobs * method.jobs) / 100;
+            b.jobs += levels * i64::from(info.jobs * method.jobs) / 100 * n.home.shift(*g) / 1000;
             b.smoke += levels * i64::from(info.pollution * method.pollution) / 100;
         }
         let clean: i64 = n
@@ -128,16 +127,10 @@ impl IndustryState {
             })
             .sum();
         b.smoke = b.smoke * (100 - clean).max(20) / 100;
-        for (g, w) in [
-            (Good::Grain, 10),
-            (Good::Consumer, 5),
-            (Good::Oil, 5),
-            (Good::Gas, 4),
-            (Good::Pharma, 4),
-        ] {
+        for (g, w) in HOME_BASKET {
             b.hardship += w * i64::from(1000 - n.supply[g.index()]);
-            b.living += w * i64::from(self.national_price(n, g)) / 28;
         }
+        b.living = self.home_living(n);
         // Hundredths of a basis point: money times 10 000 / GDP, times 100 for the
         // hundredths, over 100 because receipts were summed in percent.
         b.taken = taken * 10_000 / gdp;
@@ -161,6 +154,8 @@ impl IndustryState {
                 "Cost of living",
                 ((n.usual_living - b.living) / 1100).clamp(-4, 2) as i32,
             ),
+            ("Pay packets", n.home.pay_mood(b.living, n.usual_living)),
+            ("Queues and strikes", n.home.queue_mood()),
         ];
         b
     }
@@ -218,7 +213,9 @@ impl World {
                 (g.label().to_string(), -(made * v / 1000 * price / 10_000))
             })
             .collect();
-        let running = -(made * i64::from(good.info().running + method.info().running) / 1000);
+        let running = -(made * i64::from(good.info().running + method.info().running) / 1000
+            * n.home.wage_bill(good)
+            / 1000);
         let profit = made * market.margin(n, good) / 1000;
         let inputs: i64 = costs.iter().map(|(_, v)| v).sum();
         let mut out = vec![("Sales".to_string(), profit - inputs - running)];

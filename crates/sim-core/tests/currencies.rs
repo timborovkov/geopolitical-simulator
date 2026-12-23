@@ -383,20 +383,49 @@ fn subsidies_move_cash_from_the_treasury_to_households() {
     assert_eq!(total(&world, "SAU"), sum);
 }
 #[test]
-fn pay_that_falls_behind_ends_in_a_strike() {
-    let (content, mut world) = campaign("BRA");
-    let mut struck = false;
-    for _ in 0..24 {
-        let p = purse(&mut world, "BRA");
-        p.money.real_pay = 8000;
-        p.money.wage_pact = None;
-        run(&mut world, &content, 30);
-        struck |= world
-            .events
+fn lost_pay_brings_strikes_and_a_wage_pact_prevents_them() {
+    let (content, world) = campaign("BRA");
+    let strikes = |pay: i32, pact: bool| {
+        let mut world = world.clone();
+        let mut months = 0;
+        for _ in 0..24 {
+            let until = CampaignDay::new(world.day.units() + 400);
+            let p = purse(&mut world, "BRA");
+            p.money.real_pay = pay;
+            p.money.wage_pact = pact.then_some(until);
+            run(&mut world, &content, 30);
+            months += u32::from(world.home_market(&id("BRA")).unwrap().strike.is_some());
+        }
+        months
+    };
+    let (calm, angry) = (strikes(10_000, false), strikes(8000, false));
+    assert!(angry > calm, "{angry} months of strikes against {calm}");
+    assert_eq!(strikes(8000, true), 0);
+}
+#[test]
+fn inflation_reads_the_home_market() {
+    let (content, mut world) = campaign("DEU");
+    run(&mut world, &content, 360);
+    let part = |w: &World, label: &str| {
+        w.inflation_parts(&content, &id("DEU"))
             .iter()
-            .any(|e| e.text.contains("Strikes over pay"));
+            .find(|p| p.0 == label)
+            .map_or(0, |p| p.1)
+    };
+    let before = part(&world, "Food and energy");
+    let home = &mut world
+        .strategy
+        .as_mut()
+        .unwrap()
+        .industry
+        .nations
+        .get_mut(&id("DEU"))
+        .unwrap()
+        .home;
+    for good in [Good::Grain, Good::Oil, Good::Gas] {
+        home.prices[good.index()] = home.prices[good.index()] * 13 / 10;
     }
-    assert!(struck);
+    assert!(part(&world, "Food and energy") > before);
 }
 #[test]
 fn hyperinflation_takes_a_chain_of_bad_choices() {

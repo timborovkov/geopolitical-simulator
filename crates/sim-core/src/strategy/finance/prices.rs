@@ -10,10 +10,8 @@ pub const LOWEST_INFLATION: i32 = -500;
 pub const WAGE_PACT_DAYS: u32 = 540;
 /// Above this people drop their money as fast as they can, if more keeps being printed.
 const FLIGHT_FROM: i32 = 1500;
-const STRIKE_DAYS: u32 = 40;
-const STRIKES: &str = "Strikes over pay";
-/// Household goods: grain, oil and gas are what people call food and energy.
-const FACTORY_INPUTS: [Good; 4] = [Good::Oil, Good::Gas, Good::Steel, Good::Electronics];
+/// Goods people mean by food and energy.
+const DAILY_GOODS: [Good; 4] = [Good::Grain, Good::Oil, Good::Gas, Good::Coal];
 
 impl World {
     /// Everything that pushes prices before the state steps in.
@@ -30,6 +28,7 @@ impl World {
                     BankMandate::Controlled => 120,
                 },
         )];
+        let reliance = self.home_dependence(id);
         let mut add = |label: &str, v: i32| {
             if v != 0 {
                 out.push((label.into(), v));
@@ -44,6 +43,10 @@ impl World {
                     CreditClimate::Tight => -30,
                     CreditClimate::Crunch => -90,
                 },
+        );
+        add(
+            "Busy factories",
+            ((self.home_demand_pressure(id) - 1000) / 4).clamp(-60, 120),
         );
         add("Money printed", (p.printed * 10_000 / size * 5 / 2) as i32);
         if p.printed * 100 > size * 3 {
@@ -60,7 +63,9 @@ impl World {
         );
         add(
             "Dearer imports",
-            (-self.currency_change(id, 12) / 6).clamp(-150, 700),
+            // A country that buys its fuel and food abroad feels a weak currency more.
+            (-self.currency_change(id, 12) * (800 + (reliance.energy + reliance.food) / 4) / 6000)
+                .clamp(-150, 700),
         );
         add(
             if p.currency > 10_000 {
@@ -70,20 +75,9 @@ impl World {
             },
             ((10_000 - p.currency) / 40).clamp(-120, 120),
         );
-        let (now, then) = (m.living.last(), m.living.first());
-        if let (Some(now), Some(then)) = (now, then) {
-            add(
-                "Food and energy",
-                ((now - then) * 10_000 / (*then).max(1) / 6).clamp(-120, 350) as i32,
-            );
-        }
-        let market = &self.st().industry;
-        let inputs: i32 = FACTORY_INPUTS
-            .iter()
-            .map(|g| market.price_trend(*g, 12))
-            .sum::<i32>()
-            / FACTORY_INPUTS.len() as i32;
-        add("Factory inputs", (inputs * 2).clamp(-60, 120));
+        let (daily, other) = self.goods_push(id);
+        add("Food and energy", daily.clamp(-120, 350));
+        add("Other goods at home", other.clamp(-80, 200));
         add("Wages", ((m.wages - p.inflation) / 4).clamp(-120, 400));
         add(
             "War economy",
@@ -98,6 +92,19 @@ impl World {
             },
         );
         out
+    }
+    /// A year's change of home prices, by weight in the household basket.
+    fn goods_push(&self, id: &CountryId) -> (i32, i32) {
+        let (mut daily, mut other) = (0, 0);
+        for p in self.home_price_index_parts(id) {
+            let v = self.home_price_trend(id, p.good, 12) * 100 * p.weight / 1000;
+            if DAILY_GOODS.contains(&p.good) {
+                daily += v;
+            } else {
+                other += v;
+            }
+        }
+        (daily / 4, other / 4)
     }
     /// What price controls keep off the shop tags today.
     fn controlled_part(&self, content: &Content, id: &CountryId) -> i32 {
@@ -131,7 +138,7 @@ impl World {
     /// One month of prices, expectations and pay.
     pub(super) fn step_prices(&mut self, content: &Content, id: &CountryId) {
         let day = self.day;
-        let living = self.industry_books(content, id).living;
+        let market_pay = self.home_wage_growth(id, 12);
         let goal = self.inflation_heading(content, id);
         let hidden = self.controlled_part(content, id);
         let shock = self.roll(&format!("prices:{}", id.0), 61) - 30;
@@ -151,10 +158,6 @@ impl World {
         p.printed -= (p.printed + 11) / 12;
         let (prices, expected) = (p.inflation, p.expected_inflation);
         let m = &mut p.money;
-        m.living.push(living);
-        if m.living.len() > 13 {
-            m.living.remove(0);
-        }
         if m.price_controls {
             m.held_back = (m.held_back + hidden / 10).min(MAX_INFLATION);
         } else {
@@ -164,7 +167,10 @@ impl World {
             m.wage_pact = None;
         }
         // Workers ask for what they expect to need, and for what they have lost.
-        let wanted = expected + (10_000 - m.real_pay) / 5 + (labour - 13) * 3
+        let wanted = expected
+            + (10_000 - m.real_pay) / 5
+            + (labour - 13) * 3
+            + (market_pay / 3).clamp(-100, 200)
             - if m.wage_pact.is_some() { 160 } else { 0 };
         m.wages = (m.wages + (wanted - m.wages) / 4).clamp(LOWEST_INFLATION, MAX_INFLATION);
         let gain = ((m.wages - prices) / 12).clamp(-250, 100);
@@ -174,7 +180,6 @@ impl World {
             m.price_history.remove(0);
         }
         self.price_feelings(id);
-        self.maybe_strike(content, id);
         if id == &self.player {
             for (line, text) in [
                 (
@@ -217,41 +222,11 @@ impl World {
             }
         }
     }
-    fn maybe_strike(&mut self, content: &Content, id: &CountryId) {
-        let day = self.day;
+    /// What rising prices have done to pay, 10 000 at the start, for the strikes in home
+    /// markets; nothing while a wage pact keeps the peace.
+    pub(in crate::strategy) fn money_strike_pay(&self, id: &CountryId) -> Option<i64> {
         let m = self.coin(id);
-        let lost = 10_000 - m.real_pay;
-        let rested = self.purse(id).rests.get("strike").is_none_or(|d| *d <= day);
-        // Where strikes are banned they are rarer, not unknown.
-        let nerve = if self.polity(id).regime.competitive() {
-            1
-        } else {
-            3
-        };
-        if lost < 350
-            || m.wage_pact.is_some()
-            || !rested
-            || self.roll(&format!("strike:{}", id.0), 100 * nerve) >= (lost / 50).min(30)
-        {
-            return;
-        }
-        self.rest(id, "strike", 420);
-        let m = self.coin_mut(id);
-        m.wages = (m.wages + 200).min(MAX_INFLATION);
-        let until = CampaignDay::new(day.units() + STRIKE_DAYS);
-        self.nation_mut(id).modifiers.push(Modifier {
-            kind: EffectKind::Production,
-            amount: -4,
-            until: Some(until),
-            source: STRIKES.into(),
-        });
-        self.group_remember(id, MemoryTopic::Unrest, 5, 180, STRIKES);
-        let me = name(content, id);
-        self.event(
-            id,
-            true,
-            format!("Strikes over pay in {me}: wages buy {}% less than they did. Factories slow for {STRIKE_DAYS} days.", lost / 100),
-        );
+        m.wage_pact.is_none().then(|| i64::from(m.real_pay))
     }
     /// What prices and the currency do to the country, for the shared list of effects.
     pub(super) fn money_effects(&self, id: &CountryId) -> Vec<(&'static str, EffectKind, i32)> {

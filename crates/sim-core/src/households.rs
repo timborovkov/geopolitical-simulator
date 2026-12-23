@@ -142,8 +142,10 @@ impl World {
                 .food
                 .next_price_bps
                 .units();
+            // A grand-strategy market moves the food bill too; otherwise the factor is one.
+            let price = i64::from(price) * self.home_bill_factors(id).1 / 10_000;
             let share = i64::from(markets.food_budget_share_bps.units());
-            base_basket * (10000 - share + share * i64::from(price) / 10000) / 10000
+            base_basket * (10000 - share + share * price / 10000) / 10000
         } else {
             base_basket
         };

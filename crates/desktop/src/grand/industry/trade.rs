@@ -16,8 +16,9 @@ pub(super) fn market_row(
     let p = ui.painter();
     let mid = rect.center().y;
     icon_disc(p, Pos2::new(rect.left() + 22.0, mid), 13.0, good);
-    let price = market.prices[k];
-    let trend = market.price_trend(good, 3);
+    let price = market.national_price(mine, good);
+    let abroad = market.prices[k];
+    let trend = world.home_price_trend(&world.player, good, 3);
     let right = rect.right() - 10.0;
     // Own position first: it is what the player can change.
     let gap = mine.made[k] - mine.need[k];
@@ -40,13 +41,15 @@ pub(super) fn market_row(
         104.0,
     );
     let price_right = right - 112.0;
-    let tint = if (9_300..=10_700).contains(&price) {
-        PARCHMENT
-    } else if price > 10_700 {
-        WARN
-    } else {
-        INFO
-    };
+    let tint = home::price_color(price);
+    let beside = p.text(
+        Pos2::new(price_right, mid + 1.0),
+        Align2::RIGHT_CENTER,
+        format!("world {}", index(abroad)),
+        body(12.0),
+        MUTED,
+    );
+    let price_right = beside.left() - 8.0;
     let shown = p.text(
         Pos2::new(price_right, mid),
         Align2::RIGHT_CENTER,
@@ -69,8 +72,9 @@ pub(super) fn market_row(
             Pos2::new(left - 92.0, rect.top() + 9.0),
             Pos2::new(left, rect.bottom() - 9.0),
         );
-        let from = market.history.len().saturating_sub(24);
-        let values: Vec<f32> = market.history[from..]
+        let history = &mine.home.history;
+        let from = history.len().saturating_sub(24);
+        let values: Vec<f32> = history[from..]
             .iter()
             .map(|h| h[k] as f32)
             .chain([price as f32])
@@ -105,20 +109,14 @@ pub(super) fn market_row(
             breakdown(
                 ui,
                 &format!("World price of {}", good.lower()),
-                (index(price), tint),
+                (index(abroad), home::price_color(abroad)),
                 &lines,
             );
-            let heading = market.targets[k] - price;
+            let heading = market.targets[k] - abroad;
             if heading.abs() >= 300 {
                 note(ui, format!("Heading towards {}.", index(market.targets[k])));
             }
-            note(
-                ui,
-                format!(
-                    "At home it costs {}.",
-                    index(market.national_price(mine, good))
-                ),
-            );
+            note(ui, format!("At home it costs {}.", index(price)));
         })
         .clicked()
 }
