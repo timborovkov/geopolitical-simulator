@@ -372,6 +372,17 @@ impl World {
         verdict: &Verdict,
         manner: &str,
     ) {
+        if self.st().war(id).is_none() {
+            return;
+        }
+        // While the war is still on record, so that partners in it are found.
+        for (taker, giver, demand) in &verdict.terms {
+            if *demand == Demand::LiftSanctions {
+                for by in self.sanctioners(taker, giver) {
+                    self.lift_sanctions(content, &by, taker);
+                }
+            }
+        }
         let state = self.st_mut();
         let Some(index) = state.wars.iter().position(|w| w.id == id) else {
             return;

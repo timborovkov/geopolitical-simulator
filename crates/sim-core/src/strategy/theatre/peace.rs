@@ -902,10 +902,7 @@ impl World {
                 )
             }
             Demand::LiftSanctions => {
-                let by = self.sanctioners(taker, giver);
-                for id in by {
-                    self.lift_sanctions(content, &id, taker);
-                }
+                // Lifted as the war closed; see `settle_war`.
                 format!("Sanctions on {us} are lifted.")
             }
         }

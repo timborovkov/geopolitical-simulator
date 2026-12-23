@@ -572,7 +572,7 @@ fn a_peace_can_end_the_sanctions_of_a_partner() {
     if !w.attackers.contains(&id("ZAF")) {
         w.attackers.push(id("ZAF"));
     }
-    w.score = -60;
+    w.score = 60;
     let link = state(&mut world)
         .statecraft
         .embassies
@@ -602,7 +602,7 @@ fn a_peace_can_end_the_sanctions_of_a_partner() {
         assert!(st(&world).trade.case(&by, &id("MMR")).is_none());
         assert!(!st(&world).has_pact(&by, &id("MMR"), Pact::Sanctions));
     } else {
-        panic!("a winner should take a white peace with something on top");
+        panic!("the losing side should take a white peace with something on top");
     }
 }
 #[test]
