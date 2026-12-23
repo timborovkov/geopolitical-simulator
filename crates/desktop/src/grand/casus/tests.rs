@@ -51,7 +51,7 @@ fn diplomacy_lists_the_grounds_and_who_would_be_alarmed() {
     let before = w.hash();
     for width in [380.0, 420.0, 560.0, 620.0] {
         let words = panel(width, |ui| {
-            diplomacy::Diplomacy::default().show(ui, &content, &w, &id("MMR"));
+            diplomacy::Diplomacy::at(diplomacy::Desk::Pressure).show(ui, &content, &w, &id("MMR"));
         });
         expect(
             &words,
