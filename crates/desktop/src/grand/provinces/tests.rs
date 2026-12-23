@@ -204,9 +204,10 @@ fn map_modes_colour_every_province() {
         assert!(legend(lens).len() >= 5);
         for code in ["GBR", "NOR"] {
             assert!(
-                lens.shade(&content, &world, code).is_some() || lens == Lens::Factories,
+                lens.shade(&content, &world, code).is_some(),
                 "{lens:?} {code}"
             );
+            assert!(lens.hint(&content, &world, code).is_some() || lens == Lens::Factories);
         }
     }
     for p in province_profiles() {

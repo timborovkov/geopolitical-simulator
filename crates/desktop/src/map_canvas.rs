@@ -1220,6 +1220,10 @@ impl WorldMap {
                     .country(&CountryId(atlas.countries[owner as usize].code.clone()))
                     .is_some()
             };
+            let lands = cast
+                .world
+                .filter(|w| w.strategy.is_some())
+                .and_then(|_| ProvinceMap::ready(ui.ctx()));
             let mut small = Vec::new();
             for fit in &field.labels {
                 let beside = fit.origin[0];
@@ -1239,6 +1243,11 @@ impl WorldMap {
                 } else {
                     0.94 - ((size - 60.0) / 130.0).min(1.0) * 0.54
                 } * (1.0 - (size - 230.0) / 90.0).clamp(0.0, 1.0);
+                // They stand back where the names of provinces take over.
+                let local = lands.map_or(0.0, |map| {
+                    map.presence(&atlas.countries[fit.owner as usize].code, scale)
+                });
+                let alpha = alpha * (1.0 - 0.62 * local);
                 if alpha <= 0.12 {
                     continue;
                 }

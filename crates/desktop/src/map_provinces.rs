@@ -433,7 +433,7 @@ impl ProvinceMap {
     }
     /// How far the borders of a country have faded in at this scale, 0 to 1.
     pub(super) fn presence(&self, country: &str, scale: f32) -> f32 {
-        let size = self.sizes.get(country).copied().unwrap_or(1.0) * scale;
+        let size = self.sizes.get(country).copied().unwrap_or(0.0) * scale;
         ((size - 34.0) / 26.0).clamp(0.0, 1.0)
     }
     pub(super) fn shape(&self, id: &str) -> Option<&Shapes> {
@@ -822,7 +822,27 @@ mod tests {
         let points = |k: usize| -> usize { map.borders.iter().map(|b| b.lines[k].len()).sum() };
         assert!(points(2) < points(1) && points(1) < points(0));
         assert!(points(2) < 40_000, "{}", points(2));
-        println!("{} {} {}", points(0), points(1), points(2));
+        // One picture of the busiest views, with every province filled.
+        let fills = map.shapes.iter().map(|s| (s.id, Color32::RED)).collect();
+        for (center, scale) in [
+            ([20.0, 40.0], 5.8),
+            ([10.0, 55.0], 25.0),
+            ([2.0, 60.0], 90.0),
+        ] {
+            let frame = Frame {
+                rect: Rect::from_min_size(Pos2::ZERO, Vec2::new(1920.0, 1080.0)),
+                center,
+                scale,
+            };
+            let start = std::time::Instant::now();
+            let meshes = Cache::meshes(map, &frame, Some(&fills), [None, Some("GBR.scotland")]);
+            let vertices: usize = meshes.iter().map(|m| m.vertices.len()).sum();
+            println!(
+                "scale {scale}: {vertices} vertices in {:?}",
+                start.elapsed()
+            );
+            assert!(vertices < 450_000, "{vertices} at {scale}");
+        }
     }
     #[test]
     fn names_sit_on_their_own_land() {

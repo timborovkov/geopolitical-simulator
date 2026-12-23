@@ -983,6 +983,31 @@ impl Lens {
         matches!(self, Self::Roads | Self::Factories | Self::Mood)
     }
 }
+fn tone(lens: Lens, value: i32) -> Color32 {
+    match lens {
+        Lens::Roads => roads_color(value),
+        Lens::Mood => mood_color(value),
+        _ => works_color(value),
+    }
+}
+fn measure(lens: Lens, p: &Province) -> i32 {
+    match lens {
+        Lens::Roads => p.infrastructure,
+        Lens::Mood => p.mood,
+        _ => p.industry(),
+    }
+}
+/// A power as a whole: its provinces weighted by their people.
+fn average(state: &StrategyState, lens: Lens, code: &str) -> Option<i32> {
+    let (mut sum, mut people) = (0, 0);
+    for (key, p) in state.provinces_of(code) {
+        if let Some(profile) = province_profile(key) {
+            sum += measure(lens, p) * profile.people;
+            people += profile.people;
+        }
+    }
+    (people > 0).then(|| sum / people)
+}
 /// Colours of the provinces of the powers in one mode.
 pub fn fills(lens: Lens, world: &World) -> BTreeMap<&'static str, Color32> {
     let Some(state) = state(world) else {
@@ -992,14 +1017,7 @@ pub fn fills(lens: Lens, world: &World) -> BTreeMap<&'static str, Color32> {
         .iter()
         .filter_map(|profile| {
             let p = state.province(&profile.id)?;
-            Some((
-                profile.id.as_str(),
-                match lens {
-                    Lens::Roads => roads_color(p.infrastructure),
-                    Lens::Mood => mood_color(p.mood),
-                    _ => works_color(p.industry()),
-                },
-            ))
+            Some((profile.id.as_str(), tone(lens, measure(lens, p))))
         })
         .collect()
 }
@@ -1007,13 +1025,13 @@ pub fn fills(lens: Lens, world: &World) -> BTreeMap<&'static str, Color32> {
 pub(super) fn shade(lens: Lens, world: &World, code: &str) -> Option<Shade> {
     let state = state(world)?;
     if state.nations.contains_key(&id(code)) {
-        return Some(Shade::plain(QUIET));
+        return average(state, lens, code).map(|v| Shade::plain(tone(lens, v)));
     }
     let p = state.province(code)?;
     Some(Shade::plain(match lens {
         Lens::Roads => roads_color(p.infrastructure),
         Lens::Mood => mood_color(p.mood),
-        _ => return None,
+        _ => QUIET,
     }))
 }
 pub(super) fn legend(lens: Lens) -> Vec<(Color32, String)> {
@@ -1034,14 +1052,18 @@ pub(super) fn legend(lens: Lens) -> Vec<(Color32, String)> {
     }
 }
 pub(super) fn hint(lens: Lens, world: &World, code: &str) -> Option<String> {
-    let p = state(world)?.province(code)?;
+    let state = state(world)?;
+    let own = state.nations.contains_key(&id(code));
+    let value = if own {
+        average(state, lens, code)?
+    } else {
+        measure(lens, state.province(code)?)
+    };
+    let word = if own { " on average" } else { "" };
     Some(match lens {
-        Lens::Roads => format!(
-            "Infrastructure {}: {}",
-            p.infrastructure,
-            roads_word(p.infrastructure)
-        ),
-        Lens::Mood => format!("Mood {}: {}", p.mood, mood_word(p.mood)),
+        Lens::Roads => format!("Infrastructure {value}{word}: {}", roads_word(value)),
+        Lens::Mood => format!("Mood {value}{word}: {}", mood_word(value)),
+        _ if own => format!("{value} levels in a typical province"),
         _ => return None,
     })
 }
