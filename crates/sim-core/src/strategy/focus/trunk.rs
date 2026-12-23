@@ -82,7 +82,7 @@ static SHARED: [NationalFocus; TRUNK] = [
         "graduation",
         120,
         &["open_government"],
-        &[R::Gain(E::Administration, 6)],
+        &[R::Gain(E::Administration, 6), R::Gain(E::InfluenceGain, 15)],
     ),
     shared(
         "social_contract",
@@ -106,7 +106,7 @@ static SHARED: [NationalFocus; TRUNK] = [
         "handshake",
         110,
         &["foreign_service"],
-        &[R::World(4)],
+        &[R::World(4), R::Gain(E::InfluenceGain, 20)],
     ),
     shared(
         "listening_posts",
@@ -114,7 +114,10 @@ static SHARED: [NationalFocus; TRUNK] = [
         "ear",
         130,
         &["force_review"],
-        &[R::Service(ServiceBranch::Signals, 8)],
+        &[
+            R::Service(ServiceBranch::Signals, 8),
+            R::Gain(E::Influence, 20),
+        ],
     ),
     shared(
         "force_review",
@@ -130,7 +133,11 @@ static SHARED: [NationalFocus; TRUNK] = [
         "target",
         150,
         &["force_review"],
-        &[R::Doctrine(Doctrine::Manoeuvre)],
+        &[
+            R::Doctrine(Doctrine::Manoeuvre),
+            R::Gain(E::Combat, 12),
+            R::Gain(E::InfluenceGain, 20),
+        ],
     ),
 ];
 pub(super) fn localised(words: &[FocusTrunk; TRUNK]) -> Vec<NationalFocus> {
