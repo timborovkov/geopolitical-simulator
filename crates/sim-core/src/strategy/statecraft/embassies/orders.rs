@@ -243,7 +243,7 @@ impl World {
                     return Err(format!("You have no relations with {them} to break off."));
                 }
                 if self.st().has_pact(actor, target, Pact::Alliance)
-                    || self.sc().share_bloc(actor, target)
+                    || self.sc().share_org(actor, target)
                 {
                     return Err(format!(
                         "{them} is your partner; leave that arrangement first."

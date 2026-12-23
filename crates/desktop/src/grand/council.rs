@@ -1,10 +1,11 @@
-//! World council panel: crises, the assembly, blocs and intelligence.
+//! World council panel: crises, the assembly, organisations and intelligence.
 mod alliances;
 mod assembly;
-mod blocs;
 mod board;
+pub(super) mod emblems;
 mod flashpoints;
 mod maps;
+pub(crate) mod orgs;
 #[cfg(test)]
 mod tests;
 pub(super) use alliances::{hesitant, interests};
@@ -16,9 +17,9 @@ use super::intelligence::Office;
 use super::*;
 use alliances::Alliances;
 use assembly::Assembly;
-use blocs::Blocs;
 use board::Board;
 use flashpoints::Flashpoints;
+use orgs::Orgs;
 
 pub(super) const FOR: Color32 = GOOD;
 pub(super) const AGAINST: Color32 = BAD;
@@ -33,7 +34,7 @@ enum Page {
     Flashpoints,
     Alliances,
     Assembly,
-    Blocs,
+    Organisations,
     Intelligence,
 }
 #[derive(Default)]
@@ -43,7 +44,7 @@ pub struct Council {
     flashpoints: Flashpoints,
     alliances: Alliances,
     assembly: Assembly,
-    blocs: Blocs,
+    pub orgs: Orgs,
     spies: Office,
 }
 impl Council {
@@ -72,7 +73,7 @@ impl Council {
             ),
             (Page::Alliances, "Alliances".into()),
             (Page::Assembly, count("Assembly", s.docket.len())),
-            (Page::Blocs, "Blocs".into()),
+            (Page::Organisations, "Organisations".into()),
             (Page::Intelligence, "Intelligence".into()),
         ];
         let options: Vec<(Page, &str)> = labels.iter().map(|(p, l)| (*p, l.as_str())).collect();
@@ -83,10 +84,21 @@ impl Council {
             Page::Flashpoints => self.flashpoints.show(ui, content, world, state),
             Page::Alliances => self.alliances.show(ui, content, world, state),
             Page::Assembly => self.assembly.show(ui, content, world, state),
-            Page::Blocs => self.blocs.show(ui, content, world, state),
+            Page::Organisations => {
+                let (out, assembly) = self.orgs.show(ui, content, world, state);
+                if assembly {
+                    self.page = Page::Assembly;
+                }
+                out
+            }
             Page::Intelligence => self.spies.show(ui, content, world, state),
         }
         .or(outcome.take())
+    }
+    /// Turn to one organisation, at its votes or at its front page.
+    pub fn open_organisation(&mut self, org: u64, votes: bool) {
+        self.page = Page::Organisations;
+        self.orgs.look_at(org, votes);
     }
     /// Turn to the secret service, at one country's file or at matters at home.
     pub fn open_intelligence(&mut self, target: Option<CountryId>) {
@@ -121,9 +133,9 @@ pub(super) fn offer_title(
         StatecraftOfferKind::Embassy(EmbassyOffer::Raise(level)) => {
             format!("{them} proposes {}", level.label().to_lowercase())
         }
-        StatecraftOfferKind::JoinBloc { bloc } => format!(
+        StatecraftOfferKind::JoinOrg { org } => format!(
             "{them} invites you to the {}",
-            s.bloc(*bloc).map_or("bloc", |b| b.name.as_str())
+            s.orgs.get(*org).map_or("table", |o| o.name.as_str())
         ),
         StatecraftOfferKind::Trade(appeal) => appeal_title(content, &them, appeal),
         StatecraftOfferKind::Ally(_) => ally_request_title(&them, &offer.kind),
@@ -460,5 +472,6 @@ pub(super) fn alerts(content: &Content, world: &World) -> Vec<Alert> {
             format!("Infamy is {infamy}. At {CONTAINMENT_AT} others unite against you."),
         );
     }
+    found.extend(orgs::alerts(content, world));
     found
 }

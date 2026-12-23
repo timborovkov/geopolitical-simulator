@@ -763,6 +763,15 @@ impl World {
                 name(content, &g.guarantor)
             ));
         }
+        if let Some((who, title)) = self.org_guardian(target, actor) {
+            q.lines.insert(
+                0,
+                format!(
+                    "This means war with {}: {place} is in the {title}",
+                    name(content, &who)
+                ),
+            );
+        }
         q.lines.push(format!(
             "Afterwards: {} garrison strength, resistance near {}%",
             forecast.garrisons[1], forecast.resistance[1]

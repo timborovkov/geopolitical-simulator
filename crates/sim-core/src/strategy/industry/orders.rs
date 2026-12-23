@@ -264,6 +264,10 @@ impl World {
                     return Err("This is the rate today.".into());
                 }
                 q.influence = if *percent > now { 5 } else { 0 };
+                for (why, more) in self.org_tariff_price(actor, *percent, now) {
+                    q.influence += more;
+                    q.lines.push(why);
+                }
                 let price = i64::from(market.prices[k]);
                 let duty = n.imported[k] * price / 10_000 * i64::from(*percent - now) * 7 / 1000;
                 if duty != 0 {

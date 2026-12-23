@@ -163,6 +163,7 @@ impl GameApp {
             }
             grand::Outcome::FocusMap(code) => self.shell.focus = Some(code),
             grand::Outcome::Open(tab) => self.tab = tab,
+            grand::Outcome::MapMode(lens) => self.map.show_lens(lens),
             grand::Outcome::OpenIntelligence(target) => {
                 self.shell.council.open_intelligence(target);
                 self.tab = Tab::Council;
@@ -415,6 +416,10 @@ impl GameApp {
                 self.tab = Tab::Diplomacy;
             }
             AlertTarget::Council => self.tab = Tab::Council,
+            AlertTarget::Organisation(org, votes) => {
+                self.shell.council.open_organisation(org, votes);
+                self.tab = Tab::Council;
+            }
             AlertTarget::Intelligence(target) => {
                 self.shell.council.open_intelligence(target);
                 self.tab = Tab::Council;
@@ -459,7 +464,9 @@ fn alert_tab(target: &grand::alerts::AlertTarget) -> Option<Tab> {
         AlertTarget::Research => Tab::Research,
         AlertTarget::Politics => Tab::Factions,
         AlertTarget::Diplomacy(_) => Tab::Diplomacy,
-        AlertTarget::Council | AlertTarget::Intelligence(_) => Tab::Council,
+        AlertTarget::Council | AlertTarget::Organisation(..) | AlertTarget::Intelligence(_) => {
+            Tab::Council
+        }
     })
 }
 

@@ -50,7 +50,7 @@ Rewards go through the systems that already exist, with their own rules and vote
 
 - a bill before parliament, or a decree where there is none
 - a claim, a hotter or calmer flashpoint, progress in talks
-- an offer of a pact or treaty, an embassy, a bloc, a rivalry
+- an offer of a pact or treaty, an embassy, an organisation, a rivalry
 - a factory, a production method, a great project, a technology or research help
 - a doctrine, a commander, an intelligence branch, forces
 - support of a social group, party wing or party; legitimacy, unrest, loyalty, succession

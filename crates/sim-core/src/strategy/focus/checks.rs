@@ -176,7 +176,7 @@ fn links_exclusions_and_keys_are_sound() {
                 FocusReward::Letter(k, days) => plan.letter(k).is_some() && days >= 30,
                 FocusReward::Project(k) => project(k).is_some(),
                 FocusReward::Tech(k) => tech(k).is_some(),
-                FocusReward::JoinBloc(b) => world.st().statecraft.blocs.iter().any(|x| x.name == b),
+                FocusReward::JoinOrg(b) => world.st().statecraft.orgs.find(b).is_some(),
                 FocusReward::Gain(kind, v) => {
                     v != 0 && !matches!(kind, EffectKind::Opinion | EffectKind::RegionInfluence)
                 }
@@ -341,7 +341,7 @@ fn every_reward_changes_the_world_it_promises_to_change() {
                                 | FocusReward::Offer(..)
                                 | FocusReward::Treaty(..)
                                 | FocusReward::Embassy(_)
-                                | FocusReward::JoinBloc(_)
+                                | FocusReward::JoinOrg(_)
                         ),
                         "{id:?} {owner}: {shown}"
                     );

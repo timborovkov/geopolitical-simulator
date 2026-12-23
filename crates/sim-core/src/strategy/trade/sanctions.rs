@@ -463,11 +463,11 @@ impl World {
         if state.has_pact(by, partner, Pact::Alliance) {
             a.add("Your alliance", 8);
         }
-        if state.statecraft.share_bloc(by, partner) {
-            a.add("Members of the same bloc", 5);
+        if state.statecraft.share_org(by, partner) {
+            a.add("Partners in an organisation", 5);
         }
-        if state.statecraft.share_bloc(target, partner) {
-            a.add(format!("In a bloc with {them}"), -20);
+        if state.statecraft.share_org(target, partner) {
+            a.add(format!("Partner of {them}"), -20);
         }
         let proof = self.sanction_evidence(content, by, target, plan.reason);
         a.add(
@@ -507,7 +507,7 @@ impl World {
             .any(|r| matches!(&r.motion, Motion::Sanctions { target: t } if t == target))
     }
     /// Why a government cannot join, whatever it thinks.
-    pub(super) fn joining_bar(
+    pub(in crate::strategy) fn joining_bar(
         &self,
         content: &Content,
         partner: &CountryId,
@@ -521,6 +521,9 @@ impl World {
         }
         if state.has_pact(partner, target, Pact::Alliance) {
             return Err(format!("{who} is allied to {them}."));
+        }
+        if let Some(o) = self.org_trade_peace(partner, target) {
+            return Err(format!("{who} and {them} trade freely in the {}.", o.name));
         }
         if state.at_war(partner, target) {
             return Err(format!("{who} is at war with {them} already."));

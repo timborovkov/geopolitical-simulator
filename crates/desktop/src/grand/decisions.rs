@@ -68,7 +68,7 @@ fn next_proposal<'a>(
             )
         })
 }
-/// A foreign government's written offer: peace terms, a treaty or a bloc.
+/// A foreign government's written offer: peace terms, a treaty or an invitation.
 enum Letter<'a> {
     Peace(&'a Settlement),
     Offer(&'a StatecraftOffer),
@@ -77,6 +77,10 @@ enum Letter<'a> {
     Dilemma(&'a Dilemma),
     Loan(&'a LoanRequest),
     Rescue(&'a RescueOffer),
+    /// A vote in an organisation the country is close to.
+    Vote(&'a Organisation, &'a OrgMotion),
+    /// A decision at home about an organisation.
+    Home(&'a Organisation, &'a OrgHomeVote),
 }
 fn next_letter<'a>(
     ctx: &egui::Context,
@@ -128,6 +132,20 @@ fn next_letter<'a>(
                 .filter(|r| !shelved(ctx, world, r.id))
                 .map(Letter::Loan)
                 .next()
+        })
+        .or_else(|| {
+            (world.org_player_votes().into_iter())
+                .filter(|(o, m)| o.close() && !shelved(ctx, world, m.id))
+                .min_by_key(|(_, m)| (m.vote_on, m.id))
+                .map(|(o, m)| Letter::Vote(o, m))
+        })
+        .or_else(|| {
+            let orgs = &state.statecraft.orgs;
+            (orgs.home.iter())
+                .filter(|h| h.who == world.player && !shelved(ctx, world, h.id))
+                // Whoever starts a farewell knows about it.
+                .filter(|h| h.matter != OrgHomeMatter::Leave)
+                .find_map(|h| Some(Letter::Home(orgs.get(h.org)?, h)))
         })
 }
 /// A rescue offer has no number of its own; its last day tells it apart.
@@ -606,7 +624,7 @@ pub fn proposal_popup(ctx: &egui::Context, content: &Content, world: &World) -> 
         })
     })
 }
-/// The first treaty draft, bloc invitation or set of peace terms, in full.
+/// The first treaty draft, invitation or set of peace terms, in full.
 pub fn letter_popup(ctx: &egui::Context, content: &Content, world: &World) -> Option<Outcome> {
     let state = state(world)?;
     let letter = next_letter(ctx, world, state)?;
@@ -660,26 +678,33 @@ pub fn letter_popup(ctx: &egui::Context, content: &Content, world: &World) -> Op
             "The international lender's terms".to_owned(),
             Scene::Hall,
         ),
+        Letter::Vote(_, m) => (
+            m.id,
+            &world.player,
+            m.vote_on,
+            sim_core::with_articles(&m.kind.title(content)),
+            Scene::Hall,
+        ),
+        Letter::Home(o, h) => (h.id, &world.player, h.on, h.title(&o.short), Scene::Hall),
+    };
+    let caption = match &letter {
+        Letter::Dilemma(_) => "For your eyes only",
+        Letter::Vote(o, _) | Letter::Home(o, _) => o.name.as_str(),
+        _ => "Diplomatic message",
     };
     modal(ctx, "letter-popup", |ui| {
-        let rect = banner(
-            ui,
-            scene,
-            &title,
-            if matches!(letter, Letter::Dilemma(_)) {
-                "For your eyes only"
-            } else {
-                "Diplomatic message"
-            },
-        );
-        paint_flag(
-            ui.ctx(),
-            ui.painter(),
-            Rect::from_min_size(rect.min + Vec2::new(22.0, 20.0), Vec2::new(80.0, 60.0)),
-            &from.0,
-        );
+        let rect = banner(ui, scene, &title, caption);
+        let place = Rect::from_min_size(rect.min + Vec2::new(22.0, 20.0), Vec2::new(80.0, 60.0));
+        if let Letter::Vote(o, _) | Letter::Home(o, _) = &letter {
+            council::emblems::paint_emblem(ui.painter(), place.center(), 32.0, o.emblem);
+        } else {
+            paint_flag(ui.ctx(), ui.painter(), place, &from.0);
+        }
         body_frame(ui, |ui| {
-            if !matches!(letter, Letter::Dilemma(_) | Letter::Rescue(_)) {
+            if !matches!(
+                letter,
+                Letter::Dilemma(_) | Letter::Rescue(_) | Letter::Vote(..) | Letter::Home(..)
+            ) {
                 sender(ui, content, world, state, from);
             }
             let outcome = match &letter {
@@ -690,6 +715,8 @@ pub fn letter_popup(ctx: &egui::Context, content: &Content, world: &World) -> Op
                 Letter::Dilemma(d) => intelligence::dilemma_terms(ui, content, world, d),
                 Letter::Loan(r) => finance::request_terms(ui, content, world, r),
                 Letter::Rescue(o) => finance::rescue_terms(ui, content, world, o),
+                Letter::Vote(o, m) => council::orgs::vote_terms(ui, content, world, o, m),
+                Letter::Home(_, h) => council::orgs::home_terms(ui, content, world, h),
             };
             later(ui, world, expires, id);
             outcome

@@ -29,7 +29,6 @@ pub const TERMS: &[Term] = &[
     term("Approval", "Share of the people content with your government. Food, energy, services, wages, tax and jobs decide it. It moves about a quarter of the way at each monthly poll.", &["Unrest", "Legitimacy"], Tab::Society),
     term("Arrears", "Bills the state could not pay. They cost 20 points of approval until they are settled.", &["Free cash", "Debt"], Tab::Treasury),
     term("Bill", "A law on its way through the stages. Each review moves it on, holds it up or stalls it. After three stalls it dies.", &["Law", "Clout"], Tab::Factions),
-    term("Bloc", "A group of states with a common purpose and shared rules.", &["Alliance", "World council"], Tab::Council),
     term("Clout", "How much a group's voice counts at home. A government whose groups hold more than half of all clout passes laws with less trouble.", &["Interest group", "Law"], Tab::Factions),
     term("Construction crew", "Builds factories. Each crew works on one site at a time, so more crews mean more building at once.", &["Factory level"], Tab::Industry),
     term("Crisis", "A quarrel with a deadline. Back down, settle or go to the brink. If nobody gives way it can end in war.", &["Tension", "Infamy"], Tab::Council),
@@ -49,6 +48,7 @@ pub const TERMS: &[Term] = &[
     term("National focus", "One step of your national plan. One runs at a time, takes weeks to months, costs influence and money, and opens the next steps. Some choices close others for good.", &["Influence", "Ambition"], Tab::Agendas),
     term("Needs met", "How much of the energy and food your people need reaches them. The bar shows the scarcer of the two.", &["Approval", "Programme"], Tab::Society),
     term("Opinion", "What another government thinks of you, from −100 to +100. Above all it decides whether they say yes.", &["Embassy", "Treaty"], Tab::Diplomacy),
+    term("Organisation", "States that signed a charter together, such as the European Union or NATO. Its articles say what members gain and owe, and members vote on every change.", &["Alliance", "World council"], Tab::Council),
     term("Pact", "A standing promise between two powers: an alliance, a trade agreement or a promise not to attack.", &["Treaty", "Alliance"], Tab::Diplomacy),
     term("Pennant", "A flag under the top bar that marks something to look at. Red and orange ones are urgent.", &["Crisis"], Tab::Overview),
     term("Prestige", "Your standing in the world, 0 to 100. It earns influence and counts in the ranking.", &["Influence", "World ranking"], Tab::Standing),
@@ -62,7 +62,7 @@ pub const TERMS: &[Term] = &[
     term("Trade agreement", "Lower barriers between two economies. Both earn from it every year.", &["Pact", "Factory level"], Tab::Diplomacy),
     term("Treaty", "A bargain you write article by article: what you give, what you want. The other cabinet's answer changes as you write.", &["Opinion", "Pact"], Tab::Diplomacy),
     term("Unrest", "Anger on the streets, 0 to 100. It grows from protests to strikes and, if ignored for months, to an attempt to bring you down.", &["Approval", "Legitimacy"], Tab::Factions),
-    term("World council", "Where states vote on common resolutions. Votes can be won with influence.", &["Bloc"], Tab::Council),
+    term("World council", "Where states vote on common resolutions. Votes can be won with influence.", &["Organisation"], Tab::Council),
     term("World ranking", "The fifteen powers in order, by economy, forces, reach, prestige and society. It shows where you stand; no prize hangs on it.", &["Prestige", "Ambition"], Tab::Standing),
 ];
 

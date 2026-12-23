@@ -378,6 +378,9 @@ impl World {
             let who = name(content, &g.guarantor);
             factors.push((format!("Guaranteed by {who}"), 25));
         }
+        if let Some((who, _)) = self.org_guardian(code, actor) {
+            factors.push((format!("Allied to {}", name(content, &who)), 40));
+        }
         let mut raw = 25 + weight * 26;
         for (_, v) in &factors {
             raw = raw * (100 + v) / 100;

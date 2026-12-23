@@ -6,7 +6,7 @@ use crate::grand::lens::Lens;
 pub(super) fn rated(layer: Layer) -> bool {
     match layer {
         Layer::Countries | Layer::Terrain | Layer::Spheres => false,
-        Layer::Lens(lens) => !matches!(lens, Lens::Regime | Lens::Blocs | Lens::Alliances),
+        Layer::Lens(lens) => !matches!(lens, Lens::Regime | Lens::Orgs | Lens::Alliances),
         _ => true,
     }
 }
@@ -88,7 +88,7 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(tone(on, Layer::Countries, green), green);
-        assert_eq!(tone(on, Layer::Lens(Lens::Blocs), green), green);
+        assert_eq!(tone(on, Layer::Lens(Lens::Orgs), green), green);
         assert_eq!(tone(Comfort::default(), Layer::Relations, green), green);
         assert_ne!(tone(on, Layer::Relations, green), green);
     }

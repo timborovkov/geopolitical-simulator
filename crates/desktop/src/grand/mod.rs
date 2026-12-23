@@ -57,6 +57,8 @@ pub enum Outcome {
     OpenIntelligence(Option<CountryId>),
     /// Another ministry's panel.
     Open(crate::Tab),
+    /// Colour the map by one of the strategy layers.
+    MapMode(lens::Lens),
 }
 
 pub const VIOLET: Color32 = theme::SCIENCE;

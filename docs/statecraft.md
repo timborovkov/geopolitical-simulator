@@ -3,12 +3,13 @@
 How governments remember, bargain, threaten and vote. Statecraft is part of the
 [grand-strategy campaign](grand-strategy.md) and lives in two panels: **Diplomacy**
 (one other power, and your embassies) and **World council** (crises, flashpoints, alliances,
-the assembly, blocs, intelligence). Map modes for alliances, flashpoints, embassies and
+the assembly, organisations, intelligence). Map modes for alliances, flashpoints, embassies and
 intelligence colour the world by them.
 
-**Every number here is authored for play.** Opening trust, infamy, blocs, vote
+**Every number here is authored for play.** Opening trust, infamy, vote
 weights and article values are design choices for a January 2000 start, not
-measurements. Bloc names are descriptions, not the names of real institutions.
+measurements. Memberships of
+[organisations](organisations.md) are historical.
 
 ## Memory
 
@@ -220,12 +221,10 @@ climate compact and the trade round cannot be vetoed.
 Lobbying moves a delegation 12 points, once each; a favour moves it 44. Your own
 delegation abstains until you instruct it.
 
-## Blocs
+## Organisations
 
-One security, one economic and one ideological bloc per country. The charter holds one
-principle, and a second once cohesion reaches 65. Cohesion follows how members get
-along, the leader's prestige and infamy, and the size of the bloc. High cohesion deepens
-the charter from level 1 to 3; below 12 the bloc falls apart.
+The European Union, NATO and 21 others, with charters and votes of their own, have
+[their own page](organisations.md).
 
 ## Intelligence
 
@@ -267,7 +266,7 @@ network and costs approval. One programme at a time can be put under guard.
 **Evidence.** Caught agents, unmasked insiders and forged papers are kept as evidence for two
 years. Forged papers may be unmasked, which costs their holder 6 infamy.
 
-**Sharing.** A treaty article, or a bloc with that principle, passes on part of what a partner
+**Sharing.** A treaty article, or an organisation with that article, passes on part of what a partner
 knows. If somebody has an insider with your partner, your own network can suffer.
 
 ## What other governments do

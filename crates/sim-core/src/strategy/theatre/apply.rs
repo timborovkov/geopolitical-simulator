@@ -128,6 +128,7 @@ impl World {
                 self.hands_off_tested(content, id, target);
                 self.guarantees_tested(content, id, target);
                 self.begin_campaign(content, id, target);
+                self.org_invasion_answered(content, id, target);
             }
             TheatreOrder::SetCampaignPace { campaign, pace } => {
                 let list = &mut self.th_mut().campaigns;

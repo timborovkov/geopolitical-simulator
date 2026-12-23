@@ -55,7 +55,8 @@ pub(super) fn panel(width: f32, mut draw: impl FnMut(&mut Ui)) -> Vec<String> {
         });
         last = texts(&output);
     }
-    for (text, rect) in &last {
+    // An empty input field paints a text without letters, which has no extent to check.
+    for (text, rect) in last.iter().filter(|(t, _)| !t.is_empty()) {
         assert!(
             rect.left() >= -1.0 && rect.right() <= width + 1.0,
             "{text:?} leaves a {width}px panel at {rect:?}, beside {:?}",
@@ -128,7 +129,7 @@ fn tabs_keep_to_one_line_and_put_the_rest_in_a_list() {
         (1, "Flashpoints (3)"),
         (2, "Alliances"),
         (3, "Assembly (1)"),
-        (4, "Blocs"),
+        (4, "Organisations"),
         (5, "Intelligence"),
     ];
     for (width, all) in [(620.0, true), (420.0, false), (272.0, false)] {

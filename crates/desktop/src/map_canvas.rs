@@ -1919,7 +1919,7 @@ impl WorldMap {
                     &[
                         Layer::Relations,
                         Layer::Spheres,
-                        Layer::Lens(Lens::Blocs),
+                        Layer::Lens(Lens::Orgs),
                         Layer::Lens(Lens::Crises),
                         Layer::Lens(Lens::Alliances),
                         Layer::Lens(Lens::Flashpoints),
@@ -2201,6 +2201,9 @@ impl WorldMap {
                                 .color(theme::PARCHMENT),
                         );
                     });
+                }
+                if let (Layer::Lens(Lens::Orgs), Some(w)) = (self.layer, world) {
+                    crate::grand::council::orgs::map_choice(ui, w);
                 }
                 if world.is_some() && self.shows_trade() {
                     ui.label(
@@ -2550,7 +2553,7 @@ const QUICK: [Layer; 6] = [
     Layer::Relations,
     Layer::Lens(Lens::Regime),
     Layer::Lens(Lens::Industry),
-    Layer::Lens(Lens::Blocs),
+    Layer::Lens(Lens::Orgs),
     Layer::Lens(Lens::Front),
 ];
 impl WorldMap {
@@ -2560,6 +2563,10 @@ impl WorldMap {
     /// The map itself holds the focus after a click.
     pub fn has_keys(&self, ctx: &egui::Context) -> bool {
         self.canvas.id.is_some() && ctx.memory(|m| m.focused()) == self.canvas.id
+    }
+    /// Colour the map by one of the strategy layers.
+    pub fn show_lens(&mut self, lens: Lens) {
+        self.layer = Layer::Lens(lens);
     }
     /// Alt and a digit pick a mode, a full stop visits the next trouble spot. `taken` are
     /// keys the player gave another meaning.

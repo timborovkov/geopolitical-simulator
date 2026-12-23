@@ -268,8 +268,8 @@ impl World {
                     if state.has_pact(id, target, Pact::Alliance) {
                         a.add(format!("Allied to {tn}"), -45);
                     }
-                    if self.sc().share_bloc(id, target) {
-                        a.add(format!("In a bloc with {tn}"), -15);
+                    if self.sc().share_org(id, target) {
+                        a.add(format!("Partner of {tn}"), -15);
                     }
                     if self.sc().is_rival(id, target) {
                         a.add(format!("Rival of {tn}"), 12);

@@ -802,13 +802,20 @@ fn five_unattended_years_stay_lively_and_stable() {
                             assert!((6..=14).contains(&n.completed.len()), "{id:?} agendas");
                         }
                     }
-                    // Regional blocs keep to their region unless a player forces the door.
-                    for bloc in &s.statecraft.blocs {
-                        if bloc.name == "European Common Area" {
-                            assert!(bloc.members.iter().all(|m| {
-                                ["DEU", "FRA", "GBR"].contains(&m.0.as_str()) || m == &world.player
-                            }));
-                        }
+                    // The European Union keeps to Europe unless a player forces the door.
+                    if let Some(union) = s.statecraft.orgs.find("eu") {
+                        assert!(union.members.iter().all(|m| {
+                            let code = m.code.as_str();
+                            content
+                                .strategy
+                                .as_ref()
+                                .unwrap()
+                                .minor(code)
+                                .map_or(["DEU", "FRA", "GBR", "TUR"].contains(&code), |m| {
+                                    m.region == "europe" || code == "CYP" || code == "TUR"
+                                })
+                                || code == world.player.0
+                        }));
                     }
                     let readiness: std::collections::BTreeSet<_> =
                         s.nations.values().map(|n| n.readiness).collect();

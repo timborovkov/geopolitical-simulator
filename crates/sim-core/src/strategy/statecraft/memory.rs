@@ -142,8 +142,12 @@ impl World {
             "Treaties in force",
             (3 * s.treaties_between(a, b).count() as i32).min(6),
         );
-        if s.share_bloc(a, b) {
-            add("Members of the same bloc", 5);
+        add(
+            "Seats at the same tables",
+            s.orgs.loose_ties(&a.0, &b.0).min(3),
+        );
+        if s.share_org(a, b) {
+            add("Partners in an organisation", 5);
         } else {
             let dread = |v: i32| (v - WARY_AT).max(0) / 5;
             let dread = (dread(self.infamy(a)) + dread(self.infamy(b))).min(14);
@@ -222,13 +226,7 @@ impl World {
             c.members.contains(id)
                 && (c.members.contains(defender) || self.st().opinion(id, defender) >= 10)
         });
-        contained
-            || s.blocs_of(id).any(|b| {
-                b.members.contains(defender)
-                    && !b.members.contains(attacker)
-                    && b.has(BlocPrinciple::CommonDefence)
-                    && b.level >= 2
-            })
+        contained || self.org_defends(id, attacker, &defender.0).is_some()
     }
 
     // ---- Hooks from the shared order and war code ----------------------------
@@ -433,7 +431,7 @@ impl World {
                 "Nobody will organise against {them} until its infamy reaches {CONTAINMENT_AT}, or your own alarm {ALARM_ACTS}."
             ));
         }
-        if state.has_pact(id, target, Pact::Alliance) || state.statecraft.share_bloc(id, target) {
+        if state.has_pact(id, target, Pact::Alliance) || state.statecraft.share_org(id, target) {
             return Err(format!(
                 "{them} is your partner; leave that arrangement first."
             ));

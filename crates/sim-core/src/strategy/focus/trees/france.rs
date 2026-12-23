@@ -28,7 +28,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Law(S::GuidedMarket), R::Factory(Good::Vehicles), R::Factory(Good::Arms), R::Group(G::Labour, 5)]).lean(6),
         focus("fra_loosen", ECO, "Loosen the Corset", "trend_up", 140, "Easier hiring, easier firing, harder Septembers.").all(&["growth_compact"]).not(&["fra_champions"])
             .gives(&[R::Law(S::FreeMarket), R::Spirit("fra_startup"), R::Unrest(8), R::Group(G::Labour, -8), R::Letter("fra_strike", 90)]),
-        focus("fra_euro", ECO, "The New Money", "coins", 110, "One coin from Lisbon to Helsinki. Bakers round up.").all(&["export_offensive"]).open(&[C::Bloc(BlocKind::Economic)])
+        focus("fra_euro", ECO, "The New Money", "coins", 110, "One coin from Lisbon to Helsinki. Bakers round up.").all(&["export_offensive"]).open(&[C::Org(OrgField::Economic)])
             .gives(&[R::Spirit("fra_common_coin"), R::Cohesion(5)]).lean(10),
         focus("fra_new_reactors", ECO, "The Second Atom", "nuclear_plant", 200, "The old plants were built in fifteen years. The new one takes a little longer.").all(&["energy_security"]).not(&["fra_sun"]).needs(&[C::Year(2006)])
             .gives(&[R::Gain(E::EnergyCapacity, 8), R::Tech("advanced_reactors"), R::Law(S::EnergyIndependence)]).lean(8),
@@ -90,7 +90,7 @@ pub(super) const TREE: FocusTree = FocusTree {
     spirits: &[
         spirit("fra_burning_cars", "Suburbs on Edge", "warning", "One bad evening from the front page.", &[(E::PublicMood, -1)], End::Open).opening(),
         spirit("fra_startup", "Start-Up Nation", "lightbulb", "A railway hall full of beanbags.", &[(E::Income, 9), (E::Research, 3)], End::Years(12)),
-        spirit("fra_common_coin", "One Coin", "coins", "Holidays without arithmetic.", &[(E::Income, 9)], End::While(C::Bloc(BlocKind::Economic))),
+        spirit("fra_common_coin", "One Coin", "coins", "Holidays without arithmetic.", &[(E::Income, 9)], End::While(C::Org(OrgField::Economic))),
         spirit("fra_order", "State of Siege", "siren", "The cafés close at ten.", &[(E::Covert, 12), (E::PublicMood, -2)], End::Rule),
         spirit("fra_motor", "The Motor of Europe", "engine", "Two old enemies with one steering wheel.", &[(E::InfluenceGain, 5), (E::Income, 5)], End::While(C::Friend("DEU", 40))),
     ],

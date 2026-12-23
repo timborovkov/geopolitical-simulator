@@ -9,7 +9,7 @@ pub enum Lens {
     Market,
     Resources,
     Research,
-    Blocs,
+    Orgs,
     Crises,
     Infamy,
     Embassies,
@@ -48,7 +48,7 @@ impl Lens {
         Self::Market,
         Self::Resources,
         Self::Research,
-        Self::Blocs,
+        Self::Orgs,
         Self::Crises,
         Self::Infamy,
         Self::Embassies,
@@ -73,7 +73,7 @@ impl Lens {
             Self::Market => "Market",
             Self::Resources => "Resources",
             Self::Research => "Technology",
-            Self::Blocs => "Blocs",
+            Self::Orgs => "Organisations",
             Self::Crises => "Crises",
             Self::Infamy => "Infamy",
             Self::Embassies => "Embassies",
@@ -99,7 +99,7 @@ impl Lens {
             Self::Market => "scales",
             Self::Resources => "drop",
             Self::Research => "flask",
-            Self::Blocs => "flag_banner",
+            Self::Orgs => "users_four",
             Self::Crises => "warning",
             Self::Infamy => "skull",
             Self::Embassies => "suitcase",
@@ -127,7 +127,7 @@ impl Lens {
             Self::Market => "What the good you have selected costs in each country.",
             Self::Resources => "Who produces the good you have selected, and who runs short.",
             Self::Research => "How advanced each country is.",
-            Self::Blocs => "Security, trade and political blocs.",
+            Self::Orgs => "Members, candidates and applicants of one organisation.",
             Self::Crises => "Disputes in progress and who backs whom.",
             Self::Alliances => {
                 "Your allies, how firm each alliance is, and who is allied against you."
@@ -161,7 +161,7 @@ impl Lens {
             Self::Research => research::shade(self, content, world, code),
             Self::Embassies => embassies::shade(world, code),
             Self::Coverage => intelligence::shade(world, code),
-            Self::Blocs | Self::Crises | Self::Infamy | Self::Alliances | Self::Flashpoints => {
+            Self::Orgs | Self::Crises | Self::Infamy | Self::Alliances | Self::Flashpoints => {
                 council::shade(self, content, world, code)
             }
             Self::Alarm => casus::shade(world, code),
@@ -182,7 +182,7 @@ impl Lens {
             Self::Research => research::legend(self, content, world),
             Self::Embassies => embassies::legend(),
             Self::Coverage => intelligence::legend(),
-            Self::Blocs | Self::Crises | Self::Infamy | Self::Alliances | Self::Flashpoints => {
+            Self::Orgs | Self::Crises | Self::Infamy | Self::Alliances | Self::Flashpoints => {
                 council::legend(self, content, world)
             }
             Self::Alarm => casus::legend(),
@@ -203,7 +203,7 @@ impl Lens {
             Self::Research => research::hint(self, content, world, code),
             Self::Embassies => embassies::hint(content, world, code),
             Self::Coverage => intelligence::hint(world, code),
-            Self::Blocs | Self::Crises | Self::Infamy | Self::Alliances | Self::Flashpoints => {
+            Self::Orgs | Self::Crises | Self::Infamy | Self::Alliances | Self::Flashpoints => {
                 council::hint(self, content, world, code)
             }
             Self::Alarm => casus::hint(world, code),

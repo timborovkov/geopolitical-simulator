@@ -122,8 +122,8 @@ impl World {
             if major && id != &victim {
                 if state.has_pact(id, &victim, Pact::Alliance) {
                     add(format!("Allied to {here}"), 35);
-                } else if state.statecraft.share_bloc(id, &victim) {
-                    add(format!("In a bloc with {here}"), 25);
+                } else if state.statecraft.share_org(id, &victim) {
+                    add(format!("Partner of {here}"), 25);
                 } else if state.opinion(id, &victim) >= 25 {
                     add(format!("A friend of {here}"), 15);
                 }
@@ -137,7 +137,7 @@ impl World {
                 80
             } else if state.has_pact(id, actor, Pact::Alliance) {
                 65
-            } else if state.statecraft.share_bloc(id, actor) || state.opinion(id, actor) >= 40 {
+            } else if state.statecraft.share_org(id, actor) || state.opinion(id, actor) >= 40 {
                 40
             } else {
                 0

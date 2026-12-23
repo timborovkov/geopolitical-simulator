@@ -71,7 +71,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("gbr_3", WOR, "Bridge Across the Atlantic", "handshake", 110, "Explain Europe to Washington and Washington to Europe. Both will complain.").all(&["foreign_service"]).not(&["gbr_alone"])
             .gives(&[R::Toward("USA", 8), R::Toward("FRA", 6), R::Toward("DEU", 6), R::Cohesion(5)]).lean(12),
         focus("gbr_heart_europe", WOR, "At the Heart of Europe", "flag", 150, "Sit at the table where the rules are written, and stay until the coffee.").all(&["gbr_3"]).not(&["gbr_ocean"])
-            .open(&[C::Bloc(BlocKind::Economic)]).gives(&[R::Spirit("gbr_single_market"), R::Cohesion(8), R::Law(S::OpenTrade), R::Letter("gbr_referendum", 3000)]),
+            .open(&[C::Org(OrgField::Economic)]).gives(&[R::Spirit("gbr_single_market"), R::Cohesion(8), R::Law(S::OpenTrade), R::Letter("gbr_referendum", 3000)]),
         focus("gbr_ocean", WOR, "The Special Relationship", "handshake", 150, "Closer to one capital, five hours further from the others.").all(&["gbr_3"]).not(&["gbr_heart_europe"])
             .open(&[C::Ally("USA")]).gives(&[R::Treaty("USA", D::Intelligence, D::Technology), R::Toward("FRA", -6), R::Service(B::Signals, 10)]).lean(4),
         focus("gbr_alone", WOR, "Splendid Isolation", "sailboat", 140, "No permanent friends, a permanent harbour and a very good navy.").any(&["gbr_strong_centre", "gbr_council"]).not(&["gbr_3"])
@@ -102,7 +102,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         spirit("gbr_big_bang", "Money Never Sleeps", "chart_line_up", "Every bank in the world wants a desk by the river.", &[(E::Income, 16), (E::PublicMood, -1)], End::Years(12)),
         spirit("gbr_newcomers", "City of Newcomers", "globe", "Three hundred languages on one bus.", &[(E::Research, 3), (E::Income, 6)], End::Years(15)),
         spirit("gbr_realm", "Order of the Realm", "crown", "Quiet streets and careful newspapers.", &[(E::Covert, 10), (E::PublicMood, -1)], End::Rule),
-        spirit("gbr_single_market", "Single Market Champion", "package", "Lorries cross the Channel without stopping.", &[(E::Income, 12), (E::InfluenceGain, 3)], End::While(C::Bloc(BlocKind::Economic))),
+        spirit("gbr_single_market", "Single Market Champion", "package", "Lorries cross the Channel without stopping.", &[(E::Income, 12), (E::InfluenceGain, 3)], End::While(C::Org(OrgField::Economic))),
         spirit("gbr_island", "Island Nation", "sailboat", "The Channel is wide when you want it to be.", &[(E::Covert, 8), (E::Combat, 3), (E::Income, -6)], End::Years(12)),
     ],
     letters: &[

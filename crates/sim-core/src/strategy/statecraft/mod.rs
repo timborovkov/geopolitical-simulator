@@ -1,13 +1,12 @@
 //! Statecraft: remembered conduct, infamy, negotiated treaties, diplomatic crises,
-//! the world council, blocs and intelligence.
+//! the world council, international organisations and intelligence.
 //!
-//! Every opening value here (trust, infamy, bloc membership, energy exporters, vote
+//! Every opening value here (trust, infamy, energy exporters, vote
 //! weights) is an AUTHORED GAME VALUE for a 1 January 2000 start, not a measurement.
-//! Bloc names are original descriptions of groupings, not the names of institutions.
+//! Membership of organisations is historical; see `org`.
 mod ai;
 mod ai_crises;
 mod alliances;
-mod blocs;
 mod council;
 mod council_votes;
 mod crises;
@@ -17,11 +16,11 @@ mod flashpoints;
 mod intelligence;
 mod interests;
 mod memory;
+mod org;
 mod pressure;
 mod treaties;
 mod treaty_orders;
 pub use alliances::*;
-pub use blocs::*;
 pub use council::*;
 pub use crises::*;
 pub use embassies::*;
@@ -29,6 +28,7 @@ pub use espionage::*;
 pub use flashpoints::*;
 pub use intelligence::*;
 pub use interests::*;
+pub use org::*;
 pub use treaties::*;
 
 use super::*;
@@ -90,8 +90,8 @@ pub struct Containment {
 pub enum StatecraftOfferKind {
     /// The draft is written from the sender's side.
     Treaty(TreatyDraft),
-    JoinBloc {
-        bloc: u64,
+    JoinOrg {
+        org: u64,
     },
     Embassy(EmbassyOffer),
     Ally(AllyRequest),
@@ -123,7 +123,8 @@ pub struct StatecraftState {
     pub docket: Vec<CouncilMotion>,
     pub resolutions: Vec<Resolution>,
     pub votes: Vec<VoteRecord>,
-    pub blocs: Vec<PowerBloc>,
+    #[serde(default)]
+    pub orgs: OrgState,
     pub networks: Vec<SpyNetwork>,
     pub operations: Vec<SpyOperation>,
     /// Counter-intelligence effort, 0 through 3.
@@ -184,32 +185,7 @@ pub enum StatecraftOrder {
         /// Spend a favour the voter owes instead of ordinary persuasion.
         favour: bool,
     },
-    FoundBloc {
-        name: String,
-        principle: BlocPrinciple,
-        partner: CountryId,
-    },
-    InviteToBloc {
-        bloc: u64,
-        target: CountryId,
-    },
-    JoinBloc {
-        bloc: u64,
-    },
-    LeaveBloc {
-        bloc: u64,
-    },
-    ExpelFromBloc {
-        bloc: u64,
-        target: CountryId,
-    },
-    HostSummit {
-        bloc: u64,
-    },
-    AdoptPrinciple {
-        bloc: u64,
-        principle: BlocPrinciple,
-    },
+    Organisation(OrgOrder),
     JoinContainment {
         target: CountryId,
     },
@@ -255,9 +231,13 @@ const OPENING_INFAMY: [(&str, i32); 6] = [
     ("CHN", 8),
 ];
 /// Lasting effects owned by this system; anything else is left alone.
-const OWN_SOURCES: [&str; 14] = [
+const OWN_SOURCES: [&str; 17] = [
     UPKEEP_SOURCE,
     "Treaties in force",
+    "Security organisations",
+    "Economic organisations",
+    "Political organisations",
+    // Names from older development saves, so that nothing stays behind.
     "Security bloc",
     "Economic bloc",
     "Ideological bloc",
@@ -320,7 +300,7 @@ impl StatecraftState {
                 .map_or(1, |d| if d.regime.competitive() { 1 } else { 2 });
             state.counter_intelligence.insert(n.country.clone(), watch);
         }
-        state.blocs = blocs::opening_blocs(content);
+        state.orgs = OrgState::opening(content);
         state.embassies = EmbassyState::opening(content);
         state.espionage = EspionageState::opening(content);
         state.alliances = alliances::opening_bonds(content);
@@ -367,15 +347,6 @@ impl StatecraftState {
     pub fn crisis(&self, id: u64) -> Option<&Crisis> {
         self.crises.iter().find(|c| c.id == id)
     }
-    pub fn bloc(&self, id: u64) -> Option<&PowerBloc> {
-        self.blocs.iter().find(|b| b.id == id)
-    }
-    pub fn blocs_of<'a>(&'a self, id: &'a CountryId) -> impl Iterator<Item = &'a PowerBloc> {
-        self.blocs.iter().filter(move |b| b.members.contains(id))
-    }
-    pub fn share_bloc(&self, a: &CountryId, b: &CountryId) -> bool {
-        self.blocs_of(a).any(|x| x.members.contains(b))
-    }
 }
 
 /// Raise a value that must stay between two bounds.
@@ -415,6 +386,7 @@ impl World {
         self.step_crises(content);
         self.finish_operations(content);
         self.council_day(content);
+        self.org_daily(content);
         let day = self.day;
         let lapsed: Vec<StatecraftOffer> = self
             .sc()
@@ -483,19 +455,19 @@ impl World {
         self.step_alliances(content);
         self.step_flashpoints(content);
         self.review_containment(content, ids);
-        self.step_blocs(content);
+        self.org_monthly(content);
         self.step_networks(content);
         self.embassies_monthly(content);
         self.espionage_monthly(content, ids);
         self.refresh_statecraft(content);
     }
-    /// Rebuild every lasting effect of treaties, blocs, resolutions and agencies.
+    /// Rebuild every lasting effect of treaties, organisations, resolutions and agencies.
     pub(in crate::strategy) fn refresh_statecraft(&mut self, content: &Content) {
         let ids: Vec<CountryId> = self.st().nations.keys().cloned().collect();
         for id in ids {
             let mut wanted: Vec<(&'static str, EffectKind, i32)> = vec![];
             self.treaty_effects(content, &id, &mut wanted);
-            self.bloc_effects(content, &id, &mut wanted);
+            self.org_effects(content, &id, &mut wanted);
             self.council_effects(&id, &mut wanted);
             self.embassy_effects(&id, &mut wanted);
             self.alliance_effects(&id, &mut wanted);
@@ -560,7 +532,7 @@ impl World {
                     return Err(format!("{them} is already your rival."));
                 }
                 if state.has_pact(actor, target, Pact::Alliance)
-                    || self.sc().share_bloc(actor, target)
+                    || self.sc().share_org(actor, target)
                 {
                     return Err(format!(
                         "{them} is your partner; leave that arrangement first."
@@ -617,9 +589,8 @@ impl World {
                         q.cash = Money(self.treaty_cash(content, &offer.from, actor, draft).1);
                         q.lines = self.treaty_lines(content, &offer.from, actor, draft);
                     }
-                    (StatecraftOfferKind::JoinBloc { bloc }, true) => {
-                        self.bloc_join_legal(content, actor, *bloc)?;
-                        q.lines = self.bloc_lines(content, *bloc);
+                    (StatecraftOfferKind::JoinOrg { org }, true) => {
+                        q.lines = self.org_invitation_terms(content, actor, *org)?;
                     }
                     (StatecraftOfferKind::Embassy(e), true) => {
                         self.embassy_offer_terms(content, &offer.from, *e, &mut q)?;
@@ -644,13 +615,7 @@ impl World {
             O::TableMotion { .. } | O::CastVote { .. } | O::Lobby { .. } => {
                 return self.council_terms(content, actor, order);
             }
-            O::FoundBloc { .. }
-            | O::InviteToBloc { .. }
-            | O::JoinBloc { .. }
-            | O::LeaveBloc { .. }
-            | O::ExpelFromBloc { .. }
-            | O::HostSummit { .. }
-            | O::AdoptPrinciple { .. } => return self.bloc_terms(content, actor, order),
+            O::Organisation(order) => return self.org_terms(content, actor, order),
             O::JoinContainment { target } => {
                 let them = self.other_power(content, actor, target)?;
                 self.containment_legal(content, actor, target)?;
@@ -749,8 +714,8 @@ impl World {
                         StatecraftOfferKind::Treaty(draft) => {
                             self.sign_treaty(content, &offer.from, id, &draft);
                         }
-                        StatecraftOfferKind::JoinBloc { bloc } => {
-                            self.enter_bloc(content, id, bloc);
+                        StatecraftOfferKind::JoinOrg { org } => {
+                            self.org_apply_for(content, org, &id.0, Some(&offer.from));
                         }
                         StatecraftOfferKind::Embassy(e) => {
                             self.accept_embassy_offer(content, &offer.from, e, quote);
@@ -772,13 +737,7 @@ impl World {
             O::TableMotion { .. } | O::CastVote { .. } | O::Lobby { .. } => {
                 self.apply_council(content, id, order);
             }
-            O::FoundBloc { .. }
-            | O::InviteToBloc { .. }
-            | O::JoinBloc { .. }
-            | O::LeaveBloc { .. }
-            | O::ExpelFromBloc { .. }
-            | O::HostSummit { .. }
-            | O::AdoptPrinciple { .. } => self.apply_bloc(content, id, order, quote),
+            O::Organisation(order) => self.org_apply_order(content, id, order, quote),
             O::JoinContainment { target } => {
                 let them = super::views::name(content, target);
                 let list = &mut self.sc_mut().containments;
@@ -943,15 +902,8 @@ impl World {
         {
             return fail("council");
         }
-        if s.blocs.iter().any(|b| {
-            b.id >= state.next_id && b.id < blocs::OPENING_BLOC_ID
-                || !b.members.contains(&b.leader)
-                || b.members.iter().any(|m| !known(m))
-                || !percent(b.cohesion)
-                || !(1..=3).contains(&b.level)
-                || !(1..=2).contains(&b.principles.len())
-        }) {
-            return fail("blocs");
+        if !self.org_valid(content) {
+            return fail("organisations");
         }
         if s.networks.iter().any(|n| {
             n.owner == n.target || !known(&n.owner) || !known(&n.target) || !percent(n.strength)

@@ -304,7 +304,7 @@ fn tab_about(tab: Tab) -> &'static str {
         Tab::Industry => "Factories, goods and trade routes.",
         Tab::Provinces => "Where things stand: roads, ports, sites and local mood.",
         Tab::Research => "Technology under study and next steps.",
-        Tab::Council => "Resolutions, blocs, crises and spies.",
+        Tab::Council => "Organisations, votes, crises and spies.",
         Tab::Chronicle => "Everything that has happened so far.",
         Tab::Analysis => "Tables and charts over time.",
         Tab::Guide => "How the game works.",

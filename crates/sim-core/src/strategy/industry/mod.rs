@@ -176,6 +176,9 @@ pub struct IndustryState {
     /// Output of all smaller states at the start, and its growth in thousandths.
     pub rest_base: [i64; GOODS],
     pub rest_capacity: [i32; GOODS],
+    /// Thousandths of the smaller states' oil held back by a producers' agreement.
+    #[serde(default)]
+    pub oil_cut: i32,
     /// Prices every thirty days, oldest first.
     pub history: Vec<[i32; GOODS]>,
     pub events: Vec<MarketEvent>,
@@ -293,6 +296,7 @@ impl IndustryState {
             demand: [0; GOODS],
             rest_base: [0; GOODS],
             rest_capacity: [1000; GOODS],
+            oil_cut: 0,
             history: vec![[10_000; GOODS]],
             events: vec![],
             last_event: None,
