@@ -1,4 +1,5 @@
 //! The daily market: output, needs, trade access, prices, shocks and the budget.
+use super::home::{Wants, equilibrium_shelf};
 use super::*;
 use crate::strategy::views::{bps, gdp, name};
 
@@ -82,6 +83,13 @@ struct Conditions {
     growth: i64,
     /// Percent off freight and paperwork.
     freight: i32,
+    /// Thousandths of ordinary building work and public purchases.
+    builders: i64,
+    state: i64,
+    /// Thousandths of sea trade a blockade lets through, inward and outward.
+    port: (i64, i64),
+    /// Percent of ordinary food needs when the household economy runs short.
+    hunger: i64,
 }
 impl Conditions {
     fn opening(content: &Content, id: &CountryId, n: &NationIndustry) -> Self {
@@ -91,6 +99,10 @@ impl Conditions {
             fuel: 100,
             power: 1000,
             growth: 1000,
+            builders: 1000,
+            state: 1000,
+            port: (1000, 1000),
+            hunger: 100,
             ..Self::default()
         };
         c.technology(&n.research);
@@ -131,7 +143,7 @@ pub(super) fn input_limit(n: &NationIndustry, good: Good) -> (i64, Option<Good>)
     }
 }
 /// Yearly output in millions at base prices.
-fn output(n: &NationIndustry, c: &Conditions, good: Good, margin: i64) -> i64 {
+fn output(n: &NationIndustry, c: &Conditions, good: Good, crew: i32) -> i64 {
     let i = good.index();
     if n.levels[i] == 0 {
         return 0;
@@ -140,8 +152,8 @@ fn output(n: &NationIndustry, c: &Conditions, good: Good, margin: i64) -> i64 {
     let gross = plant * i64::from(n.levels[i]) / 10_000;
     let percent =
         i64::from(n.methods[i].info().output) * (100 + c.output + c.per_good[i]).max(30) / 100;
-    // Owners idle lines that lose money.
-    let idle = (1000 + margin.min(0) * 2).clamp(600, 1000);
+    // Strikes, poor harvests and tired deposits come on top of the shifts worked.
+    let idle = i64::from(crew) * n.home.yield_of(good) / 1000;
     let limit = input_limit(n, good).0;
     let refit = if c.refit[i] { 850 } else { 1000 };
     let share = limit * c.power / 1000 * idle / 1000 * refit / 1000;
@@ -213,41 +225,46 @@ impl IndustryState {
         let count = ties.ids.len();
         let mut made = vec![[0i64; GOODS]; count];
         let mut need = vec![[0i64; GOODS]; count];
+        let mut asked = vec![[[0i64; HOME_BUYERS]; GOODS]; count];
         for (i, id) in ties.ids.iter().enumerate() {
             let n = &self.nations[id];
             let c = &conditions[i];
             let profile = industry_profile(id);
             for g in Good::ALL {
-                made[i][g.index()] = output(n, c, *g, self.margin(n, *g));
+                let k = g.index();
+                let crew = if n.home.is_open() {
+                    n.home.staff[k]
+                } else {
+                    self.home_crew(n, *g)
+                };
+                made[i][k] = output(n, c, *g, crew);
             }
             for g in Good::ALL {
                 let k = g.index();
-                // Cheap arms tempt ministries far more than cheap grain tempts cooks.
-                let (slope, most) = if *g == Good::Arms {
-                    (-5, 1500)
-                } else {
-                    (-2, 1150)
+                let wants = Wants {
+                    base: c.gdp * i64::from(profile.needs[k]) / 10_000,
+                    growth: c.growth,
+                    taste: taste(*g, day),
+                    forces: if *g == Good::Arms { c.arms } else { c.fuel },
+                    builders: c.builders,
+                    state: c.state,
                 };
-                let mut final_need = c.gdp * i64::from(profile.needs[k]) / 10_000
-                    * (c.growth + taste(*g, day))
-                    / 1000
-                    * answer(self.national_price(n, *g), slope).clamp(700, most)
-                    / 1000;
-                match g {
-                    Good::Arms => final_need = final_need * c.arms / 100,
-                    Good::Oil => {
-                        // A tenth of peacetime fuel goes to the forces.
-                        final_need = final_need * (90 + c.fuel / 10) / 100;
-                    }
-                    _ => {}
+                let mut by = self.home_wants(n, *g, &wants);
+                if *g == Good::Grain {
+                    by[HomeBuyer::Homes as usize] = by[HomeBuyer::Homes as usize] * c.hunger / 100;
                 }
-                need[i][k] += final_need;
+                for (slot, v) in asked[i][k].iter_mut().zip(by) {
+                    *slot += v;
+                }
                 for (input, v) in recipe(*g, n.methods[k]) {
-                    need[i][input.index()] += made[i][k] * v / 1000;
+                    asked[i][input.index()][HomeBuyer::Industry as usize] += made[i][k] * v / 1000;
                 }
             }
-            for (need, saved) in need[i].iter_mut().zip(&c.saves) {
-                *need = *need * (100 - saved).max(30) / 100;
+            for k in 0..GOODS {
+                for v in &mut asked[i][k] {
+                    *v = *v * (100 - c.saves[k]).max(30) / 100;
+                }
+                need[i][k] = asked[i][k].iter().sum();
             }
         }
         // Trade agreements cut freight, paperwork and tolls.
@@ -276,8 +293,14 @@ impl IndustryState {
                 / 1000
                 * shocks.demand[k]
                 / 1000;
+            // A price held down at home sends part of the home supply abroad.
+            let leak = |i: usize, id: &CountryId| {
+                let home = &self.nations[id].home;
+                made[i][k].min(need[i][k]) * i64::from(home.drain[k]) / 1000
+            };
             let spare = |i: usize, id: &CountryId| {
                 (made[i][k] - need[i][k]).max(0) * self.nations[id].controls[k].percent() / 100
+                    + leak(i, id)
             };
             let gap = |i: usize| (need[i][k] - made[i][k]).max(0);
             let rest_spare = rest_made * 35 / 100 + (rest_made - rest_need).max(0);
@@ -289,6 +312,12 @@ impl IndustryState {
                 .map(|(i, id)| spare(i, id))
                 .collect();
             let gaps: Vec<i64> = (0..count).map(gap).collect();
+            let leaks: Vec<i64> = ties
+                .ids
+                .iter()
+                .enumerate()
+                .map(|(i, id)| leak(i, id))
+                .collect();
             let mut offered = rest_made;
             let mut wanted = rest_need;
             let mut rows = vec![];
@@ -314,17 +343,26 @@ impl IndustryState {
                     cut += spares[j] * (450 * bought / 1000).max(refusal(other, id)) / 1000;
                     lost += gaps[j] * (300 * sold / 1000).max(refusal(id, other)) / 1000;
                 }
-                let inward = openness * (1000 - cut * 1000 / all.max(1)) / 1000;
-                let outward = openness * (1000 - lost * 1000 / buyers.max(1)) / 1000;
-                rows.push((inward, outward));
+                let port = conditions[i].port;
+                let reach = (1000 - cut * 1000 / all.max(1)) * port.0 / 1000;
+                let sell = (1000 - lost * 1000 / buyers.max(1)) * port.1 / 1000;
+                let haul = match self.nations[id].home.haul[k] {
+                    0 => 1000,
+                    v => i64::from(v),
+                };
+                // Keen importers reach further, never past a closed frontier.
+                let inward = (openness * haul / 1000).min(1000) * reach / 1000;
+                let outward = openness * sell / 1000;
+                rows.push((inward, outward, reach));
                 let own = made[i][k].min(need[i][k]);
-                offered += own + spares[i] * outward / 1000;
+                offered += own - leak(i, id) + spares[i] * outward / 1000;
                 wanted += own + gaps[i] * inward / 1000;
             }
             // Scarcity is shared: half shows in empty shelves, the rest in the price.
             let fill = 1000 - (1000 - (offered * 1000 / wanted.max(1)).min(1000)) / 2;
             for (i, id) in ties.ids.iter().enumerate() {
-                let (inward, outward) = rows[i];
+                let (inward, outward, reach) = rows[i];
+                let drained = leaks[i];
                 let n = self.nations.get_mut(id).expect("nation");
                 // Friends inside the sphere sell first.
                 let sphere = rest_made * i64::from(n.sphere[k]) / 1000;
@@ -332,7 +370,19 @@ impl IndustryState {
                 let got = (gaps[i] * inward / 1000 * fill / 1000 + sphere / 2)
                     .max(promised)
                     .min(gaps[i]);
-                let mut met = made[i][k].min(need[i][k]) + got;
+                let mut met = made[i][k].min(need[i][k]) - drained + got;
+                let whole = need[i][k].max(1);
+                let fresh = (met * 1000 / whole).clamp(0, 1000) as i32;
+                let unsold =
+                    (made[i][k] - need[i][k] - spares[i] * outward / 1000).max(0) * 1000 / whole;
+                if n.home.is_open() {
+                    met += (need[i][k] - met) * n.home.serve_shelves(*g, fresh, unsold) / 1000;
+                } else {
+                    n.home.shelves[k] = equilibrium_shelf(fresh, unsold);
+                }
+                n.home.fresh[k] = fresh;
+                n.home.access[k] = reach.clamp(0, 1000) as i32;
+                n.home.demand[k] = asked[i][k];
                 let missing = need[i][k] - met;
                 if missing > 0 && n.stock[k] > 0 && day.is_some() {
                     let today = (missing / 365 + 1).min(n.stock[k]);
@@ -386,6 +436,10 @@ impl IndustryState {
         }
         self.trade(content, &ties, &conditions, None, 1000);
         self.targets = [10_000; GOODS];
+        for id in &ties.ids {
+            self.open_home(id);
+        }
+        // What counts as ordinary is measured at the prices people actually pay.
         for id in &ties.ids {
             let books = self.books(content, id);
             let n = self.nations.get_mut(id).expect("nation");
@@ -446,6 +500,23 @@ impl World {
                 1000
             },
             growth: 1000 + industry_profile(id).growth * i64::from(self.day.units()) / 365,
+            port: self.blockaded(id).map_or((1000, 1000), |(_, control)| {
+                let grip = i64::from(control.clamp(0, 100));
+                (1000 - grip * 5, 1000 - grip * 6)
+            }),
+            hunger: match self.countries[id].report.food_coverage {
+                cover @ 1..=94 => i64::from(100 + (95 - cover) / 2),
+                _ => 100,
+            },
+            state: if self.cash_reserve(content, id, 60) < 0 {
+                900
+            } else {
+                1000
+            },
+            builders: {
+                let active = n.works.len().min(n.crews as usize) + n.home.sites.len();
+                (430 + 9 * i64::from(n.home.confidence) + 40 * active as i64).clamp(400, 1500)
+            },
             ..Conditions::default()
         };
         for w in n.works.iter().take(n.crews as usize) {
@@ -481,6 +552,13 @@ impl World {
         for k in 0..GOODS {
             let gap = market.targets[k] - market.prices[k];
             market.prices[k] += gap / 40 + gap.signum() * i32::from(gap.abs() >= 10) * 4;
+        }
+        for id in &ties.ids {
+            if market.nations[id].home.is_open() {
+                market.home_day(id, day);
+            } else {
+                market.open_home(id);
+            }
         }
     }
     pub(super) fn refresh_spheres(&mut self, content: &Content) {

@@ -388,14 +388,36 @@ fn industry_and_research_render_in_every_view() {
             expect(&words, &[Good::Consumer.info().industry, "Build a level"]);
             for good in [Good::Oil, Good::Services] {
                 industry::choose_good(good);
+                for (page, wanted) in [
+                    (
+                        industry::home::Page::Price,
+                        &["Why this price", "World price", "Demand a year"][..],
+                    ),
+                    (industry::home::Page::Trade, &["Need "]),
+                    (
+                        industry::home::Page::Rules,
+                        &["Price cap", "Sales tax", "Licences for new plants"],
+                    ),
+                ] {
+                    let words = panel(width, |ui| {
+                        industry::Industry {
+                            view: industry::View::Market,
+                            page,
+                            ..Default::default()
+                        }
+                        .show(ui, &content, &world);
+                    });
+                    expect(&words, &["Prices at home and in the world", "Oil"]);
+                    expect(&words, wanted);
+                }
                 let words = panel(width, |ui| {
                     industry::Industry {
-                        view: industry::View::Market,
+                        view: industry::View::Chains,
                         ..Default::default()
                     }
                     .show(ui, &content, &world);
                 });
-                expect(&words, &["World prices", "Oil", "Need "]);
+                expect(&words, &["From the ground", "Finished goods", "Needs"]);
             }
             for branch in TechBranch::ALL {
                 let picked = TECHS
@@ -416,6 +438,49 @@ fn industry_and_research_render_in_every_view() {
             }
         }
         assert_eq!(world.hash(), before);
+    }
+}
+#[test]
+fn shortages_and_strikes_are_listed_with_a_remedy() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut world = World::new(&content, id("JPN"), 3).unwrap();
+    let day = world.day;
+    let mine = world
+        .strategy
+        .as_mut()
+        .unwrap()
+        .industry
+        .nations
+        .get_mut(&id("JPN"))
+        .unwrap();
+    mine.supply[Good::Oil.index()] = 600;
+    mine.home.strike = Some(HomeStrike {
+        good: Good::Steel,
+        since: day,
+        until: CampaignDay::new(day.units() + 40),
+    });
+    for width in [360.0, 580.0] {
+        let words = panel(width, |ui| {
+            industry::Industry::default().show(ui, &content, &world);
+        });
+        expect(
+            &words,
+            &[
+                "What is short and what to do",
+                "Oil: 60% of needs met",
+                "Sign an emergency contract",
+                "Strike in steelworks",
+                "Settle the strike",
+            ],
+        );
+        let words = panel(width, |ui| {
+            industry::Industry {
+                view: industry::View::Industries,
+                ..Default::default()
+            }
+            .show(ui, &content, &world);
+        });
+        expect(&words, &["Out of work", "Pay in a year", "Investors"]);
     }
 }
 /// A country with something to answer, share and finish in its laboratories.
@@ -808,6 +873,7 @@ fn economic_map_modes_colour_powers_and_smaller_states() {
     let world = World::new(&content, id("GBR"), 3).unwrap();
     for lens in [
         lens::Lens::Industry,
+        lens::Lens::Market,
         lens::Lens::Resources,
         lens::Lens::Research,
     ] {

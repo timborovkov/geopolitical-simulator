@@ -273,6 +273,18 @@ impl World {
                     q.lines
                         .push(format!("You import no {} today", good.lower()));
                 }
+                let mut then = n.clone();
+                then.tariffs[k] = *percent;
+                let shift =
+                    market.home_parts(&then, *good).total() - market.home_parts(n, *good).total();
+                let here = market.national_price(n, *good);
+                if shift.abs() >= 50 {
+                    q.lines.push(format!(
+                        "Home price from {} to about {}",
+                        (here + 50) / 100,
+                        (here + shift + 50) / 100
+                    ));
+                }
                 q.lines.push(if *percent > now {
                     format!(
                         "{} grow dearer at home: better for makers, worse for buyers",
@@ -466,6 +478,7 @@ impl World {
                 q.lines.push("The work so far is kept for later".into());
             }
             IndustryOrder::Lab(order) => return self.lab_terms(content, actor, order),
+            IndustryOrder::Home(order) => return self.home_order_terms(content, actor, order),
             IndustryOrder::FundResearch { level } => {
                 if n.research.budget == *level {
                     return Err("This is the budget today.".into());
@@ -566,6 +579,7 @@ impl World {
         quote: &Quote,
     ) -> Result<(), String> {
         let me = name(content, id);
+        let prices = self.home_targets(id);
         let say = match order {
             IndustryOrder::Expand { .. }
             | IndustryOrder::Modernise { .. }
@@ -707,6 +721,7 @@ impl World {
                 format!("Research set aside: {title}.")
             }
             IndustryOrder::Lab(order) => self.lab_apply(content, id, order, quote)?,
+            IndustryOrder::Home(order) => self.home_order_apply(content, id, order, quote)?,
             IndustryOrder::FundResearch { level } => {
                 self.my_industry(id).research.budget = *level;
                 let cost = level.cost();
@@ -715,6 +730,7 @@ impl World {
                 format!("Research budget: {}.", level.label().to_lowercase())
             }
         };
+        self.home_reprice(id, prices);
         if !say.is_empty() {
             self.event(id, false, say);
         }

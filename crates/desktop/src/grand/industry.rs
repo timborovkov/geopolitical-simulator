@@ -4,6 +4,7 @@ use super::*;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 mod build;
+pub(super) mod home;
 mod maps;
 mod trade;
 use build::{industry_detail, industry_tile, investment_card, queue};
@@ -135,6 +136,7 @@ pub(super) enum View {
     Overview,
     Industries,
     Market,
+    Chains,
     Trade,
 }
 #[derive(Default)]
@@ -142,6 +144,7 @@ pub struct Industry {
     pub(super) view: View,
     pub(super) open: Option<Good>,
     pub(super) customer: Option<CountryId>,
+    pub(super) page: home::Page,
 }
 impl Industry {
     pub fn show(&mut self, ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
@@ -163,6 +166,7 @@ impl Industry {
                 (View::Overview, "Build"),
                 (View::Industries, "Industries"),
                 (View::Market, "Market"),
+                (View::Chains, "Supply chains"),
                 (View::Trade, "Trade"),
             ],
         );
@@ -170,6 +174,13 @@ impl Industry {
             View::Overview => self.overview(ui, content, world, mine),
             View::Industries => self.industries(ui, content, world, mine, &books),
             View::Market => self.market(ui, content, world, state, mine),
+            View::Chains => {
+                if home::chain_page(ui, world, mine).is_some() {
+                    self.view = View::Market;
+                    self.page = home::Page::Price;
+                }
+                None
+            }
             View::Trade => super::trade::page(ui, content, world),
         }
     }
@@ -184,10 +195,20 @@ impl Industry {
         mine: &NationIndustry,
     ) -> Option<Outcome> {
         let mut outcome = None;
-        let troubles = troubles(content, world, mine);
+        if !world.home_warnings(content, &world.player).is_empty() {
+            theme::section(ui, "What is short and what to do");
+            let (look, order) = home::warnings(ui, content, world, 3);
+            outcome = order;
+            if let Some(good) = look {
+                choose_good(good);
+                self.view = View::Market;
+                self.page = home::Page::Price;
+            }
+        }
+        let troubles = dependences(content, world);
         if !troubles.is_empty() {
-            theme::section(ui, "Needs attention");
-            for (good, title, detail, color) in troubles.into_iter().take(3) {
+            theme::section(ui, "Leaning on rivals");
+            for (good, title, detail, color) in troubles.into_iter().take(2) {
                 let (rect, response) = row(ui, 40.0, &title, false);
                 let p = ui.painter();
                 icon_disc(p, rect.left_center() + Vec2::new(24.0, 0.0), 13.0, good);
@@ -248,6 +269,7 @@ impl Industry {
         books: &IndustryBooks,
     ) -> Option<Outcome> {
         let mut outcome = None;
+        home::companies(ui, world);
         let mut goods: Vec<Good> = Good::ALL.to_vec();
         goods.sort_by_key(|g| (-books.profit[g.index()], -mine.levels[g.index()], *g));
         let columns = if ui.available_width() >= 460.0 { 3 } else { 2 };
@@ -282,7 +304,7 @@ impl Industry {
         ui.add_space(2.0);
         note(
             ui,
-            "World prices, where 100 is ordinary. The picked good is the one the Resources map shows.",
+            "Prices at home and in the world, where 100 is ordinary. The Market and Resources maps show the picked good.",
         );
         let chosen = chosen_good();
         ui.spacing_mut().item_spacing.y = 3.0;
@@ -312,6 +334,26 @@ impl Industry {
         let me = &world.player;
         let k = good.index();
         theme::card(ui, |ui| {
+            tabs(
+                ui,
+                &mut self.page,
+                &[
+                    (home::Page::Price, "Price"),
+                    (home::Page::Trade, "Trade and stocks"),
+                    (home::Page::Rules, "Rules and money"),
+                ],
+            );
+            match self.page {
+                home::Page::Price => {
+                    home::price_page(ui, content, world, good);
+                    return;
+                }
+                home::Page::Rules => {
+                    outcome = home::rules_page(ui, content, world, good);
+                    return;
+                }
+                home::Page::Trade => {}
+            }
             balance_strip(ui, mine, good);
             let suppliers = world.suppliers(content, me, good);
             if !suppliers.is_empty() {
@@ -494,15 +536,30 @@ fn headline(
             MUTED,
             (half - sum.width()).max(10.0),
         );
+        // Sales taxes and support are paid apart from the income above.
+        let mut facts = format!(
+            "Makes {} a year; trade {}",
+            money(made),
+            signed_money(books.balance)
+        );
+        if let Some(home) = world.home_market(&world.player) {
+            let (mut tax, mut support) = (0, 0);
+            for (g, rule) in Good::ALL.iter().zip(&home.policy) {
+                tax += world.home_tax_take(&world.player, *g, rule.tax);
+                support += world.home_subsidy_bill(&world.player, *g, rule.subsidy);
+            }
+            if tax > 0 {
+                facts += &format!("; sales tax {}", signed_money(tax));
+            }
+            if support > 0 {
+                facts += &format!("; support {}", signed_money(-support));
+            }
+        }
         line(
             p,
             rect.left_bottom() + Vec2::new(0.0, -4.0),
             Align2::LEFT_CENTER,
-            &format!(
-                "Makes {} a year; trade {}",
-                money(made),
-                signed_money(books.balance)
-            ),
+            &facts,
             body(12.5),
             MUTED,
             half,
@@ -584,6 +641,8 @@ fn mood_help(label: &str) -> &'static str {
         "Smoke and dirty water" => {
             "Compared with the year 2000. Clean methods and energy research help."
         }
+        "Pay packets" => "What pay buys compared with the year 2000, and how many look for work.",
+        "Queues and strikes" => "Ration books, empty shelves under a price cap, and strikes.",
         "Shortages" => "Grain, fuel, medicines and consumer goods that never reached the shops.",
         _ => "What households pay for grain, fuel, medicines and consumer goods.",
     }
@@ -670,40 +729,24 @@ fn warning_card(ui: &mut Ui, content: &Content, world: &World, event: &MarketEve
 
 // ---- Troubles ------------------------------------------------------------------
 
-/// Shortages and dependencies worth acting on, worst first.
-fn troubles(
-    content: &Content,
-    world: &World,
-    mine: &NationIndustry,
-) -> Vec<(Good, String, String, Color32)> {
+/// Goods bought from unfriendly powers, the largest dependence first.
+fn dependences(content: &Content, world: &World) -> Vec<(Good, String, String, Color32)> {
     let mut found = vec![];
     for good in Good::ALL {
-        let short = 1000 - mine.supply[good.index()];
-        if short >= 60 && mine.need[good.index()] > 0 {
-            found.push((
-                short + 200,
-                *good,
-                format!("Short of {}", good.lower()),
-                format!(
-                    "{}% of needs met. Build it, stock it, or open trade.",
-                    mine.supply[good.index()] / 10
-                ),
-                if short >= 150 { BAD } else { WARN },
-            ));
-        }
         let (share, rival) = world.rival_dependence(content, &world.player, *good);
         if share >= 120
             && let Some(rival) = rival
         {
+            let loss = world.home_supplier_loss(content, &world.player, &rival, *good);
             found.push((
                 share,
                 *good,
-                format!("{} leans on rivals", good.label()),
+                format!("{}% of your {}", share / 10, good.lower()),
                 format!(
-                    "{}% of your {} comes from unfriendly powers, {} first.",
-                    share / 10,
-                    good.lower(),
-                    name_of(content, &rival.0)
+                    "Without {}: {}% of needs met, price near {}",
+                    name_of(content, &rival.0),
+                    loss.supply_then / 10,
+                    index(loss.price_then)
                 ),
                 WARN,
             ));
@@ -736,11 +779,12 @@ pub fn alerts(content: &Content, world: &World) -> Vec<(&'static str, Color32, S
             ),
         ));
     }
-    if let Some((good, title, detail, _)) = troubles(content, world, mine)
+    if let Some(w) = world
+        .home_warnings(content, &world.player)
         .into_iter()
-        .find(|t| t.3 == BAD)
+        .find(|w| w.weight >= 30)
     {
-        found.push((good_icon(good), BAD, title, detail));
+        found.push((good_icon(w.good), BAD, w.text, w.advice));
     }
     if mine.works.is_empty() {
         let affordable = world

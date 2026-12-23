@@ -913,6 +913,10 @@ impl World {
             .markets
             .as_ref()
             .map_or(10000, |markets| markets.food.next_price_bps.units());
+        // The grand-strategy market moves the same bills; without it both factors are one.
+        let (energy_factor, food_factor) = self.home_bill_factors(id);
+        let market_energy_price = (i64::from(energy_price) * energy_factor / 10_000) as u32;
+        let market_food_price = (i64::from(food_price) * food_factor / 10_000) as u32;
         let opening_energy = c.energy_stock;
         let opening_food = c.food_stock;
         let maintenance_readiness = self.production_maintenance(id);
@@ -995,7 +999,7 @@ impl World {
                         .expect("positive ratio"),
                 )
                 .units(),
-            energy_price,
+            market_energy_price,
             "Bounded energy imports",
         ))
         .expect("nonnegative imports");
@@ -1014,7 +1018,7 @@ impl World {
                         .expect("positive ratio"),
                 )
                 .units(),
-            food_price,
+            market_food_price,
             "Bounded food imports",
         ))
         .expect("nonnegative imports");
@@ -1295,6 +1299,7 @@ impl World {
             .unwrap()
             .checked_add(food_imported)
             .expect("bounded food imports");
+        self.home_pay_builders(id);
         let (consumption, food_consumed, food_requested) =
             self.settle_households(content, id, food_supply, food_demand);
         let food_left = food_supply

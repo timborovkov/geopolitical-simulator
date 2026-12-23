@@ -6,6 +6,7 @@ pub enum Lens {
     Regime,
     Unrest,
     Industry,
+    Market,
     Resources,
     Research,
     Blocs,
@@ -39,6 +40,7 @@ impl Lens {
         Self::Regime,
         Self::Unrest,
         Self::Industry,
+        Self::Market,
         Self::Resources,
         Self::Research,
         Self::Blocs,
@@ -58,6 +60,7 @@ impl Lens {
             Self::Regime => "Government type",
             Self::Unrest => "Unrest",
             Self::Industry => "Industry",
+            Self::Market => "Market",
             Self::Resources => "Resources",
             Self::Research => "Technology",
             Self::Blocs => "Blocs",
@@ -78,6 +81,7 @@ impl Lens {
             Self::Regime => "bank",
             Self::Unrest => "fist",
             Self::Industry => "factory",
+            Self::Market => "scales",
             Self::Resources => "drop",
             Self::Research => "flask",
             Self::Blocs => "flag_banner",
@@ -100,6 +104,7 @@ impl Lens {
             }
             Self::Unrest => "Where governments are losing their grip.",
             Self::Industry => "Industrial strength by country.",
+            Self::Market => "What the good you have selected costs in each country.",
             Self::Resources => "Who produces the good you have selected, and who runs short.",
             Self::Research => "How advanced each country is.",
             Self::Blocs => "Security, trade and political blocs.",
@@ -121,7 +126,9 @@ impl Lens {
     pub fn shade(self, content: &Content, world: &World, code: &str) -> Option<Shade> {
         match self {
             Self::Regime | Self::Unrest => politics::shade(self, content, world, code),
-            Self::Industry | Self::Resources => industry::shade(self, content, world, code),
+            Self::Industry | Self::Market | Self::Resources => {
+                industry::shade(self, content, world, code)
+            }
             Self::Credit => finance::shade(world, code),
             Self::Research => research::shade(self, content, world, code),
             Self::Embassies => embassies::shade(world, code),
@@ -137,7 +144,9 @@ impl Lens {
     pub fn legend(self, content: &Content, world: &World) -> Vec<(Color32, String)> {
         match self {
             Self::Regime | Self::Unrest => politics::legend(self, content, world),
-            Self::Industry | Self::Resources => industry::legend(self, content, world),
+            Self::Industry | Self::Market | Self::Resources => {
+                industry::legend(self, content, world)
+            }
             Self::Credit => finance::legend(),
             Self::Research => research::legend(self, content, world),
             Self::Embassies => embassies::legend(),
@@ -153,7 +162,9 @@ impl Lens {
     pub fn hint(self, content: &Content, world: &World, code: &str) -> Option<String> {
         match self {
             Self::Regime | Self::Unrest => politics::hint(self, content, world, code),
-            Self::Industry | Self::Resources => industry::hint(self, content, world, code),
+            Self::Industry | Self::Market | Self::Resources => {
+                industry::hint(self, content, world, code)
+            }
             Self::Credit => finance::hint(content, world, code),
             Self::Research => research::hint(self, content, world, code),
             Self::Embassies => embassies::hint(content, world, code),

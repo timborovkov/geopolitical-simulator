@@ -7,6 +7,7 @@ impl World {
         self.ai_laboratories(content, id);
         self.ai_construction(content, id);
         self.ai_trade(content, id);
+        self.home_ai(content, id);
     }
     pub(super) fn industry_order(
         &mut self,
