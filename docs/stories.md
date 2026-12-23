@@ -43,8 +43,9 @@ of the same kind replace them, with causes and without a date. The pack itself i
 ### Pace
 
 A story or recurring occasion comes only if fewer than four cards came in the last 365 days, and at
-least 80 days after the last card. The few dated occasions of the early years can come on top. In war or crisis it is two, 170 days apart. A national
-story is told once per campaign. A shared one rests for at least nine years.
+least 80 days after the last card. In war or crisis the limits are
+two cards and 170 days. The few dated occasions of the early years can come on top. A national story
+is told once per campaign. A shared one rests for at least nine years.
 
 ## The stories
 
@@ -93,8 +94,8 @@ Cuba), before and after stories were added:
 
 | Measured | 10 years before | 10 years now | 30 years before | 30 years now |
 |---|---|---|---|---|
-| Cards | 64 | 33–36 | 178 | 86–100 |
-| Different cards | 24–27 | 33–36 | 25–28 | 69–77 |
+| Cards | 64 | 32–36 | 178 | 86–100 |
+| Different cards | 24–27 | 32–36 | 25–28 | 69–77 |
 | Closest repeat | 435–525 days | none | 405–480 days | 3210–4616 days |
 
 These are single idle campaigns, not limits. Average approval, output, cash and debt stay close to
