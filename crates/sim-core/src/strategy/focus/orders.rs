@@ -79,9 +79,7 @@ impl World {
                         || record.queue.iter().any(|c| c == *k)
                         || nation.agenda.as_ref().is_some_and(|a| a.id == **k)
                 };
-                if !f.all.iter().all(&coming)
-                    || !f.any.is_empty() && !f.any.iter().any(coming)
-                {
+                if !f.all.iter().all(&coming) || !f.any.is_empty() && !f.any.iter().any(coming) {
                     return Err("Put the focuses it needs in line first.".into());
                 }
                 if let Some(r) = plan
@@ -187,8 +185,7 @@ impl World {
                             || running.as_deref() == Some(*k)
                     };
                     let ok = plan.focus(&q).is_some_and(|f| {
-                        f.all.iter().all(&coming)
-                            && (f.any.is_empty() || f.any.iter().any(coming))
+                        f.all.iter().all(&coming) && (f.any.is_empty() || f.any.iter().any(coming))
                     });
                     if ok {
                         kept.push(q);
