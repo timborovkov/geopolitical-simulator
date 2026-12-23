@@ -156,6 +156,8 @@ pub fn icon(name: &str) -> char {
         "exit" => '\u{e42a}',
         "info" => '\u{e2ce}',
         "bell" => '\u{e0ce}',
+        "speaker" => '\u{e44a}',
+        "speaker-off" => '\u{e45a}',
         "hourglass" => '\u{e2b8}',
         "calendar" => '\u{e108}',
         "compass" => '\u{e1c8}',

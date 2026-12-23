@@ -5,6 +5,7 @@
 - [Grand strategy](grand-strategy.md): every system in the default campaign, with controls and map modes
 - System pages: [statecraft](statecraft.md), [domestic politics](politics.md), [industry and research](industry-and-research.md), [war](theatres-of-war.md)
 - [Gameplay reference](gameplay-reference.md): campaign variants, terminal commands, saves and replay
+- [Sound](sound.md): what plays when, settings and where the sounds come from
 - [Map](map-presentation.md) and [bilateral agreements](bilateral-agreement-slice.md), a fictional exercise
 - [Initial-game scope](initial-game.md): what is implemented and where it is simplified
 

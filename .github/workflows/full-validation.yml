@@ -57,9 +57,9 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
-      - name: Install Linux native render support
+      - name: Install Linux native render support and sound headers
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y xvfb xauth libvulkan1 mesa-vulkan-drivers libxkbcommon-x11-0
+        run: sudo apt-get update && sudo apt-get install -y xvfb xauth libvulkan1 mesa-vulkan-drivers libxkbcommon-x11-0 libasound2-dev
       - name: Validate documents, formatting, lints, tests, Rust docs and release runner
         run: python scripts/validate.py
       - name: Check native Linux window and renderer

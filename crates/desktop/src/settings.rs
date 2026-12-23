@@ -1,7 +1,13 @@
-use crate::{screens::kit::*, theme};
+use crate::{
+    audio::{self, Cue},
+    screens::kit::*,
+    theme,
+};
 use eframe::egui::{self, Key};
 use serde_json::{Value, json};
 use std::path::Path;
+
+const FILE: &str = "saves/ui-settings.json";
 #[derive(Clone, Debug, PartialEq)]
 pub struct Settings {
     pub pause: Key,
@@ -10,6 +16,7 @@ pub struct Settings {
     pub next_event: Key,
     pub ui_scale: f32,
     pub pause_on_focus_loss: bool,
+    pub sound: audio::Settings,
 }
 impl Default for Settings {
     fn default() -> Self {
@@ -20,7 +27,22 @@ impl Default for Settings {
             next_event: Key::N,
             ui_scale: 1.0,
             pause_on_focus_loss: true,
+            sound: audio::Settings::default(),
         }
+    }
+}
+/// Files from before the game had sound lack this part; whatever is missing keeps its default.
+fn sound(value: &Value) -> audio::Settings {
+    let base = audio::Settings::default();
+    let volume = |name: &str, or: u8| value[name].as_u64().map_or(or, |v| v.min(100) as u8);
+    let switch = |name: &str, or: bool| value[name].as_bool().unwrap_or(or);
+    audio::Settings {
+        master: volume("master", base.master),
+        interface: volume("interface", base.interface),
+        events: volume("events", base.events),
+        ambience: volume("ambience", base.ambience),
+        mute: switch("mute", base.mute),
+        mute_in_background: switch("mute_in_background", base.mute_in_background),
     }
 }
 fn allowed(key: Key) -> bool {
@@ -55,7 +77,9 @@ impl Settings {
         Ok(())
     }
     fn json(&self) -> Value {
-        json!({"version":1,"pause":self.pause.name(),"save":self.save.name(),"load":self.load.name(),"next_event":self.next_event.name(),"ui_scale":self.ui_scale,"pause_on_focus_loss":self.pause_on_focus_loss})
+        let s = &self.sound;
+        let sound = json!({"master":s.master,"interface":s.interface,"events":s.events,"ambience":s.ambience,"mute":s.mute,"mute_in_background":s.mute_in_background});
+        json!({"version":1,"sound":sound,"pause":self.pause.name(),"save":self.save.name(),"load":self.load.name(),"next_event":self.next_event.name(),"ui_scale":self.ui_scale,"pause_on_focus_loss":self.pause_on_focus_loss})
     }
     fn parse(value: &Value) -> Result<Self, String> {
         if value["version"].as_u64() != Some(1) {
@@ -76,6 +100,7 @@ impl Settings {
             pause_on_focus_loss: value["pause_on_focus_loss"]
                 .as_bool()
                 .ok_or("Missing focus preference")?,
+            sound: sound(&value["sound"]),
         };
         settings.validate()?;
         Ok(settings)
@@ -130,10 +155,14 @@ pub struct Preferences {
     pub active: Settings,
     draft: Settings,
     message: String,
+    /// A cue the player asked to hear.
+    pub sample: Option<Cue>,
+    /// A volume is still being dragged.
+    unsaved: bool,
 }
 impl Preferences {
     pub fn load() -> Self {
-        let path = Path::new("saves/ui-settings.json");
+        let path = Path::new(FILE);
         let (active, message) = if path.exists() {
             match Settings::read(path) {
                 Ok(settings) => (settings, String::new()),
@@ -151,10 +180,74 @@ impl Preferences {
             draft: active.clone(),
             active,
             message,
+            sample: None,
+            unsaved: false,
         }
     }
-    pub fn show(&mut self, ui: &mut egui::Ui) {
-        page(ui, "gear", "Settings", "Controls, display and comfort");
+    /// Sound settings apply while they are being changed. The file follows if `write` is set.
+    pub fn keep_sound(&mut self, write: bool) {
+        self.draft.sound = self.active.sound;
+        if write && let Err(error) = self.active.write(Path::new(FILE)) {
+            self.message = format!("The sound settings could not be saved: {error}");
+        }
+    }
+    fn sound(&mut self, ui: &mut egui::Ui, write: bool) {
+        heading(ui, "Sound");
+        let before = self.active.sound;
+        let s = &mut self.active.sound;
+        let mut settled = true;
+        for (label, volume, sample) in [
+            ("Volume", &mut s.master, None),
+            ("Buttons and orders", &mut s.interface, Some(Cue::Order)),
+            ("News and events", &mut s.events, Some(Cue::LawPassed)),
+            ("Background", &mut s.ambience, None),
+        ] {
+            row(ui, label, |ui| {
+                let hint = if s.mute {
+                    "Sound is muted"
+                } else {
+                    "Hear an example"
+                };
+                match sample {
+                    Some(cue) => {
+                        let test = ui.add_enabled(!s.mute, egui::Button::new("Test"));
+                        if test
+                            .on_hover_text(hint)
+                            .on_disabled_hover_text(hint)
+                            .clicked()
+                        {
+                            self.sample = Some(cue);
+                        }
+                    }
+                    None => {
+                        ui.add_space(46.0);
+                    }
+                }
+                let slider = ui.add(egui::Slider::new(volume, 0..=100).suffix("%"));
+                settled &= !slider.dragged();
+            });
+        }
+        row(ui, "Mute all sound", |ui| {
+            ui.checkbox(&mut s.mute, "");
+        });
+        row(ui, "Mute when you switch windows", |ui| {
+            ui.checkbox(&mut s.mute_in_background, "");
+        });
+        let changed = before != self.active.sound;
+        self.unsaved |= changed;
+        if self.unsaved && settled {
+            self.unsaved = false;
+            self.keep_sound(write);
+        }
+    }
+    /// `write` lets sound settings reach the disk at once.
+    pub fn show(&mut self, ui: &mut egui::Ui, write: bool) {
+        page(
+            ui,
+            "gear",
+            "Settings",
+            "Controls, display, sound and comfort",
+        );
         heading(ui, "Keys");
         for (label, key) in [
             ("Pause / play", &mut self.draft.pause),
@@ -188,6 +281,7 @@ impl Preferences {
         row(ui, "Pause when you switch windows", |ui| {
             ui.checkbox(&mut self.draft.pause_on_focus_loss, "");
         });
+        self.sound(ui, write);
         ui.add_space(8.0);
         let validation = self.draft.validate();
         if let Err(error) = &validation {
@@ -197,7 +291,7 @@ impl Preferences {
             if theme::primary_button(ui, validation.is_ok(), "Apply settings").clicked() {
                 self.active = self.draft.clone();
                 ui.ctx().set_zoom_factor(self.active.ui_scale);
-                self.message = match self.active.write(Path::new("saves/ui-settings.json")) {
+                self.message = match self.active.write(Path::new(FILE)) {
                     Ok(()) => "Saved. Your campaign is unchanged.".into(),
                     Err(error) => {
                         format!("Applied for now, but the settings could not be saved: {error}")
@@ -206,6 +300,8 @@ impl Preferences {
             }
             if ui.button("Restore defaults").clicked() {
                 self.draft = Settings::default();
+                self.active.sound = self.draft.sound;
+                self.keep_sound(write);
             }
         });
         if !self.message.is_empty() {
@@ -233,5 +329,21 @@ mod tests {
         settings.load = Key::F8;
         settings.ui_scale = f32::NAN;
         assert!(settings.validate().is_err());
+    }
+    #[test]
+    fn files_from_before_the_sound_settings_still_load() {
+        let mut old = Settings::default().json();
+        old.as_object_mut().unwrap().remove("sound");
+        assert_eq!(Settings::parse(&old).unwrap(), Settings::default());
+        old["sound"] = json!({"master": 900, "events": "loud", "mute": true});
+        let sound = Settings::parse(&old).unwrap().sound;
+        let base = audio::Settings::default();
+        assert_eq!((sound.master, sound.events), (100, base.events));
+        assert!(sound.mute);
+        let changed = Settings {
+            sound,
+            ..Default::default()
+        };
+        assert_eq!(Settings::parse(&changed.json()).unwrap(), changed);
     }
 }

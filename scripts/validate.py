@@ -111,6 +111,7 @@ def main():
             [sys.executable, "scripts/build_private_payroll_world.py", "--check"],
             [sys.executable, "scripts/build_bilateral_agreements_world.py", "--check"],
             [sys.executable, "scripts/build_grand_strategy_world.py", "--check"],
+            [sys.executable, "scripts/build_sounds.py", "--validate"],
             [sys.executable, "scripts/import_country_geometry.py", "--validate"],
             [sys.executable, "scripts/import_hydrology.py", "--validate"],
             [sys.executable, "scripts/import_administrative_geometry.py", "--validate"],
