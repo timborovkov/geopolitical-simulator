@@ -26,6 +26,8 @@ pub enum AlertTarget {
     Nuclear,
     /// The provinces, or one of them.
     Province(Option<String>),
+    /// The page of uprisings.
+    Uprisings,
     /// The pages on unions and statehood.
     Statehood,
 }
@@ -50,6 +52,7 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
     found.extend(casus::alerts(content, world));
     found.extend(theatre::alerts(content, world));
     found.extend(provinces::alerts(content, world));
+    found.extend(rebellion::alerts(content, world));
     let c = world.player_country();
     let mut add = |icon, color, title: String, text: String, target| {
         found.push(Alert {

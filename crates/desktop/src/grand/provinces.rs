@@ -27,6 +27,8 @@ pub struct Provinces {
     pub selected: Option<String>,
     sort: Sort,
     work: ProvinceWork,
+    /// Shows uprisings instead of the ministry of works.
+    pub uprisings: bool,
 }
 impl Default for Provinces {
     fn default() -> Self {
@@ -34,6 +36,7 @@ impl Default for Provinces {
             selected: None,
             sort: Sort::Economy,
             work: ProvinceWork::Rail,
+            uprisings: false,
         }
     }
 }
@@ -77,6 +80,25 @@ fn signed_lines(lines: &[(String, i32)]) -> Vec<(String, String, Color32)> {
 impl Provinces {
     pub fn show(&mut self, ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
         let state = state(world)?;
+        let count = rebellion::count(world);
+        let label = if count == 0 {
+            "Uprisings".to_string()
+        } else {
+            format!("Uprisings ({count})")
+        };
+        tabs(
+            ui,
+            &mut self.uprisings,
+            &[(false, "Provinces"), (true, &label)],
+        );
+        ui.add_space(4.0);
+        if self.uprisings {
+            let outcome = rebellion::page(ui, content, world);
+            if let Some(Outcome::SelectProvince(_)) = outcome {
+                self.uprisings = false;
+            }
+            return outcome;
+        }
         let mut outcome = offers(ui, content, world, state);
         if let Some(id) = self.selected.clone()
             && let (Some(p), Some(profile)) = (state.province(&id), province_profile(&id))
@@ -186,6 +208,7 @@ impl Provinces {
             .on_hover_ui(|ui| theatre::resistance_tip(ui, content, world, &profile.id, h));
         }
         outcome = theatre::objective(ui, content, world, &profile.id).or(outcome);
+        outcome = rebellion::province(ui, content, world, &profile.id).or(outcome);
         if own {
             theme::section(ui, "Build here");
             outcome = build_here(ui, content, world, profile).or(outcome);
@@ -195,14 +218,15 @@ impl Provinces {
             let holder = name_of(content, &p.holder);
             theme::section(ui, "Build abroad");
             outcome = abroad(ui, content, world, &profile.id, &mut self.work).or(outcome);
-            if order_response(
-                ui,
-                &format!("Diplomacy with {holder}"),
-                "handshake",
-                &Ok(Quote::default()),
-                Tone::Plain,
-            )
-            .clicked()
+            if p.holder != profile.id
+                && order_response(
+                    ui,
+                    &format!("Diplomacy with {holder}"),
+                    "handshake",
+                    &Ok(Quote::default()),
+                    Tone::Plain,
+                )
+                .clicked()
             {
                 outcome = Some(Outcome::OpenDiplomacy(id(&p.holder)));
             }
@@ -277,6 +301,11 @@ fn plate(
     let country = name_of(content, &p.holder);
     let (text, color) = if let Some(by) = occupier {
         (format!("Occupied by {}", name_of(content, &by.0)), BAD)
+    } else if p.holder == profile.id {
+        (
+            "Broke away and governs itself".to_string(),
+            rebellion::REBEL,
+        )
     } else if p.holder != profile.country.0 {
         (format!("Ruled by {country} since it changed hands"), WARN)
     } else if p.holder == world.player.0 {
@@ -991,7 +1020,10 @@ fn works_color(levels: i32) -> Color32 {
 impl Lens {
     /// Modes that colour every province by itself.
     pub fn provincial(self) -> bool {
-        matches!(self, Self::Roads | Self::Factories | Self::Mood)
+        matches!(
+            self,
+            Self::Roads | Self::Factories | Self::Mood | Self::Uprisings
+        )
     }
 }
 fn tone(lens: Lens, value: i32) -> Color32 {
@@ -1021,6 +1053,9 @@ fn average(state: &StrategyState, lens: Lens, code: &str) -> Option<i32> {
 }
 /// Colours of the provinces of the powers in one mode.
 pub fn fills(lens: Lens, world: &World) -> BTreeMap<&'static str, Color32> {
+    if lens == Lens::Uprisings {
+        return rebellion::fills(world);
+    }
     let Some(state) = state(world) else {
         return BTreeMap::new();
     };
@@ -1150,7 +1185,8 @@ pub fn map_notes(
             grade(100 - h.resistance, 30, 55),
         ));
     }
-    if p.holder != profile.country.0 {
+    out.extend(rebellion::map_notes(content, world, id));
+    if p.holder != profile.country.0 && p.holder != id {
         out.push((
             "flag",
             format!("Ruled by {}", name_of(content, &p.holder)),

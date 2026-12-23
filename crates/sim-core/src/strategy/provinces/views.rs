@@ -141,6 +141,23 @@ impl World {
             if holder == profile.country { 0 } else { -10 },
         );
         add("Under enemy occupation", if occupied { -30 } else { 0 });
+        let rebels = &state.rebels;
+        add(
+            "Home rule",
+            if rebels.home_rule.contains_key(id) {
+                6
+            } else {
+                0
+            },
+        );
+        add(
+            "Fighting in the province",
+            if rebels.rising_in(id).is_some_and(RebelRising::armed) {
+                -6
+            } else {
+                0
+            },
+        );
         out
     }
 }

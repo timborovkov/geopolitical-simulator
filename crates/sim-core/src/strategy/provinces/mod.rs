@@ -190,7 +190,7 @@ impl StrategyState {
     }
 }
 impl World {
-    /// Hand a province to another power or state. Its industries change hands with it;
+    /// Hand a province to another power or state, or to itself. Its industries change hands with it;
     /// people, taxes and the national accounts are the caller's business.
     pub fn transfer_province(&mut self, province: &str, to: &str) -> Result<(), String> {
         let state = self.strategy.as_mut().ok_or("No provinces here.")?;
@@ -199,7 +199,10 @@ impl World {
             .provinces
             .get_mut(province)
             .ok_or("Unknown province.")?;
-        if !state.nations.contains_key(&CountryId(to.into())) && !state.minors.contains_key(to) {
+        if !state.nations.contains_key(&CountryId(to.into()))
+            && !state.minors.contains_key(to)
+            && to != province
+        {
             return Err("Unknown government.".into());
         }
         let from = std::mem::replace(&mut p.holder, to.into());
@@ -226,20 +229,20 @@ impl World {
         Ok(())
     }
     /// Percent of extra output from better roads and better sites than at the start, less
-    /// what stands idle behind enemy lines.
+    /// what stands idle behind enemy lines and in rebel hands.
     pub fn province_bonus(&self, id: &CountryId) -> [i64; GOODS] {
         let state = &self.st().provinces;
         let Some(usual) = state.usual.get(id) else {
             return [0; GOODS];
         };
         let now = state.placement(id);
-        let idle = self.ground_idle(id);
+        let (idle, rebels) = (self.ground_idle(id), self.rebel_idle(id));
         let levels = &self.st().industry.nations[id].levels;
         std::array::from_fn(|k| {
             if levels[k] == 0 {
                 0
             } else {
-                i64::from((now[k] - usual[k]) / 100).clamp(-10, 12) - idle[k]
+                i64::from((now[k] - usual[k]) / 100).clamp(-10, 12) - idle[k] - rebels[k]
             }
         })
     }
@@ -383,7 +386,7 @@ impl World {
         };
         for (id, p) in &s.provinces {
             if (province_profile(id).is_none() && !state.minors.contains_key(id))
-                || !known(&p.holder)
+                || !(known(&p.holder) || &p.holder == id)
                 || !p.levels.iter().all(|v| (0..=200).contains(v))
                 || !(0..=100).contains(&p.infrastructure)
                 || !(0..=100).contains(&p.mood)

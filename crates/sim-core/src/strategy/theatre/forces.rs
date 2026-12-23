@@ -659,6 +659,7 @@ impl World {
                 .map(|(_, h)| h.garrison_points())
                 .sum::<i32>()
                 + self.ground_garrisons(id)
+                + self.rebel_garrisons(id)
         })
     }
     /// Strength of every formation, in the order of [`HighCommand::formations`].

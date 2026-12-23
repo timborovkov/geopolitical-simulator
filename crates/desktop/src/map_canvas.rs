@@ -907,6 +907,7 @@ impl WorldMap {
             let shown = &mut self.canvas.provinces;
             shown.paint(painter, map, &frame, fills.as_ref());
             shown.paint_occupation(painter, map, &frame, w, &tint);
+            shown.paint_rebels(painter, map, &frame, w);
         }
         if self.divisions {
             self.administrative.paint(
@@ -1982,6 +1983,7 @@ impl WorldMap {
                     &[
                         Layer::Lens(Lens::Unrest),
                         Layer::Lens(Lens::Mood),
+                        Layer::Lens(Lens::Uprisings),
                         Layer::Approval,
                         Layer::Needs,
                     ],

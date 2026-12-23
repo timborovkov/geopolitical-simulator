@@ -55,6 +55,7 @@ impl World {
             self.nuclear_monthly(content, &ids);
             self.provinces_monthly(content);
             self.unions_monthly(content, &ids);
+            self.rebels_monthly(content, &ids);
         }
         if day % 30 == 12 {
             for id in &ids {
@@ -68,6 +69,7 @@ impl World {
                     self.nuclear_ai(content, id);
                     self.provinces_ai(content, id);
                     self.unions_ai(content, id);
+                    self.rebels_ai(content, id);
                 }
             }
             self.regional_crisis(content, &ids);
@@ -770,6 +772,7 @@ impl World {
         self.nuclear_validate()?;
         self.provinces_validate()?;
         self.unions_validate(content)?;
+        self.rebels_valid()?;
         let fail = |what: &str| Err(format!("Invalid grand-strategy state: {what}"));
         let day = self.day.units();
         let percent = |v: i32| (0..=100).contains(&v);

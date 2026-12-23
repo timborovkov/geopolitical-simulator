@@ -55,10 +55,57 @@ A ceded province brings its industry with it. Its mood starts bad, the loser kee
 and grounds for war for ten years, and infamy grows with its size. Taking back what was yours costs a
 third of the infamy. An enemy who capitulates also returns land you once lost and now hold.
 
+## Anger and uprisings
+
+Every province of a power has an anger value from 0 to 100. It is not today's mood: it moves about one
+point a month towards a level set by local mood, old quarrels with the capital, a foreign flag, a weak
+government, unrest in the whole country, a powerful group that has turned away, a disputed takeover of
+power and a long war. A trusted government lowers it. The tooltip lists each cause with its number.
+
+| Step | When it comes | What it means |
+|---|---|---|
+| Discontent | Anger 36 | A warning in the news and among the alerts |
+| Protest | Anger 46, after half a year | Marches |
+| Armed bands | Anger 52, after a year, by chance | Rebel strength begins to count |
+| Rebellion | Rebel strength 35 | Rebels hold land from strength 30; up to 60% of the industry there stands idle |
+| Civil war | Rebel strength 55, and three provinces or a fight for the government itself | Two sides claim the country |
+
+Rebels want one of three things: a country of their own, a return to their old country, or another
+government. The last needs three angry provinces.
+
+Rebel strength moves a few points a month. Support in the province, a weak government, a war elsewhere,
+mountains and jungle, and foreign weapons raise it. The state, police, the army, foreign help for the
+government, an amnesty, talks and long years of fighting lower it.
+
+**Answers.** Talks end an uprising after 150 days if the other side agrees; the price is home rule for the
+province or a share of power. Reforms cost money and calm anger over years. An amnesty helps while the
+rebels are losing. Police help against marches and bands. The army is the strongest answer, ties down
+troops, costs money and lives and makes people angrier. Home rule can also be granted early, before
+anybody has a rifle.
+
+**Help from abroad.** A power may back either side of up to two armed uprisings. Helping a government is
+public. Arming rebels in another power needs a spy network of 20 there and stays secret until it is found
+out: the chance each month is shown. The price is lost opinion and trust, infamy and grounds for war. The
+covert operation that arms separatists also strengthens an uprising that has begun.
+
+**Endings.** The rebels are beaten; both sides sign; the rebels take the capital, which changes the
+government by the same rules as a revolution; or the province breaks away. A province that broke away
+governs itself, or returns to the country it once belonged to. After twelve years it may vote to come
+back to a government that people trust. A country stays quiet for ten years after an uprising that went
+beyond discontent.
+
+**Smaller states** are one place, so they have one struggle or none. A fragile state can slide from
+discontent to protest to civil war. Powers with a little influence there can back either side, and the
+winner's friends gain most of the influence.
+
+No conflict that was being fought on 1 January 2000 is represented. The campaign opens without
+uprisings.
+
 ## Map
 
 Fronts follow the provinces each side holds. Occupied provinces are striped in the colour of the
-occupier in every map mode with provinces.
+occupier in every map mode with provinces, and land in rebel hands in orange. The map mode "Anger and
+uprisings" colours every province by its anger and smaller states by how far their struggle has gone.
 
 ## Limits
 
