@@ -22,15 +22,35 @@ simple_enum!(Ballot { Yes => "For", No => "Against", Abstain => "Abstain" });
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
 #[serde(rename_all = "snake_case")]
 pub enum Motion {
-    Condemn { target: CountryId },
-    Sanctions { target: CountryId },
-    Ceasefire { war: u64 },
-    Peacekeepers { state: String },
-    AidProgramme { region: String },
+    Condemn {
+        target: CountryId,
+    },
+    Sanctions {
+        target: CountryId,
+    },
+    Ceasefire {
+        war: u64,
+    },
+    Peacekeepers {
+        state: String,
+    },
+    AidProgramme {
+        region: String,
+    },
     ArmsLimits,
     ClimateCompact,
     TradeRound,
-    Recognition { state: String },
+    Recognition {
+        state: String,
+    },
+    /// Admit nuclear inspectors, or be known for refusing.
+    NuclearInspection {
+        target: CountryId,
+    },
+    /// Call every government to sign the test ban.
+    TestBanAppeal,
+    /// The nuclear powers agree on cuts they all make together.
+    DisarmamentConference,
 }
 impl Motion {
     pub fn label(&self) -> &'static str {
@@ -44,18 +64,28 @@ impl Motion {
             Self::ClimateCompact => "Climate compact",
             Self::TradeRound => "World trade round",
             Self::Recognition { .. } => "Recognition",
+            Self::NuclearInspection { .. } => "Nuclear inspection",
+            Self::TestBanAppeal => "Test ban appeal",
+            Self::DisarmamentConference => "Disarmament conference",
         }
     }
     /// Binding resolutions can be vetoed; programmes of the whole assembly cannot.
     pub fn binding(&self) -> bool {
         !matches!(
             self,
-            Self::AidProgramme { .. } | Self::ArmsLimits | Self::ClimateCompact | Self::TradeRound
+            Self::AidProgramme { .. }
+                | Self::ArmsLimits
+                | Self::ClimateCompact
+                | Self::TradeRound
+                | Self::TestBanAppeal
+                | Self::DisarmamentConference
         )
     }
     pub fn target(&self) -> Option<&CountryId> {
         match self {
-            Self::Condemn { target } | Self::Sanctions { target } => Some(target),
+            Self::Condemn { target }
+            | Self::Sanctions { target }
+            | Self::NuclearInspection { target } => Some(target),
             _ => None,
         }
     }
@@ -63,7 +93,8 @@ impl Motion {
         match self {
             Self::Condemn { .. } | Self::Peacekeepers { .. } => 360,
             Self::Ceasefire { .. } | Self::Recognition { .. } => 30,
-            Self::ArmsLimits | Self::TradeRound => 1080,
+            Self::ArmsLimits | Self::TradeRound | Self::DisarmamentConference => 1080,
+            Self::NuclearInspection { .. } | Self::TestBanAppeal => 720,
             Self::Sanctions { .. } | Self::AidProgramme { .. } | Self::ClimateCompact => 720,
         }
     }
@@ -72,6 +103,9 @@ pub fn motion_text(content: &Content, motion: &Motion) -> String {
     match motion {
         Motion::Condemn { target } => format!("Condemn {}", name(content, target)),
         Motion::Sanctions { target } => format!("Sanctions on {}", name(content, target)),
+        Motion::NuclearInspection { target } => {
+            format!("Nuclear inspectors for {}", name(content, target))
+        }
         Motion::Ceasefire { .. } => "Demand a ceasefire".into(),
         Motion::Peacekeepers { state } => {
             format!("Peacekeepers for {}", target_name(content, state))
@@ -240,6 +274,12 @@ impl World {
                     if self.sc().is_rival(id, target) {
                         a.add(format!("Rival of {tn}"), 12);
                     }
+                    if heavy {
+                        a.add(
+                            "Their nuclear offences",
+                            self.nuclear_council_weight(target),
+                        );
+                    }
                     if heavy && state.has_pact(id, target, Pact::Trade) {
                         a.add("Trade they would lose", -10);
                     }
@@ -306,6 +346,11 @@ impl World {
                 } else {
                     a.add("Smaller forces gain most", 8);
                 }
+            }
+            Motion::NuclearInspection { .. }
+            | Motion::TestBanAppeal
+            | Motion::DisarmamentConference => {
+                self.nuclear_motion_stance(content, id, motion, &mut a)
             }
             Motion::ClimateCompact => {
                 a.add("Pressure from home", if open { 14 } else { 2 });
@@ -388,6 +433,22 @@ impl World {
                     -self.region_hold(content, region, target),
                 );
                 a.add("Reluctance to judge", if heavy { -20 } else { -11 });
+                if heavy {
+                    a.add(
+                        "Their nuclear offences",
+                        self.nuclear_council_weight(target),
+                    );
+                }
+            }
+            Motion::NuclearInspection { target } => {
+                a.add("Suspicion of a secret programme", 14);
+                a.add(
+                    format!("Ties to {}", name(content, target)),
+                    -self.region_hold(content, region, target),
+                );
+            }
+            Motion::TestBanAppeal | Motion::DisarmamentConference => {
+                a.add("Those without the weapons want fewer of them", 24);
             }
             Motion::Ceasefire { .. } => a.add("Peace is popular", 26),
             Motion::Peacekeepers { state: code } => {
@@ -530,7 +591,10 @@ impl World {
                 if state.has_pact(actor, target, Pact::Alliance) {
                     return Err(format!("{them} is your ally."));
                 }
-                if matches!(motion, Motion::Sanctions { .. }) && self.infamy(target) < WARY_AT {
+                if matches!(motion, Motion::Sanctions { .. })
+                    && self.infamy(target) < WARY_AT
+                    && !self.nuclear_council_case(target)
+                {
                     return Err(format!(
                         "Nobody will debate sanctions while {them} has less than {WARY_AT} infamy."
                     ));
@@ -577,6 +641,9 @@ impl World {
                     ));
                 }
             }
+            Motion::NuclearInspection { .. }
+            | Motion::TestBanAppeal
+            | Motion::DisarmamentConference => self.nuclear_motion_legal(content, actor, motion)?,
             Motion::ArmsLimits | Motion::ClimateCompact | Motion::TradeRound => {}
         }
         Ok(())
@@ -598,6 +665,9 @@ impl World {
                 ),
                 "Governments voting for it lose 0.02% a year enforcing it".into(),
             ],
+            Motion::NuclearInspection { .. }
+            | Motion::TestBanAppeal
+            | Motion::DisarmamentConference => self.nuclear_motion_effects(content, motion),
             Motion::Ceasefire { .. } => vec![
                 "The war ends in a white peace unless one side is close to victory".into(),
                 "A leader who fights on gains 12 infamy".into(),

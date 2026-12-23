@@ -857,11 +857,7 @@ impl World {
             .map_or(0, |n| n.assertiveness)
     }
     fn is_nuclear(&self, content: &Content, id: &CountryId) -> bool {
-        content
-            .strategy
-            .as_ref()
-            .and_then(|s| s.nation(id))
-            .is_some_and(|n| n.nuclear)
+        self.nuclear_power(content, id)
     }
     /// One power's share of alignment in a regional state.
     fn share_in(&self, id: &CountryId, code: &str) -> i32 {

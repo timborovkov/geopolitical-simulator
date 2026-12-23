@@ -229,13 +229,7 @@ impl World {
         }
         let eager = influence >= 110;
         if influence >= 30 && self.ai_chance(id, "treaty", if eager { 65 } else { 40 }) {
-            let nuclear = |c: &CountryId| {
-                content
-                    .strategy
-                    .as_ref()
-                    .and_then(|s| s.nation(c))
-                    .is_some_and(|n| n.nuclear)
-            };
+            let nuclear = |c: &CountryId| self.nuclear_power(content, c);
             let mut best: Option<(i32, CountryId, Pact)> = None;
             for c in &others {
                 for pact in [Pact::Trade, Pact::Alliance, Pact::Nonaggression] {

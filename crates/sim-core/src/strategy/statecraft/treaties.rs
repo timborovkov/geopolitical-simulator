@@ -47,6 +47,8 @@ pub enum TreatyArticle {
     },
     /// A promise about trade; see the trade module.
     Trade(TradeArticle),
+    /// A promise about nuclear weapons; see the nuclear module.
+    Nuclear(NuclearArticle),
 }
 impl TreatyArticle {
     /// Every article that does not name a regional state.
@@ -91,6 +93,7 @@ impl TreatyArticle {
             Self::Cash { size: 2 } => "Large payment",
             Self::Cash { .. } => "Very large payment",
             Self::Trade(t) => t.label(),
+            Self::Nuclear(x) => x.label(),
         }
     }
     /// What cannot be read from its effects.
@@ -113,6 +116,7 @@ impl TreatyArticle {
                 "The giver votes with the taker's motions in the world council."
             }
             Self::Favour => "Callable once, for a treaty, a vote or a crisis.",
+            Self::Nuclear(x) => x.about(),
             _ => return None,
         })
     }
@@ -120,6 +124,7 @@ impl TreatyArticle {
     fn kind(&self) -> (std::mem::Discriminant<Self>, Option<(u8, Option<Good>)>) {
         let trade = match self {
             Self::Trade(t) => Some(t.kind()),
+            Self::Nuclear(x) => Some((x.kind(), None)),
             _ => None,
         };
         (std::mem::discriminant(self), trade)
@@ -141,6 +146,7 @@ impl TreatyArticle {
             }
             Self::Cash { size } => (1..=3).contains(size),
             Self::Trade(t) => t.sane(),
+            Self::Nuclear(x) => x.sane(),
             _ => true,
         }
     }
@@ -148,6 +154,9 @@ impl TreatyArticle {
 pub fn article_text(content: &Content, article: &TreatyArticle) -> String {
     if let TreatyArticle::Trade(t) = article {
         return t.text();
+    }
+    if let TreatyArticle::Nuclear(x) = article {
+        return x.text();
     }
     match article.place() {
         Some(state) => format!("{}: {}", article.label(), target_name(content, state)),
@@ -253,6 +262,7 @@ impl World {
             | A::SphereRecognition { .. }
             | A::CouncilSupport
             | A::Favour
+            | A::Nuclear(_)
             | A::Cash { .. } => (vec![], vec![]),
         }
     }
@@ -348,6 +358,7 @@ impl World {
         }
         match article {
             A::Trade(t) => self.trade_article_legal(content, giver, taker, t)?,
+            A::Nuclear(x) => self.nuclear_article_legal(content, giver, taker, x)?,
             A::EnergySupply => {
                 if !ENERGY_EXPORTERS.contains(&giver.0.as_str())
                     && self.countries[giver].energy_capacity < 130
@@ -509,6 +520,7 @@ impl World {
         };
         let special = match (article, for_giver) {
             (A::Trade(t), _) => self.trade_article_points(content, giver, taker, t, for_giver),
+            (A::Nuclear(x), _) => self.nuclear_article_points(content, giver, taker, x, for_giver),
             (A::TradeAccess, true) => -4,
             (A::MilitaryTransit, true) => -9 - self.temper(content, giver) / 6,
             (A::BasingRights, true) => {
@@ -602,6 +614,7 @@ impl World {
                     .map(|state| TreatyArticle::NonInterference { state }),
             )
             .chain(self.trade_options(content, from, to))
+            .chain(self.nuclear_options(content, from, to))
             .filter(|x| self.article_legal(content, from, to, x).is_ok())
             .map(|x| {
                 let v = self.article_points(content, from, to, &x, false);

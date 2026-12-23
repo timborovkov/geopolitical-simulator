@@ -34,6 +34,9 @@ simple_enum!(
         Aggression => "Aggression", Meddling => "Agents and meddling",
         Repression => "Repression at home", BrokenWord => "Broken promises",
         Barriers => "Unfair trade", Hostility => "Hostile policy",
+        NuclearProgramme => "Nuclear weapons programme", NuclearTest => "Nuclear test",
+        InspectionRefused => "Inspectors turned away", NuclearBreach => "Broken nuclear treaty",
+        NuclearHelp => "Nuclear help to others", NuclearUse => "Use of nuclear weapons",
     }
 );
 /// What the target has to do before the package is lifted.
@@ -51,6 +54,10 @@ pub enum SanctionDemand {
     HaltProgramme,
     DropBarriers,
     MendRelations,
+    AdmitInspectors,
+    FreezeProgramme,
+    RejoinTreaty,
+    GiveUpWeapons,
 }
 impl SanctionDemand {
     pub fn text(&self, content: &Content) -> String {
@@ -63,6 +70,10 @@ impl SanctionDemand {
             Self::HaltProgramme => "Halt their weapons programme".into(),
             Self::DropBarriers => "Lift their own sanctions and embargoes".into(),
             Self::MendRelations => "Make amends in public".into(),
+            Self::AdmitInspectors => "Admit nuclear inspectors".into(),
+            Self::FreezeProgramme => "Freeze the nuclear programme".into(),
+            Self::RejoinTreaty => "Rejoin the non-proliferation treaty".into(),
+            Self::GiveUpWeapons => "Give up nuclear weapons".into(),
         }
     }
     pub(super) fn known(&self, state: &StrategyState) -> bool {
@@ -87,6 +98,10 @@ impl SanctionDemand {
             Self::StopAgents => 10,
             Self::DropBarriers => 8,
             Self::MendRelations => 6,
+            Self::AdmitInspectors => 14,
+            Self::RejoinTreaty => 16,
+            Self::FreezeProgramme => 28,
+            Self::GiveUpWeapons => 70,
         }
     }
 }
@@ -310,6 +325,13 @@ impl World {
                 2 + 2 * i32::from(s.is_rival(by, target) || s.is_rival(target, by))
                     + i32::from(state.opinion(by, target) <= -60)
             }
+            SanctionReason::NuclearProgramme
+            | SanctionReason::NuclearTest
+            | SanctionReason::InspectionRefused
+            | SanctionReason::NuclearBreach
+            | SanctionReason::NuclearHelp
+            | SanctionReason::NuclearUse => NuclearOffenceKind::of(reason)
+                .map_or(0, |kind| self.nuclear_evidence(by, target, kind)),
         }
     }
     /// A regional state the government holds by force.
@@ -344,7 +366,7 @@ impl World {
     ) -> Vec<SanctionDemand> {
         use SanctionDemand as D;
         use SanctionReason as R;
-        let mut list = vec![];
+        let mut list = self.nuclear_demands(target, reason);
         if let Some(state) = self.held_state(target) {
             list.push((matches!(reason, R::Aggression), D::LeaveState { state }));
         }
@@ -406,6 +428,9 @@ impl World {
                         .all(|e| &e.target != by)
             }
             D::MendRelations => state.opinion(by, target) >= -10,
+            D::AdmitInspectors | D::FreezeProgramme | D::RejoinTreaty | D::GiveUpWeapons => {
+                self.nuclear_demand_met(target, demand)
+            }
         }
     }
     /// Why `partner` would or would not join sanctions led by `by`.
@@ -448,6 +473,10 @@ impl World {
         a.add(
             format!("The case you make: {}", plan.reason.label().to_lowercase()),
             (proof - 4) * 2,
+        );
+        a.add(
+            "How grave it is",
+            self.nuclear_gravity(by, target, plan.reason),
         );
         if self.council_sanctions(target) {
             a.add("The world council has already ruled", 12);

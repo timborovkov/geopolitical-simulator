@@ -413,6 +413,7 @@ impl World {
             Motion::ClimateCompact,
             Motion::ArmsLimits,
         ];
+        ideas.extend(self.nuclear_motion_ideas(content, id));
         for c in self.others(id) {
             if self.st().opinion(id, &c) <= -20 && self.infamy(&c) >= 15 {
                 ideas.push(Motion::Condemn { target: c.clone() });
@@ -483,6 +484,7 @@ impl World {
             let weight = match &motion {
                 Motion::Condemn { .. } | Motion::Sanctions { .. } => 45,
                 Motion::Ceasefire { .. } => 50,
+                Motion::NuclearInspection { .. } => 40,
                 Motion::Peacekeepers { .. } | Motion::Recognition { .. } => 25,
                 Motion::AidProgramme { .. } => -15,
                 _ => 0,

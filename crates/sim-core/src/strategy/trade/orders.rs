@@ -476,6 +476,9 @@ impl World {
             D::DropBarriers => vec![format!("Your sanctions and embargoes on {them} end")],
             D::MendRelations => vec![format!("+20 opinion with {them}")],
             D::Contain | D::EndWar => vec![],
+            D::AdmitInspectors | D::FreezeProgramme | D::RejoinTreaty | D::GiveUpWeapons => {
+                self.nuclear_concession_lines(&case.demand)
+            }
         }
     }
     /// Influence in the quote is already charged; cash is not.
@@ -911,6 +914,9 @@ impl World {
                 }
             }
             D::Contain | D::EndWar => {}
+            D::AdmitInspectors | D::FreezeProgramme | D::RejoinTreaty | D::GiveUpWeapons => {
+                self.nuclear_concede(content, id, &case.demand);
+            }
         }
         self.nation_mut(id).gain_prestige(-4);
         self.nation_mut(by).gain_prestige(3);

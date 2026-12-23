@@ -97,7 +97,7 @@ impl World {
         });
         let nuclear: Vec<_> = [attacker, defender]
             .into_iter()
-            .filter(|id| rules.nation(id).is_some_and(|n| n.nuclear))
+            .filter(|id| self.nuclear_power(content, id))
             .map(|id| name(content, id))
             .collect();
         if !nuclear.is_empty() {
@@ -213,7 +213,7 @@ impl World {
         self.statecraft_war_began(content, id, attacker, defender, opinion, sanctioned);
     }
     /// Belligerents lose every pact and embassy between them.
-    fn sever(&mut self, x: &CountryId, y: &CountryId) {
+    pub(super) fn sever(&mut self, x: &CountryId, y: &CountryId) {
         let player = self.player.clone();
         let state = self.st_mut();
         let r = state.relation_mut(x, y);

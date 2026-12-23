@@ -598,6 +598,7 @@ impl World {
                 for id in &ids {
                     self.review_budget(content, id);
                 }
+                self.bury_nuclear_dead();
                 self.step_demographics(content)?;
             }
             self.review_treaties(content)?;

@@ -591,6 +591,9 @@ impl World {
         let minor = state.minors.get(target).ok_or("Unknown regional state.")?;
         let place = target_name(content, target);
         self.occupied_refusal(content, target)?;
+        if self.nuclear_smaller_state(target).is_some() {
+            return Err(format!("{place} has nuclear weapons; nobody would dare."));
+        }
         if let Some(overlord) = &nation.overlord {
             return Err(format!(
                 "{} decides your foreign wars.",

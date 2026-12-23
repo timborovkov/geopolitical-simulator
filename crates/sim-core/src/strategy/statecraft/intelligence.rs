@@ -508,6 +508,7 @@ impl World {
                 nudge(&mut c.elite_support, -4, 0, 100);
             }
             OperationKind::Sabotage => {
+                self.set_back_nuclear_programme(&o.target, 45);
                 let n = self.nation_mut(&o.target);
                 n.readiness = (n.readiness - 14).max(0);
                 n.modifiers.retain(|m| m.source != "Sabotaged depots");

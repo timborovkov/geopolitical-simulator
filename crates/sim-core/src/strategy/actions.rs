@@ -200,6 +200,7 @@ impl World {
             }
             StrategyAction::Theatre(order) => self.theatre_apply(content, id, order, &quote)?,
             StrategyAction::Trade(order) => self.trade_apply(content, id, order, &quote)?,
+            StrategyAction::Nuclear(order) => self.nuclear_apply(content, id, order, &quote)?,
             StrategyAction::Configure {
                 difficulty,
                 ambition,

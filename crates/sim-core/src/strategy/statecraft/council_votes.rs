@@ -415,6 +415,9 @@ impl World {
                 }
             }
             Motion::TradeRound => {}
+            Motion::NuclearInspection { .. }
+            | Motion::TestBanAppeal
+            | Motion::DisarmamentConference => self.enact_nuclear_motion(content, &m.motion, yes),
             Motion::Recognition { state } => {
                 if let Some(s) = &m.sponsor {
                     if let Some(x) = self.st_mut().minors.get_mut(state) {

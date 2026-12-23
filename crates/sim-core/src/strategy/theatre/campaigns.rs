@@ -223,6 +223,10 @@ impl World {
             {
                 add(g.reason.clone(), g.amount);
             }
+            add(
+                "Their nuclear weapons programme".into(),
+                2 * self.offence_proof(&other, NuclearOffenceKind::Programme),
+            );
             let near = state.theatre.held_by(&other).any(|(code, h)| {
                 !h.annexed
                     && rules

@@ -10,6 +10,7 @@ mod actions;
 mod ai;
 mod definition;
 mod industry;
+mod nuclear;
 mod politics;
 mod runtime;
 mod statecraft;
@@ -19,6 +20,7 @@ mod views;
 mod war;
 pub use definition::*;
 pub use industry::*;
+pub use nuclear::*;
 pub use politics::*;
 pub use statecraft::*;
 pub use theatre::*;
@@ -144,6 +146,8 @@ pub struct StrategyState {
     pub theatre: TheatreState,
     #[serde(default)]
     pub trade: TradeState,
+    #[serde(default)]
+    pub nuclear: NuclearState,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ScoreRecord {
@@ -378,6 +382,8 @@ pub enum StrategyAction {
     Statecraft(StatecraftOrder),
     Theatre(TheatreOrder),
     Trade(TradeOrder),
+    /// Weapons, programmes, treaties about them, and the order nobody wants to give.
+    Nuclear(NuclearOrder),
 }
 
 impl Nation {
@@ -526,7 +532,12 @@ impl StrategyState {
             statecraft: StatecraftState::opening(content),
             theatre: TheatreState::opening(content),
             trade: TradeState::opening(content),
+            nuclear: NuclearState::opening(content),
         };
+        if let Some(t) = state.nuclear.opening_treaty(state.next_id, start) {
+            state.next_id += 1;
+            state.statecraft.treaties.push(t);
+        }
         state
             .relations
             .sort_by(|x, y| (&x.a, &x.b).cmp(&(&y.a, &y.b)));

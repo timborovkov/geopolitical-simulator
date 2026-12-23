@@ -283,7 +283,7 @@ impl World {
         }
         if asked > given {
             a.add("Accepting defeat", -15);
-            if Self::nuclear_power(content, other) {
+            if self.nuclear_power(content, other) {
                 a.add("Nuclear deterrent", -25);
             }
         }

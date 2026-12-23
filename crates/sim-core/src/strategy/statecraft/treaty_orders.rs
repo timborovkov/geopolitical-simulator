@@ -255,7 +255,7 @@ impl World {
     }
     /// Create the treaty and settle everything that happens on signature.
     #[allow(clippy::too_many_arguments)]
-    pub(super) fn enact_treaty(
+    pub(in crate::strategy) fn enact_treaty(
         &mut self,
         content: &Content,
         a: &CountryId,
@@ -305,6 +305,7 @@ impl World {
                         self.recall_from(giver, state);
                     }
                     A::NonInterference { state } => self.recall_from(giver, state),
+                    A::Nuclear(x) => self.nuclear_article_signed(content, giver, taker, x),
                     _ => {}
                 }
             }
