@@ -1,9 +1,6 @@
 //! How governments the player does not control choose their path.
 use super::*;
 
-/// Influence a computer government keeps back when it begins a focus.
-const FOCUS_RESERVE: i32 = 45;
-
 impl World {
     /// A taste that stays the same for a whole campaign and differs between campaigns.
     fn focus_whim(&self, id: &CountryId, focus: &str) -> i32 {
@@ -77,8 +74,6 @@ impl World {
         if self.nation(id).agenda.is_some() || self.focus_resting(id) {
             return;
         }
-        // Embassies, treaties and demands need goodwill too; the plan never takes the last of it.
-        let goodwill = self.nation(id).influence / 100;
         let pull = |f: &NationalFocus| self.focus_taste(content, id, f) + self.focus_whim(id, f.id);
         let choice = plan
             .focuses
@@ -98,7 +93,6 @@ impl World {
                         ) || (pull(f), f.id) >= (pull(r), r.id)
                     })
             })
-            .filter(|f| goodwill >= f.price().0 + FOCUS_RESERVE)
             .max_by_key(|f| {
                 let mood = self.roll(&format!("focus:{}:{}", id.0, f.id), 30);
                 (pull(f) + mood - plan.depth(f.id) as i32 * 2, f.id)
