@@ -35,7 +35,8 @@ choices and consequences are fictional.
 | [Statecraft](statecraft.md) | Opinion, trust, favours, infamy, treaties by article, crises, assembly votes, blocs, a secret service with officers, estimates and operations | No treaty texts; only trade deals are ratified; smaller states do not negotiate |
 | Influence | Shares in 159 smaller states, spheres, stability, interventions | An abstract percentage. It does **not** satisfy P23-08, which asks for influence built from concrete dependencies |
 | [Politics](politics.md) | Interest groups, legitimacy, 56 laws, movements, unrest, coups and revolutions for elected and closed systems | No individual legislators or regional politics |
-| [Industry and research](industry-and-research.md) | 14 goods, construction, methods, tariffs, quotas, embargoes, 131 technologies, great projects | One world market; no companies, routes or currencies |
+| [Industry and research](industry-and-research.md) | 14 goods, construction, methods, tariffs, quotas, embargoes, 131 technologies, great projects | One world market; no provinces, routes or currencies |
+| [Home markets](economy.md) | A home price per good, buyers with reasons, pay, strikes, private building, business cycles, price caps, subsidies, rationing and ownership | Companies have no names; smaller states trade at the world price |
 | [Trade and sanctions](trade-and-sanctions.md) | Sanctions by measure, reason and demand, joint embargoes, trade deals with votes at home, disputes | Trade between two powers is an estimate; smaller states take no part |
 | [War](theatres-of-war.md) | Fronts, orders, formations, commanders, equipment, fuel, doctrine, blockades, occupation, peace terms, a nuclear ladder | No units moving between provinces; powers never lose their own land |
 | Decisions | Illustrated events with costs shown before you choose | Authored catalogue |
@@ -58,7 +59,7 @@ The chooser groups the modes, and the map desk in the lower right corner keeps c
 Click or drag on its small world map to travel.
 They cover politics (Political, Terrain, Spheres, Relations, Blocs, Crises, Infamy, Embassies,
 Government type, Unrest),
-economy (Industry, Resources, Technology), war (War fronts, Supply) and the published statistics
+economy (Industry, Market, Resources, Technology), war (War fronts, Supply) and the published statistics
 (Approval, Needs, Debt). A legend explains every mode that needs one. Land held by a foreign army is
 striped in the holder's colour in the Political mode.
 

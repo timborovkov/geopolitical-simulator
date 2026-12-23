@@ -437,6 +437,10 @@ impl IndustryState {
         self.trade(content, &ties, &conditions, None, 1000);
         self.targets = [10_000; GOODS];
         for id in &ties.ids {
+            self.open_home(id);
+        }
+        // What counts as ordinary is measured at the prices people actually pay.
+        for id in &ties.ids {
             let books = self.books(content, id);
             let n = self.nations.get_mut(id).expect("nation");
             n.ordinary = books.taken - OPENING_INCOME * 100;
@@ -444,9 +448,6 @@ impl IndustryState {
             n.usual_smoke = books.smoke;
             n.usual_hardship = books.hardship;
             n.usual_living = books.living;
-        }
-        for id in &ties.ids {
-            self.open_home(id);
         }
     }
 }

@@ -128,6 +128,30 @@ Read-only functions on `World`, for example for inflation or public finance:
 | `home_supplier_loss` | Supply and price if one supplier stopped selling |
 | `home_jobless`, `home_flows`, `home_price_parts`, `home_warnings` | Unemployment, buyers and sources, price parts, advice |
 
+## What sample worlds look like
+
+Four idle ten-year worlds, before and after this layer, with the same players and seeds. These are
+observations, not guarantees.
+
+| At year 10 | Before | After |
+|---|---|---|
+| Trade, share of GDP | 4.6 to 7.9% | 4.2 to 8.7% |
+| Industrial profit, share of GDP | 10.5 to 11.9% | 8.2 to 14.0% |
+| Country and good pairs running short | 2.4 to 4.3% | 0 to 1.9% |
+| Worst supply | 66 to 71% of needs | 78 to 96% |
+| Cash of other governments, share of GDP | 13 to 21% | 13 to 21% |
+| Approval | 54 to 76% | 52 to 76% |
+| Wars ended or under way | 0 to 2 | 0 to 3 |
+
+World prices stayed between 70 and 126 (before: 72 and 127). After thirty years, two worlds had
+trade of 7.3 and 7.9%, profit of 23.6 and 24.6% (before: 19.8 and 19.3%), cash of 13 to 21%,
+approval of 43 to 76%, and 7 and 17 wars (before: 9 and 14). In ten years a country's investors swung between gloom and optimism four or five
+times on average. Industrial output shrank year on year in about 4% of months and grew by up to about
+15% in the best. Booms and slumps often come together across countries, because all share one world
+price.
+
+`cargo run --release -p sim-core --example economy_report -- GBR 2000 10` prints these figures.
+
 ## What was written by hand
 
 Income and price responses, skill mixes, buyer shares, social groups' shares of the bill, seasons,
@@ -139,5 +163,7 @@ shaped to behave like an economy and are not statistics.
 - Companies have no names, branches or balance sheets of their own.
 - There are no provinces: a shortage is national.
 - Smaller states trade at the world price and have no home market.
+- The published GDP figure belongs to the older accounts. Booms move industrial output, pay, prices
+  and jobs, but hardly GDP.
 - Inflation, interest, exchange rates and debt belong to public finance. The home price index only
   measures prices relative to an ordinary year.

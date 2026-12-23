@@ -316,8 +316,7 @@ impl World {
             .map_or(10_000, |h| h[k]);
         (home.prices[k] - then) * 100 / then.max(1)
     }
-    /// Percent of an industry's normal shifts at work, and the change in jobs that private
-    /// sites under way will bring.
+    /// Percent of an industry's normal shifts at work.
     pub fn home_shift(&self, id: &CountryId, good: Good) -> i32 {
         self.home_market(id)
             .map_or(100, |h| (h.shift(good) / 10) as i32)

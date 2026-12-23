@@ -11,7 +11,7 @@ Each has one industry. A level of industry turns inputs into its good, and the p
 depends on three things: the price of what it sells, the price of what it buys, and
 whether its inputs arrive.
 
-- **Prices** start at 100 and follow supply and demand over a few weeks. Hover a good to
+- **Prices** on the world market start at 100 and follow supply and demand over a few weeks. Hover a good to
   see why its price is where it is. High prices draw in new producers among the smaller
   states, so no boom or slump lasts for ever.
 - **Building** costs cash up front and takes months. Each construction crew moves one
@@ -23,6 +23,9 @@ whether its inputs arrive.
   collected in 2000. Very large windfalls partly stay with the companies.
 - **The public** notices factory jobs, smoke, empty shelves and the cost of living, all
   compared with what it is used to.
+
+Every power also has its own price for each good, workers, companies and buyers:
+see [home markets](economy.md).
 
 ## Trade
 
@@ -84,6 +87,7 @@ Other governments use the same orders, each with its own favourite branches and 
 - **Industry**: yearly output of every country.
 - **Resources**: who sells and who buys the good picked in the Market view; stripes mark
   shortages.
+- **Market**: what the picked good costs in each country; stripes mark shortages.
 - **Technology**: how close each country is to the frontier.
 
 ## What was written by hand
@@ -101,7 +105,8 @@ on the Technology map.
 - Technologies are never forgotten, and adoption is immediate once research is complete.
 - Smaller states have no industries, queues or research of their own; they trade together,
   by region.
-- There are no companies, provinces, transport routes or separate currencies, and a sale
-  is not tied to a single contract. "Bought from" is a reasoned split of imports.
+- There are no provinces, transport routes or separate currencies, and companies have no
+  names. A sale is not tied to a single contract. "Bought from" is a reasoned split of imports.
 - The older accounting model keeps its own output, food and energy figures. This layer
-  reaches it only through one budget effect and a few national modifiers.
+  reaches it through industrial income, a few national modifiers and the
+  [food and energy bill](economy.md#two-economies-one-price).

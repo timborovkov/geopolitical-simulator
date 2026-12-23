@@ -48,7 +48,16 @@ fn every_home_market_opens_close_to_the_world_price() {
         assert!(n.home.is_open());
         for g in Good::ALL {
             let price = world.home_price(code, *g);
-            assert!((8_500..16_000).contains(&price), "{} {g:?} {price}", code.0);
+            // Goods that arrive cost about what the world pays; missing ones cost more.
+            if n.supply[g.index()] >= 950 {
+                assert!((8_500..11_800).contains(&price), "{} {g:?} {price}", code.0);
+            } else {
+                assert!(
+                    (10_000..22_000).contains(&price),
+                    "{} {g:?} {price}",
+                    code.0
+                );
+            }
             let parts = world.home_price_parts(code, *g);
             assert_eq!(parts.total(), price, "{} {g:?}", code.0);
             // Demand is the sum of its buyers.
