@@ -342,7 +342,7 @@ pub struct Tour {
 }
 
 /// A pulsing brass frame with a pointer, drawn over the panels but never in the way.
-fn frame(ctx: &egui::Context, target: Rect) {
+fn frame(ctx: &egui::Context, target: Rect, pointer: bool) {
     let screen = ctx.content_rect();
     let time = ctx.input(|i| i.time);
     let pulse = (0.5 + 0.5 * (time * 3.2).sin()) as f32;
@@ -365,7 +365,7 @@ fn frame(ctx: &egui::Context, target: Rect) {
         );
     }
     // The pointer would only cover the neighbours of a wide button or a number.
-    if (150.0..400.0).contains(&target.width()) || rect.top() < 30.0 {
+    if !pointer || (150.0..400.0).contains(&target.width()) || rect.top() < 30.0 {
         ctx.request_repaint_after(Duration::from_millis(33));
         return;
     }
@@ -518,7 +518,9 @@ impl GameApp {
             .filter(|spot| !(open && matches!(spot, Spot::Ministry(_))))
             .find_map(|spot| marks.iter().find(|(found, _)| found == spot));
         if let Some((_, rect)) = spot {
-            frame(ctx, *rect);
+            // Beside an open page the pointer would stand on its text.
+            let beside_page = rect.width() < 60.0 && self.tab != Tab::Overview;
+            frame(ctx, *rect, !beside_page);
         }
         let ordering = spot.is_some_and(|(spot, _)| matches!(spot, Spot::Order(_)));
         let height = self.guidance.tour.height.clamp(80.0, slot.height());

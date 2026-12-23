@@ -3,6 +3,8 @@
 use super::*;
 use eframe::egui::epaint::Mesh;
 
+mod rooms;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Scene {
     Skyline,
@@ -19,9 +21,14 @@ pub(crate) enum Scene {
     Launch,
     Road,
     War,
+    Ward,
+    Court,
+    Desk,
+    River,
+    Rails,
 }
 #[cfg(test)]
-pub(crate) const ALL: [Scene; 14] = [
+pub(crate) const ALL: [Scene; 19] = [
     Scene::Skyline,
     Scene::NightCity,
     Scene::Harbour,
@@ -36,6 +43,11 @@ pub(crate) const ALL: [Scene; 14] = [
     Scene::Launch,
     Scene::Road,
     Scene::War,
+    Scene::Ward,
+    Scene::Court,
+    Scene::Desk,
+    Scene::River,
+    Scene::Rails,
 ];
 impl Scene {
     pub(crate) fn for_icon(icon: &str) -> Self {
@@ -53,6 +65,18 @@ impl Scene {
             "factory" => Self::Bridge,
             "airplane" | "rocket" => Self::Launch,
             "users" | "people" => Self::Road,
+            "medic" | "flask" => Self::Ward,
+            "gavel" | "scales" => Self::Court,
+            "scroll" | "envelope" | "newspaper" | "lock" | "eye" | "hourglass" => Self::Desk,
+            "waves" => Self::River,
+            "path" => Self::Road,
+            "drop" => Self::Harbour,
+            "house" | "clock" => Self::NightCity,
+            "gear" | "atom" => Self::Bridge,
+            "graduation" | "star" | "user" => Self::Desk,
+            "medal" => Self::Parade,
+            "map" => Self::Mountains,
+            "briefcase" => Self::Skyline,
             _ => Self::Hall,
         }
     }
@@ -462,6 +486,11 @@ pub(crate) fn paint(painter: &Painter, rect: Rect, scene: Scene) {
         Scene::Launch => launch(&s),
         Scene::Road => road(&s),
         Scene::War => war(&s),
+        Scene::Ward => rooms::ward(&s),
+        Scene::Court => rooms::court(&s),
+        Scene::Desk => rooms::desk(&s),
+        Scene::River => rooms::river(&s),
+        Scene::Rails => rooms::rails(&s),
     }
     let shade = Color32::from_black_alpha(120);
     let edge = rect.width() * 0.16;

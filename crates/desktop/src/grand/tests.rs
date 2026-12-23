@@ -475,6 +475,11 @@ fn every_event_has_a_scene_and_every_scene_paints() {
         .map(|e| format!("{:?}", scenes::Scene::for_icon(&e.icon)))
         .collect();
     assert!(used.len() >= 6, "{used:?}");
+    let mesh_is_sound = |shape: &egui::epaint::ClippedShape| match &shape.shape {
+        egui::Shape::Path(p) => p.points.iter().all(|q| q.x.is_finite() && q.y.is_finite()),
+        _ => true,
+    };
+    assert!(output.shapes.iter().all(mesh_is_sound));
 }
 
 #[test]

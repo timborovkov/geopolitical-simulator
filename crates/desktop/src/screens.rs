@@ -53,6 +53,16 @@ fn needs_color(value: i32) -> Color32 {
     theme::grade(value, 80, 90)
 }
 
+/// A ledger reason short enough for one line of the treasury.
+fn bill(reason: &str) -> &str {
+    match reason {
+        "Public service household wages/procurement" => "Public service wages",
+        "Tribute, sanctions and programme costs" => "Tribute and programmes",
+        "Departmental purchases abroad from idle cash" => "Departments spend idle cash",
+        "Regional public-service purchases" => "Regional purchases",
+        other => other,
+    }
+}
 impl GameApp {
     pub(crate) fn overview(&mut self, ui: &mut egui::Ui) {
         let d = self
@@ -1567,7 +1577,7 @@ impl GameApp {
                         ui.label(RichText::new("Nothing recorded").color(MUTED));
                     }
                     for (reason, amount) in &rows {
-                        entry(ui, reason, theme::money(**amount), color)
+                        entry(ui, bill(reason), theme::money(**amount), color)
                             .on_hover_text(format!("{reason} · {}", exact(**amount)));
                     }
                     let total: i64 = rows.iter().map(|(_, amount)| **amount).sum();
@@ -2130,7 +2140,7 @@ impl GameApp {
         page(ui, "book", "Guide", "Learn the ropes, or look something up");
         ui.horizontal_wrapped(|ui| {
             for (reference, icon, label) in [
-                (false, "compass", "First mandate walkthrough"),
+                (false, "compass", "How to play"),
                 (true, "search", "Search game reference"),
             ] {
                 if chip(ui, self.help.reference == reference, icon, label).clicked() {

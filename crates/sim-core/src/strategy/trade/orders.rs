@@ -330,16 +330,24 @@ impl World {
         let price = self.sanctions_price(content, actor, target, &measures, plan.exempt);
         let (leak, routes) = self.sanction_leak(content, actor, target, plan.secondary);
         q.lines = vec![
-            format!(
-                "{them} loses up to {} a year ({} of its economy)",
-                money_text(price.target),
-                share_text(price.target_bps)
-            ),
-            format!(
-                "You lose up to {} a year ({})",
-                money_text(price.own),
-                share_text(price.own_bps)
-            ),
+            if price.target == 0 {
+                format!("{them} hardly notices: the two of you trade next to nothing")
+            } else {
+                format!(
+                    "{them} loses up to {} a year ({} of its economy)",
+                    money_text(price.target),
+                    share_text(price.target_bps)
+                )
+            },
+            if price.own == 0 {
+                "It costs you next to nothing".into()
+            } else {
+                format!(
+                    "You lose up to {} a year ({})",
+                    money_text(price.own),
+                    share_text(price.own_bps)
+                )
+            },
         ];
         if let Some(c) = standing {
             let mut old = plan_of(c);

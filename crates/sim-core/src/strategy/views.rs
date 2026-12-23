@@ -248,7 +248,11 @@ fn span_text(days: u32) -> String {
         let years = days / 365;
         format!("{years} year{}", if years == 1 { "" } else { "s" })
     } else {
-        format!("{days} days")
+        match days {
+            0..=89 => format!("{days} days"),
+            90..=729 => format!("{} months", (days + 15) / 30),
+            _ => format!("about {} years", (days + 182) / 365),
+        }
     }
 }
 pub(super) fn gdp(content: &Content, id: &CountryId) -> i64 {

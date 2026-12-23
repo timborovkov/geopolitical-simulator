@@ -81,7 +81,7 @@ impl Panel {
         world: &World,
         own: bool,
     ) -> Option<Navigation> {
-        heading(ui, "Your first session");
+        heading(ui, "One policy, start to finish");
         if !own {
             ui.line("This guide follows your own government.");
             return ui
