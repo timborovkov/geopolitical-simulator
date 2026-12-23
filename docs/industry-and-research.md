@@ -105,7 +105,7 @@ on the Technology map.
 - Technologies are never forgotten, and adoption is immediate once research is complete.
 - Smaller states have no industries, queues or research of their own; they trade together,
   by region.
-- There are no provinces, transport routes or separate currencies, and companies have no
+- There are no transport routes or separate currencies, and companies have no
   names. A sale is not tied to a single contract. "Bought from" is a reasoned split of imports.
 - The older accounting model keeps its own output, food and energy figures. This layer
   reaches it through industrial income, a few national modifiers and the

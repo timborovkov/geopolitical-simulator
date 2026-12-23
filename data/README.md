@@ -236,6 +236,7 @@ Owner-only event lookup can resolve a linked programme's current pending or hist
 
 Rebuild with `python3 scripts/import_administrative_geometry.py`; add `--source-dir PATH` to use original SHP/DBF/PRJ/CPG files offline. `--validate` checks the committed bytes, provenance, coverage and rings without downloading or writing. Source encoding support preserves the existing Latin-1 default used by the older country/hydrology imports. The administrative asset does not alter content-pack hashes, governing regions, sovereignty, control, public statistics or campaign saves. Administrative coverage is a geographic reference from this release, not a certified 2000 jurisdiction map. Dataset resolution differs from the existing 1:110m land/country outlines.
 
+`provinces.json` groups all 726 of these divisions into the 205 provinces of the grand-strategy game. The grouping, shares, infrastructure, mood and specialities are authored for play, not statistics; see [Provinces](../docs/provinces.md).
 
 ## Optional opening identity crosswalk
 

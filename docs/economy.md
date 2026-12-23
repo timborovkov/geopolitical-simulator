@@ -161,7 +161,7 @@ shaped to behave like an economy and are not statistics.
 ## What is not modelled
 
 - Companies have no names, branches or balance sheets of their own.
-- There are no provinces: a shortage is national.
+- A shortage is national: goods do not travel between [provinces](provinces.md).
 - Smaller states trade at the world price and have no home market.
 - The published GDP figure belongs to the older accounts. Booms move industrial output, pay, prices
   and jobs, but hardly GDP.
