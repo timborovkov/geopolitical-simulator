@@ -1630,9 +1630,10 @@ impl World {
             push("Minimum diplomatic service", floor);
         }
         // Goodwill nobody calls in is slowly forgotten.
+        let unused = n.influence / 100 - INFLUENCE_COMFORT;
         push(
             "Unused goodwill fades",
-            -(n.influence / 100 - INFLUENCE_COMFORT).max(0) * 6 / 10,
+            -(unused.max(0) + (unused - INFLUENCE_COMFORT).max(0)) * 6 / 10,
         );
     }
     pub(super) fn influence_total(&self, content: &Content, id: &CountryId) -> i32 {
