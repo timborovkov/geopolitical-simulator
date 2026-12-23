@@ -252,7 +252,7 @@ impl World {
     }
     /// Give every project a site, follow occupations, and place or remove levels until
     /// the provinces of each power sum to its national industry.
-    pub(super) fn settle_provinces(&mut self) {
+    pub(in crate::strategy) fn settle_provinces(&mut self) {
         let mut provinces = std::mem::take(&mut self.st_mut().provinces);
         let state = self.st();
         for code in state.minors.keys() {

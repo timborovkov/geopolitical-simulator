@@ -518,6 +518,7 @@ impl World {
                 let level = &mut n.levels[good.index()];
                 if *level < cap.min(200) {
                     *level += 1;
+                    self.settle_provinces();
                 } else {
                     plain(self, EffectKind::Cash, 12, None);
                 }
