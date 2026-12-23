@@ -52,6 +52,23 @@ and open the screen that resolves them. The panel at the top right tracks what i
 way; click a heading to fold it. Space plays and pauses, 1 to 5 set the speed, Escape
 sets a decision aside.
 
+### Finding your way
+
+- **Guided tour.** Offered on the opening card and in the Guide. Thirteen short steps point at
+  the real buttons, follow what you actually do and fit the way the country is ruled. Leave
+  at any step and pick it up later from the Guide. Progress is kept in
+  `saves/first-hour.progress`, outside the campaign.
+- **What now?** The plate under the pennants lists up to five useful next steps, each with its
+  reason. Click one to go there, or the heading to fold it.
+- **Why this number?** Point at a number in the top bar to see what makes it up and what
+  would change it. The Guide holds a searchable list of the game's words and the keys.
+- **Country briefs.** The main menu rates how hard each start is and names its main problems
+  and a first plan. These ratings are design judgements, not measurements.
+- **Saves.** The game saves itself every 30 days and keeps the four newest copies of a
+  campaign and three January ones. It asks before loading or quitting would lose unsaved days.
+- **Stopping the clock.** The Campaign menu chooses between all important news, danger and
+  decisions, or only what you must answer.
+
 ### Map modes
 
 The chooser groups the modes, and the map desk in the lower right corner keeps common ones a click away.
