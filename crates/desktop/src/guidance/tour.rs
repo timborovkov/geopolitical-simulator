@@ -359,7 +359,7 @@ fn frame(ctx: &egui::Context, target: Rect) {
     ] {
         painter.rect_stroke(
             rect.expand(grow),
-            2.0,
+            1.0,
             Stroke::new(width, color),
             egui::StrokeKind::Outside,
         );

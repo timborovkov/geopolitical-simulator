@@ -701,8 +701,8 @@ fn paint_focus(
             BRASS_BRIGHT,
         ),
         FocusStatus::Running(..) => (
-            Color32::from_rgb(48, 58, 66),
-            Color32::from_rgb(30, 36, 42),
+            Color32::from_rgb(58, 56, 53),
+            Color32::from_rgb(37, 35, 33),
             INFO,
             PARCHMENT,
             INFO,
