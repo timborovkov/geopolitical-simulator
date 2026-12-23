@@ -569,6 +569,9 @@ impl World {
             return;
         };
         let pending = state.decisions.remove(index);
+        if is_story(&pending.event) {
+            return self.resolve_story(content, &pending.event, option, lapsed);
+        }
         let Some(event) = content
             .strategy
             .as_ref()

@@ -661,3 +661,66 @@ fn economic_map_modes_colour_powers_and_smaller_states() {
         assert!(lens.legend(&content, &world).len() >= 3);
     }
 }
+
+#[test]
+fn a_story_card_names_the_price_the_odds_and_the_reasons() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut world = World::new(&content, id("CUB"), 4).unwrap();
+    // Wait for a story whose card carries a gamble.
+    let card = loop {
+        world
+            .advance_while(&content, DaySpan::new(400), |w| {
+                w.strategy.as_ref().unwrap().decisions.is_empty()
+            })
+            .unwrap();
+        assert!(
+            world.day.units() < 2500,
+            "no story with a gamble in seven years"
+        );
+        let state = world.strategy.as_ref().unwrap();
+        let Some(open) = state.decisions.first().cloned() else {
+            continue;
+        };
+        let card = world.decision_card(&content, &open).unwrap();
+        if card.options.iter().any(|o| o.odds.is_some()) {
+            break card;
+        }
+        let given = card.options.iter().any(|o| {
+            let action = StrategyAction::ResolveDecision {
+                decision: open.id,
+                option: o.index,
+            };
+            world.issue(&content, Action::Strategy { action }).is_ok()
+        });
+        assert!(given, "{}: nothing affordable", open.event);
+    };
+    let title = alerts::alerts(&content, &world)
+        .into_iter()
+        .find(|a| a.title == "Decision pending")
+        .unwrap();
+    assert!(title.text.contains(&card.title), "{}", title.text);
+    for (width, height) in [(1200.0, 1100.0), (900.0, 620.0)] {
+        let ctx = context();
+        let mut words = vec![];
+        for _ in 0..3 {
+            words = texts(&ctx.run(input(width, height, vec![]), |ctx| {
+                decisions::popup(ctx, &content, &world);
+            }));
+        }
+        let words: Vec<_> = words.into_iter().map(|(t, _)| t).collect();
+        expect(
+            &words,
+            &[&card.title, &card.options[0].label, "Decide later"],
+        );
+        if height > 1000.0 {
+            expect(
+                &words,
+                &["% chance it works", "it goes wrong", "to begin with"],
+            );
+            expect(&words, &["Your staff will choose this"]);
+            for o in &card.options {
+                expect(&words, &[&o.label]);
+            }
+        }
+    }
+}

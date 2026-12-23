@@ -33,9 +33,12 @@ impl World {
         self.trade_daily(content);
         self.expire_offers(content);
         self.dated_events(content, &ids);
-        if day % 15 == 7 {
-            self.recurring_event(content);
+        if day % 15 == 7
+            && let Some(event) = self.player_occasion(content)
+        {
+            self.open_decision(&event);
         }
+        self.stories_daily(content, &ids);
         if day.is_multiple_of(30) {
             self.settle_strategy_month(content, &ids);
             self.politics_monthly(content, &ids);
@@ -244,6 +247,7 @@ impl World {
             expires: CampaignDay::new(day.units() + DECISION_DAYS),
         });
         state.event_history.insert(event.id.clone(), day);
+        self.note_card();
         let player = self.player.clone();
         self.event(&player, true, format!("Decision needed: {}.", event.title));
     }
@@ -251,15 +255,15 @@ impl World {
         let rules = content.strategy.as_ref().expect("strategy rules");
         let today = self.day.units();
         for event in rules.events.iter().filter(|e| e.trigger.day == Some(today)) {
+            if story_retires(&event.id) {
+                continue;
+            }
             self.open_decision(event);
             for id in ids {
                 if id == &self.player {
                     continue;
                 }
-                let choice = self.roll(
-                    &format!("event:{}:{}", event.id, id.0),
-                    event.options.len() as i32,
-                ) as usize;
+                let choice = self.ai_event_option(content, id, event);
                 let option = &event.options[choice];
                 // World tension follows the player's answer, not fourteen echoes of it.
                 let effects: Vec<Effect> = option
@@ -272,42 +276,6 @@ impl World {
                 self.event(id, false, format!("{}: \"{}\".", event.title, option.label));
             }
         }
-    }
-    fn recurring_event(&mut self, content: &Content) {
-        let rules = content.strategy.as_ref().expect("strategy rules");
-        let state = self.st();
-        let today = self.day.units();
-        let last = state.event_history.values().map(|d| d.units()).max();
-        if state.decisions.len() >= 2
-            || today < 30
-            || last.is_some_and(|d| today - d < 45)
-            || self.roll("event:chance", 100) >= 45
-        {
-            return;
-        }
-        let c = &self.countries[&self.player];
-        let eligible: Vec<&StrategyEvent> = rules
-            .events
-            .iter()
-            .filter(|e| {
-                let t = &e.trigger;
-                t.every.is_some_and(|every| {
-                    state
-                        .event_history
-                        .get(&e.id)
-                        .is_none_or(|d| today - d.units() >= every)
-                }) && t.max_approval.is_none_or(|v| c.approval <= v)
-                    && t.min_approval.is_none_or(|v| c.approval >= v)
-                    && t.max_energy.is_none_or(|v| c.energy_capacity <= v)
-                    && t.min_tension.is_none_or(|v| state.tension >= v)
-                    && !state.decisions.iter().any(|d| d.event == e.id)
-            })
-            .collect();
-        if eligible.is_empty() {
-            return;
-        }
-        let pick = self.roll("event:pick", eligible.len() as i32) as usize;
-        self.open_decision(eligible[pick]);
     }
     /// Monthly cash, opinion, sphere and recovery settlement.
     fn settle_strategy_month(&mut self, content: &Content, ids: &[CountryId]) {
@@ -800,6 +768,7 @@ impl World {
         self.statecraft_validate(content)?;
         self.theatre_validate(content)?;
         self.trade_validate()?;
+        self.stories_validate()?;
         let fail = |what: &str| Err(format!("Invalid grand-strategy state: {what}"));
         let day = self.day.units();
         let percent = |v: i32| (0..=100).contains(&v);
@@ -896,7 +865,7 @@ impl World {
         }
         if state.decisions.iter().any(|d| {
             d.id >= state.next_id
-                || rules.event(&d.event).is_none()
+                || (rules.event(&d.event).is_none() && !is_story(&d.event))
                 || !soon(d.expires, DECISION_DAYS)
         }) || state.proposals.iter().any(|p| {
             p.id >= state.next_id
