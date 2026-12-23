@@ -120,6 +120,11 @@ impl World {
                         q.lines.push("−4 prestige".into());
                     }
                     SanctionsAnswer::Retaliate => {
+                        if self.tr().case(actor, by).is_some() {
+                            return Err(format!(
+                                "Your own sanctions against {them} are already in force. Change that package instead."
+                            ));
+                        }
                         let plan = self.mirror_plan(case);
                         let mut inner = self.sanction_terms(content, actor, by, &plan)?;
                         // Striking back needs less explaining.

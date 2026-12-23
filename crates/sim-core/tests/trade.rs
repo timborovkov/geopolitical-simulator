@@ -248,6 +248,13 @@ fn both_sides_can_hold_sanctions_and_each_lifts_only_its_own() {
         Some(id("USA"))
     );
     round_trip(&world, &content);
+    // Answering in kind twice would file two packages for one pair.
+    no(
+        &mut world,
+        &content,
+        answer(SanctionsAnswer::Retaliate),
+        "already in force",
+    );
     ok(&mut world, &content, lift("USA"));
     assert!(has_sanctions(&world, "IRN", "USA"));
     assert!(case(&world, "USA", "IRN").is_some());
