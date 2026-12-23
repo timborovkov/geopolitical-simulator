@@ -359,7 +359,7 @@ impl World {
         });
         base + (base * more + 50) / 100
     }
-    pub(super) fn build_speed(&self, content: &Content, id: &CountryId) -> i32 {
+    pub(in crate::strategy) fn build_speed(&self, content: &Content, id: &CountryId) -> i32 {
         let techs: i32 = self.national_industry(id).map_or(0, |n| {
             n.research
                 .effects()
@@ -405,7 +405,8 @@ impl World {
                     TechEffect::Output(g, v) if *g == good => i64::from(*v),
                     _ => 0,
                 })
-                .sum::<i64>();
+                .sum::<i64>()
+            + self.province_bonus(id)[k];
         let output = plant * percent / 100;
         let limit = input_limit(n, good).0;
         // Two thirds of the first price slip is undone as other producers adjust.

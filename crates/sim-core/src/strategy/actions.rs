@@ -208,6 +208,7 @@ impl World {
             StrategyAction::Trade(order) => self.trade_apply(content, id, order, &quote)?,
             StrategyAction::Finance(order) => self.finance_apply(content, id, order, &quote)?,
             StrategyAction::Nuclear(order) => self.nuclear_apply(content, id, order, &quote)?,
+            StrategyAction::Province(order) => self.province_apply(content, id, order, &quote)?,
             StrategyAction::Configure {
                 difficulty,
                 ambition,
@@ -546,6 +547,7 @@ impl World {
         self.statecraft_witness(content, id, action, refused);
         // Only orders that close trade further carry a price in influence.
         self.trade_witness(content, id, action, quote.influence > 0);
+        self.settle_provinces();
         Ok(())
     }
     /// Apply a decision option; the budget only pays what is actually available.

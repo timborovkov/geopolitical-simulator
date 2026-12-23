@@ -525,6 +525,10 @@ impl World {
             }
         }
         c.technology(&n.research);
+        c.freight += self.province_freight(id);
+        for (now, more) in c.per_good.iter_mut().zip(self.province_bonus(id)) {
+            *now += more;
+        }
         c
     }
     pub(super) fn step_market(&mut self, content: &Content) {

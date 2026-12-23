@@ -52,6 +52,7 @@ impl World {
             self.trade_monthly(content);
             self.finance_monthly(content, &ids);
             self.nuclear_monthly(content, &ids);
+            self.provinces_monthly(content);
         }
         if day % 30 == 12 {
             for id in &ids {
@@ -63,10 +64,12 @@ impl World {
                     self.trade_ai(content, id);
                     self.finance_ai(content, id);
                     self.nuclear_ai(content, id);
+                    self.provinces_ai(content, id);
                 }
             }
             self.regional_crisis(content, &ids);
         }
+        self.provinces_daily(content);
         if self.st().score_history.is_empty() || day.is_multiple_of(90) {
             let scores = self
                 .power_ranking(content)
@@ -761,6 +764,7 @@ impl World {
         self.finance_validate(content)?;
         self.focus_validate(content)?;
         self.nuclear_validate()?;
+        self.provinces_validate()?;
         let fail = |what: &str| Err(format!("Invalid grand-strategy state: {what}"));
         let day = self.day.units();
         let percent = |v: i32| (0..=100).contains(&v);

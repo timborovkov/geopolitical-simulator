@@ -195,7 +195,7 @@ impl World {
     }
 }
 impl World {
-    pub(super) fn rivals_with(&self, a: &CountryId, b: &CountryId) -> bool {
+    pub(in crate::strategy) fn rivals_with(&self, a: &CountryId, b: &CountryId) -> bool {
         self.st().statecraft.is_rival(a, b)
     }
 }

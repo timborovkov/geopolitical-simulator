@@ -16,6 +16,7 @@ mod industry;
 mod lag;
 mod nuclear;
 mod politics;
+mod provinces;
 mod runtime;
 mod statecraft;
 mod stories;
@@ -31,6 +32,7 @@ pub use industry::*;
 pub use lag::*;
 pub use nuclear::*;
 pub use politics::*;
+pub use provinces::*;
 pub use statecraft::*;
 pub use stories::*;
 pub use theatre::*;
@@ -161,6 +163,8 @@ pub struct StrategyState {
     pub finance: FinanceState,
     pub focuses: FocusState,
     pub nuclear: NuclearState,
+    #[serde(default)]
+    pub provinces: ProvinceState,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ScoreRecord {
@@ -407,6 +411,8 @@ pub enum StrategyAction {
     Finance(FinanceOrder),
     /// Weapons, programmes, treaties about them, and the order nobody wants to give.
     Nuclear(NuclearOrder),
+    /// Where to build, what to connect, and building in the provinces of others.
+    Province(ProvinceOrder),
 }
 
 impl Nation {
@@ -572,7 +578,9 @@ impl StrategyState {
             finance: FinanceState::opening(content),
             focuses,
             nuclear: NuclearState::opening(content),
+            provinces: ProvinceState::default(),
         };
+        state.provinces = ProvinceState::opening(content, &state.industry);
         if let Some(t) = state.nuclear.opening_treaty(state.next_id, start) {
             state.next_id += 1;
             state.statecraft.treaties.push(t);
