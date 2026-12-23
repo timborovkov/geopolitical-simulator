@@ -97,14 +97,14 @@ Six sample campaigns with an idle player, before and after the trees (totals ove
 
 | | Ten years before | Ten years after | Thirty years before | Thirty years after |
 |---|---|---|---|---|
-| Crises | 75 | 68 | 302 | 247 |
-| Wars | 17 | 11 | 60 | 48 |
-| Changes of regime | 10 | 12 | 23 | 35 |
-| Focuses or agendas per computer government | 16 to 19 | 17 to 23 | 23, the whole list | 35 to 51 |
+| Crises | 75 | 89 | 302 | 308 |
+| Wars | 17 | 21 | 60 | 71 |
+| Changes of regime | 10 | 14 | 23 | 32 |
+| Focuses or agendas per computer government | 16 to 19 | 17 to 23 | 23, the whole list | 37 to 51 |
 
-Cash, approval and the ranking stay close to what they were. The long game is somewhat
-calmer: plans keep costing influence that governments once saved up for demands. These are
-observations from a few runs, not guarantees.
+Cash, approval and the ranking stay close to what they were; systems of rule change more
+often. Twenty more worlds of six years saw 34 wars, against 35 before. These are observations
+from a few runs, not guarantees.
 
 ## Limits
 
