@@ -237,6 +237,14 @@ impl World {
         sponsor: Option<&CountryId>,
         id: &CountryId,
     ) -> Acceptance {
+        // Members of a union with one foreign policy speak with one voice.
+        let voice = self.speaks_for(id);
+        if &voice != id {
+            let score = self.power_stance(content, motion, sponsor, &voice).score();
+            let mut a = Acceptance::default();
+            a.add(format!("Votes with {}", name(content, &voice)), score);
+            return a;
+        }
         let state = self.st();
         let mut a = Acceptance::default();
         let temper = self.temper(content, id);

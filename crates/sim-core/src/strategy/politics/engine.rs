@@ -49,7 +49,7 @@ pub(crate) fn generated_government(
     }
 }
 /// A name for somebody who does not exist, in the style of the country.
-pub(super) fn invented_name(id: &CountryId, given: usize, family: usize) -> String {
+pub(crate) fn invented_name(id: &CountryId, given: usize, family: usize) -> String {
     full_name(
         id,
         opening(id).given[given % 8],

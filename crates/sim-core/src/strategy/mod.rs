@@ -21,6 +21,7 @@ mod statecraft;
 mod stories;
 mod theatre;
 mod trade;
+mod unions;
 mod views;
 mod war;
 pub use definition::*;
@@ -35,6 +36,7 @@ pub use statecraft::*;
 pub use stories::*;
 pub use theatre::*;
 pub use trade::*;
+pub use unions::*;
 pub use views::*;
 
 use crate::*;
@@ -161,6 +163,8 @@ pub struct StrategyState {
     pub finance: FinanceState,
     pub focuses: FocusState,
     pub nuclear: NuclearState,
+    #[serde(default)]
+    pub unions: UnionsState,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ScoreRecord {
@@ -407,6 +411,8 @@ pub enum StrategyAction {
     Finance(FinanceOrder),
     /// Weapons, programmes, treaties about them, and the order nobody wants to give.
     Nuclear(NuclearOrder),
+    /// Ladders, unions and federations, and ways out of them.
+    Union(UnionOrder),
 }
 
 impl Nation {
@@ -572,6 +578,7 @@ impl StrategyState {
             finance: FinanceState::opening(content),
             focuses,
             nuclear: NuclearState::opening(content),
+            unions: UnionsState::opening(content),
         };
         if let Some(t) = state.nuclear.opening_treaty(state.next_id, start) {
             state.next_id += 1;

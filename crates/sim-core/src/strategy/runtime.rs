@@ -34,6 +34,7 @@ impl World {
         self.trade_daily(content);
         self.finance_daily(content, &ids);
         self.nuclear_daily(content);
+        self.unions_daily(content);
         self.expire_offers(content);
         self.dated_events(content, &ids);
         if day % 15 == 7
@@ -52,6 +53,7 @@ impl World {
             self.trade_monthly(content);
             self.finance_monthly(content, &ids);
             self.nuclear_monthly(content, &ids);
+            self.unions_monthly(content, &ids);
         }
         if day % 30 == 12 {
             for id in &ids {
@@ -63,6 +65,7 @@ impl World {
                     self.trade_ai(content, id);
                     self.finance_ai(content, id);
                     self.nuclear_ai(content, id);
+                    self.unions_ai(content, id);
                 }
             }
             self.regional_crisis(content, &ids);
@@ -368,13 +371,14 @@ impl World {
                 + self.sphere_weight(content, &profile.country) / 4
                 + 8 * self.st().clients(&profile.country).count() as i32)
                 .min(95);
+            let merged = self.constituent_state(&profile.country);
             let n = self.nation_mut(&profile.country);
             let gap = settled - n.prestige;
             n.prestige += gap.signum() * (1 + gap.abs() / 10);
             if !fighting {
                 n.exhaustion = (n.exhaustion - 2).max(0);
                 // Reconstitution up to 80% of the opening establishment is routine work.
-                if n.disarmed_until.is_none() {
+                if n.disarmed_until.is_none() && !merged {
                     for (branch, opening) in [
                         (Branch::Army, profile.army),
                         (Branch::Navy, profile.navy),
@@ -761,6 +765,7 @@ impl World {
         self.finance_validate(content)?;
         self.focus_validate(content)?;
         self.nuclear_validate()?;
+        self.unions_validate(content)?;
         let fail = |what: &str| Err(format!("Invalid grand-strategy state: {what}"));
         let day = self.day.units();
         let percent = |v: i32| (0..=100).contains(&v);
