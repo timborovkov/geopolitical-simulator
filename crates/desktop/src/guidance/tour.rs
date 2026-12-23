@@ -123,7 +123,7 @@ pub fn lesson(step: Step, content: &Content, world: &World, keys: &str) -> Optio
     Some(match step {
         Step::Map => plain(
             "Look around",
-            "Drag the map to move it and scroll to zoom in. Then click a country to see where it stands.".into(),
+            "Drag the map to move it and scroll to zoom in until the provinces show. Then click a country to see where it stands.".into(),
             vec![],
         ),
         Step::Numbers => plain(

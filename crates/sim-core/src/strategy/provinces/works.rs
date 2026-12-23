@@ -171,7 +171,7 @@ impl World {
         let state = self.st();
         let p = state.province(id).ok_or("Unknown province.")?;
         let place = self.province_name(content, id);
-        if work == ProvinceWork::Port && province_profile(id).is_some_and(|p| !p.port) {
+        if work == ProvinceWork::Port && !province_has_coast(id) {
             return Err(format!("{place} has no coast for a port."));
         }
         if p.stages[work as usize] >= PROVINCE_STAGES {

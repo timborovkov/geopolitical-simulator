@@ -67,6 +67,16 @@ pub fn province_profile(id: &str) -> Option<&'static ProvinceProfile> {
     let atlas = atlas();
     atlas.index.get(id).map(|i| &atlas.rows[*i])
 }
+/// Smaller states without a sea; the ones on the Caspian do have ports.
+const INLAND: [&str; 35] = [
+    "AFG", "ARM", "AUT", "BDI", "BFA", "BLR", "BOL", "BTN", "BWA", "CAF", "CHE", "CZE", "ETH",
+    "HUN", "KGZ", "LAO", "LSO", "LUX", "MDA", "MKD", "MLI", "MNG", "MWI", "NER", "NPL", "PRY",
+    "RWA", "SVK", "SWZ", "TCD", "TJK", "UGA", "UZB", "ZMB", "ZWE",
+];
+/// Whether a province, or a smaller state, has a coast to build a port on.
+pub fn province_has_coast(id: &str) -> bool {
+    province_profile(id).map_or(!INLAND.contains(&id), |p| p.port)
+}
 /// Roads and power in smaller states at the start: an authored level by region.
 pub(super) fn minor_infrastructure(region: &str, stability: i32) -> i32 {
     let base = match region {
