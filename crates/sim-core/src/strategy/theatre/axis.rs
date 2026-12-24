@@ -182,7 +182,10 @@ pub fn province_terrain(id: &str) -> Terrain {
         | "IRN.kerman_yazd"
         | "IRN.sistan"
         | "ZAF.northern_cape"
-        | "PAK.balochistan" => Terrain::Desert,
+        | "PAK.balochistan"
+        | "EGY.sinai"
+        | "EGY.western_desert"
+        | "EGY.red_sea" => Terrain::Desert,
         "RUS.west_siberia" | "RUS.east_siberia" | "RUS.yakutia" | "RUS.tyumen" | "RUS.north"
         | "RUS.far_east" | "CHN.inner_mongolia" | "USA.plains" | "USA.alaska" => Terrain::Steppe,
         _ => Terrain::Plains,

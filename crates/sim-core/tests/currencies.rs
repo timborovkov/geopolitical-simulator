@@ -85,7 +85,10 @@ fn the_world_opens_with_known_regimes_reserves_and_prices() {
         assert_eq!(p.inflation, credit_opening(&id(o.country)).inflation);
     }
     let shared = world.currency_union_of(&id("DEU")).unwrap();
-    assert_eq!(shared.members, vec![id("DEU"), id("FRA"), id("ITA")]);
+    assert_eq!(
+        shared.members,
+        vec![id("DEU"), id("FIN"), id("FRA"), id("ITA")]
+    );
     assert!(world.currency_union_of(&id("GBR")).is_none());
 }
 #[test]
