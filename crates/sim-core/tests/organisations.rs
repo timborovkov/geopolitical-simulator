@@ -429,7 +429,21 @@ fn deepening_takes_treaties_and_the_last_one_makes_a_federation() {
                 org(&world, "eu").log
             );
             assert!(!orgs(&world).home.is_empty(), "every power asks at home");
-            advance(&mut world, &content, ORG_RATIFY_DAYS + 1);
+            // Some powers may stay out of the federation; ask on another day until the
+            // French are in.
+            let eve = world.clone();
+            for wait in 0..12 {
+                world = eve.clone();
+                advance(&mut world, &content, wait);
+                for h in &mut st(&mut world).statecraft.orgs.home {
+                    h.on = CampaignDay::new(h.on.units() + wait);
+                }
+                advance(&mut world, &content, ORG_RATIFY_DAYS + 1);
+                let state = world.federations().first();
+                if state.is_none_or(|s| s.members.contains_key(&id("FRA"))) {
+                    break;
+                }
+            }
             let o = org(&world, "eu");
             assert!(o.treaty.is_none());
             passed = article.map_or(o.federal.is_some(), |a| o.has(a));

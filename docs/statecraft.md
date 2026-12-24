@@ -192,6 +192,10 @@ the South Caucasus, the African Great Lakes and the Northern Andes. The disputes
 real; opening heat, sides, stakes and every number are authored. Texts name each claim
 and take no side.
 
+India and Pakistan over Kashmir, and the two Koreas over the peninsula, are full parties:
+each may press its claim, neither can send observers, and shots are fired between the two
+themselves. Their allies stand behind them.
+
 **Heat** (0 to 100) drifts towards a level explained line by line. From 70, shots may be
 fired: the place grows less stable, both patrons grow colder and world tension rises.
 Heat above 40 adds to world tension, and hot disputes draw incidents and demands.
@@ -201,7 +205,7 @@ Heat above 40 adds to world tension, and hot disputes draw incidents and demands
 | Host talks | The chance is shown. Success moves talks 12 to 20 points; failure costs 1 prestige |
 | Send observers | 6 less heat for two years and better odds for your talks |
 | Protect a side | For a year other governments do not invade there unless far stronger; 6 less heat |
-| Arm a side | Influence there, more heat, slower talks |
+| Arm a side | Influence there, or goodwill if the party is a power; more heat, slower talks |
 | Press your claim | Parties only: prestige and a grievance, more heat |
 
 One step per government and dispute every 150 days, and 120 days between two rounds of

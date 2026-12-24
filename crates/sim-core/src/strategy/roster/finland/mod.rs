@@ -96,6 +96,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         ("MMR", -14, &[]), ("PRK", -12, &[]), ("RUS", 22, &[]), ("SAU", 6, &[]),
         ("USA", 42, &[]), ("ZAF", 32, &[]),
         ("ITA", 38, &[Pact::Trade]), ("TUR", 10, &[]), ("PAK", 4, &[]),
+        ("POL", 28, &[]), ("UKR", 18, &[]),
     ],
     agendas: [
         KitAgenda {

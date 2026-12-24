@@ -166,22 +166,22 @@ fn opening_ties_are_those_of_january_2000() {
 #[test]
 fn a_step_names_the_first_missing_condition() {
     let (content, mut world) = campaign("USA");
-    // Canada is close, but no state follows a power without a sphere.
+    // Mexico is close, but no state follows a power without a sphere.
     no(
         &mut world,
         &content,
-        talks("CAN", VoteRoute::Referendum, UnionManner::Fair),
+        talks("MEX", VoteRoute::Referendum, UnionManner::Fair),
         "sphere",
     );
-    court(&mut world, "CAN", "USA", Some(StateStep::Associated), 1);
+    court(&mut world, "MEX", "USA", Some(StateStep::Associated), 1);
     no(
         &mut world,
         &content,
-        talks("CAN", VoteRoute::Referendum, UnionManner::Fair),
+        talks("MEX", VoteRoute::Referendum, UnionManner::Fair),
         "Years as associated state",
     );
-    court(&mut world, "CAN", "USA", Some(StateStep::Associated), 0);
-    let conditions = world.state_conditions(&content, &id("USA"), "CAN", StateStep::Protected);
+    court(&mut world, "MEX", "USA", Some(StateStep::Associated), 0);
+    let conditions = world.state_conditions(&content, &id("USA"), "MEX", StateStep::Protected);
     assert!(conditions.len() >= 7);
     assert!(conditions.iter().any(|c| !c.met()));
     assert!(conditions.iter().all(|c| !c.note.is_empty()));
@@ -189,11 +189,11 @@ fn a_step_names_the_first_missing_condition() {
 #[test]
 fn elected_states_cannot_be_signed_away_by_decree() {
     let (content, mut world) = campaign("USA");
-    court(&mut world, "CAN", "USA", None, 0);
+    court(&mut world, "MEX", "USA", None, 0);
     no(
         &mut world,
         &content,
-        talks("CAN", VoteRoute::Decree, UnionManner::Fair),
+        talks("MEX", VoteRoute::Decree, UnionManner::Fair),
         "decree",
     );
 }

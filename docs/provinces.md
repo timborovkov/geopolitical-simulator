@@ -2,6 +2,7 @@
 
 The 20 powers are divided into 271 provinces, 8 to 20 each. Every smaller state is one province.
 The 20 powers are divided into 272 provinces, 8 to 20 each. Every smaller state is one province.
+The 20 powers are divided into 268 provinces, 8 to 20 each. Every smaller state is one province.
 Provinces say where industry stands, how good the roads are and how people feel there. National
 numbers stay the authority: the industry of a power is always the sum of its provinces.
 

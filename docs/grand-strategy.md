@@ -34,6 +34,7 @@ choices and consequences are fictional.
 |---|---|---|
 | [Playable countries](playable-countries.md) | 20 powers; Italy, Turkey, Pakistan, Poland and Ukraine are added to the first fifteen | Their numbers for play are authored; Pakistan has only eight provinces |
 | [Playable countries](playable-countries.md) | 20 powers; Italy, Turkey, Pakistan, Finland and Egypt are added to the first fifteen | Their numbers for play are authored; Pakistan has only eight provinces |
+| [Playable countries](playable-countries.md) | 20 powers; Italy, Turkey, Pakistan, South Korea and Canada are added to the first fifteen | Their numbers for play are authored; Pakistan has only eight provinces |
 | Standing | Ranks powers by economy, military, reach, prestige and society | A game score, not a measure of national power |
 | [National focus trees](focus-trees.md) | A plan for each power with choices, missions, letters and national spirits | Regional states have none; authored, not a forecast |
 | [Statecraft](statecraft.md) | Opinion, trust, favours, infamy, treaties by article, crises, assembly votes, a secret service with officers, estimates and operations | No treaty texts; only trade deals are ratified; smaller states do not negotiate |

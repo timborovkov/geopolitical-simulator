@@ -320,9 +320,9 @@ fn opening_discoveries(rules: &StrategyDefinition) -> BTreeMap<String, CountryId
         .filter(|t| t.era == 0)
         .map(|t| (t.key.to_string(), CountryId("USA".into())))
         .collect();
-    // A later country that this pack does not have as a power has discovered nothing.
-    let playing = |id: &str| rules.nations.iter().any(|n| n.country.0 == id);
-    for p in industry_profiles().filter(|p| playing(p.id)) {
+    // An older campaign has no place for countries that were added later.
+    let plays = |id: &str| rules.nation(&CountryId(id.into())).is_some();
+    for p in industry_profiles().filter(|p| plays(p.id)) {
         for key in p.techs {
             found
                 .entry(key.to_string())

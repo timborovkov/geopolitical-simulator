@@ -6,6 +6,8 @@ use super::*;
 
 mod brazil;
 mod britain;
+#[path = "../../roster/canada/plan.rs"]
+mod canada;
 mod china;
 mod cuba;
 #[path = "../../roster/egypt/plan.rs"]
@@ -29,6 +31,8 @@ mod poland;
 mod russia;
 mod saudi_arabia;
 mod south_africa;
+#[path = "../../roster/south_korea/plan.rs"]
+mod south_korea;
 #[path = "../../roster/turkey/plan.rs"]
 mod turkey;
 #[path = "../../roster/ukraine/plan.rs"]
@@ -111,6 +115,8 @@ pub fn focus_trees() -> &'static [FocusTree] {
         poland::TREE,
         ukraine::TREE,
         finland::TREE,
+        south_korea::TREE,
+        canada::TREE,
         egypt::TREE,
     ];
     &TREES

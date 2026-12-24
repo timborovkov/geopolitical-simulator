@@ -328,8 +328,9 @@ struct TermLimit {
 /// 22nd Amendment, Brazil by article 14 as amended in 1997, Russia by article 81 of 1993,
 /// South Africa by section 88 of 1996 and Ukraine by article 103 of 1996. Leaders took
 /// office on 20 January 1993, 1 January 1995, 31 December 1999, 14 June 1999 and
-/// 19 July 1994.
-const TERM_LIMITS: [TermLimit; 5] = [
+/// 19 July 1994. South Korea allows one term of five years by its
+/// constitution of 1987; its president took office on 25 February 1998.
+const TERM_LIMITS: [TermLimit; 6] = [
     TermLimit {
         country: "USA",
         days: 2922,
@@ -354,6 +355,11 @@ const TERM_LIMITS: [TermLimit; 5] = [
         country: "UKR",
         days: 3652,
         before_2000: 1992,
+    },
+    TermLimit {
+        country: "KOR",
+        days: 1826,
+        before_2000: 675,
     },
 ];
 impl World {

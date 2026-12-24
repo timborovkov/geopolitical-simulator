@@ -33,6 +33,8 @@ const ADDED: &[&str] = &[
     include_str!("../../../data/playable/POL-divisions-10m.json"),
     include_str!("../../../data/playable/UKR-divisions-10m.json"),
     include_str!("../../../data/playable/FIN-divisions-10m.json"),
+    include_str!("../../../data/playable/KOR-divisions-10m.json"),
+    include_str!("../../../data/playable/CAN-divisions-10m.json"),
     include_str!("../../../data/playable/EGY-divisions-10m.json"),
 ];
 #[derive(Deserialize)]

@@ -165,7 +165,10 @@ pub fn province_terrain(id: &str) -> Terrain {
         | "PAK.tribal"
         | "PAK.azad_kashmir"
         | "PAK.northern_areas"
-        | "UKR.carpathians" => Terrain::Mountains,
+        | "UKR.carpathians"
+        | "KOR.gangwon"
+        | "KOR.north_chungcheong"
+        | "CAN.british_columbia" => Terrain::Mountains,
         "IND.northeast" | "BRA.amazonas" | "BRA.para" | "FRA.overseas" | "MMR.kachin"
         | "MMR.shan" | "MMR.kayah" | "MMR.kayin" | "MMR.sagaing" | "MMR.tanintharyi"
         | "MMR.rakhine" => Terrain::Jungle,
@@ -190,7 +193,7 @@ pub fn province_terrain(id: &str) -> Terrain {
         | "EGY.red_sea" => Terrain::Desert,
         "RUS.west_siberia" | "RUS.east_siberia" | "RUS.yakutia" | "RUS.tyumen" | "RUS.north"
         | "RUS.far_east" | "CHN.inner_mongolia" | "USA.plains" | "USA.alaska" | "UKR.black_sea"
-        | "UKR.crimea" => Terrain::Steppe,
+        | "UKR.crimea" | "CAN.saskatchewan" | "CAN.yukon_nwt" | "CAN.nunavut" => Terrain::Steppe,
         _ => Terrain::Plains,
     }
 }

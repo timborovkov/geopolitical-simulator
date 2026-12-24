@@ -86,6 +86,8 @@ names, words and extra effects. Everything else belongs to the country.
 | Pakistan | 54 | Elections or a uniform for longer, accountability or a deal, Paris or own feet, a dam or small canals, seminaries, a phone call from Washington, the bus to Delhi or the line. |
 | Poland | 57 | The pits or new trades, shipyards for freighters or yachts, small farms or large ones, open files or a thick line, haste or haggling with Brussels, Washington or Weimar, robes that stand or bend. |
 | Ukraine | 56 | Money or barter for gas, family fields or giant ones, auctions or friends, a strong president or a governing parliament, the west, the east or neither, a small paid army or the inherited one. |
+| South Korea | 58 | Cutting up the great companies or backing them, one term or two, the security law, sunshine or nothing for nothing, two rocks or a shared tournament, own command or the alliance, a wide navy or guns facing north. |
+| Canada | 52 | A clear question or a new deal with Quebec, an elected or an appointed Senate, debt or tax cuts, oil sands or the ground, one queue or a cash desk, a common fence or an own house, coffee between the lines or the sharp end. |
 
 Focuses count the shared twelve. Both sides of a choice are counted, so one campaign sees fewer.
 

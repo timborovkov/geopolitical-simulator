@@ -688,7 +688,9 @@ fn governments_keep_legislating_for_years_and_stay_valid() {
     days(&mut world, &content, 365 * 4);
     let politics = &world.strategy.as_ref().unwrap().politics;
     let passed: usize = politics.countries.values().map(|p| p.rollouts.len()).sum();
-    assert!((8..=60).contains(&passed), "{passed}");
+    // At most 60 for 18 governments: well under one law a year for each.
+    let powers = politics.countries.len();
+    assert!(passed >= 8 && passed * 18 <= 60 * powers, "{passed}");
     let modern = politics
         .countries
         .values()
