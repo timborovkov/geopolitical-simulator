@@ -25,7 +25,7 @@ impl World {
         }
         for (at, id) in ids.iter().enumerate() {
             // Governments do not all meet on the same morning.
-            if today % 30 == 5 + at as u32 {
+            if today % 30 == (5 + at as u32) % 30 {
                 self.start_story(content, id);
                 if id != &self.player {
                     self.ai_occasion(content, id);

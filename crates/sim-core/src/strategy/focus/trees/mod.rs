@@ -12,13 +12,19 @@ mod france;
 mod germany;
 mod india;
 mod iran;
+#[path = "../../roster/italy/plan.rs"]
+mod italy;
 mod japan;
 mod late;
 mod myanmar;
 mod north_korea;
+#[path = "../../roster/pakistan/plan.rs"]
+mod pakistan;
 mod russia;
 mod saudi_arabia;
 mod south_africa;
+#[path = "../../roster/turkey/plan.rs"]
+mod turkey;
 mod united_states;
 
 /// Short names, so that a tree reads like a plan rather than like code.
@@ -26,8 +32,8 @@ mod short {
     use super::super::FocusLimb;
     pub(super) use super::super::trunk::local;
     pub(super) use super::super::{
-        FocusCondition as C, FocusDeal as D, FocusLetter, FocusReward as R, FocusSpiritEnd as End,
-        FocusTree, NationalFocus, spirit,
+        FocusCondition as C, FocusDeal as D, FocusLate, FocusLetter, FocusReward as R,
+        FocusSpiritEnd as End, FocusTree, NationalFocus, spirit,
     };
     pub(super) use crate::strategy::{
         Doctrine, EffectKind as E, FlashpointId as F, Good, GroupKind as G, OrgField, Pact,
@@ -73,9 +79,9 @@ mod short {
         }
     }
 }
-/// Every national plan, in the order of country codes.
-pub fn focus_trees() -> &'static [FocusTree; 15] {
-    static TREES: [FocusTree; 15] = [
+/// Every national plan, in the order of country codes, later countries last.
+pub fn focus_trees() -> &'static [FocusTree] {
+    static TREES: [FocusTree; 18] = [
         brazil::TREE,
         china::TREE,
         cuba::TREE,
@@ -91,6 +97,9 @@ pub fn focus_trees() -> &'static [FocusTree; 15] {
         saudi_arabia::TREE,
         united_states::TREE,
         south_africa::TREE,
+        italy::TREE,
+        turkey::TREE,
+        pakistan::TREE,
     ];
     &TREES
 }

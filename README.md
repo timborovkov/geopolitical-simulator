@@ -2,7 +2,7 @@
 
 [![Rust CI](https://github.com/timborovkov/geopolitical-simulator/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/timborovkov/geopolitical-simulator/actions/workflows/ci.yml)
 
-A grand-strategy game in Rust for macOS, Linux and Windows. Lead one of 15 powers from **1 January 2000**, as a democracy, a single-party state, a monarchy or a military regime.
+A grand-strategy game in Rust for macOS, Linux and Windows. Lead one of 18 powers from **1 January 2000**, as a democracy, a single-party state, a monarchy or a military regime.
 
 ![The world map at the start of a campaign](docs/images/campaign.png)
 
@@ -28,7 +28,7 @@ Pick a power and an ambition, click **Begin**, and press Space to start the cloc
 
 ## Status
 
-Playable, but an early slice of a much larger design: 10 complete, 154 partial and 186 proposed, out of **350 proposed requirements across 42 ordered systems**. See the [latest audit](docs/development-progress.md).
+Playable, but an early slice of a much larger design: 10 complete, 158 partial and 182 proposed, out of **350 proposed requirements across 42 ordered systems**. See the [latest audit](docs/development-progress.md).
 
 Most economic and political values are authored for the game, not historical fact, and the map uses modern reference borders. The [data notes](data/README.md) list what is sourced.
 

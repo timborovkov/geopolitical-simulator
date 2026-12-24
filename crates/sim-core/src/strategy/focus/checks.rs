@@ -105,7 +105,11 @@ fn every_power_has_a_large_tree_of_its_own() {
     // A shared focus reads differently in every country.
     for i in 0..trunk::TRUNK {
         let names: BTreeSet<_> = focus_trees().iter().map(|t| t.trunk[i].name).collect();
-        assert_eq!(names.len(), 15, "trunk entry {i}: {names:?}");
+        assert_eq!(
+            names.len(),
+            focus_trees().len(),
+            "trunk entry {i}: {names:?}"
+        );
     }
 }
 
@@ -149,7 +153,9 @@ fn links_exclusions_and_keys_are_sound() {
                 | C::Cold(p, _)
                 | C::Embassy(p) => power(p) && p != id.0,
                 C::Region(r, _) => rules.regions.contains_key(r),
-                C::State(s) | C::Foothold(s, _) => rules.minor(s).is_some(),
+                C::State(s) | C::Foothold(s, _) => {
+                    (rules.minor(s).is_some() || rules.is_promoted(s)) && s != id.0
+                }
                 C::Tech(t) => tech(t).is_some(),
                 C::Built(p) => project(p).is_some(),
                 C::Year(y) => (2001..=2024).contains(&y),
@@ -170,7 +176,9 @@ fn links_exclusions_and_keys_are_sound() {
                 | FocusReward::Embassy(p)
                 | FocusReward::Rivalry(p) => power(p) && p != id.0,
                 FocusReward::Region(p, _) => rules.regions.contains_key(p),
-                FocusReward::Foothold(p, _) => rules.minor(p).is_some(),
+                FocusReward::Foothold(p, _) => {
+                    (rules.minor(p).is_some() || rules.is_promoted(p)) && p != id.0
+                }
                 FocusReward::Claim(p) => place(p),
                 FocusReward::Spirit(k) | FocusReward::EndSpirit(k) => plan.spirit(k).is_some(),
                 FocusReward::Letter(k, days) => plan.letter(k).is_some() && days >= 30,

@@ -24,6 +24,13 @@ struct RawDivision {
 struct RawAtlas {
     subdivisions: Vec<RawDivision>,
 }
+/// One file for each country added after the first fifteen, with its own source record
+/// inside; `scripts/import_added_geometry.py` writes them.
+const ADDED: &[&str] = &[
+    include_str!("../../../data/playable/ITA-divisions-10m.json"),
+    include_str!("../../../data/playable/TUR-divisions-10m.json"),
+    include_str!("../../../data/playable/PAK-divisions-10m.json"),
+];
 #[derive(Deserialize)]
 struct Manifest {
     source: String,
@@ -140,9 +147,12 @@ impl AdministrativeAtlas {
                 ))
                 .expect("bundled subdivision references");
                 Arc::new(Self {
-                    divisions: raw
-                        .subdivisions
-                        .into_iter()
+                    divisions: (raw.subdivisions.into_iter())
+                        .chain(ADDED.iter().flat_map(|file| {
+                            let more: RawAtlas =
+                                serde_json::from_str(file).expect("added subdivisions");
+                            more.subdivisions
+                        }))
                         .map(|raw| {
                             let division = Division::new(raw);
                             (division.id.clone(), division)
@@ -440,7 +450,17 @@ mod tests {
     fn lookup_preserves_attributed_names_missingness_and_registered_country_scope() {
         let atlas = AdministrativeAtlas::bundled();
         let content = Content::bundled().unwrap();
-        assert_eq!(atlas.divisions.len(), 726);
+        let added = atlas.divisions.values().filter(|d| {
+            let code = d.country.0.as_str();
+            sim_core::added_powers().any(|c| c == code)
+        });
+        assert_eq!(atlas.divisions.len() - added.count(), 726);
+        for code in sim_core::added_powers() {
+            assert!(
+                atlas.coverage(&CountryId(code.into())) > 0,
+                "no shapes for {code}"
+            );
+        }
         assert_eq!(
             atlas.matches(&content, "bavaria")[0].id,
             ReferenceDivisionId("DEU-1591".into())

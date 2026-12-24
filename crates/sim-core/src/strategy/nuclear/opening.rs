@@ -166,6 +166,10 @@ const CIVIL: [(&str, i32); 15] = [
     ("CUB", 6),
     ("MMR", 2),
 ];
+pub(in crate::strategy) fn nuclear_civil(code: &str) -> Option<i32> {
+    let known = CIVIL.iter().find(|x| x.0 == code).map(|x| x.1);
+    known.or_else(|| power_kit(code).map(|k| k.nuclear.civil))
+}
 const OUTSIDE_NPT: [&str; 2] = ["IND", "CUB"];
 /// Ratified the test ban before 1 January 2000.
 const TEST_BAN_MEMBERS: [&str; 6] = ["GBR", "FRA", "DEU", "JPN", "BRA", "ZAF"];
@@ -186,16 +190,22 @@ impl NuclearState {
                 let id = &p.country;
                 let code = id.0.as_str();
                 let mut n = NuclearNation::blank(start);
-                if let Some((_, legs, warning)) = FORCES.iter().find(|f| f.0 == code) {
-                    n.warning = *warning;
+                let kit = power_kit(code).map(|k| &k.nuclear);
+                let force = FORCES
+                    .iter()
+                    .find(|f| f.0 == code)
+                    .map(|f| (f.1, f.2))
+                    .or_else(|| kit.and_then(|k| k.force));
+                if let Some((legs, warning)) = force {
+                    n.warning = warning;
                     n.tested = true;
                     for (l, strength) in n.legs.iter_mut().zip(legs) {
-                        if *strength > 0 {
+                        if strength > 0 {
                             *l = NuclearForce {
-                                strength: *strength,
+                                strength,
                                 quality: 60 + warning / 5,
                                 readiness: 45,
-                                baseline: *strength,
+                                baseline: strength,
                             };
                         }
                     }
@@ -207,7 +217,7 @@ impl NuclearState {
                         baseline: 3,
                     };
                 }
-                n.civil = CIVIL.iter().find(|x| x.0 == code).map_or(5, |x| x.1);
+                n.civil = nuclear_civil(code).unwrap_or(5);
                 let regime = content
                     .country(id)
                     .map_or(Regime::Parliamentary, |d| d.regime.clone());
@@ -217,6 +227,7 @@ impl NuclearState {
                         n.policy.purpose = NuclearPurpose::Allies;
                         n.policy.umbrella = ["DEU", "GBR", "JPN"]
                             .into_iter()
+                            .chain(sheltered_powers())
                             .map(c)
                             .filter(has)
                             .collect();
@@ -272,7 +283,7 @@ impl NuclearState {
                     }
                     _ => {}
                 }
-                if !OUTSIDE_NPT.contains(&code) {
+                if !OUTSIDE_NPT.contains(&code) && kit.is_none_or(|k| k.treaty) {
                     n.accords.insert(
                         NuclearAccord::NonProliferation,
                         AccordStanding::since(AccordStage::Member, start),
@@ -280,7 +291,9 @@ impl NuclearState {
                 } else {
                     n.policy.inspectors = false;
                 }
-                let ban = if TEST_BAN_MEMBERS.contains(&code) {
+                let ban = if let Some(k) = kit {
+                    k.test_ban
+                } else if TEST_BAN_MEMBERS.contains(&code) {
                     AccordStage::Member
                 } else if TEST_BAN_SIGNED.contains(&code) {
                     AccordStage::Signed

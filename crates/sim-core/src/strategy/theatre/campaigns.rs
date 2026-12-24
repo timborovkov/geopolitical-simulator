@@ -56,6 +56,7 @@ pub fn by_land(power: &CountryId, code: &str) -> bool {
     LAND_BORDERS
         .iter()
         .any(|(id, near)| *id == power.0 && near.contains(&code))
+        || power_kit(&power.0).is_some_and(|k| k.forces.borders.contains(&code))
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]

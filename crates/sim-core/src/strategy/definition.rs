@@ -149,7 +149,10 @@ impl StrategyDefinition {
         self.nations.iter().find(|n| &n.country == id)
     }
     pub fn minor(&self, code: &str) -> Option<&MinorProfile> {
-        self.minors.iter().find(|m| m.code == code)
+        // The bundled packs list them by code; a pack in another order is read through.
+        let near = self.minors.partition_point(|m| m.code.as_str() < code);
+        (self.minors.get(near).filter(|m| m.code == code))
+            .or_else(|| self.minors.iter().find(|m| m.code == code))
     }
     pub fn agenda(&self, id: &str) -> Option<&AgendaDefinition> {
         self.agendas.iter().find(|a| a.id == id)

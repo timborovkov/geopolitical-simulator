@@ -113,7 +113,8 @@ fn trouble(world: &mut World, kind: TroubleKind, owner: &str, host: &str) -> u64
 #[test]
 fn the_world_opens_with_the_relations_of_january_2000() {
     let (content, world) = campaign("GBR");
-    assert_eq!(em(&world).links.len(), 15 * 14 / 2);
+    let powers = content.countries.len();
+    assert_eq!(em(&world).links.len(), powers * (powers - 1) / 2);
     for (a, b, level) in [
         ("USA", "IRN", Ties::Interests),
         ("CUB", "USA", Ties::Interests),

@@ -2,7 +2,7 @@
 
 The goal is the full documented game. The current implementation is a playable foundation; it is **not complete**. The [requirement register](implementation-register.csv) retains all 341 original requirements and their IDs, plus nine proposed war/diplomacy additions (350 total). No unimplemented system is silently excluded. There are no delivery dates or workload estimates here.
 
-Current audited register: **10 complete, 154 partial and 186 proposed**. Completion applies to the stated scope of an individual requirement; the overall kernel and full roadmap remain incomplete.
+Current audited register: **10 complete, 158 partial and 182 proposed**. Completion applies to the stated scope of an individual requirement; the overall kernel and full roadmap remain incomplete.
 
 ## Grand-strategy campaign and interface overhaul
 
@@ -934,7 +934,7 @@ Native Linux/software-rendered play at 100%/140% verified Tony Blair's opening p
 | 33 | Nuclear strategy, arms control and strategic deterrence | 1 / 7 | Partial |
 | 34 | Space and advanced strategic infrastructure | 0 / 7 | Proposed |
 | 35 | Tourism, culture, sport and soft power | 0 / 7 | Proposed |
-| 36 | Historical world completion and differentiated countries | 0 / 7 | Proposed |
+| 36 | Historical world completion and differentiated countries | 4 / 7 | Partial |
 | 37 | Scenarios, bookmarks and campaign tools | 4 / 12 | Partial |
 | 38 | Editors, modding and scenario inspection | 0 / 8 | Proposed |
 | 39 | Full AI depth and long-campaign behavior | 0 / 8 | Proposed |

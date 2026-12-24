@@ -29,6 +29,7 @@ pub use events::{MarketEvent, Shock};
 pub use goods::*;
 pub use home::*;
 pub use labs::*;
+pub(super) use labs_ai::{Character, character_of, has_character};
 pub use market::region_share;
 pub(super) use market::tie_weight;
 pub use moments::*;
@@ -319,7 +320,7 @@ fn opening_discoveries() -> BTreeMap<String, CountryId> {
         .filter(|t| t.era == 0)
         .map(|t| (t.key.to_string(), CountryId("USA".into())))
         .collect();
-    for p in &PROFILES {
+    for p in industry_profiles() {
         for key in p.techs {
             found
                 .entry(key.to_string())

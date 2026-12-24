@@ -3,7 +3,7 @@
 //! for play. They are not measurements, and no name refers to a real person.
 use super::*;
 
-pub(super) struct Opening {
+pub(in crate::strategy) struct Opening {
     pub country: &'static str,
     /// Raw power in `GroupKind::ALL` order.
     pub power: [i32; 8],
@@ -20,6 +20,9 @@ pub(super) struct Opening {
     pub family: [&'static str; 8],
 }
 pub(super) fn opening(id: &CountryId) -> &'static Opening {
+    if let Some(kit) = power_kit(&id.0) {
+        return &kit.politics;
+    }
     OPENINGS
         .iter()
         .find(|o| o.country == id.0)
@@ -56,8 +59,12 @@ pub(super) fn party_bloc(party: &str) -> &'static [GroupKind] {
         "ZAF:anc" => &[Labour, CivilService, Civic],
         "ZAF:dp" => &[Business, Professionals],
         "ZAF:ifp" => &[Farmers, Faith],
-        _ => &[],
+        _ => kit_party(party).map_or(&[], |p| p.speaks_for),
     }
+}
+/// True when the opening politics of a country are written down.
+pub(in crate::strategy) fn has_politics(code: &str) -> bool {
+    OPENINGS.iter().any(|o| o.country == code) || power_kit(code).is_some()
 }
 static OPENINGS: [Opening; 15] = [
     Opening {

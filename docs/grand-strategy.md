@@ -13,7 +13,7 @@ choices and consequences are fictional.
 
 ## The loop
 
-1. Pick one of 15 powers, an ambition and a difficulty.
+1. Pick one of 18 powers, an ambition and a difficulty.
 2. Follow your country's **[national focus tree](focus-trees.md)**: one focus at a time, with paths that rule
    each other out and missions to claim.
 3. Post **envoys** to smaller states. A large enough share brings a state into your
@@ -32,14 +32,15 @@ choices and consequences are fictional.
 
 | System | What it does | Limits |
 |---|---|---|
+| [Playable countries](playable-countries.md) | 18 powers; Italy, Turkey and Pakistan are added to the first fifteen | Their numbers for play are authored; Pakistan has only eight provinces |
 | Standing | Ranks powers by economy, military, reach, prestige and society | A game score, not a measure of national power |
 | [National focus trees](focus-trees.md) | A plan for each power with choices, missions, letters and national spirits | Regional states have none; authored, not a forecast |
 | [Statecraft](statecraft.md) | Opinion, trust, favours, infamy, treaties by article, crises, assembly votes, a secret service with officers, estimates and operations | No treaty texts; only trade deals are ratified; smaller states do not negotiate |
 | [International organisations](organisations.md) | 23 real ones of 2000 with members, charters, votes, entry and exit, new ones of your own, steps from market to federation | No observers, secretariats or agencies; effects on smaller states are few |
-| Influence | Shares in 159 smaller states, spheres, stability, interventions | An abstract percentage. It does **not** satisfy P23-08, which asks for influence built from concrete dependencies |
+| Influence | Shares in 156 smaller states, spheres, stability, interventions | An abstract percentage. It does **not** satisfy P23-08, which asks for influence built from concrete dependencies |
 | [Politics](politics.md) | Interest groups, legitimacy, 98 laws in 23 fields, the legislature and its votes, movements, unrest, coups and revolutions for elected and closed systems | No individual legislators or regional politics |
 | [Industry and research](industry-and-research.md) | 14 goods, construction, methods, tariffs, quotas, embargoes, 131 technologies, great projects | One world market; no transport routes |
-| [Provinces](provinces.md) | 205 provinces with infrastructure, room, specialities and mood; building sites, roads, ports and grids, foreign works | Industry of smaller states stays national; numbers are authored |
+| [Provinces](provinces.md) | 244 provinces with infrastructure, room, specialities and mood; building sites, roads, ports and grids, foreign works | Industry of smaller states stays national; numbers are authored |
 | [Home markets](economy.md) | A home price per good, buyers with reasons, pay, strikes, private building, business cycles, price caps, subsidies, rationing and ownership | Companies have no names; smaller states trade at the world price |
 | [Public finance](public-finance.md) | Bonds by term and holder, moving rates, a credit rating, the central bank, default, settlement and rescue, loans between states, wealth funds | Smaller states have no debt |
 | [Currencies and prices](currencies-and-prices.md) | Exchange rates, reserves, fixed and floating rates, currency crises, the euro, inflation with its causes, wages and strikes, price controls, currency reform | Smaller states have no currency; one shared currency |
@@ -138,10 +139,10 @@ The speeds and sizes are authored for play. They are not estimates for any count
 
 ## Requirement status
 
-Forty-five requirements move from proposed to partial with this campaign, on top of P25-01, P26-01,
+Forty-nine requirements move from proposed to partial with this campaign, on top of P25-01, P26-01,
 P26-07 and P40-01: P11-13, P17-01, P17-02, P17-04, P17-06, P18-02, P18-06, P20-01, P20-04, P20-07, P23-01, P23-04, P23-06, P23-10,
 P24-01, P24-02, P24-04, P24-05, P24-06, P24-07, P24-09, P25-02, P25-06, P26-02, P26-03, P26-04, P26-08, P27-02, P27-03, P27-04, P27-06, P27-08, P29-05, P29-06, P29-07, P29-08,
-P27-09, P28-01, P28-03, P28-04, P28-07, P32-01, P32-02, P32-08 and P33-03. None is complete: each
+P27-09, P28-01, P28-03, P28-04, P28-07, P32-01, P32-02, P32-08, P33-03, P36-02, P36-03, P36-04 and P36-05. None is complete: each
 covers an abstract part of its text with authored values. P17-07 stays proposed: accounts are kept in
 one constant credit, so contracts and deposits are never converted. The
 [register](implementation-register.csv) remains authoritative.

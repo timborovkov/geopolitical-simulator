@@ -13,6 +13,7 @@ mod orders;
 mod union;
 mod views;
 mod votes;
+pub(in crate::strategy) use ai::founding_city;
 pub use charter::*;
 pub use data::{OrgEmblem, org_opening_status};
 pub use home::*;

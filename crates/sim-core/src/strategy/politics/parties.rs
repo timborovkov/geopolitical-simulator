@@ -744,6 +744,9 @@ impl World {
             .map(|i| pool[(start + i) % pool.len()])
             .find(|n| !taken.contains(n))
             .map_or_else(|| format!("{} {}", pool[start], serial), str::to_string);
+        // Parties a coup put on ice come back under their own names and with their views.
+        let (name, position) = kit_returning_party(&id.0, &taken, position)
+            .map_or((name, position), |(name, views)| (name.into(), views));
         let new = Party {
             id: party.clone(),
             name,

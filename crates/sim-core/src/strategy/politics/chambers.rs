@@ -79,7 +79,7 @@ pub(super) fn benches(seats: i32, shares: &[(PartyId, i64)]) -> Vec<Bench> {
     list
 }
 /// One house as it opens the campaign. `shares` empty means "like the lower house list".
-pub(super) struct House {
+pub(in crate::strategy) struct House {
     pub kind: ChamberKind,
     pub name: &'static str,
     pub seats: i32,
@@ -88,7 +88,7 @@ pub(super) struct House {
     pub others: i64,
     pub shares: &'static [(&'static str, i64)],
 }
-const fn house(
+pub(in crate::strategy) const fn house(
     kind: ChamberKind,
     name: &'static str,
     seats: i32,
@@ -111,6 +111,9 @@ pub(super) fn houses(country: &str) -> &'static [House] {
     use ChamberPower::*;
     macro_rules! houses {
         ($($row:expr),* $(,)?) => {{ static H: &[House] = &[$($row),*]; H }};
+    }
+    if let Some(kit) = power_kit(country) {
+        return kit.houses;
     }
     match country {
         "GBR" => houses![

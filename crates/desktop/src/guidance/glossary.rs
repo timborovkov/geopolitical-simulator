@@ -74,7 +74,7 @@ pub const TERMS: &[Term] = &[
     term("Unrest", "Anger on the streets, 0 to 100. It grows from protests to strikes and, if ignored for months, to an attempt to bring you down.", &["Approval", "Legitimacy"], Tab::Factions),
     term("Uprising", "Discontent, protest, armed bands, rebellion, civil war: each step takes months or years, and each can be answered with talks, reform, an amnesty, police or the army.", &["Anger", "Home rule", "Civil war"], Tab::Provinces),
     term("World council", "Where states vote on common resolutions. Votes can be won with influence.", &["Organisation"], Tab::Council),
-    term("World ranking", "The fifteen powers in order, by economy, forces, reach, prestige and society. It shows where you stand; no prize hangs on it.", &["Prestige", "Ambition"], Tab::Standing),
+    term("World ranking", "The powers in order, by economy, forces, reach, prestige and society. It shows where you stand; no prize hangs on it.", &["Prestige", "Ambition"], Tab::Standing),
 ];
 
 /// Terms whose name matches come before those that only mention the words.

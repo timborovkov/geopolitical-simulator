@@ -267,6 +267,9 @@ fn renewal(id: &CountryId, office: ElectedOffice) -> i32 {
 }
 /// Tenths of a percent a party needs before a proportional count gives it seats.
 pub fn threshold(id: &CountryId) -> i32 {
+    if let Some(kit) = power_kit(&id.0) {
+        return kit.threshold;
+    }
     match id.0.as_str() {
         "DEU" | "RUS" | "FRA" => 50,
         "ZAF" => 3,
@@ -355,6 +358,9 @@ impl World {
     pub fn ballot_system(&self, id: &CountryId) -> BallotSystem {
         if self.law_in_force(id, LawCategory::Ballot) == Statute::ProportionalBallot {
             return BallotSystem::Proportional;
+        }
+        if let Some(kit) = power_kit(&id.0) {
+            return kit.ballot;
         }
         match id.0.as_str() {
             "GBR" | "USA" | "IND" => BallotSystem::FirstPastThePost,
@@ -536,7 +542,7 @@ impl World {
             "USA" => 54,
             "ZAF" | "BRA" | "DEU" => 78,
             "IND" | "GBR" => 60,
-            _ => 64,
+            _ => power_kit(&id.0).map_or(64, |kit| kit.turnout),
         };
         let mut lead: Vec<i32> = self.national_vote(id).into_iter().map(|(_, v)| v).collect();
         lead.sort_unstable_by_key(|v| std::cmp::Reverse(*v));

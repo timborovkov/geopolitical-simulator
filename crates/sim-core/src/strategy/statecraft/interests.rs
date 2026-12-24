@@ -26,7 +26,7 @@ pub struct Interest {
     /// Codes of powers or smaller states.
     pub places: &'static [&'static str],
 }
-const fn of(
+pub(in crate::strategy) const fn interest(
     power: &'static str,
     kind: InterestKind,
     weight: i32,
@@ -46,97 +46,100 @@ const fn of(
 use InterestKind::{Ambition as A, Lifeline as L, Partner as P, Rival as R, SecurityZone as Z};
 #[rustfmt::skip]
 static INTERESTS: [Interest; 71] = [
-    of("GBR", P, 3, "Across the Atlantic", "The closest partnership either country has.", &["USA"]),
-    of("GBR", L, 2, "Gulf shipping", "Tankers and trade pass through these ports.", &["KWT", "ARE", "OMN"]),
-    of("GBR", Z, 2, "The home waters", "Nobody unfriendly should hold the near coast.", &["IRL", "NLD", "NOR"]),
-    of("GBR", A, 1, "Commonwealth ties", "Shared schools, law and habits still open doors.", &["NGA", "KEN", "GHA", "AUS", "NZL"]),
-    of("GBR", R, 1, "Tehran", "Decades of quarrels, on both sides well remembered.", &["IRN"]),
-    of("USA", P, 3, "Pacific partners", "Two allies anchor the American place in Asia.", &["JPN", "KOR"]),
-    of("USA", P, 2, "Atlantic partners", "The oldest working alliance.", &["GBR", "DEU", "FRA"]),
-    of("USA", L, 3, "Gulf oil", "The world price is set here, whoever buys.", &["SAU", "KWT", "ARE", "QAT"]),
-    of("USA", R, 3, "Pyongyang", "A war that ended in an armistice, not a peace.", &["PRK"]),
-    of("USA", R, 3, "Tehran", "No embassies since 1980.", &["IRN"]),
-    of("USA", R, 2, "Havana", "An embargo older than most of its voters.", &["CUB"]),
-    of("USA", Z, 2, "The near south", "Migration, trade and a canal.", &["MEX", "CAN", "PAN", "GTM"]),
-    of("RUS", Z, 3, "The near abroad", "Neighbours that shared one state until 1991.", &["UKR", "BLR", "KAZ", "GEO", "MDA"]),
-    of("RUS", R, 2, "Washington", "The other superpower of the last half century.", &["USA"]),
-    of("RUS", L, 2, "The pipeline road", "Gas pays the bills, and it has to cross borders.", &["UKR", "DEU", "BLR"]),
-    of("RUS", P, 2, "Old friends", "Ties of faith, arms and habit.", &["SRB", "ARM", "IND"]),
-    of("RUS", A, 1, "Central Asia", "Moscow expects to be asked first.", &["UZB", "TKM", "KGZ", "TJK"]),
-    of("CHN", A, 3, "The Taiwan Strait", "Beijing claims the island; Taipei governs it.", &["TWN"]),
-    of("CHN", Z, 2, "A quiet frontier", "Trouble next door becomes trouble at home.", &["PRK", "MNG", "VNM", "MMR"]),
-    of("CHN", L, 2, "The southern straits", "Fuel for the factories comes by sea.", &["SGP", "MYS", "IDN"]),
-    of("CHN", R, 2, "Tokyo", "The 1930s are not forgotten.", &["JPN"]),
-    of("CHN", R, 1, "New Delhi", "A border drawn twice and agreed never.", &["IND"]),
-    of("CHN", P, 2, "All-weather friends", "Governments that never asked awkward questions.", &["PAK", "PRK"]),
-    of("IND", Z, 3, "The subcontinent", "New Delhi watches every port and pass around it.", &["PAK", "NPL", "BGD", "LKA", "BTN"]),
-    of("IND", R, 2, "Beijing", "The mountains were fought over in 1962.", &["CHN"]),
-    of("IND", P, 2, "Moscow", "Most of the army's equipment comes from there.", &["RUS"]),
-    of("IND", L, 2, "Oil across the sea", "A growing economy with few wells of its own.", &["SAU", "IRN", "ARE"]),
-    of("IND", A, 1, "The ocean", "Islands on the route to everywhere.", &["MDV", "LKA", "MUS", "SYC"]),
-    of("JPN", P, 3, "The American guarantee", "Security since 1951 rests on it.", &["USA"]),
-    of("JPN", R, 3, "Pyongyang", "A test missile crossed the islands in 1998.", &["PRK"]),
-    of("JPN", R, 1, "Beijing", "Trade grows faster than trust.", &["CHN"]),
-    of("JPN", L, 3, "Tanker routes", "Almost every barrel arrives by sea.", &["SAU", "ARE", "IDN", "MYS", "SGP"]),
-    of("JPN", Z, 2, "The nearest shores", "What happens there is felt at home.", &["KOR", "TWN"]),
-    of("DEU", P, 3, "Paris", "Europe works when these two do.", &["FRA"]),
-    of("DEU", P, 2, "Washington", "The guarantee that held through the Cold War.", &["USA"]),
-    of("DEU", L, 2, "Eastern gas", "Industry runs on long contracts.", &["RUS", "NOR"]),
-    of("DEU", Z, 2, "The eastern neighbours", "A calm frontier is worth paying for.", &["POL", "CZE", "AUT"]),
-    of("DEU", A, 1, "The middle of Europe", "Factories and roads tie the region to it.", &["HUN", "SVK", "SVN", "HRV"]),
-    of("FRA", P, 3, "Berlin", "Europe works when these two do.", &["DEU"]),
-    of("FRA", Z, 2, "The neighbours", "Open borders need friendly capitals.", &["BEL", "ESP", "ITA", "CHE"]),
-    of("FRA", L, 2, "Gas and uranium", "Half of the lights depend on it.", &["DZA", "NER"]),
-    of("FRA", A, 2, "The French-speaking south", "Soldiers, schools and a shared currency.", &["SEN", "CIV", "GAB", "CMR", "MAR"]),
-    of("BRA", A, 2, "A voice for the south", "The largest country expects to lead.", &["ARG", "VEN", "PER", "COL"]),
-    of("BRA", Z, 2, "The river basin", "Shared rivers, shared dams, open borders.", &["PRY", "URY", "BOL"]),
-    of("BRA", L, 1, "Pipeline gas", "New power stations need it.", &["BOL"]),
-    of("BRA", P, 1, "Across the South Atlantic", "Two large southern democracies.", &["ZAF"]),
-    of("ZAF", Z, 2, "The neighbours", "What happens there arrives on foot.", &["ZWE", "MOZ", "LSO", "SWZ", "NAM", "BWA"]),
-    of("ZAF", A, 2, "An African peace", "Pretoria wants African wars settled by Africans.", &["COD", "AGO", "BDI", "ZMB"]),
-    of("ZAF", P, 1, "Friends of the struggle", "They helped when others did not.", &["CUB"]),
-    of("ZAF", L, 1, "Imported oil", "Refineries need a steady supplier.", &["SAU", "NGA"]),
-    of("SAU", R, 3, "Tehran", "Two governments that each claim to lead.", &["IRN"]),
-    of("SAU", P, 3, "Washington", "Oil one way, protection the other.", &["USA"]),
-    of("SAU", Z, 3, "The peninsula", "No hostile force on this side of the water.", &["KWT", "BHR", "QAT", "YEM"]),
-    of("SAU", L, 2, "The way out", "Every barrel leaves through a narrow strait.", &["OMN", "ARE", "EGY"]),
-    of("SAU", A, 1, "The faithful", "Mosques and schools abroad carry its name.", &["PAK", "LBN", "SDN"]),
-    of("IRN", R, 3, "Washington", "The revolution defined itself against it.", &["USA"]),
-    of("IRN", R, 3, "Riyadh", "Two governments that each claim to lead.", &["SAU"]),
-    of("IRN", Z, 3, "The western border", "Eight years of war came across it.", &["IRQ", "AFG"]),
-    of("IRN", P, 2, "Friends to the west", "The few governments that stood by it.", &["SYR", "LBN"]),
-    of("IRN", L, 2, "The strait", "Whoever can close it is listened to.", &["OMN", "ARE"]),
-    of("CUB", R, 3, "Washington", "An embargo and ninety miles of water.", &["USA"]),
-    of("CUB", L, 2, "Oil on credit", "The lights went out when the last supplier fell.", &["VEN", "RUS"]),
-    of("CUB", P, 1, "Pretoria", "Soldiers sent to Angola are still remembered there.", &["ZAF"]),
-    of("CUB", A, 1, "Doctors abroad", "Clinics where others send marines.", &["HTI", "NIC", "BOL"]),
-    of("PRK", R, 3, "Washington", "A war that ended in an armistice, not a peace.", &["USA"]),
-    of("PRK", R, 2, "Tokyo", "The occupation before 1945 is taught to every child.", &["JPN"]),
-    of("PRK", L, 3, "Food and fuel from Beijing", "There is no second supplier.", &["CHN"]),
-    of("PRK", A, 3, "The peninsula", "Pyongyang and Seoul each claim to speak for all of it.", &["KOR"]),
-    of("MMR", L, 2, "Buyers next door", "Gas and timber leave by the shortest road.", &["THA", "CHN"]),
-    of("MMR", Z, 2, "Troubled borders", "Armed groups move both ways.", &["THA", "BGD", "LAO"]),
-    of("MMR", R, 1, "London", "Lectures from the old empire.", &["GBR"]),
+    interest("GBR", P, 3, "Across the Atlantic", "The closest partnership either country has.", &["USA"]),
+    interest("GBR", L, 2, "Gulf shipping", "Tankers and trade pass through these ports.", &["KWT", "ARE", "OMN"]),
+    interest("GBR", Z, 2, "The home waters", "Nobody unfriendly should hold the near coast.", &["IRL", "NLD", "NOR"]),
+    interest("GBR", A, 1, "Commonwealth ties", "Shared schools, law and habits still open doors.", &["NGA", "KEN", "GHA", "AUS", "NZL"]),
+    interest("GBR", R, 1, "Tehran", "Decades of quarrels, on both sides well remembered.", &["IRN"]),
+    interest("USA", P, 3, "Pacific partners", "Two allies anchor the American place in Asia.", &["JPN", "KOR"]),
+    interest("USA", P, 2, "Atlantic partners", "The oldest working alliance.", &["GBR", "DEU", "FRA"]),
+    interest("USA", L, 3, "Gulf oil", "The world price is set here, whoever buys.", &["SAU", "KWT", "ARE", "QAT"]),
+    interest("USA", R, 3, "Pyongyang", "A war that ended in an armistice, not a peace.", &["PRK"]),
+    interest("USA", R, 3, "Tehran", "No embassies since 1980.", &["IRN"]),
+    interest("USA", R, 2, "Havana", "An embargo older than most of its voters.", &["CUB"]),
+    interest("USA", Z, 2, "The near south", "Migration, trade and a canal.", &["MEX", "CAN", "PAN", "GTM"]),
+    interest("RUS", Z, 3, "The near abroad", "Neighbours that shared one state until 1991.", &["UKR", "BLR", "KAZ", "GEO", "MDA"]),
+    interest("RUS", R, 2, "Washington", "The other superpower of the last half century.", &["USA"]),
+    interest("RUS", L, 2, "The pipeline road", "Gas pays the bills, and it has to cross borders.", &["UKR", "DEU", "BLR"]),
+    interest("RUS", P, 2, "Old friends", "Ties of faith, arms and habit.", &["SRB", "ARM", "IND"]),
+    interest("RUS", A, 1, "Central Asia", "Moscow expects to be asked first.", &["UZB", "TKM", "KGZ", "TJK"]),
+    interest("CHN", A, 3, "The Taiwan Strait", "Beijing claims the island; Taipei governs it.", &["TWN"]),
+    interest("CHN", Z, 2, "A quiet frontier", "Trouble next door becomes trouble at home.", &["PRK", "MNG", "VNM", "MMR"]),
+    interest("CHN", L, 2, "The southern straits", "Fuel for the factories comes by sea.", &["SGP", "MYS", "IDN"]),
+    interest("CHN", R, 2, "Tokyo", "The 1930s are not forgotten.", &["JPN"]),
+    interest("CHN", R, 1, "New Delhi", "A border drawn twice and agreed never.", &["IND"]),
+    interest("CHN", P, 2, "All-weather friends", "Governments that never asked awkward questions.", &["PAK", "PRK"]),
+    interest("IND", Z, 3, "The subcontinent", "New Delhi watches every port and pass around it.", &["PAK", "NPL", "BGD", "LKA", "BTN"]),
+    interest("IND", R, 2, "Beijing", "The mountains were fought over in 1962.", &["CHN"]),
+    interest("IND", P, 2, "Moscow", "Most of the army's equipment comes from there.", &["RUS"]),
+    interest("IND", L, 2, "Oil across the sea", "A growing economy with few wells of its own.", &["SAU", "IRN", "ARE"]),
+    interest("IND", A, 1, "The ocean", "Islands on the route to everywhere.", &["MDV", "LKA", "MUS", "SYC"]),
+    interest("JPN", P, 3, "The American guarantee", "Security since 1951 rests on it.", &["USA"]),
+    interest("JPN", R, 3, "Pyongyang", "A test missile crossed the islands in 1998.", &["PRK"]),
+    interest("JPN", R, 1, "Beijing", "Trade grows faster than trust.", &["CHN"]),
+    interest("JPN", L, 3, "Tanker routes", "Almost every barrel arrives by sea.", &["SAU", "ARE", "IDN", "MYS", "SGP"]),
+    interest("JPN", Z, 2, "The nearest shores", "What happens there is felt at home.", &["KOR", "TWN"]),
+    interest("DEU", P, 3, "Paris", "Europe works when these two do.", &["FRA"]),
+    interest("DEU", P, 2, "Washington", "The guarantee that held through the Cold War.", &["USA"]),
+    interest("DEU", L, 2, "Eastern gas", "Industry runs on long contracts.", &["RUS", "NOR"]),
+    interest("DEU", Z, 2, "The eastern neighbours", "A calm frontier is worth paying for.", &["POL", "CZE", "AUT"]),
+    interest("DEU", A, 1, "The middle of Europe", "Factories and roads tie the region to it.", &["HUN", "SVK", "SVN", "HRV"]),
+    interest("FRA", P, 3, "Berlin", "Europe works when these two do.", &["DEU"]),
+    interest("FRA", Z, 2, "The neighbours", "Open borders need friendly capitals.", &["BEL", "ESP", "ITA", "CHE"]),
+    interest("FRA", L, 2, "Gas and uranium", "Half of the lights depend on it.", &["DZA", "NER"]),
+    interest("FRA", A, 2, "The French-speaking south", "Soldiers, schools and a shared currency.", &["SEN", "CIV", "GAB", "CMR", "MAR"]),
+    interest("BRA", A, 2, "A voice for the south", "The largest country expects to lead.", &["ARG", "VEN", "PER", "COL"]),
+    interest("BRA", Z, 2, "The river basin", "Shared rivers, shared dams, open borders.", &["PRY", "URY", "BOL"]),
+    interest("BRA", L, 1, "Pipeline gas", "New power stations need it.", &["BOL"]),
+    interest("BRA", P, 1, "Across the South Atlantic", "Two large southern democracies.", &["ZAF"]),
+    interest("ZAF", Z, 2, "The neighbours", "What happens there arrives on foot.", &["ZWE", "MOZ", "LSO", "SWZ", "NAM", "BWA"]),
+    interest("ZAF", A, 2, "An African peace", "Pretoria wants African wars settled by Africans.", &["COD", "AGO", "BDI", "ZMB"]),
+    interest("ZAF", P, 1, "Friends of the struggle", "They helped when others did not.", &["CUB"]),
+    interest("ZAF", L, 1, "Imported oil", "Refineries need a steady supplier.", &["SAU", "NGA"]),
+    interest("SAU", R, 3, "Tehran", "Two governments that each claim to lead.", &["IRN"]),
+    interest("SAU", P, 3, "Washington", "Oil one way, protection the other.", &["USA"]),
+    interest("SAU", Z, 3, "The peninsula", "No hostile force on this side of the water.", &["KWT", "BHR", "QAT", "YEM"]),
+    interest("SAU", L, 2, "The way out", "Every barrel leaves through a narrow strait.", &["OMN", "ARE", "EGY"]),
+    interest("SAU", A, 1, "The faithful", "Mosques and schools abroad carry its name.", &["PAK", "LBN", "SDN"]),
+    interest("IRN", R, 3, "Washington", "The revolution defined itself against it.", &["USA"]),
+    interest("IRN", R, 3, "Riyadh", "Two governments that each claim to lead.", &["SAU"]),
+    interest("IRN", Z, 3, "The western border", "Eight years of war came across it.", &["IRQ", "AFG"]),
+    interest("IRN", P, 2, "Friends to the west", "The few governments that stood by it.", &["SYR", "LBN"]),
+    interest("IRN", L, 2, "The strait", "Whoever can close it is listened to.", &["OMN", "ARE"]),
+    interest("CUB", R, 3, "Washington", "An embargo and ninety miles of water.", &["USA"]),
+    interest("CUB", L, 2, "Oil on credit", "The lights went out when the last supplier fell.", &["VEN", "RUS"]),
+    interest("CUB", P, 1, "Pretoria", "Soldiers sent to Angola are still remembered there.", &["ZAF"]),
+    interest("CUB", A, 1, "Doctors abroad", "Clinics where others send marines.", &["HTI", "NIC", "BOL"]),
+    interest("PRK", R, 3, "Washington", "A war that ended in an armistice, not a peace.", &["USA"]),
+    interest("PRK", R, 2, "Tokyo", "The occupation before 1945 is taught to every child.", &["JPN"]),
+    interest("PRK", L, 3, "Food and fuel from Beijing", "There is no second supplier.", &["CHN"]),
+    interest("PRK", A, 3, "The peninsula", "Pyongyang and Seoul each claim to speak for all of it.", &["KOR"]),
+    interest("MMR", L, 2, "Buyers next door", "Gas and timber leave by the shortest road.", &["THA", "CHN"]),
+    interest("MMR", Z, 2, "Troubled borders", "Armed groups move both ways.", &["THA", "BGD", "LAO"]),
+    interest("MMR", R, 1, "London", "Lectures from the old empire.", &["GBR"]),
 ];
 
+fn all_interests() -> impl Iterator<Item = &'static Interest> {
+    INTERESTS
+        .iter()
+        .chain(power_kits().iter().flat_map(|k| k.interests))
+}
 /// Everything one power cares about, vital things first.
 pub fn interests_of(power: &CountryId) -> Vec<&'static Interest> {
-    let mut list: Vec<_> = INTERESTS.iter().filter(|i| i.power == power.0).collect();
+    let mut list: Vec<_> = all_interests().filter(|i| i.power == power.0).collect();
     list.sort_by_key(|i| std::cmp::Reverse(i.weight));
     list
 }
 /// How much a power cares about a country, 0 through 3. Rivals do not count.
 pub fn interest_in(power: &CountryId, code: &str) -> i32 {
-    INTERESTS
-        .iter()
+    all_interests()
         .filter(|i| i.power == power.0 && i.kind != R && i.places.contains(&code))
         .map(|i| i.weight)
         .max()
         .unwrap_or(0)
 }
 fn weight_of(power: &CountryId, kind: InterestKind, code: &str) -> i32 {
-    INTERESTS
-        .iter()
+    all_interests()
         .filter(|i| i.power == power.0 && i.kind == kind && i.places.contains(&code))
         .map(|i| i.weight)
         .max()
@@ -173,8 +176,7 @@ impl World {
     }
     /// How far `other` has settled into places `id` counts as its own security.
     pub(super) fn intrusion(&self, id: &CountryId, other: &CountryId) -> Option<(String, i32)> {
-        INTERESTS
-            .iter()
+        all_interests()
             .filter(|i| i.power == id.0 && matches!(i.kind, Z | A) && i.weight >= 2)
             .flat_map(|i| i.places.iter().map(move |p| (*p, i.weight)))
             .filter_map(|(code, weight)| {
@@ -417,7 +419,7 @@ mod tests {
             }
         }
         assert_eq!(
-            INTERESTS.len(),
+            all_interests().count(),
             rules
                 .nations
                 .iter()

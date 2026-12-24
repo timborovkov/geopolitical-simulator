@@ -292,6 +292,7 @@ impl World {
         let x = self.polity_mut(id).party_mut(&party).expect("new party");
         if free {
             x.name = NEW_NAMES[style][usize::from(plan.name)].into();
+            (x.economy, x.society) = position;
         }
         x.color = Some(plan.color);
         party

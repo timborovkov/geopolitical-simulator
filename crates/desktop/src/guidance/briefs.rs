@@ -27,6 +27,7 @@ impl Challenge {
         }
     }
 }
+#[derive(Clone, Copy)]
 pub struct Brief {
     pub country: &'static str,
     pub challenge: Challenge,
@@ -263,8 +264,24 @@ pub const BRIEFS: &[Brief] = &[
         ],
     },
 ];
-pub fn of(country: &str) -> Option<&'static Brief> {
-    BRIEFS.iter().find(|b| b.country == country)
+pub fn of(country: &str) -> Option<Brief> {
+    let first = BRIEFS.iter().copied().find(|b| b.country == country);
+    first.or_else(|| {
+        let (country, b) = sim_core::added_brief(country)?;
+        let levels = [
+            Challenge::Gentle,
+            Challenge::Steady,
+            Challenge::Demanding,
+            Challenge::Harsh,
+        ];
+        Some(Brief {
+            country,
+            challenge: *levels.get(usize::from(b.challenge))?,
+            appeal: b.appeal,
+            problems: b.problems,
+            plan: b.plan,
+        })
+    })
 }
 /// Name and challenge, for the row of flags.
 pub fn hint(id: &CountryId, name: &str) -> String {

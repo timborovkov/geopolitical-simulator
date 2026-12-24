@@ -332,10 +332,10 @@ pub fn rank(ui: &mut egui::Ui, content: &Content, world: &World) {
         })
         .collect();
     let about = ahead.map_or_else(
-        || "Your place among the fifteen powers. Nobody stands above you today.".into(),
+        || "Your place among the powers. Nobody stands above you today.".into(),
         |s| {
             format!(
-                "Your place among the fifteen powers. In brackets: {}, the next one up. It is a measure, not a race.",
+                "Your place among the powers. In brackets: {}, the next one up. It is a measure, not a race.",
                 grand::name_of(content, &s.country.0)
             )
         },
