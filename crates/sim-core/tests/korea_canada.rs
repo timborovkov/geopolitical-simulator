@@ -192,6 +192,7 @@ fn canada_votes_for_the_commons_and_appoints_the_senate() {
         let bloc = votes.iter().find(|v| v.0.0 == "CAN:bq").unwrap().1;
         if r.name == "Quebec" {
             assert!(bloc * 100 / all >= 30, "{votes:?}");
+            assert!(votes.iter().all(|v| v.1 <= bloc), "{votes:?}");
         } else {
             assert!(bloc * 100 / all <= 3, "{}: {votes:?}", r.name);
         }

@@ -135,7 +135,7 @@ pub(super) static KIT: PowerKit = PowerKit {
     },
     regions: &[
         part("The Atlantic Provinces", 8, -10, 5, &[("CAN:pc", 90), ("CAN:ndp", 80), ("CAN:reform", -60), ("CAN:bq", -99)]),
-        part("Quebec", 24, -15, -15, &[("CAN:bq", 250), ("CAN:reform", -97), ("CAN:ndp", -80), ("CAN:pc", 15)]),
+        part("Quebec", 24, -15, -15, &[("CAN:bq", 300), ("CAN:reform", -97), ("CAN:ndp", -80), ("CAN:pc", 15)]),
         part("Ontario", 38, 10, 0, &[("CAN:liberal", 25), ("CAN:bq", -99), ("CAN:pc", 10)]),
         part("The Prairies", 17, 25, 20, &[("CAN:reform", 120), ("CAN:liberal", -40), ("CAN:bq", -99), ("CAN:ndp", 30)]),
         part("British Columbia and the North", 13, 10, -5, &[("CAN:reform", 125), ("CAN:liberal", -25), ("CAN:bq", -99), ("CAN:ndp", 65), ("CAN:pc", -60)]),
