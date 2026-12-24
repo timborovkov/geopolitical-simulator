@@ -217,7 +217,7 @@ P26-08,26,Conventional warfare and operational AI,Orders to military staff with 
 P26-09,26,Conventional warfare and operational AI,"Tactical city encounters and street fighting remain an optional later presentation of these rules, not a separate incompatible simulation.",proposed
 P26-10,26,Conventional warfare and operational AI,"Coalition participation, delegated command, reinforcement, retreat, surrender and battle reporting reconcile personnel, equipment, supply, civilian impacts and separate-peace authority.",proposed
 P27-01,27,"Peace, occupation and territorial transitions","Ceasefires, armistices, peace conferences and third-party mediation.",proposed
-P27-02,27,"Peace, occupation and territorial transitions","Negotiated territory, demilitarization, reparations, resource rights, neutrality, guarantees, prisoner exchange and force limits.",proposed
+P27-02,27,"Peace, occupation and territorial transitions","Negotiated territory, demilitarization, reparations, resource rights, neutrality, guarantees, prisoner exchange and force limits.",partial
 P27-03,27,"Peace, occupation and territorial transitions","Occupation administration, resistance, civilian services, reconstruction and withdrawal.",partial
 P27-04,27,"Peace, occupation and territorial transitions","Annexation, independence, federation, confederation, merger, partition, autonomy and referendums.",partial
 P27-05,27,"Peace, occupation and territorial transitions","Atomic transfer rules for people, territory, debt, cash, facilities, military assets, contracts and institutions.",proposed
@@ -241,10 +241,10 @@ P29-01,29,"Organized crime, insurgency and internal conflict","Illicit markets, 
 P29-02,29,"Organized crime, insurgency and internal conflict","Criminal networks/cartels with finances, territorial reach, resilience and relationships.",proposed
 P29-03,29,"Organized crime, insurgency and internal conflict","Customs, financial investigation, specialist policing, prevention, treatment, prisons, extradition and informant systems.",proposed
 P29-04,29,"Organized crime, insurgency and internal conflict","Terrorist threats and hostage crises abstracted through intelligence, preparedness and response choices.",proposed
-P29-05,29,"Organized crime, insurgency and internal conflict","Rebel organization, grievances, recruitment, funding, territorial control and external support.",proposed
-P29-06,29,"Organized crime, insurgency and internal conflict","Coups, defections, civil war, negotiations, demobilization and reintegration.",proposed
-P29-07,29,"Organized crime, insurgency and internal conflict","Emergency measures and repression have effects on legitimacy, organization, reporting and longer-term stability.",proposed
-P29-08,29,"Organized crime, insurgency and internal conflict",No automatic conversion from low approval to armed rebellion; escalation needs modeled organization and conditions.,proposed
+P29-05,29,"Organized crime, insurgency and internal conflict","Rebel organization, grievances, recruitment, funding, territorial control and external support.",partial
+P29-06,29,"Organized crime, insurgency and internal conflict","Coups, defections, civil war, negotiations, demobilization and reintegration.",partial
+P29-07,29,"Organized crime, insurgency and internal conflict","Emergency measures and repression have effects on legitimacy, organization, reporting and longer-term stability.",partial
+P29-08,29,"Organized crime, insurgency and internal conflict",No automatic conversion from low approval to armed rebellion; escalation needs modeled organization and conditions.,partial
 P30-01,30,"Climate, ecology, agriculture and disasters","Emissions by sector/fuel, cumulative climate drivers, regional exposure and uncertainty.",proposed
 P30-02,30,"Climate, ecology, agriculture and disasters","Environmental regulation, carbon pricing, standards, subsidies and international climate commitments.",proposed
 P30-03,30,"Climate, ecology, agriculture and disasters","Adaptation, coastal protection, water management and disaster preparedness.",proposed

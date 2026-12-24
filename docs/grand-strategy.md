@@ -138,9 +138,9 @@ The speeds and sizes are authored for play. They are not estimates for any count
 
 ## Requirement status
 
-Forty requirements move from proposed to partial with this campaign, on top of P25-01, P26-01,
+Forty-five requirements move from proposed to partial with this campaign, on top of P25-01, P26-01,
 P26-07 and P40-01: P11-13, P17-01, P17-02, P17-04, P17-06, P18-02, P18-06, P20-01, P20-04, P20-07, P23-01, P23-04, P23-06, P23-10,
-P24-01, P24-02, P24-04, P24-05, P24-06, P24-07, P24-09, P25-02, P25-06, P26-02, P26-03, P26-04, P26-08, P27-03, P27-04, P27-06, P27-08,
+P24-01, P24-02, P24-04, P24-05, P24-06, P24-07, P24-09, P25-02, P25-06, P26-02, P26-03, P26-04, P26-08, P27-02, P27-03, P27-04, P27-06, P27-08, P29-05, P29-06, P29-07, P29-08,
 P27-09, P28-01, P28-03, P28-04, P28-07, P32-01, P32-02, P32-08 and P33-03. None is complete: each
 covers an abstract part of its text with authored values. P17-07 stays proposed: accounts are kept in
 one constant credit, so contracts and deposits are never converted. The
