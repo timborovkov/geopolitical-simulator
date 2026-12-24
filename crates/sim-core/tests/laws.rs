@@ -688,7 +688,11 @@ fn governments_keep_legislating_for_years_and_stay_valid() {
     days(&mut world, &content, 365 * 4);
     let politics = &world.strategy.as_ref().unwrap().politics;
     let passed: usize = politics.countries.values().map(|p| p.rollouts.len()).sum();
-    assert!((8..=60).contains(&passed), "{passed}");
+    // Four a country at most: the sum of sixty was set for fifteen of them.
+    assert!(
+        (8..=4 * politics.countries.len()).contains(&passed),
+        "{passed}"
+    );
     let modern = politics
         .countries
         .values()

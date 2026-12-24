@@ -78,13 +78,13 @@ pub(super) static KIT: PowerKit = PowerKit {
     relations: &[
         ("BRA", 10, &[]), ("CHN", 8, &[]), ("CUB", -8, &[]),
         ("DEU", 46, &[Pact::Alliance, Pact::Trade]),
-        ("FRA", 44, &[Pact::Alliance, Pact::Trade]),
+        ("FRA", 52, &[Pact::Alliance, Pact::Trade]),
         ("GBR", 46, &[Pact::Alliance, Pact::Trade]),
         ("IND", 14, &[]), ("IRN", 0, &[]), ("JPN", 24, &[]),
         ("MMR", -10, &[]), ("PRK", -14, &[]), ("RUS", -10, &[]), ("SAU", 6, &[]),
         ("USA", 60, &[Pact::Alliance]), ("ZAF", 12, &[]),
         ("ITA", 46, &[Pact::Alliance, Pact::Trade]),
-        ("TUR", 34, &[Pact::Alliance]), ("PAK", 4, &[]),
+        ("TUR", 50, &[Pact::Alliance]), ("PAK", 4, &[]),
     ],
     agendas: [
         KitAgenda {
@@ -123,7 +123,7 @@ pub(super) static KIT: PowerKit = PowerKit {
             "The Officers' Mess", "Voivodeship Offices", "Parishes and Pilgrims", "Clubs of the Intelligentsia",
         ],
         given: ["Bogusław", "Danuta", "Eligiusz", "Grażyna", "Ireneusz", "Lidia", "Przemysław", "Wiesława"],
-        family: ["Brzozowiak", "Cieślarz", "Dąbkowski", "Górnicka", "Jezierniak", "Modrzewska", "Olszowy", "Wierzbiński"],
+        family: ["Brzozowiak", "Cieślarz", "Dąbek", "Górnik", "Jezierniak", "Modrzewiak", "Olszak", "Wierzba"],
     },
     modern_laws: [
         S::ConstitutionalCourt, S::HealthFunds, S::NationalChampion, S::IndependentBank, S::WarrantOnly,
@@ -133,7 +133,7 @@ pub(super) static KIT: PowerKit = PowerKit {
     names: Names {
         country: "POL",
         given: ["Agnieszka", "Błażej", "Cecylia", "Dobromir", "Ewelina", "Feliks", "Halina", "Kacper", "Ludwika", "Zbigniew"],
-        family: ["Bielawiec", "Czarnota", "Drozdowicz", "Gajewiak", "Jaskółka", "Krasoń", "Lipowiec", "Mazurkiewski", "Sosnowicz", "Żurawiec"],
+        family: ["Bielawiec", "Czarnota", "Drozdowicz", "Gajewiak", "Jaskółka", "Krasoń", "Lipowiec", "Mazurczak", "Sosnowicz", "Żurawiec"],
     },
     regions: &[
         part("Warsaw and Masovia", 14, 15, -10, &[("POL:uw", 45), ("POL:rop", 20)]),
@@ -259,7 +259,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         plan: [
             "Keep the liberals in the cabinet for as long as you can",
             "Use the talks with Brussels to choose your reforms",
-            "Win Vilnius, Minsk and Kyiv with envoys",
+            "Win Vilnius, Prague and Bratislava with envoys",
         ],
     },
 };

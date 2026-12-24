@@ -126,7 +126,7 @@ const LATE: FocusLate = FocusLate {
             .gives(&[R::Law(S::ElectedCouncils), R::Gain(E::PublicMood, 1), R::Unrest(-6), R::Legitimacy(5)]).lean(8),
         focus("ukr_one_centre", STA, "The Map Has One Middle", "target", 130, "The regions may keep their folk costumes.").any(&["ukr_strong_hand", "ukr_drawer", "ukr_vertical"]).not(&["ukr_town_money"]).needs(&[C::Year(2013)])
             .gives(&[R::Law(S::CentralRule), R::Gain(E::Administration, 5), R::Loyalty(5), R::Unrest(5)]),
-        focus("ukr_workshop_wings", ARM, "Wings from the Garage", "drone", 170, "One of them made wedding videos. Another taught physics. The third will not give his name.").any(&["ukr_export_desk", "ukr_helmets"]).needs(&[C::Year(2014)])
+        focus("ukr_workshop_wings", ARM, "Wings from the Garage", "drone", 170, "One of them made wedding videos. Another taught physics. The third will not give his name.").any(&["ukr_export_desk", "ukr_helmets"]).needs(&[C::Year(2015)])
             .gives(&[R::Tech("unmanned_aircraft"), R::Factory(Good::Arms), R::Gain(E::Readiness, 6)]).lean(8),
         focus("ukr_hedgehogs", ARM, "Fords, Bridges and Who Holds Them", "barricade", 180, "Every bridge has a name on a list, and every name has a telephone. Bakers, foresters, a choir.").any(&["ukr_posts", "ukr_mass_army"]).needs(&[C::Year(2014)])
             .gives(&[R::Gain(E::Army, 9), R::Doctrine(Doctrine::Depth), R::Spirit("ukr_territorial"), R::Gain(E::Cash, -26)]).lean(10),

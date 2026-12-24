@@ -199,7 +199,8 @@ fn treaties_explain_answers_and_respect_cooldowns() {
     };
     state(&mut world).relations.iter_mut().for_each(|r| {
         if r.a.0 == "GBR" && ["IND", "ZAF"].contains(&r.b.0.as_str()) {
-            r.opinion = 95;
+            // Every ally Britain already has makes the next one more careful.
+            r.opinion = 100;
         }
     });
     let quote = ok(&mut world, &content, propose("IND", Pact::Alliance));
@@ -767,76 +768,75 @@ fn five_unattended_years_stay_lively_and_stable() {
             advance(&mut world, &content, 1800);
             output(&world, &content)
         });
-        let runs: Vec<_> =
-            [("GBR", 2000), ("CUB", 7), ("SAU", 11)]
-                .into_iter()
-                .map(|(player, seed)| {
-                    scope.spawn(move || {
-                        let content = Content::grand_strategy_bundled().unwrap();
-                        let mut world = World::new(&content, id(player), seed).unwrap();
-                        let opening = world.strategy.clone().unwrap();
-                        for _ in 0..20 {
-                            advance(&mut world, &content, 90);
-                            validate(&world, &content);
-                            let s = world.strategy.as_ref().unwrap();
-                            assert!(s.decisions.len() <= 2);
-                            for w in &s.wars {
-                                assert!(world.day.units() - w.started.units() <= 1100);
-                            }
-                        }
+        let runs: Vec<_> = [("GBR", 2000), ("CUB", 7), ("SAU", 11)]
+            .into_iter()
+            .map(|(player, seed)| {
+                scope.spawn(move || {
+                    let content = Content::grand_strategy_bundled().unwrap();
+                    let mut world = World::new(&content, id(player), seed).unwrap();
+                    let opening = world.strategy.clone().unwrap();
+                    for _ in 0..20 {
+                        advance(&mut world, &content, 90);
+                        validate(&world, &content);
                         let s = world.strategy.as_ref().unwrap();
-                        let moved = s
-                            .minors
-                            .iter()
-                            .filter(|(code, m)| m.sphere != opening.minors[*code].sphere)
-                            .count();
-                        assert!(
-                            (10..150).contains(&moved),
-                            "{player}: {moved} spheres moved"
-                        );
-                        assert!(s.concluded.len() + s.wars.len() <= 8);
-                        assert!((8..85).contains(&s.tension));
-                        for (id, c) in &world.countries {
-                            let gdp = content.country(id).unwrap().gdp.units();
-                            // Nobody sinks into debt; Italy began above a year's output.
-                            let opening = credit_opening(id).debt;
-                            assert!(c.debt.0 <= gdp * (opening + 20).max(100) / 100, "{id:?}");
-                            // Nobody hoards: money, goodwill and popularity all have a pull.
-                            assert!(c.available_cash().0 < gdp / 4, "{id:?} hoards cash");
-                            assert!((35..=75).contains(&c.approval), "{id:?} {}", c.approval);
-                            let n = &s.nations[id];
-                            assert!(n.influence < 360 * 100, "{id:?} hoards influence");
-                            if id != &world.player {
-                                assert!((6..=14).contains(&n.completed.len()), "{id:?} agendas");
-                            }
+                        assert!(s.decisions.len() <= 2);
+                        for w in &s.wars {
+                            assert!(world.day.units() - w.started.units() <= 1100);
                         }
-                        // The European Union keeps to Europe unless a player forces the door.
-                        if let Some(union) = s.statecraft.orgs.find("eu") {
-                            assert!(union.members.iter().all(|m| {
-                                let code = m.code.as_str();
-                                content.strategy.as_ref().unwrap().minor(code).map_or(
-                                    ["DEU", "FRA", "GBR", "ITA", "TUR"].contains(&code),
-                                    |m| m.region == "europe" || code == "CYP" || code == "TUR",
-                                ) || code == world.player.0
-                            }));
+                    }
+                    let s = world.strategy.as_ref().unwrap();
+                    let moved = s
+                        .minors
+                        .iter()
+                        .filter(|(code, m)| m.sphere != opening.minors[*code].sphere)
+                        .count();
+                    assert!(
+                        (10..150).contains(&moved),
+                        "{player}: {moved} spheres moved"
+                    );
+                    assert!(s.concluded.len() + s.wars.len() <= 8);
+                    assert!((8..85).contains(&s.tension));
+                    for (id, c) in &world.countries {
+                        let gdp = content.country(id).unwrap().gdp.units();
+                        // Nobody sinks into debt; Italy began above a year's output.
+                        let opening = credit_opening(id).debt;
+                        assert!(c.debt.0 <= gdp * (opening + 20).max(100) / 100, "{id:?}");
+                        // Nobody hoards: money, goodwill and popularity all have a pull.
+                        assert!(c.available_cash().0 < gdp / 4, "{id:?} hoards cash");
+                        assert!((35..=75).contains(&c.approval), "{id:?} {}", c.approval);
+                        let n = &s.nations[id];
+                        assert!(n.influence < 360 * 100, "{id:?} hoards influence");
+                        if id != &world.player {
+                            assert!((6..=14).contains(&n.completed.len()), "{id:?} agendas");
                         }
-                        let readiness: std::collections::BTreeSet<_> =
-                            s.nations.values().map(|n| n.readiness).collect();
-                        assert!(
-                            readiness.len() >= 5,
-                            "peacetime readiness differs by country"
-                        );
-                        // An idle government is not on the verge of winning.
-                        let goals = world.ambition_goals(&content, Ambition::Prosperity);
-                        let unmet = goals.iter().filter(|g| !g.met).count();
-                        assert!(
-                            unmet >= 2,
-                            "{player}: only {unmet} goals left for an idle player"
-                        );
-                        (output(&world, &content), world)
-                    })
+                    }
+                    // The European Union keeps to Europe unless a player forces the door.
+                    if let Some(union) = s.statecraft.orgs.find("eu") {
+                        assert!(union.members.iter().all(|m| {
+                            let code = m.code.as_str();
+                            content.strategy.as_ref().unwrap().minor(code).map_or(
+                                ["DEU", "FRA", "GBR", "ITA", "POL", "TUR"].contains(&code),
+                                |m| m.region == "europe" || code == "CYP" || code == "TUR",
+                            ) || code == world.player.0
+                        }));
+                    }
+                    let readiness: std::collections::BTreeSet<_> =
+                        s.nations.values().map(|n| n.readiness).collect();
+                    assert!(
+                        readiness.len() >= 5,
+                        "peacetime readiness differs by country"
+                    );
+                    // An idle government is not on the verge of winning.
+                    let goals = world.ambition_goals(&content, Ambition::Prosperity);
+                    let unmet = goals.iter().filter(|g| !g.met).count();
+                    assert!(
+                        unmet >= 2,
+                        "{player}: only {unmet} goals left for an idle player"
+                    );
+                    (output(&world, &content), world)
                 })
-                .collect();
+            })
+            .collect();
         reference = old.join().unwrap();
         // Five quiet years happen; three quiet worlds in a row should not.
         let mut wars = 0;
@@ -884,7 +884,7 @@ fn standing_commitments_and_idle_stockpiles_have_a_price() {
         let (_, parts) = w.influence_rate(&content, &id("USA"));
         parts.iter().filter(|p| p.0 == label).map(|p| p.1).sum()
     };
-    assert_eq!(part(&world, "Alliance obligations"), -6 * ALLIANCE_UPKEEP);
+    assert_eq!(part(&world, "Alliance obligations"), -7 * ALLIANCE_UPKEEP);
     assert!(part(&world, "Sphere commitments") < 0);
     assert_eq!(part(&world, "Unused goodwill fades"), 0);
     fund(&mut world);
