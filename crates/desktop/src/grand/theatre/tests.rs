@@ -152,3 +152,64 @@ fn campaign_targets_open_and_invading_asks_twice() {
     };
     assert_eq!(got, Some(Outcome::Order(act(want))));
 }
+
+#[test]
+fn a_front_names_its_province_and_takes_a_new_objective() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut world = at_war(&content, false);
+    let front = {
+        let s = world.strategy.as_mut().unwrap();
+        let f = s.theatre.fronts.iter_mut().find(|f| f.primary).unwrap();
+        f.progress = 25;
+        f.id
+    };
+    world.advance(&content, DaySpan::new(1)).unwrap();
+    let held = world.occupied_provinces();
+    assert!(!held.is_empty());
+    let view = world.axis_view(&content, front, 0).unwrap();
+    let place = world.province_name(&content, &view.province);
+    let before = world.hash();
+    for width in [380.0, 460.0, 620.0] {
+        let words = page(&content, &world, width, Page::Overview);
+        let advance = format!("We advance on {place}");
+        expect(&words, &["Choose where to advance", "Provinces we hold"]);
+        assert!(
+            words
+                .iter()
+                .any(|w| w.starts_with(&advance[..advance.len().min(18)])),
+            "{words:?}"
+        );
+    }
+    let last = world
+        .axis_choices(
+            world
+                .strategy
+                .as_ref()
+                .unwrap()
+                .theatre
+                .front(front)
+                .unwrap(),
+            0,
+        )
+        .pop()
+        .unwrap()
+        .province;
+    let name = world.province_name(&content, &last);
+    let labels = ["Choose where to advance", name.as_str()];
+    let pressed = click(&content, &world, Page::Overview, &labels);
+    let Some(Outcome::Order(StrategyAction::Theatre(TheatreOrder::SetAxis { province, .. }))) =
+        pressed
+    else {
+        panic!("{pressed:?}");
+    };
+    assert_eq!(province, Some(last));
+    // A lost province raises an alert on the other side.
+    let mut other = world.clone();
+    other.player = id("MMR");
+    assert!(
+        alerts(&content, &other)
+            .iter()
+            .any(|a| a.title == "Enemy troops on your soil")
+    );
+    assert_eq!(world.hash(), before);
+}

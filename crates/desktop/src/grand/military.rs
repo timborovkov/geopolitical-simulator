@@ -470,6 +470,7 @@ fn war_card(ui: &mut Ui, content: &Content, world: &World, war: &War) -> Option<
             outcome = nuclear::standoff(ui, content, world, foe).or(outcome.take());
         }
         outcome = theatre::war_fronts(ui, content, world, war).or(outcome.take());
+        outcome = theatre::held(ui, content, world, war).or(outcome.take());
         outcome = blockade(ui, content, world, war).or(outcome.take());
         ui.scope(|ui| {
             ui.spacing_mut().item_spacing.y = 2.0;

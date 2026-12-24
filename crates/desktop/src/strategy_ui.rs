@@ -44,6 +44,7 @@ impl GameApp {
             }
             map::MapClick::Province(id) => {
                 self.shell.provinces.selected = Some(id);
+                self.shell.provinces.uprisings = false;
                 self.shell.reset_scroll = true;
                 self.tab = Tab::Provinces;
             }
@@ -158,6 +159,7 @@ impl GameApp {
             grand::Outcome::SelectProvince(id) => {
                 self.shell.focus = Some(id.clone());
                 self.shell.provinces.selected = Some(id);
+                self.shell.provinces.uprisings = false;
                 self.shell.reset_scroll = true;
                 self.tab = Tab::Provinces;
             }
@@ -409,6 +411,11 @@ impl GameApp {
             AlertTarget::Industry => self.tab = Tab::Industry,
             AlertTarget::Province(id) => {
                 self.shell.provinces.selected = id;
+                self.shell.provinces.uprisings = false;
+                self.tab = Tab::Provinces;
+            }
+            AlertTarget::Uprisings => {
+                self.shell.provinces.uprisings = true;
                 self.tab = Tab::Provinces;
             }
             AlertTarget::Research => self.tab = Tab::Research,
@@ -475,7 +482,7 @@ fn alert_tab(target: &grand::alerts::AlertTarget) -> Option<Tab> {
         AlertTarget::Finance => Tab::Finance,
         AlertTarget::Policies => Tab::Policies,
         AlertTarget::Industry => Tab::Industry,
-        AlertTarget::Province(_) => Tab::Provinces,
+        AlertTarget::Province(_) | AlertTarget::Uprisings => Tab::Provinces,
         AlertTarget::Research => Tab::Research,
         AlertTarget::Politics => Tab::Factions,
         AlertTarget::Diplomacy(_) | AlertTarget::Statehood => Tab::Diplomacy,

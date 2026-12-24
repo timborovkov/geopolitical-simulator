@@ -79,7 +79,7 @@ judgements, not statistics.
 ## Limits
 
 - Smaller states have infrastructure and mood here, but their industry stays national.
-- Occupied provinces follow from the progress of the front, nearest first. They are not fought over one by one.
+- Occupation, resistance and the cession of provinces are described in [land and loyalty](provincial-war-and-rebellion.md).
 - Autonomy and grants to regions, and electoral regions, are separate systems that do not read provinces yet.
 - The mood of a province affects its output, not national unrest.
 - Goods do not travel between provinces.

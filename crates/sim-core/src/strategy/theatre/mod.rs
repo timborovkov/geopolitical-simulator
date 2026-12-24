@@ -7,6 +7,7 @@
 mod ai;
 mod alarm;
 mod apply;
+mod axis;
 mod battles;
 mod campaigns;
 mod casus;
@@ -22,6 +23,7 @@ mod skirmishes;
 
 use super::*;
 pub use alarm::*;
+pub use axis::*;
 use battles::*;
 pub use campaigns::*;
 pub use casus::*;
@@ -144,6 +146,15 @@ pub struct TheatreState {
     pub skirmishes: Vec<Skirmish>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub clashes: Vec<ClashRecord>,
+    /// Where each side of a front is heading, by front ID.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub axes: BTreeMap<u64, FrontAxis>,
+    /// Provinces of the powers in enemy hands.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub ground: BTreeMap<String, HeldGround>,
+    /// Provinces signed away, and who still wants them back.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub claims: BTreeMap<String, ProvinceClaim>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -153,6 +164,11 @@ pub enum TheatreOrder {
     SetFrontOrder {
         front: u64,
         order: Option<FrontOrder>,
+    },
+    /// The province an army works towards. `None` leaves it to the staff.
+    SetAxis {
+        front: u64,
+        province: Option<String>,
     },
     /// `None` returns the formation to staff control.
     AssignFormation {
@@ -311,6 +327,7 @@ impl World {
         self.study_and_refit(content, ids);
         self.step_campaigns(content);
         self.keep_holdings();
+        self.settle_ground(content);
         let day = self.day;
         let lapsed: Vec<u64> = self
             .th()
@@ -342,6 +359,7 @@ impl World {
             }
         }
         self.settle_holdings(content);
+        self.ground_monthly(content, ids);
         self.unmask_forgeries(content);
         self.settle_clauses(content);
         self.settle_frozen(content);
@@ -401,6 +419,9 @@ impl World {
             !(0..=NUCLEAR_TOP).contains(&r.ladder) || !(-100..=100).contains(&r.sea_control)
         }) {
             return fail("fronts");
+        }
+        if !self.axis_valid() {
+            return fail("occupied provinces");
         }
         if theatre.campaigns.iter().any(|c| {
             c.id >= state.next_id

@@ -436,6 +436,19 @@ impl ProvinceMap {
         let size = self.sizes.get(country).copied().unwrap_or(0.0) * scale;
         ((size - 34.0) / 26.0).clamp(0.0, 1.0)
     }
+    /// Pieces of every border with one camp on this side and the other beyond it.
+    pub(super) fn divide(&self, camp: &dyn Fn(&str) -> Option<bool>) -> Vec<(Point, Point)> {
+        let camps: Vec<Option<bool>> = self.shapes.iter().map(|s| camp(s.id)).collect();
+        let of = |i: u16| camps.get(usize::from(i)).copied().flatten();
+        self.borders
+            .iter()
+            .filter(|b| match (of(b.sides[0]), of(b.sides[1])) {
+                (Some(x), Some(y)) => x != y,
+                _ => false,
+            })
+            .flat_map(|b| b.lines[1].windows(2).map(|w| (w[0], w[1])))
+            .collect()
+    }
     pub(super) fn shape(&self, id: &str) -> Option<&Shapes> {
         self.shapes.iter().find(|s| s.id == id)
     }
@@ -514,6 +527,38 @@ fn stroke(mesh: &mut Mesh, line: &[Pos2], width: f32, color: Color32) {
             }
         }
         last = Some(first);
+    }
+}
+/// Diagonal stripes over one province.
+fn stripes(
+    painter: &egui::Painter,
+    map: &ProvinceMap,
+    frame: &Frame,
+    id: &str,
+    color: Color32,
+    gap: f32,
+) {
+    let Some(s) = map.shape(id) else { return };
+    for ring in &s.details[level(frame.scale).max(1)].rings {
+        if area(ring) <= 0.0 {
+            continue;
+        }
+        let b = bounds(ring);
+        let beside = b.center().x;
+        let on_screen = Rect::from_two_pos(
+            frame.place([b.left(), b.top()], beside),
+            frame.place([b.right(), b.bottom()], beside),
+        );
+        if !on_screen.intersects(frame.rect) || on_screen.width() < 6.0 {
+            continue;
+        }
+        super::disputed::hatch(
+            painter,
+            frame,
+            std::slice::from_ref(ring),
+            gap,
+            egui::Stroke::new(2.4_f32, color.gamma_multiply(0.82)),
+        );
     }
 }
 impl Cache {
@@ -672,29 +717,20 @@ impl Cache {
         tint: &dyn Fn(&sim_core::CountryId) -> Color32,
     ) {
         for (id, by) in self.occupied(world).iter() {
-            let Some(s) = map.shape(id) else { continue };
-            let color = tint(by);
-            for ring in &s.details[level(frame.scale).max(1)].rings {
-                if area(ring) <= 0.0 {
-                    continue;
-                }
-                let b = bounds(ring);
-                let beside = b.center().x;
-                let on_screen = Rect::from_two_pos(
-                    frame.place([b.left(), b.top()], beside),
-                    frame.place([b.right(), b.bottom()], beside),
-                );
-                if !on_screen.intersects(frame.rect) || on_screen.width() < 6.0 {
-                    continue;
-                }
-                super::disputed::hatch(
-                    painter,
-                    frame,
-                    std::slice::from_ref(ring),
-                    6.0,
-                    egui::Stroke::new(2.4_f32, color.gamma_multiply(0.82)),
-                );
-            }
+            stripes(painter, map, frame, id, tint(by), 6.0);
+        }
+    }
+    /// Wider stripes over land that rebels hold.
+    pub fn paint_rebels(
+        &self,
+        painter: &egui::Painter,
+        map: &ProvinceMap,
+        frame: &Frame,
+        world: &World,
+    ) {
+        for id in world.rebel_provinces().keys() {
+            let color = crate::grand::rebellion::REBEL;
+            stripes(painter, map, frame, id, color, 9.0);
         }
     }
     /// Names where the land is wide enough and nothing more important is written.

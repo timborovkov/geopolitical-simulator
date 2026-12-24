@@ -2,7 +2,7 @@
 //! how convincing it is, and what a war fought over it may ask for.
 //!
 //! Kinds, strengths and lifetimes are authored game values.
-use super::super::views::{name, target_name};
+use super::super::views::name;
 use super::*;
 
 simple_enum!(
@@ -22,6 +22,7 @@ simple_enum!(
         ClientRebellion => "A client's rebellion",
         Liberation => "Occupied land",
         FrozenConflict => "Unfinished war",
+        LostProvince => "Lost province",
         PreparedCase => "Prepared case",
         WeaponsProgramme => "Weapons programme",
         NuclearUse => "Use of nuclear weapons",
@@ -35,6 +36,7 @@ impl GroundKind {
             Self::RefusedDemand => 365,
             Self::BrokenCeasefire => 730,
             Self::ClientRebellion => 1825,
+            Self::LostProvince => 3650,
             _ => 1095,
         }
     }
@@ -72,6 +74,7 @@ impl GroundKind {
             Self::ClientRebellion => "They answered to you and threw it off.",
             Self::Liberation => "Their soldiers stand in a country that matters to you.",
             Self::FrozenConflict => "The last war stopped without a peace.",
+            Self::LostProvince => "They took a province from you at the peace table.",
             Self::PreparedCase => "Your ministries have made the case in public.",
             Self::WeaponsProgramme => "They are proven to be working on nuclear weapons.",
             Self::NuclearUse => "They used nuclear weapons. Nobody has forgotten.",
@@ -213,7 +216,7 @@ impl World {
         let Some(place) = place.filter(|p| !p.is_empty()) else {
             return label.into();
         };
-        let place = target_name(content, place);
+        let place = self.province_name(content, place);
         match kind {
             GroundKind::AllyAttacked => format!("Attack on {place}"),
             GroundKind::Liberation => format!("Occupied land: {place}"),
@@ -546,9 +549,11 @@ impl World {
                 && g.holder != g.against
                 && (1..=50).contains(&g.amount)
                 && g.since < g.until
-                && g.place
-                    .as_ref()
-                    .is_none_or(|p| known(&CountryId(p.clone())) || rules.minor(p).is_some())
+                && g.place.as_ref().is_none_or(|p| {
+                    known(&CountryId(p.clone()))
+                        || rules.minor(p).is_some()
+                        || province_profile(p).is_some()
+                })
         }) && state
             .theatre
             .causes

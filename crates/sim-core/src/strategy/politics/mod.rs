@@ -35,6 +35,7 @@ mod parties;
 mod party_ai;
 mod party_data;
 mod party_orders;
+mod rebels;
 mod regional;
 pub(crate) use elections::opening_election;
 pub(crate) use engine::{generated_government, invented_name as federal_person};

@@ -87,6 +87,7 @@ const SOURCES: &[fn(&Scene, &mut Vec<Mark>)] = &[
     projects,
     works,
     connections,
+    uprisings,
     markets,
     envoys,
     embassies,
@@ -467,6 +468,60 @@ fn connections(s: &Scene, out: &mut Vec<Mark>) {
             count: None,
             progress: Some(w.done as f32 / w.days.max(1) as f32),
             code: w.province.clone(),
+            tab: if powers {
+                Tab::Provinces
+            } else {
+                Tab::Influence
+            },
+        });
+    }
+}
+/// Uprisings that have reached the streets.
+fn uprisings(s: &Scene, out: &mut Vec<Mark>) {
+    use sim_core::RebelStage;
+    let me = &s.world.player;
+    for r in &s.state.rebels.risings {
+        let own = r.country == me.0;
+        if r.stage < RebelStage::Protest && !own {
+            continue;
+        }
+        let Some(at) = ground(s, &r.home) else {
+            continue;
+        };
+        let powers = sim_core::province_profile(&r.home).is_some();
+        let armed = r.armed();
+        out.push(Mark {
+            at,
+            key: format!("rising:{}", r.id),
+            icon: match r.stage {
+                RebelStage::Discontent | RebelStage::Protest => "megaphone",
+                RebelStage::CivilWar => "sword",
+                _ => "fist",
+            },
+            tone: if armed {
+                crate::grand::rebellion::REBEL
+            } else {
+                theme::WARN
+            },
+            title: s.world.rising_name(s.content, r),
+            text: if armed {
+                format!("Rebel strength {} of 100.", r.strength)
+            } else {
+                "Nobody has taken up arms yet.".into()
+            },
+            weight: match (own, r.stage) {
+                (true, _) => 54,
+                (_, RebelStage::CivilWar) => 48,
+                _ => 28,
+            },
+            from: if own || r.stage >= RebelStage::Rebellion || s.lens(Lens::Uprisings) {
+                CONTINENT
+            } else {
+                COUNTRY
+            },
+            count: None,
+            progress: armed.then(|| r.strength as f32 / 100.0),
+            code: r.home.clone(),
             tab: if powers {
                 Tab::Provinces
             } else {

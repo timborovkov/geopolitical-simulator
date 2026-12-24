@@ -4,8 +4,8 @@
 //! The layer sits beside the accounting simulation. Every credit it moves goes
 //! through the shared ledger and budget book, every order through the shared
 //! command journal, and every random draw is an indexed hash of the campaign seed,
-//! so campaigns replay exactly. The fifteen powers never lose their own territory;
-//! smaller states can be occupied, made protectorates or annexed.
+//! so campaigns replay exactly. No power is ever deleted: it can lose provinces
+//! but never its capital. Smaller states can be occupied, made protectorates or annexed.
 mod actions;
 mod ai;
 mod definition;
@@ -17,6 +17,7 @@ mod lag;
 mod nuclear;
 mod politics;
 mod provinces;
+mod rebellion;
 mod runtime;
 mod statecraft;
 mod stories;
@@ -34,6 +35,7 @@ pub use lag::*;
 pub use nuclear::*;
 pub use politics::*;
 pub use provinces::*;
+pub use rebellion::*;
 pub use statecraft::*;
 pub use stories::*;
 pub use theatre::*;
@@ -169,6 +171,9 @@ pub struct StrategyState {
     pub provinces: ProvinceState,
     #[serde(default)]
     pub unions: UnionsState,
+    /// Anger in the provinces, uprisings and civil wars.
+    #[serde(default, skip_serializing_if = "RebelState::is_empty")]
+    pub rebels: RebelState,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ScoreRecord {
@@ -419,6 +424,8 @@ pub enum StrategyAction {
     Province(ProvinceOrder),
     /// Ladders, unions and federations, and ways out of them.
     Union(UnionOrder),
+    /// Uprisings at home, and other people's civil wars.
+    Rebellion(RebelOrder),
 }
 
 impl Nation {
@@ -586,6 +593,7 @@ impl StrategyState {
             nuclear: NuclearState::opening(content),
             provinces: ProvinceState::default(),
             unions: UnionsState::opening(content),
+            rebels: RebelState::default(),
         };
         state.provinces = ProvinceState::opening(content, &state.industry);
         if let Some(t) = state.nuclear.opening_treaty(state.next_id, start) {

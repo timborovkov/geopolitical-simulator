@@ -21,6 +21,7 @@ pub mod nuclear;
 pub mod politics;
 pub mod power;
 pub mod provinces;
+pub mod rebellion;
 pub mod regional;
 pub mod research;
 #[cfg(test)]
@@ -86,6 +87,7 @@ pub fn name_of(content: &Content, code: &str) -> String {
         .country(&id(code))
         .map(|c| c.name.clone())
         .or_else(|| rules(content)?.minor(code).map(|m| m.name.clone()))
+        .or_else(|| province_profile(code).map(|p| p.name.clone()))
         .unwrap_or_else(|| code.to_owned())
 }
 /// Political colour, lifted so it stays legible on dark panels.

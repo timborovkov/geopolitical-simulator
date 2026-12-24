@@ -21,6 +21,9 @@ impl World {
                 let text = order.map_or("follow the national stance", FrontOrder::label);
                 self.event(id, false, format!("{title}: {}.", text.to_lowercase()));
             }
+            TheatreOrder::SetAxis { front, province } => {
+                self.set_axis(content, id, *front, province.as_deref());
+            }
             TheatreOrder::AssignFormation { formation, post } => {
                 let f = self.formation_mut(id, *formation);
                 f.pinned = post.is_some();
