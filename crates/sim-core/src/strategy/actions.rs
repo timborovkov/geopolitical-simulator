@@ -209,6 +209,7 @@ impl World {
             StrategyAction::Finance(order) => self.finance_apply(content, id, order, &quote)?,
             StrategyAction::Nuclear(order) => self.nuclear_apply(content, id, order, &quote)?,
             StrategyAction::Province(order) => self.province_apply(content, id, order, &quote)?,
+            StrategyAction::Route(order) => self.route_apply(content, id, order, &quote)?,
             StrategyAction::Union(order) => self.union_apply(content, id, order, &quote)?,
             StrategyAction::Rebellion(order) => self.rebel_apply(content, id, order, &quote)?,
             StrategyAction::Configure {

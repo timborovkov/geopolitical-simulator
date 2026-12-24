@@ -26,6 +26,7 @@ simple_enum!(
         PreparedCase => "Prepared case",
         WeaponsProgramme => "Weapons programme",
         NuclearUse => "Use of nuclear weapons",
+        ClosedStrait => "Closed sea lane",
     }
 );
 impl GroundKind {
@@ -34,6 +35,7 @@ impl GroundKind {
         match self {
             Self::BorderIncident | Self::ExposedOperation | Self::EmbassyAffair => 540,
             Self::RefusedDemand => 365,
+            Self::ClosedStrait => 540,
             Self::BrokenCeasefire => 730,
             Self::ClientRebellion => 1825,
             Self::LostProvince => 3650,
@@ -78,6 +80,7 @@ impl GroundKind {
             Self::PreparedCase => "Your ministries have made the case in public.",
             Self::WeaponsProgramme => "They are proven to be working on nuclear weapons.",
             Self::NuclearUse => "They used nuclear weapons. Nobody has forgotten.",
+            Self::ClosedStrait => "They stopped ships that had every right to pass.",
         }
     }
 }

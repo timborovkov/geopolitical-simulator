@@ -342,7 +342,7 @@ pub(super) static WORLD_NEEDS: [i64; GOODS] = [
     260, 110, 50, 80, 380, 440, 260, 450, 480, 370, 185, 640, 430, 140,
 ];
 /// Those needs in one world: states that have become powers buy on their own account.
-pub(super) fn world_needs(content: &Content) -> [i64; GOODS] {
+pub(in crate::strategy) fn world_needs(content: &Content) -> [i64; GOODS] {
     let gone: i64 = content
         .strategy
         .iter()
@@ -422,6 +422,34 @@ pub fn minor_supply_share(content: &Content, code: &str, good: Good) -> i64 {
             .minor(code)
             .map_or(0, |m| rest * 1000 * square(m) / total.max(1));
     all * 1000 / left.max(1)
+}
+/// [`minor_supply_share`] of every smaller state at once, in one pass.
+pub(in crate::strategy) fn minor_supply_row(content: &Content, good: Good) -> BTreeMap<&str, i64> {
+    let Some(rules) = &content.strategy else {
+        return BTreeMap::new();
+    };
+    let square = |m: &MinorProfile| i64::from(m.weight) * i64::from(m.weight);
+    let total: i64 = rules.minors.iter().map(square).sum();
+    let list = PRODUCERS[good.index()];
+    let sum = |gone: bool| -> i64 {
+        list.iter()
+            .filter(|(c, _)| !gone || rules.is_promoted(c))
+            .map(|(_, v)| i64::from(*v))
+            .sum()
+    };
+    let (rest, left) = (1000 - sum(false), 1000 - sum(true));
+    rules
+        .minors
+        .iter()
+        .map(|m| {
+            let named = list
+                .iter()
+                .find(|(c, _)| *c == m.code)
+                .map_or(0, |(_, v)| i64::from(*v) * 1000);
+            let all = named + rest * 1000 * square(m) / total.max(1);
+            (m.code.as_str(), all * 1000 / left.max(1))
+        })
+        .collect()
 }
 /// Share of all smaller states' needs that arises in one of them, in millionths.
 pub fn minor_need_share(content: &Content, code: &str) -> i64 {

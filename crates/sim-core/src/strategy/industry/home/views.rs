@@ -275,7 +275,10 @@ impl World {
                 p.freight,
             ),
             ("Tariff", p.tariff),
-            ("Sanctions and blockades force detours", p.detour),
+            (
+                "Sanctions, blockades and closed straits force detours",
+                p.detour,
+            ),
             ("Licences", p.licence),
             ("Time of year", p.season),
             ("Subsidy to makers", p.subsidy),

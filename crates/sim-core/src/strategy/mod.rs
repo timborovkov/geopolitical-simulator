@@ -19,6 +19,7 @@ mod politics;
 mod provinces;
 mod rebellion;
 mod roster;
+mod routes;
 mod runtime;
 mod statecraft;
 mod stories;
@@ -38,6 +39,7 @@ pub use politics::*;
 pub use provinces::*;
 pub use rebellion::*;
 pub use roster::*;
+pub use routes::*;
 pub use statecraft::*;
 pub use stories::*;
 pub use theatre::*;
@@ -176,6 +178,9 @@ pub struct StrategyState {
     /// Anger in the provinces, uprisings and civil wars.
     #[serde(default, skip_serializing_if = "RebelState::is_empty")]
     pub rebels: RebelState,
+    /// Sea routes, pipelines and power stations.
+    #[serde(default)]
+    pub routes: RouteState,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ScoreRecord {
@@ -424,6 +429,8 @@ pub enum StrategyAction {
     Nuclear(NuclearOrder),
     /// Where to build, what to connect, and building in the provinces of others.
     Province(ProvinceOrder),
+    /// Passages, pipelines and power stations.
+    Route(RouteOrder),
     /// Ladders, unions and federations, and ways out of them.
     Union(UnionOrder),
     /// Uprisings at home, and other people's civil wars.
@@ -596,6 +603,7 @@ impl StrategyState {
             provinces: ProvinceState::default(),
             unions: UnionsState::opening(content),
             rebels: RebelState::default(),
+            routes: RouteState::default(),
         };
         state.provinces = ProvinceState::opening(content, &state.industry);
         if let Some(t) = state.nuclear.opening_treaty(state.next_id, start) {

@@ -78,6 +78,10 @@ impl World {
         a.add("Promises made in public", -crisis.resolve(claimant) / 3);
         a.add("Resolve of the other side", crisis.resolve(!claimant) / 3);
         a.add("Quiet understandings", crisis.goodwill / 4);
+        a.add(
+            "They can cut your fuel",
+            (self.energy_leverage(foe, me) / 60).min(14),
+        );
         self.embassy_pressure(me, foe, &mut a);
         if self.is_competitive(content, me) {
             a.add("Voters fear a war", crisis.escalation / 9);
@@ -428,6 +432,16 @@ impl World {
                     return Err(format!("{them} already hands them over."));
                 }
             }
+            CrisisDemand::OpenPassage { strait } => {
+                if !self.passage_denied(actor, target, *strait) {
+                    return Err(format!("{them} does not hold up your ships there."));
+                }
+            }
+            CrisisDemand::RestoreFuel => {
+                if self.fuel_held_back(actor, target) < 60 {
+                    return Err(format!("{them} holds back no fuel you depend on."));
+                }
+            }
         }
         Ok(())
     }
@@ -537,6 +551,14 @@ impl World {
                 format!("{} is free again", name(content, client))
             }
             CrisisDemand::HandOverDissidents => format!("extradition for {years} years"),
+            CrisisDemand::OpenPassage { strait } if full => {
+                format!("{} opens to every ship", strait.label())
+            }
+            CrisisDemand::OpenPassage { strait } => {
+                format!("your ships pass {} for {years} years", strait.the())
+            }
+            CrisisDemand::RestoreFuel if full => "the valves open again".into(),
+            CrisisDemand::RestoreFuel => "the valves open halfway".into(),
         }
     }
     pub(super) fn crisis_move_terms(

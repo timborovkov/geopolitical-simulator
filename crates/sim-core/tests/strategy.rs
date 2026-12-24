@@ -20,6 +20,7 @@ mod province_war;
 mod provinces;
 mod rebellion;
 mod research;
+mod routes;
 mod slow_effects;
 mod society;
 mod statecraft;

@@ -664,6 +664,7 @@ impl World {
             StrategyAction::Finance(order) => return self.finance_terms(content, actor, order),
             StrategyAction::Nuclear(order) => return self.nuclear_terms(content, actor, order),
             StrategyAction::Province(order) => return self.province_terms(content, actor, order),
+            StrategyAction::Route(order) => return self.route_terms(content, actor, order),
             StrategyAction::Configure {
                 difficulty,
                 ambition,
