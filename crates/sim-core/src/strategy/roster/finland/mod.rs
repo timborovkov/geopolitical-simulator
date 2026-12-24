@@ -24,7 +24,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         gdp: 125_967,
         gdp_published: "125967821110.59",
         tax: 32, services: 10, welfare: 5,
-        energy: 46, food: 102, capacity: 96, approval: 54,
+        energy: 86, food: 102, capacity: 96, approval: 54,
         at: [25, 60],
         territorial_form: "decentralized_unitary",
     },
