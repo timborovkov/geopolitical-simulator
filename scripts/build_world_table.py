@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""Join the political tables and World Bank series into data/world-2000.json.
+
+  python3 scripts/build_world_table.py --source-dir DIR
+
+DIR holds politics/*.json (one object per ISO 3166 code) and one JSON file per World
+Bank indicator as the API returns it. Every value keeps its quality:
+
+  published_observation  read from the source, with its year (2000, else the nearest of
+                         1998 to 2001)
+  estimated              median of the countries of the same part of the world and the
+                         same income group, or of the income group alone when fewer than
+                         three neighbours report
+
+Nothing is filled in silently: `missing` lists every estimate. Uses only the standard
+library.
+"""
+import argparse
+import json
+import statistics
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+YEARS = ["2000", "1999", "2001", "1998"]
+# Name in the table: indicator, factor to a whole number, lowest and highest estimate.
+SERIES = {
+    "population": ("SP.POP.TOTL", 1),
+    "gdp": ("NY.GDP.MKTP.CD", 1e-6),
+    "inflation_bps": ("FP.CPI.TOTL.ZG", 100),
+    "debt_pct": ("GC.DOD.TOTL.GD.ZS", 1),
+    "tax_permille": ("GC.TAX.TOTL.GD.ZS", 10),
+    "soldiers": ("MS.MIL.TOTL.P1", 1),
+    "military_permille": ("MS.MIL.XPND.GD.ZS", 10),
+    "exports_permille": ("NE.EXP.GNFS.ZS", 10),
+    "imports_permille": ("NE.IMP.GNFS.ZS", 10),
+    "farming_permille": ("NV.AGR.TOTL.ZS", 10),
+    "industry_permille": ("NV.IND.TOTL.ZS", 10),
+    "factories_permille": ("NV.IND.MANF.ZS", 10),
+    "services_permille": ("NV.SRV.TOTL.ZS", 10),
+    "resource_rents_permille": ("NY.GDP.TOTL.RT.ZS", 10),
+    "unemployed_permille": ("SL.UEM.TOTL.ZS", 10),
+    "migrants_permille": ("SM.POP.TOTL.ZS", 10),
+    "life_expectancy": ("SP.DYN.LE00.IN", 1),
+    "young_permille": ("SP.POP.0014.TO.ZS", 10),
+    "old_permille": ("SP.POP.65UP.TO.ZS", 10),
+    "urban_permille": ("SP.URB.TOTL.IN.ZS", 10),
+    "reserves_bps": ("FI.RES.TOTL.CD", None),
+}
+# Taiwan is not in the World Bank files; its table names its own source.
+POLITICS = ["EUROPE", "AFRICA1", "AFRICA2", "AMERICAS_ASIA"]
+KEEP = [
+    "capital", "capital_at", "regime", "regime_note", "head_of_state", "monarchy",
+    "executive", "office", "power_holder", "currency", "houses", "ballot",
+    "last_election", "next_election", "term_years", "turnout", "president_next",
+    "languages", "tension", "tension_note", "incoming", "unsure",
+]
+PARTY = ["name", "leader", "ideology", "economic", "social", "seats", "governing"]
+
+
+# Where the head of state ruled although the constitution names a prime minister.
+RULED_BY_HEAD = "TGO TCD TUN MRT SYR YEM RWA DZA SEN GNB LAO KGZ".split()
+TITLES = {
+    "AFG": "Leader of the Islamic Emirate", "ARE": "President", "BHR": "Emir", "BRN": "Sultan",
+    "BTN": "King", "COM": "Head of State", "JOR": "King", "KWT": "Emir", "LBY": "Leader of the Revolution",
+    "MAR": "King", "OMN": "Sultan", "QAT": "Emir", "SRB": "Federal President", "SWZ": "King", "TON": "King",
+}
+
+
+def leader(code, p):
+    """Who really led the government, and the title of the office."""
+    if not p["executive"] and not p["head_of_state"]:
+        return "Collective leadership", "No central government"
+    head = p["regime"] in ("absolute_monarchy", "personalist", "military", "theocracy", "presidential")
+    head = head or code in RULED_BY_HEAD or p.get("power_holder") == "head_of_state"
+    if p.get("power_holder") == "executive" or not p["head_of_state"] or p["executive"] == p["head_of_state"]:
+        head = False
+    name, title = (p["head_of_state"], TITLES.get(code, "President")) if head else (p["executive"], p["office"])
+    return name.split(" (")[0], title.split(" (")[0]
+
+
+def income_group(gdp, people):
+    """World Bank limits for the calendar year 2000, applied to output a head."""
+    head = gdp * 1e6 / people
+    return "low" if head <= 755 else "lower_middle" if head <= 2995 else "upper_middle" if head <= 9265 else "high"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source-dir", type=Path, required=True)
+    folder = parser.parse_args().source_dir
+    politics = {}
+    for name in POLITICS:
+        politics.update(json.loads((folder / f"politics/{name}.json").read_text()))
+    pack = json.loads((ROOT / "data/initial-2000-grand-strategy.json").read_text())
+    states = {m["code"]: m for m in pack["strategy"]["minors"]}
+    raw = {}
+    for key, (series, _) in SERIES.items():
+        raw[key] = table = {}
+        for row in json.loads((folder / f"{series}.json").read_text())[1]:
+            if row["value"] is not None:
+                table.setdefault(row["countryiso3code"], {})[row["date"]] = row["value"]
+
+    def observed(key, code):
+        rows = raw[key].get(code, {})
+        return next(((rows[y], y) for y in YEARS if y in rows), None)
+
+    # Peers are all states of the region, also those with entries written by hand.
+    values, published = {}, {}
+    for code in states:
+        own = values[code] = {}
+        for key, (_, factor) in SERIES.items():
+            found = observed(key, code)
+            if factor is None:
+                gdp = found and raw["gdp"].get(code, {}).get(found[1])
+                if found and gdp:
+                    own[key] = [round(found[0] / gdp * 1e4), "published_observation", int(found[1])]
+            elif found:
+                own[key] = [round(found[0] * factor), "published_observation", int(found[1])]
+                if key == "gdp":
+                    published[code] = repr(found[0])
+    own, row = values["TWN"], politics["TWN"]
+    for key, field in (("population", "population"), ("gdp", "gdp_musd")):
+        own[key] = [row[field], "published_observation", 2000]
+    published["TWN"] = str(row["gdp_musd"] * 10**6)
+    group = {c: income_group(v["gdp"][0], v["population"][0]) for c, v in values.items()}
+
+    rows, missing = [], []
+    for code in sorted(politics):
+        state, p, stats = states[code], politics[code], dict(values[code])
+        for key in SERIES:
+            if key in stats:
+                continue
+            peers = [
+                v[key][0] for c, v in values.items()
+                if key in v and group[c] == group[code] and states[c]["region"] == state["region"]
+            ]
+            rule = "region and income group"
+            if len(peers) < 3:
+                peers = [v[key][0] for c, v in values.items() if key in v and group[c] == group[code]]
+                rule = "income group"
+            if key == "soldiers":
+                # A head count is estimated through the share of the population.
+                shares = [v[key][0] / v["population"][0] for c, v in values.items()
+                          if key in v and group[c] == group[code]]
+                peers = [statistics.median(shares) * stats["population"][0]]
+            stats[key] = [round(statistics.median(peers)), "estimated", 2000]
+            missing.append([code, key, rule])
+        entry = {"code": code, "name": state["name"], "region": state["region"], "income": group[code]}
+        entry |= {k: p[k] for k in KEEP if p.get(k) not in (None, [], "")}
+        entry["leader"], entry["leader_office"] = leader(code, p)
+        entry["parties"] = [{k: q[k] for k in PARTY if q.get(k) is not None} for q in p["parties"]]
+        faith = p["religion"]
+        if isinstance(faith, list):
+            faith = {f["name"]: f["percent"] for f in faith}
+        entry["religion"] = {k: round(v or 0) for k, v in faith.items()}
+        entry["next_election"] = str(p["next_election"] or "")
+        entry["last_election"] = str(p["last_election"] or "")
+        entry["president_next"] = str(p["president_next"] or "")
+        entry["gdp_published"] = published[code]
+        entry["stats"] = stats
+        entry["political_sources"] = p["sources"]
+        rows.append(entry)
+    out = {
+        "note": "Countries of 1 January 2000 that are built from data. Politics were read page by page in December 2026; `economic`, `social`, `tension` and ideologies are judgements. Each figure is [value, quality, year].",
+        "sources": {
+            "politics": "the pages in each country's political_sources",
+            "stats": "World Bank, World Development Indicators through api.worldbank.org, read 24 December 2026",
+            "TWN": politics["TWN"]["population_gdp_source"],
+        },
+        "series": {k: s for k, (s, _) in SERIES.items()},
+        "countries": rows,
+        "missing": missing,
+    }
+    head = {k: v for k, v in out.items() if k not in ("countries", "missing")}
+    line = lambda v: json.dumps(v, ensure_ascii=False, separators=(",", ":"))
+    text = line(head)[:-1] + ',"countries":[\n' + ",\n".join(map(line, rows))
+    text += '\n],"missing":[\n' + ",\n".join(map(line, missing)) + "\n]}\n"
+    (ROOT / "data/world-2000.json").write_text(text, encoding="utf-8", newline="\n")
+    print(f"{len(rows)} countries, {len(missing)} estimated figures, {len(text) // 1000} kB")
+
+
+if __name__ == "__main__":
+    main()
