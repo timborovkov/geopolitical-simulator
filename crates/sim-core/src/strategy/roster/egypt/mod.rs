@@ -169,7 +169,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         &["drip_irrigation", "cheap_solar", "climate_proof_harvests"],
         &["great_port", "desalination_works", "power_spine", "motorway_ring"]),
     habits: ResearchHabits { carriers: false, fast_trains: true, engineered_crops: true, new_reactors: true },
-    credit: credit_of("EGY", 73, CreditSource::GeneralGovernment, 38, 90, 260, 60, 270, BankMandate::Controlled),
+    credit: credit_of("EGY", 73, CreditSource::GeneralGovernment, 38, 90, 260, 54, 270, BankMandate::Controlled),
     currency: currency_of("EGY", CurrencyRegime::Peg, CurrencySource::Authored, false, 1670, CurrencySource::WorldBank),
     former_need: 6,
     sells_energy: true,
