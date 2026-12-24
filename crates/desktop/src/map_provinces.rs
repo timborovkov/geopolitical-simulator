@@ -853,14 +853,19 @@ mod tests {
             ([37.6, 55.75], "RUS.moscow"),
             ([-175.0, 66.5], "RUS.far_east"),
             ([20.5, 54.7], "RUS.kaliningrad"),
+            ([21.0, 52.2], "POL.masovia"),
+            ([30.5, 50.45], "UKR.kyiv"),
+            // Crimea and Sevastopol are Ukrainian land like any other.
+            ([34.1, 45.1], "UKR.crimea"),
+            ([33.6, 44.6], "UKR.crimea"),
             ([91.1, 29.7], "CHN.tibet"),
             ([139.7, 35.7], "JPN.tokyo"),
             ([77.2, 28.6], "IND.delhi"),
         ] {
             assert_eq!(map.at(at).map(|s| s.id), Some(id), "{at:?}");
         }
-        // Crimea, Taiwan, Lesotho and the open sea belong to no province of a power.
-        for at in [[34.1, 45.1], [121.0, 24.0], [28.2, -29.5], [-30.0, 40.0]] {
+        // Taiwan, Lesotho and the open sea belong to no province of a power.
+        for at in [[121.0, 24.0], [28.2, -29.5], [-30.0, 40.0]] {
             assert!(map.at(at).is_none(), "{at:?}");
         }
         // Yorkshire is one shape: a point where two of its councils meet has no line.

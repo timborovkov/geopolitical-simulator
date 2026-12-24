@@ -306,7 +306,7 @@ impl IndustryState {
                 .iter()
                 .map(|n| (n.country.clone(), NationIndustry::opening(&n.country)))
                 .collect(),
-            discovered: opening_discoveries(),
+            discovered: opening_discoveries(rules),
             labs: LabState::default(),
         };
         state.calibrate(content);
@@ -314,13 +314,15 @@ impl IndustryState {
     }
 }
 /// Who had each technology first when the campaign began.
-fn opening_discoveries() -> BTreeMap<String, CountryId> {
+fn opening_discoveries(rules: &StrategyDefinition) -> BTreeMap<String, CountryId> {
     let mut found: BTreeMap<String, CountryId> = TECHS
         .iter()
         .filter(|t| t.era == 0)
         .map(|t| (t.key.to_string(), CountryId("USA".into())))
         .collect();
-    for p in industry_profiles() {
+    // A later country that this pack does not have as a power has discovered nothing.
+    let playing = |id: &str| rules.nations.iter().any(|n| n.country.0 == id);
+    for p in industry_profiles().filter(|p| playing(p.id)) {
         for key in p.techs {
             found
                 .entry(key.to_string())

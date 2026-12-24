@@ -30,6 +30,8 @@ const ADDED: &[&str] = &[
     include_str!("../../../data/playable/ITA-divisions-10m.json"),
     include_str!("../../../data/playable/TUR-divisions-10m.json"),
     include_str!("../../../data/playable/PAK-divisions-10m.json"),
+    include_str!("../../../data/playable/POL-divisions-10m.json"),
+    include_str!("../../../data/playable/UKR-divisions-10m.json"),
 ];
 #[derive(Deserialize)]
 struct Manifest {

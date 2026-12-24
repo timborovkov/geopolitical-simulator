@@ -177,6 +177,7 @@ fn opening_president(id: &CountryId, regime: &Regime, ruling: &PartyId) -> Optio
     match (id.0.as_str(), regime) {
         // The year opens with a president and a prime minister from rival camps.
         ("FRA", Regime::SemiPresidential) => Some("FRA:rpr".into()),
+        ("POL", Regime::SemiPresidential) => Some("POL:sld".into()),
         ("IRN", _) => Some("IRN:reform".into()),
         (_, Regime::Presidential | Regime::SemiPresidential) => Some(ruling.clone()),
         _ => None,
@@ -239,7 +240,9 @@ pub fn decides(id: &CountryId, regime: &Regime) -> Option<ElectedOffice> {
         Regime::Parliamentary => Some(ElectedOffice::Lower),
         Regime::Presidential => Some(ElectedOffice::Presidency),
         // A president who dominates the cabinet, as against one who shares it.
-        Regime::SemiPresidential if id.0 == "RUS" => Some(ElectedOffice::Presidency),
+        Regime::SemiPresidential if matches!(id.0.as_str(), "RUS" | "UKR") => {
+            Some(ElectedOffice::Presidency)
+        }
         Regime::SemiPresidential => Some(ElectedOffice::Lower),
         _ => None,
     }
@@ -322,10 +325,11 @@ struct TermLimit {
     before_2000: u32,
 }
 /// Two terms each, as the constitutions in force in 2000 had it: the United States by its
-/// 22nd Amendment, Brazil by article 14 as amended in 1997, Russia by article 81 of 1993
-/// and South Africa by section 88 of 1996. Leaders took office on 20 January 1993,
-/// 1 January 1995, 31 December 1999 and 14 June 1999.
-const TERM_LIMITS: [TermLimit; 4] = [
+/// 22nd Amendment, Brazil by article 14 as amended in 1997, Russia by article 81 of 1993,
+/// South Africa by section 88 of 1996 and Ukraine by article 103 of 1996. Leaders took
+/// office on 20 January 1993, 1 January 1995, 31 December 1999, 14 June 1999 and
+/// 19 July 1994.
+const TERM_LIMITS: [TermLimit; 5] = [
     TermLimit {
         country: "USA",
         days: 2922,
@@ -345,6 +349,11 @@ const TERM_LIMITS: [TermLimit; 4] = [
         country: "ZAF",
         days: 3652,
         before_2000: 201,
+    },
+    TermLimit {
+        country: "UKR",
+        days: 3652,
+        before_2000: 1992,
     },
 ];
 impl World {

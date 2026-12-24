@@ -1,6 +1,6 @@
 # Domestic politics
 
-How power works inside the eighteen playable countries in the grand-strategy campaign. The Politics tab shows every number below with its reasons.
+How power works inside the twenty playable countries in the grand-strategy campaign. The Politics tab shows every number below with its reasons.
 
 ## Interest groups
 
@@ -214,6 +214,6 @@ In Iran you decide how strictly candidates are vetted; a strict list costs turno
 ## What is modelled, authored and left out
 
 - **Modelled**: clout, approval, legitimacy, unrest, loyalty and bills change by the rules above. The dates of deciding votes, leadership changes and the constitution stay with the older systems; politics feeds them and follows their results.
-- **Authored**: the size, living standard, tastes and political weight of social groups in all 18 countries (rounded for play, not census figures), every agitator, challenger and cause, opening clout, laws, coalitions, grievances, group and leader names, law effects and incidents are game values. They are not measurements, and no leader is a real person. On the Regime map, smaller states carry a one-word simplification of their system around 2000, which does not change during play.
+- **Authored**: the size, living standard, tastes and political weight of social groups in all 20 countries (rounded for play, not census figures), every agitator, challenger and cause, opening clout, laws, coalitions, grievances, group and leader names, law effects and incidents are game values. They are not measurements, and no leader is a real person. On the Regime map, smaller states carry a one-word simplification of their system around 2000, which does not change during play.
 - **Authored for laws**: voting positions, ties, programmes, enforcement and the mood of the times are game rules. Chamber sizes follow the seats described in the chambers of each country; benches vote by party, not by named member.
 - **Not modelled**: individual religions or ethnic communities, incomes in money, migration between countries, individual legislators, the powers of regional governments, judges as people, and domestic politics inside smaller states. On the Unrest map those show their stability instead.

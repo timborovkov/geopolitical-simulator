@@ -35,11 +35,11 @@ fn busy() -> (Content, World) {
     });
     s.leases.push(ProvinceLease {
         project: 9_998,
-        province: "POL".into(),
+        province: "CZE".into(),
         work: ProvinceWork::Rail,
         terms: ProvinceTerms::Loan,
         investor: id("DEU"),
-        host: "POL".into(),
+        host: "CZE".into(),
         yearly: 70,
         starts: day,
         until: sim_core::CampaignDay::new(day.units() + 3650),

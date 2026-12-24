@@ -17,11 +17,19 @@ pub(in crate::strategy) use kit::*;
 
 mod italy;
 mod pakistan;
+mod poland;
 mod turkey;
+mod ukraine;
 
 /// Every added country. Append only: a save begun with the first few of them still finds
 /// its own pack through [`Content::with_added_powers`].
-static KITS: &[&PowerKit] = &[&italy::KIT, &turkey::KIT, &pakistan::KIT];
+static KITS: &[&PowerKit] = &[
+    &italy::KIT,
+    &turkey::KIT,
+    &pakistan::KIT,
+    &poland::KIT,
+    &ukraine::KIT,
+];
 
 pub(in crate::strategy) fn power_kits() -> &'static [&'static PowerKit] {
     KITS
