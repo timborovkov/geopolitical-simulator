@@ -808,7 +808,9 @@ fn governments_look_after_their_money_for_three_years() {
     let mut acted = 0;
     for (who, p) in &world.finance_state().unwrap().nations {
         let share = world.debt_share(&content, who);
-        assert!(share <= 10_000, "{}: {share}", who.0);
+        // Nobody sinks: under a year's output, or, for Italy, no worse than it began.
+        let limit = opening.debt_share(&content, who).max(10_000);
+        assert!(share <= limit, "{}: {share}", who.0);
         let old = opening.public_finance(who).unwrap();
         if who != &world.player && (p.office != old.office || p.fund != old.fund) {
             acted += 1;

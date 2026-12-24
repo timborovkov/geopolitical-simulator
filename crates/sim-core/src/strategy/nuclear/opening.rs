@@ -202,7 +202,7 @@ impl NuclearState {
                     for (l, strength) in n.legs.iter_mut().zip(legs) {
                         if strength > 0 {
                             *l = NuclearForce {
-                                strength: strength,
+                                strength,
                                 quality: 60 + warning / 5,
                                 readiness: 45,
                                 baseline: strength,

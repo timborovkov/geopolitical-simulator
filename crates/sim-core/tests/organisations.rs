@@ -450,7 +450,7 @@ fn deepening_takes_treaties_and_the_last_one_makes_a_federation() {
     // Powers whose voters agreed join as powers, never among the smaller states.
     assert!(state.members.contains_key(&CountryId("FRA".into())));
     assert!(state.members.len() >= 2 && !state.small.is_empty());
-    for (code, _) in &world.countries {
+    for code in world.countries.keys() {
         assert!(!state.small.contains_key(&code.0), "{code:?}");
     }
     let shared = [OrgArticle::CommonForeignPolicy, OrgArticle::CommonDefence];

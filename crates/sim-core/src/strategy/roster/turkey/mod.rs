@@ -77,13 +77,13 @@ pub(super) static KIT: PowerKit = PowerKit {
     },
     relations: &[
         ("BRA", 12, &[]), ("CHN", 14, &[]), ("CUB", 4, &[]),
-        ("DEU", 32, &[Pact::Alliance, Pact::Trade]),
-        ("FRA", 24, &[Pact::Alliance, Pact::Trade]),
-        ("GBR", 36, &[Pact::Alliance, Pact::Trade]),
+        ("DEU", 44, &[Pact::Alliance, Pact::Trade]),
+        ("FRA", 40, &[Pact::Alliance, Pact::Trade]),
+        ("GBR", 44, &[Pact::Alliance, Pact::Trade]),
         ("IND", 8, &[]), ("IRN", -8, &[]), ("JPN", 26, &[]),
         ("MMR", -4, &[]), ("PRK", -16, &[]), ("RUS", 4, &[]), ("SAU", 14, &[]),
         ("USA", 48, &[Pact::Alliance]), ("ZAF", 10, &[]),
-        ("ITA", 34, &[Pact::Alliance, Pact::Trade]),
+        ("ITA", 44, &[Pact::Alliance, Pact::Trade]),
     ],
     agendas: [
         KitAgenda {
@@ -191,7 +191,7 @@ pub(super) static KIT: PowerKit = PowerKit {
     interests: &[
         interest("TUR", InterestKind::SecurityZone, 3, "The southern border", "Smugglers, refugees and armed men all use the same passes.", &["SYR", "IRQ"]),
         interest("TUR", InterestKind::Rival, 1, "Tehran", "Two old empires who have learned to be polite.", &["IRN"]),
-        interest("TUR", InterestKind::Partner, 3, "The alliance", "The second largest army of the alliance, on its hardest corner.", &["USA", "GBR"]),
+        interest("TUR", InterestKind::Partner, 3, "The alliance", "The second largest army of the alliance, on its hardest corner.", &["USA", "GBR", "DEU", "FRA", "ITA"]),
         interest("TUR", InterestKind::Partner, 2, "The waiting room", "Candidate since December 1999. Brussels has mentioned no date.", &["DEU", "FRA"]),
         interest("TUR", InterestKind::Ambition, 3, "Cyprus and the Aegean", "Thirty years of quarrels over an island, some rocks and a line in the sea.", &["CYP", "GRC"]),
         interest("TUR", InterestKind::Ambition, 2, "Cousins to the east", "The languages are close enough to order lunch.", &["AZE", "TKM", "KAZ", "UZB", "KGZ"]),

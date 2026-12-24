@@ -104,11 +104,14 @@ fn every_reference_division_belongs_to_exactly_one_province() {
 #[test]
 fn disputed_places_are_nobodys_prize() {
     for p in province_profiles() {
-        assert!(
-            !["Crimea", "Sevastopol", "Taiwan"]
-                .iter()
-                .any(|n| p.name.contains(n))
-        );
+        assert!(!p.name.contains("Taiwan"));
+        // Crimea is Ukrainian: a province of Ukraine once it is a power, and of nobody else.
+        let crimea = p.name.contains("Crimea") || p.name.contains("Sevastopol");
+        assert!(!crimea || p.country.0 == "UKR", "{:?}", p.country);
+        for division in ["RUS-283", "RUS-5482"] {
+            let inside = p.divisions.iter().any(|d| d == division);
+            assert!(!inside || p.country.0 == "UKR", "{:?}", p.country);
+        }
     }
     let (_, world) = campaign("GBR");
     assert_eq!(state(&world).province_holder("UKR"), Some("UKR"));

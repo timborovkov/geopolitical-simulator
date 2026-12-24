@@ -53,11 +53,11 @@ A campaign begun with fifteen powers still loads and goes on with fifteen: the g
 
 ## Adding another
 
-1. Import the borders: `python3 scripts/import_added_geometry.py --source-dir DIR CODE` writes `data/playable/CODE-divisions-10m.json`. Add that file to `ADDED` in `crates/desktop/src/administrative.rs`.
+1. Import the borders: `python3 scripts/import_added_geometry.py --source-dir DIR CODE` writes `data/playable/CODE-divisions-10m.json`. Add that file to `ADDED` in `crates/desktop/src/administrative.rs`. Crimea and Sevastopol always go to Ukraine: the script takes them from where the source files them, and refuses them in any other country.
 2. Copy a folder in `crates/sim-core/src/strategy/roster/`. `mod.rs` is the kit, `plan.rs` the focus tree and `stories.rs` at least four chains. All fields of a kit are required, so a forgotten one does not compile.
 3. Choose as `template` one of the first fifteen with the same system of rule. Neutral entries, such as the list of ministries, are copied from it.
 4. Add the kit **at the end** of `KITS` in `roster/mod.rs`, the tree to `focus/trees/mod.rs` and the stories to `stories/mod.rs`.
-5. Run `cargo test -p sim-core --test playable_countries` and `cargo test -p sim-core --lib strategy`. The first names each table in which a country is missing. The second checks the tree and the stories.
+5. Run `cargo test -p sim-core --test strategy playable_countries::` and `cargo test -p sim-core --lib strategy`. The first names each table in which a country is missing. The second checks the tree and the stories.
 6. Add the country and its sources to this page.
 
 The facts, the province list, the focus tree and the stories are hand work. The rest is a page of numbers to weigh against a similar country.
