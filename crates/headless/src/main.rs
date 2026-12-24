@@ -6,6 +6,9 @@ use std::{
     path::Path,
 };
 
+#[global_allocator]
+static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
 fn issue(world: &mut World, content: &Content, action: Action) -> Result<(), String> {
     let receipt = world.issue_with_receipt(content, action)?;
     println!("Command #{} accepted.", receipt.command);

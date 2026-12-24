@@ -543,6 +543,20 @@ impl World {
     ) -> Result<(), String> {
         content.pinned(|| self.advance_pinned(content, elapsed, &mut proceed))
     }
+    /// Check histories, accounts and stocks against each other before time moves on.
+    fn audit_accounts(&self, content: &Content) -> Result<(), String> {
+        self.validate_industrial_trade(content)?;
+        self.validate_business_accounts(content)?;
+        self.validate_consumption(content)?;
+        self.validate_business_costs(content)?;
+        self.validate_private_investment(content)?;
+        self.validate_private_payroll(content)?;
+        self.validate_treaties(content)?;
+        if content.rules >= 33 {
+            self.validate_industry(content)?;
+        }
+        self.validate_production(content)
+    }
     fn advance_pinned(
         &mut self,
         content: &Content,
@@ -573,21 +587,11 @@ impl World {
             return Err("Advance 0..3660 days within the 100-year campaign limit".into());
         }
         self.validate_event_references_for_content(content, content_hash)?;
-        // The audit reads every contract of the campaign. The newest rules make it once a
-        // month however short the steps are; loading a save always makes it in full.
+        // These audits read whole histories and every account. The newest rules make them
+        // once a month however short the steps are; loading a save always makes them all.
         if content.rules < 42 || self.day.units() % 30 < days {
-            self.validate_industrial_trade(content)?;
+            self.audit_accounts(content)?;
         }
-        self.validate_business_accounts(content)?;
-        self.validate_consumption(content)?;
-        self.validate_business_costs(content)?;
-        self.validate_private_investment(content)?;
-        self.validate_private_payroll(content)?;
-        self.validate_treaties(content)?;
-        if content.rules >= 33 {
-            self.validate_industry(content)?;
-        }
-        self.validate_production(content)?;
         for _ in 0..days {
             self.event_transaction_for_content(content, content_hash, |world| {
                 world.advance_days(content, crate::DaySpan::new(1))
