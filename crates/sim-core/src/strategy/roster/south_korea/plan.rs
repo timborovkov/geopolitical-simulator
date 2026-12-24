@@ -133,7 +133,7 @@ const LATE: FocusLate = FocusLate {
             .gives(&[R::Law(S::WatchdogAgency), R::Letter("kor_square", 200), R::Legitimacy(4)]).lean(4),
         focus("kor_stage", SOC, "Seven Boys and a Stadium", "music", 150, "They practise fourteen hours a day. In São Paulo people queue for a week to hear a language they do not speak.").all(&["kor_soap_operas"]).needs(&[C::Year(2014)])
             .gives(&[R::Gain(E::Prestige, 10), R::Region("latin_america", 3), R::Gain(E::Income, 5), R::Toward("USA", 4)]).lean(10),
-        focus("kor_batteries", ECO, "The Battery Is the Car", "steering_wheel", 180, "The old engine works closes. The new hall is quiet, white and three times as long.").any(&["kor_chips", "kor_ships"]).needs(&[C::Year(2013)])
+        focus("kor_batteries", ECO, "The Battery Is the Car", "steering_wheel", 180, "The old engine works closes. The new hall is quiet, white and three times as long.").any(&["kor_chips", "kor_ships"]).needs(&[C::Year(2016)])
             .gives(&[R::Tech("grid_batteries"), R::Factory(Good::Vehicles), R::Factory(Good::Chemicals), R::Group(G::Labour, -3)]).lean(10),
         focus("kor_reactors", ECO, "Reactors on Schedule", "nuclear_plant", 200, "It was finished on the day in the contract. Engineers from four countries came to see it.").all(&["energy_security"]).not(&["kor_wind_sea"]).needs(&[C::Year(2010)])
             .gives(&[R::Gain(E::EnergyCapacity, 13), R::Region("middle_east", 3), R::Gain(E::Prestige, 4), R::Group(G::Civic, -5)]).lean(6),

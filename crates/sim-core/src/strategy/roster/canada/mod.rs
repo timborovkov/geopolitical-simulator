@@ -81,7 +81,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         ("GBR", 66, &[Pact::Alliance]), ("IND", 10, &[]), ("IRN", -10, &[]),
         ("JPN", 38, &[]), ("MMR", -24, &[]), ("PRK", -26, &[]), ("RUS", 14, &[]),
         ("SAU", 14, &[]), ("USA", 64, &[Pact::Alliance, Pact::Trade]), ("ZAF", 34, &[]),
-        ("ITA", 46, &[Pact::Alliance]), ("TUR", 30, &[Pact::Alliance]), ("PAK", 8, &[]),
+        ("ITA", 46, &[Pact::Alliance]), ("TUR", 37, &[Pact::Alliance]), ("PAK", 8, &[]),
         ("KOR", 32, &[]),
     ],
     agendas: [
@@ -193,7 +193,7 @@ pub(super) static KIT: PowerKit = PowerKit {
 
     interests: &[
         interest("CAN", InterestKind::Lifeline, 3, "One customer", "Five truckloads in six drive south. The sixth is thinking about it.", &["USA"]),
-        interest("CAN", InterestKind::Partner, 3, "The Atlantic guarantee", "Radar in the snow, brigades in Europe and fifty years of habit.", &["USA", "GBR", "DEU"]),
+        interest("CAN", InterestKind::Partner, 3, "The Atlantic guarantee", "Radar in the snow, brigades in Europe and fifty years of habit.", &["USA", "GBR", "DEU", "ITA", "TUR"]),
         interest("CAN", InterestKind::Partner, 2, "Two mother tongues", "One queen, two languages and a chair at both family tables.", &["GBR", "FRA"]),
         interest("CAN", InterestKind::SecurityZone, 1, "The top of the map", "Straight across the ice lies the next neighbour.", &["RUS", "ISL", "NOR"]),
         interest("CAN", InterestKind::Ambition, 2, "The islands where winter ends", "Banks, nurses, policemen and very many tourists.", &["HTI", "JAM", "TTO", "BHS", "GUY"]),

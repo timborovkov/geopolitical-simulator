@@ -202,20 +202,20 @@ fn treaties_explain_answers_and_respect_cooldowns() {
             r.opinion = 95;
         }
     });
-    let quote = ok(&mut world, &content, propose("IND", Pact::Alliance));
+    let quote = ok(&mut world, &content, propose("ZAF", Pact::Alliance));
     assert!(quote.acceptance.unwrap().accepted());
-    assert!(relation(&world, "IND").pacts.contains(&Pact::Alliance));
+    assert!(relation(&world, "ZAF").pacts.contains(&Pact::Alliance));
     no(
         &mut world,
         &content,
-        propose("IND", Pact::Alliance),
+        propose("ZAF", Pact::Alliance),
         "already in force",
     );
     no(
         &mut world,
         &content,
         StrategyAction::DeclareWar {
-            target: id("IND"),
+            target: id("ZAF"),
             goal: WarGoal::Humiliate,
         },
         "ally",
@@ -224,14 +224,14 @@ fn treaties_explain_answers_and_respect_cooldowns() {
         target: id(t),
         pact,
     };
-    ok(&mut world, &content, break_pact("IND", Pact::Alliance));
-    ok(&mut world, &content, propose("ZAF", Pact::Nonaggression));
-    ok(&mut world, &content, break_pact("ZAF", Pact::Nonaggression));
+    ok(&mut world, &content, break_pact("ZAF", Pact::Alliance));
+    ok(&mut world, &content, propose("IND", Pact::Nonaggression));
+    ok(&mut world, &content, break_pact("IND", Pact::Nonaggression));
     no(
         &mut world,
         &content,
         StrategyAction::DeclareWar {
-            target: id("ZAF"),
+            target: id("IND"),
             goal: WarGoal::Humiliate,
         },
         "truce",
@@ -884,7 +884,20 @@ fn standing_commitments_and_idle_stockpiles_have_a_price() {
         let (_, parts) = w.influence_rate(&content, &id("USA"));
         parts.iter().filter(|p| p.0 == label).map(|p| p.1).sum()
     };
-    assert_eq!(part(&world, "Alliance obligations"), -6 * ALLIANCE_UPKEEP);
+    // Japan and the allies in Europe, then those who became playable later.
+    let allies = world
+        .strategy
+        .as_ref()
+        .unwrap()
+        .relations
+        .iter()
+        .filter(|r| [&r.a, &r.b].contains(&&id("USA")) && r.pacts.contains(&Pact::Alliance));
+    let allies = allies.count() as i32;
+    assert!(allies >= 6, "{allies}");
+    assert_eq!(
+        part(&world, "Alliance obligations"),
+        -allies * ALLIANCE_UPKEEP
+    );
     assert!(part(&world, "Sphere commitments") < 0);
     assert_eq!(part(&world, "Unused goodwill fades"), 0);
     fund(&mut world);
