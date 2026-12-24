@@ -344,7 +344,7 @@ fn entry_has_conditions_and_takes_time() {
     assert_eq!(mine(&world).money.regime, CurrencyRegime::Union);
     assert_eq!(
         world.currency_union_of(&id("GBR")).unwrap().members.len(),
-        4
+        5
     );
     assert_eq!(mine(&world).bank.rate, of(&world, "DEU").bank.rate);
 }

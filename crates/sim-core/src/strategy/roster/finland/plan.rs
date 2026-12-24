@@ -26,15 +26,17 @@ pub(super) const TREE: FocusTree = FocusTree {
     own: &[
         focus("fin_constitution", STA, "The First of March", "scroll", 60, "Four old laws become one. For the first time the whole constitution fits in a coat pocket.").all(&["open_government"])
             .gives(&[R::EndSpirit("fin_two_captains"), R::Legitimacy(6), R::Gain(E::Administration, 3)]).lean(16),
-        focus("fin_cabinet", STA, "The Cabinet Steers", "steering_wheel", 120, "The prime minister flies to the summits. The president waves from the steps, and means it.").all(&["fin_constitution"]).not(&["fin_palace"])
+        focus("fin_cabinet", STA, "The Cabinet Steers", "steering_wheel", 120, "The prime minister flies to the summits. The president waves from the steps, and means it.").all(&["fin_constitution"]).open(&[C::Elected]).not(&["fin_palace"])
             .gives(&[R::Law(S::ParliamentaryRule), R::Legitimacy(5), R::Gain(E::Administration, 3), R::Toward("DEU", 3)]).lean(8),
-        focus("fin_palace", STA, "The Yellow Palace by the Market", "castle_turret", 110, "People like a head of state who buys fish in person. The palace would like to keep foreign policy as well.").all(&["fin_constitution"]).not(&["fin_cabinet"])
+        focus("fin_palace", STA, "The Yellow Palace by the Market", "castle_turret", 110, "People like a head of state who buys fish in person. The palace would like to keep foreign policy as well.").all(&["fin_constitution"]).open(&[C::Elected]).not(&["fin_cabinet"])
             .gives(&[R::Gain(E::Approval, 6), R::Gain(E::Prestige, 5), R::Loyalty(4), R::Gain(E::Administration, -2)]).lean(6),
+        focus("fin_one_voice", STA, "One Voice for the Whole Forest", "megaphone", 90, "The debate has been moved to a smaller room. It is one man, and he agrees.").all(&["fin_constitution"]).open(&[C::Unelected])
+            .gives(&[R::Loyalty(9), R::Gain(E::Administration, 3), R::Legitimacy(-6), R::World(-4)]).lean(6),
         focus("fin_records", STA, "Everybody's Tax Return", "list", 100, "Once a year the papers print what the neighbours earned. It sells better than the election.").all(&["civil_service"])
             .gives(&[R::Law(S::OpenRecords), R::Legitimacy(5), R::Group(G::Civic, 5), R::Group(G::Business, -3)]).lean(8),
         focus("fin_sami", STA, "A Parliament in Inari", "flag_banner", 140, "The reindeer have four seasons more than the calendar. Their owners would like to be asked.").all(&["fin_records"])
             .gives(&[R::Legitimacy(6), R::Gain(E::Prestige, 3), R::Unrest(-3), R::Foothold("NOR", 4), R::Group(G::Business, -4)]).lean(4),
-        focus("fin_islands", STA, "Islands Without Soldiers", "sailboat", 100, "Åland has its own flag, its own stamps and no barracks. The treaties are older than the country.").any(&["fin_cabinet", "fin_palace"])
+        focus("fin_islands", STA, "Islands Without Soldiers", "sailboat", 100, "Åland has its own flag, its own stamps and no barracks. The treaties are older than the country.").any(&["fin_cabinet", "fin_palace", "fin_one_voice"])
             .gives(&[R::Foothold("SWE", 5), R::Legitimacy(4), R::World(2)]).lean(4),
 
         focus("fin_1", ECO, "Reception in the Forest", "device_mobile", 130, "Mushroom pickers send each other pictures of mushrooms. Keep the exact place to yourself.").all(&["growth_compact"])

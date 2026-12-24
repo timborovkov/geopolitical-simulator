@@ -37,7 +37,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("egy_officer", STA, "A Uniform in the Wardrobe", "medal", 130, "Every president so far came with a pistol and a pension. The generals see no need for change.").all(&["civil_service"]).open(&[C::Unelected]).not(&["egy_son", "egy_names"])
             .gives(&[R::Succession(10), R::Loyalty(8), R::Group(G::Business, -5), R::Group(G::Security, 6)]).lean(6),
         focus("egy_names", STA, "More than One Name", "list", 180, "For the first time the paper has two boxes. An old man asks which one he is meant to tick.").all(&["civil_service"]).open(&[C::Unelected]).not(&["egy_son", "egy_officer"])
-            .gives(&[R::Law(S::OpenBallot), R::Legitimacy(12), R::World(8), R::Loyalty(-10), R::Unrest(3)]).lean(-4),
+            .gives(&[R::Law(S::PresidentialRule), R::Legitimacy(12), R::World(8), R::Loyalty(-10), R::Unrest(3)]).lean(-4),
         focus("egy_leaves", STA, "A President Who Goes Home", "house", 150, "He hands over the key and takes the metro. Three newspapers print the ticket.").all(&["civil_service"]).open(&[C::Elected])
             .gives(&[R::Legitimacy(10), R::Law(S::ConstitutionalCourt), R::Gain(E::Prestige, 6), R::Group(G::Security, -5)]).lean(14),
         focus("egy_governors", STA, "The Governor Has to Ask", "map_pin", 150, "Until now he was a retired general with a palm tree. Now there is a council, and it has questions.").any(&["egy_son", "egy_officer", "egy_names", "egy_leaves"])
@@ -74,8 +74,6 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Tech("academy_cities"), R::Gain(E::Research, 4), R::Gain(E::Cash, -20), R::Group(G::Professionals, 5)]).lean(10),
         focus("egy_divorce", SOC, "A Wife May Leave", "scales", 120, "She gives back the dowry and keeps the sewing machine. The café has an opinion. She does not go to the café.").any(&["egy_loaf", "egy_card"])
             .gives(&[R::Law(S::EqualRights), R::Group(G::Civic, 7), R::Group(G::Faith, -7), R::World(3)]).lean(4),
-        focus("egy_two_bells", SOC, "One Square, Two Towers", "church", 130, "The bell and the call to prayer have shared this square for thirteen centuries. Lately they are both louder.").any(&["egy_lesson", "egy_divorce"])
-            .gives(&[R::Unrest(-7), R::Legitimacy(5), R::Group(G::Faith, 4), R::Group(G::Security, -3)]).lean(8),
         focus("egy_south", SOC, "The Train Goes South Too", "train", 170, "Eighteen hours, one fan and a man who sells tea on the roof. Begin with the brakes.").all(&["egy_3"])
             .gives(&[R::Project("rail_network"), R::Unrest(-6), R::Group(G::Farmers, 5), R::Gain(E::Cash, -15)]).lean(8),
 
@@ -137,7 +135,7 @@ pub(super) const TREE: FocusTree = FocusTree {
 const LATE: FocusLate = FocusLate {
     focuses: &[
         focus("egy_square", STA, "Bread, Freedom, a Broom", "fist", 60, "They stayed eighteen days. When they had won they stayed one more, to sweep up.").all(&["listening_posts"]).open(&[C::Unelected]).not(&["egy_clear"]).needs(&[C::Year(2011)])
-            .gives(&[R::Law(S::OpenBallot), R::Loyalty(-12), R::Unrest(-12), R::World(6), R::Legitimacy(10)]).lean(-2),
+            .gives(&[R::Law(S::PresidentialRule), R::Loyalty(-12), R::Unrest(-12), R::World(6), R::Legitimacy(10)]).lean(-2),
         focus("egy_clear", STA, "The Square Is Open to Traffic", "barricade", 50, "The roundabout has been replanted. Sitting on the grass requires a permit, and there is no grass.").all(&["listening_posts"]).open(&[C::Unelected]).not(&["egy_square"]).needs(&[C::Year(2011)])
             .gives(&[R::Loyalty(8), R::Legitimacy(-10), R::World(-7), R::Group(G::Security, 8), R::Spirit("egy_silence")]).lean(4),
         focus("egy_second_lane", ECO, "A Second Lane for the Canal", "boat", 200, "Dug in one year. The ships now pass each other, and both captains take a photograph.").all(&["egy_toll"]).needs(&[C::Year(2014)])
@@ -152,14 +150,11 @@ const LATE: FocusLate = FocusLate {
             .gives(&[R::Foothold("ETH", 12), R::Foothold("SDN", 7), R::World(5), R::Tech("climate_proof_harvests"), R::Loyalty(-4)]).lean(6),
         focus("egy_dam_threat", WOR, "Every Drop Is a Red Line", "megaphone", 70, "The air force practises over the desert, at exactly that distance.").any(&["egy_ten", "egy_share"]).not(&["egy_dam_deal"]).needs(&[C::Year(2020)])
             .gives(&[R::Heat(F::Horn, 12), R::Loyalty(8), R::Foothold("ETH", -12), R::Gain(E::Air, 6), R::World(-4)]).lean(-4),
-        focus("egy_hundred", SOC, "The Hundred Millionth", "users_four", 160, "She was born in a village in Minya. The minister sent flowers, and a leaflet.").any(&["egy_lesson", "egy_divorce"]).needs(&[C::Year(2020)])
-            .gives(&[R::Law(S::NationalHealth), R::Spirit("egy_young"), R::Gain(E::FoodCapacity, 5), R::Gain(E::Cash, -25)]).lean(8),
         focus("egy_museum", SOC, "Moving the King's Furniture", "bank", 180, "Five thousand objects from one tomb, wrapped one by one. The driver has never driven so slowly.").all(&["egy_reef"]).needs(&[C::Year(2021)])
             .gives(&[R::Gain(E::Prestige, 9), R::Gain(E::Income, 7), R::Region("europe", 2), R::Region("east_asia", 2)]).lean(8),
     ],
     spirits: &[
         spirit("egy_silence", "Nothing to See Here", "eye_slash", "The café has been repainted and the chess players have changed the subject.", &[(E::Covert, 6), (E::PublicMood, -1), (E::Research, -2)], End::Years(8)),
-        spirit("egy_young", "Half of Them Under Twenty-Five", "student", "They queue for exams, visas and flats, and joke about all three.", &[(E::Production, 2), (E::Income, 6)], End::Years(12)),
     ],
     letters: &[],
 };

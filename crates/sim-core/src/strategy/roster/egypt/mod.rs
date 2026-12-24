@@ -103,7 +103,7 @@ pub(super) static KIT: PowerKit = PowerKit {
     ],
     leanings: &[
         ("SDN", 14), ("LBY", 14), ("JOR", 10), ("LBN", 8), ("SYR", 8), ("YEM", 10), ("KWT", 6),
-        ("ERI", 6), ("SOM", 6), ("UGA", 4),
+        ("ERI", 6), ("SOM", 6), ("UGA", 4), ("ETH", 10),
     ],
 
     politics: Opening {
