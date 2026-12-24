@@ -31,15 +31,15 @@ fn house_color(party: &str) -> Option<Color32> {
     let gold = Color32::from_rgb(222, 180, 74);
     Some(match party {
         "USA:republican" | "DEU:spd" | "GBR:labour" | "RUS:cprf" | "BRA:pt" | "ITA:ds"
-        | "TUR:mhp" => red,
+        | "TUR:mhp" | "CAN:liberal" => red,
         "USA:democratic" | "GBR:conservative" | "FRA:rpr" | "BRA:psdb" | "ZAF:dp" | "ITA:fi"
-        | "TUR:dsp" => blue,
-        "DEU:greens" | "ZAF:anc" | "ITA:lega" => green,
-        "DEU:fdp" | "GBR:libdem" | "TUR:anap" => gold,
+        | "TUR:dsp" | "KOR:gnp" | "CAN:pc" => blue,
+        "DEU:greens" | "ZAF:anc" | "ITA:lega" | "KOR:ncnp" | "CAN:reform" => green,
+        "DEU:fdp" | "GBR:libdem" | "TUR:anap" | "KOR:uld" => gold,
         "DEU:cdu" => Color32::from_rgb(98, 98, 104),
         "FRA:ps" => Color32::from_rgb(214, 104, 128),
-        "IND:bjp" => Color32::from_rgb(228, 142, 62),
-        "IND:inc" => Color32::from_rgb(88, 166, 200),
+        "IND:bjp" | "CAN:ndp" => Color32::from_rgb(228, 142, 62),
+        "IND:inc" | "CAN:bq" => Color32::from_rgb(88, 166, 200),
         _ => return None,
     })
 }

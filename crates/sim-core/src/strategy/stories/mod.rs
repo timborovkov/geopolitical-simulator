@@ -16,6 +16,8 @@ mod view;
 
 mod americas;
 mod asia;
+#[path = "../roster/canada/stories.rs"]
+mod canada;
 mod europe;
 #[path = "../roster/italy/stories.rs"]
 mod italy;
@@ -25,6 +27,8 @@ mod pakistan;
 mod regimes;
 mod russia;
 mod shared;
+#[path = "../roster/south_korea/stories.rs"]
+mod south_korea;
 #[path = "../roster/turkey/stories.rs"]
 mod turkey;
 mod world;
@@ -421,6 +425,8 @@ fn chains() -> impl Iterator<Item = &'static Chain> {
         italy::CHAINS,
         turkey::CHAINS,
         pakistan::CHAINS,
+        south_korea::CHAINS,
+        canada::CHAINS,
     ]
     .into_iter()
     .flatten()

@@ -10,6 +10,7 @@ mod focus_trees;
 mod grand_strategy;
 mod home_market;
 mod industry;
+mod korea_canada;
 mod laws;
 mod nuclear;
 mod organisations;

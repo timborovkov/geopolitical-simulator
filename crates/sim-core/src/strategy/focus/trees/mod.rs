@@ -6,6 +6,8 @@ use super::*;
 
 mod brazil;
 mod britain;
+#[path = "../../roster/canada/plan.rs"]
+mod canada;
 mod china;
 mod cuba;
 mod france;
@@ -23,6 +25,8 @@ mod pakistan;
 mod russia;
 mod saudi_arabia;
 mod south_africa;
+#[path = "../../roster/south_korea/plan.rs"]
+mod south_korea;
 #[path = "../../roster/turkey/plan.rs"]
 mod turkey;
 mod united_states;
@@ -81,7 +85,7 @@ mod short {
 }
 /// Every national plan, in the order of country codes, later countries last.
 pub fn focus_trees() -> &'static [FocusTree] {
-    static TREES: [FocusTree; 18] = [
+    static TREES: [FocusTree; 20] = [
         brazil::TREE,
         china::TREE,
         cuba::TREE,
@@ -100,6 +104,8 @@ pub fn focus_trees() -> &'static [FocusTree] {
         italy::TREE,
         turkey::TREE,
         pakistan::TREE,
+        south_korea::TREE,
+        canada::TREE,
     ];
     &TREES
 }

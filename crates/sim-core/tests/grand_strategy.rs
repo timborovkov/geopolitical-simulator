@@ -334,7 +334,7 @@ fn covert_aid_and_military_orders_charge_what_they_quote() {
         "already in force",
     );
     let intervene = |t: &str| StrategyAction::Intervene { target: t.into() };
-    no(&mut world, &content, intervene("KOR"), "your ally");
+    no(&mut world, &content, intervene("ISR"), "your ally");
     ok(&mut world, &content, intervene("SLE"));
     no(&mut world, &content, intervene("LBR"), "One intervention");
     let army = world.strategy.as_ref().unwrap().nations[&id("GBR")].army;

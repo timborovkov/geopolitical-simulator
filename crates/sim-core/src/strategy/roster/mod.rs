@@ -15,13 +15,21 @@ mod kit;
 pub use gaps::roster_gaps;
 pub(in crate::strategy) use kit::*;
 
+mod canada;
 mod italy;
 mod pakistan;
+mod south_korea;
 mod turkey;
 
 /// Every added country. Append only: a save begun with the first few of them still finds
 /// its own pack through [`Content::with_added_powers`].
-static KITS: &[&PowerKit] = &[&italy::KIT, &turkey::KIT, &pakistan::KIT];
+static KITS: &[&PowerKit] = &[
+    &italy::KIT,
+    &turkey::KIT,
+    &pakistan::KIT,
+    &south_korea::KIT,
+    &canada::KIT,
+];
 
 pub(in crate::strategy) fn power_kits() -> &'static [&'static PowerKit] {
     KITS
