@@ -838,18 +838,19 @@ fn five_unattended_years_stay_lively_and_stable() {
                 })
                 .collect();
         reference = old.join().unwrap();
-        // Five quiet years happen; three quiet worlds in a row should not.
-        let mut wars = 0;
+        // Open war between powers is rare and five years without one are normal. The
+        // quarrels behind it must show in every world all the same.
         for run in runs {
             let (value, world) = run.join().unwrap();
             let s = world.strategy.as_ref().unwrap();
-            wars += s.concluded.len() + s.wars.len();
+            let (clashes, crises) = (s.theatre.clashes.len(), s.statecraft.settled_crises.len());
+            assert!(clashes >= 6, "only {clashes} clashes in five years");
+            assert!(crises >= 3, "only {crises} crises in five years");
             assert!(
                 value * 100 >= reference * 97,
                 "output {value} against {reference}"
             );
         }
-        assert!(wars >= 1, "nobody fights anywhere");
     });
 }
 

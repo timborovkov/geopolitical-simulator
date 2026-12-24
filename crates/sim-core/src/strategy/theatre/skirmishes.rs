@@ -747,21 +747,30 @@ impl World {
             })
             .min_by_key(|c| (self.st().opinion(id, c), (*c).clone()))
             .cloned();
-        let Some(target) = target else {
-            return;
-        };
-        let best = ClashKind::ALL
-            .iter()
-            .map(|k| (self.blow_odds(id, &target, *k).1, *k))
-            .max()
-            .filter(|(odds, _)| *odds >= 55);
-        if let Some((_, kind)) = best {
-            self.ai_order(
-                content,
-                id,
-                StrategyAction::Theatre(TheatreOrder::Strike { target, kind }),
-            );
+        if let Some(target) = target {
+            self.ai_strike_at(content, id, &target);
         }
+    }
+    /// Send an armed message if one of the ways to do so is likely to work.
+    pub(super) fn ai_strike_at(
+        &mut self,
+        content: &Content,
+        id: &CountryId,
+        target: &CountryId,
+    ) -> bool {
+        ClashKind::ALL
+            .iter()
+            .map(|k| (self.blow_odds(id, target, *k).1, *k))
+            .max()
+            .filter(|(odds, _)| *odds >= 55)
+            .is_some_and(|(_, kind)| {
+                let target = target.clone();
+                self.ai_order(
+                    content,
+                    id,
+                    StrategyAction::Theatre(TheatreOrder::Strike { target, kind }),
+                )
+            })
     }
     pub(super) fn skirmishes_valid(&self, content: &Content) -> bool {
         let state = self.st();
