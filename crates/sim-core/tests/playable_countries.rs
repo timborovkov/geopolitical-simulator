@@ -247,11 +247,11 @@ fn finland_shares_the_euro_without_an_alliance_and_keeps_aland() {
     };
     assert!(inside("eu") && !inside("nato"));
     let others = content.countries.iter().map(|c| &c.id);
-    assert!(
-        others
-            .filter(|c| **c != id("FIN"))
-            .all(|c| !s.has_pact(&id("FIN"), c, Pact::Alliance))
-    );
+    assert!(others.filter(|c| **c != id("FIN")).all(|c| !s.has_pact(
+        &id("FIN"),
+        c,
+        Pact::Alliance
+    )));
     let aland = province_profiles().iter().find(|p| p.id == "FIN.aland");
     assert_eq!(aland.unwrap().divisions.len(), 11);
 }
