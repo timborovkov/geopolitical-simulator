@@ -1,12 +1,14 @@
 # Playable countries
 
-A new campaign has 18 powers. Fifteen come from the content pack on disk: Brazil, China, Cuba, France, Germany, India, Iran, Japan, Myanmar, North Korea, Russia, Saudi Arabia, South Africa, the United Kingdom and the United States. Three were smaller states and are now added on top:
+A new campaign has 20 powers. Fifteen come from the content pack on disk: Brazil, China, Cuba, France, Germany, India, Iran, Japan, Myanmar, North Korea, Russia, Saudi Arabia, South Africa, the United Kingdom and the United States. Five were smaller states and are now added on top:
 
 | Country | On 1 January 2000 | Rule | Provinces | Challenge |
 |---|---|---|---:|---|
 | Italy | Second government of Massimo D'Alema, ten days old | Elected, two chambers of equal power | 16 | Demanding |
 | Turkey | Three-party government of Bülent Ecevit | Elected, one chamber, ten percent threshold | 15 | Demanding |
 | Pakistan | Pervez Musharraf, Chief Executive since the coup of October 1999 | Military, no assembly | 8 | Harsh |
+| South Korea | Kim Dae-jung in the second of his five years, in coalition | Elected president, one chamber | 13 | Demanding |
+| Canada | Third government of Jean Chrétien, a majority of its own | Elected, an appointed Senate | 11 | Steady |
 
 Each has the same as the other fifteen: parties, laws, interest groups, an economy, debt and a currency, forces with named formations, provinces, embassies, interests abroad, a national focus tree, stories, and a briefing before you start. They are full powers for everyone else too: nobody collects influence in them or takes them into a sphere, and organisations, unions, wars and stories treat them as powers.
 
@@ -39,17 +41,39 @@ Names, offices, dates, seat counts, memberships, population and output come from
 - Nuclear tests took place on [28 and 30 May 1998](https://nuclearweaponsedproj.mit.edu/pakistans-nuclear-program). Pakistan has signed neither the non-proliferation treaty nor the test ban. The size of its force in the game is authored.
 - Kashmir is disputed. The two parts under Pakistani administration in 2000 are provinces here because the map shows control; this takes no position on the claim.
 
+### South Korea
+
+- [Kim Dae-jung](https://en.wikipedia.org/wiki/1997_South_Korean_presidential_election) has been president since 25 February 1998. The constitution allows [one term of five years](https://en.wikipedia.org/wiki/Constitution_of_South_Korea), and the game keeps that limit.
+- His party was the **National Congress for New Politics**. It became the Millennium Democratic Party on 20 January 2000, so the campaign opens with the earlier name ([CIA World Factbook 2001](https://www.gutenberg.org/cache/epub/27638/pg27638.txt)).
+- It governed with the United Liberal Democrats, who [announced on 24 February 2000](http://archive.ipu.org/parline-e/reports/arc/2259_00.htm) that they were leaving. Kim Jong-pil, their honorary chairman, was prime minister until 12 January. Lee Hoi-chang led the Grand National Party.
+- Seats: the 299 members as they stood [before the April vote](https://en.wikipedia.org/wiki/2000_South_Korean_legislative_election): 128 Grand National, 98 for the president's party, 52 United Liberal Democrats and small groups. **Approximate:** the exact standing on 1 January was not found. The assembly elected in April had 273 seats; the game keeps 299.
+- Dates on the calendar: Assembly 13 April 2000, [local elections 13 June 2002](https://en.wikipedia.org/wiki/2002_South_Korean_local_elections), [president 19 December 2002](https://en.wikipedia.org/wiki/2002_South_Korean_presidential_election).
+- No diplomatic relations with North Korea, nor with [Cuba, until 2024](https://www.mofa.go.kr/eng/brd/m_5676/view.do?seq=322416). The [alliance treaty with the United States](https://en.wikipedia.org/wiki/Mutual_Defense_Treaty_(United_States%E2%80%93South_Korea)) is of 1 October 1953.
+- Background of the stories: the [clash of 15 June 1999](https://en.wikipedia.org/wiki/First_Battle_of_Yeonpyeong) at the sea boundary and the bankruptcy of [the second largest conglomerate](https://en.wikipedia.org/wiki/Daewoo) on 1 November 1999. The rocks that both Seoul and Tokyo claim are [administered by South Korea](https://en.wikipedia.org/wiki/Liancourt_Rocks_dispute); the game takes no position on the claim.
+- In the dispute over the peninsula South Korea is now a party with a claim of its own, as Pakistan is over Kashmir. Wars move over the armistice line province by province.
+
+### Canada
+
+- [Jean Chrétien](https://www.gutenberg.org/cache/epub/3672/pg3672.txt) has been prime minister since 4 November 1993. In December 1999 the 301 seats of the Commons were held by Liberals 157, Reform 57, Bloc Québécois 44, New Democrats 20, Progressive Conservatives 19 and four independents (same source).
+- Leaders: Preston Manning, [Gilles Duceppe](https://en.wikipedia.org/wiki/Gilles_Duceppe), [Alexa McDonough](https://en.wikipedia.org/wiki/Alexa_McDonough) and [Joe Clark](https://en.wikipedia.org/wiki/Joe_Clark). Reform became the Canadian Alliance in [March 2000](https://en.wikipedia.org/wiki/36th_Canadian_Parliament) and keeps its first name in the game.
+- The next election was due by June 2002. It was called early, for 27 November 2000. The game uses the legal limit.
+- The [Senate](https://en.wikipedia.org/wiki/Senate_of_Canada) has 105 members, appointed until the age of 75. It is never on the calendar. **Simplified:** in law it is nearly the equal of the Commons, but it seldom uses that power, so here it can only delay. Its division between the parties on 1 January 2000 was not found; the shares are authored, between the counts of 1997 and October 2000.
+- Provinces vote on dates of their own. **Simplified:** one authored date stands for all.
+- Quebec voted to stay on [30 October 1995](https://en.wikipedia.org/wiki/1995_Quebec_referendum) by 50.58% to 49.42%, about 54,000 votes. The bill on the rules for another vote, [C-20](https://thecanadianencyclopedia.ca/en/article/the-clarity-act-bill-c-20), was before the Commons since 13 December 1999. In the game the question is a restive province, a national spirit, two focuses and a story. There is no separate mechanism for a province to secede by vote.
+- Relations with North Korea [began on 6 February 2001](https://en.wikipedia.org/wiki/Canada%E2%80%93North_Korea_relations).
+- Background of the stories: the [lumber agreement](https://en.wikipedia.org/wiki/Canada%E2%80%93United_States_softwood_lumber_dispute) that ran out on 31 March 2001, the [cod grounds](https://en.wikipedia.org/wiki/Collapse_of_the_Atlantic_northwest_cod_fishery) closed in 1992, and the ruling of September 1999 on treaty fishing rights ([United States State Department report for 1999](https://www.govinfo.gov/content/pkg/CPRT-106JPRT63935/html/CPRT-106JPRT63935-VolumeI.htm)).
+
 ### Numbers and borders
 
-- Population, output in current US dollars and inflation of 2000, and reserves of 1999: [World Bank](https://api.worldbank.org/v2/country/ITA;TUR;PAK/indicator/SP.POP.TOTL?date=2000), read on 23 December 2026.
-- Public debt of 1999: [IMF, historical public debt](https://www.imf.org/external/datamapper/datasets/GDD). Italy is general government; Turkey and Pakistan are central government.
-- Provinces are joined from the first-level divisions of [Natural Earth](https://www.naturalearthdata.com/) 5.1.1 (public domain), stored in `data/playable` with their checksums. The source shows **present-day** borders. For Pakistan it has only eight divisions, so Punjab and Sindh are one province each. It is a newer edition than the one used for the first fifteen, so thin seams can appear at shared borders.
+- Population, output in current US dollars and inflation of 2000, and reserves of 1999: [World Bank](https://api.worldbank.org/v2/country/ITA;TUR;PAK;KOR;CAN/indicator/SP.POP.TOTL?date=2000), read on 23 December 2026. South Korea's output has been revised upwards since; the game uses the figure of [the same edition](https://github.com/datasets/gdp) as the first fifteen (576,179 million, now 597,487 million).
+- Public debt of 1999: [IMF, historical public debt](https://www.imf.org/external/datamapper/datasets/GDD). Italy, South Korea and Canada are general government; Turkey and Pakistan are central government.
+- Provinces are joined from the first-level divisions of [Natural Earth](https://www.naturalearthdata.com/) 5.1.1 (public domain), stored in `data/playable` with their checksums. The source shows **present-day** borders. For Pakistan it has only eight divisions, so Punjab and Sindh are one province each. The three thinly settled northern territories of Canada are two provinces. It is a newer edition than the one used for the first fifteen, so thin seams can appear at shared borders.
 
 ## How it works
 
 `data/grand-strategy.json` and every earlier pack stay as they were. When the newest pack is read, one *kit* for each added country is folded in: the smaller state is taken out and the power is put in everywhere. The result has its own name and hash. Tables that live in code ask the kit when they do not know a country.
 
-A campaign begun with fifteen powers still loads and goes on with fifteen: the game recognises its hash and builds the pack without the added countries. In that campaign Italy, Turkey and Pakistan remain smaller states.
+A campaign begun with fifteen powers still loads and goes on with fifteen: the game recognises its hash and builds the pack without the added countries. In that campaign the added countries remain smaller states.
 
 ## Adding another
 

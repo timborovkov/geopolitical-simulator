@@ -13,7 +13,7 @@ choices and consequences are fictional.
 
 ## The loop
 
-1. Pick one of 18 powers, an ambition and a difficulty.
+1. Pick one of 20 powers, an ambition and a difficulty.
 2. Follow your country's **[national focus tree](focus-trees.md)**: one focus at a time, with paths that rule
    each other out and missions to claim.
 3. Post **envoys** to smaller states. A large enough share brings a state into your
@@ -32,7 +32,7 @@ choices and consequences are fictional.
 
 | System | What it does | Limits |
 |---|---|---|
-| [Playable countries](playable-countries.md) | 18 powers; Italy, Turkey and Pakistan are added to the first fifteen | Their numbers for play are authored; Pakistan has only eight provinces |
+| [Playable countries](playable-countries.md) | 20 powers; Italy, Turkey, Pakistan, South Korea and Canada are added to the first fifteen | Their numbers for play are authored; Pakistan has only eight provinces |
 | Standing | Ranks powers by economy, military, reach, prestige and society | A game score, not a measure of national power |
 | [National focus trees](focus-trees.md) | A plan for each power with choices, missions, letters and national spirits | Regional states have none; authored, not a forecast |
 | [Statecraft](statecraft.md) | Opinion, trust, favours, infamy, treaties by article, crises, assembly votes, a secret service with officers, estimates and operations | No treaty texts; only trade deals are ratified; smaller states do not negotiate |
