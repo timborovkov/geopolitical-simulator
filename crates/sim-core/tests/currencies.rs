@@ -76,7 +76,7 @@ fn the_world_opens_with_known_regimes_reserves_and_prices() {
     let (content, world) = campaign("GBR");
     world.validate(&content).unwrap();
     assert_eq!(CURRENCY_OPENINGS.len(), 15);
-    for o in &CURRENCY_OPENINGS {
+    for o in currency_openings() {
         let p = of(&world, o.country);
         assert_eq!(p.money.regime, o.regime);
         let share = p.money.reserves * 10_000 / gdp(&content, o.country);
@@ -85,7 +85,7 @@ fn the_world_opens_with_known_regimes_reserves_and_prices() {
         assert_eq!(p.inflation, credit_opening(&id(o.country)).inflation);
     }
     let shared = world.currency_union_of(&id("DEU")).unwrap();
-    assert_eq!(shared.members, vec![id("DEU"), id("FRA")]);
+    assert_eq!(shared.members, vec![id("DEU"), id("FRA"), id("ITA")]);
     assert!(world.currency_union_of(&id("GBR")).is_none());
 }
 #[test]
@@ -292,7 +292,14 @@ fn members_of_a_shared_currency_have_one_rate_and_one_quote() {
 }
 #[test]
 fn leaving_the_shared_currency_is_possible_and_dear() {
-    let (content, mut world) = campaign("FRA");
+    // Among the first fifteen powers only two share the euro, so it ends when one goes.
+    // With Italy there are three, and the other two keep it.
+    leave_the_union(Content::with_added_powers(0).unwrap(), false);
+    leave_the_union(Content::grand_strategy_bundled().unwrap(), true);
+}
+fn leave_the_union(content: Content, others_stay: bool) {
+    let mut world = World::new(&content, id("FRA"), 2000).unwrap();
+    refill(&mut world);
     let c = world.countries.get_mut(&id("FRA")).unwrap();
     c.legislative_support = 100;
     let politics = &mut state(&mut world).politics;
@@ -311,10 +318,7 @@ fn leaving_the_shared_currency_is_possible_and_dear() {
     }
     ok(&mut world, &content, order);
     assert!(world.currency_union_of(&id("FRA")).is_none());
-    assert!(
-        world.currency_union_of(&id("DEU")).is_none(),
-        "nobody is left to share with"
-    );
+    assert_eq!(world.currency_union_of(&id("DEU")).is_some(), others_stay);
     assert!(mine(&world).currency < 9000);
     assert!(world.foreign_money_debt(&id("FRA")) > 0);
     run(&mut world, &content, 60);
@@ -337,7 +341,7 @@ fn entry_has_conditions_and_takes_time() {
     assert_eq!(mine(&world).money.regime, CurrencyRegime::Union);
     assert_eq!(
         world.currency_union_of(&id("GBR")).unwrap().members.len(),
-        3
+        4
     );
     assert_eq!(mine(&world).bank.rate, of(&world, "DEU").bank.rate);
 }

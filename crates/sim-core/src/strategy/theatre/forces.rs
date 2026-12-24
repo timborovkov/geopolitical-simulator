@@ -222,13 +222,20 @@ impl Doctrine {
     }
 }
 
-struct Officers {
-    given: [&'static str; 8],
-    family: [&'static str; 12],
-    family_first: bool,
+#[derive(Clone, Copy)]
+pub(in crate::strategy) struct Officers {
+    pub given: [&'static str; 8],
+    pub family: [&'static str; 12],
+    pub family_first: bool,
 }
 /// Invented combinations of ordinary names. They stand for nobody.
+pub(in crate::strategy) fn has_officers(code: &str) -> bool {
+    officers(code).family != officers("").family
+}
 fn officers(code: &str) -> Officers {
+    if let Some(kit) = power_kit(code) {
+        return kit.forces.officers;
+    }
     let (given, family, family_first) = match code {
         "GBR" => (
             [
@@ -550,6 +557,7 @@ impl HighCommand {
     pub(super) fn opening(p: &NationProfile) -> Self {
         use FormationKind as K;
         let code = p.country.0.as_str();
+        let kit = power_kit(code).map(|k| &k.forces);
         let army: &[(K, i32)] = match code {
             "USA" => &[
                 (K::Armoured, 35),
@@ -577,7 +585,7 @@ impl HighCommand {
             "IRN" => &[(K::Infantry, 65), (K::Special, 35)],
             "SAU" => &[(K::Armoured, 100)],
             "CUB" | "JPN" | "BRA" | "ZAF" | "MMR" => &[(K::Infantry, 100)],
-            _ => &[(K::Infantry, 100)],
+            _ => kit.map_or(&[(K::Infantry, 100)], |k| k.army),
         };
         let navy: &[(K, i32)] = match code {
             "USA" => &[(K::Carrier, 60), (K::Submarine, 40)],
@@ -585,12 +593,12 @@ impl HighCommand {
             "RUS" => &[(K::Submarine, 60), (K::Escort, 40)],
             "CHN" | "IND" | "JPN" => &[(K::Escort, 100)],
             "PRK" | "IRN" | "DEU" => &[(K::Submarine, 100)],
-            _ => &[(K::Escort, 100)],
+            _ => kit.map_or(&[(K::Escort, 100)], |k| k.navy),
         };
         let air: &[(K, i32)] = match code {
             "USA" | "RUS" | "CHN" => &[(K::Fighter, 50), (K::Strike, 50)],
             "GBR" | "FRA" | "SAU" | "IND" => &[(K::Strike, 100)],
-            _ => &[(K::Fighter, 100)],
+            _ => kit.map_or(&[(K::Fighter, 100)], |k| k.air),
         };
         let mut formations = vec![];
         let mut counts = BTreeMap::new();
@@ -618,7 +626,7 @@ impl HighCommand {
             "FRA" | "SAU" => (Some(Doctrine::Firepower), 1),
             "PRK" => (Some(Doctrine::Depth), 2),
             "CHN" | "IRN" | "CUB" => (Some(Doctrine::Depth), 1),
-            _ => (None, 0),
+            _ => kit.map_or((None, 0), |k| (k.doctrine, k.steps)),
         };
         Self {
             officers: formations.len() as u32,

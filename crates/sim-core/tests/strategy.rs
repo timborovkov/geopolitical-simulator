@@ -14,6 +14,7 @@ mod laws;
 mod nuclear;
 mod organisations;
 mod parties;
+mod playable_countries;
 mod politics;
 mod province_war;
 mod provinces;

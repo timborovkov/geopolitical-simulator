@@ -109,10 +109,10 @@ pub enum SocietyOrder {
     },
 }
 
-struct Names {
-    country: &'static str,
-    given: [&'static str; 10],
-    family: [&'static str; 10],
+pub(in crate::strategy) struct Names {
+    pub country: &'static str,
+    pub given: [&'static str; 10],
+    pub family: [&'static str; 10],
 }
 /// Invented combinations. Any likeness to a real person is accidental.
 static NAMES: [Names; 15] = [
@@ -453,9 +453,13 @@ pub(super) fn mix(key: &str) -> u64 {
     let h = crate::stable_hash(key.as_bytes());
     (h ^ (h >> 31)).wrapping_mul(0x9e37_79b9_7f4a_7c15)
 }
+pub(in crate::strategy) fn has_agitators(code: &str) -> bool {
+    NAMES.iter().any(|n| n.country == code) || power_kit(code).is_some()
+}
 fn names(id: &CountryId) -> &'static Names {
     NAMES
         .iter()
+        .chain(power_kits().iter().map(|k| &k.names))
         .find(|n| n.country == id.0)
         .unwrap_or(&NAMES[0])
 }

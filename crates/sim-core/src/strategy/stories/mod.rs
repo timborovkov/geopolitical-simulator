@@ -17,10 +17,16 @@ mod view;
 mod americas;
 mod asia;
 mod europe;
+#[path = "../roster/italy/stories.rs"]
+mod italy;
 mod mideast_africa;
+#[path = "../roster/pakistan/stories.rs"]
+mod pakistan;
 mod regimes;
 mod russia;
 mod shared;
+#[path = "../roster/turkey/stories.rs"]
+mod turkey;
 mod world;
 
 pub use view::*;
@@ -412,9 +418,18 @@ fn chains() -> impl Iterator<Item = &'static Chain> {
         regimes::CHAINS,
         shared::CHAINS,
         world::CHAINS,
+        italy::CHAINS,
+        turkey::CHAINS,
+        pakistan::CHAINS,
     ]
     .into_iter()
     .flatten()
+}
+/// National chains written for one power.
+pub(in crate::strategy) fn own_chains(code: &str) -> usize {
+    chains()
+        .filter(|c| matches!(c.scope, Scope::Nation(n) if n == code))
+        .count()
 }
 fn find_chain(id: &str) -> Option<&'static Chain> {
     chains().find(|c| c.id == id)

@@ -415,7 +415,7 @@ impl Setup {
                 }
                 if self.pack == Pack::Grand {
                     ui.label(egui::RichText::new("A New Century").font(theme::display(22.0)).color(theme::BRASS_BRIGHT));
-                    ui.label("Lead one of fifteen powers. Follow a national focus tree, court smaller states, sign pacts, build forces and answer crises while keeping your country fed, solvent and governable.");
+                    ui.label("Lead one of the powers of the year 2000. Follow a national focus tree, court smaller states, sign pacts, build forces and answer crises while keeping your country fed, solvent and governable.");
                 } else if self.pack == Pack::Current {
                     ui.strong("A New Century · integrated campaign");
                     ui.label("Govern institutions, build industry, meet household needs and manage public finances. Businesses earn income and retain cash for their commitments.");

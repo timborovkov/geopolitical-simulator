@@ -120,7 +120,7 @@ fn every_power_opens_with_a_high_command_that_adds_up() {
             );
         }
     }
-    assert_eq!(st(&world).theatre.commands.len(), 15);
+    assert_eq!(st(&world).theatre.commands.len(), content.countries.len());
     world.validate(&content).unwrap();
 }
 

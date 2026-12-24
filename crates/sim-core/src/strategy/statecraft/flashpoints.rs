@@ -283,18 +283,22 @@ impl FlashpointId {
 }
 impl FlashpointDefinition {
     pub fn stake(&self, power: &CountryId) -> Option<&'static FlashpointStake> {
-        self.powers.iter().find(|s| s.power == power.0)
+        self.powers
+            .iter()
+            .find(|s| s.power == power.0)
+            .or_else(|| self.kit_stakes().find(|s| s.power == power.0))
+    }
+    /// Stakes that countries added later bring with them.
+    fn kit_stakes(&self) -> impl Iterator<Item = &'static FlashpointStake> {
+        let id = self.id;
+        power_kits()
+            .iter()
+            .flat_map(|k| k.stakes)
+            .filter(move |s| s.0 == id)
+            .map(|s| &s.1)
     }
     pub fn covers(&self, code: &str) -> bool {
         self.places.iter().any(|(p, _)| *p == code)
-    }
-    /// The power most deeply involved on one side, when there is one.
-    fn patron(&self, side: usize) -> Option<CountryId> {
-        self.powers
-            .iter()
-            .filter(|s| s.side == Some(side))
-            .max_by_key(|s| s.weight)
-            .map(|s| CountryId(s.power.into()))
     }
 }
 
@@ -405,6 +409,20 @@ impl StatecraftState {
 }
 
 impl World {
+    /// The powers of this world with a stake in a dispute.
+    pub fn stakes(&self, d: &FlashpointDefinition) -> Vec<&'static FlashpointStake> {
+        let known = |s: &&FlashpointStake| self.countries.contains_key(&CountryId(s.power.into()));
+        let first = d.id.info().powers.iter();
+        first.chain(d.kit_stakes()).filter(known).collect()
+    }
+    /// The power most deeply involved on one side, when there is one.
+    fn patron(&self, d: &FlashpointDefinition, side: usize) -> Option<CountryId> {
+        self.stakes(d)
+            .into_iter()
+            .filter(|s| s.side == Some(side))
+            .max_by_key(|s| s.weight)
+            .map(|s| CountryId(s.power.into()))
+    }
     /// Disputes where two powers stand on opposite sides, with both stakes.
     pub(in crate::strategy) fn opposed_over<'a>(
         &'a self,
@@ -531,8 +549,9 @@ impl World {
         }
         let mut worst: Option<(i32, &str, &str)> = None;
         let mut fighting = false;
-        for (i, x) in d.powers.iter().enumerate() {
-            for y in &d.powers[i + 1..] {
+        let stakes = self.stakes(d);
+        for (i, x) in stakes.iter().enumerate() {
+            for y in &stakes[i + 1..] {
                 let (Some(p), Some(q)) = (x.side, y.side) else {
                     continue;
                 };
@@ -569,8 +588,15 @@ impl World {
         let known: Vec<i32> = d
             .places
             .iter()
-            .filter_map(|(p, _)| state.minors.get(*p))
-            .map(|m| m.stability)
+            .filter_map(|(p, _)| {
+                let small = state.minors.get(*p).map(|m| m.stability);
+                small.or_else(|| {
+                    let id = CountryId((*p).into());
+                    self.countries
+                        .contains_key(&id)
+                        .then(|| self.polity(&id).legitimacy)
+                })
+            })
             .collect();
         let calm = known.iter().sum::<i32>() / (known.len() as i32).max(1);
         add(
@@ -617,7 +643,7 @@ impl World {
             None => add("You have no stake in it", 4),
         }
         for side in [0, 1] {
-            if let Some(p) = d.patron(side).filter(|p| p != id) {
+            if let Some(p) = self.patron(d, side).filter(|p| p != id) {
                 let v = (self.st().opinion(id, &p) + self.trust(&p, id)) / 12;
                 add(
                     &format!("The friends of {}", d.sides[side]),
@@ -673,7 +699,7 @@ impl World {
         if f.is_settled() && action != M::PressClaim {
             return Err("The dispute is settled. Leave it alone.".into());
         }
-        let fighting = d.powers.iter().any(|s| {
+        let fighting = self.stakes(d).iter().any(|s| {
             s.side.is_some()
                 && s.side != mine
                 && self.st().at_war(actor, &CountryId(s.power.into()))
@@ -806,8 +832,8 @@ impl World {
     }
     /// Powers with a real stake on the side facing `side`.
     fn across(&self, d: &FlashpointDefinition, side: usize) -> Vec<CountryId> {
-        d.powers
-            .iter()
+        self.stakes(d)
+            .into_iter()
             .filter(|s| s.side == Some(1 - side.min(1)) && s.weight >= 2)
             .map(|s| CountryId(s.power.into()))
             .collect()
@@ -822,10 +848,9 @@ impl World {
     }
     /// Tell everyone involved, and the player as news.
     fn flash_news(&mut self, id: FlashpointId, actor: &CountryId, text: &str) {
-        let involved: Vec<CountryId> = id
-            .info()
-            .powers
-            .iter()
+        let involved: Vec<CountryId> = self
+            .stakes(id.info())
+            .into_iter()
             .filter(|s| s.weight == 3)
             .map(|s| CountryId(s.power.into()))
             .filter(|c| c != actor)
@@ -887,7 +912,7 @@ impl World {
                 let step = 12 + self.roll(&format!("{key}:step"), 9);
                 self.nation_mut(actor).gain_prestige(2);
                 for side in [0, 1] {
-                    if let Some(p) = d.patron(side).filter(|p| p != actor) {
+                    if let Some(p) = self.patron(d, side).filter(|p| p != actor) {
                         self.st_mut().shift_opinion(actor, &p, 2);
                         self.shift_trust(&p, actor, 2);
                     }
@@ -994,6 +1019,7 @@ impl World {
             .filter(|(_, v)| **v >= 25)
             .map(|(c, _)| c.clone())
             .collect();
+        let stakes = self.stakes(d);
         for (code, _) in d.places {
             if let Some(m) = self.st_mut().minors.get_mut(*code) {
                 m.stability = (m.stability + 10).min(95);
@@ -1002,7 +1028,7 @@ impl World {
         for b in &brokers {
             self.nation_mut(b)
                 .gain_prestige(if b == last { 10 } else { 6 });
-            for s in d.powers.iter().filter(|s| s.weight >= 2 && s.power != b.0) {
+            for s in stakes.iter().filter(|s| s.weight >= 2 && s.power != b.0) {
                 self.incident(
                     b,
                     &CountryId(s.power.into()),
@@ -1011,8 +1037,8 @@ impl World {
                 );
             }
         }
-        for (i, x) in d.powers.iter().enumerate() {
-            for y in &d.powers[i + 1..] {
+        for (i, x) in stakes.iter().enumerate() {
+            for y in &stakes[i + 1..] {
                 if x.side.is_some() && y.side.is_some() && x.side != y.side {
                     self.incident(
                         &CountryId(x.power.into()),
@@ -1086,12 +1112,13 @@ impl World {
         let frayed = f.is_settled()
             && hot >= 0
             && self.roll(&format!("unravel:{:?}", d.id), 100) < 2 + hot / 6;
+        let stakes = self.stakes(d);
         let war = self
             .sc()
             .flashpoint(d.id)
             .is_some_and(Flashpoint::is_settled)
-            && d.powers.iter().enumerate().any(|(i, x)| {
-                d.powers[i + 1..].iter().any(|y| {
+            && stakes.iter().enumerate().any(|(i, x)| {
+                stakes[i + 1..].iter().any(|y| {
                     x.weight + y.weight >= 5
                         && x.side.is_some()
                         && y.side.is_some()
@@ -1131,7 +1158,7 @@ impl World {
         for w in &warned {
             self.nation_mut(w).gain_prestige(-3);
         }
-        if let (Some(a), Some(b)) = (d.patron(0), d.patron(1)) {
+        if let (Some(a), Some(b)) = (self.patron(d, 0), self.patron(d, 1)) {
             // Where both patrons have forces of their own, theirs are the shots.
             let will = |c: &CountryId| self.assertiveness(content, c).max(0) + 10;
             let draw = self.roll(&format!("clash:{:?}:who", d.id), will(&a) + will(&b));

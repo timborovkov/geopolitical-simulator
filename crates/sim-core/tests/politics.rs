@@ -111,7 +111,7 @@ fn every_power_opens_with_a_coherent_government() {
     let (content, world) = campaign("GBR", 1);
     assert_eq!(
         world.strategy.as_ref().unwrap().politics.countries.len(),
-        15
+        content.countries.len()
     );
     for (code, p) in &world.strategy.as_ref().unwrap().politics.countries {
         assert_eq!(p.clout().iter().sum::<i32>(), 100, "{code:?}");

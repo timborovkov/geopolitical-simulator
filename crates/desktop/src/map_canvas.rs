@@ -883,7 +883,7 @@ impl WorldMap {
         self.paint_lines(painter, frame, atlas, window);
         let lands = world
             .filter(|w| w.strategy.is_some())
-            .and_then(|w| Some((w, ProvinceMap::ready(ui.ctx())?)));
+            .and_then(|w| Some((w, ProvinceMap::ready(ui.ctx(), w)?)));
         let local = matches!(self.layer, Layer::Lens(l) if l.provincial());
         self.canvas.provinces.hovered = pointer.zip(lands).and_then(|(p, (_, map))| {
             provinces::province_under(map, frame.unproject(p), scale, local)
@@ -1235,7 +1235,7 @@ impl WorldMap {
             let lands = cast
                 .world
                 .filter(|w| w.strategy.is_some())
-                .and_then(|_| ProvinceMap::ready(ui.ctx()));
+                .and_then(|w| ProvinceMap::ready(ui.ctx(), w));
             let mut small = Vec::new();
             let titles: Vec<labels::Fit> = field
                 .labels
@@ -1549,7 +1549,7 @@ impl WorldMap {
                 world,
                 state,
                 seats: &place,
-                provinces: ProvinceMap::ready(painter.ctx()),
+                provinces: ProvinceMap::ready(painter.ctx(), world),
                 still: self.canvas.comfort.still,
             },
         );

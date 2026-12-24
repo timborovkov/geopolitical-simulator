@@ -114,13 +114,16 @@ pub fn province_neighbours(id: &str) -> &'static [&'static str] {
 /// The province a government sits in. The first list names capitals that are not in the
 /// richest province of their country.
 pub fn seat_province(country: &CountryId) -> Option<&'static str> {
-    const SEATS: [&str; 6] = [
+    const SEATS: [&str; 9] = [
         "DEU.berlin",
         "USA.chesapeake",
         "CHN.beijing_hebei",
         "IND.delhi",
         "BRA.goias_brasilia",
         "SAU.riyadh",
+        "ITA.lazio",
+        "TUR.ankara",
+        "PAK.islamabad",
     ];
     let own = || province_profiles().iter().filter(|p| &p.country == country);
     own()
@@ -150,7 +153,17 @@ pub fn province_terrain(id: &str) -> Terrain {
         | "IRN.west_azerbaijan"
         | "IRN.east_azerbaijan"
         | "SAU.asir"
-        | "MMR.chin" => Terrain::Mountains,
+        | "MMR.chin"
+        | "ITA.piedmont"
+        | "ITA.alto_adige"
+        | "ITA.abruzzo"
+        | "TUR.trabzon"
+        | "TUR.van"
+        | "TUR.diyarbakir"
+        | "PAK.frontier"
+        | "PAK.tribal"
+        | "PAK.azad_kashmir"
+        | "PAK.northern_areas" => Terrain::Mountains,
         "IND.northeast" | "BRA.amazonas" | "BRA.para" | "FRA.overseas" | "MMR.kachin"
         | "MMR.shan" | "MMR.kayah" | "MMR.kayin" | "MMR.sagaing" | "MMR.tanintharyi"
         | "MMR.rakhine" => Terrain::Jungle,
@@ -168,7 +181,8 @@ pub fn province_terrain(id: &str) -> Terrain {
         | "SAU.madinah"
         | "IRN.kerman_yazd"
         | "IRN.sistan"
-        | "ZAF.northern_cape" => Terrain::Desert,
+        | "ZAF.northern_cape"
+        | "PAK.balochistan" => Terrain::Desert,
         "RUS.west_siberia" | "RUS.east_siberia" | "RUS.yakutia" | "RUS.tyumen" | "RUS.north"
         | "RUS.far_east" | "CHN.inner_mongolia" | "USA.plains" | "USA.alaska" => Terrain::Steppe,
         _ => Terrain::Plains,

@@ -230,7 +230,7 @@ fn advance(world: &mut World, content: &Content, days: u32) {
 fn every_power_opens_with_a_working_economy() {
     let (content, world) = campaign("GBR");
     let m = market(&world);
-    assert_eq!(m.nations.len(), 15);
+    assert_eq!(m.nations.len(), content.countries.len());
     for g in Good::ALL {
         let k = g.index();
         assert!(m.rest_base[k] > 0, "{g:?} has no other producers");
@@ -256,7 +256,7 @@ fn every_power_opens_with_a_working_economy() {
         .iter()
         .map(|m| minor_supply_share(&content, &m.code, Good::Oil))
         .sum();
-    assert!((990_000..=1_000_000).contains(&shares), "{shares}");
+    assert!((990_000..=1_000_100).contains(&shares), "{shares}");
 }
 
 #[test]

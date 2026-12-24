@@ -147,7 +147,7 @@ pub struct CurrencyOpening {
 }
 use CurrencyRegime as R;
 use CurrencySource as C;
-const fn o(
+pub(in crate::strategy) const fn currency_of(
     country: &'static str,
     regime: CurrencyRegime,
     regime_source: CurrencySource,
@@ -167,29 +167,34 @@ const fn o(
 /// Reserves were read on 23 December 2026 and rounded to a tenth of a percent of GDP.
 #[rustfmt::skip]
 pub const CURRENCY_OPENINGS: [CurrencyOpening; 15] = [
-    o("BRA", R::Float, C::Authored, false, 610, C::WorldBank),
-    o("CHN", R::Peg, C::Authored, true, 1460, C::WorldBank),
-    o("CUB", R::Peg, C::Authored, true, 300, C::Authored),
-    o("DEU", R::Union, C::Commission, false, 420, C::WorldBank),
-    o("FRA", R::Union, C::Commission, false, 460, C::WorldBank),
-    o("GBR", R::Float, C::Authored, false, 270, C::WorldBank),
-    o("IND", R::Managed, C::Authored, true, 780, C::WorldBank),
-    o("IRN", R::Managed, C::Authored, true, 800, C::Authored),
-    o("JPN", R::Float, C::Authored, false, 630, C::WorldBank),
-    o("MMR", R::Peg, C::Authored, true, 390, C::WorldBank),
-    o("PRK", R::Peg, C::Authored, true, 200, C::Authored),
-    o("RUS", R::Managed, C::Authored, false, 630, C::WorldBank),
-    o("SAU", R::Peg, C::Authored, false, 1130, C::WorldBank),
-    o("USA", R::Float, C::Authored, false, 140, C::WorldBank),
-    o("ZAF", R::Float, C::Authored, false, 490, C::WorldBank),
+    currency_of("BRA", R::Float, C::Authored, false, 610, C::WorldBank),
+    currency_of("CHN", R::Peg, C::Authored, true, 1460, C::WorldBank),
+    currency_of("CUB", R::Peg, C::Authored, true, 300, C::Authored),
+    currency_of("DEU", R::Union, C::Commission, false, 420, C::WorldBank),
+    currency_of("FRA", R::Union, C::Commission, false, 460, C::WorldBank),
+    currency_of("GBR", R::Float, C::Authored, false, 270, C::WorldBank),
+    currency_of("IND", R::Managed, C::Authored, true, 780, C::WorldBank),
+    currency_of("IRN", R::Managed, C::Authored, true, 800, C::Authored),
+    currency_of("JPN", R::Float, C::Authored, false, 630, C::WorldBank),
+    currency_of("MMR", R::Peg, C::Authored, true, 390, C::WorldBank),
+    currency_of("PRK", R::Peg, C::Authored, true, 200, C::Authored),
+    currency_of("RUS", R::Managed, C::Authored, false, 630, C::WorldBank),
+    currency_of("SAU", R::Peg, C::Authored, false, 1130, C::WorldBank),
+    currency_of("USA", R::Float, C::Authored, false, 140, C::WorldBank),
+    currency_of("ZAF", R::Float, C::Authored, false, 490, C::WorldBank),
 ];
+/// Every opening currency, those of later countries last.
+pub fn currency_openings() -> impl Iterator<Item = &'static CurrencyOpening> {
+    static FIRST: &[CurrencyOpening] = &CURRENCY_OPENINGS;
+    FIRST.iter().chain(power_kits().iter().map(|k| &k.currency))
+}
 impl CurrencyRecord {
     pub(super) fn opening(content: &Content, id: &CountryId, inflation: i32) -> Self {
         let base = Self {
             wages: inflation,
             ..Self::default()
         };
-        match CURRENCY_OPENINGS.iter().find(|o| o.country == id.0) {
+        match currency_openings().find(|o| o.country == id.0) {
             Some(o) => Self {
                 regime: o.regime,
                 controls: o.controls,
@@ -223,7 +228,10 @@ impl CurrencyRecord {
 pub(super) fn opening_union(nations: &BTreeMap<CountryId, PublicFinance>) -> Option<CurrencyUnion> {
     let members: Vec<CountryId> = nations
         .iter()
-        .filter(|(id, _)| UNION_FOUNDERS.contains(&id.0.as_str()))
+        .filter(|(id, _)| {
+            UNION_FOUNDERS.contains(&id.0.as_str())
+                || power_kit(&id.0).is_some_and(|k| k.currency.regime == CurrencyRegime::Union)
+        })
         .map(|(id, _)| id.clone())
         .collect();
     (members.len() > 1).then(|| CurrencyUnion {

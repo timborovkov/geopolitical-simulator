@@ -361,6 +361,7 @@ impl World {
             A::Nuclear(x) => self.nuclear_article_legal(content, giver, taker, x)?,
             A::EnergySupply => {
                 if !ENERGY_EXPORTERS.contains(&giver.0.as_str())
+                    && !power_kit(&giver.0).is_some_and(|k| k.sells_energy)
                     && self.countries[giver].energy_capacity < 130
                 {
                     return Err(format!(

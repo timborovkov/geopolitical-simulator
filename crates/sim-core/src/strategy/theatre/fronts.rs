@@ -225,14 +225,21 @@ fn border(a: &str, b: &str) -> (Terrain, &'static str) {
         ("CHN", "MMR") => (Terrain::Jungle, "The Yunnan front"),
         ("IND", "MMR") => (Terrain::Jungle, "The Naga Hills front"),
         ("PRK", "RUS") => (Terrain::Mountains, "The Tumen front"),
-        _ => (Terrain::Plains, "The border front"),
+        _ => power_kits()
+            .iter()
+            .flat_map(|k| k.forces.fronts.iter().map(move |f| (k.code, f)))
+            .find(|(code, f)| (*code, f.0) == (a, b) || (*code, f.0) == (b, a))
+            .map_or((Terrain::Plains, "The border front"), |(_, f)| (f.1, f.2)),
     }
 }
 impl Front {
     /// Weather that hampers whoever attacks.
     pub fn season(&self, day: CampaignDay) -> Option<&'static str> {
         let m = month(day);
-        let cold = ["RUS", "PRK", "DEU", "FRA", "CHN", "JPN", "GBR", "USA"];
+        let cold = |c: &CountryId| {
+            ["RUS", "PRK", "DEU", "FRA", "CHN", "JPN", "GBR", "USA"].contains(&c.0.as_str())
+                || power_kit(&c.0).is_some_and(|k| k.forces.winter)
+        };
         if self.terrain == Terrain::Jungle || self.place == "IND" || self.place == "MMR" {
             (6..=9).contains(&m).then_some("Monsoon")
         } else {
@@ -241,8 +248,8 @@ impl Front {
                 && self
                     .sides
                     .iter()
-                    .all(|c| cold.contains(&c.0.as_str()) || self.kind == FrontKind::Landing)
-                && cold.contains(&self.sides[1].0.as_str()))
+                    .all(|c| cold(c) || self.kind == FrontKind::Landing)
+                && cold(&self.sides[1]))
             .then_some("Winter")
         }
     }

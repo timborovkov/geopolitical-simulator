@@ -62,6 +62,17 @@ pub(super) fn effect_tag(content: &Content, id: &CountryId, e: &Effect) -> Story
     }
 }
 impl Fx {
+    /// A smaller state that has become a power is won over, not held: the same gesture
+    /// moves its opinion of you.
+    fn today(self, world: &World) -> Self {
+        match self {
+            Self::Land(code, share, calm) if world.is_power(code) => {
+                let v = if share == 0 { calm } else { share };
+                Self::With(code, v.clamp(-30, 30))
+            }
+            fx => fx,
+        }
+    }
     /// The line a player reads, or nothing where the effect has no meaning today.
     pub(super) fn tag(self, world: &World, content: &Content, id: &CountryId) -> Option<StoryTag> {
         let elected = world.polity_of(id).regime.competitive();
@@ -73,7 +84,7 @@ impl Fx {
             })
         };
         let who = |code: &str| target_name(content, code);
-        match self {
+        match self.today(world) {
             Self::Now(kind, v) => Some(effect_tag(content, id, &plain(kind, v, None))),
             Self::For(kind, v, days) => Some(effect_tag(content, id, &plain(kind, v, Some(days)))),
             Self::With(code, v) if code != id.0 => {
@@ -315,7 +326,7 @@ impl World {
     ) {
         let days = STORY_MEMORY_DAYS;
         for fx in list {
-            match *fx {
+            match fx.today(self) {
                 Fx::Now(EffectKind::Tension, _) | Fx::Heat(..) if !echo => {}
                 Fx::Now(kind, v) => {
                     self.apply_effects(content, id, &[plain(kind, v, None)], source);

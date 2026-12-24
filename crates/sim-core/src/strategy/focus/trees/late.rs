@@ -3,7 +3,6 @@
 //! These questions face the grandchildren of the opening year: who looks after the old,
 //! who owns the thinking machines, where the power comes from, whom to trust. Nothing
 //! here retells events; names, choices and effects are authored.
-use super::super::FocusLate;
 use super::short::*;
 
 #[rustfmt::skip]

@@ -233,6 +233,13 @@ impl World {
                 let place = rules.regions.get(*region).map_or(*region, String::as_str);
                 least(held as i64, *n, format!("States in your sphere: {place}"))
             }
+            C::State(code) if self.is_power(code) => yes(
+                (state.nations[&CountryId((*code).into())].overlord).as_ref() == Some(id),
+                format!("{} is your client", who(code)),
+            ),
+            C::Foothold(code, v) if self.is_power(code) => {
+                self.focus_check(content, id, &C::Friend(code, *v))
+            }
             C::State(code) => yes(
                 state
                     .minors

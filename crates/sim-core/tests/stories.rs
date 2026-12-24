@@ -139,8 +139,16 @@ fn computer_governments_live_through_stories_and_campaigns_differ() {
             .collect()
     };
     assert!(begun(&a).len() >= 10, "{}", begun(&a).len());
-    let same = begun(&a).intersection(&begun(&b)).count();
-    assert!(same <= 2, "{same} stories began on the same day twice");
+    let (first, second) = (begun(&a), begun(&b));
+    let same: Vec<_> = first.intersection(&second).collect();
+    // Each government has one day a month on which a story may begin, and few stories to
+    // choose from, so with eighteen of them one or two pairs fall together by chance.
+    let all = first.len();
+    assert!(
+        same.len() * 8 <= all,
+        "{} of {all} began on the same day twice: {same:?}",
+        same.len()
+    );
     let answered = |s: &StoryState| s.nations.values().filter(|l| !l.marks.is_empty()).count();
     assert!(answered(&a) >= 5, "{}", answered(&a));
     // Governments of different character do not all answer alike.

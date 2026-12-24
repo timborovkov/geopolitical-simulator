@@ -228,7 +228,7 @@ fn every_consequence_names_something_that_exists() {
                 }
                 Fx::Trust(code, _) | Fx::Sanction(code) | Fx::Relief(code) => power(code),
                 Fx::Region(r, v) => rules.regions.contains_key(r) && v.abs() <= 10,
-                Fx::Land(m, ..) => rules.minor(m).is_some(),
+                Fx::Land(m, ..) => rules.minor(m).is_some() || rules.is_promoted(m),
                 Fx::Now(kind, v) => !kind.lasting() && v.abs() <= 90,
                 Fx::For(kind, v, days) => {
                     kind.lasting() && v.abs() <= 60 && (30..=3650).contains(&days)
@@ -333,7 +333,7 @@ fn answers_are_trade_offs_and_differ_by_system_of_rule() {
             _ => None,
         })
         .collect();
-    assert_eq!(own.len(), 15, "{own:?}");
+    assert_eq!(own.len(), 15 + added_powers().count(), "{own:?}");
 }
 /// A crude common scale, only good enough to catch a present without a price.
 fn rough(fx: Fx) -> i32 {

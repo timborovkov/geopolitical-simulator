@@ -292,10 +292,10 @@ P35-05,35,"Tourism, culture, sport and soft power","Cultural/sporting boycotts, 
 P35-06,35,"Tourism, culture, sport and soft power","Soft power decomposed into attraction, access, credibility and networks, with limited and explainable diplomatic effects.",proposed
 P35-07,35,"Tourism, culture, sport and soft power","These features use the production, mobility, construction and event engines rather than arbitrary cash rewards.",proposed
 P36-01,36,Historical world completion and differentiated countries,"Complete the eligible-country and territory register for the 2000 bookmark; every omission, special status or unplayable entity explicitly recorded.",proposed
-P36-02,36,Historical world completion and differentiated countries,"Validate office-holders, major parties, cabinets, institutions, elections, currencies, treaties and organization memberships against that date.",proposed
-P36-03,36,Historical world completion and differentiated countries,"Curate subnational geography, population, industries, resources, infrastructure and armed forces to the selected simulation granularity.",proposed
-P36-04,36,Historical world completion and differentiated countries,"Add country-specific institutional configurations, political movements and strategic circumstances.",proposed
-P36-05,36,Historical world completion and differentiated countries,"Preserve universal system support: distinct country content should add context and constraints, not be required to make basic government work.",proposed
+P36-02,36,Historical world completion and differentiated countries,"Validate office-holders, major parties, cabinets, institutions, elections, currencies, treaties and organization memberships against that date.",partial
+P36-03,36,Historical world completion and differentiated countries,"Curate subnational geography, population, industries, resources, infrastructure and armed forces to the selected simulation granularity.",partial
+P36-04,36,Historical world completion and differentiated countries,"Add country-specific institutional configurations, political movements and strategic circumstances.",partial
+P36-05,36,Historical world completion and differentiated countries,"Preserve universal system support: distinct country content should add context and constraints, not be required to make basic government work.",partial
 P36-06,36,Historical world completion and differentiated countries,"Country selection displays data completeness, difficulty context and special rules. Missing facts remain labeled estimates, never invented certainty.",proposed
 P36-07,36,Historical world completion and differentiated countries,Historical names/facts coexist with generated future personalities and alternate outcomes.,proposed
 P37-01,37,"Scenarios, bookmarks and campaign tools",Default 2000 sandbox with configurable historical pressure versus open divergence.,partial

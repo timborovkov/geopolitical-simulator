@@ -9,6 +9,9 @@ fn scruples(content: &Content, id: &CountryId, w: &World) -> i32 {
     let base = if free { 45 } else { 32 };
     base + w.command_of(id).weariness / 2
 }
+/// Days of quiet after a first war between two governments, and again for each one since.
+const WAR_MEMORY: u32 = 1825;
+
 impl World {
     fn order(&mut self, content: &Content, id: &CountryId, order: TheatreOrder) -> bool {
         self.ai_order(content, id, StrategyAction::Theatre(order))
@@ -237,6 +240,16 @@ impl World {
                 .is_some_and(|f| f.odds >= 80 && f.weeks.is_some_and(|w| w <= 26))
     }
 
+    /// Two governments that fought each other leave it at that for years, and for longer
+    /// after every further war: a generation has to pass before the same quarrel is
+    /// worth the same dead again.
+    pub(in super::super) fn still_remembers_war(&self, a: &CountryId, b: &CountryId) -> bool {
+        let wars = self.st().concluded.iter().filter(|w| {
+            &w.attacker == a && &w.defender == b || &w.attacker == b && &w.defender == a
+        });
+        let (count, last) = wars.fold((0, 0), |(n, last), w| (n + 1, w.ended.units().max(last)));
+        count > 0 && self.day.units() < last + WAR_MEMORY * (1 + count.min(3))
+    }
     pub(in super::super) fn ai_declare_war(&mut self, content: &Content, id: &CountryId) -> bool {
         let state = self.st();
         let n = self.nation(id);
@@ -283,6 +296,7 @@ impl World {
                 || c == &self.player && self.player_is_new(content)
                 || state.wars_of(c).next().is_some()
                 || recent(c, 1095)
+                || self.still_remembers_war(id, c)
                 || self.war_legal(content, id, c).is_err()
             {
                 continue;
@@ -576,5 +590,43 @@ impl World {
                 self.order(content, id, TheatreOrder::SeparatePeace { war: w.id, with });
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_war_is_not_fought_again_until_it_is_history() {
+        let content = Content::grand_strategy_bundled().unwrap();
+        let id = |code: &str| CountryId(code.into());
+        let mut world = World::new(&content, id("BRA"), 1).unwrap();
+        let (a, b, start) = (id("CHN"), id("JPN"), world.day.units());
+        assert!(!world.still_remembers_war(&a, &b));
+        let fought = |world: &mut World, from: u32, to: u32| {
+            let war = ConcludedWar {
+                attacker: a.clone(),
+                defender: b.clone(),
+                started: CampaignDay::new(from),
+                ended: CampaignDay::new(to),
+                outcome: String::new(),
+                winner: None,
+            };
+            world.strategy.as_mut().unwrap().concluded.push(war);
+        };
+        fought(&mut world, start, start + 100);
+        // Either side remembers; a third country has nothing to remember.
+        world.day = CampaignDay::new(start + 100 + 2 * WAR_MEMORY - 1);
+        assert!(world.still_remembers_war(&id("CHN"), &id("JPN")));
+        assert!(world.still_remembers_war(&id("JPN"), &id("CHN")));
+        assert!(!world.still_remembers_war(&id("CHN"), &id("IND")));
+        world.day = CampaignDay::new(start + 100 + 2 * WAR_MEMORY);
+        assert!(!world.still_remembers_war(&id("CHN"), &id("JPN")));
+        // Every further war is remembered for longer.
+        let second = world.day.units();
+        fought(&mut world, second, second + 50);
+        world.day = CampaignDay::new(second + 50 + 3 * WAR_MEMORY - 1);
+        assert!(world.still_remembers_war(&id("CHN"), &id("JPN")));
     }
 }

@@ -235,6 +235,9 @@ impl World {
             R::Toward(code, v) => effect(EffectKind::Opinion, *v, Some(code)),
             R::World(v) => effect(EffectKind::Opinion, *v, Some("all")),
             R::Region(region, v) => effect(EffectKind::RegionInfluence, *v, Some(region)),
+            R::Foothold(code, v) if self.is_power(code) => {
+                effect(EffectKind::Opinion, *v, Some(code))
+            }
             R::Foothold(code, v) => format!("{} influence share in {}", plus(*v), place(content, code)),
             R::Spirit(key) => plan.and_then(|p| p.spirit(key)).map_or_else(
                 || (*key).to_string(),
@@ -412,6 +415,9 @@ impl World {
             R::Toward(code, v) => plain(self, EffectKind::Opinion, *v, Some(code)),
             R::World(v) => plain(self, EffectKind::Opinion, *v, Some("all")),
             R::Region(region, v) => plain(self, EffectKind::RegionInfluence, *v, Some(region)),
+            R::Foothold(code, v) if self.is_power(code) => {
+                plain(self, EffectKind::Opinion, *v, Some(code));
+            }
             R::Foothold(code, v) => {
                 if let Some(m) = self.st_mut().minors.get_mut(*code) {
                     m.gain(id, *v);
