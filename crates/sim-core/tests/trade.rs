@@ -689,3 +689,17 @@ fn earlier_packs_know_nothing_of_trade_orders() {
             .is_err()
     );
 }
+/// Contracts are audited once a month of play, whatever the length of a step.
+#[test]
+fn a_forged_contract_history_is_found_within_a_month_of_single_days() {
+    let (content, mut world) = campaign("GBR");
+    world.advance(&content, DaySpan::new(3)).unwrap();
+    let forged = &mut world.production.as_mut().unwrap().countries;
+    let goods = &mut forged.get_mut(&id("GBR")).unwrap().inventory.positions;
+    goods.values_mut().next().unwrap().totals.imported.0 += 1;
+    // A saved campaign is always read in full.
+    assert!(world.validate(&content).is_err());
+    let mut long = world.clone();
+    assert!(long.advance(&content, DaySpan::new(30)).is_err());
+    assert!((0..31).any(|_| world.advance(&content, DaySpan::new(1)).is_err()));
+}

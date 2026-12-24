@@ -573,7 +573,11 @@ impl World {
             return Err("Advance 0..3660 days within the 100-year campaign limit".into());
         }
         self.validate_event_references_for_content(content, content_hash)?;
-        self.validate_industrial_trade(content)?;
+        // The audit reads every contract of the campaign. The newest rules make it once a
+        // month however short the steps are; loading a save always makes it in full.
+        if content.rules < 42 || self.day.units() % 30 < days {
+            self.validate_industrial_trade(content)?;
+        }
         self.validate_business_accounts(content)?;
         self.validate_consumption(content)?;
         self.validate_business_costs(content)?;

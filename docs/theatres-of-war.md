@@ -135,6 +135,10 @@ strike, at most once in 270 days.
 A power can lose provinces, but only ones an enemy holds or that once belonged to the winner, at most two
 in one peace, and never its capital. See [land and loyalty](provincial-war-and-rebellion.md).
 
+Computer governments do not restart a war they have just fought. The same two leave it at least ten
+years after the first war, fifteen after the second and twenty after any later one. These spans are
+authored for play. You are free to break the peace sooner, at the usual price.
+
 ## The nuclear ladder
 
 A war between two nuclear powers climbs named steps as the war score grows: Deterrence, Warnings (25),
