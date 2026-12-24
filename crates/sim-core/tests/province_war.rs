@@ -278,7 +278,7 @@ fn at_the_table() -> (Content, World, u64, String) {
 
 #[test]
 fn only_land_that_is_held_can_be_asked_for_and_never_the_capital() {
-    let (content, mut world, war, province) = at_the_table();
+    let (content, mut world, war, _) = at_the_table();
     let ask = |list: &[&str]| {
         theatre(TheatreOrder::OfferSettlement {
             war,
@@ -311,7 +311,7 @@ fn only_land_that_is_held_can_be_asked_for_and_never_the_capital() {
         .unwrap_err();
     assert!(error.contains("capital"), "{error}");
     let error = world
-        .issue(&content, ask(&[&province, "CHN.shanxi", "CHN.henan"]))
+        .issue(&content, ask(&["CHN.shanxi", "CHN.henan", "CHN.anhui"]))
         .unwrap_err();
     assert!(error.contains("At most 2"), "{error}");
 }

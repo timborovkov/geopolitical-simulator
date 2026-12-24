@@ -172,7 +172,7 @@ pub struct StrategyState {
     #[serde(default)]
     pub unions: UnionsState,
     /// Anger in the provinces, uprisings and civil wars.
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "RebelState::is_empty")]
     pub rebels: RebelState,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]

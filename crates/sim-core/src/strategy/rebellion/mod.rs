@@ -150,6 +150,10 @@ impl RebelRising {
     }
 }
 impl RebelState {
+    /// Saves from before this system read the same as a world where nobody was ever angry.
+    pub fn is_empty(&self) -> bool {
+        *self == Self::default()
+    }
     pub fn rising(&self, id: u64) -> Option<&RebelRising> {
         self.risings.iter().find(|r| r.id == id)
     }
@@ -259,7 +263,9 @@ impl World {
     pub(in crate::strategy) fn rebels_valid(&self) -> Result<(), String> {
         let state = self.st();
         let s = &state.rebels;
-        let place = |id: &String| state.provinces.provinces.contains_key(id);
+        let map = &state.provinces.provinces;
+        // A save without provinces gets them on its first day.
+        let place = |id: &String| map.is_empty() || map.contains_key(id);
         let percent = |v: &i32| (0..=100).contains(v);
         let ok = s.anger.iter().all(|(id, v)| place(id) && percent(v))
             && s.home_rule.keys().all(place)
