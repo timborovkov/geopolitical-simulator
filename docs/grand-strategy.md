@@ -13,7 +13,7 @@ choices and consequences are fictional.
 
 ## The loop
 
-1. Pick one of 20 powers, an ambition and a difficulty.
+1. Pick one of 24 powers, an ambition and a difficulty.
 2. Follow your country's **[national focus tree](focus-trees.md)**: one focus at a time, with paths that rule
    each other out and missions to claim.
 3. Post **envoys** to smaller states. A large enough share brings a state into your
@@ -32,9 +32,7 @@ choices and consequences are fictional.
 
 | System | What it does | Limits |
 |---|---|---|
-| [Playable countries](playable-countries.md) | 20 powers; Italy, Turkey, Pakistan, Poland and Ukraine are added to the first fifteen | Their numbers for play are authored; Pakistan has only eight provinces |
-| [Playable countries](playable-countries.md) | 20 powers; Italy, Turkey, Pakistan, Finland and Egypt are added to the first fifteen | Their numbers for play are authored; Pakistan has only eight provinces |
-| [Playable countries](playable-countries.md) | 20 powers; Italy, Turkey, Pakistan, South Korea and Canada are added to the first fifteen | Their numbers for play are authored; Pakistan has only eight provinces |
+| [Playable countries](playable-countries.md) | 24 powers; Italy, Turkey, Pakistan, Poland, Ukraine, Finland, South Korea, Canada and Egypt are added to the first fifteen | Their numbers for play are authored; Pakistan has only eight provinces |
 | Standing | Ranks powers by economy, military, reach, prestige and society | A game score, not a measure of national power |
 | [National focus trees](focus-trees.md) | A plan for each power with choices, missions, letters and national spirits | Regional states have none; authored, not a forecast |
 | [Statecraft](statecraft.md) | Opinion, trust, favours, infamy, treaties by article, crises, assembly votes, a secret service with officers, estimates and operations | No treaty texts; only trade deals are ratified; smaller states do not negotiate |
@@ -42,8 +40,7 @@ choices and consequences are fictional.
 | Influence | Shares in 156 smaller states, spheres, stability, interventions | An abstract percentage. It does **not** satisfy P23-08, which asks for influence built from concrete dependencies |
 | [Politics](politics.md) | Interest groups, legitimacy, 98 laws in 23 fields, the legislature and its votes, movements, unrest, coups and revolutions for elected and closed systems | No individual legislators or regional politics |
 | [Industry and research](industry-and-research.md) | 14 goods, construction, methods, tariffs, quotas, embargoes, 131 technologies, great projects | One world market; no transport routes |
-| [Provinces](provinces.md) | 271 provinces with infrastructure, room, specialities and mood; building sites, roads, ports and grids, foreign works | Industry of smaller states stays national; numbers are authored |
-| [Provinces](provinces.md) | 272 provinces with infrastructure, room, specialities and mood; building sites, roads, ports and grids, foreign works | Industry of smaller states stays national; numbers are authored |
+| [Provinces](provinces.md) | 323 provinces with infrastructure, room, specialities and mood; building sites, roads, ports and grids, foreign works | Industry of smaller states stays national; numbers are authored |
 | [Home markets](economy.md) | A home price per good, buyers with reasons, pay, strikes, private building, business cycles, price caps, subsidies, rationing and ownership | Companies have no names; smaller states trade at the world price |
 | [Public finance](public-finance.md) | Bonds by term and holder, moving rates, a credit rating, the central bank, default, settlement and rescue, loans between states, wealth funds | Smaller states have no debt |
 | [Currencies and prices](currencies-and-prices.md) | Exchange rates, reserves, fixed and floating rates, currency crises, the euro, inflation with its causes, wages and strikes, price controls, currency reform | Smaller states have no currency; one shared currency |

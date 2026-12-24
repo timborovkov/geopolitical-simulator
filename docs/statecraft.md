@@ -176,7 +176,7 @@ call ends the alliance; refusing to join an attack only strains it.
 
 ## National interests
 
-Each of the 20 powers has three to six authored interests: a security zone, an old rival,
+Each of the 24 powers has three to six authored interests: a security zone, an old rival,
 a lifeline, a close partner or a regional ambition, each wished for, important or vital.
 They shift opinion a little, steer where other governments send envoys, stiffen them in
 crises over places they care about, and speak for or against alliances. Governments go to

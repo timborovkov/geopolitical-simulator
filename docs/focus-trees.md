@@ -2,7 +2,7 @@
 
 ![The British focus tree with a choice selected](images/focus-tree.png)
 
-Each of the 20 powers in the [grand-strategy campaign](grand-strategy.md) has a
+Each of the 24 powers in the [grand-strategy campaign](grand-strategy.md) has a
 plan of its own. It replaces the shared agenda list of earlier builds; the ids of that
 list still work in orders and saves.
 
@@ -59,7 +59,7 @@ Rewards go through the systems that already exist, with their own rules and vote
 Others may refuse. What cannot happen on the day, such as a bill while another is before
 the house, is tried again for three years.
 
-## The 20 plans
+## The 24 plans
 
 Each plan has a trunk of twelve focuses that every power shares in idea, but with local
 names, words and extra effects. Everything else belongs to the country.

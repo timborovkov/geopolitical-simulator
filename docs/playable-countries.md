@@ -1,6 +1,6 @@
 # Playable countries
 
-A new campaign has 20 powers. Fifteen come from the content pack on disk: Brazil, China, Cuba, France, Germany, India, Iran, Japan, Myanmar, North Korea, Russia, Saudi Arabia, South Africa, the United Kingdom and the United States. Five were smaller states and are now added on top:
+A new campaign has 24 powers. Fifteen come from the content pack on disk: Brazil, China, Cuba, France, Germany, India, Iran, Japan, Myanmar, North Korea, Russia, Saudi Arabia, South Africa, the United Kingdom and the United States. Nine were smaller states and are now added on top:
 
 | Country | On 1 January 2000 | Rule | Provinces | Challenge |
 |---|---|---|---:|---|
@@ -10,9 +10,9 @@ A new campaign has 20 powers. Fifteen come from the content pack on disk: Brazil
 | Poland | Jerzy Buzek's coalition, with a president from the other camp | Elected, president beside a prime minister, two chambers | 13 | Steady |
 | Ukraine | President Leonid Kuchma, re-elected in November 1999 | Elected, the president leads the cabinet, one chamber | 14 | Harsh |
 | Finland | Second government of Paavo Lipponen; a presidential vote on 16 January and a new constitution on 1 March | Elected, a president beside a cabinet, one chamber | 13 | Steady |
-| Egypt | Hosni Mubarak, in office since 1981, fourth term confirmed in September 1999 | One leader with a dominant party, managed vote | 15 | Demanding |
 | South Korea | Kim Dae-jung in the second of his five years, in coalition | Elected president, one chamber | 13 | Demanding |
 | Canada | Third government of Jean Chrétien, a majority of its own | Elected, an appointed Senate | 11 | Steady |
+| Egypt | Hosni Mubarak, in office since 1981, fourth term confirmed in September 1999 | One leader with a dominant party, managed vote | 15 | Demanding |
 
 Each has the same as the other fifteen: parties, laws, interest groups, an economy, debt and a currency, forces with named formations, provinces, embassies, interests abroad, a national focus tree, stories, and a briefing before you start. They are full powers for everyone else too: nobody collects influence in them or takes them into a sphere, and organisations, unions, wars and stories treat them as powers.
 
@@ -69,12 +69,6 @@ Names, offices, dates, seat counts, memberships, population and output come from
 - Gas debts to Russia were disputed: [Kyiv and Moscow named different sums](https://www.kyivpost.com/content/ukraine/tymoshenko-says-state-firm-stole-russian-gas-222.html). Collective farms were [dissolved by a decree of 3 December 1999](https://archive.kyivpost.com/article/content/ukraine-politics/president-issues-land-reform-decree-413.html).
 - Money: the hryvnia, modelled as a managed rate with controls. That choice is authored.
 
-### Numbers and borders
-
-- Population, output in current US dollars and inflation of 2000, and reserves of 1999: [World Bank](https://api.worldbank.org/v2/country/ITA;TUR;PAK;POL;UKR/indicator/SP.POP.TOTL?date=2000), read on 23 December 2026.
-- Public debt of 1999: [IMF, historical public debt](https://www.imf.org/external/datamapper/datasets/GDD). Italy, Poland and Ukraine are general government; Turkey and Pakistan are central government.
-- Shares of people and output by province: for Poland, Eurostat for 2000 ([people](https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10r_3popgdp?format=JSON&time=2000), [output](https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10r_2gdp?format=JSON&unit=MIO_NAC&time=2000)); for Ukraine, the [census of December 2001](https://en.wikipedia.org/wiki/2001_Ukrainian_census) and our own calculation from the [World Bank's index of output per head](https://openknowledge.worldbank.org/bitstreams/e09870f2-6d18-5e4e-aba9-c49d0eeb22d1/download), in which Sevastopol is assumed to equal the rest of Crimea.
-- Provinces are joined from the first-level divisions of [Natural Earth](https://www.naturalearthdata.com/) 5.1.1 (public domain), stored in `data/playable` with their checksums. The source shows **present-day** borders. For Pakistan it has only eight divisions, so Punjab and Sindh are one province each. It is a newer edition than the one used for the first fifteen, so thin seams can appear at shared borders.
 ### Finland
 
 - The [second Lipponen government](https://en.wikipedia.org/wiki/Lipponen_II_cabinet) joined five parties: Social Democrats, National Coalition, Left Alliance, Greens and Swedish People's Party. The Centre Party and the Christian League were in opposition.
@@ -86,23 +80,6 @@ Names, offices, dates, seat counts, memberships, population and output come from
 - **Closest option:** the state pension began at 65. The game offers 60 or 67, and 60 is used.
 - Åland is a province of its own. It is demilitarised by treaty; the game has no rule for that.
 
-### Egypt
-
-- Hosni Mubarak was confirmed by a [referendum on 26 September 1999](https://en.wikipedia.org/wiki/1999_Egyptian_presidential_confirmation_referendum); the next was due in October 2005. Because the assembly named a single candidate and the ruling party [controlled assembly, media and the licensing of parties](https://www.govinfo.gov/content/pkg/CPRT-106JPRT63935/html/CPRT-106JPRT63935-VolumeII.htm), the game treats the country as the rule of one leader with approved lists. That is a judgement of this project: the constitution called it a presidential republic with several parties. Reforms can lead to open elections.
-- Seats follow the elections of 29 November and 6 December 1995 ([IPU](http://archive.ipu.org/parline-e/reports/arc/2097_95.htm)) after 99 independents had joined the National Democratic Party: 416 of 454. Ten members were appointed by the president. **Simplified:** the Liberal and Labour seats and the appointed members are counted with the others.
-- The vote of [18 October 2000](http://archive.ipu.org/parline-e/reports/arc/2097_00.htm) is on the calendar without its result.
-- Leaders: [Fouad Serageddin](https://en.wikipedia.org/wiki/New_Wafd_Party) (New Wafd, until August 2000) and Diaa al-Din Dawud (Nasserist, [World Factbook 2000](https://www.gutenberg.org/cache/epub/3672/pg3672.txt)). **Open:** the leader of Tagammu on that day was not checked, so the party opens under a collective leadership.
-- The Muslim Brotherhood was illegal and opens as a suspended party.
-- The pound was [held to the dollar from early 1991](https://www.imf.org/external/np/sec/pn/2001/pn01116.htm) and loosened during 2000. The game opens with a fixed rate that can break.
-- Egypt ratified the non-proliferation treaty on 26 February 1981 and [signed the test ban](https://en.wikipedia.org/wiki/List_of_parties_to_the_Comprehensive_Nuclear-Test-Ban_Treaty) in 1996 without ratifying it. With Iran it had [interests sections](https://en.wikipedia.org/wiki/Egypt%E2%80%93Iran_relations) instead of embassies.
-- **Province weights:** the share of people follows the [census of 1996](https://www.citypopulation.de/en/egypt/admin/). No source was found for output by governorate in 2000, so the share of output in every Egyptian province is authored.
-- **The Halayib area** on the Red Sea is claimed by both Egypt and Sudan. The source draws it inside the Egyptian governorate and the map marks the line as disputed. The map shows control; this takes no position on the claim.
-
-### Numbers and borders
-
-- Population, output in current US dollars and inflation of 2000, and reserves of 1999: [World Bank](https://api.worldbank.org/v2/country/ITA;TUR;PAK;FIN;EGY/indicator/SP.POP.TOTL?date=2000), read on 23 December 2026.
-- Public debt of 1999: [IMF, historical public debt](https://www.imf.org/external/datamapper/datasets/GDD). Italy, Finland and Egypt are general government; Turkey and Pakistan are central government.
-- Provinces are joined from the first-level divisions of [Natural Earth](https://www.naturalearthdata.com/) 5.1.1 (public domain), stored in `data/playable` with their checksums. The source shows **present-day** borders. For Pakistan it has only eight divisions, so Punjab and Sindh are one province each. Finland has 18 regions and the eleven pieces the source files under Åland's own code; the importer joins them. Egypt has 27 governorates. It is a newer edition than the one used for the first fifteen, so thin seams can appear at shared borders.
 ### South Korea
 
 - [Kim Dae-jung](https://en.wikipedia.org/wiki/1997_South_Korean_presidential_election) has been president since 25 February 1998. The constitution allows [one term of five years](https://en.wikipedia.org/wiki/Constitution_of_South_Korea), and the game keeps that limit.
@@ -125,19 +102,30 @@ Names, offices, dates, seat counts, memberships, population and output come from
 - Relations with North Korea [began on 6 February 2001](https://en.wikipedia.org/wiki/Canada%E2%80%93North_Korea_relations).
 - Background of the stories: the [lumber agreement](https://en.wikipedia.org/wiki/Canada%E2%80%93United_States_softwood_lumber_dispute) that ran out on 31 March 2001, the [cod grounds](https://en.wikipedia.org/wiki/Collapse_of_the_Atlantic_northwest_cod_fishery) closed in 1992, and the ruling of September 1999 on treaty fishing rights ([United States State Department report for 1999](https://www.govinfo.gov/content/pkg/CPRT-106JPRT63935/html/CPRT-106JPRT63935-VolumeI.htm)).
 
+### Egypt
+
+- Hosni Mubarak was confirmed by a [referendum on 26 September 1999](https://en.wikipedia.org/wiki/1999_Egyptian_presidential_confirmation_referendum); the next was due in October 2005. Because the assembly named a single candidate and the ruling party [controlled assembly, media and the licensing of parties](https://www.govinfo.gov/content/pkg/CPRT-106JPRT63935/html/CPRT-106JPRT63935-VolumeII.htm), the game treats the country as the rule of one leader with approved lists. That is a judgement of this project: the constitution called it a presidential republic with several parties. Reforms can lead to open elections.
+- Seats follow the elections of 29 November and 6 December 1995 ([IPU](http://archive.ipu.org/parline-e/reports/arc/2097_95.htm)) after 99 independents had joined the National Democratic Party: 416 of 454. Ten members were appointed by the president. **Simplified:** the Liberal and Labour seats and the appointed members are counted with the others.
+- The vote of [18 October 2000](http://archive.ipu.org/parline-e/reports/arc/2097_00.htm) is on the calendar without its result.
+- Leaders: [Fouad Serageddin](https://en.wikipedia.org/wiki/New_Wafd_Party) (New Wafd, until August 2000) and Diaa al-Din Dawud (Nasserist, [World Factbook 2000](https://www.gutenberg.org/cache/epub/3672/pg3672.txt)). **Open:** the leader of Tagammu on that day was not checked, so the party opens under a collective leadership.
+- The Muslim Brotherhood was illegal and opens as a suspended party.
+- The pound was [held to the dollar from early 1991](https://www.imf.org/external/np/sec/pn/2001/pn01116.htm) and loosened during 2000. The game opens with a fixed rate that can break.
+- Egypt ratified the non-proliferation treaty on 26 February 1981 and [signed the test ban](https://en.wikipedia.org/wiki/List_of_parties_to_the_Comprehensive_Nuclear-Test-Ban_Treaty) in 1996 without ratifying it. With Iran it had [interests sections](https://en.wikipedia.org/wiki/Egypt%E2%80%93Iran_relations) instead of embassies.
+- **Province weights:** the share of people follows the [census of 1996](https://www.citypopulation.de/en/egypt/admin/). No source was found for output by governorate in 2000, so the share of output in every Egyptian province is authored.
+- **The Halayib area** on the Red Sea is claimed by both Egypt and Sudan. The source draws it inside the Egyptian governorate and the map marks the line as disputed. The map shows control; this takes no position on the claim.
+
 ### Numbers and borders
 
-- Population, output in current US dollars and inflation of 2000, and reserves of 1999: [World Bank](https://api.worldbank.org/v2/country/ITA;TUR;PAK;KOR;CAN/indicator/SP.POP.TOTL?date=2000), read on 23 December 2026. South Korea's output has been revised upwards since; the game uses the figure of [the same edition](https://github.com/datasets/gdp) as the first fifteen (576,179 million, now 597,487 million).
-- Public debt of 1999: [IMF, historical public debt](https://www.imf.org/external/datamapper/datasets/GDD). Italy, South Korea and Canada are general government; Turkey and Pakistan are central government.
-- Provinces are joined from the first-level divisions of [Natural Earth](https://www.naturalearthdata.com/) 5.1.1 (public domain), stored in `data/playable` with their checksums. The source shows **present-day** borders. For Pakistan it has only eight divisions, so Punjab and Sindh are one province each. The three thinly settled northern territories of Canada are two provinces. It is a newer edition than the one used for the first fifteen, so thin seams can appear at shared borders.
+- Population, output in current US dollars and inflation of 2000, and reserves of 1999: [World Bank](https://api.worldbank.org/v2/country/ITA;TUR;PAK;POL;UKR;FIN;KOR;CAN;EGY/indicator/SP.POP.TOTL?date=2000), read on 23 December 2026. South Korea's output has been revised upwards since; the game uses the figure of [the same edition](https://github.com/datasets/gdp) as the first fifteen (576,179 million, now 597,487 million).
+- Public debt of 1999: [IMF, historical public debt](https://www.imf.org/external/datamapper/datasets/GDD). Italy, Poland, Ukraine, Finland, South Korea, Canada and Egypt are general government; Turkey and Pakistan are central government.
+- Shares of people and output by province: for Poland, Eurostat for 2000 ([people](https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10r_3popgdp?format=JSON&time=2000), [output](https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10r_2gdp?format=JSON&unit=MIO_NAC&time=2000)); for Ukraine, the [census of December 2001](https://en.wikipedia.org/wiki/2001_Ukrainian_census) and our own calculation from the [World Bank's index of output per head](https://openknowledge.worldbank.org/bitstreams/e09870f2-6d18-5e4e-aba9-c49d0eeb22d1/download), in which Sevastopol is assumed to equal the rest of Crimea.
+- Provinces are joined from the first-level divisions of [Natural Earth](https://www.naturalearthdata.com/) 5.1.1 (public domain), stored in `data/playable` with their checksums. The source shows **present-day** borders. For Pakistan it has only eight divisions, so Punjab and Sindh are one province each. Finland has 18 regions and the eleven pieces the source files under Åland's own code; the importer joins them. The three thinly settled northern territories of Canada are two provinces. Egypt has 27 governorates. It is a newer edition than the one used for the first fifteen, so thin seams can appear at shared borders.
 
 ## How it works
 
 `data/grand-strategy.json` and every earlier pack stay as they were. When the newest pack is read, one *kit* for each added country is folded in: the smaller state is taken out and the power is put in everywhere. The result has its own name and hash. Tables that live in code ask the kit when they do not know a country.
 
 A campaign begun with fifteen powers still loads and goes on with fifteen: the game recognises its hash and builds the pack without the added countries. In that campaign the added countries remain smaller states. A campaign begun with some of them keeps those.
-A campaign begun with fifteen powers still loads and goes on with fifteen: the game recognises its hash and builds the pack without the added countries. In that campaign Italy, Turkey and Pakistan remain smaller states. The same holds for Finland and Egypt in campaigns begun with eighteen.
-A campaign begun with fifteen powers still loads and goes on with fifteen: the game recognises its hash and builds the pack without the added countries. In that campaign the added countries remain smaller states.
 
 ## Adding another
 
