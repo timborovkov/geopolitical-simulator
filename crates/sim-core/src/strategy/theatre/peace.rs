@@ -1,11 +1,13 @@
 //! The settlement table: terms, prices, acceptance and counter-offers.
-//! The fifteen powers never lose their own territory; becoming a client is the
-//! heaviest term one of them can sign.
+//! A power can be made to sign away a province the winner holds or once lost, but never
+//! its capital or more than a third of its own provinces; see [`super::axis`].
 
 use super::super::views::{bps, goal_text, money_text, name, target_name};
 use super::*;
 
 pub const MAX_TERMS: usize = 5;
+/// Provinces of a power that one treaty can move.
+pub const MAX_CEDED: usize = 2;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
 #[serde(rename_all = "snake_case")]
@@ -26,6 +28,10 @@ pub enum Demand {
     /// Hand over an occupied state, or a state in the loser's sphere.
     Cede {
         state: String,
+    },
+    /// A province of a power that the winner occupies or claims.
+    CedeProvince {
+        province: String,
     },
     /// A share of their income every year, for as long as they keep to it.
     Tribute,
@@ -108,6 +114,7 @@ impl World {
             Demand::ReleaseClient { .. } => 20,
             Demand::RecogniseOccupation { state } => 8 + weight(state),
             Demand::Cede { state } => 15 + weight(state) * 4,
+            Demand::CedeProvince { province } => Self::province_price(province),
             Demand::Tribute => 40,
             Demand::DemilitarisedZone => 12,
             Demand::HandsOff { state } => 5 + weight(state),
@@ -148,6 +155,7 @@ impl World {
                 | Demand::NuclearDisarmament
                 | Demand::Tribute
                 | Demand::Cede { .. }
+                | Demand::CedeProvince { .. }
         );
         if let Some(c) = self.th().causes.get(&war.id) {
             let thin = c.weight < THIN_CASE;
@@ -173,6 +181,18 @@ impl World {
             .and_then(|code| self.st().minors.get(code)?.influence.get(taker))
             .copied()
             .unwrap_or(0);
+        if let Demand::CedeProvince { province } = demand {
+            if self.province_claimed(province, taker) {
+                reasons.push(("It used to be yours".into(), -30));
+            }
+            if self.th().ground.contains_key(province) {
+                reasons.push(("Your troops are already there".into(), -15));
+            }
+            let sore = province_profile(province).map_or(0, |p| p.restive.min(20));
+            if sore >= 8 {
+                reasons.push(("It never loved their capital".into(), -sore));
+            }
+        }
         if share >= 30 {
             reasons.push(("Your own position there".into(), -15));
         }
@@ -225,6 +245,9 @@ impl World {
                 format!("Recognise our hold on {}", target_name(content, state))
             }
             Demand::Cede { state } => format!("Hand over {}", target_name(content, state)),
+            Demand::CedeProvince { province } => {
+                format!("Give up {}", self.province_name(content, province))
+            }
             Demand::Tribute => format!("Reparations for {CLAUSE_YEARS} years"),
             Demand::DemilitarisedZone => "Demilitarised border zone".into(),
             Demand::HandsOff { state } => {
@@ -259,6 +282,10 @@ impl World {
                 } else {
                     "it moves from their sphere to yours".into()
                 }
+            }
+            Demand::CedeProvince { .. } => {
+                "it becomes yours with its industry; people there stay angry for years and they keep a claim to it"
+                    .into()
             }
             Demand::Tribute => format!(
                 "{}.{}% of their GDP every year; if they stop, you have grounds for war",
@@ -357,6 +384,9 @@ impl World {
                     None if m.sphere.as_ref() == Some(giver) => Ok(()),
                     _ => Err(format!("{place} is not theirs to give.")),
                 }
+            }
+            Demand::CedeProvince { province } => {
+                self.cede_province_legal(content, taker, giver, province)
             }
             Demand::Tribute => {
                 let paying = state.theatre.clauses.iter().any(|c| {
@@ -474,6 +504,11 @@ impl World {
                 state: code.clone(),
             });
         }
+        all.extend(
+            self.contested_provinces(taker, giver)
+                .into_iter()
+                .map(|province| Demand::CedeProvince { province }),
+        );
         all.retain(|d| self.peace_demand_legal(content, taker, giver, d).is_ok());
         all.sort_by_key(|d| (self.demand_price(content, d), d.clone()));
         all
@@ -497,11 +532,16 @@ impl World {
                 self.peace_demand_legal(content, taker, giver, d)?;
                 let place = match d {
                     Demand::Withdraw { state } | Demand::Cede { state } => Some(state),
+                    Demand::CedeProvince { province } => Some(province),
                     _ => None,
                 };
                 if !seen.insert(d) || place.is_some_and(|p| !places.insert(p)) {
                     return Err("The same thing is asked for twice.".into());
                 }
+            }
+            let lands = |d: &&Demand| matches!(d, Demand::CedeProvince { .. });
+            if list.iter().filter(lands).count() > MAX_CEDED {
+                return Err(format!("At most {MAX_CEDED} provinces in one peace."));
             }
         }
         let goals = |list: &[Demand]| list.iter().any(|d| matches!(d, Demand::Goal(_)));
@@ -607,6 +647,11 @@ impl World {
             .possible_peace_demands(content, other, from)
             .into_iter()
             .filter(|d| *d != Demand::Goal(WarGoal::Client))
+            // Nobody offers land that the enemy never lost.
+            .filter(|d| {
+                !matches!(d, Demand::CedeProvince { province }
+                    if !self.province_claimed(province, other))
+            })
             .collect();
         if let Some(one) = offers.iter().find(|d| enough(std::slice::from_ref(d))) {
             return Some(vec![one.clone()]);
@@ -672,6 +717,7 @@ impl World {
         if !self.nuclear_nation(other).armed() {
             wishes.push(Demand::NuclearDisarmament);
         }
+        wishes.extend(self.wanted_provinces(content, war, from));
         let mut places: Vec<Demand> = self
             .possible_peace_demands(content, from, other)
             .into_iter()
@@ -774,7 +820,11 @@ impl World {
         // Terms about the war itself were checked while it was still going on.
         let settled = matches!(
             demand,
-            Demand::Spoils { .. } | Demand::Prisoners | Demand::Recognition | Demand::LiftSanctions
+            Demand::Spoils { .. }
+                | Demand::Prisoners
+                | Demand::Recognition
+                | Demand::LiftSanctions
+                | Demand::CedeProvince { .. }
         );
         if !settled
             && self
@@ -869,6 +919,9 @@ impl World {
                     }
                     format!("{place} enters the sphere of {}.", name(content, taker))
                 }
+            }
+            Demand::CedeProvince { province } => {
+                self.cede_province(content, taker, giver, province)
             }
             Demand::Tribute => {
                 self.write_clause(taker, giver, ClauseKind::Tribute);

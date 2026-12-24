@@ -14,6 +14,7 @@ fn demand_icon(demand: &Demand) -> &'static str {
         Demand::ReleaseClient { .. } => "key",
         Demand::RecogniseOccupation { .. } => "seal",
         Demand::Cede { .. } => "flag",
+        Demand::CedeProvince { .. } => "map",
         Demand::Tribute => "coins",
         Demand::DemilitarisedZone => "shield",
         Demand::HandsOff { .. } => "prohibit",
@@ -289,7 +290,9 @@ fn side(
     if !open || chosen.len() >= MAX_TERMS {
         return;
     }
-    let choices = world.possible_peace_demands(content, taker, giver);
+    let mut choices = world.possible_peace_demands(content, taker, giver);
+    // Land is what a war is about.
+    choices.sort_by_key(|d| !matches!(d, Demand::CedeProvince { .. }));
     egui::ScrollArea::vertical()
         .id_salt(key)
         .max_height(190.0)

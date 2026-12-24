@@ -122,7 +122,9 @@ impl World {
             }
             return Ok(q);
         }
-        let minor = state.minors.get(holder).ok_or("Unknown province.")?;
+        let minor = state.minors.get(holder).ok_or(format!(
+            "{place} broke away and takes no offers from abroad yet."
+        ))?;
         self.occupied_refusal(content, holder)?;
         if self.pledged_out(actor, holder).is_some() {
             return Err(format!("You promised by treaty to leave {who} alone."));

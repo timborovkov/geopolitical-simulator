@@ -44,7 +44,8 @@ choices and consequences are fictional.
 | [Public finance](public-finance.md) | Bonds by term and holder, moving rates, a credit rating, the central bank, default, settlement and rescue, loans between states, wealth funds | Smaller states have no debt |
 | [Currencies and prices](currencies-and-prices.md) | Exchange rates, reserves, fixed and floating rates, currency crises, the euro, inflation with its causes, wages and strikes, price controls, currency reform | Smaller states have no currency; one shared currency |
 | [Trade and sanctions](trade-and-sanctions.md) | Sanctions by measure, reason and demand, joint embargoes, trade deals with votes at home, disputes | Trade between two powers is an estimate; smaller states take no part |
-| [War](theatres-of-war.md) | Fronts, orders, formations, commanders, equipment, fuel, doctrine, blockades, occupation, peace terms, a nuclear ladder | No units moving between provinces; powers never lose their own land |
+| [War](theatres-of-war.md) | Fronts, orders, formations, commanders, equipment, fuel, doctrine, blockades, occupation, peace terms, a nuclear ladder | No units moving between provinces |
+| [Land and loyalty](provincial-war-and-rebellion.md) | War by province: objectives, occupation, resistance, liberation, provinces at the peace table; anger, uprisings, civil wars and help from abroad | At most two provinces in one peace; no conflict of 1 January 2000 is represented; numbers are authored |
 | [Nuclear weapons](nuclear.md) | Three legs, policy, launch authority, doctrine, programmes, treaties and inspections, sanctions, standoffs, false alarms, use and its aftermath | Abstract strengths; no weapon types, sites or yields |
 | [Union and statehood](unions.md) | Smaller states that associate, join or leave by agreement; unions, federations and mergers of powers with votes at home, common powers, cohesion and secession | No purchase or lease of land; one shared currency in the world |
 | [Stories](stories.md) and decisions | Chains of decisions for every power, every system of rule and the whole world, with price, odds and reasons shown before you choose | Authored fiction; consequences only through existing systems |
@@ -137,9 +138,9 @@ The speeds and sizes are authored for play. They are not estimates for any count
 
 ## Requirement status
 
-Forty requirements move from proposed to partial with this campaign, on top of P25-01, P26-01,
+Forty-five requirements move from proposed to partial with this campaign, on top of P25-01, P26-01,
 P26-07 and P40-01: P11-13, P17-01, P17-02, P17-04, P17-06, P18-02, P18-06, P20-01, P20-04, P20-07, P23-01, P23-04, P23-06, P23-10,
-P24-01, P24-02, P24-04, P24-05, P24-06, P24-07, P24-09, P25-02, P25-06, P26-02, P26-03, P26-04, P26-08, P27-03, P27-04, P27-06, P27-08,
+P24-01, P24-02, P24-04, P24-05, P24-06, P24-07, P24-09, P25-02, P25-06, P26-02, P26-03, P26-04, P26-08, P27-02, P27-03, P27-04, P27-06, P27-08, P29-05, P29-06, P29-07, P29-08,
 P27-09, P28-01, P28-03, P28-04, P28-07, P32-01, P32-02, P32-08 and P33-03. None is complete: each
 covers an abstract part of its text with authored values. P17-07 stays proposed: accounts are kept in
 one constant credit, so contracts and deposits are never converted. The

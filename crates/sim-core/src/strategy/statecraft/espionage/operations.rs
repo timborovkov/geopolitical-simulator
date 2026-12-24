@@ -264,6 +264,7 @@ impl World {
                 self.sway_politics(them, 5, 0, 0);
                 self.shift_approval(them, -2);
                 self.shift_tension(1);
+                self.arm_rising(them, 6);
             }
             K::ForgeEvidence => {
                 self.add_case(me, them, CaseKind::ForgedPapers, 55);

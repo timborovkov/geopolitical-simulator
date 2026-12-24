@@ -378,6 +378,16 @@ impl World {
         a.add("Opinion of you", self.st().opinion(from, to) / 2);
         a.add("Years of quiet", (4 * years).min(40));
         a.add("Their trust in your word", self.trust(to, from) / 6);
+        for (province, loser) in self.frozen_ground(from, to) {
+            let name = province_profile(&province).map_or("", |p| p.name.as_str());
+            let price = Self::province_price(&province) / 2;
+            let (label, v) = if &loser == to {
+                (format!("Giving up {name}"), -price)
+            } else {
+                (format!("Keeping {name}"), price)
+            };
+            a.add(label, v);
+        }
         a
     }
     pub(super) fn final_peace_terms(
@@ -403,10 +413,22 @@ impl World {
             format!("The war with {them} ends for good, on today's lines"),
             "+15 opinion, +4 prestige each, and no more clashes over it".into(),
         ];
+        for (province, loser) in self.frozen_ground(actor, with) {
+            let place = self.province_name(content, &province);
+            q.lines.push(if &loser == actor {
+                format!("You give up {place} for good")
+            } else {
+                format!("{place} becomes yours")
+            });
+        }
         q.acceptance = Some(self.final_peace_acceptance(actor, with));
         Ok(())
     }
     pub(super) fn sign_final_peace(&mut self, content: &Content, a: &CountryId, b: &CountryId) {
+        for (province, loser) in self.frozen_ground(a, b) {
+            let taker = if &loser == a { b } else { a };
+            self.cede_province(content, taker, &loser, &province);
+        }
         self.th_mut()
             .frozen
             .retain(|f| !((&f.a == a && &f.b == b) || (&f.a == b && &f.b == a)));

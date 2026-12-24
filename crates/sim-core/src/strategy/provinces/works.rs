@@ -191,6 +191,9 @@ impl World {
         if self.occupied_provinces().contains_key(id) {
             return Err(format!("{place} is under enemy occupation."));
         }
+        if self.rebel_provinces().contains_key(id) {
+            return Err(format!("{place} is in rebel hands."));
+        }
         Ok(())
     }
     pub(super) fn province_work_lines(

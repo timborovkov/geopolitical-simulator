@@ -506,6 +506,7 @@ fn view(
         outcome = provinces::abroad(ui, content, world, &profile.code, &mut work).or(outcome);
         ui.data_mut(|d| d.insert_temp(key, work));
     }
+    outcome = rebellion::regional(ui, content, world, &profile.code).or(outcome);
     outcome = unions::regional(ui, content, world, &profile.code).or(outcome);
     if order_response(ui, "Show on map", "map", &Ok(Quote::default()), Tone::Plain).clicked() {
         outcome = Some(Outcome::FocusMap(profile.code.clone()));

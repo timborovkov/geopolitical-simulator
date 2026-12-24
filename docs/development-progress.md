@@ -2,7 +2,7 @@
 
 The goal is the full documented game. The current implementation is a playable foundation; it is **not complete**. The [requirement register](implementation-register.csv) retains all 341 original requirements and their IDs, plus nine proposed war/diplomacy additions (350 total). No unimplemented system is silently excluded. There are no delivery dates or workload estimates here.
 
-Current audited register: **10 complete, 149 partial and 191 proposed**. Completion applies to the stated scope of an individual requirement; the overall kernel and full roadmap remain incomplete.
+Current audited register: **10 complete, 154 partial and 186 proposed**. Completion applies to the stated scope of an individual requirement; the overall kernel and full roadmap remain incomplete.
 
 ## Grand-strategy campaign and interface overhaul
 
@@ -925,9 +925,9 @@ Native Linux/software-rendered play at 100%/140% verified Tony Blair's opening p
 | 24 | International organizations, unions and blocs | 7 / 9 | Partial |
 | 25 | Military establishment, procurement and logistics | 3 / 9 | Partial |
 | 26 | Conventional warfare and operational AI | 6 / 10 | Partial |
-| 27 | Peace, occupation and territorial transitions | 5 / 13 | Partial |
+| 27 | Peace, occupation and territorial transitions | 6 / 13 | Partial |
 | 28 | Intelligence, covert action and cyber | 4 / 8 | Partial |
-| 29 | Organized crime, insurgency and internal conflict | 0 / 8 | Proposed |
+| 29 | Organized crime, insurgency and internal conflict | 4 / 8 | Partial |
 | 30 | Climate, ecology, agriculture and disasters | 0 / 9 | Proposed |
 | 31 | Epidemics, public health and demographic change | 0 / 8 | Proposed |
 | 32 | Research, technology and structural change | 3 / 8 | Partial |

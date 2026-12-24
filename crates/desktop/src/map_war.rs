@@ -32,6 +32,13 @@ pub(super) struct Cache {
     borders: Option<Arc<field::Borders>>,
     lines: BTreeMap<String, Arc<Vec<Stretch>>>,
 }
+/// Which camp of a front controls a province of its two principals: false for the
+/// attackers, true for the defenders.
+fn camp(state: &StrategyState, front: &Front, province: &str) -> Option<bool> {
+    let held = state.theatre.ground.get(province).map(|h| h.by.0.as_str());
+    let by = held.or_else(|| state.province_holder(province))?;
+    front.sides.iter().position(|s| s.0 == by).map(|i| i == 1)
+}
 /// What the war layer needs to know about the rest of the map.
 pub(super) struct Scene<'a> {
     pub frame: Frame,
@@ -42,6 +49,8 @@ pub(super) struct Scene<'a> {
     pub state: &'a StrategyState,
     /// Capital of a government, as longitude and latitude.
     pub seats: &'a dyn Fn(&str) -> Option<[f32; 2]>,
+    /// Shapes of the provinces, once they are ready.
+    pub provinces: Option<&'static super::provinces::ProvinceMap>,
     /// Reduced motion: nothing marches or pulses.
     pub still: bool,
 }
@@ -79,6 +88,78 @@ impl Cache {
         self.lines.insert(key, line.clone());
         line
     }
+    /// The line along the provinces each side holds today. `None` while nothing is held
+    /// that shows where it runs.
+    fn held_line(&mut self, scene: &Scene, front: &Front) -> Option<Arc<Vec<Stretch>>> {
+        let map = scene.provinces?;
+        let theatre = &scene.state.theatre;
+        let ground = theatre.ground.keys().fold(String::new(), |mut s, id| {
+            s.push_str(id);
+            s
+        });
+        let mark = format!("ground:{}:", front.id);
+        let key = format!("{mark}{ground}");
+        if !self.lines.contains_key(&key) {
+            let pieces = map.divide(&|id| camp(scene.state, front, id));
+            self.lines.retain(|k, _| !k.starts_with(&mark));
+            self.lines
+                .insert(key.clone(), Arc::new(along(scene, map, front, &pieces)));
+        }
+        self.lines.get(&key).filter(|l| !l.is_empty()).cloned()
+    }
+}
+/// Stretches of front along province borders, longest first, facing the defenders.
+fn along(
+    scene: &Scene,
+    map: &super::provinces::ProvinceMap,
+    front: &Front,
+    pieces: &[([f32; 2], [f32; 2])],
+) -> Vec<Stretch> {
+    let mut runs = chains(pieces);
+    let least = (runs.first().map_or(0.0, |r| length(r)) * 0.08).max(0.5);
+    runs.retain(|r| length(r) >= least);
+    runs.truncate(8);
+    let theirs = |p: [f32; 2]| {
+        map.at([p[0], field::unmiller(p[1])])
+            .and_then(|s| camp(scene.state, front, s.id))
+    };
+    runs.iter()
+        .map(|run| {
+            let points = resample(run);
+            let mut normals = normals_of(&points);
+            let n = points.len();
+            let votes: i32 = (0..n)
+                .step_by((n / 14).max(1))
+                .map(|i| {
+                    let probe =
+                        |s: f32| match theirs([0, 1].map(|k| points[i][k] + normals[i][k] * s)) {
+                            Some(true) => 1,
+                            Some(false) => -1,
+                            None => 0,
+                        };
+                    probe(0.4) - probe(-0.4)
+                })
+                .sum();
+            if votes < 0 {
+                normals.iter_mut().for_each(|v| *v = v.map(|x| -x));
+            }
+            Stretch {
+                points,
+                normals,
+                depth: 0.0,
+            }
+        })
+        .collect()
+}
+fn normals_of(points: &[[f32; 2]]) -> Vec<[f32; 2]> {
+    let n = points.len();
+    (0..n)
+        .map(|i| {
+            let (p, q) = (points[i.saturating_sub(4)], points[(i + 4).min(n - 1)]);
+            let size = gap(p, q).max(1e-4);
+            [-(q[1] - p[1]) / size, (q[0] - p[0]) / size]
+        })
+        .collect()
 }
 /// Join loose border pieces into runs, longest first.
 fn chains(pieces: &[([f32; 2], [f32; 2])]) -> Vec<Vec<[f32; 2]>> {
@@ -205,13 +286,7 @@ fn trace(
         .map(|run| {
             let points = resample(run);
             let n = points.len();
-            let mut normals: Vec<[f32; 2]> = (0..n)
-                .map(|i| {
-                    let (p, q) = (points[i.saturating_sub(4)], points[(i + 4).min(n - 1)]);
-                    let size = gap(p, q).max(1e-4);
-                    [-(q[1] - p[1]) / size, (q[0] - p[0]) / size]
-                })
-                .collect();
+            let mut normals = normals_of(&points);
             // Vote on which side the defender lies.
             let votes: i32 = (0..n)
                 .step_by((n / 12).max(1))
@@ -464,7 +539,9 @@ fn paint_front(
         return;
     }
     let [a, d] = &front.sides;
-    let line = cache.line(scene, front.kind, &a.0, &d.0);
+    let line = cache
+        .held_line(scene, front)
+        .unwrap_or_else(|| cache.line(scene, front.kind, &a.0, &d.0));
     let advance = front.progress as f32 / 100.0;
     let sea = front.kind == FrontKind::Landing;
     let mut badge = None;
@@ -573,10 +650,99 @@ fn paint_front(
         );
         badge = Some(points[middle]);
     }
+    paint_axes(ink, scene, front, &line, orders, colors, mine, drawn);
     if front.primary
         && let Some(at) = badge
     {
         drawn.badges.insert(war.id, at);
+    }
+}
+/// Where each army is trying to go: a broad arrow to the province it fights for, how much
+/// of it is taken, and the objective beyond it.
+#[allow(clippy::too_many_arguments)]
+fn paint_axes(
+    ink: &Ink,
+    scene: &Scene,
+    front: &Front,
+    line: &[Stretch],
+    orders: [FrontOrder; 2],
+    colors: [Color32; 2],
+    mine: bool,
+    drawn: &mut Drawn,
+) {
+    let (Some(map), Some(axis)) = (scene.provinces, scene.state.theatre.axes.get(&front.id)) else {
+        return;
+    };
+    let scale = scene.frame.scale;
+    if scale < 6.0 {
+        return;
+    }
+    let clip = ink.painter.clip_rect().expand(40.0);
+    for side in [0, 1] {
+        let Some(shape) = axis.target[side].as_deref().and_then(|id| map.shape(id)) else {
+            continue;
+        };
+        // A side that only holds its ground has no arrow, unless it has begun to move.
+        if !orders[side].pressing() && axis.ground[side] == 0 {
+            continue;
+        }
+        let at = scene.frame.place(shape.anchor, shape.anchor[0]);
+        let from = line
+            .iter()
+            .flat_map(|s| {
+                let beside = s.points[s.points.len() / 2][0];
+                s.points.iter().map(move |p| scene.frame.place(*p, beside))
+            })
+            .min_by(|a, b| a.distance_sq(at).total_cmp(&b.distance_sq(at)));
+        if !clip.contains(at) {
+            continue;
+        }
+        let color = colors[side];
+        let ring = if mine { 13.0 } else { 10.0 };
+        if let Some(from) = from {
+            let way = at - from;
+            let along = way.normalized();
+            // Start behind our own line, stop short of the counter over the province.
+            let tail = from - along * 26.0;
+            let tip = at - along * (ring + 5.0);
+            if way.length() > ring + 12.0 {
+                ink.arrow(
+                    tail,
+                    tip,
+                    if mine { 9.0 } else { 6.0 },
+                    color.gamma_multiply(0.62),
+                );
+            }
+        }
+        progress_ring(
+            ink,
+            at,
+            ring,
+            axis.ground[side] as f32 / 1000.0,
+            [color, theme::MUTED],
+        );
+        ink.painter.text(
+            at,
+            Align2::CENTER_CENTER,
+            axis.ground[side] / 10,
+            theme::bold(ring * 0.95),
+            theme::PARCHMENT,
+        );
+        drawn
+            .taken
+            .push(Rect::from_center_size(at, Vec2::splat(ring * 2.0 + 4.0)));
+        let beyond = axis.wish[side]
+            .as_deref()
+            .filter(|w| axis.target[side].as_deref() != Some(*w) && mine)
+            .and_then(|id| map.shape(id));
+        if let Some(goal) = beyond {
+            let end = scene.frame.place(goal.anchor, goal.anchor[0]);
+            ink.marching(&[at, end], 2.2, color);
+            ink.painter.circle_filled(end, 10.0, theme::INK);
+            ink.painter
+                .circle_stroke(end, 10.0, Stroke::new(1.5_f32, color));
+            ink.icon(end, "star", 12.0, theme::BRASS_BRIGHT);
+        }
     }
 }
 /// Ground taken since the war began, between the old border and the new front.

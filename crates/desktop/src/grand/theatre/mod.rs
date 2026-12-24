@@ -3,6 +3,7 @@
 use super::lens::{Lens, QUIET, Shade};
 use super::*;
 
+mod axis;
 mod campaigns;
 mod command;
 mod fronts;
@@ -10,6 +11,7 @@ mod peace;
 #[cfg(test)]
 mod tests;
 
+pub(super) use axis::{held, objective, resistance_tip};
 pub(super) use campaigns::{campaign_card, campaigns};
 pub(super) use command::{formations, stores};
 pub(super) use fronts::{ladder, war_fronts};
@@ -204,7 +206,47 @@ pub fn alerts(content: &Content, world: &World) -> Vec<alerts::Alert> {
             ),
         );
     }
+    let lost: Vec<String> = theatre
+        .ground
+        .keys()
+        .filter(|id| state.province_holder(id) == Some(me.0.as_str()))
+        .map(|id| world.province_name(content, id))
+        .collect();
+    if !lost.is_empty() {
+        add(
+            "flag",
+            BAD,
+            "Enemy troops on your soil",
+            format!("They hold {}.", list_names(&lost)),
+        );
+    }
+    let restless: Vec<String> = theatre
+        .ground
+        .iter()
+        .filter(|(_, h)| &h.by == me && h.resistance >= PARTISAN_LEVEL)
+        .map(|(id, _)| world.province_name(content, id))
+        .collect();
+    if !restless.is_empty() {
+        add(
+            "fist",
+            WARN,
+            "Partisans behind your lines",
+            format!(
+                "{}: each month the garrison may be driven out.",
+                list_names(&restless)
+            ),
+        );
+    }
     found
+}
+/// "Saxony, Hesse and 3 more"
+fn list_names(names: &[String]) -> String {
+    match names {
+        [] => String::new(),
+        [one] => one.clone(),
+        [one, two] => format!("{one} and {two}"),
+        [one, two, rest @ ..] => format!("{one}, {two} and {} more", rest.len()),
+    }
 }
 
 // ---- Map modes ---------------------------------------------------------------

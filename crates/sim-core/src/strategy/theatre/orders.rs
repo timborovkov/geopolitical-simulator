@@ -98,6 +98,9 @@ impl World {
                     "Chance to win the next battle: {after}% (now {before}%)"
                 ));
             }
+            TheatreOrder::SetAxis { front, province } => {
+                self.set_axis_terms(content, actor, *front, province.as_deref(), &mut q)?;
+            }
             TheatreOrder::AssignFormation {
                 formation: id,
                 post,
