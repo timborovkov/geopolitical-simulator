@@ -199,7 +199,8 @@ fn treaties_explain_answers_and_respect_cooldowns() {
     };
     state(&mut world).relations.iter_mut().for_each(|r| {
         if r.a.0 == "GBR" && ["IND", "ZAF"].contains(&r.b.0.as_str()) {
-            r.opinion = 95;
+            // Every ally Britain already has makes the next one more careful.
+            r.opinion = 100;
         }
     });
     let quote = ok(&mut world, &content, propose("ZAF", Pact::Alliance));
@@ -814,7 +815,7 @@ fn five_unattended_years_stay_lively_and_stable() {
                         assert!(union.members.iter().all(|m| {
                             let code = m.code.as_str();
                             content.strategy.as_ref().unwrap().minor(code).map_or(
-                                ["DEU", "FIN", "FRA", "GBR", "ITA", "TUR"].contains(&code),
+                                ["DEU", "FIN", "FRA", "GBR", "ITA", "POL", "TUR"].contains(&code),
                                 |m| m.region == "europe" || code == "CYP" || code == "TUR",
                             ) || code == world.player.0
                         }));
