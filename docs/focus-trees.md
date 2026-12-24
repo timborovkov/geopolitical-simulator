@@ -2,7 +2,7 @@
 
 ![The British focus tree with a choice selected](images/focus-tree.png)
 
-Each of the 18 powers in the [grand-strategy campaign](grand-strategy.md) has a
+Each of the 20 powers in the [grand-strategy campaign](grand-strategy.md) has a
 plan of its own. It replaces the shared agenda list of earlier builds; the ids of that
 list still work in orders and saves.
 
