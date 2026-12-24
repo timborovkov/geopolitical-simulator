@@ -1,6 +1,13 @@
+use crate::{material, theme};
 use eframe::egui;
 use sim_core::*;
 
+/// A world of its own for every new campaign: the clock picks the number.
+pub fn fresh_seed() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(2000, |t| t.as_millis() as u64 % 1_000_000)
+}
 /// Keep the expanded roster's manual files separate from the preserved rules-8 baseline.
 pub fn default_save_path(content: &Content) -> String {
     let suffix = if content.id == "initial-2000-bookmark-identities-v24" {
@@ -91,12 +98,14 @@ mod tests {
         ];
         for (label, factory, schema, live_institutions) in choices {
             for scale in [1., 1.4] {
-                let content = Content::recommended_bundled().unwrap();
+                let content = Content::grand_strategy_bundled().unwrap();
                 let ctx = egui::Context::default();
+                theme::install(&ctx);
                 ctx.set_zoom_factor(scale);
                 let mut setup = Setup::new(&content, &CountryId("GBR".into()), 17, true).unwrap();
-                assert_eq!(setup.content.rules, 38);
-                assert_eq!(setup.save_path, "saves/campaign-v39.json");
+                assert_eq!(setup.content.rules, 42);
+                assert!(setup.content.strategy.is_some());
+                assert_eq!(setup.save_path, "saves/campaign-v43.json");
                 if scale == 1.4 {
                     setup.save_path = "saves/my-government.json".into();
                 }
@@ -149,7 +158,21 @@ mod tests {
                 for _ in 0..20 {
                     frame(vec![]);
                 }
-                let point = locate(&frame(vec![]), "Recommended · integrated campaign");
+                // The list opens below the fold on a small screen.
+                for _ in 0..5 {
+                    frame(vec![
+                        egui::Event::PointerMoved(point),
+                        egui::Event::MouseWheel {
+                            unit: egui::MouseWheelUnit::Point,
+                            delta: egui::vec2(0., -30.),
+                            modifiers: egui::Modifiers::NONE,
+                        },
+                    ]);
+                }
+                for _ in 0..10 {
+                    frame(vec![]);
+                }
+                let point = locate(&frame(vec![]), "Recommended · grand strategy");
                 for pressed in [true, false] {
                     frame(vec![
                         egui::Event::PointerMoved(point),
@@ -161,6 +184,8 @@ mod tests {
                         },
                     ]);
                 }
+                // The list opens upwards when there is no room below it.
+                let into = if point.y * scale > 470. { -65. } else { 65. };
                 let mut output = frame(vec![]);
                 let mut found = None;
                 for _ in 0..15 {
@@ -175,7 +200,7 @@ mod tests {
                         break;
                     }
                     output = frame(vec![
-                        egui::Event::PointerMoved(point + egui::vec2(50., 65.)),
+                        egui::Event::PointerMoved(point + egui::vec2(50., into)),
                         egui::Event::MouseWheel {
                             unit: egui::MouseWheelUnit::Point,
                             delta: egui::vec2(0., -70.),
@@ -245,6 +270,7 @@ mod tests {
 
 #[derive(Clone, Copy, PartialEq)]
 enum Pack {
+    Grand,
     Diplomacy,
     PrivatePayroll,
     PrivateInvestment,
@@ -302,6 +328,20 @@ pub struct Setup {
     pack: Pack,
     bundled_catalog: bool,
 }
+/// A setting's name on the left, its control beside it.
+fn field(ui: &mut egui::Ui, name: &str, control: impl FnOnce(&mut egui::Ui)) {
+    ui.horizontal(|ui| {
+        let (rect, _) = ui.allocate_exact_size(egui::vec2(190.0, 28.0), egui::Sense::hover());
+        ui.painter().text(
+            rect.left_center(),
+            egui::Align2::LEFT_CENTER,
+            name,
+            theme::body(14.0),
+            theme::MUTED,
+        );
+        control(ui);
+    });
+}
 impl Setup {
     pub fn new(
         current: &Content,
@@ -310,7 +350,7 @@ impl Setup {
         bundled_catalog: bool,
     ) -> Result<Self, String> {
         let content = if bundled_catalog {
-            Content::recommended_bundled()?
+            Content::grand_strategy_bundled()?
         } else {
             current.clone()
         };
@@ -328,12 +368,16 @@ impl Setup {
             save_path,
             error: None,
             pack: if bundled_catalog {
-                Pack::Current
+                Pack::Grand
             } else {
                 Pack::Pinned
             },
             bundled_catalog,
         })
+    }
+    /// Start the pack already on screen, exactly as the menu describes it.
+    pub fn pinned(current: &Content, player: &CountryId, seed: u64) -> Result<Self, String> {
+        Self::new(current, player, seed, false)
     }
     pub fn prepare(&self) -> Result<World, String> {
         if self.save_path.trim().is_empty() {
@@ -358,20 +402,66 @@ impl Setup {
         let height = (ctx.content_rect().height() - 100.0).clamp(280.0, 650.0);
         let id = egui::Id::new("new_campaign_setup");
         let response = egui::Modal::new(id)
-            .area(egui::Modal::default_area(id).default_size(egui::vec2(width + 16.0, height + 16.0)))
-            .show(ctx, |ui| {
+            .area(egui::Modal::default_area(id).default_size(egui::vec2(width + 32.0, height + 32.0)))
+            .frame(theme::window_frame())
+            .show(ctx, |ui| theme::on_material(ui, egui::Vec2::splat(14.0), |ui| {
             ui.set_min_size(egui::vec2(width, height));
             ui.set_max_width(width);
-            ui.heading("New campaign");
-            egui::ScrollArea::vertical().max_height(height - 80.0).auto_shrink([false, false]).show(ui, |ui| {
-                if active { ui.label("Starting replaces the active campaign. Save and start keeps a permanent archive of its current state. Starting without saving discards unsaved progress."); }
-                if active { ui.label(format!("Save active campaign to: {current_save_path}. A separate archived snapshot will also be retained.")); }
+            theme::section(ui, "New campaign");
+            egui::ScrollArea::vertical().max_height(height - 96.0).auto_shrink([false, false]).show(ui, |ui| {
+                if active {
+                    ui.label("This replaces your active campaign. Save and start keeps a copy of it; without saving, unsaved progress is lost.")
+                        .on_hover_text(format!("Saved to {current_save_path}, with a separate archived copy."));
+                }
+                if self.pack == Pack::Grand {
+                    ui.label(egui::RichText::new("A New Century").font(theme::display(22.0)).color(theme::BRASS_BRIGHT));
+                    ui.label("Lead one of fifteen powers. Follow a national focus tree, court smaller states, sign pacts, build forces and answer crises while keeping your country fed, solvent and governable.");
+                } else if self.pack == Pack::Current {
+                    ui.strong("A New Century · integrated campaign");
+                    ui.label("Govern institutions, build industry, meet household needs and manage public finances. Businesses earn income and retain cash for their commitments.");
+                } else { ui.strong(&self.content.name); }
+                if self.pack != Pack::Grand {
+                    let start = theme::long_date(sim_core::CampaignDay::new(0));
+                    ui.label(format!("{} playable countries, starting {start}", self.content.countries.len()));
+                }
+                theme::section(ui, "Your country");
+                field(ui, "Country", |ui| { egui::ComboBox::from_id_salt("setup_country").width(260.0).selected_text(&self.content.country(&self.player).expect("selected country").name).show_ui(ui, |ui| {
+                    for country in &self.content.countries { ui.selectable_value(&mut self.player, country.id.clone(), &country.name); }
+                }); });
+                let country = self.content.country(&self.player).expect("selected country");
+                theme::card(ui, |ui| {
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 12.0;
+                        theme::flag(ui, &country.id.0, 44.0);
+                        ui.vertical(|ui| {
+                            ui.label(egui::RichText::new(&country.name).font(theme::display(20.0)).color(theme::BRASS_BRIGHT));
+                            ui.label(egui::RichText::new(format!("{} · {}", country.regime.label(), country.capital)).color(theme::MUTED));
+                        });
+                    });
+                    ui.label(format!("{:.1} million people and an economy of ${} a year.", country.population.0 as f64 / 1_000_000.0, theme::money(country.gdp.units())));
+                    ui.label(format!("It makes {}% of its energy and {}% of its food, and collects {}% of the taxes due.", country.energy, country.food, country.capacity));
+                    ui.label(crate::screens::kit::decision_rules(&country.government));
+                });
+                theme::section(ui, "Opening");
+                let scenario = match self.scenario { Scenario::Sandbox => "As it was in 2000", Scenario::FiscalSupplyCrisis => "Money and supply crisis" };
+                field(ui, "Situation", |ui| { egui::ComboBox::from_id_salt("setup_scenario").width(260.0).selected_text(scenario).show_ui(ui, |ui| {
+                    ui.selectable_value(&mut self.scenario, Scenario::Sandbox, "As it was in 2000");
+                    ui.selectable_value(&mut self.scenario, Scenario::FiscalSupplyCrisis, "Money and supply crisis");
+                }); });
+                if self.scenario == Scenario::FiscalSupplyCrisis { ui.label("An invented hard start: short supplies, a weak administration, low taxes, high spending and little approval. People and economy stay as they were."); }
+                ui.label(format!("The country judges you on {}: energy and food at 90% or more, approval at 50% or more, no unpaid bills, and debt no larger than the economy. You play on afterwards.", theme::long_date(self.content.review_day().expect("validated content"))));
+                ui.collapsing("Save file and world seed", |ui| {
+                    field(ui, "Save file", |ui| { ui.add(egui::TextEdit::singleline(&mut self.save_path).desired_width(252.0)); });
+                    field(ui, "World seed", |ui| { ui.add(egui::TextEdit::singleline(&mut self.seed).desired_width(252.0)); });
+                    ui.label(egui::RichText::new("The same seed and the same orders give the same world.").color(theme::MUTED));
+                });
                 if self.bundled_catalog {
                     ui.collapsing("Other campaign systems", |ui| {
                     let previous = self.pack;
-                    let pack_label = match self.pack { Pack::Diplomacy => "Fictional · bilateral agreements", Pack::PrivatePayroll => "Optional · private employment & payroll", Pack::PrivateInvestment => "Optional · private equipment investment", Pack::Production => "Earlier · population & production", Pack::BusinessCosts => "Optional · business production costs", Pack::Consumption => "Optional · delivered household consumption", Pack::Businesses => "Optional · household-owned businesses", Pack::IndustrialTrade => "Optional · industrial imports & exports", Pack::IndustryLifecycle => "Optional · public industry lifecycle", Pack::IndustryInvestment => "Optional · public industry investment", Pack::GoverningInstitutions => "Earlier · integrated government", Pack::SocialMemberships => "Earlier · overlapping social groups", Pack::Demographics => "Earlier · authored population change", Pack::StatisticalHistory => "Earlier · history and opening references", Pack::ExecutiveIdentities => "Live executive identities", Pack::Current => "Recommended · integrated campaign", Pack::Legislation => "Authored statutory authority", Pack::BookmarkIdentities => "Optional · dated opening references", Pack::StableElections => "Earlier · stable political selection", Pack::ProgrammeEvents => "Earlier · linked programme outcomes", Pack::EventReferences => "Earlier · stable chronicle references", Pack::Reserve => "Earlier · national commodity reserves", Pack::Party => "Earlier · party policy preferences", Pack::Technology => "Earlier · technology prerequisites", Pack::Interest => "Earlier · carried debt interest", Pack::Cash => "Earlier · temporary cash retention", Pack::DatedDebt => "Earlier · dated loan principal", Pack::NationalFiscal => "Earlier · national fiscal reviews", Pack::Income => "Earlier · progressive private-income bands", Pack::Fiscal => "Earlier · annual and supplementary budgets", Pack::Undertaking => "Earlier · delivery undertakings", Pack::Territorial => "Earlier · territorial government", Pack::Observed => "Earlier · expanded observations", Pack::Electoral => "Earlier · electoral mandates", Pack::Cabinet => "Earlier · ministries and policies", Pack::Commitment => "Earlier · policy commitments", Pack::Constitution => "Earlier · political transitions", Pack::Finance => "Earlier · borrowing and prices", Pack::Market => "Earlier · prices only", _ => "Classic · fixed prices" };
+                    let pack_label = match self.pack { Pack::Grand => "Recommended · grand strategy", Pack::Diplomacy => "Fictional · bilateral agreements", Pack::PrivatePayroll => "Optional · private employment & payroll", Pack::PrivateInvestment => "Optional · private equipment investment", Pack::Production => "Earlier · population & production", Pack::BusinessCosts => "Optional · business production costs", Pack::Consumption => "Optional · delivered household consumption", Pack::Businesses => "Optional · household-owned businesses", Pack::IndustrialTrade => "Optional · industrial imports & exports", Pack::IndustryLifecycle => "Optional · public industry lifecycle", Pack::IndustryInvestment => "Optional · public industry investment", Pack::GoverningInstitutions => "Earlier · integrated government", Pack::SocialMemberships => "Earlier · overlapping social groups", Pack::Demographics => "Earlier · authored population change", Pack::StatisticalHistory => "Earlier · history and opening references", Pack::ExecutiveIdentities => "Live executive identities", Pack::Current => "Earlier · integrated campaign", Pack::Legislation => "Authored statutory authority", Pack::BookmarkIdentities => "Optional · dated opening references", Pack::StableElections => "Earlier · stable political selection", Pack::ProgrammeEvents => "Earlier · linked programme outcomes", Pack::EventReferences => "Earlier · stable chronicle references", Pack::Reserve => "Earlier · national commodity reserves", Pack::Party => "Earlier · party policy preferences", Pack::Technology => "Earlier · technology prerequisites", Pack::Interest => "Earlier · carried debt interest", Pack::Cash => "Earlier · temporary cash retention", Pack::DatedDebt => "Earlier · dated loan principal", Pack::NationalFiscal => "Earlier · national fiscal reviews", Pack::Income => "Earlier · progressive private-income bands", Pack::Fiscal => "Earlier · annual and supplementary budgets", Pack::Undertaking => "Earlier · delivery undertakings", Pack::Territorial => "Earlier · territorial government", Pack::Observed => "Earlier · expanded observations", Pack::Electoral => "Earlier · electoral mandates", Pack::Cabinet => "Earlier · ministries and policies", Pack::Commitment => "Earlier · policy commitments", Pack::Constitution => "Earlier · political transitions", Pack::Finance => "Earlier · borrowing and prices", Pack::Market => "Earlier · prices only", _ => "Classic · fixed prices" };
                     egui::ComboBox::from_label("World pack").height(320.0).selected_text(pack_label).show_ui(ui, |ui| {
-                        ui.selectable_value(&mut self.pack, Pack::Current, "Recommended · integrated campaign");
+                        ui.selectable_value(&mut self.pack, Pack::Grand, "Recommended · grand strategy");
+                        ui.selectable_value(&mut self.pack, Pack::Current, "Earlier · integrated campaign");
                         ui.selectable_value(&mut self.pack, Pack::Diplomacy, "Fictional · bilateral agreements");
                         ui.selectable_value(&mut self.pack, Pack::PrivatePayroll, "Optional · private employment & payroll");
                         ui.selectable_value(&mut self.pack, Pack::PrivateInvestment, "Optional · private equipment investment");
@@ -414,7 +504,7 @@ impl Setup {
                     });
                     if self.pack != previous {
                         let old_default = default_save_path(&self.content);
-                        match match self.pack { Pack::Diplomacy => Content::diplomacy_bundled(), Pack::PrivatePayroll => Content::private_payroll_bundled(), Pack::PrivateInvestment => Content::private_investment_bundled(), Pack::Production => Content::production_bundled(), Pack::BusinessCosts => Content::business_costs_bundled(), Pack::Consumption => Content::consumption_bundled(), Pack::Businesses => Content::businesses_bundled(), Pack::IndustrialTrade => Content::industrial_trade_bundled(), Pack::IndustryLifecycle => Content::industry_lifecycle_bundled(), Pack::IndustryInvestment => Content::industry_bundled(), Pack::GoverningInstitutions => Content::governing_institutions_bundled(), Pack::SocialMemberships => Content::social_memberships_bundled(), Pack::Demographics => Content::demographic_bundled(), Pack::StatisticalHistory => Content::statistical_history_bundled(), Pack::ExecutiveIdentities => Content::executive_identities_bundled(), Pack::Legislation => Content::legislation_bundled(), Pack::BookmarkIdentities => Content::bookmark_identities_bundled(), Pack::StableElections => Content::stable_elections_bundled(), Pack::ProgrammeEvents => Content::programme_events_bundled(), Pack::EventReferences => Content::event_reference_bundled(), Pack::Reserve => Content::reserve_bundled(), Pack::Party => Content::party_bundled(), Pack::Technology => Content::technology_bundled(), Pack::Interest => Content::interest_bundled(), Pack::Cash => Content::cash_bundled(), Pack::DatedDebt => Content::debt_bundled(), Pack::NationalFiscal => Content::national_fiscal_bundled(), Pack::Income => Content::income_bundled(), Pack::Fiscal => Content::fiscal_bundled(), Pack::Undertaking => Content::undertaking_bundled(), Pack::Territorial => Content::territorial_bundled(), Pack::Observed => Content::observed_bundled(), Pack::Electoral => Content::electoral_bundled(), Pack::Cabinet => Content::cabinet_bundled(), Pack::Classic => Content::classic_bundled(), Pack::Commitment => Content::commitment_bundled(), Pack::Constitution => Content::constitution_bundled(), Pack::Finance => Content::finance_bundled(), Pack::Market => Content::market_bundled(), _ => Content::recommended_bundled() } {
+                        match match self.pack { Pack::Grand => Content::grand_strategy_bundled(), Pack::Diplomacy => Content::diplomacy_bundled(), Pack::PrivatePayroll => Content::private_payroll_bundled(), Pack::PrivateInvestment => Content::private_investment_bundled(), Pack::Production => Content::production_bundled(), Pack::BusinessCosts => Content::business_costs_bundled(), Pack::Consumption => Content::consumption_bundled(), Pack::Businesses => Content::businesses_bundled(), Pack::IndustrialTrade => Content::industrial_trade_bundled(), Pack::IndustryLifecycle => Content::industry_lifecycle_bundled(), Pack::IndustryInvestment => Content::industry_bundled(), Pack::GoverningInstitutions => Content::governing_institutions_bundled(), Pack::SocialMemberships => Content::social_memberships_bundled(), Pack::Demographics => Content::demographic_bundled(), Pack::StatisticalHistory => Content::statistical_history_bundled(), Pack::ExecutiveIdentities => Content::executive_identities_bundled(), Pack::Legislation => Content::legislation_bundled(), Pack::BookmarkIdentities => Content::bookmark_identities_bundled(), Pack::StableElections => Content::stable_elections_bundled(), Pack::ProgrammeEvents => Content::programme_events_bundled(), Pack::EventReferences => Content::event_reference_bundled(), Pack::Reserve => Content::reserve_bundled(), Pack::Party => Content::party_bundled(), Pack::Technology => Content::technology_bundled(), Pack::Interest => Content::interest_bundled(), Pack::Cash => Content::cash_bundled(), Pack::DatedDebt => Content::debt_bundled(), Pack::NationalFiscal => Content::national_fiscal_bundled(), Pack::Income => Content::income_bundled(), Pack::Fiscal => Content::fiscal_bundled(), Pack::Undertaking => Content::undertaking_bundled(), Pack::Territorial => Content::territorial_bundled(), Pack::Observed => Content::observed_bundled(), Pack::Electoral => Content::electoral_bundled(), Pack::Cabinet => Content::cabinet_bundled(), Pack::Classic => Content::classic_bundled(), Pack::Commitment => Content::commitment_bundled(), Pack::Constitution => Content::constitution_bundled(), Pack::Finance => Content::finance_bundled(), Pack::Market => Content::market_bundled(), _ => Content::recommended_bundled() } {
                             Ok(content) => {
                                 if content.country(&self.player).is_none() { self.player = content.countries[0].id.clone(); }
                                 if self.save_path == old_default { self.save_path = default_save_path(&content); }
@@ -425,13 +515,8 @@ impl Setup {
                         }
                     }
                     });
-                } else { ui.label(format!("Pinned world pack: {}", self.content.name)); }
-                if self.pack == Pack::Current {
-                    ui.strong("A New Century · integrated campaign");
-                    ui.label("Govern institutions, build industry, meet household needs and manage public finances. Businesses earn income and retain cash for their commitments.");
-                } else { ui.strong(&self.content.name); }
-                ui.label(format!("{} playable countries · starts {}", self.content.countries.len(), self.content.start));
-                ui.collapsing("Campaign systems & assumptions", |ui| {
+                } else { ui.label(format!("World: {}", self.content.name)); }
+                ui.collapsing("What this world models", |ui| {
                 if self.content.production.is_some() { ui.label("Infrastructure sectors use paid worker-days, equipment and stored inputs. Funded construction needs actual assembly packages; service inputs and maintenance can constrain delivery. These auxiliary quantities are authored assumptions, separate from civilian food and energy."); }
                 if self.content.social_memberships.is_some() { ui.label("Social groups can overlap while each resident stays in one population account. Household inspection compares any/every selected membership through authored joint profiles; these are not observed national memberships or extra votes, cash or powers."); }
                 if self.content.demographics.is_some() { ui.label("Authored population change: residents and family units evolve; opening physical capacity stays fixed until funded construction. Statistical releases are dated estimates. These rates and migration corridors are scenario assumptions, not historical national vital statistics."); }
@@ -439,32 +524,17 @@ impl Setup {
                     ui.label(format!("Loaded scenario: {}", self.content.name));
                     if self.content.private_payroll.is_some() { ui.label("Private employment contracts, wage claims, earnings and equipment are enabled. Only actual wages paid enter household cash; hiring, dismissals and formal insolvency remain unfinished."); } else if self.content.private_investment.is_some() { ui.label("Private businesses can purchase, install and depreciate equipment against observed import costs and protected cash. Formal insolvency remains unfinished."); } else if self.content.business_finance.is_some() { ui.label("Industry, delivered household consumption and earnings-based business payouts are enabled. Businesses protect unfinished client advances; private investment and formal insolvency remain unfinished."); }
                 });
-                egui::ComboBox::from_label("Country").selected_text(&self.content.country(&self.player).expect("selected country").name).show_ui(ui, |ui| {
-                    for country in &self.content.countries { ui.selectable_value(&mut self.player, country.id.clone(), format!("{} · {}", country.id.0, country.name)); }
-                });
-                let country = self.content.country(&self.player).expect("selected country");
-                ui.label(format!("{} · {}", country.regime.label(), country.government.label()));
-                ui.label(format!("Bookmark baseline: {:.1}m people · GDP {}m/year · domestic energy/food {}%/{}% · administration {}%", country.population.0 as f64 / 1_000_000.0, country.gdp.units(), country.energy, country.food, country.capacity));
-                ui.horizontal(|ui| { ui.label("World seed"); ui.add(egui::TextEdit::singleline(&mut self.seed).desired_width(180.0)); });
-                egui::ComboBox::from_label("Scenario").selected_text(self.scenario.id()).show_ui(ui, |ui| {
-                    ui.selectable_value(&mut self.scenario, Scenario::Sandbox, "Sandbox");
-                    ui.selectable_value(&mut self.scenario, Scenario::FiscalSupplyCrisis, "Fiscal and supply crisis (authored)");
-                });
-                if self.scenario == Scenario::FiscalSupplyCrisis { ui.label("Crisis starts with reduced supply/administration, low tax, high spending and weak approval. GDP and population observations are retained."); }
-                ui.label("Five-year objective: energy and food at least 90%, approval at least 50%, no arrears or overdue loan principal, and debt no greater than opening GDP.");
-                ui.label(format!("Five-year review: {}. Country play continues afterward.", date(self.content.review_day().expect("validated content"))));
-                ui.label("New campaign save path");
-                ui.text_edit_singleline(&mut self.save_path);
-                if let Some(error) = &self.error { ui.colored_label(egui::Color32::LIGHT_YELLOW, error); }
+                if let Some(error) = &self.error { ui.colored_label(theme::WARN, error); }
                 if !can_start { ui.label("Stopping the current advance at a day boundary. Starting is available once it finishes."); }
             });
-            ui.separator();
+            ui.add_space(10.0);
                 ui.horizontal_wrapped(|ui| {
-                    if active && ui.add_enabled(can_start, egui::Button::new("Save and start")).clicked() { choice = Choice::Start { save_current: true }; }
-                    if ui.add_enabled(can_start, egui::Button::new(if active { "Start without saving" } else { "Start campaign" })).clicked() { choice = Choice::Start { save_current: false }; }
-                    if ui.button("Cancel").clicked() { choice = Choice::Cancel; }
+                    if active && theme::primary_button(ui, can_start, "Save and start").clicked() { choice = Choice::Start { save_current: true }; }
+                    let start = if active { material::text_button(ui, can_start, "Start without saving", 14.0) } else { theme::primary_button(ui, can_start, "Start campaign") };
+                    if start.clicked() { choice = Choice::Start { save_current: false }; }
+                    if material::text_button(ui, true, "Cancel", 14.0).clicked() { choice = Choice::Cancel; }
                 });
-        });
+        }));
         if response.should_close() {
             Choice::Cancel
         } else {

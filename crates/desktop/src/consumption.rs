@@ -1,11 +1,12 @@
-use eframe::egui::{self, Color32, Rect, Sense, Vec2};
+use crate::{screens::kit::*, theme};
+use eframe::egui::{self, Rect, Sense, Vec2};
 use sim_core::*;
 pub fn show(ui: &mut egui::Ui, content: &Content, world: &World, country: &CountryId) {
     if content.consumption.is_none() {
         return;
     }
-    egui::CollapsingHeader::new("Planned spending, delivered food & cash kept")
-        .default_open(true)
+    Drawer::new("Household spending & food")
+        .icon("house")
         .show(ui, |ui| body(ui, content, world, country));
 }
 fn body(ui: &mut egui::Ui, content: &Content, world: &World, country: &CountryId) {
@@ -16,49 +17,47 @@ fn body(ui: &mut egui::Ui, content: &Content, world: &World, country: &CountryId
     ) {
         Ok(r) => r,
         Err(e) => {
-            ui.colored_label(Color32::LIGHT_YELLOW, e);
+            callout(ui, theme::WARN, e);
             return;
         }
     };
     let Some(receipt) = report.owned else {
-        ui.label("Current household orders and payments are private to this government.");
+        ui.line("Current household orders and payments are private to this government.");
         return;
     };
     let lines = receipt.groups;
     if lines.is_empty() {
-        ui.label("Opening state: advance one day for actual household orders, food and payments.");
+        ui.line("Advance one day to see what households buy.");
         return;
     }
-    ui.label(format!(
-        "{} settlement · cash in millions of constant-2000 USD-equivalent game credits",
-        date(report.day)
+    ui.lead(format!(
+        "What households bought on {}",
+        theme::long_date(report.day)
     ));
-    ui.small("Desired spending is the basket/income plan. Planned cash is limited by the group's cash at clearing. Food is allocated once across those affordable orders; undelivered food is not charged. Other basket spending remains abstract.");
     let (mut need, mut affordable, mut delivered, mut desired, mut planned, mut paid, mut kept) =
         (0_i64, 0_i64, 0_i64, 0_i128, 0_i128, 0_i128, 0_i128);
     egui::ScrollArea::horizontal().id_salt(("consumption_table",country.0.as_str())).show(ui,|ui|{
         egui::Grid::new("consumption_receipts").striped(true).show(ui,|ui|{
-            for label in ["Group","Food need","Affordable","Delivered","Desired m","Plan m","Paid m","Kept m"]{ui.strong(label);}ui.end_row();
+            for label in ["Group","Food need","Affordable","Delivered","Desired m","Plan m","Paid m","Kept m"]{ui.lead(label);}ui.end_row();
             for line in &lines{
                 let p=&line.receipt;need+=p.food_need.units();affordable+=p.affordable_food.units();delivered+=p.delivered_food.units();desired+=i128::from(p.desired_spending.0);planned+=i128::from(p.planned_cash.0);paid+=i128::from(p.food_paid.0)+i128::from(p.other_paid.0);kept+=i128::from(p.cash_kept.0);
-                ui.label(&line.name).on_hover_text(format!("Desired spending {}m; quoted food budget {}m; actual food payment {}m; other basket payment {}m.",p.desired_spending.0,p.food_budget.0,p.food_paid.0,p.other_paid.0));
-                for value in [p.food_need.units(),p.affordable_food.units(),p.delivered_food.units(),p.desired_spending.0,p.planned_cash.0,p.food_paid.0+p.other_paid.0,p.cash_kept.0]{ui.label(value.to_string());}ui.end_row();
+                ui.line(&line.name).on_hover_text(format!("Desired spending {}m; quoted food budget {}m; actual food payment {}m; other basket payment {}m.",p.desired_spending.0,p.food_budget.0,p.food_paid.0,p.other_paid.0));
+                for value in [p.food_need.units(),p.affordable_food.units(),p.delivered_food.units(),p.desired_spending.0,p.planned_cash.0,p.food_paid.0+p.other_paid.0,p.cash_kept.0]{ui.line(value.to_string());}ui.end_row();
             }
         });
     });
     let supplied = receipt.food_supply.expect("settled food supply").units();
-    ui.label(format!(
-        "Physical food supply {supplied} · full food need {need}"
-    ));
+    entry(ui, "Food available", count(supplied), theme::PARCHMENT);
+    entry(ui, "Food needed", count(need), theme::PARCHMENT);
     let poverty = need - affordable;
     let shortage = affordable - delivered;
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width().max(1.), 18.), Sense::hover());
     let mut x = rect.left();
     for (quantity, color) in [
-        (delivered, Color32::from_rgb(45, 180, 140)),
-        (poverty, Color32::from_rgb(220, 170, 65)),
-        (shortage, Color32::from_rgb(220, 90, 85)),
+        (delivered, theme::GOOD),
+        (poverty, theme::WARN),
+        (shortage, theme::BAD),
     ] {
         let width = rect.width() * quantity as f32 / need.max(1) as f32;
         ui.painter().rect_filled(
@@ -71,33 +70,44 @@ fn body(ui: &mut egui::Ui, content: &Content, world: &World, country: &CountryId
     response.on_hover_text(format!(
         "Need {need} = delivered {delivered} + affordability gap {poverty} + supply gap {shortage}."
     ));
-    ui.label(format!("Food need {need} = delivered {delivered} (green) + affordability gap {poverty} (amber) + supply gap {shortage} (red)"));
-    ui.small(format!(
-        "Food quantity unit: {}",
-        content
-            .markets
-            .as_ref()
-            .expect("markets")
-            .good(GoodKind::Food)
-            .unit
-    ));
-    ui.label(format!("Desired spending {desired}m at this settlement"));
-    ui.strong(format!(
-        "Planned cash {planned}m = actual payments {paid}m + cash kept {kept}m"
-    ));
+    entry(ui, "Delivered", count(delivered), theme::GOOD);
+    entry(
+        ui,
+        "Could not afford (affordability gap)",
+        count(poverty),
+        theme::WARN,
+    );
+    entry(
+        ui,
+        "Not in the shops (supply gap)",
+        count(shortage),
+        theme::BAD,
+    );
+    entry(ui, "Wanted to spend", exact(desired), theme::MUTED);
+    entry(ui, "Could spend", exact(planned), theme::PARCHMENT);
+    entry(ui, "Actual payments", exact(paid), theme::PARCHMENT);
+    entry(ui, "Cash kept", exact(kept), theme::PARCHMENT);
     if poverty > 0 {
-        ui.colored_label(Color32::LIGHT_YELLOW,"At today's quote, some food needs were outside household purchasing power. Compare household income, tax, welfare and prices.");
+        callout(
+            ui,
+            theme::WARN,
+            "Some households could not afford enough food. Raise welfare, cut their tax or bring prices down.",
+        );
     }
     if poverty > 0 && supplied < need {
-        ui.small("Today's supply is also below total need; funding all orders would still leave a physical shortfall at this supply.");
+        ui.line("There is also too little food to go round, so money alone will not fix it.");
     }
     if shortage > 0 {
-        ui.colored_label(Color32::LIGHT_YELLOW,"At today's quote, some affordable food orders lacked supply. Inspect domestic capacity, import limits and reserve releases.");
+        callout(
+            ui,
+            theme::WARN,
+            "Households had the money, but the food was not there. Grow more, check import limits or build a reserve.",
+        );
     }
     if poverty == 0 && shortage == 0 {
-        ui.label("All modeled food needs were delivered.");
+        ui.line("Everyone got the food they needed.");
     }
-    ui.small("Cash kept stays with the same household group; it is not extra income or welfare. Partial food charges round down within whole reporting units; a quote can also stay unspent when no whole food units are requested. The next day's plan uses the remaining cash; there is no second clearing batch today.");
+    ui.fine("Food is counted in game units and money in millions. Households only pay for food they receive, and keep the rest for tomorrow.");
 }
 
 #[cfg(test)]
@@ -150,7 +160,7 @@ mod tests {
         w.advance(&c, DaySpan::new(1)).unwrap();
         let before = persistence::encode(&w, &c).unwrap();
         for scale in [1., 1.4] {
-            let ctx = egui::Context::default();
+            let ctx = crate::screens::kit::test_context();
             ctx.set_zoom_factor(scale);
             let mut text = String::new();
             for _ in 0..3 {
@@ -162,14 +172,14 @@ mod tests {
                 "Paid m",
                 "Kept m",
                 "supply gap",
-                "actual payments",
+                "Actual payments",
                 "import limits",
             ] {
                 assert!(text.contains(label), "{label}: {text}");
             }
             let foreign = render(&ctx, &c, &w, &CountryId("USA".into()), vec![]);
             assert!(foreign.contains("private to this government"));
-            assert!(!foreign.contains("actual payments"));
+            assert!(!foreign.contains("Actual payments"));
             assert!(!foreign.contains("Working households"));
         }
         assert_eq!(persistence::encode(&w, &c).unwrap(), before);
@@ -179,10 +189,10 @@ mod tests {
         let c = Content::consumption_bundled().unwrap();
         let w = World::new(&c, CountryId("GBR".into()), 17).unwrap();
         let before = persistence::encode(&w, &c).unwrap();
-        let ctx = egui::Context::default();
+        let ctx = crate::screens::kit::test_context();
         let text = render(&ctx, &c, &w, &w.player, vec![]);
-        assert!(text.contains("advance one day"));
-        assert!(!text.contains("actual payments"));
+        assert!(text.contains("Advance one day"));
+        assert!(!text.contains("Actual payments"));
         assert_eq!(persistence::encode(&w, &c).unwrap(), before);
     }
 }

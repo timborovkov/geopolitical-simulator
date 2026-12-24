@@ -795,6 +795,32 @@ impl World {
         day: crate::CampaignDay,
         before_command: CommandId,
     ) -> Result<i32, String> {
+        self.policy_level(content, id, policy, day, before_command, false)
+    }
+    /// The level in force while a day's accounts settled. Commitments that need
+    /// construction packages operate only after that settlement.
+    pub(crate) fn settled_policy_level(
+        &self,
+        content: &Content,
+        id: &CountryId,
+        policy: &PolicyId,
+        day: crate::CampaignDay,
+    ) -> Result<i32, String> {
+        let after_settlement = match &content.production {
+            Some(production) => production.construction_required(id, policy)?.is_some(),
+            None => false,
+        };
+        self.policy_level(content, id, policy, day, CommandId(0), after_settlement)
+    }
+    fn policy_level(
+        &self,
+        content: &Content,
+        id: &CountryId,
+        policy: &PolicyId,
+        day: crate::CampaignDay,
+        before_command: CommandId,
+        skip_same_day_delivery: bool,
+    ) -> Result<i32, String> {
         let day = day.units();
         let d = content.country(id).ok_or("Unknown country")?;
         let mut level = match policy.as_str() {
@@ -828,9 +854,19 @@ impl World {
                 .iter()
                 .find(|m| m.stage == CommitmentStage::Operating)
                 && delivered.day <= crate::CampaignDay::new(day)
+                && !(skip_same_day_delivery && delivered.day == crate::CampaignDay::new(day))
                 && let Some(effect) = r.direct_effects.iter().find(|e| e.field == field)
             {
                 changes.push((delivered.day, 0_u8, r.id.0, effect.after));
+            }
+        }
+        if let Some(nation) = self.strategy.as_ref().and_then(|s| s.nations.get(id)) {
+            for change in nation.capacity_changes.iter().filter(|c| c.field == field) {
+                if change.day.units() < day
+                    || change.day.units() == day && change.before <= before_command
+                {
+                    changes.push((change.day, 1_u8, change.before.0, change.after));
+                }
             }
         }
         for entry in &self.journal {
@@ -889,13 +925,22 @@ impl World {
             (Some(s), Some(r)) => (s, r),
             _ => return Err("Undertaking history differs from campaign definitions".into()),
         };
-        let origins: Vec<_> = self
+        // One pass over the journal serves every record below.
+        let issued: Vec<_> = self
             .journal
             .iter()
             .filter(|e| {
-                &e.command.issuer == id
-                    && matches!(e.command.action, Action::DeclareUndertaking { .. })
+                matches!(
+                    e.command.action,
+                    Action::DeclareUndertaking { .. }
+                        | Action::WithdrawUndertaking { .. }
+                        | Action::CancelCommitment { .. }
+                ) && &e.command.issuer == id
             })
+            .collect();
+        let origins: Vec<_> = issued
+            .iter()
+            .filter(|e| matches!(e.command.action, Action::DeclareUndertaking { .. }))
             .collect();
         if origins.len() != state.records.len()
             || state.credibility != state.computed_credibility()
@@ -973,7 +1018,7 @@ impl World {
                     .as_ref()
                     .and_then(|rs| rs.iter().find(|p| p.id == request))
                     .ok_or("Unknown attached policy commitment")?;
-                if project.proposal_command>=command.id||project.project.policy!=r.goal.policy||self.journal.iter().any(|entry|entry.command.issuer==*id&&entry.command.id<command.id&&matches!(entry.command.action,Action::CancelCommitment{request} if request==project.id))||project.milestones.iter().any(|m|matches!(m.stage,CommitmentStage::Operating|CommitmentStage::Refused)&&m.day<=command.day){return Err("Undertaking attached a nonpending or unrelated project".into());}
+                if project.proposal_command>=command.id||project.project.policy!=r.goal.policy||issued.iter().any(|entry|entry.command.id<command.id&&matches!(entry.command.action,Action::CancelCommitment{request} if request==project.id))||project.milestones.iter().any(|m|matches!(m.stage,CommitmentStage::Operating|CommitmentStage::Refused)&&m.day<=command.day){return Err("Undertaking attached a nonpending or unrelated project".into());}
                 let target = match r.goal.policy.as_str() {
                     "energy" | "agriculture" => (r.baseline + 15).min(
                         content
@@ -1012,7 +1057,7 @@ impl World {
                         .into(),
                 );
             }
-            let withdrawn:Vec<_>=self.journal.iter().filter(|e|&e.command.issuer==id&&matches!(e.command.action,Action::WithdrawUndertaking{request} if request==r.id)).collect();
+            let withdrawn:Vec<_>=issued.iter().filter(|e|matches!(e.command.action,Action::WithdrawUndertaking{request} if request==r.id)).collect();
             if withdrawn.len() != usize::from(r.status == UndertakingStatus::Withdrawn)
                 || withdrawn.first().is_some_and(|e| {
                     Some(e.command.day.units()) != (r.resolved_day).map(|day| day.units())

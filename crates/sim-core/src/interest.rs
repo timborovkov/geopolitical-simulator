@@ -30,6 +30,9 @@ pub enum InterestAccrualRule {
 pub struct InterestProjection {
     pub daily_numerator: u64,
     pub opening_remainder: u32,
+    /// Bonds at their own rates instead of one rate for all principal.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub mixed_rates: bool,
 }
 impl InterestProjection {
     pub fn new(principal: Money, opening_remainder: u32) -> Result<Self, String> {
@@ -42,9 +45,22 @@ impl InterestProjection {
         Ok(Self {
             daily_numerator: principal.0 as u64 * u64::from(INTEREST_RATE_BPS),
             opening_remainder,
+            mixed_rates: false,
         })
     }
+    /// A book of bonds, each at its own rate: the sum of principal times basis points.
+    pub(crate) fn of_bonds(daily_numerator: u64, opening_remainder: u32) -> Self {
+        Self {
+            daily_numerator,
+            opening_remainder,
+            mixed_rates: true,
+        }
+    }
     pub fn valid(&self) -> bool {
+        if self.mixed_rates {
+            return self.daily_numerator <= MAX_PRINCIPAL as u64 * 3000
+                && self.opening_remainder < INTEREST_DENOMINATOR;
+        }
         self.daily_numerator <= MAX_PRINCIPAL as u64 * u64::from(INTEREST_RATE_BPS)
             && self
                 .daily_numerator
@@ -81,6 +97,17 @@ impl InterestProjection {
     ) -> Result<Money, String> {
         if !self.valid() || !(0..=MAX_PRINCIPAL).contains(&additional.0) || additional_days > days {
             return Err("Invalid interest projection or conditional loan interval".into());
+        }
+        if self.mixed_rates {
+            // A conditional loan is priced by the caller; here it carries the shared rate.
+            let whole = u128::from(self.opening_remainder)
+                + u128::from(self.daily_numerator) * u128::from(days.units())
+                + additional.0 as u128
+                    * u128::from(INTEREST_RATE_BPS)
+                    * u128::from(additional_days.units());
+            return i64::try_from(whole / u128::from(INTEREST_DENOMINATOR))
+                .map(Money)
+                .map_err(|_| "Interest projection overflow".into());
         }
         let carry = MoneyRemainder::new(
             u64::from(self.opening_remainder),
@@ -129,9 +156,22 @@ pub struct AccruedInterest {
     pub paid: Money,
     pub remainder: u32,
     pub last: Option<InterestAssessment>,
+    /// Interest on bonds at their own rates; replaces the principal-day record.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bonds: Option<BondInterest>,
+}
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
+pub struct BondInterest {
+    /// Sum over days of principal times basis points.
+    pub numerator: u64,
+    /// Unpaid interest given up by the holders in a default.
+    pub forgiven: Money,
 }
 impl AccruedInterest {
     pub fn whole_assessed(&self) -> Money {
+        if let Some(b) = &self.bonds {
+            return Money((b.numerator / u64::from(INTEREST_DENOMINATOR)) as i64);
+        }
         Money(
             (i128::from(self.principal_days) * i128::from(INTEREST_RATE_BPS)
                 / i128::from(INTEREST_DENOMINATOR)) as i64,
@@ -165,6 +205,29 @@ impl AccruedInterest {
     ) -> Result<(), String> {
         let c = &world.countries[id];
         let days = world.day.units() - content.start_day()?.units();
+        if world.strategy.is_some() != self.bonds.is_some() {
+            return Err("Interest record differs from the campaign's kind of debt".into());
+        }
+        if let Some(b) = &self.bonds {
+            let whole = i128::from(b.numerator / u64::from(INTEREST_DENOMINATOR));
+            return if self.paid.0 >= 0
+                && b.forgiven.0 >= 0
+                && self.principal_days == 0
+                && i128::from(self.paid.0)
+                    + i128::from(b.forgiven.0)
+                    + i128::from(c.arrears_external.0)
+                    == whole
+                && u64::from(self.remainder) == b.numerator % u64::from(INTEREST_DENOMINATOR)
+                && (days > 0 || b.numerator == 0)
+            {
+                Ok(())
+            } else {
+                Err(
+                    "Interest on bonds does not reconcile to what was paid, owed and given up"
+                        .into(),
+                )
+            };
+        }
         let numerator = i128::from(self.principal_days) * i128::from(INTEREST_RATE_BPS);
         let whole = numerator / i128::from(INTEREST_DENOMINATOR);
         if i128::from(self.principal_days) > i128::from(days) * i128::from(MAX_PRINCIPAL)
@@ -236,6 +299,19 @@ impl AccruedInterest {
 impl World {
     pub(crate) fn assess_interest(&mut self, id: &CountryId) -> Money {
         let c = self.countries.get_mut(id).expect("country");
+        if let Some(f) = &mut c.financing
+            && let (numerator, _) = f.bond_numerator()
+            && let Some(state) = f.interest_accrual.as_mut()
+            && let Some(bonds) = &mut state.bonds
+        {
+            let due = u64::from(state.remainder) + numerator;
+            bonds.numerator = bonds
+                .numerator
+                .checked_add(numerator)
+                .expect("bounded campaign interest");
+            state.remainder = (due % u64::from(INTEREST_DENOMINATOR)) as u32;
+            return Money((due / u64::from(INTEREST_DENOMINATOR)) as i64);
+        }
         if let Some(state) = c
             .financing
             .as_mut()

@@ -51,6 +51,18 @@ impl DemographyState {
         administration: &BTreeMap<CountryId, Percent>,
         day: CampaignDay,
     ) -> Result<Vec<MigrationTransfer>, String> {
+        self.advance_day_in_health(content, definition, administration, &BTreeMap::new(), day)
+    }
+    /// As [`Self::advance_day`], with births and deaths scaled by each people's health in
+    /// thousandths of the authored rates. Countries without a figure keep those rates.
+    pub(crate) fn advance_day_in_health(
+        &mut self,
+        content: &Content,
+        definition: &DemographicDefinition,
+        administration: &BTreeMap<CountryId, Percent>,
+        health: &BTreeMap<CountryId, i32>,
+        day: CampaignDay,
+    ) -> Result<Vec<MigrationTransfer>, String> {
         self.validate(content, definition, self.balances.day)?;
         if administration
             .keys()
@@ -60,9 +72,19 @@ impl DemographyState {
             return Err("Invalid daily administrative capacity coverage or bounds".into());
         }
         let mut next = self.clone();
-        let transfers =
-            next.balances
-                .advance_day(&definition.rates(), &definition.corridors, day)?;
+        let mut rates = definition.rates();
+        for (country, health) in health {
+            for r in rates
+                .get_mut(country)
+                .into_iter()
+                .flat_map(BTreeMap::values_mut)
+            {
+                r.in_health(*health);
+            }
+        }
+        let transfers = next
+            .balances
+            .advance_day(&rates, &definition.corridors, day)?;
         for country in &content.countries {
             if next.archives[&country.id]
                 .next_attempt

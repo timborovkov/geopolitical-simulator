@@ -1,3 +1,4 @@
+use crate::{screens::kit::*, theme};
 use eframe::egui;
 use sim_core::*;
 
@@ -14,10 +15,10 @@ pub fn show(
         .industrial_trade_report(content, Viewer::Government(world.player.clone()), country)
         .ok()??;
     let mut action = None;
-    egui::CollapsingHeader::new("Industrial imports & exports").default_open(true).show(ui,|ui| {
-        ui.label("Buy scarce industrial inputs or sell surplus stocks. Purchases reserve cash; exports reserve no stocks. Ordinary consent, daily quotas, storage and buyer cash limit actual deliveries.");
-        ui.small("Inputs arrive after production and can feed recipes from the following day. Due funded construction receives packages before exports. Fees are nonrefundable; cancellation keeps completed deliveries and payments.");
-        let Some(owned)=&report.owned else {ui.label("Current contracts and stocks are not published for this government.");return;};
+    Drawer::new("Industrial imports & exports").show(ui,|ui| {
+        ui.line("Buy scarce industrial inputs or sell surplus stocks. Purchases reserve cash; exports reserve no stocks. Ordinary consent, daily quotas, storage and buyer cash limit actual deliveries.");
+        ui.fine("Inputs arrive after production and can feed recipes from the following day. Due funded construction receives packages before exports. Fees are nonrefundable; cancellation keeps completed deliveries and payments.");
+        let Some(owned)=&report.owned else {ui.line("Current contracts and stocks are not published for this government.");return;};
         let key=egui::Id::new(("industrial_trade_draft",content.hash(),country.0.as_str()));
         let first=definition.goods.keys().next().expect("validated market").clone();
         let (mut good,mut direction,mut lots)=ui.data_mut(|data|data.get_temp::<(GoodId,IndustrialTradeDirection,u64)>(key).unwrap_or((first,IndustrialTradeDirection::Import,1)));
@@ -34,30 +35,30 @@ pub fn show(
         let unit=content.production.as_ref().unwrap().countries[country].construction_unit.0;
         let quantity=ProductionQuantity(unit.saturating_mul(lots));
         let stock=world.production.as_ref().unwrap().countries[country].inventory.positions[&good].quantity.0;
-        ui.label(format!("Observed stock: {stock} units. Order: {} units ({unit} per country lot).",quantity.0));
+        ui.line(format!("Observed stock: {stock} units. Order: {} units ({unit} per country lot).",quantity.0));
         match world.preview_industrial_trade(content,country,&good,direction,quantity) {
             Ok(quote)=> {
-                if direction==IndustrialTradeDirection::Export && quote.quoted_cash.0<=quote.fee.0 {ui.label("Quoted sale proceeds do not cover the administration fee.");}
-                ui.label(format!("Quote {}m · fee {}m · quota {} units/day · consent no earlier than {} · expires {}. Route: {}",quote.quoted_cash.0,quote.fee.0,quote.daily_limit.0,date(quote.review_day),date(quote.expiry_day),quote.route));
+                if direction==IndustrialTradeDirection::Export && quote.quoted_cash.0<=quote.fee.0 {ui.line("Quoted sale proceeds do not cover the administration fee.");}
+                ui.line(format!("Quote {}m · fee {}m · quota {} units/day · consent no earlier than {} · expires {}. {}",quote.quoted_cash.0,quote.fee.0,quote.daily_limit.0,theme::long_date(quote.review_day),theme::long_date(quote.expiry_day),plain_rules(&quote.route)));
                 if ui.button("Submit industrial trade order").clicked(){action=Some(Action::OrderIndustrialTrade{good:good.clone(),direction,quantity});}
             }
-            Err(reason)=>{ui.label(reason);}
+            Err(reason)=>{ui.line(reason);}
         }
         let c=&world.countries[country];
-        ui.label(format!("Reserved purchase cash {}m · export receipts this fiscal period {}m (separate from taxes)",owned.reserved_cash().0,c.budget.industrial_exports.unwrap_or(Money(0)).0));
-        ui.label(format!("{} contracts retained in campaign history; all open and latest 20 closed shown.",owned.orders.len()));
+        ui.line(format!("Reserved purchase cash {}m · export receipts this fiscal period {}m (separate from taxes)",owned.reserved_cash().0,c.budget.industrial_exports.unwrap_or(Money(0)).0));
+        ui.line(format!("{} contracts retained in campaign history; all open and latest 20 closed shown.",owned.orders.len()));
         for order in owned.orders.iter().rev().filter(|o|o.status.open()).chain(owned.orders.iter().rev().filter(|o|!o.status.open()).take(20)) {
             ui.group(|ui| {
                 let status=match &order.status {IndustrialTradeStatus::Pending=>"Awaiting consent".into(),IndustrialTradeStatus::Active=>"Filling".into(),IndustrialTradeStatus::Completed=>"Completed".into(),IndustrialTradeStatus::Cancelled=>"Cancelled".into(),IndustrialTradeStatus::Expired=>"Expired".into(),IndustrialTradeStatus::Refused{reason}=>format!("Refused: {reason}")};
-                ui.label(format!("#{} · {:?} {} · {} · {} / {} units · {}m settled · {}m reserved",order.id.0,order.direction,content.production.as_ref().unwrap().framework.goods[&order.good].name,status,order.filled().0,order.quantity.0,order.cash().0,order.reserved.0));
-                ui.small(format!("Fee {}m · review {} · expiry {}",order.fee.0,date(order.review_day),date(order.expiry_day)));
+                ui.line(format!("#{} · {:?} {} · {} · {} / {} units · {}m settled · {}m reserved",order.id.0,order.direction,content.production.as_ref().unwrap().framework.goods[&order.good].name,status,order.filled().0,order.quantity.0,order.cash().0,order.reserved.0));
+                ui.fine(format!("Fee {}m · review {} · expiry {}",order.fee.0,theme::long_date(order.review_day),theme::long_date(order.expiry_day)));
                 if order.status.open() && ui.button(format!("Cancel order #{}",order.id.0)).clicked() {action=Some(Action::CancelIndustrialTrade{request:order.id});}
             });
         }
-        egui::CollapsingHeader::new("Trade prices & provenance").show(ui,|ui| {
-            ui.label(format!("{} @ {}",definition.source,definition.source_version));
-            ui.label(&definition.description);
-            for (good,price) in &definition.goods {ui.label(format!("{} · ask {} / bid {} basis points of opening annual GDP per {} country lots",good.0,price.ask_bps.units(),price.bid_bps.units(),definition.price_lots));}
+        Drawer::new("Trade prices & provenance").show(ui,|ui| {
+            ui.line(format!("{} @ {}",definition.source,definition.source_version));
+            ui.line(&definition.description);
+            for (good,price) in &definition.goods {ui.line(format!("{} · ask {} / bid {} basis points of opening annual GDP per {} country lots",good.0,price.ask_bps.units(),price.bid_bps.units(),definition.price_lots));}
         });
     });
     action
@@ -146,7 +147,7 @@ mod tests {
         for scale in [1., 1.4] {
             let mut world = World::new(&content, CountryId("GBR".into()), 17).unwrap();
             let id = world.player.clone();
-            let ctx = egui::Context::default();
+            let ctx = crate::screens::kit::test_context();
             ctx.set_zoom_factor(scale);
             let key = egui::Id::new(("industrial_trade_draft", content.hash(), id.0.as_str()));
             ctx.data_mut(|data| {
@@ -221,7 +222,7 @@ mod tests {
         let old = Content::production_bundled().unwrap();
         let old_world = World::new(&old, world.player.clone(), 17).unwrap();
         for scale in [1., 1.4] {
-            let ctx = egui::Context::default();
+            let ctx = crate::screens::kit::test_context();
             ctx.set_zoom_factor(scale);
             let before = persistence::encode(&world, &content).unwrap();
             for _ in 0..5 {

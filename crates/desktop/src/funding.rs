@@ -1,9 +1,31 @@
 use crate::charts::{Chart, Series};
-use eframe::egui::{self, Color32, Ui};
+use crate::{screens::kit::*, theme};
+use eframe::egui::Ui;
 use sim_core::*;
 
+/// Warn when backing is too weak to borrow. True once the player asks to fix it.
+pub fn blocked(ui: &mut Ui, content: &Content, world: &World) -> bool {
+    if !world
+        .governing_rules(content, &world.player)
+        .is_ok_and(|government| {
+            government
+                .check(world.player_country(), "borrow", 0)
+                .is_err()
+        })
+        || content.policy(&"coalition".into()).is_none()
+    {
+        return false;
+    }
+    callout(
+        ui,
+        theme::WARN,
+        "Your backing is too weak to borrow. Win support first.",
+    );
+    ui.button("Win more support").clicked()
+}
+
 /// Treasury calls this only after its foreign-information guard.
-pub fn show(ui: &mut Ui, content: &Content, world: &World, amount: i64, chart: &mut Chart) -> bool {
+pub fn show(ui: &mut Ui, content: &Content, world: &World, amount: i64, chart: &mut Chart) {
     let country = world.player_country();
     let pending = country
         .financing
@@ -32,41 +54,45 @@ pub fn show(ui: &mut Ui, content: &Content, world: &World, amount: i64, chart: &
     let outlook = match world.funding_outlook(content, horizon, loan) {
         Ok(outlook) => outlook,
         Err(error) => {
-            ui.label(error);
-            return false;
+            ui.line(error);
+            return;
         }
     };
-    ui.strong("Funding outlook · unchanged-policy scenario");
-    if country.subnational.is_some() {
-        ui.small("National funding excludes protected local funds and grant escrow. This run rate subtracts local tax entitlements; local spending from those protected funds is accounted for separately.");
-    }
+    ui.lead(format!("The next {horizon} days, if nothing changes"));
+    entry(
+        ui,
+        "Uncommitted cash",
+        exact(outlook.available_cash.0),
+        theme::PARCHMENT,
+    );
+    let mean = |numerator: f64| numerator / f64::from(INTEREST_DENOMINATOR);
+    entry(
+        ui,
+        "Average daily balance",
+        outlook.interest_accrual.as_ref().map_or_else(
+            || signed_money(outlook.daily_balance.0),
+            |i| format!("{:+.4}M", mean(i.national_daily_numerator as f64)),
+        ),
+        if outlook.daily_balance.0 < 0 {
+            theme::BAD
+        } else {
+            theme::GOOD
+        },
+    );
     if let Some(interest) = &outlook.interest_accrual {
-        ui.label(format!("Uncommitted cash {}m · current mean no-shock balance {:+.4}m/day. Interest due over {horizon} days: {}m without borrowing, {}m if approved; existing fractional carry is included.",outlook.available_cash.0,interest.national_daily_numerator as f64 / f64::from(INTEREST_DENOMINATOR),interest.without_loan_due.0,interest.if_approved_due.0));
-    } else {
-        ui.label(format!(
-            "Uncommitted cash {}m · current no-shock balance {:+}m/day.",
-            outlook.available_cash.0, outlook.daily_balance.0
-        ));
-    }
-    if country
-        .cash_management
-        .as_ref()
-        .is_some_and(|s| s.active().is_some())
-    {
-        ui.colored_label(Color32::LIGHT_YELLOW, format!("Temporary retention: {}m actual cash excluded above. This comparison holds that protection constant; it does not simulate future capture or automatic release. Inspect the retention controls before using this forecast.", country.retained_cash().0));
-    }
-    if outlook.interest_accrual.is_some() {
-        ui.label(outlook.covered_days.map_or_else(|| format!("No funding gap within this {horizon}-day scenario; later funding is not guaranteed."),|days|format!("First projected funding gap after {days} fully covered days. Pending borrowing is excluded.")));
-    } else {
-        match outlook.covered_days {
-            Some(days) => {
-                ui.colored_label(if days < 30 { Color32::LIGHT_YELLOW } else { Color32::LIGHT_GRAY }, format!("Available cash covers {days} full days of this deficit. Pending borrowing is excluded."));
-            }
-            None => {
-                ui.label(
-                "Current run rate is balanced or positive; this does not guarantee future funding.",
+        entry(
+            ui,
+            "Interest due",
+            exact(interest.without_loan_due.0),
+            theme::BAD,
+        );
+        if outlook.loan.is_some() {
+            entry(
+                ui,
+                "Interest due with the loan",
+                exact(interest.if_approved_due.0),
+                theme::BAD,
             );
-            }
         }
     }
     if content
@@ -74,50 +100,99 @@ pub fn show(ui: &mut Ui, content: &Content, world: &World, amount: i64, chart: &
         .as_ref()
         .is_some_and(|rules| rules.maturity_days.is_some())
     {
-        ui.colored_label(
-            Color32::LIGHT_YELLOW,
+        entry(
+            ui,
+            "Loans to repay",
+            exact(outlook.principal_due.0),
+            theme::WARN,
+        );
+        if outlook.loan.is_some() {
+            entry(
+                ui,
+                "Loans to repay with the new one",
+                exact(outlook.conditional_principal_due.0),
+                theme::WARN,
+            );
+        }
+    }
+    match outlook.covered_days {
+        Some(days) => callout(
+            ui,
+            if days < 30 { theme::BAD } else { theme::WARN },
+            format!("Free cash runs out after {days} days. Pending loans are not counted."),
+        ),
+        None => callout(
+            ui,
+            theme::GOOD,
+            format!("No funding gap in the next {horizon} days, as long as conditions hold."),
+        ),
+    };
+    if country
+        .cash_management
+        .as_ref()
+        .is_some_and(|s| s.active().is_some())
+    {
+        callout(
+            ui,
+            theme::INFO,
             format!(
-                "Principal due within {horizon} days: {}m · including conditional borrowing: {}m.",
-                outlook.principal_due.0, outlook.conditional_principal_due.0
+                "{} is set aside and left out of this forecast.",
+                theme::money(country.retained_cash().0)
             ),
         );
     }
     if country.arrears.0 > 0 {
-        ui.colored_label(Color32::LIGHT_YELLOW, format!("Outstanding arrears {}m are additional claims; their repayment is excluded from this simplified outlook.", country.arrears.0));
-    }
-    let mut review_support = false;
-    if world
-        .governing_rules(content, &world.player)
-        .is_ok_and(|government| government.check(country, "borrow", 0).is_err())
-        && content.policy(&"coalition".into()).is_some()
-    {
-        ui.colored_label(
-            Color32::LIGHT_YELLOW,
-            "Governing backing currently blocks ordinary borrowing.",
+        callout(
+            ui,
+            theme::WARN,
+            format!(
+                "{} in unpaid bills comes on top of this forecast.",
+                theme::money(country.arrears.0)
+            ),
         );
-        review_support = ui.button("Review governing-support agreement").clicked();
     }
-    egui::CollapsingHeader::new("Compare conditional financing · funding chart").show(ui, |ui| {
-        ui.small("Forecast, not treasury cash or an approval guarantee. Holds current policy and receipts constant. Excludes supply shocks, market-price changes, arrears repayment and pending-program delivery; those may change the result.");
-        if content.finance.as_ref().is_some_and(|rules|rules.maturity_days.is_some()) {
-            ui.small("Includes full dated principal and existing overdue principal from tomorrow. Recurring interest stays at the current run rate after repayment, conservatively overstating later interest. Negative balances are funding gaps; refinancing requires approval.");
+    if let Some(loan) = outlook.loan {
+        let rate = outlook.interest_accrual.as_ref().map_or_else(
+            || exact(outlook.additional_daily_interest.0),
+            |i| format!("{:.4}M", mean(i.additional_daily_numerator as f64)),
+        );
+        ui.line(format!(
+            "{} {} on {}, costing {rate} a day in interest.",
+            if pending.is_some() {
+                "Pending loan:"
+            } else {
+                "Loan being compared:"
+            },
+            theme::money(loan.amount.0),
+            theme::long_date(loan.decision_day)
+        ));
+        if outlook
+            .points
+            .iter()
+            .find(|point| point.day.units() + 1 == loan.decision_day.units())
+            .is_some_and(|before| before.without_loan.0 < 0)
+        {
+            callout(
+                ui,
+                theme::BAD,
+                "Cash runs out before this loan is decided. Cut spending, raise revenue or consider emergency borrowing.",
+            );
         }
-        if let Some(loan) = outlook.loan {
-            let rate = outlook.interest_accrual.as_ref().map_or_else(||format!("{}m/day",outlook.additional_daily_interest.0), |i|format!("{:.4}m/day mean",i.additional_daily_numerator as f64 / f64::from(INTEREST_DENOMINATOR)));
-            ui.label(format!("{} {}m if approved on {} · additional interest {rate} after disbursement.", if pending.is_some() { "Pending request:" } else { "Selected ordinary borrowing:" }, loan.amount.0, date(loan.decision_day)));
-            if let Some(before) = outlook.points.iter().find(|point| point.day.units() + 1 == loan.decision_day.units())
-                && before.without_loan.0 < 0 {
-                ui.colored_label(Color32::LIGHT_YELLOW, "The current deficit would exhaust available cash before the borrowing decision. Review spending, revenues or the explicit emergency route and its political costs.");
-            }
-        } else {
-            ui.label("No ordinary loan is currently available for this comparison. The line excludes new borrowing.");
-        }
-        let mut series = vec![Series { label: "Without new borrowing".into(), points: outlook.points.iter().map(|point| (point.day.units(), point.without_loan.0 as f64)).collect() }];
-        if outlook.loan.is_some() {
-            series.push(Series { label: "If this loan is approved".into(), points: outlook.points.iter().map(|point| (point.day.units(), point.if_approved.0 as f64)).collect() });
-        }
-        chart.show_funding_forecast(ui, &series);
-    });
-    ui.separator();
-    review_support
+    } else {
+        ui.line("No ordinary loan is available to compare.");
+    }
+    let line = |label: &str, value: fn(&FundingPoint) -> i64| Series {
+        label: label.into(),
+        points: outlook
+            .points
+            .iter()
+            .map(|point| (point.day.units(), value(point) as f64))
+            .collect(),
+    };
+    let mut series = vec![line("Without a new loan", |p| p.without_loan.0)];
+    if outlook.loan.is_some() {
+        series.push(line("With this loan", |p| p.if_approved.0));
+    }
+    chart.show_funding_forecast(ui, &series);
+    ui.fine("A forecast, not a promise. It holds today's policies and receipts steady and leaves out shocks, price changes, unpaid bills and programmes still being built. It counts loans falling due but keeps interest at today's rate, so it slightly overstates later interest. Money below zero is a gap you must fund. Local government money is excluded.");
 }

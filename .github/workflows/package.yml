@@ -1,0 +1,147 @@
+name: Packages
+
+# Ready-to-run builds of the game, kept as workflow artifacts. Nothing is released,
+# signed with a developer identity or published. See docs/packaging.md.
+on:
+  pull_request:
+    paths:
+      - .github/workflows/package.yml
+      - packaging/**
+      - scripts/package.py
+      - scripts/build_icon.py
+      - scripts/check_native_launch.py
+      - crates/desktop/Cargo.toml
+      - crates/desktop/build.rs
+      - crates/desktop/assets/icon/**
+      - crates/desktop/src/player_files.rs
+      - crates/desktop/src/map_gpu.wgsl
+      - Cargo.toml
+      - rust-toolchain.toml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packages-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  # Needed to compile the game on Linux. libasound2-dev is for sound.
+  LINUX_BUILD_PACKAGES: libasound2-dev
+  # Needed to run it. libasound2 is for sound.
+  LINUX_RUN_PACKAGES: libasound2 libxkbcommon-x11-0 libvulkan1 mesa-vulkan-drivers
+  # The oldest macOS the programs support, also in scripts/package.py.
+  MACOSX_DEPLOYMENT_TARGET: '11.0'
+
+jobs:
+  package:
+    name: Package (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows x64
+            os: windows-latest
+            targets: x86_64-pc-windows-msvc
+          - name: macOS universal
+            os: macos-latest
+            targets: aarch64-apple-darwin x86_64-apple-darwin
+          # The oldest hosted Ubuntu, so the game also runs on older distributions.
+          - name: Linux x64
+            os: ubuntu-22.04
+            targets: x86_64-unknown-linux-gnu
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    outputs:
+      macos: ${{ steps.outputs.outputs.macos }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      TARGETS: ${{ matrix.targets }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install pinned Rust toolchain
+        run: |
+          rustup toolchain install
+          rustup target add $TARGETS
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Install Linux libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y xvfb xauth $LINUX_BUILD_PACKAGES $LINUX_RUN_PACKAGES
+      - name: Build release programs
+        env:
+          # Players need no Visual C++ runtime installed.
+          CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: -C target-feature=+crt-static
+        run: |
+          for target in $TARGETS; do
+            cargo build --release --locked -p desktop -p headless --target "$target"
+          done
+      - name: Join both macOS processors into one program
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p target/universal
+          for program in desktop headless; do
+            lipo -create -output "target/universal/$program" target/{aarch64,x86_64}-apple-darwin/release/"$program"
+          done
+      - name: Make the package
+        run: |
+          case $RUNNER_OS in
+            macOS) folder=target/universal suffix= ;;
+            Windows) folder=target/x86_64-pc-windows-msvc/release suffix=.exe ;;
+            Linux) folder=target/x86_64-unknown-linux-gnu/release suffix= ;;
+          esac
+          python scripts/package.py build --desktop "$folder/desktop$suffix" \
+            --headless "$folder/headless$suffix" $(printf -- '--target %s ' $TARGETS)
+      - name: Start the game from its package
+        if: runner.os != 'Linux'
+        run: python scripts/package.py check target/packages/statecraft-*
+      - name: Start the game from its package (Linux)
+        if: runner.os == 'Linux'
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: xvfb-run -a -s "-screen 0 1600x1000x24" python scripts/package.py check target/packages/statecraft-*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: upload
+        with:
+          path: target/packages/statecraft-*
+          # The package is already compressed, and a second zip would lose Unix permissions.
+          archive: false
+          if-no-files-found: error
+      - id: outputs
+        if: runner.os == 'macOS'
+        run: echo "macos=${{ steps.upload.outputs.artifact-id }}" >> "$GITHUB_OUTPUT"
+
+  intel-mac:
+    name: Start on an Intel Mac
+    needs: package
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Download the macOS package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: ${{ needs.package.outputs.macos }}
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT/zip" > "$RUNNER_TEMP/statecraft-$version-macos-universal.zip"
+      - name: Start the game from its package
+        run: python scripts/package.py check "$RUNNER_TEMP"/statecraft-*.zip

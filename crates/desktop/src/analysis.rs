@@ -1,4 +1,5 @@
 use crate::charts::{self, Chart, Metric};
+use crate::{screens::kit::*, theme};
 use eframe::egui;
 use sim_core::{Content, CountryId, PublicCountryReport, World};
 #[derive(Clone, Copy, PartialEq)]
@@ -75,31 +76,52 @@ impl Analysis {
         world: Option<&World>,
         selected: &mut CountryId,
     ) {
-        ui.heading("Trends & country comparisons");
-        ui.label("Compare dated published statistics. Archive series are separately labelled sample means. Private treasury history is available only for your government.");
+        page(
+            ui,
+            "chart",
+            "Trends & comparisons",
+            "Published figures, country by country",
+        );
         let Some(world) = world else {
-            ui.label("Begin a campaign to collect observations. Countries without a release remain unknown.");
+            ui.line("Begin a campaign to collect figures.");
             return;
         };
         ui.horizontal_wrapped(|ui| {
-            if ui.button(format!("Pin {}", selected.0)).clicked() && !self.pinned.contains(selected)
+            if ui
+                .button(format!(
+                    "Pin {}",
+                    content
+                        .country(selected)
+                        .map_or(selected.0.as_str(), |c| c.name.as_str())
+                ))
+                .clicked()
+                && !self.pinned.contains(selected)
             {
                 if self.pinned.len() == 3 {
                     self.pinned.remove(0);
                 }
                 self.pinned.push(selected.clone());
             }
-            if ui.button("Clear comparisons").clicked() {
+            if !self.pinned.is_empty() && ui.button("Clear comparisons").clicked() {
                 self.pinned.clear();
             }
             for id in self.pinned.clone() {
-                if ui.button(format!("{} ×", id.0)).clicked() {
+                if ui
+                    .button(format!(
+                        "Remove {}",
+                        content
+                            .country(&id)
+                            .map_or(id.0.as_str(), |c| c.name.as_str())
+                    ))
+                    .clicked()
+                {
                     self.pinned.retain(|p| p != &id);
                 }
             }
         });
         ui.horizontal_wrapped(|ui| {
-            egui::ComboBox::from_label("Metric")
+            ui.label("Show");
+            egui::ComboBox::from_id_salt("analysis_metric")
                 .selected_text(self.metric.label())
                 .show_ui(ui, |ui| {
                     for metric in [
@@ -113,7 +135,8 @@ impl Analysis {
                         ui.selectable_value(&mut self.metric, metric, metric.label());
                     }
                 });
-            egui::ComboBox::from_label("History")
+            ui.label("over");
+            egui::ComboBox::from_id_salt("analysis_history")
                 .selected_text(match self.horizon {
                     360 => "Last year",
                     1080 => "Last three years",
@@ -149,22 +172,36 @@ impl Analysis {
                     series.push(archive);
                 }
             } else {
-                ui.label(format!(
-                    "{}: no published observations or no permission for this metric",
-                    id.0
+                ui.line(format!(
+                    "{}: nothing published for this measure",
+                    content
+                        .country(id)
+                        .map_or(id.0.as_str(), |c| c.name.as_str())
                 ));
             }
         }
         self.chart.show(ui, self.metric, &series);
         if world.rules >= 25 && self.metric != Metric::Population {
-            egui::CollapsingHeader::new("Archived review sample coverage").show(ui, |ui| {
-                ui.small("Each bucket summarizes retired review samples from one calendar year. The oldest retained year can be partial. These means do not reconstruct daily history or annual accounts.");
+            Drawer::new("Older years").show(ui, |ui| {
+                ui.fine("Yearly averages of monthly samples. The oldest year can be incomplete.");
                 for id in &ids {
-                    if self.metric == Metric::Treasury && id != &world.player { continue; }
+                    if self.metric == Metric::Treasury && id != &world.player {
+                        continue;
+                    }
                     if let Ok(report) = world.public_report(content, id) {
                         for summary in report.archived_reviews.unwrap_or_default() {
-                            if summary.last_day.units().saturating_add(self.horizon) >= world.day.units() {
-                                ui.label(format!("{} · {}: {} review sample{}, {} through {}", report.name, summary.year, summary.samples, if summary.samples == 1 { "" } else { "s" }, sim_core::date(summary.first_day), sim_core::date(summary.last_day)));
+                            if summary.last_day.units().saturating_add(self.horizon)
+                                >= world.day.units()
+                            {
+                                ui.line(format!(
+                                    "{} · {}: {} sample{}, {} to {}",
+                                    report.name,
+                                    summary.year,
+                                    summary.samples,
+                                    if summary.samples == 1 { "" } else { "s" },
+                                    theme::long_date(summary.first_day),
+                                    theme::long_date(summary.last_day)
+                                ));
                             }
                         }
                     }
@@ -172,8 +209,8 @@ impl Analysis {
             });
         }
 
-        ui.separator();
-        ui.heading("Country comparison · click a heading to sort");
+        ui.add_space(4.0);
+        heading(ui, "Compare countries");
         let mut reports: Vec<_> = content
             .countries
             .iter()
@@ -187,11 +224,11 @@ impl Analysis {
             .show(ui, |ui| {
                 egui::Grid::new("comparison_rows")
                     .striped(true)
-                    .min_col_width(90.0)
+                    .min_col_width(62.0)
                     .show(ui, |ui| {
                         for (sort, label) in [
                             (Sort::Name, "Country"),
-                            (Sort::Gdp, "Opening GDP m/year"),
+                            (Sort::Gdp, "Opening GDP"),
                             (Sort::Debt, "Debt/GDP %"),
                             (Sort::Approval, "Approval %"),
                             (Sort::Needs, "Needs met %"),
@@ -210,7 +247,7 @@ impl Analysis {
                                 }
                             }
                         }
-                        ui.strong("Published");
+                        ui.lead("Published");
                         ui.end_row();
                         for report in reports {
                             if ui
@@ -219,23 +256,25 @@ impl Analysis {
                             {
                                 *selected = report.country.clone();
                             }
-                            ui.label(report.opening_gdp.0.to_string());
+                            ui.label(theme::money(report.opening_gdp.0))
+                                .on_hover_text(exact(report.opening_gdp.0));
                             for sort in [Sort::Debt, Sort::Approval, Sort::Needs] {
-                                ui.label(
+                                ui.line(
                                     value(&report, sort)
                                         .map_or_else(|| "Unknown".into(), |v| v.to_string()),
                                 );
                             }
-                            ui.label(
-                                report
-                                    .latest
-                                    .map_or_else(|| "No release".into(), |o| sim_core::date(o.day)),
+                            ui.line(
+                                report.latest.map_or_else(
+                                    || "No release".into(),
+                                    |o| theme::long_date(o.day),
+                                ),
                             );
                             ui.end_row();
                         }
                     });
             });
-        ui.small("Opening GDP is a scenario calibration with provenance in the overview; current debt/approval/needs are published simulation results. Unknown observations sort last in either direction. Recent review history retains 120 samples; archive-enabled campaigns retain older calendar-year sample summaries.");
+        ui.fine("Click a heading to sort. Opening GDP comes from the scenario; the rest are published monthly. Unknown figures sort last.");
     }
 }
 #[cfg(test)]
@@ -274,7 +313,7 @@ mod tests {
         assert!(own.label.contains("archived review-sample means"));
         assert!(!own.points.is_empty());
         for scale in [1., 1.4] {
-            let ctx = egui::Context::default();
+            let ctx = crate::screens::kit::themed_context();
             ctx.set_zoom_factor(scale);
             let mut panel = Analysis {
                 metric: Metric::Treasury,
@@ -313,9 +352,7 @@ mod tests {
                 frame(vec![], offset);
                 let output = frame(vec![], offset);
                 found = output.shapes.iter().find_map(|shape| match &shape.shape {
-                    egui::Shape::Text(text)
-                        if text.galley.text() == "Archived review sample coverage" =>
-                    {
+                    egui::Shape::Text(text) if text.galley.text() == "Older years" => {
                         let p = text.pos + text.galley.size() / 2.;
                         shape.clip_rect.contains(p).then_some((p, offset))
                     }
@@ -341,7 +378,7 @@ mod tests {
                 );
             }
             let output = frame(vec![], offset);
-            assert!(output.shapes.iter().any(|shape|matches!(&shape.shape,egui::Shape::Text(text) if text.galley.text().contains("review samples,"))));
+            assert!(output.shapes.iter().any(|shape|matches!(&shape.shape,egui::Shape::Text(text) if text.galley.text().contains(" samples, "))));
             assert_eq!(selected, world.player);
             assert_eq!(
                 sim_core::persistence::encode(&world, &content).unwrap(),

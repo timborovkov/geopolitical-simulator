@@ -215,58 +215,63 @@ impl Panel {
         let mut open = true;
         let mut cancel = false;
         let mut submit = false;
-        egui::Window::new("Review diplomatic order")
-            .collapsible(false)
-            .default_width(520.0)
-            .open(&mut open)
-            .show(ui.ctx(), |ui| {
-                egui::ScrollArea::vertical()
-                    .max_height(420.0)
-                    .show(ui, |ui| {
-                        ui.strong(action.label());
-                        match world.preview_treaty(content, &action) {
-                            Ok(plan) => {
-                                ui.label(format!(
-                                    "{} / {} · pact #{} revision {}",
-                                    country_name(content, &plan.parties[0]),
-                                    country_name(content, &plan.parties[1]),
-                                    plan.agreement.0,
-                                    plan.revision.0
-                                ));
-                                ui.label(format!(
-                                    "Duration {} days · notice {} days",
-                                    plan.terms.duration.units(),
-                                    plan.terms.notice.units()
-                                ));
-                                ui.strong(format!(
-                                    "Immediate administration: {}m",
-                                    plan.immediate_cost.0
-                                ));
-                                ui.label(&plan.authority);
-                                ui.label(format!(
-                                    "After submission: {}",
-                                    plan.stage_after_command.label()
-                                ));
-                                if let Some(day) = plan.ratification_review {
-                                    ui.label(format!("Conditional domestic review {}", date(day)));
-                                }
-                                ui.label(&plan.explanation);
-                                if ui.button("Submit this diplomatic order").clicked() {
-                                    submit = true;
-                                }
+        let window = egui::Window::new("Review diplomatic order").default_width(520.0);
+        crate::theme::framed(window, ui.ctx(), "Review the order", &mut open, |ui| {
+            egui::ScrollArea::vertical()
+                .max_height(420.0)
+                .show(ui, |ui| {
+                    ui.strong(action.label());
+                    match world.preview_treaty(content, &action) {
+                        Ok(plan) => {
+                            ui.label(format!(
+                                "{} / {} · pact #{} revision {}",
+                                country_name(content, &plan.parties[0]),
+                                country_name(content, &plan.parties[1]),
+                                plan.agreement.0,
+                                plan.revision.0
+                            ));
+                            ui.label(format!(
+                                "Duration {} days · notice {} days",
+                                plan.terms.duration.units(),
+                                plan.terms.notice.units()
+                            ));
+                            ui.strong(format!(
+                                "Immediate administration: {}m",
+                                plan.immediate_cost.0
+                            ));
+                            ui.label(crate::screens::kit::plain_rules(&plan.authority));
+                            ui.label(format!(
+                                "After submission: {}",
+                                plan.stage_after_command.label()
+                            ));
+                            if let Some(day) = plan.ratification_review {
+                                ui.label(format!("Conditional domestic review {}", date(day)));
                             }
-                            Err(error) => {
-                                ui.colored_label(
-                                    Color32::LIGHT_YELLOW,
-                                    format!("Cannot submit: {error}"),
-                                );
+                            ui.label(&plan.explanation);
+                            if crate::theme::primary_button(
+                                ui,
+                                true,
+                                "Submit this diplomatic order",
+                            )
+                            .clicked()
+                            {
+                                submit = true;
                             }
                         }
-                        if ui.button("Cancel review").clicked() {
-                            cancel = true;
+                        Err(error) => {
+                            ui.colored_label(
+                                Color32::LIGHT_YELLOW,
+                                crate::screens::kit::plain_rules(&format!(
+                                    "Cannot submit: {error}"
+                                )),
+                            );
                         }
-                    });
-            });
+                    }
+                    if ui.button("Cancel review").clicked() {
+                        cancel = true;
+                    }
+                });
+        });
         if !open || cancel || submit {
             self.review = None;
         }
@@ -350,7 +355,7 @@ mod tests {
         for scale in [1.0, 1.4] {
             let content = Content::diplomacy_bundled().unwrap();
             let mut world = World::new(&content, CountryId("AUR".into()), 17).unwrap();
-            let ctx = egui::Context::default();
+            let ctx = crate::screens::kit::themed_context();
             ctx.set_zoom_factor(scale);
             ctx.style_mut(|style| style.animation_time = 0.0);
             let mut panel = Panel::default();

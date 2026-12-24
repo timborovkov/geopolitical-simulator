@@ -15,8 +15,10 @@ wgpu = { version = "27", default-features = false, features = ["std", "parking_l
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 earcutr = "0.4"
-image = { version = "0.25", default-features = false, features = ["jpeg"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
 sha2 = "0.10"
+# Sound output only; the mixer in src/audio is our own. Linux builds need the ALSA headers.
+cpal = { version = "0.18", default-features = false }
 bytemuck = { version = "1", features = ["derive"] }
 
 [lints]

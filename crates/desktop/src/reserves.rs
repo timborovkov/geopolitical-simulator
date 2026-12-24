@@ -1,3 +1,4 @@
+use crate::{screens::kit::*, theme};
 use eframe::egui;
 use sim_core::*;
 
@@ -5,54 +6,135 @@ pub fn show(ui: &mut egui::Ui, content: &Content, world: &World) -> Option<Actio
     let rules = content.reserves.as_ref()?;
     let state = world.player_country().reserves.as_ref()?;
     let mut action = None;
-    ui.collapsing("National food & energy reserves",|ui|{
-        ui.label("These national buffers are separate from firms' working stocks. Paid import contracts fill gradually after consent, only when civilian physical needs are covered and import capacity remains. Fixed quoted prices and finite contract quantities are scenario rules, not a historical commodity exchange.");
-        ui.label("Stored goods automatically cover physical shortfalls left after normal imports. Food still has to reach households through the existing market; insufficient household cash can still limit delivery. Food stocks spoil at the ordinary storage rate. Energy quantities are model equivalents, not a claim about electricity storage technology.");
-        ui.small(format!("Storage capacity: {} days of baseline need per commodity · contract duration {} days after consent · {}@{}",rules.capacity_days,rules.order_days.units(),rules.source,rules.source_version));
-        for good in [GoodKind::Energy,GoodKind::Food] {
-            ui.strong(format!("{good:?} · national inventory {} units",state.stored(good)));
-            match world.reserve_supply(content,&world.player,good) {
-                Ok(Some(s))=>{
-                    ui.label(format!("Observed {}: civilian physical supply {} / need {}; civilian imports {} / capacity {}; spare capacity {} units/day.",date(s.day),s.civilian_supply,s.physical_need,s.civilian_imports,s.import_capacity,s.spare_import_capacity));
-                    ui.label(s.explanation());
-                    ui.small("This is the last settlement, not a forecast or guaranteed delivery. Future supply, imports and contract consent can change.");
-                },
-                Ok(None)=>{ui.small("No settled supply observation yet. Advance one day to inspect civilian needs and spare import capacity; procurement cannot deliver on proposal.");},
-                Err(reason)=>{ui.small(reason);},
-            }
-            match good {
-                GoodKind::Energy=>{if let Some(f)=&state.energy.last {ui.label(format!("{}: opening {} · purchased {} · released {} · loss {} · closing {}",date(f.day),f.opening,f.purchased,f.released,f.loss,f.closing));}},
-                GoodKind::Food=>{if let Some(f)=&state.food.last {ui.label(format!("{}: opening {} · purchased {} · released {} · loss {} · closing {}",date(f.day),f.opening,f.purchased,f.released,f.loss,f.closing));}},
-            }
-            for count in 1..=rules.capacity_days.units() {
-                let days = NeedDays::new(count);
-                match world.preview_reserve(content,&world.player,good,days) {
-                    Ok(p)=>{
-                        ui.label(format!("{days} day(s), {} units: pay {}m administration now; reserve {}m purchase cash. Review {}; earliest delivery {}; expires {}. Quoted price index {:.4}. {}",p.quantity,p.fee.0,p.cost.0,date(p.review_day),date(p.earliest_delivery_day),date(p.expiry_day),f64::from(p.price_bps.units())/10000.0,p.route));
-                        if ui.button(format!("Authorize {good:?} contract · {days} day(s)")).clicked() {action=Some(Action::ProcureReserve{good,days});}
+    Drawer::new("National food & energy reserves")
+        .icon("package")
+        .show(ui, |ui| {
+            ui.line("Buy food and energy abroad now, and store it for a bad day. Stocks cover shortages by themselves.");
+            for good in [GoodKind::Energy, GoodKind::Food] {
+                let (icon, name) = match good {
+                    GoodKind::Energy => ("lightning", "Energy reserve"),
+                    GoodKind::Food => ("grains", "Food reserve"),
+                };
+                heading(ui, name);
+                let need = match world.reserve_supply(content, &world.player, good) {
+                    Ok(Some(s)) => {
+                        entry(ui, "Supply yesterday", count(s.civilian_supply), theme::PARCHMENT);
+                        entry(ui, "Needed", count(s.physical_need), theme::PARCHMENT);
+                        entry(
+                            ui,
+                            "Spare import capacity",
+                            count(s.spare_import_capacity),
+                            if s.spare_import_capacity > 0 {
+                                theme::GOOD
+                            } else {
+                                theme::BAD
+                            },
+                        )
+                        .on_hover_text(s.explanation());
+                        s.physical_need
                     }
-                    Err(reason)=>{ui.small(format!("{days} day(s): {reason}"));}
+                    Ok(None) => {
+                        ui.line("Advance one day to see supply and import capacity.");
+                        0
+                    }
+                    Err(reason) => {
+                        ui.line(reason);
+                        0
+                    }
+                };
+                let stored = state.stored(good);
+                let full = need * i64::from(rules.capacity_days.units());
+                theme::meter(
+                    ui,
+                    if full > 0 { stored as f32 / full as f32 } else { 0.0 },
+                    theme::INFO,
+                    &format!("National inventory {} units", count(stored)),
+                )
+                .on_hover_text(match good {
+                    GoodKind::Energy => state.energy.last.as_ref().map(|f| {
+                        flows(f.day, [f.opening, f.purchased, f.released, f.loss, f.closing].map(|v| v.units()))
+                    }),
+                    GoodKind::Food => state.food.last.as_ref().map(|f| {
+                        flows(f.day, [f.opening, f.purchased, f.released, f.loss, f.closing].map(|v| v.units()))
+                    }),
+                }
+                .unwrap_or_else(|| "Nothing has moved yet.".into()));
+                for days in 1..=rules.capacity_days.units() {
+                    let days = NeedDays::new(days);
+                    let label = format!(
+                        "Buy {} day{}",
+                        days.units(),
+                        if days.units() == 1 { "" } else { "s" }
+                    );
+                    match world.preview_reserve(content, &world.player, good, days) {
+                        Ok(p) => {
+                            ui.horizontal(|ui| {
+                                if ui
+                                    .button(&label)
+                                    .on_hover_text(format!(
+                                        "{} units at a price index of {:.2}. Decided {}, delivered from {}, ends {}. {}",
+                                        count(p.quantity),
+                                        f64::from(p.price_bps.units()) / 10000.0,
+                                        theme::long_date(p.review_day),
+                                        theme::long_date(p.earliest_delivery_day),
+                                        theme::long_date(p.expiry_day),
+                                        plain_rules(&p.route)
+                                    ))
+                                    .clicked()
+                                {
+                                    action = Some(Action::ProcureReserve { good, days });
+                                }
+                                ui.label(theme::icon_text(icon, 15.0, theme::BRASS));
+                                ui.line(format!(
+                                    "{} fee now, {} held for the purchase",
+                                    theme::money(p.fee.0),
+                                    theme::money(p.cost.0)
+                                ));
+                            });
+                        }
+                        Err(reason) => {
+                            ui.line(format!("{label}: {reason}"));
+                        }
+                    }
                 }
             }
-        }
-        ui.small("Orders buy a fixed quantity, not an endless refill target. Cancellation/expiry returns only unspent reservations; delivered goods and administration remain paid. Procurement is recorded in actual national payments; forecasts do not create purchasing power.");
-        let open_count=state.orders.iter().filter(|o|o.status.open()).count();
-        ui.strong(format!("Open reserve contracts ({open_count})"));
-        for order in state.orders.iter().rev().filter(|o|o.status.open()) {
-            if let Some(next)=show_order(ui,content,world,order) {action=Some(next);}
-        }
-        let closed_count=state.orders.len()-open_count;
-        if closed_count>0 {
-            ui.collapsing(format!("Closed retained contracts ({closed_count})"),|ui|{
-                ui.small("Up to 128 contracts are retained. Paid goods and administration remain recorded after closure; lifetime inventory flows remain in the stock accounts.");
-                for order in state.orders.iter().rev().filter(|o|!o.status.open()) {
-                    let _=show_order(ui,content,world,order);
+            let open_count = state.orders.iter().filter(|o| o.status.open()).count();
+            if open_count > 0 {
+                heading(ui, format!("Open contracts ({open_count})"));
+            }
+            for order in state.orders.iter().rev().filter(|o| o.status.open()) {
+                if let Some(next) = show_order(ui, content, world, order) {
+                    action = Some(next);
                 }
-            });
-        }
-
-    });
+            }
+            let closed_count = state.orders.len() - open_count;
+            if closed_count > 0 {
+                Drawer::new(format!("Closed contracts ({closed_count})")).show(ui, |ui| {
+                    for order in state.orders.iter().rev().filter(|o| !o.status.open()) {
+                        let _ = show_order(ui, content, world, order);
+                    }
+                });
+            }
+            ui.fine(format!(
+                "Everyday needs come first; reserves fill only from spare import capacity. Room for {} days of need, and each contract runs {} days after approval. Stored food slowly spoils, and households still have to afford it. Prices and quantities are scenario rules ({} / {}).",
+                rules.capacity_days,
+                rules.order_days.units(),
+                rules.source,
+                rules.source_version
+            ));
+        });
     action
+}
+fn flows(day: CampaignDay, [opening, bought, released, lost, closing]: [i64; 5]) -> String {
+    format!(
+        "{}: started with {}, bought {}, released {}, lost {}, ended with {}.",
+        theme::long_date(day),
+        count(opening),
+        count(bought),
+        count(released),
+        count(lost),
+        count(closing)
+    )
 }
 
 fn show_order(
@@ -69,73 +151,105 @@ fn show_order(
         ReserveStatus::Expired => "Expired".into(),
         ReserveStatus::Refused { reason } => format!("Refused: {reason}"),
     };
-    ui.separator();
-    ui.label(format!(
-        "#{} {:?}: {status} · filled {}/{} units · paid {}m of {}m · reserved {}m",
-        order.id.0,
-        order.good,
-        order.filled,
-        order.quantity,
-        order.paid.0,
-        order.quoted_cost.0,
-        order.reserved.0
-    ));
-    ui.label(format!(
-        "Proposed {} · consent review {} · earliest delivery {} · final delivery date {}",
-        date(order.proposed_day),
-        date(order.review_day),
-        date(
-            order
-                .review_day
-                .max(sim_core::CampaignDay::new((order.proposed_day).units() + 1))
-        ),
-        date(order.expiry_day)
-    ));
-    ui.small(format!(
-        "Administration paid {}m · fixed quoted price index {:.4} · unfilled quantity {} units",
-        order.fee.0,
-        f64::from(order.price_bps.units()) / 10000.0,
-        order.quantity - order.filled
-    ));
-    if let Some(day) = order.last_fill_day {
-        ui.label(format!(
-            "Last purchase {}: {} units",
-            date(day),
-            order.last_fill_quantity
+    let mut action = None;
+    theme::card(ui, |ui| {
+        ui.lead(format!("#{} {:?}: {status}", order.id.0, order.good));
+        theme::meter(
+            ui,
+            order.filled as f32 / order.quantity.max(1) as f32,
+            theme::INFO,
+            &format!(
+                "{} of {} units delivered",
+                count(order.filled),
+                count(order.quantity)
+            ),
+        );
+        entry(
+            ui,
+            "Paid",
+            format!("{} of {}", exact(order.paid.0), exact(order.quoted_cost.0)),
+            theme::PARCHMENT,
+        )
+        .on_hover_text(format!(
+            "Plus {} in fees. Fixed price index {:.2}.",
+            exact(order.fee.0),
+            f64::from(order.price_bps.units()) / 10000.0
         ));
-    }
-    if let Some(day) = order.resolved_day {
-        ui.label(format!("Closed {}. Unspent purchase reservations were released; paid goods and administration were not refunded.",date(day)));
-    }
-    if order.status.open() {
-        let next = order
+        if let Some(day) = order.last_fill_day {
+            entry(
+                ui,
+                "Last delivery",
+                format!(
+                    "{} units on {}",
+                    count(order.last_fill_quantity),
+                    theme::long_date(day)
+                ),
+                theme::PARCHMENT,
+            );
+        }
+        if let Some(day) = order.resolved_day {
+            entry(ui, "Closed", theme::long_date(day), theme::MUTED);
+        }
+        if !order.status.open() {
+            return;
+        }
+        let earliest = order
             .review_day
-            .max(sim_core::CampaignDay::new((order.proposed_day).units() + 1))
-            .max(sim_core::CampaignDay::new(world.day.units() + 1));
+            .max(CampaignDay::new(order.proposed_day.units() + 1));
+        let next = earliest.max(CampaignDay::new(world.day.units() + 1));
         let remaining = if next <= order.expiry_day {
-            (order.expiry_day).units() - (next).units() + 1
+            order.expiry_day.units() - next.units() + 1
         } else {
             0
         };
-        ui.label(format!("Remaining delivery settlements: {remaining}. Consent, civilian needs and spare import capacity still govern actual fills."));
+        entry(
+            ui,
+            "Held for this purchase",
+            exact(order.reserved.0),
+            theme::PARCHMENT,
+        );
+        entry(
+            ui,
+            "Decision",
+            theme::long_date(order.review_day),
+            theme::PARCHMENT,
+        )
+        .on_hover_text(format!(
+            "Proposed {}. Deliveries start {} at the earliest.",
+            theme::long_date(order.proposed_day),
+            theme::long_date(earliest)
+        ));
+        entry(
+            ui,
+            "Last delivery day",
+            theme::long_date(order.expiry_day),
+            theme::PARCHMENT,
+        );
+        entry(
+            ui,
+            "Delivery days left",
+            remaining.to_string(),
+            theme::PARCHMENT,
+        );
         match world.preview_cancel_reserve(content, &world.player, order.id) {
             Ok(unspent) => {
                 if ui
-                    .button(format!(
-                        "Cancel reserve contract #{} · release {}m reservation",
-                        order.id.0, unspent.0
+                    .button(format!("Cancel contract #{}", order.id.0))
+                    .on_hover_text(format!(
+                        "Frees {}. Goods already bought and the fee are not refunded.",
+                        exact(unspent.0)
                     ))
                     .clicked()
                 {
-                    return Some(Action::CancelReserve { request: order.id });
+                    action = Some(Action::CancelReserve { request: order.id });
                 }
             }
             Err(reason) => {
-                ui.small(format!("Cancellation unavailable: {reason}"));
+                ui.line(format!("Cannot cancel: {reason}"));
             }
         }
-    }
-    None
+    });
+    action
 }
 
 #[cfg(test)]
@@ -176,7 +290,7 @@ mod tests {
         }
         world.validate(&content).unwrap();
         let before = world.hash();
-        let ctx = egui::Context::default();
+        let ctx = crate::screens::kit::themed_context();
         ctx.style_mut(|s| s.animation_time = 0.0);
         let input = egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
@@ -203,7 +317,8 @@ mod tests {
                         None
                     }
                 })
-                .collect::<String>()
+                .collect::<Vec<_>>()
+                .join("\n")
         };
         let click = |output: &egui::FullOutput, label: &str| {
             let pos = output
@@ -246,10 +361,10 @@ mod tests {
             visible.contains("#1 Energy: Pending"),
             "An open contract must not disappear behind eight newer closed records"
         );
-        assert!(visible.contains("Remaining delivery settlements: 90"));
-        assert!(visible.contains("consent review 2000-01-15"));
-        assert!(visible.contains("final delivery date 2000-04-13"));
-        let history = click(&open_panel, "Closed retained contracts (9)");
+        assert!(visible.contains("Delivery days left\n90"));
+        assert!(visible.contains("Decision\n15 January 2000"));
+        assert!(visible.contains("Last delivery day\n13 April 2000"));
+        let history = click(&open_panel, "Closed contracts (9)");
         let visible = text(&history);
         assert!(visible.contains(&format!("#{} Food: Cancelled", closed.first().unwrap().0)));
         assert!(visible.contains(&format!("#{} Food: Cancelled", closed.last().unwrap().0)));
@@ -264,7 +379,7 @@ mod tests {
         let world = World::new(&content, CountryId("AUR".into()), 17).unwrap();
         let before = world.hash();
         for scale in [1.0, 1.4] {
-            let ctx = egui::Context::default();
+            let ctx = crate::screens::kit::themed_context();
             ctx.set_pixels_per_point(scale);
             ctx.style_mut(|s| s.animation_time = 0.0);
             let input = egui::RawInput {
@@ -317,10 +432,10 @@ mod tests {
                     }
                 })
                 .collect();
-            assert!(text.contains("national inventory 0 units"));
-            assert!(text.contains("administration now; reserve"));
-            assert!(text.contains("earliest delivery"));
-            assert!(text.contains("No settled supply observation yet"));
+            assert!(text.contains("National inventory 0 units"));
+            assert!(text.contains("fee now,"));
+            assert!(text.contains("held for the purchase"));
+            assert!(text.contains("Advance one day to see supply"));
         }
         assert_eq!(world.hash(), before);
         assert!(

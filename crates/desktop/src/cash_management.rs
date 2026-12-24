@@ -1,4 +1,5 @@
-use eframe::egui::{self, Color32, Ui};
+use crate::{screens::kit::*, theme};
+use eframe::egui::{self, Ui};
 use sim_core::*;
 
 pub struct Panel {
@@ -63,14 +64,18 @@ impl Panel {
         });
         Ok(())
     }
+    /// A planned decision is waiting to be shown.
+    pub fn revealing(&self) -> bool {
+        self.reveal
+    }
     /// Called only inside the controlled government's Treasury workspace.
     pub fn show(&mut self, ui: &mut Ui, content: &Content, world: &World) -> Option<Choice> {
         let rules = content.cash_management.as_ref()?;
         let c = world.player_country();
         let state = c.cash_management.as_ref()?;
         let mut action = None;
-        ui.separator();
-        let heading = ui.strong("Keep cash for an upcoming decision");
+        ui.add_space(4.0);
+        let heading = ui.lead("Save up for a decision");
         if self.reveal {
             heading.scroll_to_me(Some(egui::Align::Min));
             self.reveal = false;
@@ -84,48 +89,68 @@ impl Panel {
         }
         if let Some(draft) = &self.plan {
             let definition = content.policy(&draft.policy);
-            let name = definition.map_or(draft.policy.as_str(), |p| p.name.as_str());
+            let name = definition.map_or_else(
+                || draft.policy.as_str().to_owned(),
+                |p| policy_name(content, &p.id),
+            );
             let target = if matches!(draft.policy.as_str(), "income_tax" | "services" | "welfare") {
-                format!(" · proposed {}%", draft.value)
+                format!(" to {}%", draft.value)
             } else {
                 String::new()
             };
-            ui.strong(format!("Planned decision: {name}{target}"));
+            ui.lead(format!("Planned decision: {name}{target}"));
             match world.policy_funding_plan(content, &draft.policy, draft.value) {
                 Ok(plan) => {
-                    ui.label(format!("Implementation cost {}m · spendable cash {}m · actual retained cash {}m · spendable shortfall {}m. Retained cash must be released before it can fund this decision.",plan.preview.cost.0,plan.available_cash.0,plan.retained_cash.0,plan.shortfall.0));
+                    entry(ui, "Cost", exact(plan.preview.cost.0), theme::PARCHMENT);
+                    entry(ui, "Free cash", exact(plan.available_cash.0), theme::GOOD);
+                    entry(ui, "Set aside", exact(plan.retained_cash.0), theme::INFO);
+                    entry(
+                        ui,
+                        "Still short by",
+                        exact(plan.shortfall.0),
+                        if plan.shortfall.0 > 0 {
+                            theme::BAD
+                        } else {
+                            theme::GOOD
+                        },
+                    );
                 }
                 Err(reason) => {
-                    ui.colored_label(
-                        Color32::LIGHT_YELLOW,
+                    callout(
+                        ui,
+                        theme::WARN,
                         format!("This decision now needs review: {reason}"),
                     );
                 }
             }
-            ui.small("After releasing enough cash, compare and approve the policy on its normal screen. Future receipts and a retention target are not spendable cash.");
-            if ui.button("Compare planned decision").clicked() {
+            ui.fine(
+                "Once you have enough, release the money and approve the policy on its own page.",
+            );
+            if ui.button("Back to the decision").clicked() {
                 action = Some(Choice::Compare {
                     policy: draft.policy.clone(),
                     value: draft.value,
                 });
             }
         }
-        ui.label("Temporary retention sets aside real national cash. It can defer wages, welfare and interest into arrears, and leave matured principal overdue. Protected local funds and existing project reservations remain payable.");
+        ui.line("Lock national cash away so daily bills cannot eat it. While it is locked, wages, welfare, interest and loans may go unpaid. Local government money and funds reserved for projects are left alone.");
         if let Some(active) = state.active() {
-            ui.colored_label(
-                Color32::LIGHT_YELLOW,
-                format!(
-                    "Retention #{} · actual cash {}m / target {}m · unfilled {}m · expires {}",
-                    active.id.0,
-                    c.retained_cash().0,
-                    active.target.0,
-                    active.target.0 - c.retained_cash().0,
-                    date(active.expiry_day)
+            theme::meter(
+                ui,
+                c.retained_cash().0 as f32 / active.target.0.max(1) as f32,
+                theme::INFO,
+                &format!(
+                    "{} of {} set aside",
+                    exact(c.retained_cash().0),
+                    exact(active.target.0)
                 ),
             );
-            ui.label("Release the actual cash before approving a decision while paused. Release creates no money and grants no policy authority; costs and implementation delays still apply. Expiry or a successor government releases it automatically.");
+            ui.line(format!(
+                "Unlocks by itself on {}, or when the government changes. Release it before you approve a decision.",
+                theme::long_date(active.expiry_day)
+            ));
             if ui
-                .button(format!("Release {}m of actual cash", c.retained_cash().0))
+                .button(format!("Release {}", exact(c.retained_cash().0)))
                 .clicked()
             {
                 action = Some(Choice::Command(Action::ReleaseCash { request: active.id }));
@@ -138,9 +163,13 @@ impl Panel {
             self.target = self.target.clamp(1, max);
             self.days = self.days.clamp(1, rules.max_days.units());
             ui.horizontal_wrapped(|ui| {
-                ui.label("Target (million credits)");
-                ui.add(egui::DragValue::new(&mut self.target).range(1..=max));
-                ui.label("Days");
+                ui.label("Set aside");
+                ui.add(
+                    egui::DragValue::new(&mut self.target)
+                        .range(1..=max)
+                        .suffix("M"),
+                );
+                ui.label("for days");
                 ui.add(egui::DragValue::new(&mut self.days).range(1..=rules.max_days.units()));
             });
             match world.preview_cash_hold(
@@ -150,11 +179,30 @@ impl Panel {
                 DaySpan::new(self.days),
             ) {
                 Ok(preview) => {
-                    ui.label(format!("Protect {}m now; remaining {}m must come from future actual cash. Approval -{} (floor zero). Expires {}; reuse from {}. A target is not funded cash.", preview.retained_now.0, self.target - preview.retained_now.0, preview.approval_cost, date(preview.expiry_day), date(preview.next_allowed_day)));
-                    if ui
-                        .button("Retain actual cash with these consequences")
-                        .clicked()
-                    {
+                    entry(ui, "Locked now", exact(preview.retained_now.0), theme::INFO);
+                    entry(
+                        ui,
+                        "Filled from future income",
+                        exact(self.target - preview.retained_now.0),
+                        theme::PARCHMENT,
+                    );
+                    entry(
+                        ui,
+                        "Public approval",
+                        format!("-{}", preview.approval_cost),
+                        theme::BAD,
+                    );
+                    entry(
+                        ui,
+                        "Unlocks",
+                        theme::long_date(preview.expiry_day),
+                        theme::PARCHMENT,
+                    )
+                    .on_hover_text(format!(
+                        "You can do this again from {}.",
+                        theme::long_date(preview.next_allowed_day)
+                    ));
+                    if ui.button("Set cash aside").clicked() {
                         action = Some(Choice::Command(Action::HoldCash {
                             target: Money(self.target),
                             days: sim_core::DaySpan::new(self.days),
@@ -162,22 +210,26 @@ impl Panel {
                     }
                 }
                 Err(reason) => {
-                    ui.label(reason);
+                    ui.line(reason);
                 }
             }
         }
         if !state.records.is_empty() {
-            egui::CollapsingHeader::new("Cash-retention history").show(ui, |ui| {
+            Drawer::new("Earlier savings").icon("clock").show(ui, |ui| {
                 for record in state.records.iter().rev() {
-                    ui.label(format!(
-                        "#{} · target {}m · {} to {} · {}",
+                    ui.line(format!(
+                        "#{} · {}m · {} to {} · {}",
                         record.id.0,
                         record.target.0,
-                        date(record.start_day),
-                        date(record.expiry_day),
+                        theme::long_date(record.start_day),
+                        theme::long_date(record.expiry_day),
                         record.ended.as_ref().map_or_else(
                             || "active".into(),
-                            |(day, reason)| format!("{} on {}", reason.label(), date(*day))
+                            |(day, reason)| format!(
+                                "{} on {}",
+                                reason.label(),
+                                theme::long_date(*day)
+                            )
                         )
                     ));
                 }
@@ -212,7 +264,7 @@ mod tests {
             .prepare(&content, &world, &"income_tax".into(), 30)
             .unwrap();
         assert_eq!(panel.target, 20);
-        let ctx = egui::Context::default();
+        let ctx = crate::screens::kit::test_context();
         let output = ctx.run(egui::RawInput::default(), |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
                 assert!(panel.show(ui, &content, &world).is_none());
@@ -227,8 +279,8 @@ mod tests {
             })
             .collect::<Vec<_>>()
             .join("\n");
-        assert!(text.contains("Implementation cost 20m"));
-        assert!(text.contains("actual cash 100m / target 100m"));
+        assert!(text.contains("Cost") && text.contains("20M"));
+        assert!(text.contains("100M of 100M set aside"));
         assert_eq!(world, before);
         let other = World::new(&content, CountryId("BOR".into()), 17).unwrap();
         let _ = ctx.run(egui::RawInput::default(), |ctx| {
@@ -266,7 +318,7 @@ mod tests {
             }
             let before = world.clone();
             for scale in [1.0, 1.4] {
-                let ctx = egui::Context::default();
+                let ctx = crate::screens::kit::test_context();
                 ctx.set_zoom_factor(scale);
                 let output = ctx.run(
                     egui::RawInput {
@@ -291,20 +343,20 @@ mod tests {
                     })
                     .collect::<Vec<_>>()
                     .join("\n");
-                assert!(text.contains("Keep cash for an upcoming decision"));
-                assert!(text.contains("defer wages"));
-                assert!(text.contains("existing project reservations"));
+                assert!(text.contains("Save up for a decision"));
+                assert!(text.contains("may go unpaid"));
+                assert!(text.contains("funds reserved for projects"));
                 assert!(text.contains(if active {
-                    "Release 100m of actual cash"
+                    "Release 100M"
                 } else {
-                    "Approval -3"
+                    "Public approval\n-3"
                 }));
                 for shape in &output.shapes {
                     if let egui::Shape::Text(t) = &shape.shape
                         && t.galley.text().contains(if active {
-                            "Release 100m"
+                            "Release 100M"
                         } else {
-                            "Retain actual cash with"
+                            "Set cash aside"
                         })
                     {
                         assert!(

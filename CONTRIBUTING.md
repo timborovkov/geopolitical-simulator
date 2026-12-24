@@ -4,7 +4,15 @@ This repository contains research documents and an initial playable Rust game. `
 
 ## Rust development
 
-Install [rustup](https://rustup.rs/) and your platform's native linker as described in the [README](README.md). The repository pins the Rust toolchain, rustfmt and Clippy in `rust-toolchain.toml`. Keep `Cargo.lock` committed, including when only local workspace packages are present.
+Install [rustup](https://rustup.rs/) and your platform's native linker:
+
+| Platform | Also needed |
+|---|---|
+| macOS | Xcode Command Line Tools |
+| Windows | Visual Studio Build Tools with *Desktop development with C++* |
+| Linux | A C compiler and linker. The desktop game also needs `pkg-config` and the ALSA headers for sound (`libasound2-dev` on Debian/Ubuntu), an X11 or Wayland session, libxkbcommon (`libxkbcommon-x11-0` on Debian/Ubuntu) and a Vulkan or OpenGL driver |
+
+The repository pins the Rust toolchain, rustfmt and Clippy in `rust-toolchain.toml`. Keep `Cargo.lock` committed, including when only local workspace packages are present.
 
 Run from the repository root:
 
@@ -26,7 +34,9 @@ cargo build --workspace --release --locked
 
 The test profile compiles `sim-core` at optimization level 3 because the long campaign/replay checks run several times faster that way, retaining debug assertions and overflow checks. The other workspace packages keep their default test settings, and the release runner separately validates the production build. Hosted validation allows 360 minutes per operating system for cold builds and the expanded transactional campaign/recovery suite.
 
-Use `cargo fmt --all` to apply formatting. Add meaningful behavioral tests as game systems are implemented. A passing empty test harness only verifies the initial workspace compiles. GitHub Actions runs the quick checks on Linux for pull requests, and the full validation on macOS, Linux and Windows nightly; platform checks are only confirmed after those jobs run. CPU UI rendering tests cover the current screens without a GPU. Native interaction checks require a display; packaging and installer validation remain future work.
+The files in `crates/sim-core/tests/` are modules of two test programs, `strategy.rs` and `foundation.rs`, because building each file as its own program took most of an hour. List a new test file in one of them; the validator fails when one is missing. Run one topic with `cargo test -p sim-core --test strategy provinces::`.
+
+Use `cargo fmt --all` to apply formatting. Add meaningful behavioral tests as game systems are implemented. A passing empty test harness only verifies the initial workspace compiles. GitHub Actions runs the quick checks on Linux for pull requests, and the full validation on macOS, Linux and Windows nightly; platform checks are only confirmed after those jobs run. CPU UI rendering tests cover the current screens without a GPU. Native interaction checks require a display; [packages](docs/packaging.md) are built and started by their own workflow, and installers remain future work.
 
 Dependencies are checked by [cargo-deny](https://embarkstudios.github.io/cargo-deny/) for known vulnerabilities, licences and sources, using `deny.toml`. It runs when dependencies change and weekly. Run it locally with `cargo install cargo-deny --locked` and `cargo deny check`. Dependabot proposes monthly updates to Cargo dependencies and GitHub Actions. Actions are pinned to commit hashes, with the version in a comment.
 
@@ -36,7 +46,7 @@ Keep the simulation independent of graphics, databases, networking and wall-cloc
 
 After the release build, run `python3 scripts/check_native_launch.py`. On Linux use a display or `xvfb-run -a -s "-screen 0 1600x1000x24" python3 scripts/check_native_launch.py` with Mesa/Vulkan and the X11 keyboard runtime (`libxkbcommon-x11-0` on Debian/Ubuntu) installed. The launcher uses an isolated temporary working directory, requires a nonuniform screenshot read back from the actual wgpu viewport and waits for a clean process exit. It refuses missing reports, failed exits, hangs and unexpected files. `--report NEWFILE.json` retains the platform, backend, adapter, dimensions and executable hash without overwriting existing evidence.
 
-The underlying `desktop --developer --native-launch-check NEWFILE.json` mode opens the ordinary start screen with default preferences, requests renderer readback and closes without starting or advancing a campaign. It writes its report only after the native event loop returns successfully. The `frames` counter records app updates, including any extra egui layout passes; it is not a GPU presentation or performance counter. Readiness comes from actual image readback and a clean exit. This is a launch check, not full interaction, installer or platform certification. The nightly workflow runs it on each supported operating system after full validation. A configured check is not a passing result; record observed platform outcomes separately.
+The underlying `desktop --developer --native-launch-check NEWFILE.json` mode opens the ordinary start screen with default preferences and the real map renderer, requests renderer readback and closes without starting or advancing a campaign. It writes its report only after the native event loop returns successfully. The `frames` counter records app updates, including any extra egui layout passes; it is not a GPU presentation or performance counter. Readiness comes from actual image readback and a clean exit. This is a launch check, not full interaction, installer or platform certification. The nightly workflow runs it on each supported operating system after full validation. A configured check is not a passing result; record observed platform outcomes separately.
 
 ## Documents and review
 
@@ -44,7 +54,7 @@ Keep requirements in `docs/implementation-order.md` synchronized with `docs/impl
 
 Before committing, run `python3 scripts/validate.py` for code, manifests, toolchain, validation or CI changes; use `--docs-only` for document-only edits. The document checks compare each requirement's ID, priority, subsystem, order and text between Markdown and CSV, summary counts, source counts, CSV structure and local Markdown file links. They do not verify remote URLs or Markdown fragment anchors. Review `git status --short` and the full diff, including new files, for unintended files or credentials. Keep build output and secrets ignored; keep `Cargo.lock` tracked.
 
-Use descriptive commits and focused branches; do not rewrite shared history without authorization. After an authorized push, verify the remote commit and inspect the configured CI checks. There is no deployment or release process yet.
+Use descriptive commits and focused branches; do not rewrite shared history without authorization. After an authorized push, verify the remote commit and inspect the configured CI checks. There is no release process yet; the [Packages workflow](docs/packaging.md) only keeps builds as artifacts.
 
 ## Pull requests and branch protection
 

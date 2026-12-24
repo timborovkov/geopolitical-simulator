@@ -1,3 +1,4 @@
+use crate::{screens::kit::*, theme};
 use eframe::egui;
 use sim_core::*;
 
@@ -7,76 +8,97 @@ pub fn show(ui: &mut egui::Ui, content: &Content, world: &World) {
         Ok(Some(view)) => view,
         Ok(None) => return,
         Err(reason) => {
-            ui.label(format!("Executive profile unavailable: {reason}"));
+            ui.line(format!("Executive profile unavailable: {reason}"));
             return;
         }
     };
-    ui.heading("Executive authority");
-    ui.strong(&view.name);
     let kind = match &view.holder {
         ExecutiveHolder::Person { .. } => "Person",
         ExecutiveHolder::Collective { .. } => match &view.body_origin {
-            Some(ExecutiveBodyOrigin::Generated { .. }) => "Simulated governing body",
-            _ => "Opening reference collective",
+            Some(ExecutiveBodyOrigin::Generated { .. }) => "Governing body",
+            _ => "Collective leadership",
         },
         ExecutiveHolder::Vacant => "Vacant office",
-        ExecutiveHolder::Unknown => "Incumbent unknown",
+        ExecutiveHolder::Unknown => "Leader unknown",
     };
-    ui.label(format!(
-        "{kind} · held since {} · government #{} from {}",
-        date(view.holder_since),
+    ui.label(
+        egui::RichText::new(format!(
+            "{kind} · in office since {}",
+            theme::long_date(view.holder_since)
+        ))
+        .color(theme::MUTED),
+    )
+    .on_hover_text(format!(
+        "{} · government #{} from {}. Reference records never replace the leader in play.",
+        view.name,
         view.government.0,
-        date(view.mandate_since)
+        theme::long_date(view.mandate_since)
     ));
     if matches!(view.holder, ExecutiveHolder::Collective { .. }) {
         if view.members.is_empty() {
-            ui.label("Individual membership is unspecified.");
+            ui.fine("Its members are not on record.");
         } else {
-            ui.label(format!(
-                "Recorded members: {}",
+            fact(
+                ui,
+                "Members",
                 view.members
                     .iter()
                     .map(|(_, name)| name.as_str())
                     .collect::<Vec<_>>()
-                    .join(", ")
-            ));
+                    .join(", "),
+            );
         }
     }
-    ui.small("Current powers follow the governing constitution. Dated reference terms do not automatically replace the live executive.");
-    egui::CollapsingHeader::new(format!("Executive history ({} retained mandates)", view.tenures.len()))
-        .id_salt("executive_history").show(ui, |ui| {
-            for entry in view.tenures.iter().rev() {
-                let tenure = &entry.tenure;
-                ui.label(format!("Government #{} · {} · {} to {}", tenure.government.0, entry.name, date(tenure.from_day), tenure.until_day.map(date).unwrap_or_else(|| "present".into())));
+    Drawer::new("Past governments")
+        .icon("clock")
+        .aside(view.tenures.len().to_string(), theme::MUTED)
+        .id_salt("executive_history")
+        .show(ui, |ui| {
+            for term in view.tenures.iter().rev() {
+                let tenure = &term.tenure;
+                entry(
+                    ui,
+                    &format!("#{} · {}", tenure.government.0, term.name),
+                    format!(
+                        "{} to {}",
+                        theme::long_date(tenure.from_day),
+                        tenure
+                            .until_day
+                            .map(date)
+                            .unwrap_or_else(|| "present".into())
+                    ),
+                    theme::PARCHMENT,
+                );
             }
-            ui.small("Older closed mandates may leave this bounded history. Governing-body identities are retained and never reassigned.");
+            ui.fine("The oldest governments drop off this list in long campaigns.");
         });
-    egui::CollapsingHeader::new("Executive reference and provenance")
+    Drawer::new("Leadership sources")
+        .icon("book")
         .id_salt("executive_source")
         .show(ui, |ui| {
-            ui.label(format!("Opening reference: {}", view.opening_office_title));
-            ui.label(format!(
+            ui.line(format!("Opening reference: {}", view.opening_office_title));
+            ui.line(format!(
                 "Source {} / {} · {:?}",
                 view.source, view.source_version, view.quality
             ));
             if let Some(term) = &view.opening_reference_term {
-                ui.small(format!("Opening reference term: {term}"));
+                ui.fine(format!("Opening reference term: {term}"));
             }
-            ui.small(format!(
+            ui.fine(format!(
                 "Opening office reference: {}",
                 view.opening_office.0
             ));
             match &view.holder {
                 ExecutiveHolder::Person { person } => {
-                    ui.small(format!("Person reference: {}", person.0));
+                    ui.fine(format!("Person reference: {}", person.0));
                 }
                 ExecutiveHolder::Collective { body } => {
-                    ui.small(format!("Governing-body reference: {}", body.0));
+                    ui.fine(format!("Governing-body reference: {}", body.0));
                 }
                 _ => {}
             }
         });
-    ui.separator();
+    ui.add_space(4.0);
 }
 
 #[cfg(test)]
@@ -91,13 +113,13 @@ mod tests {
         .unwrap();
         for scale in [1.0, 1.4] {
             for (country, expected) in [
-                ("AUR", "Person · held since"),
-                ("BOR", "Incumbent unknown · held since"),
-                ("COR", "Opening reference collective · held since"),
+                ("AUR", "Person · in office since"),
+                ("BOR", "Leader unknown · in office since"),
+                ("COR", "Collective leadership · in office since"),
             ] {
                 let world = World::new(&content, CountryId(country.into()), 17).unwrap();
                 let before = world.clone();
-                let ctx = egui::Context::default();
+                let ctx = crate::screens::kit::test_context();
                 ctx.set_zoom_factor(scale);
                 let output = ctx.run(
                     egui::RawInput {
@@ -121,9 +143,8 @@ mod tests {
                     .collect::<Vec<_>>()
                     .join("\n");
                 assert!(labels.contains(expected), "{labels}");
-                assert!(labels.contains("Dated reference terms do not automatically replace"));
                 if country == "COR" {
-                    assert!(labels.contains("membership is unspecified"));
+                    assert!(labels.contains("Its members are not on record"));
                 }
                 assert_eq!(world, before);
             }

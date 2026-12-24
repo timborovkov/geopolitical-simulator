@@ -1,6 +1,10 @@
+// A game opened on Windows has no console window; development builds keep theirs.
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
 mod administrative;
 mod advance;
 mod analysis;
+mod audio;
 mod briefing;
 mod business_costs;
 mod business_statement;
@@ -21,6 +25,9 @@ mod fiscal_plans;
 mod funding;
 mod geometry;
 mod governing_institutions;
+
+mod grand;
+mod guidance;
 mod help;
 mod hydrology;
 mod income_distribution;
@@ -32,19 +39,27 @@ mod legislation;
 mod map;
 mod map_gpu;
 mod markets;
+mod material;
+mod menu;
 mod navigation;
 mod new_game;
 mod party_preferences;
+mod player_files;
 mod private_investment;
 mod private_payroll;
 mod production;
 mod reference_atlas;
 mod reserves;
+mod screens;
 mod settings;
+mod shell;
 mod social_memberships;
 mod sovereignty;
+mod strategy_ui;
 mod subnational;
 mod technologies;
+
+mod theme;
 mod undertakings;
 mod walkthrough;
 use eframe::egui::{self, Color32, RichText, Stroke, Vec2};
@@ -54,31 +69,44 @@ use std::{
     time::{Duration, Instant},
 };
 
-const MINT: Color32 = Color32::from_rgb(104, 224, 186);
-const MUTED: Color32 = Color32::from_rgb(148, 170, 181);
-#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+const MUTED: Color32 = theme::MUTED;
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 enum Tab {
     Overview,
     Country,
     Policies,
     Treasury,
+    /// Debt, the central bank, the wealth fund and loans to others.
+    Finance,
     Society,
     Analysis,
     Settings,
     Politics,
     Diplomacy,
+    /// Power ranking, ambition and achievements.
+    Standing,
+    Agendas,
+    /// Envoys and regional states.
+    Influence,
+    Military,
+    /// Interest groups, laws and unrest.
+    Factions,
+    Industry,
+    /// Provinces: roads, ports, sites and local mood.
+    Provinces,
+    Research,
+    Council,
     Chronicle,
     Guide,
     Inspector,
 }
 struct GameApp {
-    content: Content,
+    content: sim_core::SharedContent,
     world: Option<World>,
     selected: CountryId,
     tab: Tab,
     map: map::WorldMap,
     navigation: navigation::History,
-    search: String,
     seed: u64,
     scenario: Scenario,
     policy: PolicyId,
@@ -86,7 +114,6 @@ struct GameApp {
     status: String,
     speed: u32,
     last_tick: Instant,
-    pause_alerts: bool,
     save_path: String,
     money: i64,
     cash_management: cash_management::Panel,
@@ -100,11 +127,11 @@ struct GameApp {
     social_panel: social_memberships::Panel,
     cabinet_panel: cabinet::Panel,
     subnational_panel: subnational::Panel,
-    sort_gdp: bool,
     show_ledger: bool,
     recovery: Vec<persistence::RecoveryCandidate>,
     analysis: analysis::Analysis,
     pending: Option<advance::AdvanceJob>,
+    autosave: Option<std::thread::JoinHandle<Result<(), String>>>,
     target_date: String,
     preferences: settings::Preferences,
     developer_mode: bool,
@@ -116,6 +143,10 @@ struct GameApp {
     new_setup: Option<new_game::Setup>,
     briefing: briefing::Briefing,
     walkthrough: walkthrough::Panel,
+    guidance: guidance::Guidance,
+    shell: shell::Shell,
+    window_fitted: bool,
+    audio: audio::Sound,
 }
 impl GameApp {
     fn new(
@@ -126,6 +157,9 @@ impl GameApp {
     ) -> Self {
         let mut app = Self::from_context(&cc.egui_ctx, content, settings::Preferences::load());
         app.map.install_renderer(cc);
+        app.guidance = guidance::Guidance::load();
+        app.audio.start();
+        app.seed = new_game::fresh_seed();
         app.developer_mode = developer_mode;
         app.bundled_catalog = bundled_catalog;
         app
@@ -135,16 +169,7 @@ impl GameApp {
         content: Content,
         preferences: settings::Preferences,
     ) -> Self {
-        let mut visuals = egui::Visuals::dark();
-        visuals.panel_fill = Color32::from_rgb(18, 29, 39);
-        visuals.window_fill = Color32::from_rgb(23, 37, 48);
-        visuals.selection.bg_fill = Color32::from_rgb(37, 91, 83);
-        visuals.selection.stroke = Stroke::new(1.0_f32, MINT);
-        ctx.set_visuals(visuals);
-        let mut style = (*ctx.style()).clone();
-        style.spacing.item_spacing = Vec2::new(8.0, 5.0);
-        style.spacing.button_padding = Vec2::new(8.0, 4.0);
-        ctx.set_style(style);
+        theme::install(ctx);
         let selected = content.countries[0].id.clone();
         let target_date = date(sim_core::CampaignDay::new(
             ((content.start_day().expect("validated bookmark")).units() + 30).min(MAX_DAY),
@@ -152,21 +177,19 @@ impl GameApp {
         ctx.set_zoom_factor(preferences.active.ui_scale);
         let save_path = new_game::default_save_path(&content);
         Self {
-            content,
+            content: content.into(),
             world: None,
             selected,
             tab: Tab::Overview,
             map: map::WorldMap::new(),
             navigation: navigation::History::default(),
-            search: String::new(),
             seed: 2000,
             scenario: Scenario::Sandbox,
             policy: "energy".into(),
             value: 1,
-            status: "Choose a country and begin your mandate, or load a saved campaign.".into(),
+            status: String::new(),
             speed: 0,
             last_tick: Instant::now(),
-            pause_alerts: true,
             save_path,
             money: 1000,
             cash_management: cash_management::Panel::default(),
@@ -180,11 +203,11 @@ impl GameApp {
             social_panel: social_memberships::Panel::default(),
             cabinet_panel: cabinet::Panel::default(),
             subnational_panel: subnational::Panel::default(),
-            sort_gdp: false,
             show_ledger: false,
             recovery: Vec::new(),
             analysis: analysis::Analysis::default(),
             pending: None,
+            autosave: None,
             target_date,
             preferences,
             developer_mode: false,
@@ -196,10 +219,14 @@ impl GameApp {
             new_setup: None,
             briefing: briefing::Briefing::default(),
             walkthrough: walkthrough::Panel::default(),
+            guidance: guidance::Guidance::default(),
+            shell: shell::Shell::default(),
+            window_fitted: false,
+            audio: audio::Sound::default(),
         }
     }
     fn advance(&mut self, elapsed: DaySpan) {
-        self.start_advance(elapsed, self.pause_alerts);
+        self.start_advance(elapsed, self.guidance.saved.stops);
     }
     fn next_event(&mut self) {
         self.speed = 0;
@@ -222,7 +249,7 @@ impl GameApp {
                     .into();
         }
     }
-    fn start_advance(&mut self, elapsed: DaySpan, important: bool) {
+    fn start_advance(&mut self, elapsed: DaySpan, stops: impl Into<guidance::comfort::Stops>) {
         let days = elapsed.units();
         if !self.recovery.is_empty() {
             self.speed = 0;
@@ -237,7 +264,7 @@ impl GameApp {
         let Some(world) = self.world.as_ref() else {
             return;
         };
-        match advance::AdvanceJob::start(world.clone(), self.content.clone(), elapsed, important) {
+        match advance::AdvanceJob::start(world.clone(), self.content.clone(), elapsed, stops) {
             Ok(job) => {
                 self.pending = Some(job);
                 self.status =
@@ -251,11 +278,29 @@ impl GameApp {
     }
     fn pause(&mut self) {
         self.speed = 0;
+        self.shell.interrupted = false;
         if let Some(job) = &self.pending {
             job.stop();
         }
     }
+    /// Wait for the autosave being written, if any, and report a failure.
+    fn finish_autosave(&mut self) {
+        let Some(writer) = self.autosave.take() else {
+            return;
+        };
+        let result = writer
+            .join()
+            .unwrap_or_else(|_| Err("the save worker stopped unexpectedly".into()));
+        if let Err(error) = result {
+            self.speed = 0;
+            self.status = format!("Autosave failed: {error}");
+            self.shell.interrupted = false;
+        }
+    }
     fn poll_advance(&mut self) {
+        if self.autosave.as_ref().is_some_and(|w| w.is_finished()) {
+            self.finish_autosave();
+        }
         let Some(job) = self.pending.as_ref() else {
             return;
         };
@@ -274,6 +319,10 @@ impl GameApp {
                 let interrupted = days < requested;
                 self.world = Some(outcome.world);
                 self.pending = None;
+                if outcome.stopped_for_event && outcome.error.is_none() && self.speed > 0 {
+                    self.shell.resume = self.speed;
+                    self.shell.interrupted = true;
+                }
                 if interrupted || outcome.stopped_for_event || outcome.error.is_some() {
                     self.speed = 0;
                 }
@@ -290,14 +339,21 @@ impl GameApp {
                 });
                 let world = self.world.as_ref().expect("world");
                 if world.day.units() / 30 != start / 30 {
-                    let path = persistence::autosave_path(world);
-                    let result = std::fs::create_dir_all("saves")
-                        .map_err(|e| e.to_string())
-                        .and_then(|()| persistence::save(&path, world, &self.content));
-                    if let Err(error) = result {
-                        self.speed = 0;
-                        self.status = format!("Autosave failed: {error}");
-                    }
+                    let path = guidance::comfort::autosave_path(world);
+                    self.guidance.comfort.keep(world);
+                    let (world, content) = (world.clone(), self.content.clone());
+                    self.finish_autosave();
+                    self.autosave = Some(std::thread::spawn(move || {
+                        std::fs::create_dir_all("saves")
+                            .map_err(|e| e.to_string())
+                            .and_then(|()| {
+                                content.pinned(|| persistence::save(&path, &world, &content))
+                            })
+                            .map(|()| guidance::comfort::prune(&path))
+                    }));
+                }
+                if let Some(action) = self.shell.queued.take() {
+                    self.carry_out(grand::Outcome::Order(action));
                 }
             }
         }
@@ -308,23 +364,31 @@ impl GameApp {
             return;
         }
         self.speed = 0;
+        self.shell.interrupted = false;
         if let Some(w) = &mut self.world {
             self.status = match w.issue_with_receipt(&self.content, action) {
-                Ok(receipt) => match receipt.outcomes.first() {
-                    Some(event) => format!(
-                        "Command #{} accepted · outcome {event} · inspect Chronicle.",
-                        receipt.command
-                    ),
-                    None => format!(
-                        "Command #{} accepted. Inspect the Chronicle and pending commitments.",
-                        receipt.command
-                    ),
-                },
+                Ok(receipt) => {
+                    // The newest linked event says what the order did.
+                    let said = w.events.iter().rev().find(|event| {
+                        event.country == w.player
+                            && event
+                                .id
+                                .as_ref()
+                                .is_some_and(|id| receipt.outcomes.contains(id))
+                    });
+                    said.map_or_else(
+                        || "Order accepted. Follow it in the Chronicle.".into(),
+                        |event| event.text.clone(),
+                    )
+                }
                 Err(e) => format!("Rejected: {e}"),
             };
+            let accepted = !self.status.starts_with("Rejected: ");
+            self.audio.answer(audio::Cue::Order, accepted);
         }
     }
     fn save(&mut self) {
+        self.finish_autosave();
         if self.pending.is_some() {
             self.pause();
             self.status = "Stopping at a day boundary; save once advancement finishes.".into();
@@ -338,13 +402,21 @@ impl GameApp {
             } else {
                 Ok(())
             };
-            self.status = match result.and_then(|()| persistence::save(&path, w, &self.content)) {
+            let result = result.and_then(|()| persistence::save(&path, w, &self.content));
+            if result.is_ok() {
+                self.guidance.comfort.keep(w);
+            }
+            self.audio.answer(audio::Cue::Saved, result.is_ok());
+            self.status = match result {
                 Ok(()) => format!(
-                    "Saved {} in format {}. Previous snapshot retained as .json.bak; converted older originals are archived.",
-                    path.display(),
-                    persistence::snapshot_schema(w)
+                    "Saved: {}, {}.",
+                    grand::name_of(&self.content, &w.player.0),
+                    theme::long_date(w.day)
                 ),
-                Err(e) => e,
+                Err(e) => format!(
+                    "Save failed: {} could not be written: {e}. The campaign is still open; choose another file in the Campaign menu.",
+                    path.display()
+                ),
             };
         }
     }
@@ -359,6 +431,7 @@ impl GameApp {
         }
     }
     fn load(&mut self) {
+        self.finish_autosave();
         if self.pending.is_some() {
             self.pause();
             self.status = "Stopping at a day boundary; load once advancement finishes.".into();
@@ -367,7 +440,7 @@ impl GameApp {
         self.speed = 0;
         let path = PathBuf::from(&self.save_path);
         let loaded = if self.bundled_catalog {
-            persistence::load_bundled(&path)
+            persistence::load_bundled(&path).map(|(pack, world)| (pack.into(), world))
         } else {
             persistence::load(&path, &self.content).map(|world| (self.content.clone(), world))
         };
@@ -379,8 +452,11 @@ impl GameApp {
                 self.target_date = date(sim_core::CampaignDay::new(
                     (w.day.units() + 30).min(MAX_DAY),
                 ));
+                self.guidance.comfort.keep(&w);
                 self.world = Some(w);
                 self.navigation = navigation::History::default();
+                self.shell.forget_campaign();
+                self.audio.campaign_opened();
                 self.undertaking_panel = undertakings::Panel::default();
                 self.fiscal_panel = fiscal_plans::Panel::default();
                 self.legislation_panel = legislation::Panel::default();
@@ -389,6 +465,12 @@ impl GameApp {
                 self.diplomacy_panel = diplomacy::Panel::default();
                 self.cash_management = cash_management::Panel::default();
                 self.event_browser = chronicle::Panel::default();
+                if self.content.strategy.is_some()
+                    && let Some(home) = self.content.country(&self.selected)
+                {
+                    self.map
+                        .focus(home.longitude as f32, home.latitude as f32, 2.4);
+                }
                 self.status = match self.content.rules {
                     2 => "Classic fixed-price campaign loaded. Simulation paused.",
                     3 => "Relative-price campaign loaded. Simulation paused.",
@@ -404,12 +486,14 @@ impl GameApp {
                 self.recovery.clear();
             }
             Err(e) => {
+                self.audio.say(audio::Cue::Refused);
                 self.status = e;
                 self.inspect_recovery();
             }
         }
     }
     fn inspect_recovery(&mut self) {
+        self.finish_autosave();
         self.pause();
         let path = PathBuf::from(&self.save_path);
         self.recovery = if self.bundled_catalog {
@@ -463,21 +547,24 @@ impl GameApp {
         } else {
             None
         };
-        self.seed = world.seed;
+        self.seed = new_game::fresh_seed();
         self.scenario = world.scenario;
         self.selected = world.player.clone();
         self.target_date = date(sim_core::CampaignDay::new(
             (world.day.units() + 30).min(MAX_DAY),
         ));
-        self.content = setup.content.clone();
+        self.content = setup.content.clone().into();
         self.world = Some(world);
         self.navigation = navigation::History::default();
+        self.shell.forget_campaign();
+        // The opening card offers the tour anew; the guide can still take it up again.
+        self.guidance.saved.running = false;
+        self.audio.campaign_opened();
         self.save_path = setup.save_path.clone();
         self.tab = Tab::Overview;
         self.speed = 0;
         self.last_tick = Instant::now();
         self.recovery.clear();
-        self.search.clear();
         self.policy = "energy".into();
         self.value = 1;
         self.money = (self
@@ -507,6 +594,24 @@ impl GameApp {
         self.diplomacy_panel = diplomacy::Panel::default();
         self.cash_management = cash_management::Panel::default();
         self.event_browser = chronicle::Panel::default();
+        self.shell.ranking_key = None;
+        if self.content.strategy.is_some()
+            && (self.shell.ambition, self.shell.difficulty)
+                != (
+                    sim_core::Ambition::Prosperity,
+                    sim_core::Difficulty::Standard,
+                )
+        {
+            let action = Action::Strategy {
+                action: sim_core::StrategyAction::Configure {
+                    difficulty: self.shell.difficulty,
+                    ambition: self.shell.ambition,
+                },
+            };
+            if let Some(world) = &mut self.world {
+                world.issue_with_receipt(&self.content, action)?;
+            }
+        }
         self.status = archive.map_or_else(
             || "New campaign started, paused.".into(),
             |path| {
@@ -581,229 +686,50 @@ impl GameApp {
         } else if self.speed == 0 {
             "Paused".into()
         } else {
-            format!("Running · {} days per step", self.speed)
+            format!("Speed {}", self.speed)
         }
-    }
-    fn top(&mut self, ctx: &egui::Context) {
-        egui::TopBottomPanel::top("command_bar").show(ctx, |ui| {
-            ui.spacing_mut().button_padding = Vec2::new(7.0, 3.0);
-            ui.horizontal_wrapped(|ui| {
-                let governing = self.world.as_ref().map_or(&self.selected, |w| &w.player);
-                ui.strong(
-                    self.content
-                        .country(governing)
-                        .map_or(governing.0.as_str(), |c| c.name.as_str()),
-                );
-                if let Some(w) = &self.world {
-                    ui.label(format!(
-                        "Treasury {}m",
-                        w.player_country().accounts.treasury.0
-                    ))
-                    .on_hover_text("Current government treasury · million game reporting credits");
-                    if let Ok(report) = w.public_report(&self.content, &w.player)
-                        && let Some(release) = report.latest
-                    {
-                        ui.label(format!(
-                            "Approval {}%   Needs {}%",
-                            release.approval, release.needs
-                        ))
-                        .on_hover_text(format!("Public release {}", date(release.day)));
-                    }
-                    ui.separator();
-                    ui.strong(date(w.day));
-                    ui.label(self.playback_label());
-                    if ui
-                        .button(if self.speed == 0 && self.pending.is_none() {
-                            "Play"
-                        } else {
-                            "Pause"
-                        })
-                        .clicked()
-                    {
-                        if self.speed > 0 || self.pending.is_some() {
-                            self.pause();
-                        } else {
-                            self.speed = 1;
-                            self.last_tick = Instant::now();
-                        }
-                    }
-                    for days in [1, 7, 30] {
-                        if ui
-                            .selectable_label(self.speed == days, format!("{days}d"))
-                            .on_hover_text("Days per automatic step")
-                            .clicked()
-                        {
-                            self.speed = days;
-                        }
-                    }
-                    persistent_menu(ui, "Advance", |ui| {
-                        for (days, label) in [(1, "+1 day"), (30, "+30 days")] {
-                            if ui
-                                .add_enabled(self.pending.is_none(), egui::Button::new(label))
-                                .clicked()
-                            {
-                                self.speed = 0;
-                                self.advance(DaySpan::new(days));
-                                ui.close();
-                            }
-                        }
-                        if ui
-                            .add_enabled(self.pending.is_none(), egui::Button::new("Next event"))
-                            .clicked()
-                        {
-                            self.next_event();
-                            ui.close();
-                        }
-                        ui.text_edit_singleline(&mut self.target_date);
-                        if ui
-                            .add_enabled(
-                                self.pending.is_none(),
-                                egui::Button::new("Advance to date"),
-                            )
-                            .clicked()
-                        {
-                            match parse_date(&self.target_date) {
-                                Ok(day) => {
-                                    let current = self.world.as_ref().unwrap().day;
-                                    if day < current {
-                                        self.status = "Choose a future date.".into();
-                                    } else {
-                                        self.speed = 0;
-                                        self.advance(DaySpan::new(day.units() - current.units()));
-                                    }
-                                }
-                                Err(e) => self.status = e,
-                            }
-                        }
-                    });
-                } else {
-                    ui.label(format!("{} · New campaign", self.content.start));
-                }
-                if self.developer_mode {
-                    ui.colored_label(Color32::LIGHT_YELLOW, "Developer mode");
-                }
-                if self
-                    .world
-                    .as_ref()
-                    .is_some_and(World::is_developer_modified)
-                {
-                    ui.colored_label(Color32::LIGHT_YELLOW, "DEVELOPER-MODIFIED");
-                }
-                persistent_menu(ui, "Campaign", |ui| {
-                    if ui.button("New campaign").clicked() {
-                        self.open_new_campaign();
-                        ui.close();
-                    }
-                    self.campaign_file_controls(ui);
-                    if ui.button("Settings [F1]").clicked() {
-                        self.pause();
-                        self.tab = Tab::Settings;
-                        ui.close();
-                    }
-                    if self.developer_mode && ui.button("Developer inspector").clicked() {
-                        self.pause();
-                        self.tab = Tab::Inspector;
-                        ui.close();
-                    }
-                });
-            });
-            ui.horizontal_wrapped(|ui| {
-                for (tab, label) in [
-                    (Tab::Overview, "World"),
-                    (Tab::Country, "Country"),
-                    (Tab::Policies, "Policies"),
-                    (Tab::Society, "Society"),
-                    (Tab::Treasury, "Treasury"),
-                    (Tab::Analysis, "Analysis"),
-                    (Tab::Politics, "Government"),
-                    (Tab::Diplomacy, "Diplomacy"),
-                    (Tab::Chronicle, "Chronicle"),
-                    (Tab::Guide, "Guide"),
-                ] {
-                    ui.selectable_value(&mut self.tab, tab, label);
-                }
-                persistent_menu(ui, "Find country", |ui| {
-                    ui.text_edit_singleline(&mut self.search);
-                    ui.checkbox(&mut self.sort_gdp, "Sort by opening GDP");
-                    let mut countries: Vec<_> = self.content.countries.iter().collect();
-                    if self.sort_gdp {
-                        countries.sort_by_key(|c| std::cmp::Reverse(c.gdp.units()));
-                    }
-                    egui::ScrollArea::vertical()
-                        .max_height(250.0)
-                        .show(ui, |ui| {
-                            for c in countries {
-                                if format!("{} {}", c.id.0, c.name)
-                                    .to_lowercase()
-                                    .contains(&self.search.to_lowercase())
-                                    && ui
-                                        .selectable_label(c.id == self.selected, &c.name)
-                                        .clicked()
-                                {
-                                    self.selected = c.id.clone();
-                                    self.map.select_country(&self.selected);
-                                    self.map.camera = map::Camera {
-                                        longitude: c.longitude as f32,
-                                        latitude: c.latitude as f32,
-                                        zoom: 6.0,
-                                    };
-                                    ui.close();
-                                }
-                            }
-                        });
-                });
-                if ui
-                    .add_enabled(
-                        self.navigation.can_back()
-                            && self.new_setup.is_none()
-                            && self.recovery.is_empty(),
-                        egui::Button::new("Back"),
-                    )
-                    .clicked()
-                {
-                    self.navigate_history(false);
-                }
-                if ui
-                    .add_enabled(
-                        self.navigation.can_forward()
-                            && self.new_setup.is_none()
-                            && self.recovery.is_empty(),
-                        egui::Button::new("Forward"),
-                    )
-                    .clicked()
-                {
-                    self.navigate_history(true);
-                }
-            });
-        });
-        egui::TopBottomPanel::bottom("status").show(ctx, |ui| {
-            ui.small(&self.status);
-        });
     }
     fn campaign_file_controls(&mut self, ui: &mut egui::Ui) {
         if let Some(world) = &self.world {
-            if ui.button("Return to my country").clicked() {
+            if theme::menu_row(ui, "flag", "Return to my country").clicked() {
                 self.selected = world.player.clone();
                 self.map.select_country(&self.selected);
             }
-            ui.checkbox(&mut self.pause_alerts, "Pause on important events");
+            self.stop_choices(ui);
         }
-        ui.label("Save file / recovery .bak path");
-        ui.add(
-            egui::TextEdit::singleline(&mut self.save_path).id(egui::Id::new("campaign_save_path")),
+        ui.add_space(4.0);
+        ui.label(
+            egui::RichText::new("Save file / recovery .bak path")
+                .font(theme::bold(12.5))
+                .color(theme::MUTED),
         );
-        ui.horizontal(|ui| {
-            if ui
-                .add_enabled(self.world.is_some(), egui::Button::new("Save"))
+        ui.add(
+            egui::TextEdit::singleline(&mut self.save_path)
+                .id(egui::Id::new("campaign_save_path"))
+                .margin(egui::vec2(8.0, 6.0))
+                .desired_width(f32::INFINITY),
+        );
+        ui.columns(2, |cells| {
+            let size = egui::vec2(cells[0].available_width(), 32.0);
+            let ready = self.world.is_some();
+            if cells[0]
+                .vertical_centered_justified(|ui| {
+                    ui.add_enabled(ready, egui::Button::new("Save").min_size(size))
+                })
+                .inner
                 .clicked()
             {
                 self.save();
             }
-            if ui.button("Load").clicked() {
-                self.load();
+            if cells[1]
+                .vertical_centered_justified(|ui| ui.add(egui::Button::new("Load").min_size(size)))
+                .inner
+                .clicked()
+            {
+                self.request_load(self.save_path.clone().into());
             }
         });
-        if ui.button("Inspect recovery snapshots").clicked() {
+        if theme::menu_row(ui, "clock", "Inspect recovery snapshots").clicked() {
             self.inspect_recovery();
         }
         ui.small(format!(
@@ -843,1289 +769,19 @@ impl GameApp {
             }
         }
     }
-    fn overview(&mut self, ui: &mut egui::Ui) {
-        ui.label(RichText::new("THE WORLD AT YOUR DESK").color(MUTED).small());
-        let d = self
-            .content
-            .country(&self.selected)
-            .expect("selection")
-            .clone();
-        ui.heading(&d.name);
-        let report = self
-            .world
-            .as_ref()
-            .and_then(|world| world.public_report(&self.content, &self.selected).ok());
-        ui.label(format!(
-            "{} · {} · {} {}",
-            d.capital,
-            report
-                .as_ref()
-                .map_or(&d.regime, |report| &report.regime)
-                .label(),
-            report
-                .as_ref()
-                .map_or(d.office.as_str(), |report| report.government_title.as_str()),
-            report
-                .as_ref()
-                .map_or(d.executive.as_str(), |report| report.executive.as_str())
-        ));
-
-        if self.world.is_none() {
-            ui.add_space(10.0);
-            ui.heading("Your first mandate");
-            ui.label(format!("Keep food and energy needs at 90%, approval at 50%, clear arrears and keep debt no greater than opening GDP by {}. Continue as the country after elections or leadership changes.", date(self.content.review_day().expect("validated bookmark"))));
-            if self
-                .content
-                .finance
-                .as_ref()
-                .is_some_and(|rules| rules.maturity_days.is_some())
-            {
-                ui.label("The five-year review also requires no overdue loan principal. Check debt dates before committing cash.");
-            }
-            let columns = if ui.available_width() >= 900.0 {
-                4
-            } else if ui.available_width() >= 400.0 {
-                2
-            } else {
-                1
-            };
-            ui.columns(columns, |cells| {
-                for (index, (label, value)) in [
-                    (
-                        "Population",
-                        format!("{:.1} million", d.population.0 as f64 / 1_000_000.0),
-                    ),
-                    ("Opening GDP", format!("{}m credits/year", d.gdp.units())),
-                    (
-                        "Energy / food",
-                        format!("{}% / {}% domestic", d.energy, d.food),
-                    ),
-                    ("Collection capacity", format!("{}%", d.capacity)),
-                ]
-                .into_iter()
-                .enumerate()
-                {
-                    metric(&mut cells[index % columns], label, value);
-                }
-            });
-            ui.label(format!("Governing route: {}. Policy construction and fiscal constraints apply in every regime.",d.government.label()));
-            egui::ComboBox::from_label("Scenario")
-                .selected_text(self.scenario.id())
-                .show_ui(ui, |ui| {
-                    ui.selectable_value(&mut self.scenario, Scenario::Sandbox, "Sandbox");
-                    ui.selectable_value(
-                        &mut self.scenario,
-                        Scenario::FiscalSupplyCrisis,
-                        "Fiscal and supply crisis (authored)",
-                    );
-                });
-            if self.scenario == Scenario::FiscalSupplyCrisis {
-                ui.colored_label(Color32::LIGHT_YELLOW,"Authored crisis overrides: domestic food/energy 40%, tax 10%, services 18%, welfare 12%, administration 60%, approval 20%. GDP and population source observations are retained.");
-            }
-            ui.horizontal(|ui|{
-                ui.label("World seed");ui.add(egui::DragValue::new(&mut self.seed));
-                if ui.button(RichText::new(format!("Begin as {} >",d.name)).color(MINT)).clicked(){
-                    match World::new_scenario(&self.content,d.id.clone(),self.seed,self.scenario){Ok(w)=>{self.world=Some(w);self.money=(d.gdp.units()/100).max(1);self.status="Mandate started, paused. Advance a day to collect the first fiscal and supply report.".into();},Err(e)=>self.status=e}
-                }
-            });
-            if self.content.production.is_some() {
-                ui.small("Population, overlapping social groups and infrastructure production use authored scenario assumptions. Funded construction needs actual materials; source details are available below.");
-            }
-        }
-
-        self.map.show(
-            ui,
-            &self.content,
-            self.world.as_ref(),
-            &mut self.selected,
-            (ui.available_height() * 0.48).clamp(200.0, 420.0),
-        );
-        if self.selected != d.id {
-            return;
-        }
-        egui::CollapsingHeader::new("Opening data & provenance").show(ui,|ui|{
-            let facts:Vec<_>=self.content.facts.iter().filter(|f|f.country==d.id).collect();
-            for (field, value) in [("population", d.population.0 as i64), ("gdp", d.gdp.units())] {
-                if !facts.iter().any(|fact| fact.field == field) { ui.label(format!("{field}: {value} · authored calibration; no observation record in this pack.")); }
-            }
-            for fact in facts {ui.label(format!("{}: {} {} ({} observation; source {}). Applied {}. {}",fact.field,fact.original_value,fact.original_units,fact.observation_period,fact.source,fact.applied_value,fact.transformation));ui.small(format!("Pinned mirror revision {}. Primary API not independently reconciled.",fact.source_version));}
-            ui.small("Debt, capacities, household profiles, seats, preferences and political rules are authored. Identity names remain a starter curation; all simulated outcomes branch from the bookmark.");
-        });
-        sovereignty::show(ui, &self.content, &self.selected);
-        let offices = self.content.bookmark_offices(&self.selected);
-        if !offices.is_empty() {
-            ui.collapsing(format!("Reference offices at {}", self.content.start), |ui| {
-                ui.label("Reference terms initialize the bookmark. Campaign succession follows simulated institutions; future reference records do not force a change.");
-                ui.label(format!("Primary currency identity: {}. Monetary values use game reporting credits; exchange rates are not modeled.", d.currency));
-                for office in &offices {
-                    ui.strong(format!("{} · {}: {}", office.role.label(), office.title, office.holder));
-                    if let Some(term) = &office.term {
-                        ui.small(format!("Reference from {} until {} (end excluded) · {:?} · source {}@{}", term.validity.valid_from,
-                            term.validity.valid_to.map_or_else(|| "open-ended".into(), |date| date.to_string()), term.quality, term.source, term.source_version));
-                    } else { ui.small("No incumbent record at the bookmark; this is unknown, not a recorded vacancy."); }
-                }
-            });
-        }
-        if self.foreign_report(ui) {
-            return;
-        }
-        if let Some(w) = &self.world {
-            let c = &w.countries[&self.selected];
-            ui.horizontal_wrapped(|ui| {
-                metric(ui, "Available cash", format!("{}m", c.available_cash().0));
-                metric(
-                    ui,
-                    "Debt / opening GDP",
-                    format!("{}%", c.debt.0 * 100 / d.gdp.units()),
-                );
-                metric(ui, "Approval", format!("{}%", c.approval));
-                metric(
-                    ui,
-                    "Energy / food delivered",
-                    if w.day == self.content.start_day().expect("validated bookmark") {
-                        "Awaiting first settlement".into()
-                    } else {
-                        format!(
-                            "{}% / {}%",
-                            c.report.energy_coverage, c.report.food_coverage
-                        )
-                    },
-                );
-            });
-            if w.day.units() > (self.content.start_day().expect("validated bookmark")).units() {
-                ui.label(format!(
-                    "Last day: output {}m · tax receipts {}m · payments {}m · unpaid {}m",
-                    c.report.output.0,
-                    c.report.revenue.0,
-                    c.report.spending.0 + c.report.interest.0,
-                    c.report.unpaid.0
-                ));
-                if c.report.food_coverage < 90 || c.report.energy_coverage < 90 {
-                    ui.colored_label(Color32::LIGHT_YELLOW,"Supply gap: compare a capacity program with fiscal headroom under Policies.");
-                }
-                if c.arrears.0 > 0 {
-                    ui.colored_label(
-                        Color32::LIGHT_RED,
-                        "Unpaid obligations: borrow or lower spending to restore funded delivery.",
-                    );
-                }
-            }
-            if !c.history.is_empty() {
-                sparkline(ui, &c.history);
-            }
-            ui.label(format!(
-                "{} pending commitments · {} · next election {}",
-                c.projects.len(),
-                c.executive,
-                c.next_election
-                    .map(date)
-                    .unwrap_or_else(|| "Elite backing reviewed monthly".into())
-            ));
-            if let Some(event) = w.events.iter().rev().find(|e| e.country == self.selected) {
-                ui.label(format!("{}  {}", date(event.day), event.text));
-            }
-            self.situation(ui);
-        }
-    }
-    fn situation(&mut self, ui: &mut egui::Ui) {
-        let Some(world) = &self.world else {
-            return;
-        };
-        if self.selected != world.player
-            || world.day == self.content.start_day().expect("validated bookmark")
-        {
-            return;
-        }
-        let c = world.player_country();
-        let (energy, food, tax, available, gap) = (
-            c.report.energy_coverage,
-            c.report.food_coverage,
-            c.tax,
-            c.available_cash().0,
-            c.report.spending.0 + c.report.interest.0 + c.report.unpaid.0 - c.report.revenue.0
-                + c.subnational.as_ref().map_or(0, |state| {
-                    state
-                        .regions
-                        .iter()
-                        .filter_map(|region| region.last.as_ref())
-                        .map(|last| last.tax_receipts.0 - last.paid_base.0 - last.paid_supplement.0)
-                        .sum::<i64>()
-                }),
-        );
-        let rules = world
-            .governing_rules(&self.content, &world.player)
-            .expect("government");
-        let backing = if rules.route == DecisionRoute::Legislature {
-            c.legislative_support
-        } else {
-            c.elite_support
-        };
-        let authority_blocked =
-            backing < rules.threshold || c.council_support < rules.council_threshold;
-        ui.separator();
-        ui.heading("Cabinet situation brief");
-        if let Some(request) = c
-            .constitution
-            .as_ref()
-            .and_then(|state| state.pending.as_ref())
-        {
-            ui.label(format!("Pending {} constitutional decision: {}, due {}. Reserved administration {}m; approval is not guaranteed.", if request.contested { "CONTESTED" } else { "lawful" }, request.target.label(), date(request.decision_day), request.reserved.0));
-            if ui.button("Review constitutional decision").clicked() {
-                self.tab = Tab::Politics;
-            }
-        }
-        if let Some(request) = c
-            .financing
-            .as_ref()
-            .and_then(|state| state.pending.as_ref())
-        {
-            ui.label(format!(
-                "Borrowing request #{}: {}m, decision {}. Pending funds are not treasury cash.",
-                request.id.0,
-                request.amount.0,
-                date(request.decision_day)
-            ));
-            if ui.button("Review borrowing decision").clicked() {
-                self.tab = Tab::Treasury;
-            }
-        }
-
-        if let Some(financing) = &c.financing {
-            let due = financing.principal_due_through(world.day).0;
-            let upcoming = financing
-                .principal_due_through(sim_core::CampaignDay::new(
-                    world.day.units().saturating_add(30),
-                ))
-                .0
-                - due;
-            if due > 0 || upcoming > 0 {
-                ui.label(format!("Debt principal: {due}m overdue/due; {upcoming}m additionally due within 30 days. Refinancing is not automatic."));
-                if ui.button("Review principal repayment calendar").clicked() {
-                    self.tab = Tab::Treasury;
-                }
-            }
-        }
-        if authority_blocked {
-            ui.label("Governing support is below the threshold for ordinary policy decisions. Negotiate support before committing to a new program.");
-            if ui.button("Draft governing support talks").clicked() {
-                self.policy = "coalition".into();
-                self.value = 1;
-                self.tab = Tab::Policies;
-            }
-        }
-        if gap > 0 {
-            ui.label(format!("Funding pressure: last-day obligations exceeded receipts by {gap}m. Available cash {available}m covers about {} days at that rate; this is a run-rate estimate, not a guarantee.",available/gap));
-            ui.horizontal(|ui| {
-                if ui.button("Compare wage-tax reform").clicked() {
-                    self.policy = "income_tax".into();
-                    self.value = (tax + 3).min(45);
-                    self.tab = Tab::Policies;
-                }
-                if ui.button("Review financing").clicked() {
-                    self.tab = Tab::Treasury;
-                }
-            });
-        }
-        if energy < 90 {
-            ui.label(format!("Energy delivery {energy}%: supply is limiting feasible production. Capacity takes time and capital; imports have a quantity limit."));
-            if ui.button("Draft energy capacity").clicked() {
-                self.policy = "energy".into();
-                self.value = 1;
-                self.tab = Tab::Policies;
-            }
-        }
-        if food < 90 {
-            ui.label(format!("Food delivery {food}%: inspect both physical supply and each household group's purchasing power."));
-            ui.horizontal(|ui| {
-                if ui.button("Draft food resilience").clicked() {
-                    self.policy = "agriculture".into();
-                    self.value = 1;
-                    self.tab = Tab::Policies;
-                }
-                if ui.button("Inspect household needs").clicked() {
-                    self.tab = Tab::Society;
-                }
-            });
-        }
-        if gap <= 0 && energy >= 90 && food >= 90 {
-            ui.label("Current essential needs and cash flow are stable. Review debt, compare future commitments and keep capacity for supply shocks.");
-        }
-        ui.small("Drafts still require the normal feasibility preview, authority and funding checks. A brief describes current pressures; it does not promise an optimal strategy.");
-    }
-    fn foreign_report(&self, ui: &mut egui::Ui) -> bool {
-        let Some(w) = &self.world else {
-            return false;
-        };
-        if self.selected == w.player {
-            return false;
-        }
-        let report = w
-            .public_report(&self.content, &self.selected)
-            .expect("selected country");
-        ui.heading(format!("{} · published country report", report.name));
-        demographics::show(ui, &self.content, w, &self.selected, Viewer::Observer);
-        social_memberships::show_public(ui, &self.content, w, &self.selected);
-        production::show_public(ui, &self.content, w, &self.selected);
-        ui.label(format!(
-            "Executive: {} · population {:.1}m · opening GDP {}m/year",
-            report.executive,
-            report.population.0 as f64 / 1_000_000.0,
-            report.opening_gdp.0
-        ));
-        ui.label(format!(
-            "Current governing form {} · {} · {}",
-            report.regime.label(),
-            report.government_title,
-            report.government.label()
-        ));
-        if let Some(authority) = &report.electoral_authority {
-            ui.label(format!(
-                "{} · next poll {}",
-                authority.title,
-                authority
-                    .next_poll
-                    .map_or_else(|| "None within the playable calendar".into(), date)
-            ));
-            if let Some(poll) = &authority.last_poll {
-                ui.label(format!(
-                    "Last modeled poll: {}. Allocation uses the scenario's 100-seat rule.",
-                    date(poll.day)
-                ));
-            }
-        }
-        if let Some(plans) = &report.fiscal_plans {
-            for (index, p) in plans.iter().enumerate().rev() {
-                ui.label(format!("Fiscal plan {} · approved {}: {} {}%, services {}% GDP, welfare {}% GDP; first scheduled setting change {}.",p.year,date(p.enacted_day),if self.content.income_taxes.is_some(){"standard income-tax rate"}else{"tax"},p.targets.income_tax,p.targets.services,p.targets.welfare,date(p.first_scheduled_delivery)));
-                fiscal_plans::published_delivery(
-                    ui,
-                    &self.content,
-                    &report.country,
-                    p,
-                    index + 1 == plans.len(),
-                );
-            }
-        }
-        if let Some(undertakings) = &report.undertakings {
-            ui.label(format!(
-                "Public delivery credibility: {} / 100",
-                undertakings.credibility
-            ));
-            for r in &undertakings.records {
-                ui.label(format!(
-                    "Undertaking #{} · {} by {} · {}",
-                    r.id.0,
-                    undertakings::goal_label(&self.content, &r.goal),
-                    date(r.deadline_day),
-                    r.status.label()
-                ));
-            }
-        }
-        if let Some(territory) = &report.territorial {
-            ui.label(format!(
-                "Current territorial settlement: {}",
-                territory.form.label()
-            ));
-            if let Some(change) = &territory.last_change {
-                ui.label(format!(
-                    "Last charter change {} · contested {}",
-                    date(change.day),
-                    change.contested
-                ));
-            }
-            if let Some(claim) = &territory.last_requisition {
-                ui.label(format!(
-                    "Last contested local-fund requisition {} · {} · {}m",
-                    date(claim.day),
-                    claim.region.0,
-                    claim.amount.0
-                ));
-            }
-        }
-        if let Some(authorities) = &report.regional_authorities {
-            for authority in authorities {
-                ui.label(format!(
-                    "{} · {} · base purchasing level {} · {}",
-                    authority.name,
-                    subnational::tier(&authority.tier),
-                    authority.service_level,
-                    if authority.autonomous_services {
-                        "Autonomous service powers"
-                    } else {
-                        "Delegated service powers"
-                    }
-                ));
-            }
-        }
-        if let Some(ministers) = &report.ministers {
-            for minister in ministers {
-                ui.label(format!(
-                    "{}: {}",
-                    minister.title,
-                    minister
-                        .holder
-                        .as_deref()
-                        .unwrap_or("Permanent civil service")
-                ));
-            }
-        }
-        if let Some(latest) = report.latest {
-            ui.label(format!("Statistical release {} ({} days old): approval {}%, needs {}%, debt {}m, daily output {}m.",date(latest.day),w.day.units()-latest.day.units(),latest.approval,latest.needs,latest.debt.0,latest.daily_output.0));
-        } else {
-            ui.label("No statistical release yet. The first report is due at a political/statistical review; missing observations are not zero.");
-        }
-        ui.label("Foreign treasury accounts, household finances, council deliberations and AI decision logs are outside your government's information view.");
-        ui.label("Current public legislative seats");
-        let definition = self.content.country(&self.selected).expect("country");
-        for party in &definition.parties {
-            ui.label(format!("{}: {} seats", party.name, report.seats[&party.id]));
-        }
-        true
-    }
-    fn policies(&mut self, ui: &mut egui::Ui) {
-        if self.foreign_report(ui) {
-            return;
-        }
-
-        ui.heading("Policies & implementation");
-        ui.label("Compare a commitment, check its route and cash cost, then approve. The effect starts after implementation completes.");
-        egui::ComboBox::from_label("Program")
-            .selected_text(&self.content.policy(&self.policy).expect("policy").name)
-            .show_ui(ui, |ui| {
-                for p in &self.content.policies {
-                    if ui
-                        .selectable_value(&mut self.policy, p.id.clone(), &p.name)
-                        .changed()
-                    {
-                        self.value = p.min;
-                    }
-                }
-            });
-        let p = self.content.policy(&self.policy).expect("policy").clone();
-        self.value = self.value.clamp(p.min, p.max);
-        if p.min != p.max {
-            ui.add(egui::Slider::new(&mut self.value, p.min..=p.max).text(
-                if self.policy == "income_tax" {
-                    if self.content.income_taxes.is_some() {
-                        "standard marginal %"
-                    } else {
-                        "% of wages"
-                    }
-                } else {
-                    "% of annual GDP"
-                },
-            ));
-        }
-        ui.label(&p.description);
-        ui.small(format!("Affected groups: {}", p.groups));
-        let Some(w) = &self.world else {
-            ui.label("Begin a mandate to preview policy feasibility.");
-            return;
-        };
-        let c = &w.countries[&self.selected];
-        ui.label(format!(
-            "Operating levels: {} {}% · services {}% GDP · welfare {}% GDP",
-            if self.content.income_taxes.is_some() {
-                "standard income-tax rate"
-            } else {
-                "income tax"
-            },
-            c.tax,
-            c.services,
-            c.welfare
-        ));
-        ui.label(format!(
-            "Domestic capacity: energy {}% · food {}% · administration {}%",
-            c.energy_capacity, c.food_capacity, c.administration
-        ));
-        if self.selected != w.player {
-            ui.label("Foreign government: select your own country to issue commands.");
-            return;
-        }
-        technologies::show(ui, &self.content, w, &self.policy);
-        if let Some(law) = legislation::requirements(ui, &self.content, w, &self.policy, self.value)
-        {
-            self.inspect_required_law(law);
-            return;
-        }
-        if self.policy == "income_tax" {
-            income_taxes::show(ui, &self.content, w, Some(self.value));
-        }
-        let mut prepare_funding = false;
-        match w.preview(&self.content, &self.selected, &self.policy, self.value) {
-            Ok(preview) => {
-                egui::Frame::group(ui.style()).show(ui, |ui| {
-                    ui.strong("Decision preview · forecast");
-                    ui.label(format!(
-                        "Total commitment cost: {}m · available national cash: {}m · delivery: {} days · annual consolidated net expenditure change: {:+}m",
-                        preview.cost.0, c.available_cash().0, preview.delay.units(), preview.annual_budget_change.0
-                    ));
-                    if self.policy == "coalition" {
-                        ui.label("Authority: Direct governing negotiation; backing changes after delivery.");
-                    } else { ui.label(format!("Authority: {}", preview.route)); }
-                    ui.label(format!("Paid upfront {}m; reserve {}m until consent in {} days. Reserved money cannot fund other obligations.",preview.upfront_payment.0,preview.cost.0-preview.upfront_payment.0,preview.consent_delay.units()));
-                    ui.strong("Direct household income change after delivery · forecast m/day");
-                    for impact in &preview.household_impacts {ui.label(format!("{}: {:+}m",impact.group,impact.daily_disposable_change.0));}
-                    ui.label(preview.explanation);
-                    if let Ok(Some(plan)) = w.construction_material_plan(&self.content, Viewer::Government(w.player.clone()), &self.selected, &self.policy) {
-                        production::material_hint(ui, &plan);
-                    }
-                });
-                if ui
-                    .button(
-                        RichText::new(if preview.consent_delay.units() == 0 {
-                            "Authorize and fund commitment"
-                        } else {
-                            "Propose and reserve funds"
-                        })
-                        .color(MINT),
-                    )
-                    .clicked()
-                {
-                    self.issue(Action::Enact {
-                        policy: self.policy.clone(),
-                        value: self.value,
-                    });
-                }
-            }
-            Err(e) => {
-                ui.colored_label(Color32::LIGHT_YELLOW, format!("Cannot approve: {e}"));
-                let definition = self.content.country(&self.selected).expect("country");
-                if w.governing_rules(&self.content, &self.selected)
-                    .expect("government")
-                    .check(c, self.policy.as_str(), self.value)
-                    .is_err()
-                    && self.content.policy(&"coalition".into()).is_some()
-                    && ui.button("Review governing-support agreement").clicked()
-                {
-                    self.policy = "coalition".into();
-                    self.value = self
-                        .content
-                        .policy(&"coalition".into())
-                        .expect("policy")
-                        .min;
-                }
-                if self.content.cash_management.is_some()
-                    && w.policy_funding_plan(&self.content, &self.policy, self.value)
-                        .is_ok_and(|plan| plan.shortfall.0 > 0)
-                    && ui.button("Plan cash retention for this decision").clicked()
-                {
-                    prepare_funding = true;
-                }
-                if (definition.gdp.units() * p.cost_bps.units_i64() / 10000).max(1)
-                    > c.available_cash().0
-                    && ui.button("Review treasury and financing").clicked()
-                {
-                    self.tab = Tab::Treasury;
-                }
-            }
-        }
-        if prepare_funding {
-            match self.cash_management.prepare(
-                &self.content,
-                self.world.as_ref().expect("world"),
-                &self.policy,
-                self.value,
-            ) {
-                Ok(()) => {
-                    self.pause();
-                    self.tab = Tab::Treasury;
-                }
-                Err(reason) => self.status = reason,
-            }
-        }
-        ui.separator();
-        if let Some(w) = &self.world
-            && let Some(action) = self.undertaking_panel.show(ui, &self.content, w)
-        {
-            self.issue(action);
-        }
-        if let Some(w) = &self.world
-            && self.content.commitments.is_some()
-        {
-            if let Some(action) = self.commitment_panel.show(ui, &self.content, w) {
-                self.issue(action);
-            }
-            if let Some(law) = self.commitment_panel.take_law_request() {
-                self.inspect_required_law(law);
-            }
-            return;
-        }
-        ui.heading("Committed programs");
-        if let Some(w) = &self.world {
-            let c = &w.countries[&self.selected];
-            if c.projects.is_empty() {
-                ui.label("No programs in implementation.");
-            }
-            for project in &c.projects {
-                let progress = w.day.units().saturating_sub((project.start_day).units()) as f32
-                    / ((project.due_day).units() - (project.start_day).units()) as f32;
-                ui.label(format!(
-                    "{} · level {} · committed {}m · due {}",
-                    project.policy,
-                    project.value,
-                    project.cost.0,
-                    date(project.due_day)
-                ));
-                ui.label(format!(
-                    "Stage {:?} · reserved {}m · consent {}",
-                    project.stage,
-                    project.reserved.0,
-                    date(project.consent_day)
-                ));
-                ui.add(egui::ProgressBar::new(progress).show_percentage());
-            }
-        }
-    }
-    fn society(&mut self, ui: &mut egui::Ui) {
-        if self.foreign_report(ui) {
-            return;
-        }
-
-        if let Some(world) = &self.world {
-            consumption::show(ui, &self.content, world, &self.selected);
-            self.social_panel
-                .show(ui, &self.content, world, &self.selected);
-            demographics::show(
-                ui,
-                &self.content,
-                world,
-                &self.selected,
-                Viewer::Government(world.player.clone()),
-            );
-        }
-        ui.heading("Households, employment & needs");
-        ui.label("Groups partition population and household cash without duplication. Profiles, employment responses and baskets are authored gameplay assumptions; group totals reconcile to national accounts.");
-        let Some(w) = &self.world else {
-            ui.label("Begin a mandate and advance a day to inspect household outcomes.");
-            return;
-        };
-        let c = &w.countries[&self.selected];
-        let d = self.content.country(&self.selected).expect("country");
-        if w.day == self.content.start_day().expect("validated bookmark") {
-            ui.label("Opening state: advance one day for realized income, baskets and delivery.");
-        } else {
-            match living_standards(&c.households) {
-                Ok(indicators) => {
-                    ui.strong(format!(
-                        "Realized household indicators · {} · daily flows",
-                        date(w.day)
-                    ));
-                    let total = indicators.population.0.max(1) as f64;
-                    ui.horizontal_wrapped(|ui| {
-                        metric(
-                            ui,
-                            "Population in groups with income below basket",
-                            format!(
-                                "{:.1}%",
-                                indicators.income_below_basket.0 as f64 * 100.0 / total
-                            ),
-                        );
-                        metric(
-                            ui,
-                            "Population in groups with food below 90%",
-                            format!(
-                                "{:.1}%",
-                                indicators.food_below_target.0 as f64 * 100.0 / total
-                            ),
-                        );
-                        metric(
-                            ui,
-                            "Group-mean income Gini · 0–1",
-                            indicators.group_mean_gini_bps.map_or_else(
-                                || "Undefined".into(),
-                                |gini| format!("{:.3}", f64::from(gini.units()) / 10000.0),
-                            ),
-                        );
-                    });
-                    ui.label(format!("Disposable income {}m/day · essential basket {}m/day · remaining household cash {}m.", indicators.disposable_income.0, indicators.essential_basket.0, indicators.cash.0));
-                    ui.small("These are disjoint group means, not individual poverty estimates. Savings can fund a basket when daily income is low; sufficient income does not guarantee food supply. The Gini excludes inequality within groups and is undefined when total income is zero or group means cannot be represented.");
-                    income_distribution::show(ui, &self.content, w, &self.selected);
-                }
-                Err(error) => {
-                    ui.colored_label(Color32::LIGHT_YELLOW, error);
-                }
-            }
-        }
-        ui.scope(|ui| {
-            ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
-            egui::ScrollArea::horizontal()
-                .id_salt(("household_table_scroll", self.selected.0.as_str()))
-                .show(ui, |ui| {
-                    egui::Grid::new("households").striped(true).show(ui, |ui| {
-                        for label in [
-                            "Group",
-                            "Population",
-                            "Employed / working age",
-                            "Cash m",
-                            "Disposable m/day",
-                            "Basket m/day",
-                            "Income / basket %",
-                            "Cash / basket days",
-                            "Food %",
-                            "Approval %",
-                            "Arrears m",
-                        ] {
-                            ui.strong(label);
-                        }
-                        ui.end_row();
-                        for (h, definition) in c.households.iter().zip(&d.households) {
-                            for value in [
-                                definition.name.clone(),
-                                h.population.0.to_string(),
-                                format!("{} / {}", h.employed.0, h.working_age.0),
-                                h.cash.0.to_string(),
-                                (h.income.0 - h.tax.0).to_string(),
-                                h.basket_cost.0.to_string(),
-                                if h.basket_cost.0 > 0 {
-                                    format!(
-                                        "{:.0}",
-                                        (h.income.0 - h.tax.0) as f64 * 100.0
-                                            / h.basket_cost.0 as f64
-                                    )
-                                } else {
-                                    "Unavailable".into()
-                                },
-                                if h.basket_cost.0 > 0 {
-                                    format!("{:.1}", h.cash.0 as f64 / h.basket_cost.0 as f64)
-                                } else {
-                                    "Unavailable".into()
-                                },
-                                h.food_coverage.to_string(),
-                                h.approval.to_string(),
-                                h.arrears.0.to_string(),
-                            ] {
-                                ui.label(value);
-                            }
-                            ui.end_row();
-                        }
-                    });
-                });
-        });
-        ui.small("Income/basket compares realized daily income after tax to the modeled essential basket. Cash/basket is the remaining cash buffer at today's basket cost, ignoring future income and price changes.");
-        ui.separator();
-        ui.label(format!(
-            "Cash reconciliation: groups {}m = household sector {}m. Population: {} = national {}.",
-            c.households.iter().map(|h| h.cash.0).sum::<i64>(),
-            c.accounts.households.0,
-            c.households.iter().map(|h| h.population.0).sum::<u64>(),
-            c.population.0
-        ));
-        ui.label("Welfare targets transfer-dependent households (80%) and working households (20%). Service payments go to public-service households. Private income follows the country's authored profile. Taxes are paid from each group's cash; consumption is limited by affordability and food supply.");
-        for (h, definition) in c.households.iter().zip(&d.households) {
-            if h.food_coverage < 90 {
-                ui.colored_label(Color32::LIGHT_YELLOW,format!("{}: food delivery {}%. Compare welfare, wage-tax changes and domestic food capacity; inspect cash and arrears.",definition.name,h.food_coverage));
-            }
-        }
-    }
-    fn treasury(&mut self, ui: &mut egui::Ui) {
-        if self.foreign_report(ui) {
-            return;
-        }
-
-        ui.heading("Treasury & accounts");
-        ui.label("Money: millions of constant-2000 USD-equivalent game credits. Annual GDP is an opening calibration; receipts and payments below are realized daily flows.");
-        let Some(w) = &self.world else {
-            ui.label("Begin a mandate to inspect accounts.");
-            return;
-        };
-        let c = &w.countries[&self.selected];
-        ui.horizontal_wrapped(|ui| {
-            metric(
-                ui,
-                "Available national cash",
-                format!("{}m", c.available_cash().0),
-            );
-            metric(ui, "Public debt", format!("{}m", c.debt.0));
-            metric(ui, "Unpaid public obligations", format!("{}m", c.arrears.0));
-            metric(
-                ui,
-                "Last-day fiscal balance",
-                format!(
-                    "{:+}m",
-                    c.report.revenue.0 - c.report.spending.0 - c.report.interest.0
-                ),
-            );
-        });
-        ui.small(format!("Public cash {}m includes reserved policy capital {}m, protected local funds {}m and retained cash {}m. Only available national cash can fund a new decision.",c.accounts.treasury.0,c.committed_cash.0,c.regional_protected_cash().0,c.retained_cash().0));
-        let lending_action = financing::show(ui, &self.content, w, &mut self.money);
-        let d = self
-            .content
-            .country(&self.selected)
-            .expect("country")
-            .clone();
-        if funding::show(ui, &self.content, w, self.money, &mut self.funding_chart) {
-            self.policy = "coalition".into();
-            self.value = self
-                .content
-                .policy(&"coalition".into())
-                .expect("coalition policy")
-                .min;
-            self.tab = Tab::Policies;
-        }
-        if income_taxes::show(ui, &self.content, w, None) {
-            self.policy = "income_tax".into();
-            self.value = c.tax;
-            self.tab = Tab::Policies;
-        }
-        let mut compare = None;
-        let cash_action = match self.cash_management.show(ui, &self.content, w) {
-            Some(cash_management::Choice::Command(action)) => Some(action),
-            Some(cash_management::Choice::Compare { policy, value }) => {
-                compare = Some((policy, value));
-                None
-            }
-            None => None,
-        };
-        let reserve_action = reserves::show(ui, &self.content, w);
-        let budget_action = self.fiscal_panel.show(ui, &self.content, w);
-        let mut finance_action = cash_action
-            .or(reserve_action)
-            .or(budget_action)
-            .or(lending_action);
-        if self.content.finance.is_none() {
-            ui.horizontal_wrapped(|ui| {
-                ui.label("Principal (m)");
-                ui.add(
-                    egui::DragValue::new(&mut self.money)
-                        .range(1..=d.gdp.units() / 10)
-                        .speed((d.gdp.units() / 10000).max(1) as f64),
-                );
-                if ui.button("Issue loan").clicked() {
-                    finance_action = Some(Action::Borrow {
-                        amount: Money(self.money),
-                    });
-                }
-                if ui.button("Repay debt").clicked() {
-                    finance_action = Some(Action::Repay {
-                        amount: Money(self.money),
-                    });
-                }
-            });
-        }
-        ui.separator();
-        if c.subnational.is_some() {
-            ui.label("Public cash and execution consolidate national and local accounts. National availability excludes regional entitlements, accepted local grants and pending grant escrow.");
-            ui.small("Frozen forecasts project current purchasing rates; regional grant term records show their finite end dates separately. The funding outlook uses national cash flow after local tax entitlements.");
-        }
-        egui::Grid::new("accounts")
-            .striped(true)
-            .min_col_width(180.0)
-            .show(ui, |ui| {
-                for (name, value) in [
-                    (
-                        if c.subnational.is_some() {
-                            "Consolidated public cash"
-                        } else {
-                            "Treasury cash"
-                        },
-                        c.accounts.treasury.0,
-                    ),
-                    ("Reserved policy capital", c.committed_cash.0),
-                    ("Available treasury", c.available_cash().0),
-                    ("Household cash", c.accounts.households.0),
-                    ("Business cash", c.accounts.firms.0),
-                    ("External counterpart cash", c.accounts.external.0),
-                    ("Public debt principal", c.debt.0),
-                    ("Accrued unpaid obligations", c.arrears.0),
-                    ("Last-day tax receipts", c.report.revenue.0),
-                    ("Last-day public payments", c.report.spending.0),
-                    ("Last-day interest paid", c.report.interest.0),
-                    (
-                        "Daily fiscal balance",
-                        c.report.revenue.0 - c.report.spending.0 - c.report.interest.0,
-                    ),
-                ] {
-                    ui.label(name);
-                    ui.monospace(format!("{value}m"));
-                    ui.end_row();
-                }
-                if c.subnational.is_some() {
-                    ui.label("Protected local funds / escrow");
-                    ui.monospace(format!("{}m", c.regional_protected_cash().0));
-                    ui.end_row();
-                }
-            });
-        ui.separator();
-        let plan = &c.budget;
-        ui.strong(format!(
-            "Fiscal period {} to {} · opening forecast vs execution",
-            date(plan.start_day),
-            date(plan.end_day)
-        ));
-        ui.label(format!("Revenue realized {}m / opening forecast {}m to date ({:+}m variance). Payments {}m · capital {}m · net financing {}m.",plan.revenue.0,plan.expected_revenue(w.day),plan.revenue.0-plan.expected_revenue(w.day),plan.payments.0,plan.capital.0,plan.borrowing.0-plan.principal_repaid.0));
-        ui.label(format!(
-            "Opening forecast closing cash {}m. Cash reconciliation now {}m = treasury {}m.",
-            plan.forecast_closing_cash(),
-            plan.expected_cash(),
-            c.accounts.treasury.0
-        ));
-        if let Some(exports) = plan.industrial_exports {
-            ui.label(format!("Industrial asset sale receipts: {}m, separate from tax revenue and forecast income.",exports.0));
-        }
-        let latest = c.forecast_for_content(&d, &self.content);
-        let rate = latest.interest_accrual.as_ref().map_or_else(
-            || format!("{}m/day", latest.daily_interest.0),
-            |i| {
-                format!(
-                    "{:.4}m/day mean; {}m due tomorrow including carry",
-                    i.average_per_day(),
-                    latest.daily_interest.0
-                )
-            },
-        );
-        ui.label(format!("Current no-shock run rate: revenue {}m/day, spending {}m/day, interest {rate}. It excludes pending programs and new financing; forecasts are not spendable money.",latest.daily_revenue.0,latest.daily_spending.0));
-        ui.small("Forecast differences reflect supply shocks, rounded tax collection, policy changes and cash-constrained private income. Arrears and capital payments are shown separately.");
-        egui::CollapsingHeader::new("Closed fiscal periods").show(ui, |ui| {
-            for review in c.budget_reviews.iter().rev() {
-                if let Some(exports) = review.period.industrial_exports {
-                    ui.label(format!(
-                        "Industrial asset sale receipts {}m (separate from taxes)",
-                        exports.0
-                    ));
-                }
-                ui.label(format!(
-                    "{}: revenue {}m, payments {}m, capital {}m, closing cash {}m, arrears {}m",
-                    date(review.period.end_day),
-                    review.period.revenue.0,
-                    review.period.payments.0,
-                    review.period.capital.0,
-                    review.closing_cash.0,
-                    review.arrears.0
-                ));
-            }
-        });
-        ui.small(format!("Reconciliation: sector cash {}m = opening {}m. External debt uses explicit principal records and 4% annual interest. Borrowing ceiling: {}m.",c.accounts.total(),c.opening_money.0,d.gdp.units()*3/2));
-        ui.separator();
-        ui.checkbox(
-            &mut self.show_ledger,
-            "Show recent ledger (30-day retention)",
-        );
-        let w = self.world.as_ref().expect("world");
-        let c = &w.countries[&self.selected];
-        ui.strong("Physical accounts · last day · modeled basket/energy units");
-        ui.label(format!(
-            "Energy: produced {} + imported {} → used {} + inventory {}",
-            c.report.energy_produced,
-            c.report.energy_imported,
-            c.report.energy_used,
-            c.energy_stock
-        ));
-        ui.label(format!(
-            "Food: produced {} + imported {} → consumed {} + spoiled {} + inventory {}",
-            c.report.food_produced,
-            c.report.food_imported,
-            c.report.food_consumed,
-            c.report.food_lost,
-            c.food_stock
-        ));
-        ui.small("Daily stock reconciliation also includes the previous day's inventory. Imports are limited to 25% of energy need and 35% of food need, and require business cash.");
-        if self.show_ledger {
-            for e in w
-                .ledger
-                .iter()
-                .rev()
-                .filter(|e| e.country == self.selected)
-                .take(150)
-            {
-                ui.label(format!(
-                    "{} · {:?} → {:?} · {}m · {}",
-                    date(e.day),
-                    e.from,
-                    e.to,
-                    e.amount.0,
-                    e.reason
-                ));
-            }
-        }
-        let w = self.world.as_ref().expect("world");
-        ui.separator();
-        ui.heading("Businesses, industry & markets");
-        private_payroll::show(ui, &self.content, w, &self.selected);
-        private_investment::show(ui, &self.content, w, &self.selected);
-        business_costs::show(ui, &self.content, w, &self.selected);
-        business_statement::show(ui, &self.content, w, &self.selected);
-        let industrial_trade_action = industrial_trade::show(ui, &self.content, w, &self.selected);
-        production::show(ui, &self.content, w, &self.selected);
-        self.cashflows.show(ui, &self.content, w, &self.selected);
-        markets::show(ui, &self.content, w, &self.selected);
-        if let Some(action) = industrial_trade_action {
-            self.issue(action);
-        }
-        if let Some(action) = finance_action {
-            self.issue(action);
-        }
-        if let Some(law) = self.fiscal_panel.take_law_request() {
-            self.inspect_required_law(law);
-        }
-        if let Some((policy, value)) = compare {
-            self.pause();
-            self.policy = policy;
-            self.value = value;
-            self.tab = Tab::Policies;
-        }
-    }
-    fn inspect_required_law(&mut self, law: LawId) {
-        if self
-            .world
-            .as_ref()
-            .is_some_and(|world| world.player == self.selected)
-            && self
-                .content
-                .legislation
-                .as_ref()
-                .is_some_and(|rules| rules.law(&law).is_some())
-        {
-            self.pause();
-            self.legislation_panel.focus(law);
-            self.tab = Tab::Politics;
-        }
-    }
-    fn politics(&mut self, ui: &mut egui::Ui) {
-        party_preferences::show_reference(ui, &self.content, &self.selected);
-        if self.foreign_report(ui) {
-            return;
-        }
-
-        if let Some(world) = &self.world {
-            governing_institutions::show(ui, &self.content, world);
-            executive_identity::show(ui, &self.content, world);
-        }
-        if let Some(world) = &self.world
-            && let Some(action) = self.legislation_panel.show(ui, &self.content, world)
-        {
-            self.issue(action);
-        }
-        let d = self
-            .content
-            .country(&self.selected)
-            .expect("country")
-            .clone();
-        ui.heading("Institutions & political survival");
-        let regime = self
-            .world
-            .as_ref()
-            .and_then(|world| world.governing_regime(&self.content, &self.selected).ok())
-            .unwrap_or(&d.regime);
-        let government = self
-            .world
-            .as_ref()
-            .and_then(|world| world.governing_rules(&self.content, &self.selected).ok())
-            .unwrap_or(&d.government);
-        ui.label(format!(
-            "{} · {}\n{}",
-            d.name,
-            regime.label(),
-            government.label()
-        ));
-        ui.label("All seats, political preferences and election cycles are scenario approximations. The 100-seat assembly is a game abstraction; it is not a historical parliament.");
-        let c = self.world.as_ref().map(|w| &w.countries[&self.selected]);
-        if let Some(c) = c {
-            ui.label(format!(
-                "Executive: {}\nApproval {}% · legislative support {} · elite backing {}",
-                c.executive, c.approval, c.legislative_support, c.elite_support
-            ));
-            ui.label(format!(
-                "Council/cadre backing {} · confidence warnings {} / 3 · leadership review {}",
-                c.council_support,
-                c.confidence_crises,
-                c.next_leadership_review
-                    .map(date)
-                    .unwrap_or_else(|| "None scheduled".into())
-            ));
-            ui.label(format!(
-                "Next election: {}",
-                c.next_election.map(date).unwrap_or_else(|| {
-                    "No competitive election; elite coalition reviewed monthly".into()
-                })
-            ));
-        } else {
-            ui.label(format!(
-                "Bookmark executive: {} ({})",
-                d.executive, d.office
-            ));
-        }
-        ui.separator();
-        egui::Grid::new("parties").striped(true).show(ui, |ui| {
-            for label in [
-                "Party / governing body",
-                "Bookmark leader",
-                "Authored ideology",
-                "Seats",
-            ] {
-                ui.strong(label);
-            }
-            ui.end_row();
-            for p in &d.parties {
-                let ruling = c.map_or(p.id == d.ruling_party, |c| p.id == c.ruling_party);
-                ui.label(format!(
-                    "{}{}",
-                    if ruling { "Governing: " } else { "" },
-                    p.name
-                ));
-                ui.label(&p.leader);
-                ui.label(&p.ideology);
-                ui.monospace(c.map_or(p.seats, |c| c.seats[&p.id]).to_string());
-                ui.end_row();
-            }
-        });
-        if let Some(world) = &self.world {
-            party_preferences::show_owned(ui, &self.content, world);
-        }
-        if c.is_some()
-            && self.content.policy(&"coalition".into()).is_some()
-            && ui.button("Review governing-support agreement").clicked()
-        {
-            self.policy = "coalition".into();
-            self.value = self
-                .content
-                .policy(&"coalition".into())
-                .expect("policy")
-                .min;
-            self.tab = Tab::Policies;
-        }
-        ui.separator();
-        ui.label("Authority thresholds are content-defined. Parliamentary support can trigger an early confidence election after three weak monthly reviews. Party councils review cadre backing; royal councils can block a spending expansion above 4 GDP points without 65 backing. Consent is rechecked before construction. Country play continues after leadership changes.");
-        ui.label("Cohort needs, disposable income, taxes, employment and funded services affect opinion. Parliamentary support, elite backing and council backing are distinct. Seat allocation, succession and preferences remain scenario approximations.");
-        if let Some(world) = &self.world
-            && let Some(action) = self.cabinet_panel.show(ui, &self.content, world)
-        {
-            self.issue(action);
-        }
-        if let Some(world) = &self.world
-            && let Some(action) = self.subnational_panel.show(ui, &self.content, world)
-        {
-            self.issue(action);
-        }
-        if let Some(world) = &self.world
-            && let Some(action) = elections::show(ui, &self.content, world)
-        {
-            self.issue(action);
-        }
-        if let Some(world) = &self.world
-            && let Some(action) = self.constitution_panel.show(ui, &self.content, world)
-        {
-            self.issue(action);
-        }
-    }
-    fn chronicle(&mut self, ui: &mut egui::Ui) {
-        if self.foreign_report(ui) {
-            return;
-        }
-        if let Some(request) = self
-            .event_browser
-            .show(ui, &self.content, self.world.as_ref())
-        {
-            self.commitment_panel.focus(request);
-            self.tab = Tab::Policies;
-        }
-    }
-    fn guide(&mut self, ui: &mut egui::Ui) {
-        ui.horizontal_wrapped(|ui| {
-            ui.selectable_value(&mut self.help.reference, false, "First mandate walkthrough");
-            ui.selectable_value(&mut self.help.reference, true, "Search game reference");
-        });
-        ui.separator();
-        if self.help.reference {
-            if let Some(destination) = self.help.show(ui, &self.content) {
-                if let Some(country) = destination.country {
-                    self.selected = country;
-                }
-                if let Some(policy) = destination.policy {
-                    self.value = self.content.policy(&policy).expect("reference policy").min;
-                    self.policy = policy;
-                }
-                self.tab = destination.tab;
-                if self.tab == Tab::Settings {
-                    self.pause();
-                }
-            }
-            return;
-        }
-        if let Some(world) = &self.world {
-            let navigation =
-                self.walkthrough
-                    .show(ui, &self.content, world, self.selected == world.player);
-            if let Some(navigation) = navigation {
-                self.selected = self.world.as_ref().unwrap().player.clone();
-                match navigation {
-                    walkthrough::Navigation::Open(tab) => {
-                        self.pause();
-                        self.tab = tab;
-                    }
-                    walkthrough::Navigation::Draft { policy, value } => {
-                        self.pause();
-                        self.policy = policy;
-                        self.value = value;
-                        self.tab = Tab::Policies;
-                    }
-                    walkthrough::Navigation::Advance(days) => {
-                        self.speed = 0;
-                        self.start_advance(days, true);
-                    }
-                }
-            }
-            return;
-        }
-        ui.heading("Learn your first mandate");
-        for (title, text) in [
-            (
-                "1. Read the situation",
-                "Start paused. Advance one day, then inspect energy/food delivery and the daily fiscal balance. Countries with shortages need supply investment; cash-poor governments need a financing plan.",
-            ),
-            (
-                "2. Fund a feasible decision",
-                "Policies show the legal route, upfront payment and implementation delay. Energy and food programs expand supply; modernization improves collection and service delivery. Budget levels change annual spending obligations, with payment every day.",
-            ),
-            (
-                "3. Watch delivery",
-                "Advance time. A funded commitment takes 30–180 base days plus consent and administrative delays. Completion appears in the Chronicle. Supply shocks may still disrupt delivery. Imports are bounded and paid from business cash.",
-            ),
-            (
-                "4. Balance competing needs",
-                "Higher wage tax improves revenue but reduces household disposable income. Services and welfare support living standards but require cash. Loans supply real external funds at 4% interest; an exhausted treasury creates arrears and reduces delivery.",
-            ),
-            (
-                "5. Maintain authority",
-                "Competitive systems require legislative support; single-party, military, royal, personalist and religious governments require elite backing. Negotiate support during gridlock. Elections and leadership changes continue your country campaign.",
-            ),
-            (
-                "6. Complete the review",
-                "At the five-year review, meet food and energy needs at 90%, approval at 50%, zero arrears and debt no more than opening GDP. The sandbox continues whether the objective is met or missed.",
-            ),
-            (
-                "Controls & recovery",
-                "Default controls: Space pauses/plays, F5 saves, F9 loads, N advances to an important event and F1 opens rebindable controls/scaling. A monthly autosave is written inside saves with a country, scenario and content-specific filename. Use Inspect recovery snapshots to review and restore validated primary, pending or backup files while preserving originals. Map markers and the country directory select an inspection context. Only your own government's commands are authorized.",
-            ),
-            (
-                "Content scope",
-                "Inspect the loaded pack description and source records below. Historical facts and authored approximations are labeled separately. Land outlines show geography only. This initial game does not yet implement warfare, detailed diplomacy, full historical coverage or regional service networks.",
-            ),
-        ] {
-            ui.strong(title);
-            ui.label(text);
-            ui.add_space(8.0);
-        }
-        ui.strong(format!(
-            "{} · {} countries · bookmark {}",
-            self.content.name,
-            self.content.countries.len(),
-            self.content.start
-        ));
-        ui.label(&self.content.description);
-        ui.label(format!(
-            "Content {} · hash {:016x} · rules {}",
-            self.content.id,
-            self.content.hash(),
-            self.content.rules
-        ));
-    }
 }
 impl GameApp {
+    /// Whether a field, list or button has the keys. The map keeps them after a click
+    /// for its arrows, and shares the rest with the game.
+    fn typing(&self, ctx: &egui::Context) -> bool {
+        ctx.wants_keyboard_input() && !self.map.has_keys(ctx)
+    }
     fn process_shortcuts(&mut self, ctx: &egui::Context, keyboard_owned_at_start: bool) {
         // Enter can surrender focus before shortcuts run. Include editors that
         // claimed and released input during this frame, as well as prior focus.
         let keyboard_owned = keyboard_owned_at_start
-            || ctx.wants_keyboard_input()
+            || ctx.memory(|memory| memory.top_modal_layer().is_some())
+            || self.typing(ctx)
             || ctx.output(|output| {
                 output
                     .events
@@ -2148,15 +804,27 @@ impl GameApp {
             if self.speed > 0 || self.pending.is_some() {
                 self.pause();
             } else {
-                self.speed = 1;
+                self.resume_clock();
             }
-            self.last_tick = Instant::now();
+        }
+        if !keyboard_owned && self.world.is_some() && !egui::Popup::is_any_open(ctx) {
+            for (key, speed) in [
+                (egui::Key::Num1, 1),
+                (egui::Key::Num2, 2),
+                (egui::Key::Num3, 3),
+                (egui::Key::Num4, 4),
+                (egui::Key::Num5, 5),
+            ] {
+                if ctx.input_mut(|input| input.consume_key(egui::Modifiers::NONE, key)) {
+                    self.set_speed(speed);
+                }
+            }
         }
         if settings::shortcut(ctx, self.preferences.active.save, keyboard_owned) {
             self.save();
         }
         if settings::shortcut(ctx, self.preferences.active.load, keyboard_owned) {
-            self.load();
+            self.request_load(self.save_path.clone().into());
         }
         if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::F1)) {
             self.pause();
@@ -2164,6 +832,9 @@ impl GameApp {
         }
         if settings::shortcut(ctx, self.preferences.active.next_event, keyboard_owned) {
             self.next_event();
+        }
+        if !keyboard_owned && self.world.is_some() && !egui::Popup::is_any_open(ctx) {
+            self.tab_shortcuts(ctx);
         }
         if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
             self.pause();
@@ -2175,7 +846,7 @@ impl GameApp {
         }
     }
     fn render(&mut self, ctx: &egui::Context) {
-        let keyboard_owned_at_start = ctx.wants_keyboard_input();
+        let keyboard_owned_at_start = self.typing(ctx);
         self.navigation.observe(self.inspection());
         self.poll_advance();
         if self.preferences.active.pause_on_focus_loss
@@ -2185,40 +856,74 @@ impl GameApp {
             self.pause();
             self.status = "Paused because the game window lost focus.".into();
         }
-        if self.speed > 0
-            && self.pending.is_none()
-            && self.last_tick.elapsed() >= Duration::from_millis(350)
-        {
-            self.advance(DaySpan::new(self.speed));
-            self.last_tick = Instant::now();
+        self.tick();
+        self.refresh_ranking();
+        if !self.map.is_clean() {
+            self.resource_bar_if_active(ctx);
         }
-        self.top(ctx);
-        let mut opened_chronicle = false;
-        if self.pending.is_none()
-            && self.speed == 0
-            && let Some(world) = &self.world
-            && self.briefing.show(ctx, world)
-        {
-            self.selected = world.player.clone();
-            self.tab = Tab::Chronicle;
-            opened_chronicle = true;
-        }
-        // Navigation is a compact strip; the World viewport has no permanent sidebar.
         if !self.recovery.is_empty() {
             let mut chosen = None;
-            let mut close = false;
-            egui::Window::new("Save recovery · review before restoring").collapsible(false).show(ctx,|ui|{
-                ui.label("Restoration preserves the current file and interrupted writes before replacing the primary. The active campaign changes only after successful recovery.");
-                for candidate in &self.recovery {
-                    ui.separator();ui.label(format!("{:?}: {}",candidate.kind,candidate.path.display()));
-                    if let Some(error)=&candidate.error{ui.colored_label(Color32::LIGHT_YELLOW,error);}else if let Some(day)=candidate.day {ui.label(format!("Valid campaign at {} · snapshot format {} · {} · rules {}",date(day),candidate.schema.unwrap_or_default(),candidate.content_id.as_deref().unwrap_or("unknown pack"),candidate.rules.unwrap_or_default()));if ui.add_enabled(self.pending.is_none(),egui::Button::new(format!("Restore {:?} from {}",candidate.kind,date(day)))).clicked(){chosen=Some(candidate.path.clone());}}
+            let (mut open, mut self_close) = (true, false);
+            let window = egui::Window::new("Save recovery")
+                .default_width(520.0)
+                .pivot(egui::Align2::CENTER_CENTER)
+                .default_pos(ctx.content_rect().center());
+            theme::framed(window, ctx, "Recover a save", &mut open, |ui| {
+                ui.label("The current file and any interrupted writes are kept before the copy you choose takes their place. Your campaign changes only once that has worked.");
+                egui::ScrollArea::vertical()
+                    .max_height(380.0)
+                    .show(ui, |ui| {
+                        for candidate in &self.recovery {
+                            theme::card(ui, |ui| {
+                                ui.label(
+                                    egui::RichText::new(match candidate.day {
+                                        Some(day) => theme::long_date(day),
+                                        None => "Not readable".into(),
+                                    })
+                                    .font(theme::bold(15.0)),
+                                );
+                                if let Some(error) = &candidate.error {
+                                    ui.colored_label(theme::WARN, error);
+                                }
+                                let file = candidate.path.file_name().map_or_else(
+                                    || candidate.path.display().to_string(),
+                                    |name| name.to_string_lossy().into_owned(),
+                                );
+                                ui.colored_label(
+                                    theme::MUTED,
+                                    format!("{:?} copy, {file}", candidate.kind),
+                                )
+                                .on_hover_text(format!(
+                                    "{}\nSnapshot format {}, {}, rules {}",
+                                    candidate.path.display(),
+                                    candidate.schema.unwrap_or_default(),
+                                    candidate.content_id.as_deref().unwrap_or("unknown pack"),
+                                    candidate.rules.unwrap_or_default()
+                                ));
+                                if candidate.error.is_none()
+                                    && let Some(day) = candidate.day
+                                    && theme::primary_button(
+                                        ui,
+                                        self.pending.is_none(),
+                                        &format!("Restore {}", theme::long_date(day)),
+                                    )
+                                    .clicked()
+                                {
+                                    chosen = Some(candidate.path.clone());
+                                }
+                            });
+                        }
+                    });
+                if material::text_button(ui, true, "Close without changes", 14.0).clicked() {
+                    self_close = true;
                 }
-                close=ui.button("Close without changes").clicked();
             });
+            let close = self_close || !open;
             if let Some(candidate) = chosen {
                 let path = PathBuf::from(&self.save_path);
                 let restored = if self.bundled_catalog {
                     persistence::restore_bundled(&path, &candidate)
+                        .map(|(pack, world)| (pack.into(), world))
                 } else {
                     persistence::restore(&path, &candidate, &self.content)
                         .map(|world| (self.content.clone(), world))
@@ -2233,6 +938,8 @@ impl GameApp {
                         ));
                         self.world = Some(world);
                         self.navigation = navigation::History::default();
+                        self.shell.forget_campaign();
+                        self.audio.campaign_opened();
                         self.undertaking_panel = undertakings::Panel::default();
                         self.fiscal_panel = fiscal_plans::Panel::default();
                         self.legislation_panel = legislation::Panel::default();
@@ -2251,97 +958,68 @@ impl GameApp {
                 self.recovery.clear();
             }
         }
-        egui::CentralPanel::default().show(ctx, |ui| {
-            if self.tab == Tab::Overview && self.world.is_some() {
-                if self
-                    .map
-                    .world_screen(ui, &self.content, self.world.as_ref(), &mut self.selected)
-                {
-                    self.tab = Tab::Country;
-                }
-                return;
-            }
-            let mut scroll = egui::ScrollArea::vertical().id_salt((
-                "main_scroll",
-                self.tab,
-                self.selected.0.as_str(),
-            ));
-            if opened_chronicle {
-                scroll = scroll.vertical_scroll_offset(0.0);
-            }
-            scroll.show(ui, |ui| match self.tab {
-                Tab::Overview | Tab::Country => self.overview(ui),
-                Tab::Policies => self.policies(ui),
-                Tab::Treasury => self.treasury(ui),
-                Tab::Society => self.society(ui),
-                Tab::Analysis => {
-                    self.analysis
-                        .show(ui, &self.content, self.world.as_ref(), &mut self.selected)
-                }
-                Tab::Politics => self.politics(ui),
-                Tab::Diplomacy => {
-                    if let Some(action) = self.diplomacy_panel.show(
-                        ui,
-                        &self.content,
-                        self.world.as_ref(),
-                        &self.selected,
-                    ) {
-                        self.issue(action);
-                    }
-                }
-                Tab::Chronicle => self.chronicle(ui),
-                Tab::Guide => self.guide(ui),
-                Tab::Settings => self.preferences.show(ui),
-                Tab::Inspector => self.developer_inspector(ui),
-            });
-        });
+        self.world_map(ctx);
+        let free = !self.preferences.active.keys().contains(&egui::Key::F10);
+        if self.map.clean_view(ctx, free && self.world.is_some()) {
+            self.process_shortcuts(ctx, keyboard_owned_at_start);
+            return;
+        }
+        if self.world.is_some() {
+            self.rail(ctx);
+            self.map_strip(ctx);
+            self.map_inspection(ctx);
+        } else {
+            self.main_menu(ctx);
+        }
+        let reset_scroll = std::mem::take(&mut self.shell.reset_scroll);
+        self.docked_panel(ctx, reset_scroll);
+        self.corners(ctx);
+        self.news(ctx);
+        self.strategy_windows(ctx);
+        self.resume_after_event(ctx);
+        self.toast(ctx);
+        self.save_browser(ctx);
+        self.guidance_windows(ctx);
         let setup_open = self.new_setup.is_some();
         self.new_campaign_dialog(ctx);
         if !setup_open {
             self.process_shortcuts(ctx, keyboard_owned_at_start);
         }
         self.navigation.observe(self.inspection());
+        self.sound(ctx);
         if self.speed > 0 || self.pending.is_some() {
-            ctx.request_repaint_after(Duration::from_millis(50));
+            ctx.request_repaint_after(Duration::from_millis(16));
         }
+    }
+}
+impl Drop for GameApp {
+    /// Closing the window must not cut an autosave short.
+    fn drop(&mut self) {
+        self.finish_autosave();
     }
 }
 impl eframe::App for GameApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
-        self.render(ctx);
+        if !self.window_fitted
+            && let Some(monitor) = ctx.input(|input| input.viewport().monitor_size)
+        {
+            self.window_fitted = true;
+            if crowds(monitor * ctx.zoom_factor()) {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(true));
+            }
+        }
+        // Drawing may replace the campaign, so keep this frame's pack alive.
+        let content = self.content.clone();
+        content.pinned(|| self.render(ctx));
     }
 }
-fn metric(ui: &mut egui::Ui, label: &str, value: String) {
-    egui::Frame::group(ui.style()).show(ui, |ui| {
-        ui.set_min_width(140.0);
-        ui.label(RichText::new(label).color(MUTED).small());
-        ui.label(RichText::new(value).size(19.0).strong());
-    });
-}
-fn sparkline(ui: &mut egui::Ui, history: &[Observation]) {
-    ui.small("Monthly approval trend · 0–100%");
-    let (rect, _) = ui.allocate_exact_size(
-        Vec2::new(ui.available_width().min(650.0), 60.0),
-        egui::Sense::hover(),
-    );
-    let points: Vec<_> = history
-        .iter()
-        .enumerate()
-        .map(|(i, o)| {
-            egui::pos2(
-                rect.left() + i as f32 / (history.len().max(2) - 1) as f32 * rect.width(),
-                rect.bottom() - o.approval as f32 / 100.0 * rect.height(),
-            )
-        })
-        .collect();
-    ui.painter().line_segment(
-        [rect.left_bottom(), rect.right_bottom()],
-        Stroke::new(1.0_f32, MUTED),
-    );
-    if points.len() > 1 {
-        ui.painter()
-            .add(egui::Shape::line(points, Stroke::new(2.0_f32, MINT)));
-    }
+const WINDOW: Vec2 = Vec2::new(1440.0, 940.0);
+/// Low enough for a 1080p laptop at 150% scaling, below its title and task bars.
+const SMALLEST_WINDOW: Vec2 = Vec2::new(960.0, 600.0);
+
+/// Whether the usual window leaves no room for title and task bars on this monitor.
+fn crowds(monitor: Vec2) -> bool {
+    monitor.x < WINDOW.x + 40.0 || monitor.y < WINDOW.y + 100.0
 }
 fn persistent_menu(ui: &mut egui::Ui, label: &str, content: impl FnOnce(&mut egui::Ui)) {
     let response = ui.button(label);
@@ -2363,6 +1041,8 @@ fn main() -> eframe::Result {
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--developer" => developer_mode = true,
+            // Some macOS versions add a process number to an opened application.
+            _ if arg.starts_with("-psn_") => {}
             "--native-launch-check" if launch_report.is_none() => {
                 launch_report = args.next().map(PathBuf::from);
                 if launch_report.is_none() {
@@ -2395,7 +1075,7 @@ fn main() -> eframe::Result {
             .map_err(|e| e.to_string())
             .and_then(|s| Content::from_json(&s))
     } else {
-        Content::recommended_bundled()
+        Content::grand_strategy_bundled()
     };
     let content = content.unwrap_or_else(|error| {
         eprintln!("Cannot start: {error}");
@@ -2404,20 +1084,37 @@ fn main() -> eframe::Result {
     let outcome = std::sync::Arc::new(std::sync::Mutex::new(launch_check::Outcome::default()));
     let launch_outcome = outcome.clone();
     let checking_launch = launch_report.is_some();
-    eframe::run_native(
+    // Checks and map previews never touch a player's folder.
+    if !checking_launch && map::Preview::requested().is_none() {
+        player_files::prepare();
+    }
+    let icon = eframe::icon_data::from_png_bytes(include_bytes!("../assets/icon/statecraft.png"))
+        .expect("checked-in icon");
+    let options = eframe::NativeOptions {
+        viewport: egui::ViewportBuilder::default()
+            // Matches statecraft.desktop, so Linux docks show the right name and icon.
+            .with_app_id("statecraft")
+            .with_icon(icon)
+            .with_inner_size(WINDOW)
+            .with_min_inner_size(SMALLEST_WINDOW),
+        renderer: eframe::Renderer::Wgpu,
+        ..Default::default()
+    };
+    if !checking_launch {
+        player_files::report_crashes();
+    }
+    let ended = eframe::run_native(
         "Statecraft · A New Century",
-        eframe::NativeOptions {
-            viewport: egui::ViewportBuilder::default()
-                .with_inner_size([1440.0, 940.0])
-                .with_min_inner_size([1000.0, 700.0]),
-            renderer: eframe::Renderer::Wgpu,
-            ..Default::default()
-        },
+        options,
         Box::new(move |cc| {
-            if checking_launch {
+            if let Some(request) = map::Preview::requested() {
+                Ok(Box::new(map::Preview::new(cc, &request)?))
+            } else if checking_launch {
                 // A launch check never reads or writes player preferences or saves.
-                let app =
+                let mut app =
                     GameApp::from_context(&cc.egui_ctx, content, settings::Preferences::default());
+                // Its shaders must compile on every graphics system.
+                app.map.install_renderer(cc);
                 Ok(Box::new(launch_check::LaunchCheck::new(
                     app,
                     cc,
@@ -2432,7 +1129,16 @@ fn main() -> eframe::Result {
                 )))
             }
         }),
-    )?;
+    );
+    if let Err(error) = ended {
+        let message = player_files::explain(&error);
+        if checking_launch {
+            eprintln!("{message}");
+        } else {
+            player_files::report(&message);
+        }
+        std::process::exit(1);
+    }
     if let Some(path) = launch_report {
         let write_report = || -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
             let state = outcome
@@ -2534,7 +1240,7 @@ mod interface_tests {
                     "{scale}: {treasury}"
                 );
                 assert!(
-                    treasury.contains(&format!("{available}m")),
+                    treasury.contains(&theme::money(available)),
                     "{scale}: {treasury}"
                 );
                 assert!(
@@ -2545,7 +1251,15 @@ mod interface_tests {
                 drop(draw);
                 app.policy = "agriculture".into();
                 app.value = 1;
-                let output = ctx.run(egui::RawInput::default(), |ctx| {
+                // Tall enough to paint the whole page without scrolling.
+                let page = egui::RawInput {
+                    screen_rect: Some(egui::Rect::from_min_size(
+                        egui::Pos2::ZERO,
+                        egui::vec2(1280.0 / scale, 4000.0),
+                    )),
+                    ..Default::default()
+                };
+                let output = ctx.run(page, |ctx| {
                     egui::CentralPanel::default().show(ctx, |ui| app.policies(ui));
                 });
                 let policy = output
@@ -2557,8 +1271,11 @@ mod interface_tests {
                     })
                     .collect::<Vec<_>>()
                     .join("\n");
-                assert!(policy.contains("Total commitment cost:"));
-                assert!(policy.contains(&format!("available national cash: {available}m")));
+                assert!(policy.contains("Total commitment cost\n"), "{policy}");
+                assert!(policy.contains(&format!(
+                    "Available national cash\n{}",
+                    theme::money(available)
+                )));
                 app.selected = CountryId("USA".into());
                 let output = ctx.run(egui::RawInput::default(), |ctx| {
                     egui::CentralPanel::default().show(ctx, |ui| app.treasury(ui));
@@ -2609,9 +1326,9 @@ mod interface_tests {
             let output = frame(vec![]);
             for label in [
                 "Population",
-                "Opening GDP",
-                "Energy / food",
-                "Collection capacity",
+                "Economy a year",
+                "Own energy / food",
+                "Tax administration",
             ] {
                 assert!(
                     output.shapes.iter().any(|shape| match &shape.shape {
@@ -2628,7 +1345,7 @@ mod interface_tests {
                 .iter()
                 .find_map(|shape| match &shape.shape {
                     egui::Shape::Text(text)
-                        if text.galley.text() == "Begin as United Kingdom >" =>
+                        if text.galley.text() == "Begin as the United Kingdom" =>
                     {
                         let rect = egui::Rect::from_min_size(text.pos, text.galley.size());
                         shape.clip_rect.contains_rect(rect).then_some(rect.center())
@@ -2707,6 +1424,38 @@ mod interface_tests {
             })
             .unwrap_or_else(|| panic!("Visible editor text missing: {label}"))
     }
+    /// Scrolls the open screen until `label` is in view, then returns its centre.
+    fn scroll_to(ctx: &egui::Context, app: &mut GameApp, scale: f32, label: &str) -> egui::Pos2 {
+        for _ in 0..40 {
+            let output = editor_shortcut_frame(ctx, app, scale, vec![]);
+            if let Some(point) = output.shapes.iter().find_map(|shape| match &shape.shape {
+                egui::Shape::Text(text) if text.galley.text().starts_with(label) => {
+                    let rect = egui::Rect::from_min_size(text.pos, text.galley.size());
+                    shape.clip_rect.contains_rect(rect).then_some(rect.center())
+                }
+                _ => None,
+            }) {
+                return point;
+            }
+            editor_shortcut_frame(
+                ctx,
+                app,
+                scale,
+                vec![
+                    egui::Event::PointerMoved(egui::pos2(400. / scale, 450. / scale)),
+                    egui::Event::MouseWheel {
+                        unit: egui::MouseWheelUnit::Point,
+                        delta: egui::vec2(0., -120.),
+                        modifiers: egui::Modifiers::NONE,
+                    },
+                ],
+            );
+            for _ in 0..12 {
+                editor_shortcut_frame(ctx, app, scale, vec![]);
+            }
+        }
+        panic!("{label} cannot be reached by scrolling");
+    }
     fn editor_shortcut_focus(ctx: &egui::Context, app: &mut GameApp, scale: f32, label: &str) {
         let mut output = editor_shortcut_frame(ctx, app, scale, vec![]);
         if !output
@@ -2762,6 +1511,39 @@ mod interface_tests {
             events.push(key_event(egui::Key::Enter, false));
         }
         events
+    }
+    #[test]
+    fn the_clock_keys_work_after_a_click_on_the_map() {
+        let content =
+            Content::from_json(include_str!("../../../data/synthetic-test.json")).unwrap();
+        let ctx = egui::Context::default();
+        let mut app =
+            GameApp::from_context(&ctx, content.clone(), settings::Preferences::default());
+        app.world = Some(World::new(&content, CountryId("AUR".into()), 17).unwrap());
+        for _ in 0..3 {
+            editor_shortcut_frame(&ctx, &mut app, 1.0, vec![]);
+        }
+        let middle = ctx.content_rect().center();
+        for pressed in [true, false] {
+            editor_shortcut_frame(
+                &ctx,
+                &mut app,
+                1.0,
+                vec![
+                    egui::Event::PointerMoved(middle),
+                    egui::Event::PointerButton {
+                        pos: middle,
+                        button: egui::PointerButton::Primary,
+                        pressed,
+                        modifiers: egui::Modifiers::NONE,
+                    },
+                ],
+            );
+        }
+        assert!(app.map.has_keys(&ctx), "the click reached the map");
+        let space = editor_shortcut_keys(egui::Key::Space, None, false);
+        editor_shortcut_frame(&ctx, &mut app, 1.0, space);
+        assert!(app.speed > 0 || app.pending.is_some());
     }
     #[test]
     fn ending_or_newly_claiming_an_editor_cannot_seek_pause_or_navigate_at_two_scales() {
@@ -3067,7 +1849,7 @@ mod interface_tests {
                     ..Default::default()
                 };
                 let before = app.world.clone();
-                click(&ctx, &mut app, &input, "Dismiss brief");
+                click(&ctx, &mut app, &input, "Dismiss");
                 click(
                     &ctx,
                     &mut app,
@@ -3190,6 +1972,8 @@ mod interface_tests {
                 }
             };
             let original = app.world.as_ref().unwrap().hash();
+            // A new window takes pointer input from its second frame.
+            let _ = ctx.run(input.clone(), |ctx| app.render(ctx));
             let output = ctx.run(input.clone(), |ctx| app.render(ctx));
             assert!(
                 text(&output).contains("OWN IMPORTANT DECISION"),
@@ -3197,7 +1981,7 @@ mod interface_tests {
                 text(&output)
             );
             assert!(!text(&output).contains("PRIVATE FOREIGN DECISION"));
-            click(&mut app, &output, "Dismiss brief");
+            click(&mut app, &output, "Dismiss");
             let output = ctx.run(input.clone(), |ctx| app.render(ctx));
             assert!(!text(&output).contains("OWN IMPORTANT DECISION"));
             assert_eq!(app.world.as_ref().unwrap().hash(), original);
@@ -3227,7 +2011,7 @@ mod interface_tests {
             assert_eq!(app.selected.0, "AUR");
             assert!(app.tab == Tab::Chronicle);
             let output = ctx.run(input, |ctx| app.render(ctx));
-            assert!(text(&output).contains("Chronicle & decisions"));
+            assert!(text(&output).contains("What happened under your government, newest first"));
             assert!(text(&output).contains("NEW OWN IMPORTANT DECISION"));
             assert!(!text(&output).contains("PRIVATE FOREIGN DECISION"));
             assert_eq!(app.world.as_ref().unwrap().hash(), expected);
@@ -3258,6 +2042,8 @@ mod interface_tests {
             let position = output
                 .shapes
                 .iter()
+                // A section can share its name with the button inside it.
+                .rev()
                 .find_map(|s| match &s.shape {
                     egui::Shape::Text(t)
                         if t.galley.text() == label
@@ -3330,20 +2116,15 @@ mod interface_tests {
             }
             let output = paint(&ctx, &mut app, &input);
             let text = labels(&output);
-            assert!(text.contains("proposed 30%"));
-            assert!(text.contains("Implementation cost 20m"));
-            assert!(text.contains("remaining 20m must come from future actual cash"));
+            assert!(text.contains("to 30%"));
+            assert!(text.contains("Cost\n20M"));
+            assert!(text.contains("Filled from future income\n20M"));
             app.selected = CountryId("BOR".into());
             let output = paint(&ctx, &mut app, &input);
             assert!(!labels(&output).contains("Planned decision"));
             assert!(!labels(&output).contains("Plan cash retention"));
             app.selected = CountryId("AUR".into());
-            click(
-                &ctx,
-                &mut app,
-                &input,
-                "Retain actual cash with these consequences",
-            );
+            click(&ctx, &mut app, &input, "Set cash aside");
             assert_eq!(
                 app.world
                     .as_ref()
@@ -3366,35 +2147,66 @@ mod interface_tests {
             for _ in 0..4 {
                 let _ = paint(&ctx, &mut app, &input);
             }
-            click(&ctx, &mut app, &input, "Release 20m of actual cash");
+            scroll_to(&ctx, &mut app, scale, "Release 20M");
+            click(&ctx, &mut app, &input, "Release 20M");
             let funded = app.world.clone();
             app.policy = "services".into();
             app.value = 12;
-            click(&ctx, &mut app, &input, "Compare planned decision");
+            click(&ctx, &mut app, &input, "Back to the decision");
             assert!(app.tab == Tab::Policies);
             assert_eq!((app.policy.as_str(), app.value), ("income_tax", 30));
             assert_eq!(app.world, funded);
-            // Read the full comparison before reaching its ordinary approval,
-            // which is below the fold at the larger interface scale.
-            let mut scroll = input.clone();
-            scroll.events = vec![
-                egui::Event::PointerMoved(egui::pos2(1000.0 / scale, 700.0 / scale)),
-                egui::Event::MouseWheel {
-                    unit: egui::MouseWheelUnit::Point,
-                    delta: egui::vec2(0.0, -300.0),
-                    modifiers: egui::Modifiers::NONE,
-                },
-            ];
-            let _ = ctx.run(scroll, |ctx| app.render(ctx));
-            for _ in 0..32 {
-                let _ = paint(&ctx, &mut app, &input);
-            }
             click(&ctx, &mut app, &input, "Propose and reserve funds");
             let w = app.world.as_ref().unwrap();
             assert_eq!(w.player_country().projects[0].policy, "income_tax");
             assert_eq!(w.player_country().projects[0].value, 30);
             assert_eq!(w.player_country().committed_cash, Money(18));
             assert_eq!(persistence::replay(w, &app.content).unwrap(), *w);
+        }
+    }
+
+    #[test]
+    fn policy_cards_open_and_close_with_one_click_without_issuing_an_order() {
+        for scale in [1.0, 1.4] {
+            let content = Content::recommended_bundled().unwrap();
+            let world = World::new(&content, CountryId("FRA".into()), 17).unwrap();
+            let before = world.hash();
+            let ctx = egui::Context::default();
+            let mut app = GameApp::from_context(&ctx, content, settings::Preferences::default());
+            ctx.set_zoom_factor(scale);
+            app.selected = world.player.clone();
+            app.world = Some(world);
+            app.tab = Tab::Policies;
+            app.policy = "energy".into();
+            for open in [true, false] {
+                let point = scroll_to(&ctx, &mut app, scale, "Public services");
+                for pressed in [true, false] {
+                    editor_shortcut_frame(
+                        &ctx,
+                        &mut app,
+                        scale,
+                        vec![
+                            egui::Event::PointerMoved(point),
+                            egui::Event::PointerButton {
+                                pos: point,
+                                button: egui::PointerButton::Primary,
+                                pressed,
+                                modifiers: egui::Modifiers::NONE,
+                            },
+                        ],
+                    );
+                }
+                for _ in 0..32 {
+                    editor_shortcut_frame(&ctx, &mut app, scale, vec![]);
+                }
+                assert_eq!(app.policy.as_str(), "services");
+                let output = editor_shortcut_frame(&ctx, &mut app, scale, vec![]);
+                let detail = output.shapes.iter().any(|shape| {
+                    matches!(&shape.shape, egui::Shape::Text(text) if text.galley.text() == "New level")
+                });
+                assert_eq!(detail, open, "scale {scale}");
+            }
+            assert_eq!(app.world.as_ref().unwrap().hash(), before);
         }
     }
 
@@ -3434,7 +2246,7 @@ mod interface_tests {
                 .iter()
                 .find_map(|shape| {
                     if let egui::Shape::Text(text) = &shape.shape
-                        && text.galley.text() == "Review governing-support agreement"
+                        && text.galley.text() == "Win more support"
                     {
                         let center = text.pos + text.galley.size() / 2.0;
                         assert!(shape.clip_rect.contains(center));
@@ -3464,8 +2276,7 @@ mod interface_tests {
             assert!(app.tab == Tab::Policies);
             assert_eq!(app.policy, "coalition");
             assert_eq!(app.world.as_ref().unwrap().hash(), expected);
-            let output = ctx.run(input.clone(), |ctx| app.render(ctx));
-            assert!(output.shapes.iter().any(|shape| matches!(&shape.shape, egui::Shape::Text(text) if text.galley.text().contains("Authority: Direct governing negotiation"))));
+            scroll_to(&ctx, &mut app, scale, "You negotiate this yourself");
             app.selected = CountryId("BOR".into());
             app.tab = Tab::Treasury;
             let output = ctx.run(input, |ctx| app.render(ctx));
@@ -3478,9 +2289,9 @@ mod interface_tests {
                 })
                 .collect::<Vec<_>>()
                 .join("\n");
-            assert!(!text.contains("Funding outlook"));
+            assert!(!text.contains("Funding forecast"));
             assert!(!text.contains("Uncommitted cash"));
-            assert!(!text.contains("Review governing-support agreement"));
+            assert!(!text.contains("Win more support"));
             assert_eq!(app.world.as_ref().unwrap().hash(), expected);
         }
     }
@@ -3576,11 +2387,13 @@ mod interface_tests {
         setup.scenario = Scenario::FiscalSupplyCrisis;
         setup.save_path = dir.join("new.json").display().to_string();
         let expected_new = setup.prepare().unwrap().hash();
+        app.guidance.saved.running = true;
         app.begin_new_campaign(&setup, true).unwrap();
+        assert!(!app.guidance.saved.running, "the tour is offered anew");
         assert_eq!(app.world.as_ref().unwrap().hash(), expected_new);
         assert_eq!(
             app.content.rules,
-            Content::recommended_bundled().unwrap().rules
+            Content::grand_strategy_bundled().unwrap().rules
         );
         assert_eq!(app.selected.0, "CHN");
         assert_eq!(app.speed, 0);
@@ -3757,9 +2570,11 @@ mod interface_tests {
                 )),
                 ..Default::default()
             };
+            // The first frame only measures the dialog.
+            let _ = ctx.run(input.clone(), |ctx| app.render(ctx));
             let output = ctx.run(input.clone(), |ctx| app.render(ctx));
             for label in ["Save and start", "Start without saving", "Cancel"] {
-                let shape = output.shapes.iter().find(|shape| matches!(&shape.shape, egui::Shape::Text(text) if text.galley.text() == label)).expect("modal action is painted");
+                let shape = output.shapes.iter().find(|shape| matches!(&shape.shape, egui::Shape::Text(text) if text.galley.text() == label)).unwrap_or_else(|| panic!("modal action {label} is painted: {:?}", output.shapes.iter().filter_map(|s| match &s.shape { egui::Shape::Text(t) => Some(t.galley.text().to_string()), _ => None }).collect::<Vec<_>>()));
                 if let egui::Shape::Text(text) = &shape.shape {
                     assert!(
                         shape
@@ -3948,7 +2763,7 @@ mod interface_tests {
         assert!(text.contains("DEVELOPER-MODIFIED"));
         assert!(!text.contains("live world truth"));
         assert!(!text.contains("Apply developer edit"));
-        assert_eq!(app.world.unwrap().hash(), expected);
+        assert_eq!(app.world.as_ref().unwrap().hash(), expected);
     }
     #[test]
     fn page_scroll_positions_are_independent_and_return_to_the_same_context() {
@@ -3979,16 +2794,16 @@ mod interface_tests {
             )
         };
         let visible = |output: &egui::FullOutput, label: &str| {
-            output.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t) if t.galley.text()==label && s.clip_rect.contains(t.pos+t.galley.size()/2.0)))
+            output.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t) if t.galley.text().starts_with(label) && s.clip_rect.contains(t.pos+t.galley.size()/2.0)))
         };
         render(&mut app, 0.0, vec![]);
         let initial = render(&mut app, 0.1, vec![]);
-        assert!(visible(&initial, "Treasury & accounts"));
+        assert!(visible(&initial, "Books closed"));
         render(
             &mut app,
             0.2,
             vec![
-                egui::Event::PointerMoved(egui::pos2(1100.0, 450.0)),
+                egui::Event::PointerMoved(egui::pos2(450.0, 450.0)),
                 egui::Event::MouseWheel {
                     unit: egui::MouseWheelUnit::Point,
                     delta: egui::vec2(0.0, -600.0),
@@ -3998,17 +2813,17 @@ mod interface_tests {
         );
         render(&mut app, 0.4, vec![]);
         let scrolled = render(&mut app, 1.0, vec![]);
-        assert!(!visible(&scrolled, "Treasury & accounts"));
+        assert!(!visible(&scrolled, "Books closed"));
         app.tab = Tab::Policies;
         let policy = render(&mut app, 2.0, vec![]);
         assert!(
-            visible(&policy, "Policies & implementation"),
+            visible(&policy, "Now:"),
             "Treasury scrolling must not hide the new policy page's controls"
         );
         app.tab = Tab::Treasury;
         let returned = render(&mut app, 3.0, vec![]);
         assert!(
-            !visible(&returned, "Treasury & accounts"),
+            !visible(&returned, "Books closed"),
             "Returning must preserve Treasury's own scroll position"
         );
         let foreign = CountryId("BOR".into());
@@ -4025,10 +2840,10 @@ mod interface_tests {
         app.selected = CountryId("AUR".into());
         let returned = render(&mut app, 5.0, vec![]);
         assert!(
-            !visible(&returned, "Treasury & accounts"),
+            !visible(&returned, "Books closed"),
             "Returning from another country must preserve the original report position"
         );
-        assert_eq!(app.world.unwrap().hash(), hash);
+        assert_eq!(app.world.as_ref().unwrap().hash(), hash);
     }
     #[test]
     fn normal_foreign_institutions_do_not_expose_live_executive_profiles() {
@@ -4063,12 +2878,8 @@ mod interface_tests {
                     })
                     .collect::<Vec<_>>()
                     .join("\n");
-                assert_eq!(labels.contains("Executive authority"), own, "{labels}");
-                assert_eq!(
-                    labels.contains("Executive history (1 retained mandates)"),
-                    own,
-                    "{labels}"
-                );
+                assert_eq!(labels.contains("Head of government"), own, "{labels}");
+                assert_eq!(labels.contains("Past governments"), own, "{labels}");
                 assert_eq!(app.world.as_ref().unwrap(), &world);
             }
         }
@@ -4108,11 +2919,7 @@ mod interface_tests {
                     .collect::<Vec<_>>()
                     .join("\n");
                 assert_eq!(labels.contains("Governing institutions"), own, "{labels}");
-                assert_eq!(
-                    labels.contains("Modeled national legislature"),
-                    own,
-                    "{labels}"
-                );
+                assert_eq!(labels.contains("National legislature"), own, "{labels}");
                 assert_eq!(app.world.as_ref().unwrap(), &world);
             }
         }
@@ -4451,15 +3258,40 @@ mod interface_tests {
             let visible = |output: &egui::FullOutput, label: &str| {
                 output.shapes.iter().any(|shape|matches!(&shape.shape,egui::Shape::Text(text) if text.galley.text()==label&&shape.clip_rect.contains_rect(text.galley.rect.translate(text.pos.to_vec2()))))
             };
-            render(&mut app, 0., vec![]);
-            render(&mut app, 0.25, vec![]);
-            let initial = render(&mut app, 0.5, vec![]);
+            let drawer = scroll_to(&ctx, &mut app, scale, "Household accounts");
+            for pressed in [true, false] {
+                editor_shortcut_frame(
+                    &ctx,
+                    &mut app,
+                    scale,
+                    vec![
+                        egui::Event::PointerMoved(drawer),
+                        egui::Event::PointerButton {
+                            pos: drawer,
+                            button: egui::PointerButton::Primary,
+                            pressed,
+                            modifiers: egui::Modifiers::NONE,
+                        },
+                    ],
+                );
+            }
+            for _ in 0..30 {
+                editor_shortcut_frame(&ctx, &mut app, scale, vec![]);
+            }
+            scroll_to(&ctx, &mut app, scale, "Asset-owning households");
+            scroll_to(&ctx, &mut app, scale, "Income/basket compares");
+            let start = ctx.input(|i| i.time);
+            let initial = render(&mut app, start + 0.5, vec![]);
             assert!(visible(&initial, "Population"));
+            // A panel wide enough for the whole table needs no scrollbar.
             if scale == 1.4 {
                 assert!(!visible(&initial, "Arrears m"));
+            }
+            if !visible(&initial, "Arrears m") {
                 let last_row = initial
                     .shapes
                     .iter()
+                    .rev()
                     .find_map(|shape| match &shape.shape {
                         egui::Shape::Text(text)
                             if text.galley.text() == "Asset-owning households" =>
@@ -4526,16 +3358,14 @@ mod interface_tests {
                 };
                 let left = egui::pos2(track.left() + 12., track.center().y);
                 let right = egui::pos2(track.right() - 12., track.center().y);
-                drag(&mut app, left, right, 0.6);
-                let end = render(&mut app, 1.0, vec![]);
+                drag(&mut app, left, right, start + 0.6);
+                let end = render(&mut app, start + 1.0, vec![]);
                 for label in ["Food %", "Approval %", "Arrears m"] {
                     assert!(visible(&end, label), "{label} stays reachable at {scale}");
                 }
-                drag(&mut app, right, left, 1.1);
-            } else {
-                assert!(visible(&initial, "Arrears m"));
+                drag(&mut app, right, left, start + 1.1);
             }
-            let returned = render(&mut app, 1.5, vec![]);
+            let returned = render(&mut app, start + 1.5, vec![]);
             assert!(visible(&returned, "Population"));
             assert_eq!(app.selected, world.player);
             assert!(app.pending.is_none());
@@ -4631,7 +3461,7 @@ mod interface_tests {
             render(&mut app, vec![]);
             assert_eq!(app.selected.0, "DEU");
             let division_map = app.map.view();
-            click(&mut app, "Policies");
+            render(&mut app, vec![key(egui::Key::D, egui::Modifiers::NONE)]);
             click(&mut app, "Campaign");
             let save_path = app.save_path.clone();
             click(&mut app, &save_path);
@@ -4640,7 +3470,7 @@ mod interface_tests {
                 vec![key(egui::Key::ArrowLeft, egui::Modifiers::ALT)],
             );
             assert!(
-                app.tab == Tab::Policies,
+                app.tab == Tab::Diplomacy,
                 "History shortcuts must leave focused text editors alone"
             );
             assert_eq!(app.selected.0, "DEU");
@@ -4651,7 +3481,7 @@ mod interface_tests {
             egui::Popup::close_all(&ctx);
             click(&mut app, "Back");
             assert_eq!(app.selected.0, "DEU");
-            assert!(app.tab == Tab::Policies);
+            assert!(app.tab == Tab::Diplomacy);
             click(&mut app, "Back");
             assert_eq!(app.selected.0, "DEU");
             assert!(app.tab == Tab::Overview);
@@ -4668,7 +3498,8 @@ mod interface_tests {
             );
             assert_eq!(app.selected.0, "GBR");
             assert!(app.navigation.can_forward());
-            click(&mut app, "Treasury");
+            render(&mut app, vec![key(egui::Key::T, egui::Modifiers::NONE)]);
+            assert!(app.tab == Tab::Treasury);
             assert!(!app.navigation.can_forward());
             assert_eq!(
                 persistence::encode(app.world.as_ref().unwrap(), &content).unwrap(),
@@ -4713,7 +3544,9 @@ mod interface_tests {
                     |ctx| app.render(ctx),
                 )
             };
-            let output = render(&mut app, 0.0, vec![]);
+            // The first frame after a zoom change reports a placeholder screen size.
+            render(&mut app, 0.0, vec![]);
+            let output = render(&mut app, 0.05, vec![]);
             let point = output
                 .shapes
                 .iter()
@@ -4932,8 +3765,7 @@ mod interface_tests {
     #[test]
     fn social_checkbox_space_toggles_membership_without_starting_time() {
         fn click(ctx: &egui::Context, app: &mut GameApp, scale: f32, label: &str) {
-            let output = editor_shortcut_frame(ctx, app, scale, vec![]);
-            let pos = editor_shortcut_point(&output, label);
+            let pos = scroll_to(ctx, app, scale, label);
             for pressed in [true, false] {
                 let _ = editor_shortcut_frame(
                     ctx,
@@ -4973,21 +3805,18 @@ mod interface_tests {
             }
             click(&ctx, &mut app, scale, "Employed residents");
             assert!(ctx.wants_keyboard_input());
-            let output = editor_shortcut_frame(
+            editor_shortcut_frame(
                 &ctx,
                 &mut app,
                 scale,
                 editor_shortcut_keys(egui::Key::Space, None, true),
             );
-            assert!(output.shapes.iter().any(|shape| {
-                match &shape.shape {
-                    egui::Shape::Text(text) => text
-                        .galley
-                        .text()
-                        .contains("Select at least one group to inspect overlap"),
-                    _ => false,
-                }
-            }));
+            scroll_to(
+                &ctx,
+                &mut app,
+                scale,
+                "Select at least one group to inspect overlap",
+            );
             assert_eq!(app.speed, 0);
             assert!(app.pending.is_none());
             assert_eq!(app.world.as_ref().unwrap(), &world);
@@ -5070,7 +3899,7 @@ mod interface_tests {
             for _ in 0..4 {
                 let _ = ctx.run(input.clone(), |ctx| app.render(ctx));
             }
-            click(&ctx, &mut app, &input, "Inspect required law");
+            click(&ctx, &mut app, &input, "Open the law");
             assert!(app.tab == Tab::Politics);
             let mut output = ctx.run(input.clone(), |ctx| app.render(ctx));
             for _ in 0..4 {
@@ -5079,8 +3908,7 @@ mod interface_tests {
             assert!(labels(&output).contains("High-service appropriation authority"));
             assert!(
                 output.shapes.iter().any(|shape| match &shape.shape {
-                    egui::Shape::Text(text)
-                        if text.galley.text() == "Propose funded statutory bill" =>
+                    egui::Shape::Text(text) if text.galley.text() == "Propose bill" =>
                         shape.clip_rect.contains(text.pos + text.galley.size() / 2.),
                     _ => false,
                 }),
@@ -5094,8 +3922,8 @@ mod interface_tests {
             for tab in [Tab::Policies, Tab::Politics, Tab::Treasury] {
                 app.tab = tab;
                 let output = ctx.run(input.clone(), |ctx| app.render(ctx));
-                assert!(!labels(&output).contains("Statutory prerequisites for this target"));
-                assert!(!labels(&output).contains("Inspect required law"));
+                assert!(!labels(&output).contains("This needs a law first"));
+                assert!(!labels(&output).contains("Open the law"));
             }
             app.tab = Tab::Policies;
             app.inspect_required_law(LawId("high_service_authority".into()));
@@ -5215,7 +4043,7 @@ mod industry_loading_tests {
                 .iter()
                 .find_map(|shape| match &shape.shape {
                     egui::Shape::Text(text)
-                        if text.galley.text().starts_with("Restore Backup from ") =>
+                        if text.galley.text().starts_with("Restore 1 January 2000") =>
                     {
                         let rect = egui::Rect::from_min_size(text.pos, text.galley.size());
                         shape.clip_rect.contains_rect(rect).then_some(rect.center())
@@ -5252,5 +4080,39 @@ mod industry_loading_tests {
             }));
             std::fs::remove_dir_all(dir).unwrap();
         }
+    }
+    #[test]
+    fn an_event_stop_resumes_the_clock_only_after_its_cards_are_handled() {
+        let content = Content::grand_strategy_bundled().unwrap();
+        let mut world = World::new(&content, CountryId("GBR".into()), 2000).unwrap();
+        while world.strategy.as_ref().unwrap().decisions.is_empty() {
+            world.advance(&content, DaySpan::new(1)).unwrap();
+        }
+        let ctx = egui::Context::default();
+        let mut app = GameApp::from_context(&ctx, content, settings::Preferences::default());
+        app.world = Some(world);
+        app.shell.resume = 4;
+        app.shell.interrupted = true;
+        app.resume_after_event(&ctx);
+        assert_eq!(app.speed, 0, "an open decision keeps the clock stopped");
+        // Treaty drafts and invitations open their own letters too.
+        let state = app.world.as_mut().unwrap().strategy.as_mut().unwrap();
+        state.decisions.clear();
+        state.proposals.clear();
+        state.statecraft.offers.clear();
+        app.resume_after_event(&ctx);
+        assert_eq!(app.speed, 4, "the previous speed returns");
+        assert!(!app.shell.interrupted);
+        // Strategic orders leave a running clock alone; a manual pause is final.
+        app.carry_out(grand::Outcome::Order(
+            sim_core::StrategyAction::AssignEnvoy {
+                target: "KEN".into(),
+            },
+        ));
+        assert_eq!(app.speed, 4, "{}", app.status);
+        app.shell.interrupted = true;
+        app.pause();
+        app.resume_after_event(&ctx);
+        assert_eq!(app.speed, 0);
     }
 }

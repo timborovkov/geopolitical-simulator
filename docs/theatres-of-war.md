@@ -1,0 +1,160 @@
+# Theatres of war
+
+How fighting works in the grand-strategy rules (rules 42). Orders are in the **Military** tab, the
+map modes are **War fronts** and **Supply**, and wars are drawn on every map mode.
+
+## Fronts
+
+A war opens up to four fronts:
+
+| Front | When |
+| --- | --- |
+| Land front | The two powers share a border. Allies with a border of their own open more. |
+| Landings | No shared border. The attacker crosses the sea to the defender's coast. |
+| Proxy theatre | Both leaders are far apart and compete in the same regional state. |
+
+Each front is fought about once a week. Progress runs from −100 to 100 and moves the war score; the
+main front counts most. Five orders set how hard you press:
+
+| Order | Effect |
+| --- | --- |
+| Fall back | Saves men, gives ground every battle |
+| Hold | +15% strength against attack; plans build up |
+| Probe | Small gains, small costs |
+| Push | +12% strength; uses plans, stores and men |
+| All-out | +35% strength and very heavy costs; 15 influence |
+
+Without an order a front follows the national stance. Hover the odds to see what they are made of:
+numbers, terrain, season, supply, organisation, commanders, doctrine, planning (up to 30%), air and
+sea control.
+
+## Forces and stores
+
+- **Formations** divide your national army, navy and air strength. The staff posts them, or you do.
+  Retraining takes 120 days. Each has a commander with a trait and experience.
+- **Equipment** and **fuel** run from 0 to 100. Battles use them; production refills 1, 2, 4 or 7 a
+  week. Empty stores cost every front up to 70 supply.
+- **Doctrine** has three schools of four steps: Massed Firepower, Manoeuvre and Defence in Depth. Steps
+  cost 20, 35, 50 and 70 influence. Changing school loses every step and costs 30 more.
+- **Exercises** can be held every 180 days in peacetime.
+- **Blockades** need 25 command of the sea and end when you lose it.
+
+## Grounds for war
+
+A ground is one named reason a government holds against another. It has a strength, supports certain
+war goals and fades: full strength for half its life, then down to a third, then forgotten. Grounds
+come from events in the game:
+
+| Ground | Comes from |
+| --- | --- |
+| Attack on a friend | A power attacks your ally, or a state you guaranteed |
+| Broken treaty, ceasefire or peace | The other side breaks its word |
+| Armed incident | A clash or strike |
+| Agents exposed, embassy affair | Agents caught or an insider unmasked, relations broken off |
+| Evidence of a plot | Papers your own service forged |
+| Refused demand | A crisis in which they stood firm |
+| Contested state, occupied land | Both hold influence there, or they occupy a country you care about |
+| Council mandate | A standing condemnation |
+| Client's rebellion | Your client throws you off |
+| War without a peace | An armistice that never became a treaty |
+| Prepared case | 90 days of preparation |
+
+The best ground counts in full, every other by half, up to 60 together. From 40 a case is sound: it
+lowers the infamy of the attack, moves allies and council votes and lifts approval. Below 20 it is thin.
+War is still possible, but a government that answers to a parliament pays influence and approval, and
+one that does not pays in elite support. A goal that no ground supports costs 5 more infamy. Declaring
+war uses the grounds up. Forged papers weigh more than a real arrest, but in a war fought over them
+there is a 7% chance each month that the truth comes out: 8 infamy, 4 approval and the ground is gone.
+Earlier sanctions make a surprise attack easier to explain only if they cover finance, energy or all trade.
+
+## Alarm
+
+Infamy is what the world thinks of you. Alarm is what each government fears for itself, from 0 to 100.
+Taking a country, attacking a power and dictating harsh terms raise it, most for the victim, its
+neighbours, its allies and those with interests there. It fades slowly. From 35 a government will join a
+coalition even when general infamy is low; governments that are far away and not afraid stay out of one.
+In relations only the louder of infamy and alarm counts. Forecasts name who would be alarmed before you
+act, and the Alarm map shows who fears you.
+
+A government may guarantee up to two regional states for five years. An invader then meets stronger
+resistance and hands the guarantor grounds for war.
+
+## Pretext and regional campaigns
+
+Grounds, hostility, disputed borders and grievances add up to a pretext.
+A war is justified at 40 and a campaign against a regional state at 30. Below that, influence costs
+rise and the world reacts far more sharply.
+
+Regional states can be invaded, one at a time. Victory is an occupation. You then choose:
+
+| Choice | Needs |
+| --- | --- |
+| Release | Nothing |
+| Protectorate | 180 days and resistance of 50 or less; the state joins your sphere |
+| Integrate | Resistance of 40 or less |
+| Annex | Integration of 100; the whole world objects |
+
+Garrisons hold resistance down and tie up army strength. Strong resistance attacks garrisons and can
+free the country.
+
+## Peace
+
+Either side can put up to five terms on the table: a war goal, withdrawal, a change of policy, release
+of a client, recognition of an occupation, or a regional state changing hands. Every term has a price.
+The other side weighs it against the military position, exhaustion, the length of the war, blockades
+and nuclear fear, and shows its reasons. A refusal can bring a counter-offer.
+
+Other terms are reparations for five years (0.8% of GDP a year), a demilitarised border zone, a promise
+to leave a regional state alone, an exchange of prisoners, recognition, a share for a partner, and the
+end of sanctions. Prices move with the case: a goal the war was declared over costs less, harsh terms
+after a war without grounds cost more, and places your army holds cost less. "What would they accept?"
+lays out the best peace on offer, or the smallest price for a way out. Partners who fought for 90 days
+and got nothing from a rich peace resent it.
+
+Lasting terms can be broken. That ends any truce within 60 days and gives the other side grounds. Half a
+year of missed payments has a milder effect. A junior belligerent can make a separate peace.
+
+## Ceasefires
+
+A ceasefire stops the war for 120 days. Fronts freeze, exhaustion eases and terms are easier to agree.
+Now and then somebody fires across the line; the screen says who and counts it. Violations cool the
+other side and may end the ceasefire. Breaking it on purpose costs 6 infamy. It can be renewed near its
+end, and the world council can order one. After 360 days it hardens into an armistice: the war is over,
+but no peace is signed. A war nobody ends in three years freezes the same way. The two may sign a real
+peace later; until then clashes are likelier and the unfinished war remains a ground.
+
+## Clashes below war
+
+Governments on bad terms that share a border, an unfinished war or a hot dispute may clash on the
+ground, in the air or at sea. The monthly chance and its reasons are shown in Diplomacy. At most one new
+clash a month comes from this, and none twice in 90 days for the same pair. You choose to strike back,
+hold the line or use the hotline, each with its odds. Silence for 14 days means holding. Three rounds
+leave both sides with grounds for war; no clash declares war by itself. You can also order a single
+strike, at most once in 270 days.
+
+The fifteen powers never lose their own territory. Client status is the most a power can be made to
+accept.
+
+## The nuclear ladder
+
+A war between two nuclear powers climbs named steps as the war score grows: Deterrence, Warnings (25),
+Alert (45), The brink (over 60). It normally ends there in a standoff. A leader who defies the standoff
+has 28 days to step back or make peace. After that both countries are ruined and nobody wins. The game
+warns at every step. The steps are abstract game states.
+
+Governments also climb by choice, in crises as well as wars, and when only one side has weapons: a show
+of force, an alert, an ultimatum, a demonstration, use at the front, a limited strike, a general
+exchange. Threats made this way raise the ladder of the war as well, so there is one danger and not two.
+[Nuclear weapons](nuclear.md) describes the whole system.
+
+## What is authored
+
+Grounds, alarm, clash odds and losses, opening formations, commanders, traits, doctrines, terrain and seasons per front, campaign garrisons,
+land access to regional states, prices and every percentage above are game values, not measurements.
+Commanders are invented people.
+
+## Not modelled
+
+Individual units and movement between provinces, historical orders of battle, weapon types and stocks,
+civilian casualties, individual prisoners, and partial annexation of a power. Front lines on the map show progress
+along the real border or coast; they do not track which towns are held.

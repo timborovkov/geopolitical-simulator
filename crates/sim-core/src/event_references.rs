@@ -154,12 +154,37 @@ impl World {
         operation: impl FnOnce(&mut Self) -> Result<T, String>,
     ) -> Result<T, String> {
         self.validate_event_references_for_content(content, content_hash)?;
-        let before = self.clone();
+        // The journal only ever grows. The ledger grows at the end while a day drops
+        // payments older than thirty days from its front. Only that front is copied.
+        let cutoff = self.day.units().saturating_add(1).saturating_sub(30);
+        let journal = std::mem::take(&mut self.journal);
+        let ledger = std::mem::take(&mut self.ledger);
+        let settled = self.set_aside_settled_contracts();
+        let mut before = self.clone();
+        let contracts = self.restore_settled_contracts(settled);
+        let (entries, payments) = (journal.len(), ledger.len());
+        let expiring = ledger[..ledger.partition_point(|e| e.day.units() < cutoff)].to_vec();
+        (self.journal, self.ledger) = (journal, ledger);
         let result = operation(self).and_then(|value| {
             self.validate_event_references_for_content(content, content_hash)?;
             Ok(value)
         });
         if result.is_err() {
+            before.journal = std::mem::take(&mut self.journal);
+            before.journal.truncate(entries);
+            before.recover_settled_contracts(self, contracts);
+            let mut ledger = std::mem::take(&mut self.ledger);
+            let dropped =
+                !expiring.is_empty() && ledger.first().is_none_or(|e| e.day.units() >= cutoff);
+            before.ledger = if dropped {
+                ledger.truncate(payments - expiring.len());
+                let mut restored = expiring;
+                restored.append(&mut ledger);
+                restored
+            } else {
+                ledger.truncate(payments);
+                ledger
+            };
             *self = before;
         }
         result

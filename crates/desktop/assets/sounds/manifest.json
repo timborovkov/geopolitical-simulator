@@ -1,0 +1,1274 @@
+{
+ "schema": 1,
+ "about": "Sound files of the desktop game. Built by scripts/build_sounds.py from the recordings below; paper, pens, crowds and rumble are synthesised by that script.",
+ "processing": "Cut at the attack, moved in pitch, filtered, mixed, placed in a synthetic room, brought to the loudness of its group and written as 16-bit PCM or IMA ADPCM. The function named after each cue in the script holds its exact recipe.",
+ "libraries": [
+  {
+   "id": "vcsl",
+   "title": "Versilian Community Sample Library",
+   "creator": "Versilian Studios LLC and contributors",
+   "url": "https://github.com/sgossner/VCSL",
+   "commit": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "license": "CC0-1.0",
+   "license_url": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/LICENSE",
+   "retrieved": "2026-12-22"
+  },
+  {
+   "id": "vsco",
+   "title": "VS Chamber Orchestra: Community Edition",
+   "creator": "Recorded by Sam Gossner and Simon Dalzell, cut by Elan Hickler",
+   "url": "https://github.com/sgossner/VSCO-2-CE",
+   "commit": "440300901dfe9275fd84e0b7763af1f8443ae62e",
+   "license": "CC0-1.0",
+   "license_url": "https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/LICENSE",
+   "retrieved": "2026-12-22"
+  }
+ ],
+ "recordings": [
+  {
+   "id": "vcsl:Aerophones/Edge-blown Aerophones/Ball Whistle/Main_BallWhistle_Short-001.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Aerophones/Edge-blown%20Aerophones/Ball%20Whistle/Main_BallWhistle_Short-001.wav",
+   "sha256": "d96cf1504f09d12443a3ab3d94c0e8485d22f2447438f8d2aaa6e887087af8bb"
+  },
+  {
+   "id": "vcsl:Chordophones/Composite Chordophones/Concert Harp/KSHarp_A4_mf1.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_A4_mf1.wav",
+   "sha256": "3665f3975cad4a33f46784aa4f896f4b4319ba2b7831e892d975bc38c9f09f23"
+  },
+  {
+   "id": "vcsl:Chordophones/Composite Chordophones/Concert Harp/KSHarp_C5_mf1.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_C5_mf1.wav",
+   "sha256": "7c8b862f6fd3f1442ed87537af976d84bda8c05a5b4900e8907d570b5202a517"
+  },
+  {
+   "id": "vcsl:Chordophones/Composite Chordophones/Concert Harp/KSHarp_D4_mf1.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_D4_mf1.wav",
+   "sha256": "ebfde8aab4411019e37e3426f4dd88d6a52a38c2d0261d7f10ec63d8ff584dc7"
+  },
+  {
+   "id": "vcsl:Chordophones/Composite Chordophones/Concert Harp/KSHarp_E3_mf1.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_E3_mf1.wav",
+   "sha256": "aafa9d41ec0f77da8f2891055af8b3f9557e0ba1f1df93d53ae6e1fda07afae5"
+  },
+  {
+   "id": "vcsl:Chordophones/Composite Chordophones/Concert Harp/KSHarp_F4_mf1.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_F4_mf1.wav",
+   "sha256": "db27ebbb37334c10e06f2ae63f4d9ff555e4d11704fcc6f0bcf503863867e577"
+  },
+  {
+   "id": "vcsl:Chordophones/Composite Chordophones/Concert Harp/KSHarp_G3_mf1.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_G3_mf1.wav",
+   "sha256": "62600eb1b37bc2829ca65351f7ca7e506c9ae472abd5bea0765a8b8fa7df2772"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Anvil/Anvil_Hit1_v2_rr1_Mid.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Anvil/Anvil_Hit1_v2_rr1_Mid.wav",
+   "sha256": "78b1054650cbb3df556307d77b44db00af0bf249e0a8f5ef7a1a2915bb935792"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Cajon/Cajon_hit2_mp_rr1.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Cajon/Cajon_hit2_mp_rr1.wav",
+   "sha256": "aa8836ba7ff3f79a4e6ce82b8a42e0c17321fd44300403a05a47012a5173bfc9"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Cajon/Cajon_hit2_mp_rr2.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Cajon/Cajon_hit2_mp_rr2.wav",
+   "sha256": "802697b43b68b32c37e717367871164c22508d0baa7310582abbd44ed168756c"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Cajon/Cajon_hit2_pp_rr1.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Cajon/Cajon_hit2_pp_rr1.wav",
+   "sha256": "07d7567ca9d48b5017655fdccda35e85e833f6c70987ceb73f9ed80bd4a84d07"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Cajon/Cajon_hit2_pp_rr2.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Cajon/Cajon_hit2_pp_rr2.wav",
+   "sha256": "0b9dc27d44e880c0cadcaa969aec7970349bc17c90a067043c41122e982ca649"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Cajon/Cajon_hit3_f_rr1.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Cajon/Cajon_hit3_f_rr1.wav",
+   "sha256": "be3abbe090a25907177796579442823e9ebb84aab4d616339fb70660eaa43800"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Cajon/Cajon_hit3_f_rr2.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Cajon/Cajon_hit3_f_rr2.wav",
+   "sha256": "8aa4cc736d367726e9dc09d48a5a66936a7b4b406faa40aaeeddd46cbe33c851"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Cajon/Cajon_hit3_mp_rr1.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Cajon/Cajon_hit3_mp_rr1.wav",
+   "sha256": "9ec7c1b08b7e93a7f117a752ae168e23824a7d6e88e36c9d9e20f4b6672542b0"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Cajon/Cajon_hit3_mp_rr2.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Cajon/Cajon_hit3_mp_rr2.wav",
+   "sha256": "1e46eb5d94105cbd2fdd34876655a4218c2ac26c8d09b2fcba7e52f35e80987d"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Cajon/Cajon_hit3_p_rr1.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Cajon/Cajon_hit3_p_rr1.wav",
+   "sha256": "d514392252614b4fe34adbe3626f9c79229c363f5c52d5c6f6d45ef46f03fbc8"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Cajon/Cajon_hit3_p_rr2.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Cajon/Cajon_hit3_p_rr2.wav",
+   "sha256": "0619d89ccf9794f840c37814e132b564de6c4491e0d8be33a5f2b11f7896301a"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Claps/Clap_rr1.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Claps/Clap_rr1.wav",
+   "sha256": "4c9f3fe4a34733b9be6ed9ce5e5aad48b19c1029ae9c6dd1b96294a847539e3f"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Claps/Clap_rr2.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Claps/Clap_rr2.wav",
+   "sha256": "5ae64e838b76d0658cc541f07c3c7dcfd4b08815a915f32843a8279bf2c33b9a"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Claps/Clap_rr3.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Claps/Clap_rr3.wav",
+   "sha256": "e8c13dc41f31b479f8e3ec49e9dfc49c17d299cce36eedb657fe170f0e6fcb44"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Claps/Clap_rr4.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Claps/Clap_rr4.wav",
+   "sha256": "3415613351d0af8de674ebc3e8200784c2ffc691da60698cb81ba03704ad748a"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Claps/Clap_rr5.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Claps/Clap_rr5.wav",
+   "sha256": "7117311949d6640fb0d016bfe780fe3351924c49f48e876433893f4287f692ba"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Claps/Clap_rr6.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Claps/Clap_rr6.wav",
+   "sha256": "b48d77c53e31f251b4304cf68daec2a85260becd1a93b81010b93adb7cdcfb46"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Clash Cymbals 1/cymbal_crash1_mp1.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Clash%20Cymbals%201/cymbal_crash1_mp1.wav",
+   "sha256": "36d5beaaaa28cd4865a71647f89743ba4e7f5f76a3a3bc011548ead7303050fc"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Claves/Claves2_Hit_v2_rr1_Mid.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Claves/Claves2_Hit_v2_rr1_Mid.wav",
+   "sha256": "37849406e124df98de59f74ad0a1a621ea1ee8151bcf6dcc9981462db4ba88ef"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Gong 1/gong_f.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Gong%201/gong_f.wav",
+   "sha256": "348226a7aceea02fa2d508f329283ea0329d76d21afa6f5a56af95bfaa037048"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Gong 1/gong_mf.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Gong%201/gong_mf.wav",
+   "sha256": "7e520ad14acda55db7906984f7efc2430961419435d951f55c8cdd9cd7a71108"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_D4_r01_main.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Hand%20Chimes/sus_D4_r01_main.wav",
+   "sha256": "ab6598ca5d49f8d19f14b9e5fdfbdb35353ca7cc83e7d4f78946b6faa9371c67"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_D5_r01_main.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Hand%20Chimes/sus_D5_r01_main.wav",
+   "sha256": "d3c2f3b6bd954993f6a45db8860c4a37d0c3468770d775c743bd10842191e486"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_G#3_r01_main.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Hand%20Chimes/sus_G%233_r01_main.wav",
+   "sha256": "b91c5c191d15a0e455e927c8cafe4ea3761efadab82b085e0fd22361317d177e"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Ratchet/Ratchet1_Crank_rr1_Mid.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Ratchet/Ratchet1_Crank_rr1_Mid.wav",
+   "sha256": "40108f3c5e704635d7af039f3202463415228103c260f642e8f231b100b06bec"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Slapstick/slapstick_quiet_rr1.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Slapstick/slapstick_quiet_rr1.wav",
+   "sha256": "e183168c1b9085ba2ab922e9e93eecbfc8f37a43803634827f37826cbe773325"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Slapstick/slapstick_quiet_rr2.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Slapstick/slapstick_quiet_rr2.wav",
+   "sha256": "d16ad5182b72ff6ab409d5cf9538a3086132f524d896998d5dfc694ccbf01fa8"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Suspended Cymbal 1/susCymb1_cresc_2s.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Suspended%20Cymbal%201/susCymb1_cresc_2s.wav",
+   "sha256": "a5507bf116b33ee220f4eff54506be56fd455e908c8d53903f217590341e5008"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Tubular Bells 1/chimes_D3_ff_rr1.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tubular%20Bells%201/chimes_D3_ff_rr1.wav",
+   "sha256": "ca1c64961ce8e96f6ea3ed3bf67bde09c0beb723b0fe346881b317695b1ce84f"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Tubular Bells 1/chimes_G#3_ff_rr1.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tubular%20Bells%201/chimes_G%233_ff_rr1.wav",
+   "sha256": "ec7743ccc27b4546f51852965e7d96e97cc14270f6051040c2890fd4d34c24c2"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Vibraphone/Bowed/Vibes_bowed_D4_rr1_Main.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Bowed/Vibes_bowed_D4_rr1_Main.wav",
+   "sha256": "b5a6ab0a6c51b446832bc3686e27a62489f3169182ad4c872698912536d1ece6"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_C3_v2_rr1_Main.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_C3_v2_rr1_Main.wav",
+   "sha256": "83950902ab4323f372bbf81b924fc05c6bd0ea42c9742db44464d562c20414bf"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_F4_v2_rr1_Main.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_F4_v2_rr1_Main.wav",
+   "sha256": "76c2813ea1e87870dfbf3035360af46aee54214eda5e95b03bffb83f64a89b1c"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_G3_v2_rr1_Main.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Vibraphone/Soft%20Mallets/Vibes_soft_G3_v2_rr1_Main.wav",
+   "sha256": "ecd350b0fec96ce465a185c44a9c3b2ee966d6b56784c27c17d42e9b5d887882"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Woodblock/wood_click_f_rr1.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Woodblock/wood_click_f_rr1.wav",
+   "sha256": "86b690a393ad62d65dc6832948adb0cc164fe22f544a8065809f000c65d615fc"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Woodblock/wood_click_f_rr2.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Woodblock/wood_click_f_rr2.wav",
+   "sha256": "661e25cc1233a9d3d85bde188762d23fbbd69ac6af68af5c8db8fdd36fe25608"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Woodblock/wood_click_mp.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Woodblock/wood_click_mp.wav",
+   "sha256": "00b76f9fe96c118f29dfc69866c12ec11f2e1264f6cb9c0b36912c2210b015fe"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Woodblock/wood_click_pp_rr1.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Woodblock/wood_click_pp_rr1.wav",
+   "sha256": "2c21a5de6f3ddd51ce851325ba6caa4a187422c51299da7b2fdc4f51ae5e9ee1"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Woodblock/wood_click_pp_rr2.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Woodblock/wood_click_pp_rr2.wav",
+   "sha256": "94db112d562381852c6f7356a85090db25980ec6c9f1dbda0615bafac0fad7db"
+  },
+  {
+   "id": "vcsl:Idiophones/Struck Idiophones/Woodblock/wood_click_pp_rr3.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Woodblock/wood_click_pp_rr3.wav",
+   "sha256": "ecd77e89be7f5ba0b875825ee61902f54736014e3892248299af6b70fff5feb1"
+  },
+  {
+   "id": "vcsl:Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_f.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Bass%20Drum%202/bassdrum_hit_f.wav",
+   "sha256": "e2f909d4986e2502b0653858c47bd10b0914c5893da770eae3034a9431e31439"
+  },
+  {
+   "id": "vcsl:Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_ff.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Bass%20Drum%202/bassdrum_hit_ff.wav",
+   "sha256": "d0ce17649553655127ee27dff312ece64c9ac698a9b66a470c3b51f244892c7b"
+  },
+  {
+   "id": "vcsl:Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_mf1.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Bass%20Drum%202/bassdrum_hit_mf1.wav",
+   "sha256": "9cfa91a11fad6c843e001ad6365949200e2d5b4237cf1193a1493310f0f6c3c1"
+  },
+  {
+   "id": "vcsl:Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_mf2.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Bass%20Drum%202/bassdrum_hit_mf2.wav",
+   "sha256": "cd6b4e0c68c6b99466f1f62ab4cd4dad43de559306a123406433f13907495bd2"
+  },
+  {
+   "id": "vcsl:Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_mp1.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Bass%20Drum%202/bassdrum_hit_mp1.wav",
+   "sha256": "d0f0a99ddc9b025518e1bb8c00eaf3a8ce53cdcd9c8434584901c535469bb6f3"
+  },
+  {
+   "id": "vcsl:Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_mp2.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Bass%20Drum%202/bassdrum_hit_mp2.wav",
+   "sha256": "aaa4678532ced3b8844fe44e34e919d49d3d608d3a81fe54fc25c47902a5ca90"
+  },
+  {
+   "id": "vcsl:Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_pp1.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Bass%20Drum%202/bassdrum_hit_pp1.wav",
+   "sha256": "bdba260aa2a4db64b0e01960385de11f20ada1c216c4ebe86dc486a8331e0149"
+  },
+  {
+   "id": "vcsl:Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_pp2.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Bass%20Drum%202/bassdrum_hit_pp2.wav",
+   "sha256": "288771b7c1df712459ac97a7f99d22057d8b983423cd738c15fbbd085da6f760"
+  },
+  {
+   "id": "vcsl:Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v3_rr1_Sum.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Frame%20Drum/HDrumL_Hit_v3_rr1_Sum.wav",
+   "sha256": "e0fa5a60d459df12fa2e79080fc2db514e58a70a47d3300c5363d6ad113dfd0c"
+  },
+  {
+   "id": "vcsl:Membranophones/Struck Membranophones/Legacy Snares/drum3_marching/snare3_p_rr1.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Legacy%20Snares/drum3_marching/snare3_p_rr1.wav",
+   "sha256": "08da24e7a731961b1fa81e619405c7de29e5a371242d4e6a609afb8cbad4bfe3"
+  },
+  {
+   "id": "vcsl:Membranophones/Struck Membranophones/Snare Drum, Rope Tension/Low/RopeSnare_low_sn_Main_vl1_rr1.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Rope%20Tension/Low/RopeSnare_low_sn_Main_vl1_rr1.wav",
+   "sha256": "87d7b875c6fb26dce92c1a28dad27dee8a37a083c00d5982cc87d1ce0f982d83"
+  },
+  {
+   "id": "vcsl:Membranophones/Struck Membranophones/Snare Drum, Rope Tension/Low/RopeSnare_low_sn_Main_vl2_rr1.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Rope%20Tension/Low/RopeSnare_low_sn_Main_vl2_rr1.wav",
+   "sha256": "d903d5b70ff72b4619044a85d2334dc63fa92512dcdeaf56f7db3dcc88028b70"
+  },
+  {
+   "id": "vcsl:Membranophones/Struck Membranophones/Snare Drum, Rope Tension/Low/RopeSnare_low_sn_Main_vl2_rr2.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Rope%20Tension/Low/RopeSnare_low_sn_Main_vl2_rr2.wav",
+   "sha256": "5954aff129052d3c9d14c0406a29b09d428cbb9c3419f0bea31269b9371b3f8a"
+  },
+  {
+   "id": "vcsl:Membranophones/Struck Membranophones/Snare Drum, Rope Tension/Low/RopeSnare_low_sn_Main_vl3_rr1.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Rope%20Tension/Low/RopeSnare_low_sn_Main_vl3_rr1.wav",
+   "sha256": "6131e8634efe5c66b3c383bd794004f395669ab2863ba5cb5941e8eb2f5e05e2"
+  },
+  {
+   "id": "vcsl:Membranophones/Struck Membranophones/Snare Drum, Rope Tension/Low/RopeSnare_low_tsn_Main_vl1_rr1.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Rope%20Tension/Low/RopeSnare_low_tsn_Main_vl1_rr1.wav",
+   "sha256": "51c70cc1b57c16c49cf9eda7742b39855a6613c8b1258309e409ed63a98a9506"
+  },
+  {
+   "id": "vcsl:Membranophones/Struck Membranophones/Snare Drum, Rope Tension/Low/RopeSnare_low_tsn_Main_vl2_rr1.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Rope%20Tension/Low/RopeSnare_low_tsn_Main_vl2_rr1.wav",
+   "sha256": "c0382be1f794e96e271c85665534609fd0965a0e47c4f45fe35724766faa9e83"
+  },
+  {
+   "id": "vcsl:Membranophones/Struck Membranophones/Snare Drum, Rope Tension/Low/RopeSnare_low_tsn_Main_vl3_rr1.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Rope%20Tension/Low/RopeSnare_low_tsn_Main_vl3_rr1.wav",
+   "sha256": "a6958247b178615cf07eb54372a58ccf5c762e2aeb0ebcfef64371107e6d9c0a"
+  },
+  {
+   "id": "vcsl:Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani2_Hit_v4_rr1_Sum.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani2_Hit_v4_rr1_Sum.wav",
+   "sha256": "b737b4bde0c2f54f57866ea7cdce79bc2e67162e37906a6820614fbc57324940"
+  },
+  {
+   "id": "vcsl:Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani2_Hit_v4_rr2_Sum.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani2_Hit_v4_rr2_Sum.wav",
+   "sha256": "d2a6e02a97f484147ab52e779477398e9a91a408fe455df7ff203996dd3adc81"
+  },
+  {
+   "id": "vcsl:Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani3_Hit_v3_rr1_Sum.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani3_Hit_v3_rr1_Sum.wav",
+   "sha256": "46cd2ba3798f9e3a6be515b13dbc37d2ef65c82afb0d0e9e34121e4524bfcd3a"
+  },
+  {
+   "id": "vcsl:Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani3_Hit_v3_rr2_Sum.wav",
+   "library": "vcsl",
+   "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani3_Hit_v3_rr2_Sum.wav",
+   "sha256": "8eb961265ed1e07249dd2fc164f20b82f3e544c3e19ab3c9efef43a51e1c9575"
+  },
+  {
+   "id": "vsco:Brass/F Horn/sus/MOHorn_sus_A2_v1_1.wav",
+   "library": "vsco",
+   "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_A2_v1_1.wav",
+   "sha256": "897ffa7cfdf4e0413e4c80e7fa935f28e0a0971691e112f1516c6102da61809f"
+  },
+  {
+   "id": "vsco:Brass/F Horn/sus/MOHorn_sus_A2_v3_1.wav",
+   "library": "vsco",
+   "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_A2_v3_1.wav",
+   "sha256": "7ca89d390ac4f9d680d8052a0df0adac9051d844f6fca9154f29cc7aa8b4095a"
+  },
+  {
+   "id": "vsco:Brass/F Horn/sus/MOHorn_sus_C3_v1_1.wav",
+   "library": "vsco",
+   "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_C3_v1_1.wav",
+   "sha256": "d96bc1821e46352e620fc0e3eaa9bbc415824e0f84f19aac6373c54c6aaa34da"
+  },
+  {
+   "id": "vsco:Brass/F Horn/sus/MOHorn_sus_C3_v3_1.wav",
+   "library": "vsco",
+   "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_C3_v3_1.wav",
+   "sha256": "75156ce041d9c60e4de0099b4c6d81cafffd34f45be7bca3e6fa7ebff0eadb80"
+  },
+  {
+   "id": "vsco:Brass/F Horn/sus/MOHorn_sus_D2_v1_1.wav",
+   "library": "vsco",
+   "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_D2_v1_1.wav",
+   "sha256": "c8a320cff7c6d19f7089c374e3041b1cbbc73718ba9de37149a82a1117866015"
+  },
+  {
+   "id": "vsco:Brass/F Horn/sus/MOHorn_sus_D2_v3_1.wav",
+   "library": "vsco",
+   "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_D2_v3_1.wav",
+   "sha256": "0ed065bfe87f9391c175850bb898132b7deb0e834ee10310819198382dacfd7b"
+  },
+  {
+   "id": "vsco:Brass/Tenor Trombone/sus/tenortbn_sus_C3_v3_1.wav",
+   "library": "vsco",
+   "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tenor%20Trombone/sus/tenortbn_sus_C3_v3_1.wav",
+   "sha256": "ba3760e74edf6c25f96a0deb526bf87eba2bf74be94ba76bf31d0d6592efe687"
+  },
+  {
+   "id": "vsco:Brass/Tenor Trombone/sus/tenortbn_sus_D2_v2_1.wav",
+   "library": "vsco",
+   "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tenor%20Trombone/sus/tenortbn_sus_D2_v2_1.wav",
+   "sha256": "f71a6d3914ac0daa656553cbd2b50af560897fd31920fb578ac85313d2787b36"
+  },
+  {
+   "id": "vsco:Brass/Tenor Trombone/sus/tenortbn_sus_D2_v3_1.wav",
+   "library": "vsco",
+   "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tenor%20Trombone/sus/tenortbn_sus_D2_v3_1.wav",
+   "sha256": "aad670ae4e1c97487c000c7e8b47f90486d1b835e6244de4ddad18e06b70465b"
+  },
+  {
+   "id": "vsco:Brass/Tenor Trombone/sus/tenortbn_sus_F2_v2_1.wav",
+   "library": "vsco",
+   "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tenor%20Trombone/sus/tenortbn_sus_F2_v2_1.wav",
+   "sha256": "9d4d0eeef23a823416724e150deebb141f85d5ff1a90226e947bc4ba13c00597"
+  },
+  {
+   "id": "vsco:Brass/Tenor Trombone/sus/tenortbn_sus_F2_v3_1.wav",
+   "library": "vsco",
+   "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tenor%20Trombone/sus/tenortbn_sus_F2_v3_1.wav",
+   "sha256": "675abd9954c0bb01bd6049cb7f5dcf908f627c673668ac9393226a09ba0fad2a"
+  },
+  {
+   "id": "vsco:Brass/Trumpet/sus/Sum_SHTrumpet_sus_A#3_v3_rr1.wav",
+   "library": "vsco",
+   "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Trumpet/sus/Sum_SHTrumpet_sus_A%233_v3_rr1.wav",
+   "sha256": "c931621fae92e22cc73ee43924c0d30ee629764bb37c30cc427b59411198461d"
+  },
+  {
+   "id": "vsco:Brass/Trumpet/sus/Sum_SHTrumpet_sus_D4_v3_rr1.wav",
+   "library": "vsco",
+   "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Trumpet/sus/Sum_SHTrumpet_sus_D4_v3_rr1.wav",
+   "sha256": "71d77fc5c3c43b9453f17293c6039bf8554dec6581ca15c14c45893f8bc57566"
+  },
+  {
+   "id": "vsco:Brass/Trumpet/sus/Sum_SHTrumpet_sus_G3_v3_rr1.wav",
+   "library": "vsco",
+   "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Trumpet/sus/Sum_SHTrumpet_sus_G3_v3_rr1.wav",
+   "sha256": "e916631d4ef5c7d2afa356b76cb0d3a18ba2702d1229535edf4fb6d73c2e521c"
+  },
+  {
+   "id": "vsco:Brass/Tuba/sus/Tuba3_sus_D#1_v3_rr1_Mid.wav",
+   "library": "vsco",
+   "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tuba/sus/Tuba3_sus_D%231_v3_rr1_Mid.wav",
+   "sha256": "c267f4e366f2521b4a00b3e99de648441928fa84998f882d31aa80be30f4a360"
+  },
+  {
+   "id": "vsco:Strings/Cello Section/susvib/susvib_A2_v1_1.wav",
+   "library": "vsco",
+   "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/susvib/susvib_A2_v1_1.wav",
+   "sha256": "c97a003184fdcb153d6b6c0bae8d82a90592a1b04b06bd7caaeda8b9776d5284"
+  },
+  {
+   "id": "vsco:Strings/Cello Section/susvib/susvib_D2_v1_1.wav",
+   "library": "vsco",
+   "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/susvib/susvib_D2_v1_1.wav",
+   "sha256": "e8640dec9febc6e39fcf06b19d2c95a85d5ff8c38f13c9879e69f551eaf38ab8"
+  },
+  {
+   "id": "vsco:Strings/Cello Section/susvib/susvib_F2_v1_1.wav",
+   "library": "vsco",
+   "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/susvib/susvib_F2_v1_1.wav",
+   "sha256": "162054eab4ba118924f8f8986cf1b17ccfd65211d1945743ffbae30b4953f901"
+  },
+  {
+   "id": "vsco:Strings/Cello Section/trem/trem_D2_v1_1.wav",
+   "library": "vsco",
+   "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/trem/trem_D2_v1_1.wav",
+   "sha256": "eedd9f86e01a16828982ebb543eb3e0321f48b02f7ab987909dbd8ea81c6ac4f"
+  },
+  {
+   "id": "vsco:Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_A#0_v1_rr1.wav",
+   "library": "vsco",
+   "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/Pizz/BKCtbss_Pizz_A%230_v1_rr1.wav",
+   "sha256": "c172382a1c8db63d1893e909da3c0f7f96a60371dce0cfe712e64fd622066fbe"
+  },
+  {
+   "id": "vsco:Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_C#2_v1_rr1.wav",
+   "library": "vsco",
+   "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/Pizz/BKCtbss_Pizz_C%232_v1_rr1.wav",
+   "sha256": "41804fc70cf82bd1c475611e315b14b1adf5effbd3369028302a681b54064b3f"
+  },
+  {
+   "id": "vsco:Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_D1_v1_rr1.wav",
+   "library": "vsco",
+   "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/Pizz/BKCtbss_Pizz_D1_v1_rr1.wav",
+   "sha256": "c4db29ae6949cb6c0d24201bb444c1d5b3806505bae47785cb199f5f0f4f02d2"
+  },
+  {
+   "id": "vsco:Strings/Solo Contrabass/SusNV/BKCtbss_SusNV_C1_v3_rr1.wav",
+   "library": "vsco",
+   "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusNV/BKCtbss_SusNV_C1_v3_rr1.wav",
+   "sha256": "220043ee46c072d1aef3e8c16f4531d0e3e4d7369dfbbf0869c75b11663cb792"
+  },
+  {
+   "id": "vsco:Strings/Solo Contrabass/SusNV/BKCtbss_SusNV_D1_v3_rr1.wav",
+   "library": "vsco",
+   "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/SusNV/BKCtbss_SusNV_D1_v3_rr1.wav",
+   "sha256": "da9f42632d703a139d051b4c0de3f8c5fbcece5242f06e397e910c2e3f57c1a9"
+  },
+  {
+   "id": "vsco:Strings/Solo Contrabass/Trem/BKCtbss_Trem_C1_v1_rr1.wav",
+   "library": "vsco",
+   "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/Trem/BKCtbss_Trem_C1_v1_rr1.wav",
+   "sha256": "89563f96a41c9d37640a4c18b0f21f0c82c0b2464a440cc304d6fbda5d90134c"
+  },
+  {
+   "id": "vsco:Strings/Viola Section/susvib/ViolaEns_susvib_A3_v1_1.wav",
+   "library": "vsco",
+   "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_A3_v1_1.wav",
+   "sha256": "7cea6482a8f67536e3108f01b688d54d198e5820ffcd0ac5a49652d38f6ec065"
+  },
+  {
+   "id": "vsco:Strings/Viola Section/susvib/ViolaEns_susvib_B2_v1_1.wav",
+   "library": "vsco",
+   "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_B2_v1_1.wav",
+   "sha256": "ad96d747c5125adec8f069c49091ee3ba937efd4a5b909d3c4938f17e3c8513d"
+  },
+  {
+   "id": "vsco:Strings/Viola Section/susvib/ViolaEns_susvib_C4_v1_1.wav",
+   "library": "vsco",
+   "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_C4_v1_1.wav",
+   "sha256": "144ec7666be1b3b4da50937db4b1fc3675ca34bc2e871264707d83b8a0d526e6"
+  },
+  {
+   "id": "vsco:Strings/Viola Section/susvib/ViolaEns_susvib_D3_v1_1.wav",
+   "library": "vsco",
+   "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_D3_v1_1.wav",
+   "sha256": "61ab4cfc0ea90c683433a7c50b3bb4fa86a81c9d4854589562707d54ed028349"
+  },
+  {
+   "id": "vsco:Strings/Viola Section/susvib/ViolaEns_susvib_F3_v1_1.wav",
+   "library": "vsco",
+   "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_F3_v1_1.wav",
+   "sha256": "7a37f00ecb58fcaa5c32427a5ffb30950787b40c247409a8e18cfe0880955fd8"
+  },
+  {
+   "id": "vsco:Strings/Violin Section/susVib/VlnEns_susVib_A3_v1.wav",
+   "library": "vsco",
+   "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/susVib/VlnEns_susVib_A3_v1.wav",
+   "sha256": "72817a53dfd2eb61eca94658c14e1cab6017629ca2f27bab8e394c6675bfaad7"
+  },
+  {
+   "id": "vsco:Strings/Violin Section/susVib/VlnEns_susVib_C4_v1.wav",
+   "library": "vsco",
+   "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/susVib/VlnEns_susVib_C4_v1.wav",
+   "sha256": "c07edd5b2119fa1da2207aba996961b50dd616f69bbcf2300ab271bc6c16239f"
+  },
+  {
+   "id": "vsco:Strings/Violin Section/susVib/VlnEns_susVib_E4_v1.wav",
+   "library": "vsco",
+   "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/susVib/VlnEns_susVib_E4_v1.wav",
+   "sha256": "787fb4bcfb47d5c88ee1573c8db15f32d345386301be4a8eea6a825847413ae2"
+  }
+ ],
+ "sounds": [
+  {
+   "file": "achievement.wav",
+   "cue": "achievement",
+   "group": "event_big",
+   "description": "A short brass salute with drum and cymbal.",
+   "sha256": "2934ea7653d290f36771242e50a1251965d8e5b14d31745a75a0e3d50f76ca95",
+   "bytes": 120892,
+   "recordings": [
+    "vcsl:Idiophones/Struck Idiophones/Clash Cymbals 1/cymbal_crash1_mp1.wav",
+    "vcsl:Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani2_Hit_v4_rr1_Sum.wav",
+    "vsco:Brass/F Horn/sus/MOHorn_sus_C3_v3_1.wav",
+    "vsco:Brass/Tenor Trombone/sus/tenortbn_sus_C3_v3_1.wav",
+    "vsco:Brass/Tenor Trombone/sus/tenortbn_sus_D2_v3_1.wav",
+    "vsco:Brass/Trumpet/sus/Sum_SHTrumpet_sus_A#3_v3_rr1.wav",
+    "vsco:Brass/Trumpet/sus/Sum_SHTrumpet_sus_D4_v3_rr1.wav",
+    "vsco:Brass/Trumpet/sus/Sum_SHTrumpet_sus_G3_v3_rr1.wav",
+    "vsco:Brass/Tuba/sus/Tuba3_sus_D#1_v3_rr1_Mid.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "agenda.wav",
+   "cue": "agenda",
+   "group": "event",
+   "description": "The last page stamped, and a cadence on harp and horn.",
+   "sha256": "4d8241055cd996a7878e5741a48b4f6f626a7bd09325e5f1883ed63018eb187c",
+   "bytes": 90172,
+   "recordings": [
+    "vcsl:Chordophones/Composite Chordophones/Concert Harp/KSHarp_D4_mf1.wav",
+    "vcsl:Chordophones/Composite Chordophones/Concert Harp/KSHarp_E3_mf1.wav",
+    "vcsl:Chordophones/Composite Chordophones/Concert Harp/KSHarp_F4_mf1.wav",
+    "vcsl:Chordophones/Composite Chordophones/Concert Harp/KSHarp_G3_mf1.wav",
+    "vcsl:Idiophones/Struck Idiophones/Cajon/Cajon_hit3_mp_rr2.wav",
+    "vsco:Brass/F Horn/sus/MOHorn_sus_C3_v1_1.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "alarm.wav",
+   "cue": "alarm",
+   "group": "event",
+   "description": "Two blows and brass a half-step apart: this cannot wait.",
+   "sha256": "87140514e53ccdfbfced28e304eac71b28cdc76afc34f7911c2fc36ce5ee4bfc",
+   "bytes": 65596,
+   "recordings": [
+    "vcsl:Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani2_Hit_v4_rr1_Sum.wav",
+    "vcsl:Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani2_Hit_v4_rr2_Sum.wav",
+    "vsco:Brass/Tenor Trombone/sus/tenortbn_sus_D2_v2_1.wav",
+    "vsco:Brass/Tuba/sus/Tuba3_sus_D#1_v3_rr1_Mid.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "battle.wav",
+   "cue": "battle",
+   "group": "event",
+   "description": "Guns over the horizon and a field drum.",
+   "sha256": "a83d1f8a5390d089188728830de7094eb8afe345a2bd8be307213a9ca2b0c2f9",
+   "bytes": 96316,
+   "recordings": [
+    "vcsl:Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_mf1.wav",
+    "vcsl:Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_mf2.wav",
+    "vcsl:Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_mp1.wav",
+    "vcsl:Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_mp2.wav",
+    "vcsl:Membranophones/Struck Membranophones/Snare Drum, Rope Tension/Low/RopeSnare_low_tsn_Main_vl1_rr1.wav",
+    "vcsl:Membranophones/Struck Membranophones/Snare Drum, Rope Tension/Low/RopeSnare_low_tsn_Main_vl2_rr1.wav",
+    "vcsl:Membranophones/Struck Membranophones/Snare Drum, Rope Tension/Low/RopeSnare_low_tsn_Main_vl3_rr1.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "bed_calm.wav",
+   "cue": "bed_calm",
+   "group": "bed",
+   "description": "A map room at night: ventilation, and strings so soft they are nearly part of it.",
+   "sha256": "5a15c3577cf9df962328c21bd464ec7a9ccc3635b2b75bb8fb5e50e5b6674fdd",
+   "bytes": 444476,
+   "recordings": [
+    "vsco:Strings/Cello Section/susvib/susvib_A2_v1_1.wav",
+    "vsco:Strings/Cello Section/susvib/susvib_D2_v1_1.wav",
+    "vsco:Strings/Cello Section/susvib/susvib_F2_v1_1.wav",
+    "vsco:Strings/Viola Section/susvib/ViolaEns_susvib_B2_v1_1.wav",
+    "vsco:Strings/Viola Section/susvib/ViolaEns_susvib_F3_v1_1.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "bed_tense.wav",
+   "cue": "bed_tense",
+   "group": "bed",
+   "description": "The same room with everybody awake: a low pulse and strings held too close together.",
+   "sha256": "393ee9a43e7374b9d90710148b648352b27610da226167f00c9574cf00002f6f",
+   "bytes": 444476,
+   "recordings": [
+    "vcsl:Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_pp1.wav",
+    "vsco:Strings/Solo Contrabass/SusNV/BKCtbss_SusNV_D1_v3_rr1.wav",
+    "vsco:Strings/Viola Section/susvib/ViolaEns_susvib_D3_v1_1.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "bed_war.wav",
+   "cue": "bed_war",
+   "group": "bed",
+   "description": "Artillery beyond the hills, wind, a bass that never quite resolves.",
+   "sha256": "5ebb42baef97ad5abbee42da941f7d624abde3342a690115632bf0d1808663da",
+   "bytes": 444476,
+   "recordings": [
+    "vcsl:Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_mp1.wav",
+    "vcsl:Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_mp2.wav",
+    "vcsl:Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_pp1.wav",
+    "vcsl:Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_pp2.wav",
+    "vsco:Strings/Solo Contrabass/SusNV/BKCtbss_SusNV_C1_v3_rr1.wav",
+    "vsco:Strings/Solo Contrabass/SusNV/BKCtbss_SusNV_D1_v3_rr1.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "brink.wav",
+   "cue": "brink",
+   "group": "event_big",
+   "description": "A heart beating faster under a held discord that stops short.",
+   "sha256": "f3459708350ec367eaf33fd0b728fae39063077833118caed8f36569685a70b1",
+   "bytes": 120892,
+   "recordings": [
+    "vcsl:Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_mp1.wav",
+    "vsco:Strings/Solo Contrabass/Trem/BKCtbss_Trem_C1_v1_rr1.wav",
+    "vsco:Strings/Viola Section/susvib/ViolaEns_susvib_C4_v1_1.wav",
+    "vsco:Strings/Violin Section/susVib/VlnEns_susVib_E4_v1.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "building.wav",
+   "cue": "building",
+   "group": "event",
+   "description": "Three hammer blows on iron and a horn call.",
+   "sha256": "f3a6073e1081e3ce06ef897d60877c385a461952babddb427a470cd9ce7a1f89",
+   "bytes": 94268,
+   "recordings": [
+    "vcsl:Idiophones/Struck Idiophones/Anvil/Anvil_Hit1_v2_rr1_Mid.wav",
+    "vcsl:Idiophones/Struck Idiophones/Cajon/Cajon_hit3_mp_rr1.wav",
+    "vsco:Brass/F Horn/sus/MOHorn_sus_A2_v1_1.wav",
+    "vsco:Brass/F Horn/sus/MOHorn_sus_D2_v1_1.wav",
+    "vsco:Strings/Cello Section/susvib/susvib_D2_v1_1.wav",
+    "vsco:Strings/Cello Section/susvib/susvib_F2_v1_1.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "clock.wav",
+   "cue": "clock",
+   "group": "interface",
+   "description": "One beat of a heavy clock. The game plays it higher for each faster speed.",
+   "sha256": "ec8a01fa6f4c99e0b2a1a96a41d46024358ea974dd79610e011f34a78333f177",
+   "bytes": 10806,
+   "recordings": [
+    "vcsl:Idiophones/Struck Idiophones/Cajon/Cajon_hit2_pp_rr2.wav",
+    "vcsl:Idiophones/Struck Idiophones/Claves/Claves2_Hit_v2_rr1_Mid.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "close.wav",
+   "cue": "close",
+   "group": "interface",
+   "description": "The drawer shut again.",
+   "sha256": "c1b065c843649168c8b8ec283ff2865f0b2de8ddc18bee047b633aa77e01262d",
+   "bytes": 25180,
+   "recordings": [
+    "vcsl:Idiophones/Struck Idiophones/Cajon/Cajon_hit3_p_rr2.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "country.wav",
+   "cue": "country",
+   "group": "interface",
+   "description": "A pin set in the map, with a little brass in it.",
+   "sha256": "342be1ebe81974ad12868de54ae9de61871917c42cdbd5fd7d103d0bb3e6e395",
+   "bytes": 35414,
+   "recordings": [
+    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_D5_r01_main.wav",
+    "vcsl:Idiophones/Struck Idiophones/Woodblock/wood_click_mp.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "coup.wav",
+   "cue": "coup",
+   "group": "event_top",
+   "description": "Boots, a snare roll closing in, one hard chord.",
+   "sha256": "b72e3927fd9784c4c60a92a9f8e894aacbc78d2c2a4d348689002dcbc06d8980",
+   "bytes": 131132,
+   "recordings": [
+    "vcsl:Idiophones/Struck Idiophones/Cajon/Cajon_hit3_f_rr1.wav",
+    "vcsl:Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_f.wav",
+    "vcsl:Membranophones/Struck Membranophones/Legacy Snares/drum3_marching/snare3_p_rr1.wav",
+    "vcsl:Membranophones/Struck Membranophones/Snare Drum, Rope Tension/Low/RopeSnare_low_sn_Main_vl2_rr1.wav",
+    "vcsl:Membranophones/Struck Membranophones/Snare Drum, Rope Tension/Low/RopeSnare_low_sn_Main_vl2_rr2.wav",
+    "vcsl:Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani2_Hit_v4_rr2_Sum.wav",
+    "vsco:Brass/Tenor Trombone/sus/tenortbn_sus_C3_v3_1.wav",
+    "vsco:Brass/Tenor Trombone/sus/tenortbn_sus_D2_v3_1.wav",
+    "vsco:Brass/Tenor Trombone/sus/tenortbn_sus_F2_v3_1.wav",
+    "vsco:Brass/Tuba/sus/Tuba3_sus_D#1_v3_rr1_Mid.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "crisis.wav",
+   "cue": "crisis",
+   "group": "event_big",
+   "description": "A cymbal swelling under trembling basses, then one low blow.",
+   "sha256": "15e1673857e11aa05134962270734415512c95752a69c89bb8d2dc78bbab5528",
+   "bytes": 116796,
+   "recordings": [
+    "vcsl:Idiophones/Struck Idiophones/Suspended Cymbal 1/susCymb1_cresc_2s.wav",
+    "vcsl:Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_mf1.wav",
+    "vcsl:Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani2_Hit_v4_rr1_Sum.wav",
+    "vsco:Strings/Cello Section/trem/trem_D2_v1_1.wav",
+    "vsco:Strings/Solo Contrabass/Trem/BKCtbss_Trem_C1_v1_rr1.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "decision.wav",
+   "cue": "decision",
+   "group": "event",
+   "description": "A desk bell answered by plucked basses: somebody is waiting.",
+   "sha256": "92daf993a14ae25ad7cdf34a84d795633e2427c9a5cb96a5f112271c1835e0bd",
+   "bytes": 84028,
+   "recordings": [
+    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_D4_r01_main.wav",
+    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_G#3_r01_main.wav",
+    "vsco:Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_A#0_v1_rr1.wav",
+    "vsco:Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_D1_v1_rr1.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "election.wav",
+   "cue": "election",
+   "group": "event_big",
+   "description": "Results night: a bell, strings opening out, a hall applauding.",
+   "sha256": "b9f1f736e5be843c9d73ce61fa15f7bb0fb440124034d040c4a91c037d5fbe18",
+   "bytes": 127036,
+   "recordings": [
+    "vcsl:Idiophones/Struck Idiophones/Claps/Clap_rr1.wav",
+    "vcsl:Idiophones/Struck Idiophones/Claps/Clap_rr2.wav",
+    "vcsl:Idiophones/Struck Idiophones/Claps/Clap_rr3.wav",
+    "vcsl:Idiophones/Struck Idiophones/Claps/Clap_rr4.wav",
+    "vcsl:Idiophones/Struck Idiophones/Claps/Clap_rr5.wav",
+    "vcsl:Idiophones/Struck Idiophones/Claps/Clap_rr6.wav",
+    "vcsl:Idiophones/Struck Idiophones/Tubular Bells 1/chimes_D3_ff_rr1.wav",
+    "vsco:Strings/Cello Section/susvib/susvib_A2_v1_1.wav",
+    "vsco:Strings/Cello Section/susvib/susvib_D2_v1_1.wav",
+    "vsco:Strings/Viola Section/susvib/ViolaEns_susvib_A3_v1_1.wav",
+    "vsco:Strings/Viola Section/susvib/ViolaEns_susvib_F3_v1_1.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "law_failed.wav",
+   "cue": "law_failed",
+   "group": "event",
+   "description": "One blow of the gavel and cellos going down.",
+   "sha256": "24674d5924051fc286e547958928d3d069888b02771f9a394addec9bf1f0ab69",
+   "bytes": 86076,
+   "recordings": [
+    "vcsl:Idiophones/Struck Idiophones/Cajon/Cajon_hit3_mp_rr2.wav",
+    "vcsl:Idiophones/Struck Idiophones/Woodblock/wood_click_f_rr2.wav",
+    "vsco:Strings/Cello Section/susvib/susvib_A2_v1_1.wav",
+    "vsco:Strings/Cello Section/susvib/susvib_D2_v1_1.wav",
+    "vsco:Strings/Cello Section/susvib/susvib_F2_v1_1.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "law_passed.wav",
+   "cue": "law_passed",
+   "group": "event",
+   "description": "The gavel twice, and a horn rising a fourth.",
+   "sha256": "33d57157ad51e7168d4be7485beb50725761e554cf536bcd47b4b9835b64e279",
+   "bytes": 81980,
+   "recordings": [
+    "vcsl:Idiophones/Struck Idiophones/Cajon/Cajon_hit3_mp_rr1.wav",
+    "vcsl:Idiophones/Struck Idiophones/Woodblock/wood_click_f_rr1.wav",
+    "vsco:Brass/F Horn/sus/MOHorn_sus_A2_v1_1.wav",
+    "vsco:Brass/F Horn/sus/MOHorn_sus_C3_v1_1.wav",
+    "vsco:Strings/Cello Section/susvib/susvib_D2_v1_1.wav",
+    "vsco:Strings/Cello Section/susvib/susvib_F2_v1_1.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "letter.wav",
+   "cue": "letter",
+   "group": "event",
+   "description": "An envelope laid on the desk, and two quiet harp notes.",
+   "sha256": "7c4be5fec3a5d98894e6e5664d43fc2d87293cd62de777174c1780290f040aec",
+   "bytes": 67644,
+   "recordings": [
+    "vcsl:Chordophones/Composite Chordophones/Concert Harp/KSHarp_A4_mf1.wav",
+    "vcsl:Chordophones/Composite Chordophones/Concert Harp/KSHarp_C5_mf1.wav",
+    "vcsl:Idiophones/Struck Idiophones/Cajon/Cajon_hit2_pp_rr1.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "loaded.wav",
+   "cue": "loaded",
+   "group": "interface_strong",
+   "description": "The book taken down and opened.",
+   "sha256": "69f5bdc4cb5cc819d5649927fbe29aa51649d90325e21558e189785837b02259",
+   "bytes": 51122,
+   "recordings": [
+    "vcsl:Idiophones/Struck Idiophones/Cajon/Cajon_hit2_pp_rr2.wav",
+    "vcsl:Idiophones/Struck Idiophones/Cajon/Cajon_hit3_p_rr1.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "notice.wav",
+   "cue": "notice",
+   "group": "event",
+   "description": "A soft roll of the drum and a low muted horn.",
+   "sha256": "fbce42a7f4921060085fcd6fb6ffb3a17d5d0d7a0c057f6376a6865500eb5eac",
+   "bytes": 53308,
+   "recordings": [
+    "vcsl:Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani3_Hit_v3_rr1_Sum.wav",
+    "vcsl:Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani3_Hit_v3_rr2_Sum.wav",
+    "vsco:Brass/F Horn/sus/MOHorn_sus_A2_v1_1.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "nuclear.wav",
+   "cue": "nuclear",
+   "group": "event_top",
+   "description": "A blow felt more than heard, the ground answering for a long time, then one cold note.",
+   "sha256": "38aa88314b8c2bfe96464e0a69a83019eb9472fab04086e17b21757bde147ea9",
+   "bytes": 206908,
+   "recordings": [
+    "vcsl:Idiophones/Struck Idiophones/Gong 1/gong_mf.wav",
+    "vcsl:Idiophones/Struck Idiophones/Vibraphone/Bowed/Vibes_bowed_D4_rr1_Main.wav",
+    "vcsl:Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_ff.wav",
+    "vsco:Strings/Violin Section/susVib/VlnEns_susVib_C4_v1.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "open.wav",
+   "cue": "open",
+   "group": "interface",
+   "description": "A drawer: wood, then paper rising.",
+   "sha256": "f01466b8a1164e80a3d9f75165f67d4fd84b1e3aa9c0eac5b101f9540dc46355",
+   "bytes": 25320,
+   "recordings": [
+    "vcsl:Idiophones/Struck Idiophones/Cajon/Cajon_hit3_p_rr1.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "order_1.wav",
+   "cue": "order",
+   "group": "interface_strong",
+   "description": "A stamp on paper: the lift, the blow, the desk under it.",
+   "sha256": "8d73dc4182bf853654a68a6967172100481c24da003f6471ffc3bdcdfb0beda9",
+   "bytes": 37554,
+   "recordings": [
+    "vcsl:Idiophones/Struck Idiophones/Cajon/Cajon_hit3_mp_rr1.wav",
+    "vcsl:Idiophones/Struck Idiophones/Slapstick/slapstick_quiet_rr1.wav",
+    "vcsl:Idiophones/Struck Idiophones/Woodblock/wood_click_pp_rr2.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "order_2.wav",
+   "cue": "order",
+   "group": "interface_strong",
+   "description": "A stamp on paper: the lift, the blow, the desk under it.",
+   "sha256": "d037203ed1d225b4315a51d493d4e2ee7e6e13d20a5c761202968db16fc58955",
+   "bytes": 37552,
+   "recordings": [
+    "vcsl:Idiophones/Struck Idiophones/Cajon/Cajon_hit3_mp_rr2.wav",
+    "vcsl:Idiophones/Struck Idiophones/Slapstick/slapstick_quiet_rr2.wav",
+    "vcsl:Idiophones/Struck Idiophones/Woodblock/wood_click_pp_rr2.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "pause.wav",
+   "cue": "pause",
+   "group": "interface",
+   "description": "The clock caught and held.",
+   "sha256": "5fdd2ec8ada00b23386fac7fcc5922aa063dad65b6a083731fe81a92af04e9bf",
+   "bytes": 22636,
+   "recordings": [
+    "vcsl:Idiophones/Struck Idiophones/Cajon/Cajon_hit2_mp_rr1.wav",
+    "vcsl:Idiophones/Struck Idiophones/Claves/Claves2_Hit_v2_rr1_Mid.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "peace.wav",
+   "cue": "peace",
+   "group": "event_big",
+   "description": "Bells across a town and a quiet major chord.",
+   "sha256": "c2e4c154fb4a1ba89d061a5f200e1d7926a2646180adf0949b376cff25244c3c",
+   "bytes": 167996,
+   "recordings": [
+    "vcsl:Idiophones/Struck Idiophones/Tubular Bells 1/chimes_D3_ff_rr1.wav",
+    "vcsl:Idiophones/Struck Idiophones/Tubular Bells 1/chimes_G#3_ff_rr1.wav",
+    "vsco:Strings/Cello Section/susvib/susvib_A2_v1_1.wav",
+    "vsco:Strings/Cello Section/susvib/susvib_D2_v1_1.wav",
+    "vsco:Strings/Cello Section/susvib/susvib_F2_v1_1.wav",
+    "vsco:Strings/Violin Section/susVib/VlnEns_susVib_A3_v1.wav",
+    "vsco:Strings/Violin Section/susVib/VlnEns_susVib_C4_v1.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "press_1.wav",
+   "cue": "press",
+   "group": "interface",
+   "description": "A wooden key under a felt pad.",
+   "sha256": "46614f844947f63575bbd6de2fbd486e59adab42249eec910816f6cfba19bb70",
+   "bytes": 7810,
+   "recordings": [
+    "vcsl:Idiophones/Struck Idiophones/Cajon/Cajon_hit2_pp_rr1.wav",
+    "vcsl:Idiophones/Struck Idiophones/Woodblock/wood_click_pp_rr1.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "press_2.wav",
+   "cue": "press",
+   "group": "interface",
+   "description": "A wooden key under a felt pad.",
+   "sha256": "db9e43b0aaf8da3cc66673bf13ef1722b994303310bfd13eec89d0447cdde0f4",
+   "bytes": 7696,
+   "recordings": [
+    "vcsl:Idiophones/Struck Idiophones/Cajon/Cajon_hit2_pp_rr1.wav",
+    "vcsl:Idiophones/Struck Idiophones/Woodblock/wood_click_pp_rr2.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "press_3.wav",
+   "cue": "press",
+   "group": "interface",
+   "description": "A wooden key under a felt pad.",
+   "sha256": "c6ed80190194f58c7f8a3d260d6832d9747d1d26d1adc9a9ee3dacceb86e7077",
+   "bytes": 7730,
+   "recordings": [
+    "vcsl:Idiophones/Struck Idiophones/Cajon/Cajon_hit2_pp_rr1.wav",
+    "vcsl:Idiophones/Struck Idiophones/Woodblock/wood_click_pp_rr3.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "protest.wav",
+   "cue": "protest",
+   "group": "event",
+   "description": "A square full of people, a whistle, somebody beating a drum.",
+   "sha256": "05d5ffd3299fbc8d4e3a75f414cd868a431591c1d40d526a6b7bd18dfef4cbd0",
+   "bytes": 114748,
+   "recordings": [
+    "vcsl:Aerophones/Edge-blown Aerophones/Ball Whistle/Main_BallWhistle_Short-001.wav",
+    "vcsl:Idiophones/Struck Idiophones/Claps/Clap_rr2.wav",
+    "vcsl:Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v3_rr1_Sum.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "refused.wav",
+   "cue": "refused",
+   "group": "interface_strong",
+   "description": "Two dull knocks on the table.",
+   "sha256": "e1035aae5b46fddcc85aa2ddc7268b96c086a6e124bc107e69486129ea11c302",
+   "bytes": 27914,
+   "recordings": [
+    "vcsl:Idiophones/Struck Idiophones/Cajon/Cajon_hit2_mp_rr1.wav",
+    "vcsl:Idiophones/Struck Idiophones/Cajon/Cajon_hit2_mp_rr2.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "saved.wav",
+   "cue": "saved",
+   "group": "interface_strong",
+   "description": "A heavy book closed and pushed onto its shelf.",
+   "sha256": "ea9c34e24c2103a1f9901b78ba303b065b71e727f3727a5c75036cd7bea79152",
+   "bytes": 47852,
+   "recordings": [
+    "vcsl:Idiophones/Struck Idiophones/Cajon/Cajon_hit2_pp_rr1.wav",
+    "vcsl:Idiophones/Struck Idiophones/Cajon/Cajon_hit3_mp_rr2.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "spy.wav",
+   "cue": "spy",
+   "group": "event",
+   "description": "Plucked basses creeping down, a door.",
+   "sha256": "cb2b4b5c577011ee744b1bc8fa3f159d7ca47108c188a44839b74372084f1b63",
+   "bytes": 61500,
+   "recordings": [
+    "vcsl:Idiophones/Struck Idiophones/Cajon/Cajon_hit3_f_rr2.wav",
+    "vcsl:Idiophones/Struck Idiophones/Ratchet/Ratchet1_Crank_rr1_Mid.wav",
+    "vsco:Strings/Cello Section/trem/trem_D2_v1_1.wav",
+    "vsco:Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_C#2_v1_rr1.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "step_1.wav",
+   "cue": "step",
+   "group": "interface_soft",
+   "description": "One notch of a ratchet.",
+   "sha256": "9fe3d940295aaef7066662776a7e465f639ff28c45c4c67395f68254a2e03e8e",
+   "bytes": 4336,
+   "recordings": [
+    "vcsl:Idiophones/Struck Idiophones/Woodblock/wood_click_pp_rr2.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "step_2.wav",
+   "cue": "step",
+   "group": "interface_soft",
+   "description": "One notch of a ratchet.",
+   "sha256": "7e350ebc6290195409164e71b8403eeaa17a858d53fd6309caeca16d47cb0881",
+   "bytes": 4218,
+   "recordings": [
+    "vcsl:Idiophones/Struck Idiophones/Woodblock/wood_click_pp_rr3.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "tab_1.wav",
+   "cue": "tab",
+   "group": "interface",
+   "description": "A folder pulled across the desk.",
+   "sha256": "e1481f5545afa760a2aa1fdd6d67a92ad5afc857b4bbfa8ccc9041723b449cae",
+   "bytes": 20372,
+   "recordings": [
+    "vcsl:Idiophones/Struck Idiophones/Cajon/Cajon_hit2_pp_rr1.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "tab_2.wav",
+   "cue": "tab",
+   "group": "interface",
+   "description": "A folder pulled across the desk.",
+   "sha256": "9f8a1e9b2e3cf436fa5b0d5985ffefc83c11bb72ba910935c9dc46be11d5914d",
+   "bytes": 20448,
+   "recordings": [
+    "vcsl:Idiophones/Struck Idiophones/Cajon/Cajon_hit2_pp_rr2.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "technology.wav",
+   "cue": "technology",
+   "group": "event",
+   "description": "Vibraphone notes climbing: something works for the first time.",
+   "sha256": "7d637b0ca0fac9e71e8affe5de59f3531acdc2faaab8d607e78bc8cdbb4c8fc8",
+   "bytes": 84028,
+   "recordings": [
+    "vcsl:Idiophones/Struck Idiophones/Vibraphone/Bowed/Vibes_bowed_D4_rr1_Main.wav",
+    "vcsl:Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_C3_v2_rr1_Main.wav",
+    "vcsl:Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_F4_v2_rr1_Main.wav",
+    "vcsl:Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_G3_v2_rr1_Main.wav",
+    "vsco:Strings/Cello Section/susvib/susvib_D2_v1_1.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "treaty_broken.wav",
+   "cue": "treaty_broken",
+   "group": "event_big",
+   "description": "The paper torn, a low string, brass that does not agree.",
+   "sha256": "24af809f366d939d28bfb19c2833f6c9c0f5bc773bd319328efef32f0ea5dc6f",
+   "bytes": 88124,
+   "recordings": [
+    "vcsl:Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_mp1.wav",
+    "vsco:Brass/Tenor Trombone/sus/tenortbn_sus_D2_v2_1.wav",
+    "vsco:Brass/Tenor Trombone/sus/tenortbn_sus_F2_v2_1.wav",
+    "vsco:Strings/Solo Contrabass/SusNV/BKCtbss_SusNV_D1_v3_rr1.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "treaty_signed.wav",
+   "cue": "treaty_signed",
+   "group": "event_big",
+   "description": "Two signatures, then harp and strings in the major.",
+   "sha256": "e8de69ca9381cb55afacb82e97a25db3ebb25254a4b3d5b43237934e6b1c27cc",
+   "bytes": 135228,
+   "recordings": [
+    "vcsl:Chordophones/Composite Chordophones/Concert Harp/KSHarp_A4_mf1.wav",
+    "vcsl:Chordophones/Composite Chordophones/Concert Harp/KSHarp_C5_mf1.wav",
+    "vcsl:Chordophones/Composite Chordophones/Concert Harp/KSHarp_D4_mf1.wav",
+    "vcsl:Chordophones/Composite Chordophones/Concert Harp/KSHarp_E3_mf1.wav",
+    "vcsl:Chordophones/Composite Chordophones/Concert Harp/KSHarp_F4_mf1.wav",
+    "vcsl:Chordophones/Composite Chordophones/Concert Harp/KSHarp_G3_mf1.wav",
+    "vsco:Strings/Cello Section/susvib/susvib_A2_v1_1.wav",
+    "vsco:Strings/Cello Section/susvib/susvib_D2_v1_1.wav",
+    "vsco:Strings/Viola Section/susvib/ViolaEns_susvib_F3_v1_1.wav"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "war.wav",
+   "cue": "war",
+   "group": "event_top",
+   "description": "Great drum, gong, field drums and low brass on an open fifth with a wrong note in it.",
+   "sha256": "75f72dda6c0d33eaeffcc4fe46273bbf60090da7cf2eee80a12a5f676a17d461",
+   "bytes": 184380,
+   "recordings": [
+    "vcsl:Idiophones/Struck Idiophones/Gong 1/gong_f.wav",
+    "vcsl:Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_ff.wav",
+    "vcsl:Membranophones/Struck Membranophones/Snare Drum, Rope Tension/Low/RopeSnare_low_sn_Main_vl1_rr1.wav",
+    "vcsl:Membranophones/Struck Membranophones/Snare Drum, Rope Tension/Low/RopeSnare_low_sn_Main_vl2_rr1.wav",
+    "vcsl:Membranophones/Struck Membranophones/Snare Drum, Rope Tension/Low/RopeSnare_low_sn_Main_vl3_rr1.wav",
+    "vcsl:Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani2_Hit_v4_rr1_Sum.wav",
+    "vsco:Brass/F Horn/sus/MOHorn_sus_A2_v3_1.wav",
+    "vsco:Brass/F Horn/sus/MOHorn_sus_C3_v3_1.wav",
+    "vsco:Brass/F Horn/sus/MOHorn_sus_D2_v3_1.wav",
+    "vsco:Brass/Tenor Trombone/sus/tenortbn_sus_C3_v3_1.wav",
+    "vsco:Brass/Tenor Trombone/sus/tenortbn_sus_D2_v3_1.wav",
+    "vsco:Brass/Tuba/sus/Tuba3_sus_D#1_v3_rr1_Mid.wav"
+   ],
+   "license": "CC0-1.0"
+  }
+ ]
+}

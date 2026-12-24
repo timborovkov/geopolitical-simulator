@@ -1,0 +1,28 @@
+# Documentation
+
+## Playing
+
+- [Grand strategy](grand-strategy.md): every system in the default campaign, with controls and map modes
+- System pages: [statecraft](statecraft.md), [international organisations](organisations.md), [unions and statehood](unions.md), [domestic politics](politics.md), [industry and research](industry-and-research.md), [provinces](provinces.md), [home markets](economy.md), [public finance](public-finance.md), [currencies and prices](currencies-and-prices.md), [war](theatres-of-war.md), [nuclear weapons](nuclear.md), [stories](stories.md)
+- [National focus trees](focus-trees.md): one plan per power, with choices, missions and national spirits
+- [Gameplay reference](gameplay-reference.md): campaign variants, terminal commands, saves and replay
+- [Packages](packaging.md): downloadable builds, unsigned-app warnings, save folders and start-up problems
+- [Sound](sound.md): what plays when, settings and where the sounds come from
+- [Map](map-presentation.md) and [bilateral agreements](bilateral-agreement-slice.md), a fictional exercise
+- [Initial-game scope](initial-game.md): what is implemented and where it is simplified
+
+## Roadmap
+
+- [Implementation order](implementation-order.md) and [requirement register](implementation-register.csv)
+- [Development progress](development-progress.md): the latest audit
+
+## Design
+
+- [Technical overview](technical-research.md) and [world-data specification](world-data-specification.md)
+- [War and diplomacy](war-and-diplomacy-design.md): planned detailed treaty texts, supply routes and unit movement
+- [Markets and trade](markets-and-trade-design.md): planned regional markets
+- [Data notes](../data/README.md): provenance, coverage and licences of the bundled data
+
+## Research
+
+[Eversim](eversim-research.md), [comparable games](comparators-research.md) and [sources](source-register.csv). This is a snapshot from 2 November 2026 that separates advertised features from verified behaviour and notes gaps in coverage.

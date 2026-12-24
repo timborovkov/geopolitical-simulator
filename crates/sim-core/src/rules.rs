@@ -217,6 +217,16 @@ impl World {
         if self.content_hash != content.hash() {
             return Err("Command content pack differs from campaign".into());
         }
+        self.apply_checked(content, command, origin)
+    }
+    /// Apply inside a daily transaction whose boundary already verified the content
+    /// pack and will roll the whole day back on error. Every other gate is unchanged.
+    pub(crate) fn apply_checked(
+        &mut self,
+        content: &Content,
+        command: Command,
+        origin: CommandOrigin,
+    ) -> Result<(), String> {
         self.validate_business_cash_accounts(content)?;
         if command.id != self.next_command || command.day != self.day {
             return Err("Stale or duplicate command: refresh the current state".into());
@@ -266,6 +276,7 @@ impl World {
             .and_then(|sequences| sequences.get(&outcome_country))
             .copied();
         match &command.action {
+            Action::Strategy { action } => self.apply_strategy(content, &id, action)?,
             Action::Diplomacy { action } => {
                 self.apply_treaty_action(content, &id, command.id, action)?
             }
@@ -441,6 +452,18 @@ impl World {
                 if amount.0 <= 0 || amount.0 > c.debt.0 || amount.0 > c.available_cash().0 {
                     return Err("Repayment must be positive and covered by uncommitted cash and debt principal".into());
                 }
+                if self.strategy.is_some() {
+                    self.redeem_public_debt(content, &id, amount.0);
+                    self.event(
+                        &id,
+                        false,
+                        format!(
+                            "Repaid {} of public debt early.",
+                            crate::money_text(amount.0)
+                        ),
+                    );
+                    return Ok(());
+                }
                 self.pay(
                     &id,
                     Treasury,
@@ -507,9 +530,40 @@ impl World {
     /// }
     /// ```
     pub fn advance(&mut self, content: &Content, elapsed: DaySpan) -> Result<(), String> {
+        self.advance_while(content, elapsed, |_| true)
+    }
+    /// Advance up to `elapsed` days, asking after each one whether to go on.
+    /// The result equals advancing the same number of days one by one, without
+    /// checking the unchanged campaign again before every day.
+    pub fn advance_while(
+        &mut self,
+        content: &Content,
+        elapsed: DaySpan,
+        mut proceed: impl FnMut(&Self) -> bool,
+    ) -> Result<(), String> {
+        content.pinned(|| self.advance_pinned(content, elapsed, &mut proceed))
+    }
+    fn advance_pinned(
+        &mut self,
+        content: &Content,
+        elapsed: DaySpan,
+        proceed: &mut dyn FnMut(&Self) -> bool,
+    ) -> Result<(), String> {
         let days = elapsed.units();
         if self.rules < 22 {
-            return self.advance_inner(content, elapsed);
+            if self.content_hash != content.hash() {
+                return Err("Campaign content differs from loaded pack".into());
+            }
+            if days > 3660 || self.day.units().saturating_add(days) > MAX_DAY {
+                return Err("Advance 0..3660 days within the 100-year campaign limit".into());
+            }
+            for _ in 0..days {
+                self.advance_days(content, DaySpan::new(1))?;
+                if !proceed(self) {
+                    break;
+                }
+            }
+            return Ok(());
         }
         let content_hash = content.hash();
         if self.content_hash != content_hash {
@@ -534,21 +588,18 @@ impl World {
             self.event_transaction_for_content(content, content_hash, |world| {
                 world.advance_days(content, crate::DaySpan::new(1))
             })?;
+            if !proceed(self) {
+                break;
+            }
         }
         Ok(())
     }
-    fn advance_inner(&mut self, content: &Content, elapsed: crate::DaySpan) -> Result<(), String> {
-        let days = elapsed.units();
-        if self.content_hash != content.hash() {
-            return Err("Campaign content differs from loaded pack".into());
-        }
-        if days > 3660 || self.day.units().saturating_add(days) > MAX_DAY {
-            return Err("Advance 0..3660 days within the 100-year campaign limit".into());
-        }
-        self.advance_days(content, elapsed)
-    }
     // Content identity and calendar bounds are checked by the public boundary.
-    fn advance_days(&mut self, content: &Content, days: crate::DaySpan) -> Result<(), String> {
+    pub(crate) fn advance_days(
+        &mut self,
+        content: &Content,
+        days: crate::DaySpan,
+    ) -> Result<(), String> {
         let days = days.units();
         let review_day = content.review_day()?;
         let ids: Vec<_> = self.countries.keys().cloned().collect();
@@ -563,6 +614,7 @@ impl World {
                 for id in &ids {
                     self.review_budget(content, id);
                 }
+                self.bury_nuclear_dead();
                 self.step_demographics(content)?;
             }
             self.review_treaties(content)?;
@@ -607,6 +659,9 @@ impl World {
                 }
                 let election_due = self.countries[id].next_election == Some(self.day);
                 let previous_government = self.countries[id].government_number;
+                if content.strategy.is_some() {
+                    self.form_government(content, id)?;
+                }
                 if self.day.units().is_multiple_of(30)
                     || election_due
                     || self.countries[id].next_leadership_review == Some(self.day)
@@ -633,6 +688,7 @@ impl World {
                     }
                 }
             }
+            self.step_strategy(content)?;
             self.lapse_treaty_sponsorship()?;
             self.treaty_ai_turn(content)?;
             self.validate_treaties(content)?;
@@ -802,10 +858,13 @@ impl World {
                 id,
                 p.id,
                 CommitmentStage::Operating,
-                format!(
-                    "{} is operating. Inspect household and fiscal execution for realized effects.",
-                    p.policy
-                ),
+                match content.policy(&p.policy).filter(|_| content.strategy.is_some()) {
+                    Some(d) => format!("{} is up and running.", d.name),
+                    None => format!(
+                        "{} is operating. Inspect household and fiscal execution for realized effects.",
+                        p.policy
+                    ),
+                },
             );
         }
         Ok(())
@@ -826,7 +885,11 @@ impl World {
             0
         };
         if (self.day.units() - 1).is_multiple_of(90) && shock > 0 {
-            self.event(id,true,format!("Supply disruption: domestic food and energy capacity down {shock} points for 20 days. Imports require cash and have quantity limits."));
+            if content.strategy.is_some() {
+                self.event(id, false, format!("Supply shock: farms and power stations lose {shock}% of their output for 20 days. Imports and reserves fill the gap."));
+            } else {
+                self.event(id,true,format!("Supply disruption: domestic food and energy capacity down {shock} points for 20 days. Imports require cash and have quantity limits."));
+            }
         }
         let c = &self.countries[id];
         let demand = if content.demographics.is_some() {
@@ -855,6 +918,10 @@ impl World {
             .markets
             .as_ref()
             .map_or(10000, |markets| markets.food.next_price_bps.units());
+        // The grand-strategy market moves the same bills; without it both factors are one.
+        let (energy_factor, food_factor) = self.home_bill_factors(id);
+        let market_energy_price = (i64::from(energy_price) * energy_factor / 10_000) as u32;
+        let market_food_price = (i64::from(food_price) * food_factor / 10_000) as u32;
         let opening_energy = c.energy_stock;
         let opening_food = c.food_stock;
         let maintenance_readiness = self.production_maintenance(id);
@@ -937,7 +1004,7 @@ impl World {
                         .expect("positive ratio"),
                 )
                 .units(),
-            energy_price,
+            market_energy_price,
             "Bounded energy imports",
         ))
         .expect("nonnegative imports");
@@ -956,7 +1023,7 @@ impl World {
                         .expect("positive ratio"),
                 )
                 .units(),
-            food_price,
+            market_food_price,
             "Bounded food imports",
         ))
         .expect("nonnegative imports");
@@ -1064,7 +1131,11 @@ impl World {
         let regional_payments = self.settle_subnational(content, id, revenue);
         self.notice_cash_hold(id);
         if content.rules >= 15 {
-            self.settle_maturities(id);
+            if self.strategy.is_some() {
+                self.settle_public_bonds(content, id);
+            } else {
+                self.settle_maturities(id);
+            }
         }
         let industry_opening = self.industry_factors(id);
         let industry_upkeep = self.assess_industry_upkeep(content, id)?.0;
@@ -1080,13 +1151,17 @@ impl World {
             / 15
             / 1000
             + industry_upkeep;
-        let interest = self.pay(
-            id,
-            Treasury,
-            External,
-            interest_due,
-            "Debt interest at 4% annual rate",
-        );
+        let interest = if self.strategy.is_some() {
+            self.pay_public_interest(id, interest_due)
+        } else {
+            self.pay(
+                id,
+                Treasury,
+                External,
+                interest_due,
+                "Debt interest at 4% annual rate",
+            )
+        };
         let public_weights: Vec<_> = d
             .households
             .iter()
@@ -1229,6 +1304,7 @@ impl World {
             .unwrap()
             .checked_add(food_imported)
             .expect("bounded food imports");
+        self.home_pay_builders(id);
         let (consumption, food_consumed, food_requested) =
             self.settle_households(content, id, food_supply, food_demand);
         let food_left = food_supply
@@ -1387,9 +1463,18 @@ impl World {
             .expect("government")
             .clone();
         let regime = self.governing_regime(content, id).expect("regime").clone();
+        let mood = self.strategy_mood(id);
+        let felt_services = self.felt_services(id);
+        let election_held = content.strategy.is_some()
+            && self.countries[id]
+                .next_election
+                .is_some_and(|day| day <= self.day);
+        if election_held {
+            self.hold_deciding_election(content, id)?;
+        }
         let c = self.countries.get_mut(id).expect("country");
         let needs = (c.report.energy_coverage + c.report.food_coverage) / 2;
-        let service_score = (c.services * 5).min(90) * c.report.service_delivery / 100;
+        let service_score = (felt_services * 5 / 100).min(90) * c.report.service_delivery / 100;
         for h in &mut c.households {
             let purchasing = if h.basket_cost.0 == 0 {
                 100
@@ -1412,8 +1497,9 @@ impl World {
                 + purchasing / 5
                 - tax_burden / 2
                 - unemployment / 3
-                - if c.arrears.0 > 0 { 20 } else { 0 })
-            .clamp(5, 95);
+                - if c.arrears.0 > 0 { 20 } else { 0 }
+                + mood)
+                .clamp(5, 95);
             h.approval += (target - h.approval).signum() * ((target - h.approval).abs() / 4).max(1);
         }
         c.approval = (c
@@ -1470,7 +1556,11 @@ impl World {
             } else {
                 0
             };
-            if c.confidence_crises >= 3 && regime == Regime::Parliamentary {
+            // Grand-strategy campaigns settle this with a vote of confidence.
+            if c.confidence_crises >= 3
+                && regime == Regime::Parliamentary
+                && content.strategy.is_none()
+            {
                 // An independent authority must conduct the poll already due today.
                 // Earlier rule packs keep their published confidence timing.
                 if content.elections.is_none() || c.next_election != Some(self.day) {
@@ -1487,7 +1577,10 @@ impl World {
             .map(crate::CampaignDay::new);
         }
         let mut transition = None;
-        if c.next_election.is_some_and(|day| day <= self.day) {
+        if election_held {
+            // The strategy layer has counted the votes and formed a government.
+            c.next_election = Some(crate::CampaignDay::new(self.day.units() + 1460));
+        } else if c.next_election.is_some_and(|day| day <= self.day) {
             let current = c.ruling_party.clone();
             let outgoing = if self.rules >= 24 {
                 "governing party"
@@ -1539,15 +1632,28 @@ impl World {
                     for h in &mut c.households {
                         h.approval = 55;
                     }
-                    transition = Some(format!(
-                        "Election: {votes}% for the outgoing {outgoing}. {} forms a generated successor cabinet. Country play continues under its mandate.",
-                        successor.name
-                    ));
+                    transition = Some(if content.strategy.is_some() {
+                        format!(
+                            "Election night: the outgoing {outgoing} manages only {votes}% of the vote. {} forms a new cabinet, and you govern through it.",
+                            successor.name
+                        )
+                    } else {
+                        format!(
+                            "Election: {votes}% for the outgoing {outgoing}. {} forms a generated successor cabinet. Country play continues under its mandate.",
+                            successor.name
+                        )
+                    });
                 } else {
                     c.legislative_support = i32::from(votes);
-                    transition = Some(format!(
-                        "Election: governing bloc returned with {votes}% of the modeled vote. Seat allocation uses the simplified 100-seat scenario rule."
-                    ));
+                    transition = Some(if content.strategy.is_some() {
+                        format!(
+                            "Election night: the government is returned with {votes}% of the vote."
+                        )
+                    } else {
+                        format!(
+                            "Election: governing bloc returned with {votes}% of the modeled vote. Seat allocation uses the simplified 100-seat scenario rule."
+                        )
+                    });
                 }
             }
             c.next_election = Some(crate::CampaignDay::new(self.day.units() + 1460));
@@ -1569,7 +1675,11 @@ impl World {
             )?;
             c.elite_support = 65;
             c.council_support = 65;
-            transition=Some("Elite coalition replaced the leadership after sustained loss of backing. Institutional route remains in force; country play continues.".into());
+            transition = Some(if content.strategy.is_some() {
+                "The ruling circle has had enough. A new leader is presented to the cameras, and you govern through them.".into()
+            } else {
+                "Elite coalition replaced the leadership after sustained loss of backing. Institutional route remains in force; country play continues.".into()
+            });
         }
         c.history.push(Observation {
             day: self.day,
@@ -1585,16 +1695,37 @@ impl World {
                 archive.retire(&retired)?;
             }
         }
-        let summary = format!(
-            "Monthly review: needs {needs}%, approval {}%, revenue {}m/day, payments {}m/day, arrears {}m. Support follows household needs, funded service delivery and disposable income.",
-            c.approval,
-            c.report.revenue.0,
-            c.report.spending.0 + c.report.interest.0,
-            c.arrears.0
-        );
+        let summary = if content.strategy.is_some() {
+            let money = |m: i64| crate::strategy::money_text(m);
+            let gap = c.report.revenue.0 - c.report.spending.0 - c.report.interest.0;
+            format!(
+                "The month in numbers: {needs}% of needs met, {}% approval, {} a day {}.{}",
+                c.approval,
+                money(gap.abs()),
+                if gap < 0 { "short" } else { "to spare" },
+                if c.arrears.0 > 0 {
+                    format!(" {} of bills unpaid.", money(c.arrears.0))
+                } else {
+                    String::new()
+                },
+            )
+        } else {
+            format!(
+                "Monthly review: needs {needs}%, approval {}%, revenue {}m/day, payments {}m/day, arrears {}m. Support follows household needs, funded service delivery and disposable income.",
+                c.approval,
+                c.report.revenue.0,
+                c.report.spending.0 + c.report.interest.0,
+                c.arrears.0
+            )
+        };
         let confidence_warning = c.confidence_crises == 1 || c.confidence_crises == 2;
         let warning_count = c.confidence_crises;
-        if confidence_warning {
+        if content.strategy.is_some() {
+            // Votes of confidence decide who stays; this only says why orders stall.
+            if warning_count == 1 {
+                self.event(id, false, "The government has lost its working majority: new policies will not pass until it wins more support.".to_string());
+            }
+        } else if confidence_warning {
             self.event(id,true,format!("Confidence warning {warning_count}/3: parliamentary backing is below the ordinary-policy threshold. Negotiate support before the third weak review triggers an early election in parliamentary systems."));
         }
         if let Some(message) = transition {
@@ -1633,11 +1764,13 @@ impl World {
             self.event(id, false, "AI review: awaiting institutional borrowing decision; pending principal is unavailable cash.");
             return;
         }
+        // With the strategy layer, domestic politics decides constitutional change.
         if let Some(target) = content
             .constitutions
             .as_ref()
             .and_then(|rules| rules.ai_targets.get(id))
             .cloned()
+            && self.strategy.is_none()
             && target != regime
             && self
                 .preview_constitution(content, id, &target, false)
@@ -1668,9 +1801,11 @@ impl World {
                 ))
                 .0
         });
-        let candidate = if c.available_cash().0 < d.gdp.units() / 100
-            || c.arrears.0 > 0
-            || upcoming_principal > c.available_cash().0
+        // With the strategy layer, `finance_ai` borrows and repays.
+        let candidate = if self.strategy.is_none()
+            && (c.available_cash().0 < d.gdp.units() / 100
+                || c.arrears.0 > 0
+                || upcoming_principal > c.available_cash().0)
         {
             Action::Borrow {
                 amount: Money(d.gdp.units() / 20),
@@ -1704,7 +1839,10 @@ impl World {
                 "agriculture"
             } else if c.administration < 85 {
                 "administration"
-            } else if c.debt.0 > d.gdp.units() / 5 && c.accounts.treasury.0 > d.gdp.units() / 10 {
+            } else if self.strategy.is_none()
+                && c.debt.0 > d.gdp.units() / 5
+                && c.accounts.treasury.0 > d.gdp.units() / 10
+            {
                 let command = self.command(
                     id.clone(),
                     Action::Repay {

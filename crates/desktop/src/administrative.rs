@@ -114,21 +114,16 @@ impl Division {
             .country(&self.country)
             .map_or(self.country.0.as_str(), |country| country.name.as_str());
         let kind = if self.kind.is_empty() {
-            "type unspecified"
+            "Region"
         } else {
             &self.kind
         };
         let alternate = if self.alternate_name.is_empty() {
             String::new()
         } else {
-            format!("\nAlternate source label: {}", self.alternate_name)
+            format!("\nAlso called {}", self.alternate_name)
         };
-        format!(
-            "{} · {} · geographic reference\n{country} · {}{alternate}\nScenario jurisdictions and their powers are shown under Institutions & parties.",
-            self.display_name(),
-            kind,
-            self.id.0
-        )
+        sim_core::with_articles(&format!("{kind} in {country}{alternate}"))
     }
 }
 pub struct AdministrativeAtlas {
@@ -163,6 +158,13 @@ impl AdministrativeAtlas {
     }
     pub fn division(&self, id: &ReferenceDivisionId) -> Option<&Division> {
         self.divisions.get(id)
+    }
+    /// Closed rings of every part of a division, outer edge first.
+    pub fn rings(&self, id: &str) -> impl Iterator<Item = &Vec<Vec<[f32; 2]>>> {
+        self.divisions
+            .get(&ReferenceDivisionId(id.into()))
+            .into_iter()
+            .flat_map(|d| d.polygons.iter().map(|p| &p.rings))
     }
     pub fn coverage(&self, country: &CountryId) -> usize {
         self.divisions
@@ -218,47 +220,92 @@ impl AdministrativeAtlas {
     ) -> Option<ReferenceDivisionId> {
         let mut chosen = None;
         let button=ui.button("Find division").on_hover_text("Find an attributed geographic subdivision by name, alternate label, country or source ID.");
-        egui::Popup::menu(&button).id(egui::Id::new("administrative_lookup_popup"))
+        egui::Popup::menu(&button)
+            .id(egui::Id::new("administrative_lookup_popup"))
             .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
-            .width(420.0).show(|ui| {
-            ui.set_min_width(400.0_f32.min(ui.available_width()));
-            ui.set_max_width(560.0);
-            ui.label("Reference subdivisions");
-            let mut cleared=false;
-            let edit=ui.horizontal(|ui| {
-                let edit=ui.add(egui::TextEdit::singleline(query).return_key(None).id_salt("administrative_lookup_query")
-                    .desired_width(280.0).hint_text("Name, country or reference ID"));
-                if ui.button("Clear").clicked() { query.clear();cleared=true;edit.request_focus(); }
-                edit
-            }).inner;
-            if button.clicked() { edit.request_focus(); }
-            let matches=self.matches(content,query);
-            ui.small(format!("Matches: {}",matches.len()));
-            ui.small("Choose to inspect its country and focus the map. Enter focuses a single match.");
-            let enter=edit.has_focus()&&ui.input_mut(|input| input.consume_key(egui::Modifiers::NONE,egui::Key::Enter));
-            if enter&&matches.len()==1 {
-                chosen=Some(matches[0].id.clone());edit.request_focus();ui.close();
-            } else {
-                if enter { edit.request_focus(); }
-                let mut scroll=egui::ScrollArea::vertical().id_salt("administrative_lookup_results").max_height(230.0);
-                if edit.changed()||cleared||button.clicked() { scroll=scroll.vertical_scroll_offset(0.0); }
-                let row_height=ui.spacing().interact_size.y.max(ui.text_style_height(&egui::TextStyle::Body)+2.0*ui.spacing().button_padding.y);
-                ui.scope(|ui| {
-                    ui.style_mut().wrap_mode=Some(egui::TextWrapMode::Truncate);
-                    scroll.show_rows(ui,row_height,matches.len(),|ui,range| {
-                        for index in range {
-                            let division=matches[index];
-                            let country=&content.country(&division.country).expect("filtered country").name;
-                            let response=ui.push_id(&division.id.0,|ui| ui.selectable_label(false,
-                                format!("{} · {} · {}",division.display_name(),country,division.id.0))).inner;
-                            response.clone().on_hover_text(division.description(content));
-                            if response.clicked() { chosen=Some(division.id.clone());ui.close(); }
+            .width(420.0)
+            .show(|ui| {
+                ui.set_min_width(400.0_f32.min(ui.available_width()));
+                ui.set_max_width(560.0);
+                ui.label("Find a region");
+                let mut cleared = false;
+                let edit = ui
+                    .horizontal(|ui| {
+                        let edit = ui.add(
+                            egui::TextEdit::singleline(query)
+                                .return_key(None)
+                                .id_salt("administrative_lookup_query")
+                                .desired_width(280.0)
+                                .hint_text("Name or country"),
+                        );
+                        if ui.button("Clear").clicked() {
+                            query.clear();
+                            cleared = true;
+                            edit.request_focus();
                         }
+                        edit
+                    })
+                    .inner;
+                if button.clicked() {
+                    edit.request_focus();
+                }
+                let matches = self.matches(content, query);
+                ui.small(format!("Matches: {}", matches.len()));
+                ui.small("Pick one to see it on the map.");
+                let enter = edit.has_focus()
+                    && ui.input_mut(|input| {
+                        input.consume_key(egui::Modifiers::NONE, egui::Key::Enter)
                     });
-                });
-                if matches.is_empty() { ui.label("No matching reference subdivisions in this world."); }
-            }
-        });
+                if enter && matches.len() == 1 {
+                    chosen = Some(matches[0].id.clone());
+                    edit.request_focus();
+                    ui.close();
+                } else {
+                    if enter {
+                        edit.request_focus();
+                    }
+                    let mut scroll = egui::ScrollArea::vertical()
+                        .id_salt("administrative_lookup_results")
+                        .max_height(230.0);
+                    if edit.changed() || cleared || button.clicked() {
+                        scroll = scroll.vertical_scroll_offset(0.0);
+                    }
+                    let row_height = ui.spacing().interact_size.y.max(
+                        ui.text_style_height(&egui::TextStyle::Body)
+                            + 2.0 * ui.spacing().button_padding.y,
+                    );
+                    ui.scope(|ui| {
+                        ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Truncate);
+                        scroll.show_rows(ui, row_height, matches.len(), |ui, range| {
+                            for index in range {
+                                let division = matches[index];
+                                let country = &content
+                                    .country(&division.country)
+                                    .expect("filtered country")
+                                    .name;
+                                let response = ui
+                                    .push_id(&division.id.0, |ui| {
+                                        ui.selectable_label(
+                                            false,
+                                            format!("{} · {}", division.display_name(), country),
+                                        )
+                                    })
+                                    .inner;
+                                response
+                                    .clone()
+                                    .on_hover_text(division.description(content));
+                                if response.clicked() {
+                                    chosen = Some(division.id.clone());
+                                    ui.close();
+                                }
+                            }
+                        });
+                    });
+                    if matches.is_empty() {
+                        ui.label("No region of that name in this world.");
+                    }
+                }
+            });
         chosen
     }
     pub fn paint(

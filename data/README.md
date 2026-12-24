@@ -80,7 +80,7 @@ The selectable fiscal/supply crisis overrides only the selected country's policy
 
 `land-110m.json` derives from [Natural Earth 1:110m land](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson), downloaded 3 November 2026. Natural Earth declares its raster/vector data [public domain](https://www.naturalearthdata.com/about/terms-of-use/). Attribution: Natural Earth. The transformation retains polygon outer rings, drops holes and rounds longitude/latitude to three decimals. The client triangulates once at startup. This is geographical land display only: no sovereignty, historical border or territorial claim is asserted. Country markers are authored and do not define control.
 
-The remaining scenario content is original authored game data. No third-party flags, portraits, proprietary game text or restricted political database is included. Dependency licenses are available through the crates referenced in Cargo.lock; release distribution needs the appropriate dependency notices.
+The remaining scenario content is original authored game data. No portraits, proprietary game text or restricted political database is included. Dependency licenses are available through the crates referenced in Cargo.lock; release distribution needs the appropriate dependency notices.
 
 `country-outlines-110m.json` contains selectable reference outlines for the 15 starter countries, compiled from Natural Earth v3.3.0, revision `aa15d45ca649047105c9fd38c5d58e95ada27fca`. The [asset manifest](country-outlines-manifest.json) pins each raw SHP/DBF/PRJ digest and URL, the compiled digest, public-domain terms, attribution, transformation and limitations. All exterior rings, islands and interior holes are preserved; coordinates are rounded to 0.001 degrees. The desktop triangulates with holes and picks geographic polygons independently of simulation state. Tests cover overseas parts, the antimeridian, omitted countries and the Lesotho hole in South Africa's outline. Marker fallback cannot select the surrounding country through that hole.
 
@@ -236,6 +236,7 @@ Owner-only event lookup can resolve a linked programme's current pending or hist
 
 Rebuild with `python3 scripts/import_administrative_geometry.py`; add `--source-dir PATH` to use original SHP/DBF/PRJ/CPG files offline. `--validate` checks the committed bytes, provenance, coverage and rings without downloading or writing. Source encoding support preserves the existing Latin-1 default used by the older country/hydrology imports. The administrative asset does not alter content-pack hashes, governing regions, sovereignty, control, public statistics or campaign saves. Administrative coverage is a geographic reference from this release, not a certified 2000 jurisdiction map. Dataset resolution differs from the existing 1:110m land/country outlines.
 
+`provinces.json` groups all 726 of these divisions into the 205 provinces of the grand-strategy game. The grouping, shares, infrastructure, mood and specialities are authored for play, not statistics; see [Provinces](../docs/provinces.md).
 
 ## Optional opening identity crosswalk
 
@@ -284,7 +285,15 @@ The [private investment roster](initial-2000-private-investment.json) and [ficti
 
 The optional [private payroll campaign](initial-2000-private-payroll.json) and [fictional exercise](synthetic-private-payroll-test.json) add rules/content 40 and snapshot 41. Run `python3 scripts/build_private_payroll_world.py --check` to verify the attributed offline generator. Its parent equipment packs and all 86 preceding JSON files remain unchanged. Private employment shares and wage bills are authored, with stable country/cohort contracts and explicit unpaid claims. Public service employment remains a funding estimate. These definitions do not claim historical employment coverage, individual contracts, recruitment or formal insolvency. The exact-hash catalogue contains 39 bundled packs, and the recommended default remains finance rules 38.
 
+## Grand-strategy campaign
+
+[initial-2000-grand-strategy.json](initial-2000-grand-strategy.json) (content/rules 42, snapshot 43) extends the business-finance starter with 15 strategic powers, 159 smaller states in 12 regions, opening relations, agendas and decision events. Run `python3 scripts/build_grand_strategy_world.py --check` to verify it. All added numbers are authored gameplay values, not observations. Dated events use well-known occasions as prompts only.
+
+The desktop bundles country flags from flag-icons and Phosphor icons (both MIT), and the Archivo font (SIL Open Font License). Licence texts sit beside them in `crates/desktop/assets`.
+
 ## Global display atlas
+
+**Editorial correction:** the pinned Natural Earth layer draws de facto control and gives Crimea to Russia. The compiled atlas assigns the peninsula and its settlements to Ukraine, which held it on the start date and to which it still belongs under international law. `build_map_atlas.py` applies this on every build, `--correct` reapplies it to the packaged files, and `--validate` rejects an atlas without it. Other disputed borders keep the source's lines and are marked as disputed on the map; see below.
 
 `map-atlas/` contains a versioned offline Natural Earth atlas: 258 reference
 country/territory features, 7,325 settlement records, hydrology and generalized
@@ -306,6 +315,20 @@ commit: `f04832c819e7a203d159dffe93cd9245332d6b33` in
 [natural-earth-raster](https://github.com/nvkelso/natural-earth-raster), file
 `10m_rasters/NE2_LR_LC_SR_W/NE2_LR_LC_SR_W.tif`. Required vector source paths
 are listed in the checksum lock. Sources are not downloaded by the game.
+
+`map-disputed-borders.json` holds the lines the map draws as neutral dashes, and the outline of
+Crimea for its hatching. `scripts/build_disputed_borders.py --source-dir FOLDER` compiles it with
+standard Python from three public-domain layers of the same vector commit
+(`10m_cultural/ne_10m_admin_0_boundary_lines_land`, `ne_10m_admin_0_boundary_lines_disputed_areas`
+and `ne_10m_admin_0_disputed_areas`, `.shp` and `.dbf`). The script and the file both record their
+SHA-256 values; `--check` compares a rebuild with the committed file. Pieces that meet are joined,
+simplified at 0.012° (Crimea at 0.02°) and rounded to three decimal places.
+
+The selection is editorial. It keeps disputed, undefined and unrecognized lines, lines of control
+and claims. It leaves out the lines around Crimea, which is Ukrainian land, claims that arose well
+after 2000 such as those in the Donbas, the borders of South Sudan (independent since 2011, so the
+Ilemi dispute with Kenya is missing too) and specks too small to see. The lines are modern and have
+not been verified for 2000. The atlas outlines have no other corrections for disputed land.
 
 The display projection stays equirectangular: longitude increases eastward and
 latitude northward in WGS84 degrees. Country geometry is repaired with

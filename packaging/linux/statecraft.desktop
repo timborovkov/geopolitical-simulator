@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Statecraft
+GenericName=Grand-strategy game
+Comment=Lead a country from 1 January 2000
+Exec=statecraft
+Icon=statecraft
+Categories=Game;StrategyGame;
+StartupWMClass=statecraft
+Terminal=false

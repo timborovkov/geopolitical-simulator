@@ -1,3 +1,4 @@
+use crate::{screens::kit::*, theme};
 use eframe::egui::{self, Ui};
 use sim_core::*;
 #[derive(Default)]
@@ -15,16 +16,15 @@ impl Panel {
         let c = world.player_country();
         let state = c.fiscal_plans.as_ref()?;
         let mut action = None;
-        ui.heading("Annual & supplementary budget");
-        ui.label("Submit tax, service and welfare settings as one fiscal package. Review rechecks institutional backing; enactment pays for real implementation programmes. Recurring services and transfers still need daily cash. This plan is not a hard spending ceiling.");
+        ui.line("Change tax, services and welfare together in one vote. Recurring services and transfers still need daily cash.");
         if let Some(b) = state.bills.last() {
-            ui.label(format!(
-                "Latest budget #{} for {}: {} · review {} · legal start {}",
+            ui.line(format!(
+                "Latest budget #{} for {}: {} · decided {} · starts {}",
                 b.id.0,
                 b.year,
                 b.status.label(),
-                date(b.review_day),
-                date(b.effective_day)
+                theme::long_date(b.review_day),
+                theme::long_date(b.effective_day)
             ));
         }
         if !state.pending() {
@@ -32,25 +32,34 @@ impl Panel {
                 .targets
                 .get_or_insert_with(|| FiscalTargets::current(c));
             ui.horizontal_wrapped(|ui| {
-                ui.label(if content.income_taxes.is_some() {
-                    "Standard income tax %"
-                } else {
-                    "Income tax %"
-                });
-                ui.add(egui::DragValue::new(&mut targets.income_tax).range(10..=45));
-                ui.label("Services % GDP");
-                ui.add(egui::DragValue::new(&mut targets.services).range(4..=18));
-                ui.label("Welfare % GDP");
-                ui.add(egui::DragValue::new(&mut targets.welfare).range(0..=12));
-                if ui.button("Use operating settings").clicked() {
+                ui.label("Income tax");
+                ui.add(
+                    egui::DragValue::new(&mut targets.income_tax)
+                        .range(10..=45)
+                        .suffix("%"),
+                );
+                ui.label("Services");
+                ui.add(
+                    egui::DragValue::new(&mut targets.services)
+                        .range(4..=18)
+                        .suffix("% GDP"),
+                );
+                ui.label("Welfare");
+                ui.add(
+                    egui::DragValue::new(&mut targets.welfare)
+                        .range(0..=12)
+                        .suffix("% GDP"),
+                );
+                if ui.button("Reset").clicked() {
                     *targets = FiscalTargets::current(c);
                 }
             });
             ui.checkbox(
                 &mut self.annual,
-                "Next-year annual budget (otherwise current-year supplementary)",
+                "For next year (otherwise changes this year)",
             );
-            let year = date(world.day)[..4].parse::<u32>().expect("year") + u32::from(self.annual);
+            let year = sim_core::date(world.day)[..4].parse::<u32>().expect("year")
+                + u32::from(self.annual);
             // Only changed settings are dispatched as programmes by a fiscal plan.
             for (policy, value, current) in [
                 ("income_tax", targets.income_tax, c.tax),
@@ -65,26 +74,86 @@ impl Panel {
             }
             match world.preview_budget(content, &world.player, year, targets) {
                 Ok(p) => {
-                    ui.label(format!("Fiscal year {year} · {} · review {} · legal start {}. Pay {}m administration now; reserve {}m implementation cash.",p.route,date(p.review_day),date(p.effective_day),p.fee.0,p.implementation_cost.0));
+                    entry(ui, "Fee, paid now", exact(p.fee.0), theme::WARN);
+                    entry(
+                        ui,
+                        "Hold in reserve",
+                        exact(p.implementation_cost.0),
+                        theme::PARCHMENT,
+                    );
+                    entry(
+                        ui,
+                        "Decision",
+                        theme::long_date(p.review_day),
+                        theme::PARCHMENT,
+                    )
+                    .on_hover_text(plain_rules(&p.route));
+                    entry(
+                        ui,
+                        "Starts",
+                        theme::long_date(p.effective_day),
+                        theme::PARCHMENT,
+                    );
                     if let Some(interest) = &p.planned_forecast.interest_accrual {
-                        ui.small(format!("Interest mean {:.4}m/day; whole amount below is due on the next settlement with the current carry. Later daily dues vary as fractions accumulate. National balance figures round down to whole units.",interest.average_per_day()));
-                    }
-                    ui.label(format!("Conditional daily forecast (consolidated) after all programmes operate: revenue {}m to {}m; spending {}m to {}m; interest {}m. Opening GDP, current supply/collection and funded purchasing are held fixed; future borrowing and shocks are excluded.",p.baseline_forecast.daily_revenue.0,p.planned_forecast.daily_revenue.0,p.baseline_forecast.daily_spending.0,p.planned_forecast.daily_spending.0,p.planned_forecast.daily_interest.0));
-                    ui.label(format!("National daily balance after protected local tax shares: {:+}m to {:+}m. Consolidated flows above include local purchasing; these local funds cannot finance national obligations.",p.baseline_national_balance.0,p.planned_national_balance.0));
-                    if !p.party_preference_feedback.is_empty() {
-                        ui.label(&p.party_preference_feedback);
-                    }
-                    if p.planned_national_balance.0 < 0 {
-                        ui.colored_label(egui::Color32::LIGHT_YELLOW,"This plan forecasts a recurring national funding gap. Reserved implementation cash does not finance daily spending.");
-                    }
-                    for (policy, value, due) in &p.programmes {
-                        ui.small(format!(
-                            "{} to {value}: conditional operation {}",
-                            content.policy(policy).expect("policy").name,
-                            date(*due)
+                        ui.fine(format!(
+                            "Interest averages {:.4}m a day.",
+                            interest.average_per_day()
                         ));
                     }
-                    if ui.button("Submit budget proposal").clicked() {
+                    ui.lead("Daily forecast, now and after");
+                    let change = |a: i64, b: i64| format!("{} to {}", exact(a), exact(b));
+                    entry(
+                        ui,
+                        "Revenue",
+                        change(
+                            p.baseline_forecast.daily_revenue.0,
+                            p.planned_forecast.daily_revenue.0,
+                        ),
+                        theme::GOOD,
+                    );
+                    entry(
+                        ui,
+                        "Spending",
+                        change(
+                            p.baseline_forecast.daily_spending.0,
+                            p.planned_forecast.daily_spending.0,
+                        ),
+                        theme::BAD,
+                    );
+                    entry(
+                        ui,
+                        "Interest",
+                        exact(p.planned_forecast.daily_interest.0),
+                        theme::BAD,
+                    );
+                    entry(
+                        ui,
+                        "National balance",
+                        change(p.baseline_national_balance.0, p.planned_national_balance.0),
+                        if p.planned_national_balance.0 < 0 {
+                            theme::BAD
+                        } else {
+                            theme::GOOD
+                        },
+                    )
+                    .on_hover_text(
+                        "After local government takes its share. Leaves out new loans and shocks.",
+                    );
+                    if !p.party_preference_feedback.is_empty() {
+                        ui.line(&p.party_preference_feedback);
+                    }
+                    if p.planned_national_balance.0 < 0 {
+                        callout(ui, theme::WARN, "This budget would run a daily deficit.");
+                    }
+                    for (policy, value, due) in &p.programmes {
+                        entry(
+                            ui,
+                            &format!("{} to {value}%", policy_name(content, policy)),
+                            format!("ready {}", theme::long_date(*due)),
+                            theme::PARCHMENT,
+                        );
+                    }
+                    if ui.button("Propose budget").clicked() {
                         action = Some(Action::ProposeBudget {
                             year,
                             targets: targets.clone(),
@@ -92,21 +161,20 @@ impl Panel {
                     }
                 }
                 Err(reason) => {
-                    ui.label(format!("Cannot propose: {reason}"));
+                    ui.line(format!("Cannot propose: {reason}"));
                 }
             }
         }
-        egui::CollapsingHeader::new("Fiscal plans & actual programme delivery").default_open(!state.bills.is_empty()).show(ui,|ui|{
-            if state.bills.is_empty(){ui.label("No combined fiscal plans submitted. Existing cash execution continues under operating settings.");}
+        Drawer::new("Past budgets").icon("clock").default_open(!state.bills.is_empty()).show(ui,|ui|{
+            if state.bills.is_empty(){ui.line("No budgets yet.");}
             for b in state.bills.iter().rev(){ui.push_id(b.id.0,|ui|{
-                ui.strong(format!("Budget #{} · {} · {}",b.id.0,b.year,b.status.label()));
-                ui.label(format!("Targets: {} {}%, services {}% GDP, welfare {}% GDP. Review {} · legal start {}. Administration {}m; implementation {}m.",if content.income_taxes.is_some(){"standard income-tax rate"}else{"income tax"},b.targets.income_tax,b.targets.services,b.targets.welfare,date(b.review_day),date(b.effective_day),b.fee.0,b.implementation_cost.0));
-                for p in &b.programmes {if let Some(r)=c.commitments.as_ref().and_then(|r|r.iter().find(|r|r.id==p.project)){ui.label(format!("{} · policy #{} · {:?} · due {}",content.policy(&p.policy).expect("policy").name,p.project.0,r.stage(),date(r.project.due_day)));}}
+                ui.lead(format!("Budget #{} · {} · {}",b.id.0,b.year,b.status.label()));
+                ui.line(format!("Income tax {}%, services {}% of GDP, welfare {}% of GDP. Decided {}, starts {}. Fee {}m, programmes {}m.",b.targets.income_tax,b.targets.services,b.targets.welfare,theme::long_date(b.review_day),theme::long_date(b.effective_day),b.fee.0,b.implementation_cost.0));
+                for p in &b.programmes {if let Some(r)=c.commitments.as_ref().and_then(|r|r.iter().find(|r|r.id==p.project)){entry(ui,&format!("{} · {:?}",policy_name(content,&p.policy),r.stage()),format!("due {}",theme::long_date(r.project.due_day)),theme::PARCHMENT);}}
                 if b.status==BudgetBillStatus::Pending && ui.button(format!("Withdraw budget #{}",b.id.0)).clicked(){action=Some(Action::WithdrawBudget{request:b.id});}
             });}
-            ui.label(format!("Operating now: {} {}%, services {}% GDP, welfare {}% GDP. The execution and year-end reports below record actual receipts, payments, capital, financing and arrears.",if content.income_taxes.is_some(){"standard income-tax rate"}else{"income tax"},c.tax,c.services,c.welfare));
         });
-        ui.separator();
+        ui.add_space(4.0);
         action
     }
 }
@@ -125,27 +193,27 @@ pub fn published_delivery(
     plan: &PublishedFiscalPlan,
     open: bool,
 ) {
-    egui::CollapsingHeader::new("Policy setting changes · schedule & observed operation")
+    Drawer::new("What has happened since")
         .id_salt(("public-fiscal-delivery",country.0.as_str(),plan.year,plan.enacted_day.units()))
         .default_open(open).show(ui, |ui| {
             if plan.delivery.is_empty() {
-                ui.label("No setting-operation details are published.");
+                ui.line("No setting-operation details are published.");
                 return;
             }
             egui::ScrollArea::horizontal().id_salt(("public-fiscal-table",country.0.as_str(),plan.year,plan.enacted_day.units())).show(ui, |ui| {
                 egui::Grid::new(("public-fiscal-grid",country.0.as_str(),plan.year,plan.enacted_day.units())).striped(true).show(ui, |ui| {
-                    for title in ["Policy setting", "Approved target", "Scheduled change", "Observed setting change"] {ui.strong(title);}
+                    for title in ["Policy", "Target", "Planned", "Happened"] {ui.lead(title);}
                     ui.end_row();
                     for row in &plan.delivery {
-                        ui.label(content.policy(&row.policy).map_or(row.policy.as_str(),|p|p.name.as_str()));
-                        ui.label(published_value(&row.policy,row.target));
-                        ui.label(date(row.scheduled_day));
-                        ui.label(row.operation.as_ref().map_or_else(||"No published setting change".into(),|operation|format!("{} · {}",published_value(&row.policy,operation.value),date(operation.day))));
+                        ui.line(policy_name(content,&row.policy));
+                        ui.line(published_value(&row.policy,row.target));
+                        ui.line(theme::long_date(row.scheduled_day));
+                        ui.line(row.operation.as_ref().map_or_else(||"Not yet".into(),|operation|format!("{} · {}",published_value(&row.policy,operation.value),theme::long_date(operation.day))));
                         ui.end_row();
                     }
                 });
             });
-            ui.small("These are historical policy-setting changes. Daily funding and country outcomes are separate; later decisions can change operating settings again.");
+            ui.fine("These are historical policy-setting changes; money spent and results are separate.");
         });
 }
 
@@ -164,7 +232,7 @@ mod tests {
             let foreign = CountryId("GBR".into());
             let report = world.public_report(&content, &foreign).unwrap();
             let plan = &report.fiscal_plans.as_ref().unwrap()[0];
-            let ctx = egui::Context::default();
+            let ctx = crate::screens::kit::test_context();
             ctx.set_zoom_factor(scale);
             let output = ctx.run(
                 egui::RawInput {
@@ -194,10 +262,10 @@ mod tests {
                 .collect::<Vec<_>>()
                 .join("\n");
             for expected in [
-                "30% · 2000-04-18",
-                "No published setting change",
+                "30% · 18 April 2000",
+                "Not yet",
                 "8% GDP",
-                "2000-05-18",
+                "18 May 2000",
                 "historical policy-setting changes",
             ] {
                 assert!(
@@ -250,7 +318,7 @@ mod tests {
             .unwrap();
             let w = World::new(&c, CountryId("AUR".into()), 17).unwrap();
             let hash = w.hash();
-            let ctx = egui::Context::default();
+            let ctx = crate::screens::kit::test_context();
             ctx.set_zoom_factor(scale);
             let mut panel = Panel {
                 targets: Some(FiscalTargets {
@@ -294,14 +362,14 @@ mod tests {
                 .collect::<Vec<_>>()
                 .join("\n");
             assert!(labels.contains("reserve"));
-            assert!(labels.contains("Conditional daily forecast"));
+            assert!(labels.contains("Daily forecast, now and after"));
             assert!(labels.contains("Recurring services and transfers still need daily cash"));
             let button = o
                 .shapes
                 .iter()
                 .find_map(|s| {
                     if let egui::Shape::Text(t) = &s.shape {
-                        if t.galley.text() == "Submit budget proposal" {
+                        if t.galley.text() == "Propose budget" {
                             let p = t.pos + t.galley.size() / 2.0;
                             assert!(s.clip_rect.contains(p));
                             Some(p)

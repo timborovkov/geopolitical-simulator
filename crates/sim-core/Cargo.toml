@@ -5,6 +5,14 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
+# The files in tests/ are modules of the two programs below, which saves most of the build.
+autotests = false
+
+[[test]]
+name = "foundation"
+
+[[test]]
+name = "strategy"
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }

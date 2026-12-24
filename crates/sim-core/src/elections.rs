@@ -446,6 +446,23 @@ impl World {
             .anniversary(rules.regular_term_years)
             .and_then(CivilDate::campaign_day)
             .ok();
+        if content.strategy.is_some() {
+            if let Some(next) = self.next_term(id) {
+                let next = next.min(crate::CampaignDay::new(MAX_DAY + 1460));
+                self.countries.get_mut(id).expect("country").next_election = Some(next);
+            }
+            if let Some(next) = self.countries[id].next_election {
+                self.event(
+                    id,
+                    false,
+                    format!(
+                        "The votes are counted. The next election is due on {}.",
+                        crate::strategy::spelled(next)
+                    ),
+                );
+            }
+            return;
+        }
         self.event(id,true,format!("Electoral authority recorded the {} modeled poll and its 100-seat allocation. Next regular poll {}. This scenario does not model turnout, electoral districts or electoral-integrity certification.",date(self.day),self.countries[id].next_election.map_or_else(||"falls outside the playable calendar".into(),date)));
     }
     pub(crate) fn ai_election_request(&mut self, content: &Content, id: &CountryId) {
@@ -620,7 +637,8 @@ impl World {
                 || poll.government_after > country.government_number
                 || poll.government_after.saturating_sub(poll.government_before) > 1
                 || poll.seats.values().map(|v| u32::from(*v)).sum::<u32>() != 100
-                || poll.seats.keys().collect::<BTreeSet<_>>() != country.seats.keys().collect()
+                || (content.strategy.is_none()
+                    && poll.seats.keys().collect::<BTreeSet<_>>() != country.seats.keys().collect())
                 || !poll.seats.contains_key(&poll.governing_party)
                 || poll.contested != (content.country(id).expect("country").parties.len() > 1)
                 || poll.request.is_some_and(|request| {

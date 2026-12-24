@@ -74,6 +74,19 @@ def check_documents():
     print(f"Documents OK: {len(requirements)} requirements, {len(priorities)} systems, {len(sources)} sources.", flush=True)
 
 
+def check_test_lists():
+    """Every file in tests/ must be a module of exactly one of the two test programs."""
+    folder = ROOT / "crates/sim-core/tests"
+    programs = ["foundation", "strategy"]
+    listed = []
+    for program in programs:
+        listed += re.findall(r"^mod (\w+);$", (folder / f"{program}.rs").read_text(encoding="utf-8"), re.MULTILINE)
+    present = [path.stem for path in folder.glob("*.rs") if path.stem not in programs]
+    if sorted(listed) != sorted(present):
+        wrong = ", ".join(sorted(set(listed) ^ set(present))) or "a file listed twice"
+        raise ValueError(f"crates/sim-core/tests: list every file once in foundation.rs or strategy.rs ({wrong})")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     scope = parser.add_mutually_exclusive_group()
@@ -84,6 +97,7 @@ def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     check_documents()
+    check_test_lists()
     commands = [["git", "diff", "--check"]]
     if not args.docs_only:
         commands += [
@@ -110,6 +124,8 @@ def main():
             [sys.executable, "scripts/build_private_investment_world.py", "--check"],
             [sys.executable, "scripts/build_private_payroll_world.py", "--check"],
             [sys.executable, "scripts/build_bilateral_agreements_world.py", "--check"],
+            [sys.executable, "scripts/build_grand_strategy_world.py", "--check"],
+            [sys.executable, "scripts/build_sounds.py", "--validate"],
             [sys.executable, "scripts/import_country_geometry.py", "--validate"],
             [sys.executable, "scripts/import_hydrology.py", "--validate"],
             [sys.executable, "scripts/import_administrative_geometry.py", "--validate"],

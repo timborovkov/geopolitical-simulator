@@ -65,6 +65,7 @@ mod social_scopes;
 mod sovereignty;
 mod statistical_history;
 mod stock_cover;
+mod strategy;
 mod subnational;
 mod technologies;
 mod territorial;
@@ -140,6 +141,7 @@ pub fn stable_hash(bytes: &[u8]) -> u64 {
     })
 }
 
+pub use strategy::*;
 pub use subnational::*;
 pub use territorial::*;
 pub use undertakings::*;

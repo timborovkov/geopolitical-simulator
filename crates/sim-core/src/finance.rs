@@ -113,7 +113,17 @@ pub enum ReportingCurrency {
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum DebtOrigin {
     OpeningCalibration,
-    AcceptedRequest { contested: bool },
+    AcceptedRequest {
+        contested: bool,
+    },
+    /// A bond of the grand-strategy campaign; see `strategy::finance`.
+    Bond {
+        holder: crate::CreditHolder,
+        term: crate::BondTerm,
+        foreign_money: bool,
+        /// Payments have stopped and nobody has agreed what happens next.
+        stopped: bool,
+    },
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct DebtInstrument {
@@ -212,6 +222,26 @@ impl Financing {
                 .sum(),
         )
     }
+    /// Daily interest on bonds as principal times basis points: all, and the part owed at
+    /// home. Bonds in default earn nothing.
+    pub fn bond_numerator(&self) -> (u64, u64) {
+        let mut sums = (0, 0);
+        for loan in &self.instruments {
+            if let DebtOrigin::Bond {
+                holder,
+                stopped: false,
+                ..
+            } = &loan.origin
+            {
+                let part = loan.outstanding.0 as u64 * u64::from(loan.annual_rate_bps.units());
+                sums.0 += part;
+                if *holder == crate::CreditHolder::Domestic {
+                    sums.1 += part;
+                }
+            }
+        }
+        sums
+    }
     pub(crate) fn repay(&mut self, amount: Money) {
         let mut remaining = amount.0;
         for instrument in &mut self.instruments {
@@ -234,6 +264,16 @@ impl Financing {
         let definition = content.country(id).ok_or("Missing country for financing")?;
         let rules = content.finance.as_ref().ok_or("Missing financing rules")?;
         let start = content.start_day()?;
+        if world.strategy.is_some() {
+            // The bond book itself is checked with the strategy state.
+            if self.pending.is_some() || self.emergency_count != 0 {
+                return Err("Grand-strategy campaigns borrow through bond sales".into());
+            }
+            return match &self.interest_accrual {
+                Some(state) => state.validate(world, content, id),
+                None => Err("Missing interest record".into()),
+            };
+        }
         if self.instruments.is_empty()
             || self.instruments.len() > world.journal.len() + 1
             || !matches!(self.instruments[0].origin, DebtOrigin::OpeningCalibration)
@@ -438,6 +478,11 @@ pub struct BorrowingPreview {
 impl World {
     fn check_credit(&self, content: &Content, id: &CountryId, amount: Money) -> Result<(), String> {
         let country = self.countries.get(id).ok_or("Unknown borrowing country")?;
+        if self.strategy.is_some() {
+            return Err(
+                "This campaign borrows through bond sales on the Public finance page".into(),
+            );
+        }
         if content
             .finance
             .as_ref()

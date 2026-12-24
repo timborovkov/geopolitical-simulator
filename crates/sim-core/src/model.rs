@@ -243,6 +243,9 @@ impl Country {
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub enum Action {
+    Strategy {
+        action: StrategyAction,
+    },
     Diplomacy {
         action: TreatyAction,
     },
@@ -434,6 +437,8 @@ impl Scenario {
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct World {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub strategy: Option<crate::StrategyState>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub diplomacy: Option<crate::DiplomacyState>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -633,10 +638,13 @@ impl World {
                         coalition: d.coalition.clone(),
                         executive: d.executive.clone(),
                         seats,
-                        next_election: d
-                            .regime
-                            .competitive()
-                            .then_some(crate::CampaignDay::new((start_day).units() + 730)),
+                        next_election: if content.strategy.is_some() {
+                            crate::strategy::opening_election(d, start_day)
+                        } else {
+                            d.regime
+                                .competitive()
+                                .then_some(crate::CampaignDay::new((start_day).units() + 730))
+                        },
                         government_number: crate::GovernmentId(1),
                         projects: Vec::new(),
                         commitments: content.commitments.as_ref().map(|_| Vec::new()),
@@ -688,6 +696,7 @@ impl World {
             })
             .collect();
         let mut world = Self {
+            strategy: crate::StrategyState::opening(content),
             diplomacy: content
                 .diplomacy
                 .as_ref()
@@ -716,6 +725,7 @@ impl World {
             ledger: Vec::new(),
             milestone_reported: false,
         };
+        world.open_public_finance(content);
         world.seed_demographics(content)?;
         world.seed_private_payroll(content)?;
         world.seed_production(content)?;
@@ -745,14 +755,11 @@ impl World {
         }
     }
     pub fn execute(&mut self, content: &Content, command: Command) -> Result<(), String> {
-        self.apply(content, command, CommandOrigin::Player)
+        content.pinned(|| self.apply(content, command, CommandOrigin::Player))
     }
     pub fn issue(&mut self, content: &Content, action: Action) -> Result<(), String> {
-        self.apply(
-            content,
-            self.command(self.player.clone(), action),
-            CommandOrigin::Player,
-        )
+        let command = self.command(self.player.clone(), action);
+        content.pinned(|| self.apply(content, command, CommandOrigin::Player))
     }
     pub(crate) fn event(&mut self, country: &CountryId, important: bool, text: impl Into<String>) {
         self.event_with_context(country, important, text, EventContext::General);
@@ -771,13 +778,19 @@ impl World {
                 return;
             }
         };
+        let text = text.into();
+        let text = if self.strategy.is_some() {
+            crate::strategy::with_articles(&text)
+        } else {
+            text
+        };
         self.events.push(Event {
             context: (self.rules >= 23).then_some(context),
             id,
             day: self.day,
             country: country.clone(),
             important,
-            text: text.into(),
+            text,
         });
         if self.events.len() > 400 {
             self.events.remove(0);
@@ -859,10 +872,14 @@ impl World {
     }
     /// Validate snapshot invariants before accepting a loaded campaign.
     pub fn validate(&self, content: &Content) -> Result<(), String> {
+        content.pinned(|| self.validate_pinned(content))
+    }
+    fn validate_pinned(&self, content: &Content) -> Result<(), String> {
         content.validate()?;
         if self.rules != content.rules || self.content_hash != content.hash() {
             return Err("Rules or content pack mismatch".into());
         }
+        self.validate_strategy(content)?;
         self.validate_treaties(content)?;
         self.validate_business_costs(content)?;
         self.validate_private_investment(content)?;
@@ -886,6 +903,7 @@ impl World {
             self.validate_governing_context(content, entry)?;
             let command = &entry.command;
             let valid_action = match &command.action {
+                Action::Strategy { .. } => content.strategy.is_some(),
                 Action::Diplomacy { action } => {
                     self.valid_treaty_command_shape(content, &command.issuer, action)
                 }
@@ -1101,7 +1119,14 @@ impl World {
                 || command.day < previous_day
                 || command.day > self.day
                 || !self.countries.contains_key(&command.issuer)
-                || entry.ai == (command.issuer == self.player)
+                || (entry.ai == (command.issuer == self.player)
+                    // A fallen player government does not choose its successor's constitution.
+                    && !(entry.ai
+                        && self.strategy.is_some()
+                        && matches!(
+                            command.action,
+                            Action::Reconstitute { .. } | Action::CancelConstitution { .. }
+                        )))
                 || (entry.ai && entry.developer)
                 || entry.developer != matches!(command.action, Action::Developer { .. })
                 || (entry.budget_bill.is_some()
@@ -1119,6 +1144,7 @@ impl World {
             }
             previous_day = command.day;
         }
+        let commitment_orders = self.commitment_orders();
         for (id, c) in &self.countries {
             match (&c.statistical_archive, self.rules >= 25) {
                 (Some(archive), true) => archive.validate(start_day, &c.history)?,
@@ -1153,7 +1179,7 @@ impl World {
             self.validate_cash_management(content, id)?;
             self.validate_income_taxes(content, id)?;
             self.validate_fiscal_plans(content, id)?;
-            self.validate_commitments(content, id)?;
+            self.validate_commitments(content, id, &commitment_orders)?;
             self.validate_undertakings(content, id)?;
             self.validate_cabinet(content, id)?;
             self.validate_electoral_authority(content, id)?;
@@ -1230,7 +1256,7 @@ impl World {
                 || c.projects.len() > content.policies.len()
                 || c.history.len() > 120
                 || c.seats.values().map(|v| u32::from(*v)).sum::<u32>() != 100
-                || c.seats.len() != d.parties.len()
+                || (c.seats.len() != d.parties.len() && content.strategy.is_none())
                 || d.parties.iter().any(|p| !c.seats.contains_key(&p.id))
                 || !c.seats.contains_key(&c.ruling_party)
                 || !c.coalition.contains(&c.ruling_party)

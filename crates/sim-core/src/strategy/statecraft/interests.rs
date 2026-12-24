@@ -1,0 +1,443 @@
+//! What each of the fifteen powers cares about, and how that shapes its quarrels.
+//!
+//! The table is an AUTHORED GAME READING of the world of January 2000: kinds, places
+//! and weights are design values. They describe what a cabinet of the time might have
+//! worried about, whoever governed, and never say who is right about disputed land.
+//! What an interest does today is always worked out from the current map.
+use super::super::views::{name, target_name};
+use super::*;
+
+simple_enum!(InterestKind {
+    SecurityZone => "Security zone",
+    Rival => "Old rival",
+    Lifeline => "Lifeline",
+    Partner => "Close partner",
+    Ambition => "Regional ambition",
+});
+/// Something a government will spend influence, money or nerve on.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Interest {
+    pub power: &'static str,
+    pub kind: InterestKind,
+    /// 1 wished for, 2 important, 3 vital.
+    pub weight: i32,
+    pub title: &'static str,
+    pub why: &'static str,
+    /// Codes of powers or smaller states.
+    pub places: &'static [&'static str],
+}
+const fn of(
+    power: &'static str,
+    kind: InterestKind,
+    weight: i32,
+    title: &'static str,
+    why: &'static str,
+    places: &'static [&'static str],
+) -> Interest {
+    Interest {
+        power,
+        kind,
+        weight,
+        title,
+        why,
+        places,
+    }
+}
+use InterestKind::{Ambition as A, Lifeline as L, Partner as P, Rival as R, SecurityZone as Z};
+#[rustfmt::skip]
+static INTERESTS: [Interest; 71] = [
+    of("GBR", P, 3, "Across the Atlantic", "The closest partnership either country has.", &["USA"]),
+    of("GBR", L, 2, "Gulf shipping", "Tankers and trade pass through these ports.", &["KWT", "ARE", "OMN"]),
+    of("GBR", Z, 2, "The home waters", "Nobody unfriendly should hold the near coast.", &["IRL", "NLD", "NOR"]),
+    of("GBR", A, 1, "Commonwealth ties", "Shared schools, law and habits still open doors.", &["NGA", "KEN", "GHA", "AUS", "NZL"]),
+    of("GBR", R, 1, "Tehran", "Decades of quarrels, on both sides well remembered.", &["IRN"]),
+    of("USA", P, 3, "Pacific partners", "Two allies anchor the American place in Asia.", &["JPN", "KOR"]),
+    of("USA", P, 2, "Atlantic partners", "The oldest working alliance.", &["GBR", "DEU", "FRA"]),
+    of("USA", L, 3, "Gulf oil", "The world price is set here, whoever buys.", &["SAU", "KWT", "ARE", "QAT"]),
+    of("USA", R, 3, "Pyongyang", "A war that ended in an armistice, not a peace.", &["PRK"]),
+    of("USA", R, 3, "Tehran", "No embassies since 1980.", &["IRN"]),
+    of("USA", R, 2, "Havana", "An embargo older than most of its voters.", &["CUB"]),
+    of("USA", Z, 2, "The near south", "Migration, trade and a canal.", &["MEX", "CAN", "PAN", "GTM"]),
+    of("RUS", Z, 3, "The near abroad", "Neighbours that shared one state until 1991.", &["UKR", "BLR", "KAZ", "GEO", "MDA"]),
+    of("RUS", R, 2, "Washington", "The other superpower of the last half century.", &["USA"]),
+    of("RUS", L, 2, "The pipeline road", "Gas pays the bills, and it has to cross borders.", &["UKR", "DEU", "BLR"]),
+    of("RUS", P, 2, "Old friends", "Ties of faith, arms and habit.", &["SRB", "ARM", "IND"]),
+    of("RUS", A, 1, "Central Asia", "Moscow expects to be asked first.", &["UZB", "TKM", "KGZ", "TJK"]),
+    of("CHN", A, 3, "The Taiwan Strait", "Beijing claims the island; Taipei governs it.", &["TWN"]),
+    of("CHN", Z, 2, "A quiet frontier", "Trouble next door becomes trouble at home.", &["PRK", "MNG", "VNM", "MMR"]),
+    of("CHN", L, 2, "The southern straits", "Fuel for the factories comes by sea.", &["SGP", "MYS", "IDN"]),
+    of("CHN", R, 2, "Tokyo", "The 1930s are not forgotten.", &["JPN"]),
+    of("CHN", R, 1, "New Delhi", "A border drawn twice and agreed never.", &["IND"]),
+    of("CHN", P, 2, "All-weather friends", "Governments that never asked awkward questions.", &["PAK", "PRK"]),
+    of("IND", Z, 3, "The subcontinent", "New Delhi watches every port and pass around it.", &["PAK", "NPL", "BGD", "LKA", "BTN"]),
+    of("IND", R, 2, "Beijing", "The mountains were fought over in 1962.", &["CHN"]),
+    of("IND", P, 2, "Moscow", "Most of the army's equipment comes from there.", &["RUS"]),
+    of("IND", L, 2, "Oil across the sea", "A growing economy with few wells of its own.", &["SAU", "IRN", "ARE"]),
+    of("IND", A, 1, "The ocean", "Islands on the route to everywhere.", &["MDV", "LKA", "MUS", "SYC"]),
+    of("JPN", P, 3, "The American guarantee", "Security since 1951 rests on it.", &["USA"]),
+    of("JPN", R, 3, "Pyongyang", "A test missile crossed the islands in 1998.", &["PRK"]),
+    of("JPN", R, 1, "Beijing", "Trade grows faster than trust.", &["CHN"]),
+    of("JPN", L, 3, "Tanker routes", "Almost every barrel arrives by sea.", &["SAU", "ARE", "IDN", "MYS", "SGP"]),
+    of("JPN", Z, 2, "The nearest shores", "What happens there is felt at home.", &["KOR", "TWN"]),
+    of("DEU", P, 3, "Paris", "Europe works when these two do.", &["FRA"]),
+    of("DEU", P, 2, "Washington", "The guarantee that held through the Cold War.", &["USA"]),
+    of("DEU", L, 2, "Eastern gas", "Industry runs on long contracts.", &["RUS", "NOR"]),
+    of("DEU", Z, 2, "The eastern neighbours", "A calm frontier is worth paying for.", &["POL", "CZE", "AUT"]),
+    of("DEU", A, 1, "The middle of Europe", "Factories and roads tie the region to it.", &["HUN", "SVK", "SVN", "HRV"]),
+    of("FRA", P, 3, "Berlin", "Europe works when these two do.", &["DEU"]),
+    of("FRA", Z, 2, "The neighbours", "Open borders need friendly capitals.", &["BEL", "ESP", "ITA", "CHE"]),
+    of("FRA", L, 2, "Gas and uranium", "Half of the lights depend on it.", &["DZA", "NER"]),
+    of("FRA", A, 2, "The French-speaking south", "Soldiers, schools and a shared currency.", &["SEN", "CIV", "GAB", "CMR", "MAR"]),
+    of("BRA", A, 2, "A voice for the south", "The largest country expects to lead.", &["ARG", "VEN", "PER", "COL"]),
+    of("BRA", Z, 2, "The river basin", "Shared rivers, shared dams, open borders.", &["PRY", "URY", "BOL"]),
+    of("BRA", L, 1, "Pipeline gas", "New power stations need it.", &["BOL"]),
+    of("BRA", P, 1, "Across the South Atlantic", "Two large southern democracies.", &["ZAF"]),
+    of("ZAF", Z, 2, "The neighbours", "What happens there arrives on foot.", &["ZWE", "MOZ", "LSO", "SWZ", "NAM", "BWA"]),
+    of("ZAF", A, 2, "An African peace", "Pretoria wants African wars settled by Africans.", &["COD", "AGO", "BDI", "ZMB"]),
+    of("ZAF", P, 1, "Friends of the struggle", "They helped when others did not.", &["CUB"]),
+    of("ZAF", L, 1, "Imported oil", "Refineries need a steady supplier.", &["SAU", "NGA"]),
+    of("SAU", R, 3, "Tehran", "Two governments that each claim to lead.", &["IRN"]),
+    of("SAU", P, 3, "Washington", "Oil one way, protection the other.", &["USA"]),
+    of("SAU", Z, 3, "The peninsula", "No hostile force on this side of the water.", &["KWT", "BHR", "QAT", "YEM"]),
+    of("SAU", L, 2, "The way out", "Every barrel leaves through a narrow strait.", &["OMN", "ARE", "EGY"]),
+    of("SAU", A, 1, "The faithful", "Mosques and schools abroad carry its name.", &["PAK", "LBN", "SDN"]),
+    of("IRN", R, 3, "Washington", "The revolution defined itself against it.", &["USA"]),
+    of("IRN", R, 3, "Riyadh", "Two governments that each claim to lead.", &["SAU"]),
+    of("IRN", Z, 3, "The western border", "Eight years of war came across it.", &["IRQ", "AFG"]),
+    of("IRN", P, 2, "Friends to the west", "The few governments that stood by it.", &["SYR", "LBN"]),
+    of("IRN", L, 2, "The strait", "Whoever can close it is listened to.", &["OMN", "ARE"]),
+    of("CUB", R, 3, "Washington", "An embargo and ninety miles of water.", &["USA"]),
+    of("CUB", L, 2, "Oil on credit", "The lights went out when the last supplier fell.", &["VEN", "RUS"]),
+    of("CUB", P, 1, "Pretoria", "Soldiers sent to Angola are still remembered there.", &["ZAF"]),
+    of("CUB", A, 1, "Doctors abroad", "Clinics where others send marines.", &["HTI", "NIC", "BOL"]),
+    of("PRK", R, 3, "Washington", "A war that ended in an armistice, not a peace.", &["USA"]),
+    of("PRK", R, 2, "Tokyo", "The occupation before 1945 is taught to every child.", &["JPN"]),
+    of("PRK", L, 3, "Food and fuel from Beijing", "There is no second supplier.", &["CHN"]),
+    of("PRK", A, 3, "The peninsula", "Pyongyang and Seoul each claim to speak for all of it.", &["KOR"]),
+    of("MMR", L, 2, "Buyers next door", "Gas and timber leave by the shortest road.", &["THA", "CHN"]),
+    of("MMR", Z, 2, "Troubled borders", "Armed groups move both ways.", &["THA", "BGD", "LAO"]),
+    of("MMR", R, 1, "London", "Lectures from the old empire.", &["GBR"]),
+];
+
+/// Everything one power cares about, vital things first.
+pub fn interests_of(power: &CountryId) -> Vec<&'static Interest> {
+    let mut list: Vec<_> = INTERESTS.iter().filter(|i| i.power == power.0).collect();
+    list.sort_by_key(|i| std::cmp::Reverse(i.weight));
+    list
+}
+/// How much a power cares about a country, 0 through 3. Rivals do not count.
+pub fn interest_in(power: &CountryId, code: &str) -> i32 {
+    INTERESTS
+        .iter()
+        .filter(|i| i.power == power.0 && i.kind != R && i.places.contains(&code))
+        .map(|i| i.weight)
+        .max()
+        .unwrap_or(0)
+}
+fn weight_of(power: &CountryId, kind: InterestKind, code: &str) -> i32 {
+    INTERESTS
+        .iter()
+        .filter(|i| i.power == power.0 && i.kind == kind && i.places.contains(&code))
+        .map(|i| i.weight)
+        .max()
+        .unwrap_or(0)
+}
+simple_enum!(
+    /// Where an interest stands today.
+    InterestStanding { Safe => "Safe", Open => "Open", Pressed => "Under pressure" }
+);
+
+impl World {
+    /// Weight of an old rivalry on either side. Friendship buries it.
+    pub(super) fn old_rivalry(&self, a: &CountryId, b: &CountryId) -> i32 {
+        let state = self.st();
+        if state.has_pact(a, b, Pact::Alliance) || state.opinion(a, b) >= 50 {
+            return 0;
+        }
+        weight_of(a, R, &b.0).max(weight_of(b, R, &a.0))
+    }
+    /// Whether two powers without a common border have a reason of their own to fight:
+    /// an old rivalry, or an open dispute that matters to both. Patronage too close to
+    /// home is answered with demands and influence, not with a war across a continent.
+    pub(in crate::strategy) fn lasting_quarrel(&self, id: &CountryId, other: &CountryId) -> bool {
+        self.old_rivalry(id, other) > 0
+            || self
+                .opposed_over(id, other)
+                .iter()
+                .any(|(f, _, mine, theirs)| !f.is_settled() && *mine.min(theirs) >= 2)
+    }
+    /// What two powers gain from each other beyond any one quarrel.
+    pub(super) fn partnership(&self, a: &CountryId, b: &CountryId) -> i32 {
+        let either = |kind| weight_of(a, kind, &b.0).max(weight_of(b, kind, &a.0));
+        4 * either(P) + 2 * either(L)
+    }
+    /// How far `other` has settled into places `id` counts as its own security.
+    pub(super) fn intrusion(&self, id: &CountryId, other: &CountryId) -> Option<(String, i32)> {
+        INTERESTS
+            .iter()
+            .filter(|i| i.power == id.0 && matches!(i.kind, Z | A) && i.weight >= 2)
+            .flat_map(|i| i.places.iter().map(move |p| (*p, i.weight)))
+            .filter_map(|(code, weight)| {
+                let share = self.share_in(other, code);
+                let holds = self
+                    .st()
+                    .minors
+                    .get(code)
+                    .is_some_and(|m| m.sphere.as_ref() == Some(other));
+                (share >= 30).then(|| (code.to_string(), weight * if holds { 3 } else { 2 }))
+            })
+            .max_by_key(|(code, v)| (*v, std::cmp::Reverse(code.clone())))
+    }
+    /// Lasting pulls between two powers that come from what each of them wants.
+    pub(super) fn interest_opinion(&self, a: &CountryId, b: &CountryId) -> Vec<(String, i32)> {
+        let mut parts = vec![];
+        let rivalry = self.old_rivalry(a, b);
+        if rivalry > 0 {
+            parts.push(("An old rivalry".to_string(), -3 * rivalry));
+        }
+        let partner = weight_of(a, P, &b.0).max(weight_of(b, P, &a.0));
+        if partner > 0 {
+            parts.push(("Close partners by interest".to_string(), 3 * partner));
+        }
+        let need = weight_of(a, L, &b.0).max(weight_of(b, L, &a.0));
+        if need > 0 {
+            parts.push(("One supplies what the other needs".to_string(), 2 * need));
+        }
+        if !self.st().has_pact(a, b, Pact::Alliance) {
+            let intruded = [self.intrusion(a, b), self.intrusion(b, a)];
+            let v: i32 = intruded.into_iter().flatten().map(|(_, v)| v).sum();
+            if v > 0 {
+                parts.push(("Influence too close to home".to_string(), -v.min(12)));
+            }
+        }
+        parts
+    }
+    /// What two powers could really fight about, with its weight. Nothing here means
+    /// that a war between them would puzzle everyone.
+    pub fn quarrel_parts(
+        &self,
+        content: &Content,
+        id: &CountryId,
+        other: &CountryId,
+    ) -> Vec<(String, i32)> {
+        if self.strategy.is_none() || id == other {
+            return vec![];
+        }
+        let mut parts = vec![];
+        let rivalry = self.old_rivalry(id, other);
+        if rivalry > 0 {
+            parts.push(("An old rivalry".to_string(), 7 * rivalry));
+        }
+        if let Some((code, v)) = self.intrusion(id, other)
+            && !self.st().has_pact(id, other, Pact::Alliance)
+        {
+            let place = target_name(content, &code);
+            parts.push((format!("{place}: too close to home"), 2 * v));
+        }
+        for (f, d, mine, theirs) in self.opposed_over(id, other) {
+            if !f.is_settled() {
+                parts.push((d.name.to_string(), f.heat * mine.min(theirs) / 10));
+            }
+        }
+        if self.sc().is_rival(id, other) || self.sc().is_rival(other, id) {
+            parts.push(("Declared rivalry".to_string(), 8));
+        }
+        if content
+            .strategy
+            .as_ref()
+            .is_some_and(|r| r.adjacent(id, other))
+        {
+            parts.push(("A long common border".to_string(), 6));
+        }
+        let garrison = self
+            .th()
+            .held_by(other)
+            .any(|(code, h)| !h.annexed && interest_in(id, code) > 0);
+        if garrison {
+            parts.push(("Their soldiers in a state you care about".to_string(), 20));
+        }
+        parts
+    }
+    pub fn quarrel(&self, content: &Content, id: &CountryId, other: &CountryId) -> i32 {
+        self.quarrel_parts(content, id, other)
+            .iter()
+            .map(|p| p.1)
+            .sum()
+    }
+    /// How two governments' interests speak for or against an alliance.
+    pub(in crate::strategy) fn alliance_interest(
+        &self,
+        content: &Content,
+        actor: &CountryId,
+        target: &CountryId,
+        a: &mut Acceptance,
+    ) {
+        a.add(
+            "What they have learned to expect of you",
+            (self.trust(target, actor) / 5).clamp(-12, 12),
+        );
+        let partner = weight_of(actor, P, &target.0).max(weight_of(target, P, &actor.0));
+        a.add("Close partners by interest", 4 * partner);
+        a.add("An old rivalry", -8 * self.old_rivalry(actor, target));
+        let clash: i32 = self
+            .opposed_over(actor, target)
+            .iter()
+            .filter(|o| !o.0.is_settled())
+            .map(|o| 4 * o.2.min(o.3))
+            .sum();
+        a.add("Opposite sides in a dispute", -clash.min(16));
+        // Far apart, with no common enemy, there is little to be allied for.
+        let threat = self.others(actor).iter().any(|c| {
+            c != target && self.st().opinion(actor, c) <= -25 && self.st().opinion(target, c) <= -25
+        });
+        if partner == 0 && !threat {
+            a.add("Little to defend together", -12);
+        }
+        if !self.can_reach(content, actor, target, target)
+            && !self.can_reach(content, target, actor, actor)
+        {
+            a.add("Too far apart to help each other", -15);
+        }
+    }
+    /// Pull towards the claimant (positive) or the target of a crisis.
+    pub(super) fn interest_leaning(
+        &self,
+        content: &Content,
+        id: &CountryId,
+        claimant: &CountryId,
+        target: &CountryId,
+    ) -> i32 {
+        let pull = |x: &CountryId| {
+            4 * weight_of(id, P, &x.0) + 2 * weight_of(id, L, &x.0)
+                - self.quarrel(content, id, x).min(24) / 2
+        };
+        (pull(claimant) - pull(target)).clamp(-20, 20)
+    }
+    /// Taking sides in a crisis may mean going to war, so a cabinet needs an army that
+    /// can get there and, to help an accuser, a quarrel of its own. Two are a crowd.
+    pub(super) fn would_back(
+        &self,
+        content: &Content,
+        c: &Crisis,
+        id: &CountryId,
+        claimant: bool,
+    ) -> bool {
+        self.can_reach(content, id, &c.claimant, &c.target)
+            && c.backers(claimant).len() < 2
+            && (!claimant
+                || c.backers(claimant).is_empty() && self.quarrel(content, id, &c.target) >= 8)
+    }
+    /// Where an interest stands today and why, in one short line.
+    pub fn interest_standing(
+        &self,
+        content: &Content,
+        interest: &Interest,
+    ) -> (InterestStanding, String) {
+        use InterestStanding as S;
+        let me = CountryId(interest.power.into());
+        let state = self.st();
+        let mut worst: Option<(S, i32, String)> = None;
+        let mut note = |s: S, v: i32, text: String| {
+            if worst.as_ref().is_none_or(|w| (s, v) > (w.0, w.1)) {
+                worst = Some((s, v, text));
+            }
+        };
+        for code in interest.places {
+            let other = CountryId((*code).into());
+            let place = target_name(content, code);
+            if state.nations.contains_key(&other) {
+                let v = state.opinion(&me, &other);
+                if state.at_war(&me, &other) {
+                    note(S::Pressed, 200, format!("At war with {place}"));
+                } else if interest.kind == R {
+                    let at = match v {
+                        ..=-25 => S::Pressed,
+                        -24..=20 => S::Open,
+                        _ => S::Safe,
+                    };
+                    note(at, -v, format!("Relations with {place} stand at {v:+}"));
+                } else if state.has_pact(&me, &other, Pact::Alliance) {
+                    note(S::Safe, 0, format!("Allied with {place}"));
+                } else {
+                    let at = match v {
+                        ..=-10 => S::Pressed,
+                        -9..=34 => S::Open,
+                        _ => S::Safe,
+                    };
+                    note(at, -v, format!("Relations with {place} stand at {v:+}"));
+                }
+                continue;
+            }
+            let Some(m) = state.minors.get(*code) else {
+                continue;
+            };
+            let rival = m
+                .influence
+                .iter()
+                .filter(|(c, v)| **c != me && **v >= 30 && state.opinion(&me, c) < 15)
+                .max_by_key(|(c, v)| (**v, (*c).clone()));
+            if m.sphere.as_ref() == Some(&me) {
+                note(S::Safe, 0, format!("{place} follows your lead"));
+            } else if let Some((c, v)) = rival {
+                note(
+                    S::Pressed,
+                    *v,
+                    format!("{} holds {v}% of {place}", name(content, c)),
+                );
+            } else {
+                note(S::Open, 0, format!("Nobody unfriendly leads in {place}"));
+            }
+        }
+        worst.map_or((S::Open, String::new()), |(s, _, text)| (s, text))
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn every_power_has_interests_in_places_that_exist() {
+        let content = Content::grand_strategy_bundled().unwrap();
+        let rules = content.strategy.as_ref().unwrap();
+        for n in &rules.nations {
+            let own = interests_of(&n.country);
+            assert!(
+                (3..=8).contains(&own.len()),
+                "{}: {}",
+                n.country.0,
+                own.len()
+            );
+            for i in own {
+                assert!((1..=3).contains(&i.weight));
+                for p in i.places {
+                    assert!(*p != i.power, "{} wants itself", i.power);
+                    let known =
+                        rules.minor(p).is_some() || rules.nation(&CountryId((*p).into())).is_some();
+                    assert!(known, "{p}");
+                }
+            }
+        }
+        assert_eq!(
+            INTERESTS.len(),
+            rules
+                .nations
+                .iter()
+                .map(|n| interests_of(&n.country).len())
+                .sum::<usize>()
+        );
+    }
+
+    /// Governments used to cross the world to fight over nothing in particular.
+    #[test]
+    fn only_lasting_quarrels_reach_across_the_world() {
+        let content = Content::grand_strategy_bundled().unwrap();
+        let world = World::new(&content, CountryId("GBR".into()), 2000).unwrap();
+        let quarrel = |a: &str, b: &str| {
+            let (a, b) = (CountryId(a.into()), CountryId(b.into()));
+            assert_eq!(world.lasting_quarrel(&a, &b), world.lasting_quarrel(&b, &a));
+            world.lasting_quarrel(&a, &b)
+        };
+        assert!(quarrel("USA", "IRN") && quarrel("USA", "PRK") && quarrel("SAU", "IRN"));
+        assert!(!quarrel("RUS", "SAU") && !quarrel("RUS", "ZAF") && !quarrel("FRA", "PRK"));
+        assert!(!quarrel("CHN", "SAU") && !quarrel("IND", "SAU") && !quarrel("RUS", "BRA"));
+    }
+}

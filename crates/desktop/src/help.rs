@@ -1,5 +1,6 @@
 //! Searchable rules/content reference. This view has no access to private World state.
 use crate::Tab;
+use crate::{screens::kit::*, theme};
 use eframe::egui;
 use sim_core::{Content, CountryId, OfficeHolder, PolicyId};
 
@@ -23,10 +24,10 @@ fn entries(content: &Content) -> Vec<Entry> {
         ("Non-aggression agreements and domestic ratification", "The fictional diplomacy exercise supports offers, counteroffers, two signatures, separate domestic ratifications, scheduled activation, expiry and termination notice. Review an order before explicitly submitting it. Immediate administration is paid and retained. Pending sponsorship lapses after government succession; active state obligations survive. Unaccepted negotiations are private; signed agreements have a public inspector. Military actions are not available in this exercise.", Tab::Diplomacy),
         ("Food, affordability and shortages", "Households need both affordable baskets and delivered food. Domestic capacity, shocks, bounded imports and inventory constrain supply. Food imports require business cash. Welfare changes recipients' purchasing power; agriculture expands capacity after implementation. The household screen identifies groups with poor delivery.", Tab::Society),
         ("Household income, savings and group-mean inequality", "The household screen compares income after tax with each group's modeled essential basket and remaining cash buffer. Income below basket cost is financial pressure, not an individual poverty headcount: savings can fund consumption. Delivered food is a separate physical measure. The population-weighted Gini uses group-mean disposable income and excludes within-group inequality; zero total income or unsupported group means make it undefined. Expand Income distribution for the cohort-mean Lorenz curve. Hover over the chart for the nearest cohort boundary; all cumulative population and income shares are also listed below it.", Tab::Society),
-        ("Energy and production", "Delivered energy constrains output. Domestic capacity, supply shocks, paid imports and stored energy determine availability. A capacity program takes time to implement. Compare domestic capacity with realized delivery; they are different measures.", Tab::Treasury),
-        ("Treasury, reservations and arrears", "Treasury is a stock of cash. Revenue and payments are flows over a stated period. Reserved policy capital remains inside treasury but cannot fund another commitment or debt repayment. Funding outlook shows whole days of the current deficit covered by available cash; its conditional chart includes additional loan interest. Negative forecasts mean a funding gap, not an overdraft. The forecast holds policies and receipts constant and excludes shocks, price changes, arrears repayment and pending program delivery. Unpaid obligations become arrears owed to their original recipients; a forecast is not available cash. Expand Trace realized cash transfers to compare payer/recipient flows, opening and closing balances, transaction reasons and dates.", Tab::Treasury),
+        ("Energy and production", "Delivered energy constrains output. Domestic capacity, supply shocks, paid imports and stored energy determine availability. A capacity programme takes time to implement. Compare domestic capacity with realized delivery; they are different measures.", Tab::Treasury),
+        ("Treasury, reservations and arrears", "Treasury is a stock of cash. Revenue and payments are flows over a stated period. Reserved policy capital remains inside treasury but cannot fund another commitment or debt repayment. Funding outlook shows whole days of the current deficit covered by available cash; its conditional chart includes additional loan interest. Negative forecasts mean a funding gap, not an overdraft. The forecast holds policies and receipts constant and excludes shocks, price changes, arrears repayment and pending programme delivery. Unpaid obligations become arrears owed to their original recipients; a forecast is not available cash. Expand Trace realized cash transfers to compare payer/recipient flows, opening and closing balances, transaction reasons and dates.", Tab::Treasury),
         ("Borrowing, repayment and interest", "Loans transfer finite external cash to treasury and add debt principal. Principal repayment reduces debt and pays the external counterpart. Interest is charged at the authored 4% annual rate. Inspect financing, interest, arrears and uncommitted cash before borrowing or repaying. Where the campaign defines borrowing authority, requests await consent and funds stay unavailable until approval. Backing, sponsor and credit are rechecked. The explicit contested emergency route shows political costs and cooldown before acceptance; cancellation releases no cash and creates no debt.", Tab::Treasury),
-        ("Consent, authority and implementation", "Government definitions choose the legal route, consent delay and required political backing. A proposal pays upfront and reserves the remaining capital. Authority is checked again at consent. Accepted policy changes take effect after implementation; a pending commitment is not an operating program.", Tab::Policies),
+        ("Consent, authority and implementation", "Government definitions choose the legal route, consent delay and required political backing. A proposal pays upfront and reserves the remaining capital. Authority is checked again at consent. Accepted policy changes take effect after implementation; a pending commitment is not an operating programme.", Tab::Policies),
         ("Relative prices and market settlement", "Rules-3 packs configure food and energy price bounds, daily adjustment limits, import caps, storage and spoilage. Today's settlement uses the previously announced price; supply versus affordable demand determines the next day's index. Food reprices a configured share of essential baskets; food and energy prices change import bills. Expand the market report in Treasury to distinguish physical need, affordable demand, supply, delivery and inventories. The ordinary rules-2 starter retains fixed prices.", Tab::Treasury),
         ("Parties, elections and leadership", "Elections and leadership reviews follow the selected country's institutional configuration. Legislative, elite and council support are separate constraints. Seat counts, profiles and political responses in this initial pack are authored game abstractions. Country play continues after a change of government.", Tab::Politics),
         ("Reports, charts and missing observations", "Charts and map overlays use dated observations. A missing release is unknown, not zero. Foreign countries expose published aggregates; private treasury, household accounts, pending policies and AI plans are not government knowledge. Comparisons show observation dates and units.", Tab::Analysis),
@@ -34,12 +35,19 @@ fn entries(content: &Content) -> Vec<Entry> {
         ("Events, alerts and delivery dates", "The chronicle records accepted decisions, political reviews, implementation and important alerts. Pause on important events or use Next event to advance to a decision boundary. A rejected order explains its failed condition and does not enter the accepted-command journal.", Tab::Chronicle),
         ("Map, country selection and borders", "Select a country by its map shape or directory entry. Pan by dragging, zoom at the pointer and use Focus to locate the selected country. Reference geometry is separate from simulation identity; it is not certified historical sovereignty or territorial control. Fictional packs use markers. Find lake / river filters pinned physical reference names, alternate labels and local source IDs. Choosing a row or confirming one unique match frames its bounds and shows its layer without changing country selection, the statistical overlay or campaign state.", Tab::Overview),
         ("Back, Forward and inspection history", "Back and Forward retrace up to 64 inspection visits: screen, country, policy draft and map camera/layers/reference selection/publication cutoff. Alt+Left and Alt+Right work outside text editors and open popups. Panning or editing a draft updates the current visit; taking a new route replaces forward history. Search queries and individual programme focus are retained by their panels rather than versioned by this history. These controls issue no order and do not rewind time, undo decisions or change the country you govern. Loading, recovering or starting a campaign clears history. Escape still pauses and returns to the map.", Tab::Overview),
-        ("Save, autosave, recovery and replay", "Save and Load use the sidebar path. Monthly autosaves have country/scenario/content-specific names inside saves. Inspect recovery snapshots before restoring a primary, backup or interrupted write. Compatible originals are preserved before conversion. Rules-2 campaigns write format 3; relative-price rules-3 campaigns require format 4. Replay verifies recorded commands and final state; unsupported files leave the active campaign intact.", Tab::Settings),
-        ("Pause, speed and keyboard controls", "Pause and time controls stay at the top of every page. Automatic progression advances the chosen number of days per step; rendering does not change simulation rules. Space toggles play by default. F1 opens settings; Escape pauses and returns to the map, or closes recovery. Focus loss pauses by default. Rebind controls and change interface scale in settings.", Tab::Settings),
+        ("Save, autosave, recovery and replay", "Save and Load use the path in the Campaign menu. Monthly autosaves have country/scenario/content-specific names. Browse saves and Settings show the save folder. Inspect recovery snapshots before restoring a primary, backup or interrupted write. Compatible originals are preserved before conversion. Rules-2 campaigns write format 3; relative-price rules-3 campaigns require format 4. Replay verifies recorded commands and final state; unsupported files leave the active campaign intact.", Tab::Settings),
+        ("Pause, speed and keyboard controls", "Pause and time controls stay at the top of every page. Automatic progression advances the chosen number of days per step; rendering does not change simulation rules. Space toggles play by default. Each ministry has a letter, shown when you point at its icon: T opens the treasury, D diplomacy, M the military. F1 opens settings; Escape pauses and returns to the map, or closes recovery. Focus loss pauses by default. Rebind controls and change interface scale in settings.", Tab::Settings),
     ].into_iter().map(|(title, body, tab)| Entry {
         title: title.into(), body: body.into(), destination: Destination { tab, country: None, policy: None }
     }).collect();
-    if content
+    if content.strategy.is_some() {
+        entries.retain(|e| e.title != "Borrowing, repayment and interest");
+        entries.push(Entry {title:"Bonds, ratings and the central bank".into(),body:"The state borrows by selling bonds that fall due after one, five or fifteen years. The rate is fixed on the day of the sale: the world rate, plus what lenders ask for your rating, the term, rising prices, war and fear. The Public finance page shows every reason before you sell. Old bonds are swapped for new ones while lenders trust you; the rest is paid in cash. A better rating means cheaper debt: keep debt low, balance the books, keep prices and streets calm, and never miss a payment. A central bank that sets its own rate keeps prices steady. One that takes orders gives cheap money now and dearer goods later.".into(),destination:Destination {tab:Tab::Finance,country:None,policy:None}});
+        entries.push(Entry {title:"When the state cannot pay".into(),body:"Miss a payment and lenders wait 180 days. After that the state is in default. You can ask the international lender for a rescue, which brings cash and orders to cut spending. You can offer holders a settlement and pay back part of the debt. You can stop paying foreigners only, or everyone. A default shuts the market until you settle and is remembered for fifteen years, but the campaign goes on.".into(),destination:Destination {tab:Tab::Finance,country:None,policy:None}});
+        entries.push(Entry {title:"Your currency".into(),body:"The exchange rate moves with interest, trade, reserves, your rating, unrest and war. A floating rate takes the blows itself. A managed or fixed rate stays calmer, but the central bank spends its reserves to hold it. When the reserves are gone the rate breaks, the currency crashes and debt in foreign money grows. Reserves are not cash: buying them costs the treasury money. A weaker currency helps factories sell abroad and makes imports dearer. Countries that share a currency also share one bank and cannot devalue.".into(),destination:Destination {tab:Tab::Finance,country:None,policy:None}});
+        entries.push(Entry {title:"Rising prices".into(),body:"Prices rise with demand, dear food, energy and imports, wages, printed money and with fear of rising prices itself. The Prices page lists every cause. A higher bank rate and a balanced budget are the real cures. Price controls and subsidies buy time: controls hold prices back until shelves empty, and the rest comes through when they end. High inflation shrinks old debt but melts savings and wages, and strikes follow. Accounts are kept in constant prices, so inflation never changes the cash you see.".into(),destination:Destination {tab:Tab::Finance,country:None,policy:None}});
+        entries.push(Entry {title:"Wealth funds and loans to others".into(),body:"A wealth fund keeps savings outside the treasury. Its worth rises and falls with the world and is not cash: taking money out needs time, and often consent. Stakes in other countries buy influence and make their owners wary, and sanctions can freeze them. You can also lend to another government. It owes you a favour as well as money, and it may not pay.".into(),destination:Destination {tab:Tab::Finance,country:None,policy:None}});
+    } else if content
         .finance
         .as_ref()
         .is_some_and(|f| f.interest_accrual.is_some())
@@ -117,7 +125,7 @@ fn entries(content: &Content) -> Vec<Entry> {
     }));
     entries.extend(content.countries.iter().map(|country| Entry {
         title: format!("Country · {} ({})", country.name, country.id.0),
-        body: format!("Opening reference at {}: capital {}; executive {} ({}); currency {}; {}. {} Data quality: {}. These are bookmark definitions; the overview shows campaign developments and source records.", content.start, country.capital, country.executive, country.office, country.currency, country.regime.label(), country.government.label(), country.quality),
+        body: format!("Opening reference at {}: capital {}; executive {} ({}); currency {}; {}. {} Data quality: {}. These are bookmark definitions; the overview shows campaign developments and source records.", content.start, country.capital, country.executive, country.office, country.currency, country.regime.label(), decision_rules(&country.government), country.quality),
         destination: Destination { tab: Tab::Overview, country: Some(country.id.clone()), policy: None },
     }));
     entries.extend(bookmark_entries(content));
@@ -232,26 +240,36 @@ fn matches(entry: &Entry, query: &str) -> bool {
 }
 impl Help {
     pub fn show(&mut self, ui: &mut egui::Ui, content: &Content) -> Option<Destination> {
-        ui.heading("Game reference");
-        ui.label("Search rules, policies, parties and the loaded bookmark's active person/office/currency references. Reference records stay distinct from live campaign state. Opening a screen changes inspection context; it does not issue an order.");
+        ui.line("Look up rules, policies, parties, people, offices and currencies.");
         ui.horizontal_wrapped(|ui| {
             let edit = ui.add(
                 egui::TextEdit::singleline(&mut self.query)
                     .return_key(None)
                     .id_salt("game_reference_query")
                     .hint_text("Search rules, names, parties or stable references")
-                    .desired_width(540.0),
+                    .desired_width((ui.available_width() - 120.0).clamp(160.0, 540.0)),
             );
             if ui.button("Clear search").clicked() {
                 self.query.clear();
                 edit.request_focus();
             }
         });
+        // Country packs with the grand-strategy layer get the plain words first.
+        let word = content
+            .strategy
+            .is_some()
+            .then(|| crate::guidance::glossary::show(ui, &mut self.query))
+            .flatten()
+            .map(|tab| Destination {
+                tab,
+                country: None,
+                policy: None,
+            });
         let results: Vec<_> = entries(content)
             .into_iter()
             .filter(|entry| matches(entry, &self.query))
             .collect();
-        ui.label(format!(
+        ui.line(format!(
             "{} matching {}",
             results.len(),
             if results.len() == 1 {
@@ -261,16 +279,22 @@ impl Help {
             }
         ));
         if results.is_empty() {
-            ui.label("No matching entries. Try a shorter term, an unaccented name or a country/record reference.");
+            ui.line("Nothing found. Try a shorter word or a name without accents.");
         }
-        let mut destination = None;
+        let mut destination = word;
         for entry in results {
-            egui::Frame::group(ui.style()).show(ui, |ui| {
-                ui.strong(entry.title);
-                ui.label(entry.body);
-                if ui.button("Open relevant screen").clicked() {
-                    destination = Some(entry.destination);
-                }
+            ui.push_id(&entry.title, |ui| {
+                theme::card(ui, |ui| {
+                    ui.lead(&entry.title);
+                    ui.label(
+                        egui::RichText::new(tidy(&entry.body))
+                            .font(theme::body(13.5))
+                            .color(TEXT),
+                    );
+                    if ui.button("Open relevant screen").clicked() {
+                        destination = Some(entry.destination);
+                    }
+                });
             });
         }
         destination

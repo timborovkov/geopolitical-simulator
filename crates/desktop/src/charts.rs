@@ -1,3 +1,4 @@
+use crate::{screens::kit::*, theme};
 use eframe::egui::{self, Color32, Pos2, Rect, Sense, Stroke, Vec2};
 use sim_core::{Content, CountryId, World};
 #[derive(Clone, Copy, PartialEq)]
@@ -12,12 +13,12 @@ pub enum Metric {
 impl Metric {
     pub fn label(self) -> &'static str {
         match self {
-            Self::Population => "Published resident estimates (people)",
+            Self::Population => "Population",
             Self::Approval => "Approval (%)",
             Self::Needs => "Needs met (%)",
-            Self::Debt => "Debt principal (m credits)",
-            Self::Output => "Daily output (m credits)",
-            Self::Treasury => "Treasury cash (m credits, own government)",
+            Self::Debt => "Public debt (M)",
+            Self::Output => "Daily output (M)",
+            Self::Treasury => "Treasury cash (M, yours only)",
         }
     }
 }
@@ -205,14 +206,7 @@ impl Chart {
         );
     }
     pub fn show_funding_forecast(&mut self, ui: &mut egui::Ui, series: &[Series]) {
-        self.draw(
-            ui,
-            "Uncommitted funding balance · hypothetical forecast · million credits",
-            series,
-            false,
-            true,
-            false,
-        );
+        self.draw(ui, "Free cash over time (M)", series, false, true, false);
     }
     fn draw(
         &mut self,
@@ -223,9 +217,13 @@ impl Chart {
         forecast: bool,
         population: bool,
     ) {
-        ui.strong(title);
+        ui.lead(title);
         let Some((first, last, low, high)) = bounds(series) else {
-            ui.label(if population { "No census release in this period. Advance to a census attempt with statistical capacity; unknown population is not a zero series." } else { "No published observations in this period. Advance to the first statistical review; unknown history is not a zero series." });
+            ui.line(if population {
+                "No census in this period yet."
+            } else {
+                "Nothing published in this period yet. The first figures follow a monthly review."
+            });
             return;
         };
         let padding = ((high - low) * 0.08).max(1.0);
@@ -265,28 +263,28 @@ impl Chart {
             let y = plot.bottom() - fraction as f32 * plot.height();
             painter.line_segment(
                 [Pos2::new(plot.left(), y), Pos2::new(plot.right(), y)],
-                Stroke::new(0.5_f32, Color32::from_gray(65)),
+                Stroke::new(1.0_f32, theme::LINE.gamma_multiply(0.6)),
             );
             painter.text(
                 Pos2::new(plot.left() - 7.0, y),
                 egui::Align2::RIGHT_CENTER,
-                format!("{value:.0}"),
-                egui::FontId::monospace(11.0),
-                Color32::LIGHT_GRAY,
+                count(value.round() as i64),
+                theme::body(11.5),
+                theme::MUTED,
             );
         }
         if forecast && min < 0.0 && max > 0.0 {
             let y = map(first, 0.0).y;
             painter.line_segment(
                 [Pos2::new(plot.left(), y), Pos2::new(plot.right(), y)],
-                Stroke::new(1.5_f32, Color32::LIGHT_YELLOW),
+                Stroke::new(1.5_f32, theme::WARN),
             );
             painter.text(
                 Pos2::new(plot.right(), y - 2.0),
                 egui::Align2::RIGHT_BOTTOM,
-                "0 · funding threshold",
-                egui::FontId::monospace(11.0),
-                Color32::LIGHT_YELLOW,
+                "Out of cash",
+                theme::body(11.5),
+                theme::WARN,
             );
         }
         for (index, (day, align)) in [
@@ -306,16 +304,16 @@ impl Chart {
             painter.text(
                 position + Vec2::new(0.0, 10.0),
                 align,
-                sim_core::date(sim_core::CampaignDay::new(day)),
-                egui::FontId::monospace(11.0),
-                Color32::LIGHT_GRAY,
+                theme::long_date(sim_core::CampaignDay::new(day)),
+                theme::body(11.5),
+                theme::MUTED,
             );
         }
         let colors = [
-            Color32::from_rgb(104, 224, 186),
-            Color32::from_rgb(245, 181, 105),
-            Color32::from_rgb(130, 185, 250),
-            Color32::from_rgb(215, 165, 245),
+            theme::BRASS_BRIGHT,
+            theme::INFO,
+            theme::GOOD,
+            Color32::from_rgb(206, 150, 214),
         ];
         for (index, series) in series.iter().enumerate() {
             let color = colors[index % colors.len()];
@@ -364,25 +362,21 @@ impl Chart {
             let x = map(day, min).x;
             painter.line_segment(
                 [Pos2::new(x, plot.top()), Pos2::new(x, plot.bottom())],
-                Stroke::new(1.0_f32, Color32::WHITE),
+                Stroke::new(1.0_f32, theme::PARCHMENT),
             );
-            ui.label(format!(
-                "Inspection date {} · nearest available {} per series",
-                sim_core::date(sim_core::CampaignDay::new(day)),
-                if forecast {
-                    "scenario point"
-                } else {
-                    "observation"
-                }
+            ui.line(format!(
+                "Around {}",
+                theme::long_date(sim_core::CampaignDay::new(day))
             ));
             for (index, s) in series.iter().enumerate() {
                 if let Some((observed, value)) = nearest(&s.points, day) {
                     ui.colored_label(
                         colors[index % colors.len()],
                         format!(
-                            "{} · {}: {value:.0}",
+                            "{} · {}: {}",
                             s.label,
-                            sim_core::date(sim_core::CampaignDay::new(observed))
+                            theme::long_date(sim_core::CampaignDay::new(observed)),
+                            count(value.round() as i64)
                         ),
                     );
                 }
@@ -390,21 +384,20 @@ impl Chart {
         }
         ui.horizontal_wrapped(|ui| {
             for (index, s) in series.iter().enumerate() {
-                ui.colored_label(
-                    colors[index % colors.len()],
-                    format!("{}: {} points", s.label, s.points.len()),
-                );
+                ui.colored_label(colors[index % colors.len()], format!("■ {}", s.label));
             }
         });
-        ui.small(if population { "Dated published population estimates and labelled rounding lower/upper bounds; these intervals are not statistical confidence. Connecting lines do not reconstruct daily truth. The latest 120 releases are retained. Click then use Left/Right to inspect." } else if forecast { "Daily hypothetical funding balances; negative values are funding gaps, not overdrafts. Click then use Left/Right to inspect one day at a time." } else { "Review points show the release day; output is that day's flow. Separately labelled archive series show floor-rounded review-sample means at the last sampled date, not annual totals or daily time averages. Click then use Left/Right to inspect." });
-        egui::CollapsingHeader::new("Inspect chart values").show(ui, |ui| {
+        ui.fine(if population { "Census estimates with their rounding range. Click the chart, then use Left and Right to read off values." } else if forecast { "A forecast. Below zero means you cannot pay. Click the chart, then use Left and Right to step through days." } else { "Monthly published figures. Older years are kept as yearly averages of those samples. Click the chart, then use Left and Right to read off values." });
+        Drawer::new("Exact values").icon("list").show(ui, |ui| {
             for s in series {
-                ui.strong(&s.label);
+                ui.lead(&s.label);
                 for (day, value) in &s.points {
-                    ui.label(format!(
-                        "{} · {value:.0}",
-                        sim_core::date(sim_core::CampaignDay::new(*day))
-                    ));
+                    entry(
+                        ui,
+                        &theme::long_date(sim_core::CampaignDay::new(*day)),
+                        count(value.round() as i64),
+                        theme::PARCHMENT,
+                    );
                 }
             }
         });
@@ -415,7 +408,7 @@ mod tests {
     use super::*;
     #[test]
     fn keyboard_inspection_keeps_its_date_when_the_mouse_stays_still() {
-        let ctx = egui::Context::default();
+        let ctx = crate::screens::kit::test_context();
         let mut chart = Chart::default();
         let data = vec![Series {
             label: "forecast".into(),

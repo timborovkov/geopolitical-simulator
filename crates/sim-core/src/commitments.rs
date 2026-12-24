@@ -1,6 +1,7 @@
 //! Optional rules-6 policy lifecycle. Paid work is sunk; reservations remain cash.
 use crate::*;
 use serde::{Deserialize, Serialize};
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Stable identity shared by an active project and its commitment history.
 /// The serialized identity remains a numeric value in every campaign version.
@@ -495,11 +496,56 @@ impl World {
         }
     }
 }
+/// Every commitment order in the journal, gathered in one pass for validation.
+pub(crate) struct CommitmentOrders<'a> {
+    /// Programmes by issuer, with their position among all enacted programmes.
+    enacted: BTreeMap<&'a CountryId, Vec<(usize, &'a JournalEntry)>>,
+    enacted_total: u64,
+    amended: BTreeMap<(&'a CountryId, CommitmentId), Vec<&'a JournalEntry>>,
+    cancelled: BTreeSet<(&'a CountryId, CommitmentId, CampaignDay)>,
+}
 impl World {
+    pub(crate) fn commitment_orders(&self) -> CommitmentOrders<'_> {
+        let mut orders = CommitmentOrders {
+            enacted: BTreeMap::new(),
+            enacted_total: 0,
+            amended: BTreeMap::new(),
+            cancelled: BTreeSet::new(),
+        };
+        for entry in &self.journal {
+            let issuer = &entry.command.issuer;
+            match entry.command.action {
+                Action::Enact { .. } => {
+                    let ordinal = orders.enacted_total as usize;
+                    orders
+                        .enacted
+                        .entry(issuer)
+                        .or_default()
+                        .push((ordinal, entry));
+                    orders.enacted_total += 1;
+                }
+                Action::AmendCommitment { request, .. } => {
+                    orders
+                        .amended
+                        .entry((issuer, request))
+                        .or_default()
+                        .push(entry);
+                }
+                Action::CancelCommitment { request } => {
+                    orders
+                        .cancelled
+                        .insert((issuer, request, entry.command.day));
+                }
+                _ => {}
+            }
+        }
+        orders
+    }
     pub(crate) fn validate_commitments(
         &self,
         content: &Content,
         id: &CountryId,
+        orders: &CommitmentOrders<'_>,
     ) -> Result<(), String> {
         let c = &self.countries[id];
         let (records, rules) = match (&c.commitments, &content.commitments) {
@@ -507,28 +553,16 @@ impl World {
             (Some(records), Some(rules)) => (records, rules),
             _ => return Err("Commitment records differ from campaign rules/content".into()),
         };
-        let proposals: Vec<_> = self
-            .journal
-            .iter()
-            .filter(|e| matches!(e.command.action, Action::Enact { .. }))
-            .enumerate()
-            .filter(|(_, e)| &e.command.issuer == id)
-            .collect();
+        let proposals = orders.enacted.get(id).map_or(&[][..], Vec::as_slice);
         if c.projects
             .iter()
             .any(|p| !records.iter().any(|r| r.id == p.id && r.project == *p))
             || proposals.len() != records.len()
-            || self.next_project
-                != self
-                    .journal
-                    .iter()
-                    .filter(|e| matches!(e.command.action, Action::Enact { .. }))
-                    .count() as u64
-                    + 1
+            || self.next_project != orders.enacted_total + 1
         {
             return Err("Commitment records do not cover the proposal journal".into());
         }
-        for (r, (ordinal, entry)) in records.iter().zip(proposals) {
+        for (r, (ordinal, entry)) in records.iter().zip(proposals.iter().copied()) {
             let Action::Enact { policy, value } = &entry.command.action else {
                 unreachable!()
             };
@@ -564,7 +598,10 @@ impl World {
             {
                 return Err("Invalid commitment identity, dates, costs or milestone values".into());
             }
-            let amendments: Vec<_> = self.journal.iter().filter(|e| &e.command.issuer==id && matches!(e.command.action,Action::AmendCommitment{request,..} if request==r.id)).collect();
+            let amendments = orders
+                .amended
+                .get(&(id, r.id))
+                .map_or(&[][..], Vec::as_slice);
             let marks: Vec<_> = r
                 .milestones
                 .iter()
@@ -721,11 +758,8 @@ impl World {
             {
                 return Err("Commitment funding or pending project disagrees with history".into());
             }
-            let cancelled = self.journal.iter().any(|e| {
-                &e.command.issuer == id
-                    && matches!(e.command.action,Action::CancelCommitment{request} if request==r.id)
-                    && e.command.day == r.milestones.last().expect("mark").day
-            });
+            let last = r.milestones.last().expect("mark").day;
+            let cancelled = orders.cancelled.contains(&(id, r.id, last));
             if (r.stage() == CommitmentStage::Withdrawn) != cancelled {
                 return Err("Commitment withdrawal differs from journal".into());
             }
