@@ -139,6 +139,11 @@ Computer governments do not restart a war they have just fought. The same two le
 years after the first war, fifteen after the second and twenty after any later one. These spans are
 authored for play. You are free to break the peace sooner, at the usual price.
 
+They also do not attack a power that another nuclear power has promised to defend, even while that
+protector is busy, tired or far away. And about half the time a government that could go to war with a
+power chooses pressure instead: a crisis, a single strike, sanctions or trouble at home. The same goes
+for quarrels with a protected or a nuclear power. Both rules are authored for play.
+
 ## The nuclear ladder
 
 A war between two nuclear powers climbs named steps as the war score grows: Deterrence, Warnings (25),

@@ -231,6 +231,15 @@ impl World {
                 .map_or(AllianceTerms::Defence, |b| b.terms.clone())
         })
     }
+    /// Whether `ally` is bound by treaty to defend `friend`.
+    pub(in crate::strategy) fn promised_defence(
+        &self,
+        ally: &CountryId,
+        friend: &CountryId,
+    ) -> bool {
+        self.terms_between(ally, friend)
+            .is_some_and(|t| t.binds(ally, true))
+    }
     pub(super) fn strain(&mut self, x: &CountryId, y: &CountryId, text: &str, by: i32) {
         let day = self.day;
         if let Some(b) = self.sc_mut().bond_mut(x, y) {

@@ -11,6 +11,8 @@ fn scruples(content: &Content, id: &CountryId, w: &World) -> i32 {
 }
 /// Days of quiet after a first war between two governments, and again for each one since.
 const WAR_MEMORY: u32 = 1825;
+/// Of so many moments in which a government could go to war with a power, it means one.
+const WAR_RESOLVE: i32 = 2;
 
 impl World {
     fn order(&mut self, content: &Content, id: &CountryId, order: TheatreOrder) -> bool {
@@ -250,6 +252,38 @@ impl World {
         let (count, last) = wars.fold((0, 0), |(n, last), w| (n + 1, w.ended.units().max(last)));
         count > 0 && self.day.units() < last + WAR_MEMORY * (1 + count.min(3))
     }
+    /// Whether an attack on `target` risks a nuclear power that has promised to defend it.
+    /// The promise counts even while the protector is busy, tired or far away: nobody
+    /// stakes a country on the hope that it will be broken.
+    pub(in super::super) fn nuclear_shield(
+        &self,
+        content: &Content,
+        attacker: &CountryId,
+        target: &CountryId,
+    ) -> bool {
+        self.countries.keys().any(|p| {
+            p != attacker
+                && p != target
+                && self.nuclear_power(content, p)
+                && (self.promised_defence(p, target)
+                    || self.nation(target).overlord.as_ref() == Some(p))
+        })
+    }
+    /// Everything short of war: a crisis, an armed message, sanctions or trouble at home.
+    fn ai_press(&mut self, content: &Content, id: &CountryId, target: &CountryId) -> bool {
+        let nuclear = self.nuclear_power(content, target);
+        let first = self.roll(&format!("ai:{}:means", id.0), 4);
+        (0..4).any(|i| match (first + i) % 4 {
+            0 => self.ai_confront(content, id, Some(target)),
+            1 if !nuclear => self.ai_strike_at(content, id, target),
+            2 => self.ai_sanction(content, id, target),
+            3 => {
+                let target = target.clone();
+                self.ai_order(content, id, StrategyAction::Destabilise { target })
+            }
+            _ => false,
+        })
+    }
     pub(in super::super) fn ai_declare_war(&mut self, content: &Content, id: &CountryId) -> bool {
         let state = self.st();
         let n = self.nation(id);
@@ -282,16 +316,19 @@ impl World {
         // World tension makes gambles look reasonable; recent wars make them unthinkable.
         let permille =
             will * 5 + state.tension + 2 * self.hot_dispute(id) - self.command_of(id).weariness * 3;
-        if self.roll(&format!("ai:{}:war", id.0), 1000) >= permille {
+        let mood = self.roll(&format!("ai:{}:war", id.0), 1000);
+        if mood >= permille {
             return false;
         }
+        // Powers have learned what open war between them costs: most plans end in pressure.
+        let resolved = mood * WAR_RESOLVE < permille;
         let needed = scruples(content, id, self);
         let rules = content.strategy.as_ref().expect("strategy rules");
         let nuclear = |c: &CountryId| self.nuclear_power(content, c);
         let mut best: Option<(i32, i32, CountryId)> = None;
+        let mut pressed: Option<(i32, CountryId)> = None;
         for c in self.countries.keys() {
             if c == id
-                || nuclear(c)
                 || state.opinion(id, c) > -30
                 || c == &self.player && self.player_is_new(content)
                 || state.wars_of(c).next().is_some()
@@ -313,6 +350,15 @@ impl World {
             // Dislike alone starts no wars; there has to be something to fight about.
             let quarrel = self.quarrel(content, id, c);
             if quarrel < if near { 8 } else { 17 } {
+                continue;
+            }
+            // Where war is out of the question the quarrel still goes on by other means.
+            if !resolved || nuclear(c) || self.nuclear_shield(content, id, c) {
+                let heat = quarrel - state.opinion(id, c)
+                    + self.roll(&format!("ai:{}:press:{}", id.0, c.0), 40);
+                if pressed.as_ref().is_none_or(|b| heat > b.0) {
+                    pressed = Some((heat, c.clone()));
+                }
                 continue;
             }
             let pretext = self.pretext_total(content, id, &c.0);
@@ -339,7 +385,7 @@ impl World {
             }
         }
         let Some((_, pretext, target)) = best else {
-            return false;
+            return pressed.is_some_and(|(_, c)| self.ai_press(content, id, &c));
         };
         if pretext < needed {
             // Not enough of a reason yet: make one, in public, where everyone can see it.
@@ -358,6 +404,7 @@ impl World {
         // Most cabinets present a demand first; only the reckless strike without warning.
         let reckless = self.assertiveness(content, id) >= 45 && self.ai_chance(id, "strike", 30);
         if !reckless && self.ai_confront(content, id, Some(&target)) {
+            self.harden_claim(id);
             return true;
         }
         // While the world digests another crisis most wait for their turn; some do not.
@@ -596,6 +643,30 @@ impl World {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_busy_protector_still_protects() {
+        let content = Content::grand_strategy_bundled().unwrap();
+        let id = |code: &str| CountryId(code.into());
+        let mut world = World::new(&content, id("BRA"), 1).unwrap();
+        let shielded = |w: &World, a: &str, b: &str| w.nuclear_shield(&content, &id(a), &id(b));
+        assert!(shielded(&world, "CHN", "JPN"), "the American guarantee");
+        assert!(shielded(&world, "USA", "PRK"), "the Chinese treaty of 1961");
+        // A protector does not shield anyone from itself, and Iran and Cuba have none.
+        assert!(!shielded(&world, "USA", "JPN"));
+        assert!(!shielded(&world, "USA", "IRN"));
+        assert!(!shielded(&world, "USA", "CUB"));
+        // At war elsewhere the protector may not march, but its promise still counts.
+        world.start_war(&content, &id("USA"), &id("IRN"), WarGoal::Humiliate);
+        assert!(shielded(&world, "CHN", "JPN"));
+        // Without the alliance the shield is gone.
+        for r in &mut world.st_mut().relations {
+            if r.a.0 == "JPN" && r.b.0 == "USA" {
+                r.pacts.retain(|p| *p != Pact::Alliance);
+            }
+        }
+        assert!(!shielded(&world, "CHN", "JPN"));
+    }
 
     #[test]
     fn a_war_is_not_fought_again_until_it_is_history() {
