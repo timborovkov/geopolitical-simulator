@@ -85,7 +85,10 @@ fn the_world_opens_with_known_regimes_reserves_and_prices() {
         assert_eq!(p.inflation, credit_opening(&id(o.country)).inflation);
     }
     let shared = world.currency_union_of(&id("DEU")).unwrap();
-    assert_eq!(shared.members, vec![id("DEU"), id("FRA"), id("ITA")]);
+    assert_eq!(
+        shared.members,
+        vec![id("DEU"), id("FIN"), id("FRA"), id("ITA")]
+    );
     assert!(world.currency_union_of(&id("GBR")).is_none());
 }
 #[test]
@@ -341,7 +344,7 @@ fn entry_has_conditions_and_takes_time() {
     assert_eq!(mine(&world).money.regime, CurrencyRegime::Union);
     assert_eq!(
         world.currency_union_of(&id("GBR")).unwrap().members.len(),
-        4
+        5
     );
     assert_eq!(mine(&world).bank.rate, of(&world, "DEU").bank.rate);
 }

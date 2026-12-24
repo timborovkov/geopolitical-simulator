@@ -15,6 +15,8 @@ mod kit;
 pub use gaps::roster_gaps;
 pub(in crate::strategy) use kit::*;
 
+mod egypt;
+mod finland;
 mod italy;
 mod pakistan;
 mod poland;
@@ -29,6 +31,8 @@ static KITS: &[&PowerKit] = &[
     &pakistan::KIT,
     &poland::KIT,
     &ukraine::KIT,
+    &finland::KIT,
+    &egypt::KIT,
 ];
 
 pub(in crate::strategy) fn power_kits() -> &'static [&'static PowerKit] {

@@ -8,6 +8,10 @@ mod brazil;
 mod britain;
 mod china;
 mod cuba;
+#[path = "../../roster/egypt/plan.rs"]
+mod egypt;
+#[path = "../../roster/finland/plan.rs"]
+mod finland;
 mod france;
 mod germany;
 mod india;
@@ -106,6 +110,8 @@ pub fn focus_trees() -> &'static [FocusTree] {
         pakistan::TREE,
         poland::TREE,
         ukraine::TREE,
+        finland::TREE,
+        egypt::TREE,
     ];
     &TREES
 }

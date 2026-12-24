@@ -234,3 +234,24 @@ fn powers_are_courted_as_powers_and_not_as_small_states() {
     };
     assert!(rank("ITA") < rank("PAK") && rank("TUR") < rank("CUB"));
 }
+
+#[test]
+fn finland_shares_the_euro_without_an_alliance_and_keeps_aland() {
+    let content = content();
+    let w = World::new(&content, id("FIN"), 3).unwrap();
+    let s = w.strategy.as_ref().unwrap();
+    assert!(w.currency_union_of(&id("FIN")).is_some());
+    let inside = |key: &str| {
+        let org = s.statecraft.orgs.find(key).expect(key);
+        org.members.iter().any(|m| m.code == "FIN")
+    };
+    assert!(inside("eu") && !inside("nato"));
+    let others = content.countries.iter().map(|c| &c.id);
+    assert!(others.filter(|c| **c != id("FIN")).all(|c| !s.has_pact(
+        &id("FIN"),
+        c,
+        Pact::Alliance
+    )));
+    let aland = province_profiles().iter().find(|p| p.id == "FIN.aland");
+    assert_eq!(aland.unwrap().divisions.len(), 11);
+}
