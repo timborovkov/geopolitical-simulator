@@ -494,7 +494,7 @@ fn an_attack_on_a_small_member_is_an_attack_on_the_alliance() {
         guardian.is_none() && title.is_empty(),
         "Estonia is only a candidate"
     );
-    assert_eq!(world.org_guardian("POL", &id("RUS")).unwrap().0, id("USA"));
+    assert_eq!(world.org_guardian("HUN", &id("RUS")).unwrap().0, id("USA"));
     assert_eq!(world.org_guardian("KAZ", &id("CHN")).unwrap().0, id("RUS"));
     assert!(
         world.org_guardian("KAZ", &id("RUS")).is_none(),
@@ -502,7 +502,7 @@ fn an_attack_on_a_small_member_is_an_attack_on_the_alliance() {
     );
     org_mut(&mut world, "nato").cohesion = 10;
     assert!(
-        world.org_guardian("POL", &id("RUS")).is_none(),
+        world.org_guardian("HUN", &id("RUS")).is_none(),
         "a hollow alliance frightens nobody"
     );
 }

@@ -20,11 +20,15 @@ mod myanmar;
 mod north_korea;
 #[path = "../../roster/pakistan/plan.rs"]
 mod pakistan;
+#[path = "../../roster/poland/plan.rs"]
+mod poland;
 mod russia;
 mod saudi_arabia;
 mod south_africa;
 #[path = "../../roster/turkey/plan.rs"]
 mod turkey;
+#[path = "../../roster/ukraine/plan.rs"]
+mod ukraine;
 mod united_states;
 
 /// Short names, so that a tree reads like a plan rather than like code.
@@ -81,7 +85,7 @@ mod short {
 }
 /// Every national plan, in the order of country codes, later countries last.
 pub fn focus_trees() -> &'static [FocusTree] {
-    static TREES: [FocusTree; 18] = [
+    static TREES: [FocusTree; 20] = [
         brazil::TREE,
         china::TREE,
         cuba::TREE,
@@ -100,6 +104,8 @@ pub fn focus_trees() -> &'static [FocusTree] {
         italy::TREE,
         turkey::TREE,
         pakistan::TREE,
+        poland::TREE,
+        ukraine::TREE,
     ];
     &TREES
 }

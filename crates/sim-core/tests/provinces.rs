@@ -105,7 +105,7 @@ fn every_reference_division_belongs_to_exactly_one_province() {
 fn disputed_places_are_nobodys_prize() {
     for p in province_profiles() {
         assert!(!p.name.contains("Taiwan"));
-        // Crimea is Ukrainian: a province of Ukraine once it is a power, and of nobody else.
+        // Crimea is Ukrainian: a province of Ukraine and of nobody else.
         let crimea = p.name.contains("Crimea") || p.name.contains("Sevastopol");
         assert!(!crimea || p.country.0 == "UKR", "{:?}", p.country);
         for division in ["RUS-283", "RUS-5482"] {
@@ -113,8 +113,17 @@ fn disputed_places_are_nobodys_prize() {
             assert!(!inside || p.country.0 == "UKR", "{:?}", p.country);
         }
     }
+    // Both divisions lie in one ordinary province of Ukraine, whatever their file codes.
+    let crimea = province_profile("UKR.crimea").unwrap();
+    assert_eq!(crimea.name, "Crimea and Sevastopol");
+    assert_eq!(crimea.divisions, ["RUS-283", "RUS-5482"]);
+    assert_eq!(province_neighbours("UKR.crimea"), ["UKR.black_sea"]);
+    for player in ["GBR", "RUS", "UKR"] {
+        let (_, world) = campaign(player);
+        assert_eq!(state(&world).province_holder("UKR.crimea"), Some("UKR"));
+        assert!(world.occupied_provinces().is_empty());
+    }
     let (_, world) = campaign("GBR");
-    assert_eq!(state(&world).province_holder("UKR"), Some("UKR"));
     assert_eq!(state(&world).province_holder("TWN"), Some("TWN"));
 }
 #[test]
