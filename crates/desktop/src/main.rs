@@ -62,6 +62,9 @@ mod technologies;
 mod theme;
 mod undertakings;
 mod walkthrough;
+#[global_allocator]
+static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
 use eframe::egui::{self, Color32, RichText, Stroke, Vec2};
 use sim_core::{persistence, *};
 use std::{
