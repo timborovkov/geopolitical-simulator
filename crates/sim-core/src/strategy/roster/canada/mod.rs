@@ -194,7 +194,7 @@ pub(super) static KIT: PowerKit = PowerKit {
 
     interests: &[
         interest("CAN", InterestKind::Lifeline, 3, "One customer", "Five truckloads in six drive south. The sixth is thinking about it.", &["USA"]),
-        interest("CAN", InterestKind::Partner, 3, "The Atlantic guarantee", "Radar in the snow, brigades in Europe and fifty years of habit.", &["USA", "GBR", "DEU", "ITA", "TUR"]),
+        interest("CAN", InterestKind::Partner, 3, "The Atlantic guarantee", "Radar in the snow, brigades in Europe and fifty years of habit.", &["USA", "GBR", "DEU", "ITA", "TUR", "POL"]),
         interest("CAN", InterestKind::Partner, 2, "Two mother tongues", "One queen, two languages and a chair at both family tables.", &["GBR", "FRA"]),
         interest("CAN", InterestKind::SecurityZone, 1, "The top of the map", "Straight across the ice lies the next neighbour.", &["RUS", "ISL", "NOR"]),
         interest("CAN", InterestKind::Ambition, 2, "The islands where winter ends", "Banks, nurses, policemen and very many tourists.", &["HTI", "JAM", "TTO", "BHS", "GUY"]),

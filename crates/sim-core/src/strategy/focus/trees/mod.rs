@@ -93,7 +93,7 @@ mod short {
 }
 /// Every national plan, in the order of country codes, later countries last.
 pub fn focus_trees() -> &'static [FocusTree] {
-    static TREES: [FocusTree; 20] = [
+    static TREES: [FocusTree; 24] = [
         brazil::TREE,
         china::TREE,
         cuba::TREE,
