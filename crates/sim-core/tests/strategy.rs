@@ -3,13 +3,17 @@
 //! `scripts/validate.py` fails when one is missing.
 mod alliances;
 mod casus;
+mod cheats;
+mod cities;
 mod currencies;
 mod embassies;
 mod espionage;
 mod focus_trees;
 mod grand_strategy;
+mod handover;
 mod home_market;
 mod industry;
+mod korea_canada;
 mod laws;
 mod nuclear;
 mod organisations;
@@ -23,8 +27,12 @@ mod research;
 mod routes;
 mod slow_effects;
 mod society;
+mod start_of_2000;
 mod statecraft;
 mod stories;
 mod theatre;
 mod trade;
 mod unions;
+
+#[global_allocator]
+static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;

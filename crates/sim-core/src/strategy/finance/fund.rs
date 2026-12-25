@@ -13,12 +13,14 @@ simple_enum!(
 impl FundPurpose {
     pub fn text(self) -> &'static str {
         match self {
-            Self::RainyDay => "Money for bad years. Paid out within 30 days, and nobody minds.",
+            Self::RainyDay => {
+                "Savings for bad years. Money can be withdrawn within 30 days and nobody objects."
+            }
             Self::FutureGenerations => {
-                "Savings for those not yet born. Taking the capital is a scandal."
+                "Savings for future generations. Withdrawing the capital causes a scandal."
             }
             Self::Stakes => {
-                "Shares in other countries' industries: influence abroad, and suspicion."
+                "Shares in foreign industry. They give influence abroad and cause suspicion there."
             }
             Self::HomeDevelopment => {
                 "Loans to firms at home. Returns are lower, but the country grows a little."
@@ -239,7 +241,7 @@ impl World {
             .is_some_and(|f| f.value * 200 < f.paid_in.max(1) && f.withdrawals.is_empty());
         if gone {
             self.purse_mut(id).fund = None;
-            self.event(id, true, "The wealth fund is empty and closes its doors.");
+            self.event(id, true, "The wealth fund is empty and is closed.");
         }
     }
     /// Yearly energy sold abroad, from the industry books, in millions.

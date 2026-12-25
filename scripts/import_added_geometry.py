@@ -31,8 +31,13 @@ DIGESTS = {
 CRIMEA = {"RUS-283", "RUS-5482"}
 
 
+# Autonomous parts that the source files under a code of their own.
+PARTS = {"ALD": "FIN"}
+
+
 def owner(row):
-    return "UKR" if text(row["adm1_code"]) in CRIMEA else text(row["adm0_a3"])
+    code = text(row["adm0_a3"])
+    return "UKR" if text(row["adm1_code"]) in CRIMEA else PARTS.get(code, code)
 
 
 def text(value):
@@ -55,6 +60,9 @@ def check(code, compiled):
                     raise ValueError(f"{code}: coordinate outside WGS84 in {row['id']}")
     if CRIMEA & set(ids) != (CRIMEA if code == "UKR" else set()):
         raise ValueError(f"{code}: Crimea and Sevastopol belong to Ukraine and to nobody else")
+    for part, whole in PARTS.items():
+        if any(i.startswith(part) for i in ids) != (code == whole):
+            raise ValueError(f"{code}: the divisions of {part} belong to {whole} and to nobody else")
     source = compiled["source"]
     body = hashlib.sha256(serialize(rows).encode("utf-8")).hexdigest()
     if source["source_sha256"] != DIGESTS or source["compiled_sha256"] != body:
@@ -70,12 +78,13 @@ def build(code, attributes, geometry):
                              alternate_name=text(row["name_alt"]), kind=text(row["type_en"]),
                              source_row=index, polygons=polygons(rings)))
     rows.sort(key=lambda row: row["id"])
-    crimea = " Crimea and Sevastopol are assigned to Ukraine." if code == "UKR" else ""
+    note = " Crimea and Sevastopol are assigned to Ukraine." if code == "UKR" else ""
+    note += "".join(f" The divisions filed under {part} are included." for part, whole in PARTS.items() if whole == code)
     source = dict(
         source="Natural Earth admin-1 states/provinces 1:10m, v5.1.1", url=URL,
         retrieved_at="2026-12-23", source_sha256=DIGESTS, license="Public domain",
         license_url="https://www.naturalearthdata.com/about/terms-of-use/",
-        transformation="Select one ADM0_A3; keep ADM1_CODE identities, names, polygon parts and holes; round WGS84 longitude/latitude to 0.001 degrees." + crimea,
+        transformation="Select one ADM0_A3; keep ADM1_CODE identities, names, polygon parts and holes; round WGS84 longitude/latitude to 0.001 degrees." + note,
         limitations="A newer release than the file with the first fifteen powers, so shared borders can differ slightly. Divisions are those of the release, not of 1 January 2000; only their outlines are used, merged into the provinces of the game.",
         compiled_sha256=hashlib.sha256(serialize(rows).encode("utf-8")).hexdigest())
     return dict(source=source, subdivisions=rows)

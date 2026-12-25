@@ -546,7 +546,7 @@ impl Finance {
             BudgetRule::Free => (
                 BudgetRule::Brake,
                 "Pass a debt brake",
-                "A law against living on credit. Lenders like it, the street less so.",
+                "A law that limits new borrowing. Lenders welcome it, but voters dislike the cuts.",
             ),
             BudgetRule::Brake => (
                 BudgetRule::Free,
@@ -662,7 +662,7 @@ impl Finance {
         theme::section(ui, "Print money");
         note(
             ui,
-            "New money buys nothing new. The treasury gains what savings lose, and prices follow.",
+            "New money does not create new goods. The treasury gains cash while savings lose value and prices rise.",
         );
         choose_size(
             ui,
@@ -834,7 +834,7 @@ impl Finance {
                 take,
                 "Raid the fund",
                 "coins",
-                "You spend what belongs to those not yet born.",
+                "You spend money that was saved for future generations.",
             )
         } else {
             order_button(ui, content, world, take, "Take out", "coins")
@@ -850,7 +850,7 @@ impl Finance {
         theme::section(ui, "Found a wealth fund");
         note(
             ui,
-            "Savings the state owns but does not hold as cash. They can grow, and they can shrink.",
+            "Savings that the state owns but does not hold as cash. Their value can rise or fall.",
         );
         for purpose in FundPurpose::ALL {
             let chosen = self.purpose == *purpose;
@@ -1008,7 +1008,7 @@ impl Finance {
                     }),
                     "Forgive the debt",
                     "handshake",
-                    "The money is gone, and so is your hold over them.",
+                    "The loan is lost, and so is your influence over the borrower.",
                 )
                 .or(outcome.take());
             });

@@ -31,7 +31,7 @@ fn course_text(course: PartyCourse) -> &'static str {
         PartyCourse::Centre => "Speaks for professionals and business. Moderate and liberal.",
         PartyCourse::Right => "Speaks for the faithful and the uniformed. Traditional.",
         PartyCourse::Green => "Speaks for civic movements. Green and very liberal.",
-        PartyCourse::Protest => "Speaks for people who are tired of all of you.",
+        PartyCourse::Protest => "Speaks for voters who reject the established parties.",
     }
 }
 impl Founder {
@@ -104,7 +104,7 @@ impl Founder {
                 self.with = None;
                 note(
                     ui,
-                    "It may sit in the assembly as long as it knows its place.",
+                    "It may sit in the assembly but may not oppose the leadership.",
                 );
             }
             ui.add_space(4.0);
@@ -198,7 +198,7 @@ impl Founder {
                 if elected {
                     "There is no way back into the old party, and no second try for five years."
                 } else {
-                    "Even a loyal party gives people ideas."
+                    "Even a loyal party can encourage demands for more freedom."
                 },
             );
         });
@@ -218,7 +218,7 @@ impl Founder {
         let mut outcome = None;
         theme::card(ui, |ui| {
             if x.standing == PartyStanding::Underground {
-                note(ui, "Its members meet in kitchens and print at night.");
+                note(ui, "Its members meet and publish in secret.");
                 let list = [
                     (
                         PartyOrder::License {
@@ -233,7 +233,7 @@ impl Founder {
                 return;
             }
             if x.standing == PartyStanding::Loyal {
-                note(ui, "It stands because the government lets it.");
+                note(ui, "It exists only with the government's permission.");
                 return;
             }
             note(
@@ -287,7 +287,7 @@ impl Founder {
                 order(PartyOrder::Merge { party }),
                 "Offer a merger",
                 "users_three",
-                "Their voters, seats and quarrels become yours.",
+                "You gain their voters and seats, and also their internal disputes.",
             )
             .or(outcome.take());
         });

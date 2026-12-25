@@ -29,7 +29,7 @@ fn body(
         "{} · millions of constant-2000 USD-equivalent game credits",
         theme::long_date(report.day)
     ));
-    ui.fine("Modeled business result after actual factor costs and stock consumption. Cash receipts can be advances; cash purchases can remain in stock. This is not a complete corporate income statement.");
+    ui.fine("Modelled business result after actual factor costs and stock consumption. Cash receipts can be advances; cash purchases can remain in stock. This is not a complete corporate income statement.");
     egui::Grid::new(("business_cost_statement", country.0.as_str()))
         .striped(true)
         .show(ui, |ui| {
@@ -81,7 +81,7 @@ fn body(
                     today.expenses()?,
                     all.expenses()?,
                 ),
-                ("Modeled business result", today.result()?, all.result()?),
+                ("Modelled business result", today.result()?, all.result()?),
             ];
             let expense_total = rows.len() - 2;
             if let Some(capital) = &all.private_capital {
@@ -142,7 +142,7 @@ fn body(
                 detail.costs.energy_inventory()?.0
             ));
             ui.line(format!(
-                "Contract capital recognized on delivery {}m · retained after withdrawal {}m",
+                "Contract capital recognised on delivery {}m · retained after withdrawal {}m",
                 detail.delivered_contract_capital.0, detail.retained_withdrawal_capital.0
             ));
             for p in &detail.pending_capital {
@@ -170,9 +170,9 @@ fn body(
     ui.fine(format!("Authored direct factor allocation: food {} basis points, energy {}; remaining and idle allocations are expensed today. Shares round down. Stock value uses a moving weighted average; whole-credit rounding is explicit.",d.food_factor_bps.units(),d.energy_factor_bps.units()));
     ui.fine("Public reserve releases have zero business acquisition cost. Policy administration earns the standard 10% at proposal; paid capital stays deferred until actual delivery or funded withdrawal. Outstanding maintenance claims are receivables.");
     if content.private_payroll.is_some() {
-        ui.fine("Private equipment is capitalized and depreciated. Unpaid contractual wages are period expenses and household claims, protected before owner payouts and investment. Corporate tax and formal insolvency remain unfinished.");
+        ui.fine("Private equipment is capitalised and depreciated. Unpaid contractual wages are period expenses and household claims, protected before owner payouts and investment. Corporate tax and formal insolvency remain unfinished.");
     } else if content.private_investment.is_some() {
-        ui.fine("Private equipment is capitalized and depreciated over its finite service life. Unpaid contractual payroll, corporate tax and formal insolvency remain unfinished.");
+        ui.fine("Private equipment is capitalised and depreciated over its finite service life. Unpaid contractual payroll, corporate tax and formal insolvency remain unfinished.");
     } else {
         ui.fine("Private fixed-asset depreciation, unpaid contractual payroll, corporate tax, investment and insolvency remain unfinished.");
     }
@@ -265,7 +265,7 @@ mod tests {
                 text = render(&ctx, &c, &w, &w.player);
             }
             for label in [
-                "Modeled business result",
+                "Modelled business result",
                 "Cost of food delivered",
                 "Current-day revenue",
                 "Cash/profit bridge",

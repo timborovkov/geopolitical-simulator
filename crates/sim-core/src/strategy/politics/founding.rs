@@ -166,14 +166,14 @@ impl World {
         }
         let elected = p.regime.competitive();
         if !elected && with.is_some() {
-            return Err("Walking out leads to prison here, not to a new party.".into());
+            return Err("Under this government, founding a rival party leads to prison.".into());
         }
         if p.elections.founding.is_some() {
             return Err("A founding congress is already called.".into());
         }
         if let Some(day) = p.cooldowns.get("found") {
             return Err(format!(
-                "People have just learned one new name. Found another from {}.",
+                "You founded a party recently. You can found another from {}.",
                 spelled(*day)
             ));
         }
@@ -199,7 +199,8 @@ impl World {
         };
         if !elected {
             q.lines = vec![
-                "A licensed party: it may stand, applaud and disagree about details".into(),
+                "A licensed party: it may stand for election but may not challenge the government"
+                    .into(),
                 "+5 legitimacy for two years, −6 loyalty for a year".into(),
                 "About 6.0% of the public backs it. If voting is ever free, it is ready".into(),
             ];
@@ -271,7 +272,7 @@ impl World {
             self.own_party_mut(id).funds -= FOUNDING_FUNDS;
             let name = NEW_NAMES[plan.course as usize][usize::from(plan.name)];
             self.polity_mut(id).elections.founding = Some(plan);
-            return format!("Invitations go out to a founding congress. The banner reads {name}.");
+            return format!("Invitations are sent to the founding congress of {name}.");
         }
         let party = self.name_party(id, &plan, 60);
         self.seat_licensed(id, &party, 6);
@@ -550,7 +551,7 @@ impl World {
         let x = self.hidden_party(id, party)?;
         if let Some(day) = self.polity(id).cooldowns.get("raid") {
             return Err(format!(
-                "The police are still sorting the papers. Raid again from {}.",
+                "Police are still working through the evidence from the last raid. Raid again from {}.",
                 spelled(*day)
             ));
         }
@@ -579,7 +580,7 @@ impl World {
         }
         let x = self.polity_mut(id).party_mut(party).expect("listed party");
         x.standing = PartyStanding::Loyal;
-        format!("{} may put its name on the door.", x.name)
+        format!("{} may now work openly as a legal party.", x.name)
     }
     pub(super) fn raid(&mut self, id: &CountryId, party: &PartyId) -> String {
         self.set_politics_cooldown(id, "raid".into(), 180);
@@ -599,6 +600,6 @@ impl World {
         }
         x.support /= 2;
         x.base /= 2;
-        format!("Police raid {name}. Others meet the next evening.")
+        format!("Police raid {name}, but other members continue to meet.")
     }
 }

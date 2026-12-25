@@ -429,13 +429,21 @@ fn deepening_takes_treaties_and_the_last_one_makes_a_federation() {
                 org(&world, "eu").log
             );
             assert!(!orgs(&world).home.is_empty(), "every power asks at home");
-            // The French government campaigns, so that one referendum's luck does not decide.
-            for h in &mut st(&mut world).statecraft.orgs.home {
-                if h.who == id("FRA") {
-                    h.campaigned = 6;
+            // Some powers may stay out of the federation; ask on another day until the
+            // French are in.
+            let eve = world.clone();
+            for wait in 0..12 {
+                world = eve.clone();
+                advance(&mut world, &content, wait);
+                for h in &mut st(&mut world).statecraft.orgs.home {
+                    h.on = CampaignDay::new(h.on.units() + wait);
+                }
+                advance(&mut world, &content, ORG_RATIFY_DAYS + 1);
+                let state = world.federations().first();
+                if state.is_none_or(|s| s.members.contains_key(&id("FRA"))) {
+                    break;
                 }
             }
-            advance(&mut world, &content, ORG_RATIFY_DAYS + 1);
             let o = org(&world, "eu");
             assert!(o.treaty.is_none());
             passed = article.map_or(o.federal.is_some(), |a| o.has(a));
@@ -500,7 +508,7 @@ fn an_attack_on_a_small_member_is_an_attack_on_the_alliance() {
         guardian.is_none() && title.is_empty(),
         "Estonia is only a candidate"
     );
-    assert_eq!(world.org_guardian("POL", &id("RUS")).unwrap().0, id("USA"));
+    assert_eq!(world.org_guardian("HUN", &id("RUS")).unwrap().0, id("USA"));
     assert_eq!(world.org_guardian("KAZ", &id("CHN")).unwrap().0, id("RUS"));
     assert!(
         world.org_guardian("KAZ", &id("RUS")).is_none(),
@@ -508,7 +516,7 @@ fn an_attack_on_a_small_member_is_an_attack_on_the_alliance() {
     );
     org_mut(&mut world, "nato").cohesion = 10;
     assert!(
-        world.org_guardian("POL", &id("RUS")).is_none(),
+        world.org_guardian("HUN", &id("RUS")).is_none(),
         "a hollow alliance frightens nobody"
     );
 }

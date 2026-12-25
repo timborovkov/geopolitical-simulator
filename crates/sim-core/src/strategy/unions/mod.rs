@@ -331,7 +331,7 @@ impl World {
             self.statehood_accounts(content, id);
         }
     }
-    fn lapse_union_matters(&mut self, content: &Content) {
+    pub(in crate::strategy) fn lapse_union_matters(&mut self, content: &Content) {
         let day = self.day;
         let due: Vec<UnionMatter> = self
             .un()

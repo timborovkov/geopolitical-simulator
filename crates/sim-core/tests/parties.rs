@@ -139,7 +139,7 @@ fn a_campaign_uses_every_tool_and_ends_in_a_count() {
         &mut world,
         &content,
         PartyOrder::Tour { region: 2 },
-        "on the road",
+        "already under way",
     );
     no(
         &mut world,
@@ -529,7 +529,7 @@ fn the_player_founds_a_party_and_governs_on_through_it() {
             &mut world,
             &content,
             found(None, PartyCourse::Left),
-            "new name",
+            "You founded a party recently",
         );
         days(&mut world, &content, 80);
         world.validate(&content).unwrap();

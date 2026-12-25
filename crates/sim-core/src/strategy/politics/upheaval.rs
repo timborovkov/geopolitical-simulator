@@ -81,7 +81,7 @@ impl World {
             self.record_politics(
                 id,
                 true,
-                "The plot dissolves. Nobody admits there was one.".into(),
+                "The plot dissolves, and those involved deny it.".into(),
             );
         }
     }
@@ -164,7 +164,7 @@ impl World {
             self.record_politics(
                 id,
                 true,
-                "The standoff ends without a shot. Everyone goes home.".into(),
+                "The standoff ends without violence and the crowds go home.".into(),
             );
             self.world_politics(id, &format!("The standoff in {place} ends peacefully."));
         } else if u.deadline <= self.day {

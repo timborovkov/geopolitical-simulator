@@ -13,7 +13,7 @@ choices and consequences are fictional.
 
 ## The loop
 
-1. Pick one of 18 powers, an ambition and a difficulty.
+1. Pick one of 24 powers, an ambition and a difficulty.
 2. Follow your country's **[national focus tree](focus-trees.md)**: one focus at a time, with paths that rule
    each other out and missions to claim.
 3. Post **envoys** to smaller states. A large enough share brings a state into your
@@ -32,15 +32,17 @@ choices and consequences are fictional.
 
 | System | What it does | Limits |
 |---|---|---|
-| [Playable countries](playable-countries.md) | 18 powers; Italy, Turkey and Pakistan are added to the first fifteen | Their numbers for play are authored; Pakistan has only eight provinces |
+| [Playable countries](playable-countries.md) | 24 powers; Italy, Turkey, Pakistan, Poland, Ukraine, Finland, South Korea, Canada and Egypt are added to the first fifteen | Their numbers for play are authored; Pakistan has only eight provinces |
 | Standing | Ranks powers by economy, military, reach, prestige and society | A game score, not a measure of national power |
+| [The world of 1 January 2000](start-of-2000.md) | Names, capitals, flags, election dates and scheduled events of the start, and later names that still work in a search | Outlines of countries are modern |
 | [National focus trees](focus-trees.md) | A plan for each power with choices, missions, letters and national spirits | Regional states have none; authored, not a forecast |
 | [Statecraft](statecraft.md) | Opinion, trust, favours, infamy, treaties by article, crises, assembly votes, a secret service with officers, estimates and operations | No treaty texts; only trade deals are ratified; smaller states do not negotiate |
 | [International organisations](organisations.md) | 23 real ones of 2000 with members, charters, votes, entry and exit, new ones of your own, steps from market to federation | No observers, secretariats or agencies; effects on smaller states are few |
 | Influence | Shares in 156 smaller states, spheres, stability, interventions | An abstract percentage. It does **not** satisfy P23-08, which asks for influence built from concrete dependencies |
 | [Politics](politics.md) | Interest groups, legitimacy, 98 laws in 23 fields, the legislature and its votes, movements, unrest, coups and revolutions for elected and closed systems | No individual legislators or regional politics |
-| [Industry and research](industry-and-research.md) | 14 goods, construction, methods, tariffs, quotas, embargoes, 131 technologies, great projects | One world market; no transport routes |
-| [Provinces](provinces.md) | 244 provinces with infrastructure, room, specialities and mood; building sites, roads, ports and grids, foreign works | Industry of smaller states stays national; numbers are authored |
+| [Industry and research](industry-and-research.md) | 14 goods, construction, methods, tariffs, quotas, embargoes, 131 technologies, great projects | One world market |
+| [Provinces](provinces.md) | 323 provinces with infrastructure, room, specialities and mood; building sites, roads, ports and grids, foreign works | Industry of smaller states stays national; numbers are authored |
+| [Cities](cities.md) | Up to three real cities in every province: size, growth, ruins, renaming, small models on the map | Town population is an estimate; cities do not change output yet; numbers are authored |
 | [Energy and trade routes](energy-and-routes.md) | Ten sea passages that can be threatened or closed, escorts, mines and detours; oil and gas pipelines with transit states, valves and fees; an electricity mix, power stations and power cuts | Smaller states have no power supply of their own; shares and costs are authored |
 | [Home markets](economy.md) | A home price per good, buyers with reasons, pay, strikes, private building, business cycles, price caps, subsidies, rationing and ownership | Companies have no names; smaller states trade at the world price |
 | [Public finance](public-finance.md) | Bonds by term and holder, moving rates, a credit rating, the central bank, default, settlement and rescue, loans between states, wealth funds | Smaller states have no debt |
@@ -62,9 +64,24 @@ the left opens the ministries; point at an icon for its name and its letter key,
 the arrow at the foot of the rail to show all names. Pennants under the top bar are alerts
 and open the screen that resolves them. The panel at the top right tracks what is under
 way; click a heading to fold it. Space plays and pauses, 1 to 5 set the speed, Escape
-sets a decision aside or closes an announcement. When pennants run out of room, a numbered one
+sets a decision aside, closes an announcement or closes the open screen; on the bare map it
+opens the game menu, with saving, loading, settings and the way out. **Switch country** there
+lets you lead another government from the same day on, while the computer takes over the one you
+leave. When pennants run out of room, a numbered one
 opens the rest. Alt with 1 to 6 picks a map mode, the full stop flies to the next
 trouble spot, and F10 hides everything but the map until you press it or Escape again.
+
+### Cheat console
+
+The key left of 1 (`` ` `` on a US keyboard), or **Cheat console** in the game menu, drops a terminal over the
+map and stops the clock. Type `help` for the list and `help money` for one command. Among
+them are `money 50` (billions), `influence 1000`, `army 20`, `nukes 10`, `focus`, `research`,
+`build`, `win`, `annex France`, `tag Japan` and `yesmen`, which makes every government accept
+your proposals. Country names may be shortened, and `find` looks up names and codes. Up and Down
+bring back earlier lines, Tab finishes a command, and Escape or the same key closes the console.
+
+A cheat is an order like any other: it stands in the campaign's record, so saved games and
+replays carry it, and only the player can use one. In the terminal game, put `cheat` before the line.
 
 ### Finding your way
 
@@ -91,7 +108,8 @@ They cover politics (Political, Terrain, Spheres, Relations, Organisations, Cris
 Government type, Intelligence, Unrest, Province mood),
 economy (Industry, Province industry, Infrastructure, Market, Resources, Technology, Credit, Currencies), war (War fronts, Supply, Nuclear) and the published statistics
 (Approval, Needs, Debt). A legend explains every mode that needs one. Land held by a foreign army is
-striped in the holder's colour in the Political mode.
+striped in the holder's colour in the Political mode. Provinces that changed hands for good
+take their new owner's colour there.
 
 Small plates on the map mark unrest, crises, flashpoints, sanctions, market shocks, your envoys
 and embassies, great projects and building sites. Point at one to read it, click to open its panel.

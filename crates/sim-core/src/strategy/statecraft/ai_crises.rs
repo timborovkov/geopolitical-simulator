@@ -146,19 +146,17 @@ impl World {
         let Some((_, target, demand)) = best else {
             return false;
         };
-        let opened = self.ai_order(
+        self.ai_order(
             content,
             id,
             order(StatecraftOrder::StartCrisis { target, demand }),
-        );
-        // A government that was ready to fight anyway does not bluff.
-        if opened
-            && prey.is_some()
-            && let Some(c) = self.sc_mut().crises.iter_mut().find(|c| &c.claimant == id)
-        {
+        )
+    }
+    /// A government that was ready to fight anyway does not bluff.
+    pub(in crate::strategy) fn harden_claim(&mut self, id: &CountryId) {
+        if let Some(c) = self.sc_mut().crises.iter_mut().find(|c| &c.claimant == id) {
             c.claimant_nerve = NERVE;
         }
-        opened
     }
     /// Would the AI claimant carry this to war rather than back down?
     pub(super) fn claimant_fights(&self, content: &Content, c: &Crisis) -> bool {
@@ -167,6 +165,7 @@ impl World {
         if self.crisis_give_way(content, c, true, true).accepted()
             || self.war_legal(content, id, &c.target).is_err()
             || self.is_nuclear(content, &c.target)
+            || self.nuclear_shield(content, id, &c.target)
             || state.wars.len() >= 3
             || self.nation(id).exhaustion > 20
             || self.cash_reserve(content, id, 60) <= 0

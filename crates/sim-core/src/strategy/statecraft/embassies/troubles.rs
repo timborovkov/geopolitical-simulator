@@ -358,7 +358,7 @@ const ACCIDENT_AT_HOME: [Answer; 3] = [
 ];
 const MICROPHONES_ABROAD: [Answer; 3] = [
     chance(
-        "Leave them in and feed them stories",
+        "Leave them in and feed them false information",
         8,
         55,
         Outcome {
@@ -381,7 +381,7 @@ const MICROPHONES_ABROAD: [Answer; 3] = [
         },
     ),
     sure(
-        "Rip them out and say nothing",
+        "Remove them and say nothing",
         0,
         0,
         Outcome { trust: 1, ..NONE },
@@ -389,7 +389,7 @@ const MICROPHONES_ABROAD: [Answer; 3] = [
 ];
 const MICROPHONES_AT_HOME: [Answer; 3] = [
     sure(
-        "Apologise and blame an eager colonel",
+        "Apologise and blame a junior officer",
         0,
         0,
         Outcome {
@@ -466,7 +466,7 @@ const PRISONER_AT_HOME: [Answer; 3] = [
 ];
 const QUIET_WORD: [Answer; 2] = [
     sure(
-        "Send the ambassador to dinner with an offer to start afresh",
+        "Send the ambassador to propose a fresh start",
         8,
         0,
         Outcome {
@@ -515,7 +515,7 @@ impl Trouble {
         let them = name(content, self.other(me));
         let text = match (self.kind, &self.owner == me) {
             (K::Spies, true) => format!(
-                "{them} has caught a member of your embassy staff with a bag of cash and a list of names. The film is on their evening news."
+                "{them} has caught a member of your embassy staff with cash and a list of names. The arrest is on their evening news."
             ),
             (K::Spies, false) => format!(
                 "Your security service has caught a member of the embassy staff of {them} paying a clerk for papers. Nobody else knows yet."
@@ -527,10 +527,10 @@ impl Trouble {
                 "A dissident you were looking for has walked into the embassy of {them} and will not come out."
             ),
             (K::Crowd, true) => format!(
-                "Several thousand people are shouting at the gate of your embassy in {them}. The local police are in no hurry."
+                "Several thousand people are protesting at the gate of your embassy in {them}. The local police are slow to act."
             ),
             (K::Crowd, false) => format!(
-                "Several thousand of your people are shouting at the gate of the embassy of {them}. The ambassador is on the telephone."
+                "Several thousand of your people are protesting at the gate of the embassy of {them}. The ambassador asks for protection."
             ),
             (K::Accident, true) => format!(
                 "One of your diplomats in {them} has run down a cyclist after a reception. The family wants a trial."
@@ -542,19 +542,19 @@ impl Trouble {
                 "Builders repairing your embassy in {them} have found microphones in the walls of the conference room."
             ),
             (K::Microphones, false) => format!(
-                "The embassy of {them} has found microphones in its walls. They are certain whose they are."
+                "The embassy of {them} has found microphones in its walls and blames your government."
             ),
             (K::Prisoner, true) => format!(
-                "One of your citizens has been sentenced in {them} for taking photographs near a naval base. The family is on every channel."
+                "One of your citizens has been sentenced in {them} for taking photographs near a naval base. The case is widely reported at home."
             ),
             (K::Prisoner, false) => format!(
                 "A visitor from {them} has been sentenced for taking photographs near one of your naval bases. Their government asks for mercy."
             ),
             (K::QuietWord, true) => format!(
-                "A deputy minister of {them} told your ambassador, not quite in passing, that this coldness suits nobody."
+                "A deputy minister of {them} has told your ambassador in private that better relations would serve both countries."
             ),
             (K::QuietWord, false) => format!(
-                "The ambassador of {them} says, over coffee, that this coldness suits nobody."
+                "The ambassador of {them} says in private that better relations would serve both countries."
             ),
         };
         crate::strategy::with_articles(&text)

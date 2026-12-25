@@ -20,32 +20,67 @@ const OWN: [&str; 6] = [
     "strategy",
 ];
 
+const PUBLISHED: &str = include_str!("../../../../../data/initial-2000-grand-strategy.json");
+
+/// The published pack with the first `count` added countries written into it.
+fn added_powers(count: usize) -> Result<Value, String> {
+    let mut pack = serde_json::from_str(PUBLISHED).map_err(|e| format!("Content JSON: {e}"))?;
+    for kit in KITS.iter().take(count) {
+        fold(&mut pack, kit)
+            .ok_or_else(|| format!("{} does not fit the newest content pack", kit.code))?;
+    }
+    Ok(pack)
+}
+/// Takes out of the pack what only became true after 1 January 2000.
+/// Sources: `docs/start-of-2000.md`.
+fn as_of_2000(pack: &mut Value) -> Option<()> {
+    // The Republican candidate was chosen during 2000; the Speaker led the party in office.
+    let (later, then) = ("George W. Bush", "Dennis Hastert");
+    let usa = (list(pack, "/countries")?.iter_mut()).find(|c| c["id"] == "USA")?;
+    let party = (usa["parties"].as_array_mut()?.iter_mut()).find(|p| p["leader"] == later)?;
+    party["leader"] = json!(then);
+    let people = list(pack, "/identities/people")?;
+    people.iter_mut().find(|p| p["name"] == later)?["name"] = json!(then);
+    let events = list(pack, "/strategy/events")?;
+    events.retain(|e| !e["id"].as_str().is_some_and(story_retires));
+    for (id, text) in [
+        (
+            "millennium_summit",
+            "The General Assembly has called heads of state and government to New York to agree on goals for the new century.",
+        ),
+        (
+            "euro_cash",
+            "The countries of the shared currency put notes and coins into circulation today, as their law of 1998 provides.",
+        ),
+    ] {
+        events.iter_mut().find(|e| e["id"] == id)?["text"] = json!(text);
+    }
+    Some(())
+}
+
 impl Content {
     /// The full grand-strategy campaign: every recommended system plus diplomacy,
     /// spheres, agendas, decision events, forces and wars, with every added country.
     pub fn grand_strategy_bundled() -> Result<Self, String> {
         static PACK: OnceLock<Result<Content, String>> = OnceLock::new();
-        PACK.get_or_init(|| Self::with_added_powers(KITS.len()))
-            .clone()
+        PACK.get_or_init(|| {
+            let mut pack = added_powers(KITS.len())?;
+            as_of_2000(&mut pack).ok_or("The newest content pack has another shape")?;
+            Self::from_json(&pack.to_string())
+        })
+        .clone()
     }
     /// The newest pack with only the first `count` added countries, as it was before
     /// the later ones joined. None gives the pack exactly as it is on disk.
     pub fn with_added_powers(count: usize) -> Result<Self, String> {
-        let json = include_str!("../../../../../data/initial-2000-grand-strategy.json");
         if count == 0 {
-            return Self::from_json(json);
+            return Self::from_json(PUBLISHED);
         }
-        let mut pack: Value =
-            serde_json::from_str(json).map_err(|e| format!("Content JSON: {e}"))?;
-        for kit in KITS.iter().take(count) {
-            fold(&mut pack, kit)
-                .ok_or_else(|| format!("{} does not fit the newest content pack", kit.code))?;
-        }
-        Self::from_json(&pack.to_string())
+        Self::from_json(&added_powers(count)?.to_string())
     }
-    /// The pack of a save begun with fewer added countries.
+    /// The pack of a save begun with fewer added countries, or before `as_of_2000`.
     pub(crate) fn earlier_roster(hash: u64) -> Option<Self> {
-        (0..KITS.len())
+        (0..=KITS.len())
             .filter_map(|n| Self::with_added_powers(n).ok())
             .find(|c| c.hash() == hash)
     }

@@ -1,7 +1,7 @@
 # Currencies and prices
 
 Part of the [grand-strategy campaign](grand-strategy.md), beside [public finance](public-finance.md).
-Each of the eighteen powers has an exchange rate, reserves, a way of setting its rate, a yearly rise
+Each of the twenty-four powers has an exchange rate, reserves, a way of setting its rate, a yearly rise
 of prices and wages that follow. All of it is on the Public finance page (press B), under
 **Currency** and **Prices**. The bar at the top shows how fast prices rise.
 

@@ -6,6 +6,7 @@
 pub mod agendas;
 pub mod alerts;
 pub mod casus;
+pub mod cities;
 pub mod council;
 pub mod decisions;
 pub mod diplomacy;
@@ -69,10 +70,10 @@ pub const VIOLET: Color32 = theme::SCIENCE;
 /// Icon and colour used for influence points throughout these panels.
 pub const INFLUENCE_ICON: &str = "hexagon";
 pub const INFLUENCE_COLOR: Color32 = VIOLET;
-const FAINT: Color32 = Color32::from_rgb(150, 144, 133);
-const ROW: Color32 = Color32::from_rgb(35, 35, 34);
+const FAINT: Color32 = Color32::from_rgb(134, 147, 167);
+const ROW: Color32 = Color32::from_rgb(19, 25, 37);
 /// Every other line of a table.
-const ROW_ALT: Color32 = Color32::from_rgb(42, 41, 39);
+const ROW_ALT: Color32 = Color32::from_rgb(24, 31, 45);
 
 pub(crate) fn state(world: &World) -> Option<&StrategyState> {
     world.strategy.as_ref()
@@ -448,7 +449,8 @@ pub(crate) fn breakdown(
     total: (String, Color32),
     lines: &[(String, String, Color32)],
 ) {
-    ui.set_max_width(300.0);
+    // Never wider than the panel, or whatever follows would leave it.
+    ui.set_max_width(ui.available_width().min(300.0));
     ui.label(RichText::new(title).font(display(16.0)).color(BRASS_BRIGHT));
     if lines.is_empty() {
         note(ui, "No contributions yet.");

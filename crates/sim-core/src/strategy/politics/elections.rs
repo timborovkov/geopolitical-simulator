@@ -177,6 +177,7 @@ fn opening_president(id: &CountryId, regime: &Regime, ruling: &PartyId) -> Optio
     match (id.0.as_str(), regime) {
         // The year opens with a president and a prime minister from rival camps.
         ("FRA", Regime::SemiPresidential) => Some("FRA:rpr".into()),
+        ("POL", Regime::SemiPresidential) => Some("POL:sld".into()),
         ("IRN", _) => Some("IRN:reform".into()),
         (_, Regime::Presidential | Regime::SemiPresidential) => Some(ruling.clone()),
         _ => None,
@@ -216,6 +217,7 @@ fn calendar(id: &CountryId, regime: &Regime, today: CampaignDay, opening: bool) 
         }
         let known = terms(&id.0).iter().find(|t| t.office == *office);
         let day = match known {
+            Some(t) if opening && t.first == NO_DATE => continue,
             Some(t) if opening => civil(t.first.0, t.first.1, t.first.2),
             Some(_) if *office == ElectedOffice::Upper => CampaignDay::new(today.units() + 730),
             _ if *office == ElectedOffice::Upper => continue,
@@ -239,7 +241,9 @@ pub fn decides(id: &CountryId, regime: &Regime) -> Option<ElectedOffice> {
         Regime::Parliamentary => Some(ElectedOffice::Lower),
         Regime::Presidential => Some(ElectedOffice::Presidency),
         // A president who dominates the cabinet, as against one who shares it.
-        Regime::SemiPresidential if id.0 == "RUS" => Some(ElectedOffice::Presidency),
+        Regime::SemiPresidential if matches!(id.0.as_str(), "RUS" | "UKR") => {
+            Some(ElectedOffice::Presidency)
+        }
         Regime::SemiPresidential => Some(ElectedOffice::Lower),
         _ => None,
     }
@@ -252,7 +256,13 @@ pub(crate) fn opening_election(d: &CountryDefinition, today: CampaignDay) -> Opt
         .find(|c| c.office == office)
         .map(|c| c.day)
 }
-fn term_years(id: &CountryId, office: ElectedOffice) -> u16 {
+/// Years between two votes. France shortens its presidency only by the reform itself.
+fn term_years(world: &World, id: &CountryId, office: ElectedOffice) -> u16 {
+    if office == ElectedOffice::Presidency
+        && world.focus_finished_on(id, "fra_quinquennat").is_some()
+    {
+        return 5;
+    }
     terms(&id.0)
         .iter()
         .find(|t| t.office == office)
@@ -322,10 +332,12 @@ struct TermLimit {
     before_2000: u32,
 }
 /// Two terms each, as the constitutions in force in 2000 had it: the United States by its
-/// 22nd Amendment, Brazil by article 14 as amended in 1997, Russia by article 81 of 1993
-/// and South Africa by section 88 of 1996. Leaders took office on 20 January 1993,
-/// 1 January 1995, 31 December 1999 and 14 June 1999.
-const TERM_LIMITS: [TermLimit; 4] = [
+/// 22nd Amendment, Brazil by article 14 as amended in 1997, Russia by article 81 of 1993,
+/// South Africa by section 88 of 1996 and Ukraine by article 103 of 1996. Leaders took
+/// office on 20 January 1993, 1 January 1995, 31 December 1999, 14 June 1999 and
+/// 19 July 1994. South Korea allows one term of five years by its
+/// constitution of 1987; its president took office on 25 February 1998.
+const TERM_LIMITS: [TermLimit; 6] = [
     TermLimit {
         country: "USA",
         days: 2922,
@@ -345,6 +357,16 @@ const TERM_LIMITS: [TermLimit; 4] = [
         country: "ZAF",
         days: 3652,
         before_2000: 201,
+    },
+    TermLimit {
+        country: "UKR",
+        days: 3652,
+        before_2000: 1992,
+    },
+    TermLimit {
+        country: "KOR",
+        days: 1826,
+        before_2000: 675,
     },
 ];
 impl World {
@@ -640,7 +662,7 @@ impl World {
         self.confidence_crisis(id);
     }
     fn schedule_next(&mut self, id: &CountryId, office: ElectedOffice) {
-        let next = years_after(self.day, term_years(id, office));
+        let next = years_after(self.day, term_years(self, id, office));
         let e = &mut self.polity_mut(id).elections;
         for c in &mut e.calendar {
             if c.office == office {
@@ -652,7 +674,7 @@ impl World {
     /// Date of the next deciding vote after one held today.
     pub(crate) fn next_term(&self, id: &CountryId) -> Option<CampaignDay> {
         let office = self.deciding_office(id)?;
-        Some(years_after(self.day, term_years(id, office)))
+        Some(years_after(self.day, term_years(self, id, office)))
     }
 
     // ---- The count ------------------------------------------------------------------
@@ -1076,7 +1098,9 @@ impl World {
         self.record_politics(
             id,
             true,
-            format!("Nobody has a majority. {name} opens talks; the old cabinet minds the shop."),
+            format!(
+                "Nobody has a majority. {name} opens talks while the old cabinet stays in office."
+            ),
         );
         Ok(())
     }
@@ -1215,7 +1239,7 @@ impl World {
             self.record_politics(
                 id,
                 true,
-                "Talks fail. A minority government will have to live from vote to vote.".into(),
+                "Talks fail. A minority government will have to seek support for each vote.".into(),
             );
         }
         self.install_government(content, id, &f.lead, f.partners)?;

@@ -29,13 +29,16 @@ pub(crate) fn ambition_icon(ambition: Ambition) -> (&'static str, &'static str) 
     match ambition {
         Ambition::Prosperity => (
             "coins",
-            "Prove that a contented, solvent country is the strongest of all.",
+            "Show that a prosperous, content and solvent country can lead the world.",
         ),
         Ambition::Concert => (
             "handshake",
-            "Bind the powers together until nobody can afford to fight.",
+            "Build a network of treaties that makes war between the powers too costly.",
         ),
-        Ambition::Hegemony => ("crown", "Stand first, and make sure the others know it."),
+        Ambition::Hegemony => (
+            "crown",
+            "Become the leading power in wealth, influence and military strength.",
+        ),
     }
 }
 
@@ -138,7 +141,7 @@ impl Nation {
                     },
                 )
                 .on_hover_text(format!(
-                    "A lifetime's work, not a finish line. Every day with all goals met counts towards {} years; days without them count back. The campaign goes on either way.",
+                    "This aim takes many years. Every day with all goals met counts towards {} years; days without them count back. The campaign goes on either way.",
                     HOLD_DAYS / 365
                 ));
             }
@@ -271,7 +274,7 @@ impl Nation {
             p.hline(
                 plot.x_range(),
                 y,
-                Stroke::new(1.0_f32, Color32::from_rgb(41, 39, 37)),
+                Stroke::new(1.0_f32, Color32::from_rgb(30, 38, 54)),
             );
             p.text(
                 Pos2::new(plot.left() - 7.0, y),
@@ -320,7 +323,7 @@ impl Nation {
         for id in state.nations.keys().filter(|id| !focus.contains(id)) {
             p.add(Shape::line(
                 points(id),
-                Stroke::new(1.0_f32, Color32::from_rgb(62, 60, 57)),
+                Stroke::new(1.0_f32, Color32::from_rgb(52, 63, 84)),
             ));
         }
         let mut labels = vec![];
@@ -846,10 +849,10 @@ fn achievements(ui: &mut Ui, state: &StrategyState) {
         } else {
             p.add(Shape::convex_polygon(
                 hexagon(center, 22.0),
-                Color32::from_rgb(34, 32, 30),
+                Color32::from_rgb(20, 26, 38),
                 Stroke::new(1.0_f32, LINE),
             ));
-            glyph(p, center, item.icon, 20.0, Color32::from_rgb(162, 160, 150));
+            glyph(p, center, item.icon, 20.0, MUTED);
         }
         centered(
             p,

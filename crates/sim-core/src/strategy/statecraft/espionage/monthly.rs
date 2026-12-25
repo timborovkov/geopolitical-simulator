@@ -178,6 +178,15 @@ impl World {
         }
         self.complicate(content);
     }
+    /// Settle every open case file now, as if its last day had come.
+    pub(in crate::strategy) fn clear_intelligence_desk(&mut self, content: &Content) {
+        let open: Vec<(u64, usize)> = (self.esp().dilemmas.iter())
+            .map(|d| (d.id, d.answers().len() - 1))
+            .collect();
+        for (id, last) in open {
+            self.settle_dilemma(content, id, last);
+        }
+    }
     /// Halfway through, something changes for about half of the player's plans.
     fn complicate(&mut self, content: &Content) {
         let me = self.player.clone();

@@ -573,9 +573,9 @@ impl Drawer {
         }
         let body = state.show_body_unindented(ui, |ui| {
             egui::Frame::new()
-                .fill(Color32::from_rgb(24, 24, 24))
+                .fill(theme::PANEL)
                 .stroke(Stroke::new(1.0_f32, material::SEAM))
-                .corner_radius(1)
+                .corner_radius(theme::R)
                 .inner_margin(egui::Margin::same(10))
                 .show(ui, |ui| {
                     ui.set_width(ui.available_width());
@@ -601,9 +601,9 @@ pub fn advice(
 ) -> Option<usize> {
     let mut clicked = None;
     let shown = egui::Frame::new()
-        .fill(Color32::from_rgb(34, 32, 30))
+        .fill(Color32::from_rgb(19, 25, 37))
         .stroke(Stroke::new(1.0_f32, LINE))
-        .corner_radius(1)
+        .corner_radius(theme::R)
         .inner_margin(egui::Margin {
             left: 14,
             right: 10,

@@ -14,6 +14,7 @@ mod cashflows;
 mod charts;
 mod chronicle;
 mod commitments;
+mod console;
 mod constitutions;
 mod consumption;
 mod demographics;
@@ -41,9 +42,11 @@ mod map_gpu;
 mod markets;
 mod material;
 mod menu;
+mod names_2000;
 mod navigation;
 mod new_game;
 mod party_preferences;
+mod pause_menu;
 mod player_files;
 mod private_investment;
 mod private_payroll;
@@ -62,6 +65,9 @@ mod technologies;
 mod theme;
 mod undertakings;
 mod walkthrough;
+#[global_allocator]
+static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
 use eframe::egui::{self, Color32, RichText, Stroke, Vec2};
 use sim_core::{persistence, *};
 use std::{
@@ -147,6 +153,7 @@ struct GameApp {
     shell: shell::Shell,
     window_fitted: bool,
     audio: audio::Sound,
+    console: console::Console,
 }
 impl GameApp {
     fn new(
@@ -223,6 +230,7 @@ impl GameApp {
             shell: shell::Shell::default(),
             window_fitted: false,
             audio: audio::Sound::default(),
+            console: console::Console::default(),
         }
     }
     fn advance(&mut self, elapsed: DaySpan) {
@@ -282,6 +290,20 @@ impl GameApp {
         if let Some(job) = &self.pending {
             job.stop();
         }
+    }
+    /// Nothing of the last desk stays on screen when another government or campaign opens.
+    fn open_desk(&mut self) {
+        self.navigation = navigation::History::default();
+        self.shell.forget_campaign();
+        self.audio.campaign_opened();
+        self.undertaking_panel = undertakings::Panel::default();
+        self.fiscal_panel = fiscal_plans::Panel::default();
+        self.legislation_panel = legislation::Panel::default();
+        self.social_panel = social_memberships::Panel::default();
+        self.walkthrough = walkthrough::Panel::default();
+        self.diplomacy_panel = diplomacy::Panel::default();
+        self.cash_management = cash_management::Panel::default();
+        self.event_browser = chronicle::Panel::default();
     }
     /// Wait for the autosave being written, if any, and report a failure.
     fn finish_autosave(&mut self) {
@@ -454,17 +476,7 @@ impl GameApp {
                 ));
                 self.guidance.comfort.keep(&w);
                 self.world = Some(w);
-                self.navigation = navigation::History::default();
-                self.shell.forget_campaign();
-                self.audio.campaign_opened();
-                self.undertaking_panel = undertakings::Panel::default();
-                self.fiscal_panel = fiscal_plans::Panel::default();
-                self.legislation_panel = legislation::Panel::default();
-                self.social_panel = social_memberships::Panel::default();
-                self.walkthrough = walkthrough::Panel::default();
-                self.diplomacy_panel = diplomacy::Panel::default();
-                self.cash_management = cash_management::Panel::default();
-                self.event_browser = chronicle::Panel::default();
+                self.open_desk();
                 if self.content.strategy.is_some()
                     && let Some(home) = self.content.country(&self.selected)
                 {
@@ -776,7 +788,12 @@ impl GameApp {
     fn typing(&self, ctx: &egui::Context) -> bool {
         ctx.wants_keyboard_input() && !self.map.has_keys(ctx)
     }
-    fn process_shortcuts(&mut self, ctx: &egui::Context, keyboard_owned_at_start: bool) {
+    fn process_shortcuts(
+        &mut self,
+        ctx: &egui::Context,
+        keyboard_owned_at_start: bool,
+        dialog: bool,
+    ) {
         // Enter can surrender focus before shortcuts run. Include editors that
         // claimed and released input during this frame, as well as prior focus.
         let keyboard_owned = keyboard_owned_at_start
@@ -836,17 +853,26 @@ impl GameApp {
         if !keyboard_owned && self.world.is_some() && !egui::Popup::is_any_open(ctx) {
             self.tab_shortcuts(ctx);
         }
-        if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
+        // A dialog or list in front has already answered Escape.
+        if !dialog && ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
+            let running = self.speed;
             self.pause();
-            if self.recovery.is_empty() {
-                self.tab = Tab::Overview;
-            } else {
+            if !self.recovery.is_empty() {
                 self.recovery.clear();
+            } else if self.tab != Tab::Overview {
+                self.tab = Tab::Overview;
+            } else if self.world.is_some() && !keyboard_owned {
+                self.speed = running;
+                self.open_pause_menu();
             }
         }
     }
     fn render(&mut self, ctx: &egui::Context) {
+        self.console_key(ctx);
+        let console = self.console_open();
         let keyboard_owned_at_start = self.typing(ctx);
+        let dialog = self.dialog_open(ctx);
+        let game_menu = self.shell.pause_menu.is_some();
         self.navigation.observe(self.inspection());
         self.poll_advance();
         if self.preferences.active.pause_on_focus_loss
@@ -937,17 +963,7 @@ impl GameApp {
                             (world.day.units() + 30).min(MAX_DAY),
                         ));
                         self.world = Some(world);
-                        self.navigation = navigation::History::default();
-                        self.shell.forget_campaign();
-                        self.audio.campaign_opened();
-                        self.undertaking_panel = undertakings::Panel::default();
-                        self.fiscal_panel = fiscal_plans::Panel::default();
-                        self.legislation_panel = legislation::Panel::default();
-                        self.social_panel = social_memberships::Panel::default();
-                        self.walkthrough = walkthrough::Panel::default();
-                        self.diplomacy_panel = diplomacy::Panel::default();
-                        self.cash_management = cash_management::Panel::default();
-                        self.event_browser = chronicle::Panel::default();
+                        self.open_desk();
                         self.recovery.clear();
                         self.status =
                             "Recovered snapshot. Original files preserved; game paused.".into();
@@ -960,8 +976,11 @@ impl GameApp {
         }
         self.world_map(ctx);
         let free = !self.preferences.active.keys().contains(&egui::Key::F10);
-        if self.map.clean_view(ctx, free && self.world.is_some()) {
-            self.process_shortcuts(ctx, keyboard_owned_at_start);
+        if self
+            .map
+            .clean_view(ctx, free && !console && self.world.is_some())
+        {
+            self.process_shortcuts(ctx, keyboard_owned_at_start, dialog);
             return;
         }
         if self.world.is_some() {
@@ -982,8 +1001,10 @@ impl GameApp {
         self.guidance_windows(ctx);
         let setup_open = self.new_setup.is_some();
         self.new_campaign_dialog(ctx);
-        if !setup_open {
-            self.process_shortcuts(ctx, keyboard_owned_at_start);
+        self.pause_menu(ctx);
+        self.show_console(ctx);
+        if !setup_open && !game_menu && !console {
+            self.process_shortcuts(ctx, keyboard_owned_at_start, dialog);
         }
         self.navigation.observe(self.inspection());
         self.sound(ctx);
@@ -2321,7 +2342,7 @@ mod interface_tests {
             ..Default::default()
         };
         let _ = ctx.run(input, |ctx| {
-            app.process_shortcuts(ctx, ctx.wants_keyboard_input())
+            app.process_shortcuts(ctx, ctx.wants_keyboard_input(), false)
         });
         assert_eq!(app.speed, 0);
         assert!(app.playback_label().starts_with("Searching for next event"));
@@ -2710,7 +2731,7 @@ mod interface_tests {
                 }],
                 ..Default::default()
             },
-            |ctx| app.process_shortcuts(ctx, ctx.wants_keyboard_input()),
+            |ctx| app.process_shortcuts(ctx, ctx.wants_keyboard_input(), false),
         );
         assert!(app.pending.as_ref().unwrap().is_stopping());
         assert_eq!(app.playback_label(), "Stopping at next day boundary");

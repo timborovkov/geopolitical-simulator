@@ -82,7 +82,7 @@ fn body(ui: &mut egui::Ui, content: &Content, world: &World, country: &CountryId
         statement.closing_cash.0
     ));
     ui.line(format!(
-        "Realized receipts {receipts}m · realized payments {payments}m"
+        "Realised receipts {receipts}m · realised payments {payments}m"
     ));
     ui.fine("Opening cash is reconstructed from current cash and this period's recorded transfers; daily balances use the same reconciliation.");
     ui.fine("Cash movement includes government capital and administration payments. It is not profit or GDP: inventory valuation, depreciation and individual firms are not represented here. Reservations and unpaid obligations are separate.");
@@ -297,7 +297,7 @@ fn show_ownership(ui: &mut egui::Ui, content: &Content, world: &World, country: 
         ui.fine("Operating cash is household/external receipts less all payments, including distributions. Opening cash and every government receipt are excluded. This is not accrual profit. Public industrial assets remain public.");
         let elapsed = world.day.units() - content.start_day().expect("bookmark").units();
         if content.business_finance.is_some() {
-            ui.line(format!("Autonomous review every 30 elapsed days · next {} · at most {:.0}% of prior closed-day retained modeled earnings",theme::long_date(CampaignDay::new(world.day.units()+30-elapsed%30)),f64::from(definition.distribution_bps.units())/100.));
+            ui.line(format!("Autonomous review every 30 elapsed days · next {} · at most {:.0}% of prior closed-day retained modelled earnings",theme::long_date(CampaignDay::new(world.day.units()+30-elapsed%30)),f64::from(definition.distribution_bps.units())/100.));
             if content.private_payroll.is_some() {
                 ui.fine("Unpaid private wage claims are also protected before owner distributions. Inspect Private employment & payroll for assessed and paid wages.");
             }
@@ -434,7 +434,7 @@ mod tests {
             for _ in 0..3 {
                 text = render(&ctx, &content, &world, &world.player, vec![]).0;
             }
-            assert!(text.contains("prior closed-day retained modeled earnings"));
+            assert!(text.contains("prior closed-day retained modelled earnings"));
             assert!(text.contains("Earnings closed 30 January 2000"));
             assert!(text.contains("unfinished client advances"));
             assert!(text.contains("available cash"));

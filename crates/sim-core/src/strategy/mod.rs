@@ -8,10 +8,13 @@
 //! but never its capital. Smaller states can be occupied, made protectorates or annexed.
 mod actions;
 mod ai;
+mod cheats;
+mod cities;
 mod definition;
 mod explain;
 mod finance;
 mod focus;
+mod handover;
 mod industry;
 mod lag;
 mod nuclear;
@@ -28,10 +31,13 @@ mod trade;
 mod unions;
 mod views;
 mod war;
+pub use cheats::*;
+pub use cities::*;
 pub use definition::*;
 pub use explain::*;
 pub use finance::*;
 pub use focus::*;
+pub use handover::*;
 pub use industry::*;
 pub use lag::*;
 pub use nuclear::*;
@@ -178,6 +184,15 @@ pub struct StrategyState {
     /// Anger in the provinces, uprisings and civil wars.
     #[serde(default, skip_serializing_if = "RebelState::is_empty")]
     pub rebels: RebelState,
+    /// Names, growth and ruins of cities, where they differ from the table.
+    #[serde(default, skip_serializing_if = "CityState::is_empty")]
+    pub cities: CityState,
+    /// Every time the player left one government for another, oldest first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub handovers: Vec<Handover>,
+    /// Cheats the player left switched on.
+    #[serde(default, skip_serializing_if = "CheatState::is_empty")]
+    pub cheats: CheatState,
     /// Sea routes, pipelines and power stations.
     #[serde(default)]
     pub routes: RouteState,
@@ -355,6 +370,10 @@ pub enum StrategyAction {
         difficulty: Difficulty,
         ambition: Ambition,
     },
+    /// Leave this government to the computer and lead another from today.
+    TakeOver {
+        country: CountryId,
+    },
     /// The older name for starting a national focus.
     StartAgenda {
         agenda: String,
@@ -435,6 +454,8 @@ pub enum StrategyAction {
     Union(UnionOrder),
     /// Uprisings at home, and other people's civil wars.
     Rebellion(RebelOrder),
+    /// Typed into the console by the player.
+    Cheat(CheatOrder),
 }
 
 impl Nation {
@@ -603,6 +624,9 @@ impl StrategyState {
             provinces: ProvinceState::default(),
             unions: UnionsState::opening(content),
             rebels: RebelState::default(),
+            cities: CityState::default(),
+            handovers: vec![],
+            cheats: CheatState::default(),
             routes: RouteState::default(),
         };
         state.provinces = ProvinceState::opening(content, &state.industry);

@@ -731,7 +731,7 @@ fn authority(ui: &mut Ui, content: &Content, world: &World, n: &NuclearNation) -
     note(
         ui,
         if n.delegated {
-            "Commanders may answer an attack on their own. Nobody can disarm you by striking the leadership, and nobody can be sure of a calm commander."
+            "Commanders may answer an attack on their own. A strike on the leadership cannot disarm you, but a commander could act by mistake."
         } else {
             "Without word from the capital, nothing is fired."
         },
@@ -900,7 +900,7 @@ fn programme(ui: &mut Ui, content: &Content, world: &World, n: &NuclearNation) -
                 act(NuclearOrder::Test),
                 "Test a weapon",
                 "warning",
-                "Nobody has forgotten the last one. Expect protest and sanctions.",
+                "The last test is still remembered. Expect protest and sanctions.",
             )
             .or(outcome);
         }
@@ -1105,7 +1105,7 @@ fn programme(ui: &mut Ui, content: &Content, world: &World, n: &NuclearNation) -
             act(NuclearOrder::CrossThreshold { test: false }),
             "Build them quietly",
             "eye_slash",
-            "A weapon nobody knows of frightens nobody. It may still come out.",
+            "A secret weapon deters no one, and it may still be discovered.",
         )
         .or(outcome);
     }
