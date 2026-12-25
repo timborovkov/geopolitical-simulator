@@ -1,22 +1,25 @@
 # Countries built from tables
 
-A new campaign has 168 countries that can be played. Eighteen are written by hand ([Playable countries](playable-countries.md)); the other 150 are built from tables when the pack is read. Each is a full nation: government, parties, laws, interest groups, economy, debt, currency, forces, provinces, relations, interests, agendas, a briefing and a national focus tree.
+A new campaign has 174 countries that can be played. Twenty-four are written by hand ([Playable countries](playable-countries.md)); the other 150 are built from tables when the pack is read. Each is a full nation: government, parties, laws, interest groups, economy, debt, currency, forces, provinces, relations, interests, agendas, a briefing and a national focus tree.
 
 ## What is sourced and what is estimated
 
-`data/world-2000.json` holds one row a country. Every figure carries its year and a mark: published, or estimated by a rule written down in `scripts/build_world_table.py`. The list `missing` in the same file names all 347 estimated figures.
+`data/world-2000.json` holds one row a country. Every figure carries its year and a mark: published, or estimated by a rule written down in `scripts/build_world_table.py`. The list `missing` in the same file names all 343 estimated figures.
 
 - **Politics:** head of government, parties, seats, election dates and system of rule on 1 January 2000 were read page by page; the pages are listed with each country. Left-right positions, internal tension and ideologies are judgements.
-- **Economy and people:** World Bank, *World Development Indicators*, read on 24 December 2026. Taiwan: DGBAS, *National Accounts Yearbook 2024*.
+- **Economy:** World Bank, *World Development Indicators*, read on 24 December 2026. Taiwan: DGBAS, *National Accounts Yearbook 2024*.
+- **People:** number, ages, births, deaths and urban share come from `data/population-2000.json`, the peoples of each country and their shares from `data/peoples-2000.json` ([Population](population-design.md)). This table does not repeat them.
+- **Electricity:** shares of generation by source, World Bank, 2000. Taiwan's are estimated by hand. Demand and the size of the grid follow from people and output, as for every power; there is no separate model of small or isolated grids, and nothing is bought from a neighbour's grid by name.
+- **Towns:** Natural Earth, with a few places from GeoNames where a province had none; names as used in 2000.
 - **States that were one in 2000:** Yugoslavia is Serbia, Montenegro and Kosovo added up (no output is published for Kosovo, so it is missing from the total); the people of Sudan include the south. The other series describe Serbia and northern Sudan alone.
 - **Two corrections for play, both estimates:** poor countries enter with half of their published debt, because most of it was owed to public lenders far below market rates; the state's income is the published central tax share plus 6 to 11 points for local taxes, contributions and, in poor countries, grants.
-- **Provinces:** 677, joined by hand from the first-level divisions of Natural Earth along real regions. Shares of population and output, main peoples and restiveness of each province are **estimates from general reference knowledge**, marked as such in `data/world-provinces.json`. The outlines show present-day divisions.
+- **Provinces:** 677, joined by hand from the first-level divisions of Natural Earth along real regions. Shares of population and output, peoples and restiveness of each province are **estimates from general reference knowledge**, marked as such in `data/world-provinces.json`. The outlines show present-day divisions. `scripts/world_peoples.py` writes the peoples of a province in the entries of the population table and brings them together with each people's national share.
 - **Weak rows:** Belarus, Kyrgyzstan, Latvia and Tajikistan rest on fewer pages than the rest.
 - **Authored for play:** forces, prestige, relations, moods, industry levels, influence and every effect, as for the hand-made powers. Later politicians, officers and ambassadors have invented names from the country's language area.
 
 ### Simplifications
 
-- Money is counted in whole millions and the economic rules need an economy of at least one billion dollars. Smaller ones are raised to that floor; the fact in the pack says so.
+- Money is counted in whole millions and the economic rules need an economy of at least one billion dollars. Smaller ones are raised to that floor; the fact in the pack says so, and the menu, the dossier and the finance page mark output and debt as estimated.
 - Somalia opens without a central government, under a collective leadership, in civil war. Afghanistan opens under the Taliban.
 - Yugoslavia is one country with Montenegro and Kosovo as provinces of their own, Kosovo in three parts. Nothing keeps it together or breaks it up.
 - Governments elected in 1999 that had not taken office yet do so on their day: Alfonso Portillo in Guatemala on 14 January 2000 and Jorge Batlle in Uruguay on 1 March 2000, with the new chambers. A change of government before that day cancels the date.
@@ -50,4 +53,4 @@ Smaller nations decide every second or fourth month, in turns, unless they are a
 
 ## Not there yet
 
-Focus trees and stories of their own, movement of people between provinces, independence of several provinces together, and the war and peace rules listed as open for countries with two entries.
+Focus trees and stories of their own, independence of several provinces together, and the war and peace rules listed as open for countries with two entries.

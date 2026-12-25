@@ -438,7 +438,7 @@ impl Setup {
                             ui.label(egui::RichText::new(format!("{} · {}", country.regime.label(), country.capital)).color(theme::MUTED));
                         });
                     });
-                    ui.label(format!("{:.1} million people and an economy of ${} a year.", country.population.0 as f64 / 1_000_000.0, theme::money(country.gdp.units())));
+                    ui.label(format!("{:.1} million people and an economy of {}${} a year.", country.population.0 as f64 / 1_000_000.0, if output_is_estimated(&country.id.0) { "an estimated " } else { "" }, theme::money(country.gdp.units())));
                     ui.label(format!("It makes {}% of its energy and {}% of its food, and collects {}% of the taxes due.", country.energy, country.food, country.capacity));
                     ui.label(crate::screens::kit::decision_rules(&country.government));
                 });

@@ -525,7 +525,11 @@ impl GameApp {
                                 fact(
                                     ui,
                                     "coins",
-                                    "Economy a year",
+                                    if output_is_estimated(&d.id.0) {
+                                        "Economy a year, estimated"
+                                    } else {
+                                        "Economy a year"
+                                    },
                                     format!("${}", theme::money(d.gdp.units())),
                                 );
                                 ui.end_row();

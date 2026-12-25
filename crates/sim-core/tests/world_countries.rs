@@ -196,3 +196,63 @@ fn the_world_lives_through_two_unattended_years() {
     assert!(desperate.len() <= 8, "despair in {desperate:?}");
     assert!(broke.len() <= 20, "defaults in {broke:?}");
 }
+
+#[test]
+fn every_province_of_every_country_has_its_people_its_towns_and_its_power() {
+    let content = content();
+    let w = World::new(&content, id("SWE"), 11).unwrap();
+    w.validate(&content).unwrap();
+    let s = w.strategy.as_ref().unwrap();
+    assert_eq!(s.population.provinces.len(), s.provinces.provinces.len());
+    for (place, p) in &s.population.provinces {
+        assert!(p.count() > 0, "{place} is empty");
+        assert!(city_group(place).is_some(), "{place} has no town");
+    }
+    for (nation, c) in &w.countries {
+        let code = &nation.0;
+        // One owner for the number: the ledger, the provinces and the published figure agree.
+        let people = w.population_of(code).people;
+        assert_eq!(people, c.population.0 as i64, "{code}");
+        let grid = &s.routes.grids[nation];
+        assert!(grid.built.iter().all(|p| *p >= 0), "{code}: {grid:?}");
+        assert!(grid.demand > 0, "{code}");
+    }
+    for code in world_powers() {
+        let people = w.population_of(code).people;
+        assert_eq!(people, land_facts(code).unwrap().people, "{code}");
+    }
+}
+
+#[test]
+fn peoples_live_where_they_lived_in_2000() {
+    let content = content();
+    let w = World::new(&content, id("SWE"), 11).unwrap();
+    let share = |province: &str, people: &str| {
+        let p = &w.strategy.as_ref().unwrap().population.provinces[province];
+        let of = PeopleId::find(people).unwrap();
+        let theirs = p.communities.iter().filter(|c| c.people == of);
+        theirs.map(|c| c.count()).sum::<i64>() * 100 / p.count()
+    };
+    for (province, people, least) in [
+        ("SRB.western_kosovo", "albanian", 75),
+        ("SRB.montenegro", "montenegrin", 50),
+        ("BIH.eastern_republika_srpska", "serb", 85),
+        ("ROU.the_szekely_land", "hungarian", 70),
+        ("MDA.gagauzia", "gagauz", 65),
+        ("LKA.the_east", "sri_lankan_tamil", 35),
+        ("DNK.greenland", "inuit", 60),
+        ("AGO.cabinda", "kongo", 80),
+        ("CYP.the_north", "turkish_cypriot", 60),
+    ] {
+        let found = share(province, people);
+        assert!(found >= least, "{province}: {found}% {people}");
+    }
+    assert!(share("SRB.belgrade", "albanian") < 10);
+}
+
+#[test]
+fn stand_ins_for_real_figures_are_known_as_such() {
+    // Tonga's economy is raised to what the rules can count; Sweden's is published.
+    assert!(output_is_estimated("TON") && !output_is_estimated("SWE"));
+    assert!(debt_is_estimated("MLI") && !output_is_estimated("GBR"));
+}

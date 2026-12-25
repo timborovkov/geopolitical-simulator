@@ -14,8 +14,9 @@ mod economy;
 mod outside;
 mod state;
 mod words;
-pub(in crate::strategy) use data::world_power_mix;
 use data::*;
+pub use data::{debt_is_estimated, output_is_estimated};
+pub(in crate::strategy) use data::{world_peoples, world_power_mix};
 pub(in crate::strategy) use words::WorldSituation;
 
 /// A string or list that lives as long as the program, like the tables written by hand.

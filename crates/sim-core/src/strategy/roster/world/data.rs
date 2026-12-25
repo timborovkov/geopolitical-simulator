@@ -75,6 +75,8 @@ pub(super) struct ProvinceRow {
     pub at: [i32; 2],
     pub coast: bool,
     pub division: String,
+    /// Thousandths by people.
+    pub peoples: BTreeMap<String, i64>,
 }
 #[derive(Deserialize)]
 struct World2000 {
@@ -284,4 +286,31 @@ pub(in crate::strategy) fn world_power_mix(code: &str) -> Option<[i32; POWER_SOU
     let rows = &tables().countries;
     let at = rows.binary_search_by(|r| r.code.as_str().cmp(code)).ok()?;
     Some(rows[at].power.0)
+}
+/// Who lives in a province built from the tables, by its identity.
+pub(in crate::strategy) fn world_peoples(province: &str) -> Option<&'static [ProvinceShare]> {
+    static BOOK: OnceLock<BTreeMap<&'static str, Vec<ProvinceShare>>> = OnceLock::new();
+    let book = BOOK.get_or_init(|| {
+        let rows = tables().provinces.provinces.iter();
+        rows.map(|p| {
+            let shares = p.peoples.iter().map(|(people, share)| ProvinceShare {
+                people: people.clone(),
+                share: *share,
+            });
+            (p.id.as_str(), shares.collect())
+        })
+        .collect()
+    });
+    book.get(province).map(Vec::as_slice)
+}
+/// Whether the opening output of a country is a stand-in: its real economy was smaller
+/// than the rules can count.
+pub fn output_is_estimated(code: &str) -> bool {
+    let row = tables().countries.iter().find(|r| r.code == code);
+    row.is_some_and(|r| r.stats["gdp"].0 < LEAST_GDP || r.stats["gdp"].1 != "published_observation")
+}
+/// Whether the opening debt of a country is an estimate and not its published debt.
+pub fn debt_is_estimated(code: &str) -> bool {
+    let row = tables().countries.iter().find(|r| r.code == code);
+    row.is_some_and(|r| r.income == "low" || r.stats["debt_pct"].1 != "published_observation")
 }

@@ -31,7 +31,10 @@ mod weight;
 mod world;
 pub use weight::within_reach;
 pub(in crate::strategy) use weight::{world_quarrels, worth_a_quarrel};
-pub(in crate::strategy) use world::{WorldPlan, WorldSituation, world_capital, world_power_mix};
+pub(in crate::strategy) use world::{
+    WorldPlan, WorldSituation, world_capital, world_peoples, world_power_mix,
+};
+pub use world::{debt_is_estimated, output_is_estimated};
 
 /// Every country added by hand. Append only: a save begun with the first few of them still
 /// finds its own pack through [`Content::with_added_powers`].

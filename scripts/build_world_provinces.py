@@ -24,6 +24,8 @@ import re
 import unicodedata
 from pathlib import Path
 
+import world_peoples
+
 from import_added_geometry import CRIMEA, DIGESTS, NAME, URL, text
 from import_country_geometry import inside as within
 from import_country_geometry import polygons, records, serialize, shapes
@@ -251,6 +253,7 @@ def main():
     divisions = [d for d in divisions if d.rings]
     table = {row["code"]: row for row in json.loads((DATA / "world-2000.json").read_text())["countries"]}
     people = json.loads((DATA / "population-2000.json").read_text())["countries"]
+    peoples = json.loads((DATA / "peoples-2000.json").read_text())
     by_hand = {}
     if (DATA / "world-regions.json").exists():
         by_hand = json.loads((DATA / "world-regions.json").read_text())["countries"]
@@ -312,6 +315,11 @@ def main():
             for r in rows:
                 r[field] = max(1, round(r[field] * 1000 / total))
             max(rows, key=lambda r: r[field])[field] += 1000 - sum(r[field] for r in rows)
+        settled, unknown = world_peoples.settle(code, [(r["people"], r["peoples"]) for r in rows], peoples)
+        for r, own in zip(rows, settled):
+            r["peoples"] = own
+        for name, percent in unknown:
+            print(f"{code}: no entry for {name} ({percent}%)")
         provinces += rows
 
     shapes_out = outlines(provinces, divisions)
