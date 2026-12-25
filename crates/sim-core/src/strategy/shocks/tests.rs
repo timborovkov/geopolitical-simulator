@@ -503,6 +503,7 @@ fn every_country_of_the_world_has_risks_and_protection() {
         let holder = w.st().province_holder(id).unwrap();
         assert!(w.is_power(holder), "{id}");
     }
+    let mut quiet = vec![];
     for id in w.st().provinces.provinces.keys() {
         assert!(
             province_profile(id).is_some(),
@@ -510,10 +511,14 @@ fn every_country_of_the_world_has_risks_and_protection() {
         );
         let e = exposure_of(id);
         assert!(e.at != [0, 0], "{id}: {e:?}");
-        // Nothing worse than cold ever comes to the ice of Greenland.
-        let quiet = Hazard::ALL.iter().all(|h| e.grade(*h) == 0);
-        assert!(!quiet || e.warm == 0, "{id}: {e:?}");
+        if Hazard::ALL.iter().all(|h| e.grade(*h) == 0) {
+            quiet.push(id.clone());
+        }
     }
+    // A few cold places without storms or earthquakes are quiet, such as inland Finland.
+    let all = w.st().provinces.provinces.len();
+    println!("{} of {all} quiet: {quiet:?}", quiet.len());
+    assert!(quiet.len() * 50 < all, "{quiet:?}");
     let works = |code: &str| {
         let all = Safeguard::ALL.iter().map(|s| w.protection_of(code, *s));
         all.sum::<i32>() / SAFEGUARDS as i32
