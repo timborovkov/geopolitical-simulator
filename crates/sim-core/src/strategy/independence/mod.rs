@@ -223,9 +223,12 @@ impl World {
                     .iter()
                     .all(|v| (0..=100).contains(v))
                 && (-50..=100).contains(&m.will)
-                && m.support
-                    .iter()
-                    .all(|(p, v)| (0..=1000).contains(v) && province_profile(p).is_some())
+                && m.support.iter().all(
+                    |(p, v)| // Annexed land has people but no profile of its own.
+                    (0..=1000).contains(v)
+                        && (province_profile(p).is_some()
+                            || state.population.provinces.contains_key(p)),
+                )
                 && m.demand.as_ref().is_none_or(|d| d.expires >= d.made)
         }) && s.records.iter().all(|r| r.day <= self.day);
         if ok {
