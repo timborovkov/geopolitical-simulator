@@ -4,6 +4,9 @@ use super::*;
 /// Days before a computer government eases its treatment of a movement.
 const GRIP_LASTS: u32 = 1800;
 
+/// Powers that take sides in quarrels far from home.
+const LEADING_POWERS: usize = 12;
+
 impl World {
     pub(in crate::strategy) fn self_rule_ai(&mut self, content: &Content, id: &CountryId) {
         let mine: Vec<SelfRuleMovement> = self.ind().within(id).cloned().collect();
@@ -134,7 +137,9 @@ impl World {
             if self.self_rule_strength(&m) < 20 || glass && bold < 70 {
                 continue;
             }
-            if self.ai_chance(id, &format!("friend:{movement}"), 1 + bold / 50) {
+            if self.ai_chance(id, &format!("friend:{movement}"), 1 + bold / 50)
+                && self.self_rule_stake(content, id, &m)
+            {
                 let paid = SelfRuleOrder::Befriend {
                     movement,
                     help: SelfRuleHelp::Money,
@@ -148,6 +153,14 @@ impl World {
                 return;
             }
         }
+    }
+    /// Whether a quarrel in another country concerns this one: it lies next door, the same
+    /// people live here, or this is one of the leading powers.
+    fn self_rule_stake(&self, content: &Content, id: &CountryId, m: &SelfRuleMovement) -> bool {
+        let near = (content.strategy.as_ref())
+            .is_some_and(|d| d.adjacent(id, &m.country) || d.adjacent(&m.country, id));
+        near || self.ind().within(id).any(|own| own.people == m.people)
+            || (self.power_ranking(content).iter().take(LEADING_POWERS)).any(|p| &p.country == id)
     }
     /// Now and then a government moves before it is asked: it offers a vote or a parliament
     /// while the question is small, or takes a parliament away.

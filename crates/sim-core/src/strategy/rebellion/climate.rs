@@ -204,6 +204,15 @@ impl World {
                     .map(|(p, _)| (-self.province_anger(p), p.to_string()))
                     .collect();
                 angry.sort();
+                // Where most people want to leave the country, they do not lead a rising to
+                // replace its government.
+                if *cause == RebelCause::Power {
+                    let Some(at) = (angry.iter()).position(|(_, p)| !self.wants_to_leave(id, p))
+                    else {
+                        continue;
+                    };
+                    angry.swap(0, at);
+                }
                 // One unhappy province does not overthrow a government.
                 let need = if *cause == RebelCause::Power { 3 } else { 1 };
                 if angry.len() < need {

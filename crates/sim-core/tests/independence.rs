@@ -642,3 +642,22 @@ fn leaders_and_governments_differ_between_seeds_but_a_clear_policy_weighs_more()
     m.tide = SELF_RULE_TIDE;
     assert!(sum(&m) < before - 10, "{} {before}", sum(&m));
 }
+
+#[test]
+fn a_rising_against_the_government_is_not_led_by_those_who_want_to_leave() {
+    let (content, mut world) = new("GBR");
+    let scots = find(&world, "GBR", "scottish");
+    change(&mut world, scots.id, |m| m.aim = SelfRuleAim::Independence);
+    let anger = &mut state(&mut world).rebels.anger;
+    for p in ["GBR.north_east", "GBR.london", "GBR.yorkshire"] {
+        anger.insert(p.into(), 60);
+    }
+    anger.insert("GBR.scotland".into(), 90);
+    let home = (0..2).find_map(|_| {
+        months(&content, &mut world, 1);
+        (st(&world).rebels.against("GBR"))
+            .find(|r| r.cause == RebelCause::Power)
+            .map(|r| r.home.clone())
+    });
+    assert!(home.is_some_and(|p| p != "GBR.scotland"));
+}

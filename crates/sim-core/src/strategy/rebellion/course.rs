@@ -41,6 +41,23 @@ impl World {
                     ((support - 25) / 8).clamp(-3, 6),
                 );
                 add("An organised movement", m.organisation / 30);
+                if support >= 35 {
+                    // A few fighters among their own people are hard to find; an army of them
+                    // has more to hold than it can.
+                    add(
+                        "Small groups are hard to find",
+                        ((29 - r.strength) / 5).clamp(0, 4),
+                    );
+                }
+                add(
+                    "More land than they can hold",
+                    -((r.strength - 65) / 6).clamp(0, 4),
+                );
+                add(
+                    "Land they govern themselves",
+                    (r.held.values().sum::<i32>() / 60).min(3),
+                );
+                add("The fortunes of war this year", self.fortunes_of_war(r));
             } else {
                 add(
                     "Support among the people",
@@ -83,7 +100,9 @@ impl World {
         add("Talks under way", if r.talks.is_some() { -1 } else { 0 });
         if r.stage >= RebelStage::Rebellion {
             let years = (day.units() - r.stage_since.units()) / 365;
-            add("Both sides are tired", -(years.min(4) as i32));
+            // A people behind its fighters keeps finding new ones.
+            let most = if r.movement.is_some() { 2 } else { 4 };
+            add("Both sides are tired", -(years.min(most) as i32));
         }
         out
     }
@@ -172,7 +191,9 @@ impl World {
             }
             return;
         }
-        let luck = self.roll(&format!("rebels:{id}"), 3) - 1;
+        // Wars of independence are long and uneven; the small months matter.
+        let spread = if r.movement.is_some() { 2 } else { 1 };
+        let luck = self.roll(&format!("rebels:{id}"), 2 * spread + 1) - spread;
         let change =
             (self.rebel_balance(&r).iter().map(|(_, v)| v).sum::<i32>() + luck).clamp(-6, 6);
         let strength = (r.strength + change).clamp(0, 100);

@@ -55,6 +55,14 @@ impl World {
             .filter(|(_, v)| *v > 0)
             .max_by_key(|(group, v)| (*v, std::cmp::Reverse(*group)))
     }
+    /// Whether a movement for independence speaks for most people of a province.
+    pub(super) fn wants_to_leave(&self, country: &CountryId, province: &str) -> bool {
+        (self.ind().within(country))
+            .filter(|m| m.aim == SelfRuleAim::Independence && m.support.contains_key(province))
+            .any(|m| {
+                (self.self_rule_claims(m).iter()).any(|c| c.province == province && c.share >= 500)
+            })
+    }
     pub(super) fn movement_joins(&self, r: &RebelRising, province: &str) -> bool {
         self.rising_movement(r).is_some_and(|m| {
             self.self_rule_claims(m).iter().any(|c| {
@@ -170,6 +178,14 @@ impl World {
         let m = self.rising_movement(r).filter(|m| m.since == r.began)?;
         movement_row(&m.country, m.people)?.war.as_ref()
     }
+    /// How the fighting goes in a year of the campaign, from −2 to 2.
+    pub(super) fn fortunes_of_war(&self, r: &RebelRising) -> i32 {
+        self.lasting_roll(&format!("war:{}:{}", r.id, self.day.units() / 360), 5) - 2
+    }
+    /// How the two sides speak of each other in a half-year, from −8 to 8.
+    pub(super) fn table_mood(&self, r: &RebelRising) -> i32 {
+        self.lasting_roll(&format!("table:{}:{}", r.id, self.day.units() / 180), 17) - 8
+    }
     pub(super) fn rest_from_arms(&mut self, r: &RebelRising, until: CampaignDay) {
         if let Some(key) = self.rising_movement(r).map(arms_key) {
             self.ind_mut().rest.insert(key, until);
@@ -200,13 +216,19 @@ impl World {
                     self.calm_anger(p, 20);
                 }
                 let day = self.day;
+                // A ruler who answers to nobody signs a peace and keeps the movement under watch.
+                let policy = if self.polity(id).regime.competitive() {
+                    SelfRulePolicy::Lawful
+                } else {
+                    SelfRulePolicy::Watched
+                };
                 if let Some(m) = self.ind_mut().movements.iter_mut().find(|x| x.id == m.id) {
                     m.aim = SelfRuleAim::Autonomy;
                     m.aim_since = day;
                     m.refusals = 0;
                     m.demand = None;
                     m.memory = (m.memory - 15).max(0);
-                    m.policy = SelfRulePolicy::Lawful;
+                    m.policy = policy;
                     m.policy_since = Some(day);
                 }
                 let text = format!(

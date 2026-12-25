@@ -106,6 +106,12 @@ the government's control together. If both sides sign, the provinces get a parli
 adds to the wrongs that people remember. Provinces that belonged to another country before still follow the older rules, and
 so do campaigns begun before movements existed.
 
+Such wars are long and uneven. Small groups among their own people are hard to find, land they govern feeds them, and more
+land than they can hold weakens them. Fortunes change from year to year and between campaigns, and so does the mood at the
+table: fighters for a state settle for a parliament less readily than fighters for a parliament. A signed
+peace ends arrests, but a government that answers to no voters keeps the movement under watch. A rising to replace the
+government of the whole country does not start in a province where most people want to leave it.
+
 **On 1 January 2000** ten struggles of movements were being fought: in Chechnya, northern and eastern Sri Lanka, southern
 Sudan, the Nuba Mountains, the Karen and Shan states, Kashmir, Aceh, Oromia and the Ogaden. The
 [data notes](../data/README.md#movements-for-self-rule-in-2000) say what is sourced and what is judged. Wars about the

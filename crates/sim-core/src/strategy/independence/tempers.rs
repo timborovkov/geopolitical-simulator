@@ -64,7 +64,7 @@ impl SelfRuleTemper {
 }
 impl World {
     /// A draw that stays the same for as long as its key does.
-    fn lasting_roll(&self, key: &str, n: u64) -> i32 {
+    pub(in crate::strategy) fn lasting_roll(&self, key: &str, n: u64) -> i32 {
         let h = crate::stable_hash(format!("{}:lasting:{key}", self.seed).as_bytes());
         let mixed = (h ^ (h >> 29)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
         i32::try_from((mixed >> 33) % n.max(1)).unwrap_or(0)

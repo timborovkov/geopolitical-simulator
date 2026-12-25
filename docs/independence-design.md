@@ -27,6 +27,8 @@ The first two steps are in the game for all 174 countries of a new campaign:
 - Declarations after a vote that was won without agreement. The government lets them go, takes over their offices, or does
   nothing for a year; then a strong movement with a parliament runs its provinces and a weak one gives up.
 - Help from abroad: a government speaks up for a movement or pays it in secret. Both have a price, and payments can come to light.
+  Computer governments only help where the quarrel concerns them: next door, for a people that also lives in their own
+  country, or as one of the twelve leading powers.
 - Armed struggle through the uprisings of [land and loyalty](provincial-war-and-rebellion.md), only where the lawful way is
   closed, and ten struggles that were being fought on 1 January 2000.
 - Differences between campaigns, all from the seed. A movement has patient, bargaining or uncompromising leaders, and they

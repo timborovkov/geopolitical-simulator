@@ -93,6 +93,10 @@ impl World {
             RebelCause::OwnCountry => {}
         }
         if let Some(m) = self.rising_movement(r) {
+            if m.aim == SelfRuleAim::Independence {
+                a.add("They fight for a state and not for a parliament", -14);
+            }
+            a.add("The mood between the two sides", self.table_mood(r));
             a.add(
                 m.temper.label(),
                 match m.temper {
