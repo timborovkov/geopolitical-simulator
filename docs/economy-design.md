@@ -605,7 +605,9 @@ The budget for services moves the size of offices, schools and hospitals towards
 most 1.1% and down by at most 1.7% every four weeks. One point of welfare is one per cent of output in transfers.
 Governments run by the computer also adjust their rates a little every month to keep eight weeks of spending in hand;
 the player's rates move only by order. Bills that the Treasury cannot pay are shown as arrears and are met first when
-money comes in. At the opening, transfers are lower by the interest on the debt and by 1% of output, which is left for the
+money comes in. Computer governments save only with a deficit above 3% of output or less than two weeks of spending in
+hand, and take cuts back when the Treasury is full. People measure their purchases against what they grew used to over
+about three years. Regions have no budgets of their own in these campaigns. At the opening, transfers are lower by the interest on the debt and by 1% of output, which is left for the
 government's own programmes; that split is authored.
 
 ## Interface to the population

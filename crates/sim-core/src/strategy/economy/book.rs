@@ -32,8 +32,8 @@ pub struct EcoBook {
     pub firms: i64,
     pub homes: i64,
     pub abroad: i64,
-    /// What a person bought a week at the start, in thousandths of a dollar of base prices.
-    pub first_bought: i64,
+    /// What a person is used to buying a week, in thousandths of a dollar of base prices.
+    pub used_to: i64,
     /// Thousandths of the workforce with work at the start.
     pub first_work: i64,
 }

@@ -27,6 +27,7 @@ pub use borders::*;
 use labour::work_month;
 pub use labour::*;
 pub use month::{PopReference, ProvinceAppeal};
+pub use opening::land_workforce;
 use opening::*;
 pub use orders::*;
 pub use pensions::*;

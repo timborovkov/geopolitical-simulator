@@ -20,8 +20,7 @@ pub fn eco_world_seeds() -> Vec<EcoLandSeed> {
         .collect()
 }
 fn seed(code: &str, facts: &LandFacts, rows: &[&ProvinceProfile]) -> EcoLandSeed {
-    let adults = eco_part(facts.people, facts.ages.iter().skip(3).sum(), 10_000);
-    let labour = eco_part(adults, facts.active, 1000);
+    let labour = land_workforce(facts);
     let idle = eco_part(labour, facts.idle, 1000);
     let schooling = i64::from(facts.school[0]);
     let place =

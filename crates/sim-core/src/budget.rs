@@ -231,15 +231,27 @@ impl Country {
         }
         apportion((output * 70 / 100) as i64, &weights)
     }
+    /// Whether a careful government would save at this daily balance. With an economy a
+    /// small deficit is no reason to close schools while there is money for some weeks.
+    pub(crate) fn must_save(&self, balance: i64) -> bool {
+        self.public_day.as_ref().map_or(balance < 0, |day| {
+            let days = self.available_cash().0 / day.spending.0.max(1);
+            balance < 0 && days < 14 || balance * 100 < -3 * day.output.0
+        })
+    }
     pub(crate) fn national_daily_balance(
         &self,
         d: &CountryDefinition,
         forecast: &BudgetForecast,
     ) -> Money {
-        let operating = forecast.daily_revenue.0
-            - self.regional_tax_entitlement(forecast.daily_revenue.0)
-            - forecast.daily_spending.0
-            + self.regional_planned_spending(d);
+        // With an economy the figures already cover every level of government.
+        let regions = if self.public_day.is_some() {
+            0
+        } else {
+            self.regional_tax_entitlement(forecast.daily_revenue.0)
+                - self.regional_planned_spending(d)
+        };
+        let operating = forecast.daily_revenue.0 - forecast.daily_spending.0 - regions;
         if let Some(interest) = &forecast.interest_accrual {
             Money(
                 (operating * i64::from(INTEREST_DENOMINATOR) - interest.daily_numerator as i64

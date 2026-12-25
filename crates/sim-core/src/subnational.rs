@@ -351,6 +351,11 @@ impl World {
         region: &RegionId,
         kind: &RegionalOrderKind,
     ) -> Result<RegionalPreview, String> {
+        if self.has_economy() {
+            return Err(
+                "Regions have no budgets of their own: the national budget pays for them".into(),
+            );
+        }
         let rules = content
             .subnational
             .as_ref()
@@ -746,6 +751,9 @@ impl World {
         total
     }
     pub(crate) fn ai_regional_order(&mut self, content: &Content, id: &CountryId) {
+        if self.has_economy() {
+            return;
+        }
         let Some(rules) = &content.subnational else {
             return;
         };
@@ -809,9 +817,6 @@ impl World {
         content: &Content,
         id: &CountryId,
     ) -> Result<(), String> {
-        if self.has_economy() {
-            return Ok(());
-        }
         let c = &self.countries[id];
         let (state, rules) = match (&c.subnational, &content.subnational) {
             (None, None) => return Ok(()),
@@ -988,6 +993,8 @@ impl World {
                         return Err("Regional settlement does not reconcile to its mandate or original transfers".into());
                     }
                 }
+                // An economy of goods and buildings pays for every level of government.
+                None if self.has_economy() => {}
                 _ => return Err("Missing or premature regional settlement".into()),
             }
         }

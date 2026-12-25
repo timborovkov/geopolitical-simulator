@@ -66,15 +66,17 @@ fn a_higher_tax_brings_what_the_forecast_said() {
     let dear = campaign(63, |w| w.countries.get_mut(&id("POL")).unwrap().tax += 4);
     // The last week alone; the report is an average over a quarter.
     let taken = |w: &World| economy(w).lands["POL"].last.taxes / 7 / ECO_MILLION;
-    let forecast = normal.countries[&id("POL")].public_day.unwrap();
+    let (low, high) = (taken(&normal), taken(&dear));
+    // The same week on both sides: the forecast from what the normal rate brought in it.
+    let mut forecast = normal.countries[&id("POL")].public_day.unwrap();
+    forecast.revenue = Money(low);
     let said = forecast
         .revenue_at(forecast.tax + 4, forecast.administration)
         .0;
-    let (low, high) = (taken(&normal), taken(&dear));
     assert!(high > low, "{low} {high}");
     // Homes buy less when they keep less, so the forecast is a little too high.
     assert!(
-        (said - low) * 6 / 10 < high - low && high <= said * 102 / 100,
+        (said - low) * 7 / 10 < high - low && high <= said * 102 / 100,
         "{low} {high} {said}"
     );
 }
@@ -89,4 +91,32 @@ fn a_campaign_with_an_economy_can_be_saved_and_goes_on_as_before() {
         w.advance(content(), DaySpan::new(15)).unwrap();
     }
     assert!(world == loaded);
+}
+#[test]
+fn both_layers_count_the_same_workforce() {
+    let world = World::new(content(), id("POL"), 2000).unwrap();
+    let s = world.strategy.as_ref().unwrap();
+    for code in economy(&world).books.keys() {
+        let counted: i64 = (s.population.provinces.values())
+            .filter(|p| &p.counted_for == code)
+            .map(|p| p.labour())
+            .sum();
+        let hired_from: i64 = (economy(&world).places_of(code))
+            .map(|p| economy(&world).people.heads(&p.id).iter().sum::<i64>())
+            .sum();
+        assert!(
+            (hired_from - counted).abs() * 100 < counted * 3,
+            "{code}: {hired_from} against {counted}"
+        );
+    }
+}
+#[test]
+fn half_a_year_without_orders_closes_no_schools() {
+    let e = economy(half_year());
+    let kept = e.books.values().filter(|b| b.staffing >= 980).count();
+    assert!(
+        kept * 10 >= e.books.len() * 8,
+        "{kept} of {}",
+        e.books.len()
+    );
 }

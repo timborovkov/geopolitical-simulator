@@ -735,9 +735,6 @@ impl World {
         content: &Content,
         id: &CountryId,
     ) -> Result<(), String> {
-        if self.has_economy() {
-            return Ok(());
-        }
         let c = &self.countries[id];
         let (rules, state) = match (&content.reserves, &c.reserves) {
             (None, None) => return Ok(()),

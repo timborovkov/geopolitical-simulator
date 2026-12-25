@@ -62,6 +62,16 @@ pub(super) fn activity(facts: &LandFacts) -> [i64; AGE_BANDS] {
         / able;
     std::array::from_fn(|i| (WORKING_AGES[i] * facts.active / plain.max(1)).min(970))
 }
+/// Everybody in a country who works or looks for work, of any age.
+pub fn land_workforce(facts: &LandFacts) -> i64 {
+    let of_ages: i64 = facts
+        .ages
+        .iter()
+        .zip(activity(facts))
+        .map(|(n, a)| n * a)
+        .sum();
+    (i128::from(facts.people) * i128::from(of_ages) / 10_000_000) as i64
+}
 /// Millionths of all jobs by kind at the start, from the three published sectors.
 pub(super) fn job_mix(facts: &LandFacts) -> [i32; 6] {
     let sum: i64 = facts.work.iter().sum::<i64>().max(1);

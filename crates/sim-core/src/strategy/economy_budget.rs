@@ -9,6 +9,8 @@ use crate::{DailyReport, Money};
 const PROGRAMMES: i64 = 1;
 /// Purchasing power at the start, in percent of what a home needs.
 const COMFORT: i64 = 130;
+/// Weeks in which people grow used to a new standard of living.
+const USED_TO: i64 = 156;
 /// Foreigners always hold at least this part of all opening money, enough for any payment.
 const ABROAD: i64 = 4;
 
@@ -36,7 +38,7 @@ impl World {
                 welfare: c.welfare,
                 first_services: c.services,
                 staffing: 1000,
-                first_bought: economy.bought(&id.0),
+                used_to: economy.bought(&id.0),
                 first_work: economy.working(&id.0),
                 ..EcoBook::default()
             };
@@ -148,7 +150,9 @@ impl World {
             services: c.services,
             welfare: c.welfare,
         });
+        let buys = economy.bought(&id.0);
         let book = economy.books.get_mut(&id.0).expect("a book");
+        book.used_to += (buys - book.used_to) / USED_TO;
         (book.firms, book.homes, book.abroad) = (
             c.accounts.firms.0,
             c.accounts.households.0,
@@ -187,7 +191,7 @@ impl World {
         let c = self.countries.get_mut(id).expect("country");
         let day = |weekly: i64| Money(millions(weekly / 7));
         let output = day(l.flows.gdp);
-        let bought = economy.bought(&id.0) * 1000 / book.first_bought.max(1);
+        let bought = economy.bought(&id.0) * 1000 / book.used_to.max(1);
         let work = economy.working(&id.0);
         let incomes = output.0 * 84 / 100;
         let spent = day(l.flows.homes);

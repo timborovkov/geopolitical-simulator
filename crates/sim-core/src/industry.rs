@@ -493,9 +493,6 @@ impl World {
         }
     }
     pub(crate) fn validate_industry(&self, content: &Content) -> Result<(), String> {
-        if self.has_economy() {
-            return Ok(());
-        }
         for (id, country) in &self.countries {
             let (definition, state) = match (&content.industry, &country.industry) {
                 (None, None) => continue,

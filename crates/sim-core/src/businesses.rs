@@ -252,9 +252,6 @@ impl Country {
         world: &World,
         content: &Content,
     ) -> Result<(), String> {
-        if world.has_economy() {
-            return Ok(());
-        }
         let Some(b) = &self.business else {
             return if content.businesses.is_none() {
                 Ok(())
@@ -288,6 +285,7 @@ impl Country {
                 + i128::from(b.public_receipts.0)
                 - i128::from(b.payments.0)
                 != i128::from(self.accounts.firms.0)
+                && !world.has_economy()
         {
             return Err("Business cash account does not reconcile".into());
         }

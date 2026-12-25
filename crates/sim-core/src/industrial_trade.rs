@@ -815,9 +815,6 @@ impl World {
     /// Audit every contract against commands, physical stocks, cash and retained execution.
     /// Closed contracts remain visible for the campaign; only the ordinary ledger is pruned.
     pub(crate) fn validate_industrial_trade(&self, content: &Content) -> Result<(), String> {
-        if self.has_economy() {
-            return Ok(());
-        }
         let Some(definition) = &content.industrial_trade else {
             if self
                 .countries
