@@ -36,11 +36,11 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Factory(Good::Pharma), R::Tech("genome_mapping"), R::Gain(E::Research, 4)]).lean(10),
         focus("cub_sugar_end", ECO, "Sugar Mill Closures", "factory", 130, "Close unprofitable mills and retrain workers, at a cost to rural towns.").any(&["cub_own_account", "cub_battle"])
             .gives(&[R::Gain(E::Income, 9), R::Unrest(4), R::Group(G::Farmers, -6), R::Law(S::OpenUniversities)]),
-        focus("cub_one_currency", ECO, "Currency Unification", "coins", 170, "End the separate currencies that divide wages from imported goods.").all(&["cub_tourists"]).needs(&[C::Year(2008)])
+        focus("cub_one_currency", ECO, "Currency Unification", "coins", 170, "End the separate currencies that divide wages from imported goods.").all(&["cub_tourists"]).needs(&[C::Finished(10)])
             .gives(&[R::EndSpirit("cub_two_moneys"), R::Gain(E::Income, 8), R::Gain(E::Approval, -4), R::Gain(E::Administration, 3)]),
         focus("cub_energy_revolution", ECO, "Energy Saving Campaign", "lightbulb", 140, "Replace old light bulbs and appliances, and add wind power.").all(&["energy_security"])
             .gives(&[R::Gain(E::EnergyCapacity, 5), R::Tech("wind_farms"), R::Law(S::GreenTransition)]).lean(4),
-        focus("cub_deep_port", ECO, "Deep-Water Port", "anchor", 200, "Build a container port with foreign finance, above all from Brazil and China.").any(&["cub_own_account", "cub_one_currency"]).needs(&[C::Year(2012)])
+        focus("cub_deep_port", ECO, "Deep-Water Port", "anchor", 200, "Build a container port with foreign finance, above all from Brazil and China.").any(&["cub_own_account", "cub_one_currency"]).needs(&[C::Finished(15)])
             .gives(&[R::Project("great_port"), R::Offer("BRA", Pact::Trade), R::Offer("CHN", Pact::Trade)]),
         focus("cub_1", SOC, "Medical Missions Abroad", "heart", 130, "Send doctors abroad to earn goodwill and foreign income.").all(&["social_contract"])
             .gives(&[R::Region("africa", 4), R::Region("caribbean", 6), R::Region("latin_america", 4), R::Gain(E::Income, 5)]).lean(14),
@@ -52,7 +52,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Gain(E::Prestige, 5), R::World(3), R::Factory(Good::Consumer)]),
         focus("cub_faith", SOC, "Religious Opening", "church", 100, "Allow religious groups greater public freedom.").any(&["cub_music", "cub_hurricane"])
             .gives(&[R::Group(G::Faith, 10), R::Unrest(-3), R::Toward("BRA", 4), R::Toward("FRA", 4)]),
-        focus("cub_grey_island", SOC, "Ageing Population Plan", "hourglass", 190, "Improve home care and remote medicine as young people leave the island.").any(&["cub_school_seas", "cub_faith"]).needs(&[C::Year(2014)])
+        focus("cub_grey_island", SOC, "Ageing Population Plan", "hourglass", 190, "Improve home care and remote medicine as young people leave the island.").any(&["cub_school_seas", "cub_faith"]).needs(&[C::Finished(18)])
             .gives(&[R::Tech("telemedicine"), R::Law(S::FamilyCare), R::Gain(E::PublicMood, 1)]),
         focus("cub_order_house", STA, "Revolutionary Old Guard", "crown", 110, "Keep senior posts with trusted veterans of the Revolution.").all(&["open_government"]).open(&[C::Rule(&[Regime::SingleParty])]).not(&["cub_new_faces"])
             .gives(&[R::Loyalty(10), R::Wing(Wing::OldGuard, 7), R::Succession(8), R::Group(G::Civic, -4)]),

@@ -121,8 +121,10 @@ from a few runs, not guarantees.
   `FocusReward`.
 - `World::focus_finished_on` tells other systems, such as event chains, when a focus
   was completed. Nothing uses it for stories yet.
-- Focuses do not follow the calendar of real events. A year on a focus is the earliest
-  date for it, not a prediction. Focuses that answer a crisis, a quarrel or an opening abroad
+- Focuses do not follow the calendar. The later ones ask for a number of finished focuses, so
+  a government that plans steadily reaches them sooner. Only three name a year, because they mark an
+  anniversary: 250 years of the United States, two centuries of Brazil and the centenary of the Turkish
+  republic. Focuses that answer a crisis, a quarrel or an opening abroad
   ask for that state of the campaign instead: debt, unrest, sanctions, tension, relations or a
   [price bubble](price-bubbles.md).
 

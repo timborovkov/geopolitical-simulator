@@ -289,7 +289,7 @@ impl Preferences {
             ("Close what is open, then the game menu", "Esc"),
             ("Back and forward", "Alt + arrows"),
             ("Map modes", "Alt + 1 to 6"),
-            ("Next trouble spot", "."),
+            ("Next trouble spot", "Full stop (.)"),
             ("Only the map", "F10"),
             ("Cheat console", "Key left of 1 (`)"),
         ] {

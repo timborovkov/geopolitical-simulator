@@ -273,13 +273,14 @@ pub(super) fn name(content: &Content, id: &CountryId) -> String {
 }
 /// Names that take an article inside a sentence, written as a person would write them.
 pub fn with_articles(text: &str) -> String {
-    const NAMES: [&str; 12] = [
+    const NAMES: [&str; 13] = [
         "United States",
         "United Kingdom",
         "United Arab Emirates",
         "Netherlands",
         "Philippines",
         "Central African Republic",
+        "DR Congo",
         "Dominican Republic",
         "Bahamas",
         "Comoros",

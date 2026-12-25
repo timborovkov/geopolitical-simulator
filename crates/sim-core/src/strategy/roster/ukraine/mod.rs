@@ -120,8 +120,8 @@ pub(super) static KIT: PowerKit = PowerKit {
         ],
         unrest: 22, grievances: 6, loyalty: 54, succession: 55,
         groups: [
-            "The Regional Houses", "Federation of Pits and Mills", "Chairmen of the Former Farms", "Union of Engineers",
-            "The Generals' Dachas", "Bankova Street", "The Four Churches", "Committee of Letters and Memory",
+            "Regional Business Groups", "Miners' and Steel Unions", "Large Farm Managers", "Union of Engineers",
+            "General Staff and Officers", "Presidential Administration", "Council of Churches and Faiths", "Writers and Memory Societies",
         ],
         given: ["Bohdan", "Halyna", "Ostap", "Lesia", "Taras", "Oksana", "Yevhen", "Zoia"],
         family: ["Barvinchenko", "Dovzhuk", "Horobets", "Kalynenko", "Lototiuk", "Perebyinis", "Sahaidak", "Vyshnia"],

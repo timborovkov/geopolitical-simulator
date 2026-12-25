@@ -40,7 +40,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Mood(Of::Security, 5), Unrest(5), Legit(-5), Now(Prestige, -4)]),
             ]),
     ]),
-    chain("egy_heir", "The Question of Succession", Nation("EGY"), &[Over(G::Years, 1)], &[
+    chain("egy_heir", "The Question of Succession", Nation("EGY"), &[Over(G::Course, 1)], &[
         step("office", "No Vice President", "crown",
             "The constitution provides for a vice president, but the post has been empty for nineteen years. Foreign visitors have begun to ask who would take over in an emergency. Several senior figures see themselves as candidates.",
             &[
@@ -106,7 +106,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Now(Cash, 6), People(Folk::Workers, -5), Mood(Of::Farmers, -5)]),
             ]).echo(&[(Did("egy_cloth"), "The teacher in Shubra still checks the size of the loaf each week.")]),
     ]),
-    chain("egy_river", "The Waters of the Nile", Nation("EGY"), &[Over(G::Years, 7)], &[
+    chain("egy_river", "The Waters of the Nile", Nation("EGY"), &[Over(G::Course, 7)], &[
         step("gauge", "Construction Upstream", "waves",
             "The river station near Aswan reports unusual water levels, and satellite pictures confirm building work far upstream in Ethiopia. The ministry of irrigation believes that a large dam is being prepared. The Nile supplies nearly all of Egypt's water.",
             &[
@@ -138,7 +138,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Now(Cash, 4), Mood(Of::Farmers, -8), Unrest(4), Now(Administration, 1)]),
             ]),
     ]).again(20),
-    chain("egy_square", "Christians and Muslims", Nation("EGY"), &[Over(G::Years, 1)], &[
+    chain("egy_square", "Christians and Muslims", Nation("EGY"), &[Over(G::Course, 1)], &[
         step("cloth", "Violence in a Southern Village", "people",
             "A dispute between a Christian shopkeeper and a Muslim customer in a southern village has led to violence. Several shops were burned. Local families are divided, and Christian leaders ask the state to protect them and to punish those responsible.",
             &[

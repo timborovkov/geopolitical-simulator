@@ -673,14 +673,19 @@ fn wars_of_the_first_day_move_over_years_and_divide_nobody_at_once() {
     let content = Content::grand_strategy_world().unwrap();
     for seed in [2000, 7] {
         let mut world = World::new(&content, id("CHE"), seed).unwrap();
-        let before = st(&world).rebels.risings.clone();
-        let mut last = before.clone();
-        for r in &before {
+        // Struggles for a government of a whole country follow their own pace.
+        let peoples = |w: &World| -> Vec<_> {
+            let all = st(w).rebels.risings.iter();
+            all.filter(|r| r.movement.is_some()).cloned().collect()
+        };
+        let mut last = peoples(&world);
+        assert!(last.len() >= 10);
+        for r in &last {
             assert!(world.rising_since(r).is_some_and(|y| y < 2000));
         }
         for month in 1..=6 {
             months(&content, &mut world, 1);
-            for now in &st(&world).rebels.risings {
+            for now in &peoples(&world) {
                 let Some(old) = last.iter().find(|r| r.id == now.id) else {
                     continue;
                 };
@@ -694,7 +699,7 @@ fn wars_of_the_first_day_move_over_years_and_divide_nobody_at_once() {
                     assert_ne!(now.stage, RebelStage::CivilWar, "{}", now.home);
                 }
             }
-            last.clone_from(&st(&world).rebels.risings);
+            last = peoples(&world);
         }
         assert!(st(&world).rebels.free.is_empty());
         for code in ["LKA", "SDN"] {

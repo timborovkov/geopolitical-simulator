@@ -79,7 +79,10 @@ impl World {
                 b.momentum = (b.momentum - 4).max(-60);
                 text = format!("{title} stalls ({} of {MAX_STALLS}).", b.stalls);
                 if b.stalls >= MAX_STALLS {
-                    self.fail_bill(id, &format!("{title} is dead. Its opponents outlasted it."));
+                    self.fail_bill(
+                        id,
+                        &format!("{title} fails. Its opponents delayed it until time ran out."),
+                    );
                     return;
                 }
             }

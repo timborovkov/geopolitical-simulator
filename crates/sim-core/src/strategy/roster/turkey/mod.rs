@@ -118,8 +118,8 @@ pub(super) static KIT: PowerKit = PowerKit {
         ],
         unrest: 22, grievances: 8, loyalty: 58, succession: 60,
         groups: [
-            "Holding Families", "Shipyard and Mill Unions", "Hazelnut and Cotton Unions", "Chambers of Engineers",
-            "General Staff Circle", "Ankara Bureaus", "Endowments and Brotherhoods", "Saturday Assemblies",
+            "Family Holdings", "Shipyard and Mill Unions", "Hazelnut and Cotton Unions", "Chambers of Engineers",
+            "General Staff Circle", "Ankara Bureaus", "Endowments and Brotherhoods", "Human Rights Associations",
         ],
         given: ["Kerem", "Nurhan", "Orhan", "Sevgi", "Tuncay", "Belgin", "Haluk", "Yasemin"],
         family: ["Karabulut", "Altınsoy", "Demirkan", "Erguvan", "Sarıkaya", "Uzunçarşı", "Tekinalp", "Yağmurlu"],

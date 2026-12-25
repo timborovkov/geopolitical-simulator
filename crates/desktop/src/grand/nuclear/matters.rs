@@ -45,7 +45,7 @@ fn text(content: &Content, world: &World, m: &NuclearMatter) -> String {
         .unwrap_or_default();
     match &m.kind {
         NuclearMatterKind::Alarm { confidence, .. } => format!(
-            "Screens show missiles rising from {from}. The duty officer puts it at {confidence}% certain. Machines have been wrong before, and people have been wrong about machines. They want to know what you will do."
+            "Screens show missiles rising from {from}. The duty officer puts it at {confidence}% certain. The warning system has given false alarms before. The officers ask for your orders."
         ),
         NuclearMatterKind::Threat { step, .. } => format!(
             "{} {from} waits for your answer, and so does everyone else.",

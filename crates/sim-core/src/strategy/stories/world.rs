@@ -1,14 +1,48 @@
-//! World stories: every government gets the same news within a few weeks and answers it
-//! in its own way. A story of this kind begins when the simulated world gives it a
-//! cause, at most one every eighteen months. All of it is authored fiction; the crash, the virus, the
+//! World stories: the governments they concern get the same news within a few weeks and
+//! answer it in their own way; the others only read about it. A story of this kind begins when the simulated world gives it a
+//! cause, at most one every eighteen months. A new illness and a natural disaster need none. All of it is authored fiction; the crash, the virus, the
 //! wave and the summit are none of the real ones of the years after January 2000.
 //!
-//! Causes and drives here may only look at the world (prices, tension, disputes, years),
+//! Causes and drives here may only look at the world (prices, tension, disputes),
 //! because one story begins for everybody at once.
 use super::prelude::*;
 
+/// Whom a world story concerns besides the region where it happens: at least one of the
+/// facts must hold. A story that is not listed concerns everybody.
+pub(super) static CONCERNS: &[(&str, &[super::If])] = &[
+    // Countries that sell much oil gain from a high price.
+    ("world_oil", &[No(&Makes(Good::Oil, 3))]),
+    // An illness arrives with the travellers.
+    (
+        "world_fever",
+        &[Over(G::Wealth, 4_000), Over(G::People, 60)],
+    ),
+    (
+        "world_boom",
+        &[Over(G::Wealth, 5_000), Makes(Good::Electronics, 3)],
+    ),
+    // Donors are asked for help, and so are the neighbours.
+    (
+        "world_wave",
+        &[Over(G::Wealth, 9_000), Over(G::Prestige, 45)],
+    ),
+    ("world_exodus", &[Over(G::Wealth, 12_000)]),
+    (
+        "world_climate",
+        &[Over(G::Wealth, 9_000), Over(G::People, 60)],
+    ),
+    (
+        "world_bread",
+        &[
+            Under(G::Wealth, 4_000),
+            Under(G::Food, 95),
+            Makes(Good::Grain, 5),
+        ],
+    ),
+];
+
 pub(super) static CHAINS: &[Chain] = &[
-    chain("world_crash", "Global Financial Freeze", World, &[Over(G::Years, 2)], &[
+    chain("world_crash", "Global Financial Freeze", World, &[], &[
         step("bank", "Interbank Credit Freezes", "bank",
             "A major international bank has collapsed overnight, triggering an immediate freeze in interbank lending. Equity markets are plunging, corporate credit lines are seizing up, and your central bank governor warns that domestic institutions face a liquidity run within days.",
             &[
@@ -40,7 +74,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Mood(Of::Business, 5), Legit(-4)]),
             ]).echo(&[(Did("world_guarantee"), "Your blanket deposit guarantee held without requiring a full payout."), (Did("world_spent"), "Counter-cyclical stimulus projects remain visible across the transport network.")]),
     ]).again(10).shakes(Shock::CreditSqueeze, 20),
-    chain("world_oil", "Global Energy Shock", World, &[Over(G::Years, 1)], &[
+    chain("world_oil", "Global Energy Shock", World, &[Either(&[Dear(Good::Oil, 104), Hot(At::Gulf, 45), Over(G::Tension, 35)])], &[
         step("price", "Crude Prices Spike", "drop",
             "Benchmark oil prices have surged by a third in a matter of weeks. Freight costs are climbing, airlines are cutting routes, and energy ministries worldwide are reviewing strategic stockpiles.",
             &[
@@ -66,7 +100,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Now(Approval, 1), Now(EnergyCapacity, -2)]),
             ]).echo(&[(Did("world_thrift"), "Higher fuel prices have already driven measurable conservation across transport and industry.")]),
     ]).again(9).shakes(Shock::OilSqueeze, 30).driven(&[(Hot(At::Gulf, 50), 12), (Dear(Good::Oil, 112), 10), (Over(G::Tension, 35), 5)]),
-    chain("world_fever", "Novel Outbreak", World, &[Over(G::Years, 2)], &[
+    chain("world_fever", "Novel Outbreak", World, &[], &[
         step("ward", "Unidentified Pathogen Reported", "medic",
             "Health authorities in {place} report clusters of a severe, previously unknown respiratory illness. International air travel continues unabated, and epidemiologists warn that early containment windows are closing rapidly.",
             &[
@@ -100,7 +134,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .pay(5, 20).does(&[Plant(Good::Pharma, 2), Science(70), Now(Prestige, 4)]),
             ]).echo(&[(Did("world_helped"), "Your early medical deployment earned lasting diplomatic goodwill across the affected region.")]),
     ]).again(12).shakes(Shock::HealthScare, 25),
-    chain("world_boom", "Global Technology Boom", World, &[Over(G::Years, 3)], &[
+    chain("world_boom", "Global Technology Boom", World, &[Under(G::Tension, 60)], &[
         step("garage", "Breakthrough Consumer Tech", "cpu",
             "A new wave of personal computing hardware and software has triggered explosive global demand. Venture capital is flooding into electronics hubs, and manufacturers are scrambling to secure skilled labour and supply chains.",
             &[
@@ -126,7 +160,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Legit(1), Now(Approval, -1)]),
             ]),
     ]).again(10).shakes(Shock::TechBoom, 25),
-    chain("world_wave", "Catastrophic Natural Disaster", World, &[Over(G::Years, 1)], &[
+    chain("world_wave", "Catastrophic Natural Disaster", World, &[], &[
         step("night", "Emergency Reports from {place}", "waves",
             "A major seismic and coastal disaster has struck {place}, flattening towns and severing power and transport links. Local authorities have issued an urgent appeal for international search-and-rescue and humanitarian aid.",
             &[
@@ -150,7 +184,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Now(Prestige, -1), Legit(-1)]),
             ]).echo(&[(Did("world_first"), "Your rapid initial relief deployment remains widely credited with saving lives across the disaster zone.")]),
     ]).again(9),
-    chain("world_exodus", "Regional Refugee Crisis", World, &[Over(G::Years, 2)], &[
+    chain("world_exodus", "Regional Refugee Crisis", World, &[Either(&[Over(G::Tension, 30), Dear(Good::Grain, 108)])], &[
         step("road", "Mass Displacement from {place}", "path",
             "Conflict and economic collapse in {place} have displaced hundreds of thousands of civilians across regional borders. Neighbouring states are overwhelmed, and international agencies are calling for burden-sharing.",
             &[
@@ -172,7 +206,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Now(Prestige, -1), Legit(-1)]),
             ]),
     ]).again(9).driven(&[(Over(G::Tension, 30), 10), (Dear(Good::Grain, 115), 8)]),
-    chain("world_climate", "Global Climate Summit", World, &[Over(G::Years, 4)], &[
+    chain("world_climate", "Global Climate Summit", World, &[Under(G::Tension, 55)], &[
         step("plane", "International Emissions Negotiations", "globe",
             "Delegations from nearly every nation have convened to negotiate binding emissions reductions. Major industrial economies are split over decarbonisation timelines, financing, and competitive trade disadvantages.",
             &[
@@ -196,7 +230,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Mood(Of::Farmers, -6), Mood(Of::Civic, -5), Now(FoodCapacity, -3)]),
             ]),
     ]).again(9),
-    chain("world_bread", "Global Food Crisis", World, &[Over(G::Years, 2)], &[
+    chain("world_bread", "Global Food Crisis", World, &[Either(&[Dear(Good::Grain, 103), Dear(Good::Oil, 115), Over(G::Tension, 45)])], &[
         step("silo", "Simultaneous Harvest Failures", "grains",
             "Severe droughts across three major grain-exporting basins have doubled benchmark wheat prices. Importing nations face acute food inflation, and several exporters are weighing trade restrictions.",
             &[

@@ -552,7 +552,9 @@ impl World {
         let them = name(content, giver);
         if !self.last_province_of_all(province) {
             return if seat_province(giver) == Some(province) {
-                Err(format!("The capital of {them} is the last to go."))
+                Err(format!(
+                    "The capital of {them} can only be taken after its other provinces."
+                ))
             } else {
                 Ok(())
             };

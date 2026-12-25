@@ -26,17 +26,26 @@ causes and without a date. The pack itself is unchanged; see
 
 - **Causes.** Each month a government with little on its plate may start living through another
   story. Which ones can begin, and how likely they are, depends on the simulated world: energy, prices,
-  tension, disputes, approval, years in office. The rest is a seeded roll, so the same story comes at a
+  tension, disputes, approval, years in office, and how much this government has already done (one
+  point for every three focuses finished or stories concluded). The calendar plays no part. The rest is a seeded roll, so the same story comes at a
   different time in another campaign, or not at all.
-- **The kind of country.** Many shared stories need a certain country: poor or rich, small or large, mostly
-  rural, one that lives from oil, one with several peoples, a monarchy, a one-party state, or one whose
-  population is mostly Muslim or mostly Christian. These come up two and a half times as often as
-  stories that fit everybody. A reform, a boom or a change of system closes some and opens others.
+- **The kind of country.** A story belongs to one country, to a kind of place, to a kind of society or to
+  anybody. Places are coasts, mountains, deserts, crops and neighbourhoods; a list names the countries.
+  Societies are poor or rich, small or large, mostly rural, oil producers, monarchies, one-party states and
+  so on, as the country is today, so a reform or a boom closes some stories and opens others. National
+  stories weigh 8, local ones 7, those of a society 5 and general ones 2. A new story weighs four times as
+  much as one told before. While a new story about this kind of country could begin, general and repeated
+  ones have a sixth of their weight.
+- **Differences between campaigns.** Every country also has a fixed taste, from 1 to 6, for every story and
+  occasional event. It depends on the seed, so two similar countries, or one country in two campaigns, meet
+  different stories in a different order.
 - **Memory.** When one government in twelve is living through a shared story, or did so in the last two
   years, no other computer government starts it, and it is a third as likely for you. The same holds
   for occasional events within a year.
 - **Occasional events** of the pack also need a fitting country, and some are told differently: a
-  scandal is a newspaper report where the press is free and a private letter where it is not.
+  scandal is a newspaper report where the press is free and a private letter where it is not. Words written
+  for a narrower kind of country are more likely to be used, and an event waits when a chapter of a story is
+  due within 75 days.
 - **Chapters.** An answer sets the next chapter months or years ahead. Later chapters remember
   earlier choices, in their text and in their odds.
 - **Answers.** Two to four per card. The card shows the price, every certain effect, the chance of a
@@ -46,17 +55,27 @@ causes and without a date. The pack itself is unchanged; see
   Stories about one system end when that system does.
 - **Price stories.** A crash of share or house prices is never drawn by lot. It needs a
   [bubble](price-bubbles.md) that a government has let grow.
-- **World stories.** One story can reach every government within a few weeks, at most once in
-  eighteen months. Only the player's answer moves world tension and disputes.
+- **World stories.** One story can reach many governments within a few weeks, at most once in
+  eighteen months. It asks only those it concerns: a wave asks its own region and possible donors, a food
+  crisis asks poor countries and grain producers. The others read about it in the chronicle. Only the player's answer moves world tension and disputes.
 - **Other governments** live through the same stories and pay the same prices. They weigh an answer
   by what it does for them now: cautious cabinets avoid gambles, shaky ones look after order first,
   poor ones count the money.
+
+### Awaited occasions
+
+Three occasions were already being prepared on 1 January 2000: the summit of the United Nations, the
+notes and coins of the European currency union, and the games in Athens. They have no date. Each month
+adds preparation, more in good conditions than in bad ones, and the occasion takes place when the
+preparation is complete. High world tension holds up the summit, a banking panic or the end of the
+union holds up the currency, and trouble or an empty treasury in Greece holds up the games. The points
+needed and the speed are authored.
 
 ### Pace
 
 A story or recurring occasion comes only if fewer than four cards came in the last 365 days, and at
 least 80 days after the last card. In war or crisis the limits are
-two cards and 170 days. The few dated occasions of the early years can come on top. A national story
+two cards and 170 days. A national story
 is told once per campaign. A shared one can begin again after nine years at the earliest.
 
 ## The stories
@@ -97,12 +116,14 @@ is told once per campaign. A shared one can begin again after nine years at the 
 | Rich democracies | The Late Trains; The Waiting List |
 | Small countries | The National Airline |
 | Large poor countries | The City without a Plan |
+| Kinds of place | The Eroding Coast; The Storm Season; Houses That Do Not Stand; The Dry Summer; The Fishing Grounds; The Narrow Passage; The Edge of the Desert; The Livestock Trade; The Neighbour's Port; Water from the Mountains; The Logging Concession; The Great Delta; The Hard Winter; The Far North; The Coffee Price; Cocoa and Cotton; The Garment Factories; The Coal Towns; The Discreet Banks; Disease on the Farms; The Mined Fields; After the Old Union; Objects from the Colonies; The Ancient Site; The High Plateau; Elephants and Villages; Life on the Gulf Coast; Pilgrims Abroad |
 | Any government | A Morning in the Capital; The State of Your Health*; The Locked Archive; The Bridge That Needs a Name |
 | The whole world | The Day the Tills Stood Still; The Tap and the Tanker; The Next Big Thing; People on the Road; The Summit on the Weather; The Price of Bread |
 
-Stories marked * begin only in later years. *The Price of Bread* waits for failed harvests. *The River
-Is Rising*, *The New Fever* and *The Ground Moved* no longer begin: [floods, epidemics and
-earthquakes](shocks.md) now come from the world itself. A campaign that is living through one finishes it.
+Stories marked * begin only when the government has a longer record of finished focuses and stories.
+*The Price of Bread* waits for failed harvests. *The River Is Rising*, *The New Fever* and
+*The Ground Moved* no longer begin: [floods, epidemics and earthquakes](shocks.md) now come from the
+world itself. A campaign that is living through one finishes it.
 
 ## Measuring
 

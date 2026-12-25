@@ -248,6 +248,7 @@ impl World {
                 .expect("strategy rules")
                 .regions
                 .keys()
+                .filter(|r| !super::council::aid_donor_region(r))
                 .collect();
             let region = regions[self.roll("secretariat:region", regions.len() as i32) as usize];
             let motion = match pick {

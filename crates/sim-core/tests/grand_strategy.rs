@@ -630,15 +630,18 @@ fn an_attacked_ally_calls_the_player_and_silence_has_a_price() {
 #[test]
 fn decisions_arrive_and_answer_themselves_when_ignored() {
     let (content, mut world) = campaign("ZAF");
-    advance(&mut world, &content, 249);
-    let s = world.strategy.as_ref().unwrap();
-    let pending = s
-        .decisions
-        .iter()
-        .find(|d| d.event == "millennium_summit")
-        .expect("the dated event fires on its day")
-        .clone();
-    assert_eq!(pending.expires.units(), 249 + DECISION_DAYS);
+    // The summit comes when it has been prepared; other cards answer themselves meanwhile.
+    let summit = |w: &World| {
+        let open = &w.strategy.as_ref().unwrap().decisions;
+        open.iter()
+            .find(|d| d.event == "millennium_summit")
+            .cloned()
+    };
+    while summit(&world).is_none() && world.day.units() < 900 {
+        advance(&mut world, &content, 1);
+    }
+    let pending = summit(&world).expect("a prepared summit takes place");
+    assert_eq!(pending.expires.units(), world.day.units() + DECISION_DAYS);
     no(
         &mut world,
         &content,
@@ -656,7 +659,7 @@ fn decisions_arrive_and_answer_themselves_when_ignored() {
         world
             .events
             .iter()
-            .any(|e| e.text.contains("Lead on development")),
+            .any(|e| e.text.contains("Commit to development aid")),
         "the first option applies by default"
     );
     validate(&world, &content);
@@ -870,7 +873,7 @@ fn a_national_plan_lasts_a_generation() {
         let late = plan.focuses.iter().filter(|f| {
             f.needs
                 .iter()
-                .any(|c| matches!(c, FocusCondition::Year(y) if *y >= 2015))
+                .any(|c| matches!(c, FocusCondition::Finished(n) if *n >= 19))
         });
         assert!(late.count() >= 4, "{:?}", nation.country);
         let first = plan.focuses.iter().filter(|f| f.shared && f.all.is_empty());
@@ -1055,4 +1058,23 @@ fn habitual_aggressors_pay_more_and_harsh_peace_is_remembered() {
         winner: Some(id("RUS")),
     });
     assert!(line(&world).contains("(6 of it for your other recent wars)"));
+}
+
+/// The news of 170 other governments used to push the player's own out within weeks.
+#[test]
+fn the_chronicle_keeps_the_news_of_the_player() {
+    let content = Content::grand_strategy_world().unwrap();
+    let mut world = World::new(&content, id("FIN"), 5).unwrap();
+    let first = world.events[..]
+        .iter()
+        .find(|e| e.country == world.player)
+        .unwrap()
+        .clone();
+    world.advance(&content, DaySpan::new(150)).unwrap();
+    assert!(world.events.contains(&first));
+    let others = |w: &World| w.events.iter().filter(|e| e.country != w.player).count();
+    assert!(others(&world) > 0);
+    assert_eq!(world.events.len(), 1000);
+    let json = persistence::encode(&world, &content).unwrap();
+    assert_eq!(persistence::decode(&json, &content).unwrap(), world);
 }

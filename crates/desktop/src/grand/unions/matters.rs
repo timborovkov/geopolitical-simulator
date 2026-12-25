@@ -27,7 +27,7 @@ pub(super) fn title(content: &Content, world: &World, m: &UnionMatter) -> String
             format!("{} demands independence", name_of(content, state))
         }
         UnionMatterKind::Approach { state, patron } => format!(
-            "{} reaches for {}",
+            "{} threatens {}",
             name_of(content, &patron.0),
             name_of(content, state)
         ),
@@ -77,12 +77,12 @@ fn text(content: &Content, world: &World, m: &UnionMatter) -> String {
                 if p.terms.exit_right {
                     "A member may leave again."
                 } else {
-                    "The treaty knows no way out."
+                    "The treaty does not allow a member to leave."
                 }
             )
         }
         UnionMatterKind::Independence { state } => format!(
-            "Every square in {} is full. The crowd has one question for you, painted on a thousand banners: may we decide for ourselves?",
+            "Large crowds are protesting in {}. They demand a vote on independence, and you must decide whether to allow it.",
             name_of(content, state)
         ),
         UnionMatterKind::Approach { state, patron } => {
@@ -93,13 +93,13 @@ fn text(content: &Content, world: &World, m: &UnionMatter) -> String {
                     format!("the {}", t.goal.treaty().to_lowercase())
                 });
             format!(
-                "Envoys of {} and {} have opened talks on {goal}. You have interests there. A word from you would be heard.",
+                "Envoys of {} and {} have opened talks on {goal}. You have interests there, and your opinion will count.",
                 name_of(content, &patron.0),
                 name_of(content, state)
             )
         }
         UnionMatterKind::Secession { federation, member } => format!(
-            "\"We joined of our own will, and we will go the same way.\" The government of {} asks to leave the {}. The treaty has no answer. You must give one.",
+            "The government of {} asks to leave the {}. The treaty does not say how a member can leave, so you must decide.",
             name_of(content, &member.0),
             world
                 .federation(*federation)

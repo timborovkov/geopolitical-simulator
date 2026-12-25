@@ -436,7 +436,7 @@ impl World {
                     "The strike fund is empty and the general strike ends. The demand stays: {title}."
                 )),
                 (Underground, _) => Some(format!(
-                    "A banned movement is out of the cellars again. Its banners read: {title}."
+                    "A banned movement is active in public again. It demands: {title}."
                 )),
                 (_, Marches) => Some(format!("The marches begin. The banners read: {title}.")),
                 _ => None,

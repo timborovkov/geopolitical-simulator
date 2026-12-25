@@ -590,7 +590,7 @@ fn proposal_text(
                 format!("{from} calls you to war"),
                 match enemy {
                     Some(enemy) => format!(
-                        "Your ally is fighting {enemy} and asks you to honour the alliance. Join, or explain yourself."
+                        "Your ally is fighting {enemy} and asks you to honour the alliance. If you refuse, the alliance suffers."
                     ),
                     None => "Your ally asks you to honour the alliance.".into(),
                 },

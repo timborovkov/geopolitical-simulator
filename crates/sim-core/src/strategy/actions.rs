@@ -417,12 +417,12 @@ impl World {
                     self.event(
                         id,
                         false,
-                        format!("Unrest spreads in {them}. Nobody looks your way."),
+                        format!("Unrest spreads in {them}. Your part in it is not discovered."),
                     );
                     self.event(
                         target,
                         false,
-                        "Unrest flares without an obvious cause. Someone paid for the banners.",
+                        "Protests break out. The police suspect that money from abroad paid for them.",
                     );
                 }
             }
@@ -597,6 +597,7 @@ impl World {
             .cloned()
             .collect();
         let title = self.occasion_words(content, &id, event).0;
+        let answer = answer_words(event, option).0;
         self.apply_effects(content, &id, &effects, &title);
         let summary = chosen
             .effects
@@ -609,12 +610,9 @@ impl World {
             &id,
             false,
             if lapsed {
-                format!(
-                    "{title}: no answer came, so your staff chose \"{}\" ({summary}).",
-                    chosen.label
-                )
+                format!("{title}: no answer came, so your staff chose \"{answer}\" ({summary}).")
             } else {
-                format!("{title}: \"{}\" ({summary}).", chosen.label)
+                format!("{title}: \"{answer}\" ({summary}).")
             },
         );
     }
@@ -696,7 +694,7 @@ impl World {
                 self.event(
                     &id,
                     lapsed,
-                    format!("{them} fights without you. The alliance is over and the world noticed: −12 prestige."),
+                    format!("{them} fights without you. The alliance has ended, and other governments trust you less: −12 prestige."),
                 );
             }
             (ProposalKind::Peace { war, terms }, true) => {

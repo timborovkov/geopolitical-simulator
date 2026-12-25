@@ -37,7 +37,9 @@ impl World {
         self.nuclear_daily(content);
         self.unions_daily(content);
         self.expire_offers(content);
-        self.dated_events(content, &ids);
+        if day % 30 == 2 {
+            self.awaited_monthly(content, &ids);
+        }
         if day % 15 == 7
             && let Some(event) = self.player_occasion(content)
         {
@@ -247,7 +249,7 @@ impl World {
             self.answer_proposal(content, id, false, true);
         }
     }
-    fn open_decision(&mut self, content: &Content, event: &StrategyEvent) {
+    pub(super) fn open_decision(&mut self, content: &Content, event: &StrategyEvent) {
         let day = self.day;
         let state = self.st_mut();
         let id = state.allocate();
@@ -262,32 +264,6 @@ impl World {
         let player = self.player.clone();
         let title = self.occasion_words(content, &player, event).0;
         self.event(&player, true, format!("Decision needed: {title}."));
-    }
-    fn dated_events(&mut self, content: &Content, ids: &[CountryId]) {
-        let rules = content.strategy.as_ref().expect("strategy rules");
-        let today = self.day.units();
-        for event in rules.events.iter().filter(|e| e.trigger.day == Some(today)) {
-            if story_retires(&event.id) || !self.scheduled_event_holds(&event.id) {
-                continue;
-            }
-            self.open_decision(content, event);
-            for id in ids {
-                if id == &self.player {
-                    continue;
-                }
-                let choice = self.ai_event_option(content, id, event);
-                let option = &event.options[choice];
-                // World tension follows the player's answer, not fourteen echoes of it.
-                let effects: Vec<Effect> = option
-                    .effects
-                    .iter()
-                    .filter(|e| e.kind != EffectKind::Tension)
-                    .cloned()
-                    .collect();
-                self.apply_effects(content, id, &effects, &event.title);
-                self.event(id, false, format!("{}: \"{}\".", event.title, option.label));
-            }
-        }
     }
     /// Monthly cash, opinion, sphere and recovery settlement.
     fn settle_strategy_month(&mut self, content: &Content, ids: &[CountryId]) {
@@ -697,7 +673,7 @@ impl World {
                 &player,
                 true,
                 format!(
-                    "Ambition fulfilled: {}. History will be kind; you may keep playing.",
+                    "Ambition fulfilled: {}. You may keep playing.",
                     ambition.label()
                 ),
             );

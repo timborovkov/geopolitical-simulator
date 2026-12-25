@@ -113,7 +113,7 @@ impl MyParty {
                 "Kept: 5 legitimacy and 1.2% support. Broken: 7 legitimacy for two years and 1.8% support.",
             );
         }
-        theme::section(ui, "Machine and money");
+        theme::section(ui, "Organisation and funds");
         let mut tools = vec![
             (PartyOrder::Recruit, "Open new branches", "plus"),
             (PartyOrder::Fundraise, "Raise party funds", "hand_coins"),
@@ -166,10 +166,15 @@ fn head(ui: &mut Ui, content: &Content, world: &World, p: &Polity, x: &Party) {
                 ui.add(
                     egui::Label::new(
                         RichText::new(format!(
-                            "{} {} since {}",
+                            "{} {}{}",
                             if elected { "Party chair" } else { "Secretary" },
                             x.chair,
-                            short_date(x.chair_since)
+                            // Terms that began before the campaign have no recorded date.
+                            if x.chair_since.units() == 0 {
+                                String::new()
+                            } else {
+                                format!(" since {}", short_date(x.chair_since))
+                            }
                         ))
                         .font(body(13.5))
                         .color(PARCHMENT),

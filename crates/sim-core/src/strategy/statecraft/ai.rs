@@ -167,6 +167,7 @@ impl World {
             .filter(|x| !matches!(x, TreatyArticle::Cash { size: 2.. }))
             .chain(self.contested_with(id, partner))
             .filter(|x| self.article_legal(content, partner, id, x).is_ok())
+            .filter(|x| *x != TreatyArticle::ArmsSales || self.exports_arms(content, partner))
             .map(|x| {
                 let taste = self.roll(&format!("taste:{}:{x:?}", id.0), 9);
                 (
@@ -184,6 +185,7 @@ impl World {
                     && self.article_points(content, id, partner, x, false) > 0
                     // Reform is conceded under pressure, never volunteered.
                     && *x != TreatyArticle::PoliticalReform
+                    && (*x != TreatyArticle::ArmsSales || self.exports_arms(content, id))
             })
             .collect();
         let mut best: Option<(i32, TreatyDraft)> = None;
@@ -206,6 +208,18 @@ impl World {
             }
         }
         best.map(|(_, d)| d)
+    }
+    /// Whether a country plausibly has an arms industry with something to sell: a large
+    /// economy, or a large army for its size. The limits are authored.
+    fn exports_arms(&self, content: &Content, id: &CountryId) -> bool {
+        super::super::views::gdp(content, id) >= 60_000
+            || self.st().nations.get(id).is_some_and(|n| {
+                [Branch::Army, Branch::Navy, Branch::Air]
+                    .into_iter()
+                    .map(|b| n.force(b))
+                    .sum::<i32>()
+                    >= 40
+            })
     }
     /// The regional state both sides want most, as articles worth asking for.
     pub(super) fn contested_with(&self, id: &CountryId, other: &CountryId) -> Vec<TreatyArticle> {
@@ -339,6 +353,7 @@ impl World {
             .expect("strategy rules")
             .regions
             .keys()
+            .filter(|r| !super::council::aid_donor_region(r))
             .cloned()
             .collect();
         // A few spheres are worth asking the world to accept.

@@ -84,10 +84,10 @@ impl Dilemma {
     pub fn title(&self) -> &'static str {
         match &self.kind {
             DilemmaKind::Complication { turn, .. } => turn.label(),
-            DilemmaKind::Suspect { .. } => "A name in the file",
-            DilemmaKind::Scandal => "The committee has questions",
-            DilemmaKind::ProudChief => "A chief with plans",
-            DilemmaKind::WalkIn { .. } => "A stranger with a suitcase",
+            DilemmaKind::Suspect { .. } => "A suspect in the service",
+            DilemmaKind::Scandal => "Parliamentary inquiry",
+            DilemmaKind::ProudChief => "Ambitions of the service chief",
+            DilemmaKind::WalkIn { .. } => "An offer of secret papers",
         }
     }
     pub(super) fn known(&self, known: impl Fn(&CountryId) -> bool) -> bool {
@@ -439,7 +439,9 @@ impl World {
                         .into()
                 }
             }
-            (DilemmaKind::WalkIn { .. }, _) => "You will never know.".into(),
+            (DilemmaKind::WalkIn { .. }, _) => {
+                "The stranger leaves, and the papers remain unread.".into()
+            }
         };
         self.event(&me, false, format!("{}: {}. {result}", d.title(), a.label));
     }
@@ -460,7 +462,7 @@ impl World {
         if option == 2 {
             list.remove(at);
             self.shift_network(me, target, -4);
-            return "Everybody goes home.".into();
+            return "The operation is cancelled, and your people return.".into();
         }
         let o = &mut list[at];
         let (good, bad) = match option {
@@ -521,7 +523,7 @@ impl World {
             (1, false) => "The false papers never reach the other side.".into(),
             (2, true) => {
                 self.plug_leak(content, me, false);
-                format!("{who} retires to the coast.")
+                format!("{who} is retired and loses access to secret files.")
             }
             (2, false) => {
                 if let Some(c) = self.countries.get_mut(me) {

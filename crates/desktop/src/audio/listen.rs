@@ -45,12 +45,7 @@ const REPORTS: &[(At, &str, Reach, Cue)] = &[
         Cue::TreatySigned,
     ),
     (Start, "Tanks leave their barracks", Ours, Cue::Coup),
-    (
-        Start,
-        "The square is full and will not empty",
-        Ours,
-        Cue::Coup,
-    ),
+    (Start, "Protesters occupy the main square", Ours, Cue::Coup),
     (Start, "The government falls", Ours, Cue::Coup),
     (
         Start,
@@ -70,7 +65,7 @@ const REPORTS: &[(At, &str, Reach, Cue)] = &[
     (Start, "The country votes no: ", Ours, Cue::LawFailed),
     (
         End,
-        " is dead. Its opponents outlasted it.",
+        " fails. Its opponents delayed it until time ran out.",
         Ours,
         Cue::LawFailed,
     ),

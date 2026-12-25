@@ -10,9 +10,9 @@ simple_enum!(
         Asylum => "Asylum seeker in the embassy",
         Crowd => "Protest at the gate",
         Accident => "A diplomat's car",
-        Microphones => "Microphones in the walls",
+        Microphones => "Microphones in the embassy",
         Prisoner => "A citizen in prison",
-        QuietWord => "A quiet word",
+        QuietWord => "Confidential information",
     }
 );
 /// Days before a matter settles itself.
@@ -281,7 +281,7 @@ const CROWD_AT_HOME: [Answer; 3] = [
         },
     ),
     chance(
-        "Let them shout",
+        "Wait until the crowd leaves",
         0,
         65,
         opinion(-2),

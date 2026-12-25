@@ -690,7 +690,7 @@ impl Polls {
         theme::section(ui, "Battlegrounds");
         note(
             ui,
-            "Broad regions with the weight and temper this game gives them. Bars show the vote if it were held today.",
+            "The bars show how each region would vote today. The size and leaning of the regions are estimates.",
         );
         let close = world.battleground(me, &own.id);
         for (i, r) in list.iter().enumerate() {
@@ -1568,7 +1568,7 @@ pub(super) fn circle(ui: &mut Ui, p: &Polity, x: &Party) {
         painter,
         Pos2::new(rect.center().x, rect.bottom() - 13.0),
         Align2::CENTER_CENTER,
-        &format!("{}: 25 seats that matter", circle_name(&p.regime)),
+        &format!("{}: 25 influential seats", circle_name(&p.regime)),
         body(12.5),
         MUTED,
         rect.width() - 16.0,
