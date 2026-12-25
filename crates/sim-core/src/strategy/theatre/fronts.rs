@@ -9,6 +9,8 @@ pub const MAX_FRONTS: usize = 4;
 pub const PLANNING_CAP: i32 = 30;
 /// Sea control needed to impose a blockade.
 pub const BLOCKADE_CONTROL: i32 = 25;
+/// Command of the sea and of the air, whichever is less, that an invasion fleet needs.
+const CROSSING_CONTROL: i32 = 50;
 /// Days of the war's week on which its first, second, third and fourth front fight.
 pub(super) const BATTLE_DAYS: [u32; MAX_FRONTS] = [0, 3, 5, 2];
 pub(super) const BATTLE_KINDS: [&str; 6] = [
@@ -278,6 +280,8 @@ pub(crate) struct Muster {
     pub suit: i64,
     pub command: i64,
     organisation: i64,
+    /// Troops the ships here can put ashore, in the units of `fit`.
+    lift: i64,
     sea: i64,
     sky: i64,
     /// Percent added by technology, averaged over the points here.
@@ -327,6 +331,7 @@ impl World {
             suit: 0,
             command: 0,
             organisation: 0,
+            lift: 0,
             sea: 0,
             sky: 0,
         };
@@ -351,6 +356,7 @@ impl World {
             let modern = i64::from(100 + science[slot]);
             m.science += p * i64::from(science[slot]);
             m.fit[slot] += p * suit * lead * organised / 1000 * modern / 100;
+            m.lift += p * f.kind.lift() * lead * organised / 10 * modern / 100;
             m.points[slot] += points;
             m.suit += p * suit;
             m.command += p * lead;
@@ -504,7 +510,11 @@ impl World {
             let base = match (front.kind, side) {
                 (FrontKind::Land, _) => army * 10 + sky * 8 + navy * 3,
                 (FrontKind::Landing, 1) => army * 10 + sky * 8 + navy * 4,
-                (FrontKind::Landing, _) => (army * 10).min(navy * 12) + sky * 6 + navy * 5,
+                // Guns and aircraft cover a landing; only soldiers ashore can win it.
+                (FrontKind::Landing, _) => {
+                    let ashore = (army * 10).min(m.lift);
+                    ashore + (sky * 6 + navy * 5).min(ashore * 2)
+                }
                 (FrontKind::Proxy, _) if near => army * 10 + sky * 7 + navy * 3,
                 (FrontKind::Proxy, _) => (army * 10).min(navy * 12) + sky * 6 + navy * 4,
             };
@@ -554,6 +564,10 @@ impl World {
         factors.push(("Air superiority".into(), own * air * 15 / 100));
         if front.kind != FrontKind::Land {
             factors.push(("Command of the sea".into(), own * sea * 15 / 100));
+        }
+        if (front.kind, side) == (FrontKind::Landing, 0) {
+            let short = (CROSSING_CONTROL - sea.min(air)).clamp(0, 80);
+            factors.push(("Crossing without command of sea and air".into(), -short));
         }
         factors.push(("Supply".into(), report.supply / 2 - 50));
         let home = match front.kind {

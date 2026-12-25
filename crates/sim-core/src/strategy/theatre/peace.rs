@@ -283,6 +283,10 @@ impl World {
                     "it moves from their sphere to yours".into()
                 }
             }
+            Demand::CedeProvince { province } if self.last_province_of_all(province) => {
+                "the whole country becomes part of yours, against its will: heavy infamy, and it will try to leave"
+                    .into()
+            }
             Demand::CedeProvince { .. } => {
                 "it becomes yours with its industry; people there stay angry for years and they keep a claim to it"
                     .into()
@@ -375,6 +379,11 @@ impl World {
             }
             Demand::Cede { state: code } => {
                 let m = minor(code)?;
+                self.full_nation_refusal(
+                    content,
+                    code,
+                    "Its land changes hands province by province.",
+                )?;
                 let place = target_name(content, code);
                 if state.theatre.campaigns.iter().any(|c| &c.target == code) {
                     return Err(format!("{place} is still being fought over."));
@@ -887,6 +896,7 @@ impl World {
                 let n = self.nation_mut(country);
                 n.overlord = None;
                 n.overlord_since = None;
+                self.leaves_patron(country, giver);
                 self.st_mut().shift_opinion(country, taker, 25);
                 format!("{} regains its independence.", name(content, country))
             }

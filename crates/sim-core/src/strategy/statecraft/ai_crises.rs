@@ -159,13 +159,14 @@ impl World {
         }
     }
     /// Would the AI claimant carry this to war rather than back down?
-    pub(super) fn claimant_fights(&self, content: &Content, c: &Crisis) -> bool {
+    pub(in crate::strategy) fn claimant_fights(&self, content: &Content, c: &Crisis) -> bool {
         let id = &c.claimant;
         let state = self.st();
         if self.crisis_give_way(content, c, true, true).accepted()
             || self.war_legal(content, id, &c.target).is_err()
             || self.is_nuclear(content, &c.target)
             || self.nuclear_shield(content, id, &c.target)
+            || self.too_well_guarded(content, id, &c.target)
             || state.wars.len() >= 3
             || self.in_ruins(&c.target)
             || self.nation(id).exhaustion > 20
@@ -178,7 +179,7 @@ impl World {
             .strategy
             .as_ref()
             .is_some_and(|r| r.adjacent(id, &c.target));
-        if !borders && !self.lasting_quarrel(id, &c.target) {
+        if !borders && !self.worth_an_expedition(content, id, &c.target) {
             return false;
         }
         if c.target_backers.iter().any(|b| self.is_nuclear(content, b))

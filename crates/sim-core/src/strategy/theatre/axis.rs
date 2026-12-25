@@ -992,7 +992,7 @@ impl World {
         province_profile(province).map_or(99, |p| (14 + p.economy / 3 + p.people / 10).min(75))
     }
     /// Whether a government could sign a province away, and to whom.
-    pub(super) fn cede_province_legal(
+    pub(in crate::strategy) fn cede_province_legal(
         &self,
         content: &Content,
         taker: &CountryId,
@@ -1016,6 +1016,9 @@ impl World {
         });
         if !claimed && !held {
             return Err(format!("Your troops do not hold {place}."));
+        }
+        if self.wholly_occupied(giver, taker) {
+            return self.annexation_legal(content, taker, giver, province);
         }
         if &profile.country == giver {
             if seat_province(giver) == Some(province) {
@@ -1051,6 +1054,9 @@ impl World {
     ) -> String {
         if self.st().province_holder(province) != Some(giver.0.as_str()) {
             return String::new();
+        }
+        if self.last_province_of_all(province) {
+            return self.annex_nation(content, taker, giver, province);
         }
         let regained = self.province_claimed(province, taker);
         let economy = province_profile(province).map_or(0, |p| p.economy);
@@ -1136,8 +1142,10 @@ impl World {
                     .iter()
                     .any(|n| self.st().province_holder(n) == Some(from.0.as_str()));
                 let restive = province_profile(id).map_or(0, |p| p.restive);
-                (grasping && near && (from == &self.player || restive >= 4))
-                    .then(|| (Self::province_price(id), id.clone()))
+                (grasping
+                    && near
+                    && (from == &self.player || restive >= 4 || self.wholly_occupied(other, from)))
+                .then(|| (Self::province_price(id), id.clone()))
             })
             .collect();
         wanted.sort();
