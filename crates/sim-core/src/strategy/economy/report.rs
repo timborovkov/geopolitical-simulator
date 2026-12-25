@@ -30,6 +30,8 @@ pub struct EcoGoodReport {
     /// Province and what it makes, the largest first.
     pub places: Vec<(String, i64)>,
     pub homes: i64,
+    /// The same for the lower, the middle and the upper class.
+    pub classes: [i64; ECO_CLASSES],
     /// What the government keeps in store, and wants to.
     pub reserve: EcoStore,
     /// Ordered by building sites; only building points.
@@ -229,6 +231,7 @@ impl EcoState {
         }
         if let Some(book) = self.books.get(land) {
             r.homes = book.shopped.get(good).copied().unwrap_or(0);
+            r.classes = book.shoppers.get(good).copied().unwrap_or_default();
         }
         if t.goods.get(good).is_some_and(|g| g.traded) {
             (r.imports, r.exports) = (l.imports[good], l.ships(good));

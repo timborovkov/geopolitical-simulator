@@ -236,7 +236,9 @@ impl Goods {
             );
             let all = r.used() + r.exports;
             let others = [
-                ("Homes", "house", r.homes),
+                ("Lower class homes", "house", r.classes[0]),
+                ("Middle class homes", "house", r.classes[1]),
+                ("Upper class homes", "house", r.classes[2]),
                 ("Building sites", "hammer", r.sites),
                 ("Exports", "globe", r.exports),
             ];

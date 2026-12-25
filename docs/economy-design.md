@@ -379,7 +379,7 @@ Dollars a year for one person at base prices. Values between two columns are int
 `clamp(x, a, b)` keeps x between a and b. All are to be whole-number formulas.
 
 **Price.** For buy orders B and sell orders S in a market:
-`target = base × (1 + 0.75 × clamp(3 × (B − S) / min(B, S), −1, 1))`. A price moves a fifth of the way there each week.
+`target = base × (1 + 0.75 × clamp((B − S) / min(B, S), −1, 1))`. A price moves a fifth of the way there each week.
 Shops, housing, transport, health care and schooling have a price in each province; everything else has one
 in the market.
 
@@ -401,18 +401,27 @@ to 20%.† Inputs grow with throughput and skill as output does.
 **Wear.** A level uses construction every year in proportion to what it cost to build. A building that cannot
 pay for it loses levels. Levels without staff cost no upkeep; they are given up a little each month.
 
-**Wages.** A building has one wage; a profession earns its multiple of it. Each week, with posts that stay empty and
-profit: +0.3%, and up to 1.5% the more it earns on its wage bill. Where a province has nobody to spare, profits above a fifth of the wage bill also raise wages, by up
-to 0.3%. With applicants waiting and little profit: −0.2%. With losses and a reserve below a quarter: −1%, then
-dismissals. Officials follow private pay. Never below what people earn on their own account, nor below a third of the usual wage.
-A business that earns money dismisses nobody because some of its goods stay unsold: the price tells it soon enough.
+**Wages.** A building has one wage; a profession earns its multiple of it. Owners first want 7%† a year on what the
+building cost. With posts that stay empty and more profit than that, the wage rises by 0.3% to 1.5% a week. Where a
+province has nobody to spare and profit is a quarter above it, by up to 0.3%. With applicants waiting and less than half of it:
+−0.2%. With losses and a reserve below a quarter: −1%, then dismissals. Officials follow private pay. Never below what
+people earn on their own account, nor below a third of the usual wage. A business that earns money dismisses nobody because
+some of its goods stay unsold: the price tells it soon enough.
 
-**Learning.** Output per worker rises without new tools by 0.5% a year, and by up to 3.8% more† for countries far behind
-the leaders: the better their adults are schooled the more, with six tenths of it needing no schooling.
+**Output per worker** rises only when somebody pays for it. There is no yearly gain that comes by itself.
 
-**Renewal.** Where hands are short, investors do not add posts but better tools for those that are there. That costs
-as much as the same output in new buildings for those far behind, and up to three times† as much for the leaders. When output
-per worker nears what the next method promises, the building changes to it.
+- *Better tools.* Investors choose for each building between more posts and better tools for those that are there, by the
+  yearly return on the money. Of what better tools save in pay they count a quarter†, because wages follow. The same
+  output costs a country at the front three times† as much in tools as in new buildings. A country far behind copies
+  what others have worked out and pays little more than for new buildings: the cheaper, the more it imports and the better its adults are
+  schooled. When it stops trading, schooling or investing, catching up stops.
+- *Research.* What a technology promises is an offer. The tools for it cost half† as much, and nothing changes until a
+  building's owners have paid for them.
+- *Methods.* A new main method is taken up when better tools have brought output per worker near what it promises. A second line of goods
+  or automation is a building site that costs a quarter† of the building; firms start one if it earns 2%† a year or more. If
+  the government fixes a method, it pays for the sites.
+
+The skill of a building in 2000 only sets the opening. It moves through these causes alone.
 
 **Hiring** each week in a province: posts are offered in order of pay. The unemployed come first, then people in
 worse paid work who would gain at least a tenth. Only those who qualify can be hired: a profession asks for
@@ -424,14 +433,17 @@ costs. The nearer it is to full, the more of the profit is paid to the owners; b
 **Owners** hold levels: private people at home, a foreign country, the workers, the state. Dividends go to
 owner professions at home or abroad, to the staff, or to the Treasury.
 
-**Reinvestment.** Owners put part of their dividends into the investment pool. The part is set for each
-country at the start, so that investment matches the published figure, and moves with laws. Together they put aside at
-most a quarter more† of GDP than in 2000. A pool with more than half a year of building in hand takes no more and lends abroad. Homes with more than ten weeks of income saved lend the rest to the pool while
-builders have a use for it.
+**Reinvestment.** Owners put a fixed part of their dividends into the investment pool, as in Victoria 3. The part is
+set for each country at the start, so that investment matches the published figure, and moves with laws. A pool that holds more
+than half a year of building takes no more and lends abroad. Savings also move, a little each month, towards countries where
+businesses that sell to the whole market earn more; the poorest must offer 2%† a year more, because lenders trust
+them less. Homes with more than twelve weeks of income saved lend the rest to the pool. A government left to itself
+lends what it has beyond half as much again as its reserve.
 
 **Spending.** People's needs at their wealth give a value for each need. Goods within a need split it by
 `usual share × what the market offers / price`, so cheap and plentiful goods replace dear ones. Consumption
-tax adds to the price. A country's habits (‰ for each need) are set at the start.
+tax adds to the price. A country's habits (‰ for each need) are set at the start
+and fade: each month they move a 240th† of the way to what people of the same wealth buy elsewhere.
 
 **Governments left to themselves** move tax rates by at most 1% of the rate a month to keep eight weeks of spending in hand, give up
 posts when deep in debt and add some when they have far more than they need.
@@ -448,16 +460,18 @@ owners, sell one, and set a duty or a subsidy for the import and the export of e
 subsidies and nationalisation, and a command economy forbids sales to private owners. Before each order the game shows its price
 and what a level would earn at today's prices.
 
-**Firms choose for themselves** twice a year, where the government has not fixed the method: a second line of goods or automation is
-taken up if the forecast at today's prices is better with it. One private site in eight† is a kind of building that the province does not have yet.
+**New kinds.** One private site in eight† is a kind of building that the province does not have yet.
 
 **Computer governments** look at their economy in one month of four†: they move the construction budget by a tenth with the state of the
 Treasury, pay the losses of arms works, order what the country lacks and could make itself, and sell state businesses where the law favours markets.
 
-**Research.** A technology opens methods (26 of them) and raises the output or lowers the use of a good. Buildings take that
-up over three years, at half the percentage of the technology tree†, because yearly learning already contains the
-other half; a country far behind the leaders gets less of it, because it learns most from them anyway. National programmes for industry, energy and food count in the same way. What five governments have mastered spreads to
-other countries that are rich enough, the sooner the more have it.
+**Research.** A technology opens methods (26 of them), offers a higher output, or lowers the use of a good, which spreads over
+three years. National programmes for industry, energy and food are offers in the same way. What five governments have mastered
+spreads to other countries that are rich enough, the sooner the more have it.
+
+**The account of growth.** For each country and year the change of real GDP is split into people at work, buildings, tools and
+methods, and use: how full buildings are, what they lack and what they sell. The four add up to the whole. Buildings and tools are
+counted when a site opens, at base prices and with all posts filled. The Construction screen shows the last five years.
 
 **Choice by class and province.** Orders of homes come from a lower, a middle and an upper class. Within a need the upper class
 leans to dearer goods, and a province can have its own tastes. The opening is solved for the mix of classes of the first week.
@@ -652,9 +666,10 @@ What to know about the figures:
 
 | Here | Why |
 |---|---|
-| Buyers receive no more than sellers sell, and prices react three times as strongly to a gap | Goods and money must add up; gaps then stay small |
+| Buyers receive no more than sellers sell | Goods and money must add up |
 | Quantities are kept in value at base prices and shown in real units | Published output of 2000 can be used directly |
 | A local skill in each building and a use of each good by country | Output per worker in 2000 differed more than methods explain |
+| Better tools can be bought for the posts that are there, not only new levels | Rich countries of 2000 have nobody to spare for new posts, and most of their investment replaced or improved what stood there |
 | Buildings wear out | Most investment of 2000 replaced old capital; without wear growth would never slow |
 | Goods flow both ways between two countries | Published trade of 2000 cannot be shown otherwise |
 | The central bank issues money by a rule | Money is conserved, and a growing economy needs more of it |
@@ -731,31 +746,50 @@ that: Iraq, Tajikistan, Palestine, Equatorial Guinea, Guyana, Lesotho and Timor-
 within 10% but Ukraine, whose published output of coal and steel is more than its published GDP has room for.
 
 Growth in the model against the World Bank's, in per cent a year (countries with both figures; real growth is never an
-input). Ten years, 2000 to 2010:
+input). These runs keep the number of people as it was in 2000, so the model's growth is growth per head, and the real figures contain
+the growth of population: about one point a year in rich countries and two to three in poor ones. Ten years, 2000 to 2010:
 
 | GDP a head in 2000 | Countries | Model, median | Real, median | Model, by size | Real, by size | Model, lowest and highest |
 |---|---|---|---|---|---|---|
-| under $800 | 59 | 4.8 | 5.2 | 4.9 | 6.1 | 0.6 and 12.8 |
-| $800 to 3,000 | 45 | 5.0 | 4.6 | 5.2 | 7.5 | −1.4 and 7.6 |
-| $3,000 to 10,000 | 28 | 4.0 | 3.7 | 3.9 | 3.2 | −0.1 and 5.8 |
-| over $10,000 | 41 | 1.6 | 2.1 | 1.3 | 1.6 | 0.3 and 3.5 |
+| under $800 | 59 | 3.3 | 5.2 | 2.6 | 6.1 | −0.8 and 10.7 |
+| $800 to 3,000 | 45 | 3.1 | 4.6 | 2.6 | 7.5 | −2.2 and 7.0 |
+| $3,000 to 10,000 | 28 | 2.2 | 3.7 | 2.2 | 3.2 | −0.4 and 4.0 |
+| over $10,000 | 41 | 1.0 | 2.1 | 0.9 | 1.6 | −1.4 and 4.2 |
 
 Thirty years in the model, against the real average of 2000 to 2019:
 
 | GDP a head in 2000 | Countries | Model, median | Real, median | Model, by size | Real, by size | Model, lowest and highest |
 |---|---|---|---|---|---|---|
-| under $800 | 57 | 5.0 | 5.3 | 5.3 | 5.8 | 0.8 and 8.4 |
-| $800 to 3,000 | 45 | 4.3 | 3.8 | 5.0 | 6.4 | 1.7 and 5.9 |
-| $3,000 to 10,000 | 28 | 3.2 | 3.3 | 3.2 | 2.5 | 1.2 and 4.0 |
-| over $10,000 | 41 | 1.4 | 2.0 | 1.3 | 1.7 | −0.2 and 3.0 |
+| under $800 | 57 | 3.2 | 5.3 | 2.9 | 5.8 | −1.6 and 7.3 |
+| $800 to 3,000 | 45 | 2.7 | 3.8 | 3.0 | 6.4 | 0.6 and 5.9 |
+| $3,000 to 10,000 | 28 | 2.0 | 3.3 | 2.1 | 2.5 | 0.3 and 3.2 |
+| over $10,000 | 41 | 1.3 | 2.0 | 1.1 | 1.7 | −0.2 and 3.6 |
+
+What it grew from, mean of nine years after the first quarter, in points of per cent:
+
+| Country | Output | People | Buildings | Tools and methods | Use | Real, 2000 to 2010 |
+|---|---|---|---|---|---|---|
+| USA | 0.9 | 0.1 | 0.6 | 1.1 | −0.9 | 1.8 |
+| China | 1.1 | 0.1 | 1.0 | 0.8 | −0.9 | 10.6 |
+| Germany | 0.9 | 0.4 | 0.4 | 0.7 | −0.6 | 0.9 |
+| India | 1.2 | 0.3 | 1.1 | 0.8 | −1.0 | 6.8 |
+| Korea | 2.5 | 0.3 | 0.4 | 1.7 | 0.1 | 4.7 |
+| Saudi Arabia | 0.0 | −0.1 | 0.7 | 0.7 | −1.3 | 3.9 |
+| Russia | 4.7 | 0.4 | 0.5 | 3.5 | 0.2 | 4.9 |
+| Ukraine | 4.3 | 0.4 | 1.4 | 3.3 | −0.8 | 4.5 |
+| Timor-Leste | 3.3 | −0.1 | 1.8 | 0.8 | 0.7 | 4.8 |
+| Bhutan | 0.5 | 0.0 | 0.9 | 0.5 | −0.8 | 8.3 |
+
+Prices follow the plain rule of Victoria 3. A rule three times as steep left 0.9% of the orders without goods after ten years, the plain
+one 1.8%, with no price at the edge of its band. That is no failure, so the plain rule stays. (Measured before the later changes to wages and lending; now about 3%.)
 
 Known faults:
 
-- The groups fit better than the countries in them. Over ten years China grows 4.9% a year instead of 10.6%, Korea 2.6%
-  instead of 4.7%, Saudi Arabia 0.8% instead of 3.9% and the USA 1.1% instead of 1.8%. Italy grows 2.0% instead of 0.3%.
-- Rich countries as a group grow about half a point too slowly.
-- World output falls by up to 1.8% in the first two years before it grows. No country falls below 90% of its output of
-  2000 in that time, and one ends the ten years there.
-- These runs are of the economy alone. A campaign adds research, governments, wars and events. In six years of a campaign with
-  computer governments, output reaches 195% of 2000 in Russia, 169% in Ukraine, 158% in India, 150% in China, 118% in Germany,
-  114% in the USA and 120% in the world. Russia and Ukraine grow too fast.
+- Growth is too slow, and it is slowest where it was fastest: China and India invest as much as they did in 2000 and gain
+  about as much from it as other countries, while they really gained far more. Nigeria and the oil exporters shrink or stand still.
+- Buildings are used less each year for the first ten years ("use" above). Part of it is that new posts draw people from work on their
+  own account, whose output is lost; the rest is not explained yet.
+- Poor countries lose 1% to 12% of their output in the first year before they grow.
+- Over thirty years a government left to itself can take too much: Brazil's reaches almost half of output.
+- These runs are of the economy alone. A campaign adds research, governments, wars, events and a population that grows. It has not been
+  measured since output per worker lost its yearly gain.

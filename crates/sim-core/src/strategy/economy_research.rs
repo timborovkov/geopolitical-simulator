@@ -1,12 +1,11 @@
 //! How technologies reach buildings: which methods they open, how much more each kind of
-//! business makes with them, and how knowledge spreads to those who do no research.
+//! business can make with them once it pays for the tools, and how knowledge spreads to those who do no research.
 use super::*;
 
 /// Governments that must master something before others can learn it from them.
 const FEW: usize = 5;
-/// Millionths that a promised percent brings. Half of ordinary progress is already in what people
-/// learn every year in every country. AUTHORED.
-const PERCENT: i64 = 5_000;
+/// Millionths of a percent.
+const PERCENT: i64 = 10_000;
 
 /// Every technology that opens methods, with the key of what waits for it.
 fn openings() -> impl Iterator<Item = (&'static Tech, &'static str)> {
@@ -84,8 +83,6 @@ impl World {
             else {
                 continue;
             };
-            // Who is far behind learns most of this from others already, year by year.
-            let worth = PERCENT * (1000 - land.behind() * 7 / 10) / 1000;
             let new: Vec<String> = n
                 .research
                 .known
@@ -100,14 +97,15 @@ impl World {
                         }
                         TechEffect::Output(good, percent) => {
                             for kind in makers(good) {
-                                *land.gains.entry(kind).or_insert(0) += i64::from(percent) * worth;
+                                *land.offers.entry(kind).or_insert(0) +=
+                                    i64::from(percent) * PERCENT;
                             }
                         }
                         TechEffect::Saves(good, percent) => {
                             for (g, info) in t.goods.iter().enumerate() {
                                 if info.traded && eco_coarse_good(&info.id) == good {
                                     *land.thrifts.entry(g as u8).or_insert(0) +=
-                                        i64::from(percent) * worth;
+                                        i64::from(percent) * PERCENT;
                                 }
                             }
                         }
@@ -129,8 +127,8 @@ impl World {
                         TechEffect::Freight(percent) => {
                             let centre = t.kinds.iter().position(|k| k.main == ECO_TRADE);
                             if let Some(k) = centre {
-                                *land.gains.entry(k as u8).or_insert(0) +=
-                                    i64::from(percent) * worth;
+                                *land.offers.entry(k as u8).or_insert(0) +=
+                                    i64::from(percent) * PERCENT;
                             }
                         }
                         _ => {}
@@ -144,7 +142,7 @@ impl World {
                 if change != 0 {
                     for (i, k) in t.kinds.iter().enumerate() {
                         if helped(group, k) {
-                            *land.gains.entry(i as u8).or_insert(0) += change * worth;
+                            *land.offers.entry(i as u8).or_insert(0) += change * PERCENT;
                         }
                     }
                 }
@@ -186,7 +184,7 @@ impl World {
     pub(super) fn grant_skill(&mut self, id: &CountryId, good: Good, percent: i32) {
         if let Some(land) = self.st_mut().economy.lands.get_mut(&id.0) {
             for kind in makers(good) {
-                *land.gains.entry(kind).or_insert(0) += i64::from(percent) * 2 * PERCENT;
+                *land.offers.entry(kind).or_insert(0) += i64::from(percent) * PERCENT;
             }
         }
     }

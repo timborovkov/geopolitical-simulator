@@ -14,6 +14,7 @@ impl EcoLand {
         Self {
             market: code.into(),
             treasury: 0,
+            growth: EcoGrowth::default(),
             pays: 1000,
             pool: 0,
             invest: 0,

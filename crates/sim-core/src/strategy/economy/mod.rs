@@ -11,6 +11,7 @@ mod balance;
 mod book;
 mod build;
 mod command;
+mod growth;
 mod handover;
 mod nature;
 mod opening;
@@ -26,6 +27,7 @@ pub use balance::*;
 pub use book::*;
 pub use build::*;
 pub use command::*;
+pub use growth::*;
 pub use nature::*;
 pub use opening::*;
 use owners::open_owners;
@@ -68,6 +70,9 @@ pub struct EcoBuilding {
     /// Thousandths owned by the state, and by people abroad.
     pub state: i64,
     pub abroad: i64,
+    /// Millionths of better output that research offered and it has taken up.
+    #[serde(default, skip_serializing_if = "is_nought")]
+    pub taken: i64,
     /// The government chose how it works.
     #[serde(default, skip_serializing_if = "is_not")]
     pub fixed: bool,
@@ -229,6 +234,9 @@ impl EcoFlows {
 fn in_full() -> i64 {
     1000
 }
+fn is_nought(v: &i64) -> bool {
+    *v == 0
+}
 fn is_full(v: &i64) -> bool {
     *v == 1000
 }
@@ -280,8 +288,6 @@ pub struct EcoLand {
     pub works: i64,
     /// Ten-thousandths of dividends after tax that owners put into the pool.
     pub reinvest: i64,
-    /// The most of GDP that owners put aside, in ten-thousandths: a quarter more than in 2000.
-    pub thrift: i64,
     /// Savings from abroad that reach the pool, in millionths of GDP; negative when it lends.
     pub lending: i64,
     /// Money that people and donors abroad send to homes each week, and what has arrived.
@@ -333,10 +339,14 @@ pub struct EcoLand {
     /// Kinds of building whose losses the state pays.
     #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
     pub subsidies: std::collections::BTreeSet<u8>,
-    /// Better output by kind of building, and lower use by good, that research has promised and
-    /// that has not arrived yet; in millionths.
+    /// Better output by kind of building that research and training have worked out since 2000,
+    /// in millionths. A building has it once its owners pay for the tools.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub gains: BTreeMap<u8, i64>,
+    pub offers: BTreeMap<u8, i64>,
+    /// Where its growth came from.
+    #[serde(default)]
+    pub growth: EcoGrowth,
+    /// Lower use by good that research has promised and that has not arrived yet; in millionths.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub thrifts: BTreeMap<u8, i64>,
     #[serde(default)]

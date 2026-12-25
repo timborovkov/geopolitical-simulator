@@ -20,6 +20,7 @@ impl EcoState {
             p.spare = pops.spare(&p.id);
         }
         self.trade_week();
+        self.lend_reserves();
         self.lend_week();
         self.build_week();
         self.count_centres();

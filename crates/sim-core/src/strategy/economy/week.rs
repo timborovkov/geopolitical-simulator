@@ -69,7 +69,7 @@ pub fn eco_price(buys: i64, sells: i64) -> i64 {
     if buys == 0 && sells == 0 {
         return ECO_ONE;
     }
-    let gap = eco_part(buys - sells, 3000, buys.min(sells).max(1)).clamp(-1000, 1000);
+    let gap = eco_part(buys - sells, 1000, buys.min(sells).max(1)).clamp(-1000, 1000);
     ECO_ONE + gap * 15 / 2
 }
 /// Fee of trade centres on each side of a border in 2000, in ten-thousandths of the price. Real
@@ -114,6 +114,9 @@ pub(in crate::strategy) fn eco_weekly(rate: i64, work: i64) -> i64 {
 pub fn eco_scale(size: i64) -> i64 {
     ECO_ONE + (size - 100).clamp(0, 2000)
 }
+/// What owners take as the ordinary yearly return on a building, in ten-thousandths. Authored; it
+/// is close to what businesses earn on the first day.
+const CAPITAL_DUE: i64 = 700;
 /// Weeks of costs a building likes to have in hand.
 pub const ECO_RESERVE_WEEKS: i64 = 10;
 
@@ -281,6 +284,7 @@ impl EcoState {
         }
         // 2. Homes choose goods for their needs by price and by what the shops have.
         let mut wants: Vec<[i64; ECO_GOODS]> = vec![];
+        let mut shoppers: BTreeMap<String, Vec<[i64; ECO_CLASSES]>> = BTreeMap::new();
         let weights: Vec<_> = t.goods.iter().map(|g| eco_class_weight(&g.id)).collect();
         let mut first: BTreeMap<&str, [[i64; ECO_CLASSES]; ECO_NEEDS]> = BTreeMap::new();
         for (p, place) in self.places.iter().enumerate() {
@@ -322,7 +326,7 @@ impl EcoState {
             }) {
                 *sum += orders[order.0][order.1];
             }
-            let mut want = [0; ECO_GOODS];
+            let mut want = [[0; ECO_CLASSES]; ECO_GOODS];
             for (n, list) in shares.iter().enumerate() {
                 let usual = land.classes.get(n).copied().unwrap_or([0, 1000, 0]);
                 for (class, order) in orders.iter().map(|o| o[n]).enumerate().filter(|o| o.1 != 0) {
@@ -333,16 +337,25 @@ impl EcoState {
                     };
                     let all: i64 = list.iter().map(|s| weigh(s).1).sum();
                     for (g, share) in list.iter().map(weigh) {
-                        want[g] += eco_part(order, share, all.max(1));
+                        want[g][class] += eco_part(order, share, all.max(1));
                     }
                 }
             }
-            for (g, v) in want.iter().enumerate() {
+            let whole = want.map(|by_class| by_class.iter().sum::<i64>());
+            for (g, v) in whole.iter().enumerate() {
                 floor.stand(m, p, g).buys += v;
             }
-            wants.push(want);
+            if self.books.contains_key(&place.land) {
+                let sums = shoppers.entry(place.land.clone());
+                let sums = sums.or_insert_with(|| vec![[0; ECO_CLASSES]; ECO_GOODS]);
+                for (sum, v) in sums.iter_mut().zip(&want) {
+                    sum.iter_mut().zip(v).for_each(|(s, v)| *s += v);
+                }
+            }
+            wants.push(whole);
         }
         for (code, book) in &mut self.books {
+            book.shoppers = shoppers.remove(code).unwrap_or_default();
             let mut all = vec![0; ECO_GOODS];
             for (_, want) in self
                 .places
@@ -703,7 +716,7 @@ impl EcoState {
                 flows.taxes += tax;
                 let private = paid - state - tax;
                 let room = if land.pool < land.full_pool() {
-                    eco_part(land.flows.gdp, land.thrift, ECO_ONE) - flows.pooled
+                    private + state
                 } else {
                     // Nobody adds to a fund that lies idle.
                     0
@@ -760,7 +773,8 @@ impl EcoState {
         }
         // 6. Hiring, wages and prices for the next week.
         for place in &mut self.places {
-            hire(place, pops, &self.lands[&place.land].subsidies);
+            let land = &self.lands[&place.land];
+            hire(place, pops, &land.subsidies, land.cost);
         }
         self.close_week(&floor, &where_sold, &abroad, &mut world, &week);
         self.world = Some(world);
@@ -922,7 +936,12 @@ pub(super) fn share_gains(k: &EcoKind, sum: i64, gains: &mut [i64; ECO_JOBS]) {
 const ECO_STRETCH: i64 = 50;
 
 /// Every building says how many people it wants; the province sends who can come.
-fn hire(place: &mut EcoPlace, pops: &mut dyn EcoPops, kept_up: &std::collections::BTreeSet<u8>) {
+fn hire(
+    place: &mut EcoPlace,
+    pops: &mut dyn EcoPops,
+    kept_up: &std::collections::BTreeSet<u8>,
+    cost: i64,
+) {
     let jobs = &eco_table().jobs;
     let mut wanted = [0; ECO_JOBS];
     let mut kept = [0; ECO_JOBS];
@@ -997,10 +1016,16 @@ fn hire(place: &mut EcoPlace, pops: &mut dyn EcoPops, kept_up: &std::collections
         }
         let keep = b.staff.min(*plan);
         b.staff = keep - keep * (1000 - stay) / 1000 + (plan - keep) * come / 1000;
-        b.set_wage(come, *plan > keep, own, usual, place.spare);
+        let due = b.capital_due(cost);
+        b.set_wage(come, *plan > keep, own, usual, place.spare, due);
     }
 }
 impl EcoBuilding {
+    /// Weekly dollars that the money in it should earn before its people get more.
+    fn capital_due(&self, cost: i64) -> i64 {
+        let worth = eco_part(self.level_cost(cost), self.size, 100);
+        eco_part(worth, CAPITAL_DUE, ECO_ONE) / ECO_WEEKS
+    }
     fn reserve(&self) -> i64 {
         (self.sales - self.profit).max(1) * ECO_RESERVE_WEEKS
     }
@@ -1027,7 +1052,7 @@ impl EcoBuilding {
     }
     /// Pay more when nobody comes, less when many wait or the money runs out. `come` is the part of
     /// the new posts that was filled, `own` what people earn on their own account.
-    fn set_wage(&mut self, come: i64, hiring: bool, own: i64, usual: i64, spare: bool) {
+    fn set_wage(&mut self, come: i64, hiring: bool, own: i64, usual: i64, spare: bool, due: i64) {
         let bill = self.wages();
         let step = if self.info().public() {
             // Officials are paid like others, or people leave.
@@ -1038,13 +1063,13 @@ impl EcoBuilding {
             }
         } else if self.profit < 0 && self.cash < self.reserve() / 4 {
             -10
-        } else if hiring && come < 400 && self.profit > bill / 8 {
+        } else if hiring && come < 400 && self.profit > due {
             // The more a business earns, the sooner it pays what it takes.
-            (self.profit * 10 / bill.max(1)).clamp(3, 15)
-        } else if !spare && self.profit > bill / 3 {
+            ((self.profit - due) * 10 / bill.max(1)).clamp(3, 15)
+        } else if !spare && self.profit > due * 5 / 4 {
             // Where everybody has work, people get their part of a good year.
-            (self.profit * 5 / bill.max(1)).min(3)
-        } else if come == 1000 && self.profit < bill / 10 {
+            ((self.profit - due) * 5 / bill.max(1)).clamp(1, 3)
+        } else if come == 1000 && self.profit < due / 2 {
             -2
         } else {
             0

@@ -181,7 +181,7 @@ impl World {
         let centre = eco_table().kinds.iter().position(|k| k.main == ECO_TRADE);
         if let (ProvinceWork::Port, Some(k), Some(l)) = (work, centre, economy.lands.get_mut(&land))
         {
-            *l.gains.entry(k as u8).or_insert(0) += PORT_TRADE * 10_000 * share / 2;
+            *l.offers.entry(k as u8).or_insert(0) += PORT_TRADE * 10_000 * share / 2;
         }
     }
 }

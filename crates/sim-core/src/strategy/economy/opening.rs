@@ -868,6 +868,7 @@ impl EcoState {
                     profit: 0,
                     state: 0,
                     abroad: 0,
+                    taken: 0,
                     fixed: false,
                 });
             }
@@ -939,7 +940,7 @@ impl EcoState {
             habits: vec![1000; ECO_NEEDS],
             works: seed.investment * 3 / 2,
             reinvest: 0,
-            thrift: 0,
+            growth: EcoGrowth::default(),
             lending: (lent / gdp * M) as i64,
             sent_home: week(sent),
             arrived: week(sent),
@@ -982,7 +983,7 @@ impl EcoState {
                 .collect(),
             officials: true,
             subsidies: Default::default(),
-            gains: BTreeMap::new(),
+            offers: BTreeMap::new(),
             thrifts: BTreeMap::new(),
             known: seed.known.clone(),
         };
@@ -1052,8 +1053,6 @@ impl EcoState {
             *rate = whole(*rate as f64 * (1.0 - less / sum.max(1.0)));
         }
         land.transfers += whole(spare / land.flows.gdp.max(1) as f64 * ECO_ONE as f64);
-        land.thrift =
-            whole((private * 1.25 / land.flows.gdp.max(1) as f64).max(0.02) * ECO_ONE as f64);
         land.pool = whole((plan.points * 0.85 - plan.wear).max(0.0) / YEAR) * ECO_POOL_WEEKS;
         land.invest = land.pool / ECO_POOL_WEEKS;
         // Homes must have what the plan lets them spend, or they would hoard or go hungry from the
