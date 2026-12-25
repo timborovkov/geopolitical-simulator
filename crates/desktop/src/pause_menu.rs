@@ -299,6 +299,8 @@ impl GameApp {
             });
         let mut choice = Choice::Stay;
         let mut ready = None;
+        // The space for the terms is there from the start, so the buttons stay put.
+        let terms = ui.next_widget_position().y + 68.0;
         if let Some(country) = chosen.clone() {
             ui.add_space(4.0);
             let action = StrategyAction::TakeOver {
@@ -316,7 +318,7 @@ impl GameApp {
                 }
             }
         }
-        ui.add_space(6.0);
+        ui.add_space((terms - ui.next_widget_position().y).max(0.0) + 6.0);
         ui.horizontal(|ui| {
             let label = ready.as_ref().map_or_else(
                 || "Choose a country".to_owned(),
@@ -479,7 +481,7 @@ mod tests {
     }
 
     fn app(ctx: &egui::Context) -> GameApp {
-        let content = Content::bundled().unwrap();
+        let content = Content::grand_strategy_bundled().unwrap();
         let world = World::new(&content, CountryId("GBR".into()), 17).unwrap();
         let mut app = GameApp::from_context(ctx, content, settings::Preferences::default());
         app.selected = world.player.clone();
@@ -522,6 +524,15 @@ mod tests {
         let mut app = app(&ctx);
         app.tab = Tab::Treasury;
         frame(&mut app, &ctx, vec![]);
+        // The opening letter lies in front of everything, so Escape sets it aside first.
+        let mut presses = 0;
+        while app.dialog_open(&ctx) {
+            assert!(presses < 5, "Escape leaves a dialog open");
+            frame(&mut app, &ctx, escape());
+            frame(&mut app, &ctx, vec![]);
+            presses += 1;
+        }
+        assert!(presses > 0 && app.tab == Tab::Treasury);
         frame(&mut app, &ctx, escape());
         assert!(app.tab == Tab::Overview && app.shell.pause_menu.is_none());
         frame(&mut app, &ctx, escape());

@@ -49,7 +49,7 @@ pub const R: f32 = 5.0;
 pub const R_CARD: f32 = 7.0;
 pub const R_PANEL: f32 = 6.0;
 
-/// Spectral: titles, headings and proper names.
+/// Space Grotesk: titles, headings and proper names.
 pub fn display(size: f32) -> FontId {
     FontId::new(size, FontFamily::Name("display".into()))
 }
@@ -288,7 +288,6 @@ pub fn install(ctx: &egui::Context) {
         font!("IBMPlexSans-Text"),
         font!("IBMPlexSans-SemiBold"),
         font!("SpaceGrotesk-Bold"),
-        font!("SpaceGrotesk-Medium"),
         font!("Archivo-Text-latin"),
         font!("Archivo-Text-latin-ext"),
         font!("Archivo-Text-vietnamese"),
@@ -300,9 +299,12 @@ pub fn install(ctx: &egui::Context) {
         font!("Archivo-Display-vietnamese"),
         font!("Phosphor-Fill"),
     ] {
-        fonts
-            .font_data
-            .insert(name.into(), Arc::new(FontData::from_static(bytes)));
+        let mut data = FontData::from_static(bytes);
+        if name.starts_with("IBMPlexSans") {
+            // Plex is wide and tall for its size; tables and buttons are laid out for less.
+            data.tweak.scale = 0.95;
+        }
+        fonts.font_data.insert(name.into(), Arc::new(data));
     }
     let fallback = fonts.families[&FontFamily::Proportional].clone();
     let sheets = |style: &str| ["latin", "latin-ext", "vietnamese"].map(|s| format!("{style}-{s}"));
@@ -395,8 +397,8 @@ pub fn install(ctx: &egui::Context) {
     }
     ctx.set_visuals(v);
     let mut style = (*ctx.style()).clone();
-    style.spacing.item_spacing = Vec2::new(8.0, 6.0);
-    style.spacing.button_padding = Vec2::new(12.0, 5.0);
+    style.spacing.item_spacing = Vec2::new(7.0, 5.0);
+    style.spacing.button_padding = Vec2::new(10.0, 4.0);
     style.spacing.window_margin = egui::Margin::same(14);
     style.spacing.menu_margin = egui::Margin::same(8);
     style.spacing.scroll = egui::style::ScrollStyle {
@@ -643,7 +645,7 @@ pub fn framed<R>(
 pub fn card<R>(ui: &mut Ui, content: impl FnOnce(&mut Ui) -> R) -> egui::InnerResponse<R> {
     let ground = ui.painter().add(Shape::Noop);
     let result = egui::Frame::new()
-        .inner_margin(egui::Margin::same(12))
+        .inner_margin(egui::Margin::same(10))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
             content(ui)
@@ -666,13 +668,16 @@ pub fn section(ui: &mut Ui, title: &str) {
     ui.add_space(7.0);
     let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 25.0), Sense::hover());
     let p = ui.painter();
-    p.text(
-        rect.left_center() + Vec2::new(1.0, -1.0),
-        Align2::LEFT_CENTER,
-        title,
-        display(16.5),
-        NATION.lerp_to_gamma(BRASS_BRIGHT, 0.45),
-    );
+    let ink = NATION.lerp_to_gamma(BRASS_BRIGHT, 0.45);
+    let set = |size| p.layout_no_wrap(title.to_owned(), display(size), ink);
+    let room = rect.width() - 2.0;
+    let mut words = set(16.5);
+    if words.size().x > room {
+        // A long heading steps down in size before it could leave a narrow panel.
+        words = set((16.5 * room / words.size().x).floor().max(10.0));
+    }
+    let at = rect.left_center() + Vec2::new(1.0, -1.0 - words.size().y / 2.0);
+    p.galley(at, words, ink);
     material::rule(p, rect.x_range(), rect.bottom() - 3.0);
 }
 pub fn icon_text(name: &str, size: f32, color: Color32) -> RichText {

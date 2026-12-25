@@ -274,7 +274,7 @@ impl Nation {
             p.hline(
                 plot.x_range(),
                 y,
-                Stroke::new(1.0_f32, Color32::from_rgb(41, 39, 37)),
+                Stroke::new(1.0_f32, Color32::from_rgb(30, 38, 54)),
             );
             p.text(
                 Pos2::new(plot.left() - 7.0, y),
@@ -323,7 +323,7 @@ impl Nation {
         for id in state.nations.keys().filter(|id| !focus.contains(id)) {
             p.add(Shape::line(
                 points(id),
-                Stroke::new(1.0_f32, Color32::from_rgb(62, 60, 57)),
+                Stroke::new(1.0_f32, Color32::from_rgb(52, 63, 84)),
             ));
         }
         let mut labels = vec![];
@@ -849,10 +849,10 @@ fn achievements(ui: &mut Ui, state: &StrategyState) {
         } else {
             p.add(Shape::convex_polygon(
                 hexagon(center, 22.0),
-                Color32::from_rgb(34, 32, 30),
+                Color32::from_rgb(20, 26, 38),
                 Stroke::new(1.0_f32, LINE),
             ));
-            glyph(p, center, item.icon, 20.0, Color32::from_rgb(162, 160, 150));
+            glyph(p, center, item.icon, 20.0, MUTED);
         }
         centered(
             p,
