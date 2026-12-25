@@ -275,6 +275,16 @@ impl World {
             })
             .sum()
     }
+    /// What a level of one protection costs a year, whoever began to pay for it.
+    pub fn guard_price(
+        &self,
+        content: &Content,
+        id: &CountryId,
+        what: Safeguard,
+        level: u8,
+    ) -> i64 {
+        bps(content, id, i32::from(level) * what.cost())
+    }
     pub(super) fn protection_monthly(&mut self, id: &CountryId) {
         if !self.st().shocks.nations.contains_key(id) {
             return;

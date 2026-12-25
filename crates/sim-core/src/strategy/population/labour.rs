@@ -253,8 +253,19 @@ pub(super) fn share_out(total: i64, weights: &[i64]) -> Vec<i64> {
         })
         .collect()
 }
+/// Which of the months round a small rate up: evenly spread, so that a province whose
+/// towns hold a few thousandths of its people grows them at the same pace in every
+/// campaign and does not drift by luck.
+pub(super) fn even_draw(month: u64, place: u64) -> u64 {
+    (month * 618_034 + place % 1_000_000) % 1_000_000
+}
 /// Fill and empty the jobs of one province for a month.
-pub(super) fn work_month(p: &mut ProvincePeople, offers: [i64; POP_JOBS], rates: &HomeRates) {
+pub(super) fn work_month(
+    p: &mut ProvincePeople,
+    offers: [i64; POP_JOBS],
+    rates: &HomeRates,
+    draw: u64,
+) {
     p.posts = offers;
     let farm_before = p.doing(PopJob::Farm) * 1_000_000 / p.labour().max(1);
     for c in &mut p.communities {
@@ -335,7 +346,7 @@ pub(super) fn work_month(p: &mut ProvincePeople, offers: [i64; POP_JOBS], rates:
     let farm = p.doing(PopJob::Farm) * 1_000_000 / p.labour().max(1);
     let shift = (farm_before - farm) * (3 + (rates.facts.income / 1500).min(5)) / 10;
     let near = (150 + i64::from(p.towns) * 3).min(1000);
-    let step = whole(shift.abs() * near, (1, 1_000_000), p.count() as u64) * shift.signum();
+    let step = whole(shift.abs() * near, (1, 1_000_000), draw) * shift.signum();
     p.towns = (i64::from(p.towns) + step).clamp(0, 995) as i32;
 }
 #[cfg(test)]
@@ -352,5 +363,22 @@ mod tests {
         assert_eq!(take_from(100, &[3, 4]), [3, 4], "no more than there are");
         assert_eq!(take_from(100, &[0, 0]), [0, 0]);
         assert_eq!(share_out(10, &[1, 1, 2]), [3, 2, 5]);
+    }
+
+    /// Five years of a small rate end at the same place wherever the campaign started.
+    #[test]
+    fn small_rates_do_not_drift_by_luck() {
+        for place in [0, 7, 123_456_789, u64::MAX / 3] {
+            for rate in [40_000, 230_000, 610_000] {
+                let steps: i64 = (400..460)
+                    .map(|m| whole(rate, (1, 1_000_000), even_draw(m, place)))
+                    .sum();
+                let fair = rate * 60 / 1_000_000;
+                assert!(
+                    (steps - fair).abs() <= 1,
+                    "{place} {rate}: {steps} for {fair}"
+                );
+            }
+        }
     }
 }

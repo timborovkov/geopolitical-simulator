@@ -255,13 +255,9 @@ fn protection(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> 
     for s in Safeguard::ALL {
         let i = *s as usize;
         let works = world.protection_of(&me.0, *s);
-        ui.add_space(3.0);
-        ui.horizontal(|ui| {
-            ui.label(theme::icon_text(s.icon(), 16.0, theme::ECONOMY));
-            ui.label(RichText::new(s.label()).font(bold(14.0)).color(PARCHMENT));
-        })
-        .response
-        .on_hover_text(s.about());
+        ui.add_space(5.0);
+        let yearly = |level: u8| world.guard_price(content, me, *s, level);
+        guard_title(ui, *s, yearly(p.level[i])).on_hover_text(s.about());
         theme::meter(
             ui,
             works as f32 / 1000.0,
@@ -269,25 +265,150 @@ fn protection(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> 
             &format!("Works at {}%", works / 10),
         )
         .on_hover_text(s.about());
-        let icons = ["prohibit", "caret_up", "shield", "star"];
-        outcome = order_choice(
-            ui,
-            content,
-            world,
-            (0..=GUARD_LEVELS)
-                .map(|level| {
-                    let n = usize::from(level);
-                    (
-                        act(ShockOrder::Protect { what: *s, level }),
-                        GUARD_WORDS[n],
-                        icons[n],
-                        p.level[i] == level,
-                    )
-                })
-                .collect(),
-        )
-        .or(outcome);
+        note(ui, guard_words(world.guard_effect(&me.0, *s), *s));
+        outcome = guard_levels(ui, content, world, *s, p.level[i]).or(outcome);
     }
+    outcome
+}
+/// Icon and name of a protection, and what it costs a year at the right.
+fn guard_title(ui: &mut Ui, what: Safeguard, yearly: i64) -> Response {
+    let (rect, response) =
+        ui.allocate_exact_size(Vec2::new(ui.available_width(), 20.0), Sense::hover());
+    let p = ui.painter();
+    let y = rect.center().y;
+    glyph(
+        p,
+        Pos2::new(rect.left() + 8.0, y),
+        what.icon(),
+        16.0,
+        theme::ECONOMY,
+    );
+    let cost = format!("{} a year", money(yearly));
+    let words = p.layout_no_wrap(cost.clone(), body(13.0), MUTED);
+    let width = words.size().x;
+    p.galley(
+        Pos2::new(rect.right() - width, y - words.size().y / 2.0),
+        words,
+        MUTED,
+    );
+    line(
+        p,
+        Pos2::new(rect.left() + 24.0, y),
+        Align2::LEFT_CENTER,
+        what.label(),
+        bold(14.0),
+        PARCHMENT,
+        rect.width() - width - 34.0,
+    );
+    response.widget_info(|| {
+        egui::WidgetInfo::labeled(
+            egui::WidgetType::Label,
+            true,
+            format!("{}: {cost}", what.label()),
+        )
+    });
+    response
+}
+/// What a protection does against the danger that matters most in this country.
+fn guard_words((hazard, [now, full]): (Option<Hazard>, [i32; 2]), what: Safeguard) -> String {
+    let rest = format!("{now}% now, up to {full}%");
+    match (what, hazard) {
+        (Safeguard::Clinics, _) => {
+            format!("Prevents infections while patients are few: {rest}.")
+        }
+        (Safeguard::Stores, _) => format!("Replaces harvest lost to drought: {rest}."),
+        (_, None) => "Your country has no danger that this helps against.".into(),
+        (_, Some(h)) => format!(
+            "Prevents deaths in {}: {rest}.",
+            match h {
+                Hazard::Quake => "earthquakes",
+                Hazard::Wave => "tsunamis",
+                Hazard::Storm => "storms",
+                Hazard::Flood => "floods",
+                Hazard::Heat => "heat waves",
+                Hazard::Fire => "wildfires",
+                Hazard::Volcano => "eruptions",
+                Hazard::Drought => "droughts",
+            }
+        ),
+    }
+}
+/// The levels side by side, each with its price at once and a year.
+fn guard_levels(
+    ui: &mut Ui,
+    content: &Content,
+    world: &World,
+    what: Safeguard,
+    now: u8,
+) -> Option<Outcome> {
+    let mut outcome = None;
+    ui.scope(|ui| {
+        ui.spacing_mut().item_spacing.x = 0.0;
+        ui.columns(usize::from(GUARD_LEVELS) + 1, |cells| {
+            for (level, ui) in (0..=GUARD_LEVELS).zip(cells) {
+                let label = GUARD_WORDS[usize::from(level)];
+                let action = act(ShockOrder::Protect { what, level });
+                let quote = world.strategy_quote(content, &world.player, &action);
+                let chosen = level == now;
+                let live = quote.is_ok() && !chosen;
+                // Money and influence due with the order; the influence has its own sign.
+                let (once, sway) = match &quote {
+                    _ if chosen => ("In force".to_string(), 0),
+                    Ok(q) if q.cash.0 != 0 => (format!("{} + ", money(q.cash.0)), q.influence),
+                    Ok(q) => (String::new(), q.influence),
+                    Err(_) => ("Not possible".to_string(), 0),
+                };
+                let once = if sway > 0 {
+                    format!("{once}{sway}")
+                } else {
+                    once
+                };
+                let yearly = match world.guard_price(content, &world.player, what, level) {
+                    0 => "Nothing a year".to_string(),
+                    v => format!("{} a year", money(v)),
+                };
+                let (rect, response) = ui.allocate_exact_size(
+                    Vec2::new(ui.available_width(), 54.0),
+                    if live { Sense::click() } else { Sense::hover() },
+                );
+                response.widget_info(|| {
+                    egui::WidgetInfo::selected(egui::WidgetType::RadioButton, live, chosen, label)
+                });
+                let p = ui.painter();
+                let state = material::State::of(&response, live).on(chosen);
+                let (ink, _) = material::button(p, rect, material::Tone::Plain, state);
+                let soft = if chosen { ink } else { MUTED };
+                for (text, y, size, color, sign) in [
+                    (label, 12.0, 13.0, ink, 0.0),
+                    (&once, 28.0, 11.5, soft, if sway > 0 { 14.0 } else { 0.0 }),
+                    (&yearly, 42.0, 11.5, soft, 0.0),
+                ] {
+                    let room = rect.width() - 8.0 - sign;
+                    let font = if y < 20.0 { bold(size) } else { body(size) };
+                    let font = snug(p, text, font, 9.5, room);
+                    let words = fit(p, text, font, color, room);
+                    let left = rect.center().x - (words.size().x + sign) / 2.0;
+                    let y = rect.top() + y;
+                    if sign > 0.0 {
+                        let at = Pos2::new(left + words.size().x + 8.0, y);
+                        glyph(p, at, INFLUENCE_ICON, 11.0, INFLUENCE_COLOR);
+                    }
+                    p.galley(Pos2::new(left, y - words.size().y / 2.0), words, color);
+                }
+                let response = response.on_hover_ui(|ui| {
+                    if chosen {
+                        ui.label(RichText::new(label).font(display(17.0)).color(BRASS_BRIGHT));
+                        note(ui, "Current setting.");
+                    } else {
+                        quote_tooltip(ui, label, &quote);
+                    }
+                });
+                if response.clicked() {
+                    outcome = Some(Outcome::Order(action));
+                }
+            }
+        });
+    });
     outcome
 }
 fn epidemics(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {

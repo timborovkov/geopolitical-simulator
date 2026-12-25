@@ -148,6 +148,37 @@ pub fn main_safeguard(hazard: Hazard) -> Safeguard {
     }
     blow(hazard).saves[0].0
 }
+impl World {
+    /// What one kind of protection does for a country: the danger it helps most against
+    /// there, and the percent of deaths (or of the lost harvest, or of infections from
+    /// known patients) that it prevents today and with everything built and delivered.
+    pub fn guard_effect(&self, holder: &str, what: Safeguard) -> (Option<Hazard>, [i32; 2]) {
+        let built = i64::from(self.protection_of(holder, what));
+        let of = |full: i64| [(full * built / 1000) as i32, full as i32];
+        match what {
+            Safeguard::Stores => return (Some(Hazard::Drought), of(70)),
+            Safeguard::Clinics => return (None, of(super::fever_run::TRACED)),
+            _ => {}
+        }
+        let mut best = (0, Hazard::Quake, 0);
+        for h in Hazard::ALL.iter().filter(|h| **h != Hazard::Drought) {
+            let b = blow(*h);
+            let Some((_, lives, _)) = b.saves.iter().find(|(s, ..)| *s == what) else {
+                continue;
+            };
+            // Deaths to expect here, seen from far off: risk by people by force.
+            let risk: i64 = (self.st().provinces_of(holder))
+                .map(|(id, _)| i64::from(exposure_of(id).grade(*h)).pow(2) * self.shock_people(id))
+                .sum::<i64>()
+                / 1000;
+            let weight = risk * b.deadly / 1000 * lives;
+            if weight > best.0 {
+                best = (weight, *h, *lives);
+            }
+        }
+        ((best.0 > 0).then_some(best.1), of(best.2))
+    }
+}
 /// How exposed ordinary people are at this income a head, in thousandths.
 pub(super) fn poverty(income: i64) -> i64 {
     6_000_000 / (6000 + income.max(300))

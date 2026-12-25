@@ -635,3 +635,118 @@ fn weather_marches_and_partners_bring_carbon_policy() {
     led.protection_mut(&id).carbon = 1;
     assert!(led.carbon_score(&id) < calm + 8);
 }
+/// Epidemics alone for some years, with or without governments that set rules. The dice
+/// depend on the seed and the day, so both runs meet the same diseases.
+fn plagues(w: &mut World, content: &Content, days: u32, act: bool) -> Vec<Outbreak> {
+    let ids: Vec<CountryId> = w.st().nations.keys().cloned().collect();
+    let mut seen: BTreeMap<u64, Outbreak> = BTreeMap::new();
+    for _ in 0..days {
+        w.day = CampaignDay::new(w.day.units() + 1);
+        if w.day.units() % 7 == 3 {
+            w.fevers_weekly(content);
+        }
+        if act && w.day.units() % 30 == 12 {
+            for id in &ids {
+                let want = w.curb_wanted(id);
+                if want != w.protection(id).curb {
+                    w.set_curb(id, want);
+                }
+            }
+        }
+        if w.day.units().is_multiple_of(30) {
+            w.fevers_monthly(content);
+            w.st_mut().decisions.clear();
+            for o in &w.st().shocks.outbreaks {
+                seen.insert(o.id, o.clone());
+            }
+        }
+    }
+    seen.into_values().collect()
+}
+/// Rules, chosen as the computer chooses them, save lives in a pandemic.
+#[test]
+fn governments_lower_the_deaths_of_a_pandemic() {
+    let (content, base) = whole(1, "BGD");
+    let (mut with, mut without) = (0, 0);
+    for (seed, catching, deadly) in [(1, 200, 3000), (2, 260, 6000), (3, 330, 12_000)] {
+        let run = |act: bool| -> i64 {
+            let mut w = base.clone();
+            w.seed = seed;
+            let mut dice = w.dice("test");
+            w.fever_begins(&content, "CHN.guangdong", Spreads::Air, &mut dice);
+            let o = w.st_mut().shocks.outbreaks.last_mut().unwrap();
+            (o.catching, o.deadly) = (catching, deadly);
+            o.sick.values_mut().for_each(|s| s.now = EVERYBODY / 10_000);
+            let id = o.id;
+            let all = plagues(&mut w, &content, 1500, act);
+            all.iter().find(|o| o.id == id).unwrap().dead()
+        };
+        let (ruled, free) = (run(true), run(false));
+        println!("catching {catching} deadly {deadly}: {ruled} with rules, {free} without");
+        assert!(ruled < free, "{ruled} {free}");
+        with += ruled;
+        without += free;
+    }
+    assert!(with * 10 < without * 9, "{with} {without}");
+}
+#[test]
+#[ignore = "prints the distribution of epidemics"]
+fn epidemics_of_many_campaigns() {
+    let (content, base) = whole(1, "BGD");
+    for act in [true, false] {
+        let clock = std::time::Instant::now();
+        let next = std::sync::atomic::AtomicU64::new(1);
+        let found = std::sync::Mutex::new(vec![]);
+        std::thread::scope(|s| {
+            for _ in 0..2 {
+                s.spawn(|| {
+                    content.pinned(|| {
+                        loop {
+                            let seed = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                            if seed > 41 {
+                                return;
+                            }
+                            let seed = if seed == 41 { 101 } else { seed };
+                            let mut w = base.clone();
+                            w.seed = seed;
+                            for o in plagues(&mut w, &content, 30 * 365, act) {
+                                found.lock().unwrap().push((seed, o));
+                            }
+                        }
+                    })
+                });
+            }
+        });
+        let mut found = found.into_inner().unwrap();
+        found.sort_by_key(|(_, o)| -o.dead());
+        for (seed, o) in found.iter().filter(|(_, o)| o.dead() >= 1_000_000) {
+            println!(
+                "{act} seed {seed} day {} {} dead {:.1}m {:?} catching {} deadly {} struck {}",
+                o.began.units(),
+                o.name,
+                o.dead() as f64 / 1e6,
+                o.way,
+                o.catching,
+                o.deadly,
+                o.struck()
+            );
+        }
+        let count = |m: i64| {
+            (found.iter())
+                .filter(|(s, o)| *s != 101 && o.dead() >= m * 1_000_000)
+                .count()
+        };
+        let all: i64 = (found.iter().filter(|(s, _)| *s != 101))
+            .map(|(_, o)| o.dead())
+            .sum();
+        println!(
+            "== act {act}: 40 campaigns, above 1, 10, 50, 100 million: {} {} {} {}; dead {}m; {:?}",
+            count(1),
+            count(10),
+            count(50),
+            count(100),
+            all / 1_000_000,
+            clock.elapsed()
+        );
+    }
+}
