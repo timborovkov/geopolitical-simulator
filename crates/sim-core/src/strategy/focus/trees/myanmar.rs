@@ -21,7 +21,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("Cultural Diplomacy", "Welcome regional leaders to religious and historical sites.", &[R::Region("southeast_asia", 2)]),
         local("Domestic Informants", "Expand surveillance in towns and public meeting places.", &[]),
         local("Army Strength Review", "Compare the official number of battalions with troops actually present.", &[]),
-        local("Regional Command Reform", "Place powerful regional commanders under a stronger central staff.", &[R::Loyalty(3)]),
+        local("Reform the Commands", "Place powerful regional commanders under a stronger central staff.", &[R::Loyalty(3)]),
     ],
     late: super::late::MMR,
     own: &[
@@ -49,7 +49,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Treaty("CHN", D::Energy, D::Investment), R::Gain(E::Income, 14), R::Group(G::Farmers, -7), R::Unrest(4)]),
         focus("mmr_cronies", ECO, "Military-Linked Companies", "briefcase", 100, "Award major contracts to loyal businessmen, at a cost in public trust.").all(&["growth_compact"]).not(&["mmr_open_market"])
             .gives(&[R::Factory(Good::Steel), R::Loyalty(7), R::Group(G::Business, 5), R::Legitimacy(-4)]),
-        focus("mmr_open_market", ECO, "Telecommunications Opening", "device_mobile", 160, "License private mobile networks and reduce the price of access.").all(&["growth_compact"]).not(&["mmr_cronies"])
+        focus("mmr_open_market", ECO, "Mobile Networks", "device_mobile", 160, "License private mobile networks and reduce the price of access.").all(&["growth_compact"]).not(&["mmr_cronies"])
             .gives(&[R::Law(S::ManagedTrade), R::Tech("packet_networks"), R::Factory(Good::Services), R::Gain(E::Income, 9), R::Loyalty(-3)]),
         focus("mmr_forest", ECO, "Teak Forest Protection", "tree", 130, "Limit logging and support local forest communities.").any(&["mmr_cronies", "mmr_open_market", "export_offensive"])
             .gives(&[R::Law(S::CleanAir), R::Gain(E::Prestige, 4), R::Group(G::Farmers, 4), R::World(2)]),

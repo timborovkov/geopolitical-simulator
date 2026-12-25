@@ -59,7 +59,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Succession(28), R::Loyalty(4), R::Letter("prk_uncle", 1000)]).lean(8),
         focus("prk_collective", STA, "Return to Party Rule", "users_four", 160, "Hold a Party congress and restore collective institutions.").any(&["prk_technocrats"]).open(&[C::Rule(&[Regime::Personalist])]).not(&["prk_heir"])
             .gives(&[R::Law(S::OnePartyRule), R::Succession(12), R::Loyalty(-6)]).lean(-6),
-        focus("prk_generals", STA, "Military Governing Council", "medal", 90, "Form a ruling committee of senior officers with quiet support from Beijing.").open(&[C::Rule(&[Regime::Military, Regime::SingleParty])])
+        focus("prk_generals", STA, "Military Council", "medal", 90, "Form a ruling committee of senior officers with quiet support from Beijing.").open(&[C::Rule(&[Regime::Military, Regime::SingleParty])])
             .gives(&[R::Loyalty(9), R::Gain(E::Administration, 4), R::Toward("CHN", 6), R::Unrest(-4)]),
         focus("prk_after", STA, "Democratic Transition", "door_open", 110, "End compulsory propaganda, permit free media and disband the political police.").open(&[C::Elected])
             .gives(&[R::Law(S::FreePress), R::Law(S::CommunityPolicing), R::World(10), R::Legitimacy(12), R::Spirit("prk_morning")]).lean(20),
@@ -69,7 +69,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Heat(F::Korea, 16), R::Gain(E::Tension, 3), R::Gain(E::Cash, 30), R::Infamy(6), R::Toward("JPN", -8), R::Toward("USA", -6)]).lean(3),
         focus("prk_lips_teeth", WOR, "Alliance with China", "handshake", 110, "Seek more fuel, technology and political support from Beijing.").all(&["foreign_service"])
             .gives(&[R::Treaty("CHN", D::Research, D::Energy), R::Toward("CHN", 8), R::Gain(E::EnergyCapacity, 3)]).lean(8),
-        focus("prk_abducted", WOR, "Return of Abducted Citizens", "envelope", 130, "Admit the abduction of Japanese citizens and return survivors to their families.").any(&["prk_2", "summit_circuit"])
+        focus("prk_abducted", WOR, "Return of Abductees", "envelope", 130, "Admit the abduction of Japanese citizens and return survivors to their families.").any(&["prk_2", "summit_circuit"])
             .gives(&[R::Toward("JPN", 16), R::Infamy(-6), R::Group(G::Security, -6), R::Embassy("JPN")]),
         focus("prk_singapore", WOR, "Summit with Washington", "chats", 170, "Hold direct leader-level talks with the United States on security and relations.").any(&["prk_2", "prk_brink"]).needs(&[C::Year(2010)])
             .gives(&[R::Toward("USA", 22), R::Talks(F::Korea, 18), R::Gain(E::Prestige, 8), R::Embassy("USA")]),
@@ -81,7 +81,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Offer("RUS", Pact::Trade), R::Foothold("KOR", 10), R::Tech("trunk_routes"), R::Gain(E::Income, 8)]),
         focus("prk_1", ARM, "Military First Policy", "shield", 130, "Give the armed forces priority in food, fuel and funding, at civilian expense.").all(&["force_review"]).not(&["prk_swords"])
             .gives(&[R::Gain(E::Army, 9), R::Gain(E::Readiness, 12), R::Group(G::Security, 8), R::Gain(E::PublicMood, -1), R::Spirit("prk_army_first")]).lean(8),
-        focus("prk_swords", ARM, "Army Construction Corps", "wrench", 130, "Move surplus soldiers from combat units to housing and infrastructure work.").all(&["force_review"]).not(&["prk_1"])
+        focus("prk_swords", ARM, "Army Builders", "wrench", 130, "Move surplus soldiers from combat units to housing and infrastructure work.").all(&["force_review"]).not(&["prk_1"])
             .gives(&[R::Gain(E::Army, -8), R::Gain(E::Procurement, 10), R::Gain(E::Production, 2), R::Group(G::Security, -7), R::Heat(F::Korea, -6)]),
         focus("prk_catalogue", ARM, "Covert Arms Sales", "package", 130, "Sell weapons abroad through concealed shipping networks.").any(&["prk_1", "prk_brink"])
             .gives(&[R::Factory(Good::Arms), R::Gain(E::Income, 7), R::Toward("IRN", 8), R::Infamy(5)]),

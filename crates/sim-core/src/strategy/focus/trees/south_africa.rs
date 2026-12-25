@@ -9,7 +9,7 @@ pub(super) const TREE: FocusTree = FocusTree {
     motto: "A young democracy with deep inequality",
     limbs: ["Mines and Industry", "Homes and Health", "The Republic", "The Continent", "The Defence Force"],
     trunk: [
-        local("Growth and Employment Plan", "Control the budget while investing in jobs, despite union criticism.", &[]),
+        local("Growth and Jobs Plan", "Control the budget while investing in jobs, despite union criticism.", &[]),
         local("Power Supply Plan", "Plan new generating capacity after official warnings of future shortages.", &[]),
         local("Farm Support and Reform", "Raise production while helping new farmers gain land and training.", &[R::Group(G::Farmers, 4)]),
         local("Vehicle Exports", "Support car plants that sell to Europe and other foreign markets.", &[R::Factory(Good::Vehicles)]),
@@ -26,7 +26,7 @@ pub(super) const TREE: FocusTree = FocusTree {
     own: &[
         focus("zaf_1", ECO, "Black Economic Empowerment", "users", 140, "Widen Black ownership and management in business through agreed targets.").all(&["growth_compact"])
             .gives(&[R::Spirit("zaf_shares"), R::Group(G::Business, -3), R::Group(G::Professionals, 5), R::Party(6)]).lean(10),
-        focus("zaf_open", ECO, "Open Investment Policy", "trend_up", 140, "Lower trade barriers and deregulate, over union objections.").all(&["zaf_1"]).not(&["zaf_developmental"])
+        focus("zaf_open", ECO, "Open to Investment", "trend_up", 140, "Lower trade barriers and deregulate, over union objections.").all(&["zaf_1"]).not(&["zaf_developmental"])
             .gives(&[R::Law(S::FreeMarket), R::Gain(E::Income, 12), R::Group(G::Labour, -8), R::Group(G::Business, 7)]),
         focus("zaf_developmental", ECO, "State-Led Development", "factory", 150, "Direct public credit and contracts towards steel, machinery and infrastructure.").all(&["zaf_1"]).not(&["zaf_open"])
             .gives(&[R::Law(S::GuidedMarket), R::Factory(Good::Steel), R::Factory(Good::Machinery), R::Group(G::Labour, 6), R::Letter("zaf_brothers", 1800)]),
@@ -80,9 +80,9 @@ pub(super) const TREE: FocusTree = FocusTree {
             .needs(&[C::Quiet(F::GreatLakes, 30)]).gives(&[R::Gain(E::Prestige, 8), R::Gain(E::EnvoyEffect, 8), R::Region("africa", 3)]),
         mission("zaf_union", WOR, "Leadership in Africa", "map", "Hold eight African states in the sphere.").all(&["zaf_2"])
             .needs(&[C::Region("africa", 8)]).gives(&[R::Gain(E::Income, 8), R::Gain(E::InfluenceGain, 5), R::Factory(Good::Services)]),
-        focus("zaf_fifth_letter", WOR, "Emerging Powers Partnership", "plus", 160, "Offer trade agreements to China, India and Brazil.").any(&["zaf_quiet", "zaf_loud"]).needs(&[C::Year(2010)])
+        focus("zaf_fifth_letter", WOR, "Emerging Powers", "plus", 160, "Offer trade agreements to China, India and Brazil.").any(&["zaf_quiet", "zaf_loud"]).needs(&[C::Year(2010)])
             .gives(&[R::Offer("CHN", Pact::Trade), R::Offer("IND", Pact::Trade), R::Offer("BRA", Pact::Trade), R::Gain(E::Influence, 20)]),
-        focus("zaf_no_bomb", ARM, "Nuclear Disarmament Leader", "peace", 100, "Use South Africa's decision to dismantle its nuclear weapons to promote disarmament.").all(&["force_review"])
+        focus("zaf_no_bomb", ARM, "Nuclear Disarmament", "peace", 100, "Use South Africa's decision to dismantle its nuclear weapons to promote disarmament.").all(&["force_review"])
             .gives(&[R::Gain(E::Prestige, 6), R::Gain(E::Tension, -2), R::Gain(E::EnvoyEffect, 5), R::Talks(F::Korea, 4)]).lean(8),
         focus("zaf_corvettes", ARM, "Naval and Air Procurement", "anchor", 150, "Buy warships, submarines and aircraft in contracts exposed to corruption.").all(&["force_review"]).not(&["zaf_ploughshares"])
             .gives(&[R::Gain(E::Navy, 14), R::Gain(E::Air, 8), R::Legitimacy(-6), R::Toward("DEU", 5)]),

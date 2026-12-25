@@ -87,7 +87,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Foothold("ETH", 9), R::Foothold("UGA", 7), R::Foothold("SDN", 6), R::Region("africa", 3), R::Gain(E::FoodCapacity, -2)]).lean(6),
         focus("egy_share", WOR, "Defend the 1959 Nile Treaty", "scroll", 80, "Insist on Egypt's fixed share of the water, which the upstream states never accepted.").all(&["summit_circuit"]).not(&["egy_ten"])
             .gives(&[R::Gain(E::FoodCapacity, 5), R::Loyalty(5), R::Foothold("ETH", -8), R::Group(G::Farmers, 5)]).lean(6),
-        focus("egy_corniche", WOR, "Mediate Between Factions", "chats", 130, "Let the intelligence service host talks between rival groups in the Levant.").all(&["foreign_service"])
+        focus("egy_corniche", WOR, "Mediate in the Levant", "chats", 130, "Let the intelligence service host talks between rival groups in the Levant.").all(&["foreign_service"])
             .gives(&[R::Talks(F::Levant, 16), R::Heat(F::Levant, -10), R::Service(B::HumanSources, 8), R::World(3)]).lean(12),
         mission("egy_levant_calm", WOR, "Calm in the Levant", "dove", "See the Levant cool below thirty, or settled.").all(&["egy_corniche"])
             .needs(&[C::Quiet(F::Levant, 30)]).gives(&[R::Gain(E::Prestige, 9), R::Gain(E::Income, 9), R::World(4)]),

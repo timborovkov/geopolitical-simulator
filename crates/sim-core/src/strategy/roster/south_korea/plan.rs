@@ -46,7 +46,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::EndSpirit("kor_crash"), R::Law(S::NationalChampion), R::Gain(E::Production, 2), R::Group(G::Business, 8), R::Group(G::Civic, -6)]),
         focus("kor_chips", ECO, "Advanced Chip Factories", "cpu", 170, "Invest in the production of smaller and more powerful memory chips.").any(&["kor_1", "kor_champions"])
             .gives(&[R::Factory(Good::Electronics), R::Factory(Good::Electronics), R::Tech("deep_submicron_chips")]).lean(12),
-        focus("kor_3", ECO, "National Broadband Network", "wifi_high", 140, "Connect apartment blocks across the country to fast internet lines.").all(&["export_offensive"])
+        focus("kor_3", ECO, "National Broadband", "wifi_high", 140, "Connect apartment blocks across the country to fast internet lines.").all(&["export_offensive"])
             .gives(&[R::Tech("broadband_networks"), R::Gain(E::Research, 3), R::Group(G::Professionals, 5)]).lean(14),
         focus("kor_ships", ECO, "Expand the Shipyards", "anchor", 160, "Increase capacity at the world's leading shipyards and the steelworks that supply them.").all(&["export_offensive"])
             .gives(&[R::Factory(Good::Machinery), R::Factory(Good::Steel), R::Gain(E::Navy, 5)]).lean(8),
@@ -89,7 +89,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         mission("kor_quiet_line", WOR, "Calm on the Peninsula", "dove", "See the Korean peninsula cool below thirty, or settled.").any(&["kor_2", "kor_tit_for_tat"])
             .needs(&[C::Quiet(F::Korea, 30)]).gives(&[R::Gain(E::Prestige, 9), R::Gain(E::Income, 8), R::World(4)]),
 
-        focus("kor_own_command", ARM, "Wartime Command Transfer", "strategy", 160, "Take over command of Korean forces in war from the United States.").all(&["force_review"]).not(&["kor_shoulder"])
+        focus("kor_own_command", ARM, "Wartime Command", "strategy", 160, "Take over command of Korean forces in war from the United States.").all(&["force_review"]).not(&["kor_shoulder"])
             .gives(&[R::Doctrine(Doctrine::Depth), R::Gain(E::Army, 8), R::Gain(E::Prestige, 4), R::Toward("USA", -5)]).lean(4),
         focus("kor_shoulder", ARM, "Joint Exercises with America", "handshake", 110, "Train regularly with American forces and share intelligence.").all(&["force_review"]).not(&["kor_own_command"])
             .gives(&[R::Toward("USA", 9), R::Treaty("USA", D::Intelligence, D::Basing), R::Gain(E::Readiness, 6), R::Group(G::Civic, -4)]).lean(8),

@@ -13,7 +13,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("Electricity Imports", "Secure power from neighbours, since the country has closed its own nuclear plants.", &[]),
         local("Regional Farm Products", "Protect the quality of wine, oil and cheese with strict inspection.", &[R::Group(G::Farmers, 4)]),
         local("Fashion and Design", "Expand the export of clothing, shoes and furniture.", &[R::Factory(Good::Consumer)]),
-        local("Open Government Files", "Give citizens access to public documents to rebuild trust in the state.", &[R::Legitimacy(3)]),
+        local("Open Public Records", "Give citizens access to public documents to rebuild trust in the state.", &[R::Legitimacy(3)]),
         local("Cut Red Tape", "Reduce the number of forms and stamps that citizens and firms need.", &[]),
         local("Support for Families", "Help families who care for children and elderly relatives at home.", &[]),
         local("Stronger Foreign Office", "Give diplomats clear priorities and better resources.", &[]),
@@ -75,7 +75,7 @@ pub(super) const TREE: FocusTree = FocusTree {
 
         focus("ita_2", WOR, "Mediterranean Partnership", "anchor", 140, "Expand trade and talks with the countries of North Africa.").all(&["foreign_service"])
             .gives(&[R::Region("north_africa", 6), R::Gain(E::Prestige, 3), R::Gain(E::EnvoyEffect, 5)]).lean(12),
-        focus("ita_founders", WOR, "A Founding Member of Europe", "star", 140, "Work for closer union with the other signatories of the Treaty of Rome.").all(&["ita_2"]).not(&["ita_own_way"])
+        focus("ita_founders", WOR, "Founder of Europe", "star", 140, "Work for closer union with the other signatories of the Treaty of Rome.").all(&["ita_2"]).not(&["ita_own_way"])
             .gives(&[R::Cohesion(9), R::Toward("DEU", 5), R::Toward("FRA", 5), R::Gain(E::Income, 4)]).lean(8),
         focus("ita_own_way", WOR, "Independent Diplomacy", "handshake", 130, "Cultivate both Moscow and Washington, at the expense of unity with Paris and Berlin.").all(&["ita_2"]).not(&["ita_founders"])
             .gives(&[R::Toward("RUS", 9), R::Toward("USA", 6), R::Toward("DEU", -4), R::Toward("FRA", -5), R::Gain(E::InfluenceGain, 5)]),

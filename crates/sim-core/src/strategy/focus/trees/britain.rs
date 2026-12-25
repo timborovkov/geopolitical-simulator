@@ -42,7 +42,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("gbr_northern", ECO, "Northern Rail Corridor", "train", 200, "Build high-capacity rail links connecting northern industrial cities to London and major ports.").any(&["gbr_works", "gbr_science"]).needs(&[C::Year(2010), C::DebtBelow(110)])
             .gives(&[R::Project("rail_network"), R::Gain(E::Production, 2), R::EndSpirit("gbr_towns"), R::Unrest(-4)]),
         // Towns and services
-        focus("gbr_2", SOC, "Creative Industries Strategy", "music", 75, "Back British music, film, broadcasting, and design as flagship cultural exports.").all(&["social_contract"])
+        focus("gbr_2", SOC, "Creative Industries Plan", "music", 75, "Back British music, film, broadcasting, and design as flagship cultural exports.").all(&["social_contract"])
             .gives(&[R::World(3), R::Gain(E::Prestige, 3), R::Factory(Good::Services)]),
         focus("gbr_hospitals", SOC, "NHS Modernisation", "first_aid", 160, "Expand hospital capacity, recruit medical staff, and cut waiting times across the health service.").all(&["social_contract"])
             .gives(&[R::Law(S::UniversalCare), R::Gain(E::PublicMood, 1), R::Group(G::Professionals, 6), R::Gain(E::Cash, -25)]),

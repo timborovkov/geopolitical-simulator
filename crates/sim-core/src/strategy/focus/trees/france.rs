@@ -9,7 +9,7 @@ pub(super) const TREE: FocusTree = FocusTree {
     motto: "An independent voice at the centre of Europe",
     limbs: ["Economic Planning", "Society and Equality", "The Republic", "Europe and Beyond", "The Armies"],
     trunk: [
-        local("National Planning Commission", "Use the planning commission to coordinate public investment with industry.", &[]),
+        local("National Planning", "Use the planning commission to coordinate public investment with industry.", &[]),
         local("Nuclear Power Expansion", "Build on the nuclear plants that supply most of the country's electricity.", &[]),
         local("Regional Farm Protection", "Defend protected regional products and support the farmers who make them.", &[R::Group(G::Farmers, 8)]),
         local("Luxury and Rail Exports", "Promote French luxury goods, trains and engineering in foreign markets.", &[R::Factory(Good::Consumer)]),
@@ -28,7 +28,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Law(S::GuidedMarket), R::Factory(Good::Vehicles), R::Factory(Good::Arms), R::Group(G::Labour, 5)]).lean(6),
         focus("fra_loosen", ECO, "Labour Market Deregulation", "trend_up", 140, "Ease hiring and dismissal rules to encourage new firms, at the risk of strikes.").all(&["growth_compact"]).not(&["fra_champions"])
             .gives(&[R::Law(S::FreeMarket), R::Spirit("fra_startup"), R::Unrest(8), R::Group(G::Labour, -8), R::Letter("fra_strike", 90)]),
-        focus("fra_euro", ECO, "Common Currency Adoption", "coins", 110, "Bring the common currency into daily use and remove exchange costs with partner countries.").all(&["export_offensive"]).open(&[C::Org(OrgField::Economic)])
+        focus("fra_euro", ECO, "Adopt the Euro", "coins", 110, "Bring the common currency into daily use and remove exchange costs with partner countries.").all(&["export_offensive"]).open(&[C::Org(OrgField::Economic)])
             .gives(&[R::Spirit("fra_common_coin"), R::Cohesion(5)]).lean(10),
         focus("fra_new_reactors", ECO, "New Reactor Programme", "nuclear_plant", 200, "Build new nuclear reactors to secure long-term electricity supply.").all(&["energy_security"]).not(&["fra_sun"]).needs(&[C::Year(2006)])
             .gives(&[R::Gain(E::EnergyCapacity, 8), R::Tech("advanced_reactors"), R::Law(S::EnergyIndependence)]).lean(8),
@@ -76,11 +76,11 @@ pub(super) const TREE: FocusTree = FocusTree {
             .needs(&[C::Region("africa", 4)]).gives(&[R::Gain(E::EnvoyEffect, 8), R::Heat(F::GreatLakes, -10), R::Gain(E::Prestige, 4)]),
         mission("fra_mediator", WOR, "Levant Mediation", "dove", "See the Levant quiet, or settled.").any(&["fra_middle_sea", "fra_gaullist"])
             .needs(&[C::Quiet(F::Levant, 30)]).gives(&[R::Gain(E::Prestige, 8), R::Gain(E::Influence, 30)]),
-        focus("fra_bomb_doctrine", ARM, "Minimum Nuclear Deterrent", "shield_star", 130, "Rely on a small, survivable submarine deterrent.").all(&["force_review"]).not(&["fra_euro_army"])
+        focus("fra_bomb_doctrine", ARM, "Minimum Deterrent", "shield_star", 130, "Rely on a small, survivable submarine deterrent.").all(&["force_review"]).not(&["fra_euro_army"])
             .gives(&[R::Tech("silent_submarines"), R::Gain(E::Prestige, 3), R::Doctrine(Doctrine::Depth)]),
         focus("fra_euro_army", ARM, "European Corps", "shield", 170, "Expand joint units and arms procurement with Germany.").all(&["force_review"]).not(&["fra_bomb_doctrine"]).open(&[C::Ally("DEU")])
             .gives(&[R::Treaty("DEU", D::Arms, D::Research), R::Gain(E::Procurement, 6), R::Cohesion(5)]),
-        focus("fra_legion", ARM, "Rapid Intervention Force", "parachute", 140, "Keep the Foreign Legion and airborne units ready to deploy at short notice.").all(&["joint_command"])
+        focus("fra_legion", ARM, "Rapid Reaction Force", "parachute", 140, "Keep the Foreign Legion and airborne units ready to deploy at short notice.").all(&["joint_command"])
             .gives(&[R::Commander, R::Gain(E::Army, 5), R::Gain(E::Readiness, 10), R::Infamy(2)]),
         focus("fra_constellation", ARM, "Satellite Navigation", "compass", 200, "Build a satellite navigation system under European control.").any(&["fra_bomb_doctrine", "fra_euro_army"]).needs(&[C::Year(2008)])
             .gives(&[R::Tech("satellite_navigation"), R::Project("navigation_fleet")]),

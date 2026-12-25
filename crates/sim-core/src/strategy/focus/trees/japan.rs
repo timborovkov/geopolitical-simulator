@@ -15,7 +15,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("Electronics Exports", "Promote reliable Japanese electronics in foreign markets.", &[R::Factory(Good::Electronics)]),
         local("Political Funding Inquiry", "Investigate illegal party funds and publish the findings.", &[]),
         local("Ministry Mergers", "Reduce the number of ministries to simplify government.", &[]),
-        local("Secure Employment Pact", "Encourage firms to keep permanent staff while adjusting pay and working hours.", &[R::Group(G::Labour, 4)]),
+        local("Job Security Pact", "Encourage firms to keep permanent staff while adjusting pay and working hours.", &[R::Group(G::Labour, 4)]),
         local("Foreign Aid Diplomacy", "Use Japan's large aid budget to build influence abroad.", &[]),
         local("Informal Leaders' Summit", "Invite foreign leaders to private talks to build personal trust.", &[]),
         local("Missile Launch Monitoring", "Build satellites and radar to give early warning of missile launches.", &[R::Tech("early_warning_radar")]),
@@ -54,11 +54,11 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Law(S::GuestWorkers), R::Spirit("jpn_new_hands"), R::Group(G::Faith, -5)]).lean(-4),
         focus("jpn_care_robots", SOC, "Care Robotics", "robot", 180, "Develop robots and remote medicine for hospitals and elderly care.").any(&["jpn_family", "jpn_2"]).not(&["jpn_newcomers"]).needs(&[C::Year(2006)])
             .gives(&[R::Tech("telemedicine"), R::Tech("care_robotics"), R::Gain(E::PublicMood, 1)]),
-        focus("jpn_empty_villages", SOC, "Rural Depopulation Plan", "map_pin", 200, "Combine local services and automate farming in shrinking villages.").any(&["jpn_newcomers", "jpn_care_robots"]).needs(&[C::Year(2018)])
+        focus("jpn_empty_villages", SOC, "Rural Revival Plan", "map_pin", 200, "Combine local services and automate farming in shrinking villages.").any(&["jpn_newcomers", "jpn_care_robots"]).needs(&[C::Year(2018)])
             .gives(&[R::Unrest(-5), R::Gain(E::Administration, 5), R::Tech("precision_farming")]),
         focus("jpn_factions", STA, "Party Faction Agreement", "door_open", 100, "Secure votes through the ruling party's factions, at some cost to public trust.").all(&["open_government"]).not(&["jpn_two_party"])
             .gives(&[R::Gain(E::LegislativeSupport, 8), R::Wing(Wing::OldGuard, 7), R::Gain(E::Approval, -2)]),
-        focus("jpn_two_party", STA, "Competitive Two-Party System", "scales", 130, "Reform party politics to make a change of government possible.").all(&["open_government"]).open(&[C::Elected]).not(&["jpn_factions"])
+        focus("jpn_two_party", STA, "Two-Party Competition", "scales", 130, "Reform party politics to make a change of government possible.").all(&["open_government"]).open(&[C::Elected]).not(&["jpn_factions"])
             .gives(&[R::Legitimacy(7), R::Wing(Wing::Reform, 6), R::Party(-10), R::Group(G::Civic, 6)]),
         focus("jpn_politicians_lead", STA, "Cabinet-Led Government", "briefcase", 130, "Move policy decisions from senior officials to elected ministers.").all(&["civil_service"])
             .gives(&[R::Gain(E::Administration, 4), R::Gain(E::Influence, 20), R::Group(G::CivilService, -7)]),

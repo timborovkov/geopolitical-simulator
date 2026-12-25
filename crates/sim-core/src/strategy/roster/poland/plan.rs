@@ -123,7 +123,7 @@ const LATE: FocusLate = FocusLate {
             .gives(&[R::Law(S::FamilyLeave), R::Party(12), R::Gain(E::PublicMood, 2), R::Gain(E::Income, -9)]),
         focus("pol_dull_budget", ECO, "A Cautious Budget", "receipt", 130, "Keep spending under control to protect growth in a difficult international climate.").any(&["pol_zones", "pol_motorway"]).not(&["pol_five_hundred"]).needs(&[C::Year(2010)])
             .gives(&[R::Gain(E::Income, 11), R::Gain(E::Prestige, 4), R::Gain(E::Approval, -4)]),
-        focus("pol_robes_stand", STA, "Protect Independent Courts", "scales", 120, "Guarantee that courts can rule against the government.").any(&["pol_two_keys", "pol_watchdog"]).not(&["pol_robes_bend"]).needs(&[C::Year(2015)])
+        focus("pol_robes_stand", STA, "Protect the Courts", "scales", 120, "Guarantee that courts can rule against the government.").any(&["pol_two_keys", "pol_watchdog"]).not(&["pol_robes_bend"]).needs(&[C::Year(2015)])
             .gives(&[R::Law(S::IndependentCourts), R::Legitimacy(7), R::Toward("DEU", 4), R::Party(-5)]).lean(6),
         focus("pol_robes_bend", STA, "Replace Senior Judges", "gavel", 90, "Retire independent judges early and appoint loyal ones, against European criticism.").any(&["pol_warsaw_hand", "pol_pulpit"]).not(&["pol_robes_stand"]).needs(&[C::Year(2015)])
             .gives(&[R::Law(S::LoyalCourts), R::Gain(E::Administration, 4), R::Legitimacy(-7), R::Toward("DEU", -6), R::Toward("FRA", -6), R::Cohesion(-6)]).lean(-14),

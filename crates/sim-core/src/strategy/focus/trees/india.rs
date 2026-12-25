@@ -12,13 +12,13 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("End of the Licence System", "Cut the permits needed to open or expand a business.", &[]),
         local("Village Electrification", "Connect rural households to a reliable electricity supply.", &[]),
         local("Second Green Revolution", "Improve seeds, irrigation and grain storage to raise harvests.", &[R::Tech("drip_irrigation")]),
-        local("Export Processing Zones", "Give exporters reliable power and simpler rules in special zones.", &[R::Factory(Good::Pharma)]),
+        local("Export Zones", "Give exporters reliable power and simpler rules in special zones.", &[R::Factory(Good::Pharma)]),
         local("Right to Information", "Give citizens a legal right to request government records.", &[R::Group(G::Civic, 5)]),
         local("Civil Service Reform", "Modernise recruitment and procedures in the national administrative service.", &[]),
         local("Rural Work Guarantee", "Offer paid public work to rural households that need it.", &[R::Group(G::Farmers, 5)]),
         local("Diaspora Outreach", "Use embassies to build investment and political links with Indians abroad.", &[]),
         local("Non-Aligned Diplomacy", "Keep good relations with rival powers and work closely with South Africa and Brazil.", &[R::Toward("ZAF", 4), R::Toward("BRA", 4)]),
-        local("External Intelligence Agency", "Expand the Research and Analysis Wing's sources and technical staff.", &[]),
+        local("External Intelligence", "Expand the Research and Analysis Wing's sources and technical staff.", &[]),
         local("High-Altitude Warfare Review", "Apply the lessons of the 1999 Kargil war to mountain troops and supply.", &[]),
         local("Chief of Defence Staff", "Place joint planning for the three services under one senior officer.", &[]),
     ],
@@ -28,7 +28,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Tech("container_logistics"), R::Gain(E::Production, 2), R::Factory(Good::Vehicles)]).lean(8),
         focus("ind_2", ECO, "Software Services Exports", "cpu", 140, "Expand software and call-centre services for foreign clients.").all(&["growth_compact"]).not(&["ind_swadeshi"])
             .gives(&[R::Spirit("ind_back_office"), R::Factory(Good::Services), R::Law(S::ManagedTrade)]).lean(12),
-        focus("ind_swadeshi", ECO, "Domestic Manufacturing First", "t_shirt", 140, "Protect local textile and steel producers from imports, against business objections.").all(&["growth_compact"]).not(&["ind_2"])
+        focus("ind_swadeshi", ECO, "Made in India First", "t_shirt", 140, "Protect local textile and steel producers from imports, against business objections.").all(&["growth_compact"]).not(&["ind_2"])
             .gives(&[R::Law(S::SelfReliance), R::Factory(Good::Consumer), R::Factory(Good::Steel), R::Group(G::Labour, 6), R::Group(G::Business, -5)]),
         focus("ind_pharmacy", ECO, "Generic Medicine Exports", "pill", 140, "Supply affordable medicines to poorer countries, despite foreign patent disputes.").all(&["export_offensive"])
             .gives(&[R::Factory(Good::Pharma), R::Region("africa", 4), R::Toward("USA", -4), R::Tech("genome_mapping")]).lean(6),
@@ -46,7 +46,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Party(20), R::Group(G::Faith, 10), R::Group(G::Civic, -10), R::Unrest(9), R::Legitimacy(-6), R::Region("south_asia", -4)]).lean(-4),
         focus("ind_identity", SOC, "National Identity Numbers", "fingerprint", 170, "Issue secure identity numbers to widen access to banks and public services.").any(&["ind_schools", "ind_many_faiths", "ind_majority"]).needs(&[C::Year(2009)])
             .gives(&[R::Tech("electronic_government"), R::Gain(E::Administration, 5), R::Gain(E::Income, 7)]),
-        focus("ind_dividend", SOC, "Youth Employment Plan", "users", 200, "Expand universities and training for the large number of young jobseekers.").any(&["ind_identity", "ind_schools"]).needs(&[C::Year(2012)])
+        focus("ind_dividend", SOC, "Youth Jobs Plan", "users", 200, "Expand universities and training for the large number of young jobseekers.").any(&["ind_identity", "ind_schools"]).needs(&[C::Year(2012)])
             .gives(&[R::Spirit("ind_youth"), R::Law(S::OpenUniversities)]),
         focus("ind_vaccines", SOC, "Polio Eradication", "first_aid", 150, "Send vaccination teams to every district to end polio transmission.").all(&["ind_schools"])
             .gives(&[R::Tech("universal_vaccination"), R::Project("vaccine_programme"), R::Gain(E::Prestige, 5)]),

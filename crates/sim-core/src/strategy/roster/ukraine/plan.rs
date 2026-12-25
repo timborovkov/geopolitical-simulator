@@ -15,7 +15,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("Metering at the Gas Border", "Measure gas deliveries accurately so that supply and debt can be agreed with Moscow.", &[]),
         local("Black Earth Farming", "Raise harvests on some of the most fertile soil in the world.", &[R::Group(G::Farmers, 4)]),
         local("Steel for Export", "Increase output at the steelworks and ship more through the port of Mariupol.", &[R::Factory(Good::Steel)]),
-        local("Open Parliamentary Records", "Publish the full record of debates and decisions since independence in 1991.", &[]),
+        local("Open Parliament Files", "Publish the full record of debates and decisions since independence in 1991.", &[]),
         local("Fewer Business Inspections", "Limit each firm to one yearly inspection so that small businesses face less harassment.", &[]),
         local("Factory Clinics and Schools", "Keep hospitals and camps running where the factories that owned them have closed.", &[]),
         local("A New Foreign Service", "Train diplomats and establish embassies for a state that is less than ten years old.", &[]),
@@ -36,7 +36,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::EndSpirit("ukr_kolkhoz"), R::Law(S::LandReform), R::Gain(E::FoodCapacity, 5), R::Group(G::Farmers, 4)]).lean(14),
         focus("ukr_family_fields", ECO, "Support Family Farms", "plant", 140, "Offer credit and machinery to small farmers who cannot borrow from commercial banks.").all(&["ukr_3"]).not(&["ukr_agroholding"])
             .gives(&[R::Group(G::Farmers, 9), R::Gain(E::PublicMood, 1), R::Gain(E::Cash, -18), R::Unrest(-3)]).lean(4),
-        focus("ukr_agroholding", ECO, "Large Agricultural Companies", "tractor", 160, "Let companies lease vast fields for export crops, at the expense of small farmers.").all(&["ukr_3"]).not(&["ukr_family_fields"])
+        focus("ukr_agroholding", ECO, "Large Farm Companies", "tractor", 160, "Let companies lease vast fields for export crops, at the expense of small farmers.").all(&["ukr_3"]).not(&["ukr_family_fields"])
             .gives(&[R::Factory(Good::Grain), R::Factory(Good::Grain), R::Gain(E::Income, 5), R::Group(G::Farmers, -6), R::Group(G::Business, 5)]).lean(4),
         focus("ukr_open_sale", ECO, "Open Privatisation", "gavel", 130, "Sell state firms at public auctions with open bidding for the highest price.").all(&["growth_compact"]).not(&["ukr_friendly_sale"])
             .gives(&[R::Gain(E::Cash, 60), R::Law(S::OpenRecords), R::Legitimacy(6), R::Group(G::Business, -6)]).lean(10),
@@ -85,7 +85,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Gain(E::InfluenceGain, 8), R::Toward("CHN", 7), R::Toward("TUR", 6), R::Toward("IND", 5), R::Gain(E::Prestige, 4)]).lean(4),
         focus("ukr_five_letters", WOR, "Black Sea Partnership", "waves", 140, "Work with Georgia, Azerbaijan, Moldova and Uzbekistan on trade and transport routes.").all(&["summit_circuit"])
             .gives(&[R::Foothold("GEO", 8), R::Foothold("AZE", 6), R::Foothold("MDA", 9), R::Foothold("UZB", 5), R::Toward("RUS", -4)]).lean(10),
-        focus("ukr_lease", WOR, "Enforce the Sevastopol Lease", "anchor", 150, "Insist that the Russian fleet respects Ukrainian law and pays its rent in full.").all(&["ukr_2"])
+        focus("ukr_lease", WOR, "Enforce the Naval Lease", "anchor", 150, "Insist that the Russian fleet respects Ukrainian law and pays its rent in full.").all(&["ukr_2"])
             .gives(&[R::Gain(E::Income, 5), R::Gain(E::Navy, 4), R::Legitimacy(5), R::Toward("RUS", -4), R::Toward("USA", 4)]).lean(8),
         focus("ukr_posts", WOR, "Mark the Eastern Border", "map_pin", 160, "Survey and mark the long border with Russia, and equip the border guard.").any(&["ukr_lease", "ukr_west"])
             .gives(&[R::Gain(E::Readiness, 6), R::Law(S::ClosedBorders), R::Legitimacy(4), R::Toward("RUS", -3), R::Service(B::CounterIntelligence, 1)]).lean(10),
@@ -134,7 +134,7 @@ const LATE: FocusLate = FocusLate {
             .gives(&[R::Tech("electronic_government"), R::Gain(E::Administration, 5), R::Legitimacy(4), R::Group(G::CivilService, -4)]).lean(6),
         focus("ukr_land_for_sale", ECO, "Open the Land Market", "map_trifold", 150, "Allow farmland to be bought and sold, raising investment and concern in the villages.").any(&["ukr_agroholding", "ukr_family_fields"]).needs(&[C::Year(2017)])
             .gives(&[R::Law(S::LandMarket), R::Gain(E::Income, 9), R::Unrest(4), R::Letter("ukr_foreign_field", 120)]),
-        focus("ukr_jubilee", SOC, "The Independence Generation", "confetti", 190, "Celebrate a generation that has grown up entirely in an independent Ukraine.").any(&["ukr_town_money", "ukr_one_centre", "ukr_phone_state"]).needs(&[C::Year(2021), C::Finished(22)])
+        focus("ukr_jubilee", SOC, "Independence Generation", "confetti", 190, "Celebrate a generation that has grown up entirely in an independent Ukraine.").any(&["ukr_town_money", "ukr_one_centre", "ukr_phone_state"]).needs(&[C::Year(2021), C::Finished(22)])
             .gives(&[R::Spirit("ukr_own_road"), R::Legitimacy(9), R::Unrest(-8), R::Gain(E::Prestige, 7)]),
     ],
     spirits: &[

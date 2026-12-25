@@ -9,7 +9,7 @@ pub(super) const TREE: FocusTree = FocusTree {
     motto: "An Islamic republic divided over reform",
     limbs: ["Oil and Trade", "Society and Faith", "The Two Governments", "Foreign Policy", "Guards and Soldiers"],
     trunk: [
-        local("Third Development Plan", "Reduce subsidies and direct investment towards industry.", &[]),
+        local("Third National Plan", "Reduce subsidies and direct investment towards industry.", &[]),
         local("South Pars Gas Field", "Speed up production from the gas field shared with Qatar.", &[R::Factory(Good::Gas)]),
         local("Plateau Water Supply", "Restore traditional underground channels and improve irrigation.", &[]),
         local("Non-Oil Exports", "Expand sales of carpets, pistachios, cement and chemicals.", &[R::Factory(Good::Chemicals)]),
@@ -38,7 +38,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Spirit("irn_guard_economy"), R::Group(G::Security, 10), R::Group(G::Business, -8), R::Infamy(2)]),
         focus("irn_republic", STA, "Second Republic", "flag", 110, "Establish competitive elections and repair relations with Western countries.").open(&[C::Elected])
             .gives(&[R::Law(S::OpenBallot), R::Legitimacy(10), R::Toward("USA", 14), R::Toward("GBR", 8), R::Spirit("irn_open_garden")]).lean(14),
-        focus("irn_peacock", STA, "Secular Authoritarian Rule", "siren", 80, "Remove clerics from government and schools while keeping power in unelected hands.").open(&[C::Rule(&[Regime::Military, Regime::Personalist, Regime::AbsoluteMonarchy, Regime::SingleParty])])
+        focus("irn_peacock", STA, "Secular Strongman Rule", "siren", 80, "Remove clerics from government and schools while keeping power in unelected hands.").open(&[C::Rule(&[Regime::Military, Regime::Personalist, Regime::AbsoluteMonarchy, Regime::SingleParty])])
             .gives(&[R::Law(S::NationalSchools), R::Group(G::Faith, -12), R::Loyalty(8), R::Unrest(4)]),
         focus("irn_2", ECO, "Resistance Economy", "factory", 150, "Replace imports with domestic machinery and medicines to withstand sanctions.").all(&["growth_compact"]).not(&["irn_foreign_money"])
             .gives(&[R::Spirit("irn_resist"), R::Law(S::SelfReliance), R::Factory(Good::Machinery), R::Factory(Good::Pharma)]).lean(4),

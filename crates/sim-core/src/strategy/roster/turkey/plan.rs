@@ -46,7 +46,7 @@ pub(super) const TREE: FocusTree = FocusTree {
 
         focus("tur_quake", SOC, "Earthquake-Safe Housing", "house", 160, "Rebuild after the earthquake of August 1999, which killed about seventeen thousand people, and enforce building rules.").all(&["social_contract"])
             .gives(&[R::EndSpirit("tur_tents"), R::Gain(E::Administration, 4), R::Legitimacy(5), R::Gain(E::Cash, -30), R::Letter("tur_builders", 400)]).lean(14),
-        focus("tur_headscarf", SOC, "Allow Headscarves on Campus", "student", 100, "Let women wear headscarves at university, against the wishes of the military.").all(&["tur_quake"]).not(&["tur_secular"])
+        focus("tur_headscarf", SOC, "Headscarves on Campus", "student", 100, "Let women wear headscarves at university, against the wishes of the military.").all(&["tur_quake"]).not(&["tur_secular"])
             .gives(&[R::Group(G::Faith, 10), R::Group(G::Security, -6), R::Law(S::OpenUniversities), R::Unrest(3)]),
         focus("tur_secular", SOC, "Defend Secular Education", "seal", 90, "Keep religion out of schools and offices, in line with the republic's founding principles.").all(&["tur_quake"]).not(&["tur_headscarf"])
             .gives(&[R::Law(S::NationalSchools), R::Group(G::Security, 6), R::Group(G::CivilService, 6), R::Group(G::Faith, -9)]),
@@ -59,7 +59,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("tur_health_card", SOC, "Universal Health Insurance", "first_aid", 160, "Replace several separate insurance funds with a single card for all patients.").all(&["civil_service"])
             .gives(&[R::Law(S::NationalHealth), R::Party(9), R::Gain(E::Income, -5), R::Gain(E::PublicMood, 1)]),
 
-        focus("tur_criteria", STA, "European Accession Reforms", "scroll", 170, "Strengthen press freedom and equal rights to meet the European Union's criteria.").all(&["open_government"]).open(&[C::Elected]).not(&["tur_palace"])
+        focus("tur_criteria", STA, "EU Accession Reforms", "scroll", 170, "Strengthen press freedom and equal rights to meet the European Union's criteria.").all(&["open_government"]).open(&[C::Elected]).not(&["tur_palace"])
             .gives(&[R::Law(S::FreePress), R::Law(S::EqualRights), R::Legitimacy(6), R::Toward("DEU", 5), R::Toward("FRA", 4), R::Group(G::Security, -5)]).lean(10),
         focus("tur_civilians", STA, "Civilian Control of the Army", "medal", 150, "Reduce the generals' role in politics, gaining legitimacy but angering the military.").all(&["tur_criteria"])
             .gives(&[R::Law(S::CommunityPolicing), R::Legitimacy(6), R::Group(G::Security, -10), R::Party(6)]),
@@ -82,7 +82,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Foothold("GRC", 14), R::Foothold("CYP", 8), R::World(3), R::Gain(E::Prestige, 5)]).lean(12),
         focus("tur_blue_line", WOR, "Assert Aegean Claims", "waves", 100, "Send the navy to disputed waters, gaining support at home and raising tension with Greece.").all(&["summit_circuit"]).not(&["tur_seismic"])
             .gives(&[R::Gain(E::Navy, 8), R::World(-4), R::Party(8), R::Gain(E::Tension, 4)]).lean(-6),
-        focus("tur_pipeline", WOR, "The Baku–Ceyhan Pipeline", "gas_pump", 190, "Bring Caspian oil through Azerbaijan and Georgia to a Turkish port.").any(&["tur_3", "tur_seismic"])
+        focus("tur_pipeline", WOR, "Baku–Ceyhan Pipeline", "gas_pump", 190, "Bring Caspian oil through Azerbaijan and Georgia to a Turkish port.").any(&["tur_3", "tur_seismic"])
             .gives(&[R::Foothold("AZE", 12), R::Foothold("GEO", 12), R::Gain(E::EnergyCapacity, 5), R::Gain(E::Income, 6), R::Heat(F::Caucasus, -6)]).lean(8),
         focus("tur_ararat", WOR, "Open the Armenian Border", "door_open", 130, "Reopen the railway at Kars and start talks, although Azerbaijan objects.").any(&["tur_seismic", "tur_mothers"])
             .gives(&[R::Foothold("ARM", 18), R::Foothold("AZE", -10), R::Talks(F::Caucasus, 16), R::Toward("FRA", 5), R::Group(G::Security, -4)]),

@@ -19,7 +19,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("Village Dispensaries", "Improve staffing and supplies at rural clinics.", &[]),
         local("Rebuild Diplomatic Ties", "Renew contacts with governments that kept their distance after the military takeover.", &[]),
         local("Regional Meetings", "Invite South Asian neighbours to Islamabad for talks on shared concerns.", &[R::Region("south_asia", 2)]),
-        local("Expand Intelligence Work", "Strengthen the intelligence service's network of informants at home and abroad.", &[]),
+        local("Expand the Spy Service", "Strengthen the intelligence service's network of informants at home and abroad.", &[]),
         local("Review Army Units", "Inspect equipment and training in every corps.", &[]),
         local("Joint Staff Headquarters", "Plan operations for the army, navy and air force together.", &[R::Loyalty(3)]),
     ],
@@ -27,7 +27,7 @@ pub(super) const TREE: FocusTree = FocusTree {
     own: &[
         focus("pak_1", STA, "The Seven-Point Agenda", "television", 90, "Announce a programme of economic recovery, honest government and national unity.").all(&["open_government"])
             .gives(&[R::Gain(E::Administration, 4), R::Gain(E::Approval, 4), R::Legitimacy(3)]).lean(12),
-        focus("pak_accounts", STA, "The Accountability Bureau", "scales", 130, "Prosecute loan defaulters and corrupt officials, against resistance from business and parties.").all(&["pak_1"]).not(&["pak_deal"])
+        focus("pak_accounts", STA, "Accountability Bureau", "scales", 130, "Prosecute loan defaulters and corrupt officials, against resistance from business and parties.").all(&["pak_1"]).not(&["pak_deal"])
             .gives(&[R::Law(S::WatchdogAgency), R::Legitimacy(6), R::Gain(E::Cash, 25), R::Group(G::Business, -7), R::Party(-4)]).lean(8),
         focus("pak_deal", STA, "Amnesty for Allies", "handshake", 80, "Drop corruption cases against politicians who agree to support the government.").all(&["pak_1"]).not(&["pak_accounts"])
             .gives(&[R::Party(10), R::Loyalty(6), R::Legitimacy(-7), R::Group(G::Civic, -6)]).lean(-4),
@@ -93,7 +93,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Toward("PRK", 14), R::Toward("IRN", 8), R::Gain(E::Cash, 45), R::Infamy(16), R::World(-5), R::Letter("pak_confession", 900)]).lean(-20),
         focus("pak_tanks", ARM, "Domestic Tank Production", "shield", 170, "Build main battle tanks at Taxila with foreign designs and components.").any(&["pak_strategic_plans", "pak_bazaar"])
             .gives(&[R::Factory(Good::Arms), R::Gain(E::Army, 9), R::Doctrine(Doctrine::Firepower)]).lean(6),
-        focus("pak_fighters", ARM, "Fighter Production at Kamra", "airplane", 180, "Assemble fighter aircraft with Chinese help after an American delivery was stopped.").all(&["joint_command"])
+        focus("pak_fighters", ARM, "Build Fighters at Kamra", "airplane", 180, "Assemble fighter aircraft with Chinese help after an American delivery was stopped.").all(&["joint_command"])
             .gives(&[R::Gain(E::Air, 14), R::Factory(Good::Arms), R::Toward("CHN", 4)]).lean(6),
         focus("pak_blue_helmets", ARM, "Peacekeeping Missions", "globe", 130, "Send large contingents to United Nations operations such as Sierra Leone.").all(&["joint_command"])
             .gives(&[R::Commander, R::Region("africa", 3), R::Gain(E::Prestige, 5), R::Gain(E::Cash, 15)]),

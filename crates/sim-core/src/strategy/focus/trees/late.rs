@@ -14,7 +14,7 @@ pub(super) const USA: FocusLate = FocusLate {
             .gives(&[R::Tech("machine_learning"), R::Gain(E::Income, 9), R::Group(G::Labour, -5), R::Group(G::Business, 6)]),
         focus("usa_rust_belt", ECO, "Industrial Renewal", "factory", 200, "Reopen steel plants with cleaner technology in former industrial regions.").any(&["usa_break_up", "usa_let_run"]).needs(&[C::Year(2016)])
             .gives(&[R::Factory(Good::Steel), R::Method(Good::Steel, PlantMethod::Clean), R::Group(G::Labour, 8), R::Gain(E::Cash, -35)]),
-        focus("usa_painkillers", SOC, "Opioid Treatment Programme", "pill", 170, "Fund treatment and prosecute drug companies that encouraged dangerous painkiller use.").any(&["usa_health", "usa_own_feet"]).needs(&[C::Year(2012)])
+        focus("usa_painkillers", SOC, "Opioid Treatment", "pill", 170, "Fund treatment and prosecute drug companies that encouraged dangerous painkiller use.").any(&["usa_health", "usa_own_feet"]).needs(&[C::Year(2012)])
             .gives(&[R::Gain(E::Approval, 5), R::Legitimacy(4), R::Group(G::Business, -3), R::Gain(E::Cash, -20)]),
         focus("usa_old_roads", ECO, "Infrastructure Repair", "wrench", 200, "Repair bridges, roads and power lines after years of poor maintenance.").any(&["usa_tax_cut", "usa_lockbox"]).needs(&[C::Year(2014)])
             .gives(&[R::Project("power_spine"), R::Gain(E::Production, 2), R::Group(G::Labour, 5), R::Gain(E::Cash, -45)]),
@@ -115,7 +115,7 @@ pub(super) const RUS: FocusLate = FocusLate {
     focuses: &[
         focus("rus_digital", STA, "Digital Public Services", "device_mobile", 160, "Move passports, permits and tax services online.").any(&["rus_managed", "rus_rule_law", "civil_service"]).needs(&[C::Year(2011)])
             .gives(&[R::Tech("electronic_government"), R::Group(G::CivilService, 4), R::Gain(E::Approval, 4)]),
-        focus("rus_own_network", STA, "National Internet Controls", "wifi_high", 170, "Filter and monitor internet traffic within a state-controlled network.").all(&["rus_digital"]).open(&[C::Unelected]).not(&["rus_open_network"]).needs(&[C::Year(2014)])
+        focus("rus_own_network", STA, "Internet Controls", "wifi_high", 170, "Filter and monitor internet traffic within a state-controlled network.").all(&["rus_digital"]).open(&[C::Unelected]).not(&["rus_open_network"]).needs(&[C::Year(2014)])
             .gives(&[R::Law(S::LicensedPress), R::Service(B::Signals, 1), R::Group(G::Professionals, -7), R::Legitimacy(-3)]),
         focus("rus_open_network", STA, "Open Internet Policy", "broadcast", 150, "Protect uncensored online debate, over objections from the security services.").all(&["rus_digital"]).not(&["rus_own_network"]).needs(&[C::Year(2014)])
             .gives(&[R::Law(S::FreePress), R::Group(G::Professionals, 8), R::Gain(E::Research, 3), R::Group(G::Security, -5)]),
@@ -177,7 +177,7 @@ pub(super) const IND: FocusLate = FocusLate {
             .gives(&[R::Toward("USA", 8), R::Toward("JPN", 8), R::Toward("CHN", -7), R::Treaty("USA", D::Trade, D::Technology)]),
         focus("ind_own_pole", WOR, "Strategic Autonomy", "star", 180, "Keep separate energy and defence partnerships without joining a formal bloc.").any(&["ind_old_friend", "ind_voice_south"]).not(&["ind_four_corners"]).needs(&[C::Year(2019)])
             .gives(&[R::World(4), R::Toward("RUS", 5), R::Gain(E::InfluenceGain, 5), R::Gain(E::Prestige, 4)]).lean(5),
-        focus("ind_hundred", STA, "Centenary Development Plan", "hourglass", 210, "Set long-term goals for education and research before independence reaches its centenary.").any(&["ind_four_corners", "ind_own_pole"]).needs(&[C::Year(2022), C::Finished(24)])
+        focus("ind_hundred", STA, "Centenary Plan", "hourglass", 210, "Set long-term goals for education and research before independence reaches its centenary.").any(&["ind_four_corners", "ind_own_pole"]).needs(&[C::Year(2022), C::Finished(24)])
             .gives(&[R::Law(S::OpenUniversities), R::Gain(E::Research, 4), R::Legitimacy(6), R::Unrest(-6)]),
     ],
     spirits: &[
@@ -299,7 +299,7 @@ pub(super) const IRN: FocusLate = FocusLate {
             .gives(&[R::Spirit("irn_twins"), R::Group(G::Professionals, 8), R::Group(G::Security, -4)]),
         focus("irn_foundations", ECO, "Foundation Asset Expansion", "vault", 160, "Let religious foundations buy more companies in return for funds and loyalty.").any(&["irn_refineries", "irn_guards_state"]).not(&["irn_young_firms"]).needs(&[C::Year(2014)])
             .gives(&[R::Gain(E::Cash, 45), R::Loyalty(8), R::Group(G::Business, -8), R::Legitimacy(-5)]),
-        focus("irn_loosen_scarf", SOC, "End of Compulsory Hijab", "t_shirt", 180, "Abolish penalties for women's dress, against strong clerical opposition.").any(&["irn_women", "irn_cinema"]).not(&["irn_cameras"]).needs(&[C::Year(2016)])
+        focus("irn_loosen_scarf", SOC, "End Compulsory Hijab", "t_shirt", 180, "Abolish penalties for women's dress, against strong clerical opposition.").any(&["irn_women", "irn_cinema"]).not(&["irn_cameras"]).needs(&[C::Year(2016)])
             .gives(&[R::Unrest(-10), R::Gain(E::Approval, 8), R::Group(G::Faith, -10), R::Loyalty(-6), R::Letter("irn_sermon", 60)]),
         focus("irn_cameras", SOC, "Dress Code Surveillance", "eye", 150, "Use cameras to identify and fine women who break dress rules, provoking protest.").all(&["irn_patrols"]).open(&[C::Unelected]).not(&["irn_loosen_scarf"]).needs(&[C::Year(2016)])
             .gives(&[R::Service(B::CounterIntelligence, 1), R::Group(G::Faith, 6), R::Unrest(10), R::Legitimacy(-8), R::Gain(E::Approval, -7)]).lean(-6),

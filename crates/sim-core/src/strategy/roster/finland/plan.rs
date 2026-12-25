@@ -19,7 +19,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("Compact Embassies", "Cover several countries from each small embassy to widen contacts at low cost.", &[]),
         local("Host Summits in Helsinki", "Offer Helsinki as neutral ground for talks, as it has been since the Cold War.", &[R::Region("europe", 2)]),
         local("Baltic Listening Posts", "Monitor radio traffic and ship movements in the Baltic and the far north.", &[]),
-        local("Reserve Equipment Stores", "Keep uniforms and equipment ready for a wartime force of four hundred thousand reservists.", &[]),
+        local("Reserve Equipment", "Keep uniforms and equipment ready for a wartime force of four hundred thousand reservists.", &[]),
         local("Joint Border Surveillance", "Combine the maps and patrols of the coast guard, border guard and army.", &[]),
     ],
     late: LATE,
@@ -90,7 +90,7 @@ pub(super) const TREE: FocusTree = FocusTree {
 
         focus("fin_2", ARM, "General Conscription", "strategy", 140, "Keep universal male service and a large trained reserve as the basis of defence.").all(&["force_review"]).not(&["fin_brigades"])
             .gives(&[R::Tech("mass_reserve"), R::Gain(E::Army, 8), R::Doctrine(Doctrine::Depth), R::Group(G::Security, 4)]).lean(10),
-        focus("fin_brigades", ARM, "Rapid Deployment Brigades", "parachute", 150, "Build smaller, better equipped units that can deploy within thirty days.").all(&["force_review"]).not(&["fin_2"])
+        focus("fin_brigades", ARM, "Rapid Brigades", "parachute", 150, "Build smaller, better equipped units that can deploy within thirty days.").all(&["force_review"]).not(&["fin_2"])
             .gives(&[R::Tech("professional_core"), R::Law(S::SelectiveService), R::Gain(E::Readiness, 10), R::Commander, R::Group(G::Farmers, -4)]).lean(4),
         focus("fin_road_runways", ARM, "Highway Air Bases", "airplane", 130, "Prepare stretches of motorway as runways so that fighters can disperse in war.").all(&["joint_command"])
             .gives(&[R::Gain(E::Air, 9), R::Gain(E::Readiness, 5), R::Toward("USA", 3)]).lean(6),

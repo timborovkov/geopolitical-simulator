@@ -15,8 +15,8 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("Regional Aircraft Exports", "Support sales of Brazilian regional jets to foreign airlines.", &[R::Factory(Good::Vehicles)]),
         local("Participatory Budgeting", "Let residents help decide local public spending.", &[]),
         local("Civil Service Recruitment", "Replace political patronage with open recruitment and professional staff.", &[]),
-        local("School Attendance Grants", "Pay poor families a grant when their children attend school.", &[]),
-        local("Diplomatic Service Expansion", "Strengthen the foreign ministry and its tradition of negotiated settlements.", &[]),
+        local("School Grants", "Pay poor families a grant when their children attend school.", &[]),
+        local("Expand the Embassies", "Strengthen the foreign ministry and its tradition of negotiated settlements.", &[]),
         local("South-South Cooperation", "Build political and trade ties with South Africa and India.", &[R::Toward("ZAF", 5), R::Toward("IND", 5)]),
         local("Amazon Monitoring", "Use radar and satellites to watch the forest and its airspace.", &[R::Tech("satellite_imaging")]),
         local("Civilian Defence Ministry", "Place all three armed services firmly under a civilian minister.", &[R::Legitimacy(2)]),
@@ -74,13 +74,13 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Talks(F::Andes, 20), R::Heat(F::Andes, -10), R::Gain(E::Prestige, 3)]).lean(5),
         focus("bra_council_seat", WOR, "Security Council Seat Bid", "bank", 170, "Campaign with Germany, Japan and India for permanent seats on the Council.").any(&["bra_2", "bra_northern_star"]).needs(&[C::Prestige(35)])
             .gives(&[R::Gain(E::InfluenceGain, 5), R::Toward("DEU", 6), R::Toward("JPN", 6), R::Toward("IND", 6)]),
-        focus("bra_five_letters", WOR, "Emerging Economies Group", "globe", 180, "Offer trade agreements to China, India, South Africa and Russia.").all(&["bra_council_seat"]).needs(&[C::Year(2009)])
+        focus("bra_five_letters", WOR, "Emerging Economies", "globe", 180, "Offer trade agreements to China, India, South Africa and Russia.").all(&["bra_council_seat"]).needs(&[C::Year(2009)])
             .gives(&[R::Offer("CHN", Pact::Trade), R::Offer("IND", Pact::Trade), R::Offer("ZAF", Pact::Trade), R::Offer("RUS", Pact::Trade)]),
-        focus("bra_portuguese", WOR, "Portuguese-Speaking Partners", "book", 120, "Build closer ties with Angola and Mozambique through language and trade.").all(&["summit_circuit"])
+        focus("bra_portuguese", WOR, "Shared Language Ties", "book", 120, "Build closer ties with Angola and Mozambique through language and trade.").all(&["summit_circuit"])
             .gives(&[R::Foothold("AGO", 14), R::Foothold("MOZ", 14), R::Region("africa", 2)]),
         focus("bra_blue_amazon", ARM, "Atlantic Naval Expansion", "waves", 180, "Build ships to protect coastal waters and offshore resources.").all(&["joint_command"])
             .gives(&[R::Gain(E::Navy, 12), R::Tech("missile_ships"), R::Factory(Good::Arms)]),
-        focus("bra_peacekeepers", ARM, "Haiti Peacekeeping Mission", "peace", 130, "Send troops and aid to help stabilise Haiti.").all(&["force_review"]).not(&["bra_hard_border"])
+        focus("bra_peacekeepers", ARM, "Peacekeeping in Haiti", "peace", 130, "Send troops and aid to help stabilise Haiti.").all(&["force_review"]).not(&["bra_hard_border"])
             .gives(&[R::Foothold("HTI", 16), R::Gain(E::Prestige, 5), R::Gain(E::EnvoyEffect, 6)]).lean(8),
         focus("bra_hard_border", ARM, "Jungle Border Command", "barricade", 130, "Expand surveillance and troops along the remote northern and western borders.").all(&["force_review"]).not(&["bra_peacekeepers"])
             .gives(&[R::Gain(E::Army, 7), R::Service(B::Analysis, 8), R::Doctrine(Doctrine::Depth)]),

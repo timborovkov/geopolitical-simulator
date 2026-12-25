@@ -19,7 +19,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("Embassy Expansion", "Expand diplomatic staff and official visits.", &[]),
         local("Custodian of the Holy Cities", "Use the annual pilgrimage to strengthen ties with Muslim countries.", &[R::Region("south_asia", 2), R::Region("north_africa", 2)]),
         local("Informant Network", "Improve the collection and checking of reports from human sources.", &[R::Service(B::HumanSources, 5)]),
-        local("Equipment Readiness Review", "Train crews and technicians for advanced aircraft already purchased.", &[]),
+        local("Equipment Review", "Train crews and technicians for advanced aircraft already purchased.", &[]),
         local("Joint Services Command", "Coordinate the separate armed services under one command.", &[]),
     ],
     late: super::late::SAU,
@@ -38,7 +38,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Spirit("sau_vision"), R::Factory(Good::Services), R::Factory(Good::Machinery), R::Gain(E::Cash, -50)]).lean(8),
         focus("sau_line_city", ECO, "Planned Desert City", "buildings", 220, "Build a new city and port in the north-west, at very high cost.").all(&["sau_beyond"]).needs(&[C::Year(2018)])
             .gives(&[R::Project("great_port"), R::Tech("modular_construction"), R::Gain(E::Prestige, 6), R::Gain(E::Cash, -60)]),
-        focus("sau_sun_export", ECO, "Solar and Hydrogen Exports", "leaf", 200, "Use desert land for solar power and hydrogen production.").all(&["sau_sea_water"]).needs(&[C::Year(2014)])
+        focus("sau_sun_export", ECO, "Solar and Hydrogen", "leaf", 200, "Use desert land for solar power and hydrogen production.").all(&["sau_sea_water"]).needs(&[C::Year(2014)])
             .gives(&[R::Tech("cheap_solar"), R::Tech("green_hydrogen"), R::Gain(E::EnergyCapacity, 7)]),
         mission("sau_barrel_king", ECO, "Leading Oil Exporter", "gas_pump", "Bring the oil industry to level fifty-two and sell more abroad than you buy.").all(&["sau_1"])
             .needs(&[C::Industry(Good::Oil, 52), C::Exports(Good::Oil)]).gives(&[R::Gain(E::Income, 10), R::Gain(E::InfluenceGain, 5)]),

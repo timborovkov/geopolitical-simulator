@@ -55,11 +55,11 @@ pub(super) const TREE: FocusTree = FocusTree {
             .open(&[C::Elected]).gives(&[R::Spirit("usa_truce"), R::Unrest(-8), R::Legitimacy(6)]),
         focus("usa_campaign_money", STA, "Campaign Finance Reform", "hand_coins", 140, "Limit political donations and publish their sources.").all(&["open_government"])
             .open(&[C::Elected]).gives(&[R::Legitimacy(8), R::Law(S::OpenRecords), R::Group(G::Business, -4)]).lean(-4),
-        focus("usa_homeland", STA, "Homeland Security Department", "shield_star", 110, "Combine domestic security agencies and widen their powers, over civil liberties objections.").all(&["civil_service"]).not(&["usa_liberties"])
+        focus("usa_homeland", STA, "Homeland Security", "shield_star", 110, "Combine domestic security agencies and widen their powers, over civil liberties objections.").all(&["civil_service"]).not(&["usa_liberties"])
             .gives(&[R::Law(S::Gendarmerie), R::Service(B::CounterIntelligence, 12), R::Group(G::Civic, -7), R::Group(G::Security, 7)]),
         focus("usa_liberties", STA, "Civil Liberties Protection", "scales", 110, "Require warrants and court oversight for surveillance, limiting signals intelligence.").all(&["civil_service"]).not(&["usa_homeland"])
             .open(&[C::Elected]).gives(&[R::Law(S::CommunityPolicing), R::Group(G::Civic, 8), R::Legitimacy(5), R::Service(B::Signals, -5)]),
-        focus("usa_emergency", STA, "Permanent Emergency Powers", "siren", 60, "Extend rule by decree and create a domestic secret police.").open(&[C::Unelected])
+        focus("usa_emergency", STA, "Permanent Emergency", "siren", 60, "Extend rule by decree and create a domestic secret police.").open(&[C::Unelected])
             .gives(&[R::Spirit("usa_command"), R::Law(S::SecretPolice), R::World(-6)]),
         focus("usa_restore", STA, "Constitutional Restoration", "scroll", 100, "End emergency rule and restore the presidency and Congress under the Constitution.").all(&["usa_emergency"]).open(&[C::Unelected])
             .gives(&[R::Law(S::PresidentialRule), R::Gain(E::Approval, 8), R::World(5)]).lean(14),

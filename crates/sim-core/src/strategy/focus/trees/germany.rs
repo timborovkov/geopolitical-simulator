@@ -17,7 +17,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("Social Partnership", "Give unions and employers a regular voice in decisions on work and social insurance.", &[R::Group(G::Labour, 4), R::Group(G::Business, 3)]),
         local("Government Move to Berlin", "Complete the move of ministries and embassies from Bonn to the capital.", &[]),
         local("Reliable Partner Policy", "Build influence through steady multilateral diplomacy and close work with France.", &[R::Toward("FRA", 5)]),
-        local("Foreign Intelligence Reform", "Modernise the Federal Intelligence Service within strict legal limits.", &[]),
+        local("Foreign Intelligence", "Modernise the Federal Intelligence Service within strict legal limits.", &[]),
         local("Parliament and Deployments", "Confirm that every foreign deployment of the armed forces needs a vote in the Bundestag.", &[R::Legitimacy(2)]),
         local("Deployable Brigades", "Reorganise units built for territorial defence so that they can serve on missions abroad.", &[]),
     ],
@@ -39,13 +39,13 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Tech("industrial_robotics"), R::Method(Good::Machinery, PlantMethod::Automated), R::Gain(E::Production, 2)]),
         mission("deu_surplus", ECO, "Lasting Trade Surplus", "receipt", "Sell more machines and vehicles than you buy, with debt below two thirds of output.").all(&["deu_hidden"])
             .needs(&[C::Exports(Good::Machinery), C::Exports(Good::Vehicles), C::DebtBelow(66)]).gives(&[R::Gain(E::Income, 9), R::Gain(E::Prestige, 4)]),
-        focus("deu_blossoming", SOC, "Eastern Investment Programme", "plant", 160, "Attract new industry to the eastern states, where unemployment has remained high since reunification.").all(&["social_contract"])
+        focus("deu_blossoming", SOC, "Eastern Investment", "plant", 160, "Attract new industry to the eastern states, where unemployment has remained high since reunification.").all(&["social_contract"])
             .gives(&[R::Factory(Good::Electronics), R::Unrest(-5), R::Gain(E::PublicMood, 1), R::Gain(E::Cash, -20)]).lean(8),
         focus("deu_new_germans", SOC, "Citizenship Reform", "key", 120, "Open naturalisation and work migration to long-term residents and their children.").all(&["social_contract"]).not(&["deu_leitkultur"])
             .gives(&[R::Law(S::OpenDoor), R::Gain(E::Income, 7), R::Group(G::Civic, 5), R::Group(G::Faith, -5)]).lean(4),
         focus("deu_leitkultur", SOC, "Integration Requirements", "house", 110, "Tie immigration to skills, language and civic knowledge, as conservatives demand.").all(&["social_contract"]).not(&["deu_new_germans"])
             .gives(&[R::Law(S::SkilledEntry), R::Group(G::Faith, 7), R::Group(G::Civic, -6), R::Party(6)]),
-        focus("deu_schools", SOC, "School and University Reform", "student", 140, "Raise teaching standards and widen access to higher education after poor test results.").any(&["deu_new_germans", "deu_leitkultur", "deu_blossoming"])
+        focus("deu_schools", SOC, "Education Reform", "student", 140, "Raise teaching standards and widen access to higher education after poor test results.").any(&["deu_new_germans", "deu_leitkultur", "deu_blossoming"])
             .gives(&[R::Law(S::OpenUniversities), R::Gain(E::Research, 3)]),
         focus("deu_grey", SOC, "Ageing Workforce Plan", "heart", 190, "Support older workers and invest in care technology as the workforce shrinks.").all(&["deu_schools"]).needs(&[C::Year(2015)])
             .gives(&[R::Tech("care_robotics"), R::Gain(E::Income, 6), R::Gain(E::PublicMood, 1)]),

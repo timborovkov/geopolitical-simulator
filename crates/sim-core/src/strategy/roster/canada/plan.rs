@@ -17,7 +17,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("Cross-Border Car Industry", "Speed up deliveries between car plants on both sides of the American border.", &[R::Factory(Good::Vehicles)]),
         local("Access to Information", "Give citizens a right to request government documents in both official languages.", &[]),
         local("A Professional Civil Service", "Rely on experienced officials who remain in office when governments change.", &[]),
-        local("Winter Emergency Services", "Keep shelters, roads and transport working through extreme cold.", &[]),
+        local("Winter Emergency Plan", "Keep shelters, roads and transport working through extreme cold.", &[]),
         local("Patient Diplomacy", "Use Canada's reputation for courtesy to open difficult negotiations.", &[]),
         local("Middle Power Cooperation", "Coordinate with other medium-sized states on trade, peace and international law.", &[R::Gain(E::Prestige, 2)]),
         local("Signals Intelligence", "Expand the listening service that follows foreign communications from Ottawa.", &[]),
@@ -32,7 +32,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::EndSpirit("can_two_solitudes"), R::Unrest(-9), R::Law(S::FederalStates), R::Gain(E::InfluenceGain, 4), R::Party(-6)]).lean(6),
         focus("can_elected_senate", STA, "An Elected Senate", "users", 170, "Let voters choose senators, who have so far been appointed by the prime minister.").all(&["civil_service"]).open(&[C::Elected]).not(&["can_sober_senate"])
             .gives(&[R::Legitimacy(8), R::Law(S::OpenRecords), R::Gain(E::Approval, 4), R::Party(-5)]),
-        focus("can_sober_senate", STA, "Keep the Appointed Senate", "buildings", 90, "Preserve a chamber of experienced members who review laws until the age of seventy-five.").all(&["civil_service"]).open(&[C::Elected]).not(&["can_elected_senate"])
+        focus("can_sober_senate", STA, "Keep the Senate", "buildings", 90, "Preserve a chamber of experienced members who review laws until the age of seventy-five.").all(&["civil_service"]).open(&[C::Elected]).not(&["can_elected_senate"])
             .gives(&[R::Gain(E::Administration, 4), R::Party(7), R::Group(G::Civic, -4)]).lean(8),
         focus("can_writ", STA, "Call Free Elections", "calendar", 120, "End unelected rule and restore parliamentary government.").all(&["civil_service"]).open(&[C::Unelected])
             .gives(&[R::Law(S::ParliamentaryRule), R::Legitimacy(11), R::Loyalty(-7), R::World(7), R::Toward("USA", 6)]).lean(10),

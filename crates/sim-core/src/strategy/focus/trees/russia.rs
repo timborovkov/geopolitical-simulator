@@ -19,7 +19,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("Stability Pledge", "Guarantee basic services and order in return for public support.", &[]),
         local("Foreign Ministry Renewal", "Rebuild embassies and diplomatic staff after a decade of cuts.", &[]),
         local("Multipolar Diplomacy", "Work with China and India for a balance among several great powers.", &[R::Toward("CHN", 6), R::Toward("IND", 6)]),
-        local("Foreign Intelligence Service", "Rebuild the network of agents abroad.", &[R::Service(B::HumanSources, 6)]),
+        local("Foreign Intelligence", "Rebuild the network of agents abroad.", &[R::Service(B::HumanSources, 6)]),
         local("Military Inventory", "Establish how many tanks, aircraft and units are fit for service.", &[]),
         local("Army Modernisation", "Cut surplus officers and spend the savings on working equipment.", &[R::Commander]),
     ],
@@ -83,7 +83,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Foothold("SYR", 16), R::Heat(F::Levant, 8), R::Toward("IRN", 8), R::Gain(E::Navy, 5)]),
         focus("rus_little_green", ARM, "Professional Army", "shield", 160, "Replace conscripts with smaller, better equipped contract forces.").all(&["joint_command"]).not(&["rus_mass"])
             .gives(&[R::Law(S::VolunteerArmy), R::Gain(E::Combat, 4), R::Doctrine(Doctrine::Manoeuvre), R::Gain(E::Army, -5)]),
-        focus("rus_mass", ARM, "Mass Mobilisation Army", "users", 130, "Keep conscription and large reserves of older equipment.").all(&["force_review"]).not(&["rus_little_green"])
+        focus("rus_mass", ARM, "Mass Conscript Army", "users", 130, "Keep conscription and large reserves of older equipment.").all(&["force_review"]).not(&["rus_little_green"])
             .gives(&[R::Law(S::NationalService), R::Gain(E::Army, 10), R::Doctrine(Doctrine::Firepower), R::Gain(E::Procurement, 4)]),
         focus("rus_arms_bazaar", ARM, "Arms Exports", "package", 120, "Sell affordable, durable weapons abroad, with India as a leading customer.").all(&["force_review"])
             .gives(&[R::Factory(Good::Arms), R::Treaty("IND", D::Arms, D::Trade), R::Gain(E::Income, 5)]).lean(5),
