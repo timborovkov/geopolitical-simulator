@@ -8,216 +8,216 @@
 use super::prelude::*;
 
 pub(super) static CHAINS: &[Chain] = &[
-    chain("world_crash", "The Day the Tills Stood Still", World, &[Over(G::Years, 2)], &[
-        step("bank", "A Bank Does Not Open", "bank",
-            "On Monday morning one of the oldest banks in the world did not unlock its doors. By noon other banks had stopped lending to each other. Your central banker explains that money is trust. Then he asks for a glass of water and how much money there is.",
+    chain("world_crash", "Global Financial Freeze", World, &[Over(G::Years, 2)], &[
+        step("bank", "Interbank Credit Freezes", "bank",
+            "A major international bank has collapsed overnight, triggering an immediate freeze in interbank lending. Equity markets are plunging, corporate credit lines are seizing up, and your central bank governor warns that domestic institutions face a liquidity run within days.",
             &[
-                choose("Guarantee every deposit", "A sentence of nine words that is worth more than the whole budget. It must only never be tested.")
-                    .pay(5, 0).odds(63, Home, &[(Under(G::Debt, 50), 10, "the state itself owes little"), (Over(G::Debt, 90), -15, "people wonder who guarantees the state")], &[Legit(6), Now(Approval, 2)], &[Now(Cash, -30), Legit(-5), For(Income, -12, 600)]).mark("world_guarantee").then("queue", 150, 300),
-                choose("Rescue the banks and take shares", "You now own half a bank. It has a very nice staircase.")
+                choose("Guarantee all deposits", "Issue a blanket sovereign backstop to halt panic, staking the state's balance sheet on market confidence.")
+                    .pay(5, 0).odds(63, Home, &[(Under(G::Debt, 50), 10, "low public debt"), (Over(G::Debt, 90), -15, "high public debt")], &[Legit(6), Now(Approval, 2)], &[Now(Cash, -30), Legit(-5), For(Income, -12, 600)]).mark("world_guarantee").then("queue", 150, 300),
+                choose("Recapitalize banks for equity", "Inject emergency treasury funds in exchange for controlling public stakes in major lenders.")
                     .pay(10, 30).does(&[For(Income, 10, 1500), Mood(Of::Business, 5), Mood(Of::Labour, -5), Now(Approval, -2)]).mark("world_shares").then("queue", 150, 300),
-                choose("Let the weak ones fall", "The textbook applauds. The queue in front of the counter has not read it.")
+                choose("Allow insolvent lenders to fail", "Refuse bailouts and let market discipline clear distressed institutions, risking a sharp credit contraction.")
                     .does(&[For(Income, -20, 720), Mood(Of::Business, -9), People(Folk::Clerks, -6), Legit(1)]).then("queue", 150, 300),
             ]),
-        step("queue", "The Queue at the Job Centre", "people",
-            "The crisis has left the screens and come into the kitchens. Orders are drying up, machines stand still, and a man who has never been unemployed asks at the counter which queue is the right one for that. It is the long one.",
+        step("queue", "Recession Hits the Workforce", "people",
+            "The financial shock has spread into the real economy. Export orders are falling, factories are cutting shifts, and unemployment claims are rising sharply across industrial and commercial districts.",
             &[
-                choose("Spend against the storm", "Roads, schools, short-time work. Debts, too.")
+                choose("Launch fiscal stimulus", "Fund infrastructure, public works, and short-time wage support through deficit spending.")
                     .pay(0, 35).does(&[For(Income, 16, 1200), People(Folk::Workers, 7), Mood(Of::Labour, 6), Plant(Good::Machinery, 1)]).mark("world_spent").then("blame", 500, 800),
-                choose("Save", "What one does not have, one cannot spend. Grandmother said so. She had no central bank.")
+                choose("Enforce austerity", "Cut discretionary spending to defend fiscal solvency and reassure sovereign bondholders.")
                     .does(&[Now(Cash, 12), For(Income, -10, 900), Unrest(6), People(Folk::Workers, -6)]).then("blame", 500, 800),
-                choose("Protect your own market", "Buy at home. Your neighbours have the same idea at the same time.")
+                choose("Raise protective tariffs", "Shield domestic manufacturers from foreign competition at the risk of retaliatory trade friction.")
                     .does(&[With("all", -3), Mood(Of::Labour, 5), Mood(Of::Farmers, 4), For(Income, -5, 900)]).then("blame", 500, 800),
             ]),
-        step("blame", "Whose Fault Was It?", "scales",
-            "The worst is over and the reckoning begins. The bankers say that nobody could have seen it coming. A lecturer has published the letter in which she described it four years ago. It had been filed under Miscellaneous.",
+        step("blame", "Post-Crisis Reckoning", "scales",
+            "Markets have stabilized, but public anger over regulatory failures remains intense. Parliamentary committees and independent economists are pressing for structural reform of the financial sector.",
             &[
-                choose("Strict rules, and give the lecturer a post", "She arrives by bicycle and asks for the keys to the archive.")
+                choose("Enact strict financial oversight", "Impose higher capital requirements and empower an independent regulatory commission.")
                     .pay(20, 0).does(&[Legit(7), Mood(Of::Business, -6), Now(Administration, 2), For(Income, 5, 2000)]),
-                choose("Taxes on the banks to pay for it", "They threaten to emigrate, and ask in the same breath about the school places there.")
-                    .odds(57, Abroad, &[(Did("world_shares"), 15, "you are sitting on their board")], &[Now(Cash, 25), Legit(4)], &[Mood(Of::Business, -9), For(Income, -5, 900)]),
-                choose("Look ahead", "The letter is filed again, under Miscellaneous.")
+                choose("Levy a banking windfall tax", "Recover public rescue costs through a dedicated surcharge on financial-sector profits.")
+                    .odds(57, Abroad, &[(Did("world_shares"), 15, "state seats on bank boards")], &[Now(Cash, 25), Legit(4)], &[Mood(Of::Business, -9), For(Income, -5, 900)]),
+                choose("Focus on recovery without new rules", "Keep regulations light to avoid slowing private lending and business investment.")
                     .does(&[Mood(Of::Business, 5), Legit(-4)]),
-            ]).echo(&[(Did("world_guarantee"), "Your nine words held. You have had them framed, and turned to the wall."), (Did("world_spent"), "The new roads are good. The creditors use them, too.")]),
+            ]).echo(&[(Did("world_guarantee"), "Your blanket deposit guarantee held without requiring a full payout."), (Did("world_spent"), "Counter-cyclical stimulus projects remain visible across the transport network.")]),
     ]).again(10).shakes(Shock::CreditSqueeze, 20),
-    chain("world_oil", "The Tap and the Tanker", World, &[Over(G::Years, 1)], &[
-        step("price", "The Price on the Board", "drop",
-            "Oil has risen by a third within weeks. Lorry drivers sound their horns, airlines cancel flights and every energy minister in the world is learning the names of the straits. Whoever sells it calls it a correction. Whoever buys it has other words.",
+    chain("world_oil", "Global Energy Shock", World, &[Over(G::Years, 1)], &[
+        step("price", "Crude Prices Spike", "drop",
+            "Benchmark oil prices have surged by a third in a matter of weeks. Freight costs are climbing, airlines are cutting routes, and energy ministries worldwide are reviewing strategic stockpiles.",
             &[
-                choose("Open the reserves", "Salt caverns that one normally only talks about.")
-                    .odds(62, Desk, &[(Makes(Good::Oil, 15), 12, "there is oil of your own")], &[Now(Approval, 3), Legit(2)], &[Now(EnergyCapacity, -4)]).then("habit", 250, 450),
-                choose("Subsidise the pump for a year", "Popular on the first day, dear on every other.")
+                choose("Release strategic reserves", "Draw down national petroleum stockpiles to cool domestic fuel prices and calm markets.")
+                    .odds(62, Desk, &[(Makes(Good::Oil, 15), 12, "domestic oil production")], &[Now(Approval, 3), Legit(2)], &[Now(EnergyCapacity, -4)]).then("habit", 250, 450),
+                choose("Subsidize fuel at the pump", "Absorb the price spike through the treasury to shield motorists and logistics operators.")
                     .pay(0, 22).does(&[Now(Approval, 4), People(Folk::Workers, 4)]).then("habit", 250, 450),
-                choose("Let the price work, and help those who cannot pay", "Cheques for the poor. For the rest: feet.")
+                choose("Target relief to low-income households", "Let market prices encourage conservation while issuing direct energy rebates to vulnerable families.")
                     .pay(0, 8).does(&[Now(EnergyCapacity, 4), People(Folk::Precarious, 4), Now(Approval, -2)]).mark("world_thrift").then("habit", 250, 450),
-                choose("Blame the speculators", "They live in another country, conveniently.")
+                choose("Condemn market speculation", "Avoid fiscal intervention and pressure international regulators to curb commodity speculation.")
                     .does(&[Now(Approval, -1)]).then("habit", 250, 450),
             ]),
-        step("habit", "Sunday Without Cars", "path",
-            "On a Sunday without petrol children rode bicycles down the motorway. The sun shone. Now everyone has a favourite photograph of it, and a drawer full of plans that have been waiting for exactly such a photograph.",
+        step("habit", "Energy Policy Crossroads", "path",
+            "Months of volatile fuel costs have forced a strategic debate over national energy security. Ministries have prepared competing long-term plans to reduce vulnerability to future supply shocks.",
             &[
-                choose("Rails, insulation, other energy", "The programme that everyone wants to have started twenty years ago.")
+                choose("Accelerate energy transition", "Invest heavily in electrified rail, grid efficiency, and non-fossil power generation.")
                     .pay(5, 28).does(&[Now(EnergyCapacity, 10), Mood(Of::Civic, 7), Science(40)]),
-                choose("Long contracts with producers", "Twenty years of oil for twenty years of politeness.")
+                choose("Lock in long-term supply contracts", "Negotiate multi-decade bilateral supply agreements with major exporting nations.")
                     .pay(20, 0).odds(60, Abroad, &[], &[Now(EnergyCapacity, 6), With("SAU", 5), With("RUS", 3)], &[Now(Prestige, -2)]),
-                choose("Drill deeper", "Under the sea, under the ice, under a nature reserve with a very rare toad.")
+                choose("Expand domestic extraction", "Open new offshore and frontier exploration blocks despite environmental opposition.")
                     .pay(5, 14).does(&[Plant(Good::Oil, 1), Plant(Good::Gas, 1), Mood(Of::Civic, -7)]),
-                choose("Back to normal", "The bicycles go into the cellar. The photograph stays on the fridge.")
+                choose("Maintain current policy", "Allow energy markets to normalize without committing new public capital.")
                     .does(&[Now(Approval, 1), Now(EnergyCapacity, -2)]),
-            ]).echo(&[(Did("world_thrift"), "In your country, incidentally, half of them had got used to walking anyway.")]),
+            ]).echo(&[(Did("world_thrift"), "Higher fuel prices have already driven measurable conservation across transport and industry.")]),
     ]).again(9).shakes(Shock::OilSqueeze, 30).driven(&[(Hot(At::Gulf, 50), 12), (Dear(Good::Oil, 112), 10), (Over(G::Tension, 35), 5)]),
-    chain("world_fever", "The New Fever", World, &[Over(G::Years, 2)], &[
-        step("ward", "Patient Number Four", "medic",
-            "In {place} people are dying of a fever that is in no textbook. The doctor who reported it is now patient number four. The aeroplanes are still flying. There is a man coughing in Terminal 2, as there is every day. Today everyone turns round.",
+    chain("world_fever", "Novel Outbreak", World, &[Over(G::Years, 2)], &[
+        step("ward", "Unidentified Pathogen Reported", "medic",
+            "Health authorities in {place} report clusters of a severe, previously unknown respiratory illness. International air travel continues unabated, and epidemiologists warn that early containment windows are closing rapidly.",
             &[
-                choose("Close the borders at once", "Hard, early and perhaps for nothing. That is precisely the nature of early.")
+                choose("Impose immediate border controls", "Restrict international arrivals and mandate quarantine screening despite heavy economic disruption.")
                     .does(&[For(Income, -16, 240), With("all", -1), Legit(3)]).mark("world_closed").then("spread", 60, 130),
-                choose("Send doctors there", "Whoever puts out the fire at the neighbour's house does not have it at home.")
+                choose("Deploy international medical teams", "Send specialists, testing kits, and aid to help contain the outbreak at its source.")
                     .pay(5, 10).odds(58, Abroad, &[], &[Now(Prestige, 7), With("all", 2), Science(40)], &[Mood(Of::Professionals, -5), Now(Prestige, 2)]).mark("world_helped").then("spread", 60, 130),
-                choose("Fever clinics and honest figures", "Every evening at six, a doctor and a number.")
+                choose("Expand domestic testing and daily briefings", "Stand up fever clinics nationwide and publish transparent daily epidemiological data.")
                     .pay(0, 14).does(&[Legit(5), Mood(Of::Professionals, 6)]).mark("world_honest").then("spread", 60, 130),
-                choose("There is no reason for concern", "The sentence has been spoken before. It has an unlucky biography.")
+                choose("Downplay the threat", "Avoid alarming markets or restricting movement until domestic transmission is confirmed.")
                     .does(&[Legit(-3), Now(Approval, 1)]).then("spread", 60, 130),
             ]),
-        step("spread", "Empty Squares", "house",
-            "It is here. The theatres are shut, the crossroads are silent and people stand on balconies and look at each other as if for the first time. The nurses have been working double shifts for five weeks. The economics minister asks when. The health minister asks when what.",
+        step("spread", "Community Transmission", "house",
+            "The pathogen has reached major urban centers. Hospital wards are nearing capacity, commercial activity is slowing, and cabinet ministers are divided between aggressive containment and keeping the economy open.",
             &[
-                choose("Shut everything for six weeks", "Six weeks in which a country finds out who it lives with.")
-                    .odds(66, Home, &[(Did("world_honest"), 12, "people believe the evening number"), (Did("world_closed"), 5, "it came late, and slowly")], &[Legit(6), For(Income, -18, 180), Now(Approval, 2)], &[Unrest(9), For(Income, -22, 260), Now(Approval, -4)]).then("jab", 250, 420),
-                choose("Protect the old, keep the rest open", "It is a tightrope. The rope is made of nursing homes.")
-                    .odds(47, Desk, &[(Did("world_honest"), 10, "the clinics know where it is")], &[For(Income, -7, 200), Legit(4)], &[People(Folk::Pensioners, -10), Legit(-7), Now(Approval, -4)]).then("jab", 250, 420),
-                choose("Leave it to people's own judgement", "Some have an astonishing amount of it.")
+                choose("Enforce a six-week lockdown", "Close non-essential venues and restrict movement to break transmission chains.")
+                    .odds(66, Home, &[(Did("world_honest"), 12, "high public trust in briefings"), (Did("world_closed"), 5, "slower initial seeding")], &[Legit(6), For(Income, -18, 180), Now(Approval, 2)], &[Unrest(9), For(Income, -22, 260), Now(Approval, -4)]).then("jab", 250, 420),
+                choose("Shield vulnerable groups only", "Focus restrictions on care homes and high-risk citizens while keeping commerce open.")
+                    .odds(47, Desk, &[(Did("world_honest"), 10, "strong contact tracing")], &[For(Income, -7, 200), Legit(4)], &[People(Folk::Pensioners, -10), Legit(-7), Now(Approval, -4)]).then("jab", 250, 420),
+                choose("Rely on voluntary precautions", "Issue public guidance without legally binding closures or mandates.")
                     .does(&[For(Income, -8, 260), Legit(-5), People(Folk::Pensioners, -7), Mood(Of::Professionals, -8)]).then("jab", 250, 420),
             ]),
-        step("jab", "A Fridge Full of Hope", "flask",
-            "There is a vaccine. There is not enough. It lies in a fridge in a guarded building, and the whole world has the telephone number of this building. An ambassador from a country without a fridge has asked for an appointment, and brought a list of names. They are children.",
+        step("jab", "Vaccine Allocation", "flask",
+            "An effective vaccine has cleared clinical trials, but initial production falls far short of global demand. Diplomatic delegations from lower-income nations are requesting early supply commitments.",
             &[
-                choose("Share it from the start", "Every tenth box goes to somebody who cannot pay.")
+                choose("Commit to global dose sharing", "Dedicate a fixed share of initial deliveries to international health pools.")
                     .pay(10, 5).does(&[Now(Prestige, 9), With("all", 3), Region("africa", 3), Region("south_asia", 2), Votes(-4)]),
-                choose("Our own first, then the others", "Hardly anyone will say it aloud. Nearly everyone will do it.")
+                choose("Prioritize domestic coverage first", "Complete national immunization before authorizing international exports.")
                     .does(&[Now(Approval, 3), With("all", -1), For(PublicMood, 2, 400)]),
-                choose("Build a factory for everyone", "Late for this fever, in good time for the next.")
+                choose("Build regional manufacturing capacity", "Fund new domestic pharmaceutical plants to expand global supply for future outbreaks.")
                     .pay(5, 20).does(&[Plant(Good::Pharma, 2), Science(70), Now(Prestige, 4)]),
-            ]).echo(&[(Did("world_helped"), "The doctors you sent are on the banknotes there now. One of them has your country's most common surname, and it has caused great confusion.")]),
+            ]).echo(&[(Did("world_helped"), "Your early medical deployment earned lasting diplomatic goodwill across the affected region.")]),
     ]).again(12).shakes(Shock::HealthScare, 25),
-    chain("world_boom", "The Next Big Thing", World, &[Over(G::Years, 3)], &[
-        step("garage", "It Fits in a Pocket", "cpu",
-            "Within a year everybody wants the new device, and by the second year nobody can explain how they ever found their way home without it. The factories cannot keep up. A nineteen-year-old is richer than your Treasury and has asked whether you take interns.",
+    chain("world_boom", "Global Technology Boom", World, &[Over(G::Years, 3)], &[
+        step("garage", "Breakthrough Consumer Tech", "cpu",
+            "A new wave of personal computing hardware and software has triggered explosive global demand. Venture capital is flooding into electronics hubs, and manufacturers are scrambling to secure skilled labor and supply chains.",
             &[
-                choose("Bring the factories here", "Tax holidays, power, water and a road by Thursday.")
-                    .pay(10, 18).odds(57, Desk, &[(Makes(Good::Electronics, 8), 12, "the trade already knows your workshops")], &[Plant(Good::Electronics, 2), For(Income, 10, 1500)], &[Now(Cash, -5), Mood(Of::Business, -3)]).mark("world_factory").then("bubble", 500, 900),
-                choose("Teach every child to build one", "Soldering irons in primary schools. A small fire in the third form.")
+                choose("Subsidize domestic assembly", "Offer tax incentives, power infrastructure, and expedited permits to capture manufacturing.")
+                    .pay(10, 18).odds(57, Desk, &[(Makes(Good::Electronics, 8), 12, "existing electronics base")], &[Plant(Good::Electronics, 2), For(Income, 10, 1500)], &[Now(Cash, -5), Mood(Of::Business, -3)]).mark("world_factory").then("bubble", 500, 900),
+                choose("Invest in STEM education", "Expand technical curricula and university engineering grants to build long-term talent.")
                     .pay(5, 14).does(&[Science(90), People(Folk::Students, 7)]).then("bubble", 500, 900),
-                choose("Tax the craze", "Ten percent on every one of them. People pay it without looking up.")
+                choose("Tax the windfall", "Introduce a targeted digital and hardware levy to capture fiscal revenue from the surge.")
                     .does(&[Now(Cash, 14), Mood(Of::Business, -5), Plant(Good::Electronics, -1)]).then("bubble", 500, 900),
-                choose("Wait until it has passed", "Your grandfather said that about the telephone.")
+                choose("Stay hands-off", "Let private markets allocate capital without state subsidies or new levies.")
                     .does(&[Mood(Of::Professionals, -3)]).then("bubble", 500, 900),
             ]),
-        step("bubble", "Everybody Is a Genius", "chart",
-            "Taxi drivers give investment advice, and the terrible thing is that until now they have been right. A company without a product is worth more than the railways. The central banker has begun to sleep in his office.",
+        step("bubble", "Speculative Overheating", "chart",
+            "Tech valuations have decoupled from underlying earnings. Retail investors are borrowing heavily to buy unproven startups, and your central bank warns of a sharp correction.",
             &[
-                choose("Let the air out slowly", "Everyone will be a little angry with you. Nobody will know what you prevented.")
+                choose("Tighten credit and margin rules", "Cool speculative excess early, accepting short-term backlash from investors.")
                     .pay(20, 0).odds(58, Desk, &[], &[Legit(4), For(Income, 8, 1500), Now(Administration, 1)], &[Mood(Of::Business, -7), For(Income, -6, 500)]),
-                choose("Dance while the music plays", "It is very good music.")
-                    .odds(45, Luck, &[(Did("world_factory"), 12, "there is something real behind it here")], &[Now(Cash, 30), Now(Approval, 3)], &[For(Income, -16, 700), Mood(Of::Business, -8), Now(Approval, -3)]),
-                choose("Put the extra taxes into laboratories", "One should buy the ladder before the ceiling comes down.")
+                choose("Let the expansion run", "Avoid interrupting growth and hope underlying productivity justifies valuations.")
+                    .odds(45, Luck, &[(Did("world_factory"), 12, "strong domestic manufacturing fundamentals")], &[Now(Cash, 30), Now(Approval, 3)], &[For(Income, -16, 700), Mood(Of::Business, -8), Now(Approval, -3)]),
+                choose("Channel tax receipts into public R&D", "Convert boom-era revenue into permanent laboratory endowments before markets cool.")
                     .pay(0, 10).does(&[Science(110), Mood(Of::Professionals, 6)]),
-                choose("Warn people in a speech", "The taxi driver switches to music.")
+                choose("Issue a formal risk warning", "Caution investors publicly without altering monetary or regulatory policy.")
                     .does(&[Legit(1), Now(Approval, -1)]),
             ]),
     ]).again(10).shakes(Shock::TechBoom, 25),
-    chain("world_wave", "The Ground Moved", World, &[Over(G::Years, 1)], &[
-        step("night", "The First Pictures", "waves",
-            "In {place} the ground moved at night, and then the sea or the hillside came. The first pictures arrive before the first figures. A wristwatch that has stopped. A dog that sits in front of a house that is not there. Your foreign minister asks what one says, and then what one does.",
+    chain("world_wave", "Catastrophic Natural Disaster", World, &[Over(G::Years, 1)], &[
+        step("night", "Emergency Reports from {place}", "waves",
+            "A major seismic and coastal disaster has struck {place}, flattening towns and severing power and transport links. Local authorities have issued an urgent appeal for international search-and-rescue and humanitarian aid.",
             &[
-                choose("Aeroplanes tonight, questions later", "Tents, water, dogs that can smell the living.")
+                choose("Dispatch immediate airlift relief", "Deploy emergency shelters, clean water, and rescue teams within hours.")
                     .pay(5, 10).does(&[Now(Prestige, 6), With("all", 2), Legit(3)]).mark("world_first").then("rubble", 200, 400),
-                choose("Match every private donation", "Schoolchildren are selling cake. The Treasury has underestimated cake.")
+                choose("Match public charitable donations", "Double citizen contributions through the treasury to mobilize broad civil support.")
                     .pay(0, 7).odds(70, Home, &[], &[Now(Approval, 4), Now(Prestige, 4), Mood(Of::Civic, 7)], &[Now(Prestige, 1)]).then("rubble", 200, 400),
-                choose("Send the navy with a hospital ship", "It is the best thing that a warship can be used for.")
+                choose("Deploy naval hospital and logistics vessels", "Use military sealift to deliver heavy medical and engineering capacity.")
                     .odds(60, Force, &[], &[Now(Prestige, 7), With("all", 1), Mood(Of::Security, 5)], &[Now(Prestige, -2), Now(Readiness, -3)]).then("rubble", 200, 400),
-                choose("Send condolences", "They arrive promptly.")
+                choose("Send diplomatic condolences", "Offer formal sympathy without committing treasury funds or assets.")
                     .does(&[Now(Prestige, -2)]).then("rubble", 200, 400),
             ]),
-        step("rubble", "When the Cameras Have Gone", "buildings",
-            "Half a year later the tents are still standing. The world has moved on to something else. A teacher from {place} has come with a photograph of her class, taken in front of a wall. She does not ask for money, she says. She asks whether you remember.",
+        step("rubble", "Reconstruction Funding Gap", "buildings",
+            "Six months after the disaster in {place}, international media attention has faded while hundreds of thousands remain in temporary shelters. Donor governments are meeting to pledge long-term rebuilding funds.",
             &[
-                choose("Build the schools you promised", "Eleven of them. With roofs that stay up.")
+                choose("Fund permanent schools and clinics", "Commit multi-year reconstruction grants tied to resilient local building standards.")
                     .pay(5, 10).does(&[Now(Prestige, 5), With("all", 1), For(InfluenceGain, 20, 1000)]),
-                choose("Pay for sirens on every coast and valley", "Forty years of silence, one minute of noise, a hundred thousand lives.")
+                choose("Finance regional early-warning networks", "Invest in coastal sensors, seismic monitoring, and civil-defense infrastructure.")
                     .pay(10, 6).does(&[Now(Prestige, 5), Science(40), Legit(2)]),
-                choose("Say that you remember", "She looks at you for a moment longer than is polite.")
+                choose("Conclude emergency assistance", "End foreign disaster spending and refocus resources on domestic priorities.")
                     .does(&[Now(Prestige, -1), Legit(-1)]),
-            ]).echo(&[(Did("world_first"), "On the wall in the photograph, small and crooked, somebody has painted your flag.")]),
+            ]).echo(&[(Did("world_first"), "Your rapid initial relief deployment remains widely credited with saving lives across the disaster zone.")]),
     ]).again(9),
-    chain("world_exodus", "People on the Road", World, &[Over(G::Years, 2)], &[
-        step("road", "Along the Railway Line", "path",
-            "Something has given way in {place}: the harvest, the government or the last hope of either. Hundreds of thousands of people are walking. They carry children, keys and telephones. The keys are to front doors, and that is what people cannot forget who have seen it.",
+    chain("world_exodus", "Regional Refugee Crisis", World, &[Over(G::Years, 2)], &[
+        step("road", "Mass Displacement from {place}", "path",
+            "Conflict and economic collapse in {place} have displaced hundreds of thousands of civilians across regional borders. Neighboring states are overwhelmed, and international agencies are calling for burden-sharing.",
             &[
-                choose("Take in a fixed number, and choose the most needy", "A number is cruel. No number is crueller.")
+                choose("Establish a structured resettlement quota", "Admit vetted refugees under a fixed national intake program with integration support.")
                     .pay(10, 12).does(&[Now(Prestige, 6), With("all", 1), Votes(-4), For(Income, 5, 1800)]).mark("world_doors").then("camp", 300, 550),
-                choose("Pay the neighbours who shelter them", "They bear nine tenths of it, and are praised for it at conferences.")
+                choose("Finance frontline host countries", "Provide sustained bilateral aid to neighboring states managing the bulk of the displacement.")
                     .pay(5, 14).does(&[Now(Prestige, 4), For(InfluenceGain, 20, 900), With("all", 1)]).then("camp", 300, 550),
-                choose("Close the border", "A fence is quickly built. What it does to the people on both sides takes longer.")
+                choose("Tighten border enforcement", "Halt asylum inflows and reinforce frontier security, drawing criticism abroad.")
                     .does(&[Votes(5), Mood(Of::Security, 4), Now(Prestige, -5), Mood(Of::Civic, -7), People(Folk::Minorities, -5)]).then("camp", 300, 550),
             ]),
-        step("camp", "A Town That Is Called Temporary", "house",
-            "The camp now has streets, a hairdresser and a football league. The oldest pupil is sitting his school-leaving examination in a tent. He has nowhere to send the certificate, and asks whether one can put your country as the address.",
+        step("camp", "Protracted Displacement", "house",
+            "Temporary refugee settlements have hardened into semi-permanent towns with limited legal status or employment. Host governments and aid agencies warn that an entire generation risks being left without education or work.",
             &[
-                choose("Work permits and school places", "He writes your address in block capitals.")
-                    .pay(10, 6).odds(64, Desk, &[(Did("world_doors"), 10, "the offices know how to do it")], &[For(Income, 9, 2000), People(Folk::Minorities, 6), Now(Prestige, 4)], &[Votes(-7), Unrest(3)]),
-                choose("Go to the root: a peace conference for the region", "Eleven delegations, nine of which refuse to use the same door.")
+                choose("Grant work permits and education access", "Integrate displaced families into the formal labor market and public schools.")
+                    .pay(10, 6).odds(64, Desk, &[(Did("world_doors"), 10, "established resettlement agencies")], &[For(Income, 9, 2000), People(Folk::Minorities, 6), Now(Prestige, 4)], &[Votes(-7), Unrest(3)]),
+                choose("Convene a regional peace conference", "Spend diplomatic capital to broker a political settlement enabling safe returns.")
                     .pay(25, 0).odds(44, Abroad, &[], &[Now(Prestige, 9), Now(Tension, -4), With("all", 2)], &[Now(Prestige, -3)]),
-                choose("Extend the camp by another year", "The hairdresser orders a second chair.")
+                choose("Renew temporary camp funding", "Maintain humanitarian relief without changing legal status or diplomatic strategy.")
                     .does(&[Now(Prestige, -1), Legit(-1)]),
             ]),
     ]).again(9).driven(&[(Over(G::Tension, 30), 10), (Dear(Good::Grain, 115), 8)]),
-    chain("world_climate", "The Summit on the Weather", World, &[Over(G::Years, 4)], &[
-        step("plane", "Twelve Thousand Delegates and a Glacier", "globe",
-            "All the governments in the world are meeting to agree about the weather in fifty years' time. The host has had a block of glacier ice brought in as a symbol. It is standing in the foyer. It has already become clear that it will finish before the negotiators do.",
+    chain("world_climate", "Global Climate Summit", World, &[Over(G::Years, 4)], &[
+        step("plane", "International Emissions Negotiations", "globe",
+            "Delegations from nearly every nation have convened to negotiate binding emissions reductions. Major industrial economies are split over decarbonization timelines, financing, and competitive trade disadvantages.",
             &[
-                choose("Go ahead with a promise of your own", "Without waiting for the others. Someone has to lose the first move.")
+                choose("Commit to unilateral emissions cuts", "Set ambitious national targets immediately to build diplomatic momentum.")
                     .pay(10, 10).does(&[Now(Prestige, 6), With("all", 2), Mood(Of::Civic, 9), Mood(Of::Business, -4)]).mark("world_pledge").then("bill", 700, 1100),
-                choose("Only if everyone does", "A hundred and ninety governments are saying it at the same time, in six languages.")
+                choose("Condition targets on reciprocal compliance", "Agree to binding reductions only if rival major emitters accept verifiable limits.")
                     .odds(42, Abroad, &[], &[Now(Prestige, 8), With("all", 2), Mood(Of::Civic, 5)], &[Mood(Of::Civic, -4)]).then("bill", 700, 1100),
-                choose("Defend your industry", "The coal lobby has paid for the canapés. They are, admittedly, good canapés.")
+                choose("Protect domestic heavy industry", "Block binding caps to preserve short-term industrial competitiveness.")
                     .does(&[Mood(Of::Business, 7), Now(Prestige, -4), Mood(Of::Civic, -7), With("all", -1)]).then("bill", 700, 1100),
             ]),
-        step("bill", "The Invoice from the Sky", "fire",
-            "A summer such as nobody can remember. Rivers too warm to cool power stations, forests that catch fire of their own accord, and in the cities old people behind closed shutters. A farmer has sent you an ear of maize. It weighs about as much as the envelope.",
+        step("bill", "Extreme Weather Season", "fire",
+            "Record heatwaves, drought, and wildfires have strained power grids, damaged grain harvests, and forced emergency municipal measures across multiple regions. Pressure for a concrete domestic response is mounting.",
             &[
-                choose("A price on smoke", "Whoever makes it, pays. Even the farmer. Even you, for the aeroplane.")
-                    .pay(20, 0).odds(54, Home, &[(Did("world_pledge"), 10, "you have already begun with yourself")], &[Now(Cash, 20), Now(EnergyCapacity, 6), Mood(Of::Civic, 9), Science(40)], &[Unrest(9), Now(Approval, -4), Mood(Of::Labour, -5)]),
-                choose("Trees, dykes, wells, cooler cities", "One no longer argues about the weather. One carries an umbrella.")
+                choose("Introduce carbon pricing", "Tax industrial and transport emissions to accelerate decarbonization and raise transition revenue.")
+                    .pay(20, 0).odds(54, Home, &[(Did("world_pledge"), 10, "existing climate framework")], &[Now(Cash, 20), Now(EnergyCapacity, 6), Mood(Of::Civic, 9), Science(40)], &[Unrest(9), Now(Approval, -4), Mood(Of::Labour, -5)]),
+                choose("Invest in climate adaptation", "Fund flood defenses, drought-resistant irrigation, and urban cooling infrastructure.")
                     .pay(5, 22).does(&[Now(FoodCapacity, 7), Legit(4), People(Folk::Farmers, 5)]),
-                choose("Pay for discoveries", "Somewhere a woman in a laboratory has the answer, and no funding.")
+                choose("Back clean-tech R&D", "Direct public grants toward grid storage, clean generation, and industrial efficiency breakthroughs.")
                     .pay(5, 14).does(&[Science(130), Now(EnergyCapacity, 2)]),
-                choose("It was simply a hot summer", "The ear of maize lies on your desk. It is very light.")
+                choose("Treat it as a seasonal anomaly", "Avoid costly regulatory or fiscal changes and wait for normal weather patterns.")
                     .does(&[Mood(Of::Farmers, -6), Mood(Of::Civic, -5), Now(FoodCapacity, -3)]),
             ]),
     ]).again(9),
-    chain("world_bread", "The Price of Bread", World, &[Over(G::Years, 2)], &[
-        step("silo", "Three Bad Summers at Once", "grains",
-            "In three of the world's granaries it has rained at the wrong time or not at all. The price of wheat has doubled. In rich countries people notice it at the bakery. In poor ones they notice it in the square, with stones in their hands. Traders have begun asking for passports along with the money.",
+    chain("world_bread", "Global Food Crisis", World, &[Over(G::Years, 2)], &[
+        step("silo", "Simultaneous Harvest Failures", "grains",
+            "Severe droughts across three major grain-exporting basins have doubled benchmark wheat prices. Importing nations face acute food inflation, and several exporters are weighing trade restrictions.",
             &[
-                choose("Ban exports", "What grows here is eaten here. Your neighbours read that at breakfast, without bread.")
+                choose("Ban grain exports", "Keep domestic harvests at home to stabilize local food prices at the cost of regional relations.")
                     .does(&[Now(FoodCapacity, 4), Now(Approval, 2), Mood(Of::Farmers, -7), With("all", -3)]).then("field", 300, 600),
-                choose("Subsidise bread", "The cheapest loaf in the world, and soon the emptiest till.")
+                choose("Subsidize staple foods", "Protect consumers from bread and grain inflation through temporary treasury subsidies.")
                     .pay(0, 18).does(&[People(Folk::Precarious, 8), Now(Approval, 3), Unrest(-4)]).then("field", 300, 600),
-                choose("Sell from the reserves to those who are hungry", "At last year's price. The traders think it is a printing error.")
-                    .odds(63, Desk, &[(Over(G::Food, 110), 15, "your own barns are full")], &[Now(Prestige, 8), With("all", 3), Now(Cash, 8)], &[Now(FoodCapacity, -4), Now(Approval, -3), Now(Prestige, 3)]).mark("world_grain").then("field", 300, 600),
-                choose("Let the price find its level", "It is looking for it upwards.")
+                choose("Release reserves to allied importers", "Sell surplus grain at pre-crisis prices to stabilize vulnerable trading partners.")
+                    .odds(63, Desk, &[(Over(G::Food, 110), 15, "abundant domestic reserves")], &[Now(Prestige, 8), With("all", 3), Now(Cash, 8)], &[Now(FoodCapacity, -4), Now(Approval, -3), Now(Prestige, 3)]).mark("world_grain").then("field", 300, 600),
+                choose("Let market prices clear", "Allow higher prices to stimulate farm output while leaving consumers to adjust.")
                     .does(&[Mood(Of::Farmers, 6), Unrest(5), People(Folk::Precarious, -7)]).then("field", 300, 600),
             ]),
-        step("field", "The Farmer Is Seventy", "tractor",
-            "The world's average farmer is about sixty, and yours is older. His son repairs computers in town. A small company promises tomatoes from a skyscraper. A large one promises to buy the farm. The farmer promises nothing. He says that he will see in the spring.",
+        step("field", "Agricultural Modernization", "tractor",
+            "An aging rural workforce and rising input costs threaten long-term domestic food output. The agriculture ministry proposes three competing models for the next generation of farming.",
             &[
-                choose("Make farming worth a son's while", "Fair prices, good roads and broadband as far as the cowshed.")
+                choose("Invest in rural infrastructure and farm credit", "Support family farms with modern logistics, rural broadband, and stable floor prices.")
                     .pay(5, 18).does(&[Mood(Of::Farmers, 10), Now(FoodCapacity, 8), People(Folk::Farmers, 6)]),
-                choose("Bet on the skyscraper", "The tomatoes are perfect. They taste of the seventeenth floor.")
-                    .pay(5, 12).odds(48, Luck, &[(Over(G::Science, 25), 12, "your laboratories are good at this")], &[Now(FoodCapacity, 10), Science(60)], &[Now(Cash, -3)]),
-                choose("Let the large company buy", "Efficient fields to the horizon. The village shop closes on Friday.")
+                choose("Back high-tech urban agriculture", "Subsidize vertical farming and precision agritech startups.")
+                    .pay(5, 12).odds(48, Luck, &[(Over(G::Science, 25), 12, "strong research base")], &[Now(FoodCapacity, 10), Science(60)], &[Now(Cash, -3)]),
+                choose("Encourage corporate consolidation", "Ease land-ownership rules to allow large agribusinesses to maximize economies of scale.")
                     .does(&[Now(FoodCapacity, 5), Mood(Of::Farmers, -8), Mood(Of::Business, 5)]),
-            ]).echo(&[(Did("world_grain"), "Letters still come from the countries to which you sold at the old price. In one of them a kind of bread is named after you. It is a flat one.")]),
+            ]).echo(&[(Did("world_grain"), "Partner governments continue to cite your grain reserve sales during the crisis in trade negotiations.")]),
     ]).again(10).shakes(Shock::HarvestFailure, 25).driven(&[(Dear(Good::Grain, 108), 12)]),
 ];

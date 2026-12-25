@@ -203,7 +203,7 @@ impl GameApp {
                 ui.painter().text(
                     head.left_center() + Vec2::new(10.0, -1.5),
                     egui::Align2::LEFT_CENTER,
-                    "Under way",
+                    "Outliner",
                     theme::display(16.0),
                     theme::BRASS_BRIGHT,
                 );

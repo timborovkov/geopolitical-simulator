@@ -854,7 +854,7 @@ fn the_focus_tree_fits_every_screen_and_takes_orders() {
             name_of(&content, player).as_str(),
             f.name,
             "Open",
-            "What it brings",
+            "Effects",
         ] {
             assert!(
                 words.iter().any(|(t, _)| t == label),
@@ -892,7 +892,7 @@ fn the_focus_tree_fits_every_screen_and_takes_orders() {
         assert!(words.iter().any(|(t, _)| t == far.name));
         if height >= 1000.0 {
             // On shorter screens the card scrolls down to it.
-            assert!(words.iter().any(|(t, _)| t.starts_with("The way there: ")));
+            assert!(words.iter().any(|(t, _)| t.starts_with("Path: ")));
         }
         assert_eq!(world.hash(), before);
     }
@@ -1065,11 +1065,8 @@ fn a_story_card_names_the_price_the_odds_and_the_reasons() {
             &[&card.title, &card.options[0].label, "Decide later"],
         );
         if height > 1000.0 {
-            expect(
-                &words,
-                &["% chance it works", "it goes wrong", "to begin with"],
-            );
-            expect(&words, &["Your staff will choose this"]);
+            expect(&words, &["% success", "failure", "to begin with"]);
+            expect(&words, &["Default if unanswered."]);
             for o in &card.options {
                 expect(&words, &[&o.label]);
             }

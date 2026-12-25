@@ -2,16 +2,16 @@
 use super::research::{branch_color, branch_symbol, detail};
 use super::*;
 
-const COLUMN: f32 = 236.0;
-const ROW_STEP: f32 = 52.0;
-const NODE: Vec2 = Vec2::new(188.0, 42.0);
-const BAND_GAP: f32 = 22.0;
-const HEAD: f32 = 14.0;
+const COLUMN: f32 = 244.0;
+const ROW_STEP: f32 = 58.0;
+const NODE: Vec2 = Vec2::new(196.0, 48.0);
+const BAND_GAP: f32 = 24.0;
+const HEAD: f32 = 16.0;
 /// Fixed strip on screen for the years.
-const RULER: f32 = 28.0;
+const RULER: f32 = 30.0;
 const SIDE: f32 = 26.0;
 /// Fixed margin on screen for the branch names.
-const GUTTER: f32 = 96.0;
+const GUTTER: f32 = 98.0;
 
 #[derive(Clone, Debug)]
 pub struct TechMap {
@@ -117,7 +117,7 @@ impl TechMap {
                 ui.painter(),
                 head.center(),
                 Align2::CENTER_CENTER,
-                "Drag to move, scroll to zoom. Pick a technology to see the way there.",
+                "Drag to pan · Scroll to zoom · Select a technology to inspect its path",
                 body(13.0),
                 MUTED,
                 head.width() - 420.0,
@@ -290,27 +290,52 @@ impl TechMap {
             }
             let status = world.tech_status(me, t);
             let color = branch_color(t.branch);
-            let (fill, edge, ink, tint) = match &status {
+            let (fill, edge, ink, tint, stripe) = match &status {
                 TechStatus::Known => (
-                    PANEL.lerp_to_gamma(color, 0.28),
-                    color.gamma_multiply(0.8),
-                    PARCHMENT,
+                    PANEL.lerp_to_gamma(color, 0.24),
+                    color.gamma_multiply(0.85),
+                    BRASS_BRIGHT,
+                    color,
                     color,
                 ),
-                TechStatus::Active(..) => (RAISED, INFO, PARCHMENT, color),
-                TechStatus::Available => (RAISED, color.gamma_multiply(0.75), PARCHMENT, color),
-                _ => (PANEL, LINE.gamma_multiply(0.7), MUTED, FAINT),
+                TechStatus::Active(..) => {
+                    (Color32::from_rgb(24, 38, 58), INFO, PARCHMENT, INFO, INFO)
+                }
+                TechStatus::Available => {
+                    (RAISED, color.gamma_multiply(0.75), PARCHMENT, color, color)
+                }
+                _ => (
+                    PANEL,
+                    LINE.gamma_multiply(0.7),
+                    MUTED,
+                    color.gamma_multiply(0.5),
+                    color.gamma_multiply(0.28),
+                ),
             };
-            p.rect_filled(rect, 1.0, fill);
+            let radius = (4.0 * z).clamp(1.5, 5.0);
+            p.rect_filled(rect, radius, fill);
+            // Branch accent bar on the left edge.
+            let bar_w = (3.5 * z).max(2.0);
+            p.rect_filled(
+                Rect::from_min_size(rect.min, Vec2::new(bar_w, rect.height())),
+                0.0,
+                stripe,
+            );
             if let TechStatus::Active(done, need) = &status {
+                let share = (*done as f32 / (*need).max(1) as f32).clamp(0.0, 1.0);
                 let mut bar = rect;
-                bar.set_width(rect.width() * (*done as f32 / (*need).max(1) as f32).min(1.0));
-                p.rect_filled(bar, 1.0, INFO.gamma_multiply(0.3));
+                bar.set_width(rect.width() * share);
+                p.rect_filled(bar, radius, INFO.gamma_multiply(0.24));
+                let mut strip = rect;
+                strip.set_top(rect.bottom() - (3.5 * z).max(2.0));
+                p.rect_filled(strip, 0.0, theme::INK);
+                strip.set_width(rect.width() * share);
+                p.rect_filled(strip, 0.0, INFO);
             }
             let marked = *picked == Some(t.key) || path.contains(&t.key);
             p.rect_stroke(
                 rect,
-                1.0,
+                radius,
                 Stroke::new(
                     if marked { 2.2_f32 } else { 1.1_f32 },
                     if marked {
@@ -323,19 +348,20 @@ impl TechMap {
                 ),
                 StrokeKind::Inside,
             );
-            glyph(
-                &p,
-                rect.left_center() + Vec2::new(19.0, 0.0) * z,
-                t.icon,
-                19.0 * z,
-                tint,
+            let icon_at = rect.left_center() + Vec2::new(22.0, 0.0) * z;
+            p.circle_filled(icon_at, 13.0 * z, theme::INK.gamma_multiply(0.85));
+            p.circle_stroke(
+                icon_at,
+                13.0 * z,
+                Stroke::new(1.0 * z, stripe.gamma_multiply(0.65)),
             );
+            glyph(&p, icon_at, t.icon, 16.5 * z, tint);
             let badge = r
                 .queue
                 .iter()
                 .position(|k| k == t.key)
                 .map(|i| ((i + 1).to_string(), BRASS_BRIGHT));
-            let mut room = rect.width() - 42.0 * z;
+            let mut room = rect.width() - 48.0 * z;
             if let Some((text, color)) = badge {
                 line(
                     &p,
@@ -347,6 +373,15 @@ impl TechMap {
                     24.0 * z,
                 );
                 room -= 22.0 * z;
+            } else if matches!(status, TechStatus::Known) {
+                glyph(
+                    &p,
+                    rect.right_center() - Vec2::new(12.0, 0.0) * z,
+                    "check",
+                    13.0 * z,
+                    GOOD,
+                );
+                room -= 20.0 * z;
             } else if matches!(status, TechStatus::Closed(_)) {
                 glyph(
                     &p,
@@ -364,7 +399,7 @@ impl TechMap {
             let name = p.layout_job(job);
             // One line or two, the name stands in the middle of its box.
             let top = rect.center().y - name.size().y / 2.0;
-            let middle = rect.left() + 36.0 * z + room / 2.0;
+            let middle = rect.left() + 41.0 * z + room / 2.0;
             p.galley(Pos2::new(middle, top), name, ink);
             if response.clicked() {
                 *picked = (*picked != Some(t.key)).then_some(t.key);
@@ -384,7 +419,7 @@ impl TechMap {
             let mid = top + lanes(branch) as f32 * ROW_STEP * z / 2.0 - 5.0 * z;
             let tag = Rect::from_center_size(
                 Pos2::new(beside, mid),
-                Vec2::new(86.0, 44.0 * z.clamp(0.8, 1.1)),
+                Vec2::new(88.0, 44.0 * z.clamp(0.8, 1.1)),
             );
             glyph(
                 &p,
@@ -400,7 +435,7 @@ impl TechMap {
                 branch.label(),
                 bold(11.5),
                 branch_color(branch),
-                82.0,
+                84.0,
             );
         }
         p.set_clip_rect(ruler);
@@ -410,24 +445,31 @@ impl TechMap {
             ruler.bottom() - 0.5,
             Stroke::new(1.0_f32, LINE),
         );
+        const ERA_LABELS: [&str; 6] = [
+            "Foundations",
+            "2000 · Information",
+            "2007 · Connected",
+            "2015 · Automation",
+            "2024 · Autonomous",
+            "2034 · Frontier",
+        ];
         for (era, starts) in ERA_YEARS.iter().enumerate() {
             let x = at(Pos2::new(SIDE + era as f32 * COLUMN, 0.0)).x;
             if x < view.left() || x > view.right() - 60.0 {
                 continue;
             }
-            let text = if era == 0 {
-                "Foundations".to_string()
-            } else {
-                starts.to_string()
-            };
+            let text = ERA_LABELS
+                .get(era)
+                .copied()
+                .map_or_else(|| starts.to_string(), str::to_owned);
             line(
                 &p,
                 Pos2::new(x, ruler.center().y),
                 Align2::LEFT_CENTER,
                 &text,
-                bold(13.0),
+                bold(12.5),
                 if *starts <= year { BRASS } else { MUTED },
-                84.0,
+                180.0,
             );
         }
     }

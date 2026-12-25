@@ -399,7 +399,7 @@ impl Setup {
     ) -> Choice {
         let mut choice = Choice::Waiting;
         let width = (ctx.content_rect().width() - 60.0).clamp(280.0, 600.0);
-        let height = (ctx.content_rect().height() - 100.0).clamp(280.0, 650.0);
+        let height = (ctx.content_rect().height() - 64.0).clamp(280.0, 720.0);
         let id = egui::Id::new("new_campaign_setup");
         let response = egui::Modal::new(id)
             .area(egui::Modal::default_area(id).default_size(egui::vec2(width + 32.0, height + 32.0)))
