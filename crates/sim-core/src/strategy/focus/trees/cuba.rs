@@ -62,7 +62,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Law(S::LicensedPress), R::Group(G::Civic, 8), R::Group(G::Professionals, 6), R::Loyalty(-6), R::Letter("cub_song", 400)]),
         focus("cub_watch_block", STA, "Neighbourhood Surveillance", "eye", 90, "Expand local informant networks, at the cost of trust and private life.").any(&["cub_order_house", "cub_battle"]).open(&[C::Unelected])
             .gives(&[R::Service(B::CounterIntelligence, 12), R::Unrest(-5), R::Group(G::Civic, -7), R::Gain(E::PublicMood, -1)]),
-        focus("cub_two_lists", STA, "Competitive Elections", "scroll", 180, "Allow competing candidates, weakening the Party's hold on power.").all(&["cub_word_free"]).open(&[C::Unelected]).needs(&[C::Year(2008)])
+        focus("cub_two_lists", STA, "Competitive Elections", "scroll", 180, "Allow competing candidates, weakening the Party's hold on power.").all(&["cub_word_free"]).open(&[C::Unelected]).needs(&[C::UnrestAbove(25)])
             .gives(&[R::Law(S::ParliamentaryRule), R::Loyalty(-14), R::Unrest(6), R::World(7)]).lean(-12),
         focus("cub_free_island", STA, "Multi-Party Democracy", "megaphone", 110, "Legalise opposition parties and hold open elections.").open(&[C::Elected])
             .gives(&[R::Law(S::OpenBallot), R::Legitimacy(10), R::Toward("USA", 18), R::Spirit("cub_reunion")]).lean(14),
@@ -70,7 +70,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Foothold("VEN", 18), R::Factory(Good::Chemicals), R::Gain(E::EnergyCapacity, 5), R::Toward("USA", -5)]).lean(12),
         focus("cub_red_tide", WOR, "Latin American Left Alliance", "waves", 150, "Build ties with left-wing governments, against American opposition.").all(&["cub_3"]).not(&["cub_thaw"])
             .gives(&[R::Region("latin_america", 6), R::Heat(F::Andes, 6), R::Toward("USA", -8), R::Toward("BRA", 6)]),
-        focus("cub_thaw", WOR, "Reopened US Embassy", "handshake", 170, "Restore diplomatic relations with the United States.").all(&["foreign_service"]).not(&["cub_red_tide"]).needs(&[C::Any(&[C::Friend("USA", -45), C::Year(2008), C::Elected])])
+        focus("cub_thaw", WOR, "Reopened US Embassy", "handshake", 170, "Restore diplomatic relations with the United States.").all(&["foreign_service"]).not(&["cub_red_tide"]).needs(&[C::Any(&[C::Friend("USA", -45), C::Elected])])
             .gives(&[R::Toward("USA", 22), R::Embassy("USA"), R::Loyalty(-5), R::Gain(E::Prestige, 4)]),
         mission("cub_open_harbour", WOR, "End of the Embargo", "door_open", "Live without sanctions from any power.").any(&["cub_thaw", "cub_red_tide"])
             .needs(&[C::NoSanctions]).gives(&[R::Spirit("cub_open_water"), R::Gain(E::Approval, 6), R::Gain(E::Prestige, 6)]),
@@ -88,7 +88,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Gain(E::Procurement, 10), R::Gain(E::Income, 7), R::Group(G::Security, 6), R::Gain(E::Army, -4)]),
         focus("cub_wasps", ARM, "Agents in Florida", "binoculars", 160, "Place covert agents among exile groups, risking relations with the United States.").all(&["listening_posts"])
             .gives(&[R::Service(B::CovertAction, 10), R::Service(B::Analysis, 8), R::Toward("USA", -4), R::Commander]),
-        focus("cub_base", ARM, "Guantanamo Base Campaign", "map_pin", 200, "Build diplomatic support for the return of the American naval base.").any(&["cub_thaw", "cub_hedgehog", "cub_barracks_business"]).needs(&[C::Year(2016)])
+        focus("cub_base", ARM, "Guantanamo Base Campaign", "map_pin", 200, "Build diplomatic support for the return of the American naval base.").any(&["cub_thaw", "cub_hedgehog", "cub_barracks_business"]).needs(&[C::Friend("USA", -40)])
             .gives(&[R::Gain(E::Prestige, 5), R::Region("latin_america", 3), R::Legitimacy(4), R::Gain(E::Influence, 25)]),
     ],
     spirits: &[

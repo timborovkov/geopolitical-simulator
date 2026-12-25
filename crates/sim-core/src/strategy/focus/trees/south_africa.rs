@@ -36,7 +36,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Gain(E::EnergyCapacity, 10), R::Factory(Good::Coal), R::Gain(E::Cash, -35), R::Group(G::Labour, 4)]),
         focus("zaf_sun_plan", ECO, "Karoo Solar Power", "leaf", 170, "Build solar plants in the dry interior, despite concern among coal workers.").all(&["energy_security"]).not(&["zaf_big_coal"])
             .gives(&[R::Tech("cheap_solar"), R::Law(S::GreenTransition), R::Gain(E::EnergyCapacity, 5), R::Group(G::Labour, -4)]),
-        focus("zaf_load_shedding", ECO, "End of Power Cuts", "lightning", 180, "Repair plants and transmission lines to end planned outages.").any(&["zaf_big_coal", "zaf_sun_plan"]).needs(&[C::Year(2010)])
+        focus("zaf_load_shedding", ECO, "End of Power Cuts", "lightning", 180, "Repair plants and transmission lines to end planned outages.").any(&["zaf_big_coal", "zaf_sun_plan"]).needs(&[C::EnergyBelow(85)])
             .gives(&[R::Gain(E::EnergyCapacity, 7), R::Project("power_spine"), R::Gain(E::PublicMood, 1)]),
         focus("zaf_gateway", ECO, "Gateway to Africa", "package", 170, "Support South African retailers, banks and services in continental markets.").any(&["zaf_beneficiate", "export_offensive"])
             .gives(&[R::Region("africa", 4), R::Factory(Good::Services), R::Gain(E::Income, 6)]).lean(5),
@@ -54,7 +54,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Party(14), R::Gain(E::FoodCapacity, -4), R::Group(G::Business, -10), R::Group(G::Labour, 7), R::Toward("GBR", -8)]).lean(-6),
         focus("zaf_maths", SOC, "School Improvement", "student", 160, "Train mathematics teachers and supply books to underfunded schools.").any(&["zaf_grants", "zaf_treat"])
             .gives(&[R::Law(S::NationalSchools), R::Gain(E::Research, 3), R::Tech("open_universities")]),
-        focus("zaf_cup", SOC, "Football World Cup", "trophy", 170, "Host the tournament to gain prestige and tourism, at public expense.").any(&["zaf_maths", "zaf_gateway"]).needs(&[C::Year(2006)])
+        focus("zaf_cup", SOC, "Football World Cup", "trophy", 170, "Host the tournament to gain prestige and tourism, at public expense.").any(&["zaf_maths", "zaf_gateway"]).needs(&[C::Prestige(46)])
             .gives(&[R::Gain(E::Prestige, 8), R::World(4), R::Gain(E::Cash, -30), R::Gain(E::PublicMood, 1)]),
         focus("zaf_truth", STA, "Truth and Reconciliation", "scroll", 110, "Complete public hearings on apartheid crimes and act on their findings.").all(&["open_government"])
             .gives(&[R::Legitimacy(6), R::Unrest(-5), R::Gain(E::Prestige, 4)]).lean(8),
@@ -80,7 +80,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .needs(&[C::Quiet(F::GreatLakes, 30)]).gives(&[R::Gain(E::Prestige, 8), R::Gain(E::EnvoyEffect, 8), R::Region("africa", 3)]),
         mission("zaf_union", WOR, "Leadership in Africa", "map", "Hold eight African states in the sphere.").all(&["zaf_2"])
             .needs(&[C::Region("africa", 8)]).gives(&[R::Gain(E::Income, 8), R::Gain(E::InfluenceGain, 5), R::Factory(Good::Services)]),
-        focus("zaf_fifth_letter", WOR, "Emerging Powers", "plus", 160, "Offer trade agreements to China, India and Brazil.").any(&["zaf_quiet", "zaf_loud"]).needs(&[C::Year(2010)])
+        focus("zaf_fifth_letter", WOR, "Emerging Powers", "plus", 160, "Offer trade agreements to China, India and Brazil.").any(&["zaf_quiet", "zaf_loud"]).needs(&[C::Friend("CHN", 15), C::Friend("IND", 30)])
             .gives(&[R::Offer("CHN", Pact::Trade), R::Offer("IND", Pact::Trade), R::Offer("BRA", Pact::Trade), R::Gain(E::Influence, 20)]),
         focus("zaf_no_bomb", ARM, "Nuclear Disarmament", "peace", 100, "Use South Africa's decision to dismantle its nuclear weapons to promote disarmament.").all(&["force_review"])
             .gives(&[R::Gain(E::Prestige, 6), R::Gain(E::Tension, -2), R::Gain(E::EnvoyEffect, 5), R::Talks(F::Korea, 4)]).lean(8),

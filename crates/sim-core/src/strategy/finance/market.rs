@@ -396,7 +396,7 @@ impl World {
         .clamp(0, 100)
     }
 
-    pub(super) fn step_world_credit(&mut self) {
+    pub(super) fn step_world_credit(&mut self, content: &Content) {
         let day = self.day;
         let f = self.fin();
         let mut climate = f.climate;
@@ -415,6 +415,10 @@ impl World {
                 C::Crunch => C::Easy,
                 _ => C::Crunch,
             };
+            // Credit dries up only where there is something to be afraid of.
+            if climate == C::Crunch && !self.bubble_waits(content) {
+                climate = C::Tight;
+            }
             let span = if climate == C::Crunch { 240 } else { 360 };
             until = CampaignDay::new(
                 day.units() + span + self.roll("credit-climate-span", span as i32 * 3 / 2) as u32,

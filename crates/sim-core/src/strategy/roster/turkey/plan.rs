@@ -121,7 +121,7 @@ const LATE: FocusLate = FocusLate {
             .gives(&[R::Tech("unmanned_aircraft"), R::Factory(Good::Arms), R::Spirit("tur_drone_sales"), R::Foothold("AZE", 6)]),
         focus("tur_airport", ECO, "A New Istanbul Airport", "airplane", 200, "Build one of the world's largest airports, at great expense and with difficult working conditions.").any(&["tur_tunnel", "tur_cars"]).not(&["tur_gardens"]).needs(&[C::Year(2015)])
             .gives(&[R::Gain(E::Income, 9), R::Gain(E::Prestige, 5), R::Gain(E::Cash, -45), R::Group(G::Labour, -4)]),
-        focus("tur_gardens", SOC, "Protect City Parks", "tree", 120, "Listen to residents and stop building on the last green spaces of the city centre.").any(&["tur_girls", "tur_criteria"]).not(&["tur_airport"]).needs(&[C::Year(2013)])
+        focus("tur_gardens", SOC, "Protect City Parks", "tree", 120, "Listen to residents and stop building on the last green spaces of the city centre.").any(&["tur_girls", "tur_criteria"]).not(&["tur_airport"]).needs(&[C::Year(2013), C::UnrestAbove(20)])
             .gives(&[R::Law(S::CleanAir), R::Group(G::Civic, 9), R::Unrest(-5), R::Group(G::Business, -4)]).lean(4),
         focus("tur_guests", SOC, "Reception of Refugees", "suitcase", 170, "A neighbouring state is in disorder. Admit the people who flee it and give them work permits.").any(&["tur_girls", "tur_health_card"]).not(&["tur_wall"]).needs(&[C::Troubled(&["SYR", "IRQ", "GEO"], 30)])
             .gives(&[R::Law(S::GuestWorkers), R::World(5), R::Foothold("SYR", 10), R::Gain(E::Income, -5), R::Letter("tur_brussels_cheque", 120)]),
