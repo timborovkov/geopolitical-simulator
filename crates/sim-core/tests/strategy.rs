@@ -4,6 +4,7 @@
 mod alliances;
 mod casus;
 mod cheats;
+mod cities;
 mod currencies;
 mod embassies;
 mod espionage;

@@ -155,9 +155,9 @@ Measured on the opening world of 473 places and 186 countries, in an optimised b
 
 | Measure | Value |
 |---|---|
-| Communities | 2,963 |
+| Communities | 2,963 at the start and about 3,200 at the yearly count after five years; up to half as many again between counts |
 | Saved size | 1.14 MB of a 2.09 MB save |
-| A year of the whole campaign | about 8 s, of which 2.3 s fall on the twelve days on which months end |
+| A year of the whole campaign | 7 s at first and 12 s in the third year, of which 2 to 4 s fall on the twelve days on which months end |
 
 Those twelve days include the monthly work of every other system. A month of the population layer alone
 takes roughly 50 ms by instruction count, **above the budget in the table**. Most of it is carrying out
@@ -166,6 +166,11 @@ moves and weighing countries against each other. Between months the layer is sha
 ## Known limits
 
 - Sexes are not stored; half of each age is taken to be women.
+- Moves inside a country are planned as net streams towards the better place. Newcomers settle in towns
+  more often than the people already there, but not where there is hardly a town.
+- Named cities follow the town people of their province (`World::town_figures`).
+- Pay in a province is estimated from its output, so oil regions such as eastern Saudi Arabia draw more
+  people than they should.
 - Ages move in five-year groups, so sharp cohorts blur over decades.
 - Two people of one community and job are alike. There are no families or named persons.
 - Peoples and faiths come from rounded shares, and mixed identities are not represented. The number of

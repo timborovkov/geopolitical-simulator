@@ -26,6 +26,13 @@ pub enum ProvinceOrder {
     },
     /// Answer a foreign offer.
     Answer { offer: u64, accept: bool },
+    /// Give a city another name; without one it gets its old name back.
+    NameCity {
+        province: String,
+        city: CityKind,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        name: Option<String>,
+    },
 }
 impl World {
     fn province_project(&self, id: u64) -> Result<&ProvinceProject, String> {
@@ -104,6 +111,14 @@ impl World {
                         ));
                     }
                 }
+            }
+            ProvinceOrder::NameCity {
+                province,
+                city,
+                name,
+            } => {
+                own(province)?;
+                self.city_rename_terms(province, *city, name.as_deref())?;
             }
             ProvinceOrder::Improve { province, work } => {
                 own(province)?;
@@ -284,6 +299,11 @@ impl World {
                 work,
                 terms,
             } => self.province_offer_apply(content, id, province, *work, *terms, quote),
+            ProvinceOrder::NameCity {
+                province,
+                city,
+                name,
+            } => self.city_rename(id, province, *city, name.as_deref())?,
             ProvinceOrder::Answer { offer, accept } => {
                 self.province_offer_answer(content, *offer, *accept)
             }

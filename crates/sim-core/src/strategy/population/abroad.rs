@@ -225,7 +225,7 @@ impl World {
         [
             (
                 "Relatives and neighbours there",
-                (log2(there / 5000 + 1) * 4).min(36),
+                (log2(there / 20_000 + 1) * 4).min(36),
             ),
             ("Language", (b.main.closeness(people) * 8).min(20)),
         ]
@@ -477,7 +477,7 @@ impl World {
             w.from == a.code && w.people == people && to.iter().any(|(id, _)| **id == w.to)
         });
         // Newcomers go where their own people are, to towns and to where there is work.
-        let mut goals: Vec<(&String, i64)> = to
+        let places: Vec<(&String, i64)> = to
             .iter()
             .map(|(id, p)| {
                 let own: i64 = p
@@ -486,7 +486,8 @@ impl World {
                     .filter(|c| c.people == people)
                     .map(Community::count)
                     .sum();
-                let pull = eagerness(appeal.sum(id));
+                // Strangers know less about a province than those who live in the country.
+                let pull = eagerness(appeal.sum(id) / 2);
                 let target = if wave.is_some_and(|w| w.to == **id) {
                     8
                 } else {
@@ -498,11 +499,23 @@ impl World {
                 )
             })
             .collect();
-        goals.sort_by_key(|(id, w)| (-*w, *id));
-        // Small groups do not scatter over the whole country.
-        goals.truncate((count / 250 + 1).min(5) as usize);
+        // A small group does not scatter over the whole country. Over the months every place
+        // gets the share that its pull earns.
+        let parties = (count / 250 + 1).min(5) as u64;
+        let sum = places.iter().map(|(_, w)| *w).sum::<i64>().max(1) as u64;
+        let mut goals: BTreeMap<&String, i64> = BTreeMap::new();
+        for party in 0..parties {
+            let mut draw = (stir(seed, 1000 + party) % sum) as i64;
+            let goal = places.iter().find(|(_, w)| {
+                draw -= w;
+                draw < 0
+            });
+            if let Some((id, _)) = goal {
+                *goals.entry(id).or_default() += 1;
+            }
+        }
         let held: Vec<i64> = origins.iter().map(|(_, _, n)| *n).collect();
-        let weights: Vec<i64> = goals.iter().map(|(_, w)| *w).collect();
+        let weights: Vec<i64> = goals.values().copied().collect();
         // Whoever returns to the country of their own people is a citizen there.
         let papers = if b.main == people {
             PopPapers::Citizen

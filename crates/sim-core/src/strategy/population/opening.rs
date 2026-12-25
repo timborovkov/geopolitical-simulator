@@ -102,15 +102,24 @@ fn urban_shares(facts: &LandFacts, grounds: &[Ground]) -> Vec<i32> {
                 - if g.farming { 40 } else { 0 }
         })
         .collect();
+    // Whoever lives in a named city lives in a town.
+    let least: Vec<i64> = grounds
+        .iter()
+        .map(|g| {
+            let hubs = city_group(&g.id).map_or(&[][..], |c| &c.hubs[..]);
+            let named: i64 = hubs.iter().map(|h| i64::from(h.people)).sum();
+            (named * 1_000_000 / g.people.max(1) + 30).clamp(40, 990)
+        })
+        .collect();
     let mut level = 0i64;
-    let at = |level: i64, l: i64| (level + l).clamp(40, 990);
+    let at = |level: i64, k: usize| (level + lean[k]).clamp(least[k], 990);
     let mut step = 1024;
     // The one level at which the provinces average the published share.
     for _ in 0..12 {
         let mean: i64 = grounds
             .iter()
-            .zip(&lean)
-            .map(|(g, l)| g.people * at(level, *l))
+            .enumerate()
+            .map(|(k, g)| g.people * at(level, k))
             .sum::<i64>()
             / all;
         if mean < i64::from(facts.urban) {
@@ -120,7 +129,7 @@ fn urban_shares(facts: &LandFacts, grounds: &[Ground]) -> Vec<i32> {
         }
         step = (step / 2).max(1);
     }
-    lean.iter().map(|l| at(level, *l) as i32).collect()
+    (0..lean.len()).map(|k| at(level, k) as i32).collect()
 }
 /// How well a home of one people fits a province.
 fn homeliness(row: &PeopleRow, g: &Ground, towns: i32) -> i64 {

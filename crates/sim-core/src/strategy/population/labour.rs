@@ -330,10 +330,12 @@ pub(super) fn work_month(p: &mut ProvincePeople, offers: [i64; POP_JOBS], rates:
             }
         }
     }
-    // Most families that leave the land move into town.
+    // Most families that leave the land move into town. Where there is hardly a town to go
+    // to, they take up other work in the village.
     let farm = p.doing(PopJob::Farm) * 1_000_000 / p.labour().max(1);
     let shift = (farm_before - farm) * (3 + (rates.facts.income / 1500).min(5)) / 10;
-    let step = whole(shift.abs(), (1, 1000), p.count() as u64) * shift.signum();
+    let near = (150 + i64::from(p.towns) * 3).min(1000);
+    let step = whole(shift.abs() * near, (1, 1_000_000), p.count() as u64) * shift.signum();
     p.towns = (i64::from(p.towns) + step).clamp(0, 995) as i32;
 }
 #[cfg(test)]

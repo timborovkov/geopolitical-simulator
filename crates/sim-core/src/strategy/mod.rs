@@ -9,6 +9,7 @@
 mod actions;
 mod ai;
 mod cheats;
+mod cities;
 mod definition;
 mod explain;
 mod finance;
@@ -31,6 +32,7 @@ mod unions;
 mod views;
 mod war;
 pub use cheats::*;
+pub use cities::*;
 pub use definition::*;
 pub use explain::*;
 pub use finance::*;
@@ -185,6 +187,9 @@ pub struct StrategyState {
     /// Anger in the provinces, uprisings and civil wars.
     #[serde(default, skip_serializing_if = "RebelState::is_empty")]
     pub rebels: RebelState,
+    /// Names, growth and ruins of cities, where they differ from the table.
+    #[serde(default, skip_serializing_if = "CityState::is_empty")]
+    pub cities: CityState,
     /// Every time the player left one government for another, oldest first.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub handovers: Vec<Handover>,
@@ -619,6 +624,7 @@ impl StrategyState {
             population: SharedPopulation::default(),
             unions: UnionsState::opening(content),
             rebels: RebelState::default(),
+            cities: CityState::default(),
             handovers: vec![],
             cheats: CheatState::default(),
         };

@@ -4,6 +4,9 @@ use super::month::AppealBook;
 use super::*;
 use crate::demographics::PeoplePosting;
 
+/// Moves inside a country are planned in one direction only, towards the better place. They
+/// stand for the balance between two streams that nearly cancel out, so few people move.
+const NET_MOVES: i64 = 8;
 /// How ready each age is to move.
 const MOBILITY: [i64; AGE_BANDS] = [
     30, 22, 16, 60, 100, 90, 70, 50, 36, 26, 18, 14, 12, 10, 8, 6, 5,
@@ -155,7 +158,9 @@ impl World {
         for (to, abroad, group) in arrivals {
             let p = pop.provinces.get_mut(&to).expect("checked above");
             let count = group.count();
-            *towns.entry(to.clone()).or_insert_with(|| p.town_people()) += count * 85 / 100;
+            // Newcomers settle in towns more often than those already there.
+            *towns.entry(to.clone()).or_insert_with(|| p.town_people()) +=
+                count * (400 + i64::from(p.towns) * 6 / 10) / 1000;
             if abroad {
                 p.month.arrived += count;
             } else {
@@ -262,7 +267,7 @@ impl World {
                     let party = (size / 100).clamp(20, 100);
                     let count = whole(
                         size,
-                        (urge * papers * free, 100_000 * 1000 * 2 * party),
+                        (urge * papers * free, 100_000 * 1000 * NET_MOVES * party),
                         stir(place, 200 + k as u64),
                     ) * party;
                     if count == 0 {

@@ -54,6 +54,7 @@ impl World {
             self.finance_monthly(content, &ids);
             self.nuclear_monthly(content, &ids);
             self.provinces_monthly(content);
+            self.cities_monthly(content);
             self.unions_monthly(content, &ids);
             self.rebels_monthly(content, &ids);
         }
@@ -787,6 +788,7 @@ impl World {
         self.nuclear_validate()?;
         self.provinces_validate()?;
         self.population_validate()?;
+        self.cities_validate()?;
         self.unions_validate(content)?;
         self.rebels_valid()?;
         let fail = |what: &str| Err(format!("Invalid grand-strategy state: {what}"));
