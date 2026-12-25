@@ -350,6 +350,10 @@ fn entry_has_conditions_and_takes_time() {
         "trade bloc",
     );
     let (content, mut world) = campaign("GBR");
+    // Only the treaty right to stay out stands in the way.
+    let bars = world.union_entry_bars(&content, &id("GBR"));
+    assert!(bars.len() == 1 && bars[0].contains("opt-out"), "{bars:?}");
+    purse(&mut world, "GBR").money.opt_out_ended = true;
     assert!(world.union_entry_bars(&content, &id("GBR")).is_empty());
     let today = world.day;
     purse(&mut world, "GBR").money.joining = Some(CampaignDay::new(today.units() + 20));

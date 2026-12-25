@@ -39,7 +39,7 @@ const MOST_RESERVES: i64 = 6000;
 const LOWEST: i32 = 3000;
 const HIGHEST: i32 = 16_000;
 /// Money others keep in their own reserves. AUTHORED for the start of the campaign.
-const TRUSTED: [&str; 4] = ["USA", "DEU", "FRA", "JPN"];
+pub(super) const TRUSTED_ISSUERS: [&str; 4] = ["USA", "DEU", "FRA", "JPN"];
 /// One unit is one unit of January 2000.
 pub const SAME_UNIT: i64 = 1_000_000;
 /// Room for a currency that lost three zeros several times over.
@@ -57,6 +57,20 @@ pub struct CurrencyUnion {
     /// A union can hold its rate against another currency, as the franc zones do.
     #[serde(default)]
     pub tie: Option<MoneyTie>,
+    #[serde(default = "by_size")]
+    pub votes: MoneyVotes,
+    /// Most debt a member may owe, in percent of output; 0 for no rule.
+    #[serde(default)]
+    pub debt_limit: i32,
+    /// Large enough for the world to save in it.
+    #[serde(default = "yes")]
+    pub trusted: bool,
+}
+fn by_size() -> MoneyVotes {
+    MoneyVotes::BySize
+}
+fn yes() -> bool {
+    true
 }
 fn euro_code() -> String {
     EURO.into()
@@ -116,6 +130,12 @@ pub struct CurrencyRecord {
     pub defended_until: Option<CampaignDay>,
     /// Day on which the shared currency replaces this one.
     pub joining: Option<CampaignDay>,
+    /// Day on which a prepared exit from the shared currency takes place.
+    pub leaving: Option<CampaignDay>,
+    /// The money given up for the shared one.
+    pub entry: Option<MoneyGivenUp>,
+    /// The country gave up its treaty right to stay out of the euro.
+    pub opt_out_ended: bool,
     /// Yearly rise of prices the central bank aims for.
     pub target: i32,
     /// Yearly rise of wages.
@@ -152,6 +172,9 @@ impl Default for CurrencyRecord {
             crises: vec![],
             defended_until: None,
             joining: None,
+            leaving: None,
+            entry: None,
+            opt_out_ended: false,
             target: ORDINARY_INFLATION,
             wages: ORDINARY_INFLATION,
             real_pay: 10_000,
@@ -247,6 +270,9 @@ impl CurrencyRecord {
         (self.regime == CurrencyRegime::Union) == member
             && (1..=MOST_QUOTE).contains(&self.quote)
             && self.old_units > 0
+            && (self.leaving.is_none() || member)
+            && (self.entry.as_ref())
+                .is_none_or(|e| member && e.old_units > 0 && e.quote > 0 && e.shared > 0)
             && (self.tie.is_none() || self.regime == CurrencyRegime::Peg)
             && self.tie.as_ref().is_none_or(|t| t.parity > 0)
             // Output can fall while the reserves stay: a few times a year of it is still sound.
@@ -309,10 +335,12 @@ impl World {
     }
     /// Is this money others save in?
     pub fn currency_trusted(&self, id: &CountryId) -> bool {
-        TRUSTED.contains(&id.0.as_str())
+        TRUSTED_ISSUERS.contains(&id.0.as_str())
             && self.purse(id).rating >= 15
             && self.purse(id).inflation < 800
-            || self.currency_union_of(id).is_some_and(|u| u.tie.is_none())
+            || self
+                .currency_union_of(id)
+                .is_some_and(|u| u.tie.is_none() && u.trusted)
     }
     /// Reserves and a friend's promise together, in basis points of output.
     pub fn currency_cover(&self, content: &Content, id: &CountryId) -> i64 {
@@ -801,6 +829,12 @@ impl World {
         if self.currency_trusted(id) {
             out.push("The world saves in your own money. It will not give that up.".into());
         }
+        if self.euro_opt_out(id) {
+            out.push("Your opt-out from the euro stands. Give it up first.".into());
+        }
+        if self.currency_union_of(id).is_some() {
+            out.push("Leave your present shared currency first.".into());
+        }
         if p.inflation > 400 {
             out.push(format!(
                 "Prices rise {} a year; the limit is 4%.",
@@ -846,7 +880,7 @@ impl World {
             self.adopt_shared_currency(content, id, &code);
         }
     }
-    fn adopt_shared_currency(&mut self, content: &Content, id: &CountryId, code: &str) {
+    pub(super) fn adopt_shared_currency(&mut self, content: &Content, id: &CountryId, code: &str) {
         let unions = &mut self.fin_mut().currency_unions;
         let Some(u) = unions.iter_mut().find(|u| u.code == code) else {
             return;
@@ -856,86 +890,48 @@ impl World {
         u.members.sort();
         let title = u.name.clone();
         let rate = self.purse(&first).bank.rate;
-        let (quote, quotes) = {
+        let (quote, history, aim) = {
             let m = self.coin(&first);
-            (m.quote, m.quote_history.clone())
+            (m.quote, m.quote_history.clone(), m.target)
         };
-        let p = self.purse_mut(id);
-        p.bank.mandate = BankMandate::Independent;
-        p.bank.rate = rate;
-        p.bank.pressed_until = None;
-        p.money.regime = R::Union;
-        p.money.tie = None;
         // From today on this is the rate of the new money, and so is its past.
-        p.money.quote = quote;
-        p.money.quote_history = quotes;
-        p.money.controls = false;
-        p.money.swap = None;
-        p.money.defended_until = None;
-        p.money.target = ORDINARY_INFLATION;
-        p.money.pressure = 0;
+        self.give_up_money(id, quote, history, rate, aim);
         let me = name(content, id);
         self.world_news(&[id], &format!("{me} adopts the {title}."));
     }
-    /// Out of the shared currency: old debt abroad stays in the old money.
-    pub(super) fn leave_currency_union(&mut self, content: &Content, id: &CountryId) {
+    /// Out of the shared currency, prepared over a year or overnight.
+    pub(super) fn leave_currency_union(
+        &mut self,
+        content: &Content,
+        id: &CountryId,
+        prepared: bool,
+    ) {
         let day = self.day;
-        let unions = &mut self.fin_mut().currency_unions;
-        let Some(at) = unions.iter().position(|u| u.members.contains(id)) else {
+        let Some(title) = self.currency_union_of(id).map(|u| u.name.clone()) else {
             return;
         };
-        let u = &mut unions[at];
-        let (title, code) = (u.name.clone(), u.code.clone());
-        u.members.retain(|m| m != id);
-        let left = u.members.clone();
-        if left.len() < 2 {
-            // One country cannot share a currency with itself.
-            unions.remove(at);
-            for m in &left {
-                self.set_regime(m, R::Float);
-            }
-        }
-        if let Some(f) = &mut self.countries.get_mut(id).expect("country").financing {
-            for b in &mut f.instruments {
-                if let DebtOrigin::Bond {
-                    holder,
-                    foreign_money,
-                    ..
-                } = &mut b.origin
-                    && *holder != CreditHolder::Domestic
-                {
-                    *foreign_money = true;
-                }
-            }
-        }
-        // Founders go back to the money they gave up, at the rate they gave it up at. Others
-        // start with one new unit for one of the old.
-        let units = |code: &str| world_currency(code).map(|c| i128::from(c.per_dollar_millionths));
-        let own = currency_use(&id.0).filter(|u| u.old.is_none() && u.currency != code);
-        let worth = own
-            .and_then(|u| units(&u.currency))
-            .zip(units(&code))
-            .map_or(i128::from(SAME_UNIT), |(own, shared)| {
-                (own * i128::from(SAME_UNIT) / shared).max(1)
-            });
+        let dear = self.purse(id).currency - self.currency_fair_value(content, id);
+        let drop = if prepared {
+            (500 + dear.clamp(0, 2000) / 2).min(1500)
+        } else {
+            1500
+        };
+        // Old debt abroad stays in the old money, unless there was time to change some of it.
+        let left = self.leave_membership(id, if prepared { 50 } else { 0 });
         let p = self.purse_mut(id);
-        p.money.old_units = worth as i64;
-        let quote = i128::from(p.money.quote) * worth / i128::from(SAME_UNIT);
-        p.money.quote = (quote as i64).clamp(1, MOST_QUOTE);
-        // From here on that debt is counted at the present rate.
-        p.currency_mark = p.currency;
-        p.money.regime = R::Float;
-        p.expected_inflation = (p.expected_inflation + 250).min(MAX_INFLATION);
-        self.jump_currency(id, -1500);
+        let fear = if prepared { 80 } else { 250 };
+        p.expected_inflation = (p.expected_inflation + fear).min(MAX_INFLATION);
+        self.jump_currency(id, -drop);
         push(
             &mut self.coin_mut(id).crises,
-            CurrencyCrisis { day, drop: 1500 },
+            CurrencyCrisis { day, drop },
             20,
         );
         let f = self.fin_mut();
-        f.panic = (f.panic + 15).min(100);
+        f.panic = (f.panic + if prepared { 4 } else { 15 }).min(100);
         for m in left {
-            self.st_mut().shift_opinion(&m, id, -20);
+            self.st_mut()
+                .shift_opinion(&m, id, if prepared { -8 } else { -20 });
         }
         let me = name(content, id);
         self.world_news(

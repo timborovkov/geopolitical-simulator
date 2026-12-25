@@ -80,8 +80,34 @@ start: Austria, Belgium, Finland, France, Germany, Ireland, Italy, Luxembourg, t
 and Spain. A member that leaves goes back to its old money, starting from the fixed rate at which it was
 given up. To join you need
 a customs union with all members, prices rising less than 4% a year, debt below 80% of GDP, no fresh
-default, consent at home and eighteen months. Leaving costs about 15% of the currency's value, turns
-debt held abroad into foreign money and angers every other member.
+default, consent at home and eighteen months. Denmark and the United Kingdom have a treaty right to stay out and
+have to give it up first, which is a decision of its own.
+
+**Leaving a shared currency.** There are two ways out, and both need consent at home.
+
+| | Prepared | Overnight |
+| --- | --- | --- |
+| Time | A year, and you can still change your mind | At once |
+| Fall of the new money | 5% to 15%, more if it was too dear | 15% |
+| Debt held abroad | About half is changed into the new money | All of it stays in the old money |
+| Reserves | Drain month by month while savers wait | Untouched until the day |
+| Other members | Opinion −8 | Opinion −20 |
+
+**Founding a shared currency.** Any government can invite up to eleven others on the page **Currency**. You
+choose its name, the seat of the common bank, the rise of prices the bank aims for, votes by size or one
+for each member, a limit on debt, and the rate at entry. Each government decides for itself. It weighs
+trade with the others, how alike the economies are, the pace of prices, debts, its own say, its opinion of
+you, views at home, and what it gives up. The reasons are shown beside each country. It agrees, refuses,
+or names the one change that would win it over. You can change the terms, then sign with those who agree.
+Eighteen months of preparation follow, in which partners can still drop out. Fewer than two, and the plan
+falls through.
+
+One unit of the new money starts at the worth of a dollar of January 2000 in the members' own money. A
+member of the euro leaves the euro on the day the new money starts, and the order says so beforehand.
+Others can ask to join later; every member has to agree. A member that breaks the debt rule loses
+opinion with the others every year. When only one member is left, the currency ends. Whoever leaves gets
+its old money back at the rate at which it was given up. Other governments found, join and leave shared
+currencies for the same reasons; nothing about it is scripted.
 
 **The two CFA francs.** Eight countries of West Africa and six of Central Africa share a franc and a
 central bank each. Both francs are fixed to the euro, at 655.957 for one.
@@ -141,6 +167,8 @@ Read on 23 December 2026 from the World Bank's public interface and rounded.
   Brazil 6.1%, China 14.6%, Germany 4.2%, France 4.6%, United Kingdom 2.7%, India 7.8%, Japan 6.3%,
   Myanmar 3.9%, Russia 6.3%, Saudi Arabia 11.3%, United States 1.4%, South Africa 4.9%. Iran (8%),
   Cuba (3%) and North Korea (2%) are game values.
+- **The opt-outs from the euro.** Denmark and the United Kingdom, in the European Parliament's
+  [history of economic and monetary union](https://www.europarl.europa.eu/factsheets/en/sheet/79/history-of-economic-and-monetary-union).
 - **The euro.** Members since 1 January 1999:
   [Germany](https://economy-finance.ec.europa.eu/euro/eu-countries-and-euro/germany-and-euro_en),
   [France](https://economy-finance.ec.europa.eu/euro/eu-countries-and-euro/france-and-euro_en).
@@ -170,7 +198,8 @@ Read on 23 December 2026 from the World Bank's public interface and rounded.
   a managed one.
 
 **Every limit on moving money is a game value.**
-The conditions for joining the euro are the game's own, not the treaty's. All weights and effects are
+The conditions for joining the euro are the game's own, not the treaty's. So are the terms, weights and
+costs of founding and leaving a shared currency. All weights and effects are
 game values too.
 
 ## Limits
@@ -183,4 +212,3 @@ game values too.
 - Kosovo and Montenegro used the German mark. They are provinces of Yugoslavia here and use its dinar.
 - Sums on a few old forms are typed in millions of dollars.
 - Tourism is not modelled. Wages are one figure per country.
-- A new shared currency cannot be founded.

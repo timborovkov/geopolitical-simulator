@@ -54,7 +54,7 @@ fn every_page_fits_narrow_and_wide_panels() {
                         "How should the rate be set?",
                         "Join the euro",
                         "Exchange rates",
-                        "Course of any two currencies",
+                        "Rate of any two currencies",
                     ][..],
                 ),
                 (
@@ -169,10 +169,76 @@ fn members_of_the_shared_currency_see_what_they_gave_up() {
             &[
                 "Uses the euro",
                 "Shared with Germany",
-                "Leave the shared currency",
+                "European Central Bank",
+                "6.55957 FRF for 1 EUR",
+                "Prepare to leave",
+                "Leave overnight",
+                "Found a shared currency",
             ],
         );
         assert!(!words.iter().any(|w| w.contains("Devalue")));
+    }
+}
+#[test]
+fn talks_on_a_shared_currency_show_every_answer() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut world = World::new(&content, id("FRA"), 3).unwrap();
+    let terms = |seat: &str, partners: &[&str]| SharedMoneyTerms {
+        name: "Crown of the northern seas".into(),
+        partners: partners.iter().map(|c| id(c)).collect(),
+        seat: id(seat),
+        aim: 200,
+        votes: MoneyVotes::Equal,
+        debt_limit: 60,
+        entry: MoneyEntry::Low,
+        into: None,
+    };
+    let since = world.day;
+    let state = world.strategy.as_mut().unwrap();
+    state.finance.money_talks = vec![
+        SharedMoneyTalks {
+            host: id("FRA"),
+            terms: terms("FRA", &["DEU", "GBR", "ITA"]),
+            answers: [
+                (id("DEU"), MoneyAnswer::Agreed),
+                (
+                    id("GBR"),
+                    MoneyAnswer::Wants(MoneyWish::Entry(MoneyEntry::Market)),
+                ),
+                (id("ITA"), MoneyAnswer::Refused),
+            ]
+            .into(),
+            since,
+            starts: None,
+        },
+        SharedMoneyTalks {
+            host: id("USA"),
+            terms: terms("USA", &["FRA"]),
+            answers: [(id("FRA"), MoneyAnswer::Waiting)].into(),
+            since,
+            starts: None,
+        },
+    ];
+    world.validate(&content).unwrap();
+    for width in [272.0, 420.0] {
+        let words = panel(width, |ui| {
+            page(Page::Currency).show(ui, &content, &world);
+        });
+        expect(
+            &words,
+            &[
+                "Agree",
+                "Refuse",
+                "agrees",
+                "wants to enter at the market rate",
+                "Accept the change of United Kingdom",
+                "Sign with those who agree",
+                "End the talks",
+                "Change the terms",
+                "What it means for you",
+                "Propose these terms",
+            ],
+        );
     }
 }
 #[test]

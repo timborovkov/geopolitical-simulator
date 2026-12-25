@@ -44,7 +44,10 @@ impl World {
     fn step_shared_bank(&mut self, content: &Content, u: &CurrencyUnion) {
         let (mut weight, mut sum) = (0i64, 0i64);
         for id in &u.members {
-            let w = self.gdp(content, id) / 1000;
+            let w = match u.votes {
+                MoneyVotes::BySize => self.gdp(content, id) / 1000,
+                MoneyVotes::Equal => 1,
+            };
             weight += w;
             sum += w * i64::from(self.bank_choice(id));
         }

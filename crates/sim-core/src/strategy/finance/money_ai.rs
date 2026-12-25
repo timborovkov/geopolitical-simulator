@@ -2,7 +2,12 @@
 use super::*;
 
 impl World {
-    fn money_order(&mut self, content: &Content, id: &CountryId, order: MoneyOrder) -> bool {
+    pub(super) fn money_order(
+        &mut self,
+        content: &Content,
+        id: &CountryId,
+        order: MoneyOrder,
+    ) -> bool {
         let action = StrategyAction::Finance(FinanceOrder::Money(order));
         self.strategy_quote(content, id, &action)
             .is_ok_and(|q| q.acceptance.is_none_or(|a| a.accepted()))
@@ -11,17 +16,25 @@ impl World {
     pub(super) fn ai_money(&mut self, content: &Content, id: &CountryId) {
         self.ai_prices(content, id);
         if self.currency_union_of(id).is_some() {
-            // Only a country at the end of its rope thinks of leaving.
             // A union tied to another currency gives its members little rate to quarrel about.
             if self.currency_union_of(id).is_some_and(|u| u.tie.is_some()) {
                 return;
             }
+            // Only a country at the end of its rope leaves overnight.
             let lost = self.polity(id).unrest > 65 && self.purse(id).rating < SAFE_GRADE;
+            let strain = self.shared_money_strain(content, id);
             if lost && self.ai_chance(id, "leave-union", 4) {
                 self.money_order(content, id, MoneyOrder::LeaveUnion);
+            } else if self.coin(id).leaving.is_some() {
+                if strain < 25 && self.ai_chance(id, "stay-in", 15) {
+                    self.money_order(content, id, MoneyOrder::StayInUnion);
+                }
+            } else if strain > 60 && self.ai_chance(id, "prepare-exit", 2) {
+                self.money_order(content, id, MoneyOrder::PrepareExit);
             }
             return;
         }
+        self.ai_shared_money(content, id);
         self.ai_currency(content, id);
     }
     fn ai_currency(&mut self, content: &Content, id: &CountryId) {
@@ -110,6 +123,10 @@ impl World {
         {
             let amount = Money((cash - size * 6 / 100).min(size / 100));
             self.money_order(content, id, MoneyOrder::BuyReserves { amount });
+        }
+        // The treaty right to stay out is given up only where the euro is popular already.
+        if open && self.euro_opt_out(id) && self.roll(&format!("opt-out:{}", id.0), 400) < 1 {
+            self.money_order(content, id, MoneyOrder::EndOptOut);
         }
         if open
             && m.joining.is_none()

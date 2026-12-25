@@ -36,6 +36,7 @@ mod provinces;
 mod rebellion;
 mod research;
 mod routes;
+mod shared_money;
 mod slow_effects;
 mod society;
 mod start_of_2000;

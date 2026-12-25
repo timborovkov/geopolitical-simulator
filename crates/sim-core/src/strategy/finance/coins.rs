@@ -165,6 +165,8 @@ pub const BASKET: &str = "basket";
 /// Source: International Monetary Fund. Which basket each country really used is not
 /// modelled: all of them follow this one.
 const BASKET_WEIGHTS: [(&str, i64); 4] = [("USD", 39), (EURO, 32), ("JPY", 18), ("GBP", 11)];
+/// Units for a dollar of January 2000, in millionths, of a shared currency founded later.
+const NEW_MONEY_UNITS: i64 = 1_000_000;
 /// The countries whose own money others tie theirs to.
 const ISSUERS: [(&str, &str); 6] = [
     ("USD", "USA"),
@@ -232,6 +234,9 @@ pub(super) fn opening_unions<'a>(
                 code: code.into(),
                 bank: bank.into(),
                 tie,
+                votes: MoneyVotes::BySize,
+                debt_limit: 0,
+                trusted: true,
             })
             .members
             .push(id.clone());
@@ -368,6 +373,18 @@ impl World {
     /// The unit a country counts in. A country that left the franc zone starts from its value.
     pub fn money_unit(&self, id: &CountryId) -> MoneyUnit {
         let code = self.money_code(id);
+        if let Some(u) = self.currency_union_of(id)
+            && world_currency(&code).is_none()
+        {
+            // Founded during the campaign: one unit started as a dollar's worth.
+            return MoneyUnit {
+                name: u.name.clone(),
+                many: format!("{}s", u.name),
+                sign: code.clone(),
+                per_dollar_millionths: NEW_MONEY_UNITS,
+                code,
+            };
+        }
         let opening = currency_use(&id.0).map_or("USD", |u| u.currency.as_str());
         let known = world_currency(&code);
         let c = known
@@ -441,6 +458,9 @@ impl World {
         // Units that changed since are in the quotes already.
         let open = |id: &CountryId| {
             let known = world_currency(&self.money_code(id));
+            if known.is_none() && self.currency_union_of(id).is_some() {
+                return NEW_MONEY_UNITS as u128;
+            }
             let first = || world_currency(&currency_use(&id.0)?.currency);
             known
                 .or_else(first)

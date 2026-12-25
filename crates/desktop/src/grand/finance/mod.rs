@@ -9,6 +9,7 @@ mod board;
 mod bubbles;
 mod money;
 mod pages;
+mod shared;
 #[cfg(test)]
 mod tests;
 
@@ -61,6 +62,11 @@ pub struct Finance {
     friend: Option<CountryId>,
     /// The two countries whose money is compared on the currency board.
     pair: Option<(CountryId, CountryId)>,
+    /// Terms of a shared currency that the player is drafting.
+    plan: Option<SharedMoneyTerms>,
+    invite: Option<CountryId>,
+    /// Scroll to the shared currency on the next frame.
+    to_shared: bool,
 }
 impl Default for Finance {
     fn default() -> Self {
@@ -87,6 +93,9 @@ impl Default for Finance {
             reserve_move: 100,
             friend: None,
             pair: None,
+            plan: None,
+            invite: None,
+            to_shared: false,
         }
     }
 }

@@ -30,7 +30,23 @@ pub enum MoneyOrder {
         friend: CountryId,
     },
     JoinUnion,
+    /// Overnight, whatever it costs.
     LeaveUnion,
+    /// Print notes and sort out debts for a year, then leave.
+    PrepareExit,
+    StayInUnion,
+    /// Give up the treaty right to stay out of the euro.
+    EndOptOut,
+    /// Invite others to found a shared currency, or change the terms on the table.
+    ProposeUnion {
+        terms: SharedMoneyTerms,
+    },
+    AnswerUnion {
+        host: CountryId,
+        yes: bool,
+    },
+    SignUnion,
+    LeaveTalks,
     SetPriceAim {
         target: i32,
     },
@@ -110,6 +126,9 @@ impl World {
         id: &CountryId,
         order: &MoneyOrder,
     ) -> Result<Quote, String> {
+        if let Some(answer) = self.shared_terms(content, id, order) {
+            return answer;
+        }
         let mut q = Quote::default();
         let p = self.purse(id);
         let m = &p.money;
@@ -291,6 +310,9 @@ impl World {
                 if m.regime == CurrencyRegime::Union || m.joining.is_some() {
                     return Err("You are already in, or on the way.".into());
                 }
+                if self.money_signed(id) {
+                    return Err("You have signed for another shared currency.".into());
+                }
                 if let Some(why) = self.union_entry_bars(content, id).first() {
                     return Err(why.clone());
                 }
@@ -404,6 +426,8 @@ impl World {
                         .into(),
                 );
             }
+            // `shared_terms` has dealt with the rest.
+            _ => {}
         }
         Ok(q)
     }
@@ -425,6 +449,9 @@ impl World {
         let me = name(content, id);
         let day = self.day;
         let later = |days: u32| CampaignDay::new(day.units() + days);
+        if self.shared_apply(content, id, order, refused)? {
+            return Ok(());
+        }
         let matter = match order {
             MoneyOrder::MoneyControls { on: true } => Some(CreditMatter::Controls),
             MoneyOrder::JoinUnion => Some(CreditMatter::JoinUnion),
@@ -560,7 +587,7 @@ impl World {
                     &format!("{me} prepares to join the shared currency."),
                 );
             }
-            MoneyOrder::LeaveUnion => self.leave_currency_union(content, id),
+            MoneyOrder::LeaveUnion => self.leave_currency_union(content, id, false),
             MoneyOrder::SetPriceAim { target } => {
                 let p = self.purse_mut(id);
                 // A softer aim is believed at once, a harder one only when it is kept.
@@ -662,6 +689,8 @@ impl World {
                     &format!("{me} brings in new money, three zeros lighter."),
                 );
             }
+            // `shared_apply` has dealt with the rest.
+            _ => {}
         }
         Ok(())
     }

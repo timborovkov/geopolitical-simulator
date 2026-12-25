@@ -3,14 +3,14 @@ use super::pages::pick_country;
 use super::*;
 
 pub(super) const DEAR: Color32 = Color32::from_rgb(86, 148, 176);
-fn money_order(order: MoneyOrder) -> StrategyAction {
+pub(super) fn money_order(order: MoneyOrder) -> StrategyAction {
     finance(FinanceOrder::Money(order))
 }
 /// A value where 10 000 is the start of the campaign.
 fn index(v: i32) -> String {
     format!("{}", v / 100)
 }
-fn signed_percent(v: i32) -> String {
+pub(super) fn signed_percent(v: i32) -> String {
     format!("{}{}", if v > 0 { "+" } else { "" }, percent(i64::from(v)))
 }
 fn pressure_color(v: i32) -> Color32 {
@@ -57,13 +57,19 @@ impl Finance {
         let mut outcome = None;
         theme::section(ui, &format!("Your currency: {}", world.money_unit(me).name));
         theme::card(ui, |ui| {
-            fact(
+            let set = fact(
                 ui,
                 "How its rate is set",
                 &regime_words(world, me),
                 BRASS_BRIGHT,
             )
             .on_hover_text(m.regime.text());
+            if shared.is_some() {
+                let set = set
+                    .interact(Sense::click())
+                    .on_hover_text("Click for who shares it, who decides and how to leave.");
+                self.to_shared |= set.clicked();
+            }
             let year = world.currency_quote_change(me, 12);
             fact(
                 ui,
@@ -99,7 +105,7 @@ impl Finance {
             if world.currency_trusted(me) {
                 note(
                     ui,
-                    "Others save in this money. Bad times abroad make it stronger, and thin reserves do no harm.",
+                    "This is a reserve currency: other countries keep their savings in it. In a world crisis it gains value, and you need few reserves of your own.",
                 );
             }
             if m.controls {
@@ -166,6 +172,9 @@ impl Finance {
         reasons(ui, &parts, signed_percent, false);
 
         if let Some(u) = shared {
+            if std::mem::take(&mut self.to_shared) {
+                ui.scroll_to_cursor(Some(egui::Align::TOP));
+            }
             theme::section(ui, "The shared currency");
             let others: Vec<_> = u
                 .members
@@ -173,24 +182,20 @@ impl Finance {
                 .filter(|c| *c != me)
                 .map(|c| name_of(content, &c.0))
                 .collect();
-            note(
-                ui,
-                format!(
-                    "Shared with {}. The {} sets one rate for all.",
-                    others.join(", "),
-                    u.bank
-                ),
-            );
-            return confirm_order_button(
-                ui,
-                content,
-                world,
-                money_order(MoneyOrder::LeaveUnion),
-                "Leave the shared currency",
-                "warning",
-                "Savers will run and partners will not forgive it soon.",
-            )
-            .or(outcome);
+            fact(ui, "Who decides on interest", &u.bank, BRASS_BRIGHT);
+            if let Some((code, title, units)) = currency_use(&me.0)
+                .and_then(|c| c.old.as_ref())
+                .filter(|_| u.code == EURO)
+            {
+                fact(ui, "Your old money", title, PARCHMENT);
+                note(
+                    ui,
+                    format!("Given up at {units} {code} for 1 EUR. It returns if you leave."),
+                );
+            }
+            note(ui, format!("Shared with {}.", others.join(", ")));
+            outcome = shared::exits(ui, content, world, me, m).or(outcome);
+            return self.shared_money(ui, content, world).or(outcome);
         }
 
         theme::section(ui, "How should the rate be set?");
@@ -314,6 +319,18 @@ impl Finance {
             for bar in bars {
                 note(ui, format!("Not yet: {bar}"));
             }
+            if world.euro_opt_out(me) {
+                outcome = confirm_order_button(
+                    ui,
+                    content,
+                    world,
+                    money_order(MoneyOrder::EndOptOut),
+                    "Give up the opt-out",
+                    "scroll",
+                    "The treaty right to stay out does not come back.",
+                )
+                .or(outcome);
+            }
             outcome = confirm_order_button(
                 ui,
                 content,
@@ -325,7 +342,7 @@ impl Finance {
             )
             .or(outcome);
         }
-        outcome
+        self.shared_money(ui, content, world).or(outcome)
     }
 
     pub(super) fn prices(

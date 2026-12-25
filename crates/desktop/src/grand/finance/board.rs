@@ -171,7 +171,7 @@ fn row(ui: &mut Ui, content: &Content, world: &World, other: &CountryId, on: boo
             ui,
             format!("{whose}: {}.", money::regime_words(world, other)),
         );
-        note(ui, "Click to see the course over time.");
+        note(ui, "Click to see the rate over time.");
     })
 }
 fn change_size(bps: i32) -> String {
@@ -185,8 +185,8 @@ fn signed_change(bps: i32) -> String {
     };
     format!("{sign}{}", change_size(bps))
 }
-/// The course of one pair: units of the first money for one unit of the second.
-fn course(ui: &mut Ui, world: &World, one: &CountryId, other: &CountryId) {
+/// One pair over time: units of the first money for one unit of the second.
+fn rate_over_time(ui: &mut Ui, world: &World, one: &CountryId, other: &CountryId) {
     let rates = world.exchange_rate_history(one, other);
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 96.0), Sense::hover());
@@ -197,7 +197,7 @@ fn course(ui: &mut Ui, world: &World, one: &CountryId, other: &CountryId) {
         let why = if ours == theirs {
             "Both use the same money."
         } else {
-            "The course is drawn from the second month on."
+            "The rate over time is drawn from the second month on."
         };
         line(
             p,
@@ -298,7 +298,7 @@ impl Finance {
             }
         }
         ui.add_space(4.0);
-        caption(ui, "Course of any two currencies");
+        caption(ui, "Rate of any two currencies");
         ui.columns(2, |cells| {
             pick(&mut cells[0], content, world, "rate-one", &mut one);
             pick(&mut cells[1], content, world, "rate-other", &mut other);
@@ -311,7 +311,7 @@ impl Finance {
             &format!("{today} {ours}"),
             PARCHMENT,
         );
-        course(ui, world, &one, &other);
+        rate_over_time(ui, world, &one, &other);
         self.pair = Some((one, other));
         note(ui, crate::sums::EXPLAINED);
     }

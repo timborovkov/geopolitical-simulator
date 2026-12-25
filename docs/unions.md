@@ -54,8 +54,8 @@ If one country says no, the plan is dead for five years.
 ### The union at work
 
 Common powers begin one after another: the budget after a year, defence and currency after two, foreign
-policy after three. A shared currency is the euro or a CFA franc that a member already uses; the
-other members take it up.
+policy after three. A shared currency is one that a member already uses: the euro, a CFA franc or one
+founded during the campaign. The other members take it up.
 
 - **Government.** A council that takes turns, an elected president, one ruling party or a crown. You can
   run for the leadership wherever there are elections.
