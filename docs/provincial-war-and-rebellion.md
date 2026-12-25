@@ -98,8 +98,24 @@ beyond discontent.
 discontent to protest to civil war. Powers with a little influence there can back either side, and the
 winner's friends gain most of the influence.
 
-No conflict that was being fought on 1 January 2000 is represented. The campaign opens without
-uprisings.
+## Under way on 1 January 2000
+
+Only the pack with all countries opens with these. When they began, who fights and who helps are facts,
+with sources in the two files; score, strength, exhaustion and land held are authored. Nobody pays for a
+declaration of war again, and every ending is open.
+
+- [`data/wars-2000.json`](../data/wars-2000.json): Eritrea and Ethiopia since 6 May 1998; Rwanda, Uganda
+  and Burundi against the Democratic Republic of the Congo, Zimbabwe, Angola and Namibia since 2 August 1998.
+- [`data/civil-wars-2000.json`](../data/civil-wars-2000.json): struggles for the government in Afghanistan,
+  Algeria, Angola, Burundi, Colombia, Congo and Sierra Leone. Rebels with long experience regain some
+  strength each month, and good and bad seasons differ from campaign to campaign.
+
+Not expressed: a country without any central government (Somalia opens under a council of factions),
+several rebel armies at once (FARC and ELN, the two wings in eastern Congo), paramilitaries, a zone the
+army has left for talks, talks while the fighting goes on, and soldiers of the United Nations.
+
+A computer-run cabinet leans towards peace or towards fighting on, by its character in that war and by
+who has its ear this quarter, so two wars rarely last equally long.
 
 ## Map
 

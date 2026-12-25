@@ -557,7 +557,7 @@ impl Content {
             return Ok(pack);
         }
         Err(format!(
-            "Save requires content {hash:016x}, which is not a bundled pack. Launch with --content and the exact original pack; no replacement was applied."
+            "This campaign comes from another version of the game: the countries and figures it was played with are not part of this one. The file is unchanged and opens in the version that saved it, or with --content and its original pack ({hash:016x})."
         ))
     }
     pub fn from_json(json: &str) -> Result<Self, String> {

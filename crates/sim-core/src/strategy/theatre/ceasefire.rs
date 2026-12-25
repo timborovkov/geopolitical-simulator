@@ -60,6 +60,16 @@ impl World {
             Err(format!("A ceasefire holds until {}.", spelled(c.until)))
         })
     }
+    /// How far a cabinet leans towards peace or towards fighting on: partly its character
+    /// in this war, partly who has its ear this quarter. Differs from campaign to campaign.
+    pub(super) fn cabinet_mood(&self, war: &War, id: &CountryId) -> i32 {
+        let lean = |key: String| {
+            let h =
+                crate::stable_hash(format!("{}:{}:{}:{key}", self.seed, war.id, id.0).as_bytes());
+            ((h >> 33) % 21) as i32 - 10
+        };
+        lean("peace".into()) + lean(format!("quarter:{}", self.day.units() / 90)) / 2
+    }
     /// How the other leader sees a halt, or a longer one.
     pub fn ceasefire_acceptance(&self, war: &War, from: &CountryId) -> Acceptance {
         let other = war.opponent(from);
@@ -70,6 +80,7 @@ impl World {
         a.add("Their military position", -theirs / 2);
         a.add("Their war exhaustion", self.nation(other).exhaustion / 2);
         a.add("Length of the war", (months / 2).min(12));
+        a.add("Opinions in their cabinet", self.cabinet_mood(war, other));
         let room = self.th().rooms.get(&war.id);
         if room.is_some_and(|r| r.ladder >= 3) {
             a.add("Fear of a nuclear war", 25);

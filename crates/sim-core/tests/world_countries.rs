@@ -168,10 +168,15 @@ fn a_campaign_with_all_countries_finds_its_pack_again() {
 fn the_world_lives_through_two_unattended_years() {
     let content = content();
     let mut w = World::new(&content, id("NZL"), 2000).unwrap();
-    for _ in 0..8 {
+    for quarter in 1..=8 {
         w.advance(&content, DaySpan::new(91)).unwrap();
         w.validate(&content).unwrap();
+        if quarter == 4 {
+            crate::played_world::governments_govern(&content, &w);
+            crate::played_world::a_saved_campaign_goes_on(&content, &w);
+        }
     }
+    crate::played_world::governments_govern(&content, &w);
     let s = w.strategy.as_ref().unwrap();
     assert!(s.wars.len() <= 6, "{} wars at once", s.wars.len());
     assert!((5..=75).contains(&s.tension), "tension {}", s.tension);

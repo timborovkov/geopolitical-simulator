@@ -22,6 +22,7 @@ mod nuclear;
 mod organisations;
 mod parties;
 mod playable_countries;
+mod played_world;
 mod politics;
 mod population;
 mod province_war;

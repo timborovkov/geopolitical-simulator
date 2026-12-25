@@ -57,6 +57,13 @@ impl World {
         let luck = self.roll(&format!("battle:{front_id}"), 2 * LUCK + 1) - LUCK;
         let ratio = edge(report.sides[0].power, report.sides[1].power);
         let gain = movement(ratio + luck, orders);
+        // In the forest columns follow a few tracks: half the ground for the same battle.
+        let slow = front.terrain == Terrain::Jungle && front.kind == FrontKind::Land;
+        let gain = if slow {
+            (gain + gain.signum()) / 2
+        } else {
+            gain
+        };
         let score = if front.primary {
             gain
         } else {

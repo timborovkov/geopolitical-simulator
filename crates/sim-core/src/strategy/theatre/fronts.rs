@@ -226,6 +226,9 @@ fn border(a: &str, b: &str) -> (Terrain, &'static str) {
         ("CHN", "PRK") => (Terrain::Mountains, "The Yalu front"),
         ("CHN", "MMR") => (Terrain::Jungle, "The Yunnan front"),
         ("IND", "MMR") => (Terrain::Jungle, "The Naga Hills front"),
+        ("ERI", "ETH") => (Terrain::Mountains, "The Mereb front"),
+        ("COD", "RWA") | ("BDI", "COD") => (Terrain::Jungle, "The Kivu front"),
+        ("COD", "UGA") => (Terrain::Jungle, "The Ituri front"),
         ("PRK", "RUS") => (Terrain::Mountains, "The Tumen front"),
         _ => power_kits()
             .iter()
@@ -242,7 +245,11 @@ impl Front {
             ["RUS", "PRK", "DEU", "FRA", "CHN", "JPN", "GBR", "USA"].contains(&c.0.as_str())
                 || power_kit(&c.0).is_some_and(|k| k.forces.winter)
         };
-        if self.terrain == Terrain::Jungle || self.place == "IND" || self.place == "MMR" {
+        // It rains all year in the Congo basin.
+        if self.place != "COD" && self.terrain == Terrain::Jungle
+            || self.place == "IND"
+            || self.place == "MMR"
+        {
             (6..=9).contains(&m).then_some("Monsoon")
         } else {
             (matches!(m, 12 | 1 | 2)
@@ -803,11 +810,14 @@ impl World {
             for war in state.wars_of(id) {
                 for f in state.theatre.fronts_of(war.id) {
                     let mine = f.sides.contains(id);
+                    // Helpers also stand where only their partner has a border.
+                    let partner = f.kind == FrontKind::Land && f.sides.contains(war.leader_of(id));
                     let pull = match (f.primary, mine) {
                         (true, true) => 6,
                         (false, true) if f.kind == FrontKind::Proxy => 2,
                         (false, true) => 4,
                         (true, false) => 3,
+                        (false, false) if partner => 2,
                         _ => 0,
                     };
                     if pull > 0 {

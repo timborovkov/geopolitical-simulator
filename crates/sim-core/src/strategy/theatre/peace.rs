@@ -583,6 +583,7 @@ impl World {
         a.add("Their war exhaustion", self.nation(other).exhaustion / 2);
         a.add("Length of the war", months.min(24));
         a.add("Hope of a better outcome", -30);
+        a.add("Opinions in their cabinet", self.cabinet_mood(war, other));
         let room = self.th().rooms.get(&war.id);
         if room.is_some_and(|r| r.ladder >= 3) {
             a.add("Fear of a nuclear war", 25);

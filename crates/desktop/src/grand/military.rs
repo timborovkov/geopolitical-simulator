@@ -198,7 +198,7 @@ fn overview(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
     if !state.concluded.is_empty() {
         theme::section(ui, "Concluded wars");
         for war in state.concluded.iter().rev().take(6) {
-            concluded(ui, content, war);
+            concluded(ui, content, world, war);
         }
     }
     outcome
@@ -423,13 +423,16 @@ fn war_card(ui: &mut Ui, content: &Content, world: &World, war: &War) -> Option<
         note(
             ui,
             format!(
-                "{} · Day {} · {}",
+                "{} · Day {}{} · {}",
                 if attacking {
                     "You attack"
                 } else {
                     "You defend"
                 },
-                world.day.units().saturating_sub(war.started.units()),
+                world.war_days(war),
+                (world.war_before_2000(&war.attacker, &war.defender))
+                    .filter(|_| war.started.units() == 0)
+                    .map_or_else(String::new, |d| format!(" · Since {d}")),
                 match (attacking, war.leads(me)) {
                     (true, true) => format!("Goal: {}", war.goal.label()),
                     (true, false) => format!("Allied goal: {}", war.goal.label()),
@@ -754,7 +757,7 @@ fn neighbours(
     });
     outcome
 }
-fn concluded(ui: &mut Ui, content: &Content, war: &ConcludedWar) {
+fn concluded(ui: &mut Ui, content: &Content, world: &World, war: &ConcludedWar) {
     let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 42.0), Sense::hover());
     let p = ui.painter();
     p.rect_filled(rect, 1.0, ROW);
@@ -785,7 +788,9 @@ fn concluded(ui: &mut Ui, content: &Content, war: &ConcludedWar) {
             "{} and {} · {} to {}",
             name_of(content, &war.attacker.0),
             name_of(content, &war.defender.0),
-            short_date(war.started),
+            (world.war_before_2000(&war.attacker, &war.defender))
+                .filter(|_| war.started.units() == 0)
+                .unwrap_or_else(|| short_date(war.started)),
             short_date(war.ended)
         ),
         body(12.5),

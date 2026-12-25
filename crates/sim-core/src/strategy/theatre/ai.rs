@@ -308,7 +308,7 @@ impl World {
     pub(in super::super) fn ai_declare_war(&mut self, content: &Content, id: &CountryId) -> bool {
         let state = self.st();
         let n = self.nation(id);
-        if state.wars.len() >= 3
+        if state.new_wars() >= 3
             || n.influence < 6000
             || n.exhaustion > 10
             || self.th().campaigns.iter().any(|c| &c.actor == id)
@@ -544,8 +544,11 @@ impl World {
             return true;
         };
         let score = w.score_for(id);
-        let months = (self.day.units() - w.started.units()) / 30;
-        let tired = self.nation(id).exhaustion;
+        // One cabinet loses heart early and another late, so no two wars run alike.
+        let mood = self.cabinet_mood(&w, id);
+        let fought = (self.day.units() - w.started.units()) / 30;
+        let months = (fought as i32 + mood / 3).max(0) as u32;
+        let tired = self.nation(id).exhaustion + mood;
         let other = if &w.attacker == id {
             &w.defender
         } else {
@@ -609,7 +612,7 @@ impl World {
                 },
             );
         }
-        self.ai_ceasefire(content, id, &w, score, months, tired)
+        self.ai_ceasefire(content, id, &w, score, fought, tired + mood)
     }
     /// Stop shooting for a while when neither victory nor peace is in reach.
     fn ai_ceasefire(

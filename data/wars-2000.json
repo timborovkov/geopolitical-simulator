@@ -1,0 +1,47 @@
+{
+  "note": "Wars between states that were under way on 1 January 2000. Dates, sides, helpers and who held which area are facts from the sources below. Score, progress, ground and exhaustion turn them into game values and are authored. Civil wars are not listed here.",
+  "wars": [
+    {
+      "attacker": "ERI",
+      "defender": "ETH",
+      "goal": "humiliate",
+      "began": "1998-05-06",
+      "score": -12,
+      "losses": [15000, 15000],
+      "losses_note": "Independent observers put the dead of the battle of Badme in February 1999 at 30,000 on both sides. No source divides the number, so it is split evenly. Most accounts put the dead of the whole war, with the battles of May and June 2000, at 70,000 to 100,000.",
+      "exhaustion": {"ERI": 25, "ETH": 20},
+      "fronts": [
+        {"sides": ["ERI", "ETH"], "progress": -8, "ground": [["ERI.gash_and_barka", 1, 80]]}
+      ],
+      "held": [],
+      "text": "Ethiopia and Eritrea have been at war over their border since 6 May 1998. Ethiopia retook Badme in February 1999 and stands a few kilometres inside Eritrea. Since the summer both armies have been dug in, and the African peace plan has not brought a ceasefire.",
+      "sources": [
+        "Richard Reid, Ethiopia-Eritrea Case Study (UK Stabilisation Unit, February 2018), https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/766022/Ethiopia_Eritrea_case_study.pdf",
+        "https://en.wikipedia.org/wiki/Eritrean%E2%80%93Ethiopian_War"
+      ]
+    },
+    {
+      "attacker": "RWA",
+      "defender": "COD",
+      "attackers": ["UGA", "BDI"],
+      "defenders": ["ZWE", "AGO", "NAM"],
+      "goal": "humiliate",
+      "began": "1998-08-02",
+      "score": 15,
+      "losses": [0, 0],
+      "losses_note": "No reliable count of soldiers killed before 2000 was found, so the war opens without one.",
+      "exhaustion": {"COD": 25, "RWA": 12, "UGA": 12, "BDI": 20, "ZWE": 20, "AGO": 15, "NAM": 10},
+      "fronts": [
+        {"sides": ["RWA", "COD"], "progress": 10, "ground": [["COD.the_kasais", 0, 350]]},
+        {"sides": ["UGA", "COD"], "progress": 10, "ground": [["COD.equateur", 0, 550]]}
+      ],
+      "held": [["COD.kivu", "RWA"], ["COD.orientale", "UGA"]],
+      "text": "The war in the Congo began on 2 August 1998. Rwanda, Uganda and Burundi stand with the rebels against Kinshasa, which Zimbabwe, Angola and Namibia defend. All of them except Burundi signed a ceasefire in Lusaka in July 1999, but the fighting has not stopped. Rwanda and Uganda hold the east and north.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Second_Congo_War",
+        "https://en.wikipedia.org/wiki/Lusaka_Ceasefire_Agreement",
+        "UN Security Council, S/PRST/2000/2 of 26 January 2000 and the Secretary-General's report S/2000/30 of 17 January 2000 (ceasefire violations)"
+      ]
+    }
+  ]
+}

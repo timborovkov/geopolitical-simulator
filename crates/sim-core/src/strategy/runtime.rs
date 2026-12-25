@@ -366,7 +366,7 @@ impl World {
         let quarrels = world_quarrels(&state.relations);
         // A handful of feuds is ordinary; beyond that the world grows used to them.
         let feuds = quarrels.min(6) + (quarrels - 6).max(0) / 3 + disputes;
-        let calm = (8 + feuds + 8 * state.wars.len() as i32).min(60) - state.tension;
+        let calm = (8 + feuds + 8 * state.new_wars() as i32).min(60) - state.tension;
         state.tension += calm.signum() * (1 + calm.abs() / 8);
         let codes: Vec<String> = state.minors.keys().cloned().collect();
         let next: Vec<Minor> = codes

@@ -167,7 +167,7 @@ impl World {
             || self.is_nuclear(content, &c.target)
             || self.nuclear_shield(content, id, &c.target)
             || self.too_well_guarded(content, id, &c.target)
-            || state.wars.len() >= 3
+            || state.new_wars() >= 3
             || self.in_ruins(&c.target)
             || self.nation(id).exhaustion > 20
             || self.cash_reserve(content, id, 60) <= 0
