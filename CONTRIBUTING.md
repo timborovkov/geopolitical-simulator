@@ -58,7 +58,15 @@ Use descriptive commits and focused branches; do not rewrite shared history with
 
 ## Pull requests and branch protection
 
-`main` accepts changes only through pull requests. It cannot be deleted or force-pushed, and merging needs the **CI** status check. That check runs `validate.py --quick` on Linux: documents, formatting, Clippy, tests and Rust docs. Pull requests that change only `docs/` or Markdown files run just the document checks.
+`main` accepts changes only through pull requests. It cannot be deleted or force-pushed, and merging needs the **CI** status check. That check covers the same ground as `validate.py --quick` on Linux, and runs only what a change can affect:
+
+| Files changed | What runs |
+|---|---|
+| Only `docs/` or Markdown | Document checks |
+| Anything else, such as `crates/desktop` or `scripts` | Also data checks, formatting, Clippy, client tests and Rust docs |
+| `crates/sim-core`, `data`, the Cargo files, the toolchain or the CI workflow | Also the simulation tests, in parallel jobs |
+
+Code that already passed is not tested again: each passing run is remembered by a hash of the files it covered, so a documentation commit on a pull request that already passed takes about a minute. A pull request sees its own passes and those of `main`. Start **Rust CI** by hand from the Actions tab to run everything regardless.
 
 The **Full validation** workflow adds release builds, long replay and recovery checks, and native launch checks on Linux, macOS and Windows. It runs nightly when `main` has new commits, and does not block merging. Start it by hand from the Actions tab before merging changes to simulation rules, saves, replay or platform code.
 
