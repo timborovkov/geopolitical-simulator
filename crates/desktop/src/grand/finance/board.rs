@@ -283,7 +283,7 @@ impl Finance {
         note(
             ui,
             format!(
-                "What one unit of each currency costs in {}, and how much more or less your money buys of it than a year ago.",
+                "What one unit of each currency costs in {}, and how much more or less your money buys of it than a year ago (in the first year: than at the start).",
                 unit.many
             ),
         );
