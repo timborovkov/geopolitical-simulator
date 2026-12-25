@@ -286,7 +286,7 @@ impl Preferences {
         }
         for (label, key) in [
             ("Settings", "F1"),
-            ("Pause and return to the map", "Esc"),
+            ("Close what is open, then the game menu", "Esc"),
             ("Back and forward", "Alt + arrows"),
             ("Map modes", "Alt + 1 to 6"),
             ("Next trouble spot", "."),

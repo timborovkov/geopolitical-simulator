@@ -61,7 +61,10 @@ the left opens the ministries; point at an icon for its name and its letter key,
 the arrow at the foot of the rail to show all names. Pennants under the top bar are alerts
 and open the screen that resolves them. The panel at the top right tracks what is under
 way; click a heading to fold it. Space plays and pauses, 1 to 5 set the speed, Escape
-sets a decision aside or closes an announcement. When pennants run out of room, a numbered one
+sets a decision aside, closes an announcement or closes the open screen; on the bare map it
+opens the game menu, with saving, loading, settings and the way out. **Switch country** there
+lets you lead another government from the same day on, while the computer takes over the one you
+leave. When pennants run out of room, a numbered one
 opens the rest. Alt with 1 to 6 picks a map mode, the full stop flies to the next
 trouble spot, and F10 hides everything but the map until you press it or Escape again.
 

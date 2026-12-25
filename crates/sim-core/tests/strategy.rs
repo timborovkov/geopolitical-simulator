@@ -8,6 +8,7 @@ mod embassies;
 mod espionage;
 mod focus_trees;
 mod grand_strategy;
+mod handover;
 mod home_market;
 mod industry;
 mod korea_canada;

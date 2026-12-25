@@ -111,7 +111,7 @@ pub fn ambition_icon(ambition: Ambition) -> &'static str {
 }
 
 /// A plate of the main menu. The first one is the way on and carries brass.
-fn entry(ui: &mut egui::Ui, icon: &str, label: &str, enabled: bool) -> bool {
+pub(crate) fn entry(ui: &mut egui::Ui, icon: &str, label: &str, enabled: bool) -> bool {
     let (rect, response) = ui.allocate_exact_size(
         Vec2::new(ui.available_width(), 40.0),
         if enabled {

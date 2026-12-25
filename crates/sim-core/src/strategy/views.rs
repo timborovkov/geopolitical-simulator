@@ -650,6 +650,9 @@ impl World {
                 None => Ok(()),
             }
         };
+        if let StrategyAction::TakeOver { country } = action {
+            return self.takeover_terms(content, actor, country);
+        }
         self.statehood_bar(content, actor, action)?;
         match action {
             StrategyAction::Union(order) => return self.union_terms(content, actor, order),
@@ -685,6 +688,7 @@ impl World {
                         .push("Progress towards the previous ambition is lost".into());
                 }
             }
+            StrategyAction::TakeOver { .. } => unreachable!("answered above"),
             StrategyAction::StartAgenda { agenda } => {
                 let focus = agenda.clone();
                 q = self.focus_terms(content, actor, &FocusOrder::Start { focus })?;

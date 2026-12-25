@@ -318,13 +318,12 @@ commit: `f04832c819e7a203d159dffe93cd9245332d6b33` in
 `10m_rasters/NE2_LR_LC_SR_W/NE2_LR_LC_SR_W.tif`. Required vector source paths
 are listed in the checksum lock. Sources are not downloaded by the game.
 
-`map-disputed-borders.json` holds the lines the map draws as neutral dashes, and the outline of
-Crimea for its hatching. `scripts/build_disputed_borders.py --source-dir FOLDER` compiles it with
-standard Python from three public-domain layers of the same vector commit
-(`10m_cultural/ne_10m_admin_0_boundary_lines_land`, `ne_10m_admin_0_boundary_lines_disputed_areas`
-and `ne_10m_admin_0_disputed_areas`, `.shp` and `.dbf`). The script and the file both record their
+`map-disputed-borders.json` holds the lines the map draws as neutral dashes.
+`scripts/build_disputed_borders.py --source-dir FOLDER` compiles it with standard Python from two
+public-domain layers of the same vector commit (`10m_cultural/ne_10m_admin_0_boundary_lines_land`
+and `ne_10m_admin_0_boundary_lines_disputed_areas`, `.shp` and `.dbf`). The script and the file both record their
 SHA-256 values; `--check` compares a rebuild with the committed file. Pieces that meet are joined,
-simplified at 0.012° (Crimea at 0.02°) and rounded to three decimal places.
+simplified at 0.012° and rounded to three decimal places.
 
 The selection is editorial. It keeps disputed, undefined and unrecognized lines, lines of control
 and claims. It leaves out the lines around Crimea, which is Ukrainian land, claims that arose well
