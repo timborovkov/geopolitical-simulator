@@ -292,7 +292,7 @@ impl Cache {
             ctx.request_repaint();
         });
     }
-    /// Places every city in view and paints the models. Names follow in [`labels`].
+    /// Places every city in view and paints the models. Names follow in `labels`.
     pub(super) fn paint(
         &mut self,
         ui: &Ui,
