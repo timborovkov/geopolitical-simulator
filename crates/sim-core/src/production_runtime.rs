@@ -308,6 +308,9 @@ impl World {
         id: &CountryId,
         project: &PolicyInstance,
     ) -> Result<(), String> {
+        if self.has_economy() {
+            return Ok(());
+        }
         let Some(definition) = &content.production else {
             return Ok(());
         };
@@ -361,6 +364,9 @@ impl World {
             .map(|p| p.quantity)
     }
     pub(crate) fn validate_production(&self, content: &Content) -> Result<(), String> {
+        if self.has_economy() {
+            return Ok(());
+        }
         let (definition, state) = match (&content.production, &self.production) {
             (None, None) => return Ok(()),
             (Some(definition), Some(state)) => (definition, state),

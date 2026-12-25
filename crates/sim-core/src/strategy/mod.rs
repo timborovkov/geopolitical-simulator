@@ -12,6 +12,7 @@ mod cheats;
 mod cities;
 mod definition;
 mod economy;
+mod economy_budget;
 mod economy_campaign;
 mod economy_start;
 mod explain;

@@ -223,6 +223,9 @@ pub struct Country {
     pub fiscal_plans: Option<FiscalPlans>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub income_tax_report: Option<IncomeTaxReport>,
+    /// What the economy pays and costs the government a day; `None` in campaigns without one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub public_day: Option<crate::PublicDay>,
 }
 impl Country {
     /// Resolve one of this country's live population groups by stable identity.
@@ -649,6 +652,7 @@ impl World {
                         projects: Vec::new(),
                         commitments: content.commitments.as_ref().map(|_| Vec::new()),
                         income_tax_report: None,
+                        public_day: None,
                         fiscal_plans: content
                             .fiscal_plans
                             .as_ref()
@@ -1156,6 +1160,7 @@ impl World {
             let d = content.country(id).ok_or("Unknown country in save")?;
             match (&c.markets, &content.markets) {
                 (None, None) => {}
+                (Some(_), Some(_)) if self.has_economy() => {}
                 (Some(markets), Some(definition)) => markets.validate(
                     definition,
                     c,
@@ -1188,7 +1193,7 @@ impl World {
             self.validate_territorial(content, id)?;
             self.validate_subnational(content, id)?;
             if id != &c.id
-                || c.accounts.checked_total() != Some(c.opening_money.0)
+                || !self.has_economy() && c.accounts.checked_total() != Some(c.opening_money.0)
                 || c.opening_money.0
                     != d.gdp.units() / 20
                         + d.gdp.units() / 3

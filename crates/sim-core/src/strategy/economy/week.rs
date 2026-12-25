@@ -590,6 +590,7 @@ impl EcoState {
         }
         for (code, l) in &mut self.lands {
             l.flows.blend(week[code], 13);
+            l.last = week[code];
         }
     }
 }

@@ -878,6 +878,7 @@ impl EcoState {
                 outlays: week(plan.spend_public),
                 ..EcoFlows::default()
             },
+            last: EcoFlows::default(),
             price_level: ECO_ONE,
             queue: vec![],
             centres: 0,

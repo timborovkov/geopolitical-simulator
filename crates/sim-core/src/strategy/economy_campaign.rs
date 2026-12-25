@@ -39,7 +39,9 @@ impl World {
     pub(crate) fn open_economy(&mut self) {
         let peopled = |s: &StrategyState| !s.population.is_empty() && s.economy.is_empty();
         if self.strategy.as_ref().is_some_and(peopled) {
-            self.st_mut().economy = opening();
+            let mut economy = opening();
+            self.open_books(&mut economy);
+            self.st_mut().economy = economy;
         }
     }
     pub(super) fn economy_daily(&mut self) {
@@ -49,7 +51,9 @@ impl World {
         }
         let mut economy = std::mem::take(&mut self.st_mut().economy);
         self.follow_map(&mut economy);
+        self.bring_books(&mut economy);
         economy.run_week();
+        self.close_books(&mut economy);
         self.st_mut().economy = economy;
     }
     /// Provinces that changed hands, and once a month the number of people.

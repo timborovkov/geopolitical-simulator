@@ -600,6 +600,14 @@ accounts (homes, firms, abroad) no longer run a circuit of their own. What older
 week is taken over by this economy at the next step as an order, a transfer or a payment abroad, and what
 they take out is charged the same way. The old daily report is filled from the new markets.
 
+How the settings of a government act: the tax setting and the quality of the tax offices move all rates in proportion.
+The budget for services moves the size of offices, schools and hospitals towards its share of the opening level, up by at
+most 1.1% and down by at most 1.7% every four weeks. One point of welfare is one per cent of output in transfers.
+Governments run by the computer also adjust their rates a little every month to keep eight weeks of spending in hand;
+the player's rates move only by order. Bills that the Treasury cannot pay are shown as arrears and are met first when
+money comes in. At the opening, transfers are lower by the interest on the debt and by 1% of output, which is left for the
+government's own programmes; that split is authored.
+
 ## Interface to the population
 
 `EcoPops` in `strategy/economy/people.rs`: heads by province and profession, fill posts at a given
@@ -611,11 +619,11 @@ pay, receive income, orders for given prices, pay the bill, lend savings, whethe
 | Stage | State |
 |---|---|
 | A design | Done |
-| B core loop | Part of every campaign with a population: 177 countries take a step each week and follow borders and the number of people. It adds 6.6 MB to a save. Nothing else in the game reads it yet |
+| B core loop | Part of every campaign with a population: 177 countries take a step each week and follow borders and the number of people. It adds 6.6 MB to a save |
 | C pops' spending | Stand-in people spend; the population layer is not joined |
 | D world market | Trade, exchange rates and lending run; customs unions, embargoes and tariffs by treaty do not |
 | E construction and investment | Queue and pool run; no orders by players, no AI |
-| F state budget | Taxes and spending run inside the economy; the Treasury of the campaign is not joined |
+| F state budget | The Treasury of the 24 powers and the economy are one purse: taxes, services, transfers, interest and every payment of other systems. The older daily accounts no longer run. Costs of orders are still scaled by the output of 2000, and the older goods layer still sets its own prices |
 | G opening of 2000 | Solved from published figures for all countries |
 | H screens | Not started |
 | I long runs | Ten-year runs are used for tuning; table below |

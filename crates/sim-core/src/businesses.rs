@@ -252,6 +252,9 @@ impl Country {
         world: &World,
         content: &Content,
     ) -> Result<(), String> {
+        if world.has_economy() {
+            return Ok(());
+        }
         let Some(b) = &self.business else {
             return if content.businesses.is_none() {
                 Ok(())
@@ -291,6 +294,9 @@ impl Country {
         Ok(())
     }
     pub(crate) fn validate_business(&self, world: &World, content: &Content) -> Result<(), String> {
+        if world.has_economy() {
+            return Ok(());
+        }
         self.validate_business_cash(world, content)?;
         let Some(b) = &self.business else {
             return Ok(());

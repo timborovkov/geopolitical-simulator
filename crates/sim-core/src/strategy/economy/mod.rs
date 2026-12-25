@@ -8,6 +8,7 @@
 // Several arrays run side by side over the same goods and professions.
 #![allow(clippy::needless_range_loop)]
 mod balance;
+mod book;
 mod build;
 mod handover;
 mod opening;
@@ -16,6 +17,7 @@ mod seeds;
 mod table;
 mod week;
 pub use balance::*;
+pub use book::*;
 pub use build::*;
 pub use opening::*;
 pub use people::*;
@@ -224,6 +226,9 @@ pub struct EcoLand {
     /// Hundredths of weeks of GDP that its purses hold when prices are as its bank wants them.
     pub money_weeks: i64,
     pub flows: EcoFlows,
+    /// The same figures for the last week alone.
+    #[serde(default)]
+    pub last: EcoFlows,
     /// The price level homes pay, in ten-thousandths of base prices.
     pub price_level: i64,
     pub queue: Vec<EcoProject>,
@@ -257,6 +262,9 @@ pub struct EcoState {
     #[serde(default)]
     pub people: EcoPeople,
     pub next_project: u64,
+    /// Countries whose government the campaign runs.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub books: BTreeMap<String, EcoBook>,
 }
 impl EcoState {
     pub fn is_empty(&self) -> bool {

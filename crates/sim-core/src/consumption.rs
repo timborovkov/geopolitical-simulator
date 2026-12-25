@@ -155,6 +155,9 @@ impl World {
         )
     }
     pub(crate) fn validate_consumption(&self, content: &Content) -> Result<(), String> {
+        if self.has_economy() {
+            return Ok(());
+        }
         for id in self.countries.keys() {
             self.validate_country_consumption(content, id)?;
         }
@@ -165,6 +168,9 @@ impl World {
         content: &Content,
         id: &CountryId,
     ) -> Result<(), String> {
+        if self.has_economy() {
+            return Ok(());
+        }
         let c = self
             .countries
             .get(id)

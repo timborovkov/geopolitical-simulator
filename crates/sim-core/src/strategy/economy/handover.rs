@@ -24,6 +24,7 @@ impl EcoLand {
             duties: BTreeMap::new(),
             issued: 0,
             flows: EcoFlows::default(),
+            last: EcoFlows::default(),
             queue: vec![],
             centres: 0,
             at_work: 0,
@@ -114,7 +115,7 @@ impl EcoState {
     }
 }
 impl EcoPeople {
-    fn people(&self, place: &str) -> i64 {
+    pub(super) fn people(&self, place: &str) -> i64 {
         self.0.get(place).map_or(0, |h| h.people)
     }
     fn resize(&mut self, place: &str, people: i64, labour: i64, schooling: i64) {
