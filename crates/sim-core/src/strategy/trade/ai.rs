@@ -1,5 +1,4 @@
 //! How governments the player does not control use sanctions, embargoes and deals.
-use super::super::views::gdp;
 use super::*;
 
 fn act(order: TradeOrder) -> StrategyAction {
@@ -317,7 +316,7 @@ impl World {
                     })
             })
             .max_by_key(|c| {
-                let size = (gdp(content, c).isqrt() / 40) as i32;
+                let size = (self.gdp(content, c).isqrt() / 40) as i32;
                 (
                     state.opinion(id, c) / 2
                         + size

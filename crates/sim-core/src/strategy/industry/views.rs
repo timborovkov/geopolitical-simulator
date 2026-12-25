@@ -389,7 +389,7 @@ impl World {
         let market = &s.industry;
         let k = good.index();
         let info = good.info();
-        let gdp = gdp(content, id);
+        let gdp = self.gdp(content, id);
         let plant = (gdp * PLANT_BPS * i64::from(info.size) / 1_000_000).max(1);
         let percent = i64::from(n.methods[k].info().output)
             * (100

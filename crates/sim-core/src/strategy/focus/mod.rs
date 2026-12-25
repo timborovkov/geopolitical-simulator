@@ -11,7 +11,7 @@
 //! `FocusState`. Agenda ids from earlier plans stay readable.
 //!
 //! Other modules can ask `World::focus_finished_on` when a focus was completed.
-use super::views::{bps, name, target_name};
+use super::views::{name, target_name};
 use super::*;
 use std::collections::BTreeSet;
 

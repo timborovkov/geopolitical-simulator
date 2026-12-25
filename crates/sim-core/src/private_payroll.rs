@@ -357,6 +357,9 @@ impl World {
         Ok(c.private_payroll.clone())
     }
     pub(crate) fn validate_private_payroll(&self, content: &Content) -> Result<(), String> {
+        if self.has_economy() {
+            return Ok(());
+        }
         for (id, c) in &self.countries {
             match (&content.private_payroll, &c.private_payroll) {
                 (None, None) => continue,

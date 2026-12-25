@@ -44,7 +44,7 @@ fn opening(census: Census) -> SharedEconomy {
 }
 /// Homes of a campaign: the pops where they are followed, and the plain homes of the few
 /// territories that are not.
-struct CampaignHomes<'a> {
+pub(super) struct CampaignHomes<'a> {
     pops: &'a mut PopulationState,
     plain: &'a mut EcoPeople,
 }
@@ -120,8 +120,32 @@ impl World {
                 .people
                 .0
                 .retain(|id, _| pop.provinces.get(id).is_none_or(|p| p.market.is_none()));
+            self.with_homes(&mut economy, |world, economy, homes| {
+                world.open_books(economy, homes);
+            });
             self.st_mut().economy = economy;
         }
+    }
+    /// Do something with the economy and the homes of the campaign.
+    fn with_homes(
+        &mut self,
+        economy: &mut EcoState,
+        act: impl FnOnce(&mut Self, &mut EcoState, &mut CampaignHomes),
+    ) {
+        let mut population = std::mem::take(&mut self.st_mut().population);
+        let mut plain = std::mem::take(&mut economy.people);
+        let mut homes = CampaignHomes {
+            pops: &mut population,
+            plain: &mut plain,
+        };
+        act(self, economy, &mut homes);
+        economy.people = plain;
+        self.st_mut().population = population;
+    }
+    /// Every dollar there is less what central banks have issued. It never changes.
+    pub fn economy_money(&self) -> i64 {
+        let s = self.st();
+        s.economy.all_money() + s.population.purse() - s.economy.all_issued()
     }
     pub(super) fn economy_daily(&mut self) {
         self.open_economy();
@@ -130,18 +154,42 @@ impl World {
         }
         let mut economy = std::mem::take(&mut self.st_mut().economy);
         self.follow_map(&mut economy);
-        let mut population = std::mem::take(&mut self.st_mut().population);
-        let mut plain = std::mem::take(&mut economy.people);
-        economy.run_week_with(&mut CampaignHomes {
-            pops: &mut population,
-            plain: &mut plain,
+        self.set_borders(&mut economy);
+        self.with_homes(&mut economy, |world, economy, homes| {
+            world.bring_books(economy, homes);
+            economy.run_week_with(homes);
+            world.close_books(economy, homes);
         });
-        economy.people = plain;
         if economy.week.is_multiple_of(ECO_MONTH) {
-            population.follow_labourers(&economy);
+            self.st_mut().population.follow_labourers(&economy);
         }
-        self.st_mut().population = population;
         self.st_mut().economy = economy;
+    }
+    /// A saved economy has every dollar it began with or was issued, known countries and
+    /// no negative staff.
+    pub(super) fn economy_validate(&self) -> Result<(), String> {
+        let e = &self.st().economy;
+        if e.is_empty() {
+            return Ok(());
+        }
+        if self.economy_money() != e.own_money {
+            return Err("Money appeared in the economy or vanished from it".into());
+        }
+        if e.places.windows(2).any(|p| p[0].id >= p[1].id)
+            || e.places.iter().any(|p| !e.lands.contains_key(&p.land))
+            || !e
+                .books
+                .keys()
+                .map(String::as_str)
+                .eq(self.countries.keys().map(|id| &*id.0))
+        {
+            return Err("The economy knows other places or countries than the campaign".into());
+        }
+        let absurd = |b: &EcoBuilding| b.staff < 0 || b.size < 0;
+        if e.places.iter().flat_map(|p| &p.buildings).any(absurd) {
+            return Err("A building of the economy has negative staff or size".into());
+        }
+        Ok(())
     }
     /// Provinces that changed hands, and once a month the number of people.
     fn follow_map(&self, economy: &mut EcoState) {

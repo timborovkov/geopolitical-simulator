@@ -1,6 +1,6 @@
 //! Terms and effects of industrial, trade and research orders.
 use super::*;
-use crate::strategy::views::{bps, gdp, money_text, name};
+use crate::strategy::views::{money_text, name};
 
 fn signed_money(v: i64) -> String {
     if v < 0 {
@@ -23,48 +23,53 @@ fn percent_text(centi: i32) -> String {
     let v = centi.unsigned_abs();
     format!("{}.{}", v / 100, v % 100 / 10)
 }
-/// Plain words for one technology effect.
-pub fn tech_effect_text(content: &Content, id: &CountryId, e: &TechEffect) -> String {
-    match e {
-        TechEffect::Output(g, v) => format!("+{v}% {} output", g.lower()),
-        TechEffect::Unlock(g) => format!("Opens {}", g.info().industry.to_lowercase()),
-        TechEffect::Method(m) => format!("Method: {}", m.info().label.to_lowercase()),
-        TechEffect::Deposits(g, v) => format!("+{v}% {} deposits", g.lower()),
-        TechEffect::Saves(g, v) => format!("−{v}% {} needed", g.lower()),
-        TechEffect::BuildSpeed(v) => format!("+{v}% construction speed"),
-        TechEffect::Crew => "+1 construction crew".into(),
-        TechEffect::CleanAir(v) if *v < 0 => format!("+{}% smoke", -v),
-        TechEffect::CleanAir(v) => format!("−{v}% smoke"),
-        TechEffect::Team => "+1 research team".into(),
-        TechEffect::Freight(v) => format!("−{v}% freight costs"),
-        TechEffect::Force(branch, v) => format!(
-            "+{v}% {} strength",
-            match branch {
-                Branch::Army => "army",
-                Branch::Navy => "naval",
-                Branch::Air => "air",
-            }
-        ),
-        TechEffect::Spying(v) => format!("+{v}% skill at stealing technology"),
-        TechEffect::Secrecy(v) => format!("+{v}% protection against thieves"),
-        TechEffect::Learning(v) => format!("−{v}% work on what others know"),
-        TechEffect::Prestige(v) => format!("+{v} prestige"),
-        TechEffect::Nation(kind, amount) => effect_text(
-            content,
-            id,
-            &Effect {
-                kind: *kind,
-                amount: *amount,
-                days: None,
-                target: None,
-            },
-        ),
+impl World {
+    /// Plain words for one technology effect.
+    pub fn tech_effect_text(&self, content: &Content, id: &CountryId, e: &TechEffect) -> String {
+        match e {
+            TechEffect::Output(g, v) => format!("+{v}% {} output", g.lower()),
+            TechEffect::Unlock(g) => format!("Opens {}", g.info().industry.to_lowercase()),
+            TechEffect::Method(m) => format!("Method: {}", m.info().label.to_lowercase()),
+            TechEffect::Deposits(g, v) => format!("+{v}% {} deposits", g.lower()),
+            TechEffect::Saves(g, v) => format!("−{v}% {} needed", g.lower()),
+            TechEffect::BuildSpeed(v) => format!("+{v}% construction speed"),
+            TechEffect::Crew => "+1 construction crew".into(),
+            TechEffect::CleanAir(v) if *v < 0 => format!("+{}% smoke", -v),
+            TechEffect::CleanAir(v) => format!("−{v}% smoke"),
+            TechEffect::Team => "+1 research team".into(),
+            TechEffect::Freight(v) => format!("−{v}% freight costs"),
+            TechEffect::Force(branch, v) => format!(
+                "+{v}% {} strength",
+                match branch {
+                    Branch::Army => "army",
+                    Branch::Navy => "naval",
+                    Branch::Air => "air",
+                }
+            ),
+            TechEffect::Spying(v) => format!("+{v}% skill at stealing technology"),
+            TechEffect::Secrecy(v) => format!("+{v}% protection against thieves"),
+            TechEffect::Learning(v) => format!("−{v}% work on what others know"),
+            TechEffect::Prestige(v) => format!("+{v} prestige"),
+            TechEffect::Nation(kind, amount) => self.effect_text(
+                content,
+                id,
+                &Effect {
+                    kind: *kind,
+                    amount: *amount,
+                    days: None,
+                    target: None,
+                },
+            ),
+        }
     }
 }
-/// "With free market: +2% industrial output"
-pub fn bond_text(content: &Content, id: &CountryId, b: &Bond) -> String {
-    let effect = tech_effect_text(content, id, &TechEffect::Nation(b.effect.0, b.effect.1));
-    format!("{}: {effect}", b.climate.text())
+impl World {
+    /// "With free market: +2% industrial output"
+    pub fn bond_text(&self, content: &Content, id: &CountryId, b: &Bond) -> String {
+        let effect =
+            self.tech_effect_text(content, id, &TechEffect::Nation(b.effect.0, b.effect.1));
+        format!("{}: {effect}", b.climate.text())
+    }
 }
 impl World {
     /// Price, legality and plain-language consequences. The shared quote then checks
@@ -223,12 +228,12 @@ impl World {
                     return Err(format!("{MAX_CREWS} crews are as many as you can manage."));
                 }
                 let extra = (n.crews + coming - industry_profile(actor).crews).max(0);
-                q.cash = Money(bps(content, actor, 20 + 12 * extra).max(1));
+                q.cash = Money(self.bps(content, actor, 20 + 12 * extra).max(1));
                 q.days = Some(120);
                 q.lines.push("One more project can move at a time".into());
                 q.lines.push(format!(
                     "Costs {} a year to keep",
-                    money_text(bps(content, actor, 3).max(1))
+                    money_text(self.bps(content, actor, 3).max(1))
                 ));
                 wait(&mut q);
             }
@@ -463,10 +468,10 @@ impl World {
                 let share = (rate / (n.research.active.len() as i64 + 1)).max(1);
                 q.days = Some(((cost - done).max(0) / share + 1).min(9999) as u32);
                 for e in t.effects {
-                    q.lines.push(tech_effect_text(content, actor, e));
+                    q.lines.push(self.tech_effect_text(content, actor, e));
                 }
                 if let Some(b) = t.bond {
-                    q.lines.push(bond_text(content, actor, &b));
+                    q.lines.push(self.bond_text(content, actor, &b));
                 }
                 if !market.discovered.contains_key(t.key) {
                     q.lines.push("First to master it wins prestige".into());
@@ -492,7 +497,7 @@ impl World {
                     if level.speed() < 0 { "−" } else { "+" },
                     level.speed().abs()
                 ));
-                let cost = gdp(content, actor) * i64::from(level.cost()) / 10_000;
+                let cost = self.gdp(content, actor) * i64::from(level.cost()) / 10_000;
                 q.lines.push(match cost {
                     0 => "No extra cost".into(),
                     c if c < 0 => format!("Saves {} a year", money_text(-c)),

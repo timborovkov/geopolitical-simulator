@@ -29,7 +29,7 @@ pub use borders::*;
 use labour::work_month;
 pub use labour::*;
 pub use month::{PopReference, ProvinceAppeal};
-pub(in crate::strategy) use opening::opening_workforce;
+pub use opening::land_workforce;
 use opening::*;
 pub use orders::*;
 pub use pensions::*;
@@ -152,6 +152,18 @@ impl PopFlows {
         self.left += o.left;
         self.arrived += o.arrived;
         self.departed += o.departed;
+    }
+    /// The same pace kept up for twelve months.
+    fn over_a_year(&self, months: i64) -> Self {
+        let year = |n: i64| n * 12 / months.max(1);
+        Self {
+            births: year(self.births),
+            deaths: year(self.deaths),
+            came: year(self.came),
+            left: year(self.left),
+            arrived: year(self.arrived),
+            departed: year(self.departed),
+        }
     }
     /// Change in the number of people.
     pub fn net(&self) -> i64 {

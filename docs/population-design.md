@@ -239,10 +239,12 @@ moves and weighing countries against each other. Between months the layer is sha
   economy.
 - Pensions and benefits are shared by heads, not by who is old or poor.
 - Some countries drift from the published balance of people from abroad within five years: Canada gains about
-  9 in a thousand a year instead of 6, Papua New Guinea 5 instead of 8, and Saudi Arabia loses people once
+  11 in a thousand a year instead of 5, Sri Lanka 13 instead of 7, and Saudi Arabia loses 3 to 4 once
   living standards there fall with its oil income.
 - Of a thousand villagers, four a year move to town even when farms still need them. This rate and the pace at
   which towns can grow are game values.
+- Yearly births, deaths and moves on the screen are the pace of the last twelve months. Until the first month has
+  passed they are worked out from the published rates of 2000.
 - Ages move in five-year groups, so sharp cohorts blur over decades.
 - Two people of one community and job are alike. There are no families or named persons.
 - Peoples and faiths come from rounded shares, and mixed identities are not represented. The number of
@@ -274,7 +276,7 @@ moves and weighing countries against each other. Between months the layer is sha
 | Pensions with age, contribution, benefit and savings | Built |
 | Prison labour, bonded labour, serfdom | Built |
 | Interest groups, unrest and elections read the pops | Built for group strength, approval and unrest |
-| Population screen, province lines, three map modes | Built |
+| Population screen, province lines, three map modes | Built. In campaigns with an economy its pages take the place of the older Society page |
 | Labour market of the rebuilt economy | Built through `EcoPops`; `LabourMarket` remains where no economy is followed |
 
 Requirements these parts advance, without a change of status in the register: P06-02, P16-01, P16-02,

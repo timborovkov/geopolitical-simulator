@@ -343,8 +343,8 @@ pub(super) fn work_month(p: &mut ProvincePeople, offers: [i64; POP_JOBS], rates:
     settle_towns(p, farm_before, rates);
 }
 /// Millionths of a province that can move between village and town in a month, at most and
-/// for every thousandth that lives in towns.
-const TOWN_PACE: [i64; 2] = [1000, 4];
+/// for every ten thousandths that live in towns.
+const TOWN_PACE: [i64; 2] = [1000, 25];
 /// Of a thousand villagers, how many a year follow school, family and shops into town
 /// although the farm still needs them.
 const TOWN_PULL: i64 = 4;
@@ -360,11 +360,11 @@ fn settle_towns(p: &mut ProvincePeople, farm_before: i64, rates: &HomeRates) {
         shift += i64::from(1000 - p.towns) * TOWN_PULL * rates.freedom / 1000 / 12;
     }
     let near = (150 + i64::from(p.towns) * 3).min(1000);
-    // Homes and streets take time: a town cannot grow by much more than one in twenty a year.
+    // Homes and streets take time: a town cannot grow by much more than one in thirty a year.
     // Who cannot move yet does so later.
     let wanted = shift * near / 1000;
     let pace = if p.market.is_some() {
-        (i64::from(p.towns.max(50)) * TOWN_PACE[1]).min(TOWN_PACE[0])
+        (i64::from(p.towns.max(50)) * TOWN_PACE[1] / 10).min(TOWN_PACE[0])
     } else {
         i64::MAX
     };

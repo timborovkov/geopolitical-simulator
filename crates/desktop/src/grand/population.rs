@@ -178,7 +178,7 @@ pub(super) fn province(ui: &mut Ui, world: &World, province: &str) {
         return;
     };
     theme::section(ui, "People");
-    page::headline(ui, &s, 12);
+    page::headline(ui, &s);
     page::jobs_bar(ui, &s);
     ui.add_space(3.0);
     page::shares(ui, &s, 5);
@@ -230,6 +230,10 @@ pub(super) fn province(ui: &mut Ui, world: &World, province: &str) {
     });
 }
 impl Population {
+    /// Open the page about incomes and needs.
+    pub fn show_needs(&mut self) {
+        self.page = Page::Classes;
+    }
     pub fn show(&mut self, ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
         let code = world.player.0.clone();
         let s = world.population_of(&code);

@@ -7,6 +7,7 @@ mod cheats;
 mod cities;
 mod currencies;
 mod economy;
+mod economy_budget;
 mod embassies;
 mod espionage;
 mod focus_trees;

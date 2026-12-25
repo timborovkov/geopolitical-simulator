@@ -46,7 +46,7 @@ impl World {
     /// Is this government in the kind of trouble the international lender exists for?
     pub fn debt_trouble(&self, content: &Content, id: &CountryId) -> Option<String> {
         let p = self.purse(id);
-        let size = gdp(content, id);
+        let size = self.gdp(content, id);
         let cash = self.countries[id].available_cash().0;
         if self.stopped_debt(id) > 0 {
             Some("Payments on the debt have stopped.".into())
@@ -66,10 +66,10 @@ impl World {
     /// The terms the international lender would put on the table.
     pub(super) fn rescue_terms(&self, content: &Content, id: &CountryId) -> RescueOffer {
         let p = self.purse(id);
-        let size = gdp(content, id);
+        let size = self.gdp(content, id);
         let need = 500 + self.overdue(id) * 10_000 / size;
         RescueOffer {
-            amount: Money(bps(content, id, need.clamp(500, 900) as i32)),
+            amount: Money(self.bps(content, id, need.clamp(500, 900) as i32)),
             rate: self.fin().world_rate + 100,
             cuts: (60 + (9 - p.rating).max(0) * 5 + 15 * p.rescues.min(2) as i32).min(130),
             bargained: false,
@@ -88,7 +88,7 @@ impl World {
             .st()
             .nations
             .keys()
-            .filter(|c| *c != id && gdp(content, c) * 5 > gdp(content, id))
+            .filter(|c| *c != id && self.gdp(content, c) * 5 > self.gdp(content, id))
             .map(|c| self.st().opinion(id, c).clamp(-50, 50))
             .sum::<i32>()
             / 40;
@@ -171,7 +171,7 @@ impl World {
     pub fn rescue_breach(&self, content: &Content, id: &CountryId) -> Option<&'static str> {
         let p = self.purse(id);
         let r = p.rescue.as_ref()?;
-        if p.printed * 10_000 / gdp(content, id) > 60 {
+        if p.printed * 10_000 / self.gdp(content, id) > 60 {
             Some("money was printed")
         } else if p.bank.mandate == BankMandate::Controlled {
             Some("the central bank takes orders again")
@@ -242,7 +242,7 @@ impl World {
     pub(super) fn step_missed(&mut self, content: &Content, id: &CountryId) {
         let day = self.day;
         let missed = self.overdue(id);
-        let small = (gdp(content, id) / 10_000).max(1);
+        let small = (self.gdp(content, id) / 10_000).max(1);
         let since = self.purse(id).missed_since;
         if missed <= small {
             if since.is_some() {
@@ -312,9 +312,9 @@ impl World {
                 }
             }
         }
-        let share = hit * 100 / gdp(content, id);
-        let world: i64 = self.st().nations.keys().map(|c| gdp(content, c)).sum();
-        let weight = (gdp(content, id) * 200 / world) as i32;
+        let share = hit * 100 / self.gdp(content, id);
+        let world: i64 = self.st().nations.keys().map(|c| self.gdp(content, c)).sum();
+        let weight = (self.gdp(content, id) * 200 / world) as i32;
         let p = self.purse_mut(id);
         p.missed_since = None;
         p.sale = None;
@@ -443,7 +443,7 @@ impl World {
         );
         a.add(
             "They know you can pay",
-            -((self.countries[id].available_cash().0 * 100 / gdp(content, id) - 4).clamp(0, 20)
+            -((self.countries[id].available_cash().0 * 100 / self.gdp(content, id) - 4).clamp(0, 20)
                 as i32),
         );
         a

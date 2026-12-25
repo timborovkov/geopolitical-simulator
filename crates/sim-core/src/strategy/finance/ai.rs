@@ -29,7 +29,7 @@ impl World {
         self.ai_spare_cash(content, id);
     }
     fn cash_share(&self, content: &Content, id: &CountryId) -> i64 {
-        self.countries[id].available_cash().0 * 10_000 / gdp(content, id)
+        self.countries[id].available_cash().0 * 10_000 / self.gdp(content, id)
     }
     /// Rescue, settlement and default. True when the matter took the month.
     fn ai_debt_trouble(&mut self, content: &Content, id: &CountryId) -> bool {
@@ -223,7 +223,7 @@ impl World {
             return;
         }
         let plan = BondPlan {
-            amount: Money(gdp(content, id) * 3 / 100),
+            amount: Money(self.gdp(content, id) * 3 / 100),
             term: BondTerm::Short,
             foreign: true,
             foreign_money: p.rating < SAFE_GRADE,
@@ -235,7 +235,7 @@ impl World {
     }
     /// Bonds, a friend's loan, the fund and, last of all, the printing press.
     fn ai_find_cash(&mut self, content: &Content, id: &CountryId) -> bool {
-        let size = gdp(content, id);
+        let size = self.gdp(content, id);
         let ahead = self.principal_in_cash(id, CampaignDay::new(self.day.units() + 120));
         let cash = self.countries[id].available_cash().0;
         let short = ahead + size * 2 / 100 - cash;
@@ -300,7 +300,7 @@ impl World {
             .keys()
             .filter(|c| *c != id && self.st().opinion(id, c) >= 25)
             .filter(|c| {
-                self.countries[*c].available_cash().0 > gdp(content, c) * 7 / 100 + amount.0
+                self.countries[*c].available_cash().0 > self.gdp(content, c) * 7 / 100 + amount.0
             })
             .map(|c| (-self.st().opinion(id, c), c.clone()))
             .collect();
@@ -346,7 +346,7 @@ impl World {
     }
     /// What this government thinks its savings should amount to, in percent of output.
     fn ai_fund_goal(&self, content: &Content, id: &CountryId, purpose: FundPurpose) -> i64 {
-        let energy = (self.energy_exports(id) * 100 / gdp(content, id)).min(30);
+        let energy = (self.energy_exports(id) * 100 / self.gdp(content, id)).min(30);
         energy
             + match purpose {
                 FundPurpose::FutureGenerations => 20,
@@ -363,7 +363,7 @@ impl World {
                 && self.purse(c).rating <= SAFE_GRADE + 1
                 && self.stopped_debt(c) == 0
                 && self.st().opinion(id, c) >= 20
-                && self.owed_between(id, c) * 100 < gdp(content, c) * 3
+                && self.owed_between(id, c) * 100 < self.gdp(content, c) * 3
         });
         let Some(target) = friends
             .max_by_key(|c| (self.st().opinion(id, c), (*c).clone()))
@@ -371,7 +371,7 @@ impl World {
         else {
             return false;
         };
-        let amount = Money((gdp(content, &target) / 50).min(spare / 2).max(1));
+        let amount = Money((self.gdp(content, &target) / 50).min(spare / 2).max(1));
         self.finance_agreed(
             content,
             id,
@@ -383,14 +383,14 @@ impl World {
         )
     }
     fn ai_fund_full(&self, content: &Content, id: &CountryId, fund: &WealthFund) -> bool {
-        fund.value * 100 / gdp(content, id) >= self.ai_fund_goal(content, id, fund.purpose)
+        fund.value * 100 / self.gdp(content, id) >= self.ai_fund_goal(content, id, fund.purpose)
     }
     /// Saves energy money until the fund is large enough, then lets it pay its keep.
     fn ai_run_fund(&mut self, content: &Content, id: &CountryId) {
         let Some(fund) = self.purse(id).fund.clone() else {
             return;
         };
-        let exports = self.energy_exports(id) * 100 / gdp(content, id);
+        let exports = self.energy_exports(id) * 100 / self.gdp(content, id);
         let (source, payout) = if self.ai_fund_full(content, id, &fund) {
             (FundSource::Reserves, 300)
         } else if exports >= 4 && self.cash_share(content, id) > 500 {
@@ -417,7 +417,7 @@ impl World {
     }
     /// Cash beyond what a prudent treasury holds goes to work, a little at a time.
     fn ai_spare_cash(&mut self, content: &Content, id: &CountryId) {
-        let size = gdp(content, id);
+        let size = self.gdp(content, id);
         let cash = self.countries[id].available_cash().0;
         let weak = self.purse(id).rating < SAFE_GRADE - 2;
         // Weak states spend what they have; strong ones keep a cushion.
@@ -464,7 +464,7 @@ impl World {
     }
     fn ai_found_fund(&mut self, content: &Content, id: &CountryId, spare: i64) {
         let open = self.polity(id).regime.competitive();
-        let exports = self.energy_exports(id) * 100 / gdp(content, id) >= 4;
+        let exports = self.energy_exports(id) * 100 / self.gdp(content, id) >= 4;
         let purpose = match self.roll(&format!("fund-purpose:{}", id.0), 100) {
             r if open && r < 45 => FundPurpose::FutureGenerations,
             r if open && r < 75 => FundPurpose::RainyDay,
@@ -488,7 +488,7 @@ impl World {
                 } else {
                     FundSource::Reserves
                 },
-                amount: Money((spare / 2).max(bps(content, id, FUND_START_BPS))),
+                amount: Money((spare / 2).max(self.bps(content, id, FUND_START_BPS))),
             },
         );
     }
@@ -510,7 +510,7 @@ impl World {
         }
         let target =
             hosts[self.roll(&format!("stake-host:{}", id.0), hosts.len() as i32) as usize].clone();
-        let amount = Money((free / 4).min(gdp(content, &target) / 100).max(1));
+        let amount = Money((free / 4).min(self.gdp(content, &target) / 100).max(1));
         self.finance_agreed(content, id, FinanceOrder::BuyStake { target, amount });
     }
 }

@@ -190,44 +190,46 @@ impl MomentKind {
         }
     }
 }
-fn change_text(content: &Content, id: &CountryId, c: &LabChange) -> String {
-    match c {
-        Work(v) if *v < 0 => format!("−{}% of the work", -v),
-        Work(v) => format!("+{v}% of the work"),
-        Delay(v) if *v < 0 => format!("{} days earlier", -v),
-        Delay(v) => format!("{v} days later"),
-        Give(kind, amount) => effect_text(
-            content,
-            id,
-            &Effect {
-                kind: *kind,
-                amount: *amount,
-                days: None,
-                target: None,
-            },
-        ),
-        Gamble(chance, good, bad) => {
-            let list = |changes: &[LabChange]| {
-                if changes.is_empty() {
-                    "nothing happens".to_string()
-                } else {
-                    changes
-                        .iter()
-                        .map(|c| change_text(content, id, c))
-                        .collect::<Vec<_>>()
-                        .join(", ")
-                }
-            };
-            format!("{chance}% chance: {}. Otherwise: {}", list(good), list(bad))
+impl World {
+    fn change_text(&self, content: &Content, id: &CountryId, c: &LabChange) -> String {
+        match c {
+            Work(v) if *v < 0 => format!("−{}% of the work", -v),
+            Work(v) => format!("+{v}% of the work"),
+            Delay(v) if *v < 0 => format!("{} days earlier", -v),
+            Delay(v) => format!("{v} days later"),
+            Give(kind, amount) => self.effect_text(
+                content,
+                id,
+                &Effect {
+                    kind: *kind,
+                    amount: *amount,
+                    days: None,
+                    target: None,
+                },
+            ),
+            Gamble(chance, good, bad) => {
+                let list = |changes: &[LabChange]| {
+                    if changes.is_empty() {
+                        "nothing happens".to_string()
+                    } else {
+                        changes
+                            .iter()
+                            .map(|c| self.change_text(content, id, c))
+                            .collect::<Vec<_>>()
+                            .join(", ")
+                    }
+                };
+                format!("{chance}% chance: {}. Otherwise: {}", list(good), list(bad))
+            }
         }
     }
 }
 impl MomentOption {
     /// What the answer does, in plain words, odds included.
-    pub fn lines(&self, content: &Content, id: &CountryId) -> Vec<String> {
+    pub fn lines(&self, world: &World, content: &Content, id: &CountryId) -> Vec<String> {
         self.changes
             .iter()
-            .map(|c| change_text(content, id, c))
+            .map(|c| world.change_text(content, id, c))
             .collect()
     }
     /// Basis points of GDP the answer costs at once.
@@ -343,8 +345,8 @@ impl World {
             .filter(|m| m.id == moment)
             .ok_or("That question has been settled.")?;
         let o = m.kind.options().get(option).ok_or("Unknown answer.")?;
-        q.cash = Money(bps(content, actor, o.price()));
-        q.lines = o.lines(content, actor);
+        q.cash = Money(self.bps(content, actor, o.price()));
+        q.lines = o.lines(self, content, actor);
         Ok(())
     }
     pub(super) fn answer_moment(&mut self, content: &Content, id: &CountryId, option: usize) {
@@ -388,7 +390,7 @@ impl World {
                     "Laboratories",
                 ),
             }
-            said.push(change_text(content, id, &c));
+            said.push(self.change_text(content, id, &c));
         }
         if said.is_empty() {
             said.push("nothing changes".into());

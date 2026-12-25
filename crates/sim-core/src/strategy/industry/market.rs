@@ -1,7 +1,7 @@
 //! The daily market: output, needs, trade access, prices, shocks and the budget.
 use super::home::{Wants, equilibrium_shelf};
 use super::*;
-use crate::strategy::views::{bps, gdp, name};
+use crate::strategy::views::{gdp, name};
 
 /// How two powers trade: a weight in percent, zero when trade is cut.
 struct Ties {
@@ -492,7 +492,7 @@ impl World {
         let effort = strength + alert + if fighting { 80 } else { 0 };
         let covered = self.countries[id].report.energy_coverage;
         let mut c = Conditions {
-            gdp: gdp(content, id),
+            gdp: self.gdp(content, id),
             output: i64::from(nation.modifier(EffectKind::Production).clamp(-50, 80)),
             arms: effort + 6 * nation.recruits.len() as i64,
             fuel: effort,
@@ -663,6 +663,7 @@ impl World {
     }
     /// Turn the year's trading into the few modifiers other systems see.
     pub(super) fn settle_industry_modifiers(&mut self, content: &Content, ids: &[CountryId]) {
+        let followed = self.has_economy();
         for id in ids {
             let books = self.st().industry.books(content, id);
             let state = self.st_mut();
@@ -675,10 +676,15 @@ impl World {
             n.usual_jobs += (books.jobs - n.usual_jobs) * 3 / 100;
             let funding = n.research.budget;
             let nation = state.nations.get_mut(id).expect("nation");
-            nation.set_modifier("Industry", EffectKind::Income, books.income);
+            // The economy itself pays taxes, duties and builders to and from the Treasury.
+            let income = if followed { 0 } else { books.income };
+            nation.set_modifier("Industry", EffectKind::Income, income);
             nation.set_modifier("Research budget", EffectKind::Income, -funding.cost());
             for (label, value) in books.mood {
-                nation.set_modifier(label, EffectKind::PublicMood, value);
+                // Polls already ask about work, pay and prices in the economy itself.
+                let asked = ["Factory jobs", "Shortages", "Cost of living", "Pay packets"];
+                let felt = !(followed && asked.contains(&label));
+                nation.set_modifier(label, EffectKind::PublicMood, if felt { value } else { 0 });
             }
         }
     }
@@ -732,8 +738,8 @@ impl World {
         }
     }
     pub(super) fn money_of(&self, content: &Content, id: &CountryId, tenths: i64) -> i64 {
-        (bps(content, id, 1) * tenths / 10)
-            .max(gdp(content, id) * tenths / 100_000)
+        (self.bps(content, id, 1) * tenths / 10)
+            .max(self.gdp(content, id) * tenths / 100_000)
             .max(1)
     }
     pub(super) fn industry_name(&self, content: &Content, id: &CountryId) -> String {

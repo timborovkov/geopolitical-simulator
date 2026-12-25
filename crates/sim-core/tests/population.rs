@@ -430,3 +430,34 @@ fn serfdom_is_open_only_to_the_worst_and_ruins_whoever_tries_it() {
     };
     assert!(income(&serfs) < income(&world));
 }
+#[test]
+fn a_new_campaign_already_knows_its_yearly_rates() {
+    let (content, mut world) = campaign("GBR");
+    let first = world.population_of("GBR").year;
+    assert!(
+        first.births > 600_000 && first.deaths > 500_000,
+        "{first:?}"
+    );
+    let place = world.strategy.as_ref().unwrap().population.provinces.iter();
+    let of_places: i64 = place
+        .filter(|(_, p)| p.counted_for == "GBR")
+        .map(|(id, _)| world.population_in(id).unwrap().year.births)
+        .sum();
+    assert!((of_places - first.births).abs() < first.births / 100);
+    // One month kept up for a year says nearly the same.
+    wait(&content, &mut world, 30);
+    let month = world.population_of("GBR");
+    assert_eq!(month.year.births, month.flows.births * 12);
+    assert!((month.year.births - first.births).abs() < first.births / 10);
+}
+#[test]
+fn numbers_of_people_are_rounded_to_the_nearest() {
+    for (n, text) in [
+        (58_860_000, "58.9 million"),
+        (999_600, "1.0 million"),
+        (12_700, "13,000"),
+        (1_234, "1,234"),
+    ] {
+        assert_eq!(count_text(n), text);
+    }
+}

@@ -62,11 +62,15 @@ pub(super) fn activity(facts: &LandFacts) -> [i64; AGE_BANDS] {
         / able;
     std::array::from_fn(|i| (WORKING_AGES[i] * facts.active / plain.max(1)).min(970))
 }
-/// Everybody who works or looks for work when the campaign begins.
-pub(in crate::strategy) fn opening_workforce(facts: &LandFacts) -> i64 {
-    let active = activity(facts);
-    let all: i64 = facts.ages.iter().zip(active).map(|(n, a)| n * a).sum();
-    eco_part(facts.people, all, 10_000_000)
+/// Everybody in a country who works or looks for work, of any age.
+pub fn land_workforce(facts: &LandFacts) -> i64 {
+    let of_ages: i64 = facts
+        .ages
+        .iter()
+        .zip(activity(facts))
+        .map(|(n, a)| n * a)
+        .sum();
+    (i128::from(facts.people) * i128::from(of_ages) / 10_000_000) as i64
 }
 /// Millionths of all jobs by kind at the start, from the three published sectors.
 pub(super) fn job_mix(facts: &LandFacts) -> [i32; 6] {

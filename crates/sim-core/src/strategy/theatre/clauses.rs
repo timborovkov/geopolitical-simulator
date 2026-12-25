@@ -1,6 +1,6 @@
 //! What a peace treaty leaves behind: obligations that run for years, are paid month by
 //! month, and can be broken, which hands the other side new grounds for war.
-use super::super::views::{bps, money_text, name, target_name};
+use super::super::views::{money_text, name, target_name};
 use super::*;
 
 /// Years that every lasting peace term runs.
@@ -120,7 +120,7 @@ impl World {
             .cloned()
             .collect();
         for c in due {
-            let sum = (bps(content, &c.bound, TRIBUTE_BPS) / 12).max(1);
+            let sum = (self.bps(content, &c.bound, TRIBUTE_BPS) / 12).max(1);
             let paid = self.strategy_spend(
                 &c.bound,
                 Account::External,
@@ -223,7 +223,7 @@ impl World {
             match &c.kind {
                 ClauseKind::Tribute => format!(
                     "Saves {} a year",
-                    money_text(bps(content, actor, TRIBUTE_BPS))
+                    money_text(self.bps(content, actor, TRIBUTE_BPS))
                 ),
                 ClauseKind::DemilitarisedZone => "Your troops return to the border".into(),
                 ClauseKind::HandsOff { state } => {

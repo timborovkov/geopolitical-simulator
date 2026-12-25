@@ -153,17 +153,18 @@ fn words_are_short_and_human() {
         assert!(!name.contains('_') && !text.contains('_'), "{key}");
     }
     let content = Content::grand_strategy_bundled().unwrap();
+    let world = World::new(&content, id("FRA"), 2000).unwrap();
     for e in TECHS
         .iter()
         .flat_map(|t| t.effects)
         .chain(PROJECTS.iter().flat_map(|p| p.effects))
     {
-        let line = tech_effect_text(&content, &id("FRA"), e);
+        let line = world.tech_effect_text(&content, &id("FRA"), e);
         assert!(!line.contains('_') && line.len() < 60, "{line}");
     }
     for kind in MomentKind::ALL {
         for (i, o) in kind.options().iter().enumerate() {
-            for line in o.lines(&content, &id("FRA")) {
+            for line in o.lines(&world, &content, &id("FRA")) {
                 assert!(!line.is_empty() && !line.contains("  "), "{line}");
             }
             assert!(

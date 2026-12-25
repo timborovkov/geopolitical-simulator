@@ -1,6 +1,6 @@
 //! Orders about people: guards, visas, refugees, papers and expulsions.
 use super::*;
-use crate::strategy::views::{Quote, bps, target_name};
+use crate::strategy::views::{Quote, target_name};
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
@@ -62,7 +62,7 @@ impl World {
                 q.influence = 5;
                 q.lines.push(format!(
                     "{} a year {} for the Treasury",
-                    crate::strategy::money_text(bps(content, actor, more.abs())),
+                    crate::strategy::money_text(self.bps(content, actor, more.abs())),
                     if more > 0 { "more" } else { "less" }
                 ));
                 let target = self.guard_target(&actor.0, *level);
@@ -178,7 +178,7 @@ impl World {
                 q.lines.push(format!(
                     "The Treasury {} {} a year once it is complete",
                     if gain >= 0 { "saves" } else { "pays" },
-                    crate::strategy::money_text(bps(content, actor, gain.abs()))
+                    crate::strategy::money_text(self.bps(content, actor, gain.abs()))
                 ));
                 if *saved > s.saved {
                     q.lines.push(
@@ -404,8 +404,11 @@ fn amnesty_mood(n: i64, people: i64) -> i32 {
 pub fn count_text(n: i64) -> String {
     match n {
         100_000_000.. => format!("{} million", (n + 500_000) / 1_000_000),
-        1_000_000.. => format!("{}.{} million", n / 1_000_000, n % 1_000_000 / 100_000),
-        10_000.. => format!("{},000", n / 1000),
+        999_500.. => {
+            let tenths = (n + 50_000) / 100_000;
+            format!("{}.{} million", tenths / 10, tenths % 10)
+        }
+        10_000.. => format!("{},000", (n + 500) / 1000),
         1000.. => format!("{},{:03}", n / 1000, n % 1000),
         _ => n.to_string(),
     }

@@ -15,11 +15,6 @@ fn wait(content: &Content, world: &mut World, months: u32) {
     }
     world.validate(content).unwrap();
 }
-/// All money there is, less what governments have issued.
-fn money(world: &World) -> i64 {
-    let s = state(world);
-    s.economy.all_money() + s.population.purse() - s.economy.all_issued()
-}
 fn need(name: &str) -> usize {
     let found = eco_table().needs.iter().position(|n| n.name == name);
     found.unwrap_or_else(|| panic!("no need {name}"))
@@ -72,10 +67,10 @@ fn incomes(pop: &PopulationState, place: &str) -> (i64, i64) {
 #[test]
 fn no_dollar_appears_or_vanishes_while_people_live_move_and_die() {
     let (content, mut world) = campaign("DEU");
-    let first = money(&world);
+    let first = world.economy_money();
     for _ in 0..13 {
         world.advance(&content, DaySpan::new(30)).unwrap();
-        assert_eq!(money(&world), first, "day {}", world.day.units());
+        assert_eq!(world.economy_money(), first, "day {}", world.day.units());
     }
 }
 #[test]
@@ -265,7 +260,7 @@ fn soldiers_killed_in_a_war_leave_their_communities() {
     let mut quiet = world.clone();
     let pop = &mut world.strategy.as_mut().unwrap().population;
     pop.countries.get_mut("RUS").unwrap().fallen = 40_000;
-    let first = money(&world);
+    let first = world.economy_money();
     for w in [&mut world, &mut quiet] {
         w.advance(&content, DaySpan::new(1)).unwrap();
         w.validate(&content).unwrap();
@@ -274,7 +269,7 @@ fn soldiers_killed_in_a_war_leave_their_communities() {
     assert_eq!(count(&quiet) - count(&world), 40_000);
     let old = |w: &World| w.population_of("RUS").ages[8..].iter().sum::<i64>();
     assert_eq!(old(&quiet), old(&world));
-    assert_eq!(money(&world), first);
+    assert_eq!(world.economy_money(), first);
 }
 #[test]
 fn a_profession_shows_what_it_earns_and_buys() {

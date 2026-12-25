@@ -478,7 +478,7 @@ impl World {
                 .max_by_key(|c| {
                     (
                         -self.st().opinion(id, c)
-                            + (super::super::views::scale(content, c) / 60) as i32
+                            + (self.scale(content, c) / 60) as i32
                             + self.roll(&format!("spy:{}:{}", id.0, c.0), 40),
                         c.clone(),
                     )

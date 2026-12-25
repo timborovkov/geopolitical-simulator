@@ -270,11 +270,10 @@ impl World {
         let forecast = c.forecast_for_content(content.country(id).expect("country"), content);
         let candidates = if government.check(&c, "borrow", 0).is_err() {
             vec![("coalition", 1)]
-        } else if c
-            .national_daily_balance(content.country(id).expect("country"), &forecast)
-            .0
-            < 0
-            || c.arrears.0 > 0
+        } else if c.must_save(
+            c.national_daily_balance(content.country(id).expect("country"), &forecast)
+                .0,
+        ) || c.arrears.0 > 0
         {
             vec![
                 ("services", (c.services - 3).max(4)),

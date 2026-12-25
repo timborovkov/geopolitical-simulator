@@ -24,7 +24,7 @@ impl World {
         let m = self.coin(id).clone();
         let open = self.polity(id).regime.competitive();
         let cover = self.currency_cover(content, id);
-        let size = gdp(content, id);
+        let size = self.gdp(content, id);
         let cash = self.countries[id].available_cash().0;
         let dear = self.purse(id).currency - self.currency_fair_value(content, id);
         let held = matches!(m.regime, CurrencyRegime::Peg | CurrencyRegime::Managed);
@@ -131,7 +131,7 @@ impl World {
         } else if p.inflation > 1000 && self.ai_chance(id, "fix-prices", if open { 2 } else { 7 }) {
             self.money_order(content, id, MoneyOrder::PriceControls { on: true });
         }
-        let rich = self.countries[id].available_cash().0 * 100 > gdp(content, id) * 6;
+        let rich = self.countries[id].available_cash().0 * 100 > self.gdp(content, id) * 6;
         if m.subsidies {
             if (!rich || p.inflation < 300) && self.ai_chance(id, "end-subsidies", 8) {
                 self.money_order(content, id, MoneyOrder::Subsidies { on: false });

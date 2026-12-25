@@ -1,6 +1,5 @@
 //! What a focus may ask of the world, and how that reads.
 use super::*;
-use crate::strategy::views::gdp;
 
 /// A fact about the country or the world that opens, holds or ends something.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -290,7 +289,7 @@ impl World {
             C::UnrestAbove(n) => least(politics.unrest.into(), *n, "Unrest".into()),
             C::Prestige(n) => least(nation.prestige.into(), *n, "Prestige".into()),
             C::DebtBelow(n) => most(
-                self.countries[id].debt.0 * 100 / gdp(content, id).max(1),
+                self.countries[id].debt.0 * 100 / self.gdp(content, id).max(1),
                 *n,
                 "Public debt, % of GDP, below".into(),
             ),

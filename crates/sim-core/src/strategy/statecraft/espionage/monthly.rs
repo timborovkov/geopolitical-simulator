@@ -508,7 +508,7 @@ impl World {
         };
         let influence = self.spare_influence(id);
         let rivals = self.sc().rivals(id).len() as i32;
-        let poor = self.countries[id].available_cash().0 < bps(content, id, 150);
+        let poor = self.countries[id].available_cash().0 < self.bps(content, id, 150);
         if influence >= 50 && self.ai_chance(id, "service", 12) {
             let level = if poor { 0 } else { (1 + rivals).min(2) };
             if level != s.budget {

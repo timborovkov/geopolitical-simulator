@@ -499,9 +499,7 @@ fn headline(
     mine: &NationIndustry,
     books: &IndustryBooks,
 ) {
-    let gdp = content
-        .country(&world.player)
-        .map_or(1, |c| c.gdp.units().max(1));
+    let gdp = world.gdp(content, &world.player);
     let yearly = gdp * i64::from(books.income) / 10_000;
     let made: i64 = mine.made.iter().sum();
     let card = theme::card(ui, |ui| {

@@ -613,7 +613,7 @@ impl World {
             if c == by || c == target {
                 continue;
             }
-            let size = super::super::views::scale(content, c);
+            let size = self.scale(content, c);
             all += size;
             if state.trade.case(c, target).is_some() || state.at_war(c, target) {
                 continue;
@@ -656,7 +656,7 @@ impl World {
         let state = self.st();
         let (mut joined, mut all) = (0i64, 0i64);
         for c in state.nations.keys().filter(|c| **c != case.target) {
-            let size = super::super::views::scale(content, c);
+            let size = self.scale(content, c);
             all += size;
             if state.trade.case(c, &case.target).is_some() {
                 joined += size;
@@ -686,7 +686,7 @@ impl World {
         let (mut arms, mut fresh, mut hunger) = (0, 0, 0);
         for c in s.against(id) {
             let felt = self.sanction_strength(content, c);
-            let weight = (super::super::views::scale(content, &c.by) / 500).clamp(1, 5) as i32;
+            let weight = (self.scale(content, &c.by) / 500).clamp(1, 5) as i32;
             if c.has(SanctionMeasure::Arms) || c.has(SanctionMeasure::FullTrade) {
                 arms += weight * felt;
             }

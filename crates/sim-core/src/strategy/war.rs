@@ -1,5 +1,5 @@
 //! Weekly engagements, war score and settlements.
-use super::views::{bps, name};
+use super::views::name;
 use super::*;
 
 /// Long wars freeze along the front even when nobody will sign anything.
@@ -557,7 +557,7 @@ impl World {
                 let paid = self.strategy_spend(
                     loser,
                     Account::External,
-                    bps(content, loser, 300),
+                    self.bps(content, loser, 300),
                     "War reparations paid",
                     false,
                 );

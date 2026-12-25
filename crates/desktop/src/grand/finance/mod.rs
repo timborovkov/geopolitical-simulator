@@ -171,11 +171,11 @@ fn percent(bps: i64) -> String {
         format!("{sign}{}.{}%", v / 100, v % 100 / 10)
     }
 }
-fn size_of(content: &Content, id: &CountryId) -> i64 {
-    content.country(id).map_or(1, |c| c.gdp.units().max(1))
+fn size_of(world: &World, content: &Content, id: &CountryId) -> i64 {
+    world.gdp(content, id)
 }
-fn slice(content: &Content, id: &CountryId, bps: i32) -> Money {
-    Money((size_of(content, id) as i128 * i128::from(bps) / 10_000) as i64)
+fn slice(world: &World, content: &Content, id: &CountryId, bps: i32) -> Money {
+    Money((size_of(world, content, id) as i128 * i128::from(bps) / 10_000) as i64)
 }
 /// A label with its value at the right edge.
 fn fact(ui: &mut Ui, label: &str, value: &str, color: Color32) -> Response {
@@ -244,13 +244,14 @@ fn choose<T: Copy + PartialEq>(ui: &mut Ui, title: &str, value: &mut T, options:
 /// Sizes as shares of output, with the sum beside the title.
 fn choose_size(
     ui: &mut Ui,
+    world: &World,
     content: &Content,
     of: &CountryId,
     title: &str,
     value: &mut i32,
     options: &[i32],
 ) {
-    let title = format!("{title}: {}", money(slice(content, of, *value).0));
+    let title = format!("{title}: {}", money(slice(world, content, of, *value).0));
     let list: Vec<_> = options
         .iter()
         .map(|v| (*v, percent(i64::from(*v))))
@@ -407,7 +408,7 @@ fn standing(ui: &mut Ui, content: &Content, world: &World, id: &CountryId) {
             &format!(
                 "{} · {}",
                 money(interest),
-                percent(interest * 10_000 / size_of(content, id))
+                percent(interest * 10_000 / size_of(world, content, id))
             ),
             PARCHMENT,
         )
@@ -690,7 +691,7 @@ pub(super) fn rescue_terms(
     fact(
         ui,
         "Cuts for three years",
-        &format!("{} a year", money(slice(content, me, o.cuts).0)),
+        &format!("{} a year", money(slice(world, content, me, o.cuts).0)),
         BAD,
     )
     .on_hover_text("Services and wages take the blow. Workers and officials will be angry.");

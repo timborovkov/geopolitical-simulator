@@ -528,8 +528,8 @@ impl World {
         if yearly == 0 {
             return;
         }
-        let spare = self.countries[id].available_cash().0 - bps(content, id, 200);
-        let slice = (bps(content, id, yearly) / 12).min(spare);
+        let spare = self.countries[id].available_cash().0 - self.bps(content, id, 200);
+        let slice = (self.bps(content, id, yearly) / 12).min(spare);
         if slice > 0 && self.countries[id].debt.0 > 0 {
             self.buy_back(content, id, slice);
         }

@@ -119,8 +119,9 @@ impl EcoPops for EcoPeople {
         // The best paid posts are filled first.
         let mut order: Vec<usize> = (0..INFORMAL).filter(|j| wanted[*j] > 0).collect();
         order.sort_by_key(|j| (-pay[*j], *j));
+        // Most of those between two jobs are never to be had: others take their place.
         let mut seekers = (home.folk[IDLE].workers - resting).max(0) / 3
-            + home.folk[IDLE].workers.min(resting) / 25;
+            + (home.folk[IDLE].workers.min(resting) - resting * 4 / 5).max(0) / 25;
         let own_pay = home.folk[INFORMAL].income * 100 / home.folk[INFORMAL].workers.max(1);
         let mut leavers = home.folk[INFORMAL].workers / 200;
         for j in order {

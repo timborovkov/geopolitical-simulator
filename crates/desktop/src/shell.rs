@@ -1024,8 +1024,20 @@ impl GameApp {
             RAIL
         }
     }
+    /// Where people are followed by profession, their pages take the place of the Society page.
+    fn follows_pops(&self) -> bool {
+        let state = self.world.as_ref().and_then(|w| w.strategy.as_ref());
+        state.is_some_and(|s| !s.economy.is_empty())
+    }
+    fn redirect_tab(&mut self) {
+        if self.tab == Tab::Society && self.follows_pops() {
+            self.tab = Tab::Population;
+            self.shell.population.show_needs();
+        }
+    }
     fn tab_offered(&self, tab: Tab) -> bool {
-        self.content.strategy.is_some() || !strategic_only(tab)
+        (self.content.strategy.is_some() || !strategic_only(tab))
+            && (tab != Tab::Society || !self.follows_pops())
     }
     /// The key as printed in tooltips; nothing if the player uses it for something else.
     fn tab_letter(&self, tab: Tab) -> Option<egui::Key> {
@@ -1321,6 +1333,7 @@ impl GameApp {
     }
     /// The docked ministry panel. Its scroll position is kept per tab and country.
     pub(crate) fn docked_panel(&mut self, ctx: &egui::Context, reset_scroll: bool) {
+        self.redirect_tab();
         let menu = self.world.is_none();
         if self.tab == Tab::Overview || (menu && self.tab == Tab::Country) {
             self.shell.shown_tab = None;
@@ -1671,6 +1684,21 @@ impl GameApp {
 mod tests {
     use super::*;
 
+    #[test]
+    fn the_people_themselves_take_the_place_of_the_society_page() {
+        let content = Content::grand_strategy_bundled().unwrap();
+        let ctx = egui::Context::default();
+        let prefs = crate::settings::Preferences::default();
+        let mut app = GameApp::from_context(&ctx, content.clone(), prefs);
+        assert!(app.tab_offered(Tab::Society));
+        let world = World::new(&content, CountryId("ITA".into()), 2000).unwrap();
+        app.world = Some(world);
+        assert!(!app.tab_offered(Tab::Society) && app.tab_offered(Tab::Population));
+        // Links from advice and the glossary still lead somewhere.
+        app.tab = Tab::Society;
+        app.redirect_tab();
+        assert!(app.tab == Tab::Population);
+    }
     #[test]
     fn every_ministry_has_its_own_letter() {
         let tabs = [

@@ -8,19 +8,25 @@
 // Several arrays run side by side over the same goods and professions.
 #![allow(clippy::needless_range_loop)]
 mod balance;
+mod book;
 mod build;
 mod handover;
 mod opening;
 mod people;
+mod roads;
 mod seeds;
 mod table;
+mod unions;
 mod week;
 pub use balance::*;
+pub use book::*;
 pub use build::*;
 pub use opening::*;
 pub use people::*;
+pub use roads::*;
 pub use seeds::*;
 pub use table::*;
+pub use unions::*;
 pub use week::*;
 
 use serde::{Deserialize, Serialize};
@@ -103,7 +109,8 @@ pub struct EcoPlace {
     /// Orders for them and offers of them last week.
     pub local_buys: [i64; ECO_LOCALS],
     pub local_sells: [i64; ECO_LOCALS],
-    /// Infrastructure that is there, in the units levels use.
+    /// Infrastructure that is there besides railways and haulage, in hundredths of a level that
+    /// it can serve.
     pub roads: i64,
     /// Thousandths of the wanted posts that found somebody last week.
     pub hands: i64,
@@ -146,9 +153,26 @@ pub struct EcoFlows {
     /// Dividends that went into the pool.
     #[serde(default)]
     pub pooled: i64,
+    /// The parts of `taxes` on wages, on goods, on payrolls and on imports. The rest is on
+    /// dividends.
+    #[serde(default)]
+    pub tax_wages: i64,
+    #[serde(default)]
+    pub tax_goods: i64,
+    #[serde(default)]
+    pub tax_payroll: i64,
+    #[serde(default)]
+    pub duties: i64,
+    /// Sold to other countries of the same market less bought there. Not part of the exports and
+    /// imports above.
+    #[serde(default)]
+    pub near: i64,
 }
 impl EcoFlows {
-    fn figures(&mut self) -> [&mut i64; 13] {
+    pub fn tax_dividends(&self) -> i64 {
+        self.taxes - self.tax_wages - self.tax_goods - self.tax_payroll - self.duties
+    }
+    fn figures(&mut self) -> [&mut i64; 18] {
         [
             &mut self.gdp,
             &mut self.real,
@@ -163,6 +187,11 @@ impl EcoFlows {
             &mut self.transfers,
             &mut self.outlays,
             &mut self.pooled,
+            &mut self.tax_wages,
+            &mut self.tax_goods,
+            &mut self.tax_payroll,
+            &mut self.duties,
+            &mut self.near,
         ]
     }
     /// Move an eighth, or any other part, of the way to this week's figures.
@@ -171,6 +200,9 @@ impl EcoFlows {
             *old += (*new - *old) / part;
         }
     }
+}
+fn usual_fee() -> i64 {
+    ECO_FEE
 }
 /// A country as an economy: its government, its pool and its way of using goods.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -222,11 +254,23 @@ pub struct EcoLand {
     /// Import duty by good, in ten-thousandths.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub duties: BTreeMap<u8, i64>,
+    /// What its merchants take on each side of the border, in ten-thousandths of the price.
+    #[serde(default = "usual_fee")]
+    pub fee: i64,
+    /// What else stands in the way of trade.
+    #[serde(default)]
+    pub border: EcoBorder,
+    /// Sold to other countries of the same market less bought there last week, by good.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub near: Vec<i64>,
     /// Money its central bank has issued less what it withdrew.
     pub issued: i64,
     /// Hundredths of weeks of GDP that its purses hold when prices are as its bank wants them.
     pub money_weeks: i64,
     pub flows: EcoFlows,
+    /// The same figures for the last week alone.
+    #[serde(default)]
+    pub last: EcoFlows,
     /// The price level homes pay, in ten-thousandths of base prices.
     pub price_level: i64,
     pub queue: Vec<EcoProject>,
@@ -260,6 +304,12 @@ pub struct EcoState {
     #[serde(default)]
     pub people: EcoPeople,
     pub next_project: u64,
+    /// All money less what was issued, which never changes in a campaign.
+    #[serde(default)]
+    pub own_money: i64,
+    /// Countries whose government the campaign runs.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub books: BTreeMap<String, EcoBook>,
 }
 impl EcoState {
     pub fn is_empty(&self) -> bool {
@@ -275,9 +325,11 @@ impl EcoState {
         self.places.iter().filter(move |p| p.land == land)
     }
     pub fn market_of(&self, land: &str) -> Option<&EcoMarket> {
-        let id = &self.lands.get(land)?.market;
+        self.market_at(&self.lands.get(land)?.market)
+    }
+    pub fn market_at(&self, id: &str) -> Option<&EcoMarket> {
         self.markets
-            .binary_search_by(|m| m.id.cmp(id))
+            .binary_search_by(|m| m.id.as_str().cmp(id))
             .ok()
             .map(|i| &self.markets[i])
     }

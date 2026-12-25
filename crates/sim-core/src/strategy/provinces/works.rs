@@ -1,7 +1,7 @@
 //! Roads, ports and power lines: they cost first, disturb while they are built, and
 //! pay back slowly through better sites, more room and a better mood.
 use super::*;
-use crate::strategy::views::{bps, target_name};
+use crate::strategy::views::target_name;
 
 /// Stages of each kind of work a province can take.
 pub const PROVINCE_STAGES: i32 = 3;
@@ -133,7 +133,7 @@ impl World {
             ProvinceWork::Grid => 85,
         };
         let base = match province_profile(id) {
-            Some(profile) => bps(content, &profile.country, 60 + profile.economy) / 10,
+            Some(profile) => self.bps(content, &profile.country, 60 + profile.economy) / 10,
             // Smaller states: a port in a large one costs what a small power spends.
             None => {
                 let weight = content

@@ -383,9 +383,11 @@ Dollars a year for one person at base prices. Values between two columns are int
 Shops, housing, transport, health care and schooling have a price in each province; everything else has one
 in the market.
 
-**Market access** of a province: `clamp(infrastructure / use, 0, 1)`. Each level uses infrastructure; roads,
-railways, ports and technology add it. **Local price** = `access × market price + (1 − access) × price from
-local orders alone`.
+**Market access** of a province: `clamp(room / use, 0, 1)`. Every level of a building that sells to the whole
+market uses one unit; each level of railways and haulage carries three†, and roads and ports carry the rest. At the opening
+every province has a tenth to four tenths† more room than it uses, by its published infrastructure. Where the room
+is used up, buildings get only that part of their goods in and out, investors build no more of them
+there, and governments left to themselves put railways first.
 
 **Goods received.** With `cover = min(1, S / B)`, each buyer gets and pays for `order × cover`. All payments for
 a good go into one pot. Sellers share the pot in proportion to what they offered at their local price, so
@@ -397,12 +399,13 @@ against all posts. `input` falls with the scarcest input, less for one that is a
 to 20%.† Inputs grow with throughput and skill as output does.
 
 **Wear.** A level uses construction every year in proportion to what it cost to build. A building that cannot
-pay for it loses levels.
+pay for it loses levels. Levels without staff cost no upkeep; they are given up a little each month.
 
 **Wages.** A building has one wage; a profession earns its multiple of it. Each week, with posts that stay empty and
-profit: +0.3%. Where a province has nobody to spare, profits above a fifth of the wage bill also raise wages, by up
+profit: +0.3%, and up to 1.5% the more it earns on its wage bill. Where a province has nobody to spare, profits above a fifth of the wage bill also raise wages, by up
 to 0.3%. With applicants waiting and little profit: −0.2%. With losses and a reserve below a quarter: −1%, then
-dismissals. Officials follow private pay. Never below what people earn on their own account.
+dismissals. Officials follow private pay. Never below what people earn on their own account, nor below a third of the usual wage.
+A business that earns money dismisses nobody because some of its goods stay unsold: the price tells it soon enough.
 
 **Learning.** Output per worker rises without new tools by 0.5% a year, and by up to 4% more† for countries far behind
 the leaders, the more the better their adults are schooled.
@@ -423,7 +426,7 @@ owner professions at home or abroad, to the staff, or to the Treasury.
 
 **Reinvestment.** Owners put part of their dividends into the investment pool. The part is set for each
 country at the start, so that investment matches the published figure, and moves with laws. Together they put aside at
-most a quarter more† of GDP than in 2000. A pool with more than half a year of building in hand lends abroad. Homes with more than ten weeks of income saved lend the rest to the pool while
+most a quarter more† of GDP than in 2000. A pool with more than half a year of building in hand takes no more and lends abroad. Homes with more than ten weeks of income saved lend the rest to the pool while
 builders have a use for it.
 
 **Spending.** People's needs at their wealth give a value for each need. Goods within a need split it by
@@ -442,8 +445,26 @@ The expected standard follows it slowly and rises with schooling. Below it peopl
 **World market.** Each traded good has one world price by the same rule, from what trade centres offer and ask.
 Every good flows both ways, because a German car is not a Japanese one: exports and imports start at their published
 size and move week by week with the gap between home and world price after tariff, freight and exchange rate.
-Trade centres earn a fee and the price gap, and their capacity limits the total. Embargoes and sanctions close
-pairs of countries. Landlocked markets need a neighbour that lets goods pass.
+Trade centres earn a fee on each side of the border and the price gap. The fee starts at 4%† of the price; merchants who
+lose money ask a hundredth more each month and those who earn more than a twentieth of their sales a hundredth less, between 2% and 12%. Buyers of imports pay the fee and the
+tariff on top. What the staff of the centres can carry limits the total: trade beyond it falls away by up to a tenth a week, and the
+goods with the smallest gain in price go first. Merchants bring most of their own supplies, so an empty market at home does not stop imports.
+Trade keeps its share of a market that grows.
+
+**Customs unions.** Members bound by a customs union share one market: one price for each good, one exchange rate towards
+the rest of the world and no merchants between them. On 1 January 2000 those are the European Union and Mercosur.
+61.8% and 20.9% of the smaller side of their trade in each good stays inside. Building firms and local goods sell only at home. A country that
+joins turns a part of its trade into home trade, by the members' part of the world's buying and selling; one that leaves
+begins with the prices of the union and needs merchants again. The union has one tariff at its outer border, the mean of
+what its governments set by the size of their imports.
+
+**Tariffs** are paid by whoever buys imports. Customs collect 70%† of what is due. Partners in a free trade
+agreement or bloc pay nothing, so the duty falls with their part of the world's exports.
+
+**Sanctions, embargoes and war** close the road between two countries. Goods then go through others: if all sellers
+of a good are out of reach its imports cost half as much again†, and in proportion if only some are. Exporters lose as much when buyers
+are out of reach. The extra price stays with those abroad who carry the goods. A blockade stops up to 60%† of what the
+trade centres can move.
 
 **Money between countries.** Imports are paid into one world pot and exports out of it. Savings flow from surplus to
 deficit countries through the investment pools, a little less each year. Where a country bought more abroad in 2000 than
@@ -457,7 +478,8 @@ building cost and picks among the best few, only where hands and land are free. 
 state sells and, with an investment treaty, builds abroad.
 
 **New money.** The central bank issues or withdraws a little each month, so that money grows with real output and
-the price level returns to its aim. It goes to the Treasury and to the investment pool as credit. Every dollar is recorded.
+the price level returns to its aim. New money goes to the Treasury. It is taken back only from a Treasury with more than eight
+weeks of spending in hand and from the investment pool. Every dollar is recorded.
 
 **GDP** = value added of all buildings at local prices, before wear. Real GDP uses base prices. By spending: homes,
 investment, government, exports − imports. Both add up to the same number.
@@ -559,6 +581,7 @@ employment are read from the same function. Move the readers behind functions wi
 | Electricity | Our World in Data, after Ember and the Energy Institute | CC BY 4.0 |
 | Metals, phosphates, steel, cement | US Geological Survey, Minerals Yearbooks | Public domain |
 | Trade in goods | CEPII, BACI HS92, release 202601 (Gaulier and Zignago, 2010) | Etalab Open Licence 2.0 |
+| Trade inside the European Union and Mercosur | WTO, [International Trade Statistics 2001](https://www.wto.org/english/res_e/statis_e/its2001_e/chp_1_e.pdf), merchandise trade of selected regional integration arrangements | Two figures, cited |
 
 Each figure is of 2000 or of the nearest year from 1996 to 2003, and the file records the year. Growth after 2000 is kept
 apart and only checks long runs.
@@ -591,6 +614,8 @@ What to know about the figures:
 | Software and media cross borders; shops, health and schooling do not | Trade in services is otherwise missing |
 | People have ages, papers and pensions | Asked for by the user and already built |
 | Housing, health care, schooling, telephones and banking are needs | They are a large part of spending in rich countries |
+| Full roads lower what a province's buildings bring in and send out; there is no separate price of each good in each province | A price for 50 goods in 1,000 provinces would cost much time and be hard to read |
+| Tariffs and closed borders work on a good, not on each pair of countries | Trade runs between a country and the world market, as in the current game; pairs would need a second set of accounts |
 | Exchange rates | They already exist, and trade needs them once money is conserved |
 
 ## The old accounts
@@ -599,6 +624,21 @@ The Treasury stays the one purse that every other system pays from. In the newes
 accounts (homes, firms, abroad) no longer run a circuit of their own. What older systems pay into them during a
 week is taken over by this economy at the next step as an order, a transfer or a payment abroad, and what
 they take out is charged the same way. The old daily report is filled from the new markets.
+
+How the settings of a government act: the tax setting and the quality of the tax offices move all rates in proportion.
+The budget for services moves the size of offices, schools and hospitals towards its share of the opening level, up by at
+most 1.1% and down by at most 1.7% every four weeks. One point of welfare is one per cent of output in transfers.
+Governments run by the computer also adjust their rates a little every month to keep eight weeks of spending in hand;
+the player's rates move only by order. Bills that the Treasury cannot pay are shown as arrears and are met first when
+money comes in. Computer governments save only with a deficit above 3% of output or less than two weeks of spending in
+hand, and take cuts back when the Treasury is full. People measure their purchases against the average of
+what they have known, and after a year against that of the last year. Polls take work, pay and prices from this
+economy alone; the same questions of the older goods layer are left out of them. Regions have no budgets of their own in these campaigns. At the opening, transfers are lower by the interest on the debt and by 1% of output, which is left for the
+government's own programmes; that split is authored.
+
+Costs of orders, limits of debt and the weight of a power are measured by its yearly output. That figure appears once
+a year, as published output does, so a price that was quoted or stored stays right in between. It is the output of
+2000 times the growth of this economy at market prices.
 
 ## Interface to the population
 
@@ -611,11 +651,11 @@ pay, receive income, orders for given prices, pay the bill, lend savings, whethe
 | Stage | State |
 |---|---|
 | A design | Done |
-| B core loop | Part of every campaign with a population: 177 countries take a step each week and follow borders and the number of people. It adds 6.6 MB to a save. Nothing else in the game reads it yet |
+| B core loop | Part of every campaign with a population: 177 countries take a step each week and follow borders and the number of people. It adds 6.6 MB to a save |
 | C pops' spending | Stand-in people spend; the population layer is not joined |
-| D world market | Trade, exchange rates and lending run; customs unions, embargoes and tariffs by treaty do not |
+| D world market | Done: trade, exchange rates, lending, customs unions, tariffs, free trade, sanctions, embargoes, blockades and market access. Tariffs are still set for the 14 coarse goods of the older layer. Orders to subsidise trade are missing |
 | E construction and investment | Queue and pool run; no orders by players, no AI |
-| F state budget | Taxes and spending run inside the economy; the Treasury of the campaign is not joined |
+| F state budget | The Treasury of the 24 powers and the economy are one purse: taxes, services, transfers, interest and every payment of other systems. The older daily accounts no longer run. Costs, debts and power follow the output published each year. The older goods layer still sets its own prices |
 | G opening of 2000 | Solved from published figures for all countries |
 | H screens | Not started |
 | I long runs | Ten-year runs are used for tuning; table below |
@@ -623,16 +663,30 @@ pay, receive income, orders for given prices, pay the bill, lend savings, whethe
 Not in the model yet: market access by infrastructure, public debt and interest, land tax, foreign owners, and new building
 types where a country has none.
 
-Ten years from 2000 in the model, against the World Bank's growth of 2000 to 2010, in per cent a year (countries with
-both figures; real growth is never an input):
+Growth in the model against the World Bank's, in per cent a year (countries with both figures; real growth is never an
+input). Ten years, 2000 to 2010:
 
 | GDP a head in 2000 | Countries | Model, median | Real, median | Model, by size | Real, by size | Model, lowest and highest |
 |---|---|---|---|---|---|---|
-| under $800 | 59 | 3.2 | 5.2 | 4.2 | 6.1 | −8.1 and 19.1 |
-| $800 to 3,000 | 45 | 4.1 | 4.6 | 5.9 | 7.5 | −4.8 and 7.8 |
-| $3,000 to 10,000 | 28 | 3.3 | 3.7 | 3.0 | 3.2 | −3.5 and 5.7 |
-| over $10,000 | 41 | 2.3 | 2.1 | 2.0 | 1.6 | −5.9 and 7.6 |
+| under $800 | 59 | 4.4 | 5.2 | 5.4 | 6.1 | −10.9 and 27.5 |
+| $800 to 3,000 | 45 | 4.7 | 4.6 | 7.4 | 7.5 | −1.6 and 11.2 |
+| $3,000 to 10,000 | 28 | 4.6 | 3.7 | 3.9 | 3.2 | 2.1 and 9.5 |
+| over $10,000 | 41 | 2.3 | 2.1 | 1.4 | 1.6 | −1.1 and 9.1 |
 
-Known faults: China grows 6.7% a year instead of 10.6%, the USA 1.1% instead of 1.8%; Germany, France and Canada grow two to
-four times too fast; the poorest countries grow too slowly; ten countries end the ten years with less output than 90%
-of 2000, among them Bhutan, Malta, Burundi, Greece and Panama.
+Thirty years in the model, against the real average of 2000 to 2019:
+
+| GDP a head in 2000 | Countries | Model, median | Real, median | Model, by size | Real, by size | Model, lowest and highest |
+|---|---|---|---|---|---|---|
+| under $800 | 57 | 4.4 | 5.3 | 5.3 | 5.8 | −4.2 and 15.3 |
+| $800 to 3,000 | 45 | 4.6 | 3.8 | 6.0 | 6.4 | −0.9 and 7.9 |
+| $3,000 to 10,000 | 28 | 3.7 | 3.3 | 3.5 | 2.5 | 2.4 and 6.4 |
+| over $10,000 | 41 | 2.8 | 2.0 | 1.9 | 1.7 | 0.1 and 6.3 |
+
+Known faults:
+
+- The groups fit better than the countries in them. Over ten years the USA grows 0.7% a year instead of 1.8% and China 8.3%
+  instead of 10.6%; Japan, Germany and France grow faster than they did, and Italy 1.9% instead of 0.3%.
+- Three countries end the ten years, and two the thirty, with less output than 90% of 2000: Bhutan in both. Saudi Arabia
+  shrinks over ten years because oil profits fall while the state spends on.
+- In China prices fall to half within thirty years, and Germany's trade falls from 28% of its output to 11%.
+- These runs are of the economy alone. A campaign adds governments, wars and events.

@@ -1,6 +1,5 @@
 //! When stories begin, when their cards arrive, and how governments answer them.
-use super::super::views::{bps, name};
-use super::effects::story_price;
+use super::super::views::name;
 use super::*;
 
 /// Chance in percent, each month, that a government with little on its plate starts
@@ -289,7 +288,7 @@ impl World {
         let card = self.story_card(content, id, chain, step);
         let echo = own || chain.scope != Scope::World;
         let odds = c.gamble.map(|g| (g, self.story_chance(content, id, &g).0));
-        let (influence, cash) = story_price(content, id, c);
+        let (influence, cash) = self.story_price(content, id, c);
         // An accepted order already paid its influence through the quote.
         if !own {
             self.nation_mut(id).influence -= influence * 100;
@@ -396,7 +395,7 @@ impl World {
         let (influence, cash) = self.story_purse(id);
         let choice = (step.choices.iter().enumerate())
             .filter(|(_, c)| {
-                let price = story_price(content, id, c);
+                let price = self.story_price(content, id, c);
                 c.rule & rule != 0 && price.0 <= influence && price.1.0 <= cash.max(0)
             })
             .max_by_key(|(i, c)| {
@@ -419,7 +418,7 @@ impl World {
         (event.options.iter().enumerate())
             .filter(|(_, o)| {
                 o.effects.iter().all(|e| match e.kind {
-                    EffectKind::Cash => -bps(content, id, e.amount) <= cash.max(0),
+                    EffectKind::Cash => -self.bps(content, id, e.amount) <= cash.max(0),
                     EffectKind::Influence => -e.amount <= influence,
                     _ => true,
                 })

@@ -51,7 +51,6 @@ fn prices_rise_when_orders_exceed_offers_and_stay_in_their_band() {
 }
 #[test]
 fn no_dollar_appears_or_vanishes() {
-    let owned = |s: &EcoState| s.all_money() - s.all_issued();
     let mut s = opening().clone();
     let start = owned(&s);
     for week in 1..=60 {
@@ -108,9 +107,49 @@ fn the_first_half_year_brings_no_slump() {
     assert!(after * 100 >= before * 96, "{before} to {after}");
 }
 #[test]
+fn trade_lasts_and_nobody_moves_more_than_merchants_can_carry() {
+    let mut s = opening().clone();
+    let volume = |s: &EcoState, code: &str| -> i64 {
+        let l = &s.lands[code];
+        l.exports.iter().chain(&l.imports).sum()
+    };
+    let start: Vec<i64> = POWERS.iter().map(|c| volume(&s, c)).collect();
+    for _ in 0..104 {
+        s.run_week();
+    }
+    let rooms = s.trade_rooms();
+    let mut kept = 0;
+    for (code, before) in POWERS.iter().zip(start) {
+        let now = volume(&s, code);
+        assert!(
+            now <= rooms[*code] * 101 / 100,
+            "{code} trades without hands"
+        );
+        kept += i32::from(now * 100 >= before * 70);
+    }
+    assert!(kept >= 20, "only {kept} of 24 powers keep their trade");
+}
+#[test]
+fn merchants_live_on_their_margin() {
+    let s = later();
+    for code in ["DEU", "FRA", "GBR", "KOR", "CHN", "CAN"] {
+        let (mut profit, mut sales) = (0, 0);
+        for b in s
+            .places
+            .iter()
+            .filter(|p| p.land == code)
+            .flat_map(|p| &p.buildings)
+            .filter(|b| b.info().main == ECO_TRADE)
+        {
+            profit += b.profit;
+            sales += b.sales;
+        }
+        assert!(profit * 5 > -sales, "{code}: {profit} on {sales}");
+    }
+}
+#[test]
 fn a_province_takes_its_buildings_and_no_money_is_lost() {
     let mut s = later().clone();
-    let owned = |s: &EcoState| s.all_money() - s.all_issued();
     let before = owned(&s);
     let place = s
         .places_of("DEU")
@@ -142,4 +181,141 @@ fn a_campaign_has_the_economy_and_moves_it_every_week() {
     assert!(start.lands.len() > 150);
     world.advance(&content, DaySpan::new(8)).unwrap();
     assert_eq!(economy(&world).week, start.week + 1);
+}
+
+/// Every dollar that no central bank has issued.
+fn owned(s: &EcoState) -> i64 {
+    s.all_money() - s.all_issued()
+}
+/// The world of the opening with one change, ten weeks later.
+fn changed(change: impl Fn(&mut EcoState)) -> EcoState {
+    let mut s = later().clone();
+    change(&mut s);
+    run(&s, 10)
+}
+fn good(id: &str) -> usize {
+    eco_table().good(id).expect("a good")
+}
+#[test]
+fn the_customs_unions_of_2000_share_their_market() {
+    let s = opening();
+    assert_eq!(s.members_of("eu").count(), 15);
+    assert_eq!(s.members_of("mercosur").count(), 4);
+    assert_eq!(s.market_of("DEU"), s.market_of("PRT"));
+    assert_ne!(s.lands["POL"].market, "eu");
+    // Every campaign knows the same members.
+    let content = Content::grand_strategy_bundled().unwrap();
+    let world = World::new(&content, CountryId("POL".into()), 2000).unwrap();
+    let orgs = &world.strategy.as_ref().unwrap().statecraft.orgs;
+    for code in s.lands.keys() {
+        assert_eq!(orgs.eco_market_of(code), s.lands[code].market, "{code}");
+    }
+}
+#[test]
+fn what_members_sell_to_each_other_others_of_them_buy() {
+    let s = later();
+    for market in ["eu", "mercosur"] {
+        let lands: Vec<&EcoLand> = s.members_of(market).map(|c| &s.lands[c]).collect();
+        let sold: i64 = lands.iter().map(|l| l.last.near.max(0)).sum();
+        let net: i64 = lands.iter().map(|l| l.last.near).sum();
+        assert!(sold > 0);
+        // Merchants and makers round to whole dollars, good by good.
+        assert!(net.abs() * 200 < sold, "{market}: {net} of {sold}");
+    }
+    assert_eq!(s.lands["USA"].last.near, 0);
+}
+#[test]
+fn a_country_joins_a_union_and_leaves_it_again() {
+    let mut s = later().clone();
+    let trade = |s: &EcoState| s.lands["POL"].exports.iter().sum::<i64>();
+    let before = trade(&s);
+    s.join_market("POL", "eu");
+    assert_eq!(s.members_of("eu").count(), 16);
+    assert!(trade(&s) < before);
+    let joined = run(&s, 26);
+    assert_eq!(owned(&joined), owned(later()));
+    assert_eq!(joined.market_of("POL"), joined.market_of("DEU"));
+    let mut s = joined.clone();
+    s.join_market("POL", "POL");
+    s.join_market("GBR", "GBR");
+    assert!(trade(&s) > trade(&joined));
+    let s = run(&s, 26);
+    assert_eq!(owned(&s), owned(later()));
+    assert_ne!(s.market_of("GBR"), s.market_of("DEU"));
+    let fell = s.lands["POL"].flows.real * 100 / joined.lands["POL"].flows.real;
+    assert!((85..115).contains(&fell), "{fell}");
+}
+#[test]
+fn a_tariff_makes_goods_dearer_at_home_and_pays_the_treasury() {
+    let cars = good("cars");
+    let plain = changed(|_| {});
+    let shut = changed(|s| {
+        let l = s.lands.get_mut("USA").unwrap();
+        l.duties.insert(cars as u8, 3500);
+    });
+    let price = |s: &EcoState| s.market_of("USA").unwrap().prices[cars];
+    assert!(price(&shut) > price(&plain));
+    assert!(shut.lands["USA"].imports[cars] < plain.lands["USA"].imports[cars]);
+    assert!(shut.lands["USA"].last.duties > 0);
+    assert_eq!(plain.lands["USA"].last.duties, 0);
+    assert_eq!(owned(&shut), owned(&plain));
+}
+#[test]
+fn closed_borders_and_blockades_lower_trade_but_do_not_end_it() {
+    let oil = good("oil");
+    let plain = changed(|_| {});
+    let cut = changed(|s| {
+        let l = s.lands.get_mut("JPN").unwrap();
+        l.border.no_sellers.insert(oil as u8, 500);
+    });
+    let (a, b) = (
+        plain.lands["JPN"].imports[oil],
+        cut.lands["JPN"].imports[oil],
+    );
+    assert!(0 < b && b < a, "{b} of {a}");
+    let blocked = changed(|s| s.lands.get_mut("JPN").unwrap().border.blocked = 600);
+    let all = |s: &EcoState| s.lands["JPN"].imports.iter().sum::<i64>();
+    assert!(all(&blocked) * 10 < all(&plain) * 8);
+    assert!(all(&blocked) > 0);
+    for s in [&cut, &blocked] {
+        assert_eq!(owned(s), owned(&plain));
+    }
+}
+#[test]
+fn the_trade_policy_of_a_campaign_reaches_its_borders() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut world = World::new(&content, CountryId("JPN".into()), 2000).unwrap();
+    {
+        let s = world.strategy.as_mut().unwrap();
+        let japan = s
+            .industry
+            .nations
+            .get_mut(&CountryId("JPN".into()))
+            .unwrap();
+        japan.tariffs[Good::Vehicles.index()] = 20;
+    }
+    world.advance(&content, DaySpan::new(8)).unwrap();
+    let e = world.strategy.as_ref().unwrap().economy.clone();
+    let duty = e.lands["JPN"].duties[&(good("cars") as u8)];
+    assert!((1000..=1400).contains(&duty), "{duty}");
+    assert!(e.lands["USA"].duties.is_empty());
+    // The campaign opens with American sanctions on Iran.
+    assert!(!e.lands["IRN"].border.no_buyers.is_empty());
+}
+
+#[test]
+fn full_roads_hold_back_what_reaches_the_market() {
+    let s = opening();
+    assert!(s.places.iter().all(|p| p.access() == 1000));
+    let real = |s: &EcoState| s.lands["POL"].last.real;
+    let plain = changed(|_| {});
+    let narrow = changed(|s| {
+        for p in s.places.iter_mut().filter(|p| p.land == "POL") {
+            let (used, room) = p.traffic();
+            p.roads -= (room - used / 2).min(p.roads);
+        }
+    });
+    assert!(narrow.places_of("POL").any(|p| p.access() < 800));
+    assert!(real(&narrow) < real(&plain));
+    assert_eq!(owned(&narrow), owned(&plain));
 }

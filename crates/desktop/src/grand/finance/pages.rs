@@ -326,9 +326,9 @@ impl Finance {
         );
         outcome
     }
-    fn plan(&self, content: &Content, me: &CountryId) -> BondPlan {
+    fn plan(&self, world: &World, content: &Content, me: &CountryId) -> BondPlan {
         BondPlan {
-            amount: slice(content, me, self.sale),
+            amount: slice(world, content, me, self.sale),
             term: self.term,
             foreign: self.market != Market::Home,
             foreign_money: self.market == Market::AbroadForeign,
@@ -366,6 +366,7 @@ impl Finance {
             }
             choose_size(
                 ui,
+                world,
                 content,
                 me,
                 "Amount",
@@ -398,7 +399,7 @@ impl Finance {
                     )
                 }),
             );
-            let plan = self.plan(content, me);
+            let plan = self.plan(world, content, me);
             let demand = world.expected_demand(content, me, &plan);
             let rate =
                 world.borrowing_rate(content, me, plan.term, plan.foreign_money) + plan.extra;
@@ -506,6 +507,7 @@ impl Finance {
         );
         choose_size(
             ui,
+            world,
             content,
             me,
             "Buy back bonds now",
@@ -517,7 +519,7 @@ impl Finance {
             content,
             world,
             finance(FinanceOrder::BuyBack {
-                amount: slice(content, me, self.buy_back),
+                amount: slice(world, content, me, self.buy_back),
             }),
             "Buy back",
             "coins",
@@ -525,6 +527,7 @@ impl Finance {
         .or(outcome);
         choose_size(
             ui,
+            world,
             content,
             me,
             "Give money back to the people",
@@ -536,7 +539,7 @@ impl Finance {
             content,
             world,
             finance(FinanceOrder::GiveBack {
-                amount: slice(content, me, self.rebate),
+                amount: slice(world, content, me, self.rebate),
             }),
             "Pay a tax rebate",
             "hand_coins",
@@ -666,6 +669,7 @@ impl Finance {
         );
         choose_size(
             ui,
+            world,
             content,
             me,
             "Amount",
@@ -677,7 +681,7 @@ impl Finance {
             content,
             world,
             finance(FinanceOrder::PrintMoney {
-                amount: slice(content, me, self.print),
+                amount: slice(world, content, me, self.print),
             }),
             "Run the presses",
             "coins",
@@ -809,13 +813,14 @@ impl Finance {
         theme::section(ui, "Pay in or take out");
         choose_size(
             ui,
+            world,
             content,
             me,
             "Amount",
             &mut self.fund_move,
             &[50, 100, 200, 500],
         );
-        let amount = slice(content, me, self.fund_move);
+        let amount = slice(world, content, me, self.fund_move);
         outcome = order_button(
             ui,
             content,
@@ -896,6 +901,7 @@ impl Finance {
         );
         choose_size(
             ui,
+            world,
             content,
             me,
             "First payment",
@@ -910,7 +916,7 @@ impl Finance {
                 purpose: self.purpose,
                 risk: self.risk,
                 source: self.source,
-                amount: slice(content, me, self.fund_move),
+                amount: slice(world, content, me, self.fund_move),
             }),
             "Found the fund",
             "vault",
@@ -949,13 +955,14 @@ impl Finance {
         if let Some(target) = self.host.clone() {
             choose_size(
                 ui,
+                world,
                 content,
                 &target,
                 "Share of their economy",
                 &mut self.stake,
                 &[25, 50, 100, 200],
             );
-            let amount = slice(content, &target, self.stake);
+            let amount = slice(world, content, &target, self.stake);
             outcome = order_button(
                 ui,
                 content,
@@ -1018,6 +1025,7 @@ impl Finance {
         if let Some(target) = self.debtor.clone() {
             choose_size(
                 ui,
+                world,
                 content,
                 &target,
                 "Share of their economy",
@@ -1030,7 +1038,7 @@ impl Finance {
                 &mut self.margin,
                 &[0, 100, 200, 400].map(|v| (v, format!("+{}", rate_text(v)))),
             );
-            let amount = slice(content, &target, self.loan);
+            let amount = slice(world, content, &target, self.loan);
             outcome = prime_order_button(
                 ui,
                 content,

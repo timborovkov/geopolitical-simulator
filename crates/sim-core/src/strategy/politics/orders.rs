@@ -1,5 +1,4 @@
 //! Political orders: price, legality, consequences and application.
-use super::super::views::bps;
 use super::engine::law_key;
 use super::views::{lower, total};
 use super::*;
@@ -71,7 +70,7 @@ impl World {
         let c = &self.countries[actor];
         let elected = p.regime.competitive();
         let mut q = Quote::default();
-        let cash = |amount: i32| Money(bps(content, actor, amount).max(1));
+        let cash = |amount: i32| Money(self.bps(content, actor, amount).max(1));
         let group_name = |k: GroupKind| self.group_name(actor, k);
         let needs_bill = || {
             p.bill
@@ -280,7 +279,7 @@ impl World {
                     ));
                 }
                 for e in self.law_change(actor, *law) {
-                    q.lines.push(effect_text(content, actor, &e));
+                    q.lines.push(self.effect_text(content, actor, &e));
                 }
             }
             PoliticsOrder::Push => {

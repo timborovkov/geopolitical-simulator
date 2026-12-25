@@ -4,6 +4,8 @@ use super::*;
 
 /// Weeks between two reviews of slow things.
 pub const ECO_MONTH: u32 = 4;
+/// Weeks between two years of published figures.
+pub const ECO_YEAR: u32 = 52;
 /// Weeks of spending that a Treasury likes to have in hand.
 pub const ECO_TREASURY_WEEKS: i64 = 8;
 
@@ -24,6 +26,7 @@ impl EcoState {
         if self.week.is_multiple_of(ECO_MONTH) {
             self.close_month();
             self.price_month();
+            self.fee_month();
             self.tax_month();
             self.office_month();
             self.money_month(pops);
@@ -44,39 +47,94 @@ impl EcoState {
             }
         }
     }
+    /// Merchants who lose money ask a little more, and those who earn well a little less.
+    fn fee_month(&mut self) {
+        let mut books: BTreeMap<&str, (i64, i64)> = BTreeMap::new();
+        for p in &self.places {
+            for b in p.buildings.iter().filter(|b| b.info().main == ECO_TRADE) {
+                let sum = books.entry(&p.land).or_default();
+                sum.0 += b.sales;
+                sum.1 += b.profit;
+            }
+        }
+        for (code, l) in &mut self.lands {
+            let (sales, profit) = books.get(code.as_str()).copied().unwrap_or_default();
+            let step = (l.fee / 100).max(1);
+            if profit < 0 {
+                l.fee += step;
+            } else if profit * 20 > sales {
+                l.fee -= step;
+            }
+            l.fee = l.fee.clamp(ECO_FEE / 2, ECO_FEE * 3);
+        }
+    }
+    /// Dollars of goods that the merchants of each country can move in a week, in and out.
+    pub fn trade_rooms(&self) -> BTreeMap<String, i64> {
+        let mut rooms = BTreeMap::new();
+        for p in &self.places {
+            for b in p.buildings.iter().filter(|b| b.info().main == ECO_TRADE) {
+                *rooms.entry(p.land.clone()).or_insert(0) += b.trade_room();
+            }
+        }
+        rooms
+    }
     /// Traders move goods towards the better price, a little every week.
     fn trade_week(&mut self) {
+        let room = self.trade_rooms();
         let Some(world) = &self.world else { return };
         let goods = &eco_table().goods;
-        for l in self.lands.values_mut() {
+        for (code, l) in &mut self.lands {
+            let room = room.get(code).copied().unwrap_or(0) * (1000 - l.border.blocked) / 1000;
             let home = &self.markets[self
                 .markets
                 .binary_search_by(|m| m.id.cmp(&l.market))
                 .expect("a market")];
+            // What pays badly gives way first when hands are short.
+            let mut pays = vec![[true; 2]; goods.len()];
             for (g, info) in goods.iter().enumerate() {
                 if !info.traded {
                     continue;
                 }
                 let inside = home.prices[g];
                 let outside = eco_part(world.prices[g], l.rate, ECO_ONE);
-                let landed = eco_part(outside, ECO_ONE + l.duty(g), ECO_ONE);
+                let landed = eco_part(
+                    outside,
+                    ECO_ONE + l.duty(g) + l.border.dearer_imports(g),
+                    ECO_ONE,
+                );
+                let fetched = eco_part(outside, ECO_ONE - l.border.cheaper_exports(g), ECO_ONE);
                 let step = |quantity: &mut i64, gap: i64| {
-                    let by = (gap / 8).clamp(-200, 200);
+                    let by = (gap / 8).clamp(-200, 500);
                     *quantity += eco_part(*quantity, by, ECO_ONE);
                     if gap > 1500 && *quantity < home.buys[g] / 2000 {
                         *quantity += home.buys[g] / 20_000 + 1;
                     }
                 };
-                step(
-                    &mut l.imports[g],
-                    eco_part(inside, ECO_ONE, landed.max(1)) - ECO_ONE,
-                );
-                step(
-                    &mut l.exports[g],
-                    eco_part(outside, ECO_ONE, inside.max(1)) - ECO_ONE,
-                );
+                let buying = eco_part(inside, ECO_ONE, landed.max(1)) - ECO_ONE;
+                let selling = eco_part(fetched, ECO_ONE, inside.max(1)) - ECO_ONE;
+                step(&mut l.imports[g], buying);
+                step(&mut l.exports[g], selling);
+                pays[g] = [buying > 1000, selling > 1000];
                 // Nobody sells more abroad than the market has.
                 l.exports[g] = l.exports[g].min(home.sells[g] * 95 / 100);
+            }
+            // What the merchants have no hands for stays where it is.
+            for dear in [false, true] {
+                let wish: i64 = l.exports.iter().chain(&l.imports).sum();
+                let mut chosen: Vec<&mut i64> = l
+                    .imports
+                    .iter_mut()
+                    .zip(&mut l.exports)
+                    .zip(&pays)
+                    .flat_map(|((i, e), p)| [(i, p[0]), (e, p[1])])
+                    .filter(|(_, p)| *p == dear)
+                    .map(|(q, _)| q)
+                    .collect();
+                let all: i64 = chosen.iter().map(|q| **q).sum();
+                let over = eco_part(wish - room, ECO_ONE, all.max(1)).clamp(0, 1000);
+                for q in &mut chosen {
+                    **q -= eco_part(**q, over, ECO_ONE);
+                }
             }
         }
     }
@@ -84,7 +142,7 @@ impl EcoState {
     fn lend_week(&mut self) {
         let wish = |l: &EcoLand| {
             // A pool that holds more than half a year of building looks for uses abroad.
-            let idle = (l.pool - eco_part(l.flows.gdp, l.thrift, ECO_ONE) * 26).max(0);
+            let idle = (l.pool - l.full_pool()).max(0);
             eco_part(l.flows.gdp, l.lending, 1_000_000) - idle / 26
         };
         let (mut give, mut take) = (0, 0);
@@ -99,7 +157,8 @@ impl EcoState {
         }
         let sum = give.min(take);
         let (mut in_, mut out) = (0, 0);
-        for l in self.lands.values_mut() {
+        let mut borrowed = BTreeMap::new();
+        for (code, l) in &mut self.lands {
             let w = wish(l);
             let moved = if w < 0 {
                 let part = eco_part((-w).min(l.pool.max(0) / 2), sum, give.max(1));
@@ -116,15 +175,12 @@ impl EcoState {
             l.pool += moved;
             let moved = moved + home;
             l.abroad += moved;
-            // More bought abroad than sold and borrowed: foreign money grows dearer.
-            let gap = l.flows.imports - l.flows.exports - moved;
-            let size = (l.flows.imports + l.flows.exports).max(1);
-            let by = eco_part(gap, ECO_ONE, size).clamp(-5000, 5000) / 60;
-            l.rate = (l.rate + eco_part(l.rate, by, ECO_ONE)).clamp(2000, 50_000);
+            borrowed.insert(code.clone(), moved);
         }
         if let Some(w) = &mut self.world {
             w.till += out - in_;
         }
+        self.rate_week(&borrowed);
     }
     /// The price of the basket that an ordinary home buys.
     fn price_month(&mut self) {
@@ -214,9 +270,14 @@ impl EcoState {
             let aim = eco_part(eco_part(l.flows.real, l.money_weeks, 100), lean, ECO_ONE);
             let most = l.flows.gdp.max(0) * i64::from(ECO_MONTH) * 3 / 100;
             let new = ((aim - money[code]) / 13).clamp(-most, most);
-            l.issued += new;
-            l.pool += new - new / 2;
-            l.treasury += new / 2;
+            // New money is the Treasury's. Too much of it is taken back only where it lies idle:
+            // from a Treasury with more than its reserve, then from the pool.
+            let spare = (l.treasury - l.flows.outlays * ECO_TREASURY_WEEKS).max(0);
+            let state = new.max(-spare);
+            let pool = (new - state).max(-l.pool.max(0) / 4);
+            l.issued += state + pool;
+            l.treasury += state;
+            l.pool += pool;
             // Lopsided trade does not last for ever: it shrinks by some 8% a year.
             l.lending -= l.lending / 156;
         }

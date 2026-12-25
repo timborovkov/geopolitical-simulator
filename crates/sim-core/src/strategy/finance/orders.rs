@@ -351,7 +351,7 @@ impl World {
     ) -> Result<Quote, String> {
         let mut q = Quote::default();
         let p = self.purse(id);
-        let size = gdp(content, id);
+        let size = self.gdp(content, id);
         let (route, wait) = self.credit_route(content, id);
         let other = |target: &CountryId| -> Result<String, String> {
             if target == id {
@@ -383,7 +383,7 @@ impl World {
                 if amount > size / 10 {
                     return Err("One sale can raise at most 10% of GDP.".into());
                 }
-                if amount < bps(content, id, SMALLEST_SALE_BPS) {
+                if amount < self.bps(content, id, SMALLEST_SALE_BPS) {
                     return Err("Too small to be worth a sale.".into());
                 }
                 if self.countries[id].debt.0 + amount > size * 3 / 2 {
@@ -455,7 +455,7 @@ impl World {
                 if *paydown > 0 {
                     q.lines.push(format!(
                         "Up to {} a year buys back debt, when cash stays above 2% of GDP",
-                        money_text(bps(content, id, *paydown))
+                        money_text(self.bps(content, id, *paydown))
                     ));
                 }
             }
@@ -685,7 +685,7 @@ impl World {
                                     .st()
                                     .nations
                                     .keys()
-                                    .map(|c| gdp(content, c))
+                                    .map(|c| self.gdp(content, c))
                                     .sum::<i64>())
                             .min(15) as i32,
                         );
@@ -774,7 +774,7 @@ impl World {
             } => {
                 let them = other(target)?;
                 let amount = positive(*amount)?;
-                if amount > gdp(content, target) / 20 {
+                if amount > self.gdp(content, target) / 20 {
                     return Err(format!(
                         "{them} cannot take more than 5% of its GDP at once."
                     ));
@@ -786,7 +786,7 @@ impl World {
                     return Err("Choose a rate up to four points above the world rate.".into());
                 }
                 if self.too_many_bonds(target)
-                    || self.countries[target].debt.0 + amount > gdp(content, target) * 3 / 2
+                    || self.countries[target].debt.0 + amount > self.gdp(content, target) * 3 / 2
                 {
                     return Err(format!("{them} is over its head in debt."));
                 }
@@ -845,10 +845,10 @@ impl World {
                     return Err("There is a wealth fund already.".into());
                 }
                 let amount = positive(*amount)?;
-                if amount < bps(content, id, FUND_START_BPS) {
+                if amount < self.bps(content, id, FUND_START_BPS) {
                     return Err(format!(
                         "A fund needs at least {} to begin.",
-                        money_text(bps(content, id, FUND_START_BPS))
+                        money_text(self.bps(content, id, FUND_START_BPS))
                     ));
                 }
                 consult(&mut q, CreditMatter::Fund)?;
@@ -930,7 +930,7 @@ impl World {
                 if amount > self.fund_free(id) {
                     return Err("The fund does not have that much to place.".into());
                 }
-                if amount > gdp(content, target) / 50 {
+                if amount > self.gdp(content, target) / 50 {
                     return Err(format!(
                         "{them} would never sell more than 2% of its GDP at once."
                     ));
@@ -1080,7 +1080,7 @@ impl World {
                     .payments
                     .0 += paid;
                 self.rest(id, "rebate", 365);
-                let points = rebate_points(paid, gdp(content, id));
+                let points = rebate_points(paid, self.gdp(content, id));
                 for group in [GroupKind::Labour, GroupKind::Farmers] {
                     self.group_remember(id, MemoryTopic::Group(group), points, 365, "A tax rebate");
                 }

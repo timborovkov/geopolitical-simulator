@@ -1232,7 +1232,7 @@ fn spirit_words(
         .italics()
         .color(MUTED);
     ui.add(egui::Label::new(text).wrap());
-    for effect in focus_spirit_text(content, &world.player, spirit) {
+    for effect in world.focus_spirit_text(content, &world.player, spirit) {
         ui.label(RichText::new(effect).font(bold(13.5)).color(PARCHMENT));
     }
     let end = match state.until {
@@ -1270,7 +1270,7 @@ pub(crate) fn spirits(ui: &mut Ui, content: &Content, world: &World, id: &Countr
             p,
             Pos2::new(left, rect.bottom() - 4.0),
             Align2::LEFT_BOTTOM,
-            &focus_spirit_text(content, id, spirit).join(", "),
+            &world.focus_spirit_text(content, id, spirit).join(", "),
             body(12.5),
             spirit_color(spirit),
             room,

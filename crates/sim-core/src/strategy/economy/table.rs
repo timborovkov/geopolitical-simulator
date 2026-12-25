@@ -149,6 +149,10 @@ impl EcoKind {
     pub fn public(&self) -> bool {
         self.main >= ECO_AUTHORITY
     }
+    /// Offices, schools and hospitals.
+    pub fn serves(&self) -> bool {
+        self.main == ECO_AUTHORITY || matches!(self.id.as_str(), "school" | "hospital")
+    }
     pub fn local(&self) -> bool {
         eco_table().local[self.main].is_some()
     }

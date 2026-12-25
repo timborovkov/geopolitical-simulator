@@ -1,7 +1,7 @@
 //! Terms and execution of every military order. The quote decides; applying it only
 //! carries out what the quote allowed.
 
-use super::super::views::{bps, gdp, money_text, name, target_name};
+use super::super::views::{money_text, name, target_name};
 use super::*;
 
 pub(super) const EXERCISE_STORES: i32 = 8;
@@ -195,7 +195,7 @@ impl World {
                     return Err("Stores are too low: equipment and fuel must reach 20.".into());
                 }
                 q.influence = 5;
-                q.cash = Money(bps(content, actor, 2).max(1));
+                q.cash = Money(self.bps(content, actor, 2).max(1));
                 q.lines = vec![
                     "+25 organisation and +4 experience for every formation".into(),
                     format!("Uses {EXERCISE_STORES} equipment and fuel"),
@@ -218,7 +218,7 @@ impl World {
                 q.lines
                     .push(format!("+{} equipment and fuel a week", level.weekly()));
                 if cost != 0 {
-                    let money = gdp(content, actor) * i64::from(cost.abs()) / 10_000;
+                    let money = self.gdp(content, actor) * i64::from(cost.abs()) / 10_000;
                     q.lines.push(format!(
                         "{} {} a year",
                         if cost > 0 { "Costs" } else { "Saves" },

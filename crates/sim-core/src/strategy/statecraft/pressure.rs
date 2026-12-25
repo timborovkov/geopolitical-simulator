@@ -1,5 +1,5 @@
 //! What a crisis is worth to everyone in it: explained scores, legality and quotes.
-use super::super::views::{bps, name, target_name};
+use super::super::views::{name, target_name};
 use super::*;
 
 const SAME_PAIR_DAYS: u32 = 540;
@@ -527,7 +527,7 @@ impl World {
             ),
             CrisisDemand::Reparations => format!(
                 "{} is paid",
-                money_text(bps(content, target, pick(80, 35)).min(bps(
+                money_text(self.bps(content, target, pick(80, 35)).min(self.bps(
                     content,
                     actor,
                     pick(200, 90)

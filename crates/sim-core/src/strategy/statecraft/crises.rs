@@ -1,5 +1,5 @@
 //! Diplomatic crises: a demand, weeks of posturing, the brink, and a way out.
-use super::super::views::{bps, name, target_name};
+use super::super::views::{name, target_name};
 use super::*;
 
 pub const DEMAND_DAYS: u32 = 14;
@@ -794,8 +794,11 @@ impl World {
                 impose(self, A::PoliticalReform);
             }
             CrisisDemand::Reparations => {
-                let sum =
-                    bps(content, target, pick(80, 35)).min(bps(content, actor, pick(200, 90)));
+                let sum = self.bps(content, target, pick(80, 35)).min(self.bps(
+                    content,
+                    actor,
+                    pick(200, 90),
+                ));
                 let paid = self.strategy_spend(
                     target,
                     Account::External,

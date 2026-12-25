@@ -1,6 +1,6 @@
 //! What two governments can promise each other about trade. These are articles of
 //! ordinary treaties, with their own terms, limits and value.
-use super::super::views::{bps, gdp, money_text, name, scale};
+use super::super::views::{money_text, name};
 use super::*;
 
 /// One promise about trade, made by the government on whose side it is listed.
@@ -120,7 +120,7 @@ impl World {
         use EffectKind as E;
         use TradeArticle as T;
         let share = |v: i64, id: &CountryId, low: i64, high: i64| {
-            (v * 10_000 / gdp(content, id)).clamp(low, high) as i32
+            (v * 10_000 / self.gdp(content, id)).clamp(low, high) as i32
         };
         match article {
             T::TariffCut { good } => {
@@ -160,7 +160,10 @@ impl World {
                 )
             }
             T::InvestmentProtection => {
-                let (g, t) = (scale(content, giver).max(1), scale(content, taker).max(1));
+                let (g, t) = (
+                    self.scale(content, giver).max(1),
+                    self.scale(content, taker).max(1),
+                );
                 (
                     vec![
                         (E::Income, (3 * t / g).clamp(1, 6) as i32),
@@ -203,8 +206,8 @@ impl World {
                 // Deliveries that come whatever happens are worth paying for.
                 2 + (volume * 30 / need) as i32
             }
-            (T::FreeTrade, true) => -5 - Self::wariness(content, giver, taker),
-            (T::FreeTrade, false) => -5 - Self::wariness(content, taker, giver),
+            (T::FreeTrade, true) => -5 - self.wariness(content, giver, taker),
+            (T::FreeTrade, false) => -5 - self.wariness(content, taker, giver),
             (T::InvestmentProtection, true) => -7,
             (T::MostFavoured, true) => -3,
             (T::InvestmentProtection | T::MostFavoured, false) => 3,
@@ -222,8 +225,8 @@ impl World {
         })
     }
     /// Fear of being swamped by a much larger economy.
-    fn wariness(content: &Content, id: &CountryId, other: &CountryId) -> i32 {
-        (scale(content, other) / scale(content, id).max(1)).clamp(0, 6) as i32
+    fn wariness(&self, content: &Content, id: &CountryId, other: &CountryId) -> i32 {
+        (self.scale(content, other) / self.scale(content, id).max(1)).clamp(0, 6) as i32
     }
     pub(in crate::strategy) fn trade_article_legal(
         &self,
@@ -237,7 +240,7 @@ impl World {
         let (who, them) = (name(content, giver), name(content, taker));
         match article {
             T::TariffCut { good } | T::ImportQuota { good } => {
-                if self.trade_flow(taker, giver, *good) < bps(content, taker, 1).max(1) {
+                if self.trade_flow(taker, giver, *good) < self.bps(content, taker, 1).max(1) {
                     return Err(format!(
                         "{them} sells {who} too little {} for this to matter.",
                         good.lower()

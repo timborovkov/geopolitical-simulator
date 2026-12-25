@@ -32,6 +32,9 @@ pub struct PopulationSummary {
     pub papers: [i64; 4],
     /// The last twelve months, or for a province the last month.
     pub flows: PopFlows,
+    /// What a whole year brings at the pace of these months; before the first month has
+    /// passed, by the published rates of 2000.
+    pub year: PopFlows,
 }
 impl PopulationSummary {
     fn gather<'a>(places: impl Iterator<Item = &'a ProvincePeople>) -> Self {
@@ -81,6 +84,27 @@ impl PopulationSummary {
         out.faiths.sort_by_key(|(id, n)| (-*n, *id));
         out
     }
+    /// A year of births, deaths and moves by the published rates of a country.
+    fn published_year(&self, country: &str) -> PopFlows {
+        let Some(f) = land_facts(country) else {
+            return PopFlows::default();
+        };
+        let of_ages = |rates: &[i64], from: usize| -> i64 {
+            self.ages[from..]
+                .iter()
+                .zip(rates)
+                .map(|(n, r)| n * r)
+                .sum()
+        };
+        let moved = eco_part(self.people, f.net, 100_000);
+        PopFlows {
+            births: of_ages(&f.births, 3) * 49 / 1_000_000,
+            deaths: of_ages(&f.deaths, 0) / 100_000,
+            arrived: moved.max(0),
+            departed: (-moved).max(0),
+            ..PopFlows::default()
+        }
+    }
     pub fn labour(&self) -> i64 {
         self.work.iter().sum()
     }
@@ -108,12 +132,22 @@ impl World {
             for m in &book.months {
                 out.flows.add(m);
             }
+            let months = book.months.len() as i64;
+            out.year = out.flows.over_a_year(months);
+            if months == 0 {
+                out.year = out.published_year(country);
+            }
         }
         out
     }
     pub fn population_in(&self, province: &str) -> Option<PopulationSummary> {
         let p = self.strategy.as_ref()?.province_people(province)?;
-        Some(PopulationSummary::gather(std::iter::once(p)))
+        let mut out = PopulationSummary::gather(std::iter::once(p));
+        out.year = out.flows.over_a_year(1);
+        if out.flows == PopFlows::default() {
+            out.year = out.published_year(&p.counted_for);
+        }
+        Some(out)
     }
     /// Thousandths of the people of a province who live in towns.
     pub fn urban_share(&self, province: &str) -> i32 {

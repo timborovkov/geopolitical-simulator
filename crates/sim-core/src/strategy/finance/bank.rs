@@ -42,7 +42,7 @@ impl World {
         };
         let (mut weight, mut sum) = (0i64, 0i64);
         for id in &u.members {
-            let w = gdp(content, id) / 1000;
+            let w = self.gdp(content, id) / 1000;
             weight += w;
             sum += w * i64::from(self.bank_choice(id));
         }
@@ -93,7 +93,7 @@ impl World {
         }
         let c = self.countries.get_mut(id).expect("country");
         c.debt.0 += change;
-        if id == &self.player && change.abs() * 100 > gdp(content, id) {
+        if id == &self.player && change.abs() * 100 > self.gdp(content, id) {
             self.event(
                 id,
                 change > 0,
@@ -113,7 +113,7 @@ impl World {
     }
     /// Most a government may print in one go.
     pub fn printing_limit(&self, content: &Content, id: &CountryId) -> i64 {
-        bps(
+        self.bps(
             content,
             id,
             match self.purse(id).bank.mandate {

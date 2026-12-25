@@ -141,7 +141,7 @@ impl World {
     }
     /// Yearly cost of garrisons and yield of annexed land, as named modifiers.
     pub(crate) fn territory_accounts(&mut self, content: &Content, id: &CountryId) {
-        let size = scale(content, id).max(1) as i32;
+        let size = self.scale(content, id).max(1) as i32;
         let (mut cost, mut gain) = (0, 0);
         for (_, h) in self.th().held_by(id) {
             let worth = (h.weight * 10_000 / size).clamp(1, 60);

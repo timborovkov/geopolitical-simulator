@@ -5,7 +5,7 @@
 //! what the buyer imports. The estimate ignores any quarrel between the pair, so a
 //! package keeps a stable price after the trade itself has stopped.
 use super::super::industry::tie_weight;
-use super::super::views::{gdp, name};
+use super::super::views::name;
 use super::sanctions::closes;
 use super::*;
 
@@ -106,7 +106,7 @@ impl World {
             .collect();
         goods.sort_by_key(|(g, v)| (std::cmp::Reverse(*v), *g));
         let total: i64 = goods.iter().map(|g| g.1).sum();
-        let (mine, theirs) = (gdp(content, by), gdp(content, target));
+        let (mine, theirs) = (self.gdp(content, by), self.gdp(content, target));
         let mut hurt = total * TARGET_LOSS / 100;
         let mut cost = total * OWN_LOSS / 100;
         if measures.contains(&SanctionMeasure::Finance) {
@@ -138,7 +138,7 @@ impl World {
         let Some(state) = &self.strategy else {
             return 0;
         };
-        let whole = gdp(content, id);
+        let whole = self.gdp(content, id);
         let lost: i64 = state
             .trade
             .against(id)
@@ -153,7 +153,7 @@ impl World {
         content: &Content,
         id: &CountryId,
     ) -> (i64, i64) {
-        let whole = gdp(content, id);
+        let whole = self.gdp(content, id);
         let lost: i64 = self
             .tr()
             .against(id)
@@ -297,7 +297,7 @@ impl World {
         let state = self.st();
         let mut a = Acceptance::default();
         a.add("Customers are hard to win back", -14);
-        let sales = self.trade_flow(partner, target, good) * 10_000 / gdp(content, partner);
+        let sales = self.trade_flow(partner, target, good) * 10_000 / self.gdp(content, partner);
         a.add("Sales they would lose", -(sales / 8).min(18) as i32);
         let them = name(content, target);
         a.add(

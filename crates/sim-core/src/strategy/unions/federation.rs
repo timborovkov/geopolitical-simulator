@@ -1,7 +1,7 @@
 //! A union of states at work: who belongs, who leads, what is shared, how well it holds
 //! together, and how members come and go.
 use super::*;
-use crate::strategy::views::{bps, gdp, name, target_name};
+use crate::strategy::views::{name, target_name};
 
 /// Days between two motions in the common council.
 pub const MOTION_REST: u32 = 180;
@@ -1116,15 +1116,19 @@ impl World {
                 .map_or(1, |d| (d.population.0 as i64).max(1) / 1000)
                 .max(1)
         };
-        let pot: i64 = f.members.keys().map(|m| bps(content, m, f.budget)).sum();
+        let pot: i64 = f
+            .members
+            .keys()
+            .map(|m| self.bps(content, m, f.budget))
+            .sum();
         // One fifth pays for the common offices and the smaller members; the rest goes
         // back by population.
         let pot = pot * 4 / 5;
         let all: i64 = f.members.keys().map(&people).sum::<i64>().max(1);
         let back = pot / 1000 * people(id) / all * 1000;
-        let net = back - bps(content, id, f.budget);
+        let net = back - self.bps(content, id, f.budget);
         // Nobody's economy can absorb more than this in one year.
-        (net * 10_000 / gdp(content, id)).clamp(-300, 400) as i32
+        (net * 10_000 / self.gdp(content, id)).clamp(-300, 400) as i32
     }
     pub(in crate::strategy) fn federal_accounts(&mut self, content: &Content) {
         let day = self.day;
@@ -1395,7 +1399,7 @@ impl World {
                 C::Concede,
                 format!(
                     "20 influence and {}. Discontent in {them} −25, and three years of quiet.",
-                    crate::strategy::views::money_text(bps(content, &f.leader, 20))
+                    crate::strategy::views::money_text(self.bps(content, &f.leader, 20))
                 ),
             ),
             (
@@ -1417,7 +1421,7 @@ impl World {
             return;
         };
         let leader = f.leader.clone();
-        let cost = bps(content, &leader, 20);
+        let cost = self.bps(content, &leader, 20);
         self.nation_mut(&leader).influence = (self.nation(&leader).influence - 2000).max(0);
         let paid = self.strategy_spend(
             &leader,
@@ -1543,10 +1547,10 @@ impl World {
         x.members.remove(member);
         x.vote = None;
         x.cohesion = (x.cohesion - 10).max(0);
-        let heir = x
-            .members
-            .keys()
-            .max_by_key(|c| (gdp(content, c), std::cmp::Reverse((*c).clone())))
+        let left: Vec<CountryId> = x.members.keys().cloned().collect();
+        let heir = left
+            .iter()
+            .max_by_key(|c| (self.gdp(content, c), std::cmp::Reverse((*c).clone())))
             .cloned();
         let text = format!("{} leaves the {}.", name(content, member), f.title);
         let mut involved: Vec<&CountryId> = f.members.keys().collect();
@@ -1690,7 +1694,7 @@ impl World {
         };
         for m in f.members.keys().filter(|m| **m != f.leader) {
             let cash = self.countries[m].available_cash().0;
-            let (low, high) = (bps(content, m, 60), bps(content, m, 200));
+            let (low, high) = (self.bps(content, m, 60), self.bps(content, m, 200));
             if cash > high {
                 let paid = self.strategy_spend(
                     m,
@@ -1702,7 +1706,7 @@ impl World {
                 self.strategy_receive(&f.leader, paid, "Received from the constituent states");
             } else if cash < low {
                 let spare = (self.countries[&f.leader].available_cash().0
-                    - bps(content, &f.leader, 60))
+                    - self.bps(content, &f.leader, 60))
                 .max(0);
                 let paid = self.strategy_spend(
                     &f.leader,

@@ -57,6 +57,10 @@ impl EcoLand {
     pub fn output_each(&self) -> i64 {
         eco_part(self.flows.real, ECO_WEEKS, self.at_work.max(1))
     }
+    /// Half a year of building: a pool that holds more looks for uses abroad.
+    pub(super) fn full_pool(&self) -> i64 {
+        eco_part(self.flows.gdp, self.thrift, ECO_ONE) * 26
+    }
     /// Dollars a week for building from the pool, or from the Treasury.
     pub fn weekly_budget(&self, private: bool) -> i64 {
         if private {
@@ -201,10 +205,10 @@ impl EcoState {
                 .queue
                 .extend(plan);
         }
-        for l in self.lands.values_mut() {
+        for (code, l) in &mut self.lands {
             let market = &self.markets[self
                 .markets
-                .binary_search_by(|m| m.id.cmp(&l.market))
+                .binary_search_by(|m| m.id.cmp(code))
                 .expect("a market")];
             for private in [true, false] {
                 let budget = eco_part(l.weekly_budget(private), ECO_ONE, market.prices[ECO_POINTS]);
@@ -224,9 +228,14 @@ impl EcoState {
     fn private_choices(&self, code: &str, l: &EcoLand) -> Vec<(i64, &EcoPlace, &EcoBuilding)> {
         let mut choices = vec![];
         for p in self.places.iter().filter(|p| p.land == code) {
+            let access = p.access_after(20);
             for b in &p.buildings {
                 let k = b.info();
                 if k.public() || b.is_informal() || b.size == 0 {
+                    continue;
+                }
+                // Nobody builds a factory where the roads are full.
+                if k.needs_roads() && access < 1000 {
                     continue;
                 }
                 let full = eco_part(b.staff, 1000, b.posts().max(1));
@@ -247,6 +256,7 @@ impl EcoState {
     fn public_choices(&self, code: &str, l: &EcoLand) -> Vec<(i64, &EcoPlace, &EcoBuilding)> {
         let mut choices = vec![];
         for p in self.places.iter().filter(|p| p.land == code) {
+            let crowded = p.access_after(50) < 1000;
             for b in &p.buildings {
                 let k = b.info();
                 let served = [ECO_LOCAL[1], ECO_LOCAL[3], ECO_LOCAL[4], "electricity"];
@@ -254,7 +264,9 @@ impl EcoState {
                     k.main < ECO_GOODS && served.contains(&eco_table().goods[k.main].id.as_str());
                 if serves && b.size > 0 && b.staff * 100 > b.posts() * 90 {
                     let worth = eco_part(b.level_cost(l.cost), b.size, 100) / 1000;
-                    choices.push((worth.max(1), p, b));
+                    // Where roads fill up, railways and haulage come first.
+                    let first = if crowded && k.is_road() { 5 } else { 1 };
+                    choices.push((worth.max(1) * first, p, b));
                 }
             }
         }
