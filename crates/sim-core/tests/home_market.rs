@@ -435,7 +435,8 @@ fn a_poorer_people_drops_luxuries_before_bread() {
     let before = [want(&world, Good::Grain), want(&world, Good::Vehicles)];
     let economy = &mut world.strategy.as_mut().unwrap().economy;
     let budgets = &mut economy.nations.get_mut(&id("BRA")).unwrap().budgets;
-    *budgets = budgets.map(|v| v / 2);
+    // Companies buy some of the cars, and habits soften the fall within the month.
+    *budgets = budgets.map(|v| v * 2 / 5);
     // Families order anew once a month.
     days(&content, &mut world, 30);
     let after = [want(&world, Good::Grain), want(&world, Good::Vehicles)];

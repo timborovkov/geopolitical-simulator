@@ -1324,6 +1324,7 @@ impl World {
                 10000,
             )
             .expect("positive loss ratio");
+        let jobs_open = self.econ_jobs_open(id);
         let c = self.countries.get_mut(id).expect("country");
         c.energy_stock = energy_supply
             .checked_sub(energy_used)
@@ -1355,9 +1356,11 @@ impl World {
             h.employed.0 = if let Some(opening) = &opening_groups {
                 let first = &opening[index];
                 let jobs = if self.strategy.is_some() {
-                    // Ordinary jobs keep pace with the people who can fill them.
-                    (u128::from(first.employed.0) * u128::from(h.working_age.0)
-                        / u128::from(first.working_age.0.max(1))) as u64
+                    // Ordinary jobs keep pace with the people who can fill them, and follow
+                    // the hours worked.
+                    (u128::from(first.employed.0) * u128::from(h.working_age.0) * jobs_open
+                        / (u128::from(first.working_age.0.max(1)) * 1000))
+                        as u64
                 } else {
                     first.employed.0.min(h.working_age.0)
                 };

@@ -28,6 +28,19 @@ impl World {
                 .map_or(0, |h| h.population.0 as i64)
         })
     }
+    /// Jobs filled against ordinary times, in thousandths. Hours change first; about four
+    /// tenths of the change reaches the number of people at work. AUTHORED.
+    pub(crate) fn econ_jobs_open(&self, id: &CountryId) -> u128 {
+        let Some(e) = self.econ(id) else {
+            return 1000;
+        };
+        let plant: i64 = e.sectors.iter().map(|s| s.plant).sum();
+        let worked: i64 = (e.sectors.iter())
+            .map(|s| s.plant * i64::from(s.hours) / 1000)
+            .sum();
+        let hours = worked * 1000 / plant.max(1);
+        (1000 + (hours - 1000) * 4 / 10).max(0) as u128
+    }
     /// Posts offered in the whole country. They follow what each kind of work makes; output
     /// per worker is still that of 2000.
     pub fn econ_posts(&self, id: &CountryId) -> [i64; ECON_JOBS] {

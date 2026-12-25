@@ -273,8 +273,8 @@ impl World {
             std::array::from_fn(|k| first.homes[k] * (1000 - econ_firm_use(Good::ALL[k]).1) / 1000);
         let mut goods = [0i64; GOODS];
         let mut sectors = [0i64; ECON_SECTORS];
-        for group in 0..ECON_GROUPS {
-            let heads = people[group] * 1000 / first.people[group].max(1);
+        for (group, count) in people.iter().enumerate() {
+            let heads = count * 1000 / first.people[group].max(1);
             let income = e.budgets[group] * 1000 / first.income[group].max(1);
             let each = income * 1000 / heads.max(1);
             // Wishes at this income, then what the purse allows at today's prices.

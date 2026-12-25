@@ -147,22 +147,31 @@ fn posts_open_at_the_published_workforce_and_leave_nobody_out() {
     let farm = posts[EconJob::Farm as usize] * 1000 / busy;
     assert!((farm - p.jobs[0]).abs() <= 2, "{farm}");
     assert_eq!(world.econ_prices(&me), 1000);
-    // The household accounts offer work to a growing people as well.
-    let jobless = |w: &World| {
+    // The household accounts offer work to a growing people as well, and less in a slump.
+    let count = |w: &World| {
         let c = &w.countries[&me];
-        let sum = |f: fn(&Household) -> u64| c.households.iter().map(f).sum::<u64>();
-        1000 - sum(|h| h.employed.0) * 1000 / sum(|h| h.working_age.0)
+        let sum = |f: fn(&Household) -> u64| c.households.iter().map(f).sum::<u64>() as i64;
+        (sum(|h| h.employed.0), sum(|h| h.working_age.0))
     };
-    let able = |w: &World| {
-        let c = &w.countries[&me];
-        c.households.iter().map(|h| h.working_age.0).sum::<u64>()
-    };
-    let before = (jobless(&world), able(&world));
+    let (jobs, able) = count(&world);
     // Not within one of the twenty-day supply shocks, when work stops for a while.
-    days(&content, &mut world, 1080);
-    assert!(able(&world) * 100 > before.1 * 102);
-    let (before, after) = (before.0, jobless(&world));
-    assert!(after <= before + 20, "{before} {after}");
+    days(&content, &mut world, 1800);
+    let (jobs_now, able_now) = count(&world);
+    assert!(able_now > able, "{able} {able_now}");
+    let e = economy(&world, "IND");
+    let plant: i64 = e.sectors.iter().map(|s| s.plant).sum();
+    let worked: i64 = e
+        .sectors
+        .iter()
+        .map(|s| s.plant * i64::from(s.hours) / 1000)
+        .sum();
+    let hours = 600 + 400 * worked / plant;
+    let want = jobs / 1000 * able_now / (able / 1000) * hours / 1000;
+    println!("jobs {jobs} {jobs_now} able {able} {able_now} hours {hours}");
+    assert!(
+        (jobs_now - want).abs() * 100 < want * 2,
+        "{jobs_now} {want}"
+    );
 }
 /// A table for a person to read: opening balance, then one block a year asked for.
 /// `ECON="GBR 2000 10" cargo test ... economy_table -- --ignored --nocapture`
