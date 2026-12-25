@@ -56,18 +56,20 @@ fn every_page_explains_itself_at_every_width() {
     let (content, world) = troubled("DEU");
     let before = world.hash();
     for width in [380.0, 460.0, 620.0] {
-        let mut energy = Energy::default();
-        energy.source = Some(PowerSource::Gas);
+        let mut energy = Energy {
+            source: Some(PowerSource::Gas),
+            ..Energy::default()
+        };
         let words = page(&content, &world, &mut energy, width);
         expect(
             &words,
             &[
                 "Blackouts",
-                "Where the power comes from",
-                "When there is too little",
+                "Generation by source",
+                "Priority in a shortage",
                 "Power stations under way",
                 "Build a power station",
-                "Best places",
+                "Suitable provinces",
                 "Build in ",
             ],
         );
@@ -75,7 +77,7 @@ fn every_page_explains_itself_at_every_width() {
         let words = page(&content, &world, &mut energy, width);
         expect(
             &words,
-            &["How it arrives", "Who sells it", "Reserve", "days in store"],
+            &["Import routes", "Suppliers", "Reserve", "days in store"],
         );
         assert!(energy.open("route:0"));
         let words = page(&content, &world, &mut energy, width);
@@ -84,7 +86,7 @@ fn every_page_explains_itself_at_every_width() {
             &[
                 "Strait of Hormuz",
                 "Closed",
-                "The way round",
+                "Alternative route",
                 "Escort your ships",
                 "Pay for a year of passage",
                 "Law of the Sea Convention",
@@ -97,7 +99,7 @@ fn every_page_explains_itself_at_every_width() {
             &[
                 "Your pipelines",
                 "Brotherhood and Soyuz",
-                "Why less flows",
+                "Reasons for reduced flow",
                 "Settle the fees",
                 "Send repair crews",
             ],
@@ -115,7 +117,7 @@ fn a_shore_power_sees_its_levers() {
     expect(
         &words,
         &[
-            "You hold its shore",
+            "Shore controls",
             "Open it again",
             "Lay mines",
             "Refuse ships of",

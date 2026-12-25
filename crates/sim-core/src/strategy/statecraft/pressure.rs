@@ -79,7 +79,7 @@ impl World {
         a.add("Resolve of the other side", crisis.resolve(!claimant) / 3);
         a.add("Quiet understandings", crisis.goodwill / 4);
         a.add(
-            "They can cut your fuel",
+            "Control of your fuel supply",
             (self.energy_leverage(foe, me) / 60).min(14),
         );
         self.embassy_pressure(me, foe, &mut a);

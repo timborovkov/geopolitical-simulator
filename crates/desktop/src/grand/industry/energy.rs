@@ -35,15 +35,14 @@ pub(crate) fn source_icon(source: PowerSource) -> &'static str {
     }
 }
 fn source_color(source: PowerSource) -> Color32 {
-    let [r, g, b] = match source {
-        PowerSource::Coal => [150, 146, 142],
-        PowerSource::Oil => [196, 150, 230],
-        PowerSource::Gas => [104, 206, 178],
-        PowerSource::Nuclear => [232, 204, 88],
-        PowerSource::Hydro => [92, 156, 226],
-        PowerSource::Renewable => [138, 200, 92],
-    };
-    Color32::from_rgb(r, g, b)
+    match source {
+        PowerSource::Coal => MUTED,
+        PowerSource::Oil => theme::SCIENCE,
+        PowerSource::Gas => theme::ECONOMY,
+        PowerSource::Nuclear => theme::BRASS,
+        PowerSource::Hydro => INFO,
+        PowerSource::Renewable => theme::POLITICS,
+    }
 }
 fn cargo_icon(cargo: RouteCargo) -> &'static str {
     match cargo {
@@ -200,12 +199,12 @@ impl Energy {
         mix(ui, grid, &report);
         let losses: Vec<_> = report.losses.iter().filter(|(_, v)| *v >= 500).collect();
         if !losses.is_empty() {
-            small(ui, "What holds the stations back");
+            small(ui, "Lost output");
             for (why, units) in losses {
                 reason(ui, why, &format!("−{}", pct(units / 100)), WARN);
             }
         }
-        theme::section(ui, "When there is too little");
+        theme::section(ui, "Priority in a shortage");
         outcome = order_choice(
             ui,
             content,
@@ -276,11 +275,11 @@ impl Energy {
             if let Some(cargo) = cargo.filter(|_| abroad >= 20) {
                 self.ways(ui, content, world, cargo);
             } else if abroad < 20 {
-                note(ui, "Hardly any comes from abroad.");
+                note(ui, "Imports are negligible.");
             }
             let suppliers = sellers(content, world, good, cargo);
             if abroad >= 20 && !suppliers.is_empty() {
-                small(ui, "Who sells it");
+                small(ui, "Suppliers");
                 for s in suppliers.iter().take(4) {
                     source_row(ui, content, world, s);
                 }
@@ -292,7 +291,7 @@ impl Energy {
     }
     /// The ways one fuel takes into the country.
     fn ways(&mut self, ui: &mut Ui, content: &Content, world: &World, cargo: RouteCargo) {
-        small(ui, "How it arrives");
+        small(ui, "Import routes");
         let sources = world.energy_sources(content, &world.player, cargo);
         let hues = [
             cargo_color(cargo),
@@ -345,7 +344,7 @@ impl Energy {
             let hint = match (s.line, strait) {
                 (Some(_), _) => "Click to see the pipeline.",
                 (_, Some(_)) => "Click to see the passage.",
-                _ => "The open sea. Nobody can block it.",
+                _ => "Open sea. No government can close it.",
             };
             if response.on_hover_text(hint).clicked() {
                 if let Some(id) = s.line {
@@ -396,7 +395,7 @@ impl Energy {
                 bar: Some((v.reliance as f32 / 1000.0, INFO)),
             };
             let response = entry(ui, &e, open).on_hover_text(format!(
-                "You lean on it for {} of your trade abroad. Danger {}.",
+                "{} of your foreign trade passes here. Danger {}.",
                 pct(v.reliance),
                 pct(v.grip)
             ));
@@ -434,7 +433,7 @@ impl Energy {
             ),
             (
                 "Lines you could build",
-                "No new line would serve you.",
+                "No planned line would serve your country.",
                 plans,
             ),
             ("Elsewhere", "None.", abroad),
@@ -607,8 +606,8 @@ fn balance(ui: &mut Ui, world: &World, grid: &EnergyGrid, report: &PowerReport) 
     let left = rect.left() + 88.0;
     let width = rect.right() - left - 8.0;
     let head = match excess {
-        ..=14 => "The lights stay on",
-        15..=59 => "Power runs short",
+        ..=14 => "Supply meets demand",
+        15..=59 => "Power shortage",
         _ => "Blackouts",
     };
     line(
@@ -636,7 +635,7 @@ fn balance(ui: &mut Ui, world: &World, grid: &EnergyGrid, report: &PowerReport) 
     let ahead = match world.power_runs_out(&world.player) {
         Some(1) => "Demand passes supply within a year.".to_string(),
         Some(years) => format!("Demand passes supply in about {years} years."),
-        None => "Supply is safe for three years.".into(),
+        None => "Supply covers demand for at least three years.".into(),
     };
     line(
         p,
@@ -673,13 +672,13 @@ fn balance(ui: &mut Ui, world: &World, grid: &EnergyGrid, report: &PowerReport) 
         );
         note(
             ui,
-            "Cuts begin once the gap is wider than people are used to, and grow over weeks.",
+            "Cuts begin when the shortage exceeds its usual level, and grow over weeks.",
         );
     });
 }
 /// The electricity mix as one bar and its key.
 fn mix(ui: &mut Ui, grid: &EnergyGrid, report: &PowerReport) {
-    small(ui, "Where the power comes from. The line marks demand.");
+    small(ui, "Generation by source. The line marks demand.");
     let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 18.0), Sense::hover());
     let total = report.supply().max(report.demand).max(1) as f32;
     let parts: Vec<_> = PowerSource::ALL
@@ -774,7 +773,7 @@ fn building(ui: &mut Ui, content: &Content, world: &World, plant: &EnergyPlant) 
         order(RouteOrder::ScrapPlant { plant: plant.id }),
         "Stop building it",
         "close",
-        "Only half of the unspent money comes back.",
+        "Half of the unspent money is refunded.",
     )
 }
 /// One kind of station as a tile: price, time and share.
@@ -858,7 +857,7 @@ fn sites(ui: &mut Ui, content: &Content, world: &World, source: PowerSource) -> 
     if found.is_empty() {
         empty(ui, "map_pin", "No province is suitable today.");
     }
-    small(ui, "Best places");
+    small(ui, "Suitable provinces");
     for (province, _) in found.into_iter().take(3) {
         let label = format!("Build in {}", world.province_name(content, &province));
         let action = order(RouteOrder::BuildPlant { source, province });
@@ -934,11 +933,11 @@ fn passage(ui: &mut Ui, content: &Content, world: &World, v: &StraitView) -> Opt
         } else if v.target + 20 < v.grip {
             note(ui, format!("Easing towards {}.", (v.target + 5) / 10));
         }
-        small(ui, "The way round");
+        small(ui, "Alternative route");
         note(ui, v.strait.info().detour);
         let victims = world.strait_victims(me, v.strait);
         if !victims.is_empty() {
-            small(ui, "Who else leans on it");
+            small(ui, "Dependent countries");
             ui.horizontal_wrapped(|ui| {
                 for (id, share) in victims.iter().take(6) {
                     chip(
@@ -965,7 +964,7 @@ fn passage(ui: &mut Ui, content: &Content, world: &World, v: &StraitView) -> Opt
                 on: !escorting,
             },
             if escorting {
-                "Call the escorts home"
+                "Withdraw the escorts"
             } else {
                 "Escort your ships"
             },
@@ -980,7 +979,7 @@ fn passage(ui: &mut Ui, content: &Content, world: &World, v: &StraitView) -> Opt
                     on: !sweeping,
                 },
                 if sweeping {
-                    "Call the minesweepers home"
+                    "Withdraw the minesweepers"
                 } else {
                     "Sweep the mines"
                 },
@@ -1000,7 +999,7 @@ fn passage(ui: &mut Ui, content: &Content, world: &World, v: &StraitView) -> Opt
         if !v.keepers.contains(me) || !strait.can_close() {
             return;
         }
-        small(ui, "You hold its shore");
+        small(ui, "Shore controls");
         if s.closure.as_ref().is_some_and(|c| &c.by == me) {
             press(ui, RouteOrder::Reopen { strait }, "Open it again", "check");
         }
@@ -1014,7 +1013,7 @@ fn passage(ui: &mut Ui, content: &Content, world: &World, v: &StraitView) -> Opt
                 strait,
                 measure: *measure,
             });
-            let warning = "Every country that uses it will hold this against you.";
+            let warning = "Every country that uses this passage will lower its opinion of you.";
             if let Some(o) =
                 confirm_order_button(ui, content, world, action, measure.label(), icon, warning)
             {
@@ -1116,7 +1115,7 @@ fn line_card(
         if p.stage == PipelineStage::Open {
             let causes = world.pipeline_causes(content, l.id);
             if !causes.is_empty() {
-                small(ui, "Why less flows");
+                small(ui, "Reasons for reduced flow");
             }
             for (why, v) in causes {
                 reason(
@@ -1152,9 +1151,9 @@ fn line_card(
                         content,
                         world,
                         order(RouteOrder::DropPipeline { line: line() }),
-                        "Give it up",
+                        "Abandon project",
                         "close",
-                        "The partners will remember it.",
+                        "Partner governments will lower their opinion of you.",
                     );
                 }
             }
@@ -1229,11 +1228,25 @@ pub(crate) fn alerts(content: &Content, world: &World) -> Vec<alerts::Alert> {
 
 // ---- Map mode -------------------------------------------------------------------------
 
-const HOLDER: Color32 = Color32::from_rgb(168, 138, 74);
-const TRANSIT: Color32 = Color32::from_rgb(96, 128, 112);
-const HEAVY: Color32 = Color32::from_rgb(142, 74, 66);
-const SOME: Color32 = Color32::from_rgb(118, 96, 82);
-const FREE: Color32 = Color32::from_rgb(62, 104, 150);
+/// Country fills of the map mode: theme colours, darkened so that lanes stand out.
+fn holder() -> Color32 {
+    dim(theme::BRASS, 0.2)
+}
+fn transit() -> Color32 {
+    dim(theme::ECONOMY, 0.35)
+}
+fn heavy() -> Color32 {
+    dim(BAD, 0.4)
+}
+fn some() -> Color32 {
+    dim(WARN, 0.55)
+}
+fn free() -> Color32 {
+    dim(INFO, 0.4)
+}
+fn dim(color: Color32, by: f32) -> Color32 {
+    color.lerp_to_gamma(theme::INK, by)
+}
 /// The passage a power leans on most.
 fn heaviest(world: &World, code: &str) -> Option<(i32, Strait)> {
     let ledger = state(world)?.routes.ledgers.get(&id(code))?;
@@ -1263,26 +1276,26 @@ fn crossed<'a>(
         .map(|(l, _)| l)
 }
 pub(crate) fn shade(world: &World, code: &str) -> Option<Shade> {
-    let stripe = holds(code).map(|_| HOLDER);
+    let stripe = holds(code).map(|_| holder());
     let fill = match heaviest(world, code) {
         Some((v, _)) => match v {
-            400.. => HEAVY,
-            200..=399 => SOME,
-            _ => FREE,
+            400.. => heavy(),
+            200..=399 => some(),
+            _ => free(),
         },
-        None if stripe.is_some() => return Some(Shade::plain(HOLDER)),
-        None if crossed(world, code).next().is_some() => TRANSIT,
+        None if stripe.is_some() => return Some(Shade::plain(holder())),
+        None if crossed(world, code).next().is_some() => transit(),
         None => return None,
     };
     Some(Shade { fill, stripe })
 }
 pub(crate) fn legend() -> Vec<(Color32, String)> {
     vec![
-        (HEAVY, "Leans hard on one passage".into()),
-        (SOME, "Leans on a passage".into()),
-        (FREE, "Many ways to trade".into()),
-        (HOLDER, "Holds a passage".into()),
-        (TRANSIT, "Pipelines cross it".into()),
+        (heavy(), "Depends heavily on one passage".into()),
+        (some(), "Depends on a passage".into()),
+        (free(), "Little dependence".into()),
+        (holder(), "Controls a passage".into()),
+        (transit(), "Pipeline transit".into()),
     ]
 }
 pub(crate) fn hint(content: &Content, world: &World, code: &str) -> Option<String> {

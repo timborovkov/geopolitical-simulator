@@ -49,9 +49,9 @@ impl PowerPriority {
     }
     pub fn about(self) -> &'static str {
         match self {
-            Self::Share => "Rolling cuts for everyone",
-            Self::Homes => "Factories stand still before kitchens go dark",
-            Self::Industry => "Factories run while streets go dark",
+            Self::Share => "Rolling cuts for industry and households alike",
+            Self::Homes => "Cuts fall on industry before households",
+            Self::Industry => "Cuts fall on households before industry",
         }
     }
 }
@@ -199,7 +199,7 @@ impl World {
             let kept = (i64::from(grid.built[i]) * i64::from(share) / 1000) as i32;
             if kept < grid.built[i] {
                 let why = s.fuel().map_or_else(
-                    || "Dry rivers".to_string(),
+                    || "Low river levels".to_string(),
                     |g| format!("Too little {}", g.lower()),
                 );
                 out.losses.push((why, grid.built[i] - kept));
@@ -221,8 +221,10 @@ impl World {
             for v in &mut out.ready {
                 *v = (i64::from(*v) * i64::from(1000 - gone) / 1000) as i32;
             }
-            out.losses
-                .push(("Provinces out of your hands".into(), before - out.supply()));
+            out.losses.push((
+                "Stations in provinces you do not control".into(),
+                before - out.supply(),
+            ));
         }
         Some(out)
     }

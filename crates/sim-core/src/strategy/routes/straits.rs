@@ -95,7 +95,7 @@ static STRAIT_INFO: [StraitInfo; STRAITS] = [
         law: "The middle of the strait is high sea: ships of all nations may pass.",
         detour: "East of Taiwan, about a day longer. Ports on the strait have no way round.", usual: 15 },
     StraitInfo { at: [185, -350], shores: &["ZAF"], canal: false, ports: &[],
-        law: "Open sea. Nobody can close it.",
+        law: "Open sea. No government can close it.",
         detour: "This is the way round for Suez.", usual: 5 },
 ];
 
@@ -126,12 +126,12 @@ impl StraitMeasure {
     }
     pub fn about(self) -> &'static str {
         match self {
-            Self::Search => "Every ship is boarded. Trade slows and insurers charge more.",
+            Self::Search => "Navy boards every ship. Trade slows and insurance costs rise.",
             Self::Close => {
-                "Nobody passes without your leave. Foreign ships avoid your own ports too."
+                "Only ships with your permission pass. Foreign ships also avoid your own ports."
             }
             Self::Mine => {
-                "Closes the passage for your own ships too. The mines stay after you change your mind."
+                "Closes the passage for your own ships too. Mines remain until they are swept."
             }
         }
     }
@@ -251,7 +251,7 @@ impl World {
                 out.push((label, v));
             }
         };
-        add("Crowded water".into(), info.usual / 2);
+        add("Heavy traffic".into(), info.usual / 2);
         if let Some(c) = &s.closure {
             let who = name(content, &c.by);
             match c.measure {

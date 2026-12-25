@@ -51,12 +51,16 @@ impl PowerSource {
     }
     pub fn about(self) -> &'static str {
         match self {
-            Self::Coal => "Cheap to run where coal is near. Neighbours dislike the smoke.",
-            Self::Oil => "Quick to build. Burns the dearest fuel.",
-            Self::Gas => "Quick to build. As safe as your gas supply.",
-            Self::Nuclear => "Slow and dear to build. Needs no fuel from the market.",
-            Self::Hydro => "Slow to build. Free fuel, except in dry years.",
-            Self::Renewable => "Small and quick. Free fuel. Cheaper once solar cells are.",
+            Self::Coal => {
+                "Low running costs with domestic coal. Smoke lowers mood in the province."
+            }
+            Self::Oil => "Short construction time. Oil is the most expensive fuel.",
+            Self::Gas => "Short construction time. Output depends on a steady gas supply.",
+            Self::Nuclear => "Long and expensive construction. Needs no coal, oil or gas.",
+            Self::Hydro => "Long construction. No fuel costs. Output falls in dry years.",
+            Self::Renewable => {
+                "Small units, short construction, no fuel costs. Solar research lowers the price."
+            }
         }
     }
 }
@@ -93,7 +97,7 @@ impl World {
             .routes
             .grids
             .get(id)
-            .ok_or("No power supply to plan yet.")?;
+            .ok_or("Power supply data arrive tomorrow.")?;
         let known = &state.industry.nations[id].research.known;
         let i = source.index();
         match source {
@@ -101,16 +105,16 @@ impl World {
                 if grid.built[i] == 0
                     && state.nuclear.nations.get(id).is_none_or(|n| n.civil < 10) =>
             {
-                return Err("You have no civil nuclear industry to build one.".into());
+                return Err("Requires a civil nuclear industry.".into());
             }
             PowerSource::Hydro if grid.opening[i] < 1500 => {
-                return Err("No large rivers left to dam.".into());
+                return Err("No river in your country is large enough for a dam.".into());
             }
             PowerSource::Hydro if grid.built[i] > grid.opening[i] * 9 / 5 => {
-                return Err("The good rivers are all dammed.".into());
+                return Err("All suitable rivers are already dammed.".into());
             }
             PowerSource::Renewable if !known.contains("wind_farms") => {
-                return Err("Research wind farms first.".into());
+                return Err("Requires wind farm research.".into());
             }
             _ => {}
         }

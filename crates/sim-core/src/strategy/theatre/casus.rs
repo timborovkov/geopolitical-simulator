@@ -80,7 +80,7 @@ impl GroundKind {
             Self::PreparedCase => "Your ministries have made the case in public.",
             Self::WeaponsProgramme => "They are proven to be working on nuclear weapons.",
             Self::NuclearUse => "They used nuclear weapons. Nobody has forgotten.",
-            Self::ClosedStrait => "They stopped ships that had every right to pass.",
+            Self::ClosedStrait => "They stopped ships with a legal right of passage.",
         }
     }
 }

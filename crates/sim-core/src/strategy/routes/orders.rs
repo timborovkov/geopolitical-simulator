@@ -113,7 +113,7 @@ impl World {
     }
     fn keeps(&self, content: &Content, id: &CountryId, strait: Strait) -> Result<(), String> {
         if !strait.can_close() {
-            return Err("Open ocean. Nobody can close it.".into());
+            return Err("Open ocean. No government can close it.".into());
         }
         if !self.strait_keepers(strait).contains(id) {
             let shores: Vec<String> = strait
@@ -158,7 +158,7 @@ impl World {
             let supplier = CountryId(line.from.into());
             let hold = self.energy_leverage(&supplier, &other);
             if line.customer(code) > 0 && supplier != other {
-                a.add("Already leaning on this supplier", -(hold / 60));
+                a.add("Existing dependence on this supplier", -(hold / 60));
                 if state.nations.contains_key(&supplier) && supplier != *id {
                     a.add(
                         "What they think of the supplier",
@@ -173,11 +173,11 @@ impl World {
             );
             if let Some(owner) = m.sphere.as_ref().filter(|o| *o != id) {
                 a.add(
-                    format!("{} has the say there", name(content, owner)),
+                    format!("{} controls its foreign policy", name(content, owner)),
                     state.opinion(id, owner) / 3 - 10,
                 );
             }
-            a.add("Too unsettled to build in", (m.stability - 30).min(0));
+            a.add("Low stability", (m.stability - 30).min(0));
         }
         a
     }
@@ -196,7 +196,7 @@ impl World {
         let state = self.st();
         let mut q = Quote::default();
         if state.routes.is_empty() {
-            return Err("Wait a day: the harbour offices are still opening.".into());
+            return Err("Shipping data arrive tomorrow.".into());
         }
         let navy = |why: &str| {
             let n = self.nation(actor).navy;
@@ -216,7 +216,7 @@ impl World {
                     .as_ref()
                     .is_some_and(|c| c.measure == *measure && &c.by == actor)
                 {
-                    return Err("That is what you are doing already.".into());
+                    return Err("This measure is already in force.".into());
                 }
                 if let Some(c) = s.closure.as_ref().filter(|c| &c.by != actor) {
                     return Err(format!("{} already obstructs it.", name(content, &c.by)));
@@ -226,7 +226,7 @@ impl World {
                         return Err("Mines would wreck your own canal. Close it instead.".into());
                     }
                     if self.nation(actor).navy < 4 {
-                        return Err("You have no ships to lay mines with.".into());
+                        return Err("Requires warships to lay mines.".into());
                     }
                 }
                 q.influence = if *measure == StraitMeasure::Search {
@@ -245,19 +245,19 @@ impl World {
                 let victims = self.strait_victims(actor, *strait);
                 for (id, share) in victims.iter().take(4) {
                     q.lines.push(format!(
-                        "{} leans on it: {}%",
+                        "{} depends on it: {}% of trade",
                         name(content, id),
                         f1(*share)
                     ));
                 }
                 if *measure != StraitMeasure::Search && !victims.is_empty() {
                     q.lines
-                        .push("Everyone who leans on it gains a reason for war against you".into());
+                        .push("Every dependent country gains a reason for war against you".into());
                 }
                 let own = state.routes.reliance(actor, *strait);
                 if own >= 40 && *measure == StraitMeasure::Mine {
                     q.lines
-                        .push(format!("Your own trade leans on it too: {}%", f1(own)));
+                        .push(format!("{}% of your own trade passes here", f1(own)));
                 }
                 if strait.info().canal {
                     q.lines.push(format!(
@@ -274,8 +274,7 @@ impl World {
                 }
                 q.lines.push("Ships return over a month or two".into());
                 if s.mines > 0 {
-                    q.lines
-                        .push("The mines stay until somebody sweeps them".into());
+                    q.lines.push("The mines remain until they are swept".into());
                 }
             }
             RouteOrder::Bar { strait, target, on } => {
@@ -300,7 +299,7 @@ impl World {
                     q.influence = 10;
                     let share = state.routes.reliance(target, *strait);
                     q.lines
-                        .push(format!("{them} leans on this passage: {}%", f1(share)));
+                        .push(format!("{}% of trade of {them} passes here", f1(share)));
                     if state.at_war(actor, target) && !strait.info().canal {
                         q.lines
                             .push("Allowed against an enemy in war: no infamy".into());
@@ -343,10 +342,8 @@ impl World {
                         money_text(self.escort_cost(content, actor))
                     ));
                     if let Some(c) = s.closure.as_ref().filter(|c| &c.by != actor) {
-                        q.lines.push(format!(
-                            "{} will take it badly: −8 opinion",
-                            name(content, &c.by)
-                        ));
+                        q.lines
+                            .push(format!("−8 opinion of you in {}", name(content, &c.by)));
                     }
                 } else {
                     q.lines
@@ -399,12 +396,12 @@ impl World {
                             .find(|b| &b.against == actor)
                             .map(|b| b.by.clone())
                     })
-                    .ok_or("Nobody is holding your ships up.")?;
+                    .ok_or("No government is obstructing your ships.")?;
                 if &keeper == actor {
-                    return Err("You are the one who closed it.".into());
+                    return Err("Your own government closed it.".into());
                 }
                 if s.passes.contains_key(actor) {
-                    return Err("Your ships already have leave to pass.".into());
+                    return Err("Your ships already have permission to pass.".into());
                 }
                 if state.at_war(actor, &keeper) {
                     return Err(format!("You are at war with {}.", name(content, &keeper)));
@@ -419,8 +416,7 @@ impl World {
                 q.lines.push(format!(
                     "Free passage for {PASS_DAYS} days, except past mines and wrecks"
                 ));
-                q.lines
-                    .push(format!("The money goes to {}", name(content, &keeper)));
+                q.lines.push(format!("Paid to {}", name(content, &keeper)));
                 let mut a = Acceptance::default();
                 a.add("Your payment", 14);
                 a.add("What they think of you", state.opinion(actor, &keeper) / 3);
@@ -429,7 +425,7 @@ impl World {
                     a.add("Sanctions between you", -20);
                 }
                 if s.bars.iter().any(|b| &b.against == actor) {
-                    a.add("They closed it to hurt you", -18);
+                    a.add("The measure is aimed at you", -18);
                 }
                 if state.has_pact(actor, &keeper, Pact::Alliance) {
                     a.add("You are allies", 25);
@@ -465,25 +461,25 @@ impl World {
                 q.lines.push(format!("Carries {}", line.capacity));
                 if line.from == actor.0 && line.sends > 0 {
                     q.lines.push(format!(
-                        "A way out for {}% of your {} exports",
+                        "Carries {}% of your {} exports",
                         f1(line.sends),
                         line.cargo.label().to_lowercase()
                     ));
                 }
                 if line.customer(&actor.0) > 0 {
                     q.lines.push(format!(
-                        "Brings {}% of your {} imports",
+                        "Supplies {}% of your {} imports",
                         f1(line.customer(&actor.0)),
                         line.cargo.label().to_lowercase()
                     ));
                 }
                 if line.port.is_some() && line.from == actor.0 {
                     q.lines
-                        .push("Oil reaches the sea past a narrow passage".into());
+                        .push("Oil reaches the sea without using a strait".into());
                 }
                 if line.crosses(&actor.0) {
                     q.lines.push(format!(
-                        "Transit fees of {} a year, and a hand on the valve",
+                        "Transit fees of {} a year, and control of the valve on your territory",
                         money_text(line.fee)
                     ));
                 }
@@ -510,7 +506,8 @@ impl World {
                     "{} returns to the Treasury",
                     money_text(Self::pipeline_refund(line, p))
                 ));
-                q.lines.push("−5 opinion with everyone who signed".into());
+                q.lines
+                    .push("−5 opinion with every partner government".into());
             }
             RouteOrder::Valve { line, setting } => {
                 let (line, p) = self.line_of(line)?;
@@ -528,7 +525,7 @@ impl World {
                     .copied()
                     .unwrap_or(PipelineValve::Open);
                 if now == *setting {
-                    return Err("It is set that way already.".into());
+                    return Err("The valve is already at this setting.".into());
                 }
                 if setting.lets() < now.lets() {
                     q.influence = 10;
@@ -549,7 +546,7 @@ impl World {
                         }
                     }
                     q.lines
-                        .push("Customers find other sellers over the next two years".into());
+                        .push("Customers switch to other suppliers over the next two years".into());
                     if line.from == actor.0 {
                         q.lines.push(format!(
                             "You sell up to {}% less {}",
@@ -570,7 +567,7 @@ impl World {
             RouteOrder::SettleFees { line } => {
                 let (line, p) = self.line_of(line)?;
                 if p.dispute.is_none_or(|d| d <= self.day) {
-                    return Err("Nobody is quarrelling over fees here.".into());
+                    return Err("There is no fee dispute on this line.".into());
                 }
                 if !line.touches(&actor.0) {
                     return Err("The line does not touch your country.".into());
@@ -578,7 +575,7 @@ impl World {
                 q.influence = 8;
                 q.cash = Money((line.fee / 6).max(5));
                 q.lines
-                    .push("Both sides sign, and the flow recovers within weeks".into());
+                    .push("Ends the fee dispute. Flow recovers within weeks".into());
             }
             RouteOrder::Repair { line } => {
                 let (line, p) = self.line_of(line)?;
@@ -630,9 +627,9 @@ impl World {
                     .routes
                     .grids
                     .get(actor)
-                    .ok_or("No power supply to plan yet.")?;
+                    .ok_or("Power supply data arrive tomorrow.")?;
                 if grid.priority == *priority {
-                    return Err("That is the rule today.".into());
+                    return Err("This priority is already in force.".into());
                 }
                 q.influence = 5;
                 q.lines.push(priority.about().into());
@@ -819,7 +816,7 @@ impl World {
                     s.escorts.insert(id.clone());
                     let closer = s.closure.as_ref().map(|c| c.by.clone()).filter(|c| c != id);
                     if let Some(c) = closer {
-                        self.incident(id, &c, "Warships on their doorstep", -8);
+                        self.incident(id, &c, "Warships near their waters", -8);
                     }
                     self.event(
                         id,
@@ -857,7 +854,7 @@ impl World {
                         .find(|b| &b.against == id)
                         .map(|b| b.by.clone())
                 }) else {
-                    return Err("Nobody is holding your ships up.".into());
+                    return Err("No government is obstructing your ships.".into());
                 };
                 let them = name(content, &keeper);
                 if quote.acceptance.as_ref().is_some_and(|a| !a.accepted()) {
@@ -868,14 +865,9 @@ impl World {
                     );
                     return Ok(());
                 }
-                let paid = self.strategy_spend(
-                    id,
-                    Account::External,
-                    quote.cash.0,
-                    "Passage money",
-                    false,
-                );
-                self.strategy_receive(&keeper, paid, "Passage money");
+                let paid =
+                    self.strategy_spend(id, Account::External, quote.cash.0, "Passage fees", false);
+                self.strategy_receive(&keeper, paid, "Passage fees");
                 let s = &mut self.st_mut().routes.straits[strait.index()];
                 s.passes.insert(id.clone(), until);
                 s.bars.retain(|b| &b.against != id);
@@ -1007,7 +999,7 @@ impl World {
                     .filter(|c| c != id && self.st().nations.contains_key(c))
                     .collect();
                 for other in ends {
-                    self.incident(id, &other, "A shut valve", -8);
+                    self.incident(id, &other, "Pipeline valve shut", -8);
                 }
                 self.shift_world_trust(id, id, -1);
                 self.pipeline_news(
@@ -1042,7 +1034,10 @@ impl World {
                 self.pipeline_news(
                     Some(id),
                     line,
-                    &format!("The quarrel over the {} pipeline is settled.", line.name),
+                    &format!(
+                        "The fee dispute over the {} pipeline is settled.",
+                        line.name
+                    ),
                 );
             }
             RouteOrder::Repair { line } => {

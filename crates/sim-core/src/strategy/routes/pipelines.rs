@@ -3,7 +3,7 @@ use super::*;
 use crate::strategy::views::{name, target_name};
 
 simple_enum!(PipelineStage {
-    Planned => "On paper",
+    Planned => "Planned",
     Building => "Under construction",
     Open => "In use",
 });
@@ -158,7 +158,7 @@ impl World {
             out.push(("Damaged, repairs under way".into(), p.damage));
         }
         if p.dispute.is_some_and(|d| d > self.day) {
-            out.push(("Quarrel over transit fees".into(), 500));
+            out.push(("Dispute over transit fees".into(), 500));
         }
         out
     }
@@ -320,9 +320,9 @@ impl World {
                     .get_mut(line.id)
                     .expect("line")
                     .dispute = Some(until);
-                self.incident(&supplier, &id, "Quarrel over gas and oil transit", -6);
+                self.incident(&supplier, &id, "Dispute over transit fees", -6);
                 let text = format!(
-                    "{} and {} quarrel over fees. The {} pipeline runs half empty.",
+                    "{} and {} dispute transit fees. The {} pipeline runs at half capacity.",
                     name(content, &supplier),
                     name(content, &id),
                     line.name

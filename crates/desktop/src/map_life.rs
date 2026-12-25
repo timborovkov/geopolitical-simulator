@@ -501,11 +501,11 @@ fn passages(s: &Scene, out: &mut Vec<Mark>) {
         }
         let closed = grip >= sim_core::STRAIT_CLOSED;
         let mut text = format!(
-            "{} You lean on it: {}%.",
+            "{} {}% of your trade passes here.",
             match (calm, closed) {
                 (true, _) => "Ships pass freely.",
-                (_, true) => "Hardly a ship gets through.",
-                _ => "Ships are held up and insurers charge more.",
+                (_, true) => "Almost no ships pass.",
+                _ => "Ships are delayed and insurance costs rise.",
             },
             (v.reliance + 5) / 10
         );

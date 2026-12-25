@@ -13,9 +13,9 @@ use sim_core::{
 };
 use std::sync::{Arc, OnceLock};
 
-pub(super) const CALM: Color32 = Color32::from_rgb(120, 196, 232);
-pub(super) const OIL: Color32 = Color32::from_rgb(200, 150, 236);
-pub(super) const GAS: Color32 = Color32::from_rgb(166, 232, 196);
+pub(super) const CALM: Color32 = theme::INFO;
+pub(super) const OIL: Color32 = theme::SCIENCE;
+pub(super) const GAS: Color32 = theme::ECONOMY;
 
 /// Traffic of every lane, worked out once a week.
 pub(super) type Cache = Option<(u32, Arc<Vec<i32>>)>;

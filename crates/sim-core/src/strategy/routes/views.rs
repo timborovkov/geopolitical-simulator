@@ -165,7 +165,7 @@ impl World {
             out.push(RouteAlert {
                 kind: RouteAlertKind::Passage,
                 title: format!("{} {}", strait.label(), v.level.label().to_lowercase()),
-                text: format!("{why}. You lean on it: {}%.", f1(v.reliance)),
+                text: format!("{why}. {}% of your trade passes here.", f1(v.reliance)),
                 grave: v.own_grip >= STRAIT_CLOSED,
                 strait: Some(*strait),
                 line: None,

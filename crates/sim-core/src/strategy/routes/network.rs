@@ -511,7 +511,7 @@ impl World {
                 let by_sea = (1000 - land - i64::from(piped.usual)).max(0);
                 let mut lean = [0i64; STRAITS];
                 let (mut lost, mut weight, mut days) = (0i64, 0i64, 0i64);
-                for home in 0..BASINS {
+                for (home, from_home) in ways.iter().enumerate() {
                     let (sold, bought) = net.own[id][k][home];
                     let mine = if inward { bought } else { sold };
                     if mine == 0 {
@@ -526,12 +526,12 @@ impl World {
                             tide.to[far] - own.1
                         };
                         let (seller, buyer) = if inward { (far, home) } else { (home, far) };
-                        pull(there.max(0), &ways[home][far], *cargo, seller, buyer)
+                        pull(there.max(0), &from_home[far], *cargo, seller, buyer)
                     });
                     let all: i64 = pulls.iter().sum::<i64>().max(1);
                     for (far, pull) in pulls.iter().enumerate() {
                         let flow = mine * pull / all;
-                        let way = &ways[home][far];
+                        let way = &from_home[far];
                         weight += flow;
                         let (mut kept, mut extra) = (1000i64, 0i64);
                         for s in Strait::ALL {
@@ -656,21 +656,15 @@ impl World {
         let net = self.route_net(content);
         let mut load = vec![0i64; ROUTE_LANES.len()];
         for (k, tide) in net.tides.iter().enumerate() {
-            for home in 0..BASINS {
+            for (home, from_home) in ways.iter().enumerate() {
                 let pulls: [i64; BASINS] = std::array::from_fn(|far| {
-                    pull(
-                        tide.to[far],
-                        &ways[home][far],
-                        RouteCargo::ALL[k],
-                        home,
-                        far,
-                    )
+                    pull(tide.to[far], &from_home[far], RouteCargo::ALL[k], home, far)
                 });
                 let whole = pulls.iter().sum::<i64>().max(1);
                 for (far, pull) in pulls.iter().enumerate() {
                     let flow = tide.from[home] * pull / whole;
                     for (i, v) in load.iter_mut().enumerate() {
-                        if ways[home][far].lanes & (1 << i) != 0 {
+                        if from_home[far].lanes & (1 << i) != 0 {
                             *v += flow;
                         }
                     }

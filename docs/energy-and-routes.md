@@ -25,8 +25,8 @@ Danger runs from 0 to 100. From 15 a passage is **threatened**, from 60 it is **
   if there is one: freight rises, and part of the cargo is late. The Gulf and the Black Sea have no way
   round by sea; only pipelines avoid them.
 - Only governments on the shore can obstruct a passage: a power that lies there, the power that holds the
-  shore, or one whose word is law in the small state there. In peace this brings infamy, anger, lost trust
-  and a reason for war to everyone who leans on it. Foreign ships then avoid its own ports too. A passage with a treaty of its own costs more.
+  shore, or one that controls the small state there. In peace this brings infamy, anger, lost trust
+  and a reason for war to everyone who depends on it. Foreign ships then avoid its own ports too. A passage with a treaty of its own costs more.
 - A government can also refuse the ships of one country.
 - **Escorts** cut the danger for your own ships by 45%, in a canal by 15%. **Minesweepers** clear mines.
   Both cost money every month. You can **pay for a year of passage** if the closer agrees.
@@ -38,7 +38,7 @@ Twenty-one lines carry oil and gas or are being built on the first day; fifteen 
 propose. Every power on the way must agree, and so must the smaller states; the hardest to convince is
 named. A line takes years.
 
-- **Supplier and transit countries** have a hand on the valve: open, half or shut. Shutting it brings
+- **Supplier and transit countries** control a valve: open, half or shut. Shutting it brings
   infamy unless the customer is an enemy in war, costs opinion and trust, and costs the seller its sales.
 - Customers find other sellers over about two years, up to 65% of what is missing.
 - Transit countries earn fees. Neighbours on cold terms may quarrel over them; the line then runs half
@@ -57,7 +57,7 @@ and with new factories. Private utilities follow about two thirds of it; the res
   nuclear industry, renewables need research into wind farms.
 - **Fuel** comes from the market. If too little coal, oil or gas reaches the country, the stations slow
   down. Dry years do the same to dams.
-- **Too little power** means cuts that spread over a season. They slow industry and sour the public mood.
+- **Too little power** means cuts that spread over a season. They slow industry and lower the public mood.
   You choose who goes short first: everybody, industry or homes. Countries that lived with cuts in 2000 are
   used to them and only suffer from more.
 - **Reserves** of oil, gas and coal are set in days of need. They open by themselves when supplies run
@@ -66,9 +66,9 @@ and with new factories. Private utilities follow about two thirds of it; the res
 ## Where to see it
 
 - **Trade routes** map mode: sea lanes as wide as their traffic, passages with their state, pipelines with
-  their flow, and who leans on what. Hover for reasons and numbers, click a passage to open it.
+  their flow, and who depends on what. Hover for reasons and numbers, click a passage to open it.
 - **Energy** in the Industry panel: power supply, fuel from abroad, sea routes and pipelines.
-- Alerts when a passage or pipeline you lean on is in trouble, and when power runs short.
+- Alerts when a passage or pipeline you depend on is in trouble, and when power runs short.
 
 ## Other governments
 
