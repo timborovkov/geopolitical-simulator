@@ -1323,7 +1323,6 @@ impl World {
             .unwrap()
             .checked_add(food_imported)
             .expect("bounded food imports");
-        self.home_pay_builders(id);
         let (consumption, food_consumed, food_requested) =
             self.settle_households(content, id, food_supply, food_demand);
         let food_left = food_supply

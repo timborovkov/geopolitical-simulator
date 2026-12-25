@@ -61,7 +61,10 @@ fn an_ordered_site_is_paid_by_the_state_opens_and_hires() {
     weeks(&mut w, 3);
     let site = land(&w, "POL").queue.iter().find(|q| q.ordered).unwrap();
     assert!(site.done > 0 && site.done < site.points / 2);
-    weeks(&mut w, 25);
+    weeks(&mut w, 11);
+    let told = |e: &Event| e.text.starts_with("Construction complete: ");
+    assert!(w.events.iter().any(|e| e.country == w.player && told(e)));
+    weeks(&mut w, 14);
     let after = size(&w);
     assert!(after.0 >= before.0 + 200, "{before:?} {after:?}");
     assert!(after.1 > before.1, "the state owns what it paid for");

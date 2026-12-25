@@ -187,7 +187,6 @@ impl World {
             "Interest arrears paid to original creditors",
         );
         self.record_interest_payment(id, Money(interest + late));
-        self.home_pay_builders(id);
         let c = self.countries.get_mut(id).expect("country");
         c.arrears_external.0 += due - interest - late;
         c.arrears.0 += due - interest - late;

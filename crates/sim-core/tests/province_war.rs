@@ -169,16 +169,21 @@ fn hard_country_takes_longer_than_good_roads() {
 #[test]
 fn occupation_costs_both_sides_and_ends_with_the_war() {
     let (content, mut world, war) = war("RUS", "CHN");
-    let bonus = world.province_bonus(&id("CHN"));
+    let idle = |w: &World| {
+        let places = st(w).economy.places.iter();
+        places.filter(|p| p.land == "CHN" && p.idle > 0).count()
+    };
+    assert_eq!(idle(&world), 0);
     let free = world.garrison_points(&id("RUS"));
     push(&content, &mut world, war, 60);
     let taken = held(&world, "RUS");
     assert!((3..=9).contains(&taken.len()), "{taken:?}");
-    let after = world.province_bonus(&id("CHN"));
-    assert!(
-        after.iter().sum::<i64>() < bonus.iter().sum::<i64>(),
-        "industry behind the line stands idle"
-    );
+    // The economy moves once a week.
+    let mut later = world.clone();
+    later.advance(&content, DaySpan::new(7)).unwrap();
+    let front = held(&later, "RUS").len();
+    assert!(front > 0);
+    assert_eq!(idle(&later), front, "industry behind the line stands idle");
     assert!(world.garrison_points(&id("RUS")) >= free + taken.len() as i32);
     let source = |w: &World, who: &str, s: &str| {
         st(w).nations[&id(who)]

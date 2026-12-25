@@ -6,6 +6,9 @@ use super::*;
 /// AUTHORED, as in the older rules.
 const COLLECTED: i64 = 700;
 
+/// Thousandths of trade that one percent dearer freight keeps away. AUTHORED.
+const DETOURS: i64 = 3;
+
 /// Ten-thousandths of the price that reach the Treasury, or that it really pays.
 fn really(percent: i64) -> i64 {
     percent * 100 * if percent > 0 { COLLECTED } else { 1000 } / 1000
@@ -37,7 +40,7 @@ pub fn eco_coarse_good(id: &str) -> Good {
     }
 }
 /// The coarse good of every good of the economy, by position.
-fn coarse() -> &'static [Good] {
+pub(super) fn coarse() -> &'static [Good] {
     static LIST: std::sync::OnceLock<Vec<Good>> = std::sync::OnceLock::new();
     LIST.get_or_init(|| {
         let goods = eco_table().goods.iter();
@@ -56,6 +59,17 @@ impl OrgState {
             key => key.into(),
         })
     }
+}
+/// Thousandths of a seller's part that a refusal still denies. Other sellers step in over a year
+/// or so, later when the seller was a large one. AUTHORED.
+fn embargo_bite(e: &Embargo, day: CampaignDay) -> i64 {
+    let age = day.units().saturating_sub(e.since.units());
+    let days = if e.replace_days == 0 {
+        400
+    } else {
+        e.replace_days
+    };
+    1000 - i64::from(age.min(days)) * 600 / i64::from(days)
 }
 /// What two countries refuse to trade with each other, in thousandths by coarse good, as seller
 /// and buyer.
@@ -80,6 +94,20 @@ impl World {
                 .collect()
         };
         let (sold, bought) = (all(|l| &l.exports), all(|l| &l.imports));
+        // What contracts deliver whatever happens to the rest, by seller and by buyer.
+        let mut promised: BTreeMap<(String, Good), [i64; 2]> = BTreeMap::new();
+        for (seller, buyer, good, volume) in self.contracted_deliveries() {
+            promised.entry((seller.0, good)).or_default()[0] += volume;
+            promised.entry((buyer.0, good)).or_default()[1] += volume;
+        }
+        // Thousandths of a flow that contracts do not cover.
+        let uncovered = |code: &str, good: Good, side: usize| {
+            let volume = promised.get(&(code.into(), good)).map_or(0, |v| v[side]);
+            let n = s.industry.nations.get(&CountryId(code.into()));
+            let flow = n.map_or(0, |n| [&n.exported, &n.imported][side][good.index()]);
+            1000 - eco_part(volume, 1000, flow.max(1)).min(1000)
+        };
+        let stranded = self.route_shortfall();
         let mut borders = BTreeMap::new();
         for (code, l) in &economy.lands {
             let mut b = EcoBorder {
@@ -106,12 +134,43 @@ impl World {
                     list[g] += row[coarse()[g].index()] * part / 1000;
                 }
             }
+            // What the government lets out of the country.
+            if let Some(n) = s.industry.nations.get(&CountryId(code.clone())) {
+                let shut = |g: &usize| {
+                    let good = coarse()[*g];
+                    let control = n.controls[good.index()];
+                    let shut = 1000 - control.percent() * 10;
+                    // A quota leaves room for what was promised, a ban does not.
+                    match control {
+                        ExportControl::Quota => shut * uncovered(code, good, 0) / 1000,
+                        _ => shut,
+                    }
+                };
+                let some = (0..ECO_GOODS).filter(|g| shut(g) > 0);
+                b.kept = some.map(|g| (g as u8, shut(&g))).collect();
+            }
             // Straits, sea lanes and pipelines that are shut keep part of the rest away.
-            let lanes = self.route_lanes(&CountryId(code.clone()));
-            for (list, open) in [(&mut closed.0, &lanes.0), (&mut closed.1, &lanes.1)] {
-                for (g, v) in list.iter_mut().enumerate() {
-                    let through = open[coarse()[g].index()].clamp(0, 1000);
-                    *v = 1000 - (1000 - (*v).min(1000)) * through / 1000;
+            let id = CountryId(code.clone());
+            let mut lanes = self.route_lanes(&id);
+            if let Some(l) = s.routes.ledgers.get(&id) {
+                // Detours and insurance make every cargo dearer.
+                b.blocked = b.blocked.max(i64::from(l.freight) * DETOURS);
+            } else {
+                lanes.1 = stranded.map(|v| 1000 - v);
+            }
+            for good in Good::ALL {
+                let k = good.index();
+                for (side, lane) in [(1, &mut lanes.0[k]), (0, &mut lanes.1[k])] {
+                    *lane = 1000 - (1000 - *lane) * uncovered(code, *good, side) / 1000;
+                }
+            }
+            // Buyers find dearer goods elsewhere; what sellers cannot ship stays in port.
+            for (g, v) in closed.0.iter_mut().enumerate() {
+                let through = lanes.0[coarse()[g].index()].clamp(0, 1000);
+                *v = 1000 - (1000 - (*v).min(1000)) * through / 1000;
+                let left = 1000 - lanes.1[coarse()[g].index()].clamp(0, 1000);
+                if left > 0 {
+                    b.stuck.insert(g as u8, left);
                 }
             }
             for (list, into) in [(closed.0, &mut b.no_sellers), (closed.1, &mut b.no_buyers)] {
@@ -150,7 +209,7 @@ impl World {
         }
         for (id, n) in &s.industry.nations {
             for e in &n.embargoes {
-                add(id, &e.target, e.good, 1000);
+                add(id, &e.target, e.good, embargo_bite(e, self.day));
             }
         }
         for w in &s.wars {

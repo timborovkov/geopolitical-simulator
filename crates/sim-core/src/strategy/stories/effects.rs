@@ -397,6 +397,7 @@ impl World {
                 Fx::Votes(v) => self.shift_votes(id, v),
                 Fx::Infamy(v) => self.add_infamy(id, v, source),
                 Fx::Plant(good, v) => {
+                    self.grant_plants(id, good, v);
                     let n = self.st_mut().industry.nations.get_mut(id).expect("nation");
                     let level = &mut n.levels[good.index()];
                     *level = (*level + v).clamp(0, 200);

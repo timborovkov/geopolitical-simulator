@@ -262,7 +262,7 @@ impl World {
         }
         self.fin_mut().currency_union = union;
     }
-    pub(super) fn coin(&self, id: &CountryId) -> &CurrencyRecord {
+    pub(in crate::strategy) fn coin(&self, id: &CountryId) -> &CurrencyRecord {
         &self.purse(id).money
     }
     pub(super) fn coin_mut(&mut self, id: &CountryId) -> &mut CurrencyRecord {

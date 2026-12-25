@@ -2,7 +2,7 @@
 
 **Reviewed 25 December 2026, being built.** See [progress](#progress). The economy is to follow Victoria 3 as closely as
 we can: the same parts, joined in the same loop. Code, names, texts and numbers are our own, and the
-setting is the year 2000. What runs today is described in [home markets](economy.md).
+setting is the year 2000. How it plays is described in [the economy in play](economy.md).
 
 **Evidence.** The mechanics were checked on 25 December 2026 against search extracts of the developer
 diaries on [markets](https://forum.paradoxplaza.com/forum/threads/victoria-3-dev-diary-9-national-markets.1484917/),
@@ -493,7 +493,7 @@ are out of reach. The extra price stays with those abroad who carry the goods. A
 trade centres can move.
 
 **Straits and pipelines.** What a closed strait, a dangerous sea lane or a shut valve keeps from one of the 24 powers counts in the same way
-as sellers and buyers out of reach. Their power cuts and higher freight act only on the older goods layer.
+as sellers and buyers out of reach. Higher freight keeps 0.3%† of trade away for each percent, and power cuts lower the output of industry. What a supply contract promises is spared by lanes and quotas.
 
 **Money between countries.** Imports are paid into one world pot and exports out of it. Savings flow from surplus to
 deficit countries through the investment pools, about 1% less each year. Where a country bought more abroad in 2000 than
@@ -590,10 +590,12 @@ how much a country trades in all.
 A country with no published figure uses the shares of its income group. Data: `data/economy-2000.json` and
 `data/economy-trade-2000.json`.
 
-## What the old layers do today, and what happens to them
+## What the old layers did, and what happened to them
 
-The old layer stays in the code for older campaigns, which must replay exactly. In the newest campaign it is
-to be off. Counts are files that mention the part, found by text search on 25 December 2026.
+The goods, factories, home markets and construction crews of the older layer are gone from the campaign. Fourteen groups of
+goods remain as names for tariffs, sanctions, treaties and stories; their figures are sums over the new markets. The daily
+accounts remain in the code for packs without a strategy layer, which must replay exactly. The table shows how much
+depended on them. Counts are files that mentioned the part, found by text search on 25 December 2026 before the change.
 
 | Old part | Strategy files | Screen files | Replaced by |
 |---|---:|---:|---|
@@ -677,10 +679,10 @@ The budget for services moves the size of offices, schools and hospitals towards
 most 1.1% and down by at most 1.7% every four weeks. One point of welfare is one per cent of output in transfers.
 Governments run by the computer also adjust their rates a little every month to keep eight weeks of spending in hand;
 the player's rates move only by order. Bills that the Treasury cannot pay are shown as arrears and are met first when
-money comes in. Computer governments save only with a deficit above 3% of output or less than two weeks of spending in
+money comes in; a state more than four weeks of revenue behind pays only a part of its wages, benefits and orders. Computer governments save only with a deficit above 3% of output or less than two weeks of spending in
 hand, and take cuts back when the Treasury is full. People measure their purchases against the average of
 what they have known, and after a year against that of the last year. Polls take work, pay and prices from this
-economy alone; the same questions of the older goods layer are left out of them. Regions have no budgets of their own in these campaigns. At the opening, transfers are lower by the interest on the debt and by 1% of output, which is left for the
+economy alone. Regions have no budgets of their own in these campaigns. At the opening, transfers are lower by the interest on the debt and by 1% of output, which is left for the
 government's own programmes; that split is authored.
 
 Costs of orders, limits of debt and the weight of a power are measured by its yearly output. That figure appears once
@@ -715,11 +717,11 @@ Prices are kept every four weeks for four years. On the first day there is no pa
 | A design | Done |
 | B core loop | Part of every campaign with a population: 177 countries take a step each week and follow borders and the number of people. It adds 6.6 MB to a save |
 | C pops' spending | Stand-in people spend; the population layer is not joined |
-| D world market | Done: trade, exchange rates, lending, customs unions, tariffs, free trade, sanctions, embargoes, blockades and market access. The older layer's tariffs on 14 coarse goods still count beside the duties by good |
-| E construction and investment | Done: orders for sites, methods, owners, subsidies and duties, computer governments that use them, limits of land and deposits, research. Railways and ports built by the older province orders do not yet widen market access |
-| F state budget | The Treasury of the 24 powers and the economy are one purse: taxes, services, transfers, interest and every payment of other systems. The older daily accounts no longer run. Costs, debts and power follow the output published each year. The older goods layer still sets its own prices |
+| D world market | Done: trade, exchange rates, lending, customs unions, tariffs, free trade, sanctions, embargoes, blockades and market access. Tariffs on a group of goods count for each good that has no duty of its own |
+| E construction and investment | Done: orders for sites, methods, owners, subsidies and duties, computer governments that use them, limits of land and deposits, research. Roads, ports and grids ordered for a province widen market access, trade centres and power stations |
+| F state budget | The Treasury of the 24 powers and the economy are one purse: taxes, services, transfers, interest and every payment of other systems. The older daily accounts no longer run. Costs, debts and power follow the output published each year. |
 | G opening of 2000 | Done for all countries: output, trade, employment, owners, incomes. The gaps are named below |
-| H screens | Done, described below. The older goods layer has no screens of its own any more, except the fuel page under Energy |
+| H screens | Done, described below. The older goods layer is gone |
 | I long runs | Ten-year runs are used for tuning; table below |
 
 Not in the model yet: land tax and dividends to foreign owners.

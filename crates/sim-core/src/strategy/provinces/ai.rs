@@ -46,15 +46,16 @@ impl World {
     fn ai_work_for(&self, content: &Content, id: &str) -> Option<ProvinceWork> {
         let state = self.st();
         let p = state.province(id)?;
-        let tight = state.provinces.room(id) <= 2 && province_profile(id).is_some();
+        let place = state.economy.places.iter().find(|p| p.id == id);
+        let tight = place.is_some_and(|p| p.access() < 1000);
         ProvinceWork::ALL
             .iter()
             .filter(|w| self.province_work_refusal(content, id, **w).is_ok())
             .max_by_key(|w| {
                 let value = match w {
-                    ProvinceWork::Rail => 12,
+                    ProvinceWork::Rail => 12 + if tight { 8 } else { 0 },
                     ProvinceWork::Port => 9,
-                    ProvinceWork::Grid => 6 + if tight { 8 } else { 0 },
+                    ProvinceWork::Grid => 6,
                 };
                 (value - 5 * p.stages[**w as usize], **w)
             })

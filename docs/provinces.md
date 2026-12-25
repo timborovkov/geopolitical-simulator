@@ -17,31 +17,24 @@ colour of the army that holds them.
 | Value | Meaning |
 |---|---|
 | People and economy | Its share of the country at the start |
-| Infrastructure | 0 to 100. Every 4 points add 1% to the output of industry there |
-| Room | How many levels of industry fit. Better infrastructure makes room |
-| Known for | Up to five industries that do 8% better there |
-| Mood | Follows approval, old quarrels, services, new jobs and occupation. Below 40 industry works less |
-| Industries | The levels that stand there |
+| Infrastructure | 0 to 100, from the opening and finished works |
+| Known for | Up to five industries that stood there in 2000 |
+| Mood | Follows approval, old quarrels, services, new jobs and occupation |
+| Buildings | What stands there, with staff, cash and profit |
 
-What a country gains or loses this way is measured against its opening map, from −10% to +12% for each
-industry. At the start the effect is zero.
-
-In new campaigns the buildings of a province follow the [design of the economy](economy-design.md): room is set by land,
-coast and deposits, not by a number of levels, and the site is chosen on the page of the building or of the province.
+Land, coast and deposits limit what can stand in a province, and full roads limit what its buildings can bring in
+and send out. Both are part of the [design of the economy](economy-design.md).
 
 ## Building
 
-Every order for a new level gets a site. The usual **Build** button picks the best one and names it. In the
-Industry panel, or in the province itself, you can choose another; a worse site takes longer, up to 40%.
-Mines, wells and farmland need a province known for them.
+Buildings are ordered on the page of the building or of the province. Three kinds of public works improve a province,
+each in three stages and with at most three under way per country:
 
-Three kinds of work improve a province, each in three stages and with at most three under way per country:
-
-| Work | Infrastructure | Room | Time | Also |
-|---|---|---|---|---|
-| Roads and railways | +7 | +2 | About 2½ years | |
-| Port | +4 | +1 | About 2 years | 1% off the country's freight for each stage, up to 8%; coast only |
-| Power grid | +4 | +3 | About 1½ years | |
+| Work | Infrastructure | Also | Time |
+|---|---|---|---|
+| Roads and railways | +7 | Roads carry 12% more | About 2½ years |
+| Port | +4 | Roads carry 5% more; the country's trade centres handle 3% more; coast only | About 2 years |
+| Power grid | +4 | Power stations there grow by 8% | About 1½ years |
 
 You pay first. Industry there makes 2% less while the work goes on. About one project in three stops once:
 residents go to court, the ground is bad, and so on. You then pay more, take the time or build a smaller
@@ -81,8 +74,7 @@ judgements, not statistics.
 
 ## Limits
 
-- Smaller states have infrastructure and mood here, but their industry stays national.
+- The groups of goods shown for smaller states are national; their buildings stand in one province.
 - Occupation, resistance and the cession of provinces are described in [land and loyalty](provincial-war-and-rebellion.md).
 - Autonomy and grants to regions, and electoral regions, are separate systems that do not read provinces yet.
-- The mood of a province affects its output, not national unrest.
-- Goods do not travel between provinces.
+- The mood of a province does not affect output or national unrest.

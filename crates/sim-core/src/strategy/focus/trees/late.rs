@@ -13,7 +13,7 @@ pub(super) const USA: FocusLate = FocusLate {
         focus("usa_let_run", ECO, "Support for Tech Giants", "robot", 170, "Let large technology firms expand freely, to the benefit of research and business.").any(&["usa_wall_street", "usa_moonshot"]).not(&["usa_break_up"]).needs(&[C::Year(2013)])
             .gives(&[R::Tech("machine_learning"), R::Gain(E::Income, 9), R::Group(G::Labour, -5), R::Group(G::Business, 6)]),
         focus("usa_rust_belt", ECO, "Industrial Renewal", "factory", 200, "Reopen steel plants with cleaner technology in former industrial regions.").any(&["usa_break_up", "usa_let_run"]).needs(&[C::Year(2016)])
-            .gives(&[R::Factory(Good::Steel), R::Method(Good::Steel, PlantMethod::Clean), R::Group(G::Labour, 8), R::Gain(E::Cash, -35)]),
+            .gives(&[R::Factory(Good::Steel), R::Skill(Good::Steel, 2), R::Group(G::Labour, 8), R::Gain(E::Cash, -35)]),
         focus("usa_painkillers", SOC, "Opioid Treatment", "pill", 170, "Fund treatment and prosecute drug companies that encouraged dangerous painkiller use.").any(&["usa_health", "usa_own_feet"]).needs(&[C::Year(2012)])
             .gives(&[R::Gain(E::Approval, 5), R::Legitimacy(4), R::Group(G::Business, -3), R::Gain(E::Cash, -20)]),
         focus("usa_old_roads", ECO, "Infrastructure Repair", "wrench", 200, "Repair bridges, roads and power lines after years of poor maintenance.").any(&["usa_tax_cut", "usa_lockbox"]).needs(&[C::Year(2014)])
@@ -70,7 +70,7 @@ pub(super) const FRA: FocusLate = FocusLate {
         focus("fra_village_doctor", SOC, "Rural Health Centres", "first_aid", 180, "Fund clinics and remote consultations in areas without a local doctor.").any(&["fra_roundabouts", "fra_hold_line"]).needs(&[C::Year(2016)])
             .gives(&[R::Tech("telemedicine"), R::Gain(E::Approval, 5), R::Group(G::Farmers, 5), R::Gain(E::Cash, -25)]),
         focus("fra_hydrogen", ECO, "Low-Emission Steel", "leaf", 200, "Replace coal with hydrogen in major steel plants.").any(&["fra_new_reactors", "fra_sun"]).needs(&[C::Year(2018)])
-            .gives(&[R::Tech("green_hydrogen"), R::Method(Good::Steel, PlantMethod::Clean), R::Group(G::Labour, 4)]),
+            .gives(&[R::Tech("green_hydrogen"), R::Skill(Good::Steel, 2), R::Group(G::Labour, 4)]),
         focus("fra_wine", ECO, "Vineyard Adaptation", "plant", 170, "Help wine growers adapt harvests and irrigation to a warmer climate.").all(&["harvest_guarantee"]).needs(&[C::Year(2012)])
             .gives(&[R::Tech("drip_irrigation"), R::Group(G::Farmers, 7), R::Spirit("fra_terroir")]),
         focus("fra_brussels_core", WOR, "Core Group in Europe", "gauge", 190, "Let willing European states integrate faster than the rest.").any(&["fra_euro_army", "fra_middle_sea"]).not(&["fra_nations"]).needs(&[C::Year(2019)])
@@ -97,7 +97,7 @@ pub(super) const DEU: FocusLate = FocusLate {
         focus("deu_last_pit", ECO, "Coal Mining Exit", "hard_hat", 170, "Close the remaining deep coal mines and support new energy industries.").all(&["deu_2"]).needs(&[C::Year(2014)])
             .gives(&[R::Law(S::GreenTransition), R::Group(G::Labour, -5), R::Group(G::Civic, 6), R::Tech("wind_farms")]),
         focus("deu_electric", ECO, "Electric Vehicle Transition", "engine", 200, "Convert car plants to electric production, accepting job losses in engine works.").any(&["deu_hidden", "deu_factory_four"]).needs(&[C::Year(2018)])
-            .gives(&[R::Tech("electric_vehicles"), R::Method(Good::Vehicles, PlantMethod::Automated), R::Group(G::Labour, -4), R::Gain(E::Income, 6)]),
+            .gives(&[R::Tech("electric_vehicles"), R::Skill(Good::Vehicles, 4), R::Group(G::Labour, -4), R::Gain(E::Income, 6)]),
         focus("deu_east_shop", WOR, "Trade Priority with China", "package", 170, "Expand exports to China, despite American concern over strategic dependence.").any(&["deu_surplus", "deu_ostpolitik"]).not(&["deu_fewer_eggs"]).needs(&[C::Friend("CHN", 15)])
             .gives(&[R::Toward("CHN", 9), R::Toward("USA", -6), R::Gain(E::Income, 8), R::Group(G::Business, 5)]),
         focus("deu_fewer_eggs", WOR, "Supply Chain Diversification", "arrows_left_right", 180, "Shift trade towards India and Japan to reduce dependence on China, at higher cost.").any(&["deu_surplus", "deu_east"]).not(&["deu_east_shop"]).needs(&[C::Cold("CHN", 0)])

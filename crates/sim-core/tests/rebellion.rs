@@ -227,7 +227,11 @@ fn land_in_rebel_hands_earns_nothing_and_neighbours_join_a_civil_war() {
             .find(|p| Some(p.as_str()) != seat_province(&id("RUS")) && p.contains("ural"))
             .unwrap()
     };
-    let before: i64 = world.province_bonus(&id("RUS")).iter().sum();
+    let idle = |w: &World| {
+        let mut all = st(w).economy.places.iter();
+        all.find(|p| p.id == home).unwrap().idle
+    };
+    let calm = idle(&world);
     let r = rising(
         &mut world,
         &home,
@@ -235,8 +239,9 @@ fn land_in_rebel_hands_earns_nothing_and_neighbours_join_a_civil_war() {
         RebelStage::Rebellion,
         60,
     );
-    let after: i64 = world.province_bonus(&id("RUS")).iter().sum();
-    assert!(after < before);
+    let mut later = world.clone();
+    later.advance(&content, DaySpan::new(7)).unwrap();
+    assert!(idle(&later) > calm, "buildings stand still in rebel hands");
     assert!(world.rebel_provinces().contains_key(&home));
     let all: Vec<String> = st(&world)
         .provinces_of("RUS")

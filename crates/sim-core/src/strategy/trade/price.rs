@@ -80,7 +80,7 @@ impl World {
             .map(|(c, n)| n.exported[k] * weigh(c))
             .sum();
         // The smaller states together sell at an ordinary weight.
-        let rest = market.rest_base[k] * i64::from(market.rest_capacity[k]) / 1000 * 45;
+        let rest = market.rest_exports[k] * 100;
         let flow = i128::from(imports) * i128::from(own) / i128::from((own + others + rest).max(1));
         flow as i64 * i64::from(market.prices[k]) / 10_000
     }
@@ -207,8 +207,9 @@ impl World {
             for g in Good::ALL {
                 let k = g.index();
                 let of_imports = self.supplier_share(content, buyer, seller, *g);
-                let of_need =
-                    (i64::from(of_imports) * n.imported[k] / n.need[k].max(1)).min(1000) as i32;
+                // Part of the imports may leave again.
+                let need = n.need[k].max(1);
+                let of_need = (i64::from(of_imports) * n.imported[k].min(need) / need) as i32;
                 if of_need >= 15 {
                     out.push(Dependence {
                         buyer: buyer.clone(),
@@ -236,7 +237,8 @@ impl World {
                 let Origin::Power(seller) = s.origin else {
                     continue;
                 };
-                let of_need = (i64::from(s.share) * n.imported[k] / n.need[k].max(1)) as i32;
+                let need = n.need[k].max(1);
+                let of_need = (i64::from(s.share) * n.imported[k].min(need) / need) as i32;
                 if of_need >= 15 {
                     out.push(Dependence {
                         buyer: id.clone(),

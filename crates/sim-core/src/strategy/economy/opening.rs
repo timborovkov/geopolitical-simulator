@@ -883,6 +883,7 @@ impl EcoState {
                 spare: true,
                 schooling: p.schooling,
                 limits: BTreeMap::new(),
+                idle: 0,
             };
             place.open_limits(p.coast, &p.known_for);
             place.open_roads(p.infrastructure);
@@ -921,6 +922,7 @@ impl EcoState {
             base_tax: rate(plan.taxes[1]),
             auto_taxes: true,
             transfers: seed.transfers * 10,
+            pays: 1000,
             free_health: seed.free_health,
             free_schooling: seed.free_schools,
             usage: plan
@@ -949,6 +951,8 @@ impl EcoState {
             duties_out: BTreeMap::new(),
             fee: ECO_FEE,
             border: EcoBorder::default(),
+            weather: EcoWeather::default(),
+            stores: BTreeMap::new(),
             classes: vec![],
             near: vec![],
             issued: 0,

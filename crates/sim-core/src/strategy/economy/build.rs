@@ -94,12 +94,8 @@ impl EcoState {
         let worth = eco_part(b.level_cost(land.cost), b.size, 100).max(1);
         eco_part(b.profit * ECO_WEEKS, ECO_ONE, worth)
     }
-    /// Finished sites open, and investors pick new ones where buildings earn well.
-    pub(super) fn build_week(&mut self) {
-        for l in self.lands.values_mut() {
-            let most = eco_part(l.flows.gdp, l.thrift * 2, ECO_ONE).max(0);
-            l.invest += ((l.pool.max(0) / ECO_POOL_WEEKS).min(most) - l.invest) / 13;
-        }
+    /// Finished sites open.
+    pub fn open_ready(&mut self) {
         let mut done = vec![];
         for l in self.lands.values_mut() {
             l.queue.retain(|q| {
@@ -113,6 +109,15 @@ impl EcoState {
         for q in done {
             self.open_site(&q);
         }
+    }
+    /// Finished sites open, and investors pick new ones where buildings earn well.
+    pub(super) fn build_week(&mut self) {
+        for l in self.lands.values_mut() {
+            let most = eco_part(l.flows.gdp, l.thrift * 2, ECO_ONE).max(0);
+            let wish = l.pool.max(0) / ECO_POOL_WEEKS * (1000 + l.weather.invest).max(0) / 1000;
+            l.invest += (wish.min(most) - l.invest) / 13;
+        }
+        self.open_ready();
         let mut next = self.next_project;
         let mut plans: Vec<(String, Vec<EcoProject>)> = vec![];
         for (code, l) in &self.lands {

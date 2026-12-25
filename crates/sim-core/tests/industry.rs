@@ -12,183 +12,6 @@ fn market(world: &World) -> &IndustryState {
     &world.strategy.as_ref().unwrap().industry
 }
 
-/// Balance report: `cargo test --release --test industry -- --ignored --nocapture`.
-#[test]
-#[ignore = "prints balance figures; no assertions beyond validity"]
-fn balance_report() {
-    let content = Content::grand_strategy_bundled().unwrap();
-    let players = std::env::var("PLAYERS").unwrap_or("GBR".into());
-    let years: usize = std::env::var("YEARS")
-        .ok()
-        .and_then(|v| v.parse().ok())
-        .unwrap_or(10);
-    for player in players.split(',') {
-        let mut world = World::new(&content, id(player), 2000).unwrap();
-        let opening = market(&world).clone();
-        println!("== {player}: rest-of-world output in billions, supply, demand");
-        for g in Good::ALL {
-            let k = g.index();
-            println!(
-                "{:<14} rest {:>5} supply {:>5} demand {:>5}",
-                g.label(),
-                opening.rest_base[k] / 1000,
-                opening.supply[k] / 1000,
-                opening.demand[k] / 1000
-            );
-        }
-        print_nations(&content, &world);
-        let mut low = [i32::MAX; GOODS];
-        let mut high = [0; GOODS];
-        let start = std::time::Instant::now();
-        let play = std::env::var("PLAY").is_ok();
-        let mut feed = std::collections::BTreeMap::<String, usize>::new();
-        let mut seen = world.day;
-        for year in 1..=years {
-            for step in 0..73 {
-                for e in world.events.iter().filter(|e| e.day > seen) {
-                    let key = e
-                        .text
-                        .split([' ', ':'])
-                        .take(2)
-                        .collect::<Vec<_>>()
-                        .join(" ");
-                    *feed.entry(key).or_default() += 1;
-                }
-                seen = world.day;
-                if play && step % 6 == 0 {
-                    play_month(&content, &mut world);
-                }
-                world.advance(&content, DaySpan::new(5)).unwrap();
-                world.validate(&content).unwrap();
-                for k in 0..GOODS {
-                    low[k] = low[k].min(market(&world).prices[k] / 100);
-                    high[k] = high[k].max(market(&world).prices[k] / 100);
-                }
-            }
-            println!(
-                "year {year}: prices {:?}",
-                market(&world).prices.map(|p| p / 100)
-            );
-        }
-        println!(
-            "price range low {low:?} high {high:?}; {:.1} ms a day",
-            start.elapsed().as_secs_f64() * 1000.0 / (years * 365) as f64
-        );
-        let mut feed: Vec<_> = feed.into_iter().map(|(k, v)| (v, k)).collect();
-        feed.sort();
-        println!(
-            "feed {} in {years} years: {:?}",
-            feed.iter().map(|f| f.0).sum::<usize>(),
-            feed.iter().rev().take(24).collect::<Vec<_>>()
-        );
-        print_nations(&content, &world);
-        for e in world
-            .events
-            .iter()
-            .filter(|e| e.country == world.player)
-            .rev()
-            .take(12)
-        {
-            println!("  {} {}", date(e.day), e.text);
-        }
-    }
-}
-/// A sensible player: keep crews busy with the best project, keep teams busy.
-fn play_month(content: &Content, world: &mut World) {
-    let issue = |world: &mut World, order| {
-        world
-            .issue(
-                content,
-                Action::Strategy {
-                    action: StrategyAction::Industry(order),
-                },
-            )
-            .is_ok()
-    };
-    let me = world.player.clone();
-    let gdp = content.country(&me).unwrap().gdp.units();
-    for _ in 0..3 {
-        if mine(world).works.len() > mine(world).crews as usize || cash(world) < gdp * 2 / 100 {
-            break;
-        }
-        let Some((good, i)) = world.best_investments(content, &me).into_iter().next() else {
-            break;
-        };
-        if i.payback.is_none_or(|p| p > 100) || !issue(world, IndustryOrder::Expand { good }) {
-            break;
-        }
-    }
-    let mut open: Vec<_> = TECHS
-        .iter()
-        .filter(|t| world.tech_status(&me, t) == TechStatus::Available)
-        .map(|t| (world.research_cost(&me, t).0, t.key))
-        .collect();
-    open.sort();
-    for (_, key) in open {
-        if !issue(world, IndustryOrder::Research { tech: key.into() }) {
-            break;
-        }
-    }
-}
-fn print_nations(content: &Content, world: &World) {
-    let s = world.strategy.as_ref().unwrap();
-    println!(
-        "levels: {:?}",
-        Good::ALL
-            .iter()
-            .map(|g| &g.label()[..3])
-            .collect::<Vec<_>>()
-    );
-    for (id, n) in &market(world).nations {
-        let b = world.industry_books(content, id);
-        let c = &world.countries[id];
-        let gdp = content.country(id).unwrap().gdp.units();
-        println!(
-            "{} inc {:>4} (avg {:>4}) crews {} works {} cash {:>4}bps appr {} mood {:?} arms {} fuel {} sci {:.1}/d techs {} active {:?} budget {:?}\n    levels {:?}\n    supply {:?}\n    margin {:?}\n    methods {:?} tariffs {:?} emb {} bal {}bps",
-            id.0,
-            b.income,
-            n.income.iter().sum::<i32>() / n.income.len().max(1) as i32,
-            n.crews,
-            n.works.len(),
-            c.available_cash().0 * 10_000 / gdp,
-            c.approval,
-            b.mood.map(|m| m.1),
-            world.arms_supply(id),
-            world.fuel_supply(id),
-            world.research_rate(content, id).0 as f64 / 100.0,
-            n.research.known.len(),
-            n.research
-                .active
-                .iter()
-                .map(|a| a.tech.as_str())
-                .collect::<Vec<_>>(),
-            n.research.budget,
-            n.levels,
-            n.supply,
-            Good::ALL
-                .iter()
-                .map(|g| world.industry_margin(id, *g))
-                .collect::<Vec<_>>(),
-            n.methods
-                .iter()
-                .filter(|m| **m != PlantMethod::Standard)
-                .count(),
-            n.tariffs.iter().filter(|t| **t > 0).count(),
-            n.embargoes.len(),
-            b.balance * 10_000 / gdp
-        );
-    }
-    println!(
-        "tension {} wars {} minor events {:?}",
-        s.tension,
-        s.wars.len() + s.concluded.len(),
-        market(world)
-            .events
-            .iter()
-            .map(|e| e.shock)
-            .collect::<Vec<_>>()
-    );
-}
 fn state(world: &mut World) -> &mut StrategyState {
     world.strategy.as_mut().unwrap()
 }
@@ -219,9 +42,6 @@ fn act(world: &mut World, content: &Content, order: IndustryOrder) -> Result<Quo
         (quote, done) => panic!("quote {quote:?} disagrees with {done:?}"),
     }
 }
-fn cash(world: &World) -> i64 {
-    world.player_country().accounts.treasury.0
-}
 fn advance(world: &mut World, content: &Content, days: u32) {
     world.advance(content, DaySpan::new(days)).unwrap();
 }
@@ -233,7 +53,7 @@ fn every_power_opens_with_a_working_economy() {
     assert_eq!(m.nations.len(), content.countries.len());
     for g in Good::ALL {
         let k = g.index();
-        assert!(m.rest_base[k] > 0, "{g:?} has no other producers");
+        assert!(m.rest_exports[k] > 0, "{g:?} has no other sellers");
         // Supply and demand start in balance, so prices do not lurch on day one.
         let gap = (m.supply[k] - m.demand[k]).abs() * 100 / m.demand[k];
         assert!(gap <= 12, "{g:?} opens {gap}% out of balance");
@@ -242,11 +62,8 @@ fn every_power_opens_with_a_working_economy() {
     }
     for (id, n) in &m.nations {
         assert!(n.levels.iter().filter(|v| **v > 0).count() >= 8, "{id:?}");
-        let books = world.industry_books(&content, id);
-        assert_eq!(books.income, 12, "{id:?} opens with the ordinary income");
         assert!(world.arms_supply(id) >= 70, "{id:?}");
         assert!(world.fuel_supply(id) >= 50, "{id:?}");
-        assert!(!world.best_investments(&content, id).is_empty(), "{id:?}");
     }
     let shares: i64 = content
         .strategy
@@ -260,65 +77,6 @@ fn every_power_opens_with_a_working_economy() {
 }
 
 #[test]
-fn building_costs_cash_uses_crews_and_raises_output() {
-    let (content, mut world) = campaign("GBR");
-    advance(&mut world, &content, 1);
-    let (good, expected) = world.best_investments(&content, &world.player)[0];
-    let level = mine(&world).levels[good.index()];
-    let before = cash(&world);
-    let quote = act(&mut world, &content, IndustryOrder::Expand { good }).unwrap();
-    assert_eq!(quote.cash.0, expected.cost);
-    assert_eq!(cash(&world), before - expected.cost);
-    assert!(
-        expected.payback.is_some_and(|p| (10..120).contains(&p)),
-        "{expected:?}"
-    );
-    // The next level of the same industry costs more.
-    let next = world.investment(&content, &world.player, good);
-    assert!(next.cost > expected.cost);
-    // Only as many projects as crews move.
-    let crews = mine(&world).crews as usize;
-    for g in [
-        Good::Machinery,
-        Good::Electronics,
-        Good::Consumer,
-        Good::Services,
-    ] {
-        act(&mut world, &content, IndustryOrder::Expand { good: g }).unwrap();
-    }
-    advance(&mut world, &content, 10);
-    let done: Vec<u32> = mine(&world).works.iter().map(|w| w.done).collect();
-    assert!(done[..crews].iter().all(|d| *d > 0), "{done:?}");
-    assert!(done[crews..].iter().all(|d| *d == 0), "{done:?}");
-    // The last in the queue can jump it, and cancelling returns most of the money.
-    let last = *mine(&world).works.last().unwrap();
-    act(
-        &mut world,
-        &content,
-        IndustryOrder::Prioritise { works: last.id },
-    )
-    .unwrap();
-    assert_eq!(mine(&world).works[0].id, last.id);
-    let before = cash(&world);
-    act(
-        &mut world,
-        &content,
-        IndustryOrder::Cancel { works: last.id },
-    )
-    .unwrap();
-    let back = cash(&world) - before;
-    assert!(
-        back > last.paid / 2 && back < last.paid,
-        "{back} of {}",
-        last.paid
-    );
-    let made = mine(&world).made[good.index()];
-    advance(&mut world, &content, expected.days + 30);
-    assert_eq!(mine(&world).levels[good.index()], level + 1);
-    assert!(mine(&world).made[good.index()] > made);
-}
-
-#[test]
 fn refusals_explain_themselves() {
     let (content, mut world) = campaign("CUB");
     fund(&mut world);
@@ -329,29 +87,6 @@ fn refusals_explain_themselves() {
             "{error:?} should mention {reason:?}"
         );
     };
-    no(
-        IndustryOrder::Cancel { works: 999 },
-        "no longer in the queue",
-    );
-    no(
-        IndustryOrder::Prioritise { works: 999 },
-        "no longer in the queue",
-    );
-    no(IndustryOrder::Expand { good: Good::Coal }, "no coal");
-    no(
-        IndustryOrder::Modernise {
-            good: Good::Grain,
-            method: PlantMethod::Automated,
-        },
-        "Research Industrial Robotics",
-    );
-    no(
-        IndustryOrder::Modernise {
-            good: Good::Grain,
-            method: PlantMethod::Standard,
-        },
-        "how they work today",
-    );
     no(
         IndustryOrder::SetTariff {
             good: Good::Oil,
@@ -421,7 +156,7 @@ fn refusals_explain_themselves() {
     );
     no(
         IndustryOrder::SetExports {
-            good: Good::Oil,
+            good: Good::Gas,
             control: ExportControl::Ban,
         },
         "export no",
@@ -464,24 +199,25 @@ fn a_supply_shock_raises_prices_and_a_reserve_softens_it() {
         "{price} -> {}",
         market(&world).prices[Good::Oil.index()]
     );
-    let held = mine(&stocked).stock[Good::Oil.index()];
-    act(
-        &mut stocked,
-        &content,
-        IndustryOrder::SetReserve {
-            good: Good::Oil,
-            days: 0,
-        },
-    )
-    .unwrap();
-    let before = cash(&stocked);
+    // The reserve covers part of what is missing.
+    let met = |w: &World| mine(w).supply[Good::Oil.index()];
+    assert!(
+        met(&stocked) >= met(&world),
+        "{} {}",
+        met(&stocked),
+        met(&world)
+    );
     act(
         &mut stocked,
         &content,
         IndustryOrder::SellReserve { good: Good::Oil },
     )
     .unwrap();
-    assert!(held > 0 && cash(&stocked) > before);
+    assert_eq!(mine(&stocked).reserve_days[Good::Oil.index()], 0);
+    let held = mine(&stocked).stock[Good::Oil.index()];
+    advance(&mut stocked, &content, 60);
+    let left = mine(&stocked).stock[Good::Oil.index()];
+    assert!(held > 0 && left < held, "{left} of {held}");
 }
 
 #[test]
@@ -490,7 +226,8 @@ fn trade_policy_has_a_price() {
     fund(&mut world);
     advance(&mut world, &content, 2);
     let g = Good::Vehicles;
-    let price = market(&world).national_price(mine(&world), g);
+    let me = world.player.clone();
+    let mut free = world.clone();
     let jp = world
         .strategy
         .as_ref()
@@ -505,19 +242,28 @@ fn trade_policy_has_a_price() {
         },
     )
     .unwrap();
-    assert!(market(&world).national_price(mine(&world), g) > price);
-    assert!(world.industry_books(&content, &world.player).tariffs > 0);
     let now = world
         .strategy
         .as_ref()
         .unwrap()
         .opinion(&id("USA"), &id("JPN"));
     assert!(now < jp, "the main seller minds: {jp} -> {now}");
+    advance(&mut world, &content, 180);
+    advance(&mut free, &content, 180);
+    let bought = |w: &World| mine(w).imported[g.index()];
+    assert!(bought(&world) < bought(&free), "less comes from abroad");
+    let price = |w: &World| w.home_price(&me, g);
+    assert!(
+        price(&world) > price(&free),
+        "{} {}",
+        price(&world),
+        price(&free)
+    );
 
     let (content, mut world) = campaign("SAU");
     fund(&mut world);
     advance(&mut world, &content, 2);
-    let supply = market(&world).supply[Good::Oil.index()];
+    let mut free = world.clone();
     act(
         &mut world,
         &content,
@@ -527,10 +273,11 @@ fn trade_policy_has_a_price() {
         },
     )
     .unwrap();
-    advance(&mut world, &content, 60);
-    assert_eq!(mine(&world).exported[Good::Oil.index()], 0);
-    assert!(market(&world).supply[Good::Oil.index()] < supply);
-    assert!(market(&world).prices[Good::Oil.index()] > 10_300);
+    advance(&mut world, &content, 180);
+    advance(&mut free, &content, 180);
+    let oil = Good::Oil.index();
+    assert!(mine(&world).exported[oil] * 10 < mine(&free).exported[oil]);
+    assert!(market(&world).prices[oil] > market(&free).prices[oil]);
     act(
         &mut world,
         &content,
@@ -570,16 +317,18 @@ fn an_embargo_hurts_a_dependent_buyer_and_costs_friendship() {
         },
     )
     .unwrap();
-    let supply = |w: &World| market(w).nations[&target].supply[good.index()];
+    let bought = |w: &World| market(w).nations[&target].imported[good.index()];
+    let price = |w: &World| w.home_price(&target, good);
     let mut free = twin;
     advance(&mut world, &content, 45);
     advance(&mut free, &content, 45);
     assert!(
-        supply(&world) < supply(&free),
-        "{} {}",
-        supply(&world),
-        supply(&free)
+        bought(&world) < bought(&free),
+        "{target:?} {} {}",
+        bought(&world),
+        bought(&free)
     );
+    assert!(price(&world) > price(&free));
     advance(&mut world, &content, 120);
     let at = |w: &World| {
         market(w).nations[&w.player]
@@ -592,15 +341,18 @@ fn an_embargo_hurts_a_dependent_buyer_and_costs_friendship() {
         let mut fresh = world.clone();
         let today = fresh.day;
         my(&mut fresh).embargoes[i].since = today;
-        advance(&mut world, &content, 1);
-        advance(&mut fresh, &content, 1);
-        // The seller's lost sales show it even when the buyer's own sphere fills the gap.
-        let sold = |w: &World| mine(w).exported[good.index()];
+        advance(&mut world, &content, 28);
+        advance(&mut fresh, &content, 28);
+        let road = |w: &World| {
+            let land = &w.strategy.as_ref().unwrap().economy.lands[&target.0];
+            let gas = eco_table().good("gas").unwrap() as u8;
+            land.border.no_sellers.get(&gas).copied().unwrap_or(0)
+        };
         assert!(
-            sold(&world) > sold(&fresh),
+            road(&world) < road(&fresh),
             "the refusal should fade: {} {}",
-            sold(&world),
-            sold(&fresh)
+            road(&world),
+            road(&fresh)
         );
         act(
             &mut world,
@@ -715,56 +467,17 @@ fn the_technology_tree_is_sound() {
 }
 
 #[test]
-fn a_method_changes_jobs_and_output() {
-    let (content, mut world) = campaign("DEU");
-    my(&mut world)
-        .research
-        .known
-        .insert("industrial_robotics".into());
-    let good = Good::Vehicles;
-    let made = mine(&world).made[good.index()];
-    let quote = act(
-        &mut world,
-        &content,
-        IndustryOrder::Modernise {
-            good,
-            method: PlantMethod::Automated,
-        },
-    )
-    .unwrap();
-    let error = act(
-        &mut world,
-        &content,
-        IndustryOrder::Modernise {
-            good,
-            method: PlantMethod::Automated,
-        },
-    )
-    .unwrap_err();
-    assert!(error.contains("already queued"), "{error}");
-    advance(&mut world, &content, quote.days.unwrap() + 60);
-    assert_eq!(mine(&world).methods[good.index()], PlantMethod::Automated);
-    assert!(mine(&world).made[good.index()] > made);
-}
-
-#[test]
-fn crews_train_and_have_a_ceiling() {
-    let (content, mut world) = campaign("USA");
-    let crews = mine(&world).crews;
-    let quote = act(&mut world, &content, IndustryOrder::TrainCrew).unwrap();
-    advance(&mut world, &content, quote.days.unwrap() + 1);
-    assert_eq!(mine(&world).crews, crews + 1);
-    my(&mut world).crews = MAX_CREWS;
-    let error = act(&mut world, &content, IndustryOrder::TrainCrew).unwrap_err();
-    assert!(error.contains("as many as you can manage"), "{error}");
-}
-
-#[test]
 fn other_governments_build_and_research_and_everything_replays() {
     let (content, mut world) = campaign("GBR");
     let start = market(&world).clone();
-    let good = world.best_investments(&content, &world.player)[0].0;
-    act(&mut world, &content, IndustryOrder::Expand { good }).unwrap();
+    let site = StrategyAction::Economy(EcoOrder::Build {
+        place: "GBR.wales".into(),
+        kind: "steelworks".into(),
+        levels: 1,
+    });
+    world
+        .issue(&content, Action::Strategy { action: site })
+        .unwrap();
     advance(&mut world, &content, 300);
     let bytes = persistence::encode(&world, &content).unwrap();
     let mut loaded = persistence::decode(&bytes, &content).unwrap();

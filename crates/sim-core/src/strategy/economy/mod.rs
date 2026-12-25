@@ -12,6 +12,7 @@ mod book;
 mod build;
 mod command;
 mod handover;
+mod nature;
 mod opening;
 mod owners;
 mod people;
@@ -25,6 +26,7 @@ pub use balance::*;
 pub use book::*;
 pub use build::*;
 pub use command::*;
+pub use nature::*;
 pub use opening::*;
 use owners::open_owners;
 pub use people::*;
@@ -131,6 +133,9 @@ pub struct EcoPlace {
     /// Hundredths of a level that its farmland, forest, coast, rivers and deposits can carry.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub limits: BTreeMap<String, i64>,
+    /// Thousandths of its buildings that stand still behind enemy lines or in rebel hands.
+    #[serde(default)]
+    pub idle: i64,
 }
 /// Rates in ten-thousandths.
 #[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
@@ -221,6 +226,12 @@ impl EcoFlows {
         }
     }
 }
+fn in_full() -> i64 {
+    1000
+}
+fn is_full(v: &i64) -> bool {
+    *v == 1000
+}
 fn is_not(v: &bool) -> bool {
     !*v
 }
@@ -247,6 +258,9 @@ pub struct EcoLand {
     pub auto_taxes: bool,
     /// Weekly transfers to homes, in ten-thousandths of weekly GDP.
     pub transfers: i64,
+    /// Thousandths of its bills that the state pays: less than all once it is weeks behind.
+    #[serde(default = "in_full", skip_serializing_if = "is_full")]
+    pub pays: i64,
     /// Thousandths of the bills for health care and schooling that the state pays.
     pub free_health: i64,
     pub free_schooling: i64,
@@ -325,6 +339,11 @@ pub struct EcoLand {
     pub gains: BTreeMap<u8, i64>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub thrifts: BTreeMap<u8, i64>,
+    #[serde(default)]
+    pub weather: EcoWeather,
+    /// Reserves of the government by good.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub stores: BTreeMap<u8, EcoStore>,
     /// Names of the technologies its buildings can use.
     pub known: std::collections::BTreeSet<String>,
 }

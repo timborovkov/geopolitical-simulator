@@ -41,10 +41,12 @@ impl World {
         if self.strategy.as_ref().is_some_and(peopled) {
             let mut economy = opening();
             self.open_books(&mut economy);
+            self.show_groups(&mut economy);
             self.st_mut().economy = economy;
+            self.st_mut().industry.accept();
         }
     }
-    pub(super) fn economy_daily(&mut self) {
+    pub(super) fn economy_daily(&mut self, content: &Content) {
         self.open_economy();
         if self.st().economy.is_empty() || !self.day.units().is_multiple_of(7) {
             return;
@@ -52,11 +54,35 @@ impl World {
         let mut economy = std::mem::take(&mut self.st_mut().economy);
         self.follow_map(&mut economy);
         self.set_borders(&mut economy);
+        self.follow_nature(content, &mut economy);
         self.follow_research(&mut economy);
         self.bring_books(&mut economy);
+        let sites = self.ordered_sites(&economy);
         economy.run_week();
+        self.tell_openings(sites, &economy);
         self.close_books(&mut economy);
+        self.show_groups(&mut economy);
         self.st_mut().economy = economy;
+    }
+    /// Sites that the player ordered.
+    fn ordered_sites(&self, economy: &EcoState) -> Vec<EcoProject> {
+        let land = economy.lands.get(&self.player.0);
+        let queue = land.into_iter().flat_map(|l| &l.queue);
+        queue.filter(|q| q.ordered).cloned().collect()
+    }
+    /// What the player ordered and opened this week.
+    fn tell_openings(&mut self, before: Vec<EcoProject>, economy: &EcoState) {
+        let left = self.ordered_sites(economy);
+        let me = self.player.clone();
+        for q in before {
+            if left.iter().any(|l| l.id == q.id) {
+                continue;
+            }
+            let kind = &eco_table().kinds[usize::from(q.kind)].name;
+            let place = province_profile(&q.place).map_or(q.place.clone(), |p| p.name.clone());
+            let text = format!("Construction complete: {kind} in {place}.");
+            self.event(&me, false, text);
+        }
     }
     /// A saved economy has every dollar it began with or was issued, known countries and
     /// no negative staff.

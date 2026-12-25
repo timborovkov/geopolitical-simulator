@@ -52,7 +52,10 @@ fn income_tax_costs_jobs_later_not_at_once() {
     run(&mut plain, &content, 1, |_| {});
     run(&mut dear, &content, 1, |_| {});
     let more = move |c: &mut Country| c.tax = tax + 10;
-    let idle = |w: &World| w.home_jobless(&id);
+    // People without work in a thousand of those there were jobs for at the start.
+    let jobs = |w: &World| w.strategy.as_ref().unwrap().economy.lands[&id.0].at_work;
+    let first = jobs(&plain);
+    let idle = |w: &World| ((first - jobs(w)) * 1000 / first) as i32;
     run(&mut dear, &content, 1, more);
     run(&mut plain, &content, 1, |c| c.tax = tax);
     assert!((idle(&dear) - idle(&plain)).abs() <= 3, "a month later");

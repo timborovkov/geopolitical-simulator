@@ -308,8 +308,7 @@ pub fn advice(content: &Content, world: &World) -> Vec<Advice> {
             Go::Law(law),
         );
     }
-    if industry.is_some_and(|m| m.works.is_empty())
-        && crate::grand::economy::ordered(world).is_empty()
+    if crate::grand::economy::ordered(world).is_empty()
         && let Some((what, cost, why)) = suggest::works(content, world)
         && cost * 4 < cash
     {

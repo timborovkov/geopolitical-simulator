@@ -30,6 +30,8 @@ pub struct EcoGoodReport {
     /// Province and what it makes, the largest first.
     pub places: Vec<(String, i64)>,
     pub homes: i64,
+    /// What the government keeps in store, and wants to.
+    pub reserve: EcoStore,
     /// Ordered by building sites; only building points.
     pub sites: i64,
     pub imports: i64,
@@ -191,7 +193,7 @@ impl EcoState {
                 let (kind, recipe) = (usize::from(b.kind), b.recipe());
                 let work = b.work_with(p);
                 for (_, v) in recipe.out.iter().filter(|o| o.0 == good) {
-                    let made = eco_weekly(*v, work) * b.input / 1000;
+                    let made = l.yields(good, eco_weekly(*v, work) * b.input / 1000);
                     makers[kind] += made;
                     here += made;
                 }
@@ -222,11 +224,14 @@ impl EcoState {
         if good == ECO_POINTS {
             r.sites = l.queue.iter().map(EcoProject::weekly).sum();
         }
+        if let Some(s) = l.stores.get(&(good as u8)) {
+            r.reserve = *s;
+        }
         if let Some(book) = self.books.get(land) {
             r.homes = book.shopped.get(good).copied().unwrap_or(0);
         }
         if t.goods.get(good).is_some_and(|g| g.traded) {
-            (r.imports, r.exports) = (l.imports[good], l.exports[good]);
+            (r.imports, r.exports) = (l.imports[good], l.ships(good));
             let world = self.world.as_ref();
             r.abroad = world.map(|w| eco_part(w.prices[good], l.rate, ECO_ONE));
         }

@@ -128,7 +128,7 @@ fn disputed_places_are_nobodys_prize() {
 }
 #[test]
 fn the_opening_spreads_the_national_industry() {
-    let (content, world) = campaign("GBR");
+    let (_, world) = campaign("GBR");
     parts_sum_to_the_whole(&world);
     let s = state(&world);
     let scotland = s.province("GBR.scotland").unwrap();
@@ -136,85 +136,26 @@ fn the_opening_spreads_the_national_industry() {
     assert!(scotland.levels[Good::Oil.index()] > 0);
     assert_eq!(london.levels[Good::Oil.index()], 0);
     assert!(london.levels[Good::Services.index()] > scotland.levels[Good::Services.index()]);
-    for n in &content.strategy.as_ref().unwrap().nations {
-        assert_eq!(
-            world.province_bonus(&n.country),
-            [0; GOODS],
-            "{}",
-            n.country.0
-        );
-    }
     assert_eq!(
         s.provinces.provinces.len(),
         province_profiles().len() + s.minors.len()
     );
 }
 #[test]
-fn an_order_without_a_place_gets_a_sensible_one() {
-    let (content, mut world) = campaign("USA");
-    let order = StrategyAction::Industry(IndustryOrder::Expand {
-        good: Good::Vehicles,
-    });
-    world
-        .issue(&content, Action::Strategy { action: order })
-        .unwrap();
-    let site = state(&world)
-        .provinces
-        .sites
-        .values()
-        .next()
-        .unwrap()
-        .clone();
-    assert!(
-        province_profile(&site.province)
-            .unwrap()
-            .special(Good::Vehicles),
-        "{site:?}"
-    );
-    let best = &world.province_choices(&id("USA"), Good::Vehicles)[0];
-    assert!(best.room > 0);
-}
-#[test]
-fn a_chosen_province_gets_the_factory() {
-    let (content, mut world) = campaign("GBR");
-    let place = "GBR.wales".to_string();
-    let before = state(&world).province(&place).unwrap().levels;
-    let k = Good::Steel.index();
-    let order = ProvinceOrder::Build {
-        province: place.clone(),
-        good: Good::Steel,
-    };
-    let days = quote(&content, &world, "GBR", order.clone())
-        .unwrap()
-        .days
-        .unwrap();
-    world.issue(&content, act(order)).unwrap();
-    wait(&content, &mut world, days + 5);
-    assert_eq!(
-        state(&world).province(&place).unwrap().levels[k],
-        before[k] + 1
-    );
-    parts_sum_to_the_whole(&world);
-}
-#[test]
 fn building_has_limits_that_are_explained() {
-    let (content, mut world) = campaign("GBR");
+    let (content, world) = campaign("GBR");
     let refuse = |w: &World, order| quote(&content, w, "GBR", order).unwrap_err();
-    let build = |province: &str, good| ProvinceOrder::Build {
+    let rail = |province: &str| ProvinceOrder::Improve {
         province: province.into(),
-        good,
+        work: ProvinceWork::Rail,
     };
-    assert!(refuse(&world, build("GBR.london", Good::Oil)).contains("worth digging"));
-    assert!(refuse(&world, build("FRA.brittany", Good::Grain)).contains("not yours"));
-    assert!(refuse(&world, build("nowhere", Good::Grain)).contains("Unknown"));
+    assert!(refuse(&world, rail("FRA.brittany")).contains("not yours"));
+    assert!(refuse(&world, rail("nowhere")).contains("Unknown"));
     let port = ProvinceOrder::Improve {
         province: "GBR.west_midlands".into(),
         work: ProvinceWork::Port,
     };
     assert!(refuse(&world, port).contains("no coast"));
-    let s = world.strategy.as_mut().unwrap();
-    s.provinces.provinces.get_mut("GBR.wales").unwrap().founded = -20;
-    assert!(refuse(&world, build("GBR.wales", Good::Steel)).contains("full"));
 }
 #[test]
 fn roads_cost_first_and_pay_later() {
@@ -228,17 +169,20 @@ fn roads_cost_first_and_pay_later() {
     assert!(q.cash.0 > 0);
     let cash = world.countries[&id("GBR")].available_cash().0;
     let was = state(&world).province(&place).unwrap().clone();
-    let room = state(&world).provinces.capacity(&place);
+    let ways = |w: &World| {
+        let mut all = state(w).economy.places.iter();
+        all.find(|p| p.id == place).unwrap().clone()
+    };
+    let room = ways(&world).traffic().1;
     world.issue(&content, act(order.clone())).unwrap();
     assert_eq!(
         cash - world.countries[&id("GBR")].available_cash().0,
         q.cash.0
     );
-    let steel = Good::Steel.index();
-    assert!(
-        world.province_bonus(&id("GBR"))[steel] <= 0,
-        "the road is still a trench"
-    );
+    let mut early = world.clone();
+    wait(&content, &mut early, 14);
+    assert!(ways(&early).idle > 0, "the road is still a trench");
+    assert!(ways(&early).traffic().1 < room * 105 / 100);
     assert!(
         quote(&content, &world, "GBR", order)
             .unwrap_err()
@@ -249,7 +193,8 @@ fn roads_cost_first_and_pay_later() {
     let now = state(&world).province(&place).unwrap();
     assert_eq!(now.infrastructure, was.infrastructure + 7);
     assert_eq!(now.stages, [1, 0, 0]);
-    assert!(state(&world).provinces.capacity(&place) > room);
+    assert_eq!(ways(&world).idle, 0);
+    assert!(ways(&world).traffic().1 > room * 110 / 100);
 }
 #[test]
 fn a_setback_asks_and_every_answer_works() {
@@ -564,20 +509,12 @@ fn years_of_neglect_leave_a_valid_world() {
             .map(|(_, p)| p.mood)
             .collect();
         println!(
-            "{} levels {:>3} infrastructure +{gain:>2} bonus {:?} mood {}..{}",
+            "{} levels {:>3} infrastructure +{gain:>2} mood {}..{}",
             c.0,
             n.levels.iter().sum::<i32>(),
-            world.province_bonus(c),
             moods.iter().min().unwrap_or(&0),
             moods.iter().max().unwrap_or(&0)
         );
-        let full = state(&world)
-            .provinces_of(&c.0)
-            .filter(|(k, _)| province_profile(k).is_some() && s.room(k) < 0)
-            .count();
-        if full > 0 {
-            println!("   {full} overfull");
-        }
     }
     assert!(started.len() >= 5, "governments should build");
     assert!(started.len() < years as usize * 40, "but rarely");

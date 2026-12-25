@@ -44,19 +44,6 @@ impl RouteState {
         self.ledgers.get(id).map_or(0, |l| l.reliance(strait))
     }
 }
-/// What the market needs to know about one country's routes and power stations.
-#[derive(Clone, Copy, Debug)]
-pub(in crate::strategy) struct RouteEffects {
-    /// Thousandths of deliveries and of sales that get through, by good.
-    pub inward: [i64; GOODS],
-    pub outward: [i64; GOODS],
-    /// Percent added to freight.
-    pub freight: i32,
-    /// Thousandths of normal output the power supply allows.
-    pub power: i64,
-    /// Yearly need for fuel above or below the ordinary, in millions.
-    pub fuel: [i64; GOODS],
-}
 impl World {
     /// Thousandths of deliveries and of sales that get past straits and through pipelines, by good.
     pub(in crate::strategy) fn route_lanes(&self, id: &CountryId) -> ([i64; GOODS], [i64; GOODS]) {
@@ -68,24 +55,6 @@ impl World {
             })
         };
         (by_good(|l| &l.arrives), by_good(|l| &l.leaves))
-    }
-    pub(in crate::strategy) fn route_effects(
-        &self,
-        content: &Content,
-        id: &CountryId,
-    ) -> RouteEffects {
-        let routes = &self.st().routes;
-        let (inward, outward) = self.route_lanes(id);
-        RouteEffects {
-            inward,
-            outward,
-            freight: routes.ledgers.get(id).map_or(0, |l| l.freight),
-            power: routes
-                .grids
-                .get(id)
-                .map_or(1000, EnergyGrid::industry_power),
-            fuel: self.grid_fuel(content, id),
-        }
     }
     /// Thousandths of the smaller states' output of each good kept off the market.
     pub(in crate::strategy) fn route_shortfall(&self) -> [i64; GOODS] {

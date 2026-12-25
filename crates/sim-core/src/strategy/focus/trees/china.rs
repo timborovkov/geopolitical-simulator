@@ -39,7 +39,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("chn_fast_rails", ECO, "High-Speed Railways", "train", 200, "Build a national network of high-speed lines between the major cities.").any(&["chn_champions", "chn_private"]).needs(&[C::Year(2005)])
             .gives(&[R::Tech("high_speed_rail"), R::Project("rail_network"), R::Gain(E::Prestige, 3)]).lean(6),
         focus("chn_blue_sky", ECO, "Air Pollution Controls", "leaf", 180, "Limit factory emissions, clean up steelmaking and expand solar power.").any(&["chn_dams", "chn_fast_rails"]).needs(&[C::Year(2010)])
-            .gives(&[R::Law(S::CleanAir), R::Tech("cheap_solar"), R::Gain(E::PublicMood, 1), R::Method(Good::Steel, PlantMethod::Clean)]),
+            .gives(&[R::Law(S::CleanAir), R::Tech("cheap_solar"), R::Gain(E::PublicMood, 1), R::Skill(Good::Steel, 2)]),
         focus("chn_made_here", ECO, "Domestic Technology Plan", "circuitry", 210, "Fund Chinese design in computing and electric vehicles to reduce foreign dependence.").any(&["chn_champions", "chn_private"]).needs(&[C::Year(2014)])
             .gives(&[R::Tech("machine_learning"), R::Tech("electric_vehicles"), R::Gain(E::Research, 5), R::Toward("USA", -5)]),
         mission("chn_workshop", ECO, "Global Manufacturing Leader", "globe", "Sell more electronics, consumer goods and machines than you buy.").all(&["chn_1"])

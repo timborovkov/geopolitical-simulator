@@ -31,9 +31,9 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("jpn_convoy", ECO, "Coordinated Bank Support", "sailboat", 130, "Protect weaker banks and existing jobs through state guidance.").all(&["jpn_1"]).not(&["jpn_reform"])
             .gives(&[R::Law(S::GuidedMarket), R::Group(G::Labour, 6), R::Group(G::Farmers, 6), R::Gain(E::PublicMood, 1), R::Wing(Wing::OldGuard, 6)]),
         focus("jpn_hybrid", ECO, "Hybrid Vehicle Programme", "steering_wheel", 150, "Support low-emission hybrid cars and cleaner vehicle plants.").all(&["export_offensive"])
-            .gives(&[R::Factory(Good::Vehicles), R::Law(S::CleanAir), R::Method(Good::Vehicles, PlantMethod::Clean)]).lean(6),
+            .gives(&[R::Factory(Good::Vehicles), R::Law(S::CleanAir), R::Skill(Good::Vehicles, 2)]).lean(6),
         focus("jpn_robots", ECO, "Industrial Robot Programme", "robot", 180, "Expand robotics in electronics and other factories.").any(&["jpn_reform", "jpn_convoy"])
-            .gives(&[R::Tech("industrial_robotics"), R::Method(Good::Electronics, PlantMethod::Automated), R::Gain(E::Production, 2)]).lean(8),
+            .gives(&[R::Tech("industrial_robotics"), R::Skill(Good::Electronics, 4), R::Gain(E::Production, 2)]).lean(8),
         focus("jpn_reactors", ECO, "Nuclear Power Expansion", "nuclear_plant", 170, "Build more reactors to reduce fuel imports, accepting the risk of earthquakes and tsunamis.").all(&["energy_security"]).not(&["jpn_no_atoms"])
             .gives(&[R::Gain(E::EnergyCapacity, 9), R::Law(S::EnergyIndependence), R::Letter("jpn_wave", 3400)]),
         focus("jpn_no_atoms", ECO, "Renewables and Conservation", "leaf", 170, "Invest in geothermal power, solar energy and lower demand.").all(&["energy_security"]).not(&["jpn_reactors"])

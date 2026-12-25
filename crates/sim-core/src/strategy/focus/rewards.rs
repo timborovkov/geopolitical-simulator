@@ -55,7 +55,8 @@ pub enum FocusReward {
     Cohesion(i32),
     Rivalry(&'static str),
     Factory(Good),
-    Method(Good, PlantMethod),
+    /// Better work in a group of industries, in percent.
+    Skill(Good, i32),
     Project(&'static str),
     Tech(&'static str),
     Research(i32),
@@ -115,7 +116,7 @@ impl FocusReward {
             Self::JoinOrg(_) | Self::Cohesion(_) => "users_three",
             Self::Rivalry(_) => "sword",
             Self::Factory(_) => "factory",
-            Self::Method(..) => "gear",
+            Self::Skill(..) => "gear",
             Self::Project(_) => "hard_hat",
             Self::Tech(_) | Self::Research(_) => "atom",
             Self::Doctrine(_) => "strategy",
@@ -150,7 +151,7 @@ impl FocusReward {
             | Self::Succession(v)
             | Self::Talks(_, v) => Some(*v > 0),
             Self::Factory(_)
-            | Self::Method(..)
+            | Self::Skill(..)
             | Self::Tech(_)
             | Self::Research(_)
             | Self::Doctrine(_)
@@ -323,10 +324,9 @@ impl World {
                 "A new plant at no cost: {}, one more level",
                 good.info().industry.to_lowercase()
             ),
-            R::Method(good, method) => format!(
-                "{} changes its way of working: {}. Without the technology, 60 research points instead",
-                good.info().industry,
-                method.info().label.to_lowercase()
+            R::Skill(good, percent) => format!(
+                "{} make {percent}% more with the same people, over some years",
+                good.info().industry
             ),
             R::Project(key) => project(key).map_or_else(
                 || (*key).to_string(),
@@ -526,25 +526,17 @@ impl World {
                 }
             }
             R::Factory(good) => {
-                let cap = self.industry_cap(id, *good);
-                let n = self.st_mut().industry.nations.get_mut(id).expect("nation");
-                let level = &mut n.levels[good.index()];
-                if *level < cap.min(200) {
-                    *level += 1;
+                // Land and deposits set the limit.
+                if self.grant_plants(id, *good, 1) {
+                    let n = self.st_mut().industry.nations.get_mut(id).expect("nation");
+                    let level = &mut n.levels[good.index()];
+                    *level = (*level + 1).min(200);
                     self.settle_provinces();
                 } else {
                     plain(self, EffectKind::Cash, 12, None);
                 }
             }
-            R::Method(good, method) => {
-                let known = method.info().tech.is_none_or(|t| self.has_tech(id, t));
-                let n = self.st_mut().industry.nations.get_mut(id).expect("nation");
-                if known && n.levels[good.index()] > 0 && n.methods[good.index()] != *method {
-                    n.methods[good.index()] = *method;
-                } else {
-                    self.grant_research(id, TECH_SHARE);
-                }
-            }
+            R::Skill(good, percent) => self.grant_skill(id, *good, *percent),
             R::Project(key) => {
                 let Some(p) = project(key) else {
                     return Done;

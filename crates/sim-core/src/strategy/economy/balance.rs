@@ -115,10 +115,15 @@ impl EcoState {
                 let buying = eco_part(inside, ECO_ONE, landed.max(1)) - ECO_ONE;
                 let selling = eco_part(fetched, ECO_ONE, inside.max(1)) - ECO_ONE;
                 step(&mut l.imports[g], buying);
-                step(&mut l.exports[g], selling);
+                // Nobody loads more ships while the last ones wait in port.
+                let waiting = l.border.stuck(g) > 0;
+                step(
+                    &mut l.exports[g],
+                    if waiting { selling.min(0) } else { selling },
+                );
                 pays[g] = [buying > 1000, selling > 1000];
                 // Nobody sells more abroad than the market has.
-                l.exports[g] = l.exports[g].min(home.sells[g] * 95 / 100);
+                l.exports[g] = l.exports[g].min(l.border.may_leave(g, home.sells[g]) * 95 / 100);
             }
             // What the merchants have no hands for stays where it is.
             for dear in [false, true] {

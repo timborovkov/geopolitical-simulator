@@ -574,11 +574,11 @@ fn suggestion(content: &Content, world: &World, _r: &ResearchState) -> Option<&'
 }
 pub(super) fn effect_look(e: &TechEffect) -> (&'static str, Color32) {
     match e {
-        TechEffect::Output(g, _) | TechEffect::Unlock(g) => (good_icon(*g), GOOD),
+        TechEffect::Output(g, _) => (good_icon(*g), GOOD),
         TechEffect::Deposits(g, _) => (good_icon(*g), GOOD),
         TechEffect::Saves(g, _) => (good_icon(*g), GOOD),
-        TechEffect::Method(_) => ("wrench", INFO),
-        TechEffect::BuildSpeed(_) | TechEffect::Crew => ("hard_hat", GOOD),
+        TechEffect::Opens(_) => ("wrench", INFO),
+        TechEffect::BuildSpeed(_) => ("hard_hat", GOOD),
         TechEffect::CleanAir(v) => ("leaf", sign_color(i64::from(*v))),
         TechEffect::Team => ("users_three", GOOD),
         TechEffect::Freight(_) => ("package", GOOD),

@@ -85,7 +85,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("fra_constellation", ARM, "Satellite Navigation", "compass", 200, "Build a satellite navigation system under European control.").any(&["fra_bomb_doctrine", "fra_euro_army"]).needs(&[C::Year(2008)])
             .gives(&[R::Tech("satellite_navigation"), R::Project("navigation_fleet")]),
         focus("fra_autonomy", ARM, "Strategic Autonomy", "strategy", 220, "Fund arms production and forces that can act without outside support.").any(&["fra_constellation", "fra_legion"]).needs(&[C::Year(2018)])
-            .gives(&[R::Gain(E::Combat, 4), R::Gain(E::InfluenceGain, 5), R::Method(Good::Arms, PlantMethod::Automated)]),
+            .gives(&[R::Gain(E::Combat, 4), R::Gain(E::InfluenceGain, 5), R::Skill(Good::Arms, 4)]),
     ],
     spirits: &[
         spirit("fra_burning_cars", "Suburban Tension", "warning", "Unemployment and poor relations with police keep tension high in many suburbs.", &[(E::PublicMood, -1)], End::Open).opening(),

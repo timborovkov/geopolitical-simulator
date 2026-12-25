@@ -14,14 +14,27 @@ pub struct EcoBorder {
     pub no_sellers: BTreeMap<u8, i64>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub no_buyers: BTreeMap<u8, i64>,
+    /// Thousandths of what is made for export that the government keeps at home.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub kept: BTreeMap<u8, i64>,
+    /// Thousandths of the exports that cannot leave because a strait or a pipeline is shut.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub stuck: BTreeMap<u8, i64>,
     /// Thousandths of the usual traffic that a blockade stops.
     #[serde(default)]
     pub blocked: i64,
 }
 impl EcoBorder {
+    pub fn stuck(&self, good: usize) -> i64 {
+        self.stuck.get(&(good as u8)).copied().unwrap_or(0)
+    }
     /// Ten-thousandths that a detour adds to the price of imports.
     pub fn dearer_imports(&self, good: usize) -> i64 {
         self.no_sellers.get(&(good as u8)).copied().unwrap_or(0) * ECO_DETOUR / 1000
+    }
+    /// What of the goods on sale exporters may send abroad.
+    pub fn may_leave(&self, good: usize, sold: i64) -> i64 {
+        sold * (1000 - self.kept.get(&(good as u8)).copied().unwrap_or(0)) / 1000
     }
     /// Ten-thousandths that exporters lose when some buyers are out of reach.
     pub fn cheaper_exports(&self, good: usize) -> i64 {

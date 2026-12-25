@@ -1,11 +1,9 @@
-//! Orders about provinces: where to build, what to connect, and foreign offers.
+//! Orders about provinces: what to connect, and foreign offers.
 use super::*;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum ProvinceOrder {
-    /// Expand an industry in a chosen province rather than the planners' favourite.
-    Build { province: String, good: Good },
     /// Start the next stage of roads, a port or the grid.
     Improve {
         province: String,
@@ -63,55 +61,6 @@ impl World {
             }
         };
         match order {
-            ProvinceOrder::Build { province, good } => {
-                let place = own(province)?;
-                let profile = province_profile(province)
-                    .ok_or("Industry in smaller states is run by their own companies.")?;
-                if good.info().extracted
-                    && !profile.special(*good)
-                    && state
-                        .provinces_of(&actor.0)
-                        .any(|(id, _)| province_profile(id).is_some_and(|p| p.special(*good)))
-                {
-                    return Err(format!("No {} worth digging for in {place}.", good.lower()));
-                }
-                if state.provinces.room(province) <= 0 {
-                    return Err(format!(
-                        "{place} is full at {} levels. Better roads or a stronger grid make room.",
-                        state.provinces.capacity(province)
-                    ));
-                }
-                if let Some(enemy) = self.occupied_provinces().get(province) {
-                    return Err(format!(
-                        "{place} is occupied by {}.",
-                        crate::strategy::views::name(content, enemy)
-                    ));
-                }
-                q = self.industry_terms(content, actor, &IndustryOrder::Expand { good: *good })?;
-                let choices = self.province_choices(actor, *good);
-                let best = choices.first().map_or(0, |c| c.score);
-                let here = choices
-                    .iter()
-                    .find(|c| &c.province == province)
-                    .map_or(0, |c| c.score);
-                let behind = (best - here).clamp(0, 40);
-                if behind > 0 {
-                    q.days = q.days.map(|d| d * (100 + behind as u32) / 100);
-                    q.lines.push(format!(
-                        "{behind}% slower than at the best site, {}",
-                        self.province_name(content, &choices[0].province)
-                    ));
-                }
-                if let Some(c) = choices.iter().find(|c| &c.province == province) {
-                    for (label, v) in &c.reasons {
-                        q.lines.push(format!(
-                            "{label}: {}{}",
-                            if *v < 0 { "−" } else { "+" },
-                            v.abs()
-                        ));
-                    }
-                }
-            }
             ProvinceOrder::NameCity {
                 province,
                 city,
@@ -199,21 +148,6 @@ impl World {
         quote: &Quote,
     ) -> Result<(), String> {
         match order {
-            ProvinceOrder::Build { province, good } => {
-                self.industry_apply(content, id, &IndustryOrder::Expand { good: *good }, quote)?;
-                let works = self.st().industry.nations[id]
-                    .works
-                    .last()
-                    .ok_or("The project was not queued.")?
-                    .id;
-                self.st_mut().provinces.sites.insert(
-                    works,
-                    ProvinceSite {
-                        province: province.clone(),
-                        good: *good,
-                    },
-                );
-            }
             ProvinceOrder::Improve { province, work } => {
                 let paid = self.strategy_spend(
                     id,

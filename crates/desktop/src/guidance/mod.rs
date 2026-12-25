@@ -51,8 +51,7 @@ impl Task {
             StrategyAction::Focus(sim_core::FocusOrder::Start { .. }) => Self::Focus,
             StrategyAction::AssignEnvoy { .. } => Self::Envoy,
             StrategyAction::Politics(PoliticsOrder::Propose { .. }) => Self::Law,
-            StrategyAction::Industry(IndustryOrder::Expand { .. })
-            | StrategyAction::Economy(sim_core::EcoOrder::Build { .. }) => Self::Build,
+            StrategyAction::Economy(sim_core::EcoOrder::Build { .. }) => Self::Build,
             StrategyAction::Industry(IndustryOrder::Research { .. }) => Self::Research,
             StrategyAction::ProposePact { .. }
             | StrategyAction::Statecraft(StatecraftOrder::ProposeTreaty { .. }) => Self::Deal,

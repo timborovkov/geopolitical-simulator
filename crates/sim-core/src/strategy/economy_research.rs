@@ -2,45 +2,34 @@
 //! business makes with them, and how knowledge spreads to those who do no research.
 use super::*;
 
-/// Technologies of the tree that open methods of buildings. AUTHORED.
-const OPENS: [(&str, &str); 26] = [
-    ("high_yield_seeds", "tractors"),
-    ("precision_farming", "modern_farming"),
-    ("trunk_routes", "heavy_plant"),
-    ("precision_engineering", "precision_tools"),
-    ("precision_engineering", "modern_steel"),
-    ("precision_engineering", "refining"),
-    ("precision_engineering", "modern_mining"),
-    ("specialty_chemicals", "petrochemistry"),
-    ("advanced_alloys", "electric_steel"),
-    ("computer_aided_design", "computer_control"),
-    ("lean_production", "automation"),
-    ("industrial_robotics", "robotics"),
-    ("modular_construction", "modern_building"),
-    ("microelectronics", "personal_computers"),
-    ("deep_submicron_chips", "fine_chips"),
-    ("broadband_networks", "internet"),
-    ("packet_networks", "mobile_phones"),
-    ("container_logistics", "containers"),
-    ("low_cost_aviation", "jet_engines"),
-    ("combined_cycle", "turbines"),
-    ("horizontal_drilling", "oil_recovery"),
-    ("deepwater_fields", "deep_wells"),
-    ("wind_farms", "wind"),
-    ("grid_batteries", "cheap_renewables"),
-    ("modern_pharmacology", "modern_medicine"),
-    ("genome_mapping", "biotech"),
-];
 /// Governments that must master something before others can learn it from them.
 const FEW: usize = 5;
 /// Millionths that a promised percent brings. Half of ordinary progress is already in what people
 /// learn every year in every country. AUTHORED.
 const PERCENT: i64 = 5_000;
 
+/// Every technology that opens methods, with the key of what waits for it.
+fn openings() -> impl Iterator<Item = (&'static Tech, &'static str)> {
+    TECHS.iter().flat_map(|t| {
+        t.effects.iter().filter_map(move |e| match e {
+            TechEffect::Opens(what) => Some((t, *what)),
+            _ => None,
+        })
+    })
+}
 /// The technology that opens a method.
 pub fn eco_tech_for(method: &str) -> Option<&'static Tech> {
-    let key = OPENS.iter().find(|o| o.1 == method)?.0;
-    tech(key)
+    openings().find(|o| o.1 == method).map(|o| o.0)
+}
+/// What waits for a technology, by the names of the methods.
+pub fn eco_methods_for(needs: &str) -> Vec<&'static str> {
+    let kinds = eco_table().kinds.iter();
+    let all = kinds.flat_map(|k| k.methods.iter().flatten());
+    let some = all.filter(|m| m.needs == needs).map(|m| m.name.as_str());
+    let mut names: Vec<&str> = some.collect();
+    names.sort_unstable();
+    names.dedup();
+    names
 }
 /// The kinds of building that make a coarse good.
 fn makers(good: Good) -> impl Iterator<Item = u8> {
@@ -104,11 +93,11 @@ impl World {
                 .cloned()
                 .collect();
             for key in new {
-                for (_, method) in OPENS.iter().filter(|o| o.0 == key) {
-                    land.known.insert((*method).into());
-                }
                 for effect in tech(&key).map_or(&[][..], |t| t.effects) {
                     match *effect {
+                        TechEffect::Opens(method) => {
+                            land.known.insert(method.into());
+                        }
                         TechEffect::Output(good, percent) => {
                             for kind in makers(good) {
                                 *land.gains.entry(kind).or_insert(0) += i64::from(percent) * worth;
@@ -175,7 +164,7 @@ impl World {
                 (code.clone(), eco_part(l.flows.real, ECO_WEEKS, heads))
             })
             .collect();
-        for (_, method) in OPENS {
+        for (_, method) in openings() {
             let masters = economy
                 .lands
                 .values()
@@ -190,6 +179,14 @@ impl World {
                 if incomes[code] >= least && !l.known.contains(method) {
                     l.known.insert(method.into());
                 }
+            }
+        }
+    }
+    /// Better work in one group of industries, in percent, from a programme that trains its people.
+    pub(super) fn grant_skill(&mut self, id: &CountryId, good: Good, percent: i32) {
+        if let Some(land) = self.st_mut().economy.lands.get_mut(&id.0) {
+            for kind in makers(good) {
+                *land.gains.entry(kind).or_insert(0) += i64::from(percent) * 2 * PERCENT;
             }
         }
     }

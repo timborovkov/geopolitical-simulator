@@ -405,7 +405,14 @@ fn lost_pay_brings_strikes_and_a_wage_pact_prevents_them() {
             p.money.real_pay = pay;
             p.money.wage_pact = pact.then_some(until);
             run(&mut world, &content, 30);
-            months += u32::from(world.home_market(&id("BRA")).unwrap().strike.is_some());
+            months += u32::from(
+                world
+                    .national_industry(&id("BRA"))
+                    .unwrap()
+                    .home
+                    .strike
+                    .is_some(),
+            );
         }
         months
     };
