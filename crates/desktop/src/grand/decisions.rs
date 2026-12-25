@@ -276,7 +276,7 @@ pub(super) fn later(ui: &mut Ui, world: &World, expires: CampaignDay, id: u64) {
                     egui::Button::new(RichText::new("Decide later").font(bold(13.5)).color(MUTED))
                         .frame(false),
                 )
-                .on_hover_text("Minimize for now. The alert bar keeps it accessible.")
+                .on_hover_text("Minimise for now. The alert bar keeps it accessible.")
                 .clicked()
                 || escape
             {

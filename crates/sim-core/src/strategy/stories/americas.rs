@@ -157,7 +157,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Leave them free to grow", "Support successful companies and accept their influence.")
                     .does(&[Plant(Good::Services, 2), Mood(Of::Business, 6), Mood(Of::Civic, -7), Legit(-2)]).then("shift", 800, 1200),
             ]),
-        step("shift", "Driverless Trucks", "gear",
+        step("shift", "Driverless Lorries", "gear",
             "A driverless lorry has crossed an entire state for the first time. Three and a half million Americans work as drivers. Unions fear mass unemployment, while companies expect large savings.",
             &[
                 choose("Tax machines, support people", "Use the revenue for payments to citizens.")

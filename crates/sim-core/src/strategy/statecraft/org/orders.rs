@@ -206,7 +206,7 @@ impl World {
                 let o = self.org_open_seat(*org)?;
                 let c = o.candidate(code).ok_or("It is not an applicant.")?;
                 if code == &actor.0 {
-                    return Err("Your own case speaks for itself.".into());
+                    return Err("You cannot support your own application.".into());
                 }
                 let list = if *support { &c.backers } else { &c.opponents };
                 if list.contains(actor) {
@@ -268,7 +268,7 @@ impl World {
                     return Err("You have given notice already.".into());
                 }
                 if o.federal.is_some() && !m.opt_outs.contains(&OrgArticle::CommonDefence) {
-                    return Err("A federation is not left with a letter.".into());
+                    return Err("Leaving a federation takes more than a letter of notice.".into());
                 }
                 if self
                     .sc()

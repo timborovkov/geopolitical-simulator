@@ -67,15 +67,15 @@ impl FormationKind {
         match self {
             Self::Infantry => "Best at holding ground and garrison work.",
             Self::Armoured => {
-                "Strikes hard in open country, slow in mountains and jungle. Thirsty."
+                "Attacks strongly in open country, slow in mountains and jungle. Uses much fuel."
             }
             Self::Expeditionary => "Made for landings and campaigns abroad.",
-            Self::Special => "Small, sharp, and at home in rough country.",
+            Self::Special => "Small and mobile, and effective in rough country.",
             Self::Carrier => "Commands the sea and supports landings.",
             Self::Escort => "Balanced: protects sea lanes and shipping.",
             Self::Submarine => "Hunts shipping. Tightens a blockade, weak in open battle.",
-            Self::Fighter => "Wins the sky, does less for the troops below.",
-            Self::Strike => "Hits ground targets, needs a friendly sky.",
+            Self::Fighter => "Wins control of the air, but does less for the troops below.",
+            Self::Strike => "Hits ground targets, but needs control of the air.",
         }
     }
     pub fn siblings(self) -> &'static [Self] {
@@ -178,9 +178,15 @@ impl Production {
 impl Doctrine {
     pub fn about(self) -> &'static str {
         match self {
-            Self::Firepower => "Guns, shells and patience: stronger attacks that eat equipment.",
-            Self::Manoeuvre => "Speed and surprise: quicker plans, bigger gains, more fuel.",
-            Self::Depth => "Ground is traded for time: strong defence, light losses, weak attacks.",
+            Self::Firepower => {
+                "Prepares attacks with heavy artillery: stronger attacks that use more equipment."
+            }
+            Self::Manoeuvre => {
+                "Attacks quickly to surprise the enemy: quicker plans, bigger gains, more fuel."
+            }
+            Self::Depth => {
+                "Gives up ground to wear the enemy down: strong defence, light losses, weak attacks."
+            }
         }
     }
     pub fn steps(self) -> [&'static str; 4] {

@@ -147,7 +147,11 @@ impl People {
         theme::section(ui, "Agitators");
         let mine = &world.player;
         if p.society.agitators.is_empty() {
-            empty(ui, "megaphone", "Nobody has found the words for it yet.");
+            empty(
+                ui,
+                "megaphone",
+                "No public figure speaks for this group at the moment.",
+            );
         }
         for a in &p.society.agitators {
             outcome = self.agitator(ui, content, world, mine, a).or(outcome);
@@ -612,9 +616,9 @@ fn agitator_card(
             });
             let icon = approach_icon(*approach);
             let warning = match approach {
-                Approach::Arrest => Some("Prison has made more famous people than television."),
-                Approach::Exile => Some("They leave with a suitcase and a grievance."),
-                Approach::HandOver => Some("They trusted you with their safety."),
+                Approach::Arrest => Some("Prison can make a critic more popular."),
+                Approach::Exile => Some("Exiles can continue to criticise you from abroad."),
+                Approach::HandOver => Some("They came to you for protection."),
                 _ => None,
             };
             let done = ui
@@ -737,7 +741,7 @@ pub(super) fn group_card(
         ui,
         "Laws they campaign for",
         &world.group_wants(me, kind),
-        "They have what they asked for.",
+        "The laws they campaigned for are in force.",
     );
     heading(ui, "What they do");
     for ((icon, color), text) in [("smiley", GOOD), ("sad", BAD), ("megaphone", MUTED)]

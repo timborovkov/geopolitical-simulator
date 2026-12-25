@@ -418,11 +418,16 @@ fn a_law_takes_hold_slowly_and_the_old_one_fades() {
         let push = law(LawOrder::Enforce { category: field });
         ok(&mut world, &content, push.clone());
         assert_eq!(mine(&world).enforced(field), start + 15);
-        no(&mut world, &content, push, "Again from");
+        no(&mut world, &content, push, "You can order more from");
         let settled = law(LawOrder::Enforce {
             category: LawCategory::Policing,
         });
-        no(&mut world, &content, settled, "settled long before");
+        no(
+            &mut world,
+            &content,
+            settled,
+            "in force since before you took office",
+        );
         polity(&mut world).challenge = None;
         days(&mut world, &content, 400);
         if mine(&world).has(wanted) {

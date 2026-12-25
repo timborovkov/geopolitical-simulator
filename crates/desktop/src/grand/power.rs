@@ -29,13 +29,16 @@ pub(crate) fn ambition_icon(ambition: Ambition) -> (&'static str, &'static str) 
     match ambition {
         Ambition::Prosperity => (
             "coins",
-            "Prove that a contented, solvent country is the strongest of all.",
+            "Show that a prosperous, content and solvent country can lead the world.",
         ),
         Ambition::Concert => (
             "handshake",
-            "Bind the powers together until nobody can afford to fight.",
+            "Build a network of treaties that makes war between the powers too costly.",
         ),
-        Ambition::Hegemony => ("crown", "Stand first, and make sure the others know it."),
+        Ambition::Hegemony => (
+            "crown",
+            "Become the leading power in wealth, influence and military strength.",
+        ),
     }
 }
 
@@ -138,7 +141,7 @@ impl Nation {
                     },
                 )
                 .on_hover_text(format!(
-                    "A lifetime's work, not a finish line. Every day with all goals met counts towards {} years; days without them count back. The campaign goes on either way.",
+                    "This aim takes many years. Every day with all goals met counts towards {} years; days without them count back. The campaign goes on either way.",
                     HOLD_DAYS / 365
                 ));
             }

@@ -1091,7 +1091,9 @@ impl World {
         self.record_politics(
             id,
             true,
-            format!("Nobody has a majority. {name} opens talks; the old cabinet minds the shop."),
+            format!(
+                "Nobody has a majority. {name} opens talks while the old cabinet stays in office."
+            ),
         );
         Ok(())
     }
@@ -1230,7 +1232,7 @@ impl World {
             self.record_politics(
                 id,
                 true,
-                "Talks fail. A minority government will have to live from vote to vote.".into(),
+                "Talks fail. A minority government will have to seek support for each vote.".into(),
             );
         }
         self.install_government(content, id, &f.lead, f.partners)?;

@@ -177,7 +177,7 @@ impl Alliances {
             empty(
                 ui,
                 "shield",
-                "You have no allies. If war comes, it comes for you alone.",
+                "You have no allies. In a war you would fight alone.",
             );
         }
         for ally in &allies {
@@ -216,7 +216,7 @@ impl Alliances {
             ] {
                 caption(ui, &title);
                 if calls.is_empty() {
-                    note(ui, "Nobody is bound to come.");
+                    note(ui, "No other country is bound to help.");
                 } else {
                     answers(ui, content, &calls);
                 }

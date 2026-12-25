@@ -103,7 +103,7 @@ pub(super) fn page(
     note(
         ui,
         if n.policy.inspectors {
-            "Inspectors visit your sites. What they do not find, nobody can accuse you of."
+            "Inspectors visit your sites. Their reports protect you from false accusations."
         } else {
             "Inspectors are not admitted."
         },

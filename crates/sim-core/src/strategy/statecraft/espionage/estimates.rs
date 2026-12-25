@@ -418,7 +418,7 @@ impl World {
         let text = match &r.kind {
             ReportKind::Intends(i) => return self.intention_text(content, &r.about, i),
             ReportKind::Plot => format!(
-                "Officers in {who} meet in private flats and check the stairs first. Somebody is planning to take power."
+                "Officers in {who} meet in private and take precautions. Someone may be planning to take power."
             ),
             ReportKind::Unrest => {
                 format!("The government of {who} is losing the streets faster than it admits.")

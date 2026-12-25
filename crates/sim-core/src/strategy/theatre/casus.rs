@@ -77,7 +77,7 @@ impl GroundKind {
             Self::LostProvince => "They took a province from you at the peace table.",
             Self::PreparedCase => "Your ministries have made the case in public.",
             Self::WeaponsProgramme => "They are proven to be working on nuclear weapons.",
-            Self::NuclearUse => "They used nuclear weapons. Nobody has forgotten.",
+            Self::NuclearUse => "They have used nuclear weapons before.",
         }
     }
 }
