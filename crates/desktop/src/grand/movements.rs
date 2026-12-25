@@ -54,19 +54,25 @@ fn next_door(content: &Content, me: &CountryId, other: &CountryId) -> bool {
     (content.strategy.as_ref()).is_some_and(|d| d.adjacent(me, other) || d.adjacent(other, me))
 }
 /// The page: demands and movements at home, movements abroad, history.
+fn wanted() -> egui::Id {
+    egui::Id::new("movement-wanted")
+}
+/// Ask for the page to open at one movement.
+pub(super) fn go_to(ui: &Ui, movement: u64) {
+    ui.data_mut(|d| d.insert_temp(wanted(), movement));
+}
+pub(super) fn asked_for(ui: &Ui) -> Option<u64> {
+    ui.data(|d| d.get_temp(wanted()))
+}
 pub(crate) fn page(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
     let s = &state(world)?.independence;
     let me = &world.player;
     let mut outcome = None;
+    let goal = asked_for(ui);
+    ui.data_mut(|d| d.remove::<u64>(wanted()));
     theme::section(ui, "At home");
     let mut mine: Vec<&SelfRuleMovement> = s.within(me).collect();
-    mine.sort_by_key(|m| {
-        (
-            m.demand.is_none(),
-            -world.self_rule_strength(m),
-            m.people.id(),
-        )
-    });
+    mine.sort_by_key(|m| (!waits(m), -world.self_rule_strength(m), m.people.id()));
     if mine.is_empty() {
         empty(
             ui,
@@ -75,7 +81,12 @@ pub(crate) fn page(ui: &mut Ui, content: &Content, world: &World) -> Option<Outc
         );
     }
     for m in mine {
+        let top = ui.cursor().min;
         outcome = card(ui, content, world, m).or(outcome);
+        if goal == Some(m.id) {
+            let at = Rect::from_min_size(top, Vec2::new(1.0, 1.0));
+            ui.scroll_to_rect(at, Some(egui::Align::TOP));
+        }
         ui.add_space(4.0);
     }
     let mut abroad: Vec<&SelfRuleMovement> =
@@ -91,6 +102,10 @@ pub(crate) fn page(ui: &mut Ui, content: &Content, world: &World) -> Option<Outc
         theme::section(ui, "Abroad, by strength");
         let key = egui::Id::new("movements-abroad");
         let mut choice: usize = ui.data(|d| d.get_temp(key)).unwrap_or(0);
+        if abroad.iter().any(|m| goal == Some(m.id)) {
+            choice = ABROAD.len() - 1;
+            ui.data_mut(|d| d.insert_temp(key, choice));
+        }
         ui.horizontal(|ui| {
             for (i, (label, about)) in ABROAD.iter().enumerate() {
                 let text = RichText::new(*label).font(bold(13.0));
@@ -114,9 +129,27 @@ pub(crate) fn page(ui: &mut Ui, content: &Content, world: &World) -> Option<Outc
         }
         ui.scope(|ui| {
             ui.spacing_mut().item_spacing.y = 2.0;
-            for m in abroad {
-                outcome = abroad_row(ui, content, world, m).or(outcome.take());
+            let open_key = egui::Id::new("movement-open");
+            let mut open: Option<u64> = ui.data(|d| d.get_temp(open_key));
+            if abroad.iter().any(|m| goal == Some(m.id)) {
+                open = goal;
             }
+            for m in abroad {
+                if goal == Some(m.id) {
+                    let at = Rect::from_min_size(ui.cursor().min, Vec2::new(1.0, 1.0));
+                    ui.scroll_to_rect(at, Some(egui::Align::TOP));
+                }
+                if abroad_row(ui, content, world, m, open == Some(m.id)) {
+                    open = (open != Some(m.id)).then_some(m.id);
+                }
+                if open == Some(m.id) {
+                    outcome = help(ui, content, world, m).or(outcome.take());
+                }
+            }
+            ui.data_mut(|d| match open {
+                Some(id) => d.insert_temp(open_key, id),
+                None => d.remove::<u64>(open_key),
+            });
         });
     }
     if !s.records.is_empty() {
@@ -147,9 +180,10 @@ fn abroad_row(
     content: &Content,
     world: &World,
     m: &SelfRuleMovement,
-) -> Option<Outcome> {
+    open: bool,
+) -> bool {
     let title = m.title();
-    let (rect, response) = row(ui, 26.0, &title, false);
+    let (rect, response) = row(ui, 26.0, &title, open);
     let p = ui.painter();
     let y = rect.center().y;
     let flag = Rect::from_min_size(Pos2::new(rect.left() + 6.0, y - 8.0), Vec2::new(24.0, 16.0));
@@ -206,9 +240,9 @@ fn abroad_row(
             ),
         );
         background(ui, m);
+        note(ui, "Click to see more and to help them.");
     });
-    let place = world.self_rule_claims(m).first()?.province.clone();
-    response.clicked().then_some(Outcome::FocusMap(place))
+    response.clicked()
 }
 /// What was known on the first day, from the sourced table.
 fn background(ui: &mut Ui, m: &SelfRuleMovement) {
@@ -234,6 +268,7 @@ fn card(ui: &mut Ui, content: &Content, world: &World, m: &SelfRuleMovement) -> 
             ladder(ui, m);
             measures(ui, content, world, m);
             outcome = desk(ui, content, world, m).or(outcome.take());
+            outcome = ballot(ui, content, world, m).or(outcome.take());
             outcome = claims(ui, content, world, m).or(outcome.take());
             outcome = decisions(ui, content, world, m).or(outcome.take());
         });
@@ -312,7 +347,7 @@ fn ladder(ui: &mut Ui, m: &SelfRuleMovement) {
         note(ui, aim_text(m.aim));
         note(
             ui,
-            "Two refusals of the same demand raise the aim. A weak movement lowers it again after some years.",
+            "Refusals raise the aim: one with uncompromising leaders, three with patient ones. A weak movement lowers it again after some years.",
         );
     });
 }
@@ -365,6 +400,41 @@ fn measures(ui: &mut Ui, content: &Content, world: &World, m: &SelfRuleMovement)
         .on_hover_text(
             "Refusals, arrests and broken promises. Every 5 points add 1 point of support. They fade by about 2 a year when nobody is arrested.",
         );
+        chip(
+            ui,
+            "user",
+            m.temper.label(),
+            match m.temper {
+                SelfRuleTemper::Patient => GOOD,
+                SelfRuleTemper::Bargaining => PARCHMENT,
+                SelfRuleTemper::Uncompromising => BAD,
+            },
+        )
+        .on_hover_ui(|ui| {
+            ui.set_max_width(300.0);
+            note(
+                ui,
+                format!(
+                    "Leaders change every four to eleven years. These put demands to the government from strength {}, and some of them turn to arms from {} once every lawful way is closed.",
+                    m.temper.asks_from(),
+                    m.temper.arms_from()
+                ),
+            );
+            let line = world.self_rule_line(content, &m.country);
+            let total: i32 = line.iter().map(|(_, v)| v).sum();
+            let lines: Vec<(String, String, Color32)> = line
+                .into_iter()
+                .map(|(l, v)| (l, theme::signed(i64::from(v)), sign_color(i64::from(-v))))
+                .collect();
+            if m.country != world.player {
+                breakdown(
+                    ui,
+                    "How hard their government is",
+                    (theme::signed(i64::from(total)), MUTED),
+                    &lines,
+                );
+            }
+        });
         chip(
             ui,
             "chats",
@@ -429,10 +499,176 @@ fn desk(ui: &mut Ui, content: &Content, world: &World, m: &SelfRuleMovement) -> 
             (SelfRuleAnswer::Promise, "hourglass"),
             (SelfRuleAnswer::Refuse, "lock"),
         ] {
+            let vote = answer == SelfRuleAnswer::Grant && d.aim == SelfRuleAim::Independence;
+            let label = if vote {
+                "Agree to a vote"
+            } else {
+                answer.label()
+            };
             let order = act(SelfRuleOrder::Answer { movement, answer });
-            outcome =
-                order_button(ui, content, world, order, answer.label(), icon).or(outcome.take());
+            outcome = order_button(ui, content, world, order, label, icon).or(outcome.take());
         }
+    });
+    outcome
+}
+fn percent(tenths: i32) -> String {
+    format!("{}%", (tenths + 5) / 10)
+}
+/// A vote ahead, the last result and a declaration, with what can be done about them.
+fn ballot(ui: &mut Ui, content: &Content, world: &World, m: &SelfRuleMovement) -> Option<Outcome> {
+    let mut outcome = None;
+    let movement = m.id;
+    let title = |ui: &mut Ui, text: String, color: Color32| {
+        ui.add_space(3.0);
+        ui.label(RichText::new(text).font(bold(14.0)).color(color));
+    };
+    if let Some(v) = &m.vote {
+        let how = if v.agreed {
+            "with your agreement"
+        } else {
+            "without your agreement"
+        };
+        title(
+            ui,
+            format!("Vote on independence on {}, {how}", short_date(v.day)),
+            WARN,
+        );
+        let (low, high) = world.vote_outlook(m, v.agreed);
+        let now = world.vote_count(m, v.agreed, 0);
+        note(
+            ui,
+            format!(
+                "Held today, {low}% to {high}% would vote to leave, with a turnout of {}.",
+                percent(now.all.turnout)
+            ),
+        );
+        if !v.agreed && m.country == world.player {
+            note(
+                ui,
+                format!(
+                    "Below {OWN_VOTE_TURNOUT}% turnout nobody abroad takes it seriously. Opponents mostly stay at home."
+                ),
+            );
+            ui.horizontal_wrapped(|ui| {
+                for (order, label, icon) in [
+                    (SelfRuleOrder::Vote { movement }, "Agree to it", "check"),
+                    (
+                        SelfRuleOrder::StopVote { movement },
+                        "Stop the vote",
+                        "lock",
+                    ),
+                ] {
+                    outcome = order_button(ui, content, world, act(order), label, icon)
+                        .or(outcome.take());
+                }
+            });
+        }
+    }
+    if let Some(since) = m.declared {
+        let until = CampaignDay::new(since.units() + DECLARED_WAIT);
+        title(
+            ui,
+            format!("Independence declared on {}", short_date(since)),
+            BAD,
+        );
+        note(
+            ui,
+            format!(
+                "Without a decision by {} a strong movement with a parliament takes over its provinces; a weak one gives up.",
+                short_date(until)
+            ),
+        );
+        if m.country == world.player {
+            ui.horizontal_wrapped(|ui| {
+                for (order, label, icon) in [
+                    (SelfRuleOrder::LetGo { movement }, "Let them go", "check"),
+                    (
+                        SelfRuleOrder::Suspend { movement },
+                        "Take over their offices",
+                        "fist",
+                    ),
+                ] {
+                    outcome = order_button(ui, content, world, act(order), label, icon)
+                        .or(outcome.take());
+                }
+            });
+        }
+    }
+    if let Some(r) = &m.result {
+        let text = format!(
+            "Vote of {}: {} to leave, turnout {}",
+            short_date(r.day),
+            percent(r.all.yes),
+            percent(r.all.turnout)
+        );
+        chip(ui, "check", &text, if r.won() { BAD } else { GOOD }).on_hover_ui(|ui| {
+            let lines: Vec<(String, String, Color32)> = r
+                .provinces
+                .iter()
+                .map(|(p, c)| {
+                    (
+                        world.province_name(content, p),
+                        format!("{}, turnout {}", percent(c.yes), percent(c.turnout)),
+                        if c.yes > 500 { BAD } else { GOOD },
+                    )
+                })
+                .collect();
+            let how = if r.agreed {
+                "Agreed by both sides"
+            } else {
+                "Not agreed"
+            };
+            breakdown(ui, "Votes to leave", (how.into(), MUTED), &lines);
+        });
+    }
+    let known: Vec<String> = m
+        .friends
+        .iter()
+        .filter(|(who, f)| f.known || **who == world.player)
+        .map(|(who, f)| {
+            let how = match f.help {
+                SelfRuleHelp::Voice => "speaks up for them",
+                SelfRuleHelp::Money => "pays them",
+            };
+            format!("{} {how}", name_of(content, &who.0))
+        })
+        .collect();
+    if !known.is_empty() {
+        note(ui, format!("Help from abroad: {}.", known.join(", ")));
+    }
+    outcome
+}
+/// What the player can do for a movement in another country.
+fn help(ui: &mut Ui, content: &Content, world: &World, m: &SelfRuleMovement) -> Option<Outcome> {
+    let mut outcome = None;
+    let movement = m.id;
+    theme::card(ui, |ui| {
+        ui.push_id(m.id, |ui| {
+            outcome = head(ui, world, m);
+            measures(ui, content, world, m);
+            outcome = ballot(ui, content, world, m).or(outcome.take());
+            outcome = claims(ui, content, world, m).or(outcome.take());
+            ui.horizontal_wrapped(|ui| {
+                if m.friends.contains_key(&world.player) {
+                    let order = act(SelfRuleOrder::Unfriend { movement });
+                    outcome = order_button(ui, content, world, order, "Stop helping them", "lock")
+                        .or(outcome.take());
+                    return;
+                }
+                for (help, icon) in [
+                    (SelfRuleHelp::Voice, "megaphone"),
+                    (SelfRuleHelp::Money, "coins"),
+                ] {
+                    let order = act(SelfRuleOrder::Befriend { movement, help });
+                    outcome = order_button(ui, content, world, order, help.label(), icon)
+                        .or(outcome.take());
+                }
+            });
+            note(
+                ui,
+                "Weapons go to fighters and not to a movement: see the uprising, once there is one.",
+            );
+        });
     });
     outcome
 }
@@ -540,6 +776,14 @@ fn decisions(
                 );
             }
         }
+        if m.aim == SelfRuleAim::Independence && m.vote.is_none() && m.demand.is_none() {
+            add(
+                ui,
+                SelfRuleOrder::Vote { movement },
+                "Offer a vote",
+                "check",
+            );
+        }
         if m.language < LanguageStatus::Official {
             add(
                 ui,
@@ -603,12 +847,16 @@ fn claiming<'a>(world: &'a World, province: &str) -> Vec<(&'a SelfRuleMovement, 
         })
         .collect()
 }
-/// Demands that wait for the player.
+/// Whether a movement waits for a decision of its government.
+fn waits(m: &SelfRuleMovement) -> bool {
+    m.demand.is_some() || m.declared.is_some() || m.vote.as_ref().is_some_and(|v| !v.agreed)
+}
+/// Demands, votes and declarations that wait for the player.
 pub(crate) fn count(world: &World) -> usize {
     state(world).map_or(0, |s| {
         s.independence
             .within(&world.player)
-            .filter(|m| m.demand.is_some())
+            .filter(|m| waits(m))
             .count()
     })
 }
@@ -620,6 +868,27 @@ pub(super) fn alerts(world: &World) -> Vec<alerts::Alert> {
         .independence
         .within(&world.player)
         .filter_map(|m| {
+            if let Some(since) = m.declared {
+                return Some(alerts::Alert {
+                    icon: "flag_banner",
+                    color: BAD,
+                    title: format!("Independence declared: {}", m.group()),
+                    text: format!(
+                        "Decide by {}, or a strong movement takes over its provinces.",
+                        short_date(CampaignDay::new(since.units() + DECLARED_WAIT))
+                    ),
+                    target: alerts::AlertTarget::Movements,
+                });
+            }
+            if let Some(v) = m.vote.as_ref().filter(|v| !v.agreed) {
+                return Some(alerts::Alert {
+                    icon: "flag_banner",
+                    color: WARN,
+                    title: format!("Vote without agreement: {}", m.group()),
+                    text: format!("They vote on independence on {}.", short_date(v.day)),
+                    target: alerts::AlertTarget::Movements,
+                });
+            }
             let d = m.demand.as_ref()?;
             Some(alerts::Alert {
                 icon: aim_icon(d.aim),

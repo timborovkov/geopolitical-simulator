@@ -7,6 +7,9 @@ fn troubled() -> (Content, World) {
     let mut world = World::new(&content, id("IND"), 5).unwrap();
     let day = world.day;
     let s = &mut **world.strategy.as_mut().unwrap();
+    // Every uprising here is placed by hand.
+    s.rebels.risings.clear();
+    s.rebels.anger.clear();
     let mut add = |country: &str, home: &str, cause, stage, strength| {
         let id = s.next_id;
         s.next_id += 1;
@@ -15,6 +18,7 @@ fn troubled() -> (Content, World) {
             country: country.into(),
             home: home.into(),
             cause,
+            movement: None,
             stage,
             began: day,
             stage_since: day,
@@ -41,6 +45,7 @@ fn troubled() -> (Content, World) {
     s.rebels.anger.insert("IND.kashmir".into(), 71);
     s.rebels.anger.insert("IND.northeast".into(), 46);
     s.rebels.records.push(RebelRecord {
+        since: None,
         country: "MMR".into(),
         home: "MMR.shan".into(),
         cause: C::OwnCountry,
@@ -101,4 +106,22 @@ fn uprisings_are_on_the_map_and_among_the_alerts() {
     assert!(legend().len() >= 5);
     assert!(hint(&content, &world, "NPL").unwrap().contains("50"));
     assert!(!map_notes(&content, &world, "IND.kashmir").is_empty());
+}
+
+#[test]
+fn a_war_older_than_the_campaign_shows_its_year_its_people_and_a_slow_pace() {
+    let content = Content::grand_strategy_world().unwrap();
+    let world = World::new(&content, id("LKA"), 5).unwrap();
+    let words = panel(460.0, |ui| {
+        page(ui, &content, &world);
+    });
+    expect(
+        &words,
+        &[
+            "Sri Lankan Tamils: uprising in",
+            "Since 1983",
+            "Show the movement",
+        ],
+    );
+    assert!(!words.iter().any(|w| w.contains("a month")), "{words:?}");
 }

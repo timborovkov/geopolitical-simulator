@@ -84,6 +84,9 @@ impl World {
             "A government people trust".into(),
             -((c.approval - 55).max(0) / 2 + (polity.legitimacy - 60).max(0) / 3),
         );
+        if let Some((group, v)) = self.movement_anger(id) {
+            add(format!("Movement of the {group} has no lawful way"), v);
+        }
         let s = &state.rebels;
         if s.home_rule.contains_key(id) {
             add("Home rule".into(), -30);
@@ -119,7 +122,7 @@ impl World {
         }
         out
     }
-    fn anger_target(&self, id: &str) -> i32 {
+    pub(super) fn anger_target(&self, id: &str) -> i32 {
         self.province_anger_parts(id)
             .iter()
             .map(|(_, v)| v)
@@ -159,7 +162,7 @@ impl World {
             }
         }
     }
-    pub(super) fn calm_anger(&mut self, id: &str, to: i32) {
+    pub(in crate::strategy) fn calm_anger(&mut self, id: &str, to: i32) {
         if let Some(v) = self.rb_mut().anger.get_mut(id) {
             *v = (*v).min(to);
         }
@@ -171,7 +174,7 @@ impl World {
         };
         if p.holder != profile.country.0 {
             RebelCause::OldFlag
-        } else if profile.restive >= 8 {
+        } else if profile.restive >= 8 && !self.movements_known() {
             RebelCause::OwnCountry
         } else {
             RebelCause::Power
@@ -181,11 +184,12 @@ impl World {
     pub(super) fn begin_risings(&mut self, content: &Content, ids: &[CountryId]) {
         let day = self.day;
         for id in ids {
+            // Nobody rises against an administration that is not there.
+            let beyond = self.provinces_beyond_control(id);
+            self.movement_risings(content, id, &beyond);
             if self.rb().rest.get(&id.0).is_some_and(|d| *d > day) {
                 continue;
             }
-            // Nobody rises against an administration that is not there.
-            let beyond = self.provinces_beyond_control(id);
             for cause in RebelCause::ALL {
                 if self.rb().against(&id.0).any(|r| r.cause == *cause) {
                     continue;
@@ -193,13 +197,22 @@ impl World {
                 let mut angry: Vec<(i32, String)> = self
                     .st()
                     .provinces_of(&id.0)
-                    .filter(|(p, _)| province_profile(p).is_some() && !beyond.contains(p))
+                    .filter(|(p, _)| province_profile(p).is_some() && !beyond.contains(*p))
                     .filter(|(p, _)| self.province_anger(p) >= ANGER_HEARD)
                     .filter(|(p, _)| self.rebel_cause_of(p) == *cause)
                     .filter(|(p, _)| self.rb().rising_in(p).is_none())
                     .map(|(p, _)| (-self.province_anger(p), p.to_string()))
                     .collect();
                 angry.sort();
+                // Where most people want to leave the country, they do not lead a rising to
+                // replace its government.
+                if *cause == RebelCause::Power {
+                    let Some(at) = (angry.iter()).position(|(_, p)| !self.wants_to_leave(id, p))
+                    else {
+                        continue;
+                    };
+                    angry.swap(0, at);
+                }
                 // One unhappy province does not overthrow a government.
                 let need = if *cause == RebelCause::Power { 3 } else { 1 };
                 if angry.len() < need {
@@ -240,6 +253,7 @@ impl World {
             country,
             home,
             cause,
+            movement: None,
             stage,
             began: day,
             stage_since: day,

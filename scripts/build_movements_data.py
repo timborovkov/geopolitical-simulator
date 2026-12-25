@@ -140,6 +140,22 @@ GROUPS = {
     ("afro_caribbean", "TTO"): ("Tobagonians", [], True),
 }
 
+# Struggles that were being fought on 1 January 2000: year the fighting began, province with most of the fighting,
+# judged strength from 0 to 100, percent of provinces in the hands of the fighters, whether
+# the army was engaged. That they were being fought is in the facts of each movement.
+WARS = {
+    ("chechen", "RUS"): (1999, "north_caucasus", 50, {"north_caucasus": 20}, True),
+    ("sri_lankan_tamil", "LKA"): (1983, "jaffna_and_the_north", 58, {"jaffna_and_the_north": 60, "the_east": 30}, True),
+    ("dinka", "SDN"): (1983, "equatoria", 60, {"equatoria": 60, "bahr_al_ghazal": 55, "the_upper_nile": 40}, True),
+    ("nuba", "SDN"): (1985, "kordofan_and_the_nuba_mountains", 32, {"kordofan_and_the_nuba_mountains": 15}, True),
+    ("karen", "MMR"): (1949, "kayin", 32, {"kayin": 25}, True),
+    ("shan", "MMR"): (1996, "shan", 30, {"shan": 10}, True),
+    ("kashmiri", "IND"): (1989, "kashmir", 26, {}, True),
+    ("acehnese", "IDN"): (1976, "aceh", 26, {}, True),
+    ("oromo", "ETH"): (1992, "oromia", 20, {}, True),
+    ("somali", "ETH"): (1994, "the_ogaden", 22, {}, True),
+}
+
 
 def build():
     facts = json.loads(FACTS.read_text()) if FACTS.exists() else {}
@@ -157,13 +173,21 @@ def build():
         assert all(0 <= v <= 100 for v in (support, organisation, memory))
         rows = facts.get(f"{country}.{people}", [])
         assert all(set(f) == {"text", "url"} and f["url"].startswith("http") for f in rows)
+        war = WARS.get((people, country))
+        if war:
+            since, place, strength, held, army = war
+            assert {place, *held} <= set(home) and rows and 0 < strength <= 100, f"war of {people}"
+            assert 1945 <= since < 2000
+            assert (strength >= 30) == bool(held), f"war of {people}: bands hold no land"
+            war = {"war": {"since": since, "home": f"{country}.{place}", "strength": strength, "army": army,
+                           "held": {f"{country}.{p}": v for p, v in held.items()}}}
         out.append({
             "people": people, "country": country, "aim": aim, "support": support,
             "organisation": organisation, "memory": memory, "language": language,
             "self_rule": rule, "policy": policy,
             "homeland": [f"{country}.{h}" for h in home], "facts": rows,
             **({"name": name} if name else {}), **({"with": others} if others else {}),
-            **({"region": True} if region else {}),
+            **({"region": True} if region else {}), **(war or {}),
         })
     body = {
         "id": "movements-2000",

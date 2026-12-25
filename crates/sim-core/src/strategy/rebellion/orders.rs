@@ -1,4 +1,5 @@
 //! What a government can do about an uprising, and what others can do with one.
+use super::armed_movements::VOTE_FROM;
 use super::*;
 use crate::strategy::views::{bps, money_text, name, target_name};
 
@@ -59,12 +60,17 @@ impl World {
         if r.armed() {
             a.add("They think they can win", -(r.strength - 25).max(0) / 2);
         }
-        if r.trend < 0 {
+        let losing = if r.movement.is_some() {
+            r.armed() && self.rebel_yearly(r) < 0
+        } else {
+            r.trend < 0
+        };
+        if losing {
             a.add("They are losing ground", 8);
         }
         if r.stage >= RebelStage::Rebellion {
             let years = (self.day.units() - r.stage_since.units()) / 365;
-            a.add("Years of fighting", (6 * years as i32).min(24));
+            a.add("Years without a decision", (6 * years as i32).min(24));
         }
         a.add(
             "Help from abroad",
@@ -91,6 +97,27 @@ impl World {
             RebelCause::Power => a.add("They want you gone", -10),
             RebelCause::OldFlag => a.add("They want their old country", -8),
             RebelCause::OwnCountry => {}
+        }
+        if let Some(m) = self.rising_movement(r) {
+            if m.aim == SelfRuleAim::Independence {
+                a.add("They fight for a state and not for a parliament", -14);
+            }
+            a.add("Wrongs they remember", -(m.memory / 8));
+            if r.strength >= VOTE_FROM
+                && m.aim == SelfRuleAim::Independence
+                && !self.peace_with_vote(r)
+            {
+                a.add("The constitution forbids a vote on independence", -8);
+            }
+            a.add("The mood between the two sides", self.table_mood(r));
+            a.add(
+                m.temper.label(),
+                match m.temper {
+                    SelfRuleTemper::Patient => 8,
+                    SelfRuleTemper::Bargaining => 3,
+                    SelfRuleTemper::Uncompromising => -8,
+                },
+            );
         }
         a
     }
@@ -163,6 +190,16 @@ impl World {
                     q.lines
                         .push("Part of its taxes stays in the province for good".into());
                 }
+                if r.movement.is_some() && r.armed() {
+                    if self.peace_with_vote(r) {
+                        q.lines
+                            .push("They hold their own: the peace includes a vote on independence in five years".into());
+                    }
+                    q.lines.push(format!(
+                        "{}% chance today that the talks succeed",
+                        self.talks_chance(r)
+                    ));
+                }
                 q.acceptance = Some(self.rebel_talks(r));
             }
             RebelOrder::Reform { rising } => {
@@ -189,7 +226,9 @@ impl World {
                 q.influence = 15;
                 q.days = Some(REBEL_AMNESTY);
                 let now = Self::amnesty_yield(r);
-                q.lines.push(if now > 0 {
+                q.lines.push(if r.movement.is_some() {
+                    format!("Rebel strength −{now} at once, and their advantage 1 lower for a year")
+                } else if now > 0 {
                     format!("Rebel strength −{now} at once, and −1 a month")
                 } else {
                     "Rebel strength −1 a month; few come home while they are winning".into()
@@ -375,7 +414,9 @@ impl World {
     }
     /// Rebels who would come home the day an amnesty is declared.
     fn amnesty_yield(r: &RebelRising) -> i32 {
-        ((60 - r.strength) / 5).clamp(0, 9)
+        let home = ((60 - r.strength) / 5).clamp(0, 9);
+        // Those who fight for a people of their own seldom come home for a pardon.
+        if r.movement.is_some() { home / 4 } else { home }
     }
     pub(in crate::strategy) fn rebel_apply(
         &mut self,
@@ -553,6 +594,12 @@ impl World {
             .filter(|r| r.country == them.0 && r.armed())
             .max_by_key(|r| (r.strength, r.id))
         {
+            // One shipment does not decide a long war.
+            let points = if r.movement.is_some() {
+                points / 3
+            } else {
+                points
+            };
             r.strength = (r.strength + points).min(100);
         }
     }
