@@ -4,6 +4,7 @@ use super::*;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 mod build;
+pub(crate) mod energy;
 pub(super) mod home;
 mod maps;
 mod trade;
@@ -138,6 +139,7 @@ pub(super) enum View {
     Market,
     Chains,
     Trade,
+    Energy,
 }
 #[derive(Default)]
 pub struct Industry {
@@ -145,8 +147,17 @@ pub struct Industry {
     pub(super) open: Option<Good>,
     pub(super) customer: Option<CountryId>,
     pub(super) page: home::Page,
+    pub(super) energy: energy::Energy,
 }
 impl Industry {
+    /// Open the energy page at the thing a map mark or an alert names.
+    pub fn open_route(&mut self, key: &str) -> bool {
+        let found = self.energy.open(key);
+        if found {
+            self.view = View::Energy;
+        }
+        found
+    }
     pub fn show(&mut self, ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
         let Some(mine) = world.national_industry(&world.player) else {
             empty(ui, "factory", "This campaign has no industry.");
@@ -168,6 +179,7 @@ impl Industry {
                 (View::Market, "Market"),
                 (View::Chains, "Supply chains"),
                 (View::Trade, "Trade"),
+                (View::Energy, "Energy"),
             ],
         );
         match self.view {
@@ -182,6 +194,7 @@ impl Industry {
                 None
             }
             View::Trade => super::trade::page(ui, content, world),
+            View::Energy => self.energy.show(ui, content, world, mine),
         }
     }
 

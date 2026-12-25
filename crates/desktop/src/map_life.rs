@@ -86,6 +86,8 @@ const SOURCES: &[fn(&Scene, &mut Vec<Mark>)] = &[
     sanctions,
     projects,
     works,
+    passages,
+    plants,
     connections,
     uprisings,
     markets,
@@ -473,6 +475,95 @@ fn connections(s: &Scene, out: &mut Vec<Mark>) {
             } else {
                 Tab::Influence
             },
+        });
+    }
+}
+/// Narrow seas: always shown in their own map mode, elsewhere only when in trouble.
+fn passages(s: &Scene, out: &mut Vec<Mark>) {
+    let me = &s.world.player;
+    for strait in sim_core::Strait::ALL {
+        let Some(v) = s.world.strait_view(s.content, me, *strait) else {
+            continue;
+        };
+        let lens = s.lens(Lens::Routes);
+        let grip = v.grip.max(v.own_grip);
+        let calm = grip < sim_core::STRAIT_THREATENED;
+        if calm && !lens {
+            continue;
+        }
+        let closed = grip >= sim_core::STRAIT_CLOSED;
+        let mut text = format!(
+            "{} You lean on it: {}%.",
+            match (calm, closed) {
+                (true, _) => "Ships pass freely.",
+                (_, true) => "Hardly a ship gets through.",
+                _ => "Ships are held up and insurers charge more.",
+            },
+            (v.reliance + 5) / 10
+        );
+        for (why, n) in v.causes.iter().take(4) {
+            text += &format!("\n{why}: +{}% danger", (n + 5) / 10);
+        }
+        out.push(Mark {
+            at: strait.info().at.map(|x| x as f32 / 10.0),
+            key: format!("strait:{}", strait.index()),
+            icon: if strait.info().canal {
+                "boat"
+            } else {
+                "anchor"
+            },
+            tone: super::routes::danger_color(grip),
+            title: strait.label().into(),
+            text,
+            weight: match (closed, calm) {
+                (true, _) if v.reliance >= 80 => 82,
+                (true, _) => 70,
+                (_, false) => 58,
+                _ => 44,
+            },
+            from: if lens || closed { WORLD } else { CONTINENT },
+            count: None,
+            progress: None,
+            code: format!("route:{}", strait.index()),
+            tab: Tab::Industry,
+        });
+    }
+}
+/// The player's power stations under construction.
+fn plants(s: &Scene, out: &mut Vec<Mark>) {
+    let from = if s.lens(Lens::Industry) || s.lens(Lens::Routes) || s.lens(Lens::Roads) {
+        CONTINENT
+    } else {
+        COUNTRY
+    };
+    let Some(grid) = s.state.routes.grids.get(&s.world.player) else {
+        return;
+    };
+    for p in &grid.plants {
+        let Some(at) = ground(s, &p.province) else {
+            continue;
+        };
+        out.push(Mark {
+            at,
+            key: format!("works:{}", p.province),
+            icon: crate::grand::energy::source_icon(p.source),
+            tone: theme::ECONOMY,
+            title: format!(
+                "{} power in {}",
+                p.source.label(),
+                s.world.province_name(s.content, &p.province)
+            ),
+            text: format!(
+                "Power station, {}% built, {} days of work left.",
+                p.percent(),
+                p.days.saturating_sub(p.done)
+            ),
+            weight: 30,
+            from,
+            count: None,
+            progress: Some(p.done as f32 / p.days.max(1) as f32),
+            code: "power".into(),
+            tab: Tab::Industry,
         });
     }
 }

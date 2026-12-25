@@ -72,6 +72,7 @@ pub(super) struct State {
     motion: motion::Motion,
     ambience: motion::Ambience,
     routes: trade::Cache,
+    lanes: super::routes::Cache,
     /// Trade streams in every mode, not only in those about the economy.
     streams: bool,
     /// A mark on screen pulses.
@@ -946,6 +947,12 @@ impl WorldMap {
                     .map_or(Some(feature.anchor), |c| Some(c.position))
             })
         };
+        if let Some(world) = world.filter(|_| self.layer == Layer::Lens(Lens::Routes)) {
+            let load = super::routes::traffic(&mut self.canvas.lanes, content, world);
+            let time = (!comfort.still).then_some(time);
+            let note = super::routes::paint(painter, &frame, content, world, &load, pointer, time);
+            notes.extend(note);
+        }
         if let Some(world) = world.filter(|_| self.shows_trade()) {
             let of = if world
                 .strategy
@@ -1960,6 +1967,7 @@ impl WorldMap {
                         Layer::Lens(Lens::Industry),
                         Layer::Lens(Lens::Factories),
                         Layer::Lens(Lens::Roads),
+                        Layer::Lens(Lens::Routes),
                         Layer::Lens(Lens::Market),
                         Layer::Lens(Lens::Resources),
                         Layer::Lens(Lens::Research),
@@ -2231,6 +2239,11 @@ impl WorldMap {
                 if let (Layer::Lens(Lens::Orgs), Some(w)) = (self.layer, world) {
                     crate::grand::council::orgs::map_choice(ui, w);
                 }
+                if self.layer == Layer::Lens(Lens::Routes) {
+                    for (color, text) in super::routes::legend() {
+                        line_key(ui, color, text);
+                    }
+                }
                 if world.is_some() && self.shows_trade() {
                     ui.label(
                         RichText::new("Largest trade")
@@ -2238,16 +2251,7 @@ impl WorldMap {
                             .color(theme::MUTED),
                     );
                     for (color, text) in trade::legend() {
-                        ui.horizontal(|ui| {
-                            let (r, _) = ui.allocate_exact_size(Vec2::splat(12.0), Sense::hover());
-                            let line = Stroke::new(3.0_f32, color);
-                            ui.painter().hline(r.x_range(), r.center().y, line);
-                            ui.label(
-                                RichText::new(text)
-                                    .font(theme::body(13.0))
-                                    .color(theme::PARCHMENT),
-                            );
-                        });
+                        line_key(ui, color, text);
                     }
                 }
             });
@@ -2771,6 +2775,19 @@ fn scar_mark(painter: &egui::Painter, at: Pos2, ruin: i32, fallout: i32) {
         theme::icon_font(radius * 1.4),
         color,
     );
+}
+/// A short stroke and its meaning, for the legend.
+fn line_key(ui: &mut Ui, color: Color32, text: &str) {
+    ui.horizontal(|ui| {
+        let (r, _) = ui.allocate_exact_size(Vec2::splat(12.0), Sense::hover());
+        let line = Stroke::new(3.0_f32, color);
+        ui.painter().hline(r.x_range(), r.center().y, line);
+        ui.label(
+            RichText::new(text)
+                .font(theme::body(13.0))
+                .color(theme::PARCHMENT),
+        );
+    });
 }
 /// Developer view for map work: `STATECRAFT_MAP_PREVIEW="mode,lon,lat,zoom[,select][,war][,fronts][,streams][,safe][,still][,light][,bare][,days:N]"`.
 pub struct Preview {

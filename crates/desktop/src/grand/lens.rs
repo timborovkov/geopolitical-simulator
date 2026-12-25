@@ -27,6 +27,7 @@ pub enum Lens {
     Mood,
     Uprisings,
     Unions,
+    Routes,
 }
 /// How one country is drawn; stripes mark a contest or a second owner.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -68,6 +69,7 @@ impl Lens {
         Self::Mood,
         Self::Uprisings,
         Self::Unions,
+        Self::Routes,
     ];
     pub fn title(self) -> &'static str {
         match self {
@@ -95,6 +97,7 @@ impl Lens {
             Self::Mood => "Province mood",
             Self::Uprisings => "Anger and uprisings",
             Self::Unions => "Unions",
+            Self::Routes => "Trade routes",
         }
     }
     pub fn icon(self) -> &'static str {
@@ -123,6 +126,7 @@ impl Lens {
             Self::Mood => "smiley",
             Self::Uprisings => "flag_banner",
             Self::Unions => "arrows_merge",
+            Self::Routes => "anchor",
         }
     }
     pub fn about(self) -> &'static str {
@@ -154,6 +158,7 @@ impl Lens {
             Self::Mood => "Where people are content and where they are not, province by province.",
             Self::Uprisings => "Lasting anger, province by province, and land in rebel hands.",
             Self::Unions => "Federations, and smaller states tied to a power by treaty.",
+            Self::Routes => "Sea lanes, narrow passages and pipelines, and who depends on them.",
             Self::Nuclear => {
                 "Nuclear powers, suspected programmes, who protects whom, strikes and fallout."
             }
@@ -180,6 +185,7 @@ impl Lens {
             Self::Roads | Self::Factories | Self::Mood => provinces::shade(self, world, code),
             Self::Uprisings => rebellion::shade(world, code),
             Self::Unions => unions::shade(content, world, code),
+            Self::Routes => energy::shade(world, code),
         }
     }
     /// Colour key, most useful first.
@@ -203,6 +209,7 @@ impl Lens {
             Self::Roads | Self::Factories | Self::Mood => provinces::legend(self),
             Self::Uprisings => rebellion::legend(),
             Self::Unions => unions::legend(content, world),
+            Self::Routes => energy::legend(),
         }
     }
     /// One short line for the map tooltip.
@@ -226,6 +233,7 @@ impl Lens {
             Self::Roads | Self::Factories | Self::Mood => provinces::hint(self, world, code),
             Self::Uprisings => rebellion::hint(content, world, code),
             Self::Unions => unions::hint(content, world, code),
+            Self::Routes => energy::hint(content, world, code),
         }
     }
 }

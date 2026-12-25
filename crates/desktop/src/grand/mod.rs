@@ -34,6 +34,8 @@ pub mod theatre;
 mod trade;
 pub mod unions;
 
+pub(crate) use industry::energy;
+
 use crate::{
     material,
     theme::{self, *},
