@@ -20,6 +20,8 @@ pub(super) struct LandView {
     pub living: i32,
     /// Thousandths of the workforce without work.
     pub idle: i32,
+    /// People without a proper home for every thousand who have one.
+    pub crowd: i32,
     pub at: [i32; 2],
     /// Points lost to war, collapse or rule by fear.
     pub danger: i32,
@@ -119,6 +121,8 @@ impl World {
             living: i64,
             idle: i64,
             labour: i64,
+            crowd: i64,
+            homes: i64,
             danger: i64,
             at: [i64; 2],
             peoples: BTreeMap<PeopleId, i64>,
@@ -130,6 +134,8 @@ impl World {
                 living: 0,
                 idle: 0,
                 labour: 0,
+                crowd: 0,
+                homes: 0,
                 danger: 0,
                 at: [0; 2],
                 peoples: BTreeMap::new(),
@@ -138,6 +144,8 @@ impl World {
             s.people += n;
             s.idle += p.doing(PopJob::Idle);
             s.labour += p.labour();
+            s.crowd += (n - p.homes).max(0);
+            s.homes += p.homes;
             s.danger += n * i64::from(hard.get(id).copied().unwrap_or(0));
             let at = province_place(id);
             s.at[0] += n * i64::from(at[0]);
@@ -175,6 +183,7 @@ impl World {
                     people: s.people,
                     living: (s.living / s.people) as i32,
                     idle: (s.idle * 1000 / s.labour.max(1)) as i32,
+                    crowd: (s.crowd * 1000 / s.homes.max(1)) as i32,
                     at: [(s.at[0] / s.people) as i32, (s.at[1] / s.people) as i32],
                     danger: (s.danger / s.people) as i32 * 2
                         + unrest
@@ -193,11 +202,12 @@ impl World {
             .collect()
     }
     /// Reasons that are the same for everybody who moves from `a` to `b`.
-    fn common_reasons(a: &LandView, b: &LandView, far: i64) -> [(&'static str, i32); 5] {
+    fn common_reasons(a: &LandView, b: &LandView, far: i64) -> [(&'static str, i32); 6] {
         let near = if a.borders.contains(&b.code) { 10 } else { 0 };
         [
             ("Standard of living", (b.living - a.living).clamp(-50, 50)),
             ("Work to be found", ((a.idle - b.idle) / 12).clamp(-15, 15)),
+            ("Crowded homes there", -(b.crowd / 14).min(20)),
             ("Safety", (a.danger - b.danger).clamp(-60, 60)),
             ("Distance", near - (far / 250).min(45) as i32),
             (

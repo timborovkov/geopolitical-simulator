@@ -187,7 +187,11 @@ pub(super) fn province(ui: &mut Ui, world: &World, province: &str) {
     let response = theme::meter(
         ui,
         (sum + 40) as f32 / 80.0,
-        if sum < 0 { BAD } else { GOOD },
+        match sum {
+            ..-5 => BAD,
+            -5..=5 => theme::INFO,
+            _ => GOOD,
+        },
         &format!(
             "{} to people looking for a new home ({})",
             if sum < -5 {

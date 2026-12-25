@@ -553,10 +553,13 @@ impl ProvincePeople {
             }
         }
     }
-    /// Millionths of the workforce that farms for a market or for a master.
+    /// Millionths of the workforce that farms: for a market, for a master or on its own plot.
     pub(super) fn on_the_land(&self, market: PlaceMarket) -> i64 {
         let have = self.trade_heads();
-        let land = have[FARMER] + have[BOUND] + have[LABOURER] * i64::from(market.field) / 1000;
+        let land = have[FARMER]
+            + have[BOUND]
+            + have[LABOURER] * i64::from(market.field) / 1000
+            + have[INFORMAL].min(eco_part(self.labour(), market.plots.into(), 1_000_000));
         eco_part(land, 1_000_000, self.labour().max(1))
     }
     /// A group that has arrived finds its place: in the economy, or outside of it with

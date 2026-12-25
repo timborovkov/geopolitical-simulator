@@ -12,6 +12,8 @@ pub(super) struct HomeRates {
     pub risk: i64,
     /// Percent of the food that is missing.
     pub hunger: i64,
+    /// Thousandths of the people who may choose where in the country they live.
+    pub freedom: i64,
 }
 /// Schooling, living and town life at which the published birth and death rates hold.
 #[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
@@ -431,6 +433,7 @@ impl World {
             |n| n.long_run.as_ref().map_or(1000, |l| l.health),
         ));
         Some(HomeRates {
+            freedom: self.residence_freedom(holder),
             facts,
             active: working_ages(pension, facts),
             // Care for mothers and small children counts for more than comfort does.

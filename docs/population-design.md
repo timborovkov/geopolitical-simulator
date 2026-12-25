@@ -238,8 +238,11 @@ moves and weighing countries against each other. Between months the layer is sha
 - The eight territories without provinces of their own people (such as Barbados and Macao) keep the plain homes of the
   economy.
 - Pensions and benefits are shared by heads, not by who is old or poor.
-- Canada and Papua New Guinea gain more or fewer people from abroad than published: about 9 in a thousand a
-  year against 6, and 6 against 8.
+- Some countries drift from the published balance of people from abroad within five years: Canada gains about
+  9 in a thousand a year instead of 6, Papua New Guinea 5 instead of 8, and Saudi Arabia loses people once
+  living standards there fall with its oil income.
+- Of a thousand villagers, four a year move to town even when farms still need them. This rate and the pace at
+  which towns can grow are game values.
 - Ages move in five-year groups, so sharp cohorts blur over decades.
 - Two people of one community and job are alike. There are no families or named persons.
 - Peoples and faiths come from rounded shares, and mixed identities are not represented. The number of

@@ -342,6 +342,12 @@ pub(super) fn work_month(p: &mut ProvincePeople, offers: [i64; POP_JOBS], rates:
     }
     settle_towns(p, farm_before, rates);
 }
+/// Millionths of a province that can move between village and town in a month, at most and
+/// for every thousandth that lives in towns.
+const TOWN_PACE: [i64; 2] = [1000, 4];
+/// Of a thousand villagers, how many a year follow school, family and shops into town
+/// although the farm still needs them.
+const TOWN_PULL: i64 = 4;
 /// Most families that leave the land move into town. Where there is hardly a town to go to,
 /// they take up other work in the village.
 fn settle_towns(p: &mut ProvincePeople, farm_before: i64, rates: &HomeRates) {
@@ -349,12 +355,29 @@ fn settle_towns(p: &mut ProvincePeople, farm_before: i64, rates: &HomeRates) {
         || p.doing(PopJob::Farm) * 1_000_000 / p.labour().max(1),
         |m| p.on_the_land(m),
     );
-    let shift = (farm_before - farm) * (3 + (rates.facts.income / 1500).min(5)) / 10;
+    let mut shift = (farm_before - farm) * (3 + (rates.facts.income / 1500).min(5)) / 10;
+    if p.market.is_some() {
+        shift += i64::from(1000 - p.towns) * TOWN_PULL * rates.freedom / 1000 / 12;
+    }
     let near = (150 + i64::from(p.towns) * 3).min(1000);
-    let step = whole(shift.abs() * near, (1, 1_000_000), p.count() as u64) * shift.signum();
+    // Homes and streets take time: a town cannot grow by much more than one in twenty a year.
+    // Who cannot move yet does so later.
+    let wanted = shift * near / 1000;
+    let pace = if p.market.is_some() {
+        (i64::from(p.towns.max(50)) * TOWN_PACE[1]).min(TOWN_PACE[0])
+    } else {
+        i64::MAX
+    };
+    let part = wanted.clamp(-pace, pace);
+    let step = whole(part.abs(), (1, 1000), p.count() as u64) * part.signum();
     p.towns = (i64::from(p.towns) + step).clamp(0, 995) as i32;
     if let Some(m) = &mut p.market {
-        m.farm = farm as i32;
+        let done = if part == wanted {
+            farm - farm_before
+        } else {
+            (farm - farm_before) * part / wanted
+        };
+        m.farm = (farm_before + done) as i32;
     }
 }
 #[cfg(test)]
