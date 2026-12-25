@@ -1,6 +1,6 @@
 # Economy: design
 
-**Draft, not reviewed. Nothing on this page is built.** The economy is to follow Victoria 3 as closely as
+**Reviewed 25 December 2026, being built.** See [progress](#progress). The economy is to follow Victoria 3 as closely as
 we can: the same parts, joined in the same loop. Code, names, texts and numbers are our own, and the
 setting is the year 2000. What runs today is described in [home markets](economy.md).
 
@@ -12,8 +12,8 @@ diaries on [markets](https://forum.paradoxplaza.com/forum/threads/victoria-3-dev
 [ownership](https://admin-forum.paradoxplaza.com/forum/developer-diary/victoria-3-dev-diary-110-building-ownership-foreign-investment.1647879/) and
 [the world market](https://admin-forum.paradoxplaza.com/forum/developer-diary/victoria-3-dev-diary-143-trade-rework-the-world-market.1733205),
 and against a summary of the official page on [customs unions](https://www.paradoxinteractive.com/games/victoria-3/news/dev-diary-37-market-expansion).
-The wiki and the forum pages themselves could not be opened. Rules marked † come from general knowledge of
-the game and **still need checking**. Every number here is authored for play unless a source stands beside it.
+The wiki and the forum pages themselves could not be opened. Rules marked † rest on general knowledge of
+the game, not on a page that was read. Every number here is authored for play unless a source stands beside it.
 
 ## The loop
 
@@ -23,11 +23,11 @@ well hire, and grow from the investment pool or by order of the government.
 
 ## Units
 
-- **A level** is 5,000 posts.†
-- **A quantity** is stored as its value at base prices, in thousands of dollars a week. One number serves
+- **A level** is 5,000 posts.† Levels are stored in hundredths, so small countries can have small buildings.
+- **A quantity** is stored as its value at base prices, in dollars a week. One number serves
   orders, output and real GDP. The good's unit and base price turn it into tonnes or barrels for the player.
 - **A price** is stored in ten-thousandths of the base price.
-- **Money** is stored in thousands of dollars, as whole numbers (`i64`).
+- **Money** is stored in whole dollars of 2000 (`i64`).
 
 ## Goods
 
@@ -365,18 +365,25 @@ Dollars a year for one person at base prices. Values between two columns are int
 `clamp(x, a, b)` keeps x between a and b. All are to be whole-number formulas.
 
 **Price.** For buy orders B and sell orders S in a market:
-`price = base × (1 + 0.75 × clamp((B − S) / min(B, S), −1, 1))`.† A price moves a fifth of the way there each week.
+`target = base × (1 + 0.75 × clamp(3 × (B − S) / min(B, S), −1, 1))`. A price moves a fifth of the way there each week.
+Shops, housing, transport, health care and schooling have a price in each province; everything else has one
+in the market.
 
 **Market access** of a province: `clamp(infrastructure / use, 0, 1)`. Each level uses infrastructure; roads,
 railways, ports and technology add it. **Local price** = `access × market price + (1 − access) × price from
 local orders alone`.
 
-**Goods received.** With `cover = min(1, S / B)`, each buyer gets and pays for `order × cover`. Sellers share
-what buyers paid in proportion to their sell orders. Unsold goods earn nothing.
+**Goods received.** With `cover = min(1, S / B)`, each buyer gets and pays for `order × cover`. All payments for
+a good go into one pot. Sellers share the pot in proportion to what they offered at their local price, so
+nothing is lost or made between provinces. Unsold goods earn nothing.
 
-**Output** of a building = `amount × levels × staff × input × throughput`. `staff` is filled posts against all
-posts, where the scarcest group counts. `input` is the cover of its inputs. `throughput` is `1 + scale + local
-skill + technology + laws`; `scale` is 1% for each level above the first in a province, up to 20%.†
+**Output** of a building = `amount × levels × staff × input × throughput × local skill`. `staff` is filled posts
+against all posts. `input` falls with the scarcest input, less for one that is a small part of the bill.
+`throughput` is `1 + scale + technology + laws`; `scale` is 1% for each level above the first in a province, up
+to 20%.† Inputs grow with throughput and skill as output does.
+
+**Wear.** A level uses construction every year in proportion to what it cost to build. A building that cannot
+pay for it loses levels.
 
 **Wages.** A building has one wage; a profession earns its multiple of it. Each week, with open posts and
 profit: +2%. With all posts filled and applicants waiting: −1%. With losses and a reserve below a quarter:
@@ -386,39 +393,46 @@ profit: +2%. With all posts filled and applicants waiting: −1%. With losses an
 worse paid work who would gain at least a tenth. Only those who qualify can be hired: a profession asks for
 schooling, and laws, papers and discrimination lower the number. At most a fifth of open posts fill in a week.
 
-**Reserve and dividends.** Profit = sales − inputs − wages − taxes. The reserve may hold ten weeks of costs. The
-nearer it is to full, the more of the profit is paid to the owners; beyond it, all. A building that cannot pay
-loses staff, then after half a year a level each quarter.
+**Reserve and dividends.** Profit = sales − inputs − wages − wear − taxes. The reserve may hold ten weeks of
+costs. The nearer it is to full, the more of the profit is paid to the owners; beyond it, all.
 
 **Owners** hold levels: private people at home, a foreign country, the workers, the state. Dividends go to
 owner professions at home or abroad, to the staff, or to the Treasury.
 
-**Reinvestment.** Owners put part of their dividends into the investment pool: capitalists 40%, managers 25%,
-landowners 15%, shopkeepers 10%; laws change this.
+**Reinvestment.** Owners put part of their dividends into the investment pool. The part is set for each
+country at the start, so that investment matches the published figure, and moves with laws.
 
 **Spending.** People's needs at their wealth give a value for each need. Goods within a need split it by
 `usual share × what the market offers / price`, so cheap and plentiful goods replace dear ones. Consumption
-tax adds to the price.
+tax adds to the price. A country's habits (‰ for each need) are set at the start.
+
+**Health care and schooling** are ordinary goods. The state pays the public share of every bill.
 
 **Wealth** (1 to 99) of each pop: each month +1 if income exceeds the cost of the next level's needs. If income
 falls short, savings pay first, then −1. Living standard = wealth with changes for hunger, health and housing.
 The expected standard follows it slowly and rises with schooling. Below it people turn radical, above it loyal.
 
 **World market.** Each traded good has one world price by the same rule, from what trade centres offer and ask.
-Each trade centre compares it with the local price after tariff, freight by sea route and its advantage
-(relations, treaties, distance, scale) and moves up to 5% of its capacity a week to what pays best. Embargoes
-and sanctions close pairs of countries. Landlocked markets need a neighbour that lets goods pass.
+Every good flows both ways, because a German car is not a Japanese one: exports and imports start at their published
+size and move week by week with the gap between home and world price after tariff, freight and exchange rate.
+Trade centres earn a fee and the price gap, and their capacity limits the total. Embargoes and sanctions close
+pairs of countries. Landlocked markets need a neighbour that lets goods pass.
 
-**Construction.** Construction sectors give points each week and buy goods for them. A project takes at most a set
-number of points a week. The law sets what part the pool may use; unused points pass to the other side. Each
-side pays for the points it uses.
+**Money between countries.** Imports are paid into one world pot and exports out of it. Savings flow from surplus to
+deficit countries through the investment pools. The exchange rate moves until trade and that flow agree.
+
+**Construction.** Construction sectors turn goods and work into points. Points are sold like a good, to the
+government's queue, the private queue and to buildings for wear. A project takes at most a set number a week.
 
 **Private investment.** Weekly, the pool ranks building types and provinces by expected yearly return on the
 building cost and picks among the best few, only where hands and land are free. It also buys levels the
 state sells and, with an investment treaty, builds abroad.
 
-**GDP** = value added of all buildings at local prices. Real GDP uses base prices. By spending: homes, investment,
-government, exports − imports. Both add up to the same number.
+**New money.** The central bank issues or withdraws a little each month, so that money grows with real output and
+the price level returns to its aim. It goes to the Treasury and to the investment pool as credit. Every dollar is recorded.
+
+**GDP** = value added of all buildings at local prices, before wear. Real GDP uses base prices. By spending: homes,
+investment, government, exports − imports. Both add up to the same number.
 
 ## Order of a week and a month
 
@@ -462,17 +476,22 @@ About 6 MB in a save. These are estimates and none is measured.
 
 ## The opening of 2000
 
-1. People by profession and province come from the population layer; employment by sector is published.
-2. Published output in tonnes, barrels or units sets the raw and heavy goods; output per worker picks the methods.
-   Provinces get levels by specialities, deposits, people and economy.
-3. The rest of industry, farming and services is filled to the published shares of value added.
-4. **Local skill** is solved so that value added sums to published GDP exactly. It then moves only with
-   schooling, health and roads.
-5. Trade opens at published exports and imports; wealth is set so that spending matches published consumption.
-6. The market runs for a hidden year with levels fixed, so prices, wages and reserves start at rest.
+For each country, in this order. Nothing here is a rule of play: it runs once.
 
-Shares of value added, government consumption, investment, employment and labour force of 24 powers are in
-`docs/economic-growth.md` on the branch `tim/economy-first-attempt`. Still to be collected: output by country and trade by good.
+1. Published GDP, its use (homes, government, investment, exports, imports) and exports and imports of each good
+   give final demand. Needs by wealth split what homes buy.
+2. Methods are picked by output per worker. They say what each good needs in inputs; solving that chain gives the
+   output of every good that meets all demand.
+3. Where output is published in tonnes, barrels or units, output is that figure, and the country's **use** of the good (‰)
+   takes up the difference. Habits do the same for farming, industry and services, until published shares of value added are met.
+4. Published employment by sector is spread over the buildings. **Local skill** is what is left: the output per
+   worker that methods do not explain. So GDP, sector shares and employment all hold at once.
+5. Provinces get levels by specialities, deposits, people and economy.
+6. Tax rates and the part of dividends that is reinvested follow from the same accounts. Everything opens at
+   base prices with orders in balance, so nothing jumps in the first week.
+
+A country with no published figure uses the shares of its income group. Data: `data/economy-2000.json` and
+`data/economy-trade-2000.json`.
 
 ## What the old layers do today, and what happens to them
 
@@ -502,41 +521,33 @@ employment are read from the same function. Move the readers behind functions wi
 
 | Here | Why |
 |---|---|
-| Buyers receive no more than sellers sell, and money is conserved | The brief asks for conserved money; a shortage is then felt at once instead of beyond a threshold |
+| Buyers receive no more than sellers sell, and prices react three times as strongly to a gap | Goods and money must add up; gaps then stay small |
 | Quantities are kept in value at base prices and shown in real units | Published output of 2000 can be used directly |
-| A local skill in each province and sector | Output per worker in 2000 differed more than methods and wages explain |
+| A local skill in each building and a use of each good by country | Output per worker in 2000 differed more than methods explain |
+| Buildings wear out | Most investment of 2000 replaced old capital; without wear growth would never slow |
+| Goods flow both ways between two countries | Published trade of 2000 cannot be shown otherwise |
+| The central bank issues money by a rule | Money is conserved, and a growing economy needs more of it |
 | Software and media cross borders; shops, health and schooling do not | Trade in services is otherwise missing |
 | People have ages, papers and pensions | Asked for by the user and already built |
 | Housing, health care, schooling, telephones and banking are needs | They are a large part of spending in rich countries |
-| Money moves between countries when trade is unequal | Exchange rates and reserves already exist |
+| Exchange rates | They already exist, and trade needs them once money is conserved |
 
-## Work that can be done in parallel
+## The old accounts
 
-| Part | Needs | Delivers |
-|---|---|---|
-| Output of 2000 | The goods table | Amount by country and good in the good's unit, with year and source; gaps named |
-| Trade of 2000 | The goods table | Exports and imports by country and good |
-| Land and deposits | List of provinces | Arable land, forest, coast, rivers and deposits by province |
-| Base prices | The goods table | Checked prices with sources |
-| Technologies | Last column of the building table | Those names in the technology tree |
-| Screens: buildings, market, queue, people, budget | The read functions below | The five screens, first with sample data |
-| Pops with seventeen professions, wealth and savings | The profession table | A wider `Community`; hiring and dismissing |
+The Treasury stays the one purse that every other system pays from. In the newest campaign the other three old
+accounts (homes, firms, abroad) no longer run a circuit of their own. What older systems pay into them during a
+week is taken over by this economy at the next step as an order, a transfer or a payment abroad, and what
+they take out is charged the same way. The old daily report is filled from the new markets.
 
-Proposed read functions for screens:
+## Interface to the population
 
-```rust
-pub fn market_of(&self, country: &str) -> Option<&Market>;
-pub fn good_page(&self, country: &str, good: GoodId) -> GoodPage;
-pub fn buildings_in(&self, province: &str) -> &[Building];
-pub fn building_page(&self, province: &str, kind: BuildingId) -> BuildingPage;
-pub fn build_queue(&self, country: &str) -> Vec<BuildLine>;
-pub fn pops_of(&self, place: &str) -> Vec<PopLine>;
-pub fn budget_of(&self, country: &str) -> Budget;
-pub fn gdp_now(&self, country: &str) -> i64;
-```
+`EcoPops` in `strategy/economy/pops.rs`: heads by province and profession, who can take a post at a given pay, hire,
+dismiss, receive income, orders for given prices, pay the bill, sum of savings.
 
-## Stages
+## Progress
 
-A is this page and its data table, both drafts. Not started: B core loop, C needs and wealth, D world market and
-customs unions, E construction and investment, F state budget and every reader of the old layers, G opening of
-2000, H screens, I long runs and balance.
+| Stage | State |
+|---|---|
+| A design | Done |
+| B core loop | Being built |
+| C pops' spending, D world market, E construction and investment, F state budget, G opening of 2000, H screens, I long runs | Not started |
