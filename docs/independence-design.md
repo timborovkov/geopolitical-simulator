@@ -8,7 +8,7 @@ It belongs to the [grand-strategy campaign](grand-strategy.md) and builds on
 
 ## What is built so far
 
-The first step is in the game for all 174 countries of a new campaign:
+The first two steps are in the game for all 174 countries of a new campaign:
 
 - [Movements that existed on 1 January 2000](../data/README.md#movements-for-self-rule-in-2000), each with a people, a
   homeland, an aim and an opening support. Another people can found one when its support is high enough for long enough.
@@ -16,19 +16,39 @@ The first step is in the game for all 174 countries of a new campaign:
   1 January 2000 are marked as outside its control: it can neither ban nor reform anything there,
   and no uprising against it begins or spreads there.
 - Support in each claimed province with its reasons, organisation, remembered wrongs, and claims over several provinces.
-- Four aims: cultural rights, autonomy, a federal state and independence. Two refusals raise the aim, a weak movement lowers it.
+- Four aims: cultural rights, autonomy, a federal state and independence. Refusals raise the aim, a weak movement lowers it.
 - Demands with a deadline. A government grants, promises or refuses; silence counts as a refusal, and so does a broken promise.
 - Decisions at any time: raise the standing of the language, give or close a parliament, and let the movement organise,
   watch it or suppress it. Suppression breaks the organisation, costs money and adds to the wrongs that people remember.
 - Computer governments use the same rules. Governments that answer to voters give way more easily than others.
+- Votes on independence. A government can agree to one unless the constitution forbids any part to leave. A refused movement
+  with a parliament or a strong organisation can hold its own. Votes are counted by province from support, the share of the
+  people and the campaign. Without agreement most opponents stay at home, and below 40% turnout the result counts for nothing.
+- Declarations after a vote that was won without agreement. The government lets them go, takes over their offices, or does
+  nothing for a year; then a strong movement with a parliament runs its provinces and a weak one gives up.
+- Help from abroad: a government speaks up for a movement or pays it in secret. Both have a price, and payments can come to light.
+  Computer governments only help where the quarrel concerns them: next door, for a people that also lives in their own
+  country, or as one of the twelve leading powers.
+- Armed struggle through the uprisings of [land and loyalty](provincial-war-and-rebellion.md), only where the lawful way is
+  closed, and ten struggles that were being fought on 1 January 2000.
+- Differences between campaigns, all from the seed. A movement has patient, bargaining or uncompromising leaders, and they
+  change every four to eleven years; suppression and refusals bring the uncompromising to the front. They decide how soon it
+  demands, calls a vote, raises its aim or takes up arms. A tide of opinion moves support by up to 12 points over the years.
+  A campaign moves a vote by up to 9 points. The state of 1 January 2000 is the same in every campaign.
+- Governments of the computer follow a line made of the temper of the state, the regime, the habit of regional
+  self-government, the weight of security services against civic movements, other troubles and the view of whoever leads the
+  government at the time. By that line they refuse, promise, grant, offer a vote or a parliament early, close a parliament or
+  send the police. The tooltip on a movement abroad shows the line with its parts. Rights and a parliament together weigh
+  more than the tide and a campaign.
 - The page *Provinces > Self-rule*, a section on the page of each province, a map mode and an alert for demands.
 
 Areas outside a government's control still count as its provinces for taxes, people and troops, and the map draws them in its
 colour. Holders of their own come with recognition.
 
-Not built: votes, declarations, backing from abroad, the link with uprisings, new countries, recognition, division by
-agreement and joining a neighbour. A demand for independence can only be refused or left unanswered today.
-Uprisings still follow the older rules of [land and loyalty](provincial-war-and-rebellion.md) and do not know movements.
+Not built: new countries, recognition, division by agreement and joining a neighbour. An area that leaves, by agreement or by
+force, is marked as outside the government's control and is no country yet. A federal state can only come from an amendment
+of the constitution. Where a people is a small minority of a province, as the Chechens are in the North Caucasus, it cannot
+win the province by arms, because provinces are not divided.
 
 ## Principles
 
@@ -162,7 +182,7 @@ province. Facts carry a source. Will, organisation and the starting step are jud
 De facto states are not movements inside a country. They open as holders of their land, with the old country's claim and a
 list of those who recognise them.
 
-The rule of today that no conflict of 1 January 2000 is represented ends with this file.
+The former rule that no conflict of 1 January 2000 is represented ended with this file.
 
 ## Order of building
 
