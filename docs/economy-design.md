@@ -2,8 +2,7 @@
 
 **Draft, not reviewed. Nothing on this page is built.** The economy is to follow Victoria 3 as closely as
 we can: the same parts, joined in the same loop. Code, names, texts and numbers are our own, and the
-setting is the year 2000. What runs today is described in
-[home markets](economy.md).
+setting is the year 2000. What runs today is described in [home markets](economy.md).
 
 **Evidence.** The mechanics were checked on 25 December 2026 against search extracts of the developer
 diaries on [markets](https://forum.paradoxplaza.com/forum/threads/victoria-3-dev-diary-9-national-markets.1484917/),
@@ -473,7 +472,7 @@ About 6 MB in a save. These are estimates and none is measured.
 6. The market runs for a hidden year with levels fixed, so prices, wages and reserves start at rest.
 
 Shares of value added, government consumption, investment, employment and labour force of 24 powers are in
-[the whole economy](economic-growth.md#sources). Still to be collected: output by country and trade by good.
+`docs/economic-growth.md` on the branch `tim/economy-first-attempt`. Still to be collected: output by country and trade by good.
 
 ## What the old layers do today, and what happens to them
 
