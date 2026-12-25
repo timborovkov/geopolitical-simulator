@@ -213,7 +213,10 @@ fn economic_map_modes_answer_for_countries_and_provinces() {
             assert!(lens.shade(&content, &world, "ATA").is_none());
         }
     }
-    assert_eq!(fills(&world).len(), province_profiles().len());
+    // This campaign holds the smaller countries as one whole, without provinces.
+    let people = &world.strategy.as_ref().unwrap().population.provinces;
+    let held = people.keys().filter(|id| province_profile(id).is_some());
+    assert_eq!(fills(&world).len(), held.count());
 }
 fn choose_for_test(good: usize) {
     maps::choose(good);
