@@ -182,15 +182,21 @@ pub(super) fn banner(ui: &mut Ui, scene: Scene, title: &str, caption: &str) -> R
         ui.allocate_exact_size(Vec2::new(width, (width * 0.36).min(low)), Sense::hover());
     scenes::paint(ui.painter(), rect, scene);
     let p = ui.painter();
-    // A dark footing keeps the title legible over any scene.
+    // Atmospheric vignette + dark footing keep the title crisp over any scene.
+    gradient(
+        p,
+        Rect::from_min_max(rect.min, Pos2::new(rect.right(), rect.top() + 34.0)),
+        Color32::from_black_alpha(120),
+        Color32::TRANSPARENT,
+    );
     gradient(
         p,
         Rect::from_min_max(
-            Pos2::new(rect.left(), rect.bottom() - 108.0),
+            Pos2::new(rect.left(), rect.bottom() - 116.0),
             rect.right_bottom() - Vec2::new(0.0, 2.0),
         ),
         Color32::TRANSPARENT,
-        Color32::from_black_alpha(215),
+        Color32::from_black_alpha(232),
     );
     let foot = Pos2::new(rect.left() + 22.0, rect.bottom() - 14.0);
     for (offset, color) in [
@@ -202,21 +208,25 @@ pub(super) fn banner(ui: &mut Ui, scene: Scene, title: &str, caption: &str) -> R
             foot + offset,
             Align2::LEFT_BOTTOM,
             title,
-            shrink(p, title, 31.0, rect.width() - 44.0),
+            shrink(p, title, 30.0, rect.width() - 44.0),
             color,
             rect.width() - 44.0,
         );
     }
-    for (offset, color) in [(1.0, Color32::BLACK), (0.0, BRASS_BRIGHT)] {
-        line(
-            p,
-            foot - Vec2::new(-1.0, 41.0 - offset),
-            Align2::LEFT_BOTTOM,
-            caption,
-            bold(13.0),
-            color,
-            rect.width() - 44.0,
+    if !caption.is_empty() {
+        let cap = fit(p, caption, bold(12.0), BRASS_BRIGHT, rect.width() - 60.0);
+        let pill = Rect::from_min_size(
+            Pos2::new(foot.x, foot.y - 42.0 - cap.size().y),
+            cap.size() + Vec2::new(14.0, 6.0),
         );
+        p.rect_filled(pill, 3.0, theme::INK.gamma_multiply(0.84));
+        p.rect_stroke(
+            pill,
+            3.0,
+            Stroke::new(1.0_f32, BRASS.gamma_multiply(0.65)),
+            StrokeKind::Inside,
+        );
+        p.galley(pill.min + Vec2::new(7.0, 3.0), cap, BRASS_BRIGHT);
     }
     material::moulding(p, rect, rect.bottom() - 3.0);
     rect
@@ -240,10 +250,9 @@ pub(super) fn story(ui: &mut Ui, text: &str) {
     ui.add(
         egui::Label::new(
             RichText::new(text)
-                .font(body(16.0))
-                .italics()
-                .line_height(Some(23.0))
-                .color(Color32::from_rgb(214, 210, 198)),
+                .font(body(15.5))
+                .line_height(Some(22.5))
+                .color(PARCHMENT),
         )
         .wrap(),
     );
@@ -253,7 +262,7 @@ pub(super) fn later(ui: &mut Ui, world: &World, expires: CampaignDay, id: u64) {
         ui.label(icon_text("hourglass", 14.0, MUTED));
         ui.label(
             RichText::new(format!(
-                "{} left to answer",
+                "{} left to respond",
                 span(days_left(world, expires))
             ))
             .font(body(13.5))
@@ -267,7 +276,7 @@ pub(super) fn later(ui: &mut Ui, world: &World, expires: CampaignDay, id: u64) {
                     egui::Button::new(RichText::new("Decide later").font(bold(13.5)).color(MUTED))
                         .frame(false),
                 )
-                .on_hover_text("Close this for now. Alerts keep it in view.")
+                .on_hover_text("Minimize for now. The alert bar keeps it accessible.")
                 .clicked()
                 || escape
             {
@@ -283,16 +292,18 @@ fn tone_color(tone: i32) -> Color32 {
         _ => MUTED,
     }
 }
-/// One line of an option before it is painted: where it goes, its text and its icon.
+/// One element of an option before it is painted.
 struct Piece<'a> {
     at: Vec2,
     galley: std::sync::Arc<egui::Galley>,
     icon: Option<&'a str>,
     color: Color32,
+    pill: bool,
 }
 /// Lays out an option's words from top to bottom so the button can grow to fit them.
 struct Sheet<'a> {
     pieces: Vec<Piece<'a>>,
+    odds_bar: Option<(f32, i32)>,
     room: f32,
     y: f32,
 }
@@ -305,29 +316,31 @@ impl<'a> Sheet<'a> {
             galley,
             icon: None,
             color,
+            pill: false,
         });
-        self.y += height + 2.0;
+        self.y += height + 3.0;
     }
     fn tags(&mut self, p: &Painter, tags: &'a [StoryTag], indent: f32) {
         let mut x = indent;
         for tag in tags {
             let color = tone_color(tag.tone);
-            let room = self.room - indent - 21.0;
-            let galley = fit(p, &tag.text, bold(13.0), color, room);
-            let wide = galley.size().x + 19.0;
+            let room = self.room - indent - 30.0;
+            let galley = fit(p, &tag.text, bold(12.5), color, room);
+            let wide = galley.size().x + 28.0;
             if x > indent && x + wide > self.room {
-                (x, self.y) = (indent, self.y + 20.0);
+                (x, self.y) = (indent, self.y + 24.0);
             }
             self.pieces.push(Piece {
                 at: Vec2::new(x, self.y),
                 galley,
                 icon: Some(tag.icon),
                 color,
+                pill: true,
             });
-            x += wide + 14.0;
+            x += wide + 8.0;
         }
         if !tags.is_empty() {
-            self.y += 21.0;
+            self.y += 26.0;
         }
     }
 }
@@ -337,38 +350,43 @@ fn option_button(ui: &mut Ui, option: &StoryOption, quote: &Result<Quote, String
     let width = ui.available_width();
     let mut sheet = Sheet {
         pieces: vec![],
+        odds_bar: None,
         room: width - 32.0,
-        y: 27.0,
+        y: 28.0,
     };
     let p = ui.painter().clone();
     sheet.text(&p, option.text.clone(), body(13.5), MUTED);
     sheet.y += 2.0;
     sheet.tags(&p, &option.tags, 0.0);
     if let Some(odds) = &option.odds {
+        sheet.odds_bar = Some((sheet.y + 2.0, odds.percent));
+        sheet.y += 12.0;
         for (percent, word, tags, color) in [
-            (odds.percent, "it works", &odds.good, GOOD),
-            (100 - odds.percent, "it goes wrong", &odds.bad, BAD),
+            (odds.percent, "success", &odds.good, GOOD),
+            (100 - odds.percent, "failure", &odds.bad, BAD),
         ] {
-            sheet.text(&p, format!("{percent}% chance {word}:"), bold(13.0), color);
+            sheet.text(&p, format!("{percent}% {word}:"), bold(12.5), color);
             if tags.is_empty() {
                 sheet.y -= 2.0;
             }
-            sheet.tags(&p, tags, 14.0);
+            sheet.tags(&p, tags, 12.0);
         }
-        let why = format!("Why: {}.", odds.reasons.join(", "));
-        sheet.text(&p, why, body(12.5), MUTED);
+        if !odds.reasons.is_empty() {
+            let why = format!("Modifiers: {}.", odds.reasons.join(", "));
+            sheet.text(&p, why, body(12.0), MUTED);
+        }
     }
     let mut notes = vec![];
     if option.silent {
-        notes.push("Your staff will choose this if you do not answer.");
+        notes.push("Default if unanswered.");
     }
     if option.returns {
-        notes.push("The matter will come back.");
+        notes.push("Triggers follow-up.");
     }
     if !notes.is_empty() {
-        sheet.text(&p, notes.join(" "), body(12.5), BRASS);
+        sheet.text(&p, notes.join(" "), body(12.0), BRASS);
     }
-    let height = sheet.y + 7.0;
+    let height = sheet.y + 8.0;
     let (rect, response) = ui.allocate_exact_size(
         Vec2::new(width, height),
         if enabled {
@@ -385,7 +403,7 @@ fn option_button(ui: &mut Ui, option: &StoryOption, quote: &Result<Quote, String
     let (ink, _) = material::button(p, rect, material::Tone::Plain, state);
     // A brass edge marks the option under the pointer.
     p.rect_filled(
-        Rect::from_min_size(rect.min + Vec2::splat(1.0), Vec2::new(3.0, height - 2.0)),
+        Rect::from_min_size(rect.min + Vec2::splat(1.0), Vec2::new(3.5, height - 2.0)),
         0.0,
         if state.hot { BRASS_BRIGHT } else { BRASS_DIM },
     );
@@ -395,20 +413,52 @@ fn option_button(ui: &mut Ui, option: &StoryOption, quote: &Result<Quote, String
         corner + Vec2::new(0.0, 7.0),
         Align2::LEFT_TOP,
         &option.label,
-        bold(16.5),
+        bold(16.0),
         ink,
         width - 32.0,
     );
+    if let Some((y, percent)) = sheet.odds_bar {
+        let bar = Rect::from_min_size(corner + Vec2::new(0.0, y), Vec2::new(width - 34.0, 5.0));
+        p.rect_filled(bar, 2.0, BAD.gamma_multiply(0.55));
+        let mut good = bar;
+        good.set_width(bar.width() * (percent as f32 / 100.0).clamp(0.0, 1.0));
+        p.rect_filled(good, 2.0, GOOD);
+    }
     for piece in sheet.pieces {
         let at = corner + piece.at;
-        let indent = if let Some(name) = piece.icon {
-            let middle = at + Vec2::new(7.0, piece.galley.size().y / 2.0);
-            glyph(p, middle, name, 14.0, piece.color);
-            19.0
+        if piece.pill {
+            let wide = piece.galley.size().x + if piece.icon.is_some() { 26.0 } else { 12.0 };
+            let pill = Rect::from_min_size(at, Vec2::new(wide, 21.0));
+            p.rect_filled(pill, 3.0, piece.color.gamma_multiply(0.13));
+            p.rect_stroke(
+                pill,
+                3.0,
+                Stroke::new(1.0_f32, piece.color.gamma_multiply(0.38)),
+                StrokeKind::Inside,
+            );
+            let mut text_x = pill.left() + 6.0;
+            if let Some(name) = piece.icon {
+                glyph(
+                    p,
+                    Pos2::new(pill.left() + 12.0, pill.center().y),
+                    name,
+                    13.0,
+                    piece.color,
+                );
+                text_x = pill.left() + 21.0;
+            }
+            let text_y = pill.center().y - piece.galley.size().y / 2.0;
+            p.galley(Pos2::new(text_x, text_y), piece.galley, piece.color);
         } else {
-            0.0
-        };
-        p.galley(at + Vec2::new(indent, 0.0), piece.galley, piece.color);
+            let indent = if let Some(name) = piece.icon {
+                let middle = at + Vec2::new(7.0, piece.galley.size().y / 2.0);
+                glyph(p, middle, name, 14.0, piece.color);
+                19.0
+            } else {
+                0.0
+            };
+            p.galley(at + Vec2::new(indent, 0.0), piece.galley, piece.color);
+        }
     }
     response.on_hover_ui(|ui| quote_tooltip(ui, &option.label, quote))
 }

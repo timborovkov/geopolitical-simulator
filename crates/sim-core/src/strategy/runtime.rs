@@ -697,6 +697,20 @@ impl World {
         let n = &state.nations[id];
         let c = &self.countries[id];
         let days = self.day.units();
+        // Treaties in force at the opening were somebody else's work.
+        let signed = |pact: Pact| {
+            let opening = &content.strategy.as_ref().expect("strategy rules").relations;
+            state
+                .partners(id, pact)
+                .into_iter()
+                .filter(|other| {
+                    !opening.iter().any(|r| {
+                        r.pacts.contains(&pact)
+                            && ((&r.a == id && &r.b == other) || (&r.b == id && &r.a == other))
+                    })
+                })
+                .count()
+        };
         let won = || {
             state
                 .concluded
@@ -715,8 +729,8 @@ impl World {
                 })
             }),
             "sun_never_sets" => self.sphere_weight(content, id) >= 40,
-            "duty_free" => state.partners(id, Pact::Trade).len() >= 8,
-            "group_photo" => state.partners(id, Pact::Alliance).len() >= 5,
+            "duty_free" => signed(Pact::Trade) >= 8,
+            "group_photo" => signed(Pact::Alliance) >= 5,
             "to_do_list" => n.completed.len() >= 5,
             "inbox_zero" => n.completed.len() >= 30,
             "main_character" => focus_plan(id).is_some_and(|p| {

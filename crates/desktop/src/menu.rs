@@ -64,6 +64,7 @@ fn age(entry: &SaveEntry) -> String {
         0 => "just now".into(),
         1..60 => format!("{minutes} min ago"),
         60..1440 => format!("{} h ago", minutes / 60),
+        1440..2880 => "1 day ago".into(),
         _ => format!("{} days ago", minutes / 1440),
     }
 }
