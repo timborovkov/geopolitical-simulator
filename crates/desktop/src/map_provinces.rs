@@ -19,7 +19,7 @@ type Edges = HashMap<(Key, Key), u8>;
 const DETAIL: [f32; 3] = [0.006, 0.03, 0.12];
 
 /// One province at one level of detail, in longitude and Miller degrees.
-#[derive(Default)]
+#[derive(Clone, Default)]
 struct Shaped {
     /// Closed rings, outer and inner alike.
     rings: Vec<Vec<Point>>,
@@ -175,6 +175,19 @@ impl Shaped {
         out.rings = outer;
         out.rings.extend(inner);
         out
+    }
+}
+impl Shaped {
+    /// Land the fill gains or loses against the outline, and how much of that the view
+    /// at this tolerance can show. A simplified outline that crosses itself has more.
+    fn mismatch(&self, fine: f32) -> (f64, f64) {
+        let rings: f64 = self.rings.iter().map(|r| area(r)).sum();
+        let filled: f64 = (self.triangles.as_chunks::<3>().0.iter())
+            .map(|t| area(&t.map(|i| self.points[i as usize])).abs())
+            .sum();
+        // An islet may cross itself by less than its view can show.
+        let speck = f64::from(fine).powi(2) * self.rings.len() as f64;
+        ((rings - filled).abs(), rings * 0.02 + speck)
     }
 }
 /// A point just inside the edge of a ring, good enough to tell which land it cuts.
@@ -391,7 +404,15 @@ impl ProvinceMap {
                     details[k] = details[k - 1].clone();
                 }
             }
-            let details = details.map(Shaped::fill);
+            let mut details = details.map(Shaped::fill);
+            // Narrow spits, as around Lake Manzala, can fold over themselves when drawn
+            // coarsely. They keep the outline of the closer view.
+            for k in 1..details.len() {
+                let (gap, allowed) = details[k].mismatch(DETAIL[k]);
+                if gap >= allowed {
+                    details[k] = details[k - 1].clone();
+                }
+            }
             let (anchor, width) = name_place(&details[1].rings);
             let all = bounds(&details[0].points);
             shapes.push(Shapes {
@@ -823,21 +844,8 @@ mod tests {
         for s in &map.shapes {
             for (shape, fine) in s.details.iter().zip(DETAIL) {
                 assert!(!shape.triangles.is_empty(), "{}", s.id);
-                let rings: f64 = shape.rings.iter().map(|r| area(r)).sum();
-                let filled: f64 = shape
-                    .triangles
-                    .as_chunks::<3>()
-                    .0
-                    .iter()
-                    .map(|t| area(&t.map(|i| shape.points[i as usize])).abs())
-                    .sum();
-                // An islet may cross itself by less than its view can show.
-                let speck = f64::from(fine).powi(2) * shape.rings.len() as f64;
-                assert!(
-                    (rings - filled).abs() < rings * 0.02 + speck,
-                    "{}: {rings} against {filled}",
-                    s.id
-                );
+                let (gap, allowed) = shape.mismatch(fine);
+                assert!(gap < allowed, "{}: {gap} against {allowed}", s.id);
             }
         }
         for (at, id) in [
