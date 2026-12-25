@@ -35,6 +35,8 @@ causes and without a date. The pack itself is unchanged; see
   nor influence. If nobody answers, the staff choose the last free one, and the card says which it is.
 - **Systems of rule.** Some answers exist only for elected governments, others only for closed ones.
   Stories about one system end when that system does.
+- **Price stories.** A crash of share or house prices is never drawn by lot. It needs a
+  [bubble](price-bubbles.md) that a government has let grow.
 - **World stories.** One story can reach every government within a few weeks, at most once in
   eighteen months. Only the player's answer moves world tension and disputes.
 - **Other governments** live through the same stories and pay the same prices. They weigh an answer

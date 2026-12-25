@@ -18,6 +18,8 @@ mod motion;
 mod presentation;
 #[path = "map_provinces.rs"]
 mod provinces;
+#[path = "map_routes.rs"]
+pub(crate) mod routes;
 #[path = "map_tones.rs"]
 mod tones;
 #[path = "map_trade.rs"]

@@ -18,13 +18,25 @@ pub(super) const NERVE: i32 = 12;
 #[serde(rename_all = "snake_case")]
 pub enum CrisisDemand {
     OpenMarket,
-    WithdrawInfluence { state: String },
-    RecogniseSphere { state: String },
+    WithdrawInfluence {
+        state: String,
+    },
+    RecogniseSphere {
+        state: String,
+    },
     StopProgramme,
     RegimeConcession,
     Reparations,
-    ReleaseClient { client: CountryId },
+    ReleaseClient {
+        client: CountryId,
+    },
     HandOverDissidents,
+    /// Let ships through a passage they closed.
+    OpenPassage {
+        strait: Strait,
+    },
+    /// Open the valves of the pipelines that feed us.
+    RestoreFuel,
 }
 impl CrisisDemand {
     pub fn label(&self) -> &'static str {
@@ -37,6 +49,8 @@ impl CrisisDemand {
             Self::Reparations => "Pay for what you did",
             Self::ReleaseClient { .. } => "Release your client",
             Self::HandOverDissidents => "Hand over our dissidents",
+            Self::OpenPassage { .. } => "Open the sea lane",
+            Self::RestoreFuel => "Restore our fuel deliveries",
         }
     }
     /// What giving way would cost the target, in the points its cabinet weighs.
@@ -44,6 +58,8 @@ impl CrisisDemand {
         match self {
             Self::OpenMarket => 12,
             Self::HandOverDissidents => 12,
+            Self::OpenPassage { .. } => 14,
+            Self::RestoreFuel => 11,
             Self::WithdrawInfluence { .. } => 16,
             Self::RecogniseSphere { .. } => 13,
             Self::Reparations => 20,
@@ -76,6 +92,7 @@ pub fn demand_text(content: &Content, demand: &CrisisDemand) -> String {
             format!("Recognise our lead in {}", target_name(content, state))
         }
         CrisisDemand::ReleaseClient { client } => format!("Release {}", name(content, client)),
+        CrisisDemand::OpenPassage { strait } => format!("Open {}", strait.the()),
         other => other.label().into(),
     }
 }
@@ -90,6 +107,7 @@ fn demand_clause(content: &Content, demand: &CrisisDemand) -> String {
         CrisisDemand::RegimeConcession => "loosen its grip at home".into(),
         CrisisDemand::Reparations => "pay for what it did".into(),
         CrisisDemand::HandOverDissidents => "hand over the dissidents it shelters".into(),
+        CrisisDemand::RestoreFuel => "restore fuel deliveries".into(),
         other => demand_text(content, other).to_lowercase_first(),
     }
 }
@@ -748,6 +766,10 @@ impl World {
         match demand {
             CrisisDemand::OpenMarket => impose(self, A::TradeAccess),
             CrisisDemand::HandOverDissidents => impose(self, A::Extradition),
+            CrisisDemand::OpenPassage { strait } => {
+                self.force_passage(content, actor, target, *strait, full);
+            }
+            CrisisDemand::RestoreFuel => self.force_valves(actor, target, full),
             CrisisDemand::WithdrawInfluence { state } => {
                 impose(
                     self,

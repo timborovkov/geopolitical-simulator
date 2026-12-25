@@ -120,7 +120,7 @@ const LATE: FocusLate = FocusLate {
     focuses: &[
         focus("ukr_code", ECO, "Software Industry", "device_mobile", 160, "Support young firms that write software for customers abroad.").any(&["ukr_rockets", "ukr_one_word", "ukr_two_words"]).needs(&[C::Year(2011)])
             .gives(&[R::Tech("cloud_platforms"), R::Factory(Good::Services), R::Factory(Good::Electronics), R::Group(G::Professionals, 7)]),
-        focus("ukr_own_gas", ECO, "Gas Imports from the West", "gas_pump", 180, "Reverse the flow of pipelines to buy gas through Slovakia and rely less on Russia.").any(&["ukr_cash_only", "ukr_west"]).needs(&[C::Year(2012)])
+        focus("ukr_own_gas", ECO, "Gas Imports from the West", "gas_pump", 180, "Reverse the flow of pipelines to buy gas through Slovakia and rely less on Russia.").any(&["ukr_cash_only", "ukr_west"]).needs(&[C::Any(&[C::Cold("RUS", 0), C::Year(2012)])])
             .gives(&[R::Gain(E::EnergyCapacity, 7), R::Foothold("SVK", 7), R::Toward("DEU", 4), R::Toward("RUS", -6), R::Tech("horizontal_drilling")]),
         focus("ukr_town_money", STA, "Local Budgets", "coins", 170, "Let towns and villages keep part of their taxes to pay for local services.").any(&["ukr_rada", "ukr_prosecutor", "ukr_square"]).not(&["ukr_one_centre"]).needs(&[C::Year(2013)])
             .gives(&[R::Law(S::ElectedCouncils), R::Gain(E::PublicMood, 1), R::Unrest(-6), R::Legitimacy(5)]).lean(8),
@@ -128,7 +128,7 @@ const LATE: FocusLate = FocusLate {
             .gives(&[R::Law(S::CentralRule), R::Gain(E::Administration, 5), R::Loyalty(5), R::Unrest(5)]),
         focus("ukr_workshop_wings", ARM, "Domestic Drone Production", "drone", 170, "Turn small workshops into suppliers of reconnaissance aircraft for the army.").any(&["ukr_export_desk", "ukr_helmets"]).needs(&[C::Year(2015)])
             .gives(&[R::Tech("unmanned_aircraft"), R::Factory(Good::Arms), R::Gain(E::Readiness, 6)]).lean(8),
-        focus("ukr_hedgehogs", ARM, "Territorial Defence", "barricade", 180, "Train local volunteers to guard bridges and roads, at considerable cost.").any(&["ukr_posts", "ukr_mass_army"]).needs(&[C::Year(2014)])
+        focus("ukr_hedgehogs", ARM, "Territorial Defence", "barricade", 180, "Train local volunteers to guard bridges and roads, at considerable cost.").any(&["ukr_posts", "ukr_mass_army"]).needs(&[C::Any(&[C::Cold("RUS", 0), C::TensionAbove(35)])])
             .gives(&[R::Gain(E::Army, 9), R::Doctrine(Doctrine::Depth), R::Spirit("ukr_territorial"), R::Gain(E::Cash, -26)]).lean(10),
         focus("ukr_phone_state", STA, "Digital Public Services", "device_mobile", 160, "Offer passports, licences and certificates online, with fewer offices and less corruption.").any(&["civil_service", "ukr_code"]).needs(&[C::Year(2018)])
             .gives(&[R::Tech("electronic_government"), R::Gain(E::Administration, 5), R::Legitimacy(4), R::Group(G::CivilService, -4)]).lean(6),

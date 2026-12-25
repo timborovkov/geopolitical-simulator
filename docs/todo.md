@@ -29,10 +29,10 @@ only when it is merged and works in the game.
 
 ## Being built
 
-1. [ ] Correct start on 1 January 2000 and plain wording everywhere
-2. [ ] Bubbles in share and house prices that grow out of policy and can be avoided
-3. [ ] Energy and trade routes: pipelines, straits, blockades
-4. [ ] Population: pops by province, births, ageing, migration, borders, exit bans, pensions, forced labour laws
+1. [x] Correct start on 1 January 2000 and plain wording everywhere
+2. [x] Bubbles in share and house prices that grow out of policy and can be avoided
+3. [x] Energy and trade routes: pipelines, straits, blockades
+4. [x] Population: pops by province, births, ageing, migration, borders, exit bans, pensions, forced labour laws
 5. [ ] **Economy as in Victoria 3**
    - [ ] 50 to 60 goods instead of 14
    - [ ] Buildings in provinces with levels, production methods, inputs and outputs
@@ -53,7 +53,7 @@ only when it is merged and works in the game.
 11. [ ] Independence movements over several provinces (Serbia, Croatia, Quebec and others), carried by the people who live there
 12. [ ] Single markets that move goods, workers and firms, open to any group of countries
 13. [ ] Space programme: agencies, launch sites, satellites, Moon and Mars, partnerships, debris
-14. [ ] Shocks: epidemics, droughts, earthquakes, spreading financial crises, climate damage
+14. [ ] Shocks: epidemics, droughts, earthquakes, bank runs, climate damage
 15. [ ] Wars that are hard to end, and governments that work with wrong estimates
 16. [ ] Own national plans for the further countries
 

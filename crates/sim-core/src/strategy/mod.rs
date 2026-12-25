@@ -23,6 +23,7 @@ mod population;
 mod provinces;
 mod rebellion;
 mod roster;
+mod routes;
 mod runtime;
 mod statecraft;
 mod stories;
@@ -46,6 +47,7 @@ pub use population::*;
 pub use provinces::*;
 pub use rebellion::*;
 pub use roster::*;
+pub use routes::*;
 pub use statecraft::*;
 pub use stories::*;
 pub use theatre::*;
@@ -196,6 +198,9 @@ pub struct StrategyState {
     /// Cheats the player left switched on.
     #[serde(default, skip_serializing_if = "CheatState::is_empty")]
     pub cheats: CheatState,
+    /// Sea routes, pipelines and power stations.
+    #[serde(default)]
+    pub routes: RouteState,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ScoreRecord {
@@ -448,6 +453,8 @@ pub enum StrategyAction {
     Nuclear(NuclearOrder),
     /// Where to build, what to connect, and building in the provinces of others.
     Province(ProvinceOrder),
+    /// Passages, pipelines and power stations.
+    Route(RouteOrder),
     Population(PopulationOrder),
     /// Ladders, unions and federations, and ways out of them.
     Union(UnionOrder),
@@ -627,6 +634,7 @@ impl StrategyState {
             cities: CityState::default(),
             handovers: vec![],
             cheats: CheatState::default(),
+            routes: RouteState::default(),
         };
         state.provinces = ProvinceState::opening(content, &state.industry);
         if let Some(t) = state.nuclear.opening_treaty(state.next_id, start) {

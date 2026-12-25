@@ -37,7 +37,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Law(S::CommandEconomy), R::Unrest(8), R::Gain(E::Approval, -7), R::Wing(Wing::OldGuard, 6), R::Letter("prk_apology", 60)]),
         focus("prk_smuggled_drama", SOC, "Foreign Media Smuggling", "television", 160, "Ease punishment for sharing South Korean films and broadcasts.").any(&["prk_grandmothers", "prk_whistle"]).needs(&[C::Year(2008)])
             .gives(&[R::Gain(E::PublicMood, 1), R::Loyalty(-5), R::Foothold("KOR", 6), R::Group(G::Professionals, 5)]),
-        focus("prk_camps", SOC, "Closure of the Prison Camps", "key", 170, "Release political prisoners, admit past abuses and close the camp system.").any(&["prk_open_kitchens", "prk_after"]).needs(&[C::Any(&[C::Elected, C::Year(2006)])])
+        focus("prk_camps", SOC, "Closure of the Prison Camps", "key", 170, "Release political prisoners, admit past abuses and close the camp system.").any(&["prk_open_kitchens", "prk_after"]).needs(&[C::Any(&[C::Elected, C::UnrestAbove(35)])])
             .gives(&[R::World(9), R::Infamy(-14), R::Legitimacy(8), R::Loyalty(-10), R::Gain(E::Prestige, 5)]).lean(-14),
         focus("prk_zone", ECO, "Inter-Korean Industrial Zone", "factory", 150, "Open a joint zone for South Korean factories under strict supervision.").all(&["growth_compact"]).not(&["prk_juche_steel"])
             .gives(&[R::Spirit("prk_joint_zone"), R::Factory(Good::Consumer), R::Foothold("KOR", 8), R::Heat(F::Korea, -8)]).lean(5),
@@ -71,13 +71,13 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Treaty("CHN", D::Research, D::Energy), R::Toward("CHN", 8), R::Gain(E::EnergyCapacity, 3)]).lean(8),
         focus("prk_abducted", WOR, "Return of Abductees", "envelope", 130, "Admit the abduction of Japanese citizens and return survivors to their families.").any(&["prk_2", "summit_circuit"])
             .gives(&[R::Toward("JPN", 16), R::Infamy(-6), R::Group(G::Security, -6), R::Embassy("JPN")]),
-        focus("prk_singapore", WOR, "Summit with Washington", "chats", 170, "Hold direct leader-level talks with the United States on security and relations.").any(&["prk_2", "prk_brink"]).needs(&[C::Year(2010)])
+        focus("prk_singapore", WOR, "Summit with Washington", "chats", 170, "Hold direct leader-level talks with the United States on security and relations.").any(&["prk_2", "prk_brink"]).needs(&[C::Friend("USA", -50)])
             .gives(&[R::Toward("USA", 22), R::Talks(F::Korea, 18), R::Gain(E::Prestige, 8), R::Embassy("USA")]),
         mission("prk_peace_treaty", WOR, "Korean Peace Settlement", "dove", "See the Korean dispute cool below twenty-five, or settled.").any(&["prk_2", "prk_singapore"])
             .needs(&[C::Quiet(F::Korea, 25)]).gives(&[R::Gain(E::Procurement, 12), R::Gain(E::PublicMood, 2), R::Gain(E::Prestige, 10)]),
         mission("prk_no_embargo", WOR, "End of Sanctions", "boat", "Live without sanctions from any power.").any(&["prk_singapore", "prk_abducted"])
             .needs(&[C::NoSanctions]).gives(&[R::Gain(E::Income, 12), R::Factory(Good::Consumer), R::Gain(E::Approval, 5)]),
-        focus("prk_railway", WOR, "Inter-Korean Railway", "train", 190, "Reconnect railways across the demilitarised zone and open transit to Russia.").all(&["prk_2"]).needs(&[C::Year(2005)])
+        focus("prk_railway", WOR, "Inter-Korean Railway", "train", 190, "Reconnect railways across the demilitarised zone and open transit to Russia.").all(&["prk_2"]).needs(&[C::Friend("KOR", -30)])
             .gives(&[R::Offer("RUS", Pact::Trade), R::Foothold("KOR", 10), R::Tech("trunk_routes"), R::Gain(E::Income, 8)]),
         focus("prk_1", ARM, "Military First Policy", "shield", 130, "Give the armed forces priority in food, fuel and funding, at civilian expense.").all(&["force_review"]).not(&["prk_swords"])
             .gives(&[R::Gain(E::Army, 9), R::Gain(E::Readiness, 12), R::Group(G::Security, 8), R::Gain(E::PublicMood, -1), R::Spirit("prk_army_first")]).lean(8),

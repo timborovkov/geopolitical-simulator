@@ -25,6 +25,7 @@ fn ground_icon(kind: GroundKind) -> &'static str {
         GroundKind::ClientRebellion => "crown",
         GroundKind::Liberation => "key",
         GroundKind::LostProvince => "map",
+        GroundKind::ClosedStrait => "anchor",
         GroundKind::PreparedCase => "briefcase",
         GroundKind::WeaponsProgramme | GroundKind::NuclearUse => "radioactive",
     }

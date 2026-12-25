@@ -659,6 +659,7 @@ impl Finance {
             )
             .or(outcome);
         }
+        outcome = bubbles::show(ui, content, world).or(outcome);
         theme::section(ui, "Print money");
         note(
             ui,
