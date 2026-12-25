@@ -1353,8 +1353,15 @@ impl World {
                 (wages, daily * 70 / 100)
             };
             h.employed.0 = if let Some(opening) = &opening_groups {
-                (u128::from(opening[index].employed.0.min(h.working_age.0)) * paid.max(0) as u128
-                    / planned.max(1) as u128)
+                let first = &opening[index];
+                let jobs = if self.strategy.is_some() {
+                    // Ordinary jobs keep pace with the people who can fill them.
+                    (u128::from(first.employed.0) * u128::from(h.working_age.0)
+                        / u128::from(first.working_age.0.max(1))) as u64
+                } else {
+                    first.employed.0.min(h.working_age.0)
+                };
+                (u128::from(jobs) * paid.max(0) as u128 / planned.max(1) as u128)
                     .min(u128::from(h.working_age.0)) as u64
             } else {
                 h.working_age.0 * 90 / 100 * paid as u64 / planned.max(1) as u64
