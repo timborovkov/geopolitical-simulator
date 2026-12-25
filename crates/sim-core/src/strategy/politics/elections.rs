@@ -318,13 +318,16 @@ pub(super) fn region_votes(id: &CountryId, p: &Polity, region: usize) -> Votes {
     normalise(&mut list);
     list
 }
-/// How long one person may lead, and how long the opening leader already had by 2000.
+/// The length of one term, and how long the opening leader already had by 2000. How many
+/// terms are allowed is an article of the constitution.
 struct TermLimit {
     country: &'static str,
     days: u32,
     before_2000: u32,
 }
-/// Two terms each, as the constitutions in force in 2000 had it: the United States by its
+/// Five years, where no other length is written down.
+const PLAIN_TERM: u32 = 1826;
+/// As the constitutions in force in 2000 had it: the United States by its
 /// 22nd Amendment, Brazil by article 14 as amended in 1997, Russia by article 81 of 1993,
 /// South Africa by section 88 of 1996 and Ukraine by article 103 of 1996. Leaders took
 /// office on 20 January 1993, 1 January 1995, 31 December 1999, 14 June 1999 and
@@ -333,27 +336,27 @@ struct TermLimit {
 const TERM_LIMITS: [TermLimit; 6] = [
     TermLimit {
         country: "USA",
-        days: 2922,
+        days: 1461,
         before_2000: 2537,
     },
     TermLimit {
         country: "BRA",
-        days: 2922,
+        days: 1461,
         before_2000: 1826,
     },
     TermLimit {
         country: "RUS",
-        days: 2922,
+        days: 1461,
         before_2000: 1,
     },
     TermLimit {
         country: "ZAF",
-        days: 3652,
+        days: 1826,
         before_2000: 201,
     },
     TermLimit {
         country: "UKR",
-        days: 3652,
+        days: 1826,
         before_2000: 1992,
     },
     TermLimit {
@@ -994,7 +997,7 @@ impl World {
         }
     }
     /// Publish the lower house as the hundred-seat summary the older rules read.
-    pub(super) fn share_seats(&mut self, id: &CountryId) {
+    pub(in crate::strategy) fn share_seats(&mut self, id: &CountryId) {
         let p = self.polity(id);
         let list: Vec<(PartyId, i64)> = p
             .parties
@@ -1338,21 +1341,31 @@ impl World {
     }
     /// Whether the head of government has served every term the constitution allows.
     fn term_is_up(&self, id: &CountryId) -> bool {
-        let Some(limit) = TERM_LIMITS.iter().find(|l| l.country == id.0) else {
+        let Some(b) = self.basic_law(id) else {
             return false;
         };
+        let terms = match b.provision(Article::TermLimit) {
+            Provision::OneTerm => 1,
+            Provision::TwoInRow | Provision::TwoTerms => 2,
+            _ => return false,
+        };
+        if !b.has(Provision::Governing) {
+            return false;
+        }
+        let known = TERM_LIMITS.iter().find(|l| l.country == id.0);
+        let days = terms * known.map_or(PLAIN_TERM, |l| l.days);
         let c = &self.countries[id];
         let Some(office) = &c.executive_identity else {
             return false;
         };
         let served = self.day.units().saturating_sub(office.holder_since.units());
         let before = if office.holder_since == CampaignDay::new(0) {
-            limit.before_2000
+            known.map_or(0, |l| l.before_2000)
         } else {
             0
         };
         // Elections come a little before a term is full.
-        self.polity(id).regime.competitive() && served + before + 365 >= limit.days
+        self.polity(id).regime.competitive() && served + before + 365 >= days
     }
     /// Election promises become obligations on the day a party takes office.
     fn due_pledges(&mut self, id: &CountryId, lead: &PartyId) {

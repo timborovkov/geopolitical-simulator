@@ -507,6 +507,10 @@ impl GroupTrait {
         }
     }
 }
+/// Laws in force on the first day of the campaign, without the system of rule.
+pub(super) fn opening_laws_of(id: &CountryId) -> Vec<Statute> {
+    laws_modern::opening_laws(id).collect()
+}
 /// The group a non-elected system cannot govern without.
 pub fn pillar(regime: &Regime) -> Option<GroupKind> {
     match regime {

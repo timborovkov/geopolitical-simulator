@@ -82,6 +82,43 @@ Nine named sets of three or four laws give a lasting bonus when all of them stan
 
 The mood of the times turns every few years and tips groups without firm views. A law older than eight years becomes easier to replace. Limits run out, new governments revoke orders, and losers come back with bills of their own.
 
+## The constitution
+
+Every country has a constitution of 21 basic articles, shown under Politics, Constitution. They set the form of state, the powers of the head of state, how that person is chosen, terms, chambers, courts, regions, religion, seven rights, the death penalty, emergency rule, citizenship, secession and the way to amend the text. The 24 full countries open with their own articles. Smaller states receive a set that fits their system of rule, adjusted by measured freedom.
+
+An article can forbid a law. The government can still pass such a law, but the breach is recorded: courts that are strong enough may strike the law down, and civic movements, professionals and officials turn against the government. In countries with weak courts the breach stays.
+
+### Changing an article
+
+| Way | What it needs |
+|---|---|
+| Regular amendment | The majorities the constitution itself demands: one or two chambers, regions or a referendum |
+| Constituent assembly | An elected assembly and a referendum. The only way to change protected articles |
+| Decree | Open only where the constitution lets the ruler amend it |
+| Breach | No permission. If officials refuse, the government loses much of its standing and may fall |
+
+Each vote shows its expected result with every reason before you start.
+
+### Political culture
+
+Six slow values describe what people are used to: elections, personal liberty, religion in public life, obedience to authority, a crown, and self-rule of regions. They decide together with interests, leaders and present conditions how a group sees a law or an article, so the same group can want different things in two countries. What people live under changes these values over a generation.
+
+### A new political order
+
+Any country can prepare any of thirteen changes, among them rule by parliament, a presidency, restoring or abolishing a monarchy, rule by the crown, the clergy, one party, one leader or the army, federation, a unitary state, and an open market with limited freedoms. Preparation takes years and is visible, so opponents act before the decision. A vote needs 60% of the groundwork, and force needs 35%. The forecast lists the groups for and against, the chance by each road with its reasons, and the reaction abroad. A failed attempt by force ends the government. A successful one brings years of resistance, broken relations and possible sanctions.
+
+### Monarchies
+
+A monarchy has a house, a monarch, a line of heirs and a level of respect. A child needs a regent. A weak claim can be disputed. A ruling monarch can abdicate or change the order of succession.
+
+### Unequal elections and weak states
+
+A governing party that controls the media, officials, courts or police gains extra votes, listed under Constitution, The state. The gain shrinks as the government fails, and votes are then counted like any others, so the party can lose.
+
+State capacity limits how far laws and decrees are carried out. It consists of reach, officials, courts and honesty. A reform programme raises one of them over years. Disorder lowers them.
+
+A country whose constitution provides for a parliament, but which has none, faces growing pressure. The government can promise a date, vote early, appoint a council or delay, and each answer has a price.
+
 ## Social groups
 
 Ten groups divide every population: industrial workers, farmers and rural poor, office workers, professionals, business owners, state employees, students, pensioners, soldiers and veterans, and unemployed and informal workers. Religious and minority communities cut across all ten and are shown separately. The **People** view draws each group as wide as its numbers and as tall as its standard of living.

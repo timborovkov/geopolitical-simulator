@@ -381,6 +381,58 @@ pub(super) fn convene(d: &CountryDefinition, p: &mut Polity) {
         p.chambers.clear();
     }
 }
+impl Polity {
+    /// Notables chosen by the government, who advise and pass no laws.
+    pub(in crate::strategy) fn appoint_council(&mut self, party: PartyId) {
+        self.chambers.push(Chamber {
+            kind: ChamberKind::Consultative,
+            name: "Appointed Council".into(),
+            seats: 60,
+            benches: vec![Bench { party, seats: 60 }],
+            power: ChamberPower::Advisory,
+        });
+    }
+    /// Open or close houses after the constitution changed. The lower house keeps its members;
+    /// a new upper house starts with the same balance.
+    pub(in crate::strategy) fn rebuild_houses(&mut self, d: &CountryDefinition, to: Provision) {
+        if self.regime.competitive() {
+            convene(d, self);
+        }
+        match to {
+            Provision::NoHouse if !self.regime.competitive() => self.chambers.clear(),
+            Provision::OneHouse => self.chambers.retain(|c| c.kind != ChamberKind::Upper),
+            Provision::WeakUpper | Provision::EqualHouses
+                if self.chambers.iter().all(|c| c.kind != ChamberKind::Upper) =>
+            {
+                let Some(lower) = self.chambers.first() else {
+                    return;
+                };
+                let shares: Vec<(PartyId, i64)> = lower
+                    .benches
+                    .iter()
+                    .map(|b| (b.party.clone(), i64::from(b.seats)))
+                    .collect();
+                self.chambers.push(Chamber {
+                    kind: ChamberKind::Upper,
+                    name: "Senate".into(),
+                    seats: 100,
+                    benches: benches(100, &shares),
+                    power: ChamberPower::Delay,
+                });
+            }
+            _ => {}
+        }
+        for c in &mut self.chambers {
+            if c.kind == ChamberKind::Upper {
+                c.power = if to == Provision::EqualHouses {
+                    ChamberPower::Equal
+                } else {
+                    ChamberPower::Delay
+                };
+            }
+        }
+    }
+}
 pub(super) fn chambers_valid(chambers: &[Chamber]) -> bool {
     chambers.len() <= 2
         && chambers.iter().all(|c| {

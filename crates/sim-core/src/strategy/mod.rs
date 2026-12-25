@@ -8,6 +8,7 @@
 //! but never its capital. Smaller states can be occupied, made protectorates or annexed.
 mod actions;
 mod ai;
+mod constitution;
 mod definition;
 mod explain;
 mod finance;
@@ -28,6 +29,7 @@ mod trade;
 mod unions;
 mod views;
 mod war;
+pub use constitution::*;
 pub use definition::*;
 pub use explain::*;
 pub use finance::*;
@@ -178,6 +180,9 @@ pub struct StrategyState {
     /// Anger in the provinces, uprisings and civil wars.
     #[serde(default, skip_serializing_if = "RebelState::is_empty")]
     pub rebels: RebelState,
+    /// Constitutions, political culture and state capacity.
+    #[serde(default)]
+    pub charters: CharterState,
     /// Every time the player left one government for another, oldest first.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub handovers: Vec<Handover>,
@@ -437,6 +442,7 @@ pub enum StrategyAction {
     Union(UnionOrder),
     /// Uprisings at home, and other people's civil wars.
     Rebellion(RebelOrder),
+    Charter(CharterOrder),
 }
 
 impl Nation {
@@ -605,6 +611,7 @@ impl StrategyState {
             provinces: ProvinceState::default(),
             unions: UnionsState::opening(content),
             rebels: RebelState::default(),
+            charters: CharterState::opening(content),
             handovers: vec![],
         };
         state.provinces = ProvinceState::opening(content, &state.industry);

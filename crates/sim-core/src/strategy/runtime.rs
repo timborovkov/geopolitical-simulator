@@ -27,6 +27,7 @@ impl World {
         self.finish_interventions(content);
         self.step_wars(content);
         self.politics_daily(content, &ids);
+        self.charters_daily(content, &ids);
         self.focus_daily(content, &ids);
         self.industry_daily(content, &ids);
         self.statecraft_daily(content, &ids);
@@ -47,6 +48,7 @@ impl World {
             self.long_run_monthly(content, &ids);
             self.settle_strategy_month(content, &ids);
             self.politics_monthly(content, &ids);
+            self.charters_monthly(content, &ids);
             self.industry_monthly(content, &ids);
             self.statecraft_monthly(content, &ids);
             self.theatre_monthly(content, &ids);
@@ -70,6 +72,7 @@ impl World {
                     self.provinces_ai(content, id);
                     self.unions_ai(content, id);
                     self.rebels_ai(content, id);
+                    self.charters_ai(content, id);
                 }
             }
             self.regional_crisis(content, &ids);
@@ -773,6 +776,7 @@ impl World {
         self.provinces_validate()?;
         self.unions_validate(content)?;
         self.rebels_valid()?;
+        self.charters_validate()?;
         let fail = |what: &str| Err(format!("Invalid grand-strategy state: {what}"));
         let day = self.day.units();
         let percent = |v: i32| (0..=100).contains(&v);

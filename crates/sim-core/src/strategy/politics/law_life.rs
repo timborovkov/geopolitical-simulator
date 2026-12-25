@@ -206,6 +206,7 @@ impl World {
             }
         }
         add("Disorder".into(), -(p.unrest - 30).max(0) / 3);
+        add("What the state can carry out".into(), self.grip_bonus(id));
         out
     }
     pub(super) fn enforcement_target(&self, id: &CountryId, category: LawCategory) -> i32 {
@@ -284,7 +285,12 @@ impl World {
         self.review_side_bill(content, id);
     }
     /// Put the law of a field in force and start its long way into daily life.
-    pub(super) fn install_law(&mut self, id: &CountryId, law: Statute, clauses: Vec<BillClause>) {
+    pub(in crate::strategy) fn install_law(
+        &mut self,
+        id: &CountryId,
+        law: Statute,
+        clauses: Vec<BillClause>,
+    ) {
         let day = self.day;
         let p = self.polity_mut(id);
         let category = law.category();
@@ -361,14 +367,15 @@ impl World {
             .filter(|l| l.lean < 0)
             .map(|l| l.clout * -l.lean)
             .sum();
+        let conflict = self.conflict_risk(id, law);
         if foes < 12 {
-            return 0;
+            return conflict;
         }
         let base = match p.law(LawCategory::Courts) {
             _ if !p.regime.competitive() => 4 + (55 - p.loyalty).max(0) / 2,
             Statute::ConstitutionalCourt => 18,
             Statute::IndependentCourts => 8,
-            _ => return 0,
+            _ => return conflict,
         };
         (base
             + foes / 5
@@ -379,6 +386,7 @@ impl World {
                 0
             })
         .clamp(0, 70)
+        .max(conflict)
     }
     pub(super) fn start_challenge(&mut self, id: &CountryId, bill: &Bill, risk: i32) {
         let law = bill.law;
@@ -394,11 +402,13 @@ impl World {
             .iter()
             .copied()
             .filter(|k| {
-                law.stance(*k) < old.stance(*k) && !bill.clauses.contains(&BillClause::Exempt(*k))
+                self.law_taste(id, *k, law) < self.law_taste(id, *k, old)
+                    && !bill.clauses.contains(&BillClause::Exempt(*k))
             })
             .max_by_key(|k| {
                 (
-                    clout[*k as usize] * (old.stance(*k) - law.stance(*k)),
+                    clout[*k as usize]
+                        * (self.law_taste(id, *k, old) - self.law_taste(id, *k, law)),
                     std::cmp::Reverse(*k),
                 )
             })
@@ -443,7 +453,9 @@ impl World {
             if p.has(Statute::ConstitutionalCourt) {
                 add("A bold constitutional court", -10);
             }
-            if c.law.repressive() {
+            if self.law_conflict(id, c.law).is_some() {
+                add("It breaks the constitution", -35);
+            } else if c.law.repressive() {
                 add("It limits basic rights", -18);
             }
         } else {

@@ -229,7 +229,7 @@ impl World {
         p.stage = stage_for(p.unrest.min(59), UnrestStage::Calm, false);
         self.refresh_effects(content, id);
     }
-    pub(super) fn world_opinion(&mut self, id: &CountryId, by: i32) {
+    pub(in crate::strategy) fn world_opinion(&mut self, id: &CountryId, by: i32) {
         let others: Vec<CountryId> = self
             .countries
             .keys()

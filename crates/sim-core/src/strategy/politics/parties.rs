@@ -361,6 +361,10 @@ impl World {
             / 2;
         t.push(("National mood".into(), scaled(28 - gap)));
         t.push(("Interest groups".into(), scaled(self.party_backing(id, x))));
+        t.push((
+            "Unequal conditions".into(),
+            scaled(self.sway_support(id, party)),
+        ));
         t.retain(|(_, v)| *v != 0);
         t
     }

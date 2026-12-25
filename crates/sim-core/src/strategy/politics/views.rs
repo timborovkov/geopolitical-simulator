@@ -204,6 +204,10 @@ impl World {
         for m in p.remembered(MemoryTopic::Group(kind)) {
             t.add(m.reason.clone(), m.amount);
         }
+        t.add(
+            "Against what people are used to",
+            self.custom_mood(id, kind),
+        );
         t.soften("Rising expectations", 65);
         t.0
     }
@@ -390,7 +394,7 @@ impl World {
                 group: *k,
                 clout: clout[*k as usize],
                 lean: {
-                    let own = law.stance(*k) - current.stance(*k);
+                    let own = self.law_lean(id, *k, law);
                     // The mood of the times decides for those without a firm view.
                     let pull = if own.abs() <= 1 && swings(*k) {
                         (p.climate.pull(law) - p.climate.pull(current)).signum()

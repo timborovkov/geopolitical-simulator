@@ -53,7 +53,7 @@ impl World {
             };
             let backers: i32 = GroupKind::ALL
                 .iter()
-                .filter(|k| m.law.stance(**k) > against.stance(**k))
+                .filter(|k| self.law_taste(id, **k, m.law) > self.law_taste(id, **k, against) + 49)
                 .map(|k| p.clout()[*k as usize] * (80 - p.group(*k).mood).clamp(10, 60) / 55)
                 .sum();
             let people = self.people_pull(id, m);
@@ -198,7 +198,7 @@ impl World {
         self.record_politics(id, false, text);
     }
     /// Drop movements that got their way or lost their point.
-    pub(super) fn prune_movements(&mut self, id: &CountryId) {
+    pub(in crate::strategy) fn prune_movements(&mut self, id: &CountryId) {
         let p = self.polity(id);
         let bill = p.bill.as_ref().map(|b| b.law.category());
         let keep: Vec<bool> = p

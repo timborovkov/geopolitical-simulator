@@ -1981,6 +1981,7 @@ impl WorldMap {
                     "People",
                     theme::POLITICS,
                     &[
+                        Layer::Lens(Lens::Freedom),
                         Layer::Lens(Lens::Unrest),
                         Layer::Lens(Lens::Mood),
                         Layer::Lens(Lens::Uprisings),

@@ -199,4 +199,13 @@ follow from its regime until someone writes them down.
 
 ## Progress
 
-Nothing is built yet.
+Built in the rules and shown in the game: articles for every country, amendment by four ways, breaches and
+review by courts, political culture, thirteen transformations with forecasts, dynasties, unequal elections,
+state capacity with reforms, and the crisis of a missing parliament. Four stories accompany them.
+
+Requirements advanced (their status in the register is unchanged): P08-02, P08-03, P08-04, P08-05, P08-07,
+P08-08, P08-09, P08-10, P08-11, P11-09, P11-14, P12-09, P13-09 and P29-06.
+
+Still missing: courts and judges as people, regional governments with budgets of their own, power struggles
+inside a royal house, a trial or truth commission after a transition, and a check of every opening article
+against the text of the constitution it stands for.

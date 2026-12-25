@@ -3,6 +3,8 @@ use super::*;
 use std::f32::consts::PI;
 
 mod alerts;
+#[path = "../constitution/mod.rs"]
+mod constitution;
 mod draw;
 #[path = "../elections.rs"]
 mod elections;
@@ -18,6 +20,7 @@ mod society;
 #[cfg(test)]
 mod tests;
 pub use alerts::alerts;
+pub(super) use constitution::{freedom_hint, freedom_legend, freedom_shade};
 pub(super) use draw::portrait;
 use draw::*;
 pub(super) use lenses::{hint, legend, shade};
@@ -28,6 +31,7 @@ enum View {
     #[default]
     Government,
     Laws,
+    Constitution,
     People,
     Elections,
     Party,
@@ -38,6 +42,7 @@ pub struct Politics {
     view: View,
     group: Option<GroupKind>,
     laws: laws::LawBook,
+    charter: constitution::Charter,
     people: society::People,
     polls: elections::Polls,
     party: parties::MyParty,
@@ -149,6 +154,7 @@ impl Politics {
                 (View::Government, "Government"),
                 (View::Laws, "Laws"),
                 (View::People, "People"),
+                (View::Constitution, "Constitution"),
                 (
                     View::Elections,
                     if p.regime.competitive() {
@@ -181,6 +187,7 @@ impl Politics {
         match self.view {
             View::Government => self.government(ui, content, world, p),
             View::Laws => self.laws.show(ui, content, world, p),
+            View::Constitution => self.charter.show(ui, content, world),
             View::People => self.people.show(ui, content, world, p),
             View::Elections => self.polls.show(ui, content, world, p),
             View::Party => self.party.show(ui, content, world, p),

@@ -18,6 +18,7 @@ mod americas;
 mod asia;
 #[path = "../roster/canada/stories.rs"]
 mod canada;
+mod constitution;
 #[path = "../roster/egypt/stories.rs"]
 mod egypt;
 mod europe;
@@ -196,6 +197,13 @@ enum If {
     Peace,
     Sanctioned,
     Lives(Statute),
+    /// Free elections, or their end, are being prepared.
+    Opening,
+    Closing,
+    /// The country has a monarch.
+    Throne,
+    /// People expect a parliament and have none.
+    NoVote,
 }
 /// A fact, what it adds to a chance, and how the card explains it.
 type Swing = (If, i32, &'static str);
@@ -428,6 +436,7 @@ fn chains() -> impl Iterator<Item = &'static Chain> {
         asia::CHAINS,
         mideast_africa::CHAINS,
         regimes::CHAINS,
+        constitution::CHAINS,
         shared::CHAINS,
         world::CHAINS,
         italy::CHAINS,

@@ -837,7 +837,7 @@ impl World {
     }
     /// Laws an interest group campaigns for, best first.
     pub fn group_wants(&self, id: &CountryId, kind: GroupKind) -> Vec<Statute> {
-        self.wishes(id, |law| 100 * law.stance(kind))
+        self.wishes(id, |law| self.law_taste(id, kind, law))
     }
     fn wishes(&self, id: &CountryId, taste: impl Fn(Statute) -> i32) -> Vec<Statute> {
         let p = self.polity(id);

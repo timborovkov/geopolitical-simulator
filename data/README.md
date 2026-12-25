@@ -293,6 +293,26 @@ The optional [private payroll campaign](initial-2000-private-payroll.json) and [
 
 The desktop bundles country flags from flag-icons and Phosphor icons (both MIT), and the Archivo font (SIL Open Font License). Licence texts sit beside them in `crates/desktop/assets`.
 
+### Constitutions, political culture and state capacity
+
+[constitutions-2000.json](constitutions-2000.json) holds the constitution in force on 1 January 2000 for the 24 full countries, and measured opening values for 175 countries. `python3 scripts/build_constitution_data.py --fetch DIR` downloads the sources, and `--source DIR --check` compares a rebuild with the file. Only years up to 1999 are used. The file records the address and SHA-256 of every source table.
+
+| Values | Source |
+|---|---|
+| Electoral democracy, freedom of expression, private liberties, rule of law, courts, corruption | [V-Dem](https://www.v-dem.net/) dataset, version 16 (2026), CC BY 4.0 |
+| Capacity of the state | Hanson and Sigman, State Capacity Dataset, version 1 (2021), © the authors, no open licence stated |
+| Importance of religion | [Integrated Values Surveys](https://www.worldvaluessurvey.org/) (World Values Survey and European Values Study, 2024), under the surveys' conditions of use |
+
+All series were read from [Our World in Data](https://ourworldindata.org/), which processed them. The licences are those its metadata gave on 25 December 2026. The file holds rescaled averages for each country and none of the original tables. Before a public release, permission for the state capacity and religion values must be confirmed, or those values replaced by estimates.
+
+Limits:
+
+- V-Dem values are estimates by experts, made in hindsight. They are not measurements by an authority.
+- Habit is a weighted average of the years 1920 to 1999, in which a year counts half as much after 20 years. This rule is an original design. Some states founded later take the record of a predecessor, as the script lists.
+- The articles were entered from knowledge of the named constitutions and basic laws. They have not been checked line by line, and each article reduces a long text to one of a few values. Where practice and text differ, the note of the country says which one was entered.
+- The survey of religion has no early value for Saudi Arabia, Iran, Egypt, Cuba, North Korea and Myanmar. Their values are estimates, and so are the values for attachment to a crown, self-rule of regions and obedience to authority in every country.
+- Culture describes what a population has lived with. It is never derived from ethnicity.
+
 ## Global display atlas
 
 **Editorial correction:** the pinned Natural Earth layer draws de facto control and gives Crimea to Russia. The compiled atlas assigns the peninsula and its settlements to Ukraine, which held it on the start date and to which it still belongs under international law. `build_map_atlas.py` applies this on every build, `--correct` reapplies it to the packaged files, and `--validate` rejects an atlas without it. Other disputed borders keep the source's lines and are marked as disputed on the map; see below.
