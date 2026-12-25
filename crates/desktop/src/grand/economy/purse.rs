@@ -13,7 +13,6 @@ pub(crate) fn budget(ui: &mut Ui, world: &World) {
     let f = &l.flows;
     let year = ECO_WEEKS;
     let interest = world.countries[&world.player].report.interest.0 * ECO_MILLION * 365;
-    let works = f.outlays - f.public - f.transfers - f.grants;
     let income = [
         ("Tax on pay", f.tax_wages * year, "Rate", l.taxes.wages),
         (
@@ -32,14 +31,20 @@ pub(crate) fn budget(ui: &mut Ui, world: &World) {
         ("Duties at the border", f.duties * year, "", 0),
         ("State businesses", f.state_gains * year, "", 0),
     ];
-    let outlays = [
-        ("Public services and forces", f.public * year),
+    let mut outlays = [
         ("Pensions and benefits", f.transfers * year),
-        ("Construction and upkeep", works * year),
-        ("Losses of businesses", f.grants * year),
+        ("Health", f.health * year),
+        ("Schools and universities", f.schools * year),
+        ("Offices, police and courts", f.offices * year),
+        ("Defence", f.forces * year),
+        ("New building", f.sites * year),
+        ("Upkeep of public buildings", f.upkeep * year),
+        ("Goods for the reserve", f.stored * year),
+        ("Subsidies to businesses", f.grants * year),
         ("Interest", interest),
     ];
     let taken: i64 = income.iter().map(|r| r.1).sum();
+    outlays.sort_by_key(|r| -r.1);
     let paid: i64 = outlays.iter().map(|r| r.1).sum();
     ui.columns(2, |cells| {
         let ui = &mut cells[0];
@@ -65,7 +70,8 @@ pub(crate) fn budget(ui: &mut Ui, world: &World) {
                 .color(BRASS_BRIGHT),
         );
         for (name, v) in outlays.iter().filter(|r| r.1 != 0) {
-            fact(ui, name, &dollars(*v), BAD);
+            let part = v * 100 / paid.max(1);
+            fact(ui, name, &dollars(*v), BAD).on_hover_text(format!("{part}% of all spending"));
         }
         fact(ui, "Together", &dollars(paid), PARCHMENT);
     });

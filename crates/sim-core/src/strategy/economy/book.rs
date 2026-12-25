@@ -66,6 +66,41 @@ pub struct EcoBook {
     pub past: Vec<EcoPast>,
 }
 impl EcoState {
+    /// Show from the first day what everybody will buy, sell and pay in the first week, and
+    /// have savers abroad lend what that takes.
+    pub fn look_ahead(&mut self) {
+        let mut trial = self.clone();
+        let books = self.lands.keys().map(|c| (c.clone(), EcoBook::default()));
+        trial.books = books.collect();
+        trial.build_week();
+        trial.run_week();
+        for (code, l) in &mut self.lands {
+            let (gdp, real) = (l.flows.gdp, l.flows.real);
+            l.flows = trial.lands[code].flows;
+            (l.flows.gdp, l.flows.real) = (gdp, real);
+            // The savings of others pay for just the trade that the first week has, so no currency
+            // needs to move on the first day, and lenders have some weeks of them in hand.
+            let lent = l.flows.imports - l.flows.exports - l.sent_home;
+            l.lending = eco_part(lent, 1_000_000, gdp.max(1));
+            l.pool = l.pool.max(-lent * ECO_POOL_WEEKS / 2);
+        }
+        for (m, t) in self.markets.iter_mut().zip(&trial.markets) {
+            (m.buys, m.sells) = (t.buys.clone(), t.sells.clone());
+        }
+        for (p, t) in self.places.iter_mut().zip(&trial.places) {
+            (p.local_buys, p.local_sells) = (t.local_buys, t.local_sells);
+        }
+        let shown = trial.books.into_iter().map(|(code, b)| {
+            let (shopped, shoppers) = (b.shopped, b.shoppers);
+            let book = EcoBook {
+                shopped,
+                shoppers,
+                ..EcoBook::default()
+            };
+            (code, book)
+        });
+        self.books = shown.collect();
+    }
     /// Money that others in the campaign paid to or took from firms, homes and foreigners
     /// since last week, in dollars. The Treasury has already paid or received its side.
     pub fn enter_payments(
@@ -80,7 +115,29 @@ impl EcoState {
             return;
         };
         l.issued -= abroad;
-        l.pool += firms;
+        // Aid and other income from abroad pays for imports, so the currency need not fall.
+        // Interest that was paid abroad in 2000 is in the balance of the opening already.
+        l.aid += (l.owed - abroad - l.aid) / 13;
+        // What the state pays to firms is income like any other: it covers their costs, and what
+        // is over goes to owners, to taxes and in part to new buildings.
+        let trading = |b: &EcoBuilding| !b.info().public() && !b.is_informal() && b.cash >= 0;
+        let own = || self.places.iter().filter(|p| p.land == land);
+        let all: i64 = own()
+            .flat_map(|p| &p.buildings)
+            .filter(|b| trading(b))
+            .map(|b| b.sales.max(0))
+            .sum();
+        let mut rest = firms;
+        if firms > 0 && all > 0 {
+            for p in self.places.iter_mut().filter(|p| p.land == land) {
+                for b in p.buildings.iter_mut().filter(|b| trading(b)) {
+                    let part = eco_part(firms, b.sales.max(0), all).min(rest);
+                    b.cash += part;
+                    rest -= part;
+                }
+            }
+        }
+        l.pool += rest;
         let mut left = homes;
         for p in self.places.iter().filter(|p| p.land == land) {
             let part = eco_part(homes, l.elders.get(&p.id).copied().unwrap_or(0), 1_000_000);

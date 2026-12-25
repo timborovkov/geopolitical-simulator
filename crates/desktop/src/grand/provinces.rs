@@ -90,6 +90,9 @@ fn signed_lines(lines: &[(String, i32)]) -> Vec<(String, String, Color32)> {
 impl Provinces {
     pub fn show(&mut self, ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
         let state = state(world)?;
+        if movements::asked_for(ui).is_some() {
+            self.leaf = ProvinceLeaf::Movements;
+        }
         let numbered = |label: &str, count: usize| {
             if count == 0 {
                 label.to_string()

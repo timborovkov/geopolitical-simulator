@@ -201,6 +201,7 @@ impl EcoState {
     pub fn run_week_with(&mut self, pops: &mut dyn EcoPops) {
         let t = eco_table();
         self.week += 1;
+        self.even_rates();
         let market_at = |markets: &[EcoMarket], id: &str| {
             markets
                 .binary_search_by(|m| m.id.as_str().cmp(id))
@@ -217,7 +218,8 @@ impl EcoState {
             .map(|m| {
                 (0..ECO_GOODS)
                     .map(|g| {
-                        if m.buys[g] > m.sells[g] {
+                        // What the opening shows are plans; the shops are full on the first day.
+                        if self.week > 1 && m.buys[g] > m.sells[g] {
                             eco_part(m.sells[g], 1000, m.buys[g]).max(1)
                         } else {
                             1000
@@ -489,6 +491,8 @@ impl EcoState {
                     land.treasury -= bill + run.bought;
                     flows.outlays += bill + run.bought;
                     flows.public += run.bought;
+                    flows.upkeep += bill;
+                    *flows.office(b.info()) += run.bought;
                 } else {
                     b.cash -= bill + run.bought;
                 }
@@ -503,6 +507,10 @@ impl EcoState {
                 flows.near -= near_trade(&mut nears, &place.land, g, -got, cost);
                 let gift = cost * land.free(g) / 1000;
                 free += gift;
+                match t.local[g] {
+                    Some(3) => flows.health += gift,
+                    _ => flows.schools += gift,
+                }
                 bill += cost - gift;
                 tax += eco_part(cost - gift, land.taxes.goods, ECO_ONE);
                 flows.real += eco_part(got * (1000 - land.free(g)) / 1000, land.base_tax, ECO_ONE);
@@ -528,6 +536,7 @@ impl EcoState {
             l.stores.entry(*g as u8).or_default().held += got;
             flows.outlays += bill;
             flows.public += bill;
+            flows.stored += bill;
             flows.near -= near_trade(&mut nears, code, *g, -got, bill);
         }
         for s in &sites {
@@ -544,7 +553,9 @@ impl EcoState {
                 l.pool -= bill;
             } else {
                 l.treasury -= bill;
-                week.get_mut(&s.land).expect("a country").outlays += bill;
+                let flows = week.get_mut(&s.land).expect("a country");
+                flows.outlays += bill;
+                flows.sites += bill;
             }
         }
         // Importers bring no more than the market takes, exporters no more than importers want.
@@ -698,6 +709,7 @@ impl EcoState {
                     land.treasury -= wages;
                     flows.outlays += wages;
                     flows.public += wages;
+                    *flows.office(k) += wages;
                     flows.gdp += wages;
                     flows.real += eco_part(wages, ECO_ONE, land.price_level.max(1));
                     continue;
@@ -736,12 +748,13 @@ impl EcoState {
                     // Nobody adds to a fund that lies idle.
                     0
                 };
-                // State businesses put as much aside for building as private ones do.
-                let pooled =
-                    eco_part(private + state, land.reinvest, ECO_ONE).clamp(0, room.max(0));
+                // Private owners decide by what they earn; state businesses go on as in 2000.
+                let mine = eco_part(private, land.put_back.unwrap_or(land.reinvest), ECO_ONE);
+                let own = eco_part(state, land.reinvest, ECO_ONE);
+                let pooled = (mine + own).clamp(0, room.max(0));
                 flows.pooled += pooled;
                 land.pool += pooled;
-                let own = eco_part(pooled, state, (private + state).max(1));
+                let own = eco_part(pooled, own, (mine + own).max(1));
                 land.treasury += state - own;
                 flows.state_gains += state - own;
                 share_gains(k, private - (pooled - own), &mut gains);
@@ -1048,7 +1061,7 @@ impl EcoBuilding {
         let worth = eco_part(self.level_cost(cost), self.size, 100);
         eco_part(worth, CAPITAL_DUE, ECO_ONE) / ECO_WEEKS
     }
-    fn reserve(&self) -> i64 {
+    pub(super) fn reserve(&self) -> i64 {
         (self.sales - self.profit).max(1) * ECO_RESERVE_WEEKS
     }
     /// How many people it wants next week.
@@ -1096,10 +1109,15 @@ impl EcoBuilding {
         } else {
             0
         };
+        // Below what people earn on their own account pay catches up within months, unless there is
+        // no money for it.
+        let floor = (own * 21 / 20).max(usual / 3);
+        let step = if self.wage < floor && (self.profit > 0 || self.info().public()) {
+            step.max(20)
+        } else {
+            step
+        };
         // Cents matter where a week pays a few dollars.
-        self.wage = (self.wage + self.wage * step / 1000 + step.signum())
-            .max(own * 21 / 20)
-            .max(usual / 3)
-            .max(1);
+        self.wage = (self.wage + self.wage * step / 1000 + step.signum()).max(1);
     }
 }

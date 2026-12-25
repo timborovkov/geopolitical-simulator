@@ -548,7 +548,15 @@ fn serfdom_is_open_only_to_the_worst_and_ruins_whoever_tries_it() {
         serfs.bound_share("MMR")
     );
     let (a, b) = (serfs.population_of("MMR"), world.population_of("MMR"));
-    assert!(a.living < b.living && a.radical > b.radical);
+    // Free workers earn a little more when hands are scarce, serfs lose far more than that.
+    let wealth = |w: &World| {
+        let rows = w.trades_in("MMR");
+        let people: i64 = rows.iter().map(|r| r.people).sum();
+        rows.iter().map(|r| r.wealth * r.people).sum::<i64>() / people
+    };
+    let (with, without) = (wealth(&serfs), wealth(&world));
+    assert!(with < without, "{with} {without}");
+    assert!(a.living <= b.living && a.radical > b.radical);
     assert!(a.flows.departed > b.flows.departed);
     // The landowner takes a part of what serfs earn.
     let earns = |job: usize| {

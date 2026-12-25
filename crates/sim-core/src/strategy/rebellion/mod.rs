@@ -8,8 +8,10 @@
 //! the capital, or a province goes its own way.
 //!
 //! A smaller state is one place: it has a civil war or it has none, and powers may back
-//! either side. No conflict that was being fought on 1 January 2000 is represented.
+//! either side. Uprisings for independence belong to a movement for self-rule where the
+//! campaign has them; those fought on 1 January 2000 come from its table.
 //! Every threshold, speed and size here is an AUTHORED GAME VALUE.
+mod armed_movements;
 mod climate;
 mod course;
 mod endings;
@@ -74,6 +76,9 @@ pub struct RebelRising {
     /// Where it began: a province, or the smaller state itself.
     pub home: String,
     pub cause: RebelCause,
+    /// The movement for self-rule whose people are fighting.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub movement: Option<u64>,
     pub stage: RebelStage,
     pub began: CampaignDay,
     pub stage_since: CampaignDay,
@@ -126,6 +131,9 @@ pub struct RebelRecord {
     pub ended: CampaignDay,
     pub peak: RebelStage,
     pub ending: RebelEnding,
+    /// Year in which a war older than the campaign began.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub since: Option<i32>,
 }
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(default)]
@@ -169,6 +177,9 @@ impl RebelState {
     }
 }
 
+/// Wars of the first day are numbered from here, apart from the campaign's other numbers, on
+/// which the chance of many unrelated events depends.
+const OPENING_WARS: u64 = 1 << 40;
 /// Finished uprisings kept.
 const REBEL_RECORDS: usize = 60;
 
@@ -205,7 +216,12 @@ impl World {
         self.rb()
             .against(&id.0)
             .filter(|r| r.stance == RebelStance::Army)
-            .map(|r| 2 + r.strength / 12 + r.held.len() as i32)
+            .map(|r| {
+                // The opening forces are those that a war of the first day leaves free.
+                let sent = (self.opening_war(r).filter(|w| w.army))
+                    .map_or(0, |w| 2 + w.strength / 12 + w.held.len() as i32);
+                (2 + r.strength / 12 + r.held.len() as i32 - sent).max(0)
+            })
             .sum()
     }
     pub(in crate::strategy) fn rebels_monthly(&mut self, content: &Content, ids: &[CountryId]) {
@@ -226,15 +242,24 @@ impl World {
         let (mut losses, mut mood, mut reform, mut army) = (0, 0, 0, 0);
         for r in self.rb().against(&id.0) {
             let step = r.stage as i32;
+            // The opening budget already pays for a war of the first day as it was then.
+            let paid = self.opening_war(r);
             if r.armed() {
-                losses -= 4 * (step - 1) + r.strength / 5;
-                mood -= step - 1;
+                let (lost, sad) = paid.map_or((0, 0), |w| {
+                    (
+                        4 * (w.stage() as i32 - 1) + w.strength / 5,
+                        w.stage() as i32 - 1,
+                    )
+                });
+                losses -= (4 * (step - 1) + r.strength / 5 - lost).max(0);
+                mood -= (step - 1 - sad).max(0);
             }
             if r.reform.is_some_and(|d| d > self.day) {
                 reform -= 12;
             }
             if r.stance == RebelStance::Army {
-                army -= 6 + r.strength / 10;
+                let sent = (paid.filter(|w| w.army)).map_or(0, |w| 6 + w.strength / 10);
+                army -= (6 + r.strength / 10 - sent).max(0);
             }
         }
         let rule: i32 = self
@@ -273,7 +298,7 @@ impl World {
                 .iter()
                 .all(|(id, f)| place(id) && state.nations.contains_key(&f.from))
             && s.risings.iter().all(|r| {
-                r.id < state.next_id
+                (r.id < state.next_id || r.id > OPENING_WARS)
                     && place(&r.home)
                     && percent(&r.strength)
                     && r.held.iter().all(|(id, v)| place(id) && percent(v))

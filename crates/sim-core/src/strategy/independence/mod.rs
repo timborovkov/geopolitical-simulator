@@ -8,18 +8,25 @@
 //! model, `data/README.md` the opening figures. Every threshold, speed and size here is an
 //! AUTHORED GAME VALUE.
 mod course;
+mod friends;
 mod orders;
 mod reasons;
 mod self_rule_ai;
 mod table;
+mod tempers;
+mod votes;
 pub use course::*;
+pub use friends::*;
 pub use orders::*;
 pub use reasons::*;
 pub use table::*;
+pub use tempers::*;
+pub use votes::*;
 
-use super::views::name;
+use super::views::{bps, money_text, name};
 use super::*;
 use std::collections::BTreeSet;
+use tempers::plain_temper;
 
 simple_enum!(
     /// What a movement asks for at present.
@@ -107,6 +114,38 @@ pub struct SelfRuleMovement {
     /// Refusals of the present aim.
     #[serde(default)]
     pub refusals: i32,
+    /// A vote on independence that has been called.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vote: Option<SelfRuleVote>,
+    /// The last vote that was held.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub result: Option<SelfRuleResult>,
+    /// Independence declared without agreement and not yet decided.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub declared: Option<CampaignDay>,
+    /// How its provinces left the government's hands during the campaign.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub parted: Option<SelfRuleParting>,
+    /// Provinces it runs since then. Those that had separated before run their homeland.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub area: Vec<String>,
+    /// Governments that help it.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub friends: BTreeMap<CountryId, SelfRuleFriend>,
+    #[serde(default = "plain_temper")]
+    pub temper: SelfRuleTemper,
+    /// When others take over the lead.
+    #[serde(default)]
+    pub leads_until: CampaignDay,
+    /// Percent points of support that come and go with the years.
+    #[serde(default)]
+    pub tide: i32,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct SelfRuleParting {
+    pub day: CampaignDay,
+    /// Whether the government let them go.
+    pub agreed: bool,
 }
 /// Something worth remembering in the history of a movement.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -210,9 +249,22 @@ impl World {
                 next_demand: Some(CampaignDay::new(day.units() + OPENING_QUIET)),
                 promised: None,
                 refusals: 0,
+                vote: None,
+                result: None,
+                declared: None,
+                parted: None,
+                area: vec![],
+                friends: BTreeMap::new(),
+                temper: plain_temper(),
+                leads_until: day,
+                tide: 0,
             };
+            (m.temper, m.leads_until) = self.choose_temper(&m);
             self.settle_will(&mut m, row.support);
             self.ind_mut().movements.push(m);
+            if let Some(war) = &row.war {
+                self.open_war(id, war);
+            }
         }
     }
     /// The same once more when the economy of the first day has settled how well people live.
@@ -241,6 +293,7 @@ impl World {
                     .iter()
                     .all(|v| (0..=100).contains(v))
                 && (-50..=100).contains(&m.will)
+                && m.tide.abs() <= SELF_RULE_TIDE
                 && m.support.iter().all(
                     |(p, v)| // Annexed land has people but no profile of its own.
                     (0..=1000).contains(v)
@@ -248,6 +301,11 @@ impl World {
                             || state.population.provinces.contains_key(p)),
                 )
                 && m.demand.as_ref().is_none_or(|d| d.expires >= d.made)
+                && m.friends
+                    .keys()
+                    .all(|f| *f != m.country && state.nations.contains_key(f))
+                && (m.parted.is_none() || m.self_rule == SelfRuleStatus::Separate)
+                && m.area.iter().all(|p| province_profile(p).is_some())
         }) && s.records.iter().all(|r| r.day <= self.day);
         if ok {
             Ok(())

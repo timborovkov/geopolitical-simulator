@@ -214,6 +214,7 @@ fn the_budget_names_taxes_and_spending() {
     for width in [360.0, 580.0] {
         let words = panel(width, |ui| budget(ui, &world));
         expect(&words, &["Tax on pay", "Pensions and benefits", "Together"]);
+        expect(&words, &["Health", "Schools and universities", "Defence"]);
     }
 }
 #[test]
@@ -243,4 +244,25 @@ fn economic_map_modes_answer_for_countries_and_provinces() {
 }
 fn choose_for_test(good: usize) {
     maps::choose(good);
+}
+#[test]
+fn a_hoard_in_the_treasury_is_pointed_out() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut world = world(&content, "SAU", 0);
+    let told = |w: &World| {
+        let all = super::super::alerts::alerts(&content, w);
+        all.iter().any(|a| a.title == "Money lies idle")
+    };
+    assert!(!told(&world));
+    let land = world
+        .strategy
+        .as_mut()
+        .unwrap()
+        .economy
+        .lands
+        .get_mut("SAU");
+    let land = land.unwrap();
+    land.treasury = land.flows.outlays * ECO_WEEKS;
+    land.flows.taxes = land.flows.outlays * 2;
+    assert!(told(&world));
 }

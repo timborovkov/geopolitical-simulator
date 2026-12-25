@@ -49,7 +49,8 @@ impl EcoState {
             }
         }
     }
-    /// Merchants who lose money ask a little more, and those who earn well a little less.
+    /// Merchants who lose money ask a little more, and those who earn well a little less. Where
+    /// they cannot carry all that is wanted they ask more too, which pays for new trade centres.
     fn fee_month(&mut self) {
         let mut books: BTreeMap<&str, (i64, i64)> = BTreeMap::new();
         for p in &self.places {
@@ -62,7 +63,9 @@ impl EcoState {
         for (code, l) in &mut self.lands {
             let (sales, profit) = books.get(code.as_str()).copied().unwrap_or_default();
             let step = (l.fee / 100).max(1);
-            if profit < 0 {
+            if l.crowded {
+                l.fee += step * 3;
+            } else if profit < 0 {
                 l.fee += step;
             } else if profit * 20 > sales {
                 l.fee -= step;
@@ -98,6 +101,8 @@ impl EcoState {
                     continue;
                 }
                 let inside = home.prices[g];
+                // What the country itself used of it last week.
+                let used = (home.buys[g] - l.exports[g]).max(0);
                 let outside = eco_part(world.prices[g], l.rate, ECO_ONE);
                 let landed = eco_part(
                     outside,
@@ -129,14 +134,18 @@ impl EcoState {
                     l.exports[g] += unsold.max(0) / 4;
                 }
                 pays[g] = [buying > 1000, selling > 1000];
-                // Nobody sells more abroad than the market has.
-                l.exports[g] = l.exports[g].min(l.border.may_leave(g, home.sells[g]) * 95 / 100);
+                // Nobody sells more abroad than the market has. A twentieth stays, unless people at
+                // home need less: nearly all the nickel of Cuba and copper of Zambia leaves.
+                let spare = (home.sells[g] * 95 / 100).max(home.sells[g] - used);
+                l.exports[g] = l.exports[g].min(l.border.may_leave(g, home.sells[g]).min(spare));
             }
             // What the merchants have no hands for stays where it is. They choose what gives way, but
             // a blockade stops ships whatever they carry.
             if l.border.blocked > 0 {
                 pays.fill([true; 2]);
             }
+            let wish: i64 = l.exports.iter().chain(&l.imports).sum();
+            l.crowded = wish * 100 > room * 102;
             for dear in [false, true] {
                 let wish: i64 = l.exports.iter().chain(&l.imports).sum();
                 let mut chosen: Vec<&mut i64> = l
@@ -163,7 +172,7 @@ impl EcoState {
             let idle = (l.pool - l.full_pool()).max(0);
             eco_part(l.flows.gdp, l.lending, 1_000_000) - idle / 26
         };
-        let (mut give, mut take) = (0, 0);
+        let (mut give, mut take, mut sent) = (0, 0, 0);
         for l in self.lands.values() {
             let w = wish(l);
             if w < 0 {
@@ -171,15 +180,17 @@ impl EcoState {
             } else {
                 take += w;
             }
-            take += l.sent_home;
+            sent += l.sent_home;
         }
-        let sum = give.min(take);
+        // What migrants send home does not wait for lenders; builders share what is left.
+        let sent_all = give.min(sent);
+        let sum = (give - sent_all).min(take);
         let (mut in_, mut out) = (0, 0);
         let mut borrowed = BTreeMap::new();
         for (code, l) in &mut self.lands {
             let w = wish(l);
             let moved = if w < 0 {
-                let part = eco_part((-w).min(l.pool.max(0) / 2), sum, give.max(1));
+                let part = eco_part((-w).min(l.pool.max(0) / 2), sum + sent_all, give.max(1));
                 out += part;
                 -part
             } else {
@@ -187,7 +198,7 @@ impl EcoState {
                 in_ += part;
                 part
             };
-            let home = eco_part(l.sent_home, sum, take.max(1));
+            let home = eco_part(l.sent_home, sent_all, sent.max(1));
             in_ += home;
             l.arrived += home;
             l.pool += moved;
@@ -198,7 +209,8 @@ impl EcoState {
         if let Some(w) = &mut self.world {
             w.till += out - in_;
         }
-        self.rate_week(&borrowed);
+        self.note_gaps(&borrowed);
+        self.rate_week();
     }
     /// The price of the basket that an ordinary home buys.
     fn price_month(&mut self) {
@@ -286,14 +298,21 @@ impl EcoState {
         let money = self.money_by_land(pops);
         for (code, l) in &mut self.lands {
             // Easier when prices are below where the bank wants them, tighter when above.
-            let lean = (ECO_ONE * 2 - l.price_level).clamp(ECO_ONE / 2, ECO_ONE * 3 / 2);
-            let aim = eco_part(eco_part(l.flows.real, l.money_weeks, 100), lean, ECO_ONE);
+            // A tight policy rate wants less money about, an easy one more.
+            let lean = (ECO_ONE * 2 - l.price_level - i64::from(l.stance))
+                .clamp(ECO_ONE / 2, ECO_ONE * 3 / 2);
+            // A slump is no reason to take money away, which would only deepen it.
+            l.usual_real += (l.flows.real - l.usual_real) / if l.usual_real == 0 { 1 } else { 26 };
+            let output = l.flows.real.max(l.usual_real);
+            let aim = eco_part(eco_part(output, l.money_weeks, 100), lean, ECO_ONE);
             let most = l.flows.gdp.max(0) * i64::from(ECO_MONTH) * 3 / 100;
-            let new = ((aim - money[code]) / 13).clamp(-most, most);
-            // New money is the Treasury's. Too much of it is taken back only where it lies idle:
-            // from a Treasury with more than its reserve, then from the pool.
+            // What a Treasury saves beyond its reserve buys nothing, so it does not count as money
+            // that goes round, and nobody takes it away.
             let spare = (l.treasury - l.flows.outlays * ECO_TREASURY_WEEKS).max(0);
-            let state = new.max(-spare);
+            let new = ((aim - (money[code] - spare)) / 13).clamp(-most, most);
+            // New money pays for the state where it needs any; otherwise banks lend it to
+            // investors. Too much of it is taken back from them.
+            let state = if spare > 0 { 0 } else { new.max(0) };
             let pool = (new - state).max(-l.pool.max(0) / 4);
             l.issued += state + pool;
             l.treasury += state;

@@ -40,7 +40,7 @@ pub(super) fn show(ui: &mut Ui, content: &Content, world: &World, e: &EcoState) 
         note(
             ui,
             format!(
-                "Construction sectors do {cover}% of the work that is ordered. More of them, or cheaper steel and cement, would speed it up."
+                "Builders can do {cover}% of the work that is ordered. More construction sectors, or cheaper steel and cement, would speed it up."
             ),
         );
     }
@@ -101,7 +101,8 @@ fn site(
     } else if q.renews {
         "better tools".to_string()
     } else {
-        format!("+{} levels", levels(q.size))
+        // A level is 5,000 posts, which is too coarse for most sites.
+        format!("+{} posts", count_text(q.size * ECO_POSTS / 100))
     };
     let values = [
         (dollars(q.points * price / ECO_ONE), PARCHMENT, 92.0),

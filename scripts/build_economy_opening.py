@@ -45,12 +45,13 @@ UN_ENERGY = ("https://data.un.org/ws/rest/data/UNSD,DF_UNDATA_ENERGY,1.2/"
 SHARES = {
     "agr": "NV.AGR.TOTL.ZS", "ind": "NV.IND.TOTL.ZS", "man": "NV.IND.MANF.ZS", "srv": "NV.SRV.TOTL.ZS",
     "gov": "NE.CON.GOVT.ZS", "hh": "NE.CON.PRVT.ZS", "inv": "NE.GDI.FTOT.ZS",
+    "wear": "NY.ADJ.DKAP.GN.ZS",
     "exp": "NE.EXP.GNFS.ZS", "imp": "NE.IMP.GNFS.ZS", "tax": "GC.TAX.TOTL.GD.ZS",
     "edu": "SE.XPD.TOTL.GD.ZS", "hea": "SH.XPD.CHEX.GD.ZS", "hea_gov": "SH.XPD.GHED.GD.ZS",
 }
 DOLLARS = {"serv_exp": "BX.GSR.NFSV.CD", "serv_imp": "BM.GSR.NFSV.CD"}
 GDP, GROWTH, FISHING = "NY.GDP.MKTP.CD", "NY.GDP.MKTP.KD.ZG", "ER.FSH.PROD.MT"
-ORDER = ["gdp", "agr", "ind", "man", "srv", "gov", "hh", "inv", "exp", "imp", "tax", "mil", "edu",
+ORDER = ["gdp", "agr", "ind", "man", "srv", "gov", "hh", "inv", "wear", "exp", "imp", "tax", "mil", "edu",
          "hea", "hea_gov", "serv_exp", "serv_imp", "growth9500"]
 # The same measures in the UN national accounts, for places the World Bank leaves empty.
 ACCOUNTS = {
@@ -695,6 +696,7 @@ def build(folder):
 
     note = ("Economies in 2000. macro: gdp in millions of current dollars, the rest in thousandths of GDP: value added "
             "(agr, ind with construction, man as part of ind, srv), spending (gov, hh, inv, exp, imp), central tax, "
+            "wear (consumption of fixed capital, in thousandths of gross national income), "
             "mil, public edu, hea of which hea_gov, and trade in services (serv_exp, serv_imp); growth9500 is the "
             "mean real growth of 1996 to 2000 in hundredths of a percent a year. years: the year of a figure that "
             "is not of 2000. un: fields from the UN accounts, where the World Bank has none. check: mean real growth "

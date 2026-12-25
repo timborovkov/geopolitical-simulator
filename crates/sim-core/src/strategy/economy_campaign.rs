@@ -37,7 +37,9 @@ fn opening(census: Census) -> SharedEconomy {
         return economy.clone();
     }
     let seeds = eco_seeds_where(|id| census.contains_key(id), &census);
-    let economy = SharedEconomy(Arc::new(EcoState::opening(&seeds)));
+    let mut economy = EcoState::opening(&seeds);
+    economy.look_ahead();
+    let economy = SharedEconomy(Arc::new(economy));
     known.insert(census, economy.clone());
     economy
 }
@@ -136,6 +138,8 @@ impl World {
             self.with_homes(&mut economy, |world, economy, homes| {
                 world.open_books(economy, homes);
             });
+            // Who refuses to trade today is part of the trade of 1999.
+            self.set_borders(&mut economy);
             self.show_groups(&mut economy);
             self.st_mut().economy = economy;
             self.st_mut().industry.accept();

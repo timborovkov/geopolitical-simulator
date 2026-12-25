@@ -78,6 +78,7 @@ impl World {
                     self.unions_ai(content, id);
                     self.rebels_ai(content, id);
                     self.self_rule_ai(content, id);
+                    self.self_rule_friends_ai(content, id);
                     self.charters_ai(content, id);
                     self.routes_ai(content, id);
                 }

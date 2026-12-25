@@ -194,6 +194,22 @@ pub struct EcoFlows {
     pub grants: i64,
     #[serde(default)]
     pub state_gains: i64,
+    /// What the outlays were for, besides transfers and grants: offices with police and courts,
+    /// forces, health, schools, new sites, upkeep of public buildings and goods put in store.
+    #[serde(default)]
+    pub offices: i64,
+    #[serde(default)]
+    pub forces: i64,
+    #[serde(default)]
+    pub health: i64,
+    #[serde(default)]
+    pub schools: i64,
+    #[serde(default)]
+    pub sites: i64,
+    #[serde(default)]
+    pub upkeep: i64,
+    #[serde(default)]
+    pub stored: i64,
 }
 impl EcoFlows {
     /// What reaches the Treasury in a week: taxes and duties, and what state businesses pay in.
@@ -203,7 +219,14 @@ impl EcoFlows {
     pub fn tax_dividends(&self) -> i64 {
         self.taxes - self.tax_wages - self.tax_goods - self.tax_payroll - self.duties
     }
-    fn figures(&mut self) -> [&mut i64; 20] {
+    /// Which ministry pays for a public building.
+    fn office(&mut self, kind: &EcoKind) -> &mut i64 {
+        match kind.id.as_str() {
+            "administration" => &mut self.offices,
+            _ => &mut self.forces,
+        }
+    }
+    fn figures(&mut self) -> [&mut i64; 27] {
         [
             &mut self.gdp,
             &mut self.real,
@@ -225,6 +248,13 @@ impl EcoFlows {
             &mut self.near,
             &mut self.grants,
             &mut self.state_gains,
+            &mut self.offices,
+            &mut self.forces,
+            &mut self.health,
+            &mut self.schools,
+            &mut self.sites,
+            &mut self.upkeep,
+            &mut self.stored,
         ]
     }
     /// Move an eighth, or any other part, of the way to this week's figures.
@@ -291,6 +321,9 @@ pub struct EcoLand {
     pub works: i64,
     /// Ten-thousandths of dividends after tax that owners put into the pool.
     pub reinvest: i64,
+    /// The same for private owners, who change their minds. Nothing until a year has passed.
+    #[serde(default)]
+    pub put_back: Option<i64>,
     /// Savings from abroad that reach the pool, in millionths of GDP; negative when it lends.
     pub lending: i64,
     /// Money that people and donors abroad send to homes each week, and what has arrived.
@@ -313,9 +346,31 @@ pub struct EcoLand {
     /// What its merchants take on each side of the border, in ten-thousandths of the price.
     #[serde(default = "usual_fee")]
     pub fee: i64,
+    /// What the government gets from abroad a week less what it pays there, over a quarter.
+    #[serde(default)]
+    pub aid: i64,
+    /// Weekly interest to lenders abroad in 2000, which the trade of that year already paid for.
+    #[serde(default)]
+    pub owed: i64,
+    /// More goods wait for merchants than they can carry.
+    #[serde(default)]
+    pub crowded: bool,
     /// What else stands in the way of trade.
     #[serde(default)]
     pub border: EcoBorder,
+    /// Thousandths of the sellers and of the buyers abroad who were out of reach at the opening.
+    #[serde(default)]
+    pub usual: Option<[BTreeMap<u8, i64>; 2]>,
+    /// The policy rate of its central bank after inflation, less a neutral one, in hundredths of
+    /// a per cent. Above nothing money is tight.
+    #[serde(default)]
+    pub stance: i32,
+    /// Imports less exports that nobody lent or gave the money for, and all trade, last week.
+    #[serde(default)]
+    pub trade_gap: (i64, i64),
+    /// Real output of a week, on average over some two years.
+    #[serde(default)]
+    pub usual_real: i64,
     /// Sold to other countries of the same market less bought there last week, by good.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub near: Vec<i64>,

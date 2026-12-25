@@ -109,6 +109,7 @@ impl World {
         };
         let stranded = self.route_shortfall();
         let mut borders = BTreeMap::new();
+        let mut opening = BTreeMap::new();
         for (code, l) in &economy.lands {
             let mut b = EcoBorder {
                 blocked: self
@@ -134,6 +135,21 @@ impl World {
                     list[g] += row[coarse()[g].index()] * part / 1000;
                 }
             }
+            // The trade of 1999 already did without whoever refused to trade then. Only what has
+            // changed since counts, for better when a refusal ends.
+            let usual = l.usual.clone().unwrap_or_else(|| {
+                let list = |v: &[i64]| {
+                    let some = v.iter().enumerate().filter(|(_, v)| **v > 0);
+                    some.map(|(g, v)| (g as u8, (*v).min(1000))).collect()
+                };
+                [list(&closed.0), list(&closed.1)]
+            });
+            for (list, usual) in [(&mut closed.0, &usual[0]), (&mut closed.1, &usual[1])] {
+                for (g, v) in usual {
+                    list[*g as usize] -= v;
+                }
+            }
+            opening.insert(code.clone(), usual);
             // What the government lets out of the country.
             if let Some(n) = s.industry.nations.get(&CountryId(code.clone())) {
                 let shut = |g: &usize| {
@@ -174,13 +190,14 @@ impl World {
                 }
             }
             for (list, into) in [(closed.0, &mut b.no_sellers), (closed.1, &mut b.no_buyers)] {
-                let some = list.into_iter().enumerate().filter(|(_, v)| *v > 0);
+                let some = list.into_iter().enumerate().filter(|(_, v)| *v != 0);
                 into.extend(some.map(|(g, v)| (g as u8, v.min(1000))));
             }
             borders.insert(code.clone(), b);
         }
         for (code, l) in &mut economy.lands {
             l.border = borders.remove(code).unwrap_or_default();
+            l.usual = opening.remove(code);
             l.duties = duties.get(&l.market).cloned().unwrap_or_default();
             let own = economy.books.get(code).filter(|_| l.market == *code);
             let leaving = own

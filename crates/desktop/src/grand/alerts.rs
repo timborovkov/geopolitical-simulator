@@ -140,6 +140,22 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
             AlertTarget::Treasury,
         );
     }
+    let own = state.economy.books.contains_key(&me.0);
+    if let Some(l) = state.economy.lands.get(&me.0).filter(|_| own) {
+        // Nobody spends the player's money, so a hoard has to be pointed out.
+        let months = l.treasury / (l.flows.outlays * 13 / 3).max(1);
+        if months >= 9 && l.flows.revenue() > l.flows.outlays {
+            add(
+                "coins",
+                BRASS_BRIGHT,
+                "Money lies idle".into(),
+                format!(
+                    "The Treasury holds {months} months of spending and still grows. More building, better services, repaid debt or lower taxes would put it to use."
+                ),
+                AlertTarget::Treasury,
+            );
+        }
+    }
     for a in politics::alerts(content, world) {
         add(a.icon, a.color, a.title, a.text, a.target);
     }

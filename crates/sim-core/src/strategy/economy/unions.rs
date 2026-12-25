@@ -9,7 +9,8 @@ pub const ECO_DETOUR: i64 = 5000;
 /// What stands between one country and the rest of the world, by good.
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
 pub struct EcoBorder {
-    /// Thousandths of the sellers and of the buyers abroad who are out of reach.
+    /// Thousandths of the sellers and of the buyers abroad who are out of reach and were not at the
+    /// opening; below nothing where trade has become possible.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub no_sellers: BTreeMap<u8, i64>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -141,19 +142,67 @@ impl EcoState {
             self.markets[at.expect("the new market")].till += gone.till;
         }
     }
-    /// The exchange rate of every market moves until its trade and its borrowing agree.
-    pub(super) fn rate_week(&mut self, borrowed: &BTreeMap<String, i64>) {
-        let mut sums: BTreeMap<String, (i64, i64)> = BTreeMap::new();
+    /// Members of a union buy and sell abroad at one rate, the mean of their own by the size of
+    /// their trade. With several, all trade would go through the member with the best.
+    pub(super) fn even_rates(&mut self) {
+        let mut sums: BTreeMap<String, (i128, i128)> = BTreeMap::new();
         for (code, l) in &self.lands {
-            let s = sums.entry(l.market.clone()).or_default();
+            if *code != l.market {
+                let s = sums.entry(l.market.clone()).or_default();
+                let size = i128::from(l.flows.imports + l.flows.exports).max(1);
+                s.0 += i128::from(l.rate) * size;
+                s.1 += size;
+            }
+        }
+        for l in self.lands.values_mut() {
+            if let Some((sum, size)) = sums.get(&l.market) {
+                l.rate = (sum / size) as i64;
+            }
+        }
+    }
+    /// What the exchange rate has to answer: imports less exports that nobody lent or gave the
+    /// money for, and imports and exports together, in dollars of last week.
+    pub fn eco_trade_gap(&self, code: &str) -> (i64, i64) {
+        self.lands.get(code).map_or((0, 0), |l| l.trade_gap)
+    }
+    pub(super) fn note_gaps(&mut self, borrowed: &BTreeMap<String, i64>) {
+        for (code, l) in &mut self.lands {
             let moved = borrowed.get(code).copied().unwrap_or(0);
-            s.0 += l.flows.imports - l.flows.exports - moved;
-            s.1 += l.flows.imports + l.flows.exports;
+            let (come, out) = (l.flows.imports, l.flows.exports);
+            l.trade_gap = (come - out - moved - l.aid, come + out);
+        }
+    }
+    /// The exchange rate of every market moves until its trade agrees with what it borrows and is
+    /// given.
+    pub(super) fn rate_week(&mut self) {
+        let mut sums: BTreeMap<String, (i64, i64)> = BTreeMap::new();
+        for l in self.lands.values() {
+            let s = sums.entry(l.market.clone()).or_default();
+            s.0 += l.trade_gap.0;
+            s.1 += l.trade_gap.1;
         }
         for l in self.lands.values_mut() {
             let (gap, size) = sums[&l.market];
             let by = eco_part(gap, ECO_ONE, size.max(1)).clamp(-5000, 5000) / 60;
             l.rate = (l.rate + eco_part(l.rate, by, ECO_ONE)).clamp(2000, 50_000);
+        }
+        self.anchor_rates();
+    }
+    /// Only what currencies are worth against each other matters, so their mean by trade stays at
+    /// one. Aid and other payments that no country of the campaign makes would otherwise carry
+    /// all of them the same way, until the prices of the world reach the end of their band.
+    pub(super) fn anchor_rates(&mut self) {
+        let (mut sum, mut size) = (0, 0);
+        for l in self.lands.values() {
+            let trade = i128::from(l.flows.imports + l.flows.exports);
+            sum += i128::from(l.rate) * trade;
+            size += trade;
+        }
+        let mean = (sum / size.max(1)) as i64;
+        if mean > 0 {
+            for l in self.lands.values_mut() {
+                l.rate = eco_part(l.rate, ECO_ONE, mean).clamp(2000, 50_000);
+            }
         }
     }
 }
