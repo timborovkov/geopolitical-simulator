@@ -112,6 +112,9 @@ pub struct EcoPlace {
     /// Thousandths of adults with upper secondary schooling.
     #[serde(default)]
     pub schooling: i64,
+    /// Everybody who lives here, where the campaign keeps the people.
+    #[serde(default)]
+    pub people: i64,
 }
 /// Rates in ten-thousandths.
 #[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]

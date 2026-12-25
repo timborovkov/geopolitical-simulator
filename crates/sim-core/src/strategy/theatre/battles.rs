@@ -194,6 +194,10 @@ impl World {
                 }
                 / 8;
         }
+        // About one in four casualties dies.
+        if let Some(book) = self.st_mut().population.countries.get_mut(&id.0) {
+            book.fallen += casualties / 4;
+        }
         let leads = war.leads(id);
         let luck = self.roll(&format!("learn:{}:{}", front.id, id.0), 100);
         let command = self.command_mut(id);

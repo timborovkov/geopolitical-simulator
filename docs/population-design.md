@@ -33,15 +33,16 @@ and every person who leaves one place arrives in another or is counted as dead.
   housing room, the posts offered by job, and last month's births, deaths and moves.
 - **`Community`**: people, papers, then
   - `ages`: 17 counts (0–4, 5–9 … 75–79, 80 and over);
-  - `work`: 8 counts, one for each job;
+  - `trades`: its [pops](#professions-wealth-and-needs), one for each profession, with their money;
+  - `work`: 8 counts, one for each job, worked out from the pops;
   - `living`, `hopes`, `radical`, `loyal` and `savings`: one value each for the community;
   - `schooling`: thousandths of adults with secondary schooling or more;
   - `faiths`: up to four faiths in thousandths. Faith is a mix inside a community, not a
     community of its own: this halves the size of the layer.
 - **`countries`**: country code → border, exit, pension and labour settings, yearly flows with reasons, waves.
 
-A **pop**, as the interface and other systems see it, is one community and one job. It is a view and
-is never stored twice.
+A **pop** is one profession within one community. The eight jobs are what the screens and older
+systems add the seventeen professions up to.
 
 Jobs: farm workers, industrial workers, service workers, public employees, professionals, owners,
 bound workers and the unemployed. Whoever holds none of these is a dependant: children, students,
@@ -53,6 +54,69 @@ Counts are whole people. Rates are integers. A month turns a rate into people by
 fixed hash of campaign seed, month, place and purpose. That is fair on average, needs no stored
 fraction and replays exactly.
 
+## Professions, wealth and needs
+
+A pop is the people of one profession in one community: the same province, people, faiths and papers.
+Ages, faiths, papers and schooling belong to the community; work and money belong to the pop.
+
+| Field | Meaning |
+|---|---|
+| `workers` | People of working age in this profession. Children and the old are spread over the pops by workers |
+| `wealth` | 0 to 99, in hundredths: the level of spending the pop can keep up. It moves by at most a quarter of a level a week |
+| `hopes` | The wealth it thinks it is owed; real wealth below it makes radicals |
+| `savings` | Whole dollars of 2000 |
+| `income`, `got` | Weekly income after tax, smoothed over a quarter; received since the last plan |
+
+The 17 professions, 17 needs and their goods are those of `data/economy-goods-buildings.json`.
+
+### What the economy asks
+
+The population implements the trait `EcoPops`. The economy sees sums by province and profession; who
+within a province is hired, paid or poor is decided here.
+
+| Call | What the population does |
+|---|---|
+| `heads` | Adds up workers by profession |
+| `staff` | Fills posts, best paid first, from the unemployed and from worse paid work. Schooling and papers decide who qualifies. Movers take their savings along |
+| `receive` | Splits wages, profits, pensions and benefits over the pops of a profession. People without papers are paid less |
+| `plan` | Orders for each need |
+| `charge` | Takes the bill in proportion to what each pop planned |
+| `lend` | Gives savings above what a pop likes to keep |
+
+Owners are pops as well. Their number follows the profits there are to live on, with a ceiling.
+
+No call makes or loses a dollar. The savings of the dead stay with their pop, and whoever moves takes a share
+along. A test compares all money with what governments have issued, every month for a year.
+
+The economy opens with the people and workforce the campaign has counted in each province.
+
+### What people buy
+
+Wealth decides how much is spent on each need, from the curves of the economy's table. Then the
+weights lean:
+
+| Reason | Effect |
+|---|---|
+| Age | Children raise learning, the old raise health |
+| Town or village | Getting about, services, housing |
+| Climate | Heating by latitude |
+| Country | Fitted once, so that homes open with the purchases the economy has worked out for them |
+
+`tastes` weighs single goods by the peoples and faiths of a province, from `data/pop-tastes.json`. The
+economy does not read it yet.
+
+### Classes
+
+Lower, middle and upper class follow from wealth alone: below 25, from 25 to 54, and 55 or more. The
+limits are game values, the same for every country, so nearly nobody in a rich country is counted as
+lower class and nearly everybody in a poor one is. Shares are kept for every year.
+
+### Politics
+
+Wealth against hopes makes radicals and loyalists. The strength of interest groups follows the number of
+people behind them, as before, and now also their wealth against the country's mean, compared with
+2000: at most a quarter up or down. Votes by profession are not modelled.
+
 ## Who owns which number
 
 | Number | Owner | Everybody else |
@@ -61,7 +125,8 @@ fraction and replays exactly.
 | Births, deaths, ageing, moves | Population, once every 30 days | — |
 | Residents of a power and its three age bands | Population | The household ledger (`DemographyState`) receives the same births, deaths, ageing and moves as postings on the same day. It no longer makes its own when the population layer exists |
 | Published population estimates | The statistics archive, as before | — |
-| Jobs offered, wages, prices | The economy, through `LabourMarket` | Population reads them |
+| Jobs offered, wages, prices | The economy, through `EcoPops` | Population reads them |
+| Wealth, savings and purchases of homes | Population | The economy asks through `EcoPops` |
 | Workforce by job, schooling, households by income | Population | The economy reads them |
 
 The three bands of the household ledger opened with one authored split for every country. In campaigns
@@ -148,7 +213,7 @@ answer with sanctions and leave treaties. The game shows these costs before the 
 |---|---|
 | Communities in one province | at most 12; the rest merge into the nearest kin |
 | Smallest community | 1 in 500 of the province and at least 200 people, otherwise merged |
-| State at 1,000 provinces | at most 4 MB in a save and 5 MB in memory |
+| State at 1,000 provinces | at most 4 MB in a save for people, and 4 MB for professions and purses |
 | A month at 1,000 provinces and 170 countries | at most 20 ms in a release build |
 
 Measured on the opening world of 473 places and 186 countries, in an optimised build on one core:
@@ -156,8 +221,9 @@ Measured on the opening world of 473 places and 186 countries, in an optimised b
 | Measure | Value |
 |---|---|
 | Communities | 2,963 at the start and about 3,200 at the yearly count after five years; up to half as many again between counts |
-| Saved size | 1.14 MB of a 2.09 MB save |
-| A year of the whole campaign | 7 s at first and 12 s in the third year, of which 2 to 4 s fall on the twelve days on which months end |
+| Pops | about 42,000 at the start and 51,000 after three months |
+| Saved size | 2.6 MB at the start, of which 1.4 MB are pops; 3.8 MB after three months |
+| A year of the whole campaign, economy included | 9 s at first and 11 to 13 s later, of which about 3 s fall on the twelve days on which months end |
 
 Those twelve days include the monthly work of every other system. A month of the population layer alone
 takes roughly 50 ms by instruction count, **above the budget in the table**. Most of it is carrying out
@@ -169,8 +235,11 @@ moves and weighing countries against each other. Between months the layer is sha
 - Moves inside a country are planned as net streams towards the better place. Newcomers settle in towns
   more often than the people already there, but not where there is hardly a town.
 - Named cities follow the town people of their province (`World::town_figures`).
-- Pay in a province is estimated from its output, so oil regions such as eastern Saudi Arabia draw more
-  people than they should.
+- The eight territories without provinces of their own people (such as Barbados and Macao) keep the plain homes of the
+  economy.
+- Pensions and benefits are shared by heads, not by who is old or poor.
+- Canada and Papua New Guinea gain more or fewer people from abroad than published: about 9 in a thousand a
+  year against 6, and 6 against 8.
 - Ages move in five-year groups, so sharp cohorts blur over decades.
 - Two people of one community and job are alike. There are no families or named persons.
 - Peoples and faiths come from rounded shares, and mixed identities are not represented. The number of
@@ -180,7 +249,7 @@ moves and weighing countries against each other. Between months the layer is sha
   which are rounded to sensible values and are no record of any country's law.
 - Published age bands differ from those of the household ledger, which is why its three bands are
   recounted once on the first day.
-- Soldiers killed in battle are not yet taken out of the provinces they came from.
+- Soldiers killed in battle leave the provinces in proportion to the soldiers and young adults who live there. One casualty in four is counted as dead.
 - Money sent home by people abroad raises living standards there; it does not enter the trade balance.
 - Neighbours answer visa bans, expulsions and forced labour with opinion, broken trade pacts and votes in
   organisations. They do not close their own borders in return.
@@ -192,7 +261,10 @@ moves and weighing countries against each other. Between months the layer is sha
 | Part | State |
 |---|---|
 | Pops, opening composition from open data | Built |
-| Births, deaths, ageing, one owner of each number | Built; war deaths are abstract |
+| Births, deaths, ageing, one owner of each number | Built; soldiers killed in battle leave their community |
+| Professions, wealth, needs, classes, owners | Built behind `EcoPops` |
+| Tastes of peoples and faiths | Table and weights built; not read by the economy |
+| Substitution within a need by class | Missing: every class splits a need between goods alike |
 | Moves within a country, towns, residence permits | Built |
 | Moves between countries, refugees, waves, brain drain, money sent home | Built |
 | Border guard, visas, refugees, people without papers, amnesty, expulsion, exit permits and bans | Built |
@@ -200,7 +272,7 @@ moves and weighing countries against each other. Between months the layer is sha
 | Prison labour, bonded labour, serfdom | Built |
 | Interest groups, unrest and elections read the pops | Built for group strength, approval and unrest |
 | Population screen, province lines, three map modes | Built |
-| Labour market of the rebuilt economy | Interface only; posts and pay come from industry levels and budgets |
+| Labour market of the rebuilt economy | Built through `EcoPops`; `LabourMarket` remains where no economy is followed |
 
 Requirements these parts advance, without a change of status in the register: P06-02, P16-01, P16-02,
 P16-03, P22-01 to P22-07, P31-05, P31-06 and P40-03.

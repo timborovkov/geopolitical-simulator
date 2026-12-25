@@ -27,19 +27,100 @@ impl<'de> Deserialize<'de> for SharedEconomy {
         EcoState::deserialize(deserializer).map(|s| Self(Arc::new(s)))
     }
 }
-/// The economy of 1 January 2000 is the same in every campaign, so it is solved once.
-fn opening() -> SharedEconomy {
-    static OPENING: OnceLock<SharedEconomy> = OnceLock::new();
-    OPENING
-        .get_or_init(|| SharedEconomy(Arc::new(EcoState::opening(&eco_world_seeds()))))
-        .clone()
+/// The economy of 1 January 2000 is the same in every campaign that opens with the same
+/// people, so it is solved once.
+fn opening(census: Census) -> SharedEconomy {
+    static OPENING: OnceLock<(Census, SharedEconomy)> = OnceLock::new();
+    let solve = |c: &Census| SharedEconomy(Arc::new(EcoState::opening(&eco_seeds_for(c))));
+    let (known, economy) = OPENING.get_or_init(|| {
+        let economy = solve(&census);
+        (census.clone(), economy)
+    });
+    if *known == census {
+        economy.clone()
+    } else {
+        solve(&census)
+    }
+}
+/// Homes of a campaign: the pops where they are followed, and the plain homes of the few
+/// territories that are not.
+struct CampaignHomes<'a> {
+    pops: &'a mut PopulationState,
+    plain: &'a mut EcoPeople,
+}
+impl CampaignHomes<'_> {
+    fn at(&self, place: &str) -> &dyn EcoPops {
+        if self.plain.0.contains_key(place) {
+            &*self.plain
+        } else {
+            &*self.pops
+        }
+    }
+    fn at_mut(&mut self, place: &str) -> &mut dyn EcoPops {
+        if self.plain.0.contains_key(place) {
+            &mut *self.plain
+        } else {
+            &mut *self.pops
+        }
+    }
+}
+impl EcoPops for CampaignHomes<'_> {
+    fn heads(&self, place: &str) -> [i64; ECO_JOBS] {
+        self.at(place).heads(place)
+    }
+    fn staff(
+        &mut self,
+        place: &str,
+        wanted: &[i64; ECO_JOBS],
+        pay: &[i64; ECO_JOBS],
+    ) -> [i64; ECO_JOBS] {
+        self.at_mut(place).staff(place, wanted, pay)
+    }
+    fn receive(&mut self, place: &str, job: usize, dollars: i64) -> i64 {
+        self.at_mut(place).receive(place, job, dollars)
+    }
+    fn plan(
+        &mut self,
+        place: &str,
+        needs: &[i64; ECO_NEEDS],
+        habits: &[i64],
+        orders: &mut [i64; ECO_NEEDS],
+    ) {
+        self.at_mut(place).plan(place, needs, habits, orders);
+    }
+    fn charge(&mut self, place: &str, dollars: i64) -> i64 {
+        self.at_mut(place).charge(place, dollars)
+    }
+    fn lend(&mut self, place: &str) -> i64 {
+        self.at_mut(place).lend(place)
+    }
+    fn spare(&self, place: &str) -> bool {
+        self.at(place).spare(place)
+    }
+    fn saved(&self, place: &str) -> i64 {
+        self.at(place).saved(place)
+    }
+    fn purse(&self) -> i64 {
+        self.pops.purse() + self.plain.purse()
+    }
 }
 impl World {
     /// Campaigns whose people live in provinces have an economy of goods and buildings.
     pub(crate) fn open_economy(&mut self) {
         let peopled = |s: &StrategyState| !s.population.is_empty() && s.economy.is_empty();
         if self.strategy.as_ref().is_some_and(peopled) {
-            self.st_mut().economy = opening();
+            let homes = &self.st().population.provinces;
+            let count = |p: &ProvincePeople| (p.count(), p.labour());
+            let census = homes.iter().map(|(id, p)| (id.clone(), count(p)));
+            let mut economy = opening(census.collect());
+            self.employ_people(&economy);
+            let pop = &self.st().population;
+            // Homes the campaign follows itself leave the plain ones of the economy.
+            economy
+                .people
+                .0
+                .retain(|id, _| pop.provinces.get(id).is_none_or(|p| p.market.is_none()));
+            self.st_mut().economy = economy;
         }
     }
     pub(super) fn economy_daily(&mut self) {
@@ -49,7 +130,17 @@ impl World {
         }
         let mut economy = std::mem::take(&mut self.st_mut().economy);
         self.follow_map(&mut economy);
-        economy.run_week();
+        let mut population = std::mem::take(&mut self.st_mut().population);
+        let mut plain = std::mem::take(&mut economy.people);
+        economy.run_week_with(&mut CampaignHomes {
+            pops: &mut population,
+            plain: &mut plain,
+        });
+        economy.people = plain;
+        if economy.week.is_multiple_of(ECO_MONTH) {
+            population.follow_labourers(&economy);
+        }
+        self.st_mut().population = population;
         self.st_mut().economy = economy;
     }
     /// Provinces that changed hands, and once a month the number of people.

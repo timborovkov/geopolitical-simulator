@@ -4,6 +4,7 @@ use super::lens::{Lens, QUIET, Shade};
 use super::*;
 
 mod page;
+mod pockets;
 #[cfg(test)]
 mod tests;
 
@@ -11,6 +12,7 @@ mod tests;
 enum Page {
     #[default]
     People,
+    Classes,
     Moves,
     Borders,
     Pensions,
@@ -20,6 +22,8 @@ pub struct Population {
     page: Page,
     /// Another country whose people are compared on the pages about moves and visas.
     other: Option<String>,
+    /// The profession whose purchases are shown.
+    trade: Option<usize>,
     /// Pension rules being drafted: age, contribution, benefit, saved part.
     draft: Option<[i32; 4]>,
 }
@@ -234,6 +238,7 @@ impl Population {
             &mut self.page,
             &[
                 (Page::People, "People"),
+                (Page::Classes, "Classes"),
                 (Page::Moves, "Migration"),
                 (Page::Borders, "Borders"),
                 (Page::Pensions, "Pensions"),
@@ -242,6 +247,10 @@ impl Population {
         ui.add_space(4.0);
         match self.page {
             Page::People => page::people(ui, content, world, &s),
+            Page::Classes => {
+                self.classes(ui, world);
+                None
+            }
             Page::Moves => self.moves(ui, content, world, &s),
             Page::Borders => self.borders(ui, content, world, &s),
             Page::Pensions => self.pensions(ui, content, world, &s),

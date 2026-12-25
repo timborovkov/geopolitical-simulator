@@ -68,6 +68,7 @@ pub(super) fn set_out(c: &mut Community, count: i64, picked: i64) -> Community {
     }
     out.work = [0; POP_JOBS];
     out.work[idle] = (from_idle + taken.iter().sum::<i64>()) as u32;
+    out.trades = c.leave_trades(gone_labour);
     // The better schooled go first, and those who stay are poorer in schooling for it.
     let stay_all = c.count();
     if stay_all > 0 && count > 0 {
@@ -155,8 +156,9 @@ impl World {
             }
             arrivals.push((m.to, abroad, group));
         }
-        for (to, abroad, group) in arrivals {
+        for (to, abroad, mut group) in arrivals {
             let p = pop.provinces.get_mut(&to).expect("checked above");
+            p.welcome(&mut group);
             let count = group.count();
             // Newcomers settle in towns more often than those already there.
             *towns.entry(to.clone()).or_insert_with(|| p.town_people()) +=

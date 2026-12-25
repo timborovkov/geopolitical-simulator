@@ -103,7 +103,7 @@ impl World {
     ) -> PlainLabourMarket {
         let state = self.st();
         let mut lands: BTreeMap<&str, Vec<&String>> = BTreeMap::new();
-        for (id, p) in &pop.provinces {
+        for (id, p) in pop.provinces.iter().filter(|(_, p)| p.market.is_none()) {
             lands.entry(p.counted_for.as_str()).or_default().push(id);
         }
         let mut offers = BTreeMap::new();
@@ -255,6 +255,16 @@ pub(super) fn share_out(total: i64, weights: &[i64]) -> Vec<i64> {
 }
 /// Fill and empty the jobs of one province for a month.
 pub(super) fn work_month(p: &mut ProvincePeople, offers: [i64; POP_JOBS], rates: &HomeRates) {
+    if let Some(market) = p.market {
+        // The economy fills the posts every week; here people come of age and retire.
+        for c in &mut p.communities {
+            c.resize_trades(could_work(c, &rates.active));
+        }
+        p.owners_month(true);
+        p.show_all();
+        settle_towns(p, market.farm.into(), rates);
+        return;
+    }
     p.posts = offers;
     let farm_before = p.doing(PopJob::Farm) * 1_000_000 / p.labour().max(1);
     for c in &mut p.communities {
@@ -330,13 +340,22 @@ pub(super) fn work_month(p: &mut ProvincePeople, offers: [i64; POP_JOBS], rates:
             }
         }
     }
-    // Most families that leave the land move into town. Where there is hardly a town to go
-    // to, they take up other work in the village.
-    let farm = p.doing(PopJob::Farm) * 1_000_000 / p.labour().max(1);
+    settle_towns(p, farm_before, rates);
+}
+/// Most families that leave the land move into town. Where there is hardly a town to go to,
+/// they take up other work in the village.
+fn settle_towns(p: &mut ProvincePeople, farm_before: i64, rates: &HomeRates) {
+    let farm = p.market.map_or_else(
+        || p.doing(PopJob::Farm) * 1_000_000 / p.labour().max(1),
+        |m| p.on_the_land(m),
+    );
     let shift = (farm_before - farm) * (3 + (rates.facts.income / 1500).min(5)) / 10;
     let near = (150 + i64::from(p.towns) * 3).min(1000);
     let step = whole(shift.abs() * near, (1, 1_000_000), p.count() as u64) * shift.signum();
     p.towns = (i64::from(p.towns) + step).clamp(0, 995) as i32;
+    if let Some(m) = &mut p.market {
+        m.farm = farm as i32;
+    }
 }
 #[cfg(test)]
 mod tests {

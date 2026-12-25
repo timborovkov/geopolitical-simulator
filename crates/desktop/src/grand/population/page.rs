@@ -1,4 +1,4 @@
-//! The four pages of the population ministry.
+//! Pages of the population ministry.
 use super::*;
 
 fn permille(n: i64, of: i64) -> String {
@@ -13,7 +13,13 @@ fn signed_count(n: i64) -> String {
     }
 }
 /// A sunken field with an icon, a value and what it stands for.
-fn figure(ui: &mut Ui, icon: &str, color: Color32, value: &str, caption: &str) -> Response {
+pub(super) fn figure(
+    ui: &mut Ui,
+    icon: &str,
+    color: Color32,
+    value: &str,
+    caption: &str,
+) -> Response {
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 42.0), Sense::hover());
     let p = ui.painter();

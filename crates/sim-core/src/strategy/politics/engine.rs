@@ -479,6 +479,10 @@ impl World {
             Statute::of_regime(&d.regime)
         });
         let mut change = self.society_pull(id);
+        // Numbers count through society; money counts here.
+        for (c, v) in change.iter_mut().zip(self.pop_voice(id)) {
+            *c += v;
+        }
         let p = self.polity(id);
         for s in p.statutes() {
             for (k, v) in s.definition().clout {

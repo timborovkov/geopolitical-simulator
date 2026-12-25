@@ -62,6 +62,12 @@ pub(super) fn activity(facts: &LandFacts) -> [i64; AGE_BANDS] {
         / able;
     std::array::from_fn(|i| (WORKING_AGES[i] * facts.active / plain.max(1)).min(970))
 }
+/// Everybody who works or looks for work when the campaign begins.
+pub(in crate::strategy) fn opening_workforce(facts: &LandFacts) -> i64 {
+    let active = activity(facts);
+    let all: i64 = facts.ages.iter().zip(active).map(|(n, a)| n * a).sum();
+    eco_part(facts.people, all, 10_000_000)
+}
 /// Millionths of all jobs by kind at the start, from the three published sectors.
 pub(super) fn job_mix(facts: &LandFacts) -> [i32; 6] {
     let sum: i64 = facts.work.iter().sum::<i64>().max(1);
@@ -227,6 +233,12 @@ impl PopulationState {
                     mix: job_mix(facts),
                     months: vec![],
                     years: vec![total],
+                    fallen: 0,
+                    power: 0,
+                    wants: vec![],
+                    customs: vec![],
+                    first_voice: vec![],
+                    classes: vec![],
                     drive: 0,
                     draw: 0,
                     danger: 0,
@@ -377,6 +389,7 @@ fn settle_land(code: &str, facts: &LandFacts, grounds: &[Ground]) -> Vec<(String
                     posts: [0; POP_JOBS],
                     homes: g.people * 102 / 100,
                     month: PopFlows::default(),
+                    market: None,
                 },
             )
         })
@@ -485,6 +498,7 @@ fn settlers(
         loyal: 14,
         schooling: 0,
         savings: 0,
+        trades: vec![],
     }
 }
 /// Weighted mean of two figures, rounded down.
@@ -500,7 +514,11 @@ impl Community {
             return;
         }
         if a == 0 {
+            let mine = std::mem::take(&mut self.trades);
             *self = o.clone();
+            for t in mine {
+                self.add_trade(t);
+            }
             return;
         }
         let mut mix: BTreeMap<FaithId, i64> = BTreeMap::new();
@@ -540,6 +558,7 @@ impl Community {
         for (x, y) in self.work.iter_mut().zip(o.work) {
             *x += y;
         }
+        self.join_trades(o);
     }
 }
 /// Join the smallest communities to their nearest relatives, so that every province stays

@@ -19,19 +19,24 @@ mod moves;
 mod opening;
 mod orders;
 mod pensions;
+mod pockets;
 mod politics;
 mod tables;
+mod trades;
 mod views;
 pub use abroad::*;
 pub use borders::*;
 use labour::work_month;
 pub use labour::*;
 pub use month::{PopReference, ProvinceAppeal};
+pub(in crate::strategy) use opening::opening_workforce;
 use opening::*;
 pub use orders::*;
 pub use pensions::*;
+pub use pockets::*;
 use politics::population_groups;
 pub use tables::*;
+pub use trades::*;
 pub use views::*;
 
 /// Five-year age bands; the last holds everybody of 80 and older.
@@ -101,6 +106,10 @@ pub struct Community {
     pub schooling: u16,
     /// Savings in hundredths of a year's income.
     pub savings: u16,
+    /// Its pops: one for each profession, by position in the list of professions. Empty
+    /// where no economy of goods and buildings is followed.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub trades: Vec<PopTrade>,
 }
 impl Community {
     pub fn count(&self) -> i64 {
@@ -165,6 +174,9 @@ pub struct ProvincePeople {
     /// The last full month.
     #[serde(default)]
     pub month: PopFlows,
+    /// Set where people work and buy in the economy of goods and buildings.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub market: Option<PlaceMarket>,
 }
 impl ProvincePeople {
     pub fn count(&self) -> i64 {
@@ -246,6 +258,24 @@ pub struct CountryPeople {
     /// People at the end of each year, oldest first.
     #[serde(default)]
     pub years: Vec<i64>,
+    /// Soldiers killed since the last count, still to be taken out of their communities.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub fallen: i64,
+    /// Hundredths of a dollar's worth that a dollar buys at home, as measured in 2000.
+    #[serde(default)]
+    pub power: i32,
+    /// Thousandths of the usual spending on each need, as measured in 2000.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub wants: Vec<i32>,
+    /// Wealth of each interest group's people against the whole country at the start.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub first_voice: Vec<i32>,
+    /// What was usual in 2000 for each good with a custom, in thousandths.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub customs: Vec<i32>,
+    /// Thousandths of the people in each class at the start and at the end of each year.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub classes: Vec<[i32; WEALTH_CLASSES]>,
 }
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
 pub struct PopulationState {
@@ -323,6 +353,9 @@ impl StrategyState {
         self.provinces_of(holder)
             .filter_map(|(id, _)| Some((id, self.population.provinces.get(id)?)))
     }
+}
+fn is_zero(n: &i64) -> bool {
+    *n == 0
 }
 /// The country whose published rates and incomes describe a province.
 pub(super) fn home_land(province: &str) -> &str {

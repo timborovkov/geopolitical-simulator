@@ -1,0 +1,296 @@
+//! Pops by profession: money, work, classes and what people buy.
+use sim_core::*;
+
+fn campaign(player: &str) -> (Content, World) {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let world = World::new(&content, CountryId(player.into()), 2000).unwrap();
+    (content, world)
+}
+fn state(world: &World) -> &StrategyState {
+    world.strategy.as_ref().unwrap()
+}
+fn wait(content: &Content, world: &mut World, months: u32) {
+    for _ in 0..months {
+        world.advance(content, DaySpan::new(30)).unwrap();
+    }
+    world.validate(content).unwrap();
+}
+/// All money there is, less what governments have issued.
+fn money(world: &World) -> i64 {
+    let s = state(world);
+    s.economy.all_money() + s.population.purse() - s.economy.all_issued()
+}
+fn need(name: &str) -> usize {
+    let found = eco_table().needs.iter().position(|n| n.name == name);
+    found.unwrap_or_else(|| panic!("no need {name}"))
+}
+const PLAIN: [i64; ECO_NEEDS] = [ECO_ONE; ECO_NEEDS];
+/// What a province orders for each need when the incomes of its pops are changed first.
+fn orders(
+    pop: &PopulationState,
+    place: &str,
+    change: impl Fn(&PopTrade) -> i64,
+) -> (ClassOrders, [i64; ECO_NEEDS]) {
+    let mut pop = pop.clone();
+    let p = pop.provinces.get_mut(place).unwrap();
+    for t in p.communities.iter_mut().flat_map(|c| &mut c.trades) {
+        t.income = change(t);
+        t.got = t.income;
+        t.savings = t.income * ECO_SAVED_WEEKS;
+    }
+    // Lives follow means a quarter of a level a week.
+    let mut out = ClassOrders::default();
+    for _ in 0..400 {
+        out = pop.plan_by_class(place, &PLAIN);
+        for t in pop
+            .provinces
+            .get_mut(place)
+            .unwrap()
+            .communities
+            .iter_mut()
+            .flat_map(|c| &mut c.trades)
+        {
+            t.got = t.income;
+        }
+    }
+    let sum = std::array::from_fn(|n| out.iter().map(|c| c[n]).sum());
+    (out, sum)
+}
+fn incomes(pop: &PopulationState, place: &str) -> (i64, i64) {
+    let trades = || {
+        pop.provinces[place]
+            .communities
+            .iter()
+            .flat_map(|c| &c.trades)
+    };
+    (
+        trades().map(|t| t.income).sum(),
+        trades().map(|t| i64::from(t.workers)).sum(),
+    )
+}
+
+#[test]
+fn no_dollar_appears_or_vanishes_while_people_live_move_and_die() {
+    let (content, mut world) = campaign("DEU");
+    let first = money(&world);
+    for _ in 0..13 {
+        world.advance(&content, DaySpan::new(30)).unwrap();
+        assert_eq!(money(&world), first, "day {}", world.day.units());
+    }
+}
+#[test]
+fn everybody_who_works_has_one_profession() {
+    let (content, mut world) = campaign("IND");
+    let check = |world: &World| {
+        for (id, p) in &state(world).population.provinces {
+            for c in p.communities.iter().filter(|_| p.market.is_some()) {
+                let sum: i64 = c.trades.iter().map(|t| i64::from(t.workers)).sum();
+                assert_eq!(sum, c.labour(), "{} in {id}", c.people.id());
+                assert!(c.trades.is_sorted_by_key(|t| t.job));
+            }
+        }
+    };
+    check(&world);
+    wait(&content, &mut world, 7);
+    check(&world);
+}
+#[test]
+fn no_more_people_are_at_work_than_live_there() {
+    let (content, mut world) = campaign("POL");
+    wait(&content, &mut world, 4);
+    let s = state(&world);
+    for place in &s.economy.places {
+        let Some(p) = s.population.provinces.get(&place.id) else {
+            continue;
+        };
+        let staff: i64 = place.buildings.iter().map(|b| b.staff).sum();
+        assert!(
+            staff <= p.labour(),
+            "{}: {staff} of {}",
+            place.id,
+            p.labour()
+        );
+    }
+}
+#[test]
+fn a_saved_campaign_keeps_every_purse() {
+    let (content, mut world) = campaign("GBR");
+    wait(&content, &mut world, 2);
+    let text = serde_json::to_string(&state(&world).population).unwrap();
+    let back: PopulationState = serde_json::from_str(&text).unwrap();
+    assert_eq!(back.purse(), state(&world).population.purse());
+    assert_eq!(serde_json::to_string(&back).unwrap(), text);
+}
+#[test]
+fn the_same_income_shared_differently_buys_different_things() {
+    let (_, world) = campaign("POL");
+    let pop = &state(&world).population;
+    let place = "POL.masovia";
+    let (all, workers) = incomes(pop, place);
+    let (_, as_is) = orders(pop, place, |t| t.income);
+    let (_, alike) = orders(pop, place, |t| all * i64::from(t.workers) / workers);
+    let (before, after): (i64, i64) = (as_is.iter().sum(), alike.iter().sum());
+    assert!(
+        (before - after).abs() * 100 < before * 6,
+        "{before} {after}"
+    );
+    let luxury = need("Luxury");
+    assert!(
+        alike[luxury] * 10 < as_is[luxury] * 8,
+        "{as_is:?} {alike:?}"
+    );
+    let food = need("Basic food");
+    assert!(alike[food] > as_is[food]);
+}
+#[test]
+fn a_growing_middle_class_wants_cars_machines_travel_and_services() {
+    let (_, world) = campaign("CHN");
+    let pop = &state(&world).population;
+    let place = state(&world)
+        .provinces_of("CHN")
+        .map(|(id, _)| id)
+        .max_by_key(|id| pop.provinces[*id].count())
+        .unwrap();
+    // Everybody but the owners earns three times as much.
+    let richer = |t: &PopTrade| t.income * if t.job < 2 { 1 } else { 3 };
+    let (poor, before) = orders(pop, place, |t| t.income);
+    let (rich, after) = orders(pop, place, richer);
+    let middle = WealthClass::Middle as usize;
+    let sum = |o: &ClassOrders| o[middle].iter().sum::<i64>();
+    assert!(sum(&rich) > sum(&poor) * 3);
+    let times = |name: &str| after[need(name)] * 100 / before[need(name)].max(1);
+    // Against all spending, which grows by less than three times.
+    let all = after.iter().sum::<i64>() * 100 / before.iter().sum::<i64>();
+    assert!(all > 200, "{all}");
+    for name in ["Cars", "Appliances and electronics", "Leisure"] {
+        assert!(times(name) > all, "{name}: {} of {all}", times(name));
+    }
+    // Buses, haircuts and meals out are bought by the poor as well, and still grow more
+    // than food.
+    for name in ["Getting about", "Everyday services"] {
+        assert!(times(name) > 250, "{name}: {}", times(name));
+        assert!(times(name) > times("Basic food"), "{name}");
+    }
+    assert!(times("Basic food") < all * 3 / 4, "{}", times("Basic food"));
+}
+#[test]
+fn taxing_the_rich_for_pensions_moves_orders_from_luxury_to_food_heat_and_health() {
+    let (_, world) = campaign("BRA");
+    let pop = &state(&world).population;
+    let place = state(&world).provinces_of("BRA").next().unwrap().0;
+    let trades = || {
+        pop.provinces[place]
+            .communities
+            .iter()
+            .flat_map(|c| &c.trades)
+    };
+    let rich = |t: &PopTrade| t.wealth >= 5000;
+    let poor = |t: &PopTrade| t.wealth < 2500;
+    let tax: i64 = trades()
+        .filter(|t| rich(t))
+        .map(|t| t.income * 3 / 10)
+        .sum();
+    let heads: i64 = trades()
+        .filter(|t| poor(t))
+        .map(|t| i64::from(t.workers))
+        .sum();
+    assert!(tax > 0 && heads > 0);
+    let taxed = |t: &PopTrade| {
+        if rich(t) {
+            t.income - t.income * 3 / 10
+        } else if poor(t) {
+            t.income + tax * i64::from(t.workers) / heads
+        } else {
+            t.income
+        }
+    };
+    let (_, before) = orders(pop, place, |t| t.income);
+    let (_, after) = orders(pop, place, taxed);
+    assert!(after[need("Luxury")] < before[need("Luxury")]);
+    for name in ["Basic food", "Heating and power"] {
+        assert!(after[need(name)] > before[need(name)], "{name}");
+    }
+    // The rich buy much health care as well, so the gain is seen among those who receive.
+    let (_, before) = orders(pop, place, |t| if poor(t) { t.income } else { 0 });
+    let (_, after) = orders(pop, place, |t| if poor(t) { taxed(t) } else { 0 });
+    let health = need("Health");
+    let sum = |o: &[i64; ECO_NEEDS]| o.iter().sum::<i64>();
+    assert!(after[health] > before[health]);
+    // Of every dollar more, a larger part goes to health than of the dollars they had.
+    assert!(after[health] * sum(&before) > before[health] * sum(&after));
+}
+#[test]
+fn classes_differ_between_rich_and_poor_countries() {
+    let (_, world) = campaign("USA");
+    let share = |code: &str| state(&world).population.class_shares(code);
+    let (usa, india) = (share("USA"), share("IND"));
+    assert!(usa[WealthClass::Middle as usize] > 600, "{usa:?}");
+    assert!(usa[WealthClass::Upper as usize] > 50, "{usa:?}");
+    assert!(india[WealthClass::Lower as usize] > 800, "{india:?}");
+    assert_eq!(world.class_history("USA"), [usa, usa]);
+}
+#[test]
+fn age_and_climate_change_what_people_need() {
+    let (_, world) = campaign("RUS");
+    let pop = &state(&world).population;
+    let place = state(&world).provinces_of("RUS").next().unwrap().0;
+    let aged = |from: std::ops::Range<usize>, to: usize| {
+        let mut pop = pop.clone();
+        for c in &mut pop.provinces.get_mut(place).unwrap().communities {
+            for i in from.clone() {
+                // Dependants change their age; the workforce stays as it is.
+                c.ages[to] += std::mem::take(&mut c.ages[i]);
+            }
+        }
+        orders(&pop, place, |t| t.income).1
+    };
+    let (old, young) = (aged(0..3, 15), aged(13..17, 1));
+    let share = |o: &[i64; ECO_NEEDS], name: &str| o[need(name)] * 1000 / o.iter().sum::<i64>();
+    assert!(share(&old, "Health") > share(&young, "Health"));
+    assert!(share(&young, "Learning") > share(&old, "Learning"));
+}
+#[test]
+fn faiths_and_peoples_have_their_own_tastes() {
+    let (_, world) = campaign("IND");
+    let pop = &state(&world).population;
+    let good = |id: &str| eco_table().good(id).unwrap();
+    let (kashmir, orissa) = (pop.tastes("IND.kashmir"), pop.tastes("IND.orissa"));
+    assert!(kashmir[good("meat")] > orissa[good("meat")]);
+    assert!(kashmir[good("alcohol")] < orissa[good("alcohol")]);
+    assert_eq!(kashmir[good("steel")], 1000);
+}
+#[test]
+fn soldiers_killed_in_a_war_leave_their_communities() {
+    let (content, mut world) = campaign("RUS");
+    let mut quiet = world.clone();
+    let pop = &mut world.strategy.as_mut().unwrap().population;
+    pop.countries.get_mut("RUS").unwrap().fallen = 40_000;
+    let first = money(&world);
+    for w in [&mut world, &mut quiet] {
+        w.advance(&content, DaySpan::new(1)).unwrap();
+        w.validate(&content).unwrap();
+    }
+    let count = |w: &World| w.population_of("RUS").people;
+    assert_eq!(count(&quiet) - count(&world), 40_000);
+    let old = |w: &World| w.population_of("RUS").ages[8..].iter().sum::<i64>();
+    assert_eq!(old(&quiet), old(&world));
+    assert_eq!(money(&world), first);
+}
+#[test]
+fn a_profession_shows_what_it_earns_and_buys() {
+    let (content, mut world) = campaign("POL");
+    wait(&content, &mut world, 1);
+    let rows = world.trades_in("POL");
+    assert!(rows.len() > 10);
+    assert!(rows.is_sorted_by_key(|r| -r.wealth));
+    let people: i64 = rows.iter().map(|r| r.people).sum();
+    let all = world.population_of("POL").people;
+    assert!((all - people).abs() < all / 1000, "{people} of {all}");
+    let row = |job: usize| rows.iter().find(|r| r.job == job).unwrap();
+    let (clerk, manager) = (row(eco_job::CLERK), row(eco_job::MANAGER));
+    assert!(manager.each(manager.income) > clerk.each(clerk.income));
+    let share = |r: &TradeView, name: &str| r.wants[need(name)] * 1000 / r.income.max(1);
+    assert!(share(clerk, "Basic food") > share(manager, "Basic food"));
+    let one = world.trades_in("POL.masovia");
+    assert!(one.iter().map(|r| r.workers).sum::<i64>() < clerk.workers * 10);
+}

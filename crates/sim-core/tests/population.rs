@@ -71,11 +71,26 @@ fn ages_jobs_and_towns_follow_the_published_shares() {
         near(s.idle().into(), facts.idle, 6, "unemployment");
         let busy = s.labour() - s.work[PopJob::Idle as usize];
         let all: i64 = facts.work.iter().sum();
+        // A farm also employs drivers, clerks and a manager, who have those professions.
+        let on_farms: i64 = state(&world)
+            .economy
+            .places_of(code)
+            .flat_map(|p| &p.buildings)
+            .filter(|b| b.info().sector() == 0)
+            .map(|b| b.staff)
+            .sum();
+        let published = facts.work[0] * 1000 / all;
         near(
-            s.work[0] * 1000 / busy,
-            facts.work[0] * 1000 / all,
+            on_farms * 1000 / busy,
+            published,
             6,
-            "farm workers",
+            "people at work on farms",
+        );
+        let hands = s.work[PopJob::Farm as usize] * 1000 / busy;
+        assert!(hands <= published + 6, "{code}: {hands} of {published}");
+        assert!(
+            hands * 100 >= published * 40,
+            "{code}: {hands} of {published}"
         );
         let able: i64 = s.ages[3..13].iter().sum();
         near(s.labour() * 1000 / able, facts.active, 40, "people at work");
@@ -202,10 +217,19 @@ fn a_saved_campaign_continues_with_the_same_people() {
 #[test]
 fn the_layer_stays_small() {
     let (_, world) = campaign("GBR");
-    let pop = &state(&world).population;
-    let bytes = serde_json::to_vec(pop).unwrap().len();
-    // Four megabytes for a thousand provinces.
-    assert!(bytes / pop.provinces.len() < 4000, "{bytes}");
+    let mut pop = state(&world).population.clone();
+    let bytes = |pop: &PopulationState| serde_json::to_vec(pop).unwrap().len();
+    let all = bytes(&pop);
+    for c in pop.provinces.values_mut().flat_map(|p| &mut p.communities) {
+        c.trades.clear();
+    }
+    // Four megabytes for a thousand provinces, and as much again for professions and purses.
+    let people = bytes(&pop);
+    assert!(people / pop.provinces.len() < 4000, "{people}");
+    assert!(
+        (all - people) / pop.provinces.len() < 4000,
+        "{all} {people}"
+    );
 }
 
 fn order(content: &Content, world: &mut World, order: PopulationOrder) -> Result<(), String> {

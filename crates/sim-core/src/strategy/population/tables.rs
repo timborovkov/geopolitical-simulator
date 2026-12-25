@@ -148,6 +148,10 @@ macro_rules! table_id {
             pub fn find(id: &str) -> Option<Self> {
                 $rows().binary_search_by(|p| p.id.as_str().cmp(id)).ok().map(|i| Self(i as u16))
             }
+            /// Position in the bundled table.
+            pub(super) fn place(self) -> usize {
+                usize::from(self.0)
+            }
             pub fn profile(self) -> &'static $profile {
                 &$rows()[usize::from(self.0)]
             }

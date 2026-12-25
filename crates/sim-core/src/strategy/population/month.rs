@@ -210,7 +210,7 @@ impl LivingBook {
 
 /// Hopes follow what people have, faster upwards than down, and the gap between the two
 /// makes radicals and loyalists.
-fn feel_month(c: &mut Community, target: i32, grief: i32, seed: u64) {
+fn feel_month(c: &mut Community, target: i32, grief: i32, owed: Option<i32>, seed: u64) {
     let now = i32::from(c.living);
     let gap = target - now;
     let living = now + gap.signum() * (gap.abs() / 6 + 1).min(gap.abs());
@@ -219,6 +219,9 @@ fn feel_month(c: &mut Community, target: i32, grief: i32, seed: u64) {
     let hope = (living + 3).min(99) - hopes;
     if hope > 0 && roll < 2 || hope < 0 && roll == 0 {
         hopes += hope.signum() * (1 + hope.abs() / 12);
+    }
+    if let Some(owed) = owed {
+        hopes = owed;
     }
     let anger = (hopes - living - 2) * 2 + grief;
     let step = |now: u8, target: i32| {
@@ -351,9 +354,15 @@ impl World {
         hard: &BTreeMap<String, i32>,
     ) -> AppealBook {
         let mut sums: BTreeMap<&str, [i64; 4]> = BTreeMap::new();
+        let mut pay: BTreeMap<&str, (i64, i64)> = BTreeMap::new();
         for p in pop.provinces.values() {
             let s = sums.entry(p.counted_for.as_str()).or_default();
             let n = p.count();
+            if p.market.is_some() {
+                let e = pay.entry(p.counted_for.as_str()).or_default();
+                e.0 += p.usual_income() * (n / 1000 + 1);
+                e.1 += n / 1000 + 1;
+            }
             s[0] += p.doing(PopJob::Idle);
             s[1] += p.labour();
             s[2] += n * i64::from(p.mean(|c| c.living.into()));
@@ -367,7 +376,15 @@ impl World {
                     let s = sums[p.counted_for.as_str()];
                     let mean = (s[0] * 1000 / s[1].max(1), (s[2] / s[3].max(1)) as i32);
                     let hardship = hard.get(id).copied().unwrap_or(0);
-                    let appeal = appeal_of(p, labour::province_wealth(id), hardship, mean);
+                    // What people earn there, or before there is an economy what the
+                    // province makes a head, against the country.
+                    let wealth = match pay.get(p.counted_for.as_str()) {
+                        Some((sum, n)) if p.market.is_some() => {
+                            (p.usual_income() * 1000 / (sum / n).max(1)).min(5000) as i32
+                        }
+                        _ => labour::province_wealth(id),
+                    };
+                    let appeal = appeal_of(p, wealth, hardship, mean);
                     (id.clone(), (appeal, province_place(id)))
                 })
                 .collect(),
@@ -435,7 +452,7 @@ impl World {
             .collect()
     }
     /// Points of living lost where war or occupation has come.
-    pub(super) fn hardships(&self, pop: &PopulationState) -> BTreeMap<String, i32> {
+    pub(in crate::strategy) fn hardships(&self, pop: &PopulationState) -> BTreeMap<String, i32> {
         let occupied = self.occupied_provinces();
         let rebels = self.rebel_provinces();
         pop.provinces
@@ -520,7 +537,16 @@ impl World {
                 let target = lives.target(id, c);
                 let bound = (c.doing(PopJob::Bound) * 60 / c.labour().max(1)) as i32;
                 let grief = grief.get(&p.counted_for).copied().unwrap_or(0) + bound;
-                feel_month(c, target, grief, stir(place, 100 + k as u64));
+                let seed = stir(place, 100 + k as u64);
+                if p.market.is_none() {
+                    feel_month(c, target, grief, None, seed);
+                    continue;
+                }
+                let hard = hard.get(id).copied().unwrap_or(0);
+                // What people are owed by their own reckoning; in a war they ask for less.
+                let owed = c.trades_month() + 2 - hard / 2;
+                let target = (c.wealth_living() - hard).clamp(2, 98);
+                feel_month(c, target, grief, Some(owed), seed);
             }
         }
         for (id, p) in &mut pop.provinces {
@@ -573,6 +599,13 @@ impl World {
     /// Keep the last twelve months and the size of every year.
     fn close_people_month(&self, content: &Content, pop: &mut PopulationState) {
         let start = content.start_day().map_or(0, CampaignDay::units);
+        let new_year = |days: u32| days >= 365 && days % 365 < 30;
+        let mut classes = BTreeMap::new();
+        if new_year(self.day.units() - start) {
+            for code in pop.countries.keys() {
+                classes.insert(code.clone(), pop.class_shares(code));
+            }
+        }
         let mut sums: BTreeMap<&str, (PopFlows, i64)> = BTreeMap::new();
         for p in pop.provinces.values() {
             let s = sums.entry(p.counted_for.as_str()).or_default();
@@ -598,7 +631,7 @@ impl World {
                 }
             }
         }
-        let new_year = days >= 365 && days % 365 < 30;
+        let new_year = new_year(days);
         for (code, (flows, people)) in sums {
             let Some(book) = pop.countries.get_mut(code) else {
                 continue;
@@ -609,6 +642,9 @@ impl World {
             book.months.push(flows);
             if new_year {
                 book.years.push(people);
+                if let Some(shares) = classes.get(code).filter(|_| !book.classes.is_empty()) {
+                    book.classes.push(*shares);
+                }
             }
         }
     }

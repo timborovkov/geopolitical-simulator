@@ -814,6 +814,7 @@ impl EcoState {
                 hands: 1000,
                 spare: true,
                 schooling: p.schooling,
+                people: p.people,
             });
         }
         let rate = |v: f64| whole(v * ECO_ONE as f64);

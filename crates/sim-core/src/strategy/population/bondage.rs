@@ -53,6 +53,9 @@ impl World {
                 let mut freed = whole(held - goal, (1, 6), stir(place, 400));
                 for c in &mut p.communities {
                     let n = freed.min(c.doing(PopJob::Bound));
+                    if p.market.is_some() {
+                        c.bind_trades(true, n);
+                    }
                     c.work[bound] -= n as u32;
                     c.work[PopJob::Idle as usize] += n as u32;
                     freed -= n;
@@ -68,7 +71,10 @@ impl World {
                     .map(|c| c.doing(from) * i64::from(110 - c.living.min(100)))
                     .collect();
                 for (c, n) in p.communities.iter_mut().zip(labour::take_from(taken, &fit)) {
-                    let n = n.min(c.doing(from));
+                    let mut n = n.min(c.doing(from));
+                    if p.market.is_some() {
+                        n = c.bind_trades(false, n);
+                    }
                     c.work[from as usize] -= n as u32;
                     c.work[bound] += n as u32;
                     taken -= n;

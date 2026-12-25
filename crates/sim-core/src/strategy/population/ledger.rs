@@ -75,12 +75,7 @@ impl World {
         for (code, book) in &mut opened.countries {
             book.first_groups = groups.get(code).copied().unwrap_or_default();
         }
-        for (code, sent) in abroad::money_home(&opened) {
-            if let Some(book) = opened.countries.get_mut(&code) {
-                (book.sent, book.first_sent) = (sent, sent);
-            }
-        }
-        self.measure_migration(&mut opened);
+        self.measure_abroad(&mut opened);
         let mut step = Postings::default();
         for (id, p) in &opened.provinces {
             if let Some(page) = step.page(self, id, &p.counted_for) {
@@ -89,6 +84,24 @@ impl World {
         }
         self.st_mut().population = opened.into();
         step.0
+    }
+    /// Take what people abroad send home, and how strongly countries draw others, as they are
+    /// on the first day.
+    fn measure_abroad(&self, pop: &mut PopulationState) {
+        for (code, sent) in abroad::money_home(pop) {
+            if let Some(book) = pop.countries.get_mut(&code) {
+                (book.sent, book.first_sent) = (sent, sent);
+            }
+        }
+        self.measure_migration(pop);
+    }
+    /// Give everybody a place in the economy that opens today.
+    pub(in crate::strategy) fn employ_people(&mut self, eco: &EcoState) {
+        let mut pop = std::mem::take(&mut self.st_mut().population);
+        let hard = self.hardships(&pop);
+        pop.adopt_economy(eco, &hard);
+        self.measure_abroad(&mut pop);
+        self.st_mut().population = pop;
     }
     /// Everything that happens to people today, in the order the ledger must enter it.
     /// `None` when the campaign has no communities.
@@ -141,6 +154,9 @@ impl World {
     /// The dead of a nuclear attack, spread over the whole country.
     fn bury_people(&mut self, pop: &mut SharedPopulation) -> BTreeMap<CountryId, PeoplePosting> {
         let mut step = Postings::default();
+        if pop.countries.values().any(|b| b.fallen > 0) {
+            self.bury_soldiers(pop, &mut step);
+        }
         let toll = std::mem::take(&mut self.st_mut().nuclear.toll);
         for (country, permille) in toll {
             for (id, p) in &mut pop.provinces {
@@ -155,6 +171,9 @@ impl World {
                     for n in &mut c.work {
                         *n -= *n / 1000 * permille;
                     }
+                    if p.market.is_some() {
+                        c.resize_trades(c.labour());
+                    }
                     let after = c.bands();
                     let dead: [i64; 3] = std::array::from_fn(|i| before[i] - after[i]);
                     p.month.deaths += dead.iter().sum::<i64>();
@@ -165,6 +184,39 @@ impl World {
             }
         }
         step.0
+    }
+    /// Soldiers killed in battle leave the communities they came from: first those who serve,
+    /// then other young adults.
+    fn bury_soldiers(&self, pop: &mut PopulationState, step: &mut Postings) {
+        let fallen: BTreeMap<String, i64> = pop
+            .countries
+            .iter_mut()
+            .filter(|(_, b)| b.fallen > 0)
+            .map(|(code, b)| (code.clone(), std::mem::take(&mut b.fallen)))
+            .collect();
+        for (code, dead) in fallen {
+            let mut homes: Vec<(&String, &mut ProvincePeople)> = pop
+                .provinces
+                .iter_mut()
+                .filter(|(_, p)| p.counted_for == code)
+                .collect();
+            let weights: Vec<i64> = homes
+                .iter()
+                .flat_map(|(_, p)| &p.communities)
+                .map(Community::called_up)
+                .collect();
+            let mut parts = labour::share_out(dead, &weights).into_iter();
+            for (id, p) in &mut homes {
+                let followed = p.market.is_some();
+                for c in &mut p.communities {
+                    let n = c.lose_soldiers(parts.next().unwrap_or(0), followed);
+                    p.month.deaths += n;
+                    if let Some(page) = step.page(self, id, &code) {
+                        add_bands(&mut page.deaths, [0, n, 0]);
+                    }
+                }
+            }
+        }
     }
     pub(in crate::strategy) fn population_validate(&self) -> Result<(), String> {
         let pop = &self.st().population;

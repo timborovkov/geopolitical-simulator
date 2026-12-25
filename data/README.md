@@ -324,6 +324,11 @@ overtaken, as in Bosnia, Croatia and Kazakhstan. Homelands, leaning to town or v
 refugees and the fifty province exceptions are hand-made estimates for play, not published statistics. Small neighbouring peoples are
 grouped. Names and groupings imply no judgement on any claim, and the table has no mark for people whom a state refuses citizenship.
 
+[pop-tastes.json](pop-tastes.json) says which goods people of some faiths and peoples buy more or less of than others, in
+thousandths. It is authored for play from widely known customs, such as little alcohol where a faith forbids it. It is not a
+survey, says nothing about any single person, and lists only customs of food, drink and tobacco. Everybody who is not listed buys what is
+usual in the country.
+
 ## Global display atlas
 
 **Editorial correction:** the pinned Natural Earth layer draws de facto control and gives Crimea to Russia. The compiled atlas assigns the peninsula and its settlements to Ukraine, which held it on the start date and to which it still belongs under international law. `build_map_atlas.py` applies this on every build, `--correct` reapplies it to the packaged files, and `--validate` rejects an atlas without it. Other disputed borders keep the source's lines and are marked as disputed on the map; see below.
