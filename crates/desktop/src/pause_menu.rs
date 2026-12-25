@@ -479,7 +479,7 @@ mod tests {
     }
 
     fn app(ctx: &egui::Context) -> GameApp {
-        let content = Content::bundled().unwrap();
+        let content = Content::grand_strategy_bundled().unwrap();
         let world = World::new(&content, CountryId("GBR".into()), 17).unwrap();
         let mut app = GameApp::from_context(ctx, content, settings::Preferences::default());
         app.selected = world.player.clone();
