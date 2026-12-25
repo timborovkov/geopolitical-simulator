@@ -283,7 +283,7 @@ def main():
     if args.quick:
         commands = [command for command in commands if "--release" not in command]
 
-    if args.skip_simulation_tests:
+    if args.skip_simulation_tests and not args.docs_only:
         everything = ["cargo", "test", "--workspace", "--locked"]
         commands[commands.index(everything)] = ["cargo", "test", "-p", "desktop", "-p", "headless", "--locked"]
 
