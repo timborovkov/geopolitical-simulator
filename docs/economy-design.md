@@ -407,8 +407,8 @@ to 0.3%. With applicants waiting and little profit: −0.2%. With losses and a r
 dismissals. Officials follow private pay. Never below what people earn on their own account, nor below a third of the usual wage.
 A business that earns money dismisses nobody because some of its goods stay unsold: the price tells it soon enough.
 
-**Learning.** Output per worker rises without new tools by 0.5% a year, and by up to 4% more† for countries far behind
-the leaders, the more the better their adults are schooled.
+**Learning.** Output per worker rises without new tools by 0.5% a year, and by up to 3.8% more† for countries far behind
+the leaders: the better their adults are schooled the more, with six tenths of it needing no schooling.
 
 **Renewal.** Where hands are short, investors do not add posts but better tools for those that are there. That costs
 as much as the same output in new buildings for those far behind, and up to three times† as much for the leaders. When output
@@ -435,6 +435,32 @@ tax adds to the price. A country's habits (‰ for each need) are set at the sta
 
 **Governments left to themselves** move tax rates by at most 1% of the rate a month to keep eight weeks of spending in hand, give up
 posts when deep in debt and add some when they have far more than they need.
+
+**Land and deposits.** Farms, forestry, fishing, dams and mines need farmland, forest, coast, rivers or a deposit. A province has
+more than it used in 2000 by an authored part: a tenth more for farmland, half more for oil, twice more for coal. A new site
+needs what is left, counting what is already on the queue.
+
+**Orders of a government.** It can order 1 to 20 levels of any building in its provinces, cancel a site or move it to the front, set
+the construction budget from nothing to three times its size in 2000, and leave the rest of that budget to its officials or not. Ordered sites
+are paid before those of the officials, and none is finished in less than 13 weeks. The levels it finishes belong to the state, and their
+dividends go to the Treasury. It can fix the method of a kind of building, pay the losses of a kind, buy a business from its
+owners, sell one, and set a duty or a subsidy for the import and the export of each good (−25% to 100%). A free market law forbids
+subsidies and nationalisation, and a command economy forbids sales to private owners. Before each order the game shows its price
+and what a level would earn at today's prices.
+
+**Firms choose for themselves** twice a year, where the government has not fixed the method: a second line of goods or automation is
+taken up if the forecast at today's prices is better with it. One private site in eight† is a kind of building that the province does not have yet.
+
+**Computer governments** look at their economy in one month of four†: they move the construction budget by a tenth with the state of the
+Treasury, pay the losses of arms works, order what the country lacks and could make itself, and sell state businesses where the law favours markets.
+
+**Research.** A technology opens methods (26 of them) and raises the output or lowers the use of a good. Buildings take that
+up over three years, at half the percentage of the technology tree†, because yearly learning already contains the
+other half. National programmes for industry, energy and food count in the same way. What five governments have mastered spreads to
+other countries that are rich enough, the sooner the more have it.
+
+**Choice by class and province.** Orders of homes come from a lower, a middle and an upper class. Within a need the upper class
+leans to dearer goods, and a province can have its own tastes. The opening is solved for the mix of classes of the first week.
 
 **Health care and schooling** are ordinary goods. The state pays the public share of every bill.
 
@@ -466,8 +492,11 @@ of a good are out of reach its imports cost half as much again†, and in propor
 are out of reach. The extra price stays with those abroad who carry the goods. A blockade stops up to 60%† of what the
 trade centres can move.
 
+**Straits and pipelines.** What a closed strait, a dangerous sea lane or a shut valve keeps from one of the 24 powers counts in the same way
+as sellers and buyers out of reach. Their power cuts and higher freight act only on the older goods layer.
+
 **Money between countries.** Imports are paid into one world pot and exports out of it. Savings flow from surplus to
-deficit countries through the investment pools, a little less each year. Where a country bought more abroad in 2000 than
+deficit countries through the investment pools, about 1% less each year. Where a country bought more abroad in 2000 than
 such loans explain, the rest is money sent to homes by relatives and donors. The exchange rate moves until trade and that flow agree.
 
 **Construction.** Construction sectors turn goods and work into points. Points are sold like a good, to the
@@ -653,40 +682,41 @@ pay, receive income, orders for given prices, pay the bill, lend savings, whethe
 | A design | Done |
 | B core loop | Part of every campaign with a population: 177 countries take a step each week and follow borders and the number of people. It adds 6.6 MB to a save |
 | C pops' spending | Stand-in people spend; the population layer is not joined |
-| D world market | Done: trade, exchange rates, lending, customs unions, tariffs, free trade, sanctions, embargoes, blockades and market access. Tariffs are still set for the 14 coarse goods of the older layer. Orders to subsidise trade are missing |
-| E construction and investment | Queue and pool run; no orders by players, no AI |
+| D world market | Done: trade, exchange rates, lending, customs unions, tariffs, free trade, sanctions, embargoes, blockades and market access. The older layer's tariffs on 14 coarse goods still count beside the duties by good |
+| E construction and investment | Done: orders for sites, methods, owners, subsidies and duties, computer governments that use them, limits of land and deposits, research. Railways and ports built by the older province orders do not yet widen market access |
 | F state budget | The Treasury of the 24 powers and the economy are one purse: taxes, services, transfers, interest and every payment of other systems. The older daily accounts no longer run. Costs, debts and power follow the output published each year. The older goods layer still sets its own prices |
 | G opening of 2000 | Solved from published figures for all countries |
 | H screens | Not started |
 | I long runs | Ten-year runs are used for tuning; table below |
 
-Not in the model yet: market access by infrastructure, public debt and interest, land tax, foreign owners, and new building
-types where a country has none.
+Not in the model yet: land tax and dividends to foreign owners. State ownership is nil everywhere on the first day, which is wrong for China and others.
 
 Growth in the model against the World Bank's, in per cent a year (countries with both figures; real growth is never an
 input). Ten years, 2000 to 2010:
 
 | GDP a head in 2000 | Countries | Model, median | Real, median | Model, by size | Real, by size | Model, lowest and highest |
 |---|---|---|---|---|---|---|
-| under $800 | 59 | 4.4 | 5.2 | 5.4 | 6.1 | −10.9 and 27.5 |
-| $800 to 3,000 | 45 | 4.7 | 4.6 | 7.4 | 7.5 | −1.6 and 11.2 |
-| $3,000 to 10,000 | 28 | 4.6 | 3.7 | 3.9 | 3.2 | 2.1 and 9.5 |
-| over $10,000 | 41 | 2.3 | 2.1 | 1.4 | 1.6 | −1.1 and 9.1 |
+| under $800 | 59 | 5.0 | 5.2 | 6.0 | 6.1 | −5.3 and 31.2 |
+| $800 to 3,000 | 45 | 5.2 | 4.6 | 7.4 | 7.5 | −0.1 and 10.9 |
+| $3,000 to 10,000 | 28 | 4.2 | 3.7 | 4.2 | 3.2 | 1.9 and 10.3 |
+| over $10,000 | 41 | 2.3 | 2.1 | 1.6 | 1.6 | −1.0 and 7.4 |
 
 Thirty years in the model, against the real average of 2000 to 2019:
 
 | GDP a head in 2000 | Countries | Model, median | Real, median | Model, by size | Real, by size | Model, lowest and highest |
 |---|---|---|---|---|---|---|
-| under $800 | 57 | 4.4 | 5.3 | 5.3 | 5.8 | −4.2 and 15.3 |
-| $800 to 3,000 | 45 | 4.6 | 3.8 | 6.0 | 6.4 | −0.9 and 7.9 |
-| $3,000 to 10,000 | 28 | 3.7 | 3.3 | 3.5 | 2.5 | 2.4 and 6.4 |
-| over $10,000 | 41 | 2.8 | 2.0 | 1.9 | 1.7 | 0.1 and 6.3 |
+| under $800 | 57 | 5.1 | 5.3 | 5.4 | 5.8 | −2.9 and 16.1 |
+| $800 to 3,000 | 45 | 4.8 | 3.8 | 6.2 | 6.4 | 0.9 and 9.5 |
+| $3,000 to 10,000 | 28 | 3.9 | 3.3 | 4.0 | 2.5 | 2.3 and 10.2 |
+| over $10,000 | 41 | 2.4 | 2.0 | 1.9 | 1.7 | 0.8 and 6.6 |
 
 Known faults:
 
-- The groups fit better than the countries in them. Over ten years the USA grows 0.7% a year instead of 1.8% and China 8.3%
-  instead of 10.6%; Japan, Germany and France grow faster than they did, and Italy 1.9% instead of 0.3%.
-- Three countries end the ten years, and two the thirty, with less output than 90% of 2000: Bhutan in both. Saudi Arabia
+- The groups fit better than the countries in them. Over ten years the USA grows 1.0% a year instead of 1.8% and China 9.2%
+  instead of 10.6%; Japan, Germany and France grow faster than they did, and Italy 2.1% instead of 0.3%.
+- World output falls by up to 1.4% in the first two years before it grows.
+- One country ends the ten years, and one the thirty, with less output than 90% of 2000. Saudi Arabia
   shrinks over ten years because oil profits fall while the state spends on.
-- In China prices fall to half within thirty years, and Germany's trade falls from 28% of its output to 11%.
-- These runs are of the economy alone. A campaign adds governments, wars and events.
+- These runs are of the economy alone. A campaign adds research, governments, wars and events. In six years of a campaign with
+  computer governments, output reaches 193% of 2000 in Ukraine, 161% in Russia, 158% in Saudi Arabia, 137% in Brazil, 187% in
+  China and 107% in the USA. The first four grow too fast.
