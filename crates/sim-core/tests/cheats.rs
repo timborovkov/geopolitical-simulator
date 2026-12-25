@@ -192,6 +192,7 @@ fn land_changes_hands_but_every_power_keeps_its_capital() {
     let w = &mut world;
     w.advance(&content, DaySpan::new(1)).unwrap();
     let minor = state(w).minors.keys().next().unwrap().clone();
+    let infamy = w.infamy(&id("DEU"));
     cheat(w, &content, &format!("annex {minor}")).unwrap();
     assert_eq!(w.holder_of(&minor), Some((id("DEU"), true)));
     assert!(cheat(w, &content, &format!("annex {minor}")).is_err());
@@ -204,6 +205,7 @@ fn land_changes_hands_but_every_power_keeps_its_capital() {
     cheat(w, &content, "annex France").unwrap();
     let left: Vec<&str> = state(w).provinces_of("FRA").map(|(p, _)| p).collect();
     assert_eq!(left, [seat]);
+    assert_eq!(w.infamy(&id("DEU")), infamy);
     assert!(cheat(w, &content, "annex France").is_err());
     assert!(cheat(w, &content, "annex Germany").is_err());
     w.advance(&content, DaySpan::new(400)).unwrap();

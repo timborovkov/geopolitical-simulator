@@ -641,6 +641,8 @@ impl World {
                 }
             }
             O::Annex { place } => {
+                // The ordinary transfer rules shock the world; a cheat does not.
+                let calm = self.st().statecraft.infamy.get(id).cloned();
                 if self.st().minors.contains_key(place) {
                     self.occupy(content, id, place, 0);
                     if let Some(h) = self.th_mut().holdings.get_mut(place) {
@@ -653,6 +655,11 @@ impl World {
                         self.cede_province(content, id, &holder, &province);
                     }
                 }
+                let infamy = &mut self.st_mut().statecraft.infamy;
+                match calm {
+                    Some(calm) => infamy.insert(id.clone(), calm),
+                    None => infamy.remove(id),
+                };
                 format!("{} is yours", self.province_name(content, place))
             }
             O::Yesmen { on } => {
