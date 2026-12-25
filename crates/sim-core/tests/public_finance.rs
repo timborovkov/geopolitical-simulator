@@ -489,7 +489,8 @@ fn printing_takes_from_savers_and_drives_prices() {
     );
     let (content, mut world) = campaign("CHN");
     // A fixed rate would hide the fall for a while.
-    purse(&mut world, "CHN").money.regime = CurrencyRegime::Float;
+    let coin = &mut purse(&mut world, "CHN").money;
+    (coin.regime, coin.tie) = (CurrencyRegime::Float, None);
     let amount = Money(gdp(&content, "CHN") / 50);
     let (sum, before) = (total(&world, "CHN"), cash(&world, "CHN"));
     let prices = mine(&world).inflation;
