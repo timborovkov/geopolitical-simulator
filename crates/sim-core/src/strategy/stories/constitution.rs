@@ -37,7 +37,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Do not answer", "The letter is printed with a blank space beneath it.")
                     .does(&[Legit(-3), Mood(Of::Civic, -3)]).then("strike", 90, 240),
             ]),
-        step("strike", "A general strike is called", "hand_fist",
+        step("strike", "A general strike is called", "fist",
             "Unions, students and several church leaders have called a general strike against the planned change. Trains and ports are expected to stop. The interior minister asks whether the police may clear the squares. In a similar case a neighbouring government lost control within a week.",
             &[
                 choose("Allow the strike and talk to its leaders", "The country stands still for two days. Nobody is hurt.")
@@ -81,7 +81,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Extend last year's budget", "It avoids a quarrel, and the new schools stay on paper.")
                     .does(&[Now(Administration, -2), Now(Approval, -1)]).then("parties", 120, 300),
             ]),
-        step("parties", "The parties want to meet", "users_three",
+        step("parties", "The parties want to meet", "users",
             "The former parties have asked for permission to hold their congresses. Under the present rules any gathering of more than fifty people needs a permit. The police expect several thousand. Two of the party leaders are still under house arrest.",
             &[
                 choose("Release the leaders and allow the congresses", "They criticise the government for two days, and on the third they discuss lists of candidates.")

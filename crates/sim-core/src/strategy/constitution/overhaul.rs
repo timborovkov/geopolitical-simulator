@@ -145,7 +145,7 @@ impl Overhaul {
         }
     }
     /// Whether the change opens (1) or closes (-1) the political system.
-    fn direction(self, now: &Regime) -> i32 {
+    pub(in crate::strategy) fn direction(self, now: &Regime) -> i32 {
         match self {
             Self::FirmHand => -1,
             _ => self.goal().regime.map_or(0, |r| {
@@ -292,6 +292,8 @@ impl World {
         let step = |s| plan.is_some_and(|o| o.steps.contains(&s));
         let backing = self.overhaul_backing(id, aim);
         let way = aim.direction(&p.regime);
+        // Under a firm hand people go on voting, so fewer of them see what is at stake.
+        let share = if aim == Overhaul::FirmHand { 2 } else { 1 };
         let habit = b.culture.value(CultureAxis::Elections);
         let mut out: Reasons = vec![];
         let mut add = |label: &str, v: i32| {
@@ -305,7 +307,10 @@ impl World {
             add("What the groups want", (backing / 4).clamp(-50, 45));
             add("Popularity of the government", (c.approval - 50) / 3);
             if way < 0 {
-                add("Voters used to choosing", -(habit - 350).max(0) / 15);
+                add(
+                    "Voters used to choosing",
+                    -(habit - 350).max(0) / 15 / share,
+                );
                 add("Strength of the courts", -b.capacity.courts / 50);
             }
             let hold = pillar(&p.regime)
@@ -332,7 +337,10 @@ impl World {
             );
             add("What the groups want", (backing / 6).clamp(-35, 25));
             add("Strength of the courts", -b.capacity.courts / 30);
-            add("Voters used to choosing", -(habit - 250).max(0) / 18);
+            add(
+                "Voters used to choosing",
+                -(habit - 250).max(0) / 18 / share,
+            );
             add("Disorder in the streets", (p.unrest - 40).max(0) / 3);
             if step(OverhaulStep::Placements) {
                 add("Loyal people in key posts", 15);
@@ -472,6 +480,13 @@ impl World {
         let pace = sum(&self.overhaul_pace(id, plan.aim)).clamp(-25, 40);
         let o = self.charter_mut(id).overhaul.as_mut().expect("plan");
         o.groundwork = (o.groundwork + pace).clamp(0, 1000);
+        // Loyal appointees replace independent judges as posts fall vacant.
+        if o.steps.contains(&OverhaulStep::Placements)
+            && plan.aim.direction(&self.polity(id).regime) < 0
+        {
+            let c = &mut self.charter_mut(id).capacity;
+            c.courts = (c.courts - 5).max(150);
+        }
         // Nothing of this size stays hidden, and those who would lose organise first.
         let mut against = 0;
         for k in GroupKind::ALL {

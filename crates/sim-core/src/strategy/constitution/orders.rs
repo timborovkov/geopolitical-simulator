@@ -166,6 +166,9 @@ impl World {
                         q.lines.push("+15 if power is taken by force".into());
                         q.lines
                             .push("Officials become less able and less honest".into());
+                        if o.aim.direction(&p.regime) < 0 {
+                            q.lines.push("Courts lose independence year by year".into());
+                        }
                         q.lines.push("−6 legitimacy for 2 years".into());
                     }
                     OverhaulStep::Guarantees => {

@@ -105,7 +105,7 @@ Six slow values describe what people are used to: elections, personal liberty, r
 
 ### A new political order
 
-Any country can prepare any of thirteen changes, among them rule by parliament, a presidency, restoring or abolishing a monarchy, rule by the crown, the clergy, one party, one leader or the army, federation, a unitary state, and an open market with limited freedoms. Preparation takes years and is visible, so opponents act before the decision. A vote needs 60% of the groundwork, and force needs 35%. The forecast lists the groups for and against, the chance by each road with its reasons, and the reaction abroad. A failed attempt by force ends the government. A successful one brings years of resistance, broken relations and possible sanctions.
+Any country can prepare any of thirteen changes, among them rule by parliament, a presidency, restoring or abolishing a monarchy, rule by the crown, the clergy, one party, one leader or the army, federation, a unitary state, and an open market with limited freedoms. Preparation takes years and is visible, so opponents act before the decision. A vote needs 60% of the groundwork, and force needs 35%. The forecast lists the groups for and against, the chance by each road with its reasons, and the reaction abroad. In an old democracy the courts, the officials and the habit of voting stand in the way, so ending free elections there takes well over a decade, usually needs a crisis, and mostly fails. A failed attempt by force ends the government. A successful one brings years of resistance, broken relations and possible sanctions.
 
 ### Monarchies
 
