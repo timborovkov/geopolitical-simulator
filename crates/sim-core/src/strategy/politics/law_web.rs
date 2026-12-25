@@ -47,76 +47,92 @@ pub static TIES: &[Tie] = &[
     needs(
         DataRights,
         INDEPENDENT,
-        "Rights need judges who will enforce them.",
+        "Data rights need independent courts to enforce them.",
     ),
     needs(
         WatchdogAgency,
         &[LimitedReview, IndependentCourts, ConstitutionalCourt],
-        "Investigators need courts that will hear the case.",
+        "Investigators need courts that will hear their cases.",
     ),
-    needs(PrivateEnergy, MARKETS, "Somebody must be allowed to sell."),
+    needs(
+        PrivateEnergy,
+        MARKETS,
+        "A private energy market needs a market economy.",
+    ),
     needs(
         IndependentBank,
         MARKETS,
-        "Interest rates mean little where the plan sets prices.",
+        "An independent bank has no role where the state plans prices.",
     ),
     needs(
         PensionAccounts,
         &[IndependentBank, FixedAnchor],
-        "Savers need money that keeps its value.",
+        "Private savings need a currency that keeps its value.",
     ),
     needs(
         FamilyLeave,
         &[SocialInsurance, UniversalCare],
-        "Paid leave needs a fund to pay it.",
+        "Paid leave needs a social insurance fund to pay for it.",
     ),
     needs(
         ElectedCouncils,
         VOTES,
-        "Local votes need some kind of ballot.",
+        "Local councils need some kind of election.",
     ),
     needs(
         FederalStates,
         VOTES,
-        "Regions with their own laws need some kind of ballot.",
+        "Federal states need some kind of election.",
     ),
     needs(
         BoardSeats,
         &[LimitedReview, IndependentCourts, ConstitutionalCourt],
-        "Staff need courts that will seat them.",
+        "Workers need courts that will enforce their board seats.",
     ),
-    rules_out(NationalHealth, &[FlatTax], "One flat rate cannot carry it."),
-    rules_out(UniversalCare, &[FlatTax], "One flat rate cannot carry it."),
-    rules_out(LandMarket, &[CommandEconomy], "The plan owns the land."),
+    rules_out(
+        NationalHealth,
+        &[FlatTax],
+        "A flat tax cannot raise enough to pay for it.",
+    ),
+    rules_out(
+        UniversalCare,
+        &[FlatTax],
+        "A flat tax cannot raise enough to pay for it.",
+    ),
+    rules_out(
+        LandMarket,
+        &[CommandEconomy],
+        "A command economy keeps the land in state hands.",
+    ),
     rules_out(
         StateLand,
         &[FreeMarket],
-        "A free market needs land it can buy.",
+        "A free market needs land that can be bought and sold.",
     ),
     rules_out(
         Guardianship,
         &[OpenUniversities, ProportionalBallot],
-        "Equal places and equal votes leave no room for guardians.",
+        "It conflicts with equal access to education and equal votes.",
     ),
     rules_out(
         BulkCollection,
         &[OpenRecords],
-        "Someone would ask to see the file.",
+        "Open records would reveal the surveillance.",
     ),
     rules_out(
         SecretPolice,
         &[DataRights, ConstitutionalCourt],
-        "Informers do not survive a court order.",
+        "The courts would forbid secret informers.",
     ),
     rules_out(
         Concessions,
         &[SelfReliance, GreenTransition],
-        "Foreign rigs are what that policy rejects.",
+        "That policy rules out foreign drilling.",
     ),
     rules_out(
         CommandEconomy,
         &[IndependentCourts, ConstitutionalCourt],
-        "The plan loses its first court case.",
+        "Independent courts would overturn planning orders.",
     ),
     needs(
         Serfdom,
@@ -156,82 +172,82 @@ pub static TIES: &[Tie] = &[
     helps(
         WatchdogAgency,
         &[OpenRecords, FreePress],
-        "Journalists do half the work.",
+        "Journalists and open records uncover cases for the agency.",
     ),
     helps(
         DisciplineInspectors,
         &[OnePartyRule],
-        "One party, one card index.",
+        "A single party can discipline all of its officials.",
     ),
     helps(
         LandMarket,
         &[IndependentCourts, ConstitutionalCourt],
-        "A deed is worth what a judge says.",
+        "Independent courts protect property and contracts.",
     ),
     helps(
         SecretPolice,
         &[BulkCollection, LoyalCourts],
-        "Files and judges on call.",
+        "Surveillance and loyal judges make its work easier.",
     ),
     helps(
         HealthFunds,
         &[SocialInsurance],
-        "The same contributions pay for both.",
+        "The same contributions can pay for both.",
     ),
     helps(
         NationalHealth,
         &[ProgressiveTax],
-        "The richer half pays for the wards.",
+        "Higher taxes on the rich help to pay for hospitals.",
     ),
     helps(
         StateMonopoly,
         &[StateLevies],
-        "The wells and the tax office share a building.",
+        "Energy income goes straight to the treasury.",
     ),
     helps(
         NationalChampion,
         &[EnergyIndependence],
-        "One company can build to a plan.",
+        "One strong company can carry out the national energy plan.",
     ),
     helps(
         GreenTransition,
         &[NationalChampion, GrowthMandate],
-        "Somebody patient has to pay for the grid.",
+        "Long-term investors help to pay for the new power grid.",
     ),
     helps(
         OpenUniversities,
         &[EqualRights, FamilyLeave],
-        "Twice as many talented students.",
+        "More women go to university.",
     ),
     helps(
         CommunityPolicing,
         &[ElectedCouncils, FederalStates],
-        "Local police answer to a local vote.",
+        "Elected local councils supervise the police.",
     ),
     helps(
         LandReform,
         &[ProtectedMarkets],
-        "New farmers need a price they can live on.",
+        "Tariffs keep prices high enough for new farmers.",
     ),
     helps(
         FaithSchools,
         &[TraditionalFamily, Guardianship],
-        "School and home teach the same lesson.",
+        "Family law and religious schools support each other.",
     ),
     helps(
         LoyalCourts,
         &[CentralRule, StatePress],
-        "Nobody hears about the verdicts.",
+        "The verdicts receive little public attention.",
     ),
     helps(
         LaterPension,
         &[IndependentBank],
-        "Steady prices make the sums believable.",
+        "Stable prices make pension costs easier to predict.",
     ),
     helps(
         PublicHousing,
         &[ElectedCouncils, SocialMarket],
-        "Councils know where the queue is.",
+        "Councils and social rules help to provide the homes.",
     ),
 ];
 impl Statute {
@@ -320,7 +336,9 @@ impl World {
     ) -> Result<(), String> {
         goal.suits(&p.regime)?;
         if depth > 5 {
-            return Err("These laws need each other. No order of steps works.".into());
+            return Err(
+                "These laws depend on each other, so they cannot be passed one by one.".into(),
+            );
         }
         let easiest = |options: Vec<Statute>, p: &Polity| {
             options
@@ -630,37 +648,37 @@ impl LawProgramme {
         use EffectKind::*;
         let (text, laws, bonus, elected): (_, &'static [_], &'static [_], _) = match self {
             Self::OpenState => (
-                "Government in a glass house: records, judges and investigators nobody can sack.",
+                "Open records, strong courts and an independent agency make officials accountable.",
                 &[OpenRecords, ConstitutionalCourt, WatchdogAgency, DataRights],
                 &[(InfluenceGain, 10), (PublicMood, 1)],
                 Some(true),
             ),
             Self::WelfareCompact => (
-                "From the maternity ward to the pension, and one bill for all of it.",
+                "Public support covers people from birth to old age, at a high cost.",
                 &[UniversalCare, NationalHealth, FamilyLeave, StatePension],
                 &[(PublicMood, 3), (Production, 1)],
                 None,
             ),
             Self::EnterpriseCharter => (
-                "Low barriers, hard money and land anyone can buy.",
+                "Free markets, a stable currency and private land attract investment.",
                 &[FreeMarket, IndependentBank, LandMarket, PrivateEnergy],
                 &[(Income, 9), (Research, 2)],
                 None,
             ),
             Self::GreenSettlement => (
-                "Clean power, built at home, with towns that want it.",
+                "Clean power is developed at home with the support of local councils.",
                 &[GreenTransition, NationalChampion, ElectedCouncils],
                 &[(InfluenceGain, 6), (Production, 2)],
                 None,
             ),
             Self::LandAndBread => (
-                "Fields for those who work them and a market that pays them.",
+                "Land is shared among farmers, who receive stable prices and social insurance.",
                 &[LandReform, ProtectedMarkets, SocialInsurance],
                 &[(PublicMood, 2), (Income, 3)],
                 None,
             ),
             Self::ManagedOpening => (
-                "Growth, travel and complaints, in that order and within limits.",
+                "The economy opens to trade and travel while political control remains.",
                 &[
                     ApprovedLists,
                     GuidedMarket,
@@ -671,19 +689,19 @@ impl LawProgramme {
                 Some(false),
             ),
             Self::IronState => (
-                "One will, one file on everybody and no surprises.",
+                "Central rule, surveillance and loyal courts suppress opposition.",
                 &[SecretPolice, BulkCollection, LoyalCourts, CentralRule],
                 &[(Covert, 8), (Combat, 3)],
                 Some(false),
             ),
             Self::FaithAndHearth => (
-                "School, home and court speak with one voice.",
+                "Religious values guide schools, family law and social care.",
                 &[FaithSchools, TraditionalFamily, FamilyCare],
                 &[(PublicMood, 2), (InfluenceGain, 4)],
                 Some(false),
             ),
             Self::FortressEconomy => (
-                "Fuel, steel and grain that no blockade can stop.",
+                "The country produces its own fuel, steel and grain to withstand a blockade.",
                 &[SelfReliance, StateMonopoly, EnergyIndependence],
                 &[(Procurement, 8), (Production, 2)],
                 None,
@@ -721,10 +739,10 @@ impl Polity {
         let d = programme.definition();
         match d.elected {
             Some(true) if !self.regime.competitive() => {
-                return Err("Only an elected system can carry this programme.".into());
+                return Err("Only an elected system can carry out this programme.".into());
             }
             Some(false) if self.regime.competitive() => {
-                return Err("No elected government could carry this programme.".into());
+                return Err("No elected government could carry out this programme.".into());
             }
             _ => {}
         }
@@ -732,7 +750,7 @@ impl Polity {
             return Err("Already completed once. Pass its laws again to restore the bonus.".into());
         }
         if self.programme_left(programme).len() < 2 {
-            return Err("The country already lives this way. There is nothing left to win.".into());
+            return Err("These laws are already in force, so there is no bonus to gain.".into());
         }
         if let Some(l) = d.laws.iter().find(|l| l.suits(&self.regime).is_err()) {
             return Err(l.suits(&self.regime).expect_err("unsuitable"));

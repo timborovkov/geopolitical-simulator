@@ -34,6 +34,6 @@ Most economic and political values are authored for the game, not historical fac
 
 ## More
 
-[Documentation](docs/README.md) · [Roadmap](docs/implementation-order.md) · [Contributing](CONTRIBUTING.md)
+[Documentation](docs/README.md) · [To-do list](docs/todo.md) · [Roadmap](docs/implementation-order.md) · [Contributing](CONTRIBUTING.md)
 
 Released under the [MIT License](LICENSE). Bundled [third-party data](data/README.md) keeps its own terms, including CC BY 4.0 attribution for World Bank figures.

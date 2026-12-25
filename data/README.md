@@ -291,7 +291,7 @@ The optional [private payroll campaign](initial-2000-private-payroll.json) and [
 
 [initial-2000-grand-strategy.json](initial-2000-grand-strategy.json) (content/rules 42, snapshot 43) extends the business-finance starter with 15 strategic powers, 159 smaller states in 12 regions, opening relations, agendas and decision events. Run `python3 scripts/build_grand_strategy_world.py --check` to verify it. All added numbers are authored gameplay values, not observations. Dated events use well-known occasions as prompts only.
 
-The desktop bundles country flags from flag-icons and Phosphor icons (both MIT), and the Archivo font (SIL Open Font License). Licence texts sit beside them in `crates/desktop/assets`.
+The desktop bundles country flags from flag-icons and Phosphor icons (both MIT), and the Archivo font (SIL Open Font License). Licence texts sit beside them in `crates/desktop/assets`. `scripts/draw_flags_of_2000.py` redraws the flags of DR Congo, the Comoros, Lesotho and Iraq as they were on 1 January 2000.
 
 ## People in 2000
 
@@ -329,7 +329,7 @@ grouped. Names and groupings imply no judgement on any claim, and the table has 
 **Editorial correction:** the pinned Natural Earth layer draws de facto control and gives Crimea to Russia. The compiled atlas assigns the peninsula and its settlements to Ukraine, which held it on the start date and to which it still belongs under international law. `build_map_atlas.py` applies this on every build, `--correct` reapplies it to the packaged files, and `--validate` rejects an atlas without it. Other disputed borders keep the source's lines and are marked as disputed on the map; see below.
 
 `map-atlas/` contains a versioned offline Natural Earth atlas: 258 reference
-country/territory features, 7,325 settlement records, hydrology and generalized
+country/territory features, 7,325 settlement records (the game draws 7,323: two were founded later), hydrology and generalized
 roads (including source ferry connections), railways and urban outlines. These are modern reference features, not
 verified year-2000 geography, simulated infrastructure or additional playable
 countries. Raster terrain uses NE2_LR_LC_SR_W, with five tiled detail levels.

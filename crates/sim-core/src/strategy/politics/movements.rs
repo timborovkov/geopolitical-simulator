@@ -257,11 +257,11 @@ impl MovementStep {
     }
     pub fn text(self) -> &'static str {
         match self {
-            Self::Petition => "Signatures, letters and a borrowed typewriter.",
-            Self::Organising => "Offices, dues and a telephone tree.",
-            Self::Marches => "The squares fill up every weekend.",
-            Self::GeneralStrike => "Trains, ports and mills stand still.",
-            Self::Underground => "Cellars, code names and copied leaflets.",
+            Self::Petition => "Supporters collect signatures and write to officials.",
+            Self::Organising => "The movement opens offices and collects dues.",
+            Self::Marches => "Large demonstrations take place every weekend.",
+            Self::GeneralStrike => "Railways, ports and factories are at a standstill.",
+            Self::Underground => "Members meet in secret and distribute banned leaflets.",
         }
     }
     /// What would bring the next stage.
@@ -511,7 +511,7 @@ impl World {
             .life(movement)
             .is_some_and(|l| l.settled.contains(&ask));
         if done {
-            return Err("They have had that already. Now they want the law.".into());
+            return Err("You have already granted that. Now they want the law.".into());
         }
         let mut q = Quote::default();
         match ask {
@@ -577,7 +577,9 @@ impl World {
                 (
                     0,
                     -8,
-                    format!("A public hearing, all day and with bad coffee: {title}."),
+                    format!(
+                        "The government holds a public hearing on the movement's demands: {title}."
+                    ),
                 )
             }
         };
@@ -601,7 +603,7 @@ impl World {
         let m = self.movement(actor, movement)?;
         if let Some(day) = self.polity(actor).cooldowns.get("rally") {
             return Err(format!(
-                "The last rally is not swept up yet. Try again from {}.",
+                "A rally took place recently. Try again from {}.",
                 spelled(*day)
             ));
         }
@@ -621,7 +623,7 @@ impl World {
                     who.label()
                 ),
                 "+20 counter-march, which takes up to 5% off the movement's support".into(),
-                "+6 radicalism: two crowds are angrier than one".into(),
+                "+6 radicalism: rival crowds raise tension".into(),
             ],
             ..Default::default()
         })

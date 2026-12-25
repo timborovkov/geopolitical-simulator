@@ -28,7 +28,14 @@ fn record() -> &'static Record {
         let mut record: Record =
             serde_json::from_str(include_str!("../../../data/map-disputed-borders.json"))
                 .expect("disputed borders are checked in");
+        // The first statement found of this claim is of May 2000.
+        record
+            .lines
+            .retain(|l| l.sides != ["Israel"] || l.claim != "Lebanese claim");
         for line in &mut record.lines {
+            for side in &mut line.sides {
+                *side = crate::names_2000::side(side).into();
+            }
             line.bounds = line
                 .points
                 .iter()

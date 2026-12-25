@@ -56,7 +56,7 @@ pub(super) fn show(
         empty(
             ui,
             "eye",
-            "No signs of anybody. That can mean nobody, or somebody good.",
+            "No signs of foreign agents. A skilled network could still be hidden.",
         );
     }
     for t in threats {
@@ -104,7 +104,7 @@ pub(super) fn show(
             "eye",
             WARN,
             &format!(
-                "Somebody has been asking odd questions about this: {}.",
+                "A foreign service may be interested in this: {}.",
                 p.label().to_lowercase()
             ),
         );

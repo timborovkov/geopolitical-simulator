@@ -535,18 +535,20 @@ impl AgitatorCalling {
     }
     pub fn text(self) -> &'static str {
         match self {
-            Self::Journalist => "Knows where the documents are, and who signed them.",
-            Self::UnionOrganiser => "Can stop a shift with one telephone call.",
-            Self::Preacher => "Fills the hall every week without posters.",
-            Self::RetiredGeneral => "Old comrades still stand up when they walk in.",
-            Self::Poet => "Two lines of theirs are on every wall.",
-            Self::StudentLeader => "Has not slept or missed a meeting since autumn.",
-            Self::Broadcaster => "A voice in every kitchen by six in the morning.",
-            Self::Billionaire => "Owns the stage, the lights and the bus home.",
-            Self::Lawyer => "Loses in court and wins on the steps outside.",
-            Self::FarmLeader => "Arrives by tractor, with three hundred others.",
-            Self::Doctor => "People trust the coat before the argument.",
-            Self::Mayor => "Fixed the drains once. Nobody has forgotten.",
+            Self::Journalist => "Has access to official documents and can expose misconduct.",
+            Self::UnionOrganiser => "Can bring workers out on strike at short notice.",
+            Self::Preacher => "Speaks to large congregations every week.",
+            Self::RetiredGeneral => {
+                "Still commands respect among former comrades and serving officers."
+            }
+            Self::Poet => "Writes poems that are widely quoted in protest.",
+            Self::StudentLeader => "Organises protests and meetings at the universities.",
+            Self::Broadcaster => "Reaches a large audience with a daily morning programme.",
+            Self::Billionaire => "Can pay for rallies, advertising and transport.",
+            Self::Lawyer => "Uses court cases to draw attention to injustice.",
+            Self::FarmLeader => "Leads farmers who can block roads with their tractors.",
+            Self::Doctor => "Is trusted by the public because of medical work.",
+            Self::Mayor => "Is known for good local services and has loyal voters.",
         }
     }
 }
@@ -555,9 +557,9 @@ impl AgitatorTrait {
         match self {
             Self::Incendiary => "Movements they lead turn radical faster. Hard to talk to.",
             Self::Conciliator => "Movements they lead stay calmer. Easy to talk to.",
-            Self::Ambitious => "Would rather hold a post than a placard.",
+            Self::Ambitious => "Would accept a government post in return for silence.",
             Self::Incorruptible => "Cannot be bought and is hard to discredit.",
-            Self::Showman => "More popular than their cause. Dangerous in a debate.",
+            Self::Showman => "More popular than the movement they lead. Dangerous in a debate.",
             Self::Strategist => "Builds a network that survives arrests.",
         }
     }
@@ -1009,7 +1011,7 @@ impl World {
             Approach::Arrest => {
                 q.influence = 8;
                 q.lines.push(format!(
-                    "Behind bars for {} days, whatever people think",
+                    "Held in prison for {} days, whatever the public reaction",
                     self.prison_days(actor)
                 ));
                 q.lines.push(format!(
@@ -1210,14 +1212,16 @@ impl World {
                     }
                     match &a.backer {
                         Some(b) => format!(
-                            "Tea with {who} runs long. You leave knowing that {} pays the printers.",
+                            "{who} talks to you in private. You learn that {} pays for the campaign.",
                             super::super::views::name(content, b)
                         ),
-                        None => format!("Tea with {who} runs long. Both sides call it useful."),
+                        None => format!(
+                            "{who} talks to you in private. Both sides call the meeting useful."
+                        ),
                     }
                 } else {
                     fame(self, 6);
-                    format!("{who} walks out of the meeting, straight to the cameras.")
+                    format!("{who} walks out of the meeting and criticises you in public.")
                 }
             }
             Approach::CoOpt => {
@@ -1231,22 +1235,22 @@ impl World {
                     if !elected {
                         self.group_remember(actor, Topic::Loyalty, 3, 365, "A critic won over");
                     }
-                    format!("{who} accepts a post. Some of their friends stop calling.")
+                    format!("{who} accepts a post and loses some supporters.")
                 } else {
                     fame(self, 8);
                     self.group_remember(actor, Topic::Legitimacy, -2, 180, "An offer refused");
-                    format!("{who} reads your offer aloud at a rally.")
+                    format!("{who} makes your offer public at a rally.")
                 }
             }
             Approach::Debate => {
                 if works {
                     fame(self, -14);
                     self.group_remember(actor, Topic::Legitimacy, 4, 180, "Won the argument");
-                    format!("The government wins the evening against {who}.")
+                    format!("The government wins the debate against {who}.")
                 } else {
                     fame(self, 12);
                     self.group_remember(actor, Topic::Legitimacy, -4, 180, "Lost the argument");
-                    format!("{who} has the last word, and the applause.")
+                    format!("{who} wins the debate against the government.")
                 }
             }
             Approach::Protect => {
@@ -1265,16 +1269,16 @@ impl World {
                 } else {
                     self.group_remember(actor, Topic::Loyalty, -4, 365, "Protected a critic");
                 }
-                format!("Two officers now stand at the door of {who}, facing outwards.")
+                format!("Police now guard the home of {who}.")
             }
             Approach::Discredit => {
                 if works {
                     fame(self, -(a.popularity / 3).max(4));
-                    format!("An old story about {who} fills the front pages for a week.")
+                    format!("An old scandal about {who} fills the front pages for a week.")
                 } else {
                     fame(self, 14);
                     self.group_remember(actor, Topic::Legitimacy, -cost, 365, "A smear exposed");
-                    format!("The smear against {who} is traced to a ministry telephone.")
+                    format!("The smear against {who} is traced to a ministry.")
                 }
             }
             Approach::Arrest => {
@@ -1301,11 +1305,11 @@ impl World {
                 }
                 if works {
                     self.sway_movement(home, a.movement, -5, 0);
-                    format!("{who} is arrested at dawn. The street stays quiet.")
+                    format!("{who} is arrested. There are no large protests.")
                 } else {
                     fame(self, 15);
                     self.sway_movement(home, a.movement, 0, 10);
-                    format!("{who} is arrested at dawn. By noon their face is on every wall.")
+                    format!("{who} is arrested, and supporters protest in several cities.")
                 }
             }
             Approach::Release => {
@@ -1316,7 +1320,7 @@ impl World {
                 if !elected {
                     self.group_remember(actor, Topic::Loyalty, -3, 365, "Prisoners freed");
                 }
-                format!("{who} walks out of prison with one bag and a crowd.")
+                format!("{who} is released from prison and greeted by supporters.")
             }
             Approach::Exile => {
                 let x = self.agitator_mut(home, agitator);
@@ -1334,17 +1338,17 @@ impl World {
                 );
                 self.world_opinion(actor, -1);
                 self.seek_refuge(content, home, agitator);
-                format!("{who} is put on the evening flight with a one-way ticket.")
+                format!("{who} is forced to leave the country.")
             }
             Approach::Recall => {
                 if works {
                     let x = self.agitator_mut(home, agitator);
                     x.place = Place::Home;
                     self.group_remember(actor, Topic::Legitimacy, 4, 365, "An exile comes home");
-                    format!("{who} comes home, to flowers and a police escort.")
+                    format!("{who} returns home under police protection.")
                 } else {
                     fame(self, 4);
-                    format!("{who} sends back the ticket, with corrections.")
+                    format!("{who} refuses the offer to return and criticises the government.")
                 }
             }
             Approach::Shelter => {
@@ -1352,7 +1356,7 @@ impl World {
                     self.settle_abroad(content, home, agitator, actor);
                     format!("{who} is granted refuge.")
                 } else {
-                    format!("{who} thanks you, and stays away.")
+                    format!("{who} thanks you but stays abroad.")
                 }
             }
             Approach::HandOver => {
@@ -1378,7 +1382,7 @@ impl World {
                     home == &self.player,
                     format!("{who} is sent back across the border."),
                 );
-                format!("{who} is handed over at the border before breakfast.")
+                format!("{who} is handed over at the border.")
             }
             Approach::Fund => {
                 if works {
@@ -1391,7 +1395,7 @@ impl World {
                 } else {
                     fame(self, -10);
                     self.expose_backer(content, home, &who, actor);
-                    format!("The courier to {who} is caught with the envelope.")
+                    format!("A courier carrying money for {who} is caught.")
                 }
             }
         })
@@ -1409,7 +1413,7 @@ impl World {
         self.record_politics(
             home,
             home == &self.player,
-            format!("The papers trace the money behind {who}: {payer}."),
+            format!("Newspapers trace the money behind {who}: {payer}."),
         );
         if backer == &self.player {
             let place = super::super::views::name(content, home);

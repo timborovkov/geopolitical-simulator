@@ -2,8 +2,9 @@
 //!
 //! Positions, vote bases, regional leanings and strongholds are invented game values.
 //! Regions are broad groupings made up for play, not electoral districts. Opening
-//! election dates follow the real calendar where one is well known; how each vote
-//! turns out is decided by the simulation.
+//! election dates are those fixed, or the latest ones allowed, by the law in force on
+//! 1 January 2000 (`docs/start-of-2000.md`). Calling a vote early is a choice of the
+//! campaign, and so is changing the law.
 use super::*;
 
 pub(in crate::strategy) struct Profile {
@@ -236,6 +237,8 @@ pub(super) fn regions(country: &str) -> &'static [VoteRegion] {
     }
 }
 
+/// No vote has been announced; it comes when the system of rule changes.
+pub(in crate::strategy) const NO_DATE: (u16, u8, u8) = (0, 0, 0);
 /// One line of the opening calendar: which office, first date, years between votes.
 pub(in crate::strategy) struct Term {
     pub office: ElectedOffice,
@@ -270,7 +273,8 @@ pub(super) fn terms(country: &str) -> &'static [Term] {
     }
     match country {
         "GBR" => terms![
-            term(Lower, (2001, 6, 7), 5, 100),
+            // Five years from the first sitting, 7 May 1997, and the days a campaign takes.
+            term(Lower, (2002, 5, 30), 5, 100),
             term(Regional, (2000, 5, 4), 4, 100),
         ],
         "USA" => terms![
@@ -280,8 +284,9 @@ pub(super) fn terms(country: &str) -> &'static [Term] {
             term(Regional, (2002, 11, 5), 4, 100),
         ],
         "FRA" => terms![
-            term(Presidency, (2002, 5, 5), 5, 100),
-            term(Lower, (2002, 6, 16), 5, 100),
+            term(Presidency, (2002, 5, 5), 7, 100),
+            // The Assembly's powers end on the first Tuesday of April.
+            term(Lower, (2002, 3, 24), 5, 100),
             term(Upper, (2001, 9, 23), 3, 33),
             term(Regional, (2001, 3, 18), 6, 100),
         ],
@@ -298,12 +303,12 @@ pub(super) fn terms(country: &str) -> &'static [Term] {
             term(Regional, (2002, 9, 8), 4, 100),
         ],
         "IND" => terms![
-            term(Lower, (2004, 5, 10), 5, 100),
+            term(Lower, (2004, 10, 3), 5, 100),
             term(Upper, (2002, 4, 2), 2, 33),
             term(Regional, (2002, 2, 24), 5, 100),
         ],
         "JPN" => terms![
-            term(Lower, (2000, 6, 25), 4, 100),
+            term(Lower, (2000, 10, 15), 4, 100),
             term(Upper, (2001, 7, 29), 3, 50),
             term(Regional, (2003, 4, 13), 4, 100),
         ],
@@ -314,12 +319,12 @@ pub(super) fn terms(country: &str) -> &'static [Term] {
             term(Regional, (2000, 10, 1), 4, 100),
         ],
         "ZAF" => terms![
-            term(Lower, (2004, 4, 14), 5, 100),
-            term(Upper, (2004, 4, 14), 5, 100),
+            term(Lower, (2004, 6, 2), 5, 100),
+            term(Upper, (2004, 6, 2), 5, 100),
             term(Regional, (2000, 12, 5), 5, 100),
         ],
         "CHN" => terms![
-            term(Circle, (2002, 11, 8), 5, 100),
+            term(Circle, (2002, 9, 12), 5, 100),
             term(Lower, (2003, 3, 5), 5, 100),
         ],
         "IRN" => terms![
@@ -329,7 +334,7 @@ pub(super) fn terms(country: &str) -> &'static [Term] {
         ],
         "CUB" => terms![
             term(Circle, (2002, 10, 8), 5, 100),
-            term(Lower, (2003, 1, 19), 5, 100),
+            term(Lower, (2003, 1, 11), 5, 100),
         ],
         "PRK" => terms![
             term(Circle, (2001, 9, 9), 3, 100),

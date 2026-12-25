@@ -9,167 +9,167 @@
 use super::prelude::*;
 
 pub(super) static CHAINS: &[Chain] = &[
-    chain("ukr_two_halls", "One Parliament, Two Halls", Nation("UKR"), &[], &[
-        step("hall", "The Speaker Will Not Leave the Chair", "gavel",
-            "The majority has walked out and is meeting in the puppet theatre, between a cardboard wolf and a painted harvest. The minority has stayed in the Rada with the speaker, who controls the microphones, the seal and the canteen. Both halls passed laws this morning. Both send them to you.",
+    chain("ukr_two_halls", "A Divided Parliament", Nation("UKR"), &[], &[
+        step("hall", "Two Rival Sessions", "gavel",
+            "The parliamentary majority has walked out and is meeting in another building in Kyiv. The minority remains in the Rada with the speaker. Both groups passed laws this morning, and both have sent them to the president for signature.",
             &[
-                choose("Sign the majority's laws", "The minority keeps the canteen. It proves to be the stronger position in the first week.")
+                choose("Recognise the majority", "The larger group's laws take effect, and the left protests.")
                     .pay(10, 0).does(&[Now(LegislativeSupport, 8), Mood(Of::Labour, -5), Legit(-2)]).mark("ukr_majority").then("seal", 400, 800),
-                choose("Sign nothing until they sit in one room", "The theatre is unheated. Agreement approaches at about one degree a day.")
-                    .odds(54, Home, &[(Over(G::Legitimacy, 45), 8, "both halls accept you as referee")], &[Now(LegislativeSupport, 5), Legit(5)], &[Now(LegislativeSupport, -5), Now(Administration, -1)]).then("seal", 400, 800),
-                choose("Send both halls home", "The tram drivers wave. The ambassadors telephone.")
+                choose("Demand a joint session", "Refuse to sign any law until both groups meet in the same chamber.")
+                    .odds(54, Home, &[(Over(G::Legitimacy, 45), 8, "both sides accept your mediation")], &[Now(LegislativeSupport, 5), Legit(5)], &[Now(LegislativeSupport, -5), Now(Administration, -1)]).then("seal", 400, 800),
+                choose("Suspend both sessions", "Govern by decree for a time, against criticism from Western capitals.")
                     .does(&[Now(LegislativeSupport, -8), Now(Administration, 3), Legit(-6), With("USA", -4), With("DEU", -4)]).mark("ukr_closed_halls").then("seal", 400, 800),
             ]),
-        step("seal", "Three Questions for the People", "scroll",
-            "Somebody has collected a great many signatures in very few weeks, some of them from villages that no longer have inhabitants. The people are to be asked whether parliament should be smaller, whether it should sit less often, and whether you should be able to dissolve it. The third question is in small print.",
+        step("seal", "The Referendum on Parliament", "scroll",
+            "A petition with a very large number of signatures calls for a referendum. It would reduce the size of parliament and allow the president to dissolve it. Critics say that many of the signatures are false.",
             &[
-                choose("Hold the vote, and count it properly", "One of the three passes. The result is so believable that nobody knows what to do with it.")
+                choose("Hold a fair referendum", "Accept whatever result an honest count produces.")
                     .only(VOTE).pay(15, 0).does(&[Legit(7), Votes(6), Now(LegislativeSupport, -4)]).then("tape", 600, 1000),
-                choose("Hold the vote, and announce it early", "Nine in ten say yes. In one district eleven in ten.")
+                choose("Hold it with a fixed result", "Presidential powers grow, but reports of fraud spread at home and abroad.")
                     .does(&[Now(Administration, 4), Legit(-6), Mood(Of::Civic, -8), With("all", -1)]).mark("ukr_eleven_in_ten").then("tape", 600, 1000),
-                choose("Thank the signatories and close the file", "The villages without inhabitants do not object.")
+                choose("Reject the petition", "Keep the current balance between president and parliament.")
                     .does(&[Legit(2), Now(LegislativeSupport, 4), Now(Administration, -1)]).then("tape", 600, 1000),
             ]),
-        step("tape", "Something Under the Sofa", "ear",
-            "The cleaner has found a small machine under the sofa in your office. It has been running since spring. She did not know what to do with the cassettes and gave them to her nephew, who has a radio station. The voices are hard to hear: a cup, a cough, a joke about a judge and a price. In the square the first tents are standing in the snow.",
+        step("tape", "Secret Office Recordings", "ear",
+            "Secret recordings from the president's office have been broadcast on the radio. The voices appear to discuss pressure on judges and illegal payments. Protesters have put up tents in the centre of Kyiv and demand an investigation.",
             &[
-                choose("Publish everything, and let a court listen", "Three weeks of coughing on the radio. Then two ministers resign on the same afternoon.")
+                choose("Publish them and allow a trial", "Accept a full investigation, which will cost several ministers their posts.")
                     .only(VOTE).pay(20, 0).does(&[Legit(9), Mood(Of::Civic, 8), Now(EliteSupport, -7), With("USA", 5), With("DEU", 4), Votes(-6)]),
-                choose("The tapes are forged", "The expert says so. He is asked which university he belongs to, and coughs.")
-                    .odds(42, Home, &[(Did("ukr_eleven_in_ten"), -12, "people remember the last thing you announced"), (Did("ukr_majority"), 6, "the majority stands by you")], &[Unrest(-3), Now(EliteSupport, 4)], &[Unrest(9), Legit(-8), With("USA", -6), Now(Approval, -5)]),
-                choose("Clear the square", "The snow is swept as well. In the morning there are carnations in it.")
+                choose("Declare the recordings false", "Present an expert opinion and hope that the public believes it.")
+                    .odds(42, Home, &[(Did("ukr_eleven_in_ten"), -12, "the referendum result was not believed"), (Did("ukr_majority"), 6, "the majority in parliament supports you")], &[Unrest(-3), Now(EliteSupport, 4)], &[Unrest(9), Legit(-8), With("USA", -6), Now(Approval, -5)]),
+                choose("Clear the protest camp", "Police remove the tents, and Western governments condemn the action.")
                     .does(&[Unrest(-3), Legit(-7), Mood(Of::Civic, -10), With("all", -3), Mood(Of::Security, 4)]),
-                choose("Buy a new sofa", "It stands on very thin legs. One can see the wall behind it.")
+                choose("Ignore the recordings", "Refuse any comment and rely on loyal officials.")
                     .only(CLOSED).does(&[Loyal(5), Now(Prestige, -4), Mood(Of::Civic, -5)]),
-            ]).echo(&[(Did("ukr_closed_halls"), "On one of the tapes you can hear yourself closing parliament. You sound well rested.")]),
+            ]).echo(&[(Did("ukr_closed_halls"), "One recording includes the order to suspend parliament, which critics now quote.")]),
     ]),
-    chain("ukr_valve", "The Valve", Nation("UKR"), &[], &[
-        step("bill", "Whose Gas Is It?", "fire",
-            "The gas arrives in the east and leaves in the west, and on the way some of it grows cold and has to be warmed in Ukrainian kitchens. Moscow has sent a bill. The gas company says that it owes less than half of that, the deputy for energy says that it owes more than double, and all three have brought a graph.",
+    chain("ukr_valve", "The Gas Transit Dispute", Nation("UKR"), &[], &[
+        step("bill", "The Disputed Gas Bill", "fire",
+            "Russian gas crosses Ukraine on its way to Europe, and part of it is used in Ukrainian homes. Moscow has sent a large bill for this gas. The state gas company says that it owes less than half, and ministers disagree on the correct sum.",
             &[
-                choose("One bill, one figure, paid in ten years", "The figure pleases nobody. That is how it is recognised as the right one.")
+                choose("Agree a sum, pay over ten years", "A compromise figure satisfies nobody fully but secures supply.")
                     .pay(15, 10).does(&[With("RUS", 8), Trust("RUS", 6), Now(EnergyCapacity, 2), Legit(3)]).mark("ukr_paid_gas").then("winter", 500, 900),
-                choose("Pay with bombers and missiles", "They were built for the end of the world, and now they settle an invoice.")
+                choose("Pay with bombers and missiles", "Hand over aircraft and missiles inherited from the Soviet Union to reduce the debt.")
                     .does(&[Now(Air, -3), With("RUS", 6), With("USA", 3), Now(Prestige, -3), Mood(Of::Security, -5)]).mark("ukr_paid_gas").then("winter", 500, 900),
-                choose("Dispute it in Stockholm", "The court has long corridors and comfortable chairs. The first hearing is in two years.")
-                    .pay(5, 5).odds(50, Desk, &[(Over(G::Administration, 60), 8, "the files are in order")], &[Now(Cash, 14), Now(Prestige, 3), With("RUS", -4)], &[Now(Cash, -14), With("RUS", -6)]).then("winter", 500, 900),
+                choose("Go to arbitration in Stockholm", "Let a court decide, although the case could take years and may be lost.")
+                    .pay(5, 5).odds(50, Desk, &[(Over(G::Administration, 60), 8, "complete contract records")], &[Now(Cash, 14), Now(Prestige, 3), With("RUS", -4)], &[Now(Cash, -14), With("RUS", -6)]).then("winter", 500, 900),
             ]),
-        step("winter", "Minus Twenty-Two, and Falling", "drop",
-            "It is the first week of January and the pressure is falling. Moscow says that it has reduced only your share. Vienna says that its share is missing. In a tower block in Kharkiv nine families have moved into the one flat with a tiled stove. They play cards for the place beside it.",
+        step("winter", "A Winter Supply Crisis", "drop",
+            "During a severe frost, the pressure in the pipelines is falling. Moscow says that it has cut only Ukraine's share, while customers in Vienna report shortages. In Kharkiv, families in unheated flats are moving in together.",
             &[
-                choose("Keep the transit full, whatever it costs at home", "Vienna is warm. It writes a very courteous letter.")
+                choose("Keep gas flowing to Europe", "Protect Ukraine's reputation as a transit country while homes at home go cold.")
                     .does(&[With("DEU", 8), With("FRA", 5), Region("europe", 2), Now(Approval, -7), Unrest(5)]).mark("ukr_reliable").then("store", 600, 1000),
-                choose("Take what the houses need", "Everybody calls it theft except the nine families.")
+                choose("Take gas for Ukrainian homes", "Heat homes first, at the cost of trust in Moscow and Western Europe.")
                     .does(&[Now(Approval, 5), With("RUS", -7), With("DEU", -6), With("FRA", -4), Mood(Of::Labour, 5)]).then("store", 600, 1000),
-                choose("Invite observers to every meter", "Forty people in borrowed fur hats read dials in the snow.")
-                    .pay(20, 0).odds(56, Abroad, &[(Did("ukr_paid_gas"), 14, "your last bill was settled")], &[Now(Prestige, 7), With("DEU", 6), With("RUS", 2), Legit(4)], &[Now(EnergyCapacity, -4), Unrest(5), With("RUS", -4)]).then("store", 600, 1000),
+                choose("Invite international monitors", "Let observers read the meters on both sides to establish who is responsible.")
+                    .pay(20, 0).odds(56, Abroad, &[(Did("ukr_paid_gas"), 14, "the last bill was settled")], &[Now(Prestige, 7), With("DEU", 6), With("RUS", 2), Legit(4)], &[Now(EnergyCapacity, -4), Unrest(5), With("RUS", -4)]).then("store", 600, 1000),
             ]),
-        step("store", "An Empty Field Under Lviv", "vault",
-            "Under a beet field near Stryi there is room for more gas than France burns in a summer. It is the largest thing the country owns, and nobody has ever seen it. Three buyers would like it: one from the east, one from the west, and one whose address is a letterbox.",
+        step("store", "Underground Gas Storage", "vault",
+            "Ukraine owns some of the largest underground gas stores in Europe, near Stryi. A Russian company, a Western group and a buyer with unknown owners have all made offers. The government must decide who should control them.",
             &[
-                choose("Keep it, fill it, rent it out", "The field is still a beet field. It now earns more than the harbour.")
+                choose("Keep them in state hands", "Invest in the stores and rent space to foreign customers.")
                     .pay(5, 26).does(&[Now(EnergyCapacity, 8), For(Income, 10, 2400), With("RUS", -3)]),
-                choose("Share it, half east and half west", "At the first meeting they discuss the shape of the table for six hours. The gas stays warm.")
-                    .pay(15, 0).odds(52, Abroad, &[(Did("ukr_reliable"), 12, "the west remembers who kept it warm")], &[With("RUS", 7), With("DEU", 7), Now(Cash, 25), Now(EnergyCapacity, 4)], &[Now(LegislativeSupport, -6), Mood(Of::Civic, -5)]),
-                choose("Sell it to the letterbox", "The price is good. In spring the letterbox moves.")
+                choose("Share them with both sides", "Form a joint company with Russian and Western partners.")
+                    .pay(15, 0).odds(52, Abroad, &[(Did("ukr_reliable"), 12, "the West values reliable transit")], &[With("RUS", 7), With("DEU", 7), Now(Cash, 25), Now(EnergyCapacity, 4)], &[Now(LegislativeSupport, -6), Mood(Of::Civic, -5)]),
+                choose("Sell to the unknown buyer", "The price is high, but the state loses control of a strategic asset.")
                     .does(&[Now(Cash, 40), Legit(-7), Now(EnergyCapacity, -4), Mood(Of::Business, 6)]),
             ]),
     ]).driven(&[(Dear(Good::Gas, 110), 10)]).again(12),
-    chain("ukr_reactor", "The Last Shift", Nation("UKR"), &[], &[
-        step("key", "Unit Three Is Working Perfectly", "atom",
-            "One reactor at Chornobyl still runs. It lights five per cent of the country, employs a whole town and shares a wall with the ruin of its brother. Paris, Berlin and Washington would like it closed and have promised money. The shift supervisor says that it has never run better, and that he would sleep in it.",
+    chain("ukr_reactor", "Closing Chornobyl", Nation("UKR"), &[], &[
+        step("key", "The Last Working Reactor", "atom",
+            "One reactor at Chornobyl still runs and supplies five per cent of the country's power. Western governments want it closed and have promised money. The plant employs an entire town, and its managers insist that it is safe.",
             &[
-                choose("Close it on the promised day", "He turns the key himself. Afterwards he stands in the corridor with his hands in his pockets.")
+                choose("Close it on the agreed date", "Keep the promise to Western partners and accept the loss of power and jobs.")
                     .does(&[Now(EnergyCapacity, -4), With("DEU", 8), With("FRA", 7), With("USA", 6), Mood(Of::Labour, -5)]).mark("ukr_key_turned").then("town", 500, 900),
-                choose("Close it when the money arrives", "Both sides say after you, and hold the door.")
+                choose("Close it after payment", "Wait for the promised money first, at the risk of a long dispute.")
                     .pay(10, 0).odds(50, Abroad, &[], &[Now(Cash, 40), Now(EnergyCapacity, -4), With("DEU", 3)], &[With("DEU", -6), With("FRA", -6), Now(Prestige, -4)]).then("town", 500, 900),
-                choose("Let it run", "It does run perfectly. That was also said of the other one.")
+                choose("Keep it running", "Protect power supply and jobs, against strong Western objections.")
                     .does(&[Now(EnergyCapacity, 2), With("DEU", -8), With("FRA", -7), With("USA", -5), Mood(Of::Labour, 5), Mood(Of::Civic, -5)]).mark("ukr_unit_runs").then("town", 500, 900),
             ]),
-        step("town", "Slavutych, Population Twenty-Five Thousand", "buildings",
-            "The town was built in two years after the accident for those who worked at the plant. It has eight quarters in the styles of eight republics, the best kindergartens in the country, and since Monday no idea what it is for. A girl has drawn it as a ship in a forest. The town council has sent you the drawing without a covering letter.",
+        step("town", "The Future of Slavutych", "buildings",
+            "The town of Slavutych was built after the accident for the workers of the plant. Its twenty-five thousand residents now face a future without their main employer. The town council asks the government for a plan.",
             &[
-                choose("A tax-free town in the forest", "The first firm makes office chairs. The second makes a chair for the first firm's director.")
-                    .pay(5, 14).odds(54, Desk, &[(Over(G::Administration, 55), 8, "the rules fit on two pages")], &[Plant(Good::Electronics, 1), Mood(Of::Labour, 6), Now(Approval, 3)], &[Legit(-3), Now(Cash, -8)]).then("roof", 600, 1000),
-                choose("They stay on, and guard the ruin", "It needs guarding for a hundred years. That is a steady job.")
+                choose("Create a tax-free zone", "Attract new firms with low taxes and simple rules.")
+                    .pay(5, 14).odds(54, Desk, &[(Over(G::Administration, 55), 8, "clear and simple rules")], &[Plant(Good::Electronics, 1), Mood(Of::Labour, 6), Now(Approval, 3)], &[Legit(-3), Now(Cash, -8)]).then("roof", 600, 1000),
+                choose("Employ them at the site", "Pay the town's workers to monitor and secure the ruined reactor for decades.")
                     .pay(0, 14).does(&[Mood(Of::Labour, 7), Science(40), With("all", 1)]).then("roof", 600, 1000),
-                choose("Buses to the cities", "On the last bus there is nobody but the driver and a piano.")
+                choose("Help families to move away", "Support relocation to larger cities and let the town shrink.")
                     .does(&[Mood(Of::Labour, -8), Unrest(3), For(Income, 4, 900)]).then("roof", 600, 1000),
             ]),
-        step("roof", "A Roof for a Hundred Years", "house",
-            "The concrete over the ruin was poured in six months by men who counted the seconds. Rain gets in, and so do swallows. Engineers propose an arch high enough for a cathedral, to be built beside it and pushed over it on rails. It would be the largest object people have ever moved. Forty countries are looking for their glasses in order to read the price.",
+        step("roof", "A New Shelter for the Ruin", "house",
+            "The concrete cover over the destroyed reactor was built in haste and now lets in rain. Engineers propose a huge steel arch that would be assembled nearby and moved over the ruin on rails. It would need money from many countries.",
             &[
-                choose("Collect the money, build the arch", "On the day it moves, half a metre a minute, retired firemen stand at the fence and take off their caps.")
-                    .pay(25, 10).odds(60, Abroad, &[(Did("ukr_key_turned"), 15, "you kept your word about the key"), (Did("ukr_unit_runs"), -20, "the reactor beside it is still running")], &[Now(Prestige, 10), Legit(6), With("all", 4), Science(60)], &[Now(Cash, -20), Now(Prestige, -3)]),
-                choose("Patch the old one", "It holds. The word used in the report is presently.")
+                choose("Raise funds and build the arch", "Seal the ruin safely for a century with international support.")
+                    .pay(25, 10).odds(60, Abroad, &[(Did("ukr_key_turned"), 15, "the plant was closed as promised"), (Did("ukr_unit_runs"), -20, "the last reactor is still running")], &[Now(Prestige, 10), Legit(6), With("all", 4), Science(60)], &[Now(Cash, -20), Now(Prestige, -3)]),
+                choose("Repair the existing cover", "Cheaper for now, but experts warn that it will not last.")
                     .pay(0, 5).does(&[Now(Administration, 1), Mood(Of::Civic, -4), With("DEU", -3)]),
-                choose("Open it to visitors, at a distance", "They photograph a doll on a window sill. Somebody has put it there for them.")
+                choose("Open the area to visitors", "Guided tours bring some income and draw criticism from survivors.")
                     .does(&[For(Income, 5, 1200), Now(Prestige, -2), Mood(Of::Civic, -3)]),
             ]),
     ]),
-    chain("ukr_key", "The Key to the House in Bakhchysarai", Nation("UKR"), &[Over(G::Years, 2)], &[
-        step("tent", "A Field Without a Street Name", "house",
-            "Outside Simferopol, in Ukraine's south, thousands of families are building houses of shell stone on fields for which nobody has a paper. Their grandparents were put into goods wagons in May 1944. An old woman shows the official from Kyiv a key. It fits a door two streets away, where a teacher has lived in good faith since 1953.",
+    chain("ukr_key", "The Return to Crimea", Nation("UKR"), &[Over(G::Years, 2)], &[
+        step("tent", "Homes for Returning Families", "house",
+            "Thousands of Crimean Tatar families have returned to southern Ukraine and are building houses without permits outside Simferopol. Their parents and grandparents were deported in May 1944. Their former homes have belonged to other people for decades.",
             &[
-                choose("Land, papers and a road for every field", "The first street is named after the surveyor, who protests.")
+                choose("Grant land, papers and roads", "Legalise the settlements and connect them to public services.")
                     .pay(10, 16).does(&[People(Folk::Minorities, 13), Unrest(-7), With("TUR", 8), Legit(4), Mood(Of::CivilService, -4)]).mark("ukr_street").then("school", 600, 1000),
-                choose("New flats at the edge of town", "Fifth floor, with a lift. She asks where the apricot tree would go.")
+                choose("Build new flats", "Offer housing on the edge of the city instead of land for family houses.")
                     .pay(0, 12).does(&[People(Folk::Minorities, 5), Unrest(-2), With("TUR", 3)]).then("school", 600, 1000),
-                choose("The courts will look at it", "They look at it. It is field number four hundred and eleven.")
+                choose("Leave it to the courts", "Each plot becomes a separate case, and the families lose patience.")
                     .does(&[People(Folk::Minorities, -10), Unrest(5), With("TUR", -5), Mood(Of::CivilService, 3)]).then("school", 600, 1000),
             ]),
-        step("school", "Six Pupils and a Dictionary", "book",
-            "A school wants to teach in Crimean Tatar. It has six pupils, one teacher and a dictionary printed in 1937, whose authors did not live to see a second edition. The parents' council next door asks why there is money for six. The six have learned a poem and would like to recite it to somebody important.",
+        step("school", "Teaching in Crimean Tatar", "book",
+            "A small school asks for permission to teach in Crimean Tatar. It has six pupils, one teacher and very old textbooks. Neighbouring schools question the expense, while community leaders see it as a test of equal treatment.",
             &[
-                choose("Fifteen schools and a new dictionary", "The word for computer is found after a long evening. It means the clever box.")
+                choose("Fund fifteen schools", "Print new textbooks and train teachers for the language.")
                     .pay(5, 12).does(&[People(Folk::Minorities, 10), Mood(Of::Civic, 7), Science(25), With("TUR", 4), Now(LegislativeSupport, -3)]).mark("ukr_dictionary").then("quay", 700, 1100),
-                choose("Two hours a week, in every school that asks", "Two hours is long enough for one poem.")
+                choose("Offer two lessons a week", "Provide optional lessons in every school that asks for them.")
                     .does(&[People(Folk::Minorities, 4), Mood(Of::Civic, 2), Mood(Of::Professionals, -2)]).then("quay", 700, 1100),
-                choose("One state, one timetable", "They recite the poem at home, facing a wardrobe.")
+                choose("Keep one national timetable", "Teach all pupils in the same languages, against the wishes of the community.")
                     .does(&[People(Folk::Minorities, -9), Mood(Of::Civic, -5), Mood(Of::CivilService, 3)]).then("quay", 700, 1100),
             ]),
-        step("quay", "Two Flags in One Bay", "anchor",
-            "In Sevastopol the Ukrainian navy and its Russian tenant share a bay, a tram and a tailor. In the summer months men with loudspeakers have come to the quay to tell people that they live somewhere else. The mayor of a village above the bay, the grandson of the woman with the key, asks whether Kyiv is thinking of opening an office as well.",
+        step("quay", "Pressure in Sevastopol", "anchor",
+            "The Ukrainian navy shares the bay of Sevastopol with the Russian fleet, which rents its base. Groups from outside have been holding rallies on the quay that question Ukraine's authority. Local mayors ask Kyiv for stronger support.",
             &[
-                choose("Courts, clinics, coastguards and a proper harbour", "The office opens on a Monday. By Friday there is a queue, which is taken as a declaration of love.")
+                choose("Invest in public services", "Open courts, clinics and a coastguard base to show that the state is present.")
                     .pay(10, 22).does(&[Unrest(-9), Legit(6), Now(Navy, 3), With("RUS", -5), People(Folk::Minorities, 6), Mood(Of::Security, 6)]),
-                choose("Hold the tenant to the lease", "Page nine: no loudspeakers. Moscow has a page nine as well, with a different text.")
-                    .pay(15, 0).odds(52, Abroad, &[(Likes("RUS", 25), 10, "Moscow would like to keep the peace"), (Did("ukr_street"), 7, "the hills above the bay speak up for Kyiv")], &[Now(Prestige, 6), Unrest(-5), With("RUS", 2), Legit(4)], &[With("RUS", -9), Unrest(5), Now(Tension, 2)]),
-                choose("Loudspeakers wear out", "In autumn they are packed away. The crates are labelled for next year.")
+                choose("Enforce the lease terms", "Demand that the fleet stays out of local politics, as the lease requires.")
+                    .pay(15, 0).odds(52, Abroad, &[(Likes("RUS", 25), 10, "Moscow wants good relations"), (Did("ukr_street"), 7, "local communities support Kyiv")], &[Now(Prestige, 6), Unrest(-5), With("RUS", 2), Legit(4)], &[With("RUS", -9), Unrest(5), Now(Tension, 2)]),
+                choose("Ignore the rallies", "Avoid a dispute with Moscow, although the rallies will return.")
                     .does(&[Unrest(5), With("RUS", 4), Mood(Of::Security, -5), Legit(-3)]),
-            ]).echo(&[(Did("ukr_dictionary"), "The invitation to the school's concert in the village is printed in three languages. You are down to recite."), (Did("ukr_street"), "The apricot tree has been moved. It took nine men, a crane and the teacher.")]),
+            ]).echo(&[(Did("ukr_dictionary"), "The Crimean Tatar schools have invited you to their first joint concert."), (Did("ukr_street"), "The new settlements outside Simferopol now have roads, water and street names.")]),
     ]),
-    chain("ukr_grandchildren", "The House with the Blue Shutters", Nation("UKR"), &[Over(G::Years, 9)], &[
-        step("shutters", "Letters from Bologna", "envelope",
-            "In a village near Ternopil the grandmothers bring up the children. The mothers wash old gentlemen in Bologna and send three hundred euros and a chocolate egg. A ten-year-old has written to you. He asks how far it is to Bologna, and whether it would be possible to move it.",
+    chain("ukr_grandchildren", "Workers Abroad and Reform", Nation("UKR"), &[Over(G::Years, 9)], &[
+        step("shutters", "Families Left Behind", "envelope",
+            "In western villages, many children live with their grandparents because their mothers work in Italy. The money they send home keeps whole districts alive. Teachers and priests ask the government to help these families live together again.",
             &[
-                choose("A loan for whoever opens a business at home", "His mother comes back and opens a bakery. It sells, for some reason, piadina.")
-                    .pay(5, 16).odds(52, Desk, &[(Over(G::Administration, 65), 9, "a permit takes a week, not a year")], &[For(Income, 11, 1600), People(Folk::Workers, 7), Now(Approval, 4)], &[Now(Cash, -8), Now(Approval, -2)]).mark("ukr_bakery").then("yard", 600, 1000),
-                choose("Pensions and papers through Rome", "She now has a stamp, a holiday and a photograph of him at Christmas.")
+                choose("Lend to those who return", "Offer start-up loans to emigrants who open a business at home.")
+                    .pay(5, 16).odds(52, Desk, &[(Over(G::Administration, 65), 9, "permits are issued quickly")], &[For(Income, 11, 1600), People(Folk::Workers, 7), Now(Approval, 4)], &[Now(Cash, -8), Now(Approval, -2)]).mark("ukr_bakery").then("yard", 600, 1000),
+                choose("Agree legal work with Italy", "Secure residence papers, pensions and holidays for workers abroad.")
                     .pay(15, 0).does(&[With("ITA", 8), With("DEU", 3), For(Income, 6, 1400), Mood(Of::Faith, -3)]).then("yard", 600, 1000),
-                choose("Write him the distance", "One thousand six hundred kilometres. He has marked it on the wall in centimetres.")
+                choose("Leave things as they are", "The money keeps coming, but the villages continue to lose young adults.")
                     .does(&[For(Income, 7, 1200), People(Folk::Farmers, -6), Now(Approval, -3)]).then("yard", 600, 1000),
             ]),
-        step("yard", "The Factory Behind the Wall", "gear",
-            "In Kryvyi Rih a steelworks has been standing since 1934, and beside it stands a wall that the owner has built around his own park. A welder has counted: sixty thousand people breathe for the one, and nine peacocks live in the other. He has a petition, a cough and an excellent speaking voice.",
+        step("yard", "Pollution at the Steelworks", "gear",
+            "The steelworks in Kryvyi Rih pollutes the air for sixty thousand residents. Its owner is one of the richest men in the country. A group of workers has collected signatures for higher taxes and modern filters.",
             &[
-                choose("Tax the works, filter the smoke", "The owner sends his peacocks to Monaco, and then his lawyers to you.")
-                    .pay(20, 0).odds(50, Desk, &[(Over(G::Legitimacy, 55), 10, "judges believe that you are serious")], &[For(Income, 12, 2000), Legit(6), Mood(Of::Labour, 7), Mood(Of::Business, -7)], &[Now(EliteSupport, -6), Plant(Good::Steel, -1)]).then("square", 600, 1000),
-                choose("Invite the owner to govern the region", "He is efficient. The roads are good. They all lead to the wall.")
+                choose("Tax the works, demand filters", "Face the owner's lawyers and allies in return for cleaner air and more revenue.")
+                    .pay(20, 0).odds(50, Desk, &[(Over(G::Legitimacy, 55), 10, "courts trust the government")], &[For(Income, 12, 2000), Legit(6), Mood(Of::Labour, 7), Mood(Of::Business, -7)], &[Now(EliteSupport, -6), Plant(Good::Steel, -1)]).then("square", 600, 1000),
+                choose("Make the owner governor", "Gain his support and investment, while critics speak of a sale of public office.")
                     .does(&[Mood(Of::Business, 8), Legit(-6), Plant(Good::Steel, 1), Mood(Of::Civic, -6)]).mark("ukr_peacock").then("square", 600, 1000),
-                choose("Open the park to everybody on Sundays", "The peacocks discover children. A compromise has seldom been so loud.")
+                choose("Ask for goodwill measures", "The owner opens his park to the public, but the pollution continues.")
                     .does(&[Now(Approval, 2), Mood(Of::Labour, 2), Mood(Of::Business, -3)]).then("square", 600, 1000),
             ]),
-        step("square", "The Night the Trams Stood Still", "people",
-            "It began with a paragraph, a student and a thermos flask. Now there are a hundred thousand people on the square, and the boy with the blue shutters, eighteen years old, is one of them. They have a kitchen, a library, a piano and a lost-property office. They want an honest answer to a question that all governments before you have postponed.",
+        step("square", "Protest in the Capital", "people",
+            "A demonstration by students has grown to a hundred thousand people in the centre of Kyiv. They have set up kitchens and tents and intend to stay. They demand honest government and an answer from you in person.",
             &[
-                choose("Go down and answer it", "You speak for four minutes. Then somebody hands you a broom, because it is your turn.")
-                    .pay(20, 0).odds(56, Home, &[(Did("ukr_bakery"), 10, "the boy has been talking to those next to him"), (Did("ukr_peacock"), -12, "they are singing a song about a peacock")], &[Legit(10), Unrest(-12), Now(Prestige, 6), Mood(Of::Civic, 9)], &[Now(Approval, -6), Unrest(6)]),
-                choose("Call new elections", "The library stays open until the count is over.")
+                choose("Meet the protesters", "Speak on the square and promise specific reforms.")
+                    .pay(20, 0).odds(56, Home, &[(Did("ukr_bakery"), 10, "returning workers support reform"), (Did("ukr_peacock"), -12, "anger over the steel owner's power")], &[Legit(10), Unrest(-12), Now(Prestige, 6), Mood(Of::Civic, 9)], &[Now(Approval, -6), Unrest(6)]),
+                choose("Call new elections", "The protest ends peacefully, and parliament is dissolved.")
                     .only(VOTE).does(&[Legit(6), Unrest(-8), Now(LegislativeSupport, -8), Votes(-5)]),
-                choose("Wait for the frost", "The frost comes. So do sixty lorries of firewood.")
+                choose("Wait for the cold weather", "Avoid a decision, while the protest camp prepares for winter.")
                     .does(&[Unrest(7), Legit(-5), Now(Administration, -1), Mood(Of::Security, 3)]),
-                choose("Switch off the lamps", "A hundred thousand telephones light up. From above it looks like a second sky.")
+                choose("Cut power to the square", "The protesters stay, and the crackdown is condemned around the world.")
                     .only(CLOSED).does(&[Loyal(-6), Unrest(9), Legit(-9), With("all", -4)]),
             ]),
     ]).again(20),

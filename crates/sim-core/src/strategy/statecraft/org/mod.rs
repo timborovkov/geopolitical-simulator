@@ -10,6 +10,7 @@ mod entry;
 mod home;
 mod life;
 mod orders;
+mod tendencies;
 mod union;
 mod views;
 mod votes;

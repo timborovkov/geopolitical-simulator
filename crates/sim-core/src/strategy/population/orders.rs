@@ -133,9 +133,9 @@ impl World {
                 q.lines.push(format!("{} people get papers", count_text(n)));
                 q.lines.push(format!("−{mood} approval at home"));
                 q.lines
-                    .push("They pay taxes, and dare to change employers".into());
+                    .push("They pay taxes and can change employers freely".into());
                 q.lines
-                    .push("Word gets around: others hope for the next one".into());
+                    .push("Others may come in the hope of a second amnesty".into());
             }
             PopulationOrder::Pension {
                 age,
@@ -211,7 +211,7 @@ impl World {
                         crate::strategy::money_text((month * 6 / 1000).max(1))
                     ));
                     q.lines
-                        .push("Employers lose hands, and their home countries object".into());
+                        .push("Employers lose workers, and their home countries object".into());
                 } else {
                     q.lines.push("The raids stop".into());
                 }

@@ -71,11 +71,11 @@ impl FraudMethod {
     }
     pub fn text(self) -> &'static str {
         match self {
-            Self::StateMedia => "The evening news finds only one party worth filming.",
-            Self::BuyVotes => "Food parcels arrive with a leaflet and a reminder.",
-            Self::BarRivals => "A clerk discovers that the wrong forms were used.",
-            Self::StuffBallots => "Some polling stations report more votes than voters.",
-            Self::FalsifyCount => "The final tally is typed before the boxes are opened.",
+            Self::StateMedia => "State television covers only the governing party.",
+            Self::BuyVotes => "Food parcels are handed out together with party leaflets.",
+            Self::BarRivals => "Officials reject opposition candidates over errors in their forms.",
+            Self::StuffBallots => "Some polling stations report more votes than registered voters.",
+            Self::FalsifyCount => "The result is decided before the votes are counted.",
         }
     }
 }

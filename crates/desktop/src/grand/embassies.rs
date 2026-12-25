@@ -81,7 +81,7 @@ fn occupant(world: &World, content: &Content, owner: &CountryId, host: &CountryI
             a.name,
             title(world, content, owner, a.calling).to_lowercase()
         ),
-        (None, _) if ours => "The ambassador's desk is empty".into(),
+        (None, _) if ours => "The post of ambassador is vacant".into(),
         (None, _) => "No ambassador at present".into(),
     }
 }
@@ -345,7 +345,7 @@ impl Desk {
                 E::Sever { target: target() },
                 "Break off relations".into(),
                 "prohibit",
-                Some("No treaties, no warnings, and a year before talks can resume."),
+                Some("No treaties or warnings, and talks can resume only after a year."),
             ));
         }
         let columns = action_columns(ui);
@@ -423,7 +423,7 @@ fn network(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
     theme::section(ui, "Your embassies");
     note(
         ui,
-        "An embassy is a house with an ambassador. It stays, reports, and makes every other deal easier or harder. Envoys are something else: they travel, and work on one country at a time.",
+        "An embassy is a permanent post led by an ambassador. It sends reports and makes treaties easier. Envoys travel instead, and work on one country at a time.",
     );
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing = Vec2::new(5.0, 5.0);
@@ -518,7 +518,7 @@ fn network(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
     note(
         ui,
         format!(
-            "Large houses in smaller states: {} of {slots} staffed. Your share there stops drifting down {REGIONAL_HOLD} points sooner, and an envoy posted there wins {REGIONAL_HELP} point a month more.",
+            "Embassies in smaller states: {} of {slots} staffed. Your share there stops drifting down {REGIONAL_HOLD} points sooner, and an envoy posted there wins {REGIONAL_HELP} point a month more.",
             held.len()
         ),
     );

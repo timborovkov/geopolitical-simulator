@@ -26,8 +26,12 @@ mod rebellion;
 mod research;
 mod slow_effects;
 mod society;
+mod start_of_2000;
 mod statecraft;
 mod stories;
 mod theatre;
 mod trade;
 mod unions;
+
+#[global_allocator]
+static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;

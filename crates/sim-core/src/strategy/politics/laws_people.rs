@@ -10,7 +10,7 @@ pub(super) const PEOPLE: [StatuteDefinition; 10] = [
     StatuteDefinition {
         law: Statute::FreeDeparture,
         category: LawCategory::Leaving,
-        text: "A passport is a right, and so is not coming back.",
+        text: "Citizens may leave the country and return as they wish.",
         stances: [1, 1, 0, 2, -1, 0, 0, 2],
         effects: &[],
         order: 0,
@@ -20,7 +20,7 @@ pub(super) const PEOPLE: [StatuteDefinition; 10] = [
     StatuteDefinition {
         law: Statute::ExitPermits,
         category: LawCategory::Leaving,
-        text: "Leaving needs a stamp, a reason and somebody who stays behind.",
+        text: "Citizens need official permission to travel abroad, and many are refused.",
         stances: [-1, -1, 0, -2, 2, 1, 0, -2],
         effects: &[],
         order: 1,
@@ -30,7 +30,7 @@ pub(super) const PEOPLE: [StatuteDefinition; 10] = [
     StatuteDefinition {
         law: Statute::NoDeparture,
         category: LawCategory::Leaving,
-        text: "The border faces inwards.",
+        text: "Citizens may not leave. The border guard stops those who try.",
         stances: [-2, -2, -1, -2, 2, 0, -1, -2],
         effects: &[],
         order: 2,
@@ -40,7 +40,7 @@ pub(super) const PEOPLE: [StatuteDefinition; 10] = [
     StatuteDefinition {
         law: Statute::FreeResidence,
         category: LawCategory::Residence,
-        text: "People live where they can afford to.",
+        text: "People may move anywhere in the country.",
         stances: [2, 1, 0, 1, 0, -1, 0, 1],
         effects: &[],
         order: 0,
@@ -50,7 +50,7 @@ pub(super) const PEOPLE: [StatuteDefinition; 10] = [
     StatuteDefinition {
         law: Statute::ResidencePermits,
         category: LawCategory::Residence,
-        text: "Schools and clinics serve those who are registered there. The others work anyway.",
+        text: "Public services are open only to registered residents, so fewer people move.",
         stances: [-1, -1, -1, -1, 1, 1, 0, -1],
         effects: &[],
         order: 1,
@@ -60,7 +60,7 @@ pub(super) const PEOPLE: [StatuteDefinition; 10] = [
     StatuteDefinition {
         law: Statute::FixedResidence,
         category: LawCategory::Residence,
-        text: "A checkpoint stands between every village and the next.",
+        text: "Moving to another province needs an order from the state.",
         stances: [-2, -2, -2, -2, 2, 1, 0, -2],
         effects: &[],
         order: 2,
@@ -70,7 +70,7 @@ pub(super) const PEOPLE: [StatuteDefinition; 10] = [
     StatuteDefinition {
         law: Statute::FreeLabour,
         category: LawCategory::Bondage,
-        text: "Nobody works for another except by choice and for pay.",
+        text: "All work is voluntary and paid.",
         stances: [1, 2, 1, 1, -1, 0, 1, 2],
         effects: &[],
         order: 0,
@@ -80,7 +80,7 @@ pub(super) const PEOPLE: [StatuteDefinition; 10] = [
     StatuteDefinition {
         law: Statute::PrisonLabour,
         category: LawCategory::Bondage,
-        text: "Prisoners and conscripted villagers fill quotas. Families are seldom told where.",
+        text: "Prisoners and conscripted villagers must work for the state without fair pay.",
         stances: [0, -2, -1, -1, 1, 0, -1, -2],
         effects: &[],
         order: 1,
@@ -90,7 +90,7 @@ pub(super) const PEOPLE: [StatuteDefinition; 10] = [
     StatuteDefinition {
         law: Statute::BondedLabour,
         category: LawCategory::Bondage,
-        text: "Debts are worked off, and never quite paid.",
+        text: "People in debt must work for their creditor and are rarely released.",
         stances: [0, -2, 0, -2, 0, -1, -1, -2],
         effects: &[],
         order: 1,
@@ -100,7 +100,7 @@ pub(super) const PEOPLE: [StatuteDefinition; 10] = [
     StatuteDefinition {
         law: Statute::Serfdom,
         category: LawCategory::Bondage,
-        text: "Families belong to the land, and the land belongs to somebody else.",
+        text: "Farm families are bound to the land of its owner and may not leave it.",
         stances: [-1, -2, 1, -2, 0, -1, -1, -2],
         effects: &[],
         order: 2,

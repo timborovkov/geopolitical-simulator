@@ -404,7 +404,7 @@ impl World {
                 q.influence = 10;
                 q.lines.push(
                     match purpose {
-                        NuclearPurpose::Survival => "Weapons only for the worst day. Nobody is surprised.",
+                        NuclearPurpose::Survival => "Weapons are kept only for national survival. Other countries expect this.",
                         NuclearPurpose::Allies => "Your promises to allies are believed more. +3 trust with those you protect",
                         NuclearPurpose::Standing => "+0.04 influence a day; opinion at home depends on the system of rule",
                         NuclearPurpose::Abolition => {

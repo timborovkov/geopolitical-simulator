@@ -42,6 +42,7 @@ mod map_gpu;
 mod markets;
 mod material;
 mod menu;
+mod names_2000;
 mod navigation;
 mod new_game;
 mod party_preferences;

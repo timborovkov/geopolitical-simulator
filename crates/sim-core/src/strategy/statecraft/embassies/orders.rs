@@ -65,7 +65,7 @@ impl World {
             a.add("The quarrel is still fresh", -12);
         }
         if level < Ties::Mission {
-            a.add("Years of silence serve nobody", years.min(12));
+            a.add("A lack of contact helps neither side", years.min(12));
         }
         a.add("Your infamy", -(self.infamy(from) - 20).max(0) / 4);
         a

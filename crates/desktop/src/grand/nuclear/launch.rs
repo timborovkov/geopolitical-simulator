@@ -310,7 +310,10 @@ fn forecast(ui: &mut Ui, content: &Content, world: &World, other: &CountryId, f:
         ui,
         match who {
             Some(c) => format!("Chance that {c} answers in kind: {}%.", f.answer),
-            None => "Nobody is expected to answer with the same weapons. Everybody will answer in other ways.".into(),
+            None => {
+                "A nuclear reply is not expected, but every government will respond in other ways."
+                    .into()
+            }
         },
     );
     let refusal = f.refusal.score().clamp(2, 92);

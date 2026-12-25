@@ -102,7 +102,7 @@ impl Panel {
             "What happened under your government, newest first",
         );
         let Some(world) = world else {
-            ui.line("Your chronicle begins with a mandate.");
+            ui.line("Your chronicle begins when you take office.");
             return None;
         };
         ui.horizontal_wrapped(|ui| {

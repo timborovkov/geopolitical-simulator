@@ -301,7 +301,7 @@ pub(crate) fn regional(
                                 "Half support of the people, half trust of the government."
                             }
                             VoteRoute::Decree => {
-                                "Its ruler signs alone. Quick, but the people will remember that nobody asked them."
+                                "Its ruler decides alone. This is quick, but the people will resent having no say."
                             }
                         },
                     )

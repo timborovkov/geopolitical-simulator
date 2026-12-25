@@ -6,8 +6,9 @@ use egui::{Align, Align2, Area, Id, Layout, Order, Pos2, Rect, Sense, Shape, pos
 use material::{State, Tone};
 use theme::{BAD, BRASS, BRASS_BRIGHT, GOOD, MUTED, PARCHMENT, WARN};
 
-/// Days per step and pause between steps for speeds one to five.
-pub const SPEEDS: [(u32, u64); 5] = [(1, 600), (1, 260), (1, 110), (3, 90), (10, 60)];
+/// Milliseconds a day lasts at speeds one to five. A year takes about 12, 7, 4.5, 2.7 and
+/// 1.5 minutes: a long game is measured in evenings, and a two-month project can be watched.
+pub const SPEEDS: [u64; 5] = [2000, 1200, 750, 450, 240];
 /// Height of the bar along the upper edge.
 pub const TOP: f32 = 44.0;
 const PANEL_WIDTH: f32 = 604.0;
@@ -516,10 +517,10 @@ impl GameApp {
         if self.speed == 0 || self.pending.is_some() {
             return;
         }
-        let (days, wait) = SPEEDS[(self.speed.clamp(1, 5) - 1) as usize];
+        let wait = SPEEDS[(self.speed.clamp(1, 5) - 1) as usize];
         if self.last_tick.elapsed() >= Duration::from_millis(wait) {
             self.last_tick = Instant::now();
-            self.advance(DaySpan::new(days));
+            self.advance(DaySpan::new(1));
         }
     }
 
@@ -965,7 +966,7 @@ impl GameApp {
         response.widget_info(|| {
             egui::WidgetInfo::labeled(egui::WidgetType::Slider, true, format!("Speed {level}"))
         });
-        let response = response.on_hover_text("Speed 1–5. Number keys work too.");
+        let response = response.on_hover_text("Speed 1–5. Number keys work too.\nA year takes about 12 minutes at speed 1 and a minute and a half at speed 5.");
         if response.clicked()
             && let Some(p) = response.interact_pointer_pos()
         {

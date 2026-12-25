@@ -164,18 +164,20 @@ impl SocialGroup {
     }
     pub fn text(self) -> &'static str {
         match self {
-            Self::Workers => "Mills, mines, building sites and depots.",
-            Self::Farmers => "Those who live from the land, and those who barely do.",
-            Self::Clerks => "Shops, banks and offices. Mortgages and long commutes.",
+            Self::Workers => "Workers in factories, mines, construction and transport.",
+            Self::Farmers => "Farm owners, tenants and farm labourers.",
+            Self::Clerks => "Employees in shops, banks and offices.",
             Self::Professionals => "Doctors, lawyers, engineers and journalists.",
-            Self::Owners => "From the corner shop to the holding company.",
+            Self::Owners => "Owners of businesses, from small shops to large companies.",
             Self::StateEmployees => {
                 "Teachers, nurses, inspectors and clerks on the public payroll."
             }
-            Self::Students => "Young, crowded together and up late.",
-            Self::Pensioners => "They remember what was promised, and they turn out.",
-            Self::Veterans => "Those who serve, those who served and their families.",
-            Self::Precarious => "Day work, no work and work nobody writes down.",
+            Self::Students => "Young people at universities and colleges.",
+            Self::Pensioners => "Retired people who depend on pensions and usually vote.",
+            Self::Veterans => "Serving soldiers, former soldiers and their families.",
+            Self::Precarious => {
+                "People without secure work: day labourers, informal workers and the unemployed."
+            }
             Self::Believers => {
                 "People of every faith who practise it. Counted across all ten groups."
             }
@@ -539,44 +541,44 @@ pub(super) fn new_rival(
 pub fn group_creed(kind: GroupKind) -> [&'static str; 3] {
     match kind {
         GroupKind::Business => [
-            "Profit is what pays for everything else.",
-            "Rules should be few and should not change on a Tuesday.",
-            "Open markets, or at least open to us.",
+            "The state should help companies make a profit.",
+            "Rules should be few and predictable.",
+            "Trade should be open, above all for our exports.",
         ],
         GroupKind::Labour => [
-            "Those who do the work should share the gains.",
-            "A union is a right, not a favour.",
-            "Nobody should fall ill into poverty.",
+            "Workers should receive a fair share of the profits.",
+            "Workers should be free to join a union.",
+            "Nobody should become poor because of illness.",
         ],
         GroupKind::Farmers => [
-            "A country that cannot feed itself is not independent.",
-            "Prices must cover the harvest.",
-            "Keep the capital's hands off the land.",
+            "The country should grow its own food.",
+            "Prices should cover the cost of the harvest.",
+            "The capital should not control our land.",
         ],
         GroupKind::Professionals => [
-            "Merit first, connections last.",
-            "Good schools and free enquiry make a country rich.",
-            "Decisions need evidence.",
+            "Posts should be given on merit.",
+            "Good schools and free research make a country rich.",
+            "Policy should be based on evidence.",
         ],
         GroupKind::Security => [
-            "Order comes before argument.",
-            "Pay the troops on time.",
-            "No enemy ever respected weakness.",
+            "Public order comes first.",
+            "Soldiers should be paid well and on time.",
+            "The country needs strong armed forces.",
         ],
         GroupKind::CivilService => [
-            "Governments pass, the files remain.",
-            "The state should keep the levers.",
-            "Nothing should be done for the first time.",
+            "A country needs an experienced civil service.",
+            "The state should direct the main industries.",
+            "Changes should be gradual and well prepared.",
         ],
         GroupKind::Faith => [
-            "A people without tradition has no roof.",
-            "Family and congregation look after their own.",
-            "Schools should teach right and wrong.",
+            "Traditions should be protected.",
+            "Families and congregations should care for people in need.",
+            "Schools should teach religious values.",
         ],
         GroupKind::Civic => [
-            "Rights belong to people, not to governments.",
-            "The records should be open.",
-            "Leave the country cleaner than we found it.",
+            "Everyone should have the same basic rights.",
+            "Government records should be open.",
+            "The environment should be protected.",
         ],
     }
 }
@@ -586,31 +588,31 @@ pub fn group_conduct(kind: GroupKind) -> [&'static str; 3] {
         GroupKind::Business => [
             "Invests at home: more income.",
             "Moves money abroad: less income.",
-            "Funds the other side's campaign.",
+            "Pays for the opposition's campaign.",
         ],
         GroupKind::Labour => [
             "Settles wage rounds quietly: approval rises.",
-            "Strikes and slows the line: approval falls.",
-            "Fills the squares and signs up members.",
+            "Goes on strike and halts production: approval falls.",
+            "Holds large demonstrations and recruits new members.",
         ],
         GroupKind::Farmers => [
-            "Brings the harvest in on time: approval rises.",
+            "Brings in a good harvest: approval rises.",
             "Blocks the roads with tractors: approval falls.",
-            "Turns the countryside against the capital.",
+            "Turns rural voters against the capital.",
         ],
         GroupKind::Professionals => [
-            "Lends the state its best people: more income.",
+            "Sends skilled people into public service: more income.",
             "Emigrates or works to rule: less income.",
-            "Writes devastating open letters.",
+            "Publishes open letters against the government.",
         ],
         GroupKind::Security => [
             "Trains hard and stays out of politics: stronger forces.",
-            "Drags its boots, then begins to plot: weaker forces.",
+            "Neglects its duties, then begins to plot: weaker forces.",
             "Keeps its own list of loyal officers.",
         ],
         GroupKind::CivilService => [
-            "Makes things happen before you ask: more influence.",
-            "Loses the paperwork: less influence.",
+            "Prepares policy well and in good time: more influence.",
+            "Delays decisions and paperwork: less influence.",
             "Leaks drafts to the opposition.",
         ],
         GroupKind::Faith => [
@@ -620,8 +622,8 @@ pub fn group_conduct(kind: GroupKind) -> [&'static str; 3] {
         ],
         GroupKind::Civic => [
             "Speaks well of the country abroad: more influence.",
-            "Brings foreign cameras to the square: less influence.",
-            "Teaches a new generation to march.",
+            "Draws foreign attention to protests: less influence.",
+            "Trains a new generation of protesters.",
         ],
     }
 }
@@ -1115,7 +1117,7 @@ impl World {
             self.record_politics(
                 id,
                 false,
-                format!("{}: the cause has had its day.", cause.label()),
+                format!("{}: public interest in the cause has faded.", cause.label()),
             );
         }
         if self.society(id).currents.len() >= MAX_CURRENTS
@@ -1153,7 +1155,7 @@ impl World {
             id,
             false,
             format!(
-                "A new cause is in the air: {}. It moves {} most.",
+                "A new cause gains support: {}. It matters most to {}.",
                 lower(cause.label()),
                 lower(cause.felt_by()[0].label())
             ),
@@ -1385,7 +1387,7 @@ impl World {
             DemandAnswer::Grant => {
                 self.close_demand(id, 420);
                 self.group_remember(id, topic, 9, 365, "Demand met");
-                format!("The Treasury pays. {who} send a polite letter of thanks.")
+                format!("The Treasury pays, and {who} thank the government.")
             }
             DemandAnswer::Promise => {
                 self.group_remember(id, topic, 4, 180, "A promise");
