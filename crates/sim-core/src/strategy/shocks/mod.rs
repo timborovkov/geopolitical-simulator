@@ -168,13 +168,16 @@ impl World {
         let s = &state.shocks;
         let fail = |what: &str| Err(format!("Invalid shocks: {what}"));
         let share = |v: i32| (0..=1000).contains(&v);
+        // A save from before provinces existed has them drawn on the next day.
+        let map = &state.provinces.provinces;
+        let place = |id: &String| map.is_empty() || map.contains_key(id);
         for (id, p) in &s.nations {
             if !state.nations.contains_key(id) || !p.sound() {
                 return fail(&format!("protection of {}", id.0));
             }
         }
         for (id, w) in &s.wounds {
-            if !state.provinces.provinces.contains_key(id)
+            if !place(id)
                 || w.homeless < 0
                 || !(0..=MOST_WRECK).contains(&w.wreck)
                 || !(0..=100).contains(&w.roads)
@@ -190,7 +193,7 @@ impl World {
                 || d.homeless < 0
                 || d.loss < 0
                 || !(1..=5).contains(&d.size)
-                || !state.provinces.provinces.contains_key(&d.province)
+                || !place(&d.province)
         }) {
             return fail("disasters");
         }
