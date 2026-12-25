@@ -307,6 +307,7 @@ impl World {
         }
         p.add("What it would give up", -d.weight * 2);
         p.add("Your infamy", -self.infamy(id) / 2);
+        p.add("Relations between you", self.nation_warmth(id, code));
         let rival = state.minors[code]
             .influence
             .iter()
@@ -351,7 +352,7 @@ impl World {
             } + ((self.countries[id].approval - 50) / 5).clamp(-8, 8),
         );
         if let (Some(theirs), Ok(ours)) =
-            (regional_regime(code), self.governing_regime(content, id))
+            (self.regime_abroad(code), self.governing_regime(content, id))
             && theirs.competitive()
             && !ours.competitive()
         {
@@ -481,12 +482,13 @@ impl World {
             state.wars_of(id).next().is_none(),
             "No state joins a country at war.",
         ));
+        self.nation_conditions(id, code, goal, &mut list);
         list
     }
     /// Who can decide there. Elected governments do not sign away a country by decree,
     /// and rulers who allow no parliament cannot ask one.
     pub fn state_routes(&self, code: &str) -> Vec<VoteRoute> {
-        match regional_regime(code) {
+        match self.regime_abroad(code) {
             Some(r) if r.competitive() => vec![VoteRoute::Referendum, VoteRoute::Parliament],
             Some(_) => vec![VoteRoute::Referendum, VoteRoute::Decree],
             None => vec![VoteRoute::Referendum],
@@ -772,6 +774,7 @@ impl World {
             );
             self.world_news(&[id], &text);
             self.record_statehood(&[code, &id.0], &text);
+            self.nation_draws_closer(id, code, t.goal);
             self.statehood_accounts(content, id);
             return;
         }
@@ -812,6 +815,10 @@ impl World {
     /// The end of the transition: the state becomes part of the country.
     fn complete_state_union(&mut self, content: &Content, code: &str, id: &CountryId) {
         let day = self.day;
+        if self.is_dual(code) {
+            self.nation_joins(content, id, code);
+            return;
+        }
         let weight = self.minor_weight(content, code);
         if self.holder_of(code).is_none() {
             self.th_mut().holdings.insert(
@@ -871,8 +878,11 @@ impl World {
                     held.is_some() || b.talks.is_none() && b.next_talks.is_none_or(|d| d <= day)
                 }
             };
-            if lost {
+            if lost || self.nation_has_left(&b, &code) {
                 self.un_mut().bonds.remove(&code);
+                if b.step >= Some(StateStep::Protected) {
+                    self.leaves_patron(&CountryId(code.clone()), id);
+                }
                 if b.step.is_some() {
                     let text = format!(
                         "The ties between {} and {} are over.",

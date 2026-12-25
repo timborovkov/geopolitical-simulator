@@ -4,10 +4,10 @@ A new campaign has 174 countries that can be played. Twenty-four are written by 
 
 ## What is sourced and what is estimated
 
-`data/world-2000.json` holds one row a country. Every figure carries its year and a mark: published, or estimated by a rule written down in `scripts/build_world_table.py`. The list `missing` in the same file names all 343 estimated figures.
+`data/world-2000.json` holds one row a country. Every figure carries its year and a mark: published, or estimated by a rule written down in `scripts/build_world_table.py`. The list `missing` in the same file names all 342 estimated figures.
 
 - **Politics:** head of government, parties, seats, election dates and system of rule on 1 January 2000 were read page by page; the pages are listed with each country. Left-right positions, internal tension and ideologies are judgements.
-- **Economy:** World Bank, *World Development Indicators*, read on 24 December 2026. Taiwan: DGBAS, *National Accounts Yearbook 2024*.
+- **Economy:** World Bank, *World Development Indicators*, read on 24 December 2026. Taiwan: DGBAS, *National Accounts Yearbook 2024*; its 240,000 active ground troops from M. O'Hanlon, [Can China Conquer Taiwan?](https://www.brookings.edu/wp-content/uploads/2016/06/2000fall_IS.pdf) (Brookings, July 2000).
 - **People:** number, ages, births, deaths and urban share come from `data/population-2000.json`, the peoples of each country and their shares from `data/peoples-2000.json` ([Population](population-design.md)). This table does not repeat them.
 - **Electricity:** shares of generation by source, World Bank, 2000. Taiwan's are estimated by hand. Demand and the size of the grid follow from people and output, as for every power; there is no separate model of small or isolated grids, and nothing is bought from a neighbour's grid by name.
 - **Towns:** Natural Earth, with a few places from GeoNames where a province had none; names as used in 2000.
@@ -37,7 +37,16 @@ The main menu has a field to find a country by name or code; a click on the map 
 
 ## A nation and its face
 
-Such a country keeps its entry among the smaller states: influence, sphere, steadiness and development deals work on it as before. Its steadiness follows the real situation at home. A successful intervention brings down the real government. It cannot be invaded as a smaller state or taken in by association: that takes a declared war, or a federation.
+Such a country keeps its entry among the smaller states: influence, sphere, steadiness and development deals work on it as before. Its steadiness follows the real situation at home. A successful intervention brings down the real government. It cannot be invaded as a smaller state: that takes a declared war against its own forces.
+
+- **Guarantees** are called when such a country is attacked, as an ally is; the guarantor may fail to come and pays for it. A government weighs who stands behind a country before it attacks.
+- **Known interests:** a strong power that takes sides in an open dispute (the United States over Taiwan or Kuwait, Russia over Armenia) is expected to stand by its friend without any treaty, as long as relations are fair. No government starts a war of choice against that, nor lets a crisis run into one, and the war forecast names such powers.
+- **Across the water** only the troops that ships can land count, and the landing suffers without command of the sea and the air. An ordinary navy lands few; carrier groups land many. China's fleet of 2000 cannot take Taiwan; one that was built up for years might.
+- **Expeditions:** a government attacks a country it has no border with only over a quarrel of its own or a grave reason born in the campaign, not while rebels tie its army down at home, and reaches a landlocked country only through a neighbour that lets it pass.
+- **Clients:** a war for a client also brings the country into the sphere of the winner. A client that is freed or breaks away leaves the sphere too.
+- **Peace terms:** land changes hands province by province. The last province to go is the seat of government; with it the country becomes part of the winner, against its will. It keeps its people and its name, has no forces of its own, and can break away again.
+- **By consent:** association brings a promise of defence, protection makes it a client, integration makes it a state inside the larger country with the right to leave. Every step is put to its own people, and nobody votes away the country of the player.
+- **Lasting quarrels** such as those between Ethiopia and Eritrea or Armenia and Azerbaijan are now between governments that decide for themselves.
 
 ## Computer-run governments
 
@@ -55,4 +64,4 @@ Smaller nations decide every second or fourth month, in turns, unless they are a
 
 ## Not there yet
 
-Focus trees and stories of their own, independence of several provinces together, and the war and peace rules listed as open for countries with two entries.
+Focus trees and stories of their own, and independence of several provinces together.

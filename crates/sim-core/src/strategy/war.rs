@@ -102,6 +102,15 @@ impl World {
             80..130 => "Evenly matched; expect a long war".into(),
             _ => "The defender holds the advantage".into(),
         });
+        for p in self.likely_protectors(content, attacker, defender) {
+            if !war.defenders.contains(&p) && !war.attackers.contains(&p) {
+                notes.push(format!(
+                    "{} has a known interest in {} and may not stand aside",
+                    name(content, &p),
+                    name(content, defender)
+                ));
+            }
+        }
         notes.push(format!(
             "The figures for {} are estimates. How sure your service is: {}",
             name(content, defender),
@@ -225,7 +234,8 @@ impl World {
         self.offend_friends(content, attacker, defender);
         let place = &defender.0;
         let title = format!("Attack on {}", name(content, defender));
-        self.raise_alarm(content, attacker, place, attack_alarm(case.weight), &title);
+        let severity = self.assault_alarm(content, defender, case.weight);
+        self.raise_alarm(content, attacker, place, severity, &title);
         self.tear_up_peace(attacker, defender);
         self.go_to_war_with(attacker, defender, id, &case);
         self.sever(attacker, defender);
@@ -257,6 +267,7 @@ impl World {
             }
             self.settle_calls(content, leader, foe, calls, !attacking);
         }
+        self.nation_attacked(content, attacker, defender, &allies);
         self.open_fronts(content, id);
         self.statecraft_war_began(
             content,
@@ -571,6 +582,7 @@ impl World {
                         r.pacts.retain(|p| *p != Pact::Alliance);
                     }
                 }
+                self.follows_patron(winner, loser);
                 format!("{them} becomes a client state.")
             }
             WarGoal::Humiliate | WarGoal::Client => {
@@ -625,6 +637,7 @@ impl World {
             n.overlord_since = None;
             n.gain_prestige(10);
             self.st_mut().relation_mut(&client, &overlord).truce_until = Some(truce);
+            self.leaves_patron(&client, &overlord);
             self.add_ground(
                 content,
                 &overlord,

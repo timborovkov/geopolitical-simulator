@@ -239,6 +239,7 @@ impl World {
     ) -> bool {
         self.terms_between(ally, friend)
             .is_some_and(|t| t.binds(ally, true))
+            || self.vouches_for(ally, friend)
     }
     pub(super) fn strain(&mut self, x: &CountryId, y: &CountryId, text: &str, by: i32) {
         let day = self.day;
@@ -457,7 +458,7 @@ impl World {
         a
     }
     /// Close enough, or with enough ships and bases, to take part.
-    pub(super) fn can_reach(
+    pub(in crate::strategy) fn can_reach(
         &self,
         content: &Content,
         id: &CountryId,
@@ -489,7 +490,8 @@ impl World {
             }
             let promised = self
                 .terms_between(id, leader)
-                .is_some_and(|t| t.binds(id, defending));
+                .is_some_and(|t| t.binds(id, defending))
+                || defending && self.vouches_for(id, leader);
             let tied = state.nations[id].overlord.as_ref() == Some(leader)
                 || defending && state.nations[leader].overlord.as_ref() == Some(id);
             let bound = tied && id != &self.player
