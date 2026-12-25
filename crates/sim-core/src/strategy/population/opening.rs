@@ -300,6 +300,23 @@ fn settle_land(code: &str, facts: &LandFacts, grounds: &[Ground]) -> Vec<(String
             &fallback
         }
     };
+    let mut strays: Vec<PeopleRow> = vec![];
+    for e in grounds
+        .iter()
+        .filter_map(|g| province_exception(&g.id))
+        .flatten()
+    {
+        if rows.iter().chain(&strays).all(|r| r.people != e.people) {
+            strays.extend(stray_people(&e.people));
+        }
+    }
+    let joined;
+    let rows = if strays.is_empty() {
+        rows
+    } else {
+        joined = [rows, &strays].concat();
+        &joined[..]
+    };
     let total: i64 = grounds.iter().map(|g| g.people).sum();
     let shares: Vec<i64> = rows.iter().map(|r| r.share.max(1)).collect();
     let mut wanted = apportion(total, &shares);

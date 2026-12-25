@@ -418,7 +418,7 @@ impl World {
         content: &Content,
         id: &CountryId,
     ) -> Result<(), String> {
-        let country = self
+        let country = &mut **self
             .countries
             .get_mut(id)
             .ok_or("Unknown executive country")?;

@@ -474,7 +474,7 @@ impl World {
         if paid != p.upfront.0 {
             return Err("Statutory drafting could not be fully funded".into());
         }
-        let c = self.countries.get_mut(country).expect("country");
+        let c = &mut **self.countries.get_mut(country).expect("country");
         c.budget.capital.0 += paid;
         c.committed_cash.0 += p.reserved.0;
         let state = c.legislation.as_mut().expect("legislation");
@@ -512,7 +512,7 @@ impl World {
         status: LawBillStatus,
         explanation: String,
     ) {
-        let c = self.countries.get_mut(country).expect("country");
+        let c = &mut **self.countries.get_mut(country).expect("country");
         let state = c.legislation.as_mut().expect("legislation");
         let bill = state.bills.iter_mut().find(|b| b.id == id).expect("bill");
         let released = bill.reserved;
@@ -608,7 +608,7 @@ impl World {
                     bill.reserved.0,
                     "Approved statutory implementation",
                 );
-                let c = self.countries.get_mut(country).expect("country");
+                let c = &mut **self.countries.get_mut(country).expect("country");
                 c.budget.capital.0 += paid;
                 let state = c.legislation.as_mut().expect("state");
                 let record = state

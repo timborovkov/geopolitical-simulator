@@ -311,7 +311,7 @@ impl World {
             preview.fee.0,
             "Ministerial appointment administration",
         );
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         c.budget.capital.0 += preview.fee.0;
         let cabinet = c.cabinet.as_mut().expect("cabinet");
         cabinet.next_request_day.insert(
@@ -408,7 +408,7 @@ impl World {
             fee.0,
             "Ministerial dismissal administration",
         );
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         c.budget.capital.0 += fee.0;
         let cabinet = c.cabinet.as_mut().expect("cabinet");
         cabinet
@@ -454,7 +454,7 @@ impl World {
                     .check(c, "appointments", 1)
                     .err()
             };
-            let c = self.countries.get_mut(id).expect("country");
+            let c = &mut **self.countries.get_mut(id).expect("country");
             let cabinet = c.cabinet.as_mut().expect("cabinet");
             cabinet.pending.retain(|r| r.id != p.id);
             if let Some(reason) = reason {
@@ -489,7 +489,7 @@ impl World {
         }
     }
     pub(crate) fn cabinet_succession(&mut self, id: &CountryId) {
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         let Some(cabinet) = &mut c.cabinet else {
             return;
         };

@@ -28,7 +28,7 @@ impl World {
         amount: i64,
         reason: &str,
     ) -> i64 {
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         let saved: Vec<i64> = c.households.iter().map(|h| h.cash.0).collect();
         let to_savers = from == Account::Treasury;
         let to = if to_savers {
@@ -155,7 +155,7 @@ impl World {
             due,
         );
         self.fin_mut().next_bond = next;
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         c.debt.0 += amount;
         let f = c.financing.as_mut().expect("financing");
         f.instruments.retain(|b| b.outstanding.0 > 0);
@@ -212,7 +212,7 @@ impl World {
             paid * 100 / price
         };
         let day = self.day;
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         c.budget.principal_repaid.0 += paid;
         c.debt.0 -= face;
         if let Some(b) = c
@@ -348,7 +348,7 @@ impl World {
             {
                 let part = open * share / 100;
                 let rate = self.borrowing_rate(content, id, term, foreign_money);
-                let c = self.countries.get_mut(id).expect("country");
+                let c = &mut **self.countries.get_mut(id).expect("country");
                 c.debt.0 -= part;
                 if let Some(b) = c
                     .financing

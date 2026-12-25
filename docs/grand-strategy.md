@@ -33,6 +33,7 @@ choices and consequences are fictional.
 | System | What it does | Limits |
 |---|---|---|
 | [Playable countries](playable-countries.md) | 24 powers; Italy, Turkey, Pakistan, Poland, Ukraine, Finland, South Korea, Canada and Egypt are added to the first fifteen | Their numbers for play are authored; Pakistan has only eight provinces |
+| [Countries built from tables](world-countries.md) | 150 more countries as full nations with provinces and a shared focus tree | Provincial shares and peoples are estimates; no stories or focus trees of their own |
 | Standing | Ranks powers by economy, military, reach, prestige and society | A game score, not a measure of national power |
 | [The world of 1 January 2000](start-of-2000.md) | Names, capitals, flags, election dates and scheduled events of the start, and later names that still work in a search | Outlines of countries are modern |
 | [National focus trees](focus-trees.md) | A plan for each power with choices, missions, letters and national spirits | Regional states have none; authored, not a forecast |

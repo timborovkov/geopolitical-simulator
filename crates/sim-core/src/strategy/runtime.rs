@@ -63,7 +63,7 @@ impl World {
         }
         if day % 30 == 12 {
             for id in &ids {
-                if id != &self.player {
+                if id != &self.player && !self.cabinet_rests(content, id) {
                     self.ai_strategy_turn(content, id);
                     self.politics_ai(content, id);
                     self.industry_ai(content, id);
@@ -186,6 +186,7 @@ impl World {
                     );
                 }
                 self.shift_tension(4);
+                self.topple_nation(content, &i.actor, &i.target);
                 self.event(
                     &i.actor,
                     own,
@@ -360,7 +361,7 @@ impl World {
             state.shift_opinion(x, y, gain);
         }
         // The world is as calm as its worst quarrels allow.
-        let quarrels = state.relations.iter().filter(|r| r.opinion <= -40).count() as i32;
+        let quarrels = world_quarrels(&state.relations);
         // A handful of feuds is ordinary; beyond that the world grows used to them.
         let feuds = quarrels.min(6) + (quarrels - 6).max(0) / 3 + disputes;
         let calm = (8 + feuds + 8 * state.wars.len() as i32).min(60) - state.tension;
@@ -373,6 +374,7 @@ impl World {
         for (code, minor) in codes.iter().zip(next) {
             self.st_mut().minors.insert(code.clone(), minor);
         }
+        self.keep_faces_in_step();
         self.sphere_friction();
         self.regional_upheaval(content);
         self.review_spheres(content);
@@ -528,7 +530,9 @@ impl World {
     pub(super) fn review_spheres(&mut self, content: &Content) {
         let mut changes = vec![];
         for (code, m) in &mut self.st_mut().minors {
-            let mut shares: Vec<_> = m.influence.iter().map(|(c, v)| (*v, c)).collect();
+            // A nation is never in its own sphere.
+            let others = m.influence.iter().filter(|(c, _)| c.0 != *code);
+            let mut shares: Vec<_> = others.map(|(c, v)| (*v, c)).collect();
             shares.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.cmp(b.1)));
             let second = shares.get(1).map_or(0, |s| s.0);
             let next = match shares.first() {
@@ -599,9 +603,14 @@ impl World {
         }
         let rules = content.strategy.as_ref().expect("strategy rules");
         let mut pairs: Vec<(i32, &CountryId, &CountryId)> = vec![];
+        let regions: BTreeMap<&CountryId, _> =
+            ids.iter().map(|x| (x, rules.home_regions(x))).collect();
         for (i, x) in ids.iter().enumerate() {
             for y in &ids[i + 1..] {
                 let state = self.st();
+                if !worth_a_quarrel(state, rules, x, y) {
+                    continue;
+                }
                 if state.has_pact(x, y, Pact::Alliance)
                     || state.at_war(x, y)
                     || state.opinion(x, y) > 40
@@ -617,7 +626,11 @@ impl World {
                     + (20 - state.opinion(x, y)).max(0)
                     + 2 * self.quarrel(content, x, y)
                     + if rules.adjacent(x, y) { 30 } else { 0 }
-                    + if rules.neighbourhood(x, y) { 70 } else { 0 };
+                    + if regions[x].is_disjoint(&regions[y]) {
+                        0
+                    } else {
+                        70
+                    };
                 pairs.push((weight, x, y));
             }
         }

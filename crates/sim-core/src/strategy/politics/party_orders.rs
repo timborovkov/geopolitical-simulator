@@ -791,7 +791,7 @@ impl World {
                 let x = self.own_party_mut(id);
                 please(x, *wing, -14, 0);
                 x.cohesion = (x.cohesion + 10).min(100);
-                let c = self.countries.get_mut(id).expect("country");
+                let c = &mut **self.countries.get_mut(id).expect("country");
                 let backing = if elected {
                     &mut c.legislative_support
                 } else {

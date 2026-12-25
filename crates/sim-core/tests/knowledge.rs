@@ -121,7 +121,10 @@ fn batched_public_reports_match_individual_reports_without_private_state() {
             .project(&content, Viewer::Government(world.player.clone()))
             .unwrap();
         assert!(observer.own.is_none());
-        assert_eq!(government.own.as_ref(), world.countries.get(&world.player));
+        assert_eq!(
+            government.own.as_ref(),
+            world.countries.get(&world.player).map(|c| &**c)
+        );
         assert_eq!(observer.reports, government.reports);
         for (id, report) in &observer.reports {
             assert_eq!(*report, world.public_report(&content, id).unwrap());

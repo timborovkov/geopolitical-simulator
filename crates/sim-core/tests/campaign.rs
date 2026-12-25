@@ -74,7 +74,7 @@ fn legal_routes_apply_to_all_regimes_and_support_can_be_negotiated() {
     let content = Content::bundled().unwrap();
     for d in &content.countries {
         let mut w = World::new(&content, d.id.clone(), 42).unwrap();
-        let c = w.countries.get_mut(&d.id).unwrap();
+        let c = &mut **w.countries.get_mut(&d.id).unwrap();
         c.legislative_support = 20;
         c.elite_support = 20;
         assert!(w.preview(&content, &d.id, &"energy".into(), 1).is_err());
@@ -239,7 +239,7 @@ fn sector_cash_and_physical_goods_reconcile_every_day() {
 fn unfunded_services_create_liabilities_and_reduce_delivery() {
     let (content, mut w) = setup("GBR");
     // Developer fixture transfers cash; normal play cannot edit accounts.
-    let c = w.countries.get_mut(&w.player.clone()).unwrap();
+    let c = &mut **w.countries.get_mut(&w.player.clone()).unwrap();
     c.accounts.external.0 += c.accounts.treasury.0;
     c.accounts.treasury.0 = 0;
     c.budget.opening_cash = Money(0);
@@ -310,7 +310,7 @@ fn save_damage_versions_content_mismatch_and_atomic_backup() {
 fn elections_change_government_country_continues_and_ai_is_active() {
     let (content, mut w) = setup("USA");
     w.advance(&content, sim_core::DaySpan::new(729)).unwrap();
-    let c = w.countries.get_mut(&w.player.clone()).unwrap();
+    let c = &mut **w.countries.get_mut(&w.player.clone()).unwrap();
     c.approval = 0;
     for h in &mut c.households {
         h.approval = 0;

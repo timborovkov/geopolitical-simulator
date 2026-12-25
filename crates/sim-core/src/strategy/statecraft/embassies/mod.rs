@@ -447,8 +447,21 @@ impl EmbassyState {
         let mut ids: Vec<&CountryId> = rules.nations.iter().map(|n| &n.country).collect();
         ids.sort();
         let mut links = vec![];
+        let dealings: std::collections::BTreeSet<(&CountryId, &CountryId)> =
+            (rules.relations.iter())
+                .flat_map(|r| [(&r.a, &r.b), (&r.b, &r.a)])
+                .collect();
         for (i, a) in ids.iter().enumerate() {
             for b in &ids[i + 1..] {
+                // Two smaller countries without dealings share an ambassador accredited
+                // from elsewhere: ordinary relations, but no house to keep.
+                if is_world_power(&a.0)
+                    && is_world_power(&b.0)
+                    && !dealings.contains(&(*a, *b))
+                    && opening_entry(a, b).is_none()
+                {
+                    continue;
+                }
                 let level = opening_ties(a, b);
                 let post = |owner, host| Post {
                     ambassador: (level >= Ties::Embassy)
@@ -504,6 +517,16 @@ impl EmbassyState {
     }
     pub fn level(&self, x: &CountryId, y: &CountryId) -> Ties {
         self.link(x, y).map_or(Ties::Embassy, |l| l.level)
+    }
+    pub(super) fn missions_by_country(&self) -> BTreeMap<CountryId, i32> {
+        let mut count = BTreeMap::new();
+        for l in self.links.iter().filter(|l| l.level == Ties::Mission) {
+            *count.entry(l.a.clone()).or_insert(0) += 1;
+            if l.a != l.b {
+                *count.entry(l.b.clone()).or_insert(0) += 1;
+            }
+        }
+        count
     }
     fn missions(&self, id: &CountryId) -> usize {
         self.links
@@ -667,10 +690,10 @@ impl World {
     pub(super) fn embassy_effects(
         &self,
         id: &CountryId,
+        missions: i32,
         wanted: &mut Vec<(&'static str, EffectKind, i32)>,
     ) {
         let regional = self.em().regional_of(id).count() as i32;
-        let missions = self.em().missions(id) as i32;
         wanted.push((UPKEEP_SOURCE, EffectKind::Income, -regional));
         wanted.push((
             UPKEEP_SOURCE,
