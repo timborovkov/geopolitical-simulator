@@ -1,7 +1,8 @@
 //! What a government knows of the others: coverage, estimates with a margin, reports.
 //!
 //! The player reads estimates and reports. Governments the player does not control
-//! decide on the true state of the world; they file nothing.
+//! file nothing, but whether to fight they too decide on what their services believe:
+//! see [`World::judged_strength`].
 use super::*;
 
 simple_enum!(
@@ -39,6 +40,40 @@ impl Estimate {
         i64::midpoint(self.low, self.high)
     }
 }
+/// Fighting strength as one government believes it to be.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Strength {
+    pub low: i32,
+    pub high: i32,
+    /// The figure plans are made with. It may be wrong, and the truth may lie outside
+    /// the range.
+    pub believed: i32,
+    pub confidence: i32,
+}
+impl Strength {
+    fn known(value: i32) -> Self {
+        Self {
+            low: value,
+            high: value,
+            believed: value,
+            confidence: 100,
+        }
+    }
+    /// "41", or "35 to 52" where the service is not sure.
+    pub fn text(&self) -> String {
+        if self.low == self.high {
+            self.low.to_string()
+        } else {
+            format!("{} to {}", self.low, self.high)
+        }
+    }
+}
+/// How often a service forms a new view of an army it cannot see.
+const REVIEW_DAYS: u32 = 180;
+/// Contact at the front teaches more than any agent.
+const CONTACT: i32 = 30;
+/// Allies talk before they march, but promise more than they send.
+const ALLIED_WORD: i32 = 85;
 /// A confidence in words.
 pub fn confidence_word(confidence: i32) -> &'static str {
     match confidence {
@@ -104,6 +139,59 @@ fn margin(confidence: i32) -> i64 {
     i64::from((100 - confidence) * 45 / 100)
 }
 impl World {
+    /// What `reader` believes a side can bring to bear, given what it really can.
+    /// The error stays the same for half a year, so nobody can wait for a lucky guess
+    /// of the day, and it shrinks with the coverage of the other country.
+    pub fn judged_strength(
+        &self,
+        reader: &CountryId,
+        leader: &CountryId,
+        helpers: &[CountryId],
+        truth: i32,
+        in_contact: bool,
+    ) -> Strength {
+        let confidence = if leader != reader && !helpers.contains(reader) {
+            (self.coverage(reader, leader) + if in_contact { CONTACT } else { 0 }).min(95)
+        } else if helpers.is_empty() {
+            return Strength::known(truth);
+        } else {
+            ALLIED_WORD
+        };
+        let wide = margin(confidence);
+        let period = self.day.units() / REVIEW_DAYS;
+        let dice = |what: &str, n: i64| {
+            let key = format!("{}:{period}:{}:{}:{what}", self.seed, reader.0, leader.0);
+            let h = crate::stable_hash(key.as_bytes());
+            let mixed = (h ^ (h >> 29)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+            i64::try_from((mixed >> 33) % n.unsigned_abs().max(1)).unwrap_or(0)
+        };
+        let mut off = dice("strength", 2 * wide + 1) - wide;
+        off = if dice("strength:wrong", 100) < 10 {
+            off * 3 / 2
+        } else {
+            off * 4 / 5
+        };
+        if self.has_asset(AssetKind::Deception, leader, reader) {
+            off -= 25;
+        }
+        let part = |percent: i64| {
+            i32::try_from(i64::from(truth) * percent.max(5) / 100)
+                .unwrap_or(truth)
+                .max(1)
+        };
+        let believed = part(100 + off);
+        let around = |percent: i64| {
+            i32::try_from(i64::from(believed) * percent / 100)
+                .unwrap_or(believed)
+                .max(1)
+        };
+        Strength {
+            low: around(100 - wide),
+            high: around(100 + wide).max(believed + 1),
+            believed,
+            confidence,
+        }
+    }
     /// Governments whose services share what they know with this one.
     pub fn intelligence_partners(&self, id: &CountryId) -> Vec<CountryId> {
         let Some(state) = &self.strategy else {

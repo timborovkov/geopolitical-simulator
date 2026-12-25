@@ -12,8 +12,8 @@ const YEARLY: usize = 3;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Stops {
-    #[default]
     News,
+    #[default]
     Danger,
     Answers,
     /// Only for callers that count days themselves; never offered to the player.
@@ -21,22 +21,34 @@ pub enum Stops {
     Never,
 }
 impl Stops {
-    pub const OFFERED: [Self; 3] = [Self::News, Self::Danger, Self::Answers];
+    pub const OFFERED: [Self; 3] = [Self::Danger, Self::Answers, Self::News];
+    /// Campaigns under the older rules have no letters or crises to stop for.
+    pub fn in_force(self, world: &World) -> Self {
+        match self {
+            Self::Never => self,
+            _ if world.strategy.is_none() => Self::News,
+            _ => self,
+        }
+    }
     pub fn label(self) -> &'static str {
         match self {
             Self::News => "All important news",
-            Self::Danger => "Danger and decisions",
+            Self::Danger => "Decisions and danger",
             Self::Answers => "Only when I must answer",
             Self::Never => "Never",
         }
     }
     pub fn about(self) -> &'static str {
         match self {
-            Self::News => "Wars, elections, laws, achievements and anything that needs you.",
-            Self::Danger => {
-                "New wars, crises, unrest and unpaid bills that touch you, and anything that needs an answer."
+            Self::News => {
+                "Every important report, including laws, achievements and wars between others."
             }
-            Self::Answers => "Letters and decisions waiting for your reply. All else runs on.",
+            Self::Danger => {
+                "Anything that needs an answer, and grave news about your own country: war, crises, strikes, elections, a fall of the government, unpaid bills."
+            }
+            Self::Answers => {
+                "Letters and decisions that wait for your reply, and attempts to overthrow you."
+            }
             Self::Never => "",
         }
     }
@@ -50,13 +62,22 @@ impl From<bool> for Stops {
 pub struct Watch {
     stops: Stops,
     known: BTreeSet<String>,
+    wars: BTreeSet<String>,
+    reason: Option<String>,
 }
 impl Watch {
     pub fn new(stops: Stops, world: &World) -> Self {
+        let stops = stops.in_force(world);
         Self {
             stops,
             known: pressing(stops, world),
+            wars: wars(world),
+            reason: None,
         }
+    }
+    /// Why the clock stopped, where no card or letter will tell.
+    pub fn reason(&self) -> Option<String> {
+        self.reason.clone()
     }
     /// True on a day the player asked to be stopped on.
     pub fn halts(&mut self, world: &World) -> bool {
@@ -68,12 +89,33 @@ impl Watch {
                 .any(|e| e.day == world.day && e.country == world.player && e.important),
             Stops::Danger | Stops::Answers => {
                 let now = pressing(self.stops, world);
-                let fresh = now.difference(&self.known).next().is_some();
+                let fresh: Vec<_> = now.difference(&self.known).cloned().collect();
                 self.known = now;
-                fresh
+                let wars = wars(world);
+                let peace = self.wars.difference(&wars).next().is_some();
+                self.wars = wars;
+                let told = self.stops == Stops::Danger
+                    && (peace
+                        || world.events.iter().any(|e| {
+                            e.day == world.day
+                                && e.country == world.player
+                                && e.important
+                                && crate::notices::grave(&e.text)
+                        }));
+                self.reason = (!told && fresh.iter().all(|f| f == BILLS) && !fresh.is_empty())
+                    .then(|| "The clock has stopped: the state cannot pay its bills.".into());
+                told || !fresh.is_empty()
             }
         }
     }
+}
+const BILLS: &str = "bills";
+fn wars(world: &World) -> BTreeSet<String> {
+    let Some(state) = &world.strategy else {
+        return BTreeSet::new();
+    };
+    let own = state.wars_of(&world.player);
+    own.map(|w| format!("war {}", w.id)).collect()
 }
 fn pressing(stops: Stops, world: &World) -> BTreeSet<String> {
     let mut found = BTreeSet::new();
@@ -87,28 +129,23 @@ fn pressing(stops: Stops, world: &World) -> BTreeSet<String> {
     found.extend(state.proposals.iter().map(|p| format!("proposal {}", p.id)));
     let offers = &state.statecraft.offers;
     found.extend(offers.iter().map(|o| format!("offer {}", o.id)));
+    if world
+        .politics_of(&world.player)
+        .is_some_and(|p| p.upheaval.is_some())
+    {
+        found.insert("upheaval".into());
+    }
     if stops == Stops::Danger {
         let me = &world.player;
-        found.extend(state.wars_of(me).map(|w| format!("war {}", w.id)));
+        found.extend(wars(world));
         let crises = state.statecraft.crises.iter();
         found.extend(
             crises
                 .filter(|c| c.side(me).is_some())
                 .map(|c| format!("crisis {}", c.id)),
         );
-        if let Some(polity) = world.politics_of(me) {
-            // Every worse stage is news of its own; calming down is not.
-            for stage in sim_core::UnrestStage::ALL {
-                if *stage > sim_core::UnrestStage::Calm && *stage <= polity.stage {
-                    found.insert(format!("unrest {}", stage.label()));
-                }
-            }
-            if polity.upheaval.is_some() {
-                found.insert("upheaval".into());
-            }
-        }
         if world.player_country().arrears.0 > 0 {
-            found.insert("bills".into());
+            found.insert(BILLS.into());
         }
     }
     found
@@ -399,6 +436,26 @@ impl GameApp {
         for stops in Stops::OFFERED {
             ui.radio_value(&mut self.guidance.saved.stops, stops, stops.label())
                 .on_hover_text(stops.about());
+        }
+        ui.label(
+            RichText::new("Other news")
+                .font(theme::bold(12.5))
+                .color(theme::MUTED),
+        );
+        for (quiet, label, about) in [
+            (
+                false,
+                "Passes by beside the map",
+                "A few lines that fade after some seconds. Click one to open its page.",
+            ),
+            (
+                true,
+                "Only in the chronicle",
+                "Nothing appears on the map. The chronicle keeps every report.",
+            ),
+        ] {
+            ui.radio_value(&mut self.guidance.saved.quiet, quiet, label)
+                .on_hover_text(about);
         }
     }
 }

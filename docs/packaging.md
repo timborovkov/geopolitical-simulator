@@ -1,6 +1,6 @@
 # Packages
 
-The [Packages workflow](../.github/workflows/package.yml) builds the game for players who do not have Rust. It runs on pull requests that change packaging files, and by hand from the **Actions** tab once it is on `main`. The files stay on the workflow run as artifacts: downloading them needs a GitHub account, and GitHub deletes them after the repository's retention period (90 days unless changed). Nothing is released, tagged or published.
+The [Packages workflow](../.github/workflows/package.yml) builds the game for players who do not have Rust. It runs on pull requests that change packaging files, and by hand from the **Actions** tab once it is on `main`. A run started by hand can build the macOS package on an Intel machine, which often is free when the others are not. The files stay on the workflow run as artifacts: downloading them needs a GitHub account, and GitHub deletes them after the repository's retention period (90 days unless changed). Nothing is released, tagged or published.
 
 | Package | Runs on | Contents |
 |---|---|---|

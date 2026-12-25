@@ -263,6 +263,12 @@ demand being prepared, a plot, unrest, a split cabinet, mobilisation, an empty t
 agents here. Reports come from the true state of the game and can be wrong. The diplomacy
 panel shows foreign forces as estimates, and a map mode shows coverage.
 
+**Strength before a war.** War and crisis forecasts show the other side as a range, such as "35 to 52",
+with how sure your service is. Contact at the front makes the range narrower. The service forms a
+new view every 180 days, so asking again brings no better figure. About one view in ten lies further
+off than the range suggests, and a foreign deception makes an army look a quarter weaker. Other
+governments decide on their own estimates, with the same rules, and may start a war they cannot win.
+
 **At home.** Signs of foreign work can mislead. An investigation takes 60 days and may name a
 traitor, an innocent person or nobody; you decide what follows. A sweep weakens every foreign
 network and costs approval. One programme at a time can be put under guard.
@@ -290,8 +296,8 @@ Ruthless, nine on Standard, eighteen on Relaxed), nor again soon after a crisis.
 - Borders changing hands by treaty
 - Refugees
 - Cyber operations, satellites and separate civil and military services
-- Uncertain figures everywhere: power rankings, rival lists, war forecasts, the economy
-  panels and the war map still show exact foreign figures, and other governments decide on
-  the true state
+- Uncertain figures everywhere: power rankings, rival lists, the economy panels, the reasons
+  listed for the odds on a front and the odds of a nuclear raid still use exact foreign figures.
+  Campaigns against smaller states also use the true state
 - Intelligence work in and by smaller states; stolen designs copy part of the work on
   something the target knows and cheapen forces for two years

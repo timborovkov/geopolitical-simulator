@@ -1,22 +1,16 @@
 //! Acknowledgement is client state; notices never issue simulation commands.
 use crate::{screens::kit::*, theme};
 use eframe::egui;
-use sim_core::{CountryId, World};
-fn has_own_window(text: &str) -> bool {
+use sim_core::{Content, CountryId, World};
+/// Decisions and offers open a window of their own and wait on the desk.
+pub fn is_letter(text: &str) -> bool {
     text.starts_with("Welcome. ")
         || text.starts_with("Decision needed")
-        || text.starts_with("Achievement:")
-        || text.starts_with("Ambition fulfilled")
-        || text.contains(" declares war on ")
-        || text.contains(": white peace between ")
-        || text.contains(" defeats ")
         || text.contains(" proposes: ")
         || text.contains(" offers terms: ")
         || text.contains(" sends a treaty draft.")
         || text.contains(" invites you to join the ")
         || text.contains(" sends peace terms. ")
-        || text.starts_with("Crisis: ")
-        || text.ends_with("on the brink of war.")
         || text.contains(" calls on your alliance: ")
 }
 #[derive(PartialEq, Eq)]
@@ -38,7 +32,9 @@ impl Briefing {
     pub fn show(
         &mut self,
         ctx: &egui::Context,
+        content: &Content,
         world: &World,
+        stops: crate::guidance::comfort::Stops,
         area: egui::Rect,
         avoid: Option<egui::Rect>,
     ) -> bool {
@@ -51,8 +47,10 @@ impl Briefing {
                 event.important
                     && event.country == world.player
                     && event.day == world.day
-                    // Decisions and offers open their own window.
-                    && !(world.strategy.is_some() && has_own_window(&event.text))
+                    && !(world.strategy.is_some()
+                        && (is_letter(&event.text)
+                            || crate::strategy_ui::headline_kind(&event.text).is_some()))
+                    && crate::notices::card(stops, content, world, event)
             })
             .collect();
         if events.is_empty() {
