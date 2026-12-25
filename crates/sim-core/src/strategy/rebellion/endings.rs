@@ -12,7 +12,7 @@ impl World {
         let r = self.rb().rising(id).expect("uprising").clone();
         if r.talks.is_some_and(|d| d <= self.day) {
             self.finish_talks(content, id);
-            return true;
+            return self.rb().rising(id).is_none();
         }
         if r.strength <= 0 {
             self.close_rising(content, id, RebelEnding::Defeated);
@@ -60,12 +60,16 @@ impl World {
         }
     }
     pub(super) fn finish_talks(&mut self, content: &Content, id: u64) {
-        if self
-            .rb()
-            .rising(id)
-            .is_some_and(|r| r.talks.is_some_and(|d| d <= self.day))
-        {
+        let Some(r) = (self.rb().rising(id))
+            .filter(|r| r.talks.is_some_and(|d| d <= self.day))
+            .cloned()
+        else {
+            return;
+        };
+        if self.roll(&format!("peace:{id}"), 100) < self.talks_chance(&r) {
             self.close_rising(content, id, RebelEnding::Settled);
+        } else {
+            self.talks_collapse(content, &r);
         }
     }
     /// Every uprising against a government ends at once, and the anger behind it.

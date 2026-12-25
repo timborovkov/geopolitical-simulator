@@ -116,7 +116,7 @@ impl World {
         (at(-VOTE_SWING), at(VOTE_SWING))
     }
     /// Why a government could not lawfully agree to a vote, or what the law says.
-    pub(super) fn vote_law(&self, id: &CountryId) -> Result<&'static str, String> {
+    pub(in crate::strategy) fn vote_law(&self, id: &CountryId) -> Result<&'static str, String> {
         if self.basic_law(id).is_none() {
             return Ok("No constitution says anything about it");
         }

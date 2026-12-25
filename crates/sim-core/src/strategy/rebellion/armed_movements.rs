@@ -7,6 +7,12 @@ use std::collections::BTreeSet;
 /// Tenths of a percent of the people in a province who must support a movement before its
 /// fighters can hold land there.
 const JOINS_FROM: i32 = 350;
+/// Strength from which fighters for a state only sign for a vote about it.
+pub(super) const VOTE_FROM: i32 = 45;
+/// Days from such a peace to the vote.
+const PEACE_VOTE: u32 = 1800;
+/// Days before two sides whose talks broke down sit down again.
+const TALKS_AGAIN: u32 = 1080;
 
 fn arms_key(m: &SelfRuleMovement) -> String {
     format!("arms:{}:{}", m.country.0, m.people.id())
@@ -178,6 +184,42 @@ impl World {
         let m = self.rising_movement(r).filter(|m| m.since == r.began)?;
         movement_row(&m.country, m.people)?.war.as_ref()
     }
+    /// Percent chance that talks with this uprising end in a signature. Governments and
+    /// ordinary rebels sign what they sat down for; a movement and a state may still part.
+    pub fn talks_chance(&self, r: &RebelRising) -> i32 {
+        if r.movement.is_none() || !r.armed() {
+            return 100;
+        }
+        (30 + 3 * self.rebel_talks(r).score()).clamp(10, 85)
+    }
+    pub(super) fn talks_collapse(&mut self, content: &Content, r: &RebelRising) {
+        let later = CampaignDay::new(self.day.units() + TALKS_AGAIN);
+        if let Some(r) = self.rising_mut(r.id) {
+            r.talks = None;
+            r.next_talks = Some(later);
+        }
+        let Some(m) = self.rising_movement(r).cloned() else {
+            return;
+        };
+        if let Some(m) = self.ind_mut().movements.iter_mut().find(|x| x.id == m.id) {
+            m.memory = (m.memory + 4).min(100);
+        }
+        let text = format!(
+            "Talks between {} and the {} break down. The fighting goes on.",
+            name(content, &m.country),
+            m.phrase()
+        );
+        self.world_news(&[&m.country], &text);
+    }
+    /// Whether a peace signed now would have to promise a vote on independence: fighters who
+    /// hold their own ask for one, where the constitution does not forbid it.
+    pub fn peace_with_vote(&self, r: &RebelRising) -> bool {
+        r.armed()
+            && r.strength >= VOTE_FROM
+            && self.rising_movement(r).is_some_and(|m| {
+                m.aim == SelfRuleAim::Independence && self.vote_law(&m.country).is_ok()
+            })
+    }
     /// Year in which a war older than the campaign began.
     pub fn rising_since(&self, r: &RebelRising) -> Option<i32> {
         self.opening_war(r).map(|w| w.since)
@@ -273,6 +315,11 @@ impl World {
                     self.calm_anger(p, 20);
                 }
                 let day = self.day;
+                let vote = self.peace_with_vote(r).then(|| SelfRuleVote {
+                    day: CampaignDay::new(day.units() + PEACE_VOTE),
+                    agreed: true,
+                });
+                let promised = vote.is_some();
                 // A ruler who answers to nobody signs a peace and keeps the movement under watch.
                 let policy = if self.polity(id).regime.competitive() {
                     SelfRulePolicy::Lawful
@@ -280,7 +327,10 @@ impl World {
                     SelfRulePolicy::Watched
                 };
                 if let Some(m) = self.ind_mut().movements.iter_mut().find(|x| x.id == m.id) {
-                    m.aim = SelfRuleAim::Autonomy;
+                    if !promised {
+                        m.aim = SelfRuleAim::Autonomy;
+                    }
+                    m.vote = vote;
                     m.aim_since = day;
                     m.refusals = 0;
                     m.demand = None;
@@ -289,9 +339,14 @@ impl World {
                     m.policy_since = Some(day);
                 }
                 let text = format!(
-                    "{} and the {} sign a peace: a parliament for their provinces and an end to the fighting.",
+                    "{} and the {} sign a peace: a parliament for their provinces and {}.",
                     name(content, id),
-                    m.phrase()
+                    m.phrase(),
+                    if promised {
+                        "a vote on independence in five years"
+                    } else {
+                        "an end to the fighting"
+                    }
                 );
                 self.world_news(&[id], &text);
                 self.grant_autonomy(content, m.id);

@@ -702,3 +702,44 @@ fn wars_of_the_first_day_move_over_years_and_divide_nobody_at_once() {
         }
     }
 }
+
+#[test]
+fn a_peace_with_strong_fighters_promises_a_vote_and_talks_can_fail() {
+    let content = Content::grand_strategy_world().unwrap();
+    let world = World::new(&content, id("CHE"), 2000).unwrap();
+    let rising = |w: &World| {
+        st(w)
+            .rebels
+            .against("SDN")
+            .find(|r| r.strength >= 45)
+            .cloned()
+    };
+    let south = rising(&world).unwrap();
+    assert!(world.peace_with_vote(&south));
+    let chance = world.talks_chance(&south);
+    assert!((10..=85).contains(&chance), "{chance}");
+    let wrongs = find(&world, "SDN", "dinka").memory;
+    let (mut signed, mut failed) = (0, 0);
+    for seed in 0..12 {
+        let mut w = World::new(&content, id("CHE"), seed).unwrap();
+        let soon = CampaignDay::new(29);
+        let r = state(&mut w).rebels.risings.iter_mut();
+        r.into_iter().find(|r| r.id == south.id).unwrap().talks = Some(soon);
+        months(&content, &mut w, 1);
+        let m = find(&w, "SDN", "dinka");
+        match rising(&w) {
+            Some(r) => {
+                failed += 1;
+                assert!(r.talks.is_none() && r.next_talks.is_some());
+                assert!(m.vote.is_none());
+                assert!(m.memory > wrongs, "{} after {wrongs}", m.memory);
+            }
+            None => {
+                signed += 1;
+                assert!(m.vote.is_some_and(|v| v.agreed));
+                assert_eq!(m.aim, SelfRuleAim::Independence);
+            }
+        }
+    }
+    assert!(signed > 0 && failed > 0, "{signed} signed, {failed} failed");
+}

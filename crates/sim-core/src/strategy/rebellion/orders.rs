@@ -1,4 +1,5 @@
 //! What a government can do about an uprising, and what others can do with one.
+use super::armed_movements::VOTE_FROM;
 use super::*;
 use crate::strategy::views::{bps, money_text, name, target_name};
 
@@ -101,6 +102,13 @@ impl World {
             if m.aim == SelfRuleAim::Independence {
                 a.add("They fight for a state and not for a parliament", -14);
             }
+            a.add("Wrongs they remember", -(m.memory / 8));
+            if r.strength >= VOTE_FROM
+                && m.aim == SelfRuleAim::Independence
+                && !self.peace_with_vote(r)
+            {
+                a.add("The constitution forbids a vote on independence", -8);
+            }
             a.add("The mood between the two sides", self.table_mood(r));
             a.add(
                 m.temper.label(),
@@ -181,6 +189,16 @@ impl World {
                     ));
                     q.lines
                         .push("Part of its taxes stays in the province for good".into());
+                }
+                if r.movement.is_some() && r.armed() {
+                    if self.peace_with_vote(r) {
+                        q.lines
+                            .push("They hold their own: the peace includes a vote on independence in five years".into());
+                    }
+                    q.lines.push(format!(
+                        "{}% chance today that the talks succeed",
+                        self.talks_chance(r)
+                    ));
                 }
                 q.acceptance = Some(self.rebel_talks(r));
             }

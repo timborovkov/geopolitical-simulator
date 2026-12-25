@@ -112,7 +112,9 @@ movement can break away from strength 65, when its fighters have held 65% of the
 war have passed. Small groups among their own people are hard to find, land they govern feeds them, and more
 land than they can hold weakens them. Fortunes change from year to year and between campaigns, and so does the mood at the
 table: fighters for a state settle for a parliament less readily than fighters for a parliament. A signed
-peace ends arrests, but a government that answers to no voters keeps the movement under watch. A rising to replace the
+peace ends arrests, but a government that answers to no voters keeps the movement under watch. Talks take five months and can break down; wrongs that are remembered make that likelier, and three years pass before the
+next try. Fighters for a state who still have 45 strength sign only for a vote on independence five years later, unless the
+constitution forbids one; until then their provinces have a parliament. A rising to replace the
 government of the whole country does not start in a province where most people want to leave it.
 
 **On 1 January 2000** ten struggles of movements were being fought: in Chechnya, northern and eastern Sri Lanka, southern

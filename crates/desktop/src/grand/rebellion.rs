@@ -481,7 +481,11 @@ fn under_way(ui: &mut Ui, world: &World, r: &RebelRising) {
     let left = |d: CampaignDay| span(days_left(world, d));
     let mut list = vec![];
     if let Some(d) = r.talks {
-        list.push(("handshake", format!("Talks: {} left", left(d)), GOOD));
+        let text = match world.talks_chance(r) {
+            100.. => format!("Talks: {} left", left(d)),
+            chance => format!("Talks: {} left, {chance}% chance of a peace", left(d)),
+        };
+        list.push(("handshake", text, GOOD));
     }
     if let Some(d) = r.reform.filter(|d| *d > world.day) {
         list.push(("scroll", format!("Reforms: {} left", left(d)), theme::INFO));
