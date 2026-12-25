@@ -141,6 +141,17 @@ fn chain(edges: &Edges) -> Vec<Vec<Key>> {
     out
 }
 impl Shaped {
+    /// Whether the triangles cover another area than the outline, beyond a speck.
+    fn crosses(&self, tolerance: f32) -> bool {
+        let rings: f64 = self.rings.iter().map(|r| area(r)).sum();
+        let corners = self.triangles.as_chunks::<3>().0;
+        let filled: f64 = corners
+            .iter()
+            .map(|t| area(&t.map(|i| self.points[i as usize])).abs())
+            .sum();
+        let speck = f64::from(tolerance).powi(2) * self.rings.len() as f64;
+        (rings - filled).abs() >= rings * 0.02 + speck
+    }
     fn fill(rings: Vec<Vec<Point>>) -> Self {
         let mut out = Self::default();
         let (outer, inner): (Vec<_>, Vec<_>) = rings.into_iter().partition(|ring| area(ring) > 0.0);
@@ -348,6 +359,7 @@ impl ProvinceMap {
                     }
                 }
                 let mut rings: [Vec<Point>; 3] = Default::default();
+                let (first, mut alone) = (borders.len(), true);
                 for pair in cuts.windows(2) {
                     let keys: Vec<Key> =
                         (pair[0]..=pair[1]).map(|j| ring[(start + j) % n]).collect();
@@ -372,6 +384,7 @@ impl ProvinceMap {
                         ring.extend_from_slice(&line[..line.len() - 1]);
                     }
                     let beyond = other(keys[0], keys[1]);
+                    alone &= beyond.is_none();
                     if beyond.is_none_or(|o| o > i as u16) {
                         borders.push(Border {
                             country: &profile.country.0,
@@ -386,6 +399,12 @@ impl ProvinceMap {
                 for (k, ring) in rings.into_iter().enumerate() {
                     // Specks vanish from the wider views.
                     let least = f64::from(DETAIL[k]).powi(2) * if k == 0 { 0.0 } else { 3.0 };
+                    if alone && k > 0 && area(&ring).abs() <= least {
+                        // The coast of an islet goes with it.
+                        for b in &mut borders[first..] {
+                            b.lines[k].clear();
+                        }
+                    }
                     if ring.len() >= 3 && area(&ring).abs() > least
                         // Simplifying can turn a sliver inside out.
                         && (area(&ring) > 0.0) == outer
@@ -400,7 +419,14 @@ impl ProvinceMap {
                     details[k] = details[k - 1].clone();
                 }
             }
-            let details = details.map(Shaped::fill);
+            let mut details = details.map(Shaped::fill);
+            // A narrow spit can cross the coast behind it once it is simplified; such a
+            // province keeps the closer outline.
+            for k in 1..details.len() {
+                if details[k].crosses(DETAIL[k]) {
+                    details[k] = Shaped::fill(details[k - 1].rings.clone());
+                }
+            }
             let (anchor, width) = name_place(&details[1].rings);
             let all = bounds(&details[0].points);
             shapes.push(Shapes {
@@ -868,9 +894,17 @@ mod tests {
         ] {
             assert_eq!(map.at(at).map(|s| s.id), Some(id), "{at:?}");
         }
-        // Crimea, Taiwan, Lesotho and the open sea belong to no province of a power.
-        for at in [[34.1, 45.1], [121.0, 24.0], [28.2, -29.5], [-30.0, 40.0]] {
-            assert!(map.at(at).is_none(), "{at:?}");
+        // Crimea, Taiwan, Lesotho and the open sea belong to no province of a power
+        // written by hand; the first three have provinces of their own on the full map.
+        let by_hand = ProvinceMap::with_added(added_powers().count());
+        for (at, own) in [
+            ([34.1, 45.1], Some("UKR")),
+            ([121.0, 24.0], Some("TWN")),
+            ([28.2, -29.5], Some("LSO")),
+            ([-30.0, 40.0], None),
+        ] {
+            assert!(by_hand.at(at).is_none(), "{at:?}");
+            assert_eq!(map.at(at).map(|s| s.country), own, "{at:?}");
         }
         // Yorkshire is one shape: a point where two of its councils meet has no line.
         let inner = map.borders.iter().filter(|b| b.inner).count();

@@ -1268,7 +1268,8 @@ impl World {
         c.legislative_support = share;
         c.confidence_crises = 0;
         if !changed {
-            let text = if self.term_is_up(id) {
+            let elected = president_elect(id, next.0).is_some();
+            let text = if elected || self.term_is_up(id) {
                 let c = &mut **self.countries.get_mut(id).expect("country");
                 let leaving = c.executive.clone();
                 c.government_number = next;
