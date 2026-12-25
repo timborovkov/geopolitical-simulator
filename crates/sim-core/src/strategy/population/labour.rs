@@ -348,6 +348,19 @@ const TOWN_PACE: [i64; 2] = [1000, 25];
 /// Of a thousand villagers, how many a year follow school, family and shops into town
 /// although the farm still needs them.
 const TOWN_PULL: i64 = 4;
+impl ProvincePeople {
+    /// Change the share in towns by some millionths of the province; what is less than a
+    /// thousandth waits for the next change.
+    pub(super) fn move_to_town(&mut self, millionths: i64) {
+        let Some(m) = &mut self.market else {
+            return;
+        };
+        let share = i64::from(self.towns) * 1000 + i64::from(m.near_town) + millionths;
+        let share = share.clamp(0, 995_000);
+        self.towns = (share / 1000) as i32;
+        m.near_town = (share % 1000) as i32;
+    }
+}
 /// Most families that leave the land move into town. Where there is hardly a town to go to,
 /// they take up other work in the village.
 fn settle_towns(p: &mut ProvincePeople, farm_before: i64, rates: &HomeRates) {
@@ -369,8 +382,12 @@ fn settle_towns(p: &mut ProvincePeople, farm_before: i64, rates: &HomeRates) {
         i64::MAX
     };
     let part = wanted.clamp(-pace, pace);
-    let step = whole(part.abs(), (1, 1000), p.count() as u64) * part.signum();
-    p.towns = (i64::from(p.towns) + step).clamp(0, 995) as i32;
+    if p.market.is_some() {
+        p.move_to_town(part);
+    } else {
+        let step = whole(part.abs(), (1, 1000), p.count() as u64) * part.signum();
+        p.towns = (i64::from(p.towns) + step).clamp(0, 995) as i32;
+    }
     if let Some(m) = &mut p.market {
         let done = if part == wanted {
             farm - farm_before

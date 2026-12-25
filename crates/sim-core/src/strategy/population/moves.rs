@@ -211,7 +211,12 @@ impl World {
         for (id, n) in towns {
             let p = pop.provinces.get_mut(&id).expect("moved");
             let all = p.count().max(1);
-            p.towns = whole(n.max(0), (1000, all), stir(all as u64, n as u64)).min(1000) as i32;
+            if p.market.is_some() {
+                let share = i128::from(n.max(0)) * 1_000_000 / i128::from(all);
+                p.move_to_town(share as i64 - i64::from(p.towns) * 1000);
+            } else {
+                p.towns = whole(n.max(0), (1000, all), stir(all as u64, n as u64)).min(1000) as i32;
+            }
             gather(&mut p.communities, FOOTHOLD, MAX_COMMUNITIES + NEWCOMERS);
         }
         step.0

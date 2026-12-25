@@ -70,6 +70,10 @@ pub struct PlaceMarket {
     /// Millionths of the workforce on farms when the last month was counted.
     #[serde(default)]
     pub farm: i32,
+    /// Millionths of the province in towns beyond the full thousandths of its share, kept so
+    /// that a slow move into town adds up month by month.
+    #[serde(default)]
+    pub near_town: i32,
     /// Millionths of the workforce who lived off a plot of their own at the start, and
     /// thousandths of those outside the economy who now sell and serve in the street.
     #[serde(default)]
@@ -1261,6 +1265,7 @@ impl EcoPlace {
             field: (sums[0] * 1000 / all) as i32,
             works: (sums[1] * 1000 / all) as i32,
             farm: 0,
+            near_town: 0,
             plots: 0,
             street: 0,
         }

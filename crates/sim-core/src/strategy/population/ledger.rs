@@ -232,6 +232,7 @@ impl World {
         for (id, p) in &pop.provinces {
             if mapped && self.st().province(id).is_none()
                 || !(0..=1000).contains(&p.towns)
+                || p.market.is_some_and(|m| !(0..1000).contains(&m.near_town))
                 || p.communities.len() > MAX_COMMUNITIES + NEWCOMERS
                 || p.posts.iter().any(|v| *v < 0)
             {
