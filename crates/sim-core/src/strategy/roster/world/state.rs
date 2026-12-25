@@ -405,7 +405,8 @@ fn collapsed(land: &Land) -> bool {
     ["SOM", "AFG", "COD", "SLE", "AGO"].contains(&land.code)
 }
 pub(super) fn opening(land: &Land, parties: &[KitParty], coalition: &[&'static str]) -> Opening {
-    let mut groups: Vec<Who> = vec![];
+    // The pillar of an unelected system always sits in government.
+    let mut groups: Vec<Who> = pillar(&land.regime).into_iter().collect();
     for p in parties
         .iter()
         .filter(|p| coalition.contains(&p.profile.party))

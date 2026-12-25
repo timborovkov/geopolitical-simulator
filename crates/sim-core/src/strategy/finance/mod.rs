@@ -330,7 +330,7 @@ impl World {
     fn fin_mut(&mut self) -> &mut FinanceState {
         &mut self.st_mut().finance
     }
-    fn purse(&self, id: &CountryId) -> &PublicFinance {
+    pub(in crate::strategy) fn purse(&self, id: &CountryId) -> &PublicFinance {
         &self.fin().nations[id]
     }
     fn purse_mut(&mut self, id: &CountryId) -> &mut PublicFinance {

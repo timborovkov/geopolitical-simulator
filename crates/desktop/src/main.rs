@@ -1078,7 +1078,7 @@ fn main() -> eframe::Result {
             .map_err(|e| e.to_string())
             .and_then(|s| Content::from_json(&s))
     } else {
-        Content::grand_strategy_bundled()
+        Content::grand_strategy_world()
     };
     let content = content.unwrap_or_else(|error| {
         eprintln!("Cannot start: {error}");
@@ -4099,7 +4099,7 @@ mod industry_loading_tests {
         app.resume_after_event(&ctx);
         assert_eq!(app.speed, 0, "an open decision keeps the clock stopped");
         // Treaty drafts and invitations open their own letters too.
-        let state = app.world.as_mut().unwrap().strategy.as_mut().unwrap();
+        let state = &mut **app.world.as_mut().unwrap().strategy.as_mut().unwrap();
         state.decisions.clear();
         state.proposals.clear();
         state.statecraft.offers.clear();

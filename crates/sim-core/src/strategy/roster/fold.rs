@@ -21,8 +21,15 @@ const OWN: [&str; 6] = [
 ];
 
 impl Content {
-    /// The full grand-strategy campaign: every recommended system plus diplomacy,
-    /// spheres, agendas, decision events, forces and wars, with every added country.
+    /// The campaign the game opens with: every country of the world a full nation.
+    pub fn grand_strategy_world() -> Result<Self, String> {
+        static PACK: OnceLock<Result<Content, String>> = OnceLock::new();
+        PACK.get_or_init(|| Self::with_added_powers(usize::MAX))
+            .clone()
+    }
+    /// The grand-strategy campaign with the countries written by hand: every recommended
+    /// system plus diplomacy, spheres, agendas, decision events, forces and wars. The rest
+    /// of the world takes part as smaller states.
     pub fn grand_strategy_bundled() -> Result<Self, String> {
         static PACK: OnceLock<Result<Content, String>> = OnceLock::new();
         PACK.get_or_init(|| Self::with_added_powers(HAND.len()))
@@ -73,6 +80,7 @@ impl Content {
     /// The pack of a save begun with fewer added countries.
     pub(crate) fn earlier_roster(hash: u64) -> Option<Self> {
         (0..HAND.len())
+            .chain([usize::MAX])
             .filter_map(|n| Self::with_added_powers(n).ok())
             .find(|c| c.hash() == hash)
     }

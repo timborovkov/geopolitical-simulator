@@ -3,7 +3,7 @@
 use super::{canvas::Frame, field, labels};
 use crate::{administrative::AdministrativeAtlas, theme};
 use eframe::egui::{self, Color32, Mesh, Pos2, Rect, Shape, Vec2};
-use sim_core::{ProvinceProfile, World, added_powers, province_profiles};
+use sim_core::{ProvinceProfile, World, added_powers, province_profiles, world_powers};
 use std::{
     collections::{BTreeMap, HashMap},
     sync::{
@@ -216,8 +216,9 @@ fn name_place(rings: &[Vec<Point>]) -> (Point, f32) {
     (best.0, best.1)
 }
 
-/// One finished map for each number of added countries in the campaign.
-static MAPS: [OnceLock<ProvinceMap>; 64] = [const { OnceLock::new() }; 64];
+/// One finished map for each number of countries added by hand, and the whole world last.
+const WORLD: usize = 63;
+static MAPS: [OnceLock<ProvinceMap>; WORLD + 1] = [const { OnceLock::new() }; WORLD + 1];
 
 impl ProvinceMap {
     /// The finished map, if it is ready. The first call starts the work.
@@ -230,6 +231,13 @@ impl ProvinceMap {
                 world.countries.contains_key(&id)
             })
             .count();
+        // A campaign has all the countries of the tables or none of them.
+        let mut others = world_powers();
+        let whole = others.any(|c| {
+            let id = sim_core::CountryId(c.into());
+            world.countries.contains_key(&id)
+        });
+        let added = if whole { WORLD } else { added };
         if let Some(map) = MAPS[added].get() {
             return Some(map);
         }
@@ -244,11 +252,12 @@ impl ProvinceMap {
     }
     #[cfg(test)]
     pub(crate) fn bundled() -> &'static Self {
-        Self::with_added(added_powers().count())
+        Self::with_added(WORLD)
     }
     fn with_added(added: usize) -> &'static Self {
         MAPS[added].get_or_init(|| {
-            let late: Vec<_> = added_powers().skip(added).collect();
+            let others = world_powers().filter(|_| added != WORLD);
+            let late: Vec<_> = added_powers().skip(added).chain(others).collect();
             let all = province_profiles().iter();
             let known = all.filter(|p| !late.contains(&p.country.0.as_str()));
             Self::build(&known.collect::<Vec<_>>())

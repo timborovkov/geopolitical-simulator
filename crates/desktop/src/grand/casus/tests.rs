@@ -11,7 +11,7 @@ fn world(content: &Content, player: &str) -> World {
 }
 fn ground(world: &mut World, holder: &str, against: &str, kind: GroundKind, amount: i32) {
     let since = world.day;
-    let state = world.strategy.as_mut().unwrap();
+    let state = &mut **world.strategy.as_mut().unwrap();
     let next = state.next_id;
     state.next_id += 1;
     state.theatre.grounds.push(Ground {
@@ -27,7 +27,7 @@ fn ground(world: &mut World, holder: &str, against: &str, kind: GroundKind, amou
 }
 fn clash(world: &mut World, began: &str, against: &str) {
     let since = world.day;
-    let state = world.strategy.as_mut().unwrap();
+    let state = &mut **world.strategy.as_mut().unwrap();
     let next = state.next_id;
     state.next_id += 1;
     state.theatre.skirmishes.push(Skirmish {

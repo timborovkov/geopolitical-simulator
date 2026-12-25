@@ -203,7 +203,7 @@ fn building_has_limits_that_are_explained() {
         work: ProvinceWork::Port,
     };
     assert!(refuse(&world, port).contains("no coast"));
-    let s = world.strategy.as_mut().unwrap();
+    let s = &mut **world.strategy.as_mut().unwrap();
     s.provinces.provinces.get_mut("GBR.wales").unwrap().founded = -20;
     assert!(refuse(&world, build("GBR.wales", Good::Steel)).contains("full"));
 }
@@ -390,7 +390,7 @@ fn powers_weigh_an_offer_and_the_player_answers_in_person() {
     assert!(q.acceptance.is_none(), "the player decides");
     enrich(&mut world, "JPN");
     let expires = CampaignDay::new(world.day.units() + PROVINCE_OFFER_DAYS);
-    let s = world.strategy.as_mut().unwrap();
+    let s = &mut **world.strategy.as_mut().unwrap();
     s.provinces.offers.push(ProvinceOffer {
         id: s.next_id,
         from: id("JPN"),

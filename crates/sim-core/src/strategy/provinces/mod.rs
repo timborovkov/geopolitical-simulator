@@ -124,7 +124,7 @@ impl ProvinceState {
             }
             state.usual.insert(id.clone(), state.placement(id));
         }
-        for m in &rules.minors {
+        for m in rules.minors.iter().filter(|m| !rules.is_promoted(&m.code)) {
             state.provinces.insert(
                 m.code.clone(),
                 Province {
@@ -193,7 +193,7 @@ impl World {
     /// Hand a province to another power or state, or to itself. Its industries change hands with it;
     /// people, taxes and the national accounts are the caller's business.
     pub fn transfer_province(&mut self, province: &str, to: &str) -> Result<(), String> {
-        let state = self.strategy.as_mut().ok_or("No provinces here.")?;
+        let state: &mut StrategyState = self.strategy.as_mut().ok_or("No provinces here.")?;
         let p = state
             .provinces
             .provinces

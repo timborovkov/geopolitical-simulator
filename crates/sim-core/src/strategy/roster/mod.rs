@@ -9,6 +9,7 @@
 //! `docs/playable-countries.md` explains how to add another country.
 use super::*;
 
+mod dual;
 mod fold;
 mod gaps;
 mod kit;
@@ -18,8 +19,10 @@ pub(in crate::strategy) use kit::*;
 mod italy;
 mod pakistan;
 mod turkey;
+mod weight;
 mod world;
-pub(in crate::strategy) use world::{WorldPlan, WorldSituation};
+pub(in crate::strategy) use weight::{world_quarrels, worth_a_quarrel};
+pub(in crate::strategy) use world::{WorldPlan, WorldSituation, world_capital};
 
 /// Every country added by hand. Append only: a save begun with the first few of them still
 /// finds its own pack through [`Content::with_added_powers`].

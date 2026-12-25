@@ -1,6 +1,6 @@
 # Playable countries
 
-A new campaign has 18 powers. Fifteen come from the content pack on disk: Brazil, China, Cuba, France, Germany, India, Iran, Japan, Myanmar, North Korea, Russia, Saudi Arabia, South Africa, the United Kingdom and the United States. Three were smaller states and are now added on top:
+Eighteen powers are written by hand; 150 more countries are [built from tables](world-countries.md). Fifteen come from the content pack on disk: Brazil, China, Cuba, France, Germany, India, Iran, Japan, Myanmar, North Korea, Russia, Saudi Arabia, South Africa, the United Kingdom and the United States. Three were smaller states and are now added on top:
 
 | Country | On 1 January 2000 | Rule | Provinces | Challenge |
 |---|---|---|---:|---|

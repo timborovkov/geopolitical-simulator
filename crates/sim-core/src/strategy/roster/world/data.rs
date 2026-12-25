@@ -254,3 +254,10 @@ pub(super) fn split(total: i32, weights: &[i64]) -> Vec<i32> {
         .map(|v| v as i32)
         .collect()
 }
+/// The province a country is governed from.
+pub(super) fn capital(code: &str) -> Option<&'static str> {
+    let rows = &tables().provinces.provinces;
+    rows.iter()
+        .find(|p| p.capital && p.country == code)
+        .map(|p| p.id.as_str())
+}

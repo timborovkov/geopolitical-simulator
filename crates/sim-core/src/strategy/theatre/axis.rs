@@ -125,11 +125,23 @@ pub fn seat_province(country: &CountryId) -> Option<&'static str> {
         "TUR.ankara",
         "PAK.islamabad",
     ];
-    let own = || province_profiles().iter().filter(|p| &p.country == country);
-    own()
-        .find(|p| SEATS.contains(&p.id.as_str()))
-        .or_else(|| own().max_by_key(|p| (p.economy, std::cmp::Reverse(&p.id))))
-        .map(|p| p.id.as_str())
+    static SEAT: std::sync::OnceLock<BTreeMap<&str, &str>> = std::sync::OnceLock::new();
+    SEAT.get_or_init(|| {
+        let mut seats: BTreeMap<&str, &ProvinceProfile> = BTreeMap::new();
+        for p in province_profiles() {
+            let named = |p: &ProvinceProfile| {
+                SEATS.contains(&p.id.as_str()) || world_capital(&p.country.0) == Some(&p.id)
+            };
+            let rank = |p: &ProvinceProfile| (named(p), p.economy, std::cmp::Reverse(p.id.clone()));
+            let best = seats.entry(&p.country.0).or_insert(p);
+            if rank(p) > rank(best) {
+                *best = p;
+            }
+        }
+        seats.into_iter().map(|(c, p)| (c, p.id.as_str())).collect()
+    })
+    .get(country.0.as_str())
+    .copied()
 }
 /// The kind of ground a province is, where it is not ordinary country.
 pub fn province_terrain(id: &str) -> Terrain {

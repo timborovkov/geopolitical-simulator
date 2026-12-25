@@ -610,6 +610,7 @@ impl World {
         if !self.countries.contains_key(actor) {
             return Err("Unknown government".into());
         }
+        self.face_refusal(content, actor, action)?;
         let mut quote = self.quote_order(content, state, rules, nation, actor, action)?;
         for line in &mut quote.lines {
             *line = with_articles(line);

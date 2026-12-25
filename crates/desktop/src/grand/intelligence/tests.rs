@@ -9,7 +9,7 @@ fn busy(content: &Content, player: &str) -> World {
     let day = world.day;
     let later = |n: u32| CampaignDay::new(day.units() + n);
     let me = world.player.clone();
-    let state = world.strategy.as_mut().unwrap();
+    let state = &mut **world.strategy.as_mut().unwrap();
     state.wars.clear();
     state.next_id = state.next_id.max(1_000);
     state.nations.get_mut(&me).unwrap().influence = INFLUENCE_CAP;
@@ -178,7 +178,7 @@ fn alerts_letters_and_the_map_tell_the_same_story() {
     expect(&titles, &["A name in the file", "One of ours is in prison"]);
 
     let mut quiet = world.clone();
-    let state = quiet.strategy.as_mut().unwrap();
+    let state = &mut **quiet.strategy.as_mut().unwrap();
     state.proposals.clear();
     state.theatre.offers.clear();
     state.statecraft.embassies.troubles.clear();

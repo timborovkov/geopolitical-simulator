@@ -539,7 +539,7 @@ impl World {
         }
         // Closed systems do not stay closed for ever.
         for m in content.strategy.as_ref().map_or(&[][..], |s| &s.minors) {
-            if self.org_open_government(content, &m.code) {
+            if self.is_dual(&m.code) || self.org_open_government(content, &m.code) {
                 continue;
             }
             let odds = match m.code.as_str() {
@@ -595,7 +595,8 @@ impl World {
             .map(|(_, c)| c.clone())
             .collect();
         for code in codes {
-            if self.holder_of(&code).is_some() {
+            // A government of its own decides for itself.
+            if self.is_dual(&code) || self.holder_of(&code).is_some() {
                 continue;
             }
             let mut best: Option<(i32, u64)> = None;

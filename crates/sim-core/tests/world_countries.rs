@@ -1,0 +1,174 @@
+//! The countries built from the tables: complete, full nations with a face among the
+//! smaller states, and an unattended world that stays valid and calm.
+use sim_core::*;
+use std::collections::BTreeSet;
+
+fn id(code: &str) -> CountryId {
+    CountryId(code.into())
+}
+fn content() -> Content {
+    Content::grand_strategy_world().unwrap()
+}
+
+#[test]
+fn every_country_of_the_tables_is_complete() {
+    let content = content();
+    assert_eq!(
+        content.countries.len(),
+        15 + added_powers().count() + world_powers().count()
+    );
+    assert_eq!(world_powers().count(), 150);
+    let gaps: Vec<String> = (content.countries.iter())
+        .flat_map(|c| roster_gaps(&content, &c.id.0))
+        .collect();
+    assert!(
+        gaps.is_empty(),
+        "incomplete countries:\n{}",
+        gaps.join("\n")
+    );
+    // Only true small states are a single province.
+    let single: Vec<_> = world_powers()
+        .filter(|c| {
+            province_profiles()
+                .iter()
+                .filter(|p| p.country == id(c))
+                .count()
+                == 1
+        })
+        .collect();
+    assert!(single.len() <= 7, "{single:?}");
+    for code in ["SRB", "HRV", "BIH", "SVK", "SVN", "MKD"] {
+        let own = province_profiles().iter().filter(|p| p.country == id(code));
+        assert!(
+            own.count() >= 2,
+            "{code} could not break up or be joined in parts"
+        );
+    }
+}
+
+#[test]
+fn a_table_country_is_a_nation_and_keeps_its_face() {
+    let content = content();
+    let w = World::new(&content, id("FRA"), 11).unwrap();
+    w.validate(&content).unwrap();
+    let s = w.strategy.as_ref().unwrap();
+    for code in world_powers() {
+        assert!(w.is_dual(code), "{code}");
+        assert!(
+            !s.provinces.provinces.contains_key(code),
+            "{code} is there twice"
+        );
+        for o in &s.statecraft.orgs.list {
+            let times = o.members.iter().filter(|m| m.code == code).count();
+            assert!(times <= 1, "{code} is twice in {}", o.key);
+        }
+    }
+    for code in added_powers() {
+        assert!(
+            !w.is_dual(code),
+            "{code} is written by hand and has no second entry"
+        );
+    }
+    // Votes in the council are not counted twice.
+    let voters: BTreeSet<_> = w
+        .council_voters(&content)
+        .into_iter()
+        .map(|v| v.0)
+        .collect();
+    assert!(!voters.contains("SWE") && voters.contains("FRA"));
+    let sweden = World::new(&content, id("SWE"), 11).unwrap();
+    assert!(sweden.council_voters(&content).iter().any(|v| v.0 == "SWE"));
+}
+
+#[test]
+fn an_order_about_a_full_nation_meets_its_government() {
+    let content = content();
+    let w = World::new(&content, id("SWE"), 11).unwrap();
+    let me = w.player.clone();
+    let refused = |action: StrategyAction| w.strategy_terms(&content, &me, &action).unwrap_err();
+    assert!(
+        refused(StrategyAction::Develop {
+            target: "SWE".into()
+        })
+        .contains("your own")
+    );
+    assert!(
+        refused(StrategyAction::Intervene {
+            target: "SWE".into()
+        })
+        .contains("your own")
+    );
+    // Influence abroad is still open to everybody.
+    let deal = StrategyAction::Develop {
+        target: "EST".into(),
+    };
+    assert!(w.strategy_terms(&content, &me, &deal).is_ok());
+}
+
+#[test]
+fn no_country_is_held_together_and_none_is_marked_as_occupied() {
+    let content = content();
+    let restive = |p: &str| {
+        let all = province_profiles();
+        all.iter()
+            .find(|x| x.id == p)
+            .unwrap_or_else(|| panic!("{p}"))
+            .restive
+    };
+    assert!(restive("SRB.montenegro") > restive("SRB.belgrade"));
+    assert!(restive("SRB.pristina_and_eastern_kosovo") > restive("SRB.belgrade"));
+    let w = World::new(&content, id("SRB"), 11).unwrap();
+    assert!(w.strategy.as_ref().unwrap().theatre.holdings.is_empty());
+}
+
+#[test]
+fn table_countries_can_be_played_saved_and_replayed() {
+    let content = content();
+    // One of each situation and system of rule, from the largest to the smallest.
+    for code in ["SRB", "SOM", "NOR", "TON"] {
+        let mut w = World::new(&content, id(code), 77).unwrap();
+        w.advance(&content, DaySpan::new(45)).unwrap();
+        let mut back: World = serde_json::from_str(&serde_json::to_string(&w).unwrap()).unwrap();
+        back.validate(&content).unwrap();
+        w.advance(&content, DaySpan::new(30)).unwrap();
+        back.advance(&content, DaySpan::new(30)).unwrap();
+        w.validate(&content).unwrap();
+        assert_eq!(w, back, "{code} does not replay");
+    }
+}
+
+#[test]
+fn a_campaign_with_all_countries_finds_its_pack_again() {
+    let content = content();
+    let found = Content::bundled_for_hash(content.hash()).unwrap();
+    assert_eq!(found.countries.len(), content.countries.len());
+}
+
+#[test]
+fn the_world_lives_through_two_unattended_years() {
+    let content = content();
+    let mut w = World::new(&content, id("NZL"), 2000).unwrap();
+    for _ in 0..8 {
+        w.advance(&content, DaySpan::new(91)).unwrap();
+        w.validate(&content).unwrap();
+    }
+    let s = w.strategy.as_ref().unwrap();
+    assert!(s.wars.len() <= 6, "{} wars at once", s.wars.len());
+    assert!((5..=75).contains(&s.tension), "tension {}", s.tension);
+    let mut quiet = vec![];
+    for code in world_powers() {
+        let c = &w.countries[&id(code)];
+        assert!(
+            (10..=90).contains(&c.approval),
+            "{code}: approval {}",
+            c.approval
+        );
+        if code != "NZL" && s.nations[&id(code)].completed.is_empty() {
+            quiet.push(code);
+        }
+        // The face follows the country.
+        let apart = (s.minors[code].stability - w.nation_steadiness(&id(code))).abs();
+        assert!(apart <= 40, "{code}: face {apart} points away");
+    }
+    assert!(quiet.len() < 30, "no plan followed in {quiet:?}");
+}

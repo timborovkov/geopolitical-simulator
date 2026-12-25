@@ -438,13 +438,13 @@ impl Scenario {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct World {
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub strategy: Option<crate::StrategyState>,
+    pub strategy: Option<crate::Shared<crate::StrategyState>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub diplomacy: Option<crate::DiplomacyState>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub production: Option<crate::NationalProduction>,
+    pub production: Option<crate::Shared<crate::NationalProduction>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub demographics: Option<crate::DemographyState>,
+    pub demographics: Option<crate::Shared<crate::DemographyState>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub event_sequences: Option<BTreeMap<CountryId, u64>>,
     #[serde(skip)]
@@ -696,7 +696,7 @@ impl World {
             })
             .collect();
         let mut world = Self {
-            strategy: crate::StrategyState::opening(content),
+            strategy: crate::StrategyState::opening(content).map(crate::Shared::new),
             diplomacy: content
                 .diplomacy
                 .as_ref()

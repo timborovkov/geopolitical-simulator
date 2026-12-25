@@ -39,6 +39,11 @@ pub(super) struct WorldCountries {
     pub kits: Vec<&'static PowerKit>,
     pub plans: Vec<WorldPlan>,
 }
+
+/// The province that holds the capital of a country from the tables.
+pub(in crate::strategy) fn world_capital(code: &str) -> Option<&'static str> {
+    data::capital(code)
+}
 pub(super) fn world_countries(by_hand: &[&'static PowerKit]) -> &'static WorldCountries {
     static WORLD: OnceLock<WorldCountries> = OnceLock::new();
     WORLD.get_or_init(|| {

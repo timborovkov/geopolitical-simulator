@@ -264,6 +264,7 @@ impl World {
             .iter()
             .filter(|(code, m)| {
                 m.stability < 48
+                    && !self.is_dual(code)
                     && self.holder_of(code).is_none()
                     && self.rb().against(code).next().is_none()
                     && self.rb().rest.get(*code).is_none_or(|d| *d <= day)

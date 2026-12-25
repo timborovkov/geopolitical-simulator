@@ -30,6 +30,9 @@ const ADDED: &[&str] = &[
     include_str!("../../../data/playable/ITA-divisions-10m.json"),
     include_str!("../../../data/playable/TUR-divisions-10m.json"),
     include_str!("../../../data/playable/PAK-divisions-10m.json"),
+    // Every country built from the tables, one merged outline for each province;
+    // `scripts/build_world_provinces.py` writes it.
+    include_str!("../../../data/playable/world-divisions-10m.json"),
 ];
 #[derive(Deserialize)]
 struct Manifest {
@@ -452,10 +455,10 @@ mod tests {
         let content = Content::bundled().unwrap();
         let added = atlas.divisions.values().filter(|d| {
             let code = d.country.0.as_str();
-            sim_core::added_powers().any(|c| c == code)
+            sim_core::added_powers().any(|c| c == code) || sim_core::is_world_power(code)
         });
         assert_eq!(atlas.divisions.len() - added.count(), 726);
-        for code in sim_core::added_powers() {
+        for code in sim_core::added_powers().chain(sim_core::world_powers()) {
             assert!(
                 atlas.coverage(&CountryId(code.into())) > 0,
                 "no shapes for {code}"

@@ -8,7 +8,7 @@ fn tense(content: &Content, player: &str) -> World {
     let mut world = sample::world(content, player);
     let now = world.day.units();
     let me = world.player.clone();
-    let state = world.strategy.as_mut().unwrap();
+    let state = &mut **world.strategy.as_mut().unwrap();
     state.wars.clear();
     state.next_id = state.next_id.max(1_000);
     let foe = id(if player == "RUS" { "USA" } else { "RUS" });
@@ -393,7 +393,7 @@ fn a_call_to_arms_offers_a_third_way() {
     let content = Content::grand_strategy_bundled().unwrap();
     let mut world = sample::world(&content, "GBR");
     let now = world.day.units();
-    let state = world.strategy.as_mut().unwrap();
+    let state = &mut **world.strategy.as_mut().unwrap();
     let war = state.wars[0].clone();
     state.decisions.clear();
     state.statecraft.offers.clear();
@@ -420,7 +420,7 @@ fn voting(content: &Content) -> (World, u64) {
     let mut world = World::new(content, id("GBR"), 7).unwrap();
     let me = world.player.clone();
     let now = world.day.units();
-    let state = world.strategy.as_mut().unwrap();
+    let state = &mut **world.strategy.as_mut().unwrap();
     state.nations.get_mut(&me).unwrap().influence = INFLUENCE_CAP;
     let orgs = &mut state.statecraft.orgs;
     let eu = orgs.list.iter_mut().find(|o| o.key == "eu").unwrap();

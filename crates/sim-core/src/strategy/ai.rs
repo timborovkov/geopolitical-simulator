@@ -80,7 +80,7 @@ impl World {
     }
     /// How much a posting in a regional state is worth to this government.
     fn envoy_value(&self, content: &Content, id: &CountryId, m: &MinorProfile) -> i32 {
-        if self.pledged_out(id, &m.code).is_some() {
+        if id.0 == m.code || self.pledged_out(id, &m.code).is_some() {
             return 0;
         }
         let state = self.st();
@@ -276,7 +276,9 @@ impl World {
                 .iter()
                 .filter(|m| {
                     let s = &self.st().minors[&m.code];
-                    s.sphere.is_none() && s.influence.get(id).copied().unwrap_or(0) >= 8
+                    m.code != id.0
+                        && s.sphere.is_none()
+                        && s.influence.get(id).copied().unwrap_or(0) >= 8
                 })
                 .map(|m| {
                     (
@@ -325,7 +327,7 @@ impl World {
             .as_ref()?
             .minors
             .iter()
-            .filter(|m| self.pledged_out(id, &m.code).is_none())
+            .filter(|m| m.code != id.0 && self.pledged_out(id, &m.code).is_none())
             .filter(|m| self.occupied_refusal(content, &m.code).is_ok())
             .filter_map(|m| {
                 let s = &state.minors[&m.code];

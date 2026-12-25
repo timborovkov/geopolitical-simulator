@@ -691,7 +691,7 @@ impl World {
             }
             if self.day.units().is_multiple_of(30) {
                 for id in &ids {
-                    if id != &self.player {
+                    if id != &self.player && !self.cabinet_rests(content, id) {
                         self.ai_turn(content, id);
                     }
                 }

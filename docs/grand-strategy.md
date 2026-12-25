@@ -33,6 +33,7 @@ choices and consequences are fictional.
 | System | What it does | Limits |
 |---|---|---|
 | [Playable countries](playable-countries.md) | 18 powers; Italy, Turkey and Pakistan are added to the first fifteen | Their numbers for play are authored; Pakistan has only eight provinces |
+| [Countries built from tables](world-countries.md) | 150 more countries as full nations with provinces and a shared focus tree | Provincial shares and peoples are estimates; no stories or focus trees of their own |
 | Standing | Ranks powers by economy, military, reach, prestige and society | A game score, not a measure of national power |
 | [National focus trees](focus-trees.md) | A plan for each power with choices, missions, letters and national spirits | Regional states have none; authored, not a forecast |
 | [Statecraft](statecraft.md) | Opinion, trust, favours, infamy, treaties by article, crises, assembly votes, a secret service with officers, estimates and operations | No treaty texts; only trade deals are ratified; smaller states do not negotiate |

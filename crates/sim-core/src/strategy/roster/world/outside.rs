@@ -275,10 +275,7 @@ pub(super) fn ties(land: &Land) -> &'static [(&'static str, Ties, &'static str)]
                 "Diplomatic relations were broken off after armed conflict.",
             )
         } else {
-            (
-                Ties::Charge,
-                "Embassies operate without ambassadors.",
-            )
+            (Ties::Charge, "Embassies operate without ambassadors.")
         };
         Some((other, state, why))
     });
