@@ -225,3 +225,38 @@ fn a_save_without_stories_still_loads() {
     let old: StrategyState = serde_json::from_value(saved).unwrap();
     assert_eq!(old.stories, StoryState::default());
 }
+
+/// What an idle government is shown in ten years: the titles of the cards it answered.
+fn ten_years(content: &Content, code: &str, seed: u64) -> BTreeSet<String> {
+    let mut world = World::new(content, id(code), seed).unwrap();
+    let mut titles = BTreeSet::new();
+    while world.day.units() < 3650 {
+        let left = 3650 - world.day.units();
+        await_card(&mut world, content, left);
+        for d in &state(&world).decisions {
+            titles.insert(world.decision_card(content, d).unwrap().title);
+        }
+        settle(&mut world, content);
+    }
+    titles
+}
+
+/// Every country used to be told much the same stories.
+#[test]
+fn ten_years_read_differently_in_different_countries() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let codes = ["PAK", "SAU", "POL", "GBR"];
+    let told: Vec<_> = codes.map(|c| ten_years(&content, c, 2000)).into();
+    for (i, a) in told.iter().enumerate() {
+        assert!(a.len() >= 15, "{}: {a:#?}", codes[i]);
+        for (j, b) in told.iter().enumerate().skip(i + 1) {
+            let shared: Vec<_> = a.intersection(b).collect();
+            assert!(
+                shared.len() * 2 < a.len().min(b.len()),
+                "{} and {}: {shared:#?}",
+                codes[i],
+                codes[j]
+            );
+        }
+    }
+}

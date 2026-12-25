@@ -591,7 +591,8 @@ impl World {
             .filter(|e| lapsed || e.kind != EffectKind::Influence || e.amount >= 0)
             .cloned()
             .collect();
-        self.apply_effects(content, &id, &effects, &event.title);
+        let title = self.occasion_words(content, &id, event).0;
+        self.apply_effects(content, &id, &effects, &title);
         let summary = chosen
             .effects
             .iter()
@@ -604,11 +605,11 @@ impl World {
             false,
             if lapsed {
                 format!(
-                    "{}: no answer came, so your staff chose \"{}\" ({summary}).",
-                    event.title, chosen.label
+                    "{title}: no answer came, so your staff chose \"{}\" ({summary}).",
+                    chosen.label
                 )
             } else {
-                format!("{}: \"{}\" ({summary}).", event.title, chosen.label)
+                format!("{title}: \"{}\" ({summary}).", chosen.label)
             },
         );
     }

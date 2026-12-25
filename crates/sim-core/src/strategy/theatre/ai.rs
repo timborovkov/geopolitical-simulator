@@ -11,6 +11,10 @@ fn scruples(content: &Content, id: &CountryId, w: &World) -> i32 {
 }
 /// Days of quiet after a first war between two governments, and again for each one since.
 const WAR_MEMORY: u32 = 1825;
+/// Days during which nobody opens another war against a state after its last one, for each
+/// war it went through in the two decades before, up to three.
+const RUINS: u32 = 1095;
+const RUINS_WINDOW: u32 = 7300;
 /// Of so many moments in which a government could go to war with a power, it means one.
 const WAR_RESOLVE: i32 = 2;
 
@@ -255,6 +259,17 @@ impl World {
         let (count, last) = wars.fold((0, 0), |(n, last), w| (n + 1, w.ended.units().max(last)));
         count > 0 && self.day.units() < last + WAR_MEMORY * (1 + count.min(3))
     }
+    /// A state that has just been through a war is left alone for years, and for longer
+    /// when it was not the first: there is little left to win, and no assembly or
+    /// neighbour accepts one more government queuing up to attack the same country.
+    pub(in super::super) fn in_ruins(&self, target: &CountryId) -> bool {
+        let today = self.day.units();
+        let wars = (self.st().concluded.iter())
+            .filter(|w| &w.attacker == target || &w.defender == target)
+            .filter(|w| today - w.ended.units() < RUINS_WINDOW);
+        let (count, last) = wars.fold((0, 0), |(n, last), w| (n + 1, w.ended.units().max(last)));
+        count > 0 && today < last + RUINS * count.min(3)
+    }
     /// Whether an attack on `target` risks a nuclear power that has promised to defend it.
     /// The promise counts even while the protector is busy, tired or far away: nobody
     /// stakes a country on the hope that it will be broken.
@@ -335,7 +350,7 @@ impl World {
                 || state.opinion(id, c) > -30
                 || c == &self.player && self.player_is_new(content)
                 || state.wars_of(c).next().is_some()
-                || recent(c, 1095)
+                || self.in_ruins(c)
                 || self.still_remembers_war(id, c)
                 || self.war_legal(content, id, c).is_err()
             {
@@ -372,7 +387,7 @@ impl World {
                 continue;
             };
             // Readiness doubles for both sides once mobilised, so the ratio is what matters.
-            let ratio = f.attacker_power * 100 / f.defender_power.max(1);
+            let ratio = Self::believed_ratio(&f);
             if ratio < if near { 115 - will / 2 } else { 170 }
                 || f.defender_allies.iter().any(nuclear)
             {
@@ -702,5 +717,38 @@ mod tests {
         fought(&mut world, second, second + 50);
         world.day = CampaignDay::new(second + 50 + 3 * WAR_MEMORY - 1);
         assert!(world.still_remembers_war(&id("CHN"), &id("JPN")));
+    }
+
+    /// One seed saw Iran attacked nine times in 25 years, by seven different powers.
+    #[test]
+    fn a_country_that_was_just_at_war_is_left_alone_by_everyone() {
+        let content = Content::grand_strategy_bundled().unwrap();
+        let id = |code: &str| CountryId(code.into());
+        let mut world = World::new(&content, id("BRA"), 1).unwrap();
+        assert!(!world.in_ruins(&id("IRN")));
+        let start = world.day.units();
+        let fought = |world: &mut World, by: &str, ended: u32| {
+            let war = ConcludedWar {
+                attacker: id(by),
+                defender: id("IRN"),
+                started: CampaignDay::new(ended - 30),
+                ended: CampaignDay::new(ended),
+                outcome: String::new(),
+                winner: None,
+            };
+            world.strategy.as_mut().unwrap().concluded.push(war);
+        };
+        fought(&mut world, "USA", start + 100);
+        world.day = CampaignDay::new(start + 100 + RUINS - 1);
+        assert!(world.in_ruins(&id("IRN")) && !world.in_ruins(&id("SAU")));
+        world.day = CampaignDay::new(start + 100 + RUINS);
+        assert!(!world.in_ruins(&id("IRN")), "it does not last for ever");
+        // A second war, by somebody else, is remembered for longer.
+        let second = world.day.units() + 100;
+        fought(&mut world, "PAK", second);
+        world.day = CampaignDay::new(second + 2 * RUINS - 1);
+        assert!(world.in_ruins(&id("IRN")));
+        world.day = CampaignDay::new(second + 2 * RUINS);
+        assert!(!world.in_ruins(&id("IRN")));
     }
 }

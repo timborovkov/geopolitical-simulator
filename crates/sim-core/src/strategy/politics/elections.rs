@@ -981,10 +981,14 @@ impl World {
                     .iter()
                     .find(|b| b.party == r.winner)
                     .map_or(0, |b| b.seats);
-                format!(
-                    "{house}: {name} comes first with {seats} seats. Turnout {}%.",
-                    r.turnout
-                )
+                let turnout = r.turnout;
+                if r.votes.len() == 1 && !r.trusted {
+                    format!(
+                        "{house}: the only list is declared elected. Turnout is given as {turnout}%."
+                    )
+                } else {
+                    format!("{house}: {name} comes first with {seats} seats. Turnout {turnout}%.")
+                }
             }
         };
         // Where the vote decides nothing, the result is a notice on page four.

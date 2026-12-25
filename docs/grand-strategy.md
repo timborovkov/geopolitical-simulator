@@ -100,8 +100,12 @@ replays carry it, and only the player can use one. In the terminal game, put `ch
   and a first plan. These ratings are design judgements, not measurements.
 - **Saves.** The game saves itself every 30 days and keeps the four newest copies of a
   campaign and three January ones. It asks before loading or quitting would lose unsaved days.
-- **Stopping the clock.** The Campaign menu chooses between all important news, danger and
-  decisions, or only what you must answer.
+- **Stopping the clock.** The Campaign menu chooses what may stop the game: decisions and danger
+  (the default), only what you must answer, or all important news. Danger means the start or end of
+  your own war, a crisis or demand addressed to you, a revolt, a coup or a fallen government.
+- **Other news.** Important news that does not stop the clock passes by as a short line beside the map
+  and fades after nine seconds. Point at a line to keep it, click it to open the page it is about. The
+  Campaign menu can send this news to the chronicle only.
 
 ### Map modes
 

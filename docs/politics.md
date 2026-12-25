@@ -199,7 +199,7 @@ The Politics panel has two views for this. **Elections** (called **Leadership** 
 | Parliamentary | The lower house; talks follow a hung result | The upper house where it is elected |
 | Presidential | The presidency: electoral college in the United States, two rounds elsewhere | Both houses, including midterms |
 | Semi-presidential | The lower house, except in Russia, where the presidency decides | The presidency, so a president can face a rival cabinet |
-| Closed | A congress, family council, clerical council, rotation or review | An arranged vote, or in Iran a vetted one |
+| Closed | A congress, family council, clerical council, rotation or review | An arranged vote, or in Iran a vetted one. Where the law knows no national ballot, the ruler appoints the assembly and nobody votes |
 
 Votes become seats by first past the post, proportional count with a bar, a mix of the two, or two rounds. Houses are renewed whole or in part. Losing never ends the campaign: you go on through the new government, which arrives with its own promises, party and supporters. A fifth of your influence leaves with the old ministers.
 

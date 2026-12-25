@@ -698,6 +698,9 @@ impl World {
             }
             PartyOrder::Script { script } => {
                 self.preparing(id, false)?;
+                if self.appointed_house(id) {
+                    return Err("Nobody votes here: the ruler appoints the assembly.".into());
+                }
                 if self.vetted_vote(id) {
                     return Err("Rival candidates stand here. Decide who may run instead.".into());
                 }

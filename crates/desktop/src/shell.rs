@@ -22,6 +22,8 @@ const DESK_WIDTH: f32 = 316.0;
 pub(crate) const OUTLINER_TRIM: f32 = 42.0;
 
 pub struct Shell {
+    /// News passing by beside the map.
+    pub notices: notices::Stack,
     pub saves: Option<Vec<menu::SaveEntry>>,
     pub browse_saves: bool,
     /// The game menu behind Escape.
@@ -75,6 +77,7 @@ pub struct Shell {
 impl Default for Shell {
     fn default() -> Self {
         Self {
+            notices: Default::default(),
             saves: None,
             browse_saves: false,
             pause_menu: None,
@@ -403,6 +406,7 @@ impl Shell {
         self.council = Default::default();
         self.minor = None;
         self.announced.clear();
+        self.notices = Default::default();
         self.ranking.clear();
         self.ranking_key = Default::default();
         self.interrupted = false;
@@ -997,7 +1001,8 @@ impl GameApp {
                 self.next_event();
                 ui.close();
             }
-            ui.text_edit_singleline(&mut self.target_date);
+            ui.add(egui::TextEdit::singleline(&mut self.target_date).hint_text("Year-month-day"))
+                .on_hover_text("Write the date as year-month-day, for example 2001-05-31.");
             if ui
                 .add_enabled(self.pending.is_none(), egui::Button::new("Advance to date"))
                 .clicked()
@@ -1563,7 +1568,14 @@ impl GameApp {
                 rect
             });
         if let Some(world) = &self.world
-            && self.briefing.show(ctx, world, area, outliner)
+            && self.briefing.show(
+                ctx,
+                &self.content,
+                world,
+                self.guidance.saved.stops,
+                area,
+                outliner,
+            )
         {
             self.selected = world.player.clone();
             self.tab = Tab::Chronicle;
