@@ -26,7 +26,7 @@ struct Lives {
     radical: i64,
     loyal: i64,
 }
-fn lives(p: &ProvincePeople, people: PeopleId) -> Lives {
+fn lives(p: &ProvincePeople, peoples: &[PeopleId]) -> Lives {
     let mut out = Lives {
         all: p.count(),
         ..Lives::default()
@@ -35,7 +35,7 @@ fn lives(p: &ProvincePeople, people: PeopleId) -> Lives {
     for c in p
         .communities
         .iter()
-        .filter(|c| c.people == people && c.papers == PopPapers::Citizen)
+        .filter(|c| peoples.contains(&c.people) && c.papers == PopPapers::Citizen)
     {
         let n = c.count();
         out.count += n;
@@ -47,14 +47,32 @@ fn lives(p: &ProvincePeople, people: PeopleId) -> Lives {
 }
 impl SelfRuleMovement {
     pub fn homeland(&self) -> &'static [String] {
-        movement_row(&self.country, self.people).map_or(&[], |r| &r.homeland)
+        self.row().map_or(&[], |r| &r.homeland)
+    }
+    fn row(&self) -> Option<&'static MovementRow> {
+        movement_row(&self.country, self.people)
+    }
+    /// Every people it speaks for, the largest first.
+    pub fn peoples(&self) -> Vec<PeopleId> {
+        let with = self.row().map_or(&[][..], |r| &r.with);
+        std::iter::once(self.people)
+            .chain(with.iter().filter_map(|p| PeopleId::find(p)))
+            .collect()
+    }
+    /// The name of those it speaks for.
+    pub fn group(&self) -> &'static str {
+        (self.row().and_then(|r| r.name.as_deref())).unwrap_or_else(|| self.people.name())
+    }
+    /// Whether it is the movement of a region and not of a people wherever it lives.
+    pub fn regional(&self) -> bool {
+        self.row().is_some_and(|r| r.region)
     }
     pub fn title(&self) -> String {
-        format!("Movement of the {}", self.people.name())
+        format!("Movement of the {}", self.group())
     }
     /// The same inside a sentence.
     pub fn phrase(&self) -> String {
-        format!("movement of the {}", self.people.name())
+        format!("movement of the {}", self.group())
     }
 }
 impl World {
@@ -70,7 +88,16 @@ impl World {
     }
     /// The largest people of a country.
     pub(super) fn first_people(&self, id: &CountryId) -> Option<PeopleId> {
-        self.population_of(&id.0).peoples.first().map(|p| p.0)
+        let mut heads: BTreeMap<PeopleId, i64> = BTreeMap::new();
+        for (_, p) in self.st().peopled(&id.0) {
+            for c in &p.communities {
+                *heads.entry(c.people).or_default() += c.count();
+            }
+        }
+        heads
+            .into_iter()
+            .max_by_key(|(people, n)| (*n, std::cmp::Reverse(*people)))
+            .map(|(people, _)| people)
     }
     /// Provinces a movement claims, those with most of its people first.
     pub fn self_rule_claims(&self, m: &SelfRuleMovement) -> Vec<SelfRuleClaim> {
@@ -78,6 +105,7 @@ impl World {
             return vec![];
         };
         let home = m.homeland();
+        let (group, region) = (m.peoples(), m.regional());
         let seat = seat_province(&m.country);
         // Who has a known homeland does not claim every place where many of them live, and
         // nobody claims a capital for having moved there.
@@ -89,10 +117,10 @@ impl World {
         let mut out: Vec<SelfRuleClaim> = state
             .peopled(&m.country.0)
             .filter_map(|(id, p)| {
-                let l = lives(p, m.people);
+                let l = lives(p, &group);
                 let share = (l.count * 1000 / l.all.max(1)) as i32;
                 let native = home.iter().any(|h| h == id);
-                if l.count == 0 || !native && (share < enough || seat == Some(id)) {
+                if l.count == 0 || !native && (region || share < enough || seat == Some(id)) {
                     return None;
                 }
                 let standing = if share >= CORE_SHARE {
@@ -138,6 +166,9 @@ impl World {
     pub fn self_rule_status(&self, m: &SelfRuleMovement) -> SelfRuleStatus {
         let own = self.self_rule_provinces(m);
         let rule = &self.st().rebels.home_rule;
+        if m.self_rule == SelfRuleStatus::Separate {
+            return m.self_rule;
+        }
         if !own.is_empty() && own.iter().all(|p| rule.contains_key(p)) {
             SelfRuleStatus::Real
         } else {
@@ -174,6 +205,8 @@ impl World {
                 SelfRuleStatus::None => 4,
                 SelfRuleStatus::Paper => 3,
                 SelfRuleStatus::Real => -14,
+                // Nothing the government does there is felt any more, for good or ill.
+                SelfRuleStatus::Separate => 0,
             },
         );
         if self.basic_law(id).is_some() {
@@ -236,14 +269,16 @@ impl World {
     fn other_faith(&self, m: &SelfRuleMovement) -> bool {
         let mut own: BTreeMap<&str, i64> = BTreeMap::new();
         let mut all: BTreeMap<&str, i64> = BTreeMap::new();
-        for (_, p) in self.st().peopled(&m.country.0) {
+        let (group, home, region) = (m.peoples(), m.homeland(), m.regional());
+        for (id, p) in self.st().peopled(&m.country.0) {
+            let near = !region || home.iter().any(|h| h == id);
             for c in &p.communities {
                 let n = c.count();
                 for (f, share) in &c.faiths {
                     let family = f.profile().family.as_str();
                     let heads = n * i64::from(*share);
                     *all.entry(family).or_default() += heads;
-                    if c.people == m.people {
+                    if near && group.contains(&c.people) {
                         *own.entry(family).or_default() += heads;
                     }
                 }
@@ -258,11 +293,13 @@ impl World {
     }
     /// Whether the people is the majority of a country next to nobody else's.
     fn kin_state(&self, m: &SelfRuleMovement) -> bool {
-        self.st().population.countries.keys().any(|code| {
-            *code != m.country.0
-                && self.st().peopled(code).next().is_some()
-                && self.first_people(&CountryId(code.clone())) == Some(m.people)
-        })
+        // A region that wants to leave its own people is not drawn to them abroad.
+        !m.regional()
+            && self.st().population.countries.keys().any(|code| {
+                *code != m.country.0
+                    && self.st().peopled(code).next().is_some()
+                    && self.first_people(&CountryId(code.clone())) == Some(m.people)
+            })
     }
     /// Causes that differ from province to province.
     fn self_rule_local(
@@ -274,7 +311,7 @@ impl World {
         let Some(p) = self.st().province_people(province) else {
             return vec![];
         };
-        let l = lives(p, m.people);
+        let l = lives(p, &m.peoples());
         let n = l.count.max(1);
         let mut out = vec![];
         let mut add = |label: &str, v: i32| {

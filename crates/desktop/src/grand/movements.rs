@@ -42,6 +42,8 @@ fn strength_word(v: i32) -> &'static str {
         _ => "Strong enough to make demands",
     }
 }
+/// Movements abroad on the page before somebody asks for all of them.
+const SHOWN: usize = 12;
 /// The page: demands and movements at home, movements abroad, history.
 pub(crate) fn page(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
     let s = &state(world)?.independence;
@@ -77,13 +79,26 @@ pub(crate) fn page(ui: &mut Ui, content: &Content, world: &World) -> Option<Outc
         )
     });
     if !abroad.is_empty() {
-        theme::section(ui, "Abroad");
+        theme::section(ui, "Abroad, by strength");
+        let key = egui::Id::new("movements-abroad-all");
+        let all = ui.data(|d| d.get_temp(key)).unwrap_or(false);
+        let count = abroad.len();
         ui.scope(|ui| {
             ui.spacing_mut().item_spacing.y = 2.0;
-            for m in abroad {
+            for m in abroad.into_iter().take(if all { count } else { SHOWN }) {
                 outcome = abroad_row(ui, content, world, m).or(outcome.take());
             }
         });
+        if count > SHOWN {
+            let label = if all {
+                "Show only the strongest".to_owned()
+            } else {
+                format!("Show all {count}")
+            };
+            if ui.button(label).clicked() {
+                ui.data_mut(|d| d.insert_temp(key, !all));
+            }
+        }
     }
     if !s.records.is_empty() {
         theme::section(ui, "History");
@@ -142,7 +157,16 @@ fn abroad_row(
         &title,
         body(13.5),
         PARCHMENT,
-        rect.width() - 100.0,
+        rect.width() * 0.62 - 58.0,
+    );
+    line(
+        p,
+        Pos2::new(rect.left() + rect.width() * 0.62 + 8.0, y),
+        Align2::LEFT_CENTER,
+        &name_of(content, &m.country.0),
+        body(13.0),
+        FAINT,
+        rect.width() * 0.38 - 50.0,
     );
     let response = response.on_hover_ui(|ui| {
         ui.set_max_width(320.0);
@@ -335,6 +359,8 @@ fn measures(ui: &mut Ui, content: &Content, world: &World, m: &SelfRuleMovement)
             status.label(),
             if status == SelfRuleStatus::Real {
                 GOOD
+            } else if status == SelfRuleStatus::Separate {
+                BAD
             } else {
                 PARCHMENT
             },
@@ -439,7 +465,7 @@ fn claims(ui: &mut Ui, content: &Content, world: &World, m: &SelfRuleMovement) -
                     format!(
                         "{} {} live here, {}. {}.",
                         count_text(c.count),
-                        m.people.name(),
+                        m.group(),
                         share,
                         c.standing.label()
                     ),
@@ -462,6 +488,13 @@ fn decisions(
     let mut outcome = None;
     let movement = m.id;
     ui.add_space(3.0);
+    if m.self_rule == SelfRuleStatus::Separate {
+        note(
+            ui,
+            "Your government does not control these provinces. Bans, language rights and a parliament of your making would have no effect there.",
+        );
+        return None;
+    }
     ui.label(
         RichText::new(format!(
             "How it is treated: {}",
@@ -526,7 +559,7 @@ pub(crate) fn province(ui: &mut Ui, content: &Content, world: &World, province: 
             chip(
                 ui,
                 aim_icon(m.aim),
-                &format!("{}: {}%", m.people.name(), c.support / 10),
+                &format!("{}: {}%", m.group(), c.support / 10),
                 aim_color(m.aim),
             )
             .on_hover_ui(|ui| parts_tip(ui, content, world, m, province));
@@ -572,7 +605,7 @@ pub(super) fn alerts(world: &World) -> Vec<alerts::Alert> {
             Some(alerts::Alert {
                 icon: aim_icon(d.aim),
                 color: WARN,
-                title: format!("Demand: {}", m.people.name()),
+                title: format!("Demand: {}", m.group()),
                 text: format!(
                     "They want {}. Without an answer by {} it counts as a refusal.",
                     d.aim.demand(),
@@ -656,7 +689,7 @@ pub(super) fn hint(world: &World, code: &str) -> Option<String> {
     let list: Vec<String> = state
         .independence
         .within(&id(code))
-        .map(|m| format!("{} ({})", m.people.name(), world.self_rule_strength(m)))
+        .map(|m| format!("{} ({})", m.group(), world.self_rule_strength(m)))
         .collect();
     Some(if list.is_empty() {
         "No movement for self-rule".into()
@@ -672,7 +705,7 @@ pub(super) fn map_notes(world: &World, province: &str) -> Vec<(&'static str, Str
                 aim_icon(m.aim),
                 format!(
                     "{}, {}% of the people: {}% of them want {}",
-                    m.people.name(),
+                    m.group(),
                     (c.share + 5) / 10,
                     c.support / 10,
                     m.aim.label().to_lowercase()

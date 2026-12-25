@@ -7,7 +7,7 @@ fn main() -> Result<(), String> {
     let player = CountryId(args.first().map_or("GBR", String::as_str).into());
     let number = |i: usize, or: u64| args.get(i).and_then(|v| v.parse().ok()).unwrap_or(or);
     let (seed, years) = (number(1, 2000), number(2, 30));
-    let content = Content::grand_strategy_bundled()?;
+    let content = Content::grand_strategy_world()?;
     let mut world = World::new(&content, player, seed)?;
     let show = |world: &World| {
         let state = world.strategy.as_ref().expect("grand strategy");
@@ -29,8 +29,16 @@ fn main() -> Result<(), String> {
     };
     println!("Opening");
     show(&world);
-    for _ in 0..years * 73 {
-        world.advance(&content, DaySpan::new(5))?;
+    for year in 1..=years {
+        for _ in 0..73 {
+            world.advance(&content, DaySpan::new(5))?;
+        }
+        let list = &world.strategy.as_ref().expect("grand strategy");
+        eprintln!(
+            "year {year}: {} movements, {} records",
+            list.independence.movements.len(),
+            list.independence.records.len()
+        );
     }
     println!("After {years} years");
     show(&world);
