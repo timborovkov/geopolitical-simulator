@@ -1,0 +1,318 @@
+//! Work: who can do it, who offers it, and how the two meet.
+//!
+//! [`LabourMarket`] is the seam to the economy. Whatever decides about production answers
+//! three questions; the population answers with [`World::labour_supply`] and
+//! [`World::consumer_groups`]. Until a production model answers, [`PlainLabourMarket`]
+//! offers as many jobs as the country has people to fill, minus its usual unemployment.
+use super::month::HomeRates;
+use super::*;
+
+/// What a production model must answer.
+pub trait LabourMarket {
+    /// Jobs on offer by [`PopJob`]. Forced labour and unemployment are not offers.
+    fn posts(&self, province: &str) -> [i64; POP_JOBS];
+    /// Pay by [`PopJob`] in thousandths of the national average.
+    fn pay(&self, province: &str) -> [i32; POP_JOBS];
+    /// What everyday goods cost against the start, in thousandths.
+    fn prices(&self, country: &str) -> i32;
+}
+/// People a production model can count on.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct LabourSupply {
+    /// People of each [`PopJob`], the unemployed last.
+    pub people: [i64; POP_JOBS],
+    /// Thousandths of the adults with upper secondary schooling.
+    pub schooling: i32,
+}
+/// Households that live on the same kind of work.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ConsumerGroup {
+    pub job: PopJob,
+    /// Workers and the people who depend on them.
+    pub people: i64,
+    /// Pay of one worker in thousandths of the national average.
+    pub pay: i32,
+    pub living: i32,
+}
+/// Pay by job against the average, before the wealth of the province.
+const PAY: [i32; POP_JOBS] = [550, 950, 800, 1100, 2000, 2600, 150, 150];
+
+/// Jobs without a production model: they follow the people, the budget and the industry.
+#[derive(Clone, Debug, Default)]
+pub struct PlainLabourMarket {
+    offers: BTreeMap<String, [i64; POP_JOBS]>,
+}
+impl LabourMarket for PlainLabourMarket {
+    fn posts(&self, province: &str) -> [i64; POP_JOBS] {
+        self.offers.get(province).copied().unwrap_or_default()
+    }
+    fn pay(&self, province: &str) -> [i32; POP_JOBS] {
+        let wealth = province_wealth(province).clamp(400, 2500);
+        PAY.map(|v| v * (1000 + wealth) / 2000)
+    }
+    fn prices(&self, _country: &str) -> i32 {
+        1000
+    }
+}
+/// Output a head of a province against its country, in thousandths.
+pub(super) fn province_wealth(province: &str) -> i32 {
+    province_profile(province).map_or(1000, |p| p.economy * 1000 / p.people.max(1))
+}
+/// Move the jobs of a country from the land to the towns, a little every month.
+fn shift_mix(mix: &mut [i32; 6], rich: bool) {
+    // About two percent of the farm jobs a year.
+    let off_land = mix[0] * 18 / 10_000;
+    let out_of_works = if rich { mix[1] * 8 / 10_000 } else { 0 };
+    let gone = off_land + out_of_works;
+    mix[0] -= off_land;
+    mix[1] -= out_of_works;
+    let gains = [
+        0,
+        if rich { 0 } else { off_land * 35 / 100 },
+        0,
+        gone * 6 / 100,
+        gone * 14 / 100,
+        gone * 4 / 100,
+    ];
+    for (m, g) in mix.iter_mut().zip(gains) {
+        *m += g;
+    }
+    mix[2] = 1_000_000 - mix[0] - mix[1] - mix[3] - mix[4] - mix[5];
+}
+
+impl World {
+    /// Thousandths of the workforce of a country without work when nothing special happens.
+    fn usual_idle(&self, code: &str) -> i64 {
+        let base = land_facts(code).map_or(80, |f| f.idle);
+        let id = CountryId(code.into());
+        let more = if self.countries.contains_key(&id) {
+            i64::from(self.tax_drag(&id))
+        } else {
+            self.st()
+                .minors
+                .get(code)
+                .map_or(0, |m| i64::from(30 - m.stability).max(0))
+        };
+        (base + more).clamp(10, 600)
+    }
+    /// Jobs of every province for the coming month.
+    pub(super) fn plain_labour_market(
+        &self,
+        content: &Content,
+        pop: &mut PopulationState,
+    ) -> PlainLabourMarket {
+        let state = self.st();
+        let mut lands: BTreeMap<&str, Vec<&String>> = BTreeMap::new();
+        for (id, p) in &pop.provinces {
+            lands.entry(p.counted_for.as_str()).or_default().push(id);
+        }
+        let mut offers = BTreeMap::new();
+        for (code, provinces) in lands {
+            let Some(book) = pop.countries.get_mut(code) else {
+                continue;
+            };
+            let rich = land_facts(code).is_some_and(|f| f.income > 20_000);
+            shift_mix(&mut book.mix, rich);
+            let labour: Vec<i64> = provinces
+                .iter()
+                .map(|id| pop.provinces[*id].labour())
+                .collect();
+            let all: i64 = labour.iter().sum();
+            let busy = all * (1000 - self.usual_idle(code)) / 1000;
+            let mut wanted = book.mix.map(i64::from);
+            let id = CountryId(code.into());
+            if let (Some(c), Some(d)) = (self.countries.get(&id), content.country(&id)) {
+                // Public service follows the budget, and industry its own size.
+                let before = i64::from(d.services.units().max(1) as i32);
+                wanted[3] = wanted[3] * (before + i64::from(c.services)) / (2 * before);
+                let (now, first) = provinces
+                    .iter()
+                    .filter_map(|p| state.province(p))
+                    .fold((0, 0), |(a, b), p| (a + p.industry(), b + p.founded));
+                if first > 0 {
+                    let change = i64::from((now - first) * 1000 / first).clamp(-500, 1000);
+                    wanted[1] += wanted[1] * change / 3000;
+                }
+            }
+            let sums = apportion(busy.max(0), &wanted);
+            let idle_share = |p: &ProvincePeople, n: i64| p.doing(PopJob::Idle) * 1000 / n.max(1);
+            let mean_idle = provinces
+                .iter()
+                .map(|p| pop.provinces[*p].doing(PopJob::Idle))
+                .sum::<i64>()
+                * 1000
+                / all.max(1);
+            let roads = |p: &str| {
+                state
+                    .province(p)
+                    .map_or(40, |p| i64::from(p.infrastructure))
+            };
+            let mean_roads = provinces
+                .iter()
+                .zip(&labour)
+                .map(|(p, n)| roads(p) * n)
+                .sum::<i64>()
+                / all.max(1);
+            // New jobs open where jobs already are, a little more where roads are good and
+            // where people look for work.
+            let pulls: Vec<i64> = provinces
+                .iter()
+                .zip(&labour)
+                .map(|(id, n)| {
+                    let p = &pop.provinces[*id];
+                    let slack = (idle_share(p, *n) - mean_idle) * 20;
+                    100_000 + (roads(id) - mean_roads) * 2 + slack.clamp(-400, 400)
+                })
+                .collect();
+            let mut table = vec![[0; POP_JOBS]; provinces.len()];
+            for (j, sum) in sums.iter().enumerate() {
+                let weights: Vec<i64> = provinces
+                    .iter()
+                    .zip(&pulls)
+                    .map(|(id, pull)| (pop.provinces[*id].posts[j] + 1) * pull / 100)
+                    .collect();
+                for (row, v) in table.iter_mut().zip(apportion(*sum, &weights)) {
+                    row[j] = v;
+                }
+            }
+            for (id, row) in provinces.iter().zip(table) {
+                offers.insert((*id).clone(), row);
+            }
+        }
+        PlainLabourMarket { offers }
+    }
+    /// People of a province by what they do or could do.
+    pub fn labour_supply(&self, province: &str) -> LabourSupply {
+        self.strategy
+            .as_ref()
+            .and_then(|s| s.province_people(province))
+            .map_or_else(LabourSupply::default, |p| LabourSupply {
+                people: std::array::from_fn(|j| p.doing(PopJob::ALL[j])),
+                schooling: p.mean(|c| c.schooling.into()),
+            })
+    }
+    /// The households of a country by the work they live on.
+    pub fn consumer_groups(&self, country: &str) -> Vec<ConsumerGroup> {
+        let Some(state) = &self.strategy else {
+            return vec![];
+        };
+        let mut people = [0; POP_JOBS];
+        let mut living = [0; POP_JOBS];
+        let mut pay = [0; POP_JOBS];
+        let market = PlainLabourMarket::default();
+        for (id, p) in state.peopled(country) {
+            let wages = market.pay(id);
+            for c in &p.communities {
+                let (all, labour) = (c.count(), c.labour().max(1));
+                for (j, n) in c.work.iter().enumerate() {
+                    let with_family = all * i64::from(*n) / labour;
+                    people[j] += with_family;
+                    living[j] += with_family * i64::from(c.living);
+                    pay[j] += with_family * i64::from(wages[j]);
+                }
+            }
+        }
+        PopJob::ALL
+            .iter()
+            .enumerate()
+            .filter(|(j, _)| people[*j] > 0)
+            .map(|(j, job)| ConsumerGroup {
+                job: *job,
+                people: people[j],
+                pay: (pay[j] / people[j]) as i32,
+                living: (living[j] / people[j]) as i32,
+            })
+            .collect()
+    }
+}
+/// Take `total` people out of `held`, in proportion; nobody gives more than they have.
+pub(super) fn take_from(total: i64, held: &[i64]) -> Vec<i64> {
+    let sum: i64 = held.iter().sum();
+    if sum <= 0 || total <= 0 {
+        return vec![0; held.len()];
+    }
+    apportion(total.min(sum), held)
+}
+/// Fill and empty the jobs of one province for a month.
+pub(super) fn work_month(p: &mut ProvincePeople, offers: [i64; POP_JOBS], rates: &HomeRates) {
+    p.posts = offers;
+    let farm_before = p.doing(PopJob::Farm) * 1_000_000 / p.labour().max(1);
+    for c in &mut p.communities {
+        let able = could_work(c, &rates.active);
+        let over = c.labour() - able;
+        if over < 0 {
+            c.work[PopJob::Idle as usize] += (-over) as u32;
+            continue;
+        }
+        let held: Vec<i64> = c.work.iter().map(|v| i64::from(*v)).collect();
+        for (v, n) in c.work.iter_mut().zip(take_from(over, &held)) {
+            *v -= n as u32;
+        }
+    }
+    let idle = PopJob::Idle as usize;
+    let filled: [i64; POP_JOBS] = std::array::from_fn(|j| p.doing(PopJob::ALL[j]));
+    for job in PopJob::PAID {
+        let j = job as usize;
+        let excess = filled[j] - offers[j];
+        if excess <= 0 {
+            continue;
+        }
+        let sacked = excess.min(filled[j] * 8 / 100 + 1);
+        let held: Vec<i64> = p.communities.iter().map(|c| c.doing(job)).collect();
+        for (c, n) in p.communities.iter_mut().zip(take_from(sacked, &held)) {
+            c.work[j] -= n as u32;
+            c.work[idle] += n as u32;
+        }
+    }
+    // The best jobs are filled first; farms take whoever is left.
+    for job in [
+        PopJob::Professional,
+        PopJob::Public,
+        PopJob::Owner,
+        PopJob::Industry,
+        PopJob::Service,
+        PopJob::Farm,
+    ] {
+        let j = job as usize;
+        let mut open = offers[j] - filled[j];
+        if open <= 0 {
+            continue;
+        }
+        open = open.min(open * 30 / 100 + 1);
+        for from in [PopJob::Idle, PopJob::Farm] {
+            if from == job || open <= 0 {
+                continue;
+            }
+            let k = from as usize;
+            // Some people are always between two jobs, and few leave the land at once.
+            let (most, of) = if from == PopJob::Idle {
+                (50, 100)
+            } else {
+                (1, 100)
+            };
+            let fit: Vec<i64> = p
+                .communities
+                .iter()
+                .map(|c| {
+                    let skill = match job {
+                        PopJob::Professional => i64::from(c.schooling) + 20,
+                        PopJob::Public => i64::from(c.schooling) / 2 + 300,
+                        _ => 1000,
+                    };
+                    (c.doing(from) * most / of) * openness(c.papers)[j] * skill / 130_000
+                })
+                .collect();
+            for (c, n) in p.communities.iter_mut().zip(take_from(open, &fit)) {
+                let n = n.min(c.doing(from));
+                c.work[k] -= n as u32;
+                c.work[j] += n as u32;
+                open -= n;
+            }
+        }
+    }
+    // Most families that leave the land move into town.
+    let farm = p.doing(PopJob::Farm) * 1_000_000 / p.labour().max(1);
+    let shift = (farm_before - farm) * (3 + (rates.facts.income / 1500).min(5)) / 10;
+    let step = whole(shift.abs(), (1, 1000), p.count() as u64) * shift.signum();
+    p.towns = (i64::from(p.towns) + step).clamp(0, 995) as i32;
+}

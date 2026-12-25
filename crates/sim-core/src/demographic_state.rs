@@ -97,6 +97,30 @@ impl DemographyState {
         *self = next;
         Ok(transfers)
     }
+    /// As [`Self::advance_day`], for a day whose births, deaths and moves the population
+    /// layer has already counted.
+    pub(crate) fn pass_day(
+        &mut self,
+        content: &Content,
+        definition: &DemographicDefinition,
+        administration: &BTreeMap<CountryId, Percent>,
+        steps: &[BTreeMap<CountryId, crate::demographics::PeoplePosting>],
+        day: CampaignDay,
+    ) -> Result<(), String> {
+        let mut next = self.clone();
+        next.balances.pass_day(&definition.rates(), steps, day)?;
+        for country in &content.countries {
+            if next.archives[&country.id]
+                .next_attempt
+                .is_some_and(|due| day >= due)
+            {
+                next.measure(content, definition, administration, &country.id)?;
+            }
+        }
+        next.validate(content, definition, day)?;
+        *self = next;
+        Ok(())
+    }
     fn measure(
         &mut self,
         content: &Content,

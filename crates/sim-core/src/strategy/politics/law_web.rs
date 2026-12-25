@@ -118,6 +118,41 @@ pub static TIES: &[Tie] = &[
         &[IndependentCourts, ConstitutionalCourt],
         "The plan loses its first court case.",
     ),
+    needs(
+        Serfdom,
+        &[GreatEstates],
+        "Serfs are bound to estates, and somebody must own those.",
+    ),
+    needs(
+        Serfdom,
+        &[SecretPolice, Gendarmerie],
+        "Nobody stays on the land without armed men on the road.",
+    ),
+    needs(
+        BondedLabour,
+        &[SecretPolice, Gendarmerie, NationalPolice],
+        "Somebody has to bring back those who run.",
+    ),
+    rules_out(
+        BondedLabour,
+        &[IndependentCourts, ConstitutionalCourt, FreeUnions],
+        "The first case would end it.",
+    ),
+    rules_out(
+        Serfdom,
+        &[
+            IndependentCourts,
+            ConstitutionalCourt,
+            FreeUnions,
+            EqualRights,
+        ],
+        "The first case would end it.",
+    ),
+    rules_out(
+        NoDeparture,
+        &[OpenDoor, IndependentCourts, ConstitutionalCourt],
+        "A closed door opens for nobody.",
+    ),
     helps(
         WatchdogAgency,
         &[OpenRecords, FreePress],

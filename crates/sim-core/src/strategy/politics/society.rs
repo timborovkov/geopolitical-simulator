@@ -721,6 +721,7 @@ impl World {
             add(label, weight * v);
         }
         add("Household budget", self.home_purse_mood(id, kind));
+        add("Pension rules", self.pension_living(id, kind));
         add("War economy", -nation.exhaustion / 8);
         if c.arrears.0 > 0 {
             add(
@@ -826,6 +827,8 @@ impl World {
                 add(format!("{} speaks for them", a.name), -a.popularity / 12);
             }
         }
+        add("Pension reform".into(), self.pension_anger(id, kind));
+        add("Talk in the provinces".into(), self.population_temper(id));
         if p.emergency() && kind != G::Owners {
             add("State of emergency".into(), -4);
         }
@@ -1009,7 +1012,13 @@ impl World {
         use SocialGroup as G;
         let o = social_opening(id);
         let start = content.start_day().map_or(0, CampaignDay::units);
-        let years = ((self.day.units() - start) / 365) as i32;
+        // Where people are followed one by one, their real trades decide.
+        let people = self.population_shift(id);
+        let years = if people.is_some() {
+            0
+        } else {
+            ((self.day.units() - start) / 365) as i32
+        };
         let jobs = books
             .mood
             .iter()
@@ -1026,6 +1035,11 @@ impl World {
             .country(id)
             .map_or(0, |d| c.services - d.services.units() as i32);
         let mut target: Vec<i64> = o.shares.iter().map(|v| i64::from(v * 10)).collect();
+        if let Some(shift) = people {
+            for (k, v) in shift {
+                target[k as usize] = target[k as usize] * i64::from(v) / 1000;
+            }
+        }
         let mut add = |k: G, v: i32| {
             let slot = &mut target[k as usize];
             *slot = (*slot + i64::from(v)).max(3);

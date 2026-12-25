@@ -5,7 +5,7 @@ people by province with an age, a job, a people, a faith and papers; births, dea
 moving within a country and between countries; borders; pensions; and forced labour laws. It
 states what is stored, who owns each number and how other systems connect.
 
-What is built so far is listed under [Progress](#progress). Everything else here is a plan.
+What is built, and what is missing, is listed under [Progress](#progress).
 
 ## What Victoria 3 taught us
 
@@ -31,11 +31,13 @@ and every person who leaves one place arrives in another or is counted as dead.
 
 - **`provinces`**: province identity → `ProvincePeople`: its communities, the number living in towns,
   housing room, the posts offered by job, and last month's births, deaths and moves.
-- **`Community`**: people, faith, papers, then
+- **`Community`**: people, papers, then
   - `ages`: 17 counts (0–4, 5–9 … 75–79, 80 and over);
   - `work`: 8 counts, one for each job;
-  - `living`, `hopes`, `radical`, `loyal`: 8 values each, by job, plus wealth;
-  - `schooling`: thousandths of adults with secondary schooling or more.
+  - `living`, `hopes`, `radical`, `loyal` and `savings`: one value each for the community;
+  - `schooling`: thousandths of adults with secondary schooling or more;
+  - `faiths`: up to four faiths in thousandths. Faith is a mix inside a community, not a
+    community of its own: this halves the size of the layer.
 - **`countries`**: country code → border, exit, pension and labour settings, yearly flows with reasons, waves.
 
 A **pop**, as the interface and other systems see it, is one community and one job. It is a view and
@@ -149,15 +151,51 @@ answer with sanctions and leave treaties. The game shows these costs before the 
 | State at 1,000 provinces | at most 4 MB in a save and 5 MB in memory |
 | A month at 1,000 provinces and 170 countries | at most 20 ms in a release build |
 
-Measured values are recorded below as stages are finished.
+Measured on the opening world of 473 places and 186 countries, in an optimised build on one core:
+
+| Measure | Value |
+|---|---|
+| Communities | 2,963 |
+| Saved size | 1.14 MB of a 2.09 MB save |
+| A year of the whole campaign | about 8 s, of which 2.9 s fall on the twelve days on which months end |
+
+Those twelve days include the monthly work of every other system. A month of the population layer alone
+takes roughly 100 ms, **above the budget in the table**. Most of it is carrying out moves and merging
+groups. Between months the layer is shared by all copies of the campaign and costs almost nothing.
 
 ## Known limits
 
 - Sexes are not stored; half of each age is taken to be women.
 - Ages move in five-year groups, so sharp cohorts blur over decades.
 - Two people of one community and job are alike. There are no families or named persons.
-- Peoples and faiths come from rounded shares, and mixed identities are not represented.
+- Peoples and faiths come from rounded shares, and mixed identities are not represented. The number of
+  people in a province is exact, the number of each people is approximate. Small communities merge into
+  their nearest relatives.
+- Communities abroad in 2000 are hand estimates. So are the opening pension rules of the fifteen powers,
+  which are rounded to sensible values and are no record of any country's law.
+- Published age bands differ from those of the household ledger, which is why its three bands are
+  recounted once on the first day.
+- Soldiers killed in battle are not yet taken out of the provinces they came from.
+- Money sent home by people abroad raises living standards there; it does not enter the trade balance.
+- Neighbours answer visa bans, expulsions and forced labour with opinion, broken trade pacts and votes in
+  organisations. They do not close their own borders in return.
+- Food in some countries starts below need in the existing economy. Hunger therefore counts from a level
+  that depends on income.
 
 ## Progress
 
-Nothing is built yet.
+| Part | State |
+|---|---|
+| Pops, opening composition from open data | Built |
+| Births, deaths, ageing, one owner of each number | Built; war deaths are abstract |
+| Moves within a country, towns, residence permits | Built |
+| Moves between countries, refugees, waves, brain drain, money sent home | Built |
+| Border guard, visas, refugees, people without papers, amnesty, expulsion, exit permits and bans | Built |
+| Pensions with age, contribution, benefit and savings | Built |
+| Prison labour, bonded labour, serfdom | Built |
+| Interest groups, unrest and elections read the pops | Built for group strength, approval and unrest |
+| Population screen, province lines, three map modes | Built |
+| Labour market of the rebuilt economy | Interface only; posts and pay come from industry levels and budgets |
+
+Requirements these parts advance, without a change of status in the register: P06-02, P16-01, P16-02,
+P16-03, P22-01 to P22-07, P31-05, P31-06 and P40-03.

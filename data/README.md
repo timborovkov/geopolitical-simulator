@@ -293,6 +293,37 @@ The optional [private payroll campaign](initial-2000-private-payroll.json) and [
 
 The desktop bundles country flags from flag-icons and Phosphor icons (both MIT), and the Archivo font (SIL Open Font License). Licence texts sit beside them in `crates/desktop/assets`.
 
+## People in 2000
+
+Two files describe the people that a campaign opens with. The game joins them with its own list of
+provinces; [the design of the population system](../docs/population-design.md) explains how.
+
+[population-2000.json](population-2000.json) holds one row for each of 234 countries and territories: people and
+their ages, births and deaths by age, town dwellers, work, schooling, income, foreign-born people and remittances. Stocks
+are those of 1 January 2000 and flows those of 1999, or the nearest earlier or later year with an observation.
+
+| Source | Release | Licence | Used for |
+|---|---|---|---|
+| United Nations, World Population Prospects | 2024 | CC BY 3.0 IGO | People by age, births, deaths, net migration, life expectancy |
+| World Bank, World Development Indicators | read on 25 December 2026 | CC BY 4.0 | Town dwellers, work, schooling, foreign-born people, remittances, income a head |
+| Natural Earth, through the bundled map | commit named below | public domain | Middle of the settled land, neighbours on land |
+
+Rebuild it with `python3 scripts/build_population_data.py --source-dir FOLDER`; `--check` compares instead of writing. The
+script pins the four United Nations files by SHA-256 and downloads what the folder lacks. The World Bank interface serves
+only its current revision, so those figures can change between two downloads. The script merges Serbia with Montenegro and
+Kosovo, and Sudan with South Sudan, as they were one country each. The field `guess` names every figure that is missing at
+the source and was filled in, by a simple rule from life expectancy or by hand. Taiwan's figures outside the United Nations tables are hand-made.
+The published rates are later reconstructions; a statistics office of the time did not know them so exactly.
+
+[peoples-2000.json](peoples-2000.json) lists the peoples and faiths of 194 countries. Shares marked `factbook` follow *The World
+Factbook 2000* of the US Central Intelligence Agency, a work in the public domain, read from the
+[Project Gutenberg text](https://www.gutenberg.org/ebooks/3672) (SHA-256 `97693aeae69173a73c349c9c0a956a45ef1a74ab3ecd9d7fb07d685601665db1`).
+They are rounded, often rest on censuses of the 1980s and 1990s, and some broad groups were split by hand. The 71 countries
+marked `estimate` were set by hand, because that text has no entry, gives no shares, or gives a count that events before 2000 had
+overtaken, as in Bosnia, Croatia and Kazakhstan. Homelands, leaning to town or village, foreign citizens, people without papers,
+refugees and the fifty province exceptions are hand-made estimates for play, not published statistics. Small neighbouring peoples are
+grouped. Names and groupings imply no judgement on any claim, and the table has no mark for people whom a state refuses citizenship.
+
 ## Global display atlas
 
 **Editorial correction:** the pinned Natural Earth layer draws de facto control and gives Crimea to Russia. The compiled atlas assigns the peninsula and its settlements to Ukraine, which held it on the start date and to which it still belongs under international law. `build_map_atlas.py` applies this on every build, `--correct` reapplies it to the packaged files, and `--validate` rejects an atlas without it. Other disputed borders keep the source's lines and are marked as disputed on the map; see below.

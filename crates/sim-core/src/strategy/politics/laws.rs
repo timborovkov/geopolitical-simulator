@@ -1,14 +1,15 @@
 //! The statute book: the categories of law with authored stances and effects.
 use super::laws_modern::MODERN;
+use super::laws_people::PEOPLE;
 use super::*;
 
 political_enum!(
     /// One question every country has answered somehow.
-    LawCategory { Rule => "System of rule", Ballot => "Elections", Speech => "Press and assembly", Policing => "Policing", Army => "Army", Economy => "Economic system", Trade => "Trade policy", Taxation => "Taxation", Labour => "Work and unions", Welfare => "Welfare", Schools => "Education", Migration => "Migration", Environment => "Energy and environment", Courts => "Courts", Health => "Health care", Resources => "Oil, gas and power", Money => "Central bank", Privacy => "Privacy and surveillance", Integrity => "Money in politics", Land => "Land and housing", Family => "Family and women's rights", Regions => "Local autonomy", Pensions => "Pensions and retirement" }
+    LawCategory { Rule => "System of rule", Ballot => "Elections", Speech => "Press and assembly", Policing => "Policing", Army => "Army", Economy => "Economic system", Trade => "Trade policy", Taxation => "Taxation", Labour => "Work and unions", Welfare => "Welfare", Schools => "Education", Migration => "Migration", Environment => "Energy and environment", Courts => "Courts", Health => "Health care", Resources => "Oil, gas and power", Money => "Central bank", Privacy => "Privacy and surveillance", Integrity => "Money in politics", Land => "Land and housing", Family => "Family and women's rights", Regions => "Local autonomy", Pensions => "Pensions and retirement", Leaving => "Leaving the country", Residence => "Moving within the country", Bondage => "Forced labour" }
 );
 political_enum!(
     /// A law on the books or on the table.
-    Statute { ParliamentaryRule => "Parliamentary government", PresidentialRule => "Presidential government", SemiPresidentialRule => "Semi-presidential government", OnePartyRule => "One-party state", RoyalRule => "Royal rule", ClericalRule => "Clerical rule", PersonalRule => "Personal rule", MilitaryRule => "Military rule", NoBallot => "No national ballot", ApprovedLists => "Approved candidates only", OpenBallot => "Open elections", ProportionalBallot => "Proportional elections", StatePress => "State press only", LicensedPress => "Licensed press and permits", FreePress => "Free press and assembly", OpenRecords => "Open government records", CommunityPolicing => "Community policing", NationalPolice => "National police", Gendarmerie => "Militarised police", SecretPolice => "Secret police", VolunteerArmy => "Volunteer army", SelectiveService => "Selective service", NationalService => "National service", PoliticalArmy => "Politically controlled army", FreeMarket => "Free market", SocialMarket => "Social market", GuidedMarket => "State-guided market", CommandEconomy => "Command economy", OpenTrade => "Open trade", ManagedTrade => "Managed trade", ProtectedMarkets => "Protected markets", SelfReliance => "Self-reliance", FlatTax => "One flat rate", ProgressiveTax => "Progressive income tax", ConsumptionTax => "Sales and value taxes", StateLevies => "State rents and levies", UnionsBanned => "Independent unions banned", OfficialUnions => "Official unions only", FreeUnions => "Free unions", BoardSeats => "Workers on the board", FamilyCare => "Family and charity", WorkTested => "Work-tested benefits", SocialInsurance => "Social insurance", UniversalCare => "Universal welfare", BasicSchools => "Basic schooling", FaithSchools => "Religious schooling", NationalSchools => "National curriculum", OpenUniversities => "Universities for all", ClosedBorders => "Closed borders", GuestWorkers => "Guest workers", SkilledEntry => "Skilled entry", OpenDoor => "Open door", ExtractFirst => "Extraction first", EnergyIndependence => "Energy independence", CleanAir => "Clean air and water", GreenTransition => "Green transition", LoyalCourts => "Loyal courts", LimitedReview => "Judges defer to lawmakers", IndependentCourts => "Independent courts", ConstitutionalCourt => "Constitutional court", OutOfPocket => "Pay at the clinic", PrivateCover => "Private insurance", HealthFunds => "Health insurance funds", NationalHealth => "National health service", StateMonopoly => "State energy monopoly", NationalChampion => "National champion", Concessions => "Foreign concessions", PrivateEnergy => "Private energy market", TreasuryBank => "Treasury runs the bank", GrowthMandate => "Jobs and prices", IndependentBank => "Independent central bank", FixedAnchor => "Currency anchor", BulkCollection => "Mass surveillance", WarrantOnly => "A judge's warrant", DataRights => "Data protection", HandsOffNet => "Hands-off internet", QuietFavours => "No questions asked", OpenDonations => "Declared donations", PublicFunding => "Public party funding", WatchdogAgency => "Anti-corruption agency", DisciplineInspectors => "Discipline inspectors", StateLand => "State and collective land", GreatEstates => "Protected estates", LandMarket => "Free land market", LandReform => "Land reform", PublicHousing => "Public housing", Guardianship => "Male guardianship", TraditionalFamily => "Traditional family law", EqualRights => "Equal rights", FamilyLeave => "Equal rights and family leave", CentralRule => "Rule from the capital", AppointedGovernors => "Appointed governors", ElectedCouncils => "Elected local councils", FederalStates => "Federal states", OldAgeAtHome => "Old age at home", StatePension => "State pension at 60", LaterPension => "Retire at 67", PensionAccounts => "Private pension accounts" }
+    Statute { ParliamentaryRule => "Parliamentary government", PresidentialRule => "Presidential government", SemiPresidentialRule => "Semi-presidential government", OnePartyRule => "One-party state", RoyalRule => "Royal rule", ClericalRule => "Clerical rule", PersonalRule => "Personal rule", MilitaryRule => "Military rule", NoBallot => "No national ballot", ApprovedLists => "Approved candidates only", OpenBallot => "Open elections", ProportionalBallot => "Proportional elections", StatePress => "State press only", LicensedPress => "Licensed press and permits", FreePress => "Free press and assembly", OpenRecords => "Open government records", CommunityPolicing => "Community policing", NationalPolice => "National police", Gendarmerie => "Militarised police", SecretPolice => "Secret police", VolunteerArmy => "Volunteer army", SelectiveService => "Selective service", NationalService => "National service", PoliticalArmy => "Politically controlled army", FreeMarket => "Free market", SocialMarket => "Social market", GuidedMarket => "State-guided market", CommandEconomy => "Command economy", OpenTrade => "Open trade", ManagedTrade => "Managed trade", ProtectedMarkets => "Protected markets", SelfReliance => "Self-reliance", FlatTax => "One flat rate", ProgressiveTax => "Progressive income tax", ConsumptionTax => "Sales and value taxes", StateLevies => "State rents and levies", UnionsBanned => "Independent unions banned", OfficialUnions => "Official unions only", FreeUnions => "Free unions", BoardSeats => "Workers on the board", FamilyCare => "Family and charity", WorkTested => "Work-tested benefits", SocialInsurance => "Social insurance", UniversalCare => "Universal welfare", BasicSchools => "Basic schooling", FaithSchools => "Religious schooling", NationalSchools => "National curriculum", OpenUniversities => "Universities for all", ClosedBorders => "Closed borders", GuestWorkers => "Guest workers", SkilledEntry => "Skilled entry", OpenDoor => "Open door", ExtractFirst => "Extraction first", EnergyIndependence => "Energy independence", CleanAir => "Clean air and water", GreenTransition => "Green transition", LoyalCourts => "Loyal courts", LimitedReview => "Judges defer to lawmakers", IndependentCourts => "Independent courts", ConstitutionalCourt => "Constitutional court", OutOfPocket => "Pay at the clinic", PrivateCover => "Private insurance", HealthFunds => "Health insurance funds", NationalHealth => "National health service", StateMonopoly => "State energy monopoly", NationalChampion => "National champion", Concessions => "Foreign concessions", PrivateEnergy => "Private energy market", TreasuryBank => "Treasury runs the bank", GrowthMandate => "Jobs and prices", IndependentBank => "Independent central bank", FixedAnchor => "Currency anchor", BulkCollection => "Mass surveillance", WarrantOnly => "A judge's warrant", DataRights => "Data protection", HandsOffNet => "Hands-off internet", QuietFavours => "No questions asked", OpenDonations => "Declared donations", PublicFunding => "Public party funding", WatchdogAgency => "Anti-corruption agency", DisciplineInspectors => "Discipline inspectors", StateLand => "State and collective land", GreatEstates => "Protected estates", LandMarket => "Free land market", LandReform => "Land reform", PublicHousing => "Public housing", Guardianship => "Male guardianship", TraditionalFamily => "Traditional family law", EqualRights => "Equal rights", FamilyLeave => "Equal rights and family leave", CentralRule => "Rule from the capital", AppointedGovernors => "Appointed governors", ElectedCouncils => "Elected local councils", FederalStates => "Federal states", OldAgeAtHome => "Old age at home", StatePension => "State pension at 60", LaterPension => "Retire at 67", PensionAccounts => "Private pension accounts", FreeDeparture => "Free to leave", ExitPermits => "Exit permits", NoDeparture => "Nobody may leave", FreeResidence => "Free choice of home", ResidencePermits => "Residence permits", FixedResidence => "No moving without orders", FreeLabour => "Free labour", PrisonLabour => "Prison and state labour", BondedLabour => "Bonded labour", Serfdom => "Serfdom" }
 );
 /// Authored definition of one law.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -52,6 +53,9 @@ impl LawCategory {
             Self::Family => "What the law expects of husbands, wives and employers.",
             Self::Regions => "How much the capital lets others decide.",
             Self::Pensions => "When people may stop working, and who pays then.",
+            Self::Leaving => "Whether citizens may go.",
+            Self::Residence => "Whether people choose where they live.",
+            Self::Bondage => "Whether anyone can be made to work.",
         }
     }
     pub fn laws(self) -> impl Iterator<Item = &'static StatuteDefinition> {
@@ -108,11 +112,22 @@ impl Statute {
                 | Self::CommandEconomy
                 | Self::Guardianship
                 | Self::BulkCollection
+                | Self::ExitPermits
+                | Self::NoDeparture
+                | Self::ResidencePermits
+                | Self::FixedResidence
+                | Self::PrisonLabour
+                | Self::BondedLabour
+                | Self::Serfdom
         )
     }
     /// Whether people under this system would march for the law. Where voters choose
     /// the government, nobody campaigns for less freedom until the state is failing.
     pub(super) fn has_a_public(self, regime: &Regime, legitimacy: i32) -> bool {
+        // Nobody marches to be locked in or put to work.
+        if self.binds_people() {
+            return false;
+        }
         !regime.competitive()
             || !self.repressive()
                 && (legitimacy < 45
@@ -120,6 +135,19 @@ impl Statute {
                         self,
                         Self::LicensedPress | Self::CentralRule | Self::AppointedGovernors
                     ))
+    }
+    /// Laws that take away where people live, whether they go or for whom they work.
+    pub fn binds_people(self) -> bool {
+        matches!(
+            self,
+            Self::ExitPermits
+                | Self::NoDeparture
+                | Self::ResidencePermits
+                | Self::FixedResidence
+                | Self::PrisonLabour
+                | Self::BondedLabour
+                | Self::Serfdom
+        )
     }
     /// Whether the law can exist under a system of rule, and what to do if not.
     pub fn suits(self, regime: &Regime) -> Result<(), String> {
@@ -143,6 +171,12 @@ impl Statute {
             Self::OpenDonations | Self::PublicFunding if !regime.competitive() => {
                 refuse("There are no rival parties here to pay for.")
             }
+            Self::NoDeparture | Self::FixedResidence if regime.competitive() => {
+                refuse("An elected government cannot lock its voters in.")
+            }
+            Self::BondedLabour | Self::Serfdom if regime.competitive() => {
+                refuse("People who can vote cannot be owned or bound.")
+            }
             Self::DisciplineInspectors if regime.competitive() => {
                 refuse("No leadership here can investigate everybody else. Set up an agency.")
             }
@@ -156,6 +190,9 @@ impl Statute {
         }
         match self {
             Self::LoyalCourts => Self::LimitedReview,
+            Self::NoDeparture => Self::ExitPermits,
+            Self::FixedResidence => Self::ResidencePermits,
+            Self::BondedLabour | Self::Serfdom => Self::FreeLabour,
             Self::ConstitutionalCourt => Self::LoyalCourts,
             Self::OpenDonations | Self::PublicFunding | Self::DisciplineInspectors => {
                 Self::QuietFavours
@@ -165,14 +202,16 @@ impl Statute {
     }
 }
 /// Every law, in `Statute::ALL` order.
-pub static STATUTES: [StatuteDefinition; FOUNDING.len() + MODERN.len()] = {
-    let mut all = [FOUNDING[0]; FOUNDING.len() + MODERN.len()];
+pub static STATUTES: [StatuteDefinition; FOUNDING.len() + MODERN.len() + PEOPLE.len()] = {
+    let mut all = [FOUNDING[0]; FOUNDING.len() + MODERN.len() + PEOPLE.len()];
     let mut i = 0;
     while i < all.len() {
         all[i] = if i < FOUNDING.len() {
             FOUNDING[i]
-        } else {
+        } else if i < FOUNDING.len() + MODERN.len() {
             MODERN[i - FOUNDING.len()]
+        } else {
+            PEOPLE[i - FOUNDING.len() - MODERN.len()]
         };
         i += 1;
     }
@@ -691,7 +730,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
         category: LawCategory::Migration,
         text: "Few arrive, and leaving takes paperwork.",
         stances: [-1, 0, 0, -1, 2, 1, 1, -2],
-        effects: &[(EffectKind::Income, -4), (EffectKind::Covert, 4)],
+        effects: &[],
         order: 2,
         legitimacy: 0,
         clout: &[],
@@ -701,7 +740,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
         category: LawCategory::Migration,
         text: "Welcome to work, less welcome to stay.",
         stances: [2, -1, 1, 0, 0, 0, -1, -1],
-        effects: &[(EffectKind::Income, 6), (EffectKind::PublicMood, -1)],
+        effects: &[],
         order: 0,
         legitimacy: 0,
         clout: &[],
@@ -711,7 +750,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
         category: LawCategory::Migration,
         text: "Points for degrees, languages and a job offer.",
         stances: [1, 0, 0, 1, 0, 1, 0, 0],
-        effects: &[(EffectKind::Income, 2)],
+        effects: &[],
         order: 0,
         legitimacy: 0,
         clout: &[],
@@ -721,11 +760,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
         category: LawCategory::Migration,
         text: "Newcomers build lives, businesses and election issues.",
         stances: [1, -1, 0, 1, -2, -1, -1, 2],
-        effects: &[
-            (EffectKind::Income, 8),
-            (EffectKind::InfluenceGain, 3),
-            (EffectKind::PublicMood, -2),
-        ],
+        effects: &[],
         order: -2,
         legitimacy: 0,
         clout: &[],
