@@ -728,7 +728,7 @@ impl World {
         let text = format!("{} turns nuclear inspectors away.", name(content, id));
         self.world_news(&[id, from], &text);
     }
-    pub(super) fn expire_nuclear_matters(&mut self, content: &Content) {
+    pub(in crate::strategy) fn expire_nuclear_matters(&mut self, content: &Content) {
         let day = self.day;
         let due: Vec<NuclearMatter> = self
             .nu()

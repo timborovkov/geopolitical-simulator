@@ -400,7 +400,7 @@ impl World {
             .shift_opinion(&o.from, &host, province_warmth(o.terms));
         self.open_province_deal(content, &o.from, &o.province, o.work, o.terms, o.cost);
     }
-    pub(super) fn expire_province_offers(&mut self, content: &Content) {
+    pub(in crate::strategy) fn expire_province_offers(&mut self, content: &Content) {
         let day = self.day;
         let stale: Vec<u64> = self
             .st()

@@ -73,6 +73,7 @@ impl Default for Shell {
         Self {
             saves: None,
             browse_saves: false,
+            pause_menu: None,
             ambition: sim_core::Ambition::Prosperity,
             difficulty: sim_core::Difficulty::Standard,
             resume: 1,

@@ -163,9 +163,9 @@ impl GameApp {
                 Choice::Turn(Page::Main)
             };
         }
-        self.follow(ctx, choice, open.running);
+        self.settle_choice(ctx, choice, open.running);
     }
-    fn follow(&mut self, ctx: &egui::Context, choice: Choice, running: bool) {
+    fn settle_choice(&mut self, ctx: &egui::Context, choice: Choice, running: bool) {
         match choice {
             Choice::Stay => return,
             Choice::Turn(page) => {
@@ -181,7 +181,7 @@ impl GameApp {
             }
             Choice::Save => {
                 let name = self.suggested_name();
-                return self.follow(ctx, Choice::Turn(Page::Save(name)), running);
+                return self.settle_choice(ctx, Choice::Turn(Page::Save(name)), running);
             }
             Choice::WriteTo(name) => {
                 self.save_path = save_file(&name).display().to_string();
@@ -558,11 +558,11 @@ mod tests {
         app.speed = 3;
         app.open_pause_menu();
         assert_eq!(app.speed, 0);
-        app.follow(&ctx, Choice::Resume, true);
+        app.settle_choice(&ctx, Choice::Resume, true);
         assert_eq!(app.speed, 3);
         app.pause();
         app.open_pause_menu();
-        app.follow(&ctx, Choice::Resume, false);
+        app.settle_choice(&ctx, Choice::Resume, false);
         assert_eq!(app.speed, 0);
     }
 
@@ -584,7 +584,7 @@ mod tests {
         frame(&mut app, &ctx, vec![]);
         let words = frame(&mut app, &ctx, vec![]);
         assert!(words.iter().any(|w| w == "Lead Poland"), "{words:?}");
-        app.follow(&ctx, Choice::Lead(CountryId("POL".into())), false);
+        app.settle_choice(&ctx, Choice::Lead(CountryId("POL".into())), false);
         assert_eq!(app.world.as_ref().unwrap().player.0, "POL");
         assert_eq!(app.selected.0, "POL");
         assert!(app.shell.pause_menu.is_none());

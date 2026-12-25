@@ -48,8 +48,8 @@ fn the_old_government_acts_for_itself_and_the_new_one_waits_for_orders() {
     for (code, country) in &before.countries {
         let now = &world.countries[code];
         assert_eq!(
-            (country.cash, country.debt),
-            (now.cash, now.debt),
+            (country.available_cash(), country.debt),
+            (now.available_cash(), now.debt),
             "{code:?}"
         );
     }
