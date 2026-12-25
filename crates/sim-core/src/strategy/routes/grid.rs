@@ -60,29 +60,31 @@ impl PowerPriority {
 /// [`PowerSource`]. World Bank, rounded so that every row sums to a thousand.
 #[rustfmt::skip]
 static MIXES: &[(&str, [i32; POWER_SOURCES])] = &[
-    ("AUS", [829, 8, 77, 0, 80, 6]), ("BRA", [32, 43, 12, 17, 873, 23]),
+    ("BRA", [32, 43, 12, 17, 873, 23]),
     ("CAN", [194, 24, 55, 120, 592, 15]), ("CHN", [783, 35, 4, 12, 164, 2]),
     ("CUB", [0, 844, 87, 0, 6, 63]), ("DEU", [533, 8, 92, 297, 45, 25]),
-    ("EGY", [0, 97, 723, 0, 175, 5]), ("ESP", [361, 101, 90, 278, 142, 28]),
+    ("EGY", [0, 97, 723, 0, 175, 5]),
     ("FIN", [188, 8, 145, 322, 211, 126]), ("FRA", [57, 13, 21, 771, 132, 6]),
-    ("GBR", [324, 22, 394, 226, 21, 13]), ("IDN", [346, 187, 266, 0, 102, 99]),
+    ("GBR", [324, 22, 394, 226, 21, 13]),
     ("IND", [686, 45, 99, 30, 132, 8]), ("IRN", [4, 209, 757, 0, 30, 0]),
-    ("ISR", [688, 311, 0, 0, 1, 0]), ("ITA", [111, 312, 368, 0, 185, 24]),
+    ("ITA", [111, 312, 368, 0, 185, 24]),
     ("JPN", [218, 127, 243, 307, 93, 12]), ("KOR", [382, 120, 102, 377, 19, 0]),
-    ("MEX", [92, 455, 215, 40, 161, 37]), ("MMR", [0, 132, 484, 0, 361, 23]),
-    ("NGA", [0, 0, 590, 0, 351, 59]), ("PAK", [4, 380, 310, 28, 247, 31]),
+    ("MMR", [0, 132, 484, 0, 361, 23]),
+    ("PAK", [4, 380, 310, 28, 247, 31]),
     ("POL", [951, 13, 6, 0, 28, 2]), ("PRK", [433, 41, 0, 0, 526, 0]),
     ("RUS", [201, 38, 423, 149, 188, 1]), ("SAU", [0, 540, 460, 0, 0, 0]),
     ("TUR", [306, 75, 370, 0, 247, 2]), ("UKR", [300, 7, 175, 451, 67, 0]),
     ("USA", [527, 29, 158, 198, 69, 19]), ("ZAF", [918, 0, 0, 62, 19, 1]),
 ];
-/// The world average, for a country without its own row.
+/// The world average. Countries built from the tables bring their own row.
 const WORLD_MIX: [i32; POWER_SOURCES] = [388, 76, 179, 168, 174, 15];
 pub fn power_mix(code: &str) -> [i32; POWER_SOURCES] {
     MIXES
         .iter()
         .find(|(c, _)| *c == code)
-        .map_or(WORLD_MIX, |(_, m)| *m)
+        .map(|(_, m)| *m)
+        .or_else(|| world_power_mix(code))
+        .unwrap_or(WORLD_MIX)
 }
 /// What the stations could make at the start, in thousandths of what people wanted.
 fn opening_strength(code: &str) -> i32 {

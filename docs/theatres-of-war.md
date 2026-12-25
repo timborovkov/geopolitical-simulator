@@ -135,6 +135,10 @@ strike, at most once in 270 days.
 A power can lose provinces, but only ones an enemy holds or that once belonged to the winner, at most two
 in one peace, and never its capital. See [land and loyalty](provincial-war-and-rebellion.md).
 
+Computer governments leave a country alone that has just been at war with anyone: for three years
+after its last war, six after the second within twenty years, nine after the third. Without a common
+border they fight only over a serious old rivalry or a dispute that is vital to both. Poor
+relations, or support for one side of somebody else's dispute, lead to sanctions and crises.
 Computer governments do not restart a war they have just fought. The same two leave it at least ten
 years after the first war, fifteen after the second and twenty after any later one. These spans are
 authored for play. You are free to break the peace sooner, at the usual price.

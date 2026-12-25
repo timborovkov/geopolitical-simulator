@@ -380,7 +380,7 @@ impl World {
                     preview.upfront_payment.0,
                     "Policy proposal/administration payment",
                 );
-                let c = self.countries.get_mut(&id).expect("country");
+                let c = &mut **self.countries.get_mut(&id).expect("country");
                 c.committed_cash.0 += reserved.0;
                 c.budget.capital.0 += preview.upfront_payment.0;
                 let request = CommitmentId(self.next_project);
@@ -430,7 +430,7 @@ impl World {
                         amount.0,
                         "External loan principal received",
                     );
-                    let c = self.countries.get_mut(&id).expect("country");
+                    let c = &mut **self.countries.get_mut(&id).expect("country");
                     c.debt.0 += amount.0;
                     c.budget.borrowing.0 += amount.0;
                     self.event(&id,true,format!("Borrowed {}m from external creditors at 4% annual interest. Principal is due on voluntary repayment.",amount.0));
@@ -471,7 +471,7 @@ impl World {
                     amount.0,
                     "External debt principal repaid",
                 );
-                let c = self.countries.get_mut(&id).expect("country");
+                let c = &mut **self.countries.get_mut(&id).expect("country");
                 c.debt.0 -= amount.0;
                 if let Some(financing) = &mut c.financing {
                     financing.repay(*amount);
@@ -485,7 +485,7 @@ impl World {
             }
             Action::Developer { target, edit } => {
                 edit.validate()?;
-                let country = self
+                let country = &mut **self
                     .countries
                     .get_mut(target)
                     .ok_or("Unknown developer target country")?;
@@ -697,7 +697,7 @@ impl World {
             }
             if self.day.units().is_multiple_of(30) {
                 for id in &ids {
-                    if id != &self.player {
+                    if id != &self.player && !self.cabinet_rests(content, id) {
                         self.ai_turn(content, id);
                     }
                 }
@@ -780,7 +780,7 @@ impl World {
             self.construction_available(content, id).map_or(0, |q| q.0)
         };
         let mut blocked = Vec::new();
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         if content.production.is_some() {
             c.projects.sort_by_key(|p| p.id);
         }
@@ -825,7 +825,7 @@ impl World {
                 .commitments
                 .as_ref()
                 .map(|_| self.countries[id].clone());
-            let c = self.countries.get_mut(id).expect("country");
+            let c = &mut **self.countries.get_mut(id).expect("country");
             match p.policy.as_str() {
                 "income_tax" => c.tax = p.value,
                 "services" => c.services = p.value,
@@ -1335,7 +1335,7 @@ impl World {
                 10000,
             )
             .expect("positive loss ratio");
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         c.energy_stock = energy_supply
             .checked_sub(energy_used)
             .expect("usage limited by supply");
@@ -1384,7 +1384,7 @@ impl World {
             },
             industry_opening,
         )?;
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         let service_delivery = if services_due == 0 {
             0
         } else {
@@ -1491,7 +1491,7 @@ impl World {
         if election_held {
             self.hold_deciding_election(content, id)?;
         }
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         let needs = (c.report.energy_coverage + c.report.food_coverage) / 2;
         let service_score = (felt_services * 5 / 100).min(90) * c.report.service_delivery / 100;
         for h in &mut c.households {

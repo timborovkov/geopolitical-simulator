@@ -456,7 +456,7 @@ impl World {
             preview.upfront.0,
             "Constitutional proposal administration",
         );
-        let country = self.countries.get_mut(id).expect("country");
+        let country = &mut **self.countries.get_mut(id).expect("country");
         country.budget.capital.0 += preview.upfront.0;
         country.committed_cash.0 += preview.reserved.0;
         let state = country.constitution.as_mut().expect("constitution");
@@ -481,7 +481,7 @@ impl World {
         id: &CountryId,
         request: TransitionId,
     ) -> Result<(), String> {
-        let country = self
+        let country = &mut **self
             .countries
             .get_mut(id)
             .ok_or("Unknown constitutional country")?;
@@ -524,7 +524,7 @@ impl World {
                         .ok_or("Government number exhausted".into())
                 })
         };
-        let country = self.countries.get_mut(id).expect("country");
+        let country = &mut **self.countries.get_mut(id).expect("country");
         country.committed_cash.0 -= request.reserved.0;
         country.constitution.as_mut().expect("constitution").pending = None;
         let next_government = match result {
@@ -544,7 +544,7 @@ impl World {
         let rules = content.constitutions.as_ref().expect("constitution rules");
         let template = rules.template(&request.target).expect("target template");
         let costs = rules.route(request.contested).expect("route");
-        let country = self.countries.get_mut(id).expect("country");
+        let country = &mut **self.countries.get_mut(id).expect("country");
         country.budget.capital.0 += request.reserved.0;
         country.government_number = next_government;
         country.confidence_crises = 0;

@@ -83,6 +83,7 @@ impl World {
             }
         }
         self.st_mut().population = opened.into();
+        self.open_self_rule();
         step.0
     }
     /// Take what people abroad send home, and how strongly countries draw others, as they are

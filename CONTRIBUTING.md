@@ -66,7 +66,7 @@ Use descriptive commits and focused branches; do not rewrite shared history with
 | Anything else, such as `crates/desktop` or `scripts` | Also data checks, formatting, Clippy, client tests and Rust docs |
 | `crates/sim-core`, `crates/sim-tests`, `data`, the Cargo files, the toolchain or the CI workflow | Also the simulation tests, in parallel jobs |
 
-Code that already passed is not tested again: each passing run is remembered by a hash of the files it covered, so a documentation commit on a pull request that already passed takes about a minute. A pull request sees its own passes and those of `main`. Start **Rust CI** by hand from the Actions tab to run everything regardless.
+Code that already passed is not tested again: each passing run is remembered by a hash of the files it covered, so a documentation commit on a pull request that already passed takes about a minute. A pull request sees its own passes and those of `main`. The three longest simulation tests, `NIGHTLY` in `scripts/simulation_tests.py`, run only in the nightly full validation and when CI is started by hand. The parts of the others are balanced by `scripts/simulation_test_seconds.json`; when they drift apart, save their logs and run `python3 scripts/simulation_tests.py learn LOG...`. Start **Rust CI** by hand from the Actions tab to run everything regardless.
 
 The **Full validation** workflow adds release builds, long replay and recovery checks, and native launch checks on Linux, macOS and Windows. It runs nightly when `main` has new commits, and does not block merging. Start it by hand from the Actions tab before merging changes to simulation rules, saves, replay or platform code.
 

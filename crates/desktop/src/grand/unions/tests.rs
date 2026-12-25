@@ -12,7 +12,7 @@ fn busy(content: &Content, player: &str) -> World {
     world.advance(content, DaySpan::new(3)).unwrap();
     let me = world.player.clone();
     let now = world.day;
-    let state = world.strategy.as_mut().unwrap();
+    let state = &mut **world.strategy.as_mut().unwrap();
     state.nations.get_mut(&me).unwrap().influence = INFLUENCE_CAP;
     for (code, step, talks) in [
         (

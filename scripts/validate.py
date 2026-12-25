@@ -104,11 +104,13 @@ def main():
         commands += [
             [sys.executable, "scripts/test_parallel_recovery.py"],
             [sys.executable, "scripts/test_native_launch.py"],
+            [sys.executable, "scripts/test_simulation_tests.py"],
             [sys.executable, "scripts/test_reference_data.py"],
             [sys.executable, "scripts/test_hydrology.py"],
             [sys.executable, "scripts/test_map_atlas.py"],
             [sys.executable, "scripts/test_administrative_geometry.py"],
             [sys.executable, "scripts/build_synthetic_world.py", "--check"],
+            [sys.executable, "scripts/build_movements_data.py", "--check"],
             [sys.executable, "scripts/build_statutory_world.py", "--check"],
             [sys.executable, "scripts/build_executive_identity_world.py", "--check"],
             [sys.executable, "scripts/build_governing_institutions_world.py", "--check"],

@@ -442,13 +442,13 @@ fn face_off(ui: &mut Ui, content: &Content, world: &World, c: &Crisis) {
         inner,
         2,
     );
-    let own = world.crisis_strength(content, c, true);
-    let other = world.crisis_strength(content, c, false);
+    let seen = |claimant| world.crisis_strength_seen(content, c, claimant, &world.player);
+    let (own, other) = (seen(true), seen(false));
     line(
         p,
         Pos2::new(mid, rect.bottom() - 42.0),
         Align2::CENTER_CENTER,
-        &format!("{own} vs {other}"),
+        &format!("{} vs {}", own.text(), other.text()),
         bold(15.0),
         BRASS_BRIGHT,
         third,
@@ -460,8 +460,11 @@ fn face_off(ui: &mut Ui, content: &Content, world: &World, c: &Crisis) {
     segments(
         p,
         bar,
-        &[(own as f32, CLAIMANT), (other as f32, DEFENDER)],
-        (own + other) as f32,
+        &[
+            (own.believed as f32, CLAIMANT),
+            (other.believed as f32, DEFENDER),
+        ],
+        (own.believed + other.believed) as f32,
     );
 }
 /// Escalation, and how long the current phase still lasts.

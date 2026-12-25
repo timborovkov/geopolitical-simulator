@@ -697,6 +697,9 @@ impl World {
             }
             PartyOrder::Script { script } => {
                 self.preparing(id, false)?;
+                if self.appointed_house(id) {
+                    return Err("Nobody votes here: the ruler appoints the assembly.".into());
+                }
                 if self.vetted_vote(id) {
                     return Err("Rival candidates stand here. Decide who may run instead.".into());
                 }
@@ -787,7 +790,7 @@ impl World {
                 let x = self.own_party_mut(id);
                 please(x, *wing, -14, 0);
                 x.cohesion = (x.cohesion + 10).min(100);
-                let c = self.countries.get_mut(id).expect("country");
+                let c = &mut **self.countries.get_mut(id).expect("country");
                 let backing = if elected {
                     &mut c.legislative_support
                 } else {

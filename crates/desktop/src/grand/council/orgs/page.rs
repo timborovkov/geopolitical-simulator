@@ -168,6 +168,8 @@ impl Orgs {
                 .filter(|c| World::org_scope_covers(content, o, c))
                 .collect();
             options.sort();
+            // Full nations with an entry among the smaller states are there twice.
+            options.dedup();
             if options.is_empty() {
                 note(
                     ui,

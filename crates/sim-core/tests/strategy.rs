@@ -18,6 +18,7 @@ mod focus_trees;
 mod grand_strategy;
 mod handover;
 mod home_market;
+mod independence;
 mod industry;
 mod korea_canada;
 mod laws;
@@ -41,6 +42,7 @@ mod stories;
 mod theatre;
 mod trade;
 mod unions;
+mod world_countries;
 
 #[global_allocator]
 static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;

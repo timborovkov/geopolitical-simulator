@@ -9,6 +9,8 @@ pub struct Outcome {
     pub world: World,
     pub error: Option<String>,
     pub stopped_for_event: bool,
+    /// Why the clock stopped, when no card or letter says so.
+    pub reason: Option<String>,
 }
 pub struct AdvanceJob {
     receiver: Receiver<Outcome>,
@@ -73,6 +75,7 @@ impl AdvanceJob {
                 world,
                 error,
                 stopped_for_event,
+                reason: watch.reason(),
             });
         });
         Ok(Self {

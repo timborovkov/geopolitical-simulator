@@ -472,11 +472,12 @@ pub(super) fn family_name(id: &CountryId, i: usize) -> &'static str {
     a.get(i).unwrap_or_else(|| &b[i - a.len()])
 }
 fn invent_name(id: &CountryId, h: u64) -> String {
-    let n = names(id);
+    // Rivals and agitators draw from every family name on file, as leaders do: with ten
+    // names for some twenty people in public life the same ones kept coming back.
     engine::full_name(
         id,
-        n.given[(h >> 40) as usize % 10],
-        n.family[(h >> 50) as usize % 10],
+        names(id).given[(h >> 40) as usize % 10],
+        family_name(id, (h >> 50) as usize % FAMILY_NAMES),
     )
 }
 /// Whether two people share a name, or with `kin` any part of one.

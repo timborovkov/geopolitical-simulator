@@ -415,7 +415,7 @@ impl World {
         let house = self.house_share(id, &coalition);
         let majority = self.has_majority(id, &coalition);
         let name = self.party_name(content, id, &new);
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         let next = c
             .government_number
             .checked_add(1)
@@ -518,7 +518,7 @@ impl World {
                 chambers::hand_over(c, party, &loose);
             }
         }
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         c.coalition.retain(|x| !banned.contains(x));
         self.share_seats(id);
     }

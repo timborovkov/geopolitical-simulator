@@ -252,7 +252,7 @@ impl World {
             preview.fee.0,
             "Policy amendment administration payment",
         );
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         c.budget.capital.0 += preview.fee.0;
         let p = c
             .projects
@@ -286,7 +286,7 @@ impl World {
         request: CommitmentId,
     ) -> Result<(), String> {
         let preview = self.preview_cancellation(content, id, request)?;
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         c.committed_cash.0 -= preview.released.0;
         c.projects.retain(|p| p.id != request);
         let r = c
@@ -302,7 +302,7 @@ impl World {
         Ok(())
     }
     pub(crate) fn record_proposal(&mut self, id: &CountryId, command: CommandId) {
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         let Some(records) = &mut c.commitments else {
             return;
         };
@@ -338,7 +338,7 @@ impl World {
         project: &PolicyInstance,
         approved: bool,
     ) {
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         let Some(records) = &mut c.commitments else {
             return;
         };
@@ -368,7 +368,7 @@ impl World {
         project: &PolicyInstance,
         before: &Country,
     ) {
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         let Some(records) = &mut c.commitments else {
             return;
         };
@@ -451,7 +451,7 @@ impl World {
         r.mark(self.day, CommitmentStage::Operating);
     }
     pub(crate) fn evaluate_commitments(&mut self, id: &CountryId) {
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         let Some(records) = &mut c.commitments else {
             return;
         };

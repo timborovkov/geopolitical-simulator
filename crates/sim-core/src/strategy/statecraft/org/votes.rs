@@ -247,9 +247,15 @@ impl World {
     }
     /// Size of economy from which a member pays more than it gets: the richest quarter.
     fn org_payer_line(&self, content: &Content, org: &Organisation) -> i64 {
-        let mut all: Vec<i64> = (org.members.iter())
-            .filter(|m| m.active())
+        let masses: Vec<i64> = (org.members.iter())
             .map(|m| self.org_mass(content, &m.code))
+            .collect();
+        Self::payer_line(org, &masses)
+    }
+    pub(super) fn payer_line(org: &Organisation, masses: &[i64]) -> i64 {
+        let mut all: Vec<i64> = (org.members.iter().zip(masses))
+            .filter(|(m, _)| m.active())
+            .map(|(_, v)| *v)
             .collect();
         all.sort_unstable_by(|a, b| b.cmp(a));
         let last = org.members.len().div_ceil(4).min(all.len());

@@ -295,7 +295,7 @@ The desktop bundles country flags from flag-icons and Phosphor icons (both MIT),
 
 ### Constitutions, political culture and state capacity
 
-[constitutions-2000.json](constitutions-2000.json) holds the constitution in force on 1 January 2000 for the 24 full countries and 31 of the largest further ones, and opening values of political culture and state capacity for 174 countries. The weight of religion is judged for 196 countries. `python3 scripts/build_constitution_data.py` writes the file, and `--check` compares it with the script.
+[constitutions-2000.json](constitutions-2000.json) holds the constitution in force on 1 January 2000 for the 24 full countries and 31 of the largest further ones, and opening values of political culture and state capacity for 179 countries. For the other 119 countries `plain` lists facts by article with their source: death penalty, chambers, regions, official religion, choice of the head of state, length and number of terms. The weight of religion is judged for 196 countries. `python3 scripts/build_constitution_data.py` writes the file, and `--check` compares it with the script.
 
 **Articles** follow the constitutions and basic laws named for each country. The [comparison with the texts](../docs/constitution-sources.md) lists what was checked.
 
@@ -362,6 +362,23 @@ in 1990 put Kurds at 8 percent. Countries that the game holds as one province ha
 thousandths. It is authored for play from widely known customs, such as little alcohol where a faith forbids it. It is not a
 survey, says nothing about any single person, and lists only customs of food, drink and tobacco. Everybody who is not listed buys what is
 usual in the country.
+
+## Movements for self-rule in 2000
+
+[movements-2000.json](movements-2000.json) lists 37 movements in 15 of the 24 countries of the grand-strategy campaign, keyed by country
+and people, with the provinces that each calls its homeland. [build_movements_data.py](../scripts/build_movements_data.py)
+writes it from the rows in the script and from [movement-facts-2000.json](movement-facts-2000.json), and `--check` compares them.
+
+| Part | Origin |
+|---|---|
+| `facts` | Short statements in our own words about the situation on 1 January 2000, each with the page it was read from: mostly Wikipedia articles, then Human Rights Watch reports of 1997 and 1999 and a few official or press pages. No text or table is copied |
+| `aim`, `language`, `self_rule` | Set by hand after reading those pages. One aim stands for a whole movement, although most had several wings |
+| `support`, `organisation`, `memory`, `policy` | Judgements for play from 0 to 100, not opinion polls or measurements |
+
+Limits: many facts rest on a single encyclopaedia article. The evidence is weakest for the Rakhine, the Baloch in Iran and
+Alsace. The goal of a united Ireland is entered as independence from the United Kingdom, because joining a neighbour is not
+in the game yet. Peoples of north-east India and the Chins share one row, whose facts are about the Nagas. The rows imply no
+judgement on any claim. Movements of countries that are not in the campaign are left out.
 
 ## Global display atlas
 

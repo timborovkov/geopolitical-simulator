@@ -100,7 +100,7 @@ impl World {
         amount: i64,
         reason: &str,
     ) -> i64 {
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         let paid = c.accounts.transfer(
             Account::Households,
             to,
@@ -193,7 +193,7 @@ impl World {
                 desired,
                 "Household consumption basket",
             );
-            let c = self.countries.get_mut(id).expect("country");
+            let c = &mut **self.countries.get_mut(id).expect("country");
             c.households[index].consumption = Money(paid);
             c.households[index].basket_cost = Money(*basket);
             affordable.push(if *basket == 0 {

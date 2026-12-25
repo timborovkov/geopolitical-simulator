@@ -1130,7 +1130,7 @@ mod tests {
             need: 100,
             partner: None,
         };
-        let state = world.strategy.as_mut().unwrap();
+        let state = &mut **world.strategy.as_mut().unwrap();
         for id in [&usa, &CountryId("GBR".into())] {
             let nation = state.industry.nations.get_mut(id).unwrap();
             nation.research.projects.push(run.clone());

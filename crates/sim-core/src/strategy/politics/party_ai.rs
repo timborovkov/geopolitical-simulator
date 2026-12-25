@@ -324,7 +324,7 @@ impl World {
                 };
                 self.party_order(content, id, PartyOrder::Vet { vetting });
             }
-        } else if set.script.is_none() {
+        } else if set.script.is_none() && !self.appointed_house(id) {
             let p = self.polity(id);
             let script = if p.loyalty < 40 || p.regime == Regime::Personalist {
                 Script::Unanimous

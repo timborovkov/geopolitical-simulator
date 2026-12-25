@@ -33,6 +33,7 @@ choices and consequences are fictional.
 | System | What it does | Limits |
 |---|---|---|
 | [Playable countries](playable-countries.md) | 24 powers; Italy, Turkey, Pakistan, Poland, Ukraine, Finland, South Korea, Canada and Egypt are added to the first fifteen | Their numbers for play are authored; Pakistan has only eight provinces |
+| [Countries built from tables](world-countries.md) | 150 more countries as full nations with provinces and a shared focus tree | Provincial shares and peoples are estimates; no stories or focus trees of their own |
 | Standing | Ranks powers by economy, military, reach, prestige and society | A game score, not a measure of national power |
 | [The world of 1 January 2000](start-of-2000.md) | Names, capitals, flags, election dates and scheduled events of the start, and later names that still work in a search | Outlines of countries are modern |
 | [National focus trees](focus-trees.md) | A plan for each power with choices, missions, letters and national spirits | Regional states have none; authored, not a forecast |
@@ -99,8 +100,12 @@ replays carry it, and only the player can use one. In the terminal game, put `ch
   and a first plan. These ratings are design judgements, not measurements.
 - **Saves.** The game saves itself every 30 days and keeps the four newest copies of a
   campaign and three January ones. It asks before loading or quitting would lose unsaved days.
-- **Stopping the clock.** The Campaign menu chooses between all important news, danger and
-  decisions, or only what you must answer.
+- **Stopping the clock.** The Campaign menu chooses what may stop the game: decisions and danger
+  (the default), only what you must answer, or all important news. Danger means the start or end of
+  your own war, a crisis or demand addressed to you, a revolt, a coup or a fallen government.
+- **Other news.** Important news that does not stop the clock passes by as a short line beside the map
+  and fades after nine seconds. Point at a line to keep it, click it to open the page it is about. The
+  Campaign menu can send this news to the chronicle only.
 
 ### Map modes
 

@@ -309,11 +309,12 @@ impl World {
         &self,
         content: &Content,
         id: &CountryId,
+        treaties: &[usize],
         wanted: &mut Vec<(&'static str, EffectKind, i32)>,
     ) {
         use EffectKind as E;
         let mut sums: BTreeMap<EffectKind, i32> = BTreeMap::new();
-        for t in self.sc().treaties.iter().filter(|t| t.binds(id)) {
+        for t in treaties.iter().map(|i| &self.sc().treaties[*i]) {
             let other = t.other(id);
             // Every text needs a desk to look after it.
             *sums.entry(E::InfluenceGain).or_insert(0) -= 3;

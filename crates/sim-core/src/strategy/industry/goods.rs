@@ -338,7 +338,7 @@ pub fn industry_profile(id: &CountryId) -> &'static IndustryProfile {
 }
 
 /// Yearly needs of the 159 smaller states together, in billions at base prices.
-pub(super) static WORLD_NEEDS: [i64; GOODS] = [
+pub(in crate::strategy) static WORLD_NEEDS: [i64; GOODS] = [
     260, 110, 50, 80, 380, 440, 260, 450, 480, 370, 185, 640, 430, 140,
 ];
 /// Those needs in one world: states that have become powers buy on their own account.
@@ -349,7 +349,8 @@ pub(in crate::strategy) fn world_needs(content: &Content) -> [i64; GOODS] {
         .flat_map(|r| power_kits().iter().filter(|k| r.is_promoted(k.code)))
         .map(|k| k.former_need)
         .sum();
-    WORLD_NEEDS.map(|v| v * (1000 - gone) / 1000)
+    // A little demand always remains with states nobody plays.
+    WORLD_NEEDS.map(|v| v * (1000 - gone.min(985)) / 1000)
 }
 /// Leading producers among the smaller states, in thousandths of their joint
 /// output. The remainder is spread by size.
@@ -390,13 +391,22 @@ static PRODUCERS: [&[(&str, i32)]; GOODS] = [
     &[("ISR", 180), ("UKR", 140), ("ITA", 110), ("KOR", 90), ("SWE", 80), ("ESP", 50), ("BLR", 50),
       ("TUR", 50), ("POL", 40), ("CZE", 30)],
 ];
+/// Thousandths of the smaller states' joint output a leading producer opens with.
+pub(in crate::strategy) fn leading_share(code: &str, good: Good) -> i64 {
+    let list = PRODUCERS[good.index()].iter();
+    list.clone()
+        .find(|(c, _)| *c == code)
+        .map_or(0, |(_, v)| i64::from(*v))
+}
 /// Share of all smaller states' output made in one of them, in millionths.
 pub fn minor_supply_share(content: &Content, code: &str, good: Good) -> i64 {
     let Some(rules) = &content.strategy else {
         return 0;
     };
     let square = |m: &MinorProfile| i64::from(m.weight) * i64::from(m.weight);
-    let total: i64 = rules.minors.iter().map(square).sum();
+    // Those built from the tables stay on the list, but sell for themselves.
+    let small = |m: &&MinorProfile| !rules.is_promoted(&m.code);
+    let total: i64 = rules.minors.iter().filter(small).map(square).sum();
     // A state that has become a power sells for itself: its row leaves the list.
     let list = || {
         PRODUCERS[good.index()]
@@ -420,6 +430,7 @@ pub fn minor_supply_share(content: &Content, code: &str, good: Good) -> i64 {
     let all = named
         + rules
             .minor(code)
+            .filter(small)
             .map_or(0, |m| rest * 1000 * square(m) / total.max(1));
     all * 1000 / left.max(1)
 }
@@ -429,7 +440,8 @@ pub(in crate::strategy) fn minor_supply_row(content: &Content, good: Good) -> BT
         return BTreeMap::new();
     };
     let square = |m: &MinorProfile| i64::from(m.weight) * i64::from(m.weight);
-    let total: i64 = rules.minors.iter().map(square).sum();
+    let small = |m: &&MinorProfile| !rules.is_promoted(&m.code);
+    let total: i64 = rules.minors.iter().filter(small).map(square).sum();
     let list = PRODUCERS[good.index()];
     let sum = |gone: bool| -> i64 {
         list.iter()
@@ -441,6 +453,7 @@ pub(in crate::strategy) fn minor_supply_row(content: &Content, good: Good) -> BT
     rules
         .minors
         .iter()
+        .filter(small)
         .map(|m| {
             let named = list
                 .iter()
@@ -457,8 +470,10 @@ pub fn minor_need_share(content: &Content, code: &str) -> i64 {
         return 0;
     };
     let square = |m: &MinorProfile| i64::from(m.weight) * i64::from(m.weight);
-    let total: i64 = rules.minors.iter().map(square).sum();
+    let small = |m: &&MinorProfile| !rules.is_promoted(&m.code);
+    let total: i64 = rules.minors.iter().filter(small).map(square).sum();
     rules
         .minor(code)
+        .filter(small)
         .map_or(0, |m| 1_000_000 * square(m) / total.max(1))
 }

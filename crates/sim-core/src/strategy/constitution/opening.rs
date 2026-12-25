@@ -6,7 +6,17 @@ use std::sync::OnceLock;
 #[derive(Deserialize)]
 struct OpeningFile {
     countries: BTreeMap<String, OpeningCountry>,
+    /// Plain facts of the countries without a full row, by article.
+    plain: BTreeMap<String, PlainFacts>,
+    /// Personal rulers whose written term is that of a president.
+    president_terms: Vec<String>,
     judged: Judgements,
+}
+#[derive(Deserialize)]
+struct PlainFacts {
+    #[cfg(test)]
+    source: String,
+    values: BTreeMap<Provision, Vec<String>>,
 }
 #[derive(Deserialize)]
 struct OpeningCountry {
@@ -49,6 +59,28 @@ fn file() -> &'static OpeningFile {
         serde_json::from_str(include_str!("../../../../../data/constitutions-2000.json"))
             .expect("the bundled constitutions are valid")
     })
+}
+/// What the data file says about an article of a country that opens under this rule.
+pub(in crate::strategy) fn written_article(
+    id: &CountryId,
+    article: Article,
+    regime: &Regime,
+) -> Option<Provision> {
+    let f = file();
+    let full = f.countries.get(&id.0);
+    let value = match full {
+        Some(c) => c.provisions.get(article.key()).copied(),
+        None => f.plain.get(article.key()).and_then(|facts| {
+            let mut all = facts.values.iter();
+            all.find(|(_, named)| named.contains(&id.0)).map(|v| *v.0)
+        }),
+    };
+    value.filter(|p| p.suits(regime))
+}
+/// Whether the written term of a personal ruler is that of a president, so that parliament
+/// keeps its own.
+pub(in crate::strategy) fn term_of_a_president(id: &CountryId) -> bool {
+    file().president_terms.contains(&id.0)
 }
 /// Where the opening articles of a country come from: a link and a remark.
 pub fn constitution_source(id: &CountryId) -> Option<(&'static str, &'static str)> {
@@ -170,10 +202,9 @@ impl BasicLaw {
         let mut provisions: BTreeMap<Article, Provision> = Article::ALL
             .iter()
             .map(|a| {
-                let value = written
-                    .and_then(|c| c.provisions.get(a.key()).copied())
-                    .filter(|p| p.suits(regime))
+                let value = written_article(id, *a, regime)
                     .or_else(|| known_term(id, regime).filter(|_| *a == Article::TermLength))
+                    .or_else(|| reigning(id, regime).filter(|p| p.article() == *a))
                     .unwrap_or_else(|| Provision::usual(*a, regime));
                 (*a, value)
             })
@@ -203,6 +234,10 @@ impl BasicLaw {
         }
     }
 }
+/// An elected government under a monarch; ruling monarchs follow from the regime.
+fn reigning(id: &CountryId, regime: &Regime) -> Option<Provision> {
+    (table_monarchy(id) && regime.competitive()).then_some(Provision::ConstitutionalCrown)
+}
 /// The term the electoral calendar of a country already follows.
 fn known_term(id: &CountryId, regime: &Regime) -> Option<Provision> {
     let office = term_office(id, regime);
@@ -229,18 +264,19 @@ pub(in crate::strategy) fn opening_culture(id: &CountryId, regime: &Regime) -> P
     let j = &file().judged;
     let elections = judged(&j.elections, id).unwrap_or(if elected { 500 } else { 100 });
     let liberty = judged(&j.liberty, id).unwrap_or(if elected { 500 } else { 300 });
-    let crowned = *regime == Regime::AbsoluteMonarchy;
-    let (crown, autonomy, shift) =
-        file()
-            .countries
-            .get(&id.0)
-            .map_or((if crowned { 700 } else { 100 }, 350, 0), |c| {
-                (
-                    c.estimates.crown,
-                    c.estimates.autonomy,
-                    c.estimates.authority_shift,
-                )
-            });
+    let attached = match known_crown(id) {
+        _ if *regime == Regime::AbsoluteMonarchy => 700,
+        // Respect for the monarch says how firmly the crown stands.
+        Some(c) => c.respect * 10,
+        None => 100,
+    };
+    let (crown, autonomy, shift) = file().countries.get(&id.0).map_or((attached, 350, 0), |c| {
+        (
+            c.estimates.crown,
+            c.estimates.autonomy,
+            c.estimates.authority_shift,
+        )
+    });
     // The less a country is used to votes and open talk, the readier it is for a strong hand.
     let authority = 150 + (1000 - (elections + liberty) / 2) * 7 / 10 + shift;
     PoliticalCulture {
@@ -304,6 +340,36 @@ mod tests {
             assert!(c.source.starts_with("https://"), "{code}");
         }
     }
+    /// The system of rule a country of the tables opens with.
+    fn opening_regime(code: &str) -> Regime {
+        let known = power_kit(code)
+            .and_then(|k| serde_json::from_value(serde_json::json!(k.facts.regime)).ok());
+        known
+            .or_else(|| regional_regime(code))
+            .expect("a government")
+    }
+    #[test]
+    fn plain_facts_hold_for_every_country_without_a_full_row() {
+        let f = file();
+        let mut named = std::collections::BTreeSet::new();
+        for (key, facts) in &f.plain {
+            assert!(facts.source.starts_with("https://"), "{key}");
+            for (value, codes) in &facts.values {
+                assert_eq!(value.article().key(), key);
+                for code in codes {
+                    assert!(!f.countries.contains_key(code), "{code} has a full row");
+                    let regime = opening_regime(code);
+                    let law = BasicLaw::opening(&CountryId(code.clone()), &regime);
+                    law.valid(&regime, CampaignDay::new(0)).unwrap();
+                    assert!(law.has(*value), "{code}: {value:?} under {regime:?}");
+                    named.insert(code.clone());
+                }
+            }
+        }
+        assert_eq!(named.len(), 119);
+        let all = named.iter().chain(f.countries.keys());
+        assert_eq!(all.count(), 174);
+    }
     #[test]
     fn the_further_countries_keep_every_written_article() {
         let full = "GBR USA FRA DEU RUS CHN IND JPN BRA ZAF SAU IRN CUB PRK MMR ITA TUR PAK POL UKR FIN KOR CAN EGY";
@@ -311,7 +377,7 @@ mod tests {
             if full.contains(code.as_str()) {
                 continue;
             }
-            let regime = regional_regime(code).expect("a government");
+            let regime = opening_regime(code);
             for p in c.provisions.values() {
                 assert!(p.suits(&regime), "{code}: {p:?} under {regime:?}");
             }

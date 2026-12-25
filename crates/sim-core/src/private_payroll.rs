@@ -315,7 +315,7 @@ impl World {
         let Some(d) = &content.private_payroll else {
             return;
         };
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         let s = c.private_payroll.as_mut().expect("payroll");
         if let Some(day) = &mut s.last {
             day.public_service_due = service_due;

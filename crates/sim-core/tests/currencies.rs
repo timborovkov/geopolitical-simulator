@@ -76,7 +76,10 @@ fn the_world_opens_with_known_regimes_reserves_and_prices() {
     let (content, world) = campaign("GBR");
     world.validate(&content).unwrap();
     assert_eq!(CURRENCY_OPENINGS.len(), 15);
-    for o in currency_openings() {
+    let here = |c: &str| world.countries.contains_key(&id(c));
+    let openings: Vec<_> = currency_openings().filter(|o| here(o.country)).collect();
+    assert_eq!(openings.len(), world.countries.len());
+    for o in openings {
         let p = of(&world, o.country);
         assert_eq!(p.money.regime, o.regime);
         let share = p.money.reserves * 10_000 / gdp(&content, o.country);
@@ -303,7 +306,7 @@ fn leaving_the_shared_currency_is_possible_and_dear() {
 fn leave_the_union(content: Content, others_stay: bool) {
     let mut world = World::new(&content, id("FRA"), 2000).unwrap();
     refill(&mut world);
-    let c = world.countries.get_mut(&id("FRA")).unwrap();
+    let c = &mut **world.countries.get_mut(&id("FRA")).unwrap();
     c.legislative_support = 100;
     let politics = &mut state(&mut world).politics;
     politics.countries.get_mut(&id("FRA")).unwrap().unrest = 100;

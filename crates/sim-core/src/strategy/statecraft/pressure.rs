@@ -25,6 +25,18 @@ impl World {
         };
         (force(leader) + backers + bomb).max(1)
     }
+    /// The same weight as another government believes it to be.
+    pub fn crisis_strength_seen(
+        &self,
+        content: &Content,
+        crisis: &Crisis,
+        claimant: bool,
+        reader: &CountryId,
+    ) -> Strength {
+        let truth = self.crisis_strength(content, crisis, claimant);
+        let (leader, backers) = (crisis.leader(claimant), crisis.backers(claimant));
+        self.judged_strength(reader, leader, backers, truth, false)
+    }
     /// Reasons for one leader to give way. At zero or above it is ready to.
     /// `reveal` adds the private firmness that only its own cabinet knows.
     pub fn crisis_give_way(
@@ -51,8 +63,12 @@ impl World {
             },
         );
         a.add("National pride", -12);
-        let own = self.crisis_strength(content, crisis, claimant);
-        let other = self.crisis_strength(content, crisis, !claimant);
+        // Each cabinet weighs the other side by what its own service believes.
+        let seen = |side| {
+            self.crisis_strength_seen(content, crisis, side, me)
+                .believed
+        };
+        let (own, other) = (seen(claimant), seen(!claimant));
         // Twice their weight is as persuasive as half of it is reassuring.
         let balance = if other >= own {
             (other * 22 / own - 22).min(32)

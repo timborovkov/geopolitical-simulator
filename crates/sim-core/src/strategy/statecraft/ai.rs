@@ -112,6 +112,7 @@ impl World {
             .into_iter()
             .filter(|c| {
                 self.st().opinion(id, c) >= -5
+                    && self.st().on_the_list(id, c)
                     && !busy(c)
                     && (c != &self.player
                         || self.sc().offers.is_empty() && self.ai_chance(id, "write", 70))

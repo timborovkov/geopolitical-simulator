@@ -244,7 +244,7 @@ fn progress_outlives_the_session_and_bad_files_mean_a_first_visit() {
     assert_eq!(guidance.saved, Saved::default());
     guidance.saved.step = Some("law".into());
     guidance.saved.running = true;
-    guidance.saved.stops = Stops::Danger;
+    guidance.saved.stops = Stops::Answers;
     guidance.store();
     assert_eq!(Guidance::at(place.clone()).saved, guidance.saved);
     std::fs::write(&place, "{\"step\": 7").unwrap();
@@ -362,7 +362,7 @@ fn the_clock_stops_only_for_what_the_player_chose() {
     assert_eq!(halts(&world), [false, true, false, false]);
     // The same trouble the next day is no news.
     assert_eq!(halts(&world), [false; 4]);
-    let state = world.strategy.as_mut().unwrap();
+    let state = &mut **world.strategy.as_mut().unwrap();
     state.decisions.push(sim_core::PendingDecision {
         id: 99_999,
         event: "test".into(),
@@ -370,6 +370,25 @@ fn the_clock_stops_only_for_what_the_player_chose() {
         expires: world.day,
     });
     assert_eq!(halts(&world), [false, true, true, false]);
+    // A law passed is worth reading, not worth stopping for; the fall of the cabinet is both.
+    for (text, expected) in [
+        (
+            "A law passes against the government's wishes: Land reform.",
+            [true, false, false, false],
+        ),
+        (
+            "The government falls. A new cabinet takes over.",
+            [true, true, false, false],
+        ),
+    ] {
+        let mut event = later("DEU", 1).events.last().unwrap().clone();
+        event.text = text.into();
+        event.day = world.day;
+        event.country = me.clone();
+        event.important = true;
+        world.events = vec![event];
+        assert_eq!(halts(&world), expected, "{text}");
+    }
 }
 
 #[test]
@@ -405,5 +424,24 @@ fn every_map_mode_can_be_chosen_from_the_menu() {
     let words = settle(&ctx, &mut app, size);
     for lens in grand::lens::Lens::ALL {
         assert!(shows(&words, lens.title()), "{} is missing", lens.title());
+    }
+}
+
+/// Only decisions and grave news stop the clock; the rest passes by beside the map.
+#[test]
+fn far_fewer_days_stop_the_clock_than_carry_important_news() {
+    for code in ["GBR", "SAU"] {
+        let mut world = World::new(content(), CountryId(code.into()), 3).unwrap();
+        let mut watches = [Stops::News, Stops::Danger].map(|s| Watch::new(s, &world));
+        let mut halts = [0, 0];
+        for _ in 0..3 * 365 {
+            world.advance(content(), DaySpan::new(1)).unwrap();
+            for (n, w) in halts.iter_mut().zip(&mut watches) {
+                *n += i32::from(w.halts(&world));
+            }
+        }
+        println!("{code}: {halts:?} stops in three years, all news and danger only");
+        assert!(halts[1] >= 3, "{code}: {halts:?}");
+        assert!(halts[1] * 3 < halts[0] * 2, "{code}: {halts:?}");
     }
 }

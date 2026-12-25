@@ -347,7 +347,7 @@ const CANDIDATES: [(&str, &[(&str, i32)]); 3] = [
 /// Smaller states without contested national elections in 2000, as the game judges
 /// them. Only used as an entry condition. AUTHORED.
 const CLOSED: &str = "AFG ARE BHR BLR BRN CUB EGY ERI GNQ IRQ KAZ KWT LAO LBY OMN QAT RWA SDN SOM SRB SWZ SYR TJK TKM TUN UZB VNM";
-pub(super) fn was_closed(code: &str) -> bool {
+pub(in crate::strategy) fn was_closed(code: &str) -> bool {
     CLOSED.split(' ').any(|c| c == code)
 }
 /// Members with a special position in 2000.
@@ -457,6 +457,10 @@ pub(super) fn quarrel(a: &str, b: &str) -> bool {
     QUARRELS
         .iter()
         .any(|(x, y)| *x == a && *y == b || *x == b && *y == a)
+}
+/// Codes of the opening members of an organisation, or nothing for an unknown key.
+pub(in crate::strategy) fn founding_members(key: &str) -> &'static str {
+    ROWS.iter().find(|r| r.key == key).map_or("", |r| r.members)
 }
 pub(super) const OPENING_ORG_ID: u64 = 1 << 41;
 

@@ -281,7 +281,8 @@ impl PublicFinance {
             outlook_since: start,
             bank: CentralBank {
                 mandate: d.mandate,
-                rate: (NEUTRAL_RATE + (d.inflation - ORDINARY_INFLATION) / 3).max(0),
+                rate: (NEUTRAL_RATE + (d.inflation - ORDINARY_INFLATION) / 3)
+                    .clamp(0, MAX_BANK_RATE),
                 ordered: NEUTRAL_RATE,
                 pressed_until: None,
                 next_change: start,
@@ -330,7 +331,7 @@ impl World {
     fn fin_mut(&mut self) -> &mut FinanceState {
         &mut self.st_mut().finance
     }
-    fn purse(&self, id: &CountryId) -> &PublicFinance {
+    pub(in crate::strategy) fn purse(&self, id: &CountryId) -> &PublicFinance {
         &self.fin().nations[id]
     }
     fn purse_mut(&mut self, id: &CountryId) -> &mut PublicFinance {
@@ -346,7 +347,7 @@ impl World {
             let mut next = self.fin().next_bond;
             let bonds = opening_bonds(content, &id, self.day, &mut next);
             self.fin_mut().next_bond = next;
-            let c = self.countries.get_mut(&id).expect("country");
+            let c = &mut **self.countries.get_mut(&id).expect("country");
             c.debt = Money(bonds.iter().map(|b| b.outstanding.0).sum());
             if let Some(f) = &mut c.financing {
                 f.instruments = bonds;

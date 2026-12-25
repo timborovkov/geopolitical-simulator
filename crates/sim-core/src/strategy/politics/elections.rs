@@ -981,10 +981,14 @@ impl World {
                     .iter()
                     .find(|b| b.party == r.winner)
                     .map_or(0, |b| b.seats);
-                format!(
-                    "{house}: {name} comes first with {seats} seats. Turnout {}%.",
-                    r.turnout
-                )
+                let turnout = r.turnout;
+                if r.votes.len() == 1 && !r.trusted {
+                    format!(
+                        "{house}: the only list is declared elected. Turnout is given as {turnout}%."
+                    )
+                } else {
+                    format!("{house}: {name} comes first with {seats} seats. Turnout {turnout}%.")
+                }
             }
         };
         // Where the vote decides nothing, the result is a notice on page four.
@@ -997,6 +1001,20 @@ impl World {
         results.push(r);
         if results.len() > HISTORY {
             results.remove(0);
+        }
+    }
+    /// Fill every elected house by the same shares, the lower one with its new size.
+    pub(in crate::strategy) fn seat_houses(
+        &mut self,
+        id: &CountryId,
+        lower: Option<i32>,
+        shares: &[(PartyId, i64)],
+    ) {
+        for c in &mut self.polity_mut(id).chambers {
+            if c.kind == ChamberKind::Lower {
+                c.seats = lower.unwrap_or(c.seats);
+            }
+            c.benches = chambers::benches(c.seats, shares);
         }
     }
     /// Publish the lower house as the hundred-seat summary the older rules read.
@@ -1016,7 +1034,7 @@ impl World {
             .collect();
         if list.iter().all(|(_, n)| *n == 0) {
             // No house, or one of independents only: the table names the ruling party.
-            let c = self.countries.get_mut(id).expect("country");
+            let c = &mut **self.countries.get_mut(id).expect("country");
             c.seats.values_mut().for_each(|v| *v = 0);
             c.seats.insert(c.ruling_party.clone(), 100);
             return;
@@ -1091,7 +1109,7 @@ impl World {
             refused: vec![],
             settled: false,
         });
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         c.legislative_support = c.legislative_support.min(48);
         let name = self.party_name(content, id, winner);
         self.record_politics(
@@ -1103,7 +1121,11 @@ impl World {
         );
         Ok(())
     }
-    fn natural_allies(&self, id: &CountryId, lead: &PartyId) -> Vec<PartyId> {
+    pub(in crate::strategy) fn natural_allies(
+        &self,
+        id: &CountryId,
+        lead: &PartyId,
+    ) -> Vec<PartyId> {
         let p = self.polity(id);
         let Some(me) = p.party(lead) else {
             return vec![];
@@ -1192,6 +1214,7 @@ impl World {
         id: &CountryId,
     ) -> Result<(), String> {
         self.hold_founding(content, id)?;
+        self.hand_over_office(content, id)?;
         let Some(f) = self.polity(id).elections.formation.clone() else {
             return Ok(());
         };
@@ -1246,7 +1269,7 @@ impl World {
         self.sync_executive_identity(content, id)
     }
     /// Put a government in office, or confirm the one that is there.
-    fn install_government(
+    pub(in crate::strategy) fn install_government(
         &mut self,
         content: &Content,
         id: &CountryId,
@@ -1267,13 +1290,14 @@ impl World {
             .government_number
             .checked_add(1)
             .ok_or("Government identity exhausted")?;
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         c.coalition = coalition;
         c.legislative_support = share;
         c.confidence_crises = 0;
         if !changed {
-            let text = if self.term_is_up(id) {
-                let c = self.countries.get_mut(id).expect("country");
+            let elected = president_elect(id, next.0).is_some();
+            let text = if elected || self.term_is_up(id) {
+                let c = &mut **self.countries.get_mut(id).expect("country");
                 let leaving = c.executive.clone();
                 c.government_number = next;
                 c.replace_generated_executive(
@@ -1366,7 +1390,8 @@ impl World {
         };
         let served = self.day.units().saturating_sub(office.holder_since.units());
         let before = if office.holder_since == CampaignDay::new(0) {
-            known.map_or(0, |l| l.before_2000)
+            let table = || served_before_2000(id, years);
+            known.map(|l| l.before_2000).or_else(table).unwrap_or(0)
         } else {
             0
         };
@@ -1442,7 +1467,7 @@ impl World {
         if self.roll(&format!("confidence:{}", id.0), 100) < odds {
             let x = self.own_party_mut(id);
             x.cohesion = (x.cohesion + 8).min(100);
-            let c = self.countries.get_mut(id).expect("country");
+            let c = &mut **self.countries.get_mut(id).expect("country");
             c.legislative_support = (c.legislative_support + 8).min(100);
             self.record_politics(id, true, "The government wins a vote of confidence.".into());
         } else {
@@ -1468,7 +1493,7 @@ impl World {
     /// Bring the deciding vote forward; never past a date already set.
     pub(super) fn call_vote(&mut self, id: &CountryId, days: u32) {
         let day = CampaignDay::new(self.day.units() + days);
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         if c.next_election.is_some_and(|d| d > day) {
             c.next_election = Some(day);
         }

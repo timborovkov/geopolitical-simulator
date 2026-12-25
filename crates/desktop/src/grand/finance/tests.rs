@@ -3,7 +3,7 @@ use super::*;
 
 fn act(world: &mut World, content: &Content, order: FinanceOrder) {
     let me = world.player.clone();
-    let s = world.strategy.as_mut().unwrap();
+    let s = &mut **world.strategy.as_mut().unwrap();
     s.nations.get_mut(&me).unwrap().influence = INFLUENCE_CAP;
     let action = finance(order);
     world.issue(content, Action::Strategy { action }).unwrap();
@@ -100,7 +100,7 @@ fn a_running_fund_and_a_loan_show_their_controls() {
 fn trouble_shows_the_ways_out_and_raises_alerts() {
     let content = Content::grand_strategy_bundled().unwrap();
     let mut world = World::new(&content, id("BRA"), 3).unwrap();
-    let p = world.strategy.as_mut().unwrap();
+    let p = &mut **world.strategy.as_mut().unwrap();
     p.finance.nations.get_mut(&id("BRA")).unwrap().rating = 1;
     for width in [272.0, 420.0] {
         let words = panel(width, |ui| {
@@ -178,7 +178,7 @@ fn members_of_the_shared_currency_see_what_they_gave_up() {
 fn trouble_with_money_raises_alerts_and_colours_the_map() {
     let content = Content::grand_strategy_bundled().unwrap();
     let mut world = World::new(&content, id("CUB"), 3).unwrap();
-    let p = world.strategy.as_mut().unwrap();
+    let p = &mut **world.strategy.as_mut().unwrap();
     let p = p.finance.nations.get_mut(&id("CUB")).unwrap();
     (p.money.pressure, p.money.held_back, p.inflation) = (70, 900, 2500);
     let found = alerts(&content, &world);

@@ -59,6 +59,7 @@ pub fn posting(content: &Content, world: &World) -> Option<(String, u32)> {
     rules
         .minors
         .iter()
+        .filter(|m| m.code != me.0 && sim_core::within_reach(rules, me, &m.code))
         .filter(|m| {
             state
                 .minors

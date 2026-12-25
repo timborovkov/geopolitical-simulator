@@ -119,7 +119,7 @@ impl World {
     /// Campaigns whose people live in provinces have an economy of goods and buildings.
     pub(crate) fn open_economy(&mut self) {
         let peopled = |s: &StrategyState| !s.population.is_empty() && s.economy.is_empty();
-        if self.strategy.as_ref().is_some_and(peopled) {
+        if self.strategy.as_ref().is_some_and(|s| peopled(s)) {
             let homes = &self.st().population.provinces;
             let count = |p: &ProvincePeople| (p.count(), p.labour());
             let census = homes.iter().map(|(id, p)| (id.clone(), count(p)));
