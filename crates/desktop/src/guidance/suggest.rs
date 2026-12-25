@@ -1,6 +1,6 @@
 //! Good first choices, worked out from the same quotes and forecasts the panels show.
 use super::*;
-use sim_core::{FocusOrder, FocusStatus, Good, Investment, NationalFocus, Pact, TECHS, Tech};
+use sim_core::{FocusOrder, FocusStatus, NationalFocus, Pact, TECHS, Tech};
 
 fn quoted(content: &Content, world: &World, action: &StrategyAction) -> bool {
     world.strategy_quote(content, &world.player, action).is_ok()
@@ -98,13 +98,20 @@ pub fn partner(content: &Content, world: &World, pact: Pact) -> Option<(CountryI
         .map(|other| (other.clone(), world.trade_value(content, me, other)))
         .max_by(|a, b| a.1.cmp(&b.1).then_with(|| b.0.cmp(&a.0)))
 }
-/// A factory that pays for itself and can be afforded.
-pub fn factory(content: &Content, world: &World) -> Option<(Good, Investment)> {
-    let cash = world.player_country().available_cash().0;
-    world
-        .best_investments(content, &world.player)
-        .into_iter()
-        .find(|(_, i)| i.gain > 0 && i.cost <= cash)
+/// What to build next, its cost in millions and what it brings, in words.
+pub fn works(content: &Content, world: &World) -> Option<(String, i64, String)> {
+    let e = &world.strategy.as_ref()?.economy;
+    let site = e.best_sites(&world.player.0, None).into_iter().next()?;
+    let cost = (site.forecast.cost / sim_core::ECO_MILLION).max(1);
+    let text = format!(
+        "One level in {} costs {} and would earn {} a year, with work for {} people.",
+        world.province_name(content, &site.place),
+        sim_core::eco_money(site.forecast.cost),
+        sim_core::eco_money(site.forecast.profit * sim_core::ECO_WEEKS),
+        sim_core::count_text(site.forecast.posts)
+    );
+    let name = sim_core::eco_table().kinds[site.kind].name.clone();
+    (cost <= world.player_country().available_cash().0).then_some((name, cost, text))
 }
 /// The cheapest open project.
 pub fn study(content: &Content, world: &World) -> Option<&'static Tech> {

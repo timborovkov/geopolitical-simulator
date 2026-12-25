@@ -10,6 +10,7 @@ mod actions;
 mod ai;
 mod cheats;
 mod cities;
+mod constitution;
 mod definition;
 mod economy;
 mod economy_borders;
@@ -41,6 +42,7 @@ mod views;
 mod war;
 pub use cheats::*;
 pub use cities::*;
+pub use constitution::*;
 pub use definition::*;
 pub use economy::*;
 pub use economy_borders::*;
@@ -205,6 +207,9 @@ pub struct StrategyState {
     /// Anger in the provinces, uprisings and civil wars.
     #[serde(default, skip_serializing_if = "RebelState::is_empty")]
     pub rebels: RebelState,
+    /// Constitutions, political culture and state capacity.
+    #[serde(default)]
+    pub charters: CharterState,
     /// Names, growth and ruins of cities, where they differ from the table.
     #[serde(default, skip_serializing_if = "CityState::is_empty")]
     pub cities: CityState,
@@ -478,6 +483,7 @@ pub enum StrategyAction {
     Union(UnionOrder),
     /// Uprisings at home, and other people's civil wars.
     Rebellion(RebelOrder),
+    Charter(CharterOrder),
     /// Typed into the console by the player.
     Cheat(CheatOrder),
 }
@@ -650,6 +656,7 @@ impl StrategyState {
             economy: SharedEconomy::default(),
             unions: UnionsState::opening(content),
             rebels: RebelState::default(),
+            charters: CharterState::opening(content),
             cities: CityState::default(),
             handovers: vec![],
             cheats: CheatState::default(),

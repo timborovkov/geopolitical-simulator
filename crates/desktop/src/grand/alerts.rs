@@ -306,7 +306,7 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
         );
     }
     for (rows, target) in [
-        (industry::alerts(content, world), AlertTarget::Industry),
+        (economy::alerts(world), AlertTarget::Industry),
         (research::alerts(content, world), AlertTarget::Research),
     ] {
         for (icon, color, title, text) in rows {
@@ -699,8 +699,23 @@ pub fn outliner(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome
                     Outcome::Open(crate::Tab::Research),
                 );
             }
-            if !mine.works.is_empty() {
+            let sites = economy::ordered(world);
+            if !mine.works.is_empty() || !sites.is_empty() {
                 heading(ui, "Construction");
+            }
+            for site in sites.into_iter().take(5) {
+                show(
+                    ui,
+                    Entry {
+                        icon: site.icon,
+                        flag: None,
+                        title: site.title,
+                        detail: site.days.map_or("—".into(), |d| format!("{d}d")),
+                        color: GOOD,
+                        progress: Some(site.done),
+                    },
+                    Outcome::Open(crate::Tab::Industry),
+                );
             }
             for works in mine.works.iter().take(mine.crews.max(0) as usize) {
                 show(

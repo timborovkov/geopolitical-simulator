@@ -61,6 +61,43 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
             format!("{}: {}% support.", movement_title(m), m.support),
         );
     }
+    if let Some(b) = world.basic_law(me) {
+        if let Some(i) = b.interim {
+            add(
+                "scroll",
+                if i.pressure >= 60 { BAD } else { WARN },
+                "No elected parliament".into(),
+                match i.promised {
+                    Some(d) => format!("Elections are promised for {}.", short_date(d)),
+                    None => format!("Pressure for a date has reached {}%.", i.pressure),
+                },
+            );
+        }
+        if let Some((plan, l)) = (b.overhaul.as_ref()).and_then(|o| Some((o, o.launched?))) {
+            add(
+                "strategy",
+                BAD,
+                plan.aim.label().into(),
+                format!(
+                    "{}% chance today, decided in {}.",
+                    world.overhaul_chance(me, plan.aim, l.road),
+                    span(days_left(world, l.decided))
+                ),
+            );
+        }
+        if let Some(breach) = b.breaches.first() {
+            add(
+                "warning",
+                WARN,
+                "A law breaks the constitution".into(),
+                format!(
+                    "{} contradicts the article on {}.",
+                    breach.law.label(),
+                    breach.article.label().to_lowercase()
+                ),
+            );
+        }
+    }
     if let Some(c) = &p.challenge {
         add(
             "scales",

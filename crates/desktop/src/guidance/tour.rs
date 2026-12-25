@@ -183,15 +183,10 @@ pub fn lesson(step: Step, content: &Content, world: &World, keys: &str) -> Optio
             )
         }
         Step::Build => {
-            let (good, plan) = suggest::factory(content, world)?;
+            let (what, _, why) = suggest::works(content, world)?;
             led(
                 "Build something",
-                format!(
-                    "New works bring jobs, goods and tax. {} costs {} and brings about {} a year.",
-                    good.label(),
-                    theme::money(plan.cost),
-                    theme::money(plan.gain)
-                ),
+                format!("New works bring jobs, goods and tax. A good choice today: {}. {why}", what.to_lowercase()),
                 "Open industry".into(),
                 Go::Open(Tab::Industry),
                 vec![

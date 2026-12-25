@@ -101,6 +101,10 @@ struct Run {
 fn weekly(rate: i64, work: i64) -> i64 {
     eco_part(rate, work, ECO_WEEKS * 1_000_000)
 }
+/// Weekly dollars at a yearly rate for one level and millionths of a level at work.
+pub(super) fn eco_weekly(rate: i64, work: i64) -> i64 {
+    weekly(rate, work)
+}
 /// Bonus of many levels in one place, in ten-thousandths: 1% for each, up to 20%.
 pub fn eco_scale(size: i64) -> i64 {
     ECO_ONE + (size - 100).clamp(0, 2000)
@@ -123,6 +127,21 @@ impl EcoBuilding {
             eco_part(skilled, eco_scale(self.size), eco_scale(0))
         }
     }
+    /// The part of that whose goods the roads of a province carry.
+    pub(super) fn work_with(&self, place: &EcoPlace) -> i64 {
+        let ways = if self.info().needs_roads() {
+            place.access()
+        } else {
+            1000
+        };
+        self.work() * ways / 1000
+    }
+    /// Building points that keep its manned levels in order for a week.
+    pub(super) fn wear(&self, land: i64) -> i64 {
+        let manned = eco_part(self.size, self.staff.min(self.posts()), self.posts().max(1));
+        let life = 100 * self.info().life * ECO_WEEKS;
+        eco_part(self.level_cost(land), manned, life)
+    }
     /// Dollars of goods a week that this trade centre can handle.
     pub fn trade_room(&self) -> i64 {
         let out = self.recipe().out.iter().find(|o| o.0 == ECO_TRADE);
@@ -130,7 +149,7 @@ impl EcoBuilding {
         let served = weekly(out.map_or(0, |o| o.1), self.work()) * self.input.max(800) / 1000;
         served * ECO_ONE / ECO_FEE
     }
-    pub(super) fn is_informal(&self) -> bool {
+    pub fn is_informal(&self) -> bool {
         self.info().category == "subsistence"
     }
 }
@@ -212,11 +231,9 @@ impl EcoState {
         for (p, place) in self.places.iter().enumerate() {
             let (m, land) = (where_sold[p], &self.lands[&place.land]);
             let mut row = vec![];
-            let access = place.access();
             for b in &place.buildings {
-                let (k, r) = (b.info(), b.recipe());
-                let ways = if k.needs_roads() { access } else { 1000 };
-                let work = b.work() * ways / 1000;
+                let r = b.recipe();
+                let work = b.work_with(place);
                 for &(g, v) in &r.out {
                     if g < ECO_PRICED {
                         let made = weekly(v, work) * b.input / 1000;
@@ -230,8 +247,7 @@ impl EcoState {
                         weekly(v, work) * land.usage[g] / 1000 * (1000 + b.input) / 2000;
                 }
                 // Levels that stand empty are not kept up; they are given up in time.
-                let manned = eco_part(b.size, b.staff.min(b.posts()), b.posts().max(1));
-                let wear = eco_part(b.level_cost(land.cost), manned, 100 * k.life * ECO_WEEKS);
+                let wear = b.wear(land.cost);
                 floor.stand(m, p, ECO_POINTS).buys += wear;
                 row.push(Run {
                     work,
@@ -304,6 +320,18 @@ impl EcoState {
                 floor.stand(m, p, g).buys += v;
             }
             wants.push(want);
+        }
+        for (code, book) in &mut self.books {
+            let mut all = vec![0; ECO_GOODS];
+            for (_, want) in self
+                .places
+                .iter()
+                .zip(&wants)
+                .filter(|(p, _)| p.land == *code)
+            {
+                all.iter_mut().zip(want).for_each(|(sum, v)| *sum += v);
+            }
+            book.shopped = all;
         }
         let first: Vec<(String, Vec<[i64; ECO_CLASSES]>)> = first
             .into_iter()

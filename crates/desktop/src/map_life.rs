@@ -377,6 +377,28 @@ fn works(s: &Scene, out: &mut Vec<Mark>) {
         return;
     };
     // Crews in training and modernised plants have no single place.
+    for site in crate::grand::economy::ordered(s.world) {
+        let Some(at) = ground(s, &site.place) else {
+            continue;
+        };
+        out.push(Mark {
+            at,
+            key: format!("site:{}:{}", site.place, site.title),
+            icon: "hard_hat",
+            tone: theme::ECONOMY,
+            text: match site.days {
+                Some(days) => format!("{:.0}% built, about {days} days left.", site.done * 100.0),
+                None => "Waiting for money.".into(),
+            },
+            title: site.title,
+            weight: 24,
+            from,
+            count: None,
+            progress: Some(site.done),
+            code: site.place,
+            tab: Tab::Provinces,
+        });
+    }
     let mut towns = (s.towns)(&me.0).into_iter();
     for work in &n.works {
         let site = s.state.provinces.sites.get(&work.id);

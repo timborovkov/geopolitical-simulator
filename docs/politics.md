@@ -84,6 +84,43 @@ Nine named sets of three or four laws give a lasting bonus when all of them stan
 
 The mood of the times turns every few years and tips groups without firm views. A law older than eight years becomes easier to replace. Limits run out, new governments revoke orders, and losers come back with bills of their own.
 
+## The constitution
+
+Every country has a constitution of 22 basic articles, shown under Politics, Constitution. They set the form of state, the powers of the head of state, how that person is chosen, the length and number of terms, chambers, courts, regions, religion, seven rights, the death penalty, emergency rule, citizenship, secession and the way to amend the text. The 24 full countries open with their own articles. Smaller states receive a set that fits their system of rule, and judged values of culture and state capacity.
+
+An article can forbid a law. The government can still pass such a law, but the breach is recorded: courts that are strong enough may strike the law down, and civic movements, professionals and officials turn against the government. In countries with weak courts the breach stays.
+
+### Changing an article
+
+| Way | What it needs |
+|---|---|
+| Regular amendment | The majorities the constitution itself demands: one or two chambers, regions or a referendum |
+| Constituent assembly | An elected assembly and a referendum. The only way to change protected articles |
+| Decree | Open only where the constitution lets the ruler amend it |
+| Breach | No permission. If officials refuse, the government loses much of its standing and may fall |
+
+Each vote shows its expected result with every reason before you start.
+
+### Political culture
+
+Six slow values describe what people are used to: elections, personal liberty, religion in public life, obedience to authority, a crown, and self-rule of regions. They decide together with interests, leaders and present conditions how a group sees a law or an article, so the same group can want different things in two countries. What people live under changes these values over a generation.
+
+### A new political order
+
+Any country can prepare any of thirteen changes, among them rule by parliament, a presidency, restoring or abolishing a monarchy, rule by the crown, the clergy, one party, one leader or the army, federation, a unitary state, and an open market with limited freedoms. Preparation takes years and is visible, so opponents act before the decision. A vote needs 60% of the groundwork, and force needs 35%. The forecast lists the groups for and against, the chance by each road with its reasons, and the reaction abroad. In an old democracy the courts, the officials and the habit of voting stand in the way, so ending free elections there takes well over a decade, and has no real chance outside a deep crisis in which the officers side with the government. A closed state opens step by step: each freedom granted by law or article since the start makes a change of system less frightening for every group, and without such reforms the preparation stands still. An uprising led by opponents of the change removes the government and leaves the old system in place. Where people are attached to the crown, monarchists campaign against a republic and can win the vote. A failed attempt by force ends the government. A successful one brings years of resistance, broken relations and possible sanctions.
+
+### Monarchies
+
+A monarchy has a house, a monarch, a line of heirs and a level of respect. A child needs a regent. A weak claim can be disputed. A ruling monarch can abdicate or change the order of succession.
+
+### Unequal elections and weak states
+
+A governing party that controls the media, officials, courts or police gains extra votes, listed under Constitution, The state. The gain shrinks as the government fails, and votes are then counted like any others, so the party can lose.
+
+State capacity limits how far laws and decrees are carried out. It consists of reach, officials, courts and honesty. A reform programme raises one of them over years. Disorder lowers them.
+
+A country whose constitution provides for a parliament, but which has none, faces growing pressure. The government can promise a date, vote early, appoint a council or delay, and each answer has a price.
+
 ## Social groups
 
 Ten groups divide every population: industrial workers, farmers and rural poor, office workers, professionals, business owners, state employees, students, pensioners, soldiers and veterans, and unemployed and informal workers. Religious and minority communities cut across all ten and are shown separately. The **People** view draws each group as wide as its numbers and as tall as its standard of living.
@@ -141,7 +178,7 @@ Movements pass through **stages**: petition, organising, marches and, if workers
 Nothing happens without at least 90 days of visible warning.
 
 - A **revolution** can follow a crisis that has lasted 90 days.
-- A **coup** can follow a plot that has lasted 90 days. Officers plot when the security services are strong, unhappy and the government's grip is weak.
+- A **coup** can follow a plot that has lasted 90 days. Officers plot when the security services are strong, unhappy and the government's grip is weak. In an elected system, old voting habits and independent courts hold them back, so a government that hollows out the courts also loses this protection.
 
 The standoff lasts 45 days. You can negotiate, send in loyal units or step down. If the government falls, you play on: an elected country goes to the polls or passes to the officers, a closed one gets a new system or a new leader. A lost standoff costs prestige, money, administration and part of the army. Stepping down costs much less. No new upheaval can start for three years.
 
@@ -166,7 +203,7 @@ The Politics panel has two views for this. **Elections** (called **Leadership** 
 
 Votes become seats by first past the post, proportional count with a bar, a mix of the two, or two rounds. Houses are renewed whole or in part. Losing never ends the campaign: you go on through the new government, which arrives with its own promises, party and supporters. A fifth of your influence leaves with the old ministers.
 
-**Term limits.** Six heads of government face a limit, as the constitutions in force in 2000 had it. Two terms and no more: the United States ([22nd Amendment](https://constitution.congress.gov/constitution/amendment-22/)), Brazil (article 14, amended in 1997), Russia (article 81), South Africa (section 88) and Ukraine (article 103 of 1996). One term of five years: South Korea ([constitution of 1987](https://en.wikipedia.org/wiki/Constitution_of_South_Korea)). Years served before 2000 count, so a new person leads the United States after the vote of November 2000 whoever wins. If the same party wins, an invented successor takes over and your government, promises and partners stay. Limits elsewhere, and changing a limit by law, are not modelled.
+**Term limits.** Six heads of government face a limit, as the constitutions in force in 2000 had it. Two terms and no more: the United States ([22nd Amendment](https://constitution.congress.gov/constitution/amendment-22/)), Brazil (article 14, amended in 1997), Russia (article 81), South Africa (section 88) and Ukraine (article 103 of 1996). One term of five years: South Korea ([constitution of 1987](https://en.wikipedia.org/wiki/Constitution_of_South_Korea)). Years served before 2000 count, so a new person leads the United States after the vote of November 2000 whoever wins. If the same party wins, an invented successor takes over and your government, promises and partners stay. The limit and the length of a term are articles of the constitution and can be amended. A longer term also postpones the next vote, which costs an elected government 10 legitimacy for four years and makes the amendment harder to pass. A shorter term counts from the next vote. The article covers the president where one is elected, otherwise parliament.
 
 ### Support and polls
 

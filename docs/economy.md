@@ -5,6 +5,11 @@ grand-strategy campaign. The goods, the building queue and the world market are 
 [industry and research](industry-and-research.md); this layer sits on top of the same market
 and adds no second one.
 
+> **New campaigns** use buildings, 61 goods and markets by country, described in the
+> [design of the economy](economy-design.md). The goods, levels and orders of industry on this page belong to the
+> older layer, which older saves replay. In new campaigns it still runs in the background until it is replaced, but
+> its screens are gone.
+
 ## The price at home
 
 Every power has its own price for each of the fourteen goods. It starts from the world price

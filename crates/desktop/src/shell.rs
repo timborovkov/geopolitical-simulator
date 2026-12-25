@@ -326,7 +326,7 @@ fn tab_about(tab: Tab) -> &'static str {
         Tab::Military => "Wars, forces, stores and doctrine.",
         Tab::Factions => "Groups, laws and unrest.",
         Tab::Industry => "Factories, goods and trade routes.",
-        Tab::Population => "Peoples, work, migration, borders and pensions.",
+        Tab::Population => "Peoples, classes, work, migration, borders and pensions.",
         Tab::Provinces => "Where things stand: roads, ports, sites and local mood.",
         Tab::Research => "Technology under study and next steps.",
         Tab::Council => "Organisations, votes, crises and spies.",

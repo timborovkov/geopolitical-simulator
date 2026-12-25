@@ -26,6 +26,9 @@ colour of the army that holds them.
 What a country gains or loses this way is measured against its opening map, from −10% to +12% for each
 industry. At the start the effect is zero.
 
+In new campaigns the buildings of a province follow the [design of the economy](economy-design.md): room is set by land,
+coast and deposits, not by a number of levels, and the site is chosen on the page of the building or of the province.
+
 ## Building
 
 Every order for a new level gets a site. The usual **Build** button picks the best one and names it. In the

@@ -143,7 +143,12 @@ impl World {
         }
     }
     /// Keep a line for the panel and tell the government itself.
-    pub(super) fn record_politics(&mut self, id: &CountryId, important: bool, text: String) {
+    pub(in crate::strategy) fn record_politics(
+        &mut self,
+        id: &CountryId,
+        important: bool,
+        text: String,
+    ) {
         let day = self.day;
         let p = self.polity_mut(id);
         p.records.push(PoliticalRecord {
@@ -307,7 +312,7 @@ impl World {
         }
     }
     /// News for the player about somebody else's politics.
-    pub(super) fn world_politics(&mut self, id: &CountryId, text: &str) {
+    pub(in crate::strategy) fn world_politics(&mut self, id: &CountryId, text: &str) {
         if id != &self.player {
             let player = self.player.clone();
             self.event(&player, false, format!("World news: {text}"));
@@ -381,6 +386,7 @@ impl World {
         };
         let coalition = self.assemble(id, &seeds);
         self.polity_mut(id).coalition = coalition;
+        self.conform_basic_law(id, achieved.as_ref().map(|t| t.cause));
         // The older workflow charges every constitutional change the same shock. A
         // settlement the country asked for wins most of that back at once.
         let relief = match achieved.as_ref().map(|t| t.cause) {
@@ -600,7 +606,7 @@ impl World {
         }
     }
     /// Publish the lasting effects of laws, groups, legitimacy and unrest.
-    pub(super) fn refresh_effects(&mut self, _content: &Content, id: &CountryId) {
+    pub(in crate::strategy) fn refresh_effects(&mut self, _content: &Content, id: &CountryId) {
         let p = self.polity(id);
         let clout = p.clout();
         let mut laws = [0; KINDS.len()];

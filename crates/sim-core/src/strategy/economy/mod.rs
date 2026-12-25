@@ -14,6 +14,7 @@ mod command;
 mod handover;
 mod opening;
 mod people;
+mod report;
 mod roads;
 mod seeds;
 mod table;
@@ -25,6 +26,7 @@ pub use build::*;
 pub use command::*;
 pub use opening::*;
 pub use people::*;
+pub use report::*;
 pub use roads::*;
 pub use seeds::*;
 pub use table::*;
@@ -347,6 +349,9 @@ pub struct EcoState {
     /// All money less what was issued, which never changes in a campaign.
     #[serde(default)]
     pub own_money: i64,
+    /// Prices of the world market every four weeks.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub world_past: Vec<Vec<i64>>,
     /// Countries whose government the campaign runs.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub books: BTreeMap<String, EcoBook>,

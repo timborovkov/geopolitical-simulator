@@ -13,7 +13,7 @@ fn signed_count(n: i64) -> String {
     }
 }
 /// A sunken field with an icon, a value and what it stands for.
-pub(super) fn figure(
+pub(in crate::grand) fn figure(
     ui: &mut Ui,
     icon: &str,
     color: Color32,
