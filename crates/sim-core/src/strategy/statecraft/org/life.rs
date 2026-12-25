@@ -392,7 +392,6 @@ impl World {
     }
     /// Things that tended to happen, as chances with conditions. Nothing is certain.
     fn org_tendencies(&mut self, content: &Content) {
-        let year = theme_year(self.day);
         let union = self.finance_state().and_then(|f| f.currency_union.clone());
         // Who shares the currency follows the banks.
         let mut adopted = vec![];
@@ -465,7 +464,8 @@ impl World {
         let find = |w: &Self, key: &str| w.sc().orgs.find(key).cloned();
         if let Some(o) = find(self, "oau")
             && o.name == "Organisation of African Unity"
-            && year >= 2001
+            // The heads of state asked for a closer union at Sirte on 9 September 1999.
+            && self.day.units() >= 365
             && o.cohesion >= 36
             && self.roll("org-au", 100) < 6
         {
@@ -484,67 +484,18 @@ impl World {
                 ],
             );
         }
-        if let Some(o) = find(self, "shanghai")
-            && o.name == "Shanghai Five"
-            && year >= 2001
-            && self.org_regard(content, "CHN", "RUS") >= 15
-            && self.roll("org-sco", 100) < 8
-        {
-            self.org_rename(
-                o.id,
-                (
-                    "Shanghai Cooperation Organisation",
-                    "SCO",
-                    "China, Russia and Central Asia against rebels, separatists and foreign advice.",
-                ),
-                &[],
-                &[OrgArticle::NonInterference, OrgArticle::SharedIntelligence],
-            );
-            let legal = self
-                .sc()
-                .orgs
-                .get(o.id)
-                .is_some_and(|x| self.org_join_legal(content, x, "UZB", true).is_ok());
-            if legal {
-                self.org_apply_for(content, o.id, "UZB", None);
-            }
-        }
-        let four = ["BRA", "RUS", "IND", "CHN"];
-        if year >= 2006
-            && find(self, "bric").is_none()
-            && self.roll("org-bric", 1000) < 20
-            && four.iter().all(|a| {
-                four.iter()
-                    .all(|b| a == b || self.org_regard(content, a, b) >= -5)
-                    && self.holder_of(a).is_none()
-            })
-        {
-            let draft = OrgDraft {
-                name: "BRIC Forum".into(),
-                purpose: "Four big countries that want more say in how the world is run.".into(),
-                field: OrgField::Political,
-                emblem: OrgEmblem::Table,
-                scope: OrgScope::Invited,
-                charter: vec![OrgArticle::Consultation, OrgArticle::NonInterference],
-                rule: OrgRule::Unanimity,
-                dues: 0,
-                founders: four.iter().map(|c| (*c).to_string()).collect(),
-            };
-            // The player is not signed up without being asked.
-            if !four.contains(&self.player.0.as_str()) {
-                let members = draft.founders.clone();
-                self.org_create(&draft, members, "bric", None);
-                self.world_news(&[], "Brazil, Russia, India and China found the BRIC Forum.");
-            }
-        }
+        self.org_shanghai_grows(content);
+        self.org_large_states_forum(content);
         // Closed systems do not stay closed for ever.
         for m in content.strategy.as_ref().map_or(&[][..], |s| &s.minors) {
             if self.org_open_government(content, &m.code) {
                 continue;
             }
-            let odds = match m.code.as_str() {
-                "SRB" => 90,
-                _ if m.region == "europe" => 8,
+            // A closed government in Europe lasts less long, and a shaky one least of all.
+            let shaky = (self.st().minors.get(&m.code)).is_some_and(|s| s.stability < 35);
+            let odds = match (m.region == "europe", shaky) {
+                (true, true) => 30,
+                (true, false) => 8,
                 _ => 3,
             };
             if self.roll(&format!("org-elections:{}", m.code), 1000) < odds {
@@ -556,7 +507,7 @@ impl World {
             }
         }
     }
-    fn org_rename(
+    pub(super) fn org_rename(
         &mut self,
         org: u64,
         (title, short, purpose): (&str, &str, &str),

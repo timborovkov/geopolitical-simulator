@@ -693,8 +693,8 @@ fn laboratories_show_decisions_projects_partners_and_the_world() {
         expect(
             &view(View::Tree),
             &[
-                "Over budget, naturally",
-                "Stretch it out",
+                "Project over budget",
+                "Extend the schedule",
                 "Otherwise:",
                 "Research plan",
                 "Open the whole tree",
@@ -724,7 +724,7 @@ fn laboratories_show_decisions_projects_partners_and_the_world() {
     }
     assert_eq!(world.hash(), before);
     let found = alerts::alerts(&content, &world);
-    assert!(found.iter().any(|a| a.title == "Over budget, naturally"));
+    assert!(found.iter().any(|a| a.title == "Project over budget"));
 }
 #[test]
 fn the_whole_tree_fits_every_screen_and_plans_a_path() {
@@ -854,7 +854,7 @@ fn the_focus_tree_fits_every_screen_and_takes_orders() {
             name_of(&content, player).as_str(),
             f.name,
             "Open",
-            "What it brings",
+            "Effects",
         ] {
             assert!(
                 words.iter().any(|(t, _)| t == label),
@@ -892,7 +892,7 @@ fn the_focus_tree_fits_every_screen_and_takes_orders() {
         assert!(words.iter().any(|(t, _)| t == far.name));
         if height >= 1000.0 {
             // On shorter screens the card scrolls down to it.
-            assert!(words.iter().any(|(t, _)| t.starts_with("The way there: ")));
+            assert!(words.iter().any(|(t, _)| t.starts_with("Path: ")));
         }
         assert_eq!(world.hash(), before);
     }
@@ -1065,11 +1065,8 @@ fn a_story_card_names_the_price_the_odds_and_the_reasons() {
             &[&card.title, &card.options[0].label, "Decide later"],
         );
         if height > 1000.0 {
-            expect(
-                &words,
-                &["% chance it works", "it goes wrong", "to begin with"],
-            );
-            expect(&words, &["Your staff will choose this"]);
+            expect(&words, &["% success", "failure", "to begin with"]);
+            expect(&words, &["Default if unanswered."]);
             for o in &card.options {
                 expect(&words, &[&o.label]);
             }

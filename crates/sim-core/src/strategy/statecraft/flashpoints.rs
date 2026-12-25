@@ -262,7 +262,7 @@ static FLASHPOINTS: [FlashpointDefinition; 11] = [
         id: FlashpointId::Andes,
         name: "Northern Andes",
         icon: "fist",
-        text: "A civil war older than most of its soldiers, a drug trade that pays for it, and borders nobody can close.",
+        text: "A long civil war, paid for in part by the drug trade, with borders that no side controls.",
         sides: ["Bogota", "The armed movements"],
         places: &[("COL", Some(0)), ("VEN", None)],
         powers: &[on("USA", 0, 2), between("BRA", 2), between("CUB", 2)],

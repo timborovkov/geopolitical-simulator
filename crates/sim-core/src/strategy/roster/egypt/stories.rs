@@ -8,165 +8,165 @@
 use super::prelude::*;
 
 pub(super) static CHAINS: &[Chain] = &[
-    chain("egy_box", "The Judge and the Ballot Box", Nation("EGY"), &[], &[
-        step("ruling", "One Judge per Box", "gavel",
-            "The highest court has read the constitution again and found a sentence: a judge must watch over the vote. There are far more ballot boxes than judges. The interior minister suggests a wide reading of the word watch. A judge in Tanta has bought a folding chair and a lamp.",
+    chain("egy_box", "Judges at the Ballot Box", Nation("EGY"), &[], &[
+        step("ruling", "The Court Ruling on Elections", "gavel",
+            "The highest court has ruled that judges must supervise every polling station. There are far more stations than judges. The interior minister suggests a loose reading of the ruling, while the judges ask for enough time to carry it out in full.",
             &[
-                choose("Vote in stages, with a judge at each box", "It takes a month. The lamp in Tanta burns until four in the morning.")
+                choose("Vote in stages under full supervision", "The election takes weeks, but a judge is present at every station.")
                     .pay(12, 4).does(&[Legit(7), Now(LegislativeSupport, -6), Mood(Of::Civic, 7), Mood(Of::Security, -5), With("USA", 3)]).mark("egy_chair").then("count", 200, 420),
-                choose("Judges in the city, clerks in the villages", "The villages vote with admirable unity.")
+                choose("Judges only in the cities", "Rural stations stay under the control of local officials.")
                     .does(&[Legit(-2), Mood(Of::CivilService, 4), Mood(Of::Civic, -3)]).then("count", 200, 420),
-                choose("Read the sentence more slowly", "The court is thanked for its contribution. The lamp is confiscated.")
+                choose("Interpret the ruling narrowly", "The ruling party keeps control of the count, and the court feels ignored.")
                     .does(&[Now(LegislativeSupport, 5), Legit(-7), Mood(Of::Civic, -7), Mood(Of::Security, 5)]).mark("egy_lamp").then("count", 200, 420),
             ]),
-        step("count", "The Ruling Party Loses to Itself", "chart",
-            "In half the districts the party's official candidate has been beaten by a man who was in the party until last month. He would like to come back now. There are a great many of him. They stand in the corridor of the headquarters, with flowers and their constituents' petitions.",
+        step("count", "Independents Win Seats", "chart",
+            "In half the districts, the ruling party's official candidates have lost to independents who were party members until recently. Most of these winners now ask to rejoin. The party leadership is divided on how to treat them.",
             &[
-                choose("Take them all back", "The flowers are put in one large vase. Nobody asks what the voters meant.")
+                choose("Accept them all back", "The party regains its majority, although voters had rejected its candidates.")
                     .does(&[Now(LegislativeSupport, 7), Legit(-4), Mood(Of::Business, 4)]).then("queue", 700, 1200),
-                choose("Let them form a bench of their own", "They sit on the left, on the right and in the way.")
-                    .pay(8, 0).odds(54, Home, &[(Did("egy_chair"), 11, "people believe the count")], &[Legit(7), Mood(Of::Civic, 6), Now(Prestige, 3)], &[Now(LegislativeSupport, -7), Mood(Of::CivilService, -4)]).mark("egy_bench").then("queue", 700, 1200),
-                choose("Ask why the people voted that way", "The report is honest, short and marked secret.")
+                choose("Let them form their own group", "Parliament gains an independent bloc that may criticise the government.")
+                    .pay(8, 0).odds(54, Home, &[(Did("egy_chair"), 11, "voters trust the count")], &[Legit(7), Mood(Of::Civic, 6), Now(Prestige, 3)], &[Now(LegislativeSupport, -7), Mood(Of::CivilService, -4)]).mark("egy_bench").then("queue", 700, 1200),
+                choose("Ask why voters turned away", "Commission an honest internal report on the party's unpopularity.")
                     .pay(3, 0).does(&[Now(Administration, 2), Mood(Of::CivilService, -4), Mood(Of::Farmers, 3)]).then("queue", 700, 1200),
             ]),
-        step("queue", "The Ladder at the Back Window", "eye",
-            "At a polling station in the Delta the police have closed the street, so the voters have brought a ladder. An old woman climbs through the back window with her card between her teeth. The picture goes round the world. She says she has nothing against anybody. She only wanted to vote.",
+        step("queue", "Blocked Polling Stations", "eye",
+            "In a town in the Delta, police have closed the street to a polling station, and voters are climbing in through a back window. A photograph of an elderly woman on the ladder has been published around the world.",
             &[
-                choose("Send the police home and invite her to tea", "She brings the ladder, in case.")
-                    .pay(10, 0).odds(57, Circle, &[(Did("egy_bench"), 8, "the assembly has got used to strangers"), (Did("egy_lamp"), -8, "nobody has forgotten the lamp")], &[Legit(8), Unrest(-7), Mood(Of::Civic, 6)], &[Mood(Of::Security, -9), Now(EliteSupport, -5)]),
-                choose("Buy the station a proper door", "It is wide, green and opens outwards.")
+                choose("Withdraw the police", "Reopen the station and receive the woman in public as a sign of respect.")
+                    .pay(10, 0).odds(57, Circle, &[(Did("egy_bench"), 8, "parliament is used to independents"), (Did("egy_lamp"), -8, "judges were ignored before")], &[Legit(8), Unrest(-7), Mood(Of::Civic, 6)], &[Mood(Of::Security, -9), Now(EliteSupport, -5)]),
+                choose("Repair the polling station", "Improve the building without addressing the conduct of the police.")
                     .pay(0, 3).does(&[Legit(1), Mood(Of::Farmers, 2)]),
-                choose("Forbid ladders within a hundred metres", "The decree lists eleven kinds of ladder.")
+                choose("Ban voters from using ladders", "Back the police and restrict access to the building further.")
                     .does(&[Mood(Of::Security, 5), Unrest(5), Legit(-5), Now(Prestige, -4)]),
             ]),
     ]),
-    chain("egy_heir", "The Empty Office Next Door", Nation("EGY"), &[Over(G::Years, 1)], &[
-        step("office", "The Nameplate Without a Name", "crown",
-            "Next to the largest office in the palace is another, dusted every morning and used by nobody. The constitution provides for a deputy. For nineteen years the answer has been that the right person has not been found. Last week a visitor from abroad asked, and three men in the room stood a little straighter.",
+    chain("egy_heir", "The Question of Succession", Nation("EGY"), &[Over(G::Years, 1)], &[
+        step("office", "No Vice President", "crown",
+            "The constitution provides for a vice president, but the post has been empty for nineteen years. Foreign visitors have begun to ask who would take over in an emergency. Several senior figures see themselves as candidates.",
             &[
-                choose("Name an old general", "He already has the shoes for marble floors.")
+                choose("Appoint a senior general", "The army is reassured, while business leaders are disappointed.")
                     .only(CLOSED).pay(5, 0).does(&[Heir(24), Loyal(6), Mood(Of::Security, 7), Mood(Of::Business, -5)]).mark("egy_general").then("committee", 700, 1200),
-                choose("Name a young man with a familiar face", "He speaks excellent English and calls everybody by their first name. The generals have none.")
+                choose("Appoint a younger civilian", "Business welcomes a familiar name, but the generals do not support him.")
                     .only(CLOSED).pay(5, 0).does(&[Heir(18), Mood(Of::Business, 8), Mood(Of::Security, -8), Legit(-4)]).mark("egy_face").then("committee", 700, 1200),
-                choose("Write clear rules on who follows whom", "One page. The last paragraph is about photographs.")
+                choose("Write clear succession rules", "Set out in law who takes over and how a successor is chosen.")
                     .only(VOTE).pay(8, 0).does(&[Legit(5), Now(Administration, 2), Mood(Of::Security, -4)]).then("committee", 700, 1200),
-                choose("Keep dusting", "The cleaner is the best informed person in the building.")
+                choose("Leave the post empty", "Avoid a conflict now and leave the question open.")
                     .does(&[Legit(-2), Mood(Of::CivilService, 2)]).then("committee", 700, 1200),
             ]),
-        step("committee", "The Committee for Everything", "briefcase",
-            "A new committee has been set up in the party. Its members are forty, tanned and own steelworks. They have a plan for water, a plan for schools and a plan for the party, each with coloured arrows. The old ministers have seen many plans and note that none of the arrows points at them.",
+        step("committee", "The Party Policy Committee", "briefcase",
+            "A new policy committee of wealthy businessmen has been set up inside the ruling party. It proposes reforms of water, schools and the party itself. Older ministers fear that it will push them aside.",
             &[
-                choose("Give the committee three ministries", "Growth goes up. So does the wall around the new suburb.")
+                choose("Give the committee three ministries", "Reform speeds up and business gains, while workers and generals object.")
                     .does(&[For(Income, 12, 1500), Mood(Of::Business, 8), People(Folk::Workers, -8), Mood(Of::Security, -4)]).mark("egy_arrows").then("empty", 1000, 1700),
-                choose("Give it a building far from the river", "It has air conditioning, a canteen and no telephone.")
+                choose("Limit it to an advisory role", "The ministries stay in charge, and the committee loses influence.")
                     .does(&[Mood(Of::CivilService, 5), Mood(Of::Business, -5), Now(Administration, -1)]).then("empty", 1000, 1700),
-                choose("Let it publish what the state owns", "The list is four hundred pages long. The generals have marked page ninety.")
-                    .pay(10, 0).odds(46, Desk, &[(Did("egy_general"), 8, "the general has agreed to page ninety")], &[Legit(7), For(Income, 10, 1200), Mood(Of::Civic, 5)], &[Mood(Of::Security, -8), Now(EliteSupport, -6)]).then("empty", 1000, 1700),
+                choose("Let it publish state holdings", "The list would include the army's companies, which the generals want to keep secret.")
+                    .pay(10, 0).odds(46, Desk, &[(Did("egy_general"), 8, "the general supports disclosure")], &[Legit(7), For(Income, 10, 1200), Mood(Of::Civic, 5)], &[Mood(Of::Security, -8), Now(EliteSupport, -6)]).then("empty", 1000, 1700),
             ]),
-        step("empty", "Three Weeks in a Hospital Abroad", "hourglass",
-            "The head of state has flown to a clinic in the Alps, for a small matter. The newspapers print a picture of him with a newspaper. The date cannot be read. In Cairo the stock exchange, the barracks and the fruit market all ask the same question, and the fruit market asks it loudest.",
+        step("empty", "The President in Hospital", "hourglass",
+            "The head of state is being treated in a clinic abroad, officially for a minor illness. Rumours are spreading, share prices are falling, and the army asks for clear information. The government must decide what to tell the public.",
             &[
-                choose("Show him live, with today's paper", "He is pale, amused and asks about the football.")
-                    .odds(63, Luck, &[(Over(G::Legitimacy, 50), 8, "people are inclined to believe it")], &[Legit(6), Unrest(-5), Now(Approval, 4)], &[Legit(-6), Now(Cash, -10)]),
-                choose("Name a deputy tonight", "The nameplate has been ready for years. Only the screws were missing.")
+                choose("Show him live on television", "Prove that he is recovering with a short live broadcast from the clinic.")
+                    .odds(63, Luck, &[(Over(G::Legitimacy, 50), 8, "public trust in official statements")], &[Legit(6), Unrest(-5), Now(Approval, 4)], &[Legit(-6), Now(Cash, -10)]),
+                choose("Name a deputy at once", "Fill the vacant post to reassure the army and the markets.")
                     .only(CLOSED).pay(12, 0).does(&[Heir(30), Loyal(-5), Legit(5), Now(EliteSupport, -4)]),
-                choose("Forbid the question", "The fruit market now asks it in the price of melons.")
+                choose("Ban reports on his health", "Newspapers fall silent, but the rumours continue.")
                     .does(&[Legit(-6), Unrest(5), Mood(Of::Security, 5)]),
-            ]).echo(&[(Did("egy_face"), "The young man with the familiar face has cancelled three meetings."), (Did("egy_arrows"), "The committee has added an arrow. Nobody will say where it points.")]),
+            ]).echo(&[(Did("egy_face"), "The younger civilian deputy has cancelled several public meetings."), (Did("egy_arrows"), "The policy committee is preparing its own plans for the time after the president.")]),
     ]),
-    chain("egy_pound", "The Price of a Dollar", Nation("EGY"), &[], &[
-        step("medicine", "The Chemist's Empty Drawer", "coins",
-            "A chemist in Asyut can sell everything except what comes from abroad. For that she needs dollars, the bank has a list, and she is number four thousand on it. Outside the bank a man with a bag has no list at all. She asks which of the two is the official one.",
+    chain("egy_pound", "The Dollar Shortage", Nation("EGY"), &[], &[
+        step("medicine", "Shortages of Medicine", "coins",
+            "Pharmacies are running out of imported medicine because banks cannot supply dollars at the official rate. Street dealers have dollars at a higher price. Importers ask the government to choose between the rate and the supply.",
             &[
-                choose("Let the pound fall, once and properly", "It falls in one night. In the morning every shop has a man with a pencil.")
+                choose("Devalue the pound in one step", "Prices rise sharply at once, but exports and dollar supplies recover.")
                     .pay(10, 0).does(&[For(Income, 14, 1600), Now(Approval, -6), People(Folk::Workers, -6), Mood(Of::Business, 5)]).mark("egy_fall").then("oven", 500, 900),
-                choose("Let it fall a little each month", "Everybody knows by how much. The man with the bag knows a day earlier.")
+                choose("Lower the rate gradually", "The change is easier to bear, but traders profit by anticipating each step.")
                     .does(&[For(Income, 4, 1200), Mood(Of::Business, -4), Now(Approval, -1)]).then("oven", 500, 900),
-                choose("Defend it, down to the last dollar", "The anthem is played before the rate is read out.")
+                choose("Defend the official rate", "Spend reserves to protect national prestige, while shortages continue.")
                     .does(&[Now(Approval, 4), Now(Cash, -22), Mood(Of::Business, -5), Now(Prestige, 2)]).mark("egy_anthem").then("oven", 500, 900),
             ]),
-        step("oven", "The Loaf Has Shrunk", "grains",
-            "Nobody has raised the price of bread. Nobody would dare. But a schoolteacher in Shubra has put this week's loaf on last year's, and one can see last year's all the way round. She has brought both to the ministry, on a tray, with a clean cloth.",
+        step("oven", "Smaller Loaves of Bread", "grains",
+            "The official price of bread has not changed, but bakers have been making the loaves smaller. A teacher in Shubra has brought two loaves to the ministry to prove it. Newspapers have taken up the story.",
             &[
-                choose("Weigh every loaf", "Six thousand inspectors with six thousand scales. The bakers offer them breakfast.")
-                    .pay(5, 5).odds(52, Desk, &[(Over(G::Administration, 45), 8, "the inspectors have already eaten")], &[Unrest(-7), Legit(5), Mood(Of::Labour, 5)], &[Now(Cash, -8), Legit(-3)]).then("remit", 600, 1100),
-                choose("Pay the baker more and say nothing", "The loaf grows back overnight. So does the bill.")
+                choose("Inspect the bakeries", "Send thousands of inspectors to weigh loaves, some of whom may take bribes.")
+                    .pay(5, 5).odds(52, Desk, &[(Over(G::Administration, 45), 8, "a capable administration")], &[Unrest(-7), Legit(5), Mood(Of::Labour, 5)], &[Now(Cash, -8), Legit(-3)]).then("remit", 600, 1100),
+                choose("Pay bakers a higher subsidy", "The loaves return to their old size, and the budget carries the cost.")
                     .pay(0, 16).does(&[Unrest(-8), People(Folk::Precarious, 7), For(Income, -5, 900)]).mark("egy_cloth").then("remit", 600, 1100),
-                choose("Explain the world price of wheat", "The minister explains it for an hour. The teacher marks his paper.")
+                choose("Explain the cost of wheat", "Tell the public about world prices, which few people find convincing.")
                     .does(&[Unrest(5), Now(Approval, -4), Mood(Of::Professionals, 3)]).then("remit", 600, 1100),
             ]),
-        step("remit", "The Uncle in Kuwait", "envelope",
-            "Every family has an uncle in the Gulf. He sends money each month with a friend of a friend, never through the bank. Added together the uncles earn more than the canal. A clerk has worked this out on the back of a ration form and would like to know whom to tell.",
+        step("remit", "Money from Workers Abroad", "envelope",
+            "Millions of Egyptians in the Gulf send money home, mostly through private couriers instead of banks. Officials estimate that these sums exceed the income of the Suez Canal. The treasury would like to bring them into the banking system.",
             &[
-                choose("Offer the uncles a decent bank account", "The form has one page. The clerk designed it and is promoted.")
-                    .pay(8, 4).odds(58, Desk, &[(Did("egy_fall"), 12, "the bank's rate is now the real one"), (Did("egy_anthem"), -10, "the bank's rate is still a matter of honour")], &[For(Income, 14, 1800), Now(Cash, 12)], &[Now(Cash, -5), Mood(Of::Business, -3)]),
-                choose("Give the uncles seats in the assembly", "They have opinions about roads, having seen some.")
+                choose("Offer attractive bank accounts", "Give workers abroad a simple account with a fair exchange rate.")
+                    .pay(8, 4).odds(58, Desk, &[(Did("egy_fall"), 12, "the bank's rate is realistic"), (Did("egy_anthem"), -10, "the official rate is still too high")], &[For(Income, 14, 1800), Now(Cash, 12)], &[Now(Cash, -5), Mood(Of::Business, -3)]),
+                choose("Give emigrants a vote", "Reserve seats in parliament for citizens who work abroad.")
                     .pay(8, 0).does(&[Legit(5), Mood(Of::Civic, 5), Now(LegislativeSupport, -4), With("SAU", 3)]),
-                choose("Tax the friend of the friend", "He becomes a cousin.")
+                choose("Tax private money transfers", "The state gains a little revenue, and many couriers avoid the tax.")
                     .does(&[Now(Cash, 6), People(Folk::Workers, -5), Mood(Of::Farmers, -5)]),
-            ]).echo(&[(Did("egy_cloth"), "The teacher in Shubra still has the cloth. She uses it for exam papers.")]),
+            ]).echo(&[(Did("egy_cloth"), "The teacher in Shubra still checks the size of the loaf each week.")]),
     ]),
-    chain("egy_river", "One River", Nation("EGY"), &[Over(G::Years, 7)], &[
-        step("gauge", "The Old Man at the Gauge", "waves",
-            "On an island near Aswan steps go down into the water, with marks cut by the pharaohs. An old man reads them each morning, though a satellite does it too. Today he has telephoned. Upstream, he says, somebody is building something. The satellite sent the same news in March, to an office that was closed.",
+    chain("egy_river", "The Waters of the Nile", Nation("EGY"), &[Over(G::Years, 7)], &[
+        step("gauge", "Construction Upstream", "waves",
+            "The river station near Aswan reports unusual water levels, and satellite pictures confirm building work far upstream in Ethiopia. The ministry of irrigation believes that a large dam is being prepared. The Nile supplies nearly all of Egypt's water.",
             &[
-                choose("Send engineers upstream, with a gift", "They take pumps and come back with drawings, malaria and three new friends.")
+                choose("Send engineers and aid", "Offer technical help to the upstream states and learn about their plans.")
                     .pay(12, 6).does(&[Land("ETH", 8, 2), Land("SDN", 5, 1), Mood(Of::Security, -5), Now(Administration, 1)]).mark("egy_drawings").then("dam", 700, 1200),
-                choose("Send a letter that mentions the treaty", "The answer mentions who was not asked to sign it.")
+                choose("Insist on the existing treaty", "Remind Ethiopia of the 1959 agreement, which it never signed.")
                     .does(&[Land("ETH", -5, 0), Mood(Of::Farmers, 4), Now(Prestige, 1)]).then("dam", 700, 1200),
-                choose("Speak of war, but only a little", "The word is used once. It is quoted for a year.")
+                choose("Hint at military action", "The warning is popular at home and damages relations upstream.")
                     .does(&[Now(Approval, 5), Land("ETH", -9, 0), Now(Tension, 2), Mood(Of::Security, 6)]).mark("egy_word").then("dam", 700, 1200),
             ]),
-        step("dam", "How Fast Do You Fill a Lake?", "drop",
-            "The wall upstream is finished. Now comes the only question that matters: will they fill the lake in three years or in ten? The engineers of both countries have agreed on seven, over goat stew. The ministers were not at the stew, and have cancelled the engineers' visas.",
+        step("dam", "Filling the Reservoir", "drop",
+            "The upstream dam is complete. The speed at which its reservoir is filled will decide how much water reaches Egypt. Engineers from both countries have agreed on seven years, but their ministers have broken off the talks.",
             &[
-                choose("Give the engineers their visas back", "Seven years, a shared gauge, and a recipe.")
-                    .pay(15, 0).odds(55, Abroad, &[(Did("egy_drawings"), 13, "they know each other's drawings"), (Did("egy_word"), -10, "one word is still being quoted")], &[Land("ETH", 12, 4), Region("africa", 4), Legit(4), Now(Tension, -2)], &[Land("ETH", -5, 0), Now(Approval, -4)]).then("field", 700, 1200),
-                choose("Take it to the world's highest table", "Fifteen speeches. The lake rises two metres during the last one.")
+                choose("Resume the engineers' talks", "Accept a seven-year schedule with shared measurements.")
+                    .pay(15, 0).odds(55, Abroad, &[(Did("egy_drawings"), 13, "the engineers already work together"), (Did("egy_word"), -10, "earlier threats are remembered")], &[Land("ETH", 12, 4), Region("africa", 4), Legit(4), Now(Tension, -2)], &[Land("ETH", -5, 0), Now(Approval, -4)]).then("field", 700, 1200),
+                choose("Take it to the Security Council", "Gain international attention, while the reservoir continues to fill.")
                     .pay(8, 0).does(&[Now(Prestige, 4), Land("ETH", -4, 0), With("RUS", 2)]).then("field", 700, 1200),
-                choose("Prepare for less water", "Nobody applauds. It is the first plan that works without anybody else.")
+                choose("Prepare for less water", "Start saving water at home without waiting for an agreement.")
                     .does(&[Mood(Of::Farmers, -5), Now(FoodCapacity, 2), Legit(1)]).mark("egy_less").then("field", 700, 1200),
             ]),
-        step("field", "The Rice Is Forbidden", "tractor",
-            "Rice drinks more than any other crop, and at the end of the last canal there is salt in the soil. A decree now says who may plant it. A farmer near the coast has planted it anyway, in the middle, with maize around it for modesty. The inspector is his brother-in-law.",
+        step("field", "Limits on Rice Farming", "tractor",
+            "Rice needs more water than any other crop, and soil at the end of the canals is turning salty. A decree now limits where it may be planted. Many farmers in the northern Delta ignore it, and local inspectors look away.",
             &[
-                choose("Pay farmers to grow something else", "Sugar beet, beans, and for some reason a great many strawberries.")
+                choose("Pay farmers to change crops", "Subsidise sugar beet, beans and fruit in place of rice.")
                     .pay(0, 14).does(&[Mood(Of::Farmers, 7), Now(FoodCapacity, 3), For(Income, -4, 900)]),
-                choose("Clean the drains and use the water twice", "What leaves one field enters the next. The brother-in-law is put in charge.")
-                    .pay(5, 10).odds(60, Desk, &[(Did("egy_less"), 10, "the ministry began in time")], &[Now(FoodCapacity, 6), Mood(Of::Farmers, 5), Science(25)], &[Now(FoodCapacity, -2), Mood(Of::Farmers, -5)]),
-                choose("Fine him, and a thousand others", "The maize is taller than ever.")
+                choose("Repair drains and reuse water", "Invest in drainage so that water can be used on more than one field.")
+                    .pay(5, 10).odds(60, Desk, &[(Did("egy_less"), 10, "preparations began early")], &[Now(FoodCapacity, 6), Mood(Of::Farmers, 5), Science(25)], &[Now(FoodCapacity, -2), Mood(Of::Farmers, -5)]),
+                choose("Fine farmers who break the decree", "Enforce the rule strictly, which angers the countryside.")
                     .does(&[Now(Cash, 4), Mood(Of::Farmers, -8), Unrest(4), Now(Administration, 1)]),
             ]),
     ]).again(20),
-    chain("egy_square", "One Square, Two Towers", Nation("EGY"), &[Over(G::Years, 1)], &[
-        step("cloth", "A Quarrel over a Roll of Cloth", "people",
-            "In a village in the south a customer and a shopkeeper disagreed about a roll of cloth. One goes to the church, the other to the mosque. By evening the cloth had been forgotten and four shops had been burned. A midwife who delivered half of both sides walks down the middle of the street, scolding.",
+    chain("egy_square", "Christians and Muslims", Nation("EGY"), &[Over(G::Years, 1)], &[
+        step("cloth", "Violence in a Southern Village", "people",
+            "A dispute between a Christian shopkeeper and a Muslim customer in a southern village has led to violence. Several shops were burned. Local families are divided, and Christian leaders ask the state to protect them and to punish those responsible.",
             &[
-                choose("Courts, not cousins: try those who did it", "Both families are offended equally. The midwife testifies.")
+                choose("Prosecute the attackers", "Hold regular trials instead of leaving the matter to village elders.")
                     .pay(10, 3).does(&[Legit(6), People(Folk::Minorities, 9), Mood(Of::Faith, -5), Mood(Of::Security, -4)]).mark("egy_midwife").then("permit", 500, 900),
-                choose("A reconciliation dinner with cameras", "Everyone embraces. The shops are still black.")
+                choose("Hold a reconciliation meeting", "Leaders of both sides appear together, but nobody is punished.")
                     .does(&[Unrest(-4), People(Folk::Minorities, -4), Now(Prestige, 1)]).then("permit", 500, 900),
-                choose("Station a battalion on the square", "It is quiet. It is the quiet of a waiting room.")
+                choose("Station troops in the village", "Order returns, although the causes of the conflict remain.")
                     .does(&[Unrest(-6), Mood(Of::Security, 5), People(Folk::Minorities, -6), Legit(-3), Now(Cash, -4)]).mark("egy_battalion").then("permit", 500, 900),
             ]),
-        step("permit", "A Permit for a Broken Tap", "seal",
-            "To repair the tap in a church hall one needs a decree. It used to come from the president himself, and it still passes eleven desks. The priest has the tap in his pocket. The imam next door, tired of the dripping, has offered to lend him a wrench and to look away.",
+        step("permit", "Permits for Church Repairs", "seal",
+            "Even small repairs to a church require an official decree and the approval of many offices. A priest has waited years for permission to mend a hall. The imam next door supports his request, and the case has reached the cabinet.",
             &[
-                choose("One law for all houses of prayer", "Same form, same office, same smell of paint.")
-                    .pay(15, 0).odds(54, Home, &[(Did("egy_midwife"), 12, "the village has seen a fair trial"), (Did("egy_battalion"), -6, "the soldiers are still in the square")], &[People(Folk::Minorities, 12), Legit(7), Unrest(-5)], &[Mood(Of::Faith, -8), Unrest(4)]).then("school", 600, 1000),
-                choose("Let the governors sign", "Nine desks fewer. Two governors lose their pens.")
+                choose("One law for all places of worship", "Apply the same building rules to mosques and churches.")
+                    .pay(15, 0).odds(54, Home, &[(Did("egy_midwife"), 12, "the earlier trial was fair"), (Did("egy_battalion"), -6, "troops are still in the village")], &[People(Folk::Minorities, 12), Legit(7), Unrest(-5)], &[Mood(Of::Faith, -8), Unrest(4)]).then("school", 600, 1000),
+                choose("Let governors approve repairs", "Shorten the procedure without changing the law.")
                     .does(&[People(Folk::Minorities, 4), Mood(Of::Faith, -2)]).then("school", 600, 1000),
-                choose("Lend him the wrench and say nothing", "It drips no more. On paper it does.")
+                choose("Quietly tolerate small repairs", "The hall is mended, but the rule stays in force.")
                     .does(&[People(Folk::Minorities, 1), Legit(-1)]).then("school", 600, 1000),
             ]),
-        step("school", "Two Children and One Desk", "graduation",
-            "In the village school the timetable parts the class twice a week: one group stays, the other goes to the corridor. Two friends, Mina and Ahmed, have asked whether they might swap for a day, out of curiosity. The headmaster has written to you. He has crossed out the word swap and written it again.",
+        step("school", "Religion Lessons in School", "graduation",
+            "Village schools separate Christian and Muslim pupils for religion lessons. A headmaster reports that two friends have asked to attend each other's class. He asks the ministry whether a shared lesson would be possible.",
             &[
-                choose("A lesson that both of them attend", "It is about the river, the pharaohs and how to disagree. The corridor is painted.")
-                    .pay(8, 4).odds(58, Home, &[(Did("egy_midwife"), 8, "the midwife sits in the first lesson")], &[People(Folk::Minorities, 8), Mood(Of::Civic, 7), Unrest(-5)], &[Mood(Of::Faith, -7), Now(Approval, -3)]),
-                choose("Heat the corridor", "A practical solution. The two of them do their homework there.")
+                choose("Introduce a shared lesson", "Teach ethics and history to all pupils together, against conservative criticism.")
+                    .pay(8, 4).odds(58, Home, &[(Did("egy_midwife"), 8, "local support after the trial")], &[People(Folk::Minorities, 8), Mood(Of::Civic, 7), Unrest(-5)], &[Mood(Of::Faith, -7), Now(Approval, -3)]),
+                choose("Provide a separate classroom", "Give the smaller group a proper room and keep the lessons apart.")
                     .pay(0, 2).does(&[People(Folk::Minorities, 2)]),
-                choose("The timetable stays as it is", "They swap anyway. Nobody notices for a week.")
+                choose("Keep the current timetable", "Avoid a dispute with religious leaders, disappointing reformers.")
                     .does(&[Mood(Of::Faith, 4), Mood(Of::Civic, -4)]),
             ]),
     ]).again(20),

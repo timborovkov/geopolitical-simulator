@@ -105,14 +105,14 @@ impl Calling {
             Self::Career => "Will not hide agents: your network there grows 1 slower a month",
             Self::Trader => "Reads price lists, not cabinets: warnings are half as likely",
             Self::Confidant => {
-                "Loose talk and long dinners: scandals are more than twice as likely"
+                "Drinks and talks too freely: scandals are more than twice as likely"
             }
             Self::Spymaster => {
-                "Nobody trusts the smile: −4 on treaties, and scandals twice as likely"
+                "Regarded as dishonest: −4 on treaties, and scandals twice as likely"
             }
-            Self::General => "Blunt at dinner: relations settle 3 points colder",
+            Self::General => "Blunt and undiplomatic: relations settle 3 points colder",
             Self::Scholar => {
-                "Unworldly: your network there grows 2 slower a month and warnings are rarer"
+                "Inexperienced: your network there grows 2 slower a month and warnings are rarer"
             }
         }
     }

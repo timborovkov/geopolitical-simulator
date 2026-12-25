@@ -86,7 +86,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         army: 17, navy: 5, air: 13, envoys: 3, prestige: 42, assertiveness: 6,
         neighbours: &["RUS"],
         trait_name: "The Quiet Mediator",
-        trait_text: "Both sides accept the chair, the coffee and the long silence.",
+        trait_text: "A tradition of neutrality makes Finland an accepted host for talks between rivals.",
         trait_effects: &[(E::EnvoyEffect, 12), (E::Research, 5)],
     },
     relations: &[
@@ -101,17 +101,17 @@ pub(super) static KIT: PowerKit = PowerKit {
     agendas: [
         KitAgenda {
             name: "The Connected Country", icon: "device_mobile",
-            text: "Sixty people to a square mile of forest, and all of them have reception.",
+            text: "Bring fast data networks and digital services to every part of a thinly populated country.",
             effects: &[(E::Research, 4, None), (E::Income, 10, None)],
         },
         KitAgenda {
-            name: "Alone but Ready", icon: "shield",
-            text: "No ally is bound to come. So every family has somebody in the reserve.",
+            name: "Credible National Defence", icon: "shield",
+            text: "Keep a large trained reserve, since no ally is bound to come to Finland's aid.",
             effects: &[(E::Army, 8, None), (E::Readiness, 6, None)],
         },
         KitAgenda {
             name: "The Northern Dimension", icon: "compass",
-            text: "Europe has a north as well. It is large, cold and full of proposals.",
+            text: "Draw the European Union's attention and money to the Baltic and Arctic north.",
             effects: &[(E::RegionInfluence, 6, Some("europe")), (E::Prestige, 4, None)],
         },
     ],
@@ -208,11 +208,11 @@ pub(super) static KIT: PowerKit = PowerKit {
     nuclear: KitNuclear { force: None, civil: 24, treaty: true, test_ban: AccordStage::Member, sheltered: false },
 
     interests: &[
-        interest("FIN", InterestKind::SecurityZone, 3, "The southern shore", "Eighty kilometres of water, and nearly the same language on both sides.", &["EST"]),
-        interest("FIN", InterestKind::Partner, 3, "The Nordic neighbours", "Shared passports, shared shelves and one shared sauna argument.", &["SWE", "NOR", "DNK", "ISL"]),
-        interest("FIN", InterestKind::Partner, 2, "The middle of the union", "A small member does well when the large ones keep the rules.", &["DEU", "FRA"]),
-        interest("FIN", InterestKind::Lifeline, 2, "The eastern border", "Fuel, timber and trucks. The best border is a dull one.", &["RUS"]),
-        interest("FIN", InterestKind::Ambition, 2, "The Baltic at the table", "Three neighbours are knocking at the union's door. Hold it open.", &["EST", "LVA", "LTU"]),
+        interest("FIN", InterestKind::SecurityZone, 3, "The southern shore", "Estonia lies eighty kilometres away and shares close language and trade ties.", &["EST"]),
+        interest("FIN", InterestKind::Partner, 3, "The Nordic neighbours", "Open borders, shared institutions and close cooperation in the Nordic Council.", &["SWE", "NOR", "DNK", "ISL"]),
+        interest("FIN", InterestKind::Partner, 2, "The core of the union", "A small member gains most when the large members keep to common rules.", &["DEU", "FRA"]),
+        interest("FIN", InterestKind::Lifeline, 2, "The eastern border", "Fuel, timber and freight cross a long border that both sides want to keep calm.", &["RUS"]),
+        interest("FIN", InterestKind::Ambition, 2, "Baltic enlargement", "Three neighbours want to join the European Union, and Finland supports them.", &["EST", "LVA", "LTU"]),
     ],
     stakes: &[
         (FlashpointId::Balkans, stake_of("FIN", None, 1)),
@@ -254,11 +254,11 @@ pub(super) static KIT: PowerKit = PowerKit {
     ],
     brief: PowerBrief {
         challenge: 1,
-        appeal: "Five million people, one telephone giant, a budget surplus and the longest quiet border in Europe.",
+        appeal: "Five million people, a leading telephone maker, a budget surplus and a long, calm eastern border.",
         problems: [
-            "One firm carries the boom",
+            "Growth depends on a single company",
             "One worker in ten has no job",
-            "No ally is bound to come",
+            "No ally is bound to help in a war",
         ],
         plan: [
             "Win the presidency on 16 January",

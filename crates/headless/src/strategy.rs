@@ -38,8 +38,21 @@ pub fn command(world: &mut World, content: &Content, line: &str) -> Option<Resul
         "order" => {
             parse(rest).and_then(|action| super::issue(world, content, Action::Strategy { action }))
         }
+        "cheat" => cheat(world, content, rest),
         _ => return None,
     })
+}
+/// The same lines the desktop's cheat console reads.
+fn cheat(world: &mut World, content: &Content, line: &str) -> Result<(), String> {
+    match world.read_cheat(content, line)? {
+        CheatInput::Say(lines) => {
+            for line in lines {
+                println!("{line}");
+            }
+            Ok(())
+        }
+        CheatInput::Order(action) => super::issue(world, content, Action::Strategy { action }),
+    }
 }
 fn parse(text: &str) -> Result<StrategyAction, String> {
     serde_json::from_str(text).map_err(|e| {

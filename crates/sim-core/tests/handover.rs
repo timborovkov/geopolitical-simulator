@@ -11,7 +11,7 @@ fn take(world: &mut World, content: &Content, code: &str) -> Result<(), String> 
 
 #[test]
 fn a_campaign_that_changes_hands_stays_valid_and_replays() {
-    let content = Content::bundled().unwrap();
+    let content = Content::grand_strategy_bundled().unwrap();
     let mut world = World::new(&content, id("GBR"), 4711).unwrap();
     let codes: Vec<String> = world.countries.keys().map(|c| c.0.clone()).collect();
     // Long enough at each desk for letters, stories and incidents to pile up on it.
@@ -39,13 +39,25 @@ fn a_campaign_that_changes_hands_stays_valid_and_replays() {
 
 #[test]
 fn the_old_government_acts_for_itself_and_the_new_one_waits_for_orders() {
-    let content = Content::bundled().unwrap();
+    let content = Content::grand_strategy_bundled().unwrap();
     let mut world = World::new(&content, id("DEU"), 9).unwrap();
     world.advance(&content, DaySpan::new(100)).unwrap();
     let before = world.clone();
     take(&mut world, &content, "FRA").unwrap();
-    // Nothing but the desk changes on the day itself.
+    // Letters still on the desk are settled by the staff left behind, who may pay
+    // for it. Nothing else changes on the day itself.
+    let open = before.strategy.as_ref().unwrap().decisions.len();
+    let settled = world
+        .events
+        .iter()
+        .filter(|e| e.day == world.day && e.text.contains("no answer came"))
+        .count();
+    assert_eq!(settled, open);
+    assert!(world.strategy.as_ref().unwrap().decisions.is_empty());
     for (code, country) in &before.countries {
+        if open > 0 && code.0 == "DEU" {
+            continue;
+        }
         let now = &world.countries[code];
         assert_eq!(
             (country.available_cash(), country.debt),

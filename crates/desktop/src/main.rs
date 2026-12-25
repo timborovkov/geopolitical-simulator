@@ -14,6 +14,7 @@ mod cashflows;
 mod charts;
 mod chronicle;
 mod commitments;
+mod console;
 mod constitutions;
 mod consumption;
 mod demographics;
@@ -41,6 +42,7 @@ mod map_gpu;
 mod markets;
 mod material;
 mod menu;
+mod names_2000;
 mod navigation;
 mod new_game;
 mod party_preferences;
@@ -151,6 +153,7 @@ struct GameApp {
     shell: shell::Shell,
     window_fitted: bool,
     audio: audio::Sound,
+    console: console::Console,
 }
 impl GameApp {
     fn new(
@@ -227,6 +230,7 @@ impl GameApp {
             shell: shell::Shell::default(),
             window_fitted: false,
             audio: audio::Sound::default(),
+            console: console::Console::default(),
         }
     }
     fn advance(&mut self, elapsed: DaySpan) {
@@ -784,7 +788,12 @@ impl GameApp {
     fn typing(&self, ctx: &egui::Context) -> bool {
         ctx.wants_keyboard_input() && !self.map.has_keys(ctx)
     }
-    fn process_shortcuts(&mut self, ctx: &egui::Context, keyboard_owned_at_start: bool) {
+    fn process_shortcuts(
+        &mut self,
+        ctx: &egui::Context,
+        keyboard_owned_at_start: bool,
+        dialog: bool,
+    ) {
         // Enter can surrender focus before shortcuts run. Include editors that
         // claimed and released input during this frame, as well as prior focus.
         let keyboard_owned = keyboard_owned_at_start
@@ -844,7 +853,8 @@ impl GameApp {
         if !keyboard_owned && self.world.is_some() && !egui::Popup::is_any_open(ctx) {
             self.tab_shortcuts(ctx);
         }
-        if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
+        // A dialog or list in front has already answered Escape.
+        if !dialog && ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
             let running = self.speed;
             self.pause();
             if !self.recovery.is_empty() {
@@ -858,8 +868,11 @@ impl GameApp {
         }
     }
     fn render(&mut self, ctx: &egui::Context) {
+        self.console_key(ctx);
+        let console = self.console_open();
         let keyboard_owned_at_start = self.typing(ctx);
         let dialog = self.dialog_open(ctx);
+        let game_menu = self.shell.pause_menu.is_some();
         self.navigation.observe(self.inspection());
         self.poll_advance();
         if self.preferences.active.pause_on_focus_loss
@@ -963,8 +976,11 @@ impl GameApp {
         }
         self.world_map(ctx);
         let free = !self.preferences.active.keys().contains(&egui::Key::F10);
-        if self.map.clean_view(ctx, free && self.world.is_some()) {
-            self.process_shortcuts(ctx, keyboard_owned_at_start);
+        if self
+            .map
+            .clean_view(ctx, free && !console && self.world.is_some())
+        {
+            self.process_shortcuts(ctx, keyboard_owned_at_start, dialog);
             return;
         }
         if self.world.is_some() {
@@ -986,9 +1002,9 @@ impl GameApp {
         let setup_open = self.new_setup.is_some();
         self.new_campaign_dialog(ctx);
         self.pause_menu(ctx);
-        // The dialog in front has answered the keys, Escape above all.
-        if !setup_open && !dialog {
-            self.process_shortcuts(ctx, keyboard_owned_at_start);
+        self.show_console(ctx);
+        if !setup_open && !game_menu && !console {
+            self.process_shortcuts(ctx, keyboard_owned_at_start, dialog);
         }
         self.navigation.observe(self.inspection());
         self.sound(ctx);
@@ -2326,7 +2342,7 @@ mod interface_tests {
             ..Default::default()
         };
         let _ = ctx.run(input, |ctx| {
-            app.process_shortcuts(ctx, ctx.wants_keyboard_input())
+            app.process_shortcuts(ctx, ctx.wants_keyboard_input(), false)
         });
         assert_eq!(app.speed, 0);
         assert!(app.playback_label().starts_with("Searching for next event"));
@@ -2715,7 +2731,7 @@ mod interface_tests {
                 }],
                 ..Default::default()
             },
-            |ctx| app.process_shortcuts(ctx, ctx.wants_keyboard_input()),
+            |ctx| app.process_shortcuts(ctx, ctx.wants_keyboard_input(), false),
         );
         assert!(app.pending.as_ref().unwrap().is_stopping());
         assert_eq!(app.playback_label(), "Stopping at next day boundary");

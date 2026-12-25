@@ -3,6 +3,7 @@
 //! `scripts/validate.py` fails when one is missing.
 mod alliances;
 mod casus;
+mod cheats;
 mod cities;
 mod currencies;
 mod embassies;
@@ -25,6 +26,7 @@ mod rebellion;
 mod research;
 mod slow_effects;
 mod society;
+mod start_of_2000;
 mod statecraft;
 mod stories;
 mod theatre;

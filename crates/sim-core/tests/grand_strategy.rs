@@ -630,15 +630,15 @@ fn an_attacked_ally_calls_the_player_and_silence_has_a_price() {
 #[test]
 fn decisions_arrive_and_answer_themselves_when_ignored() {
     let (content, mut world) = campaign("ZAF");
-    advance(&mut world, &content, 75);
+    advance(&mut world, &content, 249);
     let s = world.strategy.as_ref().unwrap();
     let pending = s
         .decisions
         .iter()
-        .find(|d| d.event == "dotcom")
+        .find(|d| d.event == "millennium_summit")
         .expect("the dated event fires on its day")
         .clone();
-    assert_eq!(pending.expires.units(), 75 + DECISION_DAYS);
+    assert_eq!(pending.expires.units(), 249 + DECISION_DAYS);
     no(
         &mut world,
         &content,
@@ -653,10 +653,10 @@ fn decisions_arrive_and_answer_themselves_when_ignored() {
     assert!(s.decisions.iter().all(|d| d.id != pending.id));
     assert!(s.decisions.len() <= 2);
     assert!(
-        s.nations[&id("ZAF")]
-            .modifiers
+        world
+            .events
             .iter()
-            .any(|m| m.source == "The Bubble Trembles"),
+            .any(|e| e.text.contains("Lead on development")),
         "the first option applies by default"
     );
     validate(&world, &content);

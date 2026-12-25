@@ -437,7 +437,11 @@ impl World {
                     );
                 } else {
                     self.nation_mut(me).gain_prestige(-2);
-                    self.clash_news(me, &foe, format!("{us} calls {them}, and nobody picks up."));
+                    self.clash_news(
+                        me,
+                        &foe,
+                        format!("{us} calls {them} but receives no answer."),
+                    );
                 }
             }
             ClashAnswer::StrikeBack => {

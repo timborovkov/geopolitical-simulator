@@ -53,6 +53,8 @@ pub enum FocusCondition {
     Year(u32),
     Quiet(FlashpointId, i64),
     Hot(FlashpointId, i64),
+    /// One of these smaller states has stability below a level.
+    Troubled(&'static [&'static str], i64),
     TensionBelow(i64),
     TensionAbove(i64),
     InfamyBelow(i64),
@@ -327,6 +329,15 @@ impl World {
                 *n,
                 format!("Heat in the dispute: {}", place.info().name),
             ),
+            C::Troubled(codes, n) => {
+                let now = |code: &&str| state.minors.get(*code).map(|m| i64::from(m.stability));
+                let names: Vec<_> = codes.iter().map(|code| who(code)).collect();
+                most(
+                    codes.iter().filter_map(now).min().unwrap_or(100),
+                    *n,
+                    format!("Lowest stability of {}, below", names.join(", ")),
+                )
+            }
             C::TensionBelow(n) => most(state.tension.into(), *n, "World tension below".into()),
             C::TensionAbove(n) => least(state.tension.into(), *n, "World tension".into()),
             C::InfamyBelow(n) => most(self.infamy(id).into(), *n, "Infamy below".into()),

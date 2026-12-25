@@ -32,7 +32,7 @@ impl ResearchFocus {
     ];
     pub fn label(self) -> &'static str {
         match self {
-            Self::Balanced => "No favourites",
+            Self::Balanced => "Balanced research",
             Self::Universities => "Free universities",
             Self::DefenceLaboratories => "Defence laboratories",
             Self::StateChampions => "National champions",
@@ -56,14 +56,30 @@ impl ResearchFocus {
     }
     pub fn text(self) -> &'static str {
         match self {
-            Self::Balanced => "Every laboratory gets the same thin slice.",
-            Self::Universities => "Curiosity first. Generals may apply like everybody else.",
-            Self::DefenceLaboratories => "The best minds in the country, behind a fence.",
-            Self::StateChampions => "A few very large firms with very large friends.",
-            Self::StartupTowns => "Nine fail, the tenth buys the football club.",
-            Self::ClosedInstitutes => "Quiet corridors, stamped passes, no foreign visitors.",
-            Self::GrandProjects => "If it cannot be seen from the air, why build it?",
-            Self::BorrowAndImprove => "Let others make the expensive mistakes.",
+            Self::Balanced => {
+                "Spread the research budget evenly, with no field favoured or delayed."
+            }
+            Self::Universities => {
+                "Fund open university research, at the expense of military fields."
+            }
+            Self::DefenceLaboratories => {
+                "Concentrate funds on military and space research, ahead of medicine and food."
+            }
+            Self::StateChampions => {
+                "Direct research through large industrial firms, ahead of social and computing work."
+            }
+            Self::StartupTowns => {
+                "Support small new firms in computing, medicine and space, ahead of heavy industry."
+            }
+            Self::ClosedInstitutes => {
+                "Run secret state institutes that are hard to spy on but closed to foreign partners."
+            }
+            Self::GrandProjects => {
+                "Put great projects first and accept slower progress in everything else."
+            }
+            Self::BorrowAndImprove => {
+                "Copy what others have already mastered and leave the newest fields to them."
+            }
         }
     }
     /// Branches that become easier, and branches that wait.
@@ -903,7 +919,7 @@ impl World {
             .find(|r| r.project == p.key)
             .ok_or("Begin the project first.")?;
         if !p.shared {
-            return Err("This one has to be built at home.".into());
+            return Err("This technology must be developed at home.".into());
         }
         if run.partner.is_some() {
             return Err("It already has a partner.".into());
@@ -928,7 +944,7 @@ impl World {
         p: &GreatProject,
     ) -> Acceptance {
         let mut a = self.lab_trust(partner, lead, true, false);
-        a.add("A share of the glory", 12);
+        a.add("A share of the prestige", 12);
         if self.cash_reserve(content, partner, 250) < bps(content, partner, p.yearly) {
             a.add("The Treasury says no", -60);
         }
@@ -1027,7 +1043,7 @@ impl World {
                     let free = d.units() + FOCUS_DAYS;
                     if free > self.day.units() {
                         return Err(format!(
-                            "Laboratories cannot be rebuilt every year. Free to change on {}.",
+                            "The research focus was changed recently. You can change it again on {}.",
                             spelled(CampaignDay::new(free))
                         ));
                     }

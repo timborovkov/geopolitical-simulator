@@ -69,10 +69,10 @@ impl Shock {
             Self::OilSqueeze | Self::GasSqueeze | Self::HarvestFailure => {
                 "Fill the reserves while it is cheap."
             }
-            Self::MineClosures => "Steel and machinery will feel it next.",
-            Self::ChipShortage => "Everything with a plug will wait.",
+            Self::MineClosures => "Steel and machinery will be affected next.",
+            Self::ChipShortage => "Electronics and other goods that need chips will be delayed.",
             Self::TechBoom => "Good news for whoever makes electronics and software.",
-            Self::BuildingBoom => "Steel and metals will sell themselves.",
+            Self::BuildingBoom => "Demand for steel and metals will rise.",
             Self::HealthScare => "Medicine labs will be busy.",
             Self::CreditSqueeze => "Buyers will put off large purchases.",
             Self::BumperHarvest => "Grain will be cheap.",

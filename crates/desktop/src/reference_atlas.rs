@@ -38,6 +38,9 @@ pub struct Country {
     pub id: FeatureId,
     pub code: String,
     pub name: String,
+    /// A name it only got after the start, for searches.
+    #[serde(skip)]
+    pub later: String,
     pub anchor: [f32; 2],
     pub area: f32,
     pub lods: Vec<Vec<Mesh>>,
@@ -46,6 +49,9 @@ pub struct Country {
 pub struct City {
     pub id: SettlementId,
     pub name: String,
+    /// A name it only got after the start, for searches.
+    #[serde(skip)]
+    pub later: String,
     pub country: FeatureId,
     pub position: [f32; 2],
     pub rank: u8,
@@ -149,7 +155,7 @@ impl Atlas {
             checked_read(&root, &TileKey { level: 0, x, y: 0 }.file(), &manifest)?;
         }
         let bytes = checked_read(&root, "atlas.json", &manifest)?;
-        let atlas: Self = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
+        let mut atlas: Self = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
         if atlas.countries.is_empty() || atlas.countries.len() > 512 {
             return Err("Unsupported atlas country count".into());
         }
@@ -173,6 +179,7 @@ impl Atlas {
                 }
             }
         }
+        crate::names_2000::restore(&mut atlas);
         Ok((Arc::new(atlas), Arc::new(manifest), root))
     }
     #[cfg(test)]
@@ -213,7 +220,8 @@ mod tests {
     fn global_reference_picking_preserves_scenario_boundary_and_islands() {
         let (atlas, manifest, _) = Atlas::load().unwrap();
         assert_eq!(atlas.countries.len(), 258);
-        assert_eq!(atlas.cities.len(), 7325);
+        // All 7,325 of the reference but the two that were only founded later.
+        assert_eq!(atlas.cities.len(), 7323);
         assert_eq!(manifest.tiles.len(), 682);
         manifest.validate().unwrap();
         for level in 0..3 {

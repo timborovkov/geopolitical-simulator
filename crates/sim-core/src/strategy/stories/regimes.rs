@@ -6,426 +6,426 @@ use super::prelude::*;
 
 pub(super) static CHAINS: &[Chain] = &[
     // ---- Elected governments -----------------------------------------------------
-    chain("vote_coalition", "The Honeymoon Is Over", System(VOTE), &[], &[
-        step("leak", "Minutes of a Private Dinner", "newspaper",
-            "What was said at last Tuesday's dinner is on page one, in the right order and with the right swear words. Nine people were at the table. All nine have called your chief of staff to say that it was not them.",
+    chain("vote_coalition", "A Leadership Challenge", System(VOTE), &[], &[
+        step("leak", "A Leaked Conversation", "newspaper",
+            "A newspaper has published remarks that you made at a private dinner with nine colleagues. All of them deny being the source. The party is waiting to see how you respond.",
             &[
-                choose("Laugh about it in public", "Read the worst line out yourself, with feeling.")
-                    .odds(56, Circle, &[(Over(G::Approval, 55), 8, "people like you at the moment")], &[Now(Approval, 3), Votes(4)], &[Now(Approval, -2), Now(LegislativeSupport, -2)]).then("rival", 300, 600),
-                choose("Find the leak", "Every guest is told a different secret, and then one waits.")
+                choose("Admit it with good humour", "Quote the worst remark yourself and hope that the public forgives it.")
+                    .odds(56, Circle, &[(Over(G::Approval, 55), 8, "high approval among voters")], &[Now(Approval, 3), Votes(4)], &[Now(Approval, -2), Now(LegislativeSupport, -2)]).then("rival", 300, 600),
+                choose("Find the source", "Give each colleague different information and see what is published.")
                     .pay(15, 0).odds(60, Desk, &[], &[Now(LegislativeSupport, 4), Now(Administration, 1)], &[Now(LegislativeSupport, -5)]).mark("vote_hunt").then("rival", 300, 600),
-                choose("Say nothing", "It will be forgotten by Friday. It is Monday.")
+                choose("Decline to comment", "Wait for interest to fade and accept some lost approval.")
                     .does(&[Now(Approval, -2)]).then("rival", 300, 600),
             ]),
-        step("rival", "The Loyal Friend", "user",
-            "Your most popular minister has declared, for the third time this month, that there is no question of a challenge for the leadership. Nobody had asked.",
+        step("rival", "A Rival in the Cabinet", "user",
+            "Your most popular minister has denied for the third time this month any wish to replace you. Journalists and party members take this as a sign of ambition. Your advisers want the matter settled.",
             &[
-                choose("Promote them to somewhere difficult", "Health. Nobody has ever come back from Health.")
+                choose("Give them a difficult ministry", "Move the rival to the health department, where popularity is hard to keep.")
                     .does(&[Now(LegislativeSupport, 2), Votes(-3), Now(Administration, 1)]).mark("vote_promoted").then("vote", 300, 600),
-                choose("Dismiss them", "By telephone. It is the only thing they will ever forgive you less for.")
-                    .odds(52, Circle, &[(Did("vote_hunt"), 6, "the party knows that you find out")], &[Now(LegislativeSupport, 5), Legit(2)], &[Now(LegislativeSupport, -7), Votes(-8)]).lost("vote", 120, 300),
-                choose("Agree on a handover, one day", "The date is written on a napkin, and each of you takes half of it.")
+                choose("Dismiss them", "Remove the rival and risk a revolt among their supporters.")
+                    .odds(52, Circle, &[(Did("vote_hunt"), 6, "the party respects your firmness")], &[Now(LegislativeSupport, 5), Legit(2)], &[Now(LegislativeSupport, -7), Votes(-8)]).lost("vote", 120, 300),
+                choose("Agree on a later handover", "Promise in private to step down in the rival's favour one day.")
                     .pay(10, 0).does(&[Now(LegislativeSupport, 4), Legit(-1)]).then("vote", 400, 700),
-                choose("Declare that you trust them completely", "The markets fall slightly.")
+                choose("Express full confidence", "Keep the rival in office and accept lasting doubts about your position.")
                     .does(&[Now(LegislativeSupport, -2)]).then("vote", 300, 600),
             ]),
-        step("vote", "Confidence", "gavel",
-            "The list has enough signatures. This evening your own members will vote on whether they still want you. In the corridor people who have owed you their careers are suddenly interested in the paintings.",
+        step("vote", "A Vote of Confidence", "gavel",
+            "Enough members of your own party have signed a demand for a vote on your leadership. It will be held this evening. Many who owe their careers to you will not say how they intend to vote.",
             &[
-                choose("Speak without notes", "Tell them what you came for, and what is still missing.")
-                    .odds(58, Circle, &[(Did("vote_promoted"), 5, "the obvious successor is busy with hospital beds")], &[Now(LegislativeSupport, 9), Legit(4), Now(Approval, 2)], &[Now(LegislativeSupport, -9), Legit(-4), Now(Approval, -3)]),
-                choose("Buy the doubters one by one", "A bypass, a committee, a niece at the opera.")
+                choose("Speak to the members", "Explain your record and what you still want to achieve.")
+                    .odds(58, Circle, &[(Did("vote_promoted"), 5, "your main rival is occupied with health")], &[Now(LegislativeSupport, 9), Legit(4), Now(Approval, 2)], &[Now(LegislativeSupport, -9), Legit(-4), Now(Approval, -3)]),
+                choose("Offer favours for votes", "Promise local projects and posts, at the expense of your legitimacy.")
                     .pay(25, 6).does(&[Now(LegislativeSupport, 5), Legit(-4)]),
-                choose("Let them vote, and work through the files", "They find you at your desk. It is either composure or despair.")
+                choose("Continue with your work", "Show calm and let the members decide without a campaign.")
                     .odds(50, Home, &[], &[Now(LegislativeSupport, 5), Legit(3)], &[Now(LegislativeSupport, -7), Now(Approval, -2)]),
             ]),
     ]).again(12).driven(&[(Under(G::Approval, 48), 12), (Over(G::Office, 3), 5)]),
-    chain("vote_press", "The Fourth Estate", System(VOTE), &[Over(G::Years, 1)], &[
-        step("folder", "Forty Pages from an Anonymous Friend", "envelope",
-            "A reporter is sitting in your anteroom with forty pages about the procurement of helicopters. She will print it on Sunday. She would like a comment. Your Defence Minister would like a holiday.",
+    chain("vote_press", "The Press and the Government", System(VOTE), &[Over(G::Years, 1)], &[
+        step("folder", "The Helicopter Contracts", "envelope",
+            "A reporter has obtained forty pages on irregular helicopter purchases by the defence ministry. She will publish on Sunday and asks for a comment. The defence minister wants to avoid the subject.",
             &[
-                choose("Confirm it, and open the files", "All of them. Also the ones she does not know about.")
+                choose("Publish all the files", "Accept short-term damage in return for public trust.")
                     .does(&[Legit(8), Now(Approval, -3), Now(LegislativeSupport, -3), Mood(Of::Civic, 6)]).mark("vote_open").then("trial", 400, 700),
-                choose("Have the publication banned", "National security. The words have been worn smooth.")
+                choose("Ban the publication", "Cite national security and risk defeat in court.")
                     .odds(38, Desk, &[(Lives(Statute::FreePress), -12, "the courts protect a free press")], &[Now(Influence, 10)], &[Legit(-9), Mood(Of::Civic, -9), Now(Approval, -4)]).lost("trial", 200, 400),
-                choose("Give the scoop to her rival, in a friendlier version", "The helicopters now have a sad childhood.")
+                choose("Brief a friendlier newspaper", "Offer a rival journalist the government's version first.")
                     .pay(15, 0).odds(54, Luck, &[], &[Now(Approval, 1)], &[Legit(-6), Now(Approval, -3)]).then("trial", 400, 700),
-                choose("No comment", "She writes it down, word for word.")
+                choose("Refuse to comment", "Avoid a statement and accept suspicion.")
                     .does(&[Legit(-3), Now(Approval, -1)]).then("trial", 400, 700),
             ]),
-        step("trial", "A Seat in the Witness Stand", "gavel",
-            "A parliamentary inquiry has invited you. The chair is lower than those of the questioners; that is on purpose. Seventeen cameras. The first question concerns a telephone call that you remember very well.",
+        step("trial", "The Parliamentary Inquiry", "gavel",
+            "A parliamentary inquiry has called you as a witness. The hearing is broadcast live. The first question concerns a telephone call about the helicopter contracts.",
             &[
-                choose("Tell the truth", "It takes four minutes. The room had set aside three days.")
-                    .odds(70, Home, &[(Did("vote_open"), 15, "you opened the files yourself")], &[Legit(9), Now(Approval, 3)], &[Now(Approval, -4), Now(LegislativeSupport, -4), Legit(3)]),
-                choose("Have no recollection", "Of the call, the helicopters or, on request, the year.")
+                choose("Tell the truth", "Answer every question in full, whatever the political cost.")
+                    .odds(70, Home, &[(Did("vote_open"), 15, "you published the files yourself")], &[Legit(9), Now(Approval, 3)], &[Now(Approval, -4), Now(LegislativeSupport, -4), Legit(3)]),
+                choose("Claim not to remember", "Avoid a direct answer, which damages your credibility.")
                     .does(&[Legit(-6), Now(LegislativeSupport, 1)]),
-                choose("Sacrifice the Defence Minister", "He had already packed.")
+                choose("Dismiss the defence minister", "Let the minister take responsibility for the contracts.")
                     .does(&[Now(LegislativeSupport, -4), Now(Approval, 1), Mood(Of::Security, -4)]),
             ]),
     ]).again(13),
-    chain("vote_outsider", "The Third Candidate", System(VOTE), &[Over(G::Years, 3)], &[
-        step("comic", "Somebody Off the Television", "megaphone",
-            "A television cook has founded a party. Her programme fits on a napkin and says that you are all the same. It polls at eleven percent. Your adviser says that nobody can govern with a napkin. Eleven percent have not asked for that.",
+    chain("vote_outsider", "A New Party", System(VOTE), &[Over(G::Years, 3)], &[
+        step("comic", "A Television Star in Politics", "megaphone",
+            "A television cook has founded a party that attacks all established politicians. Polls give her eleven per cent. Your adviser considers her programme too thin to govern with, but voters are listening.",
             &[
-                choose("Take over her best two points", "The one about waiting times is honestly good.")
+                choose("Adopt her best proposals", "Take up shorter waiting times and other popular ideas.")
                     .pay(5, 10).does(&[Votes(8), For(PublicMood, 2, 720)]).mark("vote_borrowed").then("debate", 300, 600),
-                choose("Take her seriously and debate with her", "In her kitchen. That was a mistake by the negotiators.")
-                    .odds(47, Circle, &[(Over(G::Approval, 55), 8, "you have the public on your side")], &[Votes(12), Legit(4)], &[Votes(-12)]).then("debate", 300, 600),
-                choose("Ignore her", "By Christmas it is nineteen percent.")
+                choose("Debate with her", "Challenge her programme in public, which may help either side.")
+                    .odds(47, Circle, &[(Over(G::Approval, 55), 8, "high approval among voters")], &[Votes(12), Legit(4)], &[Votes(-12)]).then("debate", 300, 600),
+                choose("Ignore her", "Give her no attention while her support continues to grow.")
                     .does(&[Votes(-7)]).then("debate", 300, 600),
             ]),
-        step("debate", "A Seat Too Few", "scales",
-            "After the regional elections nobody can govern without the cook. Your party has sworn never to work with her. It swore that on a stage, in front of cameras and under a banner four metres long.",
+        step("debate", "No Majority without Her", "scales",
+            "After regional elections, no majority is possible without the new party. Your own party has promised never to work with it. A decision is needed before the legislature meets.",
             &[
-                choose("A minority government", "A new majority for every law, like a market stall that opens every morning.")
+                choose("Form a minority government", "Seek a new majority for every law, which slows decisions.")
                     .does(&[Now(LegislativeSupport, -5), Legit(4), Now(Influence, -5)]),
-                choose("Give her the Ministry of Agriculture", "She knows about food. It is more than one can say of her predecessor.")
-                    .pay(15, 0).odds(56, Home, &[(Did("vote_borrowed"), 10, "your programmes overlap already")], &[Now(LegislativeSupport, 7), Mood(Of::Farmers, 7)], &[Now(LegislativeSupport, -4), Votes(-8)]),
-                choose("Change the voting rules", "Quite by chance a threshold of twelve percent is proposed.")
+                choose("Offer her the farm ministry", "Share power with the new party and break an earlier promise.")
+                    .pay(15, 0).odds(56, Home, &[(Did("vote_borrowed"), 10, "your programmes already overlap")], &[Now(LegislativeSupport, 7), Mood(Of::Farmers, 7)], &[Now(LegislativeSupport, -4), Votes(-8)]),
+                choose("Change the voting rules", "Propose a twelve per cent threshold that keeps small parties out.")
                     .pay(20, 0).does(&[Now(LegislativeSupport, 5), Legit(-9), Mood(Of::Civic, -8)]),
             ]),
     ]).again(14).driven(&[(Under(G::Legitimacy, 50), 10), (Over(G::Unrest, 25), 6)]),
     // ---- Single-party states -----------------------------------------------------
-    chain("party_congress", "The Congress", System(PARTY), &[], &[
-        step("list", "The Seating Plan", "users",
-            "The party congress meets in the autumn. Officially it is about the future of the nation. In fact it is about the seating plan: who sits in the first row, who behind the pillar. The plan has been redrawn fourteen times. The pillar has not moved.",
+    chain("party_congress", "The Party Congress", System(PARTY), &[], &[
+        step("list", "The List of Delegates", "users",
+            "The party congress meets in the autumn. Officially it will discuss the future of the country, but the main dispute concerns senior posts. Every faction wants its members in leading positions.",
             &[
-                choose("Promote by results", "Provinces that grow, factories that deliver, wells with water in them.")
+                choose("Promote by results", "Reward officials whose provinces and factories perform well.")
                     .pay(20, 0).does(&[Now(Administration, 3), Loyal(-6), Legit(4)]).mark("party_merit").then("theses", 200, 400),
-                choose("Balance the factions", "Everyone gets a chair. Nobody gets two next to each other.")
+                choose("Balance the factions", "Give each group a share of the posts.")
                     .pay(10, 0).does(&[Loyal(6), Now(EliteSupport, 3)]).then("theses", 200, 400),
-                choose("Only people of your own", "One could now also hold the congress in your living room.")
+                choose("Appoint only loyal supporters", "Strengthen personal control and risk opposition from the excluded.")
                     .odds(56, Circle, &[], &[Loyal(9), Now(Influence, 15)], &[Loyal(-9), Now(EliteSupport, -5)]).then("theses", 200, 400),
-                choose("Leave the plan as it was last time", "Two of those seated have died. They keep their places.")
+                choose("Keep the previous list", "Avoid conflict and delay the renewal of the leadership.")
                     .does(&[Heir(-4)]).then("theses", 200, 400),
             ]),
-        step("theses", "One Word in the Resolution", "scroll",
-            "For eleven weeks the drafting committee has been arguing over whether private business is to be tolerated, permitted or encouraged. Between the second and the third word lie, by the reckoning of the Finance Ministry, nine million jobs.",
+        step("theses", "The Resolution on Business", "scroll",
+            "The drafting committee has argued for eleven weeks over the status of private business. It may be tolerated, permitted or encouraged. The finance ministry estimates that nine million jobs depend on the choice.",
             &[
-                choose("Encouraged", "In the back rows several people take out their pens.")
+                choose("Encourage private business", "Promote growth against the wishes of traditional party members.")
                     .pay(15, 0).does(&[For(Income, 14, 2000), Mood(Of::Business, 9), Loyal(-5), Mood(Of::Labour, -3)]).mark("party_market").then("hall", 60, 120),
-                choose("Permitted", "The sort of word on which everyone agrees, because everyone reads it differently.")
+                choose("Permit private business", "Choose a compromise that all factions can accept.")
                     .does(&[For(Income, 6, 1600), Loyal(1)]).then("hall", 60, 120),
-                choose("Tolerated, under the leadership of the party", "The veterans applaud. The nine million wait.")
+                choose("Tolerate it under party control", "Satisfy the veterans at the expense of new firms.")
                     .does(&[Loyal(6), Mood(Of::Labour, 4), Mood(Of::Business, -7)]).then("hall", 60, 120),
             ]),
-        step("hall", "An Abstention", "gavel",
-            "Two thousand three hundred hands go up. Then the counter sees one that does not: a woman, row thirty-one, a delegate from a mining district. She is not against it, she tells the microphone. She has only not understood it, and asks for it to be explained.",
+        step("hall", "A Delegate Abstains", "gavel",
+            "Two thousand three hundred delegates vote for the resolution, and one abstains. She represents a mining district and says that she does not understand the text. She asks the leadership to explain it.",
             &[
-                choose("Explain it to her", "It takes nine minutes. It is the first real speech at a congress in twenty years.")
-                    .odds(66, Home, &[(Did("party_merit"), 8, "the new delegates want to hear it as well")], &[Legit(9), Now(Approval, 3), Loyal(2)], &[Loyal(-5)]),
-                choose("Record: adopted unanimously", "Row thirty-one was in the shade.")
+                choose("Explain the resolution", "Answer her openly in front of the congress.")
+                    .odds(66, Home, &[(Did("party_merit"), 8, "newly promoted delegates support you")], &[Legit(9), Now(Approval, 3), Loyal(2)], &[Loyal(-5)]),
+                choose("Record a unanimous vote", "Leave the abstention out of the minutes.")
                     .does(&[Loyal(3), Legit(-3)]),
-                choose("Invite her into the Central Committee", "Someone there ought to ask that question once a month.")
+                choose("Invite her into the leadership", "Give her a seat on the Central Committee as a critical voice.")
                     .pay(10, 0).does(&[Legit(5), Heir(5), Now(Administration, 1), Loyal(-3)]),
             ]),
     ]).again(12),
-    chain("party_numbers", "The Numbers Are Excellent", System(PARTY), &[Over(G::Years, 1)], &[
-        step("harvest", "One Hundred and Twelve Percent", "chart",
-            "All provinces have fulfilled the plan. All of them, to the same decimal place. A young statistician has added the reports together and compared them with the freight trains. According to the trains, a third of the harvest does not exist.",
+    chain("party_numbers", "False Statistics", System(PARTY), &[Over(G::Years, 1)], &[
+        step("harvest", "The Harvest Figures", "chart",
+            "Every province reports that it has exceeded the harvest plan by the same amount. A statistician has compared the reports with freight records. They suggest that a third of the harvest does not exist.",
             &[
-                choose("Send inspectors with scales", "Unannounced. The road signs in three districts are turned round overnight.")
+                choose("Send inspectors", "Check the grain stores without warning, against local resistance.")
                     .pay(15, 4).odds(60, Desk, &[], &[Now(Administration, 4), Legit(5), Now(FoodCapacity, 3)], &[Loyal(-6), Now(Administration, 1)]).mark("party_scales").then("flood", 500, 900),
-                choose("Forgive whoever corrects his figure by the first", "On the second a remarkable amount of humility arrives by telegram.")
+                choose("Offer an amnesty", "Spare officials who correct their figures before the end of the month.")
                     .does(&[Now(Administration, 2), Loyal(2), Legit(1)]).then("flood", 500, 900),
-                choose("Congratulate the provinces", "Next year it will be a hundred and fourteen.")
+                choose("Congratulate the provinces", "Accept the false figures and plan next year with them.")
                     .does(&[Loyal(5), Now(Administration, -3), Now(FoodCapacity, -2)]).then("flood", 500, 900),
             ]),
-        step("flood", "The Provincial Secretary Has a Cold", "warning",
-            "A chemical works has poisoned a river, and it took nine days for the news to reach the capital. On the first day it was a smell, on the fourth a rumour and on the eighth an outbreak of colds in the provincial committee. A million people have been drinking from bottles since yesterday.",
+        step("flood", "A Poisoned River", "warning",
+            "A chemical works has poisoned a river, but the province did not inform the capital for nine days. A million people now depend on bottled water. Officials ask what the public should be told.",
             &[
-                choose("Tell the public everything", "On the evening news, before the weather. People turn up the sound.")
-                    .odds(68, Home, &[(Did("party_scales"), 8, "people have seen officials held to account")], &[Legit(9), Mood(Of::Civic, 7)], &[Unrest(6), Loyal(-4)]),
-                choose("Clean the river, dismiss the secretary", "In this order. He asks whether it could also be done the other way round.")
+                choose("Tell the public everything", "Report the accident and the delay on the evening news.")
+                    .odds(68, Home, &[(Did("party_scales"), 8, "officials have been held to account")], &[Legit(9), Mood(Of::Civic, 7)], &[Unrest(6), Loyal(-4)]),
+                choose("Clean the river, punish the secretary", "Pay for the repair and dismiss the responsible official.")
                     .pay(0, 12).does(&[Legit(4), Loyal(-3), Now(Administration, 1)]),
-                choose("Ban the word river", "In the search engine of the national library there is now a gap between rivet and road.")
+                choose("Censor the news", "Keep the accident out of the media, at the expense of public trust.")
                     .does(&[Loyal(3), Legit(-7), Mood(Of::Civic, -9), Mood(Of::Professionals, -5)]),
             ]),
     ]).again(12).driven(&[(Under(G::Administration, 72), 8)]),
     // ---- Monarchies --------------------------------------------------------------
-    chain("crown_brothers", "A Matter of the Family", System(CROWN), &[], &[
-        step("tent", "Brothers in the Tent", "crown",
-            "Once a year the ruler receives the family in a tent in the desert. There are no minutes. There is lamb, a falcon and, under every polite sentence, a question: who comes after you? This year one brother has brought his grown-up sons. All six of them.",
+    chain("crown_brothers", "The Ruling Family", System(CROWN), &[], &[
+        step("tent", "The Question of Succession", "crown",
+            "The ruler receives the family once a year in a desert camp. The meeting is informal, but every branch wants to know who will succeed to the throne. One brother has brought his six adult sons.",
             &[
-                choose("Settle the succession by council", "The elders vote, by secret ballot, for the first time since the wells were dug.")
+                choose("Let a family council decide", "Allow the elders to choose the heir by secret ballot.")
                     .pay(25, 0).does(&[Heir(28), Legit(5), Loyal(-4)]).mark("crown_council").then("wedding", 600, 1000),
-                choose("Name your son", "The falcon looks away.")
+                choose("Name your son", "Settle the succession and risk the anger of your brothers.")
                     .odds(50, Circle, &[], &[Heir(30), Loyal(3)], &[Loyal(-12), Heir(10)]).mark("crown_son").then("wedding", 600, 1000),
-                choose("Praise the lamb", "It has been the answer of three generations.")
+                choose("Avoid the subject", "Keep the peace for now and leave the succession open.")
                     .does(&[Loyal(2), Heir(-8)]).then("wedding", 600, 1000),
             ]),
-        step("wedding", "The Wedding of the Decade", "heart",
-            "Two branches of the family that have not spoken since a dispute over a horse in 1964 want to marry. Three thousand guests, one gold-plated dinner service and a young couple who seem, inconveniently, to be really in love.",
+        step("wedding", "A Royal Wedding", "heart",
+            "Two branches of the family that quarrelled in 1964 wish to unite through a marriage. Three thousand guests are expected. The wedding could end the dispute or reopen it.",
             &[
-                choose("Celebrate it with the whole city", "Tables in the streets, and nobody is turned away.")
+                choose("Celebrate with the whole city", "Hold a public feast that everyone can attend.")
                     .pay(5, 10).does(&[Loyal(8), Now(Approval, 3), Legit(3)]).then("cousin", 600, 1000),
-                choose("Quietly, and give the money to a hospital", "The bride suggested it. She will go far.")
+                choose("Donate the money to a hospital", "Hold a small ceremony, as the bride has suggested.")
                     .does(&[Loyal(2), Legit(5), Now(Approval, 1)]).then("cousin", 600, 1000),
-                choose("Attach conditions", "The oases to one side, the horses to the other. The horse of 1964 gets a paragraph.")
-                    .pay(10, 0).odds(55, Circle, &[(Did("crown_council"), 10, "the order of succession is no longer in dispute")], &[Loyal(11), Heir(6)], &[Loyal(-8)]).then("cousin", 600, 1000),
+                choose("Settle the old claims first", "Make the marriage depend on an agreement over family property.")
+                    .pay(10, 0).odds(55, Circle, &[(Did("crown_council"), 10, "the succession has been settled")], &[Loyal(11), Heir(6)], &[Loyal(-8)]).then("cousin", 600, 1000),
             ]),
-        step("cousin", "The Prince Who Reads", "book",
-            "A cousin in Oxford has written a pamphlet: the monarchy could last forever, provided it were willing to be a little less one. He is polite, well read and quoted in every coffee house. The interior minister asks what is to be done about the coffee houses.",
+        step("cousin", "A Prince Calls for Reform", "book",
+            "A cousin at Oxford has published a pamphlet that calls for limits on royal power. It is widely discussed in the coffee houses of the capital. The interior minister asks how to respond.",
             &[
-                choose("Call him home and give him a ministry", "Let him find out how long a sentence takes to become a road.")
-                    .pay(15, 0).odds(58, Desk, &[(Did("crown_son"), -6, "he does not get on with the heir")], &[Now(Administration, 3), Legit(6), Mood(Of::Civic, 7)], &[Loyal(-6)]),
-                choose("Open an advisory council, partly elected", "It may ask questions. Answers are at your discretion.")
+                choose("Give him a ministry", "Call him home and let him put his ideas into practice.")
+                    .pay(15, 0).odds(58, Desk, &[(Did("crown_son"), -6, "he opposes the chosen heir")], &[Now(Administration, 3), Legit(6), Mood(Of::Civic, 7)], &[Loyal(-6)]),
+                choose("Create an advisory council", "Allow a partly elected body to question the government.")
                     .pay(20, 0).does(&[Legit(8), Mood(Of::Civic, 8), Loyal(-7)]),
-                choose("Let him write", "Oxford is wet, far away and full of cousins.")
+                choose("Let him continue", "Tolerate the pamphlet and take no further action.")
                     .does(&[Mood(Of::Civic, 1), Loyal(1)]),
             ]),
     ]).again(12),
-    chain("crown_audience", "The Open Door", System(CROWN), &[Over(G::Years, 2)], &[
-        step("well", "A Petition About a Well", "scroll",
-            "Every Tuesday anyone may come before the ruler and make a request. That is old, simple and nobody abroad understands it. Today a herdsman stands there. He has walked for eleven days. His well belongs to a prince now. He knows which one. The prince is standing behind you.",
+    chain("crown_audience", "The Ruler's Audience", System(CROWN), &[Over(G::Years, 2)], &[
+        step("well", "A Dispute over a Well", "scroll",
+            "Every Tuesday any citizen may bring a request to the ruler. A herdsman has walked for eleven days to report that a prince has seized his well. The prince is present in the hall.",
             &[
-                choose("Give him back the well, now, in front of everybody", "The prince learns something. So do the others.")
+                choose("Return the well", "Decide against the prince in front of everyone.")
                     .does(&[Legit(9), Loyal(-6), People(Folk::Farmers, 7)]).mark("crown_well").then("court", 500, 900),
-                choose("Dig him a new one", "Deeper, better, and paid for by you.")
+                choose("Pay for a new well", "Help the herdsman without challenging the prince.")
                     .pay(0, 3).does(&[Legit(3), Now(Approval, 1)]).then("court", 500, 900),
-                choose("Have the matter examined", "He nods. He will wait. He has brought dates for the purpose.")
+                choose("Order an inquiry", "Delay the decision and protect the family's reputation.")
                     .does(&[Legit(-3), Loyal(3)]).then("court", 500, 900),
             ]),
-        step("court", "The Queue Reaches the Gate", "gavel",
-            "Word of the well has got around. On Tuesdays the queue now reaches the city gate, and the grand chamberlain has calculated that at this rate you will have heard everyone in forty-one years. He suggests, in a very low voice, judges.",
+        step("court", "Too Many Petitions", "gavel",
+            "News of the audience has spread, and the queue now reaches the city gate. One ruler can no longer hear every case. The grand chamberlain suggests the appointment of judges.",
             &[
-                choose("Independent courts, with written laws", "For herdsmen and princes, on the same paper.")
-                    .pay(25, 6).odds(56, Desk, &[(Did("crown_well"), 10, "everybody has seen that you mean it")], &[Legit(11), Mood(Of::Business, 8), Now(Administration, 3), Loyal(-5)], &[Loyal(-8), Legit(2)]),
-                choose("Two Tuesdays a week", "You will get to know the country very well. You will hardly get to know your grandchildren.")
+                choose("Create independent courts", "Apply written laws to subjects and princes alike.")
+                    .pay(25, 6).odds(56, Desk, &[(Did("crown_well"), 10, "the well was returned to its owner")], &[Legit(11), Mood(Of::Business, 8), Now(Administration, 3), Loyal(-5)], &[Loyal(-8), Legit(2)]),
+                choose("Hold two audiences a week", "Hear more people at the cost of time for other duties.")
                     .does(&[Legit(4), Now(Influence, -10), Now(Approval, 2)]),
-                choose("Let the chamberlain choose who comes in", "The queue becomes shorter. His house becomes larger.")
+                choose("Let the chamberlain choose", "Shorten the queue and invite favouritism and bribery.")
                     .does(&[Loyal(5), Legit(-6), Now(Administration, -1)]),
             ]),
     ]).again(12),
     // ---- Theocracies -------------------------------------------------------------
-    chain("clergy_scholars", "The Scholars Disagree", System(CLERGY), &[], &[
+    chain("clergy_scholars", "Religion and Government", System(CLERGY), &[], &[
         step("letter", "A Letter from the Seminary", "book",
-            "The oldest scholar in the holy city has written to you. He has taught half of those who govern today. In eleven careful pages he asks whether a faith that administers the price of onions does not in the end get blamed for the onions.",
+            "A respected scholar who taught many members of the government has written to you. He warns that people will blame religion for high prices if the clergy manage the economy. He asks for a reply.",
             &[
-                choose("Go to him, and listen", "On foot from the gate. He serves tea and contradicts you for three hours.")
+                choose("Visit him", "Listen to his criticism in person and win respect among scholars.")
                     .pay(10, 0).does(&[Mood(Of::Faith, 9), Legit(7), Loyal(-4)]).mark("clergy_heard").then("exam", 500, 900),
-                choose("Reply publicly, with quotations", "The seminaries have not had such an interesting week for decades.")
+                choose("Reply in public", "Defend clerical rule in an open debate with the seminaries.")
                     .odds(52, Home, &[], &[Legit(5), Mood(Of::Faith, 5), Loyal(3)], &[Mood(Of::Faith, -7), Legit(-3)]).then("exam", 500, 900),
-                choose("Ask him to rest", "He is given guards for his protection. They ask him for advice at the door.")
+                choose("Place him under guard", "Silence him officially for his own protection.")
                     .does(&[Loyal(6), Mood(Of::Faith, -9), Legit(-6)]).then("exam", 500, 900),
             ]),
-        step("exam", "Who May Stand for Election?", "scales",
-            "The council that examines candidates has rejected eight hundred of them, among them a former minister, a poet and a gentleman who had already been dead for a year. The reason in all cases was insufficient commitment. In the case of the dead man this cannot be ruled out.",
+        step("exam", "The Rejected Candidates", "scales",
+            "The council that examines election candidates has rejected eight hundred people, including a former minister. It gives insufficient commitment as the reason. The excluded groups demand a review.",
             &[
-                choose("Admit all who are not under sentence", "The ballot paper now has nine pages. People take it home to read.")
+                choose("Admit all lawful candidates", "Exclude only those who are serving a sentence.")
                     .pay(20, 0).does(&[Legit(10), Mood(Of::Civic, 10), Loyal(-8), People(Folk::Students, 6)]).mark("clergy_ballot").then("friday", 600, 1000),
-                choose("Restore the well-known ones", "Fifty names. The poet declines, in verse.")
+                choose("Restore the best-known candidates", "Readmit fifty names to reduce the criticism.")
                     .pay(10, 0).does(&[Legit(4), Loyal(-2), Mood(Of::Civic, 2)]).then("friday", 600, 1000),
-                choose("Trust the council", "Its judgement is beyond question. Its card index is not.")
+                choose("Support the council", "Confirm its decisions and accept a less credible election.")
                     .does(&[Loyal(6), Legit(-6), Mood(Of::Civic, -7)]).then("friday", 600, 1000),
             ]),
-        step("friday", "Empty Rows on Friday", "house",
-            "A preacher in the provinces has written the truth in his report: fewer people come to prayers, and those who come are old. The young ones, he writes, do not doubt God. They doubt the parking regulations, and that both are issued by the same office.",
+        step("friday", "Fewer People at Prayer", "house",
+            "A provincial preacher reports that fewer people attend Friday prayers. He writes that the young still believe but resent clergy who also hold public office. He asks for reform.",
             &[
-                choose("Separate the pulpit from the office", "Whoever preaches does not administer. The parking regulations become secular.")
-                    .pay(25, 0).odds(54, Home, &[(Did("clergy_heard"), 12, "the oldest scholar supports it from his sickbed")], &[Mood(Of::Faith, 9), Legit(9), Mood(Of::Civic, 7), Loyal(-4)], &[Loyal(-9)]),
-                choose("Send the clergy to flood zones and night shelters", "Rolled-up sleeves are the older sermon.")
+                choose("Separate clergy and administration", "Require preachers to give up their government posts.")
+                    .pay(25, 0).odds(54, Home, &[(Did("clergy_heard"), 12, "the leading scholar supports it")], &[Mood(Of::Faith, 9), Legit(9), Mood(Of::Civic, 7), Loyal(-4)], &[Loyal(-9)]),
+                choose("Send the clergy to help the poor", "Assign preachers to flood zones and night shelters.")
                     .pay(0, 7).does(&[Mood(Of::Faith, 8), People(Folk::Precarious, 7), Legit(3)]),
-                choose("Make attendance part of the civil service test", "The rows are full. The eyes in them are elsewhere.")
+                choose("Require officials to attend", "Fill the mosques through pressure rather than conviction.")
                     .does(&[Loyal(5), People(Folk::Believers, -5), Mood(Of::Civic, -7)]),
-            ]).echo(&[(Did("clergy_ballot"), "Since the open election people at least come to argue on the steps afterwards, he adds. It is the best-attended part.")]),
+            ]).echo(&[(Did("clergy_ballot"), "The preacher adds that the open election has brought more people to public debates after prayers.")]),
     ]).again(12),
-    chain("clergy_alms", "The Poor-Box", System(CLERGY), &[Over(G::Years, 2)], &[
-        step("box", "Who Counts the Coins?", "coins",
-            "The faithful give generously: for orphans, for the sick, for a roof over the shrine. A deputy has asked how much it is. Nobody knew. Then someone found out, and now everybody would prefer to go back to nobody knowing.",
+    chain("clergy_alms", "Religious Donations", System(CLERGY), &[Over(G::Years, 2)], &[
+        step("box", "Accounts of the Shrines", "coins",
+            "Believers donate large sums for orphans, the sick and the upkeep of shrines. A deputy has asked how the money is used. The first review found that nobody had a complete record.",
             &[
-                choose("Publish the accounts of the shrines", "Column by column, orphan by orphan.")
+                choose("Publish the accounts", "Show all income and spending, against resistance from the administrators.")
                     .pay(15, 0).does(&[Legit(8), Mood(Of::Civic, 6), Loyal(-7), People(Folk::Believers, 5)]).mark("clergy_books").then("doctor", 500, 900),
-                choose("Appoint a pious accountant", "He prays, counts and prays again, more urgently.")
+                choose("Appoint an auditor", "Have the books checked without making them public.")
                     .odds(57, Desk, &[], &[Now(Cash, 12), Legit(3)], &[Loyal(-4), Legit(-2)]).won("doctor", 500, 900).lost("doctor", 300, 500),
-                choose("God knows how much it is", "That is beyond doubt, and is noted in the minutes.")
+                choose("Refuse to answer", "Protect the administrators at the expense of public trust.")
                     .does(&[Loyal(5), Legit(-5)]).then("doctor", 500, 900),
             ]),
-        step("doctor", "A Question for the Jurists", "medic",
-            "A young doctor wants to transplant a kidney from a dead man into a living girl. It has never been done here. She does not ask whether it is possible. She asks whether it is permitted, and by tomorrow evening.",
+        step("doctor", "The First Transplant", "medic",
+            "A doctor wants to transplant a kidney from a dead man to save a young girl. The operation has never been performed in this country. She needs a religious ruling by tomorrow evening.",
             &[
-                choose("Decide for the girl", "Whoever saves a life. The rest of the sentence is well known.")
+                choose("Permit the operation", "Decide in favour of saving a life without waiting for the jurists.")
                     .does(&[Mood(Of::Professionals, 9), Legit(6), Science(50), Mood(Of::Faith, -2)]),
-                choose("Convene the jurists overnight", "Seven beards, four schools of thought, one clock.")
-                    .pay(10, 0).odds(66, Home, &[(Did("clergy_books"), 6, "people trust the council's motives")], &[Mood(Of::Faith, 7), Mood(Of::Professionals, 7), Science(50), Now(Prestige, 4)], &[Mood(Of::Professionals, -6)]),
-                choose("It needs further study", "The girl has a name. The doctor says it before she leaves.")
+                choose("Convene the jurists overnight", "Seek a ruling that all schools of thought can accept.")
+                    .pay(10, 0).odds(66, Home, &[(Did("clergy_books"), 6, "the council is trusted")], &[Mood(Of::Faith, 7), Mood(Of::Professionals, 7), Science(50), Now(Prestige, 4)], &[Mood(Of::Professionals, -6)]),
+                choose("Order further study", "Postpone the ruling, which comes too late for the patient.")
                     .does(&[Mood(Of::Professionals, -8), Legit(-4), Mood(Of::Faith, 1)]),
             ]),
     ]).again(12),
     // ---- Military governments ----------------------------------------------------
-    chain("junta_barracks", "The Officers' Mess", System(JUNTA), &[], &[
-        step("pay", "The Captains Are Not Eating", "medal",
-            "The generals' mess serves lobster. In the captains' mess, two streets away, thirty officers have left their plates untouched since Monday and have said nothing whatever about it. Your head of intelligence says that thirty silent captains are the oldest warning in the profession.",
+    chain("junta_barracks", "Discontent in the Army", System(JUNTA), &[], &[
+        step("pay", "A Protest by Junior Officers", "medal",
+            "Thirty captains have refused their meals since Monday, while the generals continue to dine well. They have made no demands. The head of intelligence regards the silent protest as a warning of a coup.",
             &[
-                choose("Eat with the captains", "Rice, lentils and three hours of frankness.")
+                choose("Meet the captains", "Listen to their complaints over a shared meal.")
                     .pay(5, 0).odds(64, Circle, &[], &[Loyal(10), Mood(Of::Security, 5)], &[Loyal(-6)]).mark("junta_ate").then("map", 400, 700),
-                choose("Raise pay, close the lobster", "The generals learn about lentils.")
+                choose("Raise pay and end privileges", "Improve conditions for junior ranks and cut the generals' comforts.")
                     .pay(0, 14).does(&[Loyal(5), Mood(Of::Security, 7)]).then("map", 400, 700),
-                choose("Post the thirty to thirty garrisons", "Each of them alone. Each of them with a story to tell.")
+                choose("Transfer them separately", "Break up the group, which weakens units and spreads resentment.")
                     .does(&[Loyal(2), Now(Readiness, -4), Mood(Of::Security, -5)]).then("map", 400, 700),
             ]),
-        step("map", "A Colonel Runs a Province", "map",
-            "Since the takeover colonels have been governing provinces, schools and a shipping line. One of them does it well. His hospitals have medicines, his accounts add up and he has taken to wearing a cardigan. The other colonels find the cardigan provocative.",
+        step("map", "Officers in Civil Office", "map",
+            "Colonels have governed the provinces since the takeover. One of them runs his hospitals and finances well, while the others are jealous of his success. The government must decide who should administer the country.",
             &[
-                choose("Put him in charge of all the provinces", "He asks for eleven accountants and no tanks.")
+                choose("Promote the successful colonel", "Put him in charge of all provincial administration.")
                     .pay(15, 0).does(&[Now(Administration, 5), Loyal(-6), Legit(5)]).mark("junta_cardigan").then("cadet", 500, 900),
-                choose("Replace the colonels by civil servants", "The shipping line reaches a harbour for the first time in months.")
+                choose("Restore civilian officials", "Replace the colonels with trained administrators.")
                     .pay(20, 0).odds(55, Desk, &[], &[Now(Administration, 6), Legit(6), Mood(Of::CivilService, 8)], &[Loyal(-9)]).then("cadet", 500, 900),
-                choose("Order him back into uniform", "The medicines take off theirs.")
+                choose("Return him to military duty", "Please his rivals and lose a capable administrator.")
                     .does(&[Loyal(5), Now(Administration, -2), Legit(-3)]).then("cadet", 500, 900),
             ]),
-        step("cadet", "The Cadet's Question", "graduation",
-            "At the academy a cadet asks the visitor from the capital: what are we taught to defend, when we govern what we defend? The commandant has turned to stone. The question is not in the syllabus. The visitor is you.",
+        step("cadet", "A Question at the Academy", "graduation",
+            "During your visit to the military academy, a cadet asks what the army is meant to defend while it also governs the country. The commandant is alarmed. The other cadets wait for your answer.",
             &[
-                choose("Answer that you are asking yourself the same", "Two hundred cadets will tell their mothers this evening.")
+                choose("Admit your own doubts", "Answer honestly and encourage debate among young officers.")
                     .odds(60, Home, &[(Did("junta_ate"), 8, "the young officers trust you")], &[Legit(9), Mood(Of::Civic, 6), Heir(8)], &[Loyal(-7)]),
-                choose("Set a year for the return to barracks", "You say it aloud. There is no way of unsaying it.")
+                choose("Set a date for civilian rule", "Announce the year in which the army will give up power.")
                     .pay(20, 0).does(&[Legit(12), With("all", 2), Loyal(-11), Mood(Of::Civic, 10)]),
-                choose("The nation, cadet", "Correct, brief and an evasion. He makes a note of all three.")
+                choose("Say that it defends the nation", "Give a brief answer and avoid the subject.")
                     .does(&[Loyal(3), Mood(Of::Security, 2)]),
-            ]).echo(&[(Did("junta_cardigan"), "Three cadets in the back row, you notice, are wearing cardigans.")]),
+            ]).echo(&[(Did("junta_cardigan"), "Several cadets say that they admire the colonel who reformed the provinces.")]),
     ]).again(12),
-    chain("junta_emergency", "Temporary Measures", System(JUNTA), &[Over(G::Years, 1)], &[
-        step("curfew", "The Baker Wants to Bake", "clock",
-            "The curfew was introduced for a fortnight. That was years ago. The baker is not allowed on the street before six, so there is no bread before nine, so nobody is at work before ten. He has drawn it as a diagram, with a loaf at the end.",
+    chain("junta_emergency", "Emergency Rule", System(JUNTA), &[Over(G::Years, 1)], &[
+        step("curfew", "The Curfew", "clock",
+            "A curfew introduced for two weeks has now lasted for years. Bakers, shops and factories cannot open on time. A baker has presented figures on the losses and asks for permission to work at night.",
             &[
-                choose("Lift the curfew", "On the first night people simply walk about, with no aim.")
+                choose("Lift the curfew", "Restore free movement and trade, although the security forces object.")
                     .does(&[Legit(7), Now(Approval, 4), Mood(Of::Security, -7), For(Income, 7, 1500), Unrest(2)]).mark("junta_night").then("court", 500, 900),
-                choose("Passes for bakers, nurses and drivers", "By the end of the month half the city are bakers.")
+                choose("Issue permits for some workers", "Exempt bakers, nurses and drivers, with a risk of misuse.")
                     .does(&[Now(Approval, 1), For(Income, 3, 1200), Now(Administration, -1)]).then("court", 500, 900),
-                choose("Security has its price", "The price is on the diagram, beside the loaf.")
+                choose("Keep the curfew", "Put security first and accept the economic cost.")
                     .does(&[Mood(Of::Security, 5), Now(Approval, -2), Loyal(3)]).then("court", 500, 900),
             ]),
-        step("court", "The Judge with the Suitcase", "gavel",
-            "A judge has ruled that a man must be released from military custody because the law says so. It is an unusual argument. She has come to the ministry with the ruling in one hand, and in the other a small suitcase, just in case.",
+        step("court", "A Judge Defies the Army", "gavel",
+            "A judge has ruled that a prisoner held by the army must be released. She has brought the ruling to the ministry herself and expects to be arrested. Lawyers and officers are watching the case closely.",
             &[
-                choose("Release the man", "And see to it that she is driven home. With the suitcase.")
-                    .odds(70, Circle, &[(Did("junta_night"), 5, "nothing terrible has come of the open nights")], &[Legit(10), Mood(Of::Civic, 9), Mood(Of::Professionals, 6)], &[Loyal(-8), Legit(4)]),
-                choose("Appeal, by the book", "To a higher court that has not met for six years. It is looking for its keys.")
+                choose("Release the prisoner", "Obey the court and guarantee the judge's safety.")
+                    .odds(70, Circle, &[(Did("junta_night"), 5, "the end of the curfew caused no unrest")], &[Legit(10), Mood(Of::Civic, 9), Mood(Of::Professionals, 6)], &[Loyal(-8), Legit(4)]),
+                choose("Appeal against the ruling", "Refer the case to a higher court that rarely meets.")
                     .does(&[Legit(2), Loyal(1)]),
-                choose("She will need the suitcase", "She nods as if she had won something.")
+                choose("Arrest the judge", "Assert military authority and destroy trust in the courts.")
                     .does(&[Loyal(6), Legit(-9), Mood(Of::Civic, -10), Mood(Of::Professionals, -8), Infamy(3)]),
             ]),
     ]).again(12),
     // ---- Personal rule -----------------------------------------------------------
-    chain("person_mirror", "The Hall of Mirrors", System(PERSON), &[], &[
-        step("report", "Nobody Brings Bad News", "eye",
-            "All the reports you receive are good. They have been good for years. This morning a paper was lying between them, unsigned, probably by mistake: the bridge in the north has been closed since spring. You opened it in the autumn. On that occasion you remarked how quiet the traffic was.",
+    chain("person_mirror", "The Leader's Isolation", System(PERSON), &[], &[
+        step("report", "A Hidden Report", "eye",
+            "You have received only good news for years. An unsigned report now reveals that an important northern bridge, which you opened yourself, has been closed since spring. Officials had kept this from you.",
             &[
-                choose("Reward the author, whoever it is", "On the second day seventeen people come forward. One of them has the right handwriting.")
+                choose("Reward honest reporting", "Encourage officials to report problems without fear.")
                     .pay(5, 0).does(&[Now(Administration, 4), Legit(3), Loyal(-3)]).mark("person_truth").then("statue", 400, 800),
-                choose("Drive there unannounced", "The guard at the barrier does not recognise you, and explains everything.")
+                choose("Inspect the bridge in person", "Travel unannounced and speak to the people there.")
                     .odds(62, Luck, &[], &[Now(Administration, 3), Now(Approval, 3), Legit(4)], &[Loyal(-6)]).mark("person_truth").then("statue", 400, 800),
-                choose("Find out who left it there", "The next day the reports are better than ever.")
+                choose("Find the author", "Punish the unwelcome report and discourage others.")
                     .does(&[Loyal(6), Now(Administration, -3)]).then("statue", 400, 800),
             ]),
-        step("statue", "Bronze for the Birthday", "trophy",
-            "The birthday committee is planning a statue. Its arm would be longer than a bus. The sculptor, an honest craftsman, asks quietly whether you would prefer a likeness or the design. The bronze would otherwise go to eleven water pumps.",
+        step("statue", "A Statue of the Leader", "trophy",
+            "A committee plans a giant bronze statue for your birthday. The sculptor points out that the same money would pay for eleven water pumps in dry villages. He asks for your decision.",
             &[
-                choose("Build the pumps", "On the smallest one there is a brass plate. It says: instead.")
+                choose("Build the water pumps", "Use the money to improve harvests, to the committee's regret.")
                     .does(&[Now(FoodCapacity, 5), Legit(6), People(Folk::Farmers, 6), Loyal(-3)]).then("chair", 500, 900),
-                choose("Build the statue", "It turns out splendidly. It looks at the place where the pumps would have been.")
+                choose("Build the statue", "Strengthen the personal cult at a high price.")
                     .pay(0, 14).does(&[Loyal(8), Now(Prestige, 1), Legit(-3)]).then("chair", 500, 900),
-                choose("A song contest instead", "There are four thousand entries and one rhyme.")
+                choose("Hold a song contest", "Choose a cheaper celebration with public participation.")
                     .does(&[Loyal(2), Now(Approval, 1)]).then("chair", 500, 900),
             ]),
-        step("chair", "The Second Chair", "crown",
-            "In the conference room there stands one chair with a high back and eleven with low ones. The protocol officer has put in a twelfth, half high. He says that it is for the event that there should ever be one. He has gone rather pale. Everyone looks at the half-high chair.",
+        step("chair", "The Question of a Successor", "crown",
+            "No plan exists for the time after your rule. The protocol officer has cautiously placed a seat for a deputy in the conference room. The ministers are waiting to see who may use it.",
             &[
-                choose("Say whose it is", "The pen of the secretary stops. Then it begins to write very fast.")
-                    .pay(20, 0).odds(54, Circle, &[(Did("person_truth"), 8, "you know now what people really think")], &[Heir(32), Loyal(3), Legit(4)], &[Heir(15), Loyal(-12)]),
-                choose("Say that a council will decide", "Eleven low chairs become a little higher.")
+                choose("Name a successor", "Settle the question and risk the anger of those passed over.")
+                    .pay(20, 0).odds(54, Circle, &[(Did("person_truth"), 8, "you receive honest reports")], &[Heir(32), Loyal(3), Legit(4)], &[Heir(15), Loyal(-12)]),
+                choose("Let a council decide", "Give senior officials a collective role in the succession.")
                     .pay(10, 0).does(&[Heir(15), Loyal(-4), Now(EliteSupport, 5)]),
-                choose("Have it taken away", "Four men are needed. It is not a heavy chair.")
+                choose("Remove the seat", "Leave the question open and prevent any rival from emerging.")
                     .does(&[Loyal(3), Heir(-10)]),
             ]),
     ]).again(12),
-    chain("person_court", "The Court", System(PERSON), &[Over(G::Years, 2)], &[
-        step("birthday", "The Brother-in-Law's Bank", "vault",
-            "Your brother-in-law has founded a bank. It has a marble hall, no customers and all the import licences for sugar. The price of sugar has doubled. The people make jokes about it. The interior minister has brought the eleven best, and does not know where to look.",
+    chain("person_court", "Corruption in the Inner Circle", System(PERSON), &[Over(G::Years, 2)], &[
+        step("birthday", "A Relative's Bank", "vault",
+            "Your brother-in-law has founded a bank and holds every import licence for sugar. The price of sugar has doubled, and people joke openly about the family. The interior minister asks what to do.",
             &[
-                choose("Close the bank", "The next family dinner takes place without dessert.")
+                choose("Close the bank", "End the monopoly and accept a conflict with the family.")
                     .pay(15, 0).does(&[Legit(9), Now(Approval, 3), Loyal(-9), For(Income, 8, 1500)]).mark("person_strict").then("guard", 500, 900),
-                choose("Make him return half", "He weeps, pays and opens an insurance company.")
+                choose("Make him repay half", "Recover some money and let him continue in business.")
                     .does(&[Now(Cash, 15), Loyal(-3), Legit(1)]).then("guard", 500, 900),
-                choose("Laugh at the third joke", "The minister exhales. Sugar becomes dearer.")
+                choose("Take no action", "Protect the family while sugar prices keep rising.")
                     .does(&[Loyal(6), Legit(-5), For(Income, -6, 1200)]).then("guard", 500, 900),
             ]),
-        step("guard", "Two Guards Watch Each Other", "shield",
-            "There is the army. There is the guard that protects you from the army. And since last year there is a directorate that keeps an eye on the guard. Last night the guard and the directorate arrested one another, at the same moment, in the same lift.",
+        step("guard", "Rival Security Services", "shield",
+            "One security service guards you against the army, and another watches the guards. Last night the two services arrested each other's officers. Their rivalry now threatens public order.",
             &[
-                choose("One force, one law, one commander", "It is simple, cheap and takes away your night's sleep for a month.")
-                    .pay(20, 0).odds(50, Circle, &[(Did("person_strict"), 8, "nobody thinks himself untouchable any longer")], &[Now(Readiness, 8), Now(Administration, 3), Legit(4)], &[Loyal(-13)]),
-                choose("Keep them apart, on different floors", "And have the lift repaired.")
+                choose("Unite the services", "Create one command under the law and risk a revolt.")
+                    .pay(20, 0).odds(50, Circle, &[(Did("person_strict"), 8, "nobody is above the law any longer")], &[Now(Readiness, 8), Now(Administration, 3), Legit(4)], &[Loyal(-13)]),
+                choose("Keep them separate", "Divide their duties more clearly and preserve the balance.")
                     .pay(5, 5).does(&[Loyal(6), Now(Readiness, -2)]),
-                choose("Found a fourth service", "It keeps an eye on the lift.")
+                choose("Create another service", "Add a further agency to supervise the others.")
                     .does(&[Loyal(4), Now(Administration, -2), Mood(Of::Security, -3)]),
             ]),
     ]).again(12),
     // ---- Every closed system ------------------------------------------------------
-    chain("closed_joke", "The Man Who Told a Joke", System(CLOSED), &[], &[
-        step("stage", "Eleven Seconds of Laughter", "megaphone",
-            "A comedian on state television has read out the weather forecast in the tone of a victory bulletin. Rain, he said, had been defeated in all districts. The studio audience laughed for eleven seconds before it noticed. The head of broadcasting has sent you the recording and his resignation.",
+    chain("closed_joke", "Limits on Free Speech", System(CLOSED), &[], &[
+        step("stage", "A Joke on Television", "megaphone",
+            "A comedian on state television has read the weather forecast in the style of a war bulletin. The audience laughed for eleven seconds. The head of broadcasting has offered to resign and awaits your decision.",
             &[
-                choose("Give him a weekly programme", "He asks for it in writing. Then he asks whether the writing is a joke.")
+                choose("Give him a weekly programme", "Allow some satire, against the advice of loyal officials.")
                     .pay(10, 0).does(&[Legit(6), Now(Approval, 3), Mood(Of::Civic, 6), Loyal(-5)]).mark("closed_laughter").then("copy", 400, 800),
-                choose("Accept neither the resignation nor the recording", "Nothing happened. Eleven seconds are missing from the archive.")
+                choose("Delete the recording", "Refuse the resignation and act as if nothing had happened.")
                     .does(&[Loyal(1), Legit(-1)]).then("copy", 400, 800),
-                choose("Move him to the weather service", "He reads the forecast now. People listen to it with great attention.")
+                choose("Move him to the weather service", "Remove him from the stage as a warning to others.")
                     .does(&[Loyal(4), Mood(Of::Civic, -6), Now(Approval, -1)]).then("copy", 400, 800),
             ]),
-        step("copy", "Carbon Paper", "newspaper",
-            "Somebody is copying out a little newspaper. Four pages, blue ink, passed from hand to hand and always folded the same way. It contains no slogans. It contains prices, bus times and the names of the streets without water. Your own ministry of supply has started to use it.",
+        step("copy", "An Underground Newspaper", "newspaper",
+            "A handwritten newspaper is passed secretly from person to person. It reports prices, bus times and streets without water. Even the supply ministry uses it, because it is more accurate than official reports.",
             &[
-                choose("Let it be printed properly", "The first legal issue apologises for the quality of the paper.")
-                    .pay(15, 0).odds(60, Home, &[(Did("closed_laughter"), 10, "people have learned that a joke is not a crime")], &[Legit(8), Mood(Of::Civic, 9), Now(Administration, 2)], &[Unrest(5), Loyal(-6)]).mark("closed_paper").then("square", 500, 900),
-                choose("Repair the streets it names", "The next issue thanks nobody and lists eleven more.")
+                choose("Legalise the newspaper", "Allow it to be printed and sold openly.")
+                    .pay(15, 0).odds(60, Home, &[(Did("closed_laughter"), 10, "people have lost some of their fear")], &[Legit(8), Mood(Of::Civic, 9), Now(Administration, 2)], &[Unrest(5), Loyal(-6)]).mark("closed_paper").then("square", 500, 900),
+                choose("Repair the streets it names", "Solve the reported problems without recognising the newspaper.")
                     .pay(0, 9).does(&[Now(Approval, 3), Legit(3), Loyal(-1)]).then("square", 500, 900),
-                choose("Register every typewriter", "It is a large country. The forms are filled in by typewriter.")
+                choose("Register every typewriter", "Try to trace the authors with a large bureaucratic effort.")
                     .does(&[Loyal(5), Now(Administration, -3), Mood(Of::Civic, -8)]).then("square", 500, 900),
             ]),
-        step("square", "They Are Only Standing There", "people",
-            "Every evening at seven some two hundred people stand in the main square and do nothing. They hold no banners and answer every question politely. The chief of police has read the entire penal code. Standing, he reports, is mentioned once, in connection with horses.",
+        step("square", "A Silent Protest", "people",
+            "About two hundred people gather in the main square every evening. They carry no banners and make no demands. The police chief says that no law forbids them to stand there.",
             &[
-                choose("Go down and stand with them", "It is cold. Somebody lends you a scarf, and then they begin to talk after all.")
-                    .odds(58, Home, &[(Did("closed_paper"), 10, "they have read that you can listen")], &[Legit(11), Now(Approval, 4), Unrest(-5)], &[Loyal(-8), Unrest(4)]),
-                choose("Put up benches", "Forty of them, with backs. The movement splits over whether to sit.")
+                choose("Speak with the protesters", "Go to the square and ask about their concerns.")
+                    .odds(58, Home, &[(Did("closed_paper"), 10, "the legal newspaper showed goodwill")], &[Legit(11), Now(Approval, 4), Unrest(-5)], &[Loyal(-8), Unrest(4)]),
+                choose("Tolerate the protest", "Put up benches and let the gathering continue.")
                     .pay(5, 2).does(&[Unrest(-3), Legit(2), Mood(Of::Security, -3)]),
-                choose("Extend the paragraph about the horses", "The square is empty. From behind the curtains it is being looked at.")
+                choose("Ban silent gatherings", "Clear the square with a new law and spread fear.")
                     .does(&[Loyal(6), Unrest(-4), Legit(-8), Mood(Of::Civic, -8), Infamy(2)]),
             ]),
     ]).again(12),
-    chain("closed_list", "The List", System(CLOSED), &[Over(G::Years, 4)], &[
-        step("mothers", "Thursday at the Ministry", "scroll",
-            "Every Thursday nineteen women come to the Ministry of Justice and ask for their sons by name. The porter has kept a list for years, on his own account, because he thought that somebody ought to. It has reached you by mistake. It is written very neatly and it does not agree with the official one.",
+    chain("closed_list", "The Missing Prisoners", System(CLOSED), &[Over(G::Years, 4)], &[
+        step("mothers", "The Mothers at the Ministry", "scroll",
+            "Nineteen women come to the justice ministry every Thursday and ask about their imprisoned sons. A porter has kept his own list of the names for years. It differs from the official register.",
             &[
-                choose("Compare the two lists, name by name", "It takes a month. Four of the men have been in the wrong prison under the wrong name.")
+                choose("Compare the two lists", "Check every case and correct the official register.")
                     .pay(15, 0).does(&[Legit(8), Now(Administration, 2), Loyal(-6), Mood(Of::Professionals, 5)]).mark("closed_names").then("amnesty", 500, 900),
-                choose("Let the women visit", "On Thursdays, for an hour. They bring soup for people they have never met.")
+                choose("Allow visits", "Let the women see prisoners for one hour each week.")
                     .does(&[Legit(3), Mood(Of::Faith, 4), Loyal(-2)]).then("amnesty", 500, 900),
-                choose("Give the porter another door", "He takes his pencil with him. On Thursday they ask for him as well.")
+                choose("Transfer the porter", "Remove the witness and leave the women without an answer.")
                     .does(&[Loyal(4), Legit(-6), Mood(Of::Civic, -5)]).then("amnesty", 500, 900),
             ]),
-        step("amnesty", "A Holiday Is Coming", "heart",
-            "For the national holiday an amnesty is customary: pickpockets, drunk drivers, a forger with good manners. This year the draft contains eighty names of a different kind. The security service has marked them in red. Three embassies have asked, quite by chance, how the preparations are going.",
+        step("amnesty", "The Holiday Amnesty", "heart",
+            "An amnesty for minor offenders is customary on the national holiday. This year's draft also contains eighty political prisoners. The security service objects, and three embassies are asking about the decision.",
             &[
-                choose("Release all eighty", "They come out blinking. One of them turns back because he has forgotten his chess set.")
+                choose("Release all eighty", "Free every political prisoner, against the security service's advice.")
                     .pay(20, 0).does(&[Legit(9), Now(Prestige, 4), With("all", 2), Loyal(-9), Mood(Of::Civic, 10)]).mark("closed_released").then("teacher", 600, 1000),
-                choose("Release those whom nobody would follow", "The service prepares an opinion on who that is. Two of them are offended.")
+                choose("Release the less prominent", "Free those who are unlikely to lead an opposition.")
                     .does(&[Legit(3), Loyal(-2), With("all", 1)]).then("teacher", 600, 1000),
-                choose("The forger and the drivers, as always", "The forger sends a card of thanks. The signature is yours.")
+                choose("Free only ordinary offenders", "Keep the political prisoners in custody, as in earlier years.")
                     .does(&[Loyal(5), Legit(-4), Now(Prestige, -2)]).then("teacher", 600, 1000),
             ]),
-        step("teacher", "The Chapter That Is Missing", "book",
-            "In the new history textbook the years run from the great harvest straight to the great dam. A girl of twelve has asked her teacher what happened in between, since her grandfather was in it. The teacher has asked the headmaster, and he the ministry. The question has been climbing for six weeks and has now arrived.",
+        step("teacher", "A Gap in the History Book", "book",
+            "A new school textbook leaves out years of political persecution. A twelve-year-old girl has asked her teacher about them, because her grandfather was among the victims. The question has reached the ministry.",
             &[
-                choose("Print the chapter", "Fourteen pages. Many families read it aloud, and then for a while nobody says anything.")
-                    .pay(20, 3).odds(56, Home, &[(Did("closed_names"), 8, "the lists have already been compared"), (Did("closed_released"), 6, "those concerned can tell it themselves")], &[Legit(12), Mood(Of::Civic, 8), Mood(Of::Professionals, 7)], &[Loyal(-10), Unrest(4)]),
-                choose("Open the archive to scholars", "By appointment, in gloves. There is a waiting list before there is a door sign.")
+                choose("Publish the missing chapter", "Teach every pupil about the persecution and accept a painful debate.")
+                    .pay(20, 3).odds(56, Home, &[(Did("closed_names"), 8, "the prisoner lists have been checked"), (Did("closed_released"), 6, "released prisoners can testify")], &[Legit(12), Mood(Of::Civic, 8), Mood(Of::Professionals, 7)], &[Loyal(-10), Unrest(4)]),
+                choose("Open the archive to scholars", "Allow research by appointment before changing the textbook.")
                     .pay(10, 0).does(&[Legit(5), Science(30), Loyal(-3), Mood(Of::Professionals, 5)]),
-                choose("Answer that it was raining", "She writes it down. She underlines it twice.")
+                choose("Refuse to answer", "Keep the period out of schools and public discussion.")
                     .does(&[Loyal(4), Legit(-6), Mood(Of::Professionals, -5)]),
-            ]).echo(&[(Did("closed_released"), "The grandfather, it turns out, is one of the eighty. He plays chess.")]),
+            ]).echo(&[(Did("closed_released"), "Her grandfather is one of the eighty prisoners who were released.")]),
     ]).again(12),
 ];

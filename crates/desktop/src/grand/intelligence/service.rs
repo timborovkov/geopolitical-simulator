@@ -206,9 +206,9 @@ impl Office {
                     "Abuses on file: {} of 100. {}",
                     s.abuse,
                     if elected {
-                        "Sooner or later somebody will print them."
+                        "The files may reach the newspapers one day."
                     } else {
-                        "Sooner or later they fill the streets."
+                        "Abuses will eventually lead to public protest."
                     }
                 ),
             );
@@ -270,7 +270,7 @@ impl Office {
             empty(
                 ui,
                 "handshake",
-                "Nobody passes anything on. Ask for it in a treaty.",
+                "No foreign service shares its reports with you. Ask for it in a treaty.",
             );
         } else {
             let names: Vec<String> = partners.iter().map(|c| name_of(content, &c.0)).collect();

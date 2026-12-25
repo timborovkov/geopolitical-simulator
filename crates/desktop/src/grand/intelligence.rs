@@ -239,7 +239,7 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
         found.push(Alert {
             icon: "eye",
             color: WARN,
-            title: "Somebody is asking odd questions".into(),
+            title: "Possible foreign spies".into(),
             text: format!(
                 "They are about this: {}. You can put a guard on it.",
                 p.label().to_lowercase()

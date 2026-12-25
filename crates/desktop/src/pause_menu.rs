@@ -25,6 +25,11 @@ pub struct PauseMenu {
     pub page: Page,
     running: bool,
 }
+impl PauseMenu {
+    pub fn was_running(&self) -> bool {
+        self.running
+    }
+}
 
 /// A file name every system accepts, or why the typed one will not do.
 fn file_name(typed: &str) -> Result<String, &'static str> {
@@ -66,6 +71,7 @@ enum Choice {
     Load,
     Settings,
     Guide,
+    Console,
     NewCampaign,
     MainMenu,
     Quit,
@@ -77,7 +83,8 @@ enum Choice {
 impl GameApp {
     /// Something in front of the map that answers Escape itself.
     pub(crate) fn dialog_open(&self, ctx: &egui::Context) -> bool {
-        self.shell.pause_menu.is_some()
+        self.console_open()
+            || self.shell.pause_menu.is_some()
             || self.shell.browse_saves
             || self.new_setup.is_some()
             || self.guidance.comfort.asking()
@@ -194,6 +201,7 @@ impl GameApp {
             }
             Choice::Settings => self.tab = Tab::Settings,
             Choice::Guide => self.tab = Tab::Guide,
+            Choice::Console => return self.open_console(),
             Choice::NewCampaign => self.open_new_campaign(),
             Choice::MainMenu => self.quit_to_menu(),
             Choice::Quit => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
@@ -232,6 +240,9 @@ impl GameApp {
         ui.add_space(4.0);
         row(ui, "gear", "Settings", true, Choice::Settings);
         row(ui, "question", "How to play", true, Choice::Guide);
+        if self.content.strategy.is_some() {
+            row(ui, "terminal", "Cheat console", true, Choice::Console);
+        }
         ui.add_space(4.0);
         row(
             ui,
@@ -299,6 +310,8 @@ impl GameApp {
             });
         let mut choice = Choice::Stay;
         let mut ready = None;
+        // The space for the terms is there from the start, so the buttons stay put.
+        let terms = ui.next_widget_position().y + 68.0;
         if let Some(country) = chosen.clone() {
             ui.add_space(4.0);
             let action = StrategyAction::TakeOver {
@@ -316,7 +329,7 @@ impl GameApp {
                 }
             }
         }
-        ui.add_space(6.0);
+        ui.add_space((terms - ui.next_widget_position().y).max(0.0) + 6.0);
         ui.horizontal(|ui| {
             let label = ready.as_ref().map_or_else(
                 || "Choose a country".to_owned(),
@@ -333,7 +346,7 @@ impl GameApp {
         });
         choice
     }
-    fn lead(&mut self, country: CountryId) {
+    pub(crate) fn lead(&mut self, country: CountryId) {
         self.issue(Action::Strategy {
             action: StrategyAction::TakeOver {
                 country: country.clone(),
@@ -479,7 +492,7 @@ mod tests {
     }
 
     fn app(ctx: &egui::Context) -> GameApp {
-        let content = Content::bundled().unwrap();
+        let content = Content::grand_strategy_bundled().unwrap();
         let world = World::new(&content, CountryId("GBR".into()), 17).unwrap();
         let mut app = GameApp::from_context(ctx, content, settings::Preferences::default());
         app.selected = world.player.clone();
@@ -522,6 +535,15 @@ mod tests {
         let mut app = app(&ctx);
         app.tab = Tab::Treasury;
         frame(&mut app, &ctx, vec![]);
+        // The opening letter lies in front of everything, so Escape sets it aside first.
+        let mut presses = 0;
+        while app.dialog_open(&ctx) {
+            assert!(presses < 5, "Escape leaves a dialog open");
+            frame(&mut app, &ctx, escape());
+            frame(&mut app, &ctx, vec![]);
+            presses += 1;
+        }
+        assert!(presses > 0 && app.tab == Tab::Treasury);
         frame(&mut app, &ctx, escape());
         assert!(app.tab == Tab::Overview && app.shell.pause_menu.is_none());
         frame(&mut app, &ctx, escape());
@@ -536,6 +558,7 @@ mod tests {
             "New campaign",
             "Settings",
             "How to play",
+            "Cheat console",
             "Save and go to main menu",
             "Quit game",
         ] {

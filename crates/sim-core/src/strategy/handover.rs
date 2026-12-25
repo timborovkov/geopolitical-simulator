@@ -52,8 +52,9 @@ impl World {
             "{} carries on under the computer",
             name(content, actor)
         ));
-        q.lines
-            .push("Letters and decisions still on your desk lapse".into());
+        q.lines.push(
+            "Your staff settle the decisions still on your desk, at your country's cost".into(),
+        );
         if self.st().ambition_won.is_some() || self.st().ambition_days > 0 {
             q.lines
                 .push("Your ambition starts again from nothing".into());
@@ -77,6 +78,16 @@ impl World {
             .embassies
             .reprisals
             .retain(|r| &r.by != target);
+        // The journal looks for the outcome with the government that gave the order.
+        self.event(
+            &from,
+            true,
+            format!(
+                "Another hand takes over {}. You leave for {}.",
+                name(content, &from),
+                name(content, target)
+            ),
+        );
         self.event(
             target,
             true,
