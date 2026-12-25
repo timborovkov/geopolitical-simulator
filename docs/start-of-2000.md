@@ -92,4 +92,4 @@ were compared with the [list of national flags](https://en.wikipedia.org/wiki/Li
 - Rason in North Korea keeps its modern name, because the date of the change could not be verified.
 - Later shades and small changes of drawing on flags are not undone.
 - The focus trees look decades ahead, and many focuses open in a given year. That year is authored
-  pacing for a choice the government makes. Those that needed an event abroad now ask for its cause.
+  pacing for a choice the government makes. Those that answer an event or a crisis now ask for its cause.
