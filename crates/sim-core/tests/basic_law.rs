@@ -41,6 +41,9 @@ fn opening_articles_describe_the_countries_of_2000() {
         ("PAK", Article::Houses, Provision::NoHouse),
         ("DEU", Article::Death, Provision::DeathAbolished),
         ("KOR", Article::TermLimit, Provision::OneTerm),
+        ("IRN", Article::TermLimit, Provision::TwoInRow),
+        ("TUR", Article::Emergency, Provision::ParliamentConsents),
+        ("RUS", Article::Emergency, Provision::ParliamentConsents),
     ] {
         assert_eq!(value(country, article), expected, "{country}");
     }
@@ -462,4 +465,106 @@ fn an_old_democracy_closes_only_after_long_preparation_and_in_a_crisis() {
             "{country} in a crisis: {odds} {why:?}"
         );
     }
+}
+
+fn plan(world: &mut World, country: &str, aim: Overhaul, groundwork: i32) {
+    let started = world.day;
+    law_of(world, country).overhaul = Some(OverhaulPlan {
+        aim,
+        groundwork,
+        started,
+        steps: OverhaulStep::ALL.to_vec(),
+        launched: None,
+    });
+}
+/// Ending a monarchy is a contest wherever people are attached to the crown.
+#[test]
+fn monarchists_make_a_republic_a_contest() {
+    let aim = Overhaul::CrownAbolished;
+    let (_, mut world) = campaign("GBR");
+    plan(&mut world, "GBR", aim, 1000);
+    let chance = |w: &World| w.overhaul_chance(&id("GBR"), aim, OverhaulRoad::Lawful);
+    let odds = chance(&world);
+    assert!((25..=70).contains(&odds), "GBR: {odds}");
+    let named = |w: &World, label: &str| {
+        w.overhaul_odds(&id("GBR"), aim, OverhaulRoad::Lawful)
+            .iter()
+            .any(|(l, v)| l == label && *v < 0)
+    };
+    assert!(named(&world, "Attachment to the monarchy"));
+    assert!(named(&world, "Campaign for the monarchy"));
+    law_of(&mut world, "GBR").culture.values[CultureAxis::Crown as usize] = 200;
+    assert!(chance(&world) >= odds + 20);
+    assert!(!named(&world, "Attachment to the monarchy"));
+}
+/// Freedoms granted one by one make a change of system thinkable in a closed state.
+#[test]
+fn gradual_reform_opens_the_way_out_of_a_closed_system() {
+    for country in ["CHN", "SAU"] {
+        let aim = Overhaul::Parliament;
+        let (_, mut world) = campaign(country);
+        let me = id(country);
+        let pace = |w: &World| -> i32 { w.overhaul_pace(&me, aim).iter().map(|(_, v)| v).sum() };
+        let before = (pace(&world), world.overhaul_backing(&me, aim));
+        assert!(before.0 <= 0, "{country} does not drift into it");
+        let (granted, first) = world.freedoms_granted(&me);
+        assert_eq!(granted, first, "{country}");
+        let b = law_of(&mut world, country);
+        for x in [
+            Provision::SpeechLimited,
+            Provision::AssemblyLimited,
+            Provision::BeliefLimited,
+            Provision::EqualityLimited,
+            Provision::TrialLimited,
+            Provision::PrivacyLimited,
+        ] {
+            b.provisions.insert(x.article(), x);
+        }
+        let p = world.strategy.as_mut().unwrap();
+        let p = p.politics.countries.get_mut(&me).unwrap();
+        for law in [
+            Statute::LicensedPress,
+            Statute::LimitedReview,
+            Statute::NationalPolice,
+            Statute::ElectedCouncils,
+        ] {
+            p.laws.insert(law.category(), law);
+        }
+        assert!(world.freedoms_granted(&me).0 >= granted + 6, "{country}");
+        assert!(pace(&world) > before.0, "{country}");
+        assert!(
+            world.overhaul_backing(&me, aim) >= before.1 + 100,
+            "{country}"
+        );
+    }
+}
+/// Whoever rises against a reform keeps the old system and ends the plan.
+#[test]
+fn an_uprising_against_reform_does_not_carry_it_out() {
+    let (_, mut world) = campaign("SAU");
+    let me = id("SAU");
+    let aim = Overhaul::Parliament;
+    let day = world.day;
+    let mut rise = |world: &mut World| {
+        let p = world.strategy.as_mut().unwrap();
+        let p = p.politics.countries.get_mut(&me).unwrap();
+        p.upheaval = Some(Upheaval {
+            kind: UpheavalKind::Revolution,
+            leader: GroupKind::Business,
+            started: day,
+            deadline: CampaignDay::new(day.units() + 60),
+            answers: vec![],
+        });
+        world.upheaval_target(&me)
+    };
+    assert_eq!(rise(&mut world), Some(Regime::Presidential));
+    plan(&mut world, "SAU", aim, 200);
+    assert!(world.overhaul_view(&id("SAU"), GroupKind::Business, aim) < 0);
+    assert_eq!(rise(&mut world), None);
+    // The same crowd, once it wants more of the reform, brings what was prepared.
+    law_of(&mut world, "SAU").culture.values[CultureAxis::Authority as usize] = 0;
+    law_of(&mut world, "SAU").culture.values[CultureAxis::Elections as usize] = 1000;
+    law_of(&mut world, "SAU").culture.values[CultureAxis::Liberty as usize] = 1000;
+    assert!(world.overhaul_view(&id("SAU"), GroupKind::Business, aim) >= 0);
+    assert_eq!(rise(&mut world), Some(Regime::Parliamentary));
 }

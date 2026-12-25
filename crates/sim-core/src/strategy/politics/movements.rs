@@ -300,7 +300,12 @@ impl World {
         let against = self.movement_against(id, m);
         let mut stakes: Vec<(i32, SocialGroup)> = SocialGroup::ALL
             .iter()
-            .map(|g| (g.taste(m.law) - g.taste(against), *g))
+            .map(|g| {
+                (
+                    self.social_taste(id, *g, m.law) - self.social_taste(id, *g, against),
+                    *g,
+                )
+            })
             .collect();
         stakes.sort_by_key(|(v, g)| (-v.abs(), *g));
         let side = |sign: i32| {

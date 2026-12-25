@@ -6,7 +6,7 @@ use std::sync::OnceLock;
 #[derive(Deserialize)]
 struct OpeningFile {
     countries: BTreeMap<String, OpeningCountry>,
-    measured: BTreeMap<String, Measured>,
+    judged: Judgements,
 }
 #[derive(Deserialize)]
 struct OpeningCountry {
@@ -22,17 +22,26 @@ struct Estimates {
     autonomy: i32,
     authority_shift: i32,
 }
-/// Published series up to 1999, from 0 to 1000; gaps stay gaps.
-#[derive(Clone, Copy, Debug, Default, Deserialize)]
-struct Measured {
-    elections: i32,
-    liberty: i32,
-    faith: Option<i32>,
-    faith_measured: bool,
-    reach: Option<i32>,
-    courts: Option<i32>,
-    law: Option<i32>,
-    honesty: Option<i32>,
+/// Judgements of this project in five steps; see `data/README.md`.
+#[derive(Deserialize)]
+struct Judgements {
+    elections: Vec<Judged>,
+    liberty: Vec<Judged>,
+    faith: Vec<Judged>,
+    reach: Vec<Judged>,
+    courts: Vec<Judged>,
+    honesty: Vec<Judged>,
+}
+/// One step, shared by the countries it names.
+#[derive(Deserialize)]
+struct Judged {
+    step: i32,
+    countries: Vec<String>,
+}
+/// The judged value of a country from 0 to 1000: 100 for the lowest step, 900 for the highest.
+fn judged(list: &[Judged], id: &CountryId) -> Option<i32> {
+    let found = list.iter().find(|j| j.countries.contains(&id.0))?;
+    Some(found.step * 200 - 100)
 }
 fn file() -> &'static OpeningFile {
     static FILE: OnceLock<OpeningFile> = OnceLock::new();
@@ -47,15 +56,6 @@ pub fn constitution_source(id: &CountryId) -> Option<(&'static str, &'static str
         .countries
         .get(&id.0)
         .map(|c| (c.source.as_str(), c.note.as_str()))
-}
-/// Whether a survey stands behind the opening value of an axis of culture.
-pub fn culture_measured(id: &CountryId, axis: CultureAxis) -> bool {
-    let m = file().measured.get(&id.0);
-    match axis {
-        CultureAxis::Elections | CultureAxis::Liberty => m.is_some(),
-        CultureAxis::Faith => m.is_some_and(|m| m.faith_measured),
-        _ => false,
-    }
 }
 impl Provision {
     /// Whether this value can exist under a system of rule.
@@ -224,13 +224,11 @@ pub(in crate::strategy) fn settle_crown(list: &mut BTreeMap<Article, Provision>,
         );
     }
 }
-fn opening_culture(id: &CountryId, regime: &Regime) -> PoliticalCulture {
+pub(in crate::strategy) fn opening_culture(id: &CountryId, regime: &Regime) -> PoliticalCulture {
     let elected = regime.competitive();
-    let m = file().measured.get(&id.0).copied().unwrap_or(Measured {
-        elections: if elected { 450 } else { 180 },
-        liberty: if elected { 500 } else { 250 },
-        ..Measured::default()
-    });
+    let j = &file().judged;
+    let elections = judged(&j.elections, id).unwrap_or(if elected { 500 } else { 100 });
+    let liberty = judged(&j.liberty, id).unwrap_or(if elected { 500 } else { 300 });
     let crowned = *regime == Regime::AbsoluteMonarchy;
     let (crown, autonomy, shift) =
         file()
@@ -244,12 +242,12 @@ fn opening_culture(id: &CountryId, regime: &Regime) -> PoliticalCulture {
                 )
             });
     // The less a country is used to votes and open talk, the readier it is for a strong hand.
-    let authority = 150 + (1000 - (m.elections + m.liberty) / 2) * 7 / 10 + shift;
+    let authority = 150 + (1000 - (elections + liberty) / 2) * 7 / 10 + shift;
     PoliticalCulture {
         values: [
-            m.elections,
-            m.liberty,
-            m.faith.unwrap_or(if *regime == Regime::Theocracy {
+            elections,
+            liberty,
+            judged(&j.faith, id).unwrap_or(if *regime == Regime::Theocracy {
                 850
             } else {
                 500
@@ -261,15 +259,15 @@ fn opening_culture(id: &CountryId, regime: &Regime) -> PoliticalCulture {
     }
 }
 fn opening_capacity(id: &CountryId, regime: &Regime) -> StateCapacity {
-    let m = file().measured.get(&id.0).copied().unwrap_or_default();
+    let j = &file().judged;
     let plain = if regime.competitive() { 500 } else { 400 };
-    let reach = m.reach.unwrap_or(plain);
-    let law = m.law.unwrap_or(plain);
+    let value = |list| judged(list, id).unwrap_or(plain);
+    let (reach, courts) = (value(&j.reach), value(&j.courts));
     StateCapacity {
         reach,
-        officials: (2 * reach + law) / 3,
-        courts: (m.courts.unwrap_or(plain) + law) / 2,
-        honesty: m.honesty.unwrap_or(plain),
+        officials: (2 * reach + courts) / 3,
+        courts,
+        honesty: value(&j.honesty),
     }
 }
 #[cfg(test)]
@@ -279,7 +277,22 @@ mod tests {
     fn the_file_answers_every_question_and_nothing_else() {
         let f = file();
         assert_eq!(f.countries.len(), 24);
-        assert!(f.measured.len() > 160);
+        let j = &f.judged;
+        for list in [
+            &j.elections,
+            &j.liberty,
+            &j.faith,
+            &j.reach,
+            &j.courts,
+            &j.honesty,
+        ] {
+            let all: Vec<&String> = list.iter().flat_map(|j| &j.countries).collect();
+            assert!(all.len() > 160);
+            assert!(list.iter().all(|j| (1..=5).contains(&j.step)));
+            for code in f.countries.keys() {
+                assert!(all.contains(&code), "{code}");
+            }
+        }
         for (code, c) in &f.countries {
             assert_eq!(c.provisions.len(), Article::ALL.len(), "{code}");
             for (key, p) in &c.provisions {

@@ -247,6 +247,7 @@ impl World {
         };
         let target = self.upheaval_target(id);
         let place = super::super::views::name(content, id);
+        self.abandon_overhaul(id, u.leader);
         self.end_upheaval(content, id);
         let harm = |kind: EffectKind, amount: i32| Effect {
             kind,

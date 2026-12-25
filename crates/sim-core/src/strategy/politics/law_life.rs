@@ -169,7 +169,7 @@ impl World {
         let old = p.rollouts.get(&category).map_or(law, |r| r.old);
         let (mut with, mut against) = (0, 0);
         for k in GroupKind::ALL {
-            let lean = law.stance(*k) - old.stance(*k);
+            let lean = self.law_gain(id, *k, law, old);
             let weight = clout[*k as usize] * lean.clamp(-3, 3);
             if weight > 0 {
                 with += weight;
@@ -181,7 +181,8 @@ impl World {
         add("Groups that look away".into(), -(against / 6).min(22));
         add(
             "Officials' own view".into(),
-            4 * (law.stance(GroupKind::CivilService) - old.stance(GroupKind::CivilService))
+            4 * self
+                .law_gain(id, GroupKind::CivilService, law, old)
                 .clamp(-2, 2),
         );
         for clause in p.rollouts.get(&category).iter().flat_map(|r| &r.clauses) {

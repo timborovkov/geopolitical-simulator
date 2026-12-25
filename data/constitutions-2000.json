@@ -1,50 +1,6 @@
 {
  "id": "constitutions-2000-v1",
  "as_of": "2000-01-01",
- "last_year_used": 1999,
- "half_life_years": 20,
- "series": [
-  {
-   "slug": "electoral-democracy-index",
-   "sha256": "9863dfb207f11ce67249fc608c0338f1c8834e13e25581ed6597b37cbb8b3863",
-   "url": "https://ourworldindata.org/grapher/electoral-democracy-index"
-  },
-  {
-   "slug": "freedom-of-expression-index",
-   "sha256": "bbf4c1825f4f0107d3960d1dce3e9f4aa77614381c0d14d25417d152ee50ea0f",
-   "url": "https://ourworldindata.org/grapher/freedom-of-expression-index"
-  },
-  {
-   "slug": "private-civil-liberties-index",
-   "sha256": "88dacdcff21441cfbec00a217a7234cb886f51117d23915c50cd7e52b1c314e9",
-   "url": "https://ourworldindata.org/grapher/private-civil-liberties-index"
-  },
-  {
-   "slug": "rule-of-law-index",
-   "sha256": "85fe1d462de3eeb13f601e55decf712a4ac391dce6abb1b5fce0338cc050ab8d",
-   "url": "https://ourworldindata.org/grapher/rule-of-law-index"
-  },
-  {
-   "slug": "judicial-constraints-on-the-executive-index",
-   "sha256": "ecdab2cac3821d9b0b6cd74d2ab810bde8bb459ed6ad2e1b7d04a0b08de11ac9",
-   "url": "https://ourworldindata.org/grapher/judicial-constraints-on-the-executive-index"
-  },
-  {
-   "slug": "political-corruption-index",
-   "sha256": "1b78f12283dfdc74a0a55af291246c96c5d19e8e95c432443cd5c65263d99368",
-   "url": "https://ourworldindata.org/grapher/political-corruption-index"
-  },
-  {
-   "slug": "state-capacity-index",
-   "sha256": "ab6f36961fecaed44a789af4977da71c0fcd5008c9d6359eba115dd28f6aa8c9",
-   "url": "https://ourworldindata.org/grapher/state-capacity-index"
-  },
-  {
-   "slug": "how-important-religion-is-in-your-life",
-   "sha256": "1f7568e58310046c8de79db048e81b2297f4eb094decd4114df9e5b941bb1e5f",
-   "url": "https://ourworldindata.org/grapher/how-important-religion-is-in-your-life"
-  }
- ],
  "countries": {
   "GBR": {
    "provisions": {
@@ -207,7 +163,7 @@
     "trial": "trial_limited",
     "privacy": "privacy_limited",
     "death_penalty": "death_retained",
-    "emergency": "executive_short",
+    "emergency": "parliament_consents",
     "citizenship": "citizen_by_descent",
     "secession": "secession_barred",
     "amendment": "two_thirds_regions"
@@ -224,7 +180,7 @@
     "amendment"
    ],
    "source": "https://www.constituteproject.org/constitution/Russia_2014",
-   "note": "Chapters 1, 2 and 9 need a constitutional assembly. A court ruling of February 1999 suspended death sentences without abolishing them.",
+   "note": "Chapters 1, 2 and 9 need a constitutional assembly. A court ruling of February 1999 suspended death sentences without abolishing them. Article 125 lets the Constitutional Court strike down any federal law; limited review is entered because judges mostly deferred to those in power.",
    "estimates": {
     "crown": 220,
     "autonomy": 500,
@@ -454,7 +410,7 @@
     "head_choice": "chosen_by_clergy",
     "head_powers": "governing",
     "term_length": "term_four",
-    "term_limit": "no_limit",
+    "term_limit": "two_in_row",
     "houses": "one_house",
     "review": "no_review",
     "regions": "unitary_state",
@@ -477,7 +433,7 @@
     "religion"
    ],
    "source": "https://www.constituteproject.org/constitution/Iran_1989",
-   "note": "The Guardian Council reviews laws for conformity with Islam, which is not review by courts.",
+   "note": "The Guardian Council reviews laws for conformity with Islam, which is not review by courts. The term and its limit are those of the elected president; the Leader has neither. An amendment starts with the Leader, passes a council and needs a referendum.",
    "estimates": {
     "crown": 220,
     "autonomy": 350,
@@ -642,7 +598,7 @@
     "trial": "trial_limited",
     "privacy": "privacy_limited",
     "death_penalty": "death_retained",
-    "emergency": "executive_short",
+    "emergency": "parliament_consents",
     "citizenship": "citizen_by_descent",
     "secession": "secession_barred",
     "amendment": "three_fifths"
@@ -653,7 +609,7 @@
     "religion"
    ],
    "source": "https://www.constituteproject.org/constitution/Turkey_2017",
-   "note": "Text of 1982 as it stood in 1999. No execution had taken place since 1984.",
+   "note": "Text of 1982 as it stood in 1999. No execution had taken place since 1984. The president served one term of seven years.",
    "estimates": {
     "crown": 60,
     "autonomy": 300,
@@ -755,7 +711,7 @@
    },
    "entrenched": [],
    "source": "https://www.constituteproject.org/constitution/Ukraine_2019",
-   "note": "The Constitutional Court ruled the death penalty unconstitutional at the end of December 1999. Rights are entered as they were applied: registration of unions and state ownership of farmland limited them.",
+   "note": "The Constitutional Court ruled the death penalty unconstitutional at the end of December 1999. Article 150 lets that court strike down any law; limited review is entered because judges mostly deferred to lawmakers. Rights are entered as they were applied: registration of unions and state ownership of farmland limited them.",
    "estimates": {
     "crown": 50,
     "autonomy": 450,
@@ -899,181 +855,2106 @@
    }
   }
  },
- "measured": {
-  "AFG": {"elections": 96, "liberty": 129, "faith_measured": false, "reach": 200, "courts": 181, "law": 83, "honesty": 179},
-  "AGO": {"elections": 70, "liberty": 100, "faith_measured": false, "reach": 300, "courts": 331, "law": 173, "honesty": 181},
-  "ALB": {"elections": 232, "liberty": 253, "faith": 200, "faith_measured": true, "reach": 400, "courts": 635, "law": 475, "honesty": 282},
-  "ARE": {"elections": 22, "liberty": 167, "faith_measured": false, "reach": 600, "courts": 181, "law": 664, "honesty": 865},
-  "ARG": {"elections": 517, "liberty": 734, "faith": 300, "faith_measured": true, "reach": 700, "courts": 595, "law": 544, "honesty": 391},
-  "ARM": {"elections": 232, "liberty": 275, "faith": 300, "faith_measured": true, "reach": 500, "courts": 289, "law": 344, "honesty": 295},
-  "AUS": {"elections": 861, "liberty": 909, "faith": 200, "faith_measured": true, "reach": 1000, "courts": 990, "law": 993, "honesty": 965},
-  "AUT": {"elections": 817, "liberty": 908, "faith": 200, "faith_measured": true, "reach": 900, "courts": 914, "law": 961, "honesty": 935},
-  "AZE": {"elections": 153, "liberty": 174, "faith": 300, "faith_measured": true, "reach": 300, "courts": 51, "law": 46, "honesty": 62},
-  "BDI": {"elections": 122, "liberty": 306, "faith_measured": false, "reach": 300, "courts": 566, "law": 457, "honesty": 521},
-  "BEL": {"elections": 800, "liberty": 924, "faith": 200, "faith_measured": true, "reach": 1000, "courts": 933, "law": 977, "honesty": 963},
-  "BEN": {"elections": 258, "liberty": 501, "faith_measured": false, "reach": 400, "courts": 658, "law": 550, "honesty": 378},
-  "BFA": {"elections": 270, "liberty": 629, "faith_measured": false, "reach": 500, "courts": 477, "law": 488, "honesty": 460},
-  "BGD": {"elections": 301, "liberty": 597, "faith": 800, "faith_measured": true, "reach": 400, "courts": 484, "law": 284, "honesty": 201},
-  "BGR": {"elections": 331, "liberty": 330, "faith": 100, "faith_measured": true, "reach": 800, "courts": 855, "law": 769, "honesty": 650},
-  "BHR": {"elections": 45, "liberty": 310, "faith_measured": false, "reach": 500, "law": 222},
-  "BIH": {"elections": 184, "liberty": 322, "faith": 300, "faith_measured": true, "reach": 300, "courts": 462, "law": 347, "honesty": 313},
-  "BLR": {"elections": 217, "liberty": 243, "faith": 200, "faith_measured": true, "reach": 600, "courts": 169, "law": 312, "honesty": 577},
-  "BOL": {"elections": 390, "liberty": 495, "faith_measured": false, "reach": 500, "courts": 543, "law": 461, "honesty": 294},
-  "BRA": {"elections": 466, "liberty": 642, "faith": 600, "faith_measured": true, "reach": 600, "courts": 825, "law": 717, "honesty": 492},
-  "BRB": {"elections": 635, "liberty": 806, "faith_measured": false, "courts": 912, "law": 910, "honesty": 909},
-  "BTN": {"elections": 52, "liberty": 402, "faith_measured": false, "reach": 600, "courts": 707, "law": 783, "honesty": 829},
-  "BWA": {"elections": 503, "liberty": 643, "faith_measured": false, "reach": 600, "courts": 907, "law": 908, "honesty": 862},
-  "CAF": {"elections": 184, "liberty": 321, "faith_measured": false, "reach": 200, "courts": 369, "law": 229, "honesty": 274},
-  "CAN": {"elections": 804, "liberty": 900, "faith": 300, "faith_measured": true, "reach": 900, "courts": 936, "law": 977, "honesty": 965},
-  "CHE": {"elections": 789, "liberty": 902, "faith": 100, "faith_measured": true, "reach": 900, "courts": 987, "law": 993, "honesty": 977},
-  "CHL": {"elections": 454, "liberty": 584, "faith": 400, "faith_measured": true, "reach": 700, "courts": 940, "law": 957, "honesty": 939},
-  "CHN": {"elections": 90, "liberty": 145, "faith": 0, "faith_measured": true, "reach": 600, "courts": 275, "law": 303, "honesty": 423},
-  "CIV": {"elections": 209, "liberty": 446, "faith_measured": false, "reach": 400, "courts": 672, "law": 453, "honesty": 377},
-  "CMR": {"elections": 212, "liberty": 503, "faith_measured": false, "reach": 300, "courts": 127, "law": 104, "honesty": 82},
-  "COD": {"elections": 131, "liberty": 175, "faith_measured": false, "reach": 100, "courts": 115, "law": 48, "honesty": 75},
-  "COG": {"elections": 171, "liberty": 269, "faith_measured": false, "reach": 400, "courts": 296, "law": 269, "honesty": 259},
-  "COL": {"elections": 410, "liberty": 604, "faith": 500, "faith_measured": true, "reach": 500, "courts": 815, "law": 681, "honesty": 566},
-  "COM": {"elections": 232, "liberty": 352, "faith_measured": false, "reach": 200, "courts": 330, "law": 280, "honesty": 210},
-  "CPV": {"elections": 309, "liberty": 515, "faith_measured": false, "reach": 500, "courts": 920, "law": 857, "honesty": 763},
-  "CRI": {"elections": 763, "liberty": 894, "faith_measured": false, "reach": 600, "courts": 956, "law": 951, "honesty": 805},
-  "CUB": {"elections": 129, "liberty": 179, "faith": 250, "faith_measured": false, "reach": 500, "courts": 93, "law": 144, "honesty": 381},
-  "CYP": {"elections": 540, "liberty": 661, "faith_measured": false, "reach": 600, "courts": 823, "law": 841, "honesty": 815},
-  "CZE": {"elections": 429, "liberty": 418, "faith": 100, "faith_measured": true, "reach": 800, "courts": 892, "law": 840, "honesty": 737},
-  "DEU": {"elections": 750, "liberty": 825, "faith": 100, "faith_measured": true, "reach": 900, "courts": 952, "law": 994, "honesty": 989},
-  "DJI": {"elections": 150, "liberty": 181, "faith_measured": false, "reach": 500, "courts": 208, "law": 274, "honesty": 297},
-  "DNK": {"elections": 890, "liberty": 949, "faith": 100, "faith_measured": true, "reach": 1000, "courts": 988, "law": 998, "honesty": 998},
-  "DOM": {"elections": 375, "liberty": 614, "faith": 500, "faith_measured": true, "reach": 500, "courts": 374, "law": 334, "honesty": 225},
-  "DZA": {"elections": 174, "liberty": 280, "faith_measured": false, "reach": 400, "courts": 253, "law": 323, "honesty": 405},
-  "ECU": {"elections": 488, "liberty": 723, "faith_measured": false, "reach": 500, "courts": 392, "law": 389, "honesty": 309},
-  "EGY": {"elections": 188, "liberty": 366, "faith": 900, "faith_measured": false, "reach": 400, "courts": 645, "law": 324, "honesty": 169},
-  "ERI": {"elections": 87, "liberty": 162, "faith_measured": false, "reach": 500, "courts": 44, "law": 214, "honesty": 660},
-  "ESP": {"elections": 559, "liberty": 661, "faith": 300, "faith_measured": true, "reach": 900, "courts": 968, "law": 987, "honesty": 962},
-  "EST": {"elections": 352, "liberty": 376, "faith": 100, "faith_measured": true, "reach": 800, "courts": 953, "law": 942, "honesty": 850},
-  "ETH": {"elections": 119, "liberty": 177, "faith_measured": false, "reach": 400, "courts": 173, "law": 317, "honesty": 437},
-  "FIN": {"elections": 812, "liberty": 925, "faith": 100, "faith_measured": true, "reach": 1000, "courts": 968, "law": 991, "honesty": 985},
-  "FJI": {"elections": 413, "liberty": 709, "faith_measured": false, "reach": 600, "courts": 507, "law": 692, "honesty": 691},
-  "FRA": {"elections": 796, "liberty": 909, "faith": 100, "faith_measured": true, "reach": 900, "courts": 944, "law": 965, "honesty": 941},
-  "GAB": {"elections": 200, "liberty": 398, "faith_measured": false, "reach": 500, "courts": 380, "law": 312, "honesty": 118},
-  "GBR": {"elections": 803, "liberty": 894, "faith": 200, "faith_measured": true, "reach": 900, "courts": 909, "law": 981, "honesty": 969},
-  "GEO": {"elections": 186, "liberty": 234, "faith": 500, "faith_measured": true, "reach": 300, "courts": 402, "law": 154, "honesty": 114},
-  "GHA": {"elections": 258, "liberty": 583, "faith_measured": false, "reach": 400, "courts": 811, "law": 528, "honesty": 359},
-  "GIN": {"elections": 145, "liberty": 306, "faith_measured": false, "reach": 400, "courts": 166, "law": 84, "honesty": 91},
-  "GMB": {"elections": 327, "liberty": 565, "faith_measured": false, "reach": 400, "courts": 321, "law": 292, "honesty": 436},
-  "GNB": {"elections": 120, "liberty": 259, "faith_measured": false, "reach": 200, "courts": 465, "law": 186, "honesty": 160},
-  "GNQ": {"elections": 106, "liberty": 135, "faith_measured": false, "reach": 200, "courts": 55, "law": 62, "honesty": 147},
-  "GRC": {"elections": 624, "liberty": 712, "faith_measured": false, "reach": 800, "courts": 864, "law": 862, "honesty": 737},
-  "GTM": {"elections": 267, "liberty": 253, "faith_measured": false, "reach": 400, "courts": 628, "law": 342, "honesty": 211},
-  "GUY": {"elections": 323, "liberty": 665, "faith_measured": false, "reach": 600, "courts": 699, "law": 549, "honesty": 514},
-  "HKG": {"elections": 225, "liberty": 829, "faith_measured": false, "courts": 868, "law": 959, "honesty": 939},
-  "HND": {"elections": 337, "liberty": 618, "faith_measured": false, "reach": 400, "courts": 607, "law": 302, "honesty": 155},
-  "HRV": {"elections": 189, "liberty": 368, "faith": 300, "faith_measured": true, "reach": 700, "courts": 413, "law": 385, "honesty": 421},
-  "HTI": {"elections": 212, "liberty": 389, "faith_measured": false, "reach": 300, "courts": 363, "law": 315, "honesty": 177},
-  "HUN": {"elections": 374, "liberty": 420, "faith": 200, "faith_measured": true, "reach": 900, "courts": 910, "law": 896, "honesty": 749},
-  "IDN": {"elections": 212, "liberty": 316, "faith_measured": false, "reach": 400, "courts": 185, "law": 157, "honesty": 115},
-  "IND": {"elections": 601, "liberty": 685, "faith": 500, "faith_measured": true, "reach": 500, "courts": 816, "law": 583, "honesty": 449},
-  "IRL": {"elections": 823, "liberty": 914, "faith": 500, "faith_measured": true, "reach": 900, "courts": 952, "law": 962, "honesty": 937},
-  "IRN": {"elections": 139, "liberty": 227, "faith": 780, "faith_measured": false, "reach": 600, "courts": 145, "law": 339, "honesty": 437},
-  "IRQ": {"elections": 97, "liberty": 248, "faith_measured": false, "reach": 400, "courts": 334, "law": 134, "honesty": 112},
-  "ISL": {"elections": 835, "liberty": 924, "faith": 200, "faith_measured": true, "courts": 942, "law": 979, "honesty": 987},
-  "ISR": {"elections": 724, "liberty": 783, "faith_measured": false, "reach": 900, "courts": 904, "law": 944, "honesty": 883},
-  "ITA": {"elections": 716, "liberty": 821, "faith": 300, "faith_measured": true, "reach": 800, "courts": 854, "law": 886, "honesty": 749},
-  "JAM": {"elections": 509, "liberty": 797, "faith_measured": false, "reach": 500, "courts": 883, "law": 849, "honesty": 831},
-  "JOR": {"elections": 157, "liberty": 408, "faith_measured": false, "reach": 500, "courts": 498, "law": 613, "honesty": 536},
-  "JPN": {"elections": 750, "liberty": 864, "faith": 100, "faith_measured": true, "reach": 900, "courts": 882, "law": 959, "honesty": 890},
-  "KAZ": {"elections": 165, "liberty": 214, "faith_measured": false, "reach": 500, "courts": 119, "law": 191, "honesty": 205},
-  "KEN": {"elections": 209, "liberty": 329, "faith_measured": false, "reach": 400, "courts": 400, "law": 232, "honesty": 138},
-  "KGZ": {"elections": 170, "liberty": 224, "faith_measured": false, "reach": 300, "courts": 231, "law": 199, "honesty": 122},
-  "KHM": {"elections": 182, "liberty": 261, "faith_measured": false, "reach": 200, "courts": 133, "law": 104, "honesty": 99},
-  "KOR": {"elections": 393, "liberty": 600, "faith": 200, "faith_measured": true, "reach": 900, "courts": 877, "law": 905, "honesty": 720},
-  "KWT": {"elections": 187, "liberty": 511, "faith_measured": false, "reach": 500, "courts": 748, "law": 634, "honesty": 500},
-  "LAO": {"elections": 118, "liberty": 147, "faith_measured": false, "reach": 400, "courts": 671, "law": 307, "honesty": 221},
-  "LBN": {"elections": 331, "liberty": 682, "faith_measured": false, "reach": 400, "courts": 313, "law": 228, "honesty": 205},
-  "LBR": {"elections": 200, "liberty": 385, "faith_measured": false, "reach": 200, "courts": 278, "law": 85, "honesty": 105},
-  "LBY": {"elections": 74, "liberty": 126, "faith_measured": false, "reach": 400, "courts": 129, "law": 98, "honesty": 140},
-  "LKA": {"elections": 520, "liberty": 706, "faith_measured": false, "reach": 400, "courts": 719, "law": 597, "honesty": 562},
-  "LSO": {"elections": 175, "liberty": 423, "faith_measured": false, "reach": 400, "courts": 747, "law": 649, "honesty": 488},
-  "LTU": {"elections": 340, "liberty": 353, "faith": 100, "faith_measured": true, "reach": 700, "courts": 942, "law": 931, "honesty": 808},
-  "LUX": {"elections": 828, "liberty": 909, "faith_measured": false, "courts": 863, "law": 975, "honesty": 943},
-  "LVA": {"elections": 334, "liberty": 368, "faith": 100, "faith_measured": true, "reach": 600, "courts": 907, "law": 873, "honesty": 668},
-  "MAR": {"elections": 142, "liberty": 324, "faith_measured": false, "reach": 600, "courts": 538, "law": 371, "honesty": 220},
-  "MDA": {"elections": 246, "liberty": 272, "faith": 300, "faith_measured": true, "reach": 400, "courts": 746, "law": 480, "honesty": 255},
-  "MDG": {"elections": 252, "liberty": 430, "faith_measured": false, "reach": 200, "courts": 387, "law": 343, "honesty": 225},
-  "MDV": {"elections": 147, "liberty": 272, "faith_measured": false, "courts": 43, "law": 100, "honesty": 221},
-  "MEX": {"elections": 335, "liberty": 589, "faith": 500, "faith_measured": true, "reach": 600, "courts": 573, "law": 494, "honesty": 351},
-  "MKD": {"elections": 198, "liberty": 393, "faith": 300, "faith_measured": true, "reach": 600, "courts": 742, "law": 626, "honesty": 463},
-  "MLI": {"elections": 254, "liberty": 533, "faith_measured": false, "reach": 300, "courts": 738, "law": 407, "honesty": 165},
-  "MLT": {"elections": 645, "liberty": 844, "faith": 700, "faith_measured": true, "courts": 717, "law": 846, "honesty": 827},
-  "MMR": {"elections": 143, "liberty": 161, "faith": 780, "faith_measured": false, "reach": 300, "courts": 37, "law": 49, "honesty": 122},
-  "MNE": {"elections": 167, "liberty": 353, "faith": 200, "faith_measured": true, "courts": 717, "law": 634, "honesty": 484},
-  "MNG": {"elections": 314, "liberty": 295, "faith_measured": false, "reach": 600, "courts": 773, "law": 754, "honesty": 644},
-  "MOZ": {"elections": 139, "liberty": 262, "faith_measured": false, "reach": 300, "courts": 603, "law": 465, "honesty": 494},
-  "MRT": {"elections": 179, "liberty": 335, "faith_measured": false, "reach": 400, "courts": 87, "law": 169, "honesty": 139},
-  "MUS": {"elections": 582, "liberty": 791, "faith_measured": false, "reach": 500, "courts": 821, "law": 777, "honesty": 535},
-  "MWI": {"elections": 221, "liberty": 207, "faith_measured": false, "reach": 400, "courts": 761, "law": 527, "honesty": 339},
-  "MYS": {"elections": 230, "liberty": 405, "faith_measured": false, "reach": 600, "courts": 545, "law": 410, "honesty": 443},
-  "NAM": {"elections": 246, "liberty": 360, "faith_measured": false, "reach": 700, "courts": 896, "law": 858, "honesty": 810},
-  "NER": {"elections": 195, "liberty": 348, "faith_measured": false, "reach": 300, "courts": 667, "law": 570, "honesty": 421},
-  "NGA": {"elections": 212, "liberty": 676, "faith": 900, "faith_measured": true, "reach": 300, "courts": 404, "law": 174, "honesty": 143},
-  "NIC": {"elections": 344, "liberty": 475, "faith_measured": false, "reach": 400, "courts": 328, "law": 351, "honesty": 278},
-  "NLD": {"elections": 812, "liberty": 908, "faith": 200, "faith_measured": true, "reach": 1000, "courts": 949, "law": 984, "honesty": 982},
-  "NOR": {"elections": 824, "liberty": 904, "faith": 100, "faith_measured": true, "reach": 1000, "courts": 984, "law": 994, "honesty": 994},
-  "NPL": {"elections": 182, "liberty": 353, "faith_measured": false, "reach": 300, "courts": 794, "law": 512, "honesty": 178},
-  "NZL": {"elections": 846, "liberty": 935, "faith": 200, "faith_measured": true, "reach": 1000, "courts": 974, "law": 991, "honesty": 991},
-  "OMN": {"elections": 13, "liberty": 164, "faith_measured": false, "reach": 700, "courts": 251, "law": 547, "honesty": 708},
-  "PAK": {"elections": 231, "liberty": 438, "faith": 800, "faith_measured": true, "reach": 400, "courts": 432, "law": 236, "honesty": 171},
-  "PAN": {"elections": 356, "liberty": 602, "faith_measured": false, "reach": 500, "courts": 642, "law": 591, "honesty": 424},
-  "PER": {"elections": 349, "liberty": 585, "faith": 500, "faith_measured": true, "reach": 500, "courts": 55, "law": 167, "honesty": 313},
-  "PHL": {"elections": 360, "liberty": 588, "faith": 800, "faith_measured": true, "reach": 600, "courts": 709, "law": 545, "honesty": 273},
-  "PNG": {"elections": 428, "liberty": 670, "faith_measured": false, "reach": 400, "courts": 834, "law": 557, "honesty": 388},
-  "POL": {"elections": 421, "liberty": 559, "faith": 500, "faith_measured": true, "reach": 800, "courts": 960, "law": 951, "honesty": 916},
-  "PRK": {"elections": 85, "liberty": 8, "faith": 50, "faith_measured": false, "reach": 500, "courts": 4, "law": 23, "honesty": 283},
-  "PRT": {"elections": 563, "liberty": 703, "faith": 200, "faith_measured": true, "reach": 800, "courts": 955, "law": 961, "honesty": 909},
-  "PRY": {"elections": 265, "liberty": 381, "faith_measured": false, "reach": 500, "courts": 598, "law": 296, "honesty": 106},
-  "PSE": {"elections": 136, "liberty": 370, "faith_measured": false},
-  "QAT": {"elections": 15, "liberty": 116, "faith_measured": false, "reach": 700, "courts": 504, "law": 506, "honesty": 583},
-  "ROU": {"elections": 303, "liberty": 348, "faith": 400, "faith_measured": true, "reach": 700, "courts": 501, "law": 436, "honesty": 291},
-  "RUS": {"elections": 210, "liberty": 268, "faith": 100, "faith_measured": true, "reach": 500, "courts": 326, "law": 266, "honesty": 226},
-  "RWA": {"elections": 145, "liberty": 272, "faith_measured": false, "reach": 500, "courts": 263, "law": 399, "honesty": 371},
-  "SAU": {"elections": 13, "liberty": 72, "faith": 880, "faith_measured": false, "reach": 400, "courts": 226, "law": 267, "honesty": 538},
-  "SDN": {"elections": 150, "liberty": 187, "faith_measured": false, "reach": 200, "courts": 21, "law": 46, "honesty": 184},
-  "SEN": {"elections": 422, "liberty": 675, "faith_measured": false, "reach": 400, "courts": 634, "law": 669, "honesty": 586},
-  "SGP": {"elections": 312, "liberty": 482, "faith_measured": false, "reach": 800, "courts": 780, "law": 972, "honesty": 990},
-  "SLB": {"elections": 364, "liberty": 607, "faith_measured": false, "reach": 200, "courts": 783, "law": 748, "honesty": 609},
-  "SLE": {"elections": 193, "liberty": 395, "faith_measured": false, "reach": 100, "courts": 316, "law": 190, "honesty": 250},
-  "SLV": {"elections": 245, "liberty": 303, "faith": 900, "faith_measured": true, "reach": 500, "courts": 473, "law": 355, "honesty": 281},
-  "SOM": {"elections": 144, "liberty": 172, "faith_measured": false, "reach": 100, "courts": 71, "law": 21, "honesty": 42},
-  "SRB": {"elections": 160, "liberty": 332, "faith": 300, "faith_measured": true, "courts": 319, "law": 253, "honesty": 116},
-  "SSD": {"elections": 150, "liberty": 187, "faith_measured": false, "courts": 21, "law": 46},
-  "STP": {"elections": 245, "liberty": 465, "faith_measured": false, "courts": 782, "law": 773, "honesty": 747},
-  "SUR": {"elections": 502, "liberty": 772, "faith_measured": false, "reach": 400, "courts": 872, "law": 787, "honesty": 798},
-  "SVK": {"elections": 395, "liberty": 399, "faith": 200, "faith_measured": true, "reach": 800, "courts": 777, "law": 751, "honesty": 642},
-  "SVN": {"elections": 338, "liberty": 476, "faith": 200, "faith_measured": true, "reach": 700, "courts": 904, "law": 925, "honesty": 870},
-  "SWE": {"elections": 856, "liberty": 944, "faith": 100, "faith_measured": true, "reach": 1000, "courts": 973, "law": 995, "honesty": 996},
-  "SWZ": {"elections": 111, "liberty": 264, "faith_measured": false, "reach": 400, "courts": 432, "law": 332, "honesty": 575},
-  "SYC": {"elections": 222, "liberty": 486, "faith_measured": false, "courts": 503, "law": 639, "honesty": 568},
-  "SYR": {"elections": 145, "liberty": 198, "faith_measured": false, "reach": 500, "courts": 52, "law": 89, "honesty": 131},
-  "TCD": {"elections": 145, "liberty": 358, "faith_measured": false, "reach": 300, "courts": 167, "law": 61, "honesty": 43},
-  "TGO": {"elections": 169, "liberty": 389, "faith_measured": false, "reach": 300, "courts": 176, "law": 139, "honesty": 162},
-  "THA": {"elections": 258, "liberty": 559, "faith_measured": false, "reach": 600, "courts": 757, "law": 469, "honesty": 282},
-  "TJK": {"elections": 143, "liberty": 127, "faith_measured": false, "reach": 200, "courts": 76, "law": 71, "honesty": 195},
-  "TKM": {"elections": 125, "liberty": 63, "faith_measured": false, "reach": 400, "courts": 29, "law": 47, "honesty": 95},
-  "TLS": {"elections": 56, "liberty": 62, "faith_measured": false, "courts": 823, "law": 330},
-  "TTO": {"elections": 609, "liberty": 767, "faith_measured": false, "reach": 600, "courts": 827, "law": 860, "honesty": 852},
-  "TUN": {"elections": 158, "liberty": 355, "faith_measured": false, "reach": 500, "courts": 108, "law": 153, "honesty": 128},
-  "TUR": {"elections": 421, "liberty": 525, "faith": 800, "faith_measured": true, "reach": 700, "courts": 789, "law": 674, "honesty": 512},
-  "TWN": {"elections": 210, "liberty": 416, "faith": 100, "faith_measured": true, "reach": 800, "courts": 569, "law": 749, "honesty": 620},
-  "TZA": {"elections": 269, "liberty": 523, "faith_measured": false, "reach": 500, "courts": 768, "law": 648, "honesty": 539},
-  "UGA": {"elections": 185, "liberty": 457, "faith_measured": false, "reach": 500, "courts": 352, "law": 441, "honesty": 287},
-  "UKR": {"elections": 228, "liberty": 294, "faith": 200, "faith_measured": true, "reach": 500, "courts": 329, "law": 201, "honesty": 173},
-  "URY": {"elections": 624, "liberty": 775, "faith": 200, "faith_measured": true, "reach": 700, "courts": 904, "law": 959, "honesty": 959},
-  "USA": {"elections": 774, "liberty": 878, "faith": 600, "faith_measured": true, "reach": 900, "courts": 944, "law": 978, "honesty": 945},
-  "UZB": {"elections": 132, "liberty": 77, "faith_measured": false, "reach": 400, "courts": 18, "law": 49, "honesty": 180},
-  "VEN": {"elections": 600, "liberty": 802, "faith": 600, "faith_measured": true, "reach": 500, "courts": 655, "law": 520, "honesty": 299},
-  "VNM": {"elections": 155, "liberty": 162, "faith_measured": false, "reach": 500, "courts": 90, "law": 215, "honesty": 462},
-  "VUT": {"elections": 417, "liberty": 770, "faith_measured": false, "courts": 878, "law": 746, "honesty": 559},
-  "YEM": {"elections": 287, "liberty": 391, "faith_measured": false, "reach": 300, "courts": 300, "law": 126, "honesty": 128},
-  "ZAF": {"elections": 280, "liberty": 337, "faith": 700, "faith_measured": true, "reach": 700, "courts": 854, "law": 775, "honesty": 601},
-  "ZMB": {"elections": 253, "liberty": 431, "faith_measured": false, "reach": 600, "courts": 729, "law": 608, "honesty": 437},
-  "ZWE": {"elections": 266, "liberty": 390, "faith_measured": false, "reach": 600, "courts": 702, "law": 611, "honesty": 452}
+ "judged": {
+  "elections": [
+   {
+    "step": 5,
+    "countries": [
+     "USA"
+    ],
+    "reason": "Regular elections since the 18th century."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "GBR"
+    ],
+    "reason": "Parliament has decided who governs for generations, with a wide vote since 1918."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "FRA"
+    ],
+    "reason": "Competitive elections since the 19th century, broken off in 1940."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "CAN"
+    ],
+    "reason": "Regular elections since 1867."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "FIN"
+    ],
+    "reason": "Elections with a full vote since 1906."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "DEU"
+    ],
+    "reason": "Free elections since 1949, and in the east since 1990."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "JPN"
+    ],
+    "reason": "Free elections since 1946, nearly always won by the same party."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "ITA"
+    ],
+    "reason": "Free elections with a full vote since 1946."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "IND"
+    ],
+    "reason": "Free elections since 1951, with an emergency from 1975 to 1977."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "POL"
+    ],
+    "reason": "Partly free elections in 1989 and free ones since 1991."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "KOR"
+    ],
+    "reason": "Direct free presidential elections since 1987."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "BRA"
+    ],
+    "reason": "Free elections before 1964 and again since the 1980s."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "TUR"
+    ],
+    "reason": "Many changes of government by vote since 1950, and three army takeovers."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "ZAF"
+    ],
+    "reason": "The whole population first voted in 1994."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "RUS"
+    ],
+    "reason": "Competitive votes since 1989, with heavy use of state resources."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "UKR"
+    ],
+    "reason": "Competitive votes since 1990, with heavy use of state resources."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "PAK"
+    ],
+    "reason": "Elected governments were removed again and again."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "IRN"
+    ],
+    "reason": "Lively votes among candidates whom the clergy admits."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "EGY"
+    ],
+    "reason": "One party has won every vote, and the president stands alone."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "CHN"
+    ],
+    "reason": "The national assembly is chosen indirectly from approved lists."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "CUB"
+    ],
+    "reason": "One candidate for each seat."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "PRK"
+    ],
+    "reason": "One candidate for each seat."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "SAU"
+    ],
+    "reason": "No national vote has been held."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "MMR"
+    ],
+    "reason": "The result of the vote of 1990 was ignored."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "AUS",
+     "BEL",
+     "CHE",
+     "DNK",
+     "IRL",
+     "ISL",
+     "LUX",
+     "NLD",
+     "NOR",
+     "NZL",
+     "SWE"
+    ],
+    "reason": "Generations have changed governments by vote."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "AUT",
+     "BRB",
+     "BWA",
+     "CHL",
+     "COL",
+     "CRI",
+     "CYP",
+     "GRC",
+     "ISR",
+     "JAM",
+     "LKA",
+     "MLT",
+     "MUS",
+     "TTO",
+     "URY",
+     "VEN"
+    ],
+    "reason": "Competitive elections for most of living memory, with interruptions in some countries."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "ALB",
+     "ARG",
+     "ARM",
+     "BGD",
+     "BGR",
+     "BOL",
+     "CPV",
+     "CZE",
+     "DOM",
+     "ECU",
+     "ESP",
+     "EST",
+     "FJI",
+     "GTM",
+     "GUY",
+     "HND",
+     "HUN",
+     "LTU",
+     "LVA",
+     "MDA",
+     "MKD",
+     "MNG",
+     "NAM",
+     "NIC",
+     "NPL",
+     "PAN",
+     "PER",
+     "PHL",
+     "PNG",
+     "PRT",
+     "ROU",
+     "SLB",
+     "SLV",
+     "STP",
+     "SUR",
+     "SVK",
+     "SVN",
+     "THA",
+     "TWN",
+     "VUT"
+    ],
+    "reason": "Free elections for a decade or two, or for longer with grave breaks."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "AZE",
+     "BEN",
+     "BFA",
+     "BIH",
+     "BLR",
+     "CAF",
+     "CIV",
+     "CMR",
+     "COM",
+     "DJI",
+     "ETH",
+     "GAB",
+     "GEO",
+     "GHA",
+     "GMB",
+     "GNB",
+     "HKG",
+     "HRV",
+     "HTI",
+     "IDN",
+     "JOR",
+     "KAZ",
+     "KEN",
+     "KGZ",
+     "KHM",
+     "KWT",
+     "LBN",
+     "LBR",
+     "LSO",
+     "MAR",
+     "MDG",
+     "MEX",
+     "MLI",
+     "MNE",
+     "MOZ",
+     "MRT",
+     "MWI",
+     "MYS",
+     "NER",
+     "NGA",
+     "PRY",
+     "PSE",
+     "SEN",
+     "SGP",
+     "SLE",
+     "SRB",
+     "SYC",
+     "TGO",
+     "TUN",
+     "TZA",
+     "UGA",
+     "YEM",
+     "ZMB",
+     "ZWE"
+    ],
+    "reason": "Elections are recent, unequal or often interrupted."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "AFG",
+     "AGO",
+     "ARE",
+     "BDI",
+     "BHR",
+     "BTN",
+     "COD",
+     "COG",
+     "DZA",
+     "ERI",
+     "GIN",
+     "GNQ",
+     "IRQ",
+     "LAO",
+     "LBY",
+     "MDV",
+     "OMN",
+     "QAT",
+     "RWA",
+     "SDN",
+     "SOM",
+     "SWZ",
+     "SYR",
+     "TCD",
+     "TJK",
+     "TKM",
+     "TLS",
+     "UZB",
+     "VNM"
+    ],
+    "reason": "Voters have hardly ever chosen their government."
+   }
+  ],
+  "liberty": [
+   {
+    "step": 5,
+    "countries": [
+     "USA"
+    ],
+    "reason": "Free speech has been guarded by courts for generations."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "GBR"
+    ],
+    "reason": "A free press and open debate for generations."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "CAN"
+    ],
+    "reason": "Free speech by long custom, and by charter since 1982."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "FIN"
+    ],
+    "reason": "A free press by long custom, careful about Moscow during the Cold War."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "FRA"
+    ],
+    "reason": "A free press since 1881, broken off in 1940."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "DEU"
+    ],
+    "reason": "Free speech since 1949, and in the east since 1989."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "JPN"
+    ],
+    "reason": "Free speech since 1947, with close press clubs."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "ITA"
+    ],
+    "reason": "A free press since the war, with few large owners."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "IND"
+    ],
+    "reason": "A lively free press, with laws against offence and censorship from 1975 to 1977."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "POL"
+    ],
+    "reason": "Censorship ended in 1990. An underground press was strong before that."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "KOR"
+    ],
+    "reason": "The press has been free since the late 1980s, and praise of the North is still punished."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "BRA"
+    ],
+    "reason": "Censorship ended with the 1980s."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "ZAF"
+    ],
+    "reason": "Free speech since the 1990s after decades of bans."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "TUR"
+    ],
+    "reason": "Many papers, and prison for some opinions."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "RUS"
+    ],
+    "reason": "Open debate since the late 1980s, with owners close to power."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "UKR"
+    ],
+    "reason": "Open debate since the late 1980s, with pressure on editors."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "PAK"
+    ],
+    "reason": "An outspoken press under repeated military rule."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "EGY"
+    ],
+    "reason": "Some opposition papers under emergency law."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "IRN"
+    ],
+    "reason": "Reformist papers open and are shut down again."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "CHN"
+    ],
+    "reason": "The party directs all news."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "CUB"
+    ],
+    "reason": "The state owns all news media."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "PRK"
+    ],
+    "reason": "No independent word is permitted."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "SAU"
+    ],
+    "reason": "News is approved and public criticism is punished."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "MMR"
+    ],
+    "reason": "Censors read every page before printing."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "AUS",
+     "BEL",
+     "CHE",
+     "DNK",
+     "IRL",
+     "ISL",
+     "LUX",
+     "NLD",
+     "NOR",
+     "NZL",
+     "SWE"
+    ],
+    "reason": "People have spoken and published freely for generations."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "AUT",
+     "BRB",
+     "BWA",
+     "CRI",
+     "CYP",
+     "ESP",
+     "GRC",
+     "HKG",
+     "ISR",
+     "JAM",
+     "MLT",
+     "MUS",
+     "PNG",
+     "PRT",
+     "TTO",
+     "URY",
+     "VEN"
+    ],
+    "reason": "Free speech for most of living memory, or with narrow limits."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "ARG",
+     "BEN",
+     "BGR",
+     "BOL",
+     "CHL",
+     "COL",
+     "CPV",
+     "CZE",
+     "DOM",
+     "ECU",
+     "EST",
+     "FJI",
+     "GHA",
+     "GTM",
+     "GUY",
+     "HND",
+     "HUN",
+     "LKA",
+     "LSO",
+     "LTU",
+     "LVA",
+     "MDA",
+     "MKD",
+     "MLI",
+     "MNG",
+     "MWI",
+     "NAM",
+     "NIC",
+     "NPL",
+     "PAN",
+     "PER",
+     "PHL",
+     "PRY",
+     "ROU",
+     "SEN",
+     "SLB",
+     "SLV",
+     "STP",
+     "SUR",
+     "SVK",
+     "SVN",
+     "THA",
+     "TWN",
+     "VUT"
+    ],
+    "reason": "Censorship ended within memory, or freedom has had long breaks."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "AGO",
+     "ALB",
+     "ARM",
+     "AZE",
+     "BFA",
+     "BGD",
+     "BIH",
+     "BLR",
+     "CAF",
+     "CIV",
+     "CMR",
+     "COG",
+     "COM",
+     "DJI",
+     "DZA",
+     "ETH",
+     "GAB",
+     "GEO",
+     "GIN",
+     "GMB",
+     "GNB",
+     "HRV",
+     "HTI",
+     "IDN",
+     "JOR",
+     "KAZ",
+     "KEN",
+     "KGZ",
+     "KHM",
+     "KWT",
+     "LBN",
+     "LBR",
+     "MAR",
+     "MDG",
+     "MDV",
+     "MEX",
+     "MNE",
+     "MOZ",
+     "MRT",
+     "MYS",
+     "NER",
+     "NGA",
+     "PSE",
+     "SGP",
+     "SLE",
+     "SRB",
+     "SWZ",
+     "SYC",
+     "TCD",
+     "TGO",
+     "TLS",
+     "TUN",
+     "TZA",
+     "UGA",
+     "YEM",
+     "ZMB",
+     "ZWE"
+    ],
+    "reason": "Some independent voices under pressure from the state or armed groups."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "AFG",
+     "ARE",
+     "BDI",
+     "BHR",
+     "BTN",
+     "COD",
+     "ERI",
+     "GNQ",
+     "IRQ",
+     "LAO",
+     "LBY",
+     "OMN",
+     "QAT",
+     "RWA",
+     "SDN",
+     "SOM",
+     "SYR",
+     "TJK",
+     "TKM",
+     "UZB",
+     "VNM"
+    ],
+    "reason": "Open criticism is dangerous or impossible."
+   }
+  ],
+  "faith": [
+   {
+    "step": 5,
+    "countries": [
+     "SAU"
+    ],
+    "reason": "Religious law and religious police shape daily life."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "PAK"
+    ],
+    "reason": "Religion is the declared basis of the state and of much schooling."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "EGY"
+    ],
+    "reason": "Religious practice is widespread and shapes family law."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "IRN"
+    ],
+    "reason": "The clergy governs, while many city dwellers keep a distance."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "IND"
+    ],
+    "reason": "Temples, mosques and festivals organise much of social life."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "TUR"
+    ],
+    "reason": "Widely practised under a strictly secular constitution."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "USA"
+    ],
+    "reason": "Churchgoing is common and counts in elections."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "BRA"
+    ],
+    "reason": "The Catholic Church and growing Protestant churches are strong in public life."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "ZAF"
+    ],
+    "reason": "Most people belong to an active church."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "POL"
+    ],
+    "reason": "The Catholic Church held great authority through and after communist rule."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "MMR"
+    ],
+    "reason": "Monasteries school and support much of the population."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "ITA"
+    ],
+    "reason": "The Church keeps a voice, while practice declines."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "CAN"
+    ],
+    "reason": "Practice declines, with differences between regions."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "UKR"
+    ],
+    "reason": "Churches revive after the Soviet period and compete with each other."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "RUS"
+    ],
+    "reason": "The Orthodox Church regained standing, and few attend."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "KOR"
+    ],
+    "reason": "Active churches and temples beside a large secular half."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "GBR"
+    ],
+    "reason": "An established church with few regular worshippers."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "FRA"
+    ],
+    "reason": "Public life is strictly secular and practice is low."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "DEU"
+    ],
+    "reason": "Churches run many services, and the east is largely secular."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "FIN"
+    ],
+    "reason": "Most belong to the national church and few attend."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "CUB"
+    ],
+    "reason": "The state was atheist until 1992, and belief is mostly private."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "JPN"
+    ],
+    "reason": "Rites are common, but few say that they follow a religion."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "CHN"
+    ],
+    "reason": "The ruling party is atheist and controls all worship."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "PRK"
+    ],
+    "reason": "Independent worship is not tolerated."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "AFG",
+     "ARE",
+     "BGD",
+     "BHR",
+     "COM",
+     "DJI",
+     "DZA",
+     "ETH",
+     "GIN",
+     "GMB",
+     "IDN",
+     "IRQ",
+     "JOR",
+     "KWT",
+     "LBY",
+     "MAR",
+     "MDV",
+     "MLI",
+     "MRT",
+     "NER",
+     "NGA",
+     "OMN",
+     "QAT",
+     "SDN",
+     "SEN",
+     "SOM",
+     "YEM"
+    ],
+    "reason": "Religion orders daily life, family law or schooling for most people."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "AGO",
+     "BDI",
+     "BEN",
+     "BFA",
+     "BOL",
+     "BRB",
+     "BTN",
+     "BWA",
+     "CAF",
+     "CIV",
+     "CMR",
+     "COD",
+     "COG",
+     "COL",
+     "CPV",
+     "CRI",
+     "CYP",
+     "DOM",
+     "ECU",
+     "ERI",
+     "FJI",
+     "GAB",
+     "GEO",
+     "GHA",
+     "GNB",
+     "GNQ",
+     "GRC",
+     "GTM",
+     "GUY",
+     "HND",
+     "HTI",
+     "IRL",
+     "JAM",
+     "KEN",
+     "KHM",
+     "LBN",
+     "LBR",
+     "LKA",
+     "LSO",
+     "MDG",
+     "MEX",
+     "MLT",
+     "MOZ",
+     "MWI",
+     "MYS",
+     "NAM",
+     "NIC",
+     "NPL",
+     "PAN",
+     "PER",
+     "PHL",
+     "PNG",
+     "PRY",
+     "PSE",
+     "ROU",
+     "RWA",
+     "SLB",
+     "SLE",
+     "SLV",
+     "STP",
+     "SUR",
+     "SWZ",
+     "SYC",
+     "SYR",
+     "TCD",
+     "TGO",
+     "THA",
+     "TLS",
+     "TTO",
+     "TUN",
+     "TZA",
+     "UGA",
+     "VEN",
+     "VUT",
+     "ZMB",
+     "ZWE"
+    ],
+    "reason": "Most people practise, and religious bodies have a public voice."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "ALB",
+     "ARG",
+     "ARM",
+     "AUT",
+     "AZE",
+     "BIH",
+     "CHL",
+     "ESP",
+     "HRV",
+     "ISR",
+     "KGZ",
+     "LAO",
+     "LTU",
+     "MDA",
+     "MKD",
+     "MNE",
+     "MUS",
+     "PRT",
+     "SGP",
+     "SRB",
+     "SVK",
+     "TJK",
+     "TKM",
+     "UZB"
+    ],
+    "reason": "Belonging is common, and practice or public influence is limited."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "AUS",
+     "BEL",
+     "BGR",
+     "BLR",
+     "CHE",
+     "DNK",
+     "HKG",
+     "HUN",
+     "ISL",
+     "KAZ",
+     "LUX",
+     "LVA",
+     "MNG",
+     "NLD",
+     "NOR",
+     "NZL",
+     "SVN",
+     "SWE",
+     "TWN",
+     "URY",
+     "VNM"
+    ],
+    "reason": "A minority practises regularly, and politics is largely secular."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "CZE",
+     "EST"
+    ],
+    "reason": "Few people belong to a religious body."
+   }
+  ],
+  "reach": [
+   {
+    "step": 5,
+    "countries": [
+     "USA"
+    ],
+    "reason": "Taxes, courts and federal agencies work in every state."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "GBR"
+    ],
+    "reason": "A professional civil service and tax office reach every district."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "FRA"
+    ],
+    "reason": "Prefects and a trained administration carry out orders in every department."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "DEU"
+    ],
+    "reason": "Federal and state offices apply the same law everywhere."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "JPN"
+    ],
+    "reason": "Ministries and prefectures carry out plans in detail."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "CAN"
+    ],
+    "reason": "Federal and provincial services reach a widely scattered population."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "FIN"
+    ],
+    "reason": "Municipal services and tax records cover the whole country."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "KOR"
+    ],
+    "reason": "A strong central administration guided decades of industrial growth."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "ITA"
+    ],
+    "reason": "A full administration, with slow offices and organised crime in parts of the south."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "POL"
+    ],
+    "reason": "An administration rebuilt during the 1990s, with new regions since 1999."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "CHN"
+    ],
+    "reason": "Party and state reach every township, though provinces bend central orders."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "TUR"
+    ],
+    "reason": "A strong central state, contested in the south-east."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "CUB"
+    ],
+    "reason": "State organisations reach every neighbourhood, with few means."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "BRA"
+    ],
+    "reason": "Capable federal agencies, weak in the poorest states and the Amazon."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "RUS"
+    ],
+    "reason": "Governors ignored Moscow and taxes went unpaid for much of the 1990s."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "IND"
+    ],
+    "reason": "A respected senior service on top of thinly staffed districts."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "ZAF"
+    ],
+    "reason": "Strong ministries beside local offices still being built after apartheid."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "IRN"
+    ],
+    "reason": "Ministries work beside foundations and guards that answer to others."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "SAU"
+    ],
+    "reason": "Oil pays for wide services, and few taxes or statistics exist."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "EGY"
+    ],
+    "reason": "A very large bureaucracy with little pay and slow results."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "UKR"
+    ],
+    "reason": "Inherited offices, unpaid wages and strong business clans."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "PRK"
+    ],
+    "reason": "Tight control, while supply and rationing broke down in the 1990s."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "PAK"
+    ],
+    "reason": "Few people pay income tax, and tribal areas are run apart."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "MMR"
+    ],
+    "reason": "The army holds the towns, and armed groups run parts of the borderlands."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "AUS",
+     "AUT",
+     "BEL",
+     "CHE",
+     "DNK",
+     "ESP",
+     "HKG",
+     "IRL",
+     "ISL",
+     "ISR",
+     "LUX",
+     "NLD",
+     "NOR",
+     "NZL",
+     "SGP",
+     "SWE",
+     "TWN"
+    ],
+    "reason": "Tax, registration and public services cover the whole country."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "ARE",
+     "ARG",
+     "BHR",
+     "BLR",
+     "BRB",
+     "BWA",
+     "CHL",
+     "CPV",
+     "CRI",
+     "CYP",
+     "CZE",
+     "EST",
+     "GRC",
+     "HRV",
+     "HUN",
+     "JOR",
+     "KWT",
+     "LTU",
+     "LVA",
+     "MLT",
+     "MUS",
+     "MYS",
+     "OMN",
+     "PRT",
+     "QAT",
+     "SVK",
+     "SVN",
+     "SYC",
+     "THA",
+     "TUN",
+     "URY"
+    ],
+    "reason": "A working administration with gaps in money, skill or distant districts."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "ALB",
+     "ARM",
+     "BGR",
+     "BIH",
+     "BOL",
+     "COL",
+     "DOM",
+     "DZA",
+     "ECU",
+     "ERI",
+     "FJI",
+     "GHA",
+     "GUY",
+     "IDN",
+     "IRQ",
+     "JAM",
+     "KAZ",
+     "LBN",
+     "LBY",
+     "LKA",
+     "MAR",
+     "MDA",
+     "MDV",
+     "MEX",
+     "MKD",
+     "MNE",
+     "MNG",
+     "NAM",
+     "PAN",
+     "PER",
+     "PHL",
+     "PRY",
+     "ROU",
+     "SLV",
+     "SRB",
+     "SUR",
+     "SWZ",
+     "SYR",
+     "TKM",
+     "TTO",
+     "UZB",
+     "VEN",
+     "VNM",
+     "VUT"
+    ],
+    "reason": "Offices exist nearly everywhere, and orders are carried out unevenly."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "AZE",
+     "BEN",
+     "BFA",
+     "BGD",
+     "BTN",
+     "CIV",
+     "CMR",
+     "DJI",
+     "ETH",
+     "GAB",
+     "GEO",
+     "GIN",
+     "GMB",
+     "GNQ",
+     "GTM",
+     "HND",
+     "KEN",
+     "KGZ",
+     "KHM",
+     "LAO",
+     "LSO",
+     "MDG",
+     "MLI",
+     "MOZ",
+     "MRT",
+     "MWI",
+     "NER",
+     "NGA",
+     "NIC",
+     "NPL",
+     "PNG",
+     "RWA",
+     "SDN",
+     "SEN",
+     "STP",
+     "TCD",
+     "TGO",
+     "TZA",
+     "UGA",
+     "YEM",
+     "ZMB",
+     "ZWE"
+    ],
+    "reason": "Few taxes, few trained officials, and little presence outside the towns."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "AFG",
+     "AGO",
+     "BDI",
+     "CAF",
+     "COD",
+     "COG",
+     "COM",
+     "GNB",
+     "HTI",
+     "LBR",
+     "PSE",
+     "SLB",
+     "SLE",
+     "SOM",
+     "TJK",
+     "TLS"
+    ],
+    "reason": "War, recent collapse or a state only being founded."
+   }
+  ],
+  "courts": [
+   {
+    "step": 5,
+    "countries": [
+     "USA"
+    ],
+    "reason": "Courts overturn acts of presidents and lawmakers."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "GBR"
+    ],
+    "reason": "Independent judges, though bound by acts of parliament."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "DEU"
+    ],
+    "reason": "The constitutional court is obeyed by every government."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "CAN"
+    ],
+    "reason": "The Supreme Court applies a charter of rights."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "FIN"
+    ],
+    "reason": "Independent courts and a respected chancellor of justice."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "FRA"
+    ],
+    "reason": "Independent administrative and constitutional judges."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "JPN"
+    ],
+    "reason": "Independent courts that rarely contradict the government."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "ITA"
+    ],
+    "reason": "Independent magistrates and very slow trials."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "KOR"
+    ],
+    "reason": "An active constitutional court since 1988."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "POL"
+    ],
+    "reason": "Independent courts since 1989."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "IND"
+    ],
+    "reason": "An activist Supreme Court over badly crowded lower courts."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "ZAF"
+    ],
+    "reason": "A new constitutional court with wide respect."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "BRA"
+    ],
+    "reason": "Independent higher courts, and little protection for the poor."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "TUR"
+    ],
+    "reason": "Assertive high courts beside state security courts."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "RUS"
+    ],
+    "reason": "Judges depend on governors, money and the executive."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "UKR"
+    ],
+    "reason": "Judges depend on the executive and on money."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "PAK"
+    ],
+    "reason": "Judges had to swear loyalty to army rulers."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "EGY"
+    ],
+    "reason": "Respected senior judges, passed over by emergency courts."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "IRN"
+    ],
+    "reason": "The judiciary answers to the Leader."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "SAU"
+    ],
+    "reason": "Religious judges beside a king who has the last word."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "CHN"
+    ],
+    "reason": "Courts follow the party."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "CUB"
+    ],
+    "reason": "Courts follow the party and the state."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "PRK"
+    ],
+    "reason": "Courts carry out orders."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "MMR"
+    ],
+    "reason": "Judges serve the army command."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "AUS",
+     "AUT",
+     "BEL",
+     "CHE",
+     "DNK",
+     "IRL",
+     "ISL",
+     "LUX",
+     "NLD",
+     "NOR",
+     "NZL",
+     "SWE"
+    ],
+    "reason": "Independent courts that governments obey."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "BRB",
+     "BWA",
+     "CHL",
+     "CRI",
+     "CYP",
+     "CZE",
+     "ESP",
+     "EST",
+     "GRC",
+     "HKG",
+     "HUN",
+     "ISR",
+     "JAM",
+     "LTU",
+     "LVA",
+     "MLT",
+     "MUS",
+     "NAM",
+     "PRT",
+     "SGP",
+     "SVN",
+     "TTO",
+     "TWN",
+     "URY"
+    ],
+    "reason": "Courts are independent in most matters."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "ARG",
+     "ARM",
+     "BEN",
+     "BGR",
+     "BOL",
+     "BTN",
+     "COL",
+     "CPV",
+     "DOM",
+     "FJI",
+     "GHA",
+     "GUY",
+     "JOR",
+     "KWT",
+     "LKA",
+     "LSO",
+     "MEX",
+     "MKD",
+     "MNG",
+     "MWI",
+     "MYS",
+     "NPL",
+     "PAN",
+     "PHL",
+     "PNG",
+     "ROU",
+     "SEN",
+     "SLB",
+     "SLV",
+     "STP",
+     "SUR",
+     "SVK",
+     "SYC",
+     "THA",
+     "VUT"
+    ],
+    "reason": "Courts act independently at times and give way under pressure."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "ALB",
+     "ARE",
+     "AZE",
+     "BFA",
+     "BGD",
+     "BHR",
+     "BIH",
+     "CIV",
+     "CMR",
+     "COM",
+     "DJI",
+     "DZA",
+     "ECU",
+     "ETH",
+     "GAB",
+     "GEO",
+     "GMB",
+     "GNB",
+     "GTM",
+     "HND",
+     "HRV",
+     "IDN",
+     "KAZ",
+     "KEN",
+     "KGZ",
+     "LBN",
+     "MAR",
+     "MDA",
+     "MDG",
+     "MDV",
+     "MLI",
+     "MNE",
+     "MOZ",
+     "MRT",
+     "NER",
+     "NGA",
+     "NIC",
+     "OMN",
+     "PER",
+     "PRY",
+     "PSE",
+     "QAT",
+     "SRB",
+     "SWZ",
+     "TGO",
+     "TUN",
+     "TZA",
+     "UGA",
+     "VEN",
+     "YEM",
+     "ZMB",
+     "ZWE"
+    ],
+    "reason": "Judges depend on the government, on money or on powerful families."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "AFG",
+     "AGO",
+     "BDI",
+     "BLR",
+     "CAF",
+     "COD",
+     "COG",
+     "ERI",
+     "GIN",
+     "GNQ",
+     "HTI",
+     "IRQ",
+     "KHM",
+     "LAO",
+     "LBR",
+     "LBY",
+     "RWA",
+     "SDN",
+     "SLE",
+     "SOM",
+     "SYR",
+     "TCD",
+     "TJK",
+     "TKM",
+     "TLS",
+     "UZB",
+     "VNM"
+    ],
+    "reason": "Courts do not restrain those in power, or do not function."
+   }
+  ],
+  "honesty": [
+   {
+    "step": 5,
+    "countries": [
+     "FIN"
+    ],
+    "reason": "Bribery of officials is very rare."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "CAN"
+    ],
+    "reason": "Scandals are uncommon and are investigated."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "GBR"
+    ],
+    "reason": "Strict rules for officials, with doubts over party money."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "DEU"
+    ],
+    "reason": "Honest offices, with a scandal over party donations in 1999."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "USA"
+    ],
+    "reason": "Honest offices, with much private money in campaigns."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "FRA"
+    ],
+    "reason": "Honest offices, with trials over party funding in the 1990s."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "JPN"
+    ],
+    "reason": "Honest local offices, with repeated scandals between business and politics."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "ITA"
+    ],
+    "reason": "Trials in the early 1990s ended the old parties."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "POL"
+    ],
+    "reason": "Mostly honest offices, with favours in privatisation."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "KOR"
+    ],
+    "reason": "Two former presidents were convicted of taking bribes in 1996."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "ZAF"
+    ],
+    "reason": "New institutions, with first scandals over arms contracts."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "CUB"
+    ],
+    "reason": "Little large-scale bribery that is known, and much petty trade in state goods."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "BRA"
+    ],
+    "reason": "A president left office over bribery in 1992, and votes are often traded."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "TUR"
+    ],
+    "reason": "Ties between politicians, police and crime were exposed in 1996."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "IND"
+    ],
+    "reason": "Small bribes are common and large scandals frequent."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "CHN"
+    ],
+    "reason": "Bribery grew with the market, and large cases end in prison."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "IRN"
+    ],
+    "reason": "Foundations manage great wealth without public accounts."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "EGY"
+    ],
+    "reason": "Small bribes are part of dealing with offices."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "SAU"
+    ],
+    "reason": "State and royal money are hard to tell apart."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "PRK"
+    ],
+    "reason": "Small bribes grew as rations failed."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "RUS"
+    ],
+    "reason": "State companies were sold cheaply to insiders."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "UKR"
+    ],
+    "reason": "Business clans and officials share contracts."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "PAK"
+    ],
+    "reason": "Two governments in the 1990s fell over charges of corruption."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "MMR"
+    ],
+    "reason": "Officers and their partners control trade and licences."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "AUS",
+     "CHE",
+     "DNK",
+     "ISL",
+     "LUX",
+     "NLD",
+     "NOR",
+     "NZL",
+     "SGP",
+     "SWE"
+    ],
+    "reason": "Bribery is rare and is punished."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "AUT",
+     "BEL",
+     "BRB",
+     "BTN",
+     "BWA",
+     "CHL",
+     "CRI",
+     "CYP",
+     "ESP",
+     "EST",
+     "HKG",
+     "IRL",
+     "ISR",
+     "MLT",
+     "PRT",
+     "SVN",
+     "TWN",
+     "URY"
+    ],
+    "reason": "Most offices are honest, with some scandals over parties and contracts."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "ARE",
+     "BHR",
+     "CPV",
+     "CZE",
+     "ERI",
+     "FJI",
+     "GRC",
+     "GUY",
+     "HUN",
+     "JAM",
+     "JOR",
+     "KWT",
+     "LSO",
+     "LTU",
+     "LVA",
+     "MNG",
+     "MUS",
+     "MWI",
+     "MYS",
+     "NAM",
+     "OMN",
+     "PAN",
+     "QAT",
+     "RWA",
+     "SLB",
+     "SLV",
+     "STP",
+     "SUR",
+     "SVK",
+     "SYC",
+     "TTO",
+     "TUN",
+     "VUT"
+    ],
+    "reason": "Favours and gifts matter in some offices."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "ALB",
+     "ARG",
+     "ARM",
+     "BEN",
+     "BFA",
+     "BGR",
+     "BIH",
+     "BLR",
+     "BOL",
+     "CAF",
+     "CIV",
+     "COL",
+     "COM",
+     "DJI",
+     "DOM",
+     "DZA",
+     "ECU",
+     "ETH",
+     "GAB",
+     "GHA",
+     "GIN",
+     "GMB",
+     "GNB",
+     "GTM",
+     "HND",
+     "HRV",
+     "KAZ",
+     "KGZ",
+     "LAO",
+     "LBN",
+     "LBY",
+     "LKA",
+     "MAR",
+     "MDA",
+     "MDG",
+     "MDV",
+     "MEX",
+     "MKD",
+     "MLI",
+     "MNE",
+     "MOZ",
+     "MRT",
+     "NER",
+     "NIC",
+     "NPL",
+     "PER",
+     "PHL",
+     "PNG",
+     "PSE",
+     "ROU",
+     "SEN",
+     "SRB",
+     "SWZ",
+     "SYR",
+     "THA",
+     "TLS",
+     "TZA",
+     "UGA",
+     "VEN",
+     "VNM",
+     "YEM",
+     "ZMB",
+     "ZWE"
+    ],
+    "reason": "Bribes and connections often decide."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "AFG",
+     "AGO",
+     "AZE",
+     "BDI",
+     "BGD",
+     "CMR",
+     "COD",
+     "COG",
+     "GEO",
+     "GNQ",
+     "HTI",
+     "IDN",
+     "IRQ",
+     "KEN",
+     "KHM",
+     "LBR",
+     "NGA",
+     "PRY",
+     "SDN",
+     "SLE",
+     "SOM",
+     "TCD",
+     "TGO",
+     "TJK",
+     "TKM",
+     "UZB"
+    ],
+    "reason": "Public money is widely treated as private."
+   }
+  ]
  }
 }

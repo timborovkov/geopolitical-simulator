@@ -295,22 +295,16 @@ The desktop bundles country flags from flag-icons and Phosphor icons (both MIT),
 
 ### Constitutions, political culture and state capacity
 
-[constitutions-2000.json](constitutions-2000.json) holds the constitution in force on 1 January 2000 for the 24 full countries, and measured opening values for 175 countries. `python3 scripts/build_constitution_data.py --fetch DIR` downloads the sources, and `--source DIR --check` compares a rebuild with the file. Only years up to 1999 are used. The file records the address and SHA-256 of every source table.
+[constitutions-2000.json](constitutions-2000.json) holds the constitution in force on 1 January 2000 for the 24 full countries, and opening values of political culture and state capacity for 174 countries. `python3 scripts/build_constitution_data.py` writes the file, and `--check` compares it with the script.
 
-| Values | Source |
-|---|---|
-| Electoral democracy, freedom of expression, private liberties, rule of law, courts, corruption | [V-Dem](https://www.v-dem.net/) dataset, version 16 (2026), CC BY 4.0 |
-| Capacity of the state | Hanson and Sigman, State Capacity Dataset, version 1 (2021), © the authors, no open licence stated |
-| Importance of religion | [Integrated Values Surveys](https://www.worldvaluessurvey.org/) (World Values Survey and European Values Study, 2024), under the surveys' conditions of use |
+**Articles** follow the constitutions and basic laws named for each country. The [comparison with the texts](../docs/constitution-sources.md) lists what was checked.
 
-All series were read from [Our World in Data](https://ourworldindata.org/), which processed them. The licences are those its metadata gave on 25 December 2026. For the V-Dem series the file holds rescaled averages for each country. The other two sources do not clearly allow redistribution, so the file holds no figures from them. It holds a game level of 0, 100, 200 and so on up to 1000 for each country. The rule: for capacity, the mean of the last five years, placed on a scale from −2.0 to 2.5 and rounded to the nearest level; for religion, the share in the latest survey wave, rounded in the same way. Whether these derived levels need permission is still to be confirmed before a public release.
+**Culture and capacity are authored game values.** The habit of elections, the habit of free speech, the weight of religion, the reach of the state, the strength of courts and the honesty of offices are judged in five steps from 1 to 5. Every step gives a reason in one sentence, for one country or for a group. The judgements come from general knowledge of the countries. They follow no index, and no figures of an index are stored. Attachment to a crown, self-rule of regions and obedience to authority are estimates as well.
 
 Limits:
 
-- V-Dem values are estimates by experts, made in hindsight. They are not measurements by an authority.
-- Habit is a weighted average of the years 1920 to 1999, in which a year counts half as much after 20 years. This rule is an original design. Some states founded later take the record of a predecessor, as the script lists.
-- The articles were entered from knowledge of the named constitutions and basic laws. They have not been checked line by line, and each article reduces a long text to one of a few values. Where practice and text differ, the note of the country says which one was entered.
-- The survey of religion has no early value for Saudi Arabia, Iran, Egypt, Cuba, North Korea and Myanmar. Their values are estimates, and so are the values for attachment to a crown, self-rule of regions and obedience to authority in every country.
+- A step is a judgement for the game and not a measurement. Other people would place some countries one step higher or lower.
+- Each article reduces a long text to one of a few values. Where practice and text differ, the note of the country says which one was entered.
 - Culture describes what a population has lived with. It is never derived from ethnicity.
 
 ## Global display atlas

@@ -155,6 +155,7 @@ pub(super) fn invented(id: &CountryId, key: &str) -> String {
 /// The law a wing would most like to add to the book.
 pub(super) fn wing_wish(
     p: &Polity,
+    culture: &PoliticalCulture,
     speaks_for: &[GroupKind],
     wing: Wing,
     turn: u32,
@@ -165,7 +166,7 @@ pub(super) fn wing_wish(
         let now = p.law(d.category).definition();
         let groups: i32 = speaks_for
             .iter()
-            .map(|g| 10 * (d.law.stance(*g) - now.law.stance(*g)))
+            .map(|g| (culture.opinion(*g, d.law) - culture.opinion(*g, now.law)) / 10)
             .sum::<i32>()
             / speaks_for.len().max(1) as i32;
         let lean = match wing {
@@ -191,11 +192,12 @@ pub(super) fn wing_wish(
 }
 fn factions(id: &CountryId, party: &str, p: &Polity, speaks_for: &[GroupKind]) -> Vec<Faction> {
     let weights = [30, 42, 28];
+    let culture = opening_culture(id, &p.regime);
     let mut taken: Vec<Statute> = vec![];
     Wing::ALL
         .iter()
         .map(|w| {
-            let wants = wing_wish(p, speaks_for, *w, 0, &taken);
+            let wants = wing_wish(p, &culture, speaks_for, *w, 0, &taken);
             taken.push(wants);
             Faction {
                 wing: *w,
@@ -507,6 +509,9 @@ impl World {
     ) {
         let turn = self.day.units() / 30;
         let regime = self.polity(id).regime.clone();
+        let culture = self
+            .basic_law(id)
+            .map_or_else(|| opening_culture(id, &regime), |b| b.culture);
         for wing in Wing::ALL {
             let p = self.polity(id);
             let x = p.party(party).expect("listed party");
@@ -516,7 +521,7 @@ impl World {
                 continue;
             }
             let taken: Vec<Statute> = x.factions.iter().map(|f| f.wants).collect();
-            let wants = wing_wish(p, &x.speaks_for, *wing, turn, &taken);
+            let wants = wing_wish(p, &culture, &x.speaks_for, *wing, turn, &taken);
             let x = self.polity_mut(id).party_mut(party).expect("listed party");
             let f = &mut x.factions[*wing as usize];
             f.wants = wants;

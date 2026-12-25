@@ -108,9 +108,9 @@ Culture belongs to a country's institutions and experience, never to an ethnic g
 
 | Value | Opening source |
 |---|---|
-| Elections: habit of choosing governments | V-Dem electoral democracy index up to 1999; a year counts half as much for every twenty years it lies back |
-| Liberty: habit of free speech and private freedoms | V-Dem freedom of expression and private civil liberties, same weighting |
-| Faith: weight of religion in life | World Values Survey waves up to 1998; estimate where missing |
+| Elections: habit of choosing governments | judgement in five steps, with a reason for each |
+| Liberty: habit of free speech and private freedoms | judgement in five steps, with a reason for each |
+| Faith: weight of religion in life | judgement in five steps, with a reason for each |
 | Authority: readiness to follow a strong hand | Estimate from the two habits, adjusted by hand |
 | Crown: attachment to a monarchy | Estimate |
 | Autonomy: wish of regions to decide for themselves | Estimate |
@@ -135,6 +135,15 @@ under tight political control.
 2. **Decision.** Either the lawful way, with votes and usually a referendum, or by force.
 3. **Aftermath.** Articles and laws change, the regime follows through the older workflow, and other
    governments answer: opinion, sanctions, suspension from organisations with entry conditions, aid.
+
+**Closed systems open step by step.** Freedoms granted one by one, by law or by article, count from 0 to 12. Each
+one added since the campaign began makes every group less afraid of a change of system. Without such reforms the preparation stands
+still. If an uprising led by opponents of the change brings the government down, the old system stays and the plan is
+dropped. If the uprising is led by a group that wants the change, it brings the system that was prepared. A ruler
+who changes the constitution by decree has to wait 300 days before the next decree.
+
+**Ending a monarchy** depends on attachment to the crown. Above 300 of 1000 it counts against the change, and from
+450 a campaign for the monarchy takes part in the referendum.
 
 Before it begins the player sees a forecast: time, chances of both ways, who supports or opposes it and why,
 which laws and articles change, and which governments will react. Computer governments use the same rules, and only
@@ -180,7 +189,7 @@ impl World {
 
 Orders go through `StrategyAction::Charter(CharterOrder)` and are quoted like every other order.
 
-A country added later needs no code: the opening file gives measured values for about 170 countries, and articles
+A country added later needs no code: the opening file gives judged values for 174 countries, and articles
 follow from its regime until someone writes them down.
 
 ## Budget of size and speed

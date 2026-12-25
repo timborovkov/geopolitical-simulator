@@ -128,6 +128,14 @@ impl World {
         if let Some(day) = p.cooldowns.get(&amend_key(article)) {
             return Err(format!("This article is settled until {}.", spelled(*day)));
         }
+        if route == AmendRoute::Decree
+            && let Some(day) = p.cooldowns.get(DECREE_KEY)
+        {
+            return Err(format!(
+                "Officials and courts still work through the last decree. The next can follow on {}.",
+                spelled(*day)
+            ));
+        }
         let rule = b.provision(Article::Amending);
         match route {
             AmendRoute::Regular if b.entrenched.contains(&article) => Err(
@@ -505,6 +513,7 @@ impl World {
             }
             AmendRoute::Decree => {
                 self.group_remember(id, MemoryTopic::Legitimacy, -3, 365, "Changed by decree");
+                self.set_politics_cooldown(id, DECREE_KEY.into(), DECREE_REST_DAYS);
             }
             _ => {
                 let why = "A constitution changed by its own rules";
@@ -572,6 +581,9 @@ impl World {
         self.prune_movements(id);
     }
 }
+/// Days a ruler waits between two decrees about the constitution.
+const DECREE_REST_DAYS: u32 = 300;
+const DECREE_KEY: &str = "amend:decree";
 pub(in crate::strategy) fn amend_key(article: Article) -> String {
     format!("amend:{}", article.key())
 }

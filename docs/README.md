@@ -22,6 +22,7 @@
 - [Technical overview](technical-research.md) and [world-data specification](world-data-specification.md)
 - [War and diplomacy](war-and-diplomacy-design.md): planned detailed treaty texts, supply routes and unit movement
 - [Constitutions and political transformation](constitution-design.md): basic law, amendment, culture, changes of system and weak governments
+- [Opening constitutions compared with the texts](constitution-sources.md): fifteen countries, sources, corrections and remaining doubts
 - [Markets and trade](markets-and-trade-design.md): planned regional markets
 - [Data notes](../data/README.md): provenance, coverage and licences of the bundled data
 

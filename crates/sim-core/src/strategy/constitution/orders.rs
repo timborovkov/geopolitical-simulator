@@ -523,7 +523,7 @@ impl World {
             }
             let lawful = self.overhaul_chance(id, plan.aim, OverhaulRoad::Lawful);
             let force = self.overhaul_chance(id, plan.aim, OverhaulRoad::Force);
-            let hard = self.assertiveness(content, id) >= 60;
+            let hard = self.assertiveness(content, id) >= AMBITIOUS;
             if plan.groundwork >= LAWFUL_GROUNDWORK && lawful >= 60 {
                 give(
                     self,
@@ -531,21 +531,27 @@ impl World {
                         road: OverhaulRoad::Lawful,
                     },
                 );
-            } else if plan.groundwork >= FORCE_GROUNDWORK && force >= 70 && hard {
+            } else if plan.groundwork >= FORCE_GROUNDWORK && force >= 45 && hard {
                 give(
                     self,
                     CharterOrder::Launch {
                         road: OverhaulRoad::Force,
                     },
                 );
-            } else if self.day.units() - plan.started.units() > 2555 {
+            } else if self.day.units() - plan.started.units() > PATIENCE_DAYS {
                 give(self, CharterOrder::DropPlans);
             } else if self.ai_chance(id, "overhaul-step", 15) {
                 for step in [
                     OverhaulStep::Guarantees,
                     OverhaulStep::RoundTable,
                     OverhaulStep::Campaign,
+                    OverhaulStep::Placements,
                 ] {
+                    // Only those who mean to close the system fill posts with their own.
+                    let closing = plan.aim.direction(&self.polity(id).regime) < 0;
+                    if (step == OverhaulStep::Placements) != closing {
+                        continue;
+                    }
                     if give(self, CharterOrder::TakeStep { step }) {
                         break;
                     }
@@ -565,6 +571,11 @@ impl World {
         }
         let p = self.polity(id);
         let failing = p.legitimacy < 38 || p.unrest > 55;
+        // Where voting is a young habit and courts are weak, an ambitious leader may try to
+        // stay for good, above all in hard times.
+        let young = b.culture.value(CultureAxis::Elections) <= 500 && b.capacity.courts <= 500;
+        let ambitious = self.assertiveness(content, id) >= AMBITIOUS;
+        let mut wanted = 40;
         let aims: &[Overhaul] = if !p.regime.competitive() {
             if !failing && p.regime != Regime::Military {
                 return;
@@ -574,9 +585,12 @@ impl World {
                 Overhaul::Presidency,
                 Overhaul::Parliament,
             ]
-        } else if self.assertiveness(content, id) >= 65 && failing {
-            &[Overhaul::StrongRule, Overhaul::FirmHand]
+        } else if ambitious && young && (failing || self.ai_chance(id, "overhaul-ambition", 15)) {
+            wanted = -100;
+            &[Overhaul::StrongRule, Overhaul::PartyRule]
         } else {
+            // A quiet country only touches its foundations when nearly everybody agrees.
+            wanted = if failing { 40 } else { 180 };
             &[
                 Overhaul::Federation,
                 Overhaul::CrownAbolished,
@@ -588,7 +602,7 @@ impl World {
             .copied()
             .filter(|a| self.overhaul_bar(id, *a).is_ok())
             .max_by_key(|a| self.overhaul_backing(id, *a))
-            .filter(|a| self.overhaul_backing(id, *a) >= 40);
+            .filter(|a| self.overhaul_backing(id, *a) >= wanted);
         if let Some(aim) = best {
             give(self, CharterOrder::Prepare { aim });
             return;
@@ -613,5 +627,9 @@ impl World {
         }
     }
 }
+/// Days a government works on a plan before it gives up.
+const PATIENCE_DAYS: u32 = 3650;
+/// Assertiveness from which a leader reaches for more power.
+const AMBITIOUS: i32 = 28;
 const STEP_KEY: &str = "overhaul-step";
 const HEIR_KEY: &str = "heir";

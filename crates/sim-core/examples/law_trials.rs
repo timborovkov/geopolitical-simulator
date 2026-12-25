@@ -38,11 +38,23 @@ fn trial(player: &str, years: u32, seed: u64, law: Statute) -> String {
     )
 }
 /// Prepare one transformation, take every step on offer and decide when it looks possible.
-fn transform(player: &str, years: u32, seed: u64, aim: Overhaul) -> String {
+/// Several aims joined by `+` are taken one after the other. Laws and articles in the same
+/// list are reforms: the government tries them every month, and prepares the first aim
+/// once all are in force or after eight years. `crisis` brings a collapse of trust after ten
+/// years, from which the country recovers by the ordinary rules. Patience runs out: after eight
+/// years a chance of 30 percent is enough, after twelve one of 20.
+fn transform(player: &str, years: u32, seed: u64, aims: &[Step]) -> String {
     let content = Content::grand_strategy_bundled().expect("bundled pack");
     let me = CountryId(player.into());
     let mut world = World::new(&content, me.clone(), seed).expect("campaign");
     let mut log = vec![];
+    let mut reforms: Vec<Step> = aims.to_vec();
+    reforms.retain(|s| !matches!(s, Step::Aim(_)));
+    let mut aims = aims.iter().filter_map(|s| match s {
+        Step::Aim(aim) => Some(*aim),
+        _ => None,
+    });
+    let mut aim = aims.next().expect("an aim");
     let mut regime = world.politics_of(&me).expect("politics").regime.clone();
     let order = |world: &mut World, o: CharterOrder| {
         let action = StrategyAction::Charter(o);
@@ -54,14 +66,54 @@ fn transform(player: &str, years: u32, seed: u64, aim: Overhaul) -> String {
             regime = p.regime.clone();
             log.push(format!("{month}: now {regime:?}"));
         }
+        reforms.retain(|step| {
+            let action = match step {
+                Step::Law(law) if world.law_in_force(&me, law.category()) == *law => {
+                    log.push(format!("{month}: {}", law.label()));
+                    return false;
+                }
+                Step::Article(to) if world.provision(&me, to.article()) == *to => {
+                    log.push(format!("{month}: {}", to.label()));
+                    return false;
+                }
+                Step::Law(law) => vec![StrategyAction::Politics(PoliticsOrder::Propose {
+                    law: *law,
+                    decree: false,
+                })],
+                Step::Article(to) => [AmendRoute::Regular, AmendRoute::Decree]
+                    .iter()
+                    .map(|route| {
+                        StrategyAction::Charter(CharterOrder::Amend {
+                            to: *to,
+                            route: *route,
+                        })
+                    })
+                    .collect(),
+                Step::Crisis if month == 120 => {
+                    crisis(&mut world, &me);
+                    log.push(format!("{month}: crisis"));
+                    return false;
+                }
+                Step::Crisis | Step::Aim(_) => vec![],
+            };
+            for action in action {
+                let _ = world.issue(&content, Action::Strategy { action });
+            }
+            true
+        });
         let b = world.basic_law(&me).expect("basic law").clone();
         if month > 0 && b.overhaul.is_none() && world.overhaul_bar(&me, aim).is_err() {
             log.push(format!("{month}: done, freedom {}", b.freedom()));
-            break;
+            match aims.next() {
+                Some(next) => aim = next,
+                None => break,
+            }
         }
         match &b.overhaul {
             None => {
-                if order(&mut world, CharterOrder::Prepare { aim }) {
+                if (reforms.iter().all(|s| matches!(s, Step::Crisis)) || month >= 96)
+                    && order(&mut world, CharterOrder::Prepare { aim })
+                {
                     log.push(format!("{month}: prepares"));
                 }
             }
@@ -71,9 +123,14 @@ fn transform(player: &str, years: u32, seed: u64, aim: Overhaul) -> String {
                         log.push(format!("{month}: {}", step.label()));
                     }
                 }
+                let enough = match month {
+                    0..96 => 45,
+                    96..144 => 30,
+                    _ => 20,
+                };
                 for road in OverhaulRoad::ALL {
                     let odds = world.overhaul_chance(&me, aim, *road);
-                    if odds >= 45 && order(&mut world, CharterOrder::Launch { road: *road }) {
+                    if odds >= enough && order(&mut world, CharterOrder::Launch { road: *road }) {
                         log.push(format!("{month}: {} at {odds}%", road.label()));
                         break;
                     }
@@ -87,6 +144,17 @@ fn transform(player: &str, years: u32, seed: u64, aim: Overhaul) -> String {
     }
     let b = world.basic_law(&me).expect("basic law");
     let p = world.politics_of(&me).expect("politics");
+    for road in OverhaulRoad::ALL {
+        let why = world.overhaul_odds(&me, aim, *road);
+        log.push(format!("\n   {}: {why:?}", road.label()));
+    }
+    log.push(format!(
+        "\n   courts {}, approval {}, backing {}, pace {:?}",
+        b.capacity.courts,
+        world.countries[&me].approval,
+        world.overhaul_backing(&me, aim),
+        world.overhaul_pace(&me, aim),
+    ));
     log.push(format!(
         "end: {:?}, legitimacy {}, unrest {}, plan {:?}, chances {}/{}",
         p.regime,
@@ -97,6 +165,32 @@ fn transform(player: &str, years: u32, seed: u64, aim: Overhaul) -> String {
         world.overhaul_chance(&me, aim, OverhaulRoad::Force),
     ));
     log.join("; ")
+}
+/// One entry of a path: a transformation, a law or an article.
+#[derive(Clone, Copy)]
+enum Step {
+    Aim(Overhaul),
+    Law(Statute),
+    Article(Provision),
+    Crisis,
+}
+fn crisis(world: &mut World, me: &CountryId) {
+    world.countries.get_mut(me).expect("country").approval = 20;
+    let politics = &mut world.strategy.as_mut().expect("strategy").politics;
+    let p = politics.countries.get_mut(me).expect("politics");
+    (p.legitimacy, p.unrest) = (15, 70);
+    p.groups.iter_mut().for_each(|g| g.mood = 25);
+}
+fn step(name: &str) -> Option<Step> {
+    if name == "crisis" {
+        return Some(Step::Crisis);
+    }
+    let value = serde_json::Value::String(name.into());
+    serde_json::from_value(value.clone())
+        .map(Step::Aim)
+        .or_else(|_| serde_json::from_value(value.clone()).map(Step::Law))
+        .or_else(|_| serde_json::from_value(value).map(Step::Article))
+        .ok()
 }
 fn views(world: &World, me: &CountryId, law: Statute) {
     for l in world.law_leanings(me, law) {
@@ -116,11 +210,7 @@ fn opening(player: &str, seed: u64, laws: &[String]) {
     let mut world = World::new(&content, me.clone(), seed).expect("campaign");
     if laws.first().is_some_and(|l| l == "crisis") {
         // The same questions in a country that has lost faith in its government.
-        world.countries.get_mut(&me).expect("country").approval = 20;
-        let politics = &mut world.strategy.as_mut().expect("strategy").politics;
-        let p = politics.countries.get_mut(&me).expect("politics");
-        (p.legitimacy, p.unrest) = (15, 70);
-        p.groups.iter_mut().for_each(|g| g.mood = 25);
+        crisis(&mut world, &me);
     }
     let b = world.basic_law(&me).expect("basic law");
     println!(
@@ -170,11 +260,19 @@ fn main() {
             .iter()
             .map(|name| {
                 // A transformation goes by its name in a saved game, for example `crown_rule`.
-                let value = serde_json::Value::String(name.clone());
-                if let Ok(aim) = serde_json::from_value::<Overhaul>(value.clone()) {
-                    return (name, s.spawn(move || transform(player, years, seed, aim)));
-                }
-                let law: Statute = serde_json::from_value(value).expect("a law");
+                let steps: Vec<Step> = name
+                    .split('+')
+                    .map(|n| step(n).unwrap_or_else(|| panic!("unknown: {n}")))
+                    .collect();
+                let law = match steps[..] {
+                    [Step::Law(law)] => law,
+                    _ => {
+                        return (
+                            name,
+                            s.spawn(move || transform(player, years, seed, &steps)),
+                        );
+                    }
+                };
                 (name, s.spawn(move || trial(player, years, seed, law)))
             })
             .collect();

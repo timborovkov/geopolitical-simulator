@@ -164,6 +164,51 @@ impl World {
             .and_then(|b| b.overhaul.as_ref())
             .map_or(0, |o| o.aim.direction(&self.polity(id).regime))
     }
+    /// Freedoms people have, by article and by law, from 0 to 12: today and when the
+    /// campaign began. A closed state that grants them one by one makes a change of system
+    /// less frightening.
+    pub fn freedoms_granted(&self, id: &CountryId) -> (i32, i32) {
+        use Statute as S;
+        let count = |b: &BasicLaw, laws: &[Statute]| {
+            let rights = [
+                Provision::SpeechDenied,
+                Provision::AssemblyDenied,
+                Provision::BeliefDenied,
+                Provision::EqualityDenied,
+                Provision::TrialDenied,
+                Provision::PrivacyDenied,
+            ];
+            let missing = laws.iter().filter(|l| {
+                matches!(
+                    l,
+                    S::StatePress
+                        | S::NoBallot
+                        | S::LoyalCourts
+                        | S::SecretPolice
+                        | S::UnionsBanned
+                        | S::OfficialUnions
+                        | S::CentralRule
+                        | S::AppointedGovernors
+                )
+            });
+            let missing = missing.count() + rights.iter().filter(|r| b.has(**r)).count();
+            12 - missing as i32
+        };
+        let b = self.charter(id);
+        let laws: Vec<Statute> = self.polity(id).statutes().collect();
+        let first = BasicLaw::opening(id, &b.origin);
+        (count(b, &laws), count(&first, &opening_laws_of(id)))
+    }
+    /// How far attachment to the monarchy speaks for a new crown (above 0) or against the
+    /// end of the present one (below 0).
+    fn royal_feeling(&self, id: &CountryId, aim: Overhaul) -> i32 {
+        let loyal = self.charter(id).culture.value(CultureAxis::Crown);
+        match aim {
+            Overhaul::CrownAbolished => (300 - loyal).min(0),
+            Overhaul::CrownRestored | Overhaul::CrownRule => (loyal - 500).min(300),
+            _ => 0,
+        }
+    }
     /// Why an aim makes no sense for this country today.
     pub fn overhaul_bar(&self, id: &CountryId, aim: Overhaul) -> Result<(), String> {
         let b = self.charter(id);
@@ -222,6 +267,13 @@ impl World {
             *out.entry(label.into()).or_default() += v;
         };
         add("Trust in this government", (mood - 50).max(0) * 3);
+        if aim.direction(&now) > 0 {
+            let (now, first) = self.freedoms_granted(id);
+            add(
+                "Reforms people already live with",
+                35 * (now - first).max(0),
+            );
+        }
         if let Some(plan) = self.charter(id).overhaul.as_ref().filter(|o| o.aim == aim) {
             // What has been discussed for years frightens fewer people.
             add("Years of debate", plan.groundwork / 10);
@@ -238,6 +290,28 @@ impl World {
     }
     pub fn overhaul_view(&self, id: &CountryId, kind: GroupKind, aim: Overhaul) -> i32 {
         sum(&self.overhaul_parts(id, kind, aim)).clamp(-600, 600)
+    }
+    /// The open system of rule a closed state prepares, if it does.
+    pub(in crate::strategy) fn prepared_opening(&self, id: &CountryId) -> Option<Regime> {
+        let aim = self.basic_law(id)?.overhaul.as_ref()?.aim;
+        (aim.direction(&self.polity(id).regime) > 0).then(|| aim.goal().regime)?
+    }
+    /// Whether a group is against the change the government prepares.
+    pub(in crate::strategy) fn resists_overhaul(&self, id: &CountryId, kind: GroupKind) -> bool {
+        self.basic_law(id)
+            .and_then(|b| b.overhaul.as_ref())
+            .is_some_and(|o| self.overhaul_view(id, kind, o.aim) < 0)
+    }
+    /// The government has fallen: its plan goes with it if the victors opposed the change.
+    pub(in crate::strategy) fn abandon_overhaul(&mut self, id: &CountryId, victor: GroupKind) {
+        if self.resists_overhaul(id, victor) {
+            self.charter_mut(id).overhaul = None;
+            self.set_politics_cooldown(id, OVERHAUL_KEY.into(), OVERHAUL_REST_DAYS);
+            self.note_constitution(
+                id,
+                "The government falls, and its plans for the state are dropped.".into(),
+            );
+        }
     }
     /// Support across the country, from −300 to 300.
     pub fn overhaul_backing(&self, id: &CountryId, aim: Overhaul) -> i32 {
@@ -273,6 +347,10 @@ impl World {
                 -(b.capacity.courts / 120 + b.freedom() / 14),
             ));
         }
+        out.push((
+            "Attachment to the monarchy".into(),
+            self.royal_feeling(id, aim) / 60,
+        ));
         if way > 0 {
             let hold = pillar(&p.regime).map_or(0, |k| self.overhaul_view(id, k, aim).min(0));
             out.push(("Those in power delay it".into(), (hold / 40).max(-8)));
@@ -296,7 +374,7 @@ impl World {
         let backing = self.overhaul_backing(id, aim);
         let way = aim.direction(&p.regime);
         // Under a firm hand people go on voting, so fewer of them see what is at stake.
-        let share = if aim == Overhaul::FirmHand { 2 } else { 1 };
+        let seen = if aim == Overhaul::FirmHand { 2 } else { 3 };
         let habit = b.culture.value(CultureAxis::Elections);
         let mut out: Reasons = vec![];
         let mut add = |label: &str, v: i32| {
@@ -309,10 +387,18 @@ impl World {
             add("Groundwork", ground / 40);
             add("What the groups want", (backing / 4).clamp(-50, 45));
             add("Popularity of the government", (c.approval - 50) / 3);
+            let royal = self.royal_feeling(id, aim);
+            add("Attachment to the monarchy", royal / 14);
+            if aim == Overhaul::CrownAbolished && royal <= -150 {
+                add("Campaign for the monarchy", -6);
+            }
+            if b.has(Provision::TwoThirdsRegions) {
+                add("Most regions must agree", -10);
+            }
             if way < 0 {
                 add(
                     "Voters used to choosing",
-                    -(habit - 350).max(0) / 15 / share,
+                    -(habit - 350).max(0) / 15 * seen / 3,
                 );
                 add("Strength of the courts", -b.capacity.courts / 50);
             }
@@ -342,7 +428,7 @@ impl World {
             add("Strength of the courts", -b.capacity.courts / 30);
             add(
                 "Voters used to choosing",
-                -(habit - 250).max(0) / 18 / share,
+                -(habit - 250).max(0) / 18 * seen / 3,
             );
             add("Disorder in the streets", (p.unrest - 40).max(0) / 3);
             if step(OverhaulStep::Placements) {

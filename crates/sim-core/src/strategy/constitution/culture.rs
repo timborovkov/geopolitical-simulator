@@ -19,7 +19,7 @@ impl CultureAxis {
         match self {
             Self::Elections => "How used people are to choosing their government.",
             Self::Liberty => "How used people are to speaking, printing and living freely.",
-            Self::Faith => "How many people call religion very important in their lives.",
+            Self::Faith => "How much religion counts in daily and public life.",
             Self::Authority => "How readily people follow a leader who answers to nobody.",
             Self::Crown => "How many people would want or keep a king or queen.",
             Self::Autonomy => "How strongly regions want to decide for themselves.",
@@ -54,6 +54,11 @@ impl PoliticalCulture {
     fn lean(&self, i: usize) -> i32 {
         let gap = self.values[i] - INDIFFERENT[i];
         if i < 2 && gap < 0 { gap / 2 } else { gap }
+    }
+    /// What a group thinks of a law in such a country: its interest and what it is used to,
+    /// in hundredths of a point.
+    pub(in crate::strategy) fn opinion(&self, kind: GroupKind, law: Statute) -> i32 {
+        law.stance(kind) * 100 + self.pull(&culture_weights(law), kind)
     }
     /// How culture moves a group towards something, in hundredths of a point.
     pub fn pull(&self, weights: &[i32; 6], kind: GroupKind) -> i32 {
@@ -137,6 +142,32 @@ impl World {
         law: Statute,
     ) -> i32 {
         self.law_parts(id, kind, law).iter().sum()
+    }
+    /// How much better a group likes one law than another, in whole points.
+    pub(in crate::strategy) fn law_gain(
+        &self,
+        id: &CountryId,
+        kind: GroupKind,
+        new: Statute,
+        old: Statute,
+    ) -> i32 {
+        whole(self.law_taste(id, kind, new) - self.law_taste(id, kind, old))
+    }
+    /// What a part of society thinks of a law: the views of the interest groups its people
+    /// lean towards, and its own needs, in hundredths of a point.
+    pub(in crate::strategy) fn social_taste(
+        &self,
+        id: &CountryId,
+        kind: SocialGroup,
+        law: Statute,
+    ) -> i32 {
+        let shared: i32 = kind
+            .leaning()
+            .iter()
+            .zip(GroupKind::ALL)
+            .map(|(share, k)| *share as i32 * self.law_taste(id, *k, law))
+            .sum();
+        (shared / 100 + 100 * kind.own_taste(law)).clamp(-400, 400)
     }
     /// Why a group would welcome or oppose a law in place of the one in force, in hundredths
     /// of a point.

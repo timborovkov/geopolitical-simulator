@@ -165,7 +165,7 @@ impl World {
             );
         }
         if let Some(b) = &p.bill {
-            let lean = b.law.stance(kind) - p.law(b.law.category()).stance(kind);
+            let lean = self.law_lean(id, kind, b.law);
             t.add(format!("Bill under way: {}", b.law.label()), 2 * lean);
         }
         t.add("Living conditions", (self.living(id, kind) - 50) / 3);
@@ -596,6 +596,10 @@ impl World {
             },
             UpheavalKind::Revolution => match (u.leader, &p.regime) {
                 (_, r) if r.competitive() => return None,
+                // Whoever rises against reform wants the old system without the reformers.
+                (leader, _) if self.resists_overhaul(id, leader) => return None,
+                // Whoever wants the reform to go further carries it out.
+                _ if self.prepared_opening(id).is_some() => self.prepared_opening(id)?,
                 (GroupKind::Faith, Regime::Theocracy) => return None,
                 (GroupKind::Faith, _) => Regime::Theocracy,
                 (

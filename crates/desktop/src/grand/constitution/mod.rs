@@ -640,6 +640,24 @@ impl Charter {
             })
             .collect();
         voices_bar(ui, world, &voices);
+        let closed = |r: &Regime| !r.competitive();
+        if world.politics_of(me).is_some_and(|p| closed(&p.regime))
+            && aim.goal().regime.is_some_and(|r| !closed(&r))
+        {
+            let (granted, first) = world.freedoms_granted(me);
+            chip(
+                ui,
+                "scroll",
+                &format!("Freedoms granted: {granted} of 12, at the start {first}"),
+                if granted > first { GOOD } else { MUTED },
+            )
+            .on_hover_ui(|ui| {
+                ui.set_max_width(340.0);
+                note(ui, "Each freedom granted since the start makes every group less afraid of a new system.");
+                note(ui, "Articles: speech, assembly, belief, equality, fair trial and privacy, once they are no longer denied.");
+                note(ui, "Laws: press, ballot, courts, police, free unions and elected local councils.");
+            });
+        }
         for (road, list) in [
             (OverhaulRoad::Lawful, &look.lawful),
             (OverhaulRoad::Force, &look.force),

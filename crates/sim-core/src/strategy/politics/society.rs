@@ -199,7 +199,7 @@ impl SocialGroup {
         }
     }
     /// Percent of its members inclined to each interest group, in `GroupKind::ALL` order.
-    fn leaning(self) -> [i64; 8] {
+    pub(in crate::strategy) fn leaning(self) -> [i64; 8] {
         match self {
             Self::Workers => [4, 60, 3, 3, 5, 5, 10, 10],
             Self::Farmers => [5, 6, 62, 1, 5, 4, 14, 3],
@@ -216,7 +216,7 @@ impl SocialGroup {
         }
     }
     /// Feelings about a law that the interest groups do not speak for.
-    fn own_taste(self, law: Statute) -> i32 {
+    pub(in crate::strategy) fn own_taste(self, law: Statute) -> i32 {
         use Statute::*;
         match (self, law) {
             (Self::Pensioners, SocialInsurance | UniversalCare | StatePension | NationalHealth)
@@ -233,16 +233,6 @@ impl SocialGroup {
             | (Self::Farmers, CommandEconomy) => -1,
             _ => 0,
         }
-    }
-    /// Like or dislike of a law, in hundredths of a step.
-    pub fn taste(self, law: Statute) -> i32 {
-        let shared: i64 = self
-            .leaning()
-            .iter()
-            .zip(GroupKind::ALL)
-            .map(|(share, k)| share * i64::from(law.stance(*k)))
-            .sum();
-        (shared as i32 + 100 * self.own_taste(law)).clamp(-200, 200)
     }
     /// Political weight of one person against an industrial worker's 100.
     fn voice(self) -> i32 {
@@ -751,7 +741,9 @@ impl World {
                         | LawCategory::Land
                 )
             })
-            .map(|((_, now), then)| kind.taste(*now) - kind.taste(*then))
+            .map(|((_, now), then)| {
+                self.social_taste(id, kind, *now) - self.social_taste(id, kind, *then)
+            })
             .sum();
         add("Laws passed since 2000", (change / 50).clamp(-12, 12));
         t
@@ -779,8 +771,11 @@ impl World {
             (gap * 3 / 2).clamp(-20, 20),
         );
         // People grow used to old laws; a change they can remember counts in full.
-        let laws: i32 = p.statutes().map(|l| kind.taste(l)).sum();
-        let first: i32 = opening_laws(id).iter().map(|l| kind.taste(*l)).sum();
+        let laws: i32 = p.statutes().map(|l| self.social_taste(id, kind, l)).sum();
+        let first: i32 = opening_laws(id)
+            .iter()
+            .map(|l| self.social_taste(id, kind, *l))
+            .sum();
         add(
             "The laws they live under".into(),
             ((laws - first * 2 / 3) / 80).clamp(-9, 9),
@@ -833,7 +828,7 @@ impl World {
     }
     /// Laws the group would most like to see changed, best first.
     pub fn social_wants(&self, id: &CountryId, kind: SocialGroup) -> Vec<Statute> {
-        self.wishes(id, |law| kind.taste(law))
+        self.wishes(id, |law| self.social_taste(id, kind, law))
     }
     /// Laws an interest group campaigns for, best first.
     pub fn group_wants(&self, id: &CountryId, kind: GroupKind) -> Vec<Statute> {
