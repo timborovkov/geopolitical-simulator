@@ -9,12 +9,14 @@
 //!
 //! A smaller state is one place: it has a civil war or it has none, and powers may back
 //! either side. Uprisings for independence belong to a movement for self-rule where the
-//! campaign has them; those fought on 1 January 2000 come from its table.
+//! campaign has them; those fought on 1 January 2000 come from its table, and the struggles
+//! for a government from `data/civil-wars-2000.json`.
 //! Every threshold, speed and size here is an AUTHORED GAME VALUE.
 mod armed_movements;
 mod climate;
 mod course;
 mod endings;
+mod opening_risings;
 mod orders;
 mod rebel_ai;
 pub use climate::*;
@@ -148,6 +150,17 @@ pub struct RebelState {
     pub free: BTreeMap<String, FreeProvince>,
     /// Newest last.
     pub records: Vec<RebelRecord>,
+    /// When the uprisings began that are older than the campaign.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub before: BTreeMap<u64, OldRising>,
+}
+/// What an uprising of the opening brings with it.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct OldRising {
+    /// Month and year in which it began.
+    pub since: String,
+    /// Points of strength a month from bases, money and men won over the years.
+    pub roots: i32,
 }
 impl RebelRising {
     pub fn armed(&self) -> bool {

@@ -741,6 +741,8 @@ impl World {
         if scenario == Scenario::FiscalSupplyCrisis {
             world.event(&player,true,"Authored fiscal/supply crisis: selected government starts with 40% domestic supplies, 10% tax, 18% services and 12% welfare. These are scenario overrides, not historical observations. Stabilize finances, rebuild supply and maintain authority.");
         }
+        world.open_old_wars(content);
+        world.open_old_risings();
         Ok(world)
     }
     pub fn player_country(&self) -> &Country {

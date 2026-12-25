@@ -675,7 +675,7 @@ impl World {
                     || x.factions.iter().any(|f| alike(&f.leader, name, false))
             })
     }
-    pub(super) fn press_free(&self, id: &CountryId) -> bool {
+    pub(in crate::strategy) fn press_free(&self, id: &CountryId) -> bool {
         matches!(
             self.law_in_force(id, LawCategory::Speech),
             Statute::FreePress | Statute::OpenRecords

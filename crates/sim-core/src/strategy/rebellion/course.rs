@@ -105,6 +105,19 @@ impl World {
             add("A weak state", ((46 - stability) / 9).clamp(-2, 4));
             add("Government troops", -1);
         }
+        let old = state.rebels.before.get(&r.id);
+        if let Some(o) = old {
+            // A force that is nearly beaten has lost its bases too.
+            let whole = r.strength >= 12;
+            add(
+                "Bases, money and men of long standing",
+                if whole { o.roots } else { o.roots / 2 },
+            );
+            // Good and bad seasons of a long war, different in every campaign.
+            let key = format!("{}:season:{}:{}", self.seed, r.id, day.units() / 180);
+            let season = ((crate::stable_hash(key.as_bytes()) >> 33) % 5) as i32 - 2;
+            add("Fortunes of the campaign", season);
+        }
         add("Weapons from abroad", (2 * rebels).min(4));
         add("Foreign help for the government", (-2 * friends).max(-4));
         add(
@@ -114,8 +127,12 @@ impl World {
         add("Talks under way", if r.talks.is_some() { -1 } else { 0 });
         if r.stage >= RebelStage::Rebellion {
             let years = (day.units() - r.stage_since.units()) / 365;
-            // A people behind its fighters keeps finding new ones.
-            let most = if r.movement.is_some() { 2 } else { 4 };
+            // A people behind its fighters, or long experience, keeps finding new ones.
+            let most = if r.movement.is_some() || old.is_some() {
+                2
+            } else {
+                4
+            };
             add("Both sides are tired", -(years.min(most) as i32));
         }
         out
