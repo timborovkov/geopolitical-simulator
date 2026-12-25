@@ -654,25 +654,63 @@ impl World {
         let m = self.coin_mut(id);
         m.reserves = (m.reserves + by).clamp(0, size.max(m.reserves));
     }
-    fn step_pressure(&mut self, content: &Content, id: &CountryId, fair: i32) {
-        let regime = self.coin(id).regime;
+    /// Why traders bet against the currency, reason by reason, on a scale of 0 to 100.
+    pub fn currency_pressure_parts(&self, content: &Content, id: &CountryId) -> Vec<(String, i32)> {
+        self.pressure_parts(content, id, self.currency_fair_value(content, id))
+    }
+    fn pressure_parts(&self, content: &Content, id: &CountryId, fair: i32) -> Vec<(String, i32)> {
         let p = self.purse(id);
-        let dear = p.currency - fair;
-        let cover = self.currency_cover(content, id);
-        let held = matches!(regime, R::Peg | R::Managed);
-        let mut goal = dear / if regime == R::Peg { 32 } else { 45 };
+        let m = &p.money;
+        let held = matches!(m.regime, R::Peg | R::Managed);
+        let mut out = vec![(
+            "Dearer than it is worth".to_string(),
+            (p.currency - fair) / if m.regime == R::Peg { 32 } else { 45 },
+        )];
+        let mut add = |label: &str, v: i32| out.push((label.to_string(), v));
         if held {
-            goal += ((SAFE_RESERVES - cover).max(0) / 9) as i32;
+            let cover = self.currency_cover(content, id);
+            add("Thin reserves", ((SAFE_RESERVES - cover).max(0) / 9) as i32);
+            add(
+                "Savers doubt a rate held while prices run away",
+                self.price_doubt(id),
+            );
         }
         if !self.currency_trusted(id) {
-            goal += self.fin().panic * (19 - p.rating) / 40;
+            add("Nervous investors", self.fin().panic * (19 - p.rating) / 40);
         }
-        if p.money.controls {
-            goal = goal * 2 / 3;
+        if m.controls {
+            let sum: i32 = out.iter().map(|p| p.1).sum();
+            out.push(("Limits on moving money".into(), -(sum.max(0) / 3)));
         }
-        if p.money.defended_until.is_some() {
-            goal -= 12;
+        if m.defended_until.is_some() {
+            out.push(("The bank defends it".into(), -12));
         }
+        out.retain(|p| p.1 != 0);
+        out
+    }
+    /// Prices that rise fast wear down a held rate. A bank of its own and prices that clearly
+    /// calm down win the savers back.
+    fn price_doubt(&self, id: &CountryId) -> i32 {
+        let p = self.purse(id);
+        let mut doubt = ((p.inflation - 1000) / 150).clamp(0, 22);
+        if p.bank.mandate == BankMandate::Independent {
+            doubt = doubt * 2 / 3;
+        }
+        let h = &p.money.price_history;
+        let before = h[h.len().saturating_sub(12)..].first();
+        if before.is_some_and(|b| p.inflation < b - b / 5) {
+            doubt /= 2;
+        }
+        doubt
+    }
+    fn step_pressure(&mut self, content: &Content, id: &CountryId, fair: i32) {
+        let held = matches!(self.coin(id).regime, R::Peg | R::Managed);
+        let dear = self.purse(id).currency - fair;
+        let goal: i32 = self
+            .pressure_parts(content, id, fair)
+            .iter()
+            .map(|p| p.1)
+            .sum();
         let goal = goal.clamp(0, 100);
         let attacked = held && self.speculators_strike(id, dear);
         let m = self.coin_mut(id);
@@ -916,6 +954,8 @@ impl World {
         } else {
             1500
         };
+        // Read before the shared currency is gone.
+        let why = self.leaving_reason(content, id);
         // Old debt abroad stays in the old money, unless there was time to change some of it.
         let left = self.leave_membership(id, if prepared { 50 } else { 0 });
         let p = self.purse_mut(id);
@@ -936,7 +976,7 @@ impl World {
         let me = name(content, id);
         self.world_news(
             &[id],
-            &format!("{me} leaves the {title} and brings back its own money."),
+            &format!("{me} leaves the {title} and brings back its own money.{why}"),
         );
     }
 }

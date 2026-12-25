@@ -84,11 +84,13 @@ impl World {
         if held && dear < -1200 && cover > 2500 && self.ai_chance(id, "revalue", 5) {
             self.money_order(content, id, MoneyOrder::MoveRate { percent: 5 });
         }
-        if m.regime == CurrencyRegime::Peg
-            && open
-            && m.pressure > 55
-            && self.ai_chance(id, "float", 10)
-        {
+        // Letting go in time costs less than being broken.
+        let odds = if m.regime == CurrencyRegime::Peg {
+            10
+        } else {
+            6
+        };
+        if held && open && m.pressure > 55 && self.ai_chance(id, "float", odds) {
             let regime = CurrencyRegime::Float;
             self.money_order(content, id, MoneyOrder::SetRegime { regime });
             return;

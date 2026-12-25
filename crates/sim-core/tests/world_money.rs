@@ -335,3 +335,38 @@ fn currency_codes_are_unique_and_every_union_is_known() {
         assert!(seen.contains(&u.code), "{}", u.code);
     }
 }
+#[test]
+fn savers_doubt_a_held_rate_while_prices_run_away() {
+    let (content, start) = opening();
+    let mut world = start.clone();
+    let tur = id("TUR");
+    let doubt = |w: &World| {
+        let parts = w.currency_pressure_parts(content, &tur);
+        let found = parts.iter().find(|p| p.0.starts_with("Savers doubt"));
+        found.map_or(0, |p| p.1)
+    };
+    let purse = |w: &mut World, change: &dyn Fn(&mut PublicFinance)| {
+        let state = w.strategy.as_mut().unwrap();
+        change(state.finance.nations.get_mut(&id("TUR")).unwrap());
+    };
+    purse(&mut world, &|p| {
+        p.inflation = 4500;
+        p.bank.mandate = BankMandate::Guided;
+        p.money.price_history = vec![4500; 13];
+    });
+    let start = doubt(&world);
+    assert!(start >= 15, "{start}");
+    purse(&mut world, &|p| p.bank.mandate = BankMandate::Independent);
+    let own_bank = doubt(&world);
+    assert!(own_bank < start);
+    purse(&mut world, &|p| p.inflation = 3300);
+    assert!(doubt(&world) * 2 <= own_bank);
+    purse(&mut world, &|p| p.money.regime = CurrencyRegime::Float);
+    assert_eq!(doubt(&world), 0, "a floating rate is not defended");
+    // Calm prices raise no doubt anywhere.
+    let den = world.currency_pressure_parts(content, &id("DNK"));
+    assert!(
+        den.iter().all(|p| !p.0.starts_with("Savers doubt")),
+        "{den:?}"
+    );
+}

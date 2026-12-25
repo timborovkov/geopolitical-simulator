@@ -18,7 +18,9 @@ pub(super) fn exits(
         &format!("{strain} of 100"),
         theme::grade(-strain, -60, -25),
     )
-    .on_hover_text("Prices that rise at another pace, dear money, unrest and weak credit.");
+    .on_hover_text("How badly one rate for all suits your country today.");
+    let parts = world.shared_money_strain_parts(content, me);
+    reasons(ui, &parts, |v| format!("+{v}"), true);
     if let Some(day) = m.leaving {
         note(
             ui,
@@ -52,6 +54,23 @@ pub(super) fn exits(
         "Savers will run and partners will not forgive it soon.",
     )
     .or(prepared)
+}
+/// Governments in the same part of the world, neighbours first, then by trade.
+fn near(content: &Content, world: &World, me: &CountryId) -> Vec<CountryId> {
+    let (Some(rules), Some(f)) = (&content.strategy, world.finance_state()) else {
+        return vec![];
+    };
+    let mut all: Vec<_> = f
+        .nations
+        .keys()
+        .filter(|c| *c != me && (rules.adjacent(me, c) || rules.neighbourhood(me, c)))
+        .map(|c| {
+            let trade = world.trade_value(content, me, c);
+            (!rules.adjacent(me, c), -trade, c.clone())
+        })
+        .collect();
+    all.sort();
+    all.into_iter().map(|(_, _, c)| c).collect()
 }
 fn terms_text(content: &Content, t: &SharedMoneyTerms) -> String {
     let debt = match t.debt_limit {
@@ -199,6 +218,22 @@ impl Finance {
         );
         caption(ui, "Countries to invite");
         pick_country(ui, content, world, "money-partner", &mut self.invite);
+        let close = near(content, world, me);
+        let offered: Vec<_> = close
+            .iter()
+            .filter(|c| !plan.partners.contains(c))
+            .take(8)
+            .collect();
+        if !offered.is_empty() {
+            caption(ui, "Near you");
+            ui.horizontal_wrapped(|ui| {
+                for c in offered {
+                    if material::text_button(ui, true, &name_of(content, &c.0), 12.5).clicked() {
+                        self.invite = Some(c.clone());
+                    }
+                }
+            });
+        }
         if let Some(c) = self.invite.take()
             && !plan.partners.contains(&c)
         {
@@ -291,20 +326,10 @@ impl Finance {
         let others = world
             .finance_state()
             .map_or(&[][..], |f| &f.currency_unions);
-        for u in others
-            .iter()
-            .filter(|u| u.code != EURO && !u.members.contains(me))
-        {
-            // Asked for only where some member is close by.
-            let near = |c: &CountryId| {
-                content
-                    .strategy
-                    .as_ref()
-                    .is_some_and(|r| r.adjacent(me, c) || r.neighbourhood(me, c))
-            };
-            if !u.members.iter().any(near) {
-                continue;
-            }
+        // Asked for only where some member is close by.
+        for u in others.iter().filter(|u| {
+            u.code != EURO && !u.members.contains(me) && u.members.iter().any(|m| close.contains(m))
+        }) {
             let terms = SharedMoneyTerms {
                 into: Some(u.code.clone()),
                 ..plan.clone()

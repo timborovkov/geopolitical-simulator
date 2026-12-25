@@ -139,6 +139,8 @@ impl Finance {
                     &format!("Pressure on the currency {}", m.pressure),
                 )
                 .on_hover_text("Above 55 savers run. A fixed or managed rate falls when the reserves are gone.");
+                let why = world.currency_pressure_parts(content, me);
+                reasons(ui, &why, |v| format!("{v:+}"), true);
             }
         });
         if m.quote_history.len() > 1 {

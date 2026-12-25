@@ -65,6 +65,11 @@ abroad; selling moves it back. An independent bank does not sell them for the go
 dollar, the euro and the yen are money others save in: thin reserves do them no harm, and fear in
 the world makes them stronger.
 
+**Pressure** on a currency runs from 0 to 100, and the page lists its reasons: a rate dearer than it is
+worth, thin reserves, nervous investors, and savers who doubt a rate held while prices rise by more than
+10% a year. That doubt falls by a third with an independent central bank and by half when prices rise
+clearly more slowly than a year ago. Letting the currency float ends it.
+
 **Currency crisis.** When pressure is high and the reserves are gone, a held rate breaks. The
 currency floats and loses 12% or more at once, people expect higher prices, trust suffers and other
 weak currencies come under pressure. A promise from a friend is paid in first, and you owe it back.

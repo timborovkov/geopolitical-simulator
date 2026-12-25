@@ -111,6 +111,13 @@ pub struct MoneyGivenUp {
     pub shared: i64,
 }
 
+fn lower_first(text: &str) -> String {
+    let mut out = text.to_string();
+    if let Some(first) = out.get_mut(..1) {
+        first.make_ascii_lowercase();
+    }
+    out
+}
 impl World {
     /// Talks this government leads or was invited to.
     pub fn money_talks_of(&self, id: &CountryId) -> impl Iterator<Item = &SharedMoneyTalks> {
@@ -640,16 +647,20 @@ impl World {
                 let t = &mut self.fin_mut().money_talks[at];
                 t.starts = Some(later(UNION_PREPARATION_DAYS));
                 t.answers.retain(|_, a| *a == MoneyAnswer::Agreed);
-                let (title, joins) = (t.terms.name.clone(), t.terms.into.is_some());
-                let count = t.answers.len() + 1;
-                self.world_news(
-                    &[id],
-                    &if joins {
-                        format!("{me} signs to join the {title}.")
-                    } else {
-                        format!("{me} and {} others sign for a shared {title}.", count - 1)
-                    },
-                );
+                let t = t.clone();
+                let title = &t.terms.name;
+                let own = self.shared_money_welcome(content, id, &t.terms, id);
+                let why = Self::main_reason(&own.reasons, true);
+                let text = if t.terms.into.is_some() {
+                    format!("{me} signs to join the {title}.{why}")
+                } else {
+                    let others: Vec<_> = t.agreed().map(|c| name(content, c)).collect();
+                    format!(
+                        "{me} signs for a shared {title} with {}.{why}",
+                        others.join(", ")
+                    )
+                };
+                self.world_news(&[id], &text);
             }
             MoneyOrder::AnswerUnion { host, yes } => {
                 let all = &mut self.fin_mut().money_talks;
@@ -698,7 +709,8 @@ impl World {
                 let title = self
                     .currency_union_of(id)
                     .map_or(String::new(), |u| u.name.clone());
-                self.world_news(&[id], &format!("{me} prepares to leave the {title}."));
+                let why = self.leaving_reason(content, id);
+                self.world_news(&[id], &format!("{me} prepares to leave the {title}.{why}"));
             }
             MoneyOrder::StayInUnion => {
                 self.coin_mut(id).leaving = None;
@@ -712,19 +724,32 @@ impl World {
         }
         Ok(true)
     }
+    /// Why another government walks out; the player knows its own reasons.
+    pub(super) fn leaving_reason(&self, content: &Content, id: &CountryId) -> String {
+        if *id == self.player {
+            return String::new();
+        }
+        Self::main_reason(&self.shared_money_strain_parts(content, id), true)
+    }
     /// Someone who had signed thinks better of it.
     fn dropped_out(&mut self, content: &Content, host: CountryId, id: &CountryId) {
         self.st_mut().shift_opinion(&host, id, -15);
         let me = name(content, id);
-        let title = self.talks_led_by(&host).map_or(String::new(), |at| {
-            self.fin().money_talks[at].terms.name.clone()
-        });
-        if let Some(at) = self.talks_led_by(&host) {
-            self.fin_mut().money_talks[at].answers.remove(id);
-        }
+        let Some(at) = self.talks_led_by(&host) else {
+            return;
+        };
+        let terms = self.fin().money_talks[at].terms.clone();
+        let title = &terms.name;
+        let why = if *id == self.player {
+            String::new()
+        } else {
+            let a = self.shared_money_welcome(content, &host, &terms, id);
+            Self::main_reason(&a.reasons, false)
+        };
+        self.fin_mut().money_talks[at].answers.remove(id);
         self.world_news(
             &[id, &host],
-            &format!("{me} drops out of the plan for the {title}."),
+            &format!("{me} drops out of the plan for the {title}.{why}"),
         );
     }
     /// Once a month: answers run out, partners think again, signed money starts.
@@ -894,9 +919,10 @@ impl World {
             }
         }
         let involved: Vec<&CountryId> = ready.iter().collect();
+        let names: Vec<_> = ready.iter().map(|c| name(content, c)).collect();
         self.world_news(
             &involved,
-            &format!("{} countries start using the {title}.", ready.len()),
+            &format!("{} start using the {title}.", names.join(", ")),
         );
     }
     /// The course so far, counted in another unit, so that a chart has no step in it.
@@ -1070,8 +1096,16 @@ impl World {
     }
     /// How badly one rate for all suits this member, 0 to 100.
     pub fn shared_money_strain(&self, content: &Content, id: &CountryId) -> i32 {
+        let parts = self.shared_money_strain_parts(content, id);
+        parts.iter().map(|p| p.1).sum::<i32>().clamp(0, 100)
+    }
+    pub fn shared_money_strain_parts(
+        &self,
+        content: &Content,
+        id: &CountryId,
+    ) -> Vec<(String, i32)> {
         let Some(u) = self.currency_union_of(id) else {
-            return 0;
+            return vec![];
         };
         let (mut weight, mut prices) = (0i64, 0i64);
         for m in &u.members {
@@ -1082,9 +1116,26 @@ impl World {
         let p = self.purse(id);
         let apart = (i64::from(p.inflation) - prices / weight.max(1)).unsigned_abs() as i32;
         let dear = (p.currency - self.currency_fair_value(content, id)).max(0);
-        let unrest = (self.polity(id).unrest - 40).max(0);
-        ((apart - 100).max(0) / 10 + dear / 60 + unrest + (SAFE_GRADE - p.rating).max(0) * 3)
-            .clamp(0, 100)
+        let mut out = vec![
+            ("Prices rise at another pace", (apart - 100).max(0) / 10),
+            ("The money is too dear for this economy", dear / 60),
+            ("Unrest", (self.polity(id).unrest - 40).max(0)),
+            ("Weak credit", (SAFE_GRADE - p.rating).max(0) * 3),
+        ];
+        out.retain(|p| p.1 > 0);
+        out.sort_by_key(|p| -p.1);
+        out.into_iter().map(|(l, v)| (l.to_string(), v)).collect()
+    }
+    /// The weightiest reason, as a sentence for the news; giving up one's own money is no news.
+    fn main_reason(reasons: &[(String, i32)], good: bool) -> String {
+        let sign = if good { 1 } else { -1 };
+        let telling = reasons
+            .iter()
+            .filter(|(l, v)| v * sign > 0 && l != "Gives up its own money");
+        match telling.max_by_key(|(_, v)| v * sign) {
+            Some((label, _)) => format!(" Main reason: {}.", lower_first(label)),
+            None => String::new(),
+        }
     }
     /// Other governments weigh the same things. Nothing here knows what happened after 2000.
     pub(super) fn ai_shared_money(&mut self, content: &Content, id: &CountryId) {
@@ -1118,7 +1169,7 @@ impl World {
             }
             return;
         }
-        if self.roll(&format!("shared-money:{}", id.0), 800) >= 1
+        if self.roll(&format!("shared-money:{}", id.0), 1600) >= 1
             || self.currency_trusted(id)
             || self.money_signed(id)
             || self.coin(id).joining.is_some()
