@@ -279,8 +279,8 @@ impl EcoState {
             l.issued += state + pool;
             l.treasury += state;
             l.pool += pool;
-            // Lopsided trade does not last for ever: it shrinks by some 8% a year.
-            l.lending -= l.lending / 156;
+            // Lopsided trade does not last for ever, but it lasts long: it shrinks by some 1% a year.
+            l.lending -= l.lending / 1000;
         }
     }
 }
