@@ -725,7 +725,7 @@ fn projections_are_ordered_and_effects_read_like_a_briefing() {
     let forecast = world
         .war_forecast(&content, &id("USA"), &id("CUB"))
         .unwrap();
-    assert!(forecast.attacker_power > forecast.defender_power * 2);
+    assert!(forecast.attacker.believed > forecast.defender.believed * 2);
     assert!(
         world
             .war_forecast(&content, &id("USA"), &id("USA"))

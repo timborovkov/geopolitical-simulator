@@ -335,12 +335,13 @@ impl GameApp {
             }
             return true;
         }
+        let stops = self.guidance.saved.stops;
         let headline = world
             .events
             .iter()
             .rev()
             .take_while(|event| event.day == world.day)
-            .filter(|event| event.important && event.country == world.player)
+            .filter(|event| notices::card(stops, &self.content, world, event))
             .find_map(|event| {
                 let (title, icon) = headline_kind(&event.text)?;
                 let key = (event.day.units(), event.text.clone());
@@ -537,7 +538,7 @@ fn upheaval_note(title: &str) -> Option<(&'static str, &'static str)> {
         _ => return None,
     })
 }
-fn headline_kind(text: &str) -> Option<(&'static str, &'static str)> {
+pub(crate) fn headline_kind(text: &str) -> Option<(&'static str, &'static str)> {
     if text.starts_with(NUCLEAR_USE) {
         Some(("Nuclear weapons have been used", "radioactive"))
     } else if text.starts_with(NUCLEAR_TEST) {

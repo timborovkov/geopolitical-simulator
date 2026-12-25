@@ -18,6 +18,12 @@ on:
       - Cargo.toml
       - rust-toolchain.toml
   workflow_dispatch:
+    inputs:
+      mac:
+        description: Machine for the macOS package; Intel ones are often free when the others are not
+        type: choice
+        options: [macos-latest, macos-15-intel]
+        default: macos-latest
 
 permissions:
   contents: read
@@ -46,7 +52,7 @@ jobs:
             os: windows-latest
             targets: x86_64-pc-windows-msvc
           - name: macOS universal
-            os: macos-latest
+            os: ${{ inputs.mac || 'macos-latest' }}
             targets: aarch64-apple-darwin x86_64-apple-darwin
           # The oldest hosted Ubuntu, so the game also runs on older distributions.
           - name: Linux x64

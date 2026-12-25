@@ -167,6 +167,7 @@ impl World {
             || self.is_nuclear(content, &c.target)
             || self.nuclear_shield(content, id, &c.target)
             || state.wars.len() >= 3
+            || self.in_ruins(&c.target)
             || self.nation(id).exhaustion > 20
             || self.cash_reserve(content, id, 60) <= 0
         {
@@ -188,9 +189,9 @@ impl World {
         let Some(f) = self.war_forecast(content, id, &c.target) else {
             return false;
         };
-        let help: i32 =
-            self.crisis_strength(content, c, true) * 100 / self.crisis_strength(content, c, false);
-        let ratio = f.attacker_power * 100 / f.defender_power.max(1);
+        let side = |claimant| self.crisis_strength_seen(content, c, claimant, id).believed;
+        let help: i32 = side(true) * 100 / side(false).max(1);
+        let ratio = Self::believed_ratio(&f);
         ratio.min(help + 40) >= 112 - self.assertiveness(content, id) / 2
     }
     /// Seven days have passed: leaders act and onlookers make up their minds.

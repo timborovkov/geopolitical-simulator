@@ -49,9 +49,18 @@ fn front_card(
             let center = Pos2::new(rect.center().x, rect.top() + 32.0);
             dial(p, center, radius, odds, grade(odds, 35, 55));
             let room = rect.width() / 2.0 - radius - 18.0;
-            for (report, right, color, code) in [
-                (ours, false, OURS, &front.sides[side]),
-                (theirs, true, THEIRS, &front.sides[1 - side]),
+            // Nobody counts the other army; contact at the front narrows the guess.
+            let enemy = &front.sides[1 - side];
+            let seen = world.judged_strength(&world.player, enemy, &[], theirs.power, true);
+            for (report, right, color, code, power) in [
+                (
+                    ours,
+                    false,
+                    OURS,
+                    &front.sides[side],
+                    ours.power.to_string(),
+                ),
+                (theirs, true, THEIRS, enemy, seen.text()),
             ] {
                 let (x, anchor, dir) = if right {
                     (rect.right(), Align2::RIGHT_CENTER, -1.0)
@@ -66,8 +75,8 @@ fn front_card(
                 p.text(
                     Pos2::new(x + dir * 36.0, rect.top() + 14.0),
                     anchor,
-                    report.power,
-                    display(21.0),
+                    power,
+                    display(if right { 17.0 } else { 21.0 }),
                     color,
                 );
                 let order = report.order.map_or("", FrontOrder::label);
@@ -75,7 +84,11 @@ fn front_card(
                     p,
                     Pos2::new(x, rect.top() + 36.0),
                     anchor,
-                    &format!("{order} · supply {}", report.supply),
+                    &if right {
+                        order.to_owned()
+                    } else {
+                        format!("{order} · supply {}", report.supply)
+                    },
                     body(12.5),
                     MUTED,
                     room,
