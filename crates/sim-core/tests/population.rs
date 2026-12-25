@@ -33,6 +33,65 @@ fn people(name: &str) -> PeopleId {
     PeopleId::find(name).unwrap()
 }
 
+/// Provinces whose peoples are known from a census of about 2000, in thousandths. The
+/// sources are named in data/README.md.
+const CENSUS_SHARES: [(&str, &str, i64); 20] = [
+    ("GBR.northern_ireland", "irish", 438),
+    ("CAN.quebec", "french_canadian", 800),
+    ("UKR.crimea", "russian", 621),
+    ("UKR.crimea", "crimean_tatar", 111),
+    ("UKR.donbas", "ukrainian", 584),
+    ("UKR.donbas", "russian", 393),
+    ("UKR.odesa", "russian", 216),
+    ("CHN.xinjiang", "uyghur", 455),
+    ("CHN.tibet", "tibetan", 930),
+    ("IND.kashmir", "kashmiri", 530),
+    ("RUS.north_caucasus", "chechen", 193),
+    ("RUS.tatarstan", "tatar", 386),
+    ("RUS.east_siberia", "buryat", 89),
+    ("PAK.islamabad", "punjabi", 724),
+    ("PAK.sindh", "sindhi", 606),
+    ("PAK.balochistan", "baloch", 565),
+    ("ZAF.kwazulu_natal", "zulu", 815),
+    ("ZAF.western_cape", "coloured", 550),
+    ("BRA.bahia", "brazilian_mixed", 607),
+    ("USA.california", "mexican", 260),
+];
+#[test]
+fn mixed_provinces_open_with_the_peoples_of_their_census() {
+    let (_, world) = campaign("GBR");
+    let share = |place: &str, name: &str| {
+        let s = world.population_in(place).unwrap();
+        let own = s.peoples.iter().find(|(p, _)| *p == people(name));
+        own.map_or(0, |(_, n)| n * 1000 / s.people)
+    };
+    for (place, name, want) in CENSUS_SHARES {
+        let is = share(place, name);
+        assert!((is - want).abs() <= 15, "{place}: {name} {is}, not {want}");
+    }
+    // Estimates, but far from what distance alone once gave.
+    for (place, name) in [
+        ("IRN.tehran", "persian"),
+        ("TUR.istanbul", "turkish"),
+        ("USA.deep_south", "white_american"),
+        ("CAN.saskatchewan", "canadian"),
+    ] {
+        assert!(share(place, name) > 500, "{place}: {name}");
+    }
+}
+#[test]
+fn few_people_change_province_at_the_opening() {
+    let (content, mut world) = campaign("GBR");
+    wait(&content, &mut world, 30);
+    for (place, p) in &state(&world).population.provinces {
+        if !world.countries.contains_key(&id(&p.counted_for)) {
+            continue;
+        }
+        let s = world.population_in(place).unwrap();
+        let rate = (s.year.came - s.year.left).abs() * 1000 / s.people;
+        assert!(rate <= 12, "{place}: {rate} per thousand a year");
+    }
+}
 #[test]
 fn every_country_opens_with_its_published_people() {
     let (content, world) = campaign("GBR");

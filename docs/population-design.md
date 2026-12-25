@@ -88,7 +88,7 @@ The game builds the pops itself, from this table and from **whatever list of pro
 province needs only the fields it already has: country, share of people and economy, infrastructure,
 specialities and a middle point. Homelands are points with a radius, so a people settles in the right
 provinces of a list that did not exist when the table was written. National totals are met exactly. A
-small table of exceptions overrides single provinces.
+table of census figures and estimates overrides nearly every province of the mixed countries.
 
 ## Interfaces
 
