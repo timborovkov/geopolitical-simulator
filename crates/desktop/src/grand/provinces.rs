@@ -181,6 +181,7 @@ impl Provinces {
                 });
             });
         });
+        population::province(ui, world, &profile.id);
         theme::section(ui, "Known for");
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing = Vec2::new(5.0, 5.0);

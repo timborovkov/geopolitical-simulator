@@ -38,7 +38,7 @@ choices and consequences are fictional.
 | [Statecraft](statecraft.md) | Opinion, trust, favours, infamy, treaties by article, crises, assembly votes, a secret service with officers, estimates and operations | No treaty texts; only trade deals are ratified; smaller states do not negotiate |
 | [International organisations](organisations.md) | 23 real ones of 2000 with members, charters, votes, entry and exit, new ones of your own, steps from market to federation | No observers, secretariats or agencies; effects on smaller states are few |
 | Influence | Shares in 156 smaller states, spheres, stability, interventions | An abstract percentage. It does **not** satisfy P23-08, which asks for influence built from concrete dependencies |
-| [Politics](politics.md) | Interest groups, legitimacy, 98 laws in 23 fields, the legislature and its votes, movements, unrest, coups and revolutions for elected and closed systems | No individual legislators or regional politics |
+| [Politics](politics.md) | Interest groups, legitimacy, 108 laws in 26 fields, the legislature and its votes, movements, unrest, coups and revolutions for elected and closed systems | No individual legislators or regional politics |
 | [Industry and research](industry-and-research.md) | 14 goods, construction, methods, tariffs, quotas, embargoes, 131 technologies, great projects | One world market; no transport routes |
 | [Provinces](provinces.md) | 323 provinces with infrastructure, room, specialities and mood; building sites, roads, ports and grids, foreign works | Industry of smaller states stays national; numbers are authored |
 | [Home markets](economy.md) | A home price per good, buyers with reasons, pay, strikes, private building, business cycles, price caps, subsidies, rationing and ownership | Companies have no names; smaller states trade at the world price |
@@ -48,6 +48,7 @@ choices and consequences are fictional.
 | [War](theatres-of-war.md) | Fronts, orders, formations, commanders, equipment, fuel, doctrine, blockades, occupation, peace terms, a nuclear ladder | No units moving between provinces |
 | [Land and loyalty](provincial-war-and-rebellion.md) | War by province: objectives, occupation, resistance, liberation, provinces at the peace table; anger, uprisings, civil wars and help from abroad | At most two provinces in one peace; no conflict of 1 January 2000 is represented; numbers are authored |
 | [Nuclear weapons](nuclear.md) | Three legs, policy, launch authority, doctrine, programmes, treaties and inspections, sanctions, standoffs, false alarms, use and its aftermath | Abstract strengths; no weapon types, sites or yields |
+| [Population](population-design.md) | People by province with age, work, people, faith and papers; births, deaths and ageing; moving to town and abroad; border guards, visas, refugees, exit bans; pensions; forced labour laws | Jobs and pay come from industry levels and budgets; war deaths are abstract |
 | [Union and statehood](unions.md) | Smaller states that associate, join or leave by agreement; unions, federations and mergers of powers with votes at home, common powers, cohesion and secession | No purchase or lease of land; one shared currency in the world |
 | [Stories](stories.md) and decisions | Chains of decisions for every power, every system of rule and the whole world, with price, odds and reasons shown before you choose | Authored fiction; consequences only through existing systems |
 
@@ -90,7 +91,7 @@ trouble spot, and F10 hides everything but the map until you press it or Escape 
 The chooser groups the modes, and the map desk in the lower right corner keeps common ones a click away.
 Click or drag on its small world map to travel.
 They cover politics (Political, Terrain, Spheres, Relations, Organisations, Crises, Infamy, Embassies,
-Government type, Intelligence, Unrest, Province mood),
+Government type, Intelligence, Unrest, Province mood, Standard of living, Peoples, Net migration),
 economy (Industry, Province industry, Infrastructure, Market, Resources, Technology, Credit, Currencies), war (War fronts, Supply, Nuclear) and the published statistics
 (Approval, Needs, Debt). A legend explains every mode that needs one. Land held by a foreign army is
 striped in the holder's colour in the Political mode.

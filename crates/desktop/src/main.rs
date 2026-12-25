@@ -96,6 +96,8 @@ enum Tab {
     /// Interest groups, laws and unrest.
     Factions,
     Industry,
+    /// Who lives where, how, and who comes and goes.
+    Population,
     /// Provinces: roads, ports, sites and local mood.
     Provinces,
     Research,

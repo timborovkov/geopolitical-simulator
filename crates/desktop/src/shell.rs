@@ -54,6 +54,7 @@ pub struct Shell {
     pub regional: grand::regional::Regional,
     pub politics: grand::politics::Politics,
     pub industry: grand::industry::Industry,
+    pub population: grand::population::Population,
     pub provinces: grand::provinces::Provinces,
     pub finance: grand::finance::Finance,
     pub research: grand::research::Research,
@@ -94,6 +95,7 @@ impl Default for Shell {
             regional: Default::default(),
             politics: Default::default(),
             industry: Default::default(),
+            population: Default::default(),
             provinces: Default::default(),
             finance: Default::default(),
             research: Default::default(),
@@ -200,7 +202,13 @@ const AREAS: [(&str, Color32, &[Tab]); 6] = [
     (
         "Home affairs",
         theme::POLITICS,
-        &[Tab::Politics, Tab::Factions, Tab::Policies, Tab::Society],
+        &[
+            Tab::Politics,
+            Tab::Factions,
+            Tab::Population,
+            Tab::Policies,
+            Tab::Society,
+        ],
     ),
     (
         "Economy",
@@ -252,6 +260,7 @@ pub fn tab_title(tab: Tab) -> &'static str {
         Tab::Factions => "Politics",
         Tab::Industry => "Industry",
         Tab::Provinces => "Provinces",
+        Tab::Population => "Population",
         Tab::Research => "Research",
         Tab::Council => "World council",
         Tab::Chronicle => "Chronicle",
@@ -278,6 +287,7 @@ fn tab_icon(tab: Tab) -> &'static str {
         Tab::Factions => "megaphone",
         Tab::Industry => "factory",
         Tab::Provinces => "map_pin",
+        Tab::Population => "users_four",
         Tab::Research => "flask",
         Tab::Council => "gavel",
         Tab::Chronicle => "newspaper",
@@ -305,6 +315,7 @@ fn tab_about(tab: Tab) -> &'static str {
         Tab::Military => "Wars, forces, stores and doctrine.",
         Tab::Factions => "Groups, laws and unrest.",
         Tab::Industry => "Factories, goods and trade routes.",
+        Tab::Population => "Peoples, work, migration, borders and pensions.",
         Tab::Provinces => "Where things stand: roads, ports, sites and local mood.",
         Tab::Research => "Technology under study and next steps.",
         Tab::Council => "Organisations, votes, crises and spies.",
@@ -332,6 +343,7 @@ fn tab_key(tab: Tab) -> Option<egui::Key> {
         Tab::Finance => Key::B,
         Tab::Industry => Key::I,
         Tab::Provinces => Key::O,
+        Tab::Population => Key::W,
         Tab::Research => Key::R,
         Tab::Diplomacy => Key::D,
         Tab::Influence => Key::E,
@@ -354,6 +366,7 @@ fn strategic_only(tab: Tab) -> bool {
             | Tab::Factions
             | Tab::Finance
             | Tab::Industry
+            | Tab::Population
             | Tab::Provinces
             | Tab::Research
             | Tab::Council
@@ -369,6 +382,7 @@ impl Shell {
         self.regional = Default::default();
         self.politics = Default::default();
         self.industry = Default::default();
+        self.population = Default::default();
         self.provinces = Default::default();
         self.finance = Default::default();
         self.research = Default::default();
@@ -1429,6 +1443,7 @@ impl GameApp {
             | Tab::Factions
             | Tab::Finance
             | Tab::Industry
+            | Tab::Population
             | Tab::Provinces
             | Tab::Research
             | Tab::Council => {
@@ -1659,6 +1674,7 @@ mod tests {
             Tab::Finance,
             Tab::Industry,
             Tab::Provinces,
+            Tab::Population,
             Tab::Research,
             Tab::Diplomacy,
             Tab::Influence,

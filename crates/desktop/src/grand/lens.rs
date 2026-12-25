@@ -27,6 +27,9 @@ pub enum Lens {
     Mood,
     Uprisings,
     Unions,
+    Living,
+    Peoples,
+    Moves,
 }
 /// How one country is drawn; stripes mark a contest or a second owner.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -68,6 +71,9 @@ impl Lens {
         Self::Mood,
         Self::Uprisings,
         Self::Unions,
+        Self::Living,
+        Self::Peoples,
+        Self::Moves,
     ];
     pub fn title(self) -> &'static str {
         match self {
@@ -95,6 +101,9 @@ impl Lens {
             Self::Mood => "Province mood",
             Self::Uprisings => "Anger and uprisings",
             Self::Unions => "Unions",
+            Self::Living => "Standard of living",
+            Self::Peoples => "Peoples",
+            Self::Moves => "Net migration",
         }
     }
     pub fn icon(self) -> &'static str {
@@ -123,6 +132,9 @@ impl Lens {
             Self::Mood => "smiley",
             Self::Uprisings => "flag_banner",
             Self::Unions => "arrows_merge",
+            Self::Living => "house",
+            Self::Peoples => "users_three",
+            Self::Moves => "suitcase",
         }
     }
     pub fn about(self) -> &'static str {
@@ -154,6 +166,9 @@ impl Lens {
             Self::Mood => "Where people are content and where they are not, province by province.",
             Self::Uprisings => "Lasting anger, province by province, and land in rebel hands.",
             Self::Unions => "Federations, and smaller states tied to a power by treaty.",
+            Self::Living => "How well people live, province by province.",
+            Self::Peoples => "The largest people of each province, whoever governs it.",
+            Self::Moves => "Where people move to, and what they leave behind.",
             Self::Nuclear => {
                 "Nuclear powers, suspected programmes, who protects whom, strikes and fallout."
             }
@@ -180,6 +195,7 @@ impl Lens {
             Self::Roads | Self::Factories | Self::Mood => provinces::shade(self, world, code),
             Self::Uprisings => rebellion::shade(world, code),
             Self::Unions => unions::shade(content, world, code),
+            Self::Living | Self::Peoples | Self::Moves => population::shade(self, world, code),
         }
     }
     /// Colour key, most useful first.
@@ -203,6 +219,7 @@ impl Lens {
             Self::Roads | Self::Factories | Self::Mood => provinces::legend(self),
             Self::Uprisings => rebellion::legend(),
             Self::Unions => unions::legend(content, world),
+            Self::Living | Self::Peoples | Self::Moves => population::legend(self, world),
         }
     }
     /// One short line for the map tooltip.
@@ -226,6 +243,7 @@ impl Lens {
             Self::Roads | Self::Factories | Self::Mood => provinces::hint(self, world, code),
             Self::Uprisings => rebellion::hint(content, world, code),
             Self::Unions => unions::hint(content, world, code),
+            Self::Living | Self::Peoples | Self::Moves => population::hint(self, world, code),
         }
     }
 }
