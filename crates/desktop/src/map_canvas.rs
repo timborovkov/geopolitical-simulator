@@ -2052,6 +2052,7 @@ impl WorldMap {
                         Layer::Lens(Lens::Unrest),
                         Layer::Lens(Lens::Mood),
                         Layer::Lens(Lens::Uprisings),
+                        Layer::Lens(Lens::Movements),
                         Layer::Lens(Lens::Living),
                         Layer::Lens(Lens::Peoples),
                         Layer::Lens(Lens::Moves),

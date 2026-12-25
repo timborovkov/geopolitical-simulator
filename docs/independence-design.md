@@ -1,10 +1,28 @@
 # Independence movements: design
 
-This is a design. Nothing on this page is built yet, except where it says "exists". It covers movements for
+This is a design. [What is built so far](#what-is-built-so-far) lists the finished part; everything else is still a plan. It covers movements for
 self-rule and independence, how new countries are born during a campaign, and how countries split or join in peace.
 It belongs to the [grand-strategy campaign](grand-strategy.md) and builds on
 [population](population-design.md), [constitutions](constitution-design.md) and
 [land and loyalty](provincial-war-and-rebellion.md).
+
+## What is built so far
+
+The first step is in the game for the 24 countries of the campaign:
+
+- [Movements that existed on 1 January 2000](../data/README.md#movements-for-self-rule-in-2000), each with a people, a
+  homeland, an aim and an opening support. Another people can found one when its support is high enough for long enough.
+- Support in each claimed province with its reasons, organisation, remembered wrongs, and claims over several provinces.
+- Four aims: cultural rights, autonomy, a federal state and independence. Two refusals raise the aim, a weak movement lowers it.
+- Demands with a deadline. A government grants, promises or refuses; silence counts as a refusal, and so does a broken promise.
+- Decisions at any time: raise the standing of the language, give or close a parliament, and let the movement organise,
+  watch it or suppress it. Suppression breaks the organisation, costs money and adds to the wrongs that people remember.
+- Computer governments use the same rules. Governments that answer to voters give way more easily than others.
+- The page *Provinces > Self-rule*, a section on the page of each province, a map mode and an alert for demands.
+
+Not built: votes, declarations, backing from abroad, the link with uprisings, new countries, recognition, division by
+agreement and joining a neighbour. A demand for independence can only be refused or left unanswered today.
+Uprisings still follow the older rules of [land and loyalty](provincial-war-and-rebellion.md) and do not know movements.
 
 ## Principles
 

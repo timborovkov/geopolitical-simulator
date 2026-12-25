@@ -214,6 +214,7 @@ impl World {
             StrategyAction::Union(order) => self.union_apply(content, id, order, &quote)?,
             StrategyAction::Rebellion(order) => self.rebel_apply(content, id, order, &quote)?,
             StrategyAction::Charter(order) => self.charter_apply(content, id, order, &quote)?,
+            StrategyAction::SelfRule(order) => self.self_rule_apply(content, id, order, &quote)?,
             StrategyAction::Configure {
                 difficulty,
                 ambition,

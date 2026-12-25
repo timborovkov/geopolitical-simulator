@@ -59,6 +59,7 @@ impl World {
             self.cities_monthly(content);
             self.unions_monthly(content, &ids);
             self.rebels_monthly(content, &ids);
+            self.independence_monthly(content, &ids);
             self.routes_monthly(content);
         }
         if day % 30 == 12 {
@@ -75,6 +76,7 @@ impl World {
                     self.population_ai(content, id);
                     self.unions_ai(content, id);
                     self.rebels_ai(content, id);
+                    self.self_rule_ai(content, id);
                     self.charters_ai(content, id);
                     self.routes_ai(content, id);
                 }
@@ -798,6 +800,7 @@ impl World {
         self.routes_validate()?;
         self.unions_validate(content)?;
         self.rebels_valid()?;
+        self.independence_valid()?;
         self.charters_validate()?;
         let fail = |what: &str| Err(format!("Invalid grand-strategy state: {what}"));
         let day = self.day.units();
