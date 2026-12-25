@@ -45,6 +45,7 @@ mod menu;
 mod names_2000;
 mod navigation;
 mod new_game;
+mod notices;
 mod party_preferences;
 mod pause_menu;
 mod player_files;
@@ -343,14 +344,19 @@ impl GameApp {
                 let interrupted = days < requested;
                 self.world = Some(outcome.world);
                 self.pending = None;
-                if outcome.stopped_for_event && outcome.error.is_none() && self.speed > 0 {
+                if outcome.stopped_for_event
+                    && outcome.error.is_none()
+                    // Without a card to close, the clock waits for the player to start it.
+                    && outcome.reason.is_none()
+                    && self.speed > 0
+                {
                     self.shell.resume = self.speed;
                     self.shell.interrupted = true;
                 }
                 if interrupted || outcome.stopped_for_event || outcome.error.is_some() {
                     self.speed = 0;
                 }
-                self.status = outcome.error.unwrap_or_else(|| {
+                self.status = outcome.error.or(outcome.reason).unwrap_or_else(|| {
                     format!(
                         "Advanced {days} days to {}{}",
                         date(self.world.as_ref().expect("world").day),
@@ -996,6 +1002,7 @@ impl GameApp {
         self.docked_panel(ctx, reset_scroll);
         self.corners(ctx);
         self.news(ctx);
+        self.passing_news(ctx);
         self.strategy_windows(ctx);
         self.resume_after_event(ctx);
         self.toast(ctx);
