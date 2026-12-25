@@ -233,7 +233,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         problems: [
             "Artillery within reach of the capital",
             "Great companies built on borrowed money",
-            "Your partner leaves before the April vote",
+            "Your coalition partner may leave before the April vote",
         ],
         plan: [
             "Talk to the North, and keep the line manned",

@@ -251,7 +251,7 @@ impl World {
         let rules = content.strategy.as_ref().expect("strategy rules");
         let today = self.day.units();
         for event in rules.events.iter().filter(|e| e.trigger.day == Some(today)) {
-            if story_retires(&event.id) {
+            if story_retires(&event.id) || !self.scheduled_event_holds(&event.id) {
                 continue;
             }
             self.open_decision(event);

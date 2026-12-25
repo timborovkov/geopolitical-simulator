@@ -77,7 +77,7 @@ pub(super) const FRA: FocusLate = FocusLate {
             .gives(&[R::Toward("DEU", 8), R::Cohesion(8), R::Region("europe", 4), R::Group(G::Farmers, -3)]).lean(3),
         focus("fra_nations", WOR, "A Europe of Nations", "flag", 170, "Friendly, loose, and home in time for dinner.").any(&["fra_gaullist", "fra_mediator"]).not(&["fra_brussels_core"]).needs(&[C::Year(2019)])
             .gives(&[R::Party(14), R::Toward("GBR", 5), R::Toward("DEU", -6), R::Cohesion(-6), R::Gain(E::Prestige, 4)]),
-        focus("fra_cathedral", STA, "Raise the Spire Again", "church", 210, "Oak from two hundred forests, and carpenters who learned from the dead.").any(&["fra_brussels_core", "fra_nations"]).needs(&[C::Year(2022), C::Finished(24)])
+        focus("fra_cathedral", STA, "Restoration of the Cathedrals", "church", 210, "Fund a national programme of repairs to the cathedrals and train the masons and carpenters it needs.").any(&["fra_brussels_core", "fra_nations"]).needs(&[C::Year(2022), C::Finished(24)])
             .gives(&[R::Gain(E::Prestige, 8), R::Gain(E::Approval, 5), R::Group(G::Faith, 6), R::Legitimacy(5)]),
     ],
     spirits: &[
@@ -88,9 +88,9 @@ pub(super) const FRA: FocusLate = FocusLate {
 #[rustfmt::skip]
 pub(super) const DEU: FocusLate = FocusLate {
     focuses: &[
-        focus("deu_welcome", SOC, "We Can Manage This", "door_open", 160, "Trains full of tired people, platforms full of teddy bears.").any(&["deu_new_germans", "deu_schools"]).not(&["deu_quota"]).needs(&[C::Year(2013)])
+        focus("deu_welcome", SOC, "Open Reception of Refugees", "door_open", 160, "A state in the wider neighbourhood is in disorder. Admit those who flee it and pay for housing and language courses.").any(&["deu_new_germans", "deu_schools"]).not(&["deu_quota"]).needs(&[C::Troubled(&["SRB", "BIH", "IRQ", "SYR", "AFG"], 34)])
             .gives(&[R::World(3), R::Spirit("deu_arrivals"), R::Unrest(5), R::Party(-10)]),
-        focus("deu_quota", SOC, "A Number and a Fence", "barricade", 140, "So many and no more. The number is debated for a year.").any(&["deu_leitkultur", "deu_schools"]).not(&["deu_welcome"]).needs(&[C::Year(2013)])
+        focus("deu_quota", SOC, "Annual Limit on Asylum", "barricade", 140, "A state in the wider neighbourhood is in disorder. Set an annual limit on asylum and tighten border controls.").any(&["deu_leitkultur", "deu_schools"]).not(&["deu_welcome"]).needs(&[C::Troubled(&["SRB", "BIH", "IRQ", "SYR", "AFG"], 34)])
             .gives(&[R::Law(S::ClosedBorders), R::Party(10), R::World(-3), R::Group(G::Civic, -6)]),
         focus("deu_trains", ECO, "The Punctual Train", "train", 200, "Today it arrives in reverse order, without carriage seven.").any(&["deu_solidarity", "deu_factory_four"]).needs(&[C::Year(2016)])
             .gives(&[R::Project("rail_network"), R::Gain(E::Approval, 5), R::Gain(E::Cash, -40)]),
@@ -213,7 +213,7 @@ pub(super) const JPN: FocusLate = FocusLate {
 #[rustfmt::skip]
 pub(super) const BRA: FocusLate = FocusLate {
     focuses: &[
-        focus("bra_dry_city", SOC, "The City Without Water", "drop", 180, "Twenty million people look at the bottom of a reservoir. There is a village down there.").any(&["bra_hill_schools", "bra_order"]).needs(&[C::Year(2014)])
+        focus("bra_dry_city", SOC, "Water Security for São Paulo", "drop", 180, "São Paulo depends on a small number of reservoirs. Build new supply before a drought empties them.").any(&["bra_hill_schools", "bra_order"]).needs(&[C::Year(2014)])
             .gives(&[R::Project("desalination_works"), R::Gain(E::Approval, 5), R::Gain(E::Cash, -30)]),
         focus("bra_slim_state", ECO, "The Lighter State", "scales", 170, "The ministry of fisheries is closed. The fish have not commented.").any(&["bra_open_shop", "bra_clean_hands"]).not(&["bra_strong_state"]).needs(&[C::Year(2015)])
             .gives(&[R::Law(S::FreeMarket), R::Gain(E::Income, 8), R::Group(G::CivilService, -7), R::Unrest(4)]),
@@ -238,7 +238,7 @@ pub(super) const BRA: FocusLate = FocusLate {
 #[rustfmt::skip]
 pub(super) const ZAF: FocusLate = FocusLate {
     focuses: &[
-        focus("zaf_day_zero", SOC, "Day Zero", "drop", 180, "Shower for ninety seconds. Keep the bucket. The city will thank you by not dying of thirst.").any(&["zaf_grants", "harvest_guarantee"]).needs(&[C::Year(2015)])
+        focus("zaf_day_zero", SOC, "Water Security for Cape Town", "drop", 180, "Cape Town depends on winter rain stored in dams. Build desalination plants before a drought empties them.").any(&["zaf_grants", "harvest_guarantee"]).needs(&[C::Year(2015)])
             .gives(&[R::Project("desalination_works"), R::Gain(E::Approval, 5), R::Gain(E::Cash, -30)]),
         focus("zaf_free_study", SOC, "The Fees Must Fall", "student", 170, "The statue came down in April. The invoice took longer.").any(&["zaf_maths", "zaf_truth"]).not(&["zaf_pay_study"]).needs(&[C::Year(2014)])
             .gives(&[R::Law(S::OpenUniversities), R::Group(G::Professionals, 6), R::Gain(E::Income, -7), R::Unrest(-5)]),
@@ -383,7 +383,7 @@ pub(super) const MMR: FocusLate = FocusLate {
             .gives(&[R::Factory(Good::Grain), R::Group(G::Farmers, 8), R::Region("south_asia", 3)]),
         focus("mmr_temples", ECO, "Two Thousand Temples at Dawn", "map_trifold", 170, "Balloons rise, cameras click, and a cow walks through every photograph.").any(&["mmr_garments", "mmr_open_market"]).needs(&[C::Year(2016)])
             .gives(&[R::Gain(E::Income, 7), R::World(2), R::Group(G::Faith, 4)]),
-        focus("mmr_return", SOC, "The Road Back from the Camps", "path", 190, "A bamboo city of a million across the river. Ask what going home would take, and do it.").any(&["mmr_all_peoples", "mmr_federal"]).not(&["mmr_silence"]).needs(&[C::Year(2018)])
+        focus("mmr_return", SOC, "Return of the Refugees", "path", 190, "Members of the Muslim minority who fled to Bangladesh in the early 1990s still live in camps there. Negotiate a safe return.").any(&["mmr_all_peoples", "mmr_federal"]).not(&["mmr_silence"]).needs(&[C::Year(2018)])
             .gives(&[R::Foothold("BGD", 10), R::Infamy(-12), R::World(6), R::Group(G::Faith, -6), R::Party(-8)]),
         focus("mmr_young_army", ARM, "Soldiers Who Answer to Parliament", "shield_star", 200, "The budget is read aloud, line by line, for the first time. It takes until evening.").any(&["mmr_first_parliament", "mmr_federal"]).open(&[C::Elected]).needs(&[C::Year(2018)])
             .gives(&[R::Law(S::VolunteerArmy), R::Legitimacy(9), R::Group(G::Security, -8), R::Group(G::Civic, 7)]),

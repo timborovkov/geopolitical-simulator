@@ -203,7 +203,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         (FlashpointId::Levant, stake_of("TUR", None, 1)),
     ],
     ties: &[
-        ("PRK", Ties::Severed, "No diplomatic relations yet; the two governments open them in 2001."),
+        ("PRK", Ties::Severed, "No diplomatic relations yet."),
         ("USA", Ties::Mission, "Large missions, a shared air base and a long alliance."),
         ("DEU", Ties::Mission, "More than two million people have family in both countries."),
     ],

@@ -863,7 +863,7 @@ impl WorldMap {
                     "{} · {} · {}",
                     division.display_name(),
                     division.country.0,
-                    division.id.0
+                    division.source_code()
                 );
                 let bounds = division.focus_bounds;
                 let mut clear = false;

@@ -206,7 +206,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         (FlashpointId::Levant, stake_of("ITA", None, 1)),
     ],
     ties: &[
-        ("PRK", Ties::Severed, "No diplomatic relations yet; the two governments are about to open them, in the first week of January 2000."),
+        ("PRK", Ties::Severed, "No diplomatic relations yet; talks on opening them are almost complete."),
         ("USA", Ties::Mission, "Large missions, shared bases and a long alliance."),
     ],
     envoys: (["Ortensia", "Lapo", "Nicoletta", "Amedeo", "Viola", "Brando"],

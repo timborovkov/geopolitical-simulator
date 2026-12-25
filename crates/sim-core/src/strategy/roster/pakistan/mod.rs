@@ -117,8 +117,9 @@ pub(super) static KIT: PowerKit = PowerKit {
     ],
     terms: &[
         term(ElectedOffice::Circle, (2001, 10, 7), 3, 100),
-        term(ElectedOffice::Lower, (2002, 10, 10), 5, 100),
-        term(ElectedOffice::Presidency, (2002, 10, 10), 5, 100),
+        // The army has suspended the assemblies and named no day for a vote.
+        term(ElectedOffice::Lower, NO_DATE, 5, 100),
+        term(ElectedOffice::Presidency, NO_DATE, 5, 100),
     ],
     houses: &[],
     ballot: BallotSystem::FirstPastThePost,

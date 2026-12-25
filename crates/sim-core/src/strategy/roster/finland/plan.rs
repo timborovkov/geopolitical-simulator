@@ -121,7 +121,7 @@ pub(super) const TREE: FocusTree = FocusTree {
 #[rustfmt::skip]
 const LATE: FocusLate = FocusLate {
     focuses: &[
-        focus("fin_after_phone", ECO, "After the Telephone", "rocket_launch", 160, "Ten thousand engineers were let go in one spring. By autumn they had founded four hundred firms and one very popular bird.").any(&["fin_all_in", "fin_baskets"]).needs(&[C::Year(2012)])
+        focus("fin_after_phone", ECO, "Start-up Support for Engineers", "rocket_launch", 160, "Offer premises and loans to engineers who leave the telephone industry and found firms of their own.").any(&["fin_all_in", "fin_baskets"]).needs(&[C::Year(2012)])
             .gives(&[R::Spirit("fin_founders"), R::Tech("research_parks"), R::Factory(Good::Services), R::Group(G::Professionals, 5)]).lean(10),
         focus("fin_cold_servers", ECO, "Cold Sea, Warm Computers", "cpu", 170, "An old paper mill now stores the world's holiday photographs. The heat goes into the swimming hall.").all(&["fin_tree"]).needs(&[C::Year(2011)])
             .gives(&[R::Tech("cloud_platforms"), R::Factory(Good::Services), R::Gain(E::Income, 5), R::Gain(E::EnergyCapacity, -3)]).lean(6),
@@ -137,9 +137,9 @@ const LATE: FocusLate = FocusLate {
             .gives(&[R::Gain(E::Readiness, 7), R::Tech("hardened_state"), R::Service(B::CounterIntelligence, 6), R::Gain(E::Cash, -15)]).lean(6),
         focus("fin_new_wings", ARM, "The Next Fighter", "drone", 190, "Five makers, three rounds and one spreadsheet with eleven thousand rows.").all(&["fin_road_runways"]).needs(&[C::Year(2018)])
             .gives(&[R::Gain(E::Air, 14), R::Gain(E::Cash, -35), R::Toward("USA", 5), R::Toward("RUS", -4)]).lean(6),
-        focus("fin_door_open", ARM, "An Answer in Eleven Weeks", "signature", 90, "For thirty years nobody would touch the question. Then the news from the south arrived, and everybody touched it at once.").all(&["fin_stay_out"]).not(&["fin_manage"]).needs(&[C::Year(2022)])
+        focus("fin_door_open", ARM, "Apply for NATO Membership", "signature", 90, "Relations with Russia or the world situation have worsened enough to reopen the question of joining the alliance.").all(&["fin_stay_out"]).not(&["fin_manage"]).needs(&[C::Any(&[C::Cold("RUS", -20), C::TensionAbove(45)])])
             .gives(&[R::JoinOrg("nato"), R::Toward("USA", 10), R::Toward("GBR", 6), R::Toward("RUS", -15), R::Gain(E::Readiness, 5)]).lean(6),
-        focus("fin_manage", ARM, "Thank You, We Manage", "hand_heart", 90, "The answer is polite, short and final, and so is the next defence budget.").all(&["fin_stay_out"]).not(&["fin_door_open"]).needs(&[C::Year(2022)])
+        focus("fin_manage", ARM, "Stay Outside the Alliance", "hand_heart", 90, "Relations with Russia or the world situation have worsened. Remain outside the alliance and raise the defence budget instead.").all(&["fin_stay_out"]).not(&["fin_door_open"]).needs(&[C::Any(&[C::Cold("RUS", -20), C::TensionAbove(45)])])
             .gives(&[R::Gain(E::Army, 10), R::Gain(E::Cash, -25), R::Toward("RUS", 4), R::Spirit("fin_alone")]).lean(4),
     ],
     spirits: &[
