@@ -241,6 +241,7 @@ pub fn eco_land_seed(code: &str, gdp: Option<i64>, places: Vec<EcoPlaceSeed>) ->
         workers: [0; 3],
         exports,
         imports,
+        near: Default::default(),
         net,
         output,
         power,

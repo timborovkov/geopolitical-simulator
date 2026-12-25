@@ -51,6 +51,7 @@ impl World {
         }
         let mut economy = std::mem::take(&mut self.st_mut().economy);
         self.follow_map(&mut economy);
+        self.set_borders(&mut economy);
         self.bring_books(&mut economy);
         economy.run_week();
         self.close_books(&mut economy);

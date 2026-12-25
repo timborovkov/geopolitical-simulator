@@ -67,17 +67,22 @@ pub fn eco_price(buys: i64, sells: i64) -> i64 {
     let gap = eco_part(buys - sells, 3000, buys.min(sells).max(1)).clamp(-1000, 1000);
     ECO_ONE + gap * 15 / 2
 }
-/// Fee of trade centres on each side of a border, in ten-thousandths of the price.
+/// Fee of trade centres on each side of a border in 2000, in ten-thousandths of the price. Real
+/// output counts their work at this fee.
 pub const ECO_FEE: i64 = 400;
 
 struct Floor {
     markets: Vec<[Stand; ECO_PRICED]>,
     places: Vec<[Stand; ECO_LOCALS]>,
+    /// The market of the country of each province: building firms sell only at home, also in a
+    /// customs union.
+    home: Vec<usize>,
 }
 impl Floor {
     fn stand(&mut self, market: usize, place: usize, good: usize) -> &mut Stand {
         match eco_table().local[good] {
             Some(slot) => &mut self.places[place][slot],
+            None if good == ECO_POINTS => &mut self.markets[self.home[place]][good],
             None => &mut self.markets[market][good],
         }
     }
@@ -117,7 +122,8 @@ impl EcoBuilding {
     /// Dollars of goods a week that this trade centre can handle.
     pub fn trade_room(&self) -> i64 {
         let out = self.recipe().out.iter().find(|o| o.0 == ECO_TRADE);
-        let served = weekly(out.map_or(0, |o| o.1), self.work()) * self.input / 1000;
+        // Merchants bring most of what they need themselves when the shops at home are empty.
+        let served = weekly(out.map_or(0, |o| o.1), self.work()) * self.input.max(800) / 1000;
         served * ECO_ONE / ECO_FEE
     }
     pub(super) fn is_informal(&self) -> bool {
@@ -185,6 +191,11 @@ impl EcoState {
                 .iter()
                 .map(|p| std::array::from_fn(|s| Stand::at(p.local[s])))
                 .collect(),
+            home: self
+                .places
+                .iter()
+                .map(|p| market_at(&self.markets, &p.land))
+                .collect(),
         };
         let mut week: BTreeMap<String, EcoFlows> = self
             .lands
@@ -197,9 +208,11 @@ impl EcoState {
         for (p, place) in self.places.iter().enumerate() {
             let (m, land) = (where_sold[p], &self.lands[&place.land]);
             let mut row = vec![];
+            let access = place.access();
             for b in &place.buildings {
                 let (k, r) = (b.info(), b.recipe());
-                let work = b.work();
+                let ways = if k.needs_roads() { access } else { 1000 };
+                let work = b.work() * ways / 1000;
                 for &(g, v) in &r.out {
                     if g < ECO_PRICED {
                         let made = weekly(v, work) * b.input / 1000;
@@ -212,7 +225,9 @@ impl EcoState {
                     floor.stand(m, p, g).buys +=
                         weekly(v, work) * land.usage[g] / 1000 * (1000 + b.input) / 2000;
                 }
-                let wear = eco_part(b.level_cost(land.cost), b.size, 100 * k.life * ECO_WEEKS);
+                // Levels that stand empty are not kept up; they are given up in time.
+                let manned = eco_part(b.size, b.staff.min(b.posts()), b.posts().max(1));
+                let wear = eco_part(b.level_cost(land.cost), manned, 100 * k.life * ECO_WEEKS);
                 floor.stand(m, p, ECO_POINTS).buys += wear;
                 row.push(Run {
                     work,
@@ -288,14 +303,14 @@ impl EcoState {
                     let stand = &mut floor.markets[m][g];
                     stand.buys += l.exports[g];
                     stand.sells += come;
-                    stand.fees += eco_part(come, ECO_FEE + l.duty(g), ECO_ONE);
+                    stand.fees += eco_part(come, l.fee + l.duty(g), ECO_ONE);
                 }
             }
             trades.insert(code.clone(), tr);
         }
         let mut sites = vec![];
         for (code, l) in &self.lands {
-            let m = market_at(&self.markets, &l.market);
+            let m = market_at(&self.markets, code);
             for (i, q) in l.queue.iter().enumerate() {
                 let points = q.weekly();
                 floor.markets[m][ECO_POINTS].buys += points;
@@ -310,6 +325,13 @@ impl EcoState {
             stand.asked += eco_part(stand.price, stand.fees, stand.sells.max(1));
         }
         // 4. What is there is handed out and paid for.
+        // In a shared market every member keeps count of what it sells to the others and buys.
+        let mut nears: BTreeMap<String, Vec<i64>> = self
+            .lands
+            .iter()
+            .filter(|(code, l)| l.market != **code)
+            .map(|(code, _)| (code.clone(), vec![0; ECO_GOODS]))
+            .collect();
         for (p, place) in self.places.iter_mut().enumerate() {
             let m = where_sold[p];
             let land = self.lands.get_mut(&place.land).expect("a country");
@@ -328,6 +350,7 @@ impl EcoState {
                     stand.paid += bill;
                     run.bought += bill;
                     run.real_bought += got;
+                    flows.near -= near_trade(&mut nears, &place.land, g, -got, bill);
                     // A small part of the bill can be stretched; a main input cannot.
                     let weight = (4000 * v / all_used).min(1000);
                     short = short.max((1_000_000 - cover) / 1000 * weight / 1000);
@@ -353,6 +376,7 @@ impl EcoState {
                 let got = eco_part(*want, stand.cover(), 1_000_000);
                 let cost = eco_part(got, stand.asked, ECO_ONE);
                 stand.paid += cost;
+                flows.near -= near_trade(&mut nears, &place.land, g, -got, cost);
                 let gift = cost * land.free(g) / 1000;
                 free += gift;
                 bill += cost - gift;
@@ -371,7 +395,7 @@ impl EcoState {
         }
         for s in &sites {
             let l = self.lands.get_mut(&s.land).expect("a country");
-            let m = market_at(&self.markets, &l.market);
+            let m = market_at(&self.markets, &s.land);
             let stand = &mut floor.markets[m][ECO_POINTS];
             let got = eco_part(s.points, stand.cover(), 1_000_000);
             let bill = eco_part(got, stand.asked, ECO_ONE);
@@ -400,6 +424,7 @@ impl EcoState {
                     tr.come[g] = eco_part(tr.come[g], floor.markets[m][g].found(), 1_000_000);
                     taken[g] += tr.come[g];
                     let cost = eco_part(tr.come[g], there.price, ECO_ONE);
+                    let cost = cost + eco_part(cost, l.border.dearer_imports(g), ECO_ONE);
                     there.paid += cost;
                     let dearer = eco_part(cost, l.rate - ECO_ONE, ECO_ONE);
                     let duty = eco_part(cost, l.duty(g), ECO_ONE);
@@ -429,14 +454,13 @@ impl EcoState {
                 if tr.out[g] > 0 {
                     let (home, there) = (&mut floor.markets[m][g], &mut abroad[g]);
                     tr.out[g] = eco_part(tr.out[g], home.cover().min(wanted[g]), 1_000_000);
-                    let cost = eco_part(
-                        tr.out[g],
-                        home.price * (ECO_ONE - ECO_FEE),
-                        ECO_ONE * ECO_ONE,
-                    );
+                    let cost =
+                        eco_part(tr.out[g], home.price * (ECO_ONE - l.fee), ECO_ONE * ECO_ONE);
                     home.paid += cost;
                     tr.earned -= cost;
-                    there.claims += eco_part(tr.out[g], there.price, ECO_ONE);
+                    let near = near_trade(&mut nears, code, g, -tr.out[g], cost);
+                    week.get_mut(code).expect("a country").near -= near;
+                    there.claims += claim_abroad(l, there.price, tr.out[g], g);
                 }
             }
         }
@@ -453,15 +477,16 @@ impl EcoState {
                     // Merchants are paid first: the discount of exporters is the makers' affair.
                     let bill = eco_part(
                         tr.come[g],
-                        home.price * (ECO_ONE + ECO_FEE + l.duty(g)),
+                        home.price * (ECO_ONE + l.fee + l.duty(g)),
                         ECO_ONE * ECO_ONE,
                     )
                     .min(home.paid - home.given);
                     home.paid -= bill;
                     tr.earned += bill;
+                    flows.near += near_trade(&mut nears, code, g, tr.come[g], bill);
                 }
                 if tr.out[g] > 0 {
-                    let got = there.share(eco_part(tr.out[g], there.price, ECO_ONE));
+                    let got = there.share(claim_abroad(l, there.price, tr.out[g], g));
                     let dearer = eco_part(got, l.rate - ECO_ONE, ECO_ONE);
                     tr.earned += got + dearer;
                     l.pool -= dearer;
@@ -484,8 +509,11 @@ impl EcoState {
                     if g < ECO_PRICED {
                         let made = weekly(v, run.work) * run.input / 1000;
                         let stand = floor.stand(m, p, g);
-                        sales += stand.share(eco_part(made, stand.price, ECO_ONE));
-                        real += made * stand.sold() / 1000;
+                        let got = stand.share(eco_part(made, stand.price, ECO_ONE));
+                        let gone = made * stand.sold() / 1000;
+                        sales += got;
+                        real += gone;
+                        flows.near += near_trade(&mut nears, &place.land, g, gone, got);
                         sold = sold.min(stand.sold());
                     }
                 }
@@ -588,6 +616,10 @@ impl EcoState {
                 .copied()
                 .unwrap_or(trades[code].earned);
         }
+        for (code, l) in &mut self.lands {
+            l.near = nears.remove(code).unwrap_or_default();
+            l.abroad += week[code].near;
+        }
         // 6. Hiring, wages and prices for the next week.
         for place in &mut self.places {
             hire(place, pops);
@@ -653,6 +685,28 @@ impl EcoState {
         }
     }
 }
+/// Note goods and money that pass between a country and its shared market. Local goods and building
+/// work stay at home. Returns the money that counts.
+fn near_trade(
+    nears: &mut BTreeMap<String, Vec<i64>>,
+    land: &str,
+    good: usize,
+    goods: i64,
+    money: i64,
+) -> i64 {
+    match nears.get_mut(land) {
+        Some(row) if good < ECO_GOODS && eco_table().local[good].is_none() => {
+            row[good] += goods;
+            money
+        }
+        _ => 0,
+    }
+}
+/// What exporters ask abroad for a quantity: less where some buyers are out of reach.
+fn claim_abroad(l: &EcoLand, price: i64, quantity: i64, good: usize) -> i64 {
+    let all = eco_part(quantity, price, ECO_ONE);
+    all - eco_part(all, l.border.cheaper_exports(good), ECO_ONE)
+}
 impl Trades {
     fn volume(&self) -> i64 {
         self.out.iter().chain(&self.come).sum()
@@ -670,7 +724,6 @@ impl EcoLand {
     pub fn duty(&self, good: usize) -> i64 {
         self.duties.get(&(good as u8)).copied().unwrap_or(0)
     }
-    /// Transfers to one province this week.
     /// Millionths of the country's people who live here.
     fn share(&self, place: &str) -> i64 {
         self.elders.get(place).copied().unwrap_or(0)

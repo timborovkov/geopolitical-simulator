@@ -22,6 +22,8 @@ impl EcoLand {
             exports: vec![0; ECO_GOODS],
             imports: vec![0; ECO_GOODS],
             duties: BTreeMap::new(),
+            border: EcoBorder::default(),
+            near: vec![],
             issued: 0,
             flows: EcoFlows::default(),
             last: EcoFlows::default(),

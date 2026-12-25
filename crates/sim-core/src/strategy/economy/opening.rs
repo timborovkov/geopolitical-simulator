@@ -28,6 +28,8 @@ pub struct EcoLandSeed {
     /// Yearly trade by good, in millions.
     pub exports: Vec<i64>,
     pub imports: Vec<i64>,
+    /// The part of both that passes inside a customs union; empty outside one.
+    pub near: [Vec<i64>; 2],
     /// Exports less imports of the national accounts, in millions.
     pub net: i64,
     /// Yearly output by good at base prices, in millions, where it is published.
@@ -52,6 +54,17 @@ pub struct EcoPlaceSeed {
     pub coast: bool,
     pub infrastructure: i64,
 }
+/// Customs unions of 1 January 2000, by the key of their organisation, with the thousandths of the
+/// members' trade that stays among them. From the WTO's *International Trade
+/// Statistics 2001*, table I.9: exports to members as a share of all exports of the members in 2000.
+pub const ECO_UNIONS: [(&str, &str, i64); 2] = [
+    (
+        "eu",
+        "AUT BEL DEU DNK ESP FIN FRA GBR GRC IRL ITA LUX NLD PRT SWE",
+        618,
+    ),
+    ("mercosur", "ARG BRA PRY URY", 209),
+];
 const YEAR: f64 = 52.0;
 const M: f64 = 1_000_000.0;
 /// Part of value added that pays for work, before the state.
@@ -290,7 +303,8 @@ fn plan(seed: &EcoLandSeed) -> Plan {
             }
             out[g] = need.max(0.0);
         }
-        let volume: f64 = exports.iter().chain(&imports).sum();
+        let near: i64 = seed.near.iter().flatten().sum();
+        let volume = exports.iter().chain(&imports).sum::<f64>() - near as f64 * M;
         out[ECO_TRADE] = volume * ECO_FEE as f64 / ECO_ONE as f64;
         // Which buildings make it.
         let own = &t.kinds[t.kind("subsistence").expect("smallholdings")];
@@ -530,6 +544,10 @@ pub fn eco_level_seeds(seeds: &[EcoLandSeed]) -> Vec<EcoLandSeed> {
         s.exports = whole_row(&e[c]);
         s.imports = whole_row(&i[c]);
     }
+    for (market, members, inside) in ECO_UNIONS {
+        let members: Vec<&str> = members.split(' ').collect();
+        eco_join_seeds(&mut out, market, &members, inside);
+    }
     out
 }
 /// What the plan of a country looks like, for whoever checks it.
@@ -648,8 +666,11 @@ impl EcoState {
             s.open_land(seed);
         }
         s.places.sort_by(|a, b| a.id.cmp(&b.id));
-        let ids: std::collections::BTreeSet<String> =
-            s.lands.values().map(|l| l.market.clone()).collect();
+        let ids: std::collections::BTreeSet<String> = s
+            .lands
+            .iter()
+            .flat_map(|(c, l)| [c.clone(), l.market.clone()])
+            .collect();
         let empty = |id: String| EcoMarket {
             id,
             prices: vec![ECO_ONE; ECO_PRICED],
@@ -674,11 +695,8 @@ impl EcoState {
             trial.build_week();
             trial.run_week();
             for (p, tried) in self.places.iter_mut().zip(&trial.places) {
-                let market = &trial.lands[&p.land].market;
-                let m = &trial.markets[trial
-                    .markets
-                    .binary_search_by(|m| m.id.cmp(market))
-                    .expect("a market")];
+                let shared = trial.market_of(&p.land).expect("a market");
+                let home = trial.market_at(&p.land).expect("a market");
                 for b in &mut p.buildings {
                     let main = b.info().main;
                     if main >= ECO_PRICED || b.is_informal() {
@@ -686,7 +704,10 @@ impl EcoState {
                     }
                     let (buys, sells) = match t.local[main] {
                         Some(slot) => (tried.local_buys[slot], tried.local_sells[slot]),
-                        None => (m.buys[main], m.sells[main]),
+                        None => {
+                            let m = if main == ECO_POINTS { home } else { shared };
+                            (m.buys[main], m.sells[main])
+                        }
                     };
                     let by = eco_part(buys, 1000, sells.max(1)).clamp(500, 2000);
                     b.skill = eco_part(b.skill, by, 1000).clamp(500, 60_000);
@@ -803,21 +824,31 @@ impl EcoState {
                     abroad: 0,
                 });
             }
-            places.push(EcoPlace {
+            let mut place = EcoPlace {
                 id: p.id.clone(),
                 land: seed.code.clone(),
                 buildings,
                 local: [ECO_ONE; ECO_LOCALS],
                 local_buys: [0; ECO_LOCALS],
                 local_sells: [0; ECO_LOCALS],
-                roads: p.infrastructure,
+                roads: 0,
                 hands: 1000,
                 spare: true,
                 schooling: p.schooling,
-            });
+            };
+            place.open_roads(p.infrastructure);
+            places.push(place);
         }
         let rate = |v: f64| whole(v * ECO_ONE as f64);
         let week = |v: f64| whole(v / YEAR);
+        let inside = |side: usize| seed.near[side].iter().sum::<i64>();
+        let far = |all: &[f64], side: usize| -> Vec<i64> {
+            all.iter()
+                .enumerate()
+                .map(|(g, v)| v - seed.near[side].get(g).copied().unwrap_or(0) as f64 * M)
+                .map(|v| week(v.max(0.0)))
+                .collect()
+        };
         let gdp = seed.gdp as f64 * M;
         let all_people: i64 = rows.iter().map(|p| p.people).sum::<i64>().max(1);
         let net: f64 = plan.exports.iter().sum::<f64>() - plan.imports.iter().sum::<f64>();
@@ -863,16 +894,20 @@ impl EcoState {
             arrived: week(sent),
             abroad: 0,
             rate: ECO_ONE,
-            exports: plan.exports.iter().map(|v| week(*v)).collect(),
-            imports: plan.imports.iter().map(|v| week(*v)).collect(),
+            exports: far(&plan.exports, 0),
+            imports: far(&plan.imports, 1),
             duties: BTreeMap::new(),
+            fee: ECO_FEE,
+            border: EcoBorder::default(),
+            near: vec![],
             issued: 0,
             money_weeks: 0,
             flows: EcoFlows {
                 gdp: week(gdp),
                 real: week(gdp),
-                exports: week(plan.exports.iter().sum()),
-                imports: week(plan.imports.iter().sum()),
+                exports: far(&plan.exports, 0).iter().sum(),
+                imports: far(&plan.imports, 1).iter().sum(),
+                near: week((inside(0) - inside(1)) as f64 * M),
                 homes: week(plan.homes.iter().sum()),
                 taxes: week(plan.spend_public),
                 outlays: week(plan.spend_public),

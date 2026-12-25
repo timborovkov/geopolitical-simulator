@@ -676,7 +676,9 @@ impl World {
             n.usual_jobs += (books.jobs - n.usual_jobs) * 3 / 100;
             let funding = n.research.budget;
             let nation = state.nations.get_mut(id).expect("nation");
-            nation.set_modifier("Industry", EffectKind::Income, books.income);
+            // The economy itself pays taxes, duties and builders to and from the Treasury.
+            let income = if followed { 0 } else { books.income };
+            nation.set_modifier("Industry", EffectKind::Income, income);
             nation.set_modifier("Research budget", EffectKind::Income, -funding.cost());
             for (label, value) in books.mood {
                 // Polls already ask about work, pay and prices in the economy itself.
