@@ -75,7 +75,9 @@ fn every_power_has_a_large_tree_of_its_own() {
     let content = Content::grand_strategy_bundled().unwrap();
     let powers: BTreeSet<_> = content.countries.iter().map(|c| c.id.clone()).collect();
     let planned: BTreeSet<_> = own_plans().map(|(id, _)| id).collect();
-    assert_eq!(powers, planned);
+    assert!(powers.is_subset(&planned));
+    // The others are countries built from the tables that were given a plan of their own.
+    assert!(planned.difference(&powers).all(|id| is_world_power(&id.0)));
     let mut titles = BTreeSet::new();
     let mut ids = BTreeSet::new();
     for (id, plan) in own_plans() {
@@ -109,11 +111,17 @@ fn every_power_has_a_large_tree_of_its_own() {
             forks >= 12,
             "{id:?} has {forks} focuses that exclude others"
         );
-        // Something is left to do in the twenties.
-        let late = conditions(plan)
-            .iter()
-            .filter(|(_, c)| matches!(c, FocusCondition::Year(y) if *y >= 2010))
-            .count();
+        // Something is left to do in the twenties. The newer plans have no dates: every focus
+        // of their last chapter waits for finished work or a state of the country.
+        let late = if is_world_power(&id.0) {
+            let list = plan.tree.late.focuses;
+            list.iter().filter(|f| !f.needs.is_empty()).count()
+        } else {
+            conditions(plan)
+                .iter()
+                .filter(|(_, c)| matches!(c, FocusCondition::Year(y) if *y >= 2010))
+                .count()
+        };
         assert!(late >= 8, "{id:?} has {late} late focuses");
         assert!(!plan.tree.motto.is_empty());
         assert!(!plan.tree.letters.is_empty() && !plan.tree.spirits.is_empty());
@@ -127,6 +135,19 @@ fn every_power_has_a_large_tree_of_its_own() {
             focus_trees().len(),
             "trunk entry {i}: {names:?}"
         );
+    }
+}
+
+#[test]
+fn newer_plans_are_brief_and_name_no_date() {
+    for (id, plan) in own_plans().filter(|(id, _)| is_world_power(&id.0)) {
+        for f in &plan.focuses {
+            assert!(f.name.len() <= 30, "{}: {}", f.id, f.name);
+            assert!(f.text.len() <= 100, "{}: {}", f.id, f.text);
+        }
+        for (owner, c) in conditions(plan) {
+            assert!(!matches!(c, FocusCondition::Year(_)), "{id:?} {owner}");
+        }
     }
 }
 
