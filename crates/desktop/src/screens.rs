@@ -1563,6 +1563,10 @@ impl GameApp {
             });
         }
 
+        if crate::grand::economy::runs(w) {
+            heading(ui, "The budget");
+            crate::grand::economy::budget(ui, w);
+        }
         heading(ui, "Yesterday's money");
         if opening {
             ui.line("Advance one day to see what came in and what went out.");

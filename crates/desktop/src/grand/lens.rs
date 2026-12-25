@@ -183,8 +183,8 @@ impl Lens {
     pub fn shade(self, content: &Content, world: &World, code: &str) -> Option<Shade> {
         match self {
             Self::Regime | Self::Unrest => politics::shade(self, content, world, code),
-            Self::Industry | Self::Market | Self::Resources => {
-                industry::shade(self, content, world, code)
+            Self::Industry | Self::Market | Self::Resources | Self::Factories => {
+                economy::shade(self, world, code)
             }
             Self::Credit => finance::shade(world, code),
             Self::Currencies => finance::currency_shade(world, code),
@@ -197,7 +197,7 @@ impl Lens {
             Self::Alarm => casus::shade(world, code),
             Self::Front | Self::Supply => theatre::shade(self, content, world, code),
             Self::Nuclear => nuclear::shade(world, code),
-            Self::Roads | Self::Factories | Self::Mood => provinces::shade(self, world, code),
+            Self::Roads | Self::Mood => provinces::shade(self, world, code),
             Self::Uprisings => rebellion::shade(world, code),
             Self::Unions => unions::shade(content, world, code),
             Self::Routes => energy::shade(world, code),
@@ -208,8 +208,8 @@ impl Lens {
     pub fn legend(self, content: &Content, world: &World) -> Vec<(Color32, String)> {
         match self {
             Self::Regime | Self::Unrest => politics::legend(self, content, world),
-            Self::Industry | Self::Market | Self::Resources => {
-                industry::legend(self, content, world)
+            Self::Industry | Self::Market | Self::Resources | Self::Factories => {
+                economy::legend(self)
             }
             Self::Credit => finance::legend(),
             Self::Currencies => finance::currency_legend(),
@@ -222,7 +222,7 @@ impl Lens {
             Self::Alarm => casus::legend(),
             Self::Front | Self::Supply => theatre::legend(self, content, world),
             Self::Nuclear => nuclear::legend(world),
-            Self::Roads | Self::Factories | Self::Mood => provinces::legend(self),
+            Self::Roads | Self::Mood => provinces::legend(self),
             Self::Uprisings => rebellion::legend(),
             Self::Unions => unions::legend(content, world),
             Self::Routes => energy::legend(),
@@ -233,8 +233,8 @@ impl Lens {
     pub fn hint(self, content: &Content, world: &World, code: &str) -> Option<String> {
         match self {
             Self::Regime | Self::Unrest => politics::hint(self, content, world, code),
-            Self::Industry | Self::Market | Self::Resources => {
-                industry::hint(self, content, world, code)
+            Self::Industry | Self::Market | Self::Resources | Self::Factories => {
+                economy::hint(self, world, code)
             }
             Self::Credit => finance::hint(content, world, code),
             Self::Currencies => finance::currency_hint(world, code),
@@ -247,7 +247,7 @@ impl Lens {
             Self::Alarm => casus::hint(world, code),
             Self::Front | Self::Supply => theatre::hint(self, content, world, code),
             Self::Nuclear => nuclear::hint(content, world, code),
-            Self::Roads | Self::Factories | Self::Mood => provinces::hint(self, world, code),
+            Self::Roads | Self::Mood => provinces::hint(self, world, code),
             Self::Uprisings => rebellion::hint(content, world, code),
             Self::Unions => unions::hint(content, world, code),
             Self::Routes => energy::hint(content, world, code),

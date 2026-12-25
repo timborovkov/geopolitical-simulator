@@ -50,6 +50,11 @@ pub struct EcoBook {
     pub learned: std::collections::BTreeSet<String>,
     #[serde(default)]
     pub efforts: [i64; 3],
+    /// What homes ordered last week, by good, in dollars at base prices.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub shopped: Vec<i64>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub past: Vec<EcoPast>,
 }
 impl EcoState {
     /// Money that others in the campaign paid to or took from firms, homes and foreigners

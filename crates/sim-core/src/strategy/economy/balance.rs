@@ -30,6 +30,7 @@ impl EcoState {
             self.tax_month();
             self.office_month();
             self.money_month(pops);
+            self.keep_figures();
         }
     }
     pub(super) fn count_centres(&mut self) {

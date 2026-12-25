@@ -1,0 +1,99 @@
+//! The budget: what the state takes in and pays in a year, and how both moved.
+use super::*;
+
+/// A year at the pace of the last weeks, for the treasury's page.
+pub(crate) fn budget(ui: &mut Ui, world: &World) {
+    let me = world.player.0.as_str();
+    let Some(e) = state(world).map(|s| &s.economy) else {
+        return;
+    };
+    let (Some(l), Some(book)) = (e.lands.get(me), e.books.get(me)) else {
+        return;
+    };
+    let f = &l.flows;
+    let year = ECO_WEEKS;
+    let interest = world.countries[&world.player].report.interest.0 * ECO_MILLION * 365;
+    let works = f.outlays - f.public - f.transfers - f.grants;
+    let income = [
+        ("Tax on pay", f.tax_wages * year, "Rate", l.taxes.wages),
+        (
+            "Tax on goods sold",
+            f.tax_goods * year,
+            "Rate",
+            l.taxes.goods,
+        ),
+        ("Payroll tax", f.tax_payroll * year, "Rate", l.taxes.payroll),
+        (
+            "Tax on dividends",
+            f.tax_dividends() * year,
+            "Rate",
+            l.taxes.dividends,
+        ),
+        ("Duties at the border", f.duties * year, "", 0),
+        ("State businesses", f.state_gains * year, "", 0),
+    ];
+    let outlays = [
+        ("Public services and forces", f.public * year),
+        ("Pensions and benefits", f.transfers * year),
+        ("Construction and upkeep", works * year),
+        ("Losses of businesses", f.grants * year),
+        ("Interest", interest),
+    ];
+    let taken: i64 = income.iter().map(|r| r.1).sum();
+    let paid: i64 = outlays.iter().map(|r| r.1).sum();
+    ui.columns(2, |cells| {
+        let ui = &mut cells[0];
+        ui.label(
+            RichText::new("Income a year")
+                .font(bold(14.0))
+                .color(BRASS_BRIGHT),
+        );
+        for (name, v, word, rate) in income.iter().filter(|r| r.1 != 0) {
+            let response = fact(ui, name, &dollars(*v), GOOD);
+            if !word.is_empty() {
+                response.on_hover_text(format!(
+                    "{word}: {}. The tax setting moves all rates together.",
+                    yearly(*rate)
+                ));
+            }
+        }
+        fact(ui, "Together", &dollars(taken), PARCHMENT);
+        let ui = &mut cells[1];
+        ui.label(
+            RichText::new("Spending a year")
+                .font(bold(14.0))
+                .color(BRASS_BRIGHT),
+        );
+        for (name, v) in outlays.iter().filter(|r| r.1 != 0) {
+            fact(ui, name, &dollars(*v), BAD);
+        }
+        fact(ui, "Together", &dollars(paid), PARCHMENT);
+    });
+    let gap = taken - paid;
+    let output = (f.gdp * ECO_WEEKS).max(1);
+    fact(
+        ui,
+        if gap < 0 { "Deficit" } else { "Surplus" },
+        &format!(
+            "{} ({} of output)",
+            dollars(gap.abs()),
+            yearly(gap.abs() / (output / ECO_ONE).max(1))
+        ),
+        sign_color(gap),
+    )
+    .on_hover_text(
+        "At the pace of the last weeks. Programmes, wars and other single decisions come on top.",
+    );
+    let line = |pick: fn(&EcoPast) -> i64, now: i64| -> Vec<f32> {
+        let past = book.past.iter().map(pick);
+        past.chain([now / ECO_MILLION])
+            .map(|v| v as f32 * ECO_WEEKS as f32 / 1000.0)
+            .collect()
+    };
+    let lines = [
+        (line(|p| p.taxes, f.taxes), GOOD),
+        (line(|p| p.outlays, f.outlays), BAD),
+    ];
+    chart(ui, &lines, None, 0.0);
+    key(ui, &[("Taxes, $ billion a year", GOOD), ("Spending", BAD)]);
+}

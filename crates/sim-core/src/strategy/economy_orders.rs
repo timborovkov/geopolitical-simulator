@@ -421,8 +421,7 @@ impl World {
     }
     /// The price of a good in the market of a country, in ten-thousandths of its base price.
     pub fn eco_price(&self, land: &str, good: usize) -> i64 {
-        let market = self.st().economy.market_of(land);
-        market.map_or(ECO_ONE, |m| m.prices[good])
+        self.st().economy.mean_price(land, good)
     }
     pub(in crate::strategy) fn economy_apply(
         &mut self,
