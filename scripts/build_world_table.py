@@ -157,6 +157,9 @@ def main():
     power["TWN"] = [[480, 170, 100, 200, 50, 0], "estimated", 2000]
     own, row = values["TWN"], politics["TWN"]
     own["gdp"] = [row["gdp_musd"], "published_observation", 2000]
+    # Active ground troops; the reserve is left out.
+    # M. O'Hanlon, Can China Conquer Taiwan?, Brookings, July 2000.
+    own["soldiers"] = [240000, "published_observation", 2000]
     published["TWN"] = str(row["gdp_musd"] * 10**6)
     group = {c: income_group(v["gdp"][0], people[c]) for c, v in values.items()}
 
@@ -222,7 +225,8 @@ def main():
         "sources": {
             "politics": "the pages in each country's political_sources",
             "stats": "World Bank, World Development Indicators through api.worldbank.org, read 24 December 2026",
-            "TWN": politics["TWN"]["population_gdp_source"],
+            "TWN": politics["TWN"]["population_gdp_source"]
+            + "; active ground troops: M. O'Hanlon, Can China Conquer Taiwan?, July 2000, https://www.brookings.edu/wp-content/uploads/2016/06/2000fall_IS.pdf",
             "people": "data/population-2000.json",
         },
         "series": {k: s for k, (s, _) in SERIES.items()} | {"power": "EG.ELC.*.ZS: coal, oil, gas, nuclear, hydro, other renewables in thousandths"},

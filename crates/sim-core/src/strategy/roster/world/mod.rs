@@ -173,7 +173,7 @@ fn build(lands: &[Land], i: usize) -> PowerKit {
         forces: outside::forces(land, officers),
         nuclear: outside::nuclear(land),
         interests: outside::interests(land),
-        stakes: &[],
+        stakes: outside::stakes(land),
         ties: outside::ties(land),
         envoys: land.envoys(),
         infamy: outside::infamy(land.code),

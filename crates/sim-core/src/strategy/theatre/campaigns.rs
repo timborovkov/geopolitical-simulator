@@ -227,6 +227,9 @@ impl World {
             {
                 add(g.reason.clone(), g.amount);
             }
+            for (label, v) in self.face_pretext(actor, target) {
+                add(label, v);
+            }
         } else if let (Some(minor), Some(d)) = (state.minors.get(target), rules.minor(target)) {
             if state
                 .theatre

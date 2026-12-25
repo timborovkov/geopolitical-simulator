@@ -303,7 +303,7 @@ impl World {
             .collect();
         self.erect_union(content, &p.terms, &support, &[]);
     }
-    fn erect_union(
+    pub(in crate::strategy) fn erect_union(
         &mut self,
         content: &Content,
         terms: &UnionTerms,
@@ -1618,7 +1618,7 @@ impl World {
 
     // ---- One army, one treasury --------------------------------------------------------
 
-    fn complete_merger(&mut self, content: &Content, id: u64) {
+    pub(in crate::strategy) fn complete_merger(&mut self, content: &Content, id: u64) {
         let Some(f) = self.fed_mut(id) else {
             return;
         };

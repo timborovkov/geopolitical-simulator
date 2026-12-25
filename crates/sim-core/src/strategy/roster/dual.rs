@@ -38,11 +38,20 @@ impl World {
                 (code.clone(), m.stability + step)
             })
             .collect();
+        let absorbed: Vec<String> = (next.iter().map(|n| &n.0))
+            .filter(|code| self.absorbed_into(code).is_some())
+            .cloned()
+            .collect();
         for (code, stability) in next {
             let own = CountryId(code.clone());
             let minor = self.st_mut().minors.get_mut(&code).expect("regional state");
             minor.stability = stability;
             minor.influence.remove(&own);
+            if absorbed.contains(&code) {
+                // Part of another state now: nobody courts it any more.
+                minor.influence.clear();
+                minor.sphere = None;
+            }
         }
     }
     /// Orders for smaller states that a government cannot give about itself, or about a

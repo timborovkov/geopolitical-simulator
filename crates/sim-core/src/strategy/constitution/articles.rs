@@ -845,7 +845,7 @@ static PROVISIONS: [ProvisionDefinition; 87] = [
     ),
     value(
         Article::Death,
-        "Courts may impose it for ordinary crimes.",
+        "The law allows it for ordinary crimes, even where courts no longer impose it.",
         [0, 0, 0, -1, 1, 0, 0, -1],
         [0, -1, 1, 2, 0, 0],
     ),
