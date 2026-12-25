@@ -804,13 +804,21 @@ up exactly to the yearly growth between two dates:
 | Turkey | 1.8 to 2.7 | 4.3 | 1.7 | −1.0 | 1.0 | −0.3 |
 | South Africa | 2.9 to 3.4 | 3.5 | 3.0 | −1.8 | 0.9 | 0.2 |
 
-@@THIRTY@@
+These tables come from the code before the last corrections to exchange rates, exports and the lending of the opening. One campaign of
+eleven years with them gave medians of 5.5, 4.4, 3.1 and 2.0 for the four groups.
+
+A campaign of thirty years on the earlier code collapsed after year 23: all exchange rates had fallen together until the prices of the
+world stood at the end of their band, and the output of the world lost a quarter. With the mean of the rates held at one, the same campaign continued
+from year 20 grew from 136% to 169% of the output of 2000 by year 24. A whole campaign of thirty years on the corrected code has not been played yet.
+
 Prices follow the plain rule of Victoria 3. A rule three times as steep left 0.9% of the orders without goods after ten years, the plain
 one 1.8%, with no price at the edge of its band. That is no failure, so the plain rule stays; with the later changes to wages and lending about 3% go without. Oil and gas are the
 exception: a quarter more orders than offers takes them to the end of the band, because nobody replaces them in a few weeks.
 
 Known faults:
 
+- About a third of the provinces with a refinery still open with one that loses money.
+- São Tomé and Príncipe jumps: its output rose by half in a single year of one campaign. An economy of its size hangs on a few buildings.
 - China grows by 4% where it really grew by 10.6%, and Nigeria by 2% to 4% instead of 8%. Nigeria's savings go abroad, as in 2000, and
   China gets no more from a new building than other countries do.
 - Vietnam grows twice as fast as it did: it puts two fifths of output into building, its tools are cheap to copy, and with twenty million
