@@ -94,8 +94,8 @@ const fn trophy(
 static ACHIEVEMENTS: [AchievementDefinition; 20] = [
     trophy(
         "frequent_flyer",
-        "Full Diplomatic Corps",
-        "Post an envoy to every open embassy slot.",
+        "Every Envoy Abroad",
+        "Have all of your envoys posted at the same time.",
         "airplane",
     ),
     trophy(
@@ -118,8 +118,8 @@ static ACHIEVEMENTS: [AchievementDefinition; 20] = [
     ),
     trophy(
         "group_photo",
-        "Alliance Builder",
-        "Hold five alliances at once.",
+        "Five Alliances",
+        "Sign five alliances.",
         "handshake",
     ),
     trophy(
@@ -149,7 +149,7 @@ static ACHIEVEMENTS: [AchievementDefinition; 20] = [
     trophy(
         "home_before_christmas",
         "Swift Victory",
-        "Win a war in under 200 days.",
+        "Win a war that you started in under 200 days.",
         "target",
     ),
     trophy(
@@ -167,7 +167,7 @@ static ACHIEVEMENTS: [AchievementDefinition; 20] = [
     trophy(
         "boring",
         "Five Years of Peace",
-        "Spend five years in office without a war.",
+        "Spend the first five years without a war.",
         "heart",
     ),
     trophy(
@@ -203,7 +203,7 @@ static ACHIEVEMENTS: [AchievementDefinition; 20] = [
     trophy(
         "two_minutes",
         "Crisis Leadership",
-        "Still be in office with world tension at 70.",
+        "Be in office when world tension reaches 70.",
         "warning",
     ),
     trophy(
