@@ -133,10 +133,10 @@ impl EnergyGrid {
         }
         i64::from((1000 - excess * self.priority.falls().0 / 100).max(400))
     }
-    /// Points of public mood lost to, or won back from, power cuts.
+    /// Points of public mood lost to power cuts. A steady supply is taken for granted.
     pub fn mood(&self) -> i32 {
         let felt = self.excess() * self.priority.falls().1 / 100;
-        (-felt / 22).clamp(-12, 3)
+        (-felt / 22).clamp(-12, 0)
     }
     pub fn total(&self) -> i32 {
         self.built.iter().sum()

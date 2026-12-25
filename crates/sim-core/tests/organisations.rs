@@ -429,6 +429,12 @@ fn deepening_takes_treaties_and_the_last_one_makes_a_federation() {
                 org(&world, "eu").log
             );
             assert!(!orgs(&world).home.is_empty(), "every power asks at home");
+            // The French government campaigns, so that one referendum's luck does not decide.
+            for h in &mut st(&mut world).statecraft.orgs.home {
+                if h.who == id("FRA") {
+                    h.campaigned = 6;
+                }
+            }
             advance(&mut world, &content, ORG_RATIFY_DAYS + 1);
             let o = org(&world, "eu");
             assert!(o.treaty.is_none());

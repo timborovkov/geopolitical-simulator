@@ -375,7 +375,14 @@ impl Energy {
         views.sort_by_key(|v| (-v.reliance, v.strait));
         for v in &views {
             let open = self.strait == Some(v.strait);
-            let detail = format!("Held by {}", world.strait_keeper_text(content, v.strait));
+            let shores: Vec<String> = v
+                .strait
+                .info()
+                .shores
+                .iter()
+                .map(|c| name_of(content, c))
+                .collect();
+            let detail = format!("Shores: {}", shores.join(", "));
             let tone = danger_color(v.own_grip.max(v.grip));
             let e = Entry {
                 icon: if v.strait.info().canal {
