@@ -63,6 +63,7 @@ impl World {
         }
     }
     fn step_self_rule(&mut self, content: &Content, id: u64) {
+        self.step_temper(content, id);
         let Some(m) = self.ind().movement(id).cloned() else {
             return;
         };
@@ -162,15 +163,15 @@ impl World {
         if met {
             // Having it is not the end of the road for a strong movement.
             if settled
-                && strength >= SELF_RULE_ASKS + 12
+                && strength >= m.temper.asks_from() + 12
                 && let Some(aim) = m.aim.next()
-                && self.roll(&format!("more:{}", m.id), 100) < 3
+                && self.roll(&format!("more:{}", m.id), 100) < m.temper.hungry()
             {
                 self.raise_aim(content, m, aim);
             }
             return;
         }
-        if strength < SELF_RULE_ASKS
+        if strength < m.temper.asks_from()
             || m.next_demand.is_some_and(|d| d > day)
             || self.roll(&format!("ask:{}", m.id), 100) >= 12
         {
@@ -270,7 +271,11 @@ impl World {
                 parted: None,
                 area: vec![],
                 friends: BTreeMap::new(),
+                temper: plain_temper(),
+                leads_until: day,
+                tide: 0,
             };
+            (m.temper, m.leads_until) = self.choose_temper(&m);
             let targets = self.self_rule_targets(&m);
             let best = targets.values().max().copied().unwrap_or(0);
             if best < FOUNDS_AT {

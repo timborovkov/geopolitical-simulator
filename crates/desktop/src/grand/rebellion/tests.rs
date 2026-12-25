@@ -7,6 +7,9 @@ fn troubled() -> (Content, World) {
     let mut world = World::new(&content, id("IND"), 5).unwrap();
     let day = world.day;
     let s = &mut **world.strategy.as_mut().unwrap();
+    // Every uprising here is placed by hand.
+    s.rebels.risings.clear();
+    s.rebels.anger.clear();
     let mut add = |country: &str, home: &str, cause, stage, strength| {
         let id = s.next_id;
         s.next_id += 1;

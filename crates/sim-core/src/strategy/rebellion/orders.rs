@@ -92,6 +92,16 @@ impl World {
             RebelCause::OldFlag => a.add("They want their old country", -8),
             RebelCause::OwnCountry => {}
         }
+        if let Some(m) = self.rising_movement(r) {
+            a.add(
+                m.temper.label(),
+                match m.temper {
+                    SelfRuleTemper::Patient => 8,
+                    SelfRuleTemper::Bargaining => 3,
+                    SelfRuleTemper::Uncompromising => -8,
+                },
+            );
+        }
         a
     }
     /// Monthly chance that secret help is discovered, by cause.

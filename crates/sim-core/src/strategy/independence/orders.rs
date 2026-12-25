@@ -222,16 +222,18 @@ impl World {
                     SelfRuleAnswer::Refuse => {
                         q.lines
                             .push("Remembered wrongs +8, and support grows".into());
-                        q.lines
-                            .push("After the second refusal they may ask for more".into());
+                        q.lines.push(match m.temper.refusals() - m.refusals {
+                            ..=1 => "After this refusal they will ask for more".into(),
+                            n => format!("After {n} more refusals they will ask for more"),
+                        });
                     }
                     SelfRuleAnswer::Silence => return Err("Say yes, no or later.".into()),
                 }
             }
             SelfRuleOrder::Befriend { .. } | SelfRuleOrder::Unfriend { .. } => {}
             SelfRuleOrder::Vote { .. } => {
-                if m.vote.is_none() {
-                    return Err("Nobody has called a vote.".into());
+                if m.vote.is_none() && m.aim != SelfRuleAim::Independence {
+                    return Err("They are not asking for independence.".into());
                 }
                 self.vote_terms(m, &mut q)?;
             }
@@ -569,7 +571,7 @@ impl World {
         };
         self.note_self_rule(&m, &text);
         self.event(&m.country.clone(), false, text);
-        if m.refusals >= 2
+        if m.refusals >= m.temper.refusals()
             && d.aim == m.aim
             && let Some(aim) = SelfRuleAim::ALL.get(m.aim as usize + 1)
         {

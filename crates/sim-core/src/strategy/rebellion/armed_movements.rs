@@ -4,8 +4,6 @@ use super::*;
 use crate::strategy::views::name;
 use std::collections::BTreeSet;
 
-/// Strength at which a movement without a lawful way may turn to arms.
-const ARMS_FROM: i32 = 20;
 /// Tenths of a percent of the people in a province who must support a movement before its
 /// fighters can hold land there.
 const JOINS_FROM: i32 = 350;
@@ -78,7 +76,7 @@ impl World {
     /// Whether an unarmed quarrel has found a lawful way again.
     pub(super) fn movement_calm(&self, r: &RebelRising) -> bool {
         self.rising_movement(r).is_some_and(|m| {
-            !self.lawful_way_closed(m) || self.self_rule_strength(m) < ARMS_FROM / 2
+            !self.lawful_way_closed(m) || self.self_rule_strength(m) < m.temper.arms_from() / 2
         })
     }
     /// Movements without a lawful way take to the streets, and later perhaps to arms.
@@ -101,7 +99,7 @@ impl World {
             .cloned()
             .collect();
         for m in ready {
-            if self.self_rule_strength(&m) < ARMS_FROM {
+            if self.self_rule_strength(&m) < m.temper.arms_from() {
                 continue;
             }
             let home = self

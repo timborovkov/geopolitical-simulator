@@ -16,7 +16,7 @@ The first two steps are in the game for all 174 countries of a new campaign:
   1 January 2000 are marked as outside its control: it can neither ban nor reform anything there,
   and no uprising against it begins or spreads there.
 - Support in each claimed province with its reasons, organisation, remembered wrongs, and claims over several provinces.
-- Four aims: cultural rights, autonomy, a federal state and independence. Two refusals raise the aim, a weak movement lowers it.
+- Four aims: cultural rights, autonomy, a federal state and independence. Refusals raise the aim, a weak movement lowers it.
 - Demands with a deadline. A government grants, promises or refuses; silence counts as a refusal, and so does a broken promise.
 - Decisions at any time: raise the standing of the language, give or close a parliament, and let the movement organise,
   watch it or suppress it. Suppression breaks the organisation, costs money and adds to the wrongs that people remember.
@@ -29,6 +29,15 @@ The first two steps are in the game for all 174 countries of a new campaign:
 - Help from abroad: a government speaks up for a movement or pays it in secret. Both have a price, and payments can come to light.
 - Armed struggle through the uprisings of [land and loyalty](provincial-war-and-rebellion.md), only where the lawful way is
   closed, and ten struggles that were being fought on 1 January 2000.
+- Differences between campaigns, all from the seed. A movement has patient, bargaining or uncompromising leaders, and they
+  change every four to eleven years; suppression and refusals bring the uncompromising to the front. They decide how soon it
+  demands, calls a vote, raises its aim or takes up arms. A tide of opinion moves support by up to 12 points over the years.
+  A campaign moves a vote by up to 9 points. The state of 1 January 2000 is the same in every campaign.
+- Governments of the computer follow a line made of the temper of the state, the regime, the habit of regional
+  self-government, the weight of security services against civic movements, other troubles and the view of whoever leads the
+  government at the time. By that line they refuse, promise, grant, offer a vote or a parliament early, close a parliament or
+  send the police. The tooltip on a movement abroad shows the line with its parts. Rights and a parliament together weigh
+  more than the tide and a campaign.
 - The page *Provinces > Self-rule*, a section on the page of each province, a map mode and an alert for demands.
 
 Areas outside a government's control still count as its provinces for taxes, people and troops, and the map draws them in its

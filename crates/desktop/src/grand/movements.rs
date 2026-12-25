@@ -319,7 +319,7 @@ fn ladder(ui: &mut Ui, m: &SelfRuleMovement) {
         note(ui, aim_text(m.aim));
         note(
             ui,
-            "Two refusals of the same demand raise the aim. A weak movement lowers it again after some years.",
+            "Refusals raise the aim: one with uncompromising leaders, three with patient ones. A weak movement lowers it again after some years.",
         );
     });
 }
@@ -372,6 +372,41 @@ fn measures(ui: &mut Ui, content: &Content, world: &World, m: &SelfRuleMovement)
         .on_hover_text(
             "Refusals, arrests and broken promises. Every 5 points add 1 point of support. They fade by about 2 a year when nobody is arrested.",
         );
+        chip(
+            ui,
+            "user",
+            m.temper.label(),
+            match m.temper {
+                SelfRuleTemper::Patient => GOOD,
+                SelfRuleTemper::Bargaining => PARCHMENT,
+                SelfRuleTemper::Uncompromising => BAD,
+            },
+        )
+        .on_hover_ui(|ui| {
+            ui.set_max_width(300.0);
+            note(
+                ui,
+                format!(
+                    "Leaders change every four to eleven years. These put demands to the government from strength {}, and some of them turn to arms from {} once every lawful way is closed.",
+                    m.temper.asks_from(),
+                    m.temper.arms_from()
+                ),
+            );
+            let line = world.self_rule_line(content, &m.country);
+            let total: i32 = line.iter().map(|(_, v)| v).sum();
+            let lines: Vec<(String, String, Color32)> = line
+                .into_iter()
+                .map(|(l, v)| (l, theme::signed(i64::from(v)), sign_color(i64::from(-v))))
+                .collect();
+            if m.country != world.player {
+                breakdown(
+                    ui,
+                    "How hard their government is",
+                    (theme::signed(i64::from(total)), MUTED),
+                    &lines,
+                );
+            }
+        });
         chip(
             ui,
             "chats",
@@ -712,6 +747,14 @@ fn decisions(
                     icon,
                 );
             }
+        }
+        if m.aim == SelfRuleAim::Independence && m.vote.is_none() && m.demand.is_none() {
+            add(
+                ui,
+                SelfRuleOrder::Vote { movement },
+                "Offer a vote",
+                "check",
+            );
         }
         if m.language < LanguageStatus::Official {
             add(

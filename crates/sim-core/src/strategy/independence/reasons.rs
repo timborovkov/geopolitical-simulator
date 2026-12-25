@@ -206,6 +206,9 @@ impl World {
             "Wish to govern themselves"
         };
         let mut out = vec![(will.to_string(), m.will)];
+        if m.tide != 0 {
+            out.push(("Opinion in these years".to_string(), m.tide));
+        }
         let mut add = |label: String, v: i32| {
             if v != 0 {
                 out.push((label, v));

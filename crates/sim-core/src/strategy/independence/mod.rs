@@ -13,17 +13,20 @@ mod orders;
 mod reasons;
 mod self_rule_ai;
 mod table;
+mod tempers;
 mod votes;
 pub use course::*;
 pub use friends::*;
 pub use orders::*;
 pub use reasons::*;
 pub use table::*;
+pub use tempers::*;
 pub use votes::*;
 
 use super::views::{bps, money_text, name};
 use super::*;
 use std::collections::BTreeSet;
+use tempers::plain_temper;
 
 simple_enum!(
     /// What a movement asks for at present.
@@ -129,6 +132,14 @@ pub struct SelfRuleMovement {
     /// Governments that help it.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub friends: BTreeMap<CountryId, SelfRuleFriend>,
+    #[serde(default = "plain_temper")]
+    pub temper: SelfRuleTemper,
+    /// When others take over the lead.
+    #[serde(default)]
+    pub leads_until: CampaignDay,
+    /// Percent points of support that come and go with the years.
+    #[serde(default)]
+    pub tide: i32,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct SelfRuleParting {
@@ -244,7 +255,11 @@ impl World {
                 parted: None,
                 area: vec![],
                 friends: BTreeMap::new(),
+                temper: plain_temper(),
+                leads_until: day,
+                tide: 0,
             };
+            (m.temper, m.leads_until) = self.choose_temper(&m);
             self.settle_will(&mut m, row.support);
             self.ind_mut().movements.push(m);
             if let Some(war) = &row.war {
@@ -264,6 +279,7 @@ impl World {
                     .iter()
                     .all(|v| (0..=100).contains(v))
                 && (-50..=100).contains(&m.will)
+                && m.tide.abs() <= SELF_RULE_TIDE
                 && m.support.iter().all(
                     |(p, v)| // Annexed land has people but no profile of its own.
                     (0..=1000).contains(v)

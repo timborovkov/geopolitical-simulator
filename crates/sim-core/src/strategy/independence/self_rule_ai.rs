@@ -11,10 +11,7 @@ impl World {
             return;
         }
         let open = self.polity(id).regime.competitive();
-        // A country used to self-governing regions listens to them when it is governed by
-        // consent. Rulers who answer to nobody see a danger instead.
-        let regions = (self.charter(id).culture.value(CultureAxis::Autonomy) - 500) / 25;
-        let hard = self.assertiveness(content, id) / 2 + if open { -regions.max(0) } else { 35 };
+        let hard = self.self_rule_hardness(content, id);
         for m in mine {
             if m.vote.as_ref().is_some_and(|v| !v.agreed) || m.declared.is_some() {
                 self.meet_self_rule_vote(content, id, &m, hard, open);
@@ -152,6 +149,35 @@ impl World {
             }
         }
     }
+    /// Now and then a government moves before it is asked: it offers a vote or a parliament
+    /// while the question is small, or takes a parliament away.
+    fn take_initiative(
+        &mut self,
+        content: &Content,
+        id: &CountryId,
+        m: &SelfRuleMovement,
+        hard: i32,
+        strength: i32,
+    ) -> bool {
+        if strength < 18 || m.vote.is_some() || !self.ai_chance(id, &format!("early:{}", m.id), 2) {
+            return false;
+        }
+        let movement = m.id;
+        let own = self.self_rule_status(m) == SelfRuleStatus::Real;
+        let draw = self.roll(&format!("early:{movement}"), 100);
+        if draw < -hard && m.aim == SelfRuleAim::Independence && own {
+            return self.self_rule_order(content, id, SelfRuleOrder::Vote { movement });
+        }
+        if draw < 30 - hard && m.aim >= SelfRuleAim::Autonomy && !own {
+            return self.self_rule_order(content, id, SelfRuleOrder::Autonomy { movement });
+        }
+        if draw < 30 - hard && m.language < LanguageStatus::Regional {
+            return self.self_rule_order(content, id, SelfRuleOrder::Language { movement });
+        }
+        own && m.aim == SelfRuleAim::Independence
+            && draw < (hard - 55) / 2
+            && self.self_rule_order(content, id, SelfRuleOrder::Revoke { movement })
+    }
     fn review_treatment(
         &mut self,
         content: &Content,
@@ -160,10 +186,12 @@ impl World {
         hard: i32,
         open: bool,
     ) {
-        if !self.ai_chance(id, &format!("treat:{}", m.id), 2) {
+        let strength = self.self_rule_strength(m);
+        if self.take_initiative(content, id, m, hard, strength)
+            || !self.ai_chance(id, &format!("treat:{}", m.id), 2)
+        {
             return;
         }
-        let strength = self.self_rule_strength(m);
         let policy = if m.aim == SelfRuleAim::Independence && strength >= 25 && !open && hard >= 45
         {
             SelfRulePolicy::Suppressed

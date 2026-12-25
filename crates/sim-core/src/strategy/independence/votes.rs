@@ -17,6 +17,9 @@ const MANDATE_LASTS: u32 = 1080;
 /// Organisation a movement needs to hold a vote without a parliament of its own.
 const OWN_VOTE_ORGANISED: i32 = 60;
 
+/// Tenths of a percent by which a campaign can move the people, either way.
+const VOTE_SWING: i32 = 90;
+
 /// A vote that has been called.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct SelfRuleVote {
@@ -110,7 +113,7 @@ impl World {
     /// Percent for leaving that a vote today would bring, from a bad campaign to a good one.
     pub fn vote_outlook(&self, m: &SelfRuleMovement, agreed: bool) -> (i32, i32) {
         let at = |swing| self.vote_count(m, agreed, swing).all.yes / 10;
-        (at(-60), at(60))
+        (at(-VOTE_SWING), at(VOTE_SWING))
     }
     /// Why a government could not lawfully agree to a vote, or what the law says.
     pub(super) fn vote_law(&self, id: &CountryId) -> Result<&'static str, String> {
@@ -228,7 +231,9 @@ impl World {
         if let Some(r) = m.result.as_ref().filter(|r| {
             r.won() && !r.agreed && r.day.units() + MANDATE_LASTS >= day.units() && m.refusals > 0
         }) {
-            if strength >= SELF_RULE_ASKS && self.roll(&format!("declare:{}", m.id), 100) < 8 {
+            if strength >= m.temper.asks_from()
+                && self.roll(&format!("declare:{}", m.id), 100) < 3 * m.temper.hungry()
+            {
                 let yes = r.all.yes / 10;
                 self.declare(content, m, yes);
                 return true;
@@ -244,9 +249,9 @@ impl World {
             && settled
             && m.demand.is_none()
             && m.refusals > 0
-            && strength >= SELF_RULE_ASKS
+            && strength >= m.temper.asks_from()
             // Nobody calls a vote to lose it.
-            && self.vote_outlook(m, false).1 >= 50
+            && self.vote_outlook(m, false).1 >= m.temper.dares()
             && self.roll(&format!("vote:{}", m.id), 100) < 6
         {
             let held = CampaignDay::new(day.units() + OWN_VOTE);
@@ -269,7 +274,7 @@ impl World {
         false
     }
     fn count_vote(&mut self, content: &Content, m: &SelfRuleMovement, agreed: bool) {
-        let swing = self.roll(&format!("campaign:{}", m.id), 121) - 60;
+        let swing = self.roll(&format!("campaign:{}", m.id), 2 * VOTE_SWING + 1) - VOTE_SWING;
         let result = self.vote_count(m, agreed, swing);
         let day = self.day;
         let won = result.won();

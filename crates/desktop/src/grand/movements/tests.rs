@@ -73,3 +73,52 @@ fn neighbours_are_told_from_the_rest_of_the_world() {
         page(ui, &content, &world);
     });
 }
+#[test]
+fn votes_and_declarations_show_what_is_expected_and_what_can_be_done() {
+    let (content, mut world) = asked("GBR", "scottish", SelfRuleAim::Independence);
+    let words = panel(460.0, |ui| {
+        page(ui, &content, &world);
+    });
+    expect(&words, &["Agree to a vote"]);
+    fn scots(w: &mut World) -> &mut SelfRuleMovement {
+        let list = &mut w.strategy.as_mut().unwrap().independence.movements;
+        list.iter_mut()
+            .find(|m| m.people.id() == "scottish")
+            .unwrap()
+    }
+    let result = {
+        let m = scots(&mut world).clone();
+        world.vote_count(&m, false, 0)
+    };
+    let day = CampaignDay::new(200);
+    let m = scots(&mut world);
+    m.demand = None;
+    m.vote = Some(SelfRuleVote { day, agreed: false });
+    for width in [380.0, 620.0] {
+        let words = panel(width, |ui| {
+            page(ui, &content, &world);
+        });
+        expect(
+            &words,
+            &["without your agreement", "Agree to it", "Stop the vote"],
+        );
+    }
+    assert_eq!(alerts(&world).len(), 1);
+    let m = scots(&mut world);
+    m.vote = None;
+    m.result = Some(result);
+    m.declared = Some(CampaignDay::new(0));
+    let words = panel(460.0, |ui| {
+        page(ui, &content, &world);
+    });
+    expect(
+        &words,
+        &[
+            "Independence declared",
+            "Let them go",
+            "Take over their offices",
+            "turnout",
+        ],
+    );
+    assert_eq!(alerts(&world).len(), 1);
+}

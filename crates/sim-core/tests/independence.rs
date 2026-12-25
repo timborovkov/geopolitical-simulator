@@ -365,6 +365,8 @@ fn refused(world: &mut World, country: &str, people: &str, support: i32) -> Self
         m.aim = SelfRuleAim::Independence;
         m.organisation = 90;
         m.refusals = 1;
+        m.temper = SelfRuleTemper::Bargaining;
+        m.leads_until = CampaignDay::new(100_000);
         m.will += 40;
         m.support.values_mut().for_each(|v| *v = support * 10);
     });
@@ -589,4 +591,52 @@ fn a_won_war_parts_the_whole_area_and_a_lost_one_leaves_wrongs() {
     let after = find(&lost, "TUR", "kurdish");
     assert!(after.memory > m.memory && after.organisation < m.organisation);
     assert_eq!(st(&lost).rebels.against("TUR").count(), 0);
+}
+
+#[test]
+fn leaders_and_governments_differ_between_seeds_but_a_clear_policy_weighs_more() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut tempers = BTreeSet::new();
+    let mut views = BTreeSet::new();
+    for seed in 0..12 {
+        let world = World::new(&content, id("FRA"), seed).unwrap();
+        let again = World::new(&content, id("FRA"), seed).unwrap();
+        let m = find(&world, "GBR", "scottish");
+        assert_eq!(
+            m,
+            find(&again, "GBR", "scottish"),
+            "the same seed, the same leaders"
+        );
+        tempers.insert(m.temper);
+        let line = world.self_rule_line(&content, &id("GBR"));
+        assert!(line.iter().all(|(_, v)| *v != 0));
+        views.insert(line.iter().map(|(_, v)| v).sum::<i32>());
+        // The figures of the first day are facts and judgements, not dice.
+        let row = movement_row(&m.country, m.people).unwrap();
+        assert_eq!(
+            (m.aim, m.organisation, m.tide),
+            (row.aim, row.organisation, 0)
+        );
+    }
+    assert!(
+        tempers.len() >= 2 && views.len() >= 6,
+        "{tempers:?} {views:?}"
+    );
+    // Rights and a parliament are worth more than the best tide of opinion.
+    let world = World::new(&content, id("TUR"), 2000).unwrap();
+    let mut m = find(&world, "TUR", "kurdish");
+    let place = m.homeland()[0].clone();
+    let sum = |m: &SelfRuleMovement| -> i32 {
+        world
+            .self_rule_parts(m, &place)
+            .iter()
+            .map(|(_, v)| v)
+            .sum()
+    };
+    let before = sum(&m);
+    m.language = LanguageStatus::Official;
+    m.self_rule = SelfRuleStatus::Real;
+    m.policy = SelfRulePolicy::Lawful;
+    m.tide = SELF_RULE_TIDE;
+    assert!(sum(&m) < before - 10, "{} {before}", sum(&m));
 }
