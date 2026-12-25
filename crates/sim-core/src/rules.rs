@@ -970,6 +970,8 @@ impl World {
             100,
         )
         .expect("bounded capacity")
+        .scaled(1000 - self.harvest_lost(id), 1000)
+        .expect("a share of the harvest")
         .min(
             food_capacity_basis
                 .scaled(

@@ -183,6 +183,7 @@ impl World {
                 Scope::System(r) => r & rule != 0,
                 Scope::World => false,
             })
+            .filter(|c| !waits_for_a_bubble(c.id))
             .filter(|c| !ledger.runs.iter().any(|r| r.chain == c.id))
             .filter(|c| {
                 ledger
@@ -250,6 +251,8 @@ impl World {
         let anyone = self.player.clone();
         let ready: Vec<(&Chain, i32)> = chains()
             .filter(|c| c.scope == Scope::World && !waits_for_a_bubble(c.id))
+            // Bread grows dear when harvests have failed, not before.
+            .filter(|c| c.id != "world_bread" || self.world_harvest_lost() >= 12)
             .filter(|c| {
                 (state.stories.world.get(c.id))
                     .is_none_or(|d| c.rest > 0 && today - d.units() >= c.rest * YEAR)

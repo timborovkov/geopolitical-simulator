@@ -331,8 +331,9 @@ impl World {
             let wind = i64::from(known.contains("wind_farms")) * 60
                 + i64::from(known.contains("cheap_solar")) * 160;
             let growth = industry_profile(&id).growth * 85 / 100;
+            let usual = 1000 - self.reservoir_loss(&id);
             let g = self.st_mut().routes.grids.get_mut(&id).expect("grid");
-            g.rain = (g.rain + (1000 - g.rain) / 8 + gust).clamp(780, 1150);
+            g.rain = (g.rain + (usual - g.rain) / 8 + gust).clamp(650, 1150);
             // Private utilities follow demand, but never quite keep up with it. Power cuts
             // draw them in.
             let pace = 68 + i64::from(g.excess() / 4).clamp(0, 30);

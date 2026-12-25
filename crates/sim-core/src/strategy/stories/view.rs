@@ -68,6 +68,9 @@ impl World {
     /// The card for one open decision, whichever table it was written in.
     pub fn decision_card(&self, content: &Content, d: &PendingDecision) -> Option<StoryCard> {
         self.strategy.as_ref()?;
+        if let Some(card) = self.shock_card(content, &d.event) {
+            return Some(card);
+        }
         if let Some((chain, step)) = read_key(&d.event) {
             return Some(self.story_card(content, &self.player, chain, step));
         }

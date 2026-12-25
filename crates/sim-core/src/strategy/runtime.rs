@@ -60,6 +60,7 @@ impl World {
             self.unions_monthly(content, &ids);
             self.rebels_monthly(content, &ids);
             self.routes_monthly(content);
+            self.shocks_monthly(content, &ids);
         }
         if day % 30 == 12 {
             for id in &ids {
@@ -77,12 +78,14 @@ impl World {
                     self.rebels_ai(content, id);
                     self.charters_ai(content, id);
                     self.routes_ai(content, id);
+                    self.shocks_ai(content, id);
                 }
             }
             self.regional_crisis(content, &ids);
         }
         self.provinces_daily(content);
         self.routes_daily(content);
+        self.shocks_daily(content);
         if self.st().score_history.is_empty() || day.is_multiple_of(90) {
             let scores = self
                 .power_ranking(content)
@@ -797,6 +800,7 @@ impl World {
         self.population_validate()?;
         self.cities_validate()?;
         self.routes_validate()?;
+        self.shocks_validate()?;
         self.unions_validate(content)?;
         self.rebels_valid()?;
         self.charters_validate()?;
@@ -894,7 +898,9 @@ impl World {
         }
         if state.decisions.iter().any(|d| {
             d.id >= state.next_id
-                || (rules.event(&d.event).is_none() && !is_story(&d.event))
+                || (rules.event(&d.event).is_none()
+                    && !is_story(&d.event)
+                    && !is_shock_card(&d.event))
                 || !soon(d.expires, DECISION_DAYS)
         }) || state.proposals.iter().any(|p| {
             p.id >= state.next_id

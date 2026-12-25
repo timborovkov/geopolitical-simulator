@@ -151,7 +151,12 @@ impl World {
                     OrgMotionKind::AddArticle { article }
                 }));
             } else if o.key == "own" || o.members.len() <= 20 {
+                // Shared dangers put shared answers on the table.
+                let sick = self.fever_scare();
+                let hot = self.warming_permille() >= 150;
                 for article in [
+                    OrgArticle::HealthService,
+                    OrgArticle::ClimateTreaty,
                     OrgArticle::Court,
                     OrgArticle::DevelopmentBank,
                     OrgArticle::Consultation,
@@ -159,6 +164,11 @@ impl World {
                     let fits = article != OrgArticle::Court
                         || o.has(OrgArticle::FreeTrade)
                         || o.has(OrgArticle::HumanRights);
+                    let fits = match article {
+                        OrgArticle::HealthService => sick,
+                        OrgArticle::ClimateTreaty => hot,
+                        _ => fits,
+                    };
                     if fits
                         && !article.strange_to(o.field)
                         && self.org_article_legal(content, o, article).is_ok()

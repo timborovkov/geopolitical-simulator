@@ -229,7 +229,7 @@ impl World {
         Ok(())
     }
     /// Percent of extra output from better roads and better sites than at the start, less
-    /// what stands idle behind enemy lines and in rebel hands.
+    /// what stands idle behind enemy lines, in rebel hands and after disasters.
     pub fn province_bonus(&self, id: &CountryId) -> [i64; GOODS] {
         let state = &self.st().provinces;
         let Some(usual) = state.usual.get(id) else {
@@ -237,12 +237,13 @@ impl World {
         };
         let now = state.placement(id);
         let (idle, rebels) = (self.ground_idle(id), self.rebel_idle(id));
+        let wreck = self.shock_idle(id);
         let levels = &self.st().industry.nations[id].levels;
         std::array::from_fn(|k| {
             if levels[k] == 0 {
                 0
             } else {
-                i64::from((now[k] - usual[k]) / 100).clamp(-10, 12) - idle[k] - rebels[k]
+                i64::from((now[k] - usual[k]) / 100).clamp(-10, 12) - idle[k] - rebels[k] - wreck[k]
             }
         })
     }
