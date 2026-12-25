@@ -462,6 +462,27 @@ impl World {
             self.event(id, own, format!("{}: finished.", w.kind.label()));
         }
     }
+    /// Land missiles from nowhere, or none where there were some.
+    pub(in crate::strategy) fn cheat_nukes(&mut self, content: &Content, id: &CountryId, by: i32) {
+        let n = self.nun_mut(id);
+        let was_armed = n.armed();
+        let leg = &mut n.legs[NuclearLeg::Land as usize];
+        leg.strength = (leg.strength + by).clamp(0, 100);
+        if leg.strength > 0 {
+            leg.quality = leg.quality.max(80);
+            leg.readiness = leg.readiness.max(60);
+        } else {
+            *leg = NuclearForce::default();
+        }
+        if n.armed() {
+            // Nobody works towards a weapon it already has.
+            n.programme = None;
+            n.renounced = false;
+        } else if was_armed {
+            self.disarmed(content, id);
+        }
+        self.refresh_nuclear(content);
+    }
     fn keep_nuclear_forces(&mut self, content: &Content, id: &CountryId) {
         let competitive = self.competitive_rule(content, id);
         let day = self.day.units() / 30;

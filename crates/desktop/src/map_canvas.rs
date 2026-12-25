@@ -890,22 +890,24 @@ impl WorldMap {
         });
         if let Some((w, map)) = lands {
             let fills = match self.layer {
-                Layer::Lens(l) if local => Some(
-                    crate::grand::provinces::fills(l, w)
-                        .into_iter()
-                        .map(|(id, c)| {
-                            (
-                                id,
-                                ink(tones::tone(comfort, self.layer, rgb(c))).gamma_multiply(0.88),
-                            )
-                        })
-                        .collect::<BTreeMap<_, _>>(),
-                ),
-                _ => None,
-            };
+                Layer::Lens(l) if local => (crate::grand::provinces::fills(l, w).into_iter())
+                    .map(|(id, c)| (id, rgb(c)))
+                    .collect(),
+                // Land that has changed hands for good carries its new owner's colour.
+                Layer::Countries => provinces::ceded(w)
+                    .map(|(id, holder)| (id, cast.tint(&holder)))
+                    .collect(),
+                _ => BTreeMap::new(),
+            }
+            .into_iter()
+            .map(|(id, c)| {
+                let color = ink(tones::tone(comfort, self.layer, c)).gamma_multiply(0.88);
+                (id, color)
+            })
+            .collect();
             let tint = |id: &CountryId| ink(cast.tint(id));
             let shown = &mut self.canvas.provinces;
-            shown.paint(painter, map, &frame, fills.as_ref());
+            shown.paint(painter, map, &frame, &fills, local);
             shown.paint_occupation(painter, map, &frame, w, &tint);
             shown.paint_rebels(painter, map, &frame, w);
         }

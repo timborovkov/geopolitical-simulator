@@ -3,6 +3,7 @@
 //! `scripts/validate.py` fails when one is missing.
 mod alliances;
 mod casus;
+mod cheats;
 mod currencies;
 mod embassies;
 mod espionage;
