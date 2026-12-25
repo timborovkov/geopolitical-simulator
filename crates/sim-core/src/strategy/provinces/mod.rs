@@ -287,6 +287,16 @@ impl World {
             provinces.sites.retain(|id, _| standing.contains(id));
             gone
         };
+        // What each power has in its provinces; a power only ever changes its own below.
+        let mut counted: BTreeMap<String, [i32; GOODS]> = BTreeMap::new();
+        for (key, p) in &provinces.provinces {
+            if province_profile(key).is_some() {
+                let row = counted.entry(p.holder.clone()).or_insert([0; GOODS]);
+                for (sum, v) in row.iter_mut().zip(p.levels) {
+                    *sum += v;
+                }
+            }
+        }
         for (id, n) in &state.industry.nations {
             for w in &n.works {
                 if let WorksKind::Expand { good } = w.kind
@@ -298,14 +308,7 @@ impl World {
                         .insert(w.id, ProvinceSite { province, good });
                 }
             }
-            let mut placed = [0; GOODS];
-            for (key, p) in &provinces.provinces {
-                if p.holder == id.0 && province_profile(key).is_some() {
-                    for (sum, v) in placed.iter_mut().zip(p.levels) {
-                        *sum += v;
-                    }
-                }
-            }
+            let mut placed = counted.get(&id.0).copied().unwrap_or([0; GOODS]);
             if placed == n.levels {
                 continue;
             }
