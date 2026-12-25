@@ -92,7 +92,8 @@ is told once per campaign. A shared one can begin again after nine years at the 
 | Single-party states, further | The Village Land; The Model Factory |
 | Mostly Muslim countries | The Pilgrim Season |
 | Mostly Christian countries of middle income | The Parish School |
-| Middle-income countries | The Shipyard; Two Prices for a Doctor |
+| Middle-income democracies | The Shipyard |
+| Middle-income countries without a state press | Two Prices for a Doctor |
 | Rich democracies | The Late Trains; The Waiting List |
 | Small countries | The National Airline |
 | Large poor countries | The City without a Plan |

@@ -72,7 +72,7 @@ only when it is merged and works in the game.
 - [x] Britain and Iran, and Britain and Myanmar, still go to war too often
 - [x] The same events appear in many countries, and each important news card must be closed by hand
 - [x] War forecasts show the exact strength of a foreign army
-- [ ] Iran and Russia lose nearly all legitimacy in long games
+- [ ] Iran and Russia can still fall to nearly no legitimacy for a year or two, mostly when the player rules them and does nothing; fewer lost wars have made it rarer for a computer-run Iran
 - [ ] The daily balance swings after the first month
 - [x] Two campaigns with the same country share their automatic saves
 - [x] Politics uses two different measures of support

@@ -274,6 +274,7 @@ impl World {
             If::Opening => self.overhaul_direction(id) > 0,
             If::Closing => self.overhaul_direction(id) < 0,
             If::Throne => self.crown(id).is_some(),
+            If::Not(codes) => !codes.contains(&id.0.as_str()),
             If::No(other) => !self.story_fact(content, id, *other),
             If::Faithful(family, percent) => {
                 let family = match family {

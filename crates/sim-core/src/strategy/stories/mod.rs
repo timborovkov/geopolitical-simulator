@@ -233,6 +233,9 @@ enum If {
     NoVote,
     /// At least this percent of the people belong to a family of faith.
     Faithful(Family, i32),
+    /// Any country but these, whose land or place in the world contradicts the story: no
+    /// rain feeds the fields of Egypt, and the pilgrims travel to Saudi Arabia.
+    Not(&'static [&'static str]),
     /// The opposite of another fact.
     No(&'static If),
 }

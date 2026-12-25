@@ -6,7 +6,7 @@ use super::prelude::*;
 
 pub(super) static CHAINS: &[Chain] = &[
     // ---- Poor countries ---------------------------------------------------------
-    chain("poor_rains", "The Rains Fail", System(ANY), &[Under(G::Wealth, 3_000), Under(G::Towns, 65)], &[
+    chain("poor_rains", "The Rains Fail", System(ANY), &[Under(G::Wealth, 3_000), Under(G::Towns, 65), Not(&["EGY"])], &[
         step("sky", "No Rain in the Growing Season", "drop",
             "The rains are six weeks late in the farming districts. Families are selling their cattle early, and grain traders have begun to hold back stocks. District officers ask what they may promise.",
             &[
@@ -30,7 +30,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .odds(50, Desk, &[], &[Legit(5), Mood(Of::Farmers, 5)], &[Legit(-4), Now(Administration, -1)]),
             ]).echo(&[(Did("poor_stores"), "The public stores fed three districts through the worst months.")]),
     ]).again(7).driven(&[(Under(G::Food, 95), 10), (Under(G::Wealth, 1_200), 6)]),
-    chain("poor_clinic", "The Vaccination Teams", System(ANY), &[Under(G::Wealth, 4_000)], &[
+    chain("poor_clinic", "The Vaccination Teams", System(ANY), &[Under(G::Wealth, 2_500)], &[
         step("measles", "Measles in the Provinces", "medic",
             "Measles is spreading through provinces where few children have been vaccinated. The health ministry has enough vaccine for half of them. Rumours say that the injections make children ill.",
             &[
@@ -52,7 +52,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[For(Income, 3, 1500), Mood(Of::Professionals, 2), Legit(-3)]),
             ]).echo(&[(Did("poor_teams"), "Many of them learned their work in the vaccination teams.")]),
     ]).again(12),
-    chain("poor_dark", "Power Cuts", System(ANY), &[Under(G::Wealth, 5_000), Under(G::Energy, 104)], &[
+    chain("poor_dark", "Power Cuts", System(ANY), &[Under(G::Wealth, 2_000), Under(G::Energy, 104)], &[
         step("generator", "Six Hours of Electricity", "lightning",
             "The capital has electricity for six hours a day. Shops, clinics and mills run on their own diesel generators. The power company says that half of its customers do not pay.",
             &[
@@ -118,7 +118,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Mood(Of::Labour, 4), People(Folk::Precarious, -4)]),
             ]),
     ]).again(12),
-    chain("poor_diggers", "The Unlicensed Mines", System(ANY), &[Under(G::Wealth, 5_000), Makes(Good::Metals, 1), Over(G::Years, 1)], &[
+    chain("poor_diggers", "The Unlicensed Mines", System(ANY), &[Under(G::Wealth, 4_000), Makes(Good::Metals, 1), Over(G::Years, 1)], &[
         step("pit", "Thousands Dig by Hand", "mountains",
             "Thousands of men dig for ore by hand beside a licensed mine. The tunnels have no supports, and traders pay them in cash at night. The mining company demands that the state clear the site.",
             &[
@@ -278,7 +278,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]).echo(&[(Did("party_closed"), "Those who lost their jobs last year are in the hall as well.")]),
     ]).again(11),
     // ---- Faith -------------------------------------------------------------------
-    chain("faith_pilgrims", "The Pilgrim Season", System(ANY), &[Under(G::Wealth, 20_000), Faithful(Family::Islam, 60)], &[
+    chain("faith_pilgrims", "The Pilgrim Season", System(ANY), &[Under(G::Wealth, 20_000), Faithful(Family::Islam, 60), Not(&["SAU"])], &[
         step("tickets", "Too Few Places for the Pilgrimage", "airplane",
             "This year three times as many citizens want to make the pilgrimage as there are places. Travel agents have sold tickets that do not exist. Elderly people have spent their savings and are waiting at the airport.",
             &[
@@ -323,7 +323,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]).echo(&[(Did("faith_returned"), "The returned church schools have already printed a textbook of their own.")]),
     ]).again(14),
     // ---- Countries in between ------------------------------------------------------
-    chain("middle_yard", "The Shipyard", System(ANY), &[Over(G::Wealth, 3_000), Under(G::Wealth, 13_000), Makes(Good::Steel, 1)], &[
+    chain("middle_yard", "The Shipyard", System(VOTE), &[Over(G::Wealth, 3_000), Under(G::Wealth, 13_000), Makes(Good::Steel, 1)], &[
         step("order", "The Last Order", "anchor",
             "The country's largest shipyard has one ship left to build. Competitors offer the same work for half the price. The yard once employed eighteen thousand people, and its workers have changed governments before.",
             &[
@@ -345,7 +345,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .odds(42, Luck, &[(Did("middle_orders"), 10, "the yard is still partly at work")], &[For(Income, 4, 1200)], &[People(Folk::Workers, -7)]),
             ]),
     ]).again(12),
-    chain("middle_queue", "Two Prices for a Doctor", System(ANY), &[Over(G::Wealth, 1_500), Under(G::Wealth, 13_000), Over(G::Years, 2)], &[
+    chain("middle_queue", "Two Prices for a Doctor", System(ANY), &[Over(G::Wealth, 1_500), Under(G::Wealth, 13_000), Over(G::Years, 2), No(&Lives(Statute::StatePress))], &[
         step("envelope", "An Envelope for the Surgeon", "envelope",
             "Hospital treatment is free by law. In practice patients give the surgeon an envelope before the operation. A journalist has published the usual prices for every hospital in the capital.",
             &[
@@ -435,7 +435,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Legit(-1)]),
             ]),
     ]).again(12),
-    chain("large_city", "The City without a Plan", System(ANY), &[Over(G::People, 60), Under(G::Wealth, 9_000), Over(G::Years, 1)], &[
+    chain("large_city", "The City without a Plan", System(ANY), &[Over(G::People, 60), Under(G::Wealth, 9_000), Under(G::Towns, 70), Over(G::Years, 1)], &[
         step("arrivals", "A Thousand Arrivals a Day", "buildings",
             "A thousand people arrive in the largest city every day. They build houses from sheet metal along the railway line, on land that belongs to the state. A judge has ordered that the settlement be cleared.",
             &[
