@@ -240,8 +240,11 @@ impl EcoState {
         }
         // 2. Homes choose goods for their needs by price and by what the shops have.
         let mut wants: Vec<[i64; ECO_GOODS]> = vec![];
+        let weights: Vec<_> = t.goods.iter().map(|g| eco_class_weight(&g.id)).collect();
+        let mut first: BTreeMap<&str, [[i64; ECO_CLASSES]; ECO_NEEDS]> = BTreeMap::new();
         for (p, place) in self.places.iter().enumerate() {
             let (m, land) = (where_sold[p], &self.lands[&place.land]);
+            let tastes = pops.tastes(&place.id);
             let mut shares: Vec<Vec<(usize, i64)>> = vec![];
             let mut costs = [0; ECO_NEEDS];
             for (n, need) in t.needs.iter().enumerate() {
@@ -259,25 +262,61 @@ impl EcoState {
                         } else {
                             last_cover[m][g]
                         };
-                        (g, usual * there * land.tastes[g] / price, price)
+                        let taste = land.tastes[g] * tastes[g] / 1000;
+                        (g, usual * there * taste / price, price)
                     })
                     .collect();
                 let all: i64 = facts.iter().map(|f| f.1).sum::<i64>().max(1);
                 costs[n] = facts.iter().map(|f| f.1 * f.2).sum::<i64>() / all;
                 shares.push(facts.iter().map(|f| (f.0, f.1 * 1_000_000 / all)).collect());
             }
-            let mut orders = [0; ECO_NEEDS];
-            pops.plan(&place.id, &costs, &land.habits, &mut orders);
+            let orders = pops.plan_by_class(&place.id, &costs, &land.habits);
+            let sums = first
+                .entry(&place.land)
+                .or_insert([[0; ECO_CLASSES]; ECO_NEEDS]);
+            for (sum, order) in sums.iter_mut().enumerate().flat_map(|(n, row)| {
+                row.iter_mut()
+                    .enumerate()
+                    .map(move |(c, sum)| (sum, (c, n)))
+            }) {
+                *sum += orders[order.0][order.1];
+            }
             let mut want = [0; ECO_GOODS];
             for (n, list) in shares.iter().enumerate() {
-                for &(g, share) in list {
-                    want[g] += eco_part(orders[n], share, 1_000_000);
+                let usual = land.classes.get(n).copied().unwrap_or([0, 1000, 0]);
+                for (class, order) in orders.iter().map(|o| o[n]).enumerate().filter(|o| o.1 != 0) {
+                    let weigh = |&(g, share): &(usize, i64)| {
+                        let w = &weights[g];
+                        let then: i64 = usual.iter().zip(w).map(|(u, w)| u * w).sum();
+                        (g, share * w[class] / (then / 1000).max(1))
+                    };
+                    let all: i64 = list.iter().map(|s| weigh(s).1).sum();
+                    for (g, share) in list.iter().map(weigh) {
+                        want[g] += eco_part(order, share, all.max(1));
+                    }
                 }
             }
             for (g, v) in want.iter().enumerate() {
                 floor.stand(m, p, g).buys += v;
             }
             wants.push(want);
+        }
+        let first: Vec<(String, Vec<[i64; ECO_CLASSES]>)> = first
+            .into_iter()
+            .filter(|(code, _)| self.lands[*code].classes.is_empty())
+            .map(|(code, rows)| {
+                let part = |row: &[i64; ECO_CLASSES]| {
+                    let all: i64 = row.iter().sum();
+                    if all <= 0 {
+                        return [0, 1000, 0];
+                    }
+                    row.map(|v| eco_part(v, 1000, all))
+                };
+                (code.to_string(), rows.iter().map(part).collect())
+            })
+            .collect();
+        for (code, rows) in first {
+            self.lands.get_mut(&code).expect("a country").classes = rows;
         }
         // 3. Trade centres and building sites.
         let mut world = self

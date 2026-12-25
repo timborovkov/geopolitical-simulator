@@ -225,6 +225,10 @@ pub struct EcoLand {
     pub usage: Vec<i64>,
     /// Thousandths of the usual weight of each good when homes choose between goods.
     pub tastes: Vec<i64>,
+    /// Thousandths of each need that every class ordered in the first week. The tastes above were
+    /// found for that mix.
+    #[serde(default)]
+    pub classes: Vec<[i64; ECO_CLASSES]>,
     /// Thousandths of the usual cost of building.
     pub cost: i64,
     /// Thousandths of the usual spending on each need.

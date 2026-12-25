@@ -899,6 +899,7 @@ impl EcoState {
             duties: BTreeMap::new(),
             fee: ECO_FEE,
             border: EcoBorder::default(),
+            classes: vec![],
             near: vec![],
             issued: 0,
             money_weeks: 0,
