@@ -8,6 +8,7 @@
 //! but never its capital. Smaller states can be occupied, made protectorates or annexed.
 mod actions;
 mod ai;
+mod cheats;
 mod definition;
 mod explain;
 mod finance;
@@ -29,6 +30,7 @@ mod trade;
 mod unions;
 mod views;
 mod war;
+pub use cheats::*;
 pub use definition::*;
 pub use explain::*;
 pub use finance::*;
@@ -186,6 +188,9 @@ pub struct StrategyState {
     /// Every time the player left one government for another, oldest first.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub handovers: Vec<Handover>,
+    /// Cheats the player left switched on.
+    #[serde(default, skip_serializing_if = "CheatState::is_empty")]
+    pub cheats: CheatState,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ScoreRecord {
@@ -443,6 +448,8 @@ pub enum StrategyAction {
     Union(UnionOrder),
     /// Uprisings at home, and other people's civil wars.
     Rebellion(RebelOrder),
+    /// Typed into the console by the player.
+    Cheat(CheatOrder),
 }
 
 impl Nation {
@@ -613,6 +620,7 @@ impl StrategyState {
             unions: UnionsState::opening(content),
             rebels: RebelState::default(),
             handovers: vec![],
+            cheats: CheatState::default(),
         };
         state.provinces = ProvinceState::opening(content, &state.industry);
         if let Some(t) = state.nuclear.opening_treaty(state.next_id, start) {

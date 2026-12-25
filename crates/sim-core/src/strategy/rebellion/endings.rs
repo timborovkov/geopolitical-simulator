@@ -58,6 +58,19 @@ impl World {
             self.close_rising(content, id, RebelEnding::Settled);
         }
     }
+    /// Every uprising against a government ends at once, and the anger behind it.
+    pub(in crate::strategy) fn quell_risings(&mut self, content: &Content, id: &CountryId) {
+        let risings: Vec<u64> = self.rb().against(&id.0).map(|r| r.id).collect();
+        for rising in risings {
+            self.close_rising(content, rising, RebelEnding::Faded);
+        }
+        let provinces: Vec<String> = (self.st().provinces_of(&id.0))
+            .map(|(p, _)| p.to_owned())
+            .collect();
+        for p in provinces {
+            self.calm_anger(&p, 0);
+        }
+    }
     pub(super) fn close_rising(&mut self, content: &Content, id: u64, ending: RebelEnding) {
         let list = &mut self.rb_mut().risings;
         let Some(at) = list.iter().position(|r| r.id == id) else {

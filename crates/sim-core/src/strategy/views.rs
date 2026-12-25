@@ -614,6 +614,14 @@ impl World {
         for line in &mut quote.lines {
             *line = with_articles(line);
         }
+        if state.cheats.yesmen
+            && actor == &self.player
+            && let Some(answer) = &mut quote.acceptance
+            && !answer.accepted()
+        {
+            let missing = -answer.score();
+            answer.add("Cheat: everyone says yes", missing);
+        }
         Ok(quote)
     }
     fn quote_order(
@@ -653,6 +661,9 @@ impl World {
         if let StrategyAction::TakeOver { country } = action {
             return self.takeover_terms(content, actor, country);
         }
+        if let StrategyAction::Cheat(order) = action {
+            return self.cheat_terms(content, actor, order);
+        }
         self.statehood_bar(content, actor, action)?;
         match action {
             StrategyAction::Union(order) => return self.union_terms(content, actor, order),
@@ -691,7 +702,9 @@ impl World {
                         .push("Progress towards the previous ambition is lost".into());
                 }
             }
-            StrategyAction::TakeOver { .. } => unreachable!("answered above"),
+            StrategyAction::TakeOver { .. } | StrategyAction::Cheat(_) => {
+                unreachable!("answered above")
+            }
             StrategyAction::StartAgenda { agenda } => {
                 let focus = agenda.clone();
                 q = self.focus_terms(content, actor, &FocusOrder::Start { focus })?;

@@ -233,6 +233,7 @@ impl World {
                 );
             }
             StrategyAction::TakeOver { country } => self.take_over(content, country),
+            StrategyAction::Cheat(order) => self.cheat_apply(content, id, order),
             StrategyAction::StartAgenda { agenda } => {
                 let focus = agenda.clone();
                 self.focus_apply(content, id, &FocusOrder::Start { focus }, &quote);
