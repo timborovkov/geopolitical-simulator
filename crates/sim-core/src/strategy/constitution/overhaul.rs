@@ -230,6 +230,9 @@ impl World {
             {
                 add("Guarantees", 90);
             }
+            if kind == GroupKind::Security && plan.steps.contains(&OverhaulStep::Placements) {
+                add("Loyal people in key posts", 60);
+            }
         }
         out.into_iter().filter(|(_, v)| *v != 0).collect()
     }
@@ -333,7 +336,7 @@ impl World {
                 "What officers think of the change",
                 self.overhaul_view(id, GroupKind::Security, aim)
                     .clamp(-300, 300)
-                    / 12,
+                    / 20,
             );
             add("What the groups want", (backing / 6).clamp(-35, 25));
             add("Strength of the courts", -b.capacity.courts / 30);

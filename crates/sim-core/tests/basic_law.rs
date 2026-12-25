@@ -417,3 +417,49 @@ fn a_missing_parliament_is_a_choice_and_not_a_notice() {
     assert!(world.basic_law(&me).unwrap().interim.is_none());
     assert!(world.basic_law(&id("GBR")).unwrap().interim.is_none());
 }
+
+#[test]
+fn an_old_democracy_closes_only_after_long_preparation_and_in_a_crisis() {
+    let aims = [
+        ("DEU", Overhaul::FirmHand),
+        ("GBR", Overhaul::CrownRule),
+        ("USA", Overhaul::StrongRule),
+    ];
+    for (country, aim) in aims {
+        let (_, mut world) = campaign(country);
+        let me = id(country);
+        let best = |w: &World| {
+            let roads = OverhaulRoad::ALL.iter();
+            roads
+                .map(|r| w.overhaul_chance(&me, aim, *r))
+                .max()
+                .unwrap()
+        };
+        assert_eq!(best(&world), 1, "{country} is safe on the first day");
+        let started = world.day;
+        let b = law_of(&mut world, country);
+        b.capacity.courts = 200;
+        b.overhaul = Some(OverhaulPlan {
+            aim,
+            groundwork: 1000,
+            started,
+            steps: OverhaulStep::ALL.to_vec(),
+            launched: None,
+        });
+        assert!(
+            best(&world) <= 10,
+            "{country} in quiet times: {}",
+            best(&world)
+        );
+        let politics = &mut world.strategy.as_mut().unwrap().politics;
+        let p = politics.countries.get_mut(&me).unwrap();
+        (p.legitimacy, p.unrest) = (10, 85);
+        p.groups[GroupKind::Security as usize].mood = 90;
+        let odds = best(&world);
+        let why = world.overhaul_odds(&me, aim, OverhaulRoad::Force);
+        assert!(
+            (5..=55).contains(&odds),
+            "{country} in a crisis: {odds} {why:?}"
+        );
+    }
+}
