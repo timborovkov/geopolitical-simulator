@@ -37,7 +37,7 @@ first, and no transformation has a fixed outcome.
 
 | Part | Content |
 |---|---|
-| `provisions` | `Article` → `Provision`, 21 entries |
+| `provisions` | `Article` → `Provision`, 22 entries |
 | `entrenched` | Articles that the ordinary procedure may not touch |
 | `culture` | Six values from 0 to 1000 |
 | `capacity` | Reach of the state, officials, courts, honesty; 0 to 1000 each |
@@ -194,7 +194,7 @@ follow from its regime until someone writes them down.
 ## Known limits
 
 - Articles are simplified to three to six values. Many constitutions fit none of them exactly.
-- The length of a term is not an article; the election calendar keeps it.
+- The length of a term is one article for the president, or for parliament where no president is elected. Other houses keep the election calendar.
 - Culture is one set of values for each country, without regional differences.
 
 ## Progress

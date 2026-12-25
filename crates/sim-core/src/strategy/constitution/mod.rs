@@ -13,6 +13,7 @@ mod orders;
 mod overhaul;
 mod review;
 mod sway;
+mod tenure;
 
 pub use amend::*;
 pub use articles::*;
@@ -22,6 +23,7 @@ pub use culture::*;
 pub use opening::*;
 pub use orders::*;
 pub use overhaul::*;
+pub(in crate::strategy) use tenure::*;
 
 use super::*;
 

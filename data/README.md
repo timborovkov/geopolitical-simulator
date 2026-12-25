@@ -303,7 +303,7 @@ The desktop bundles country flags from flag-icons and Phosphor icons (both MIT),
 | Capacity of the state | Hanson and Sigman, State Capacity Dataset, version 1 (2021), © the authors, no open licence stated |
 | Importance of religion | [Integrated Values Surveys](https://www.worldvaluessurvey.org/) (World Values Survey and European Values Study, 2024), under the surveys' conditions of use |
 
-All series were read from [Our World in Data](https://ourworldindata.org/), which processed them. The licences are those its metadata gave on 25 December 2026. The file holds rescaled averages for each country and none of the original tables. Before a public release, permission for the state capacity and religion values must be confirmed, or those values replaced by estimates.
+All series were read from [Our World in Data](https://ourworldindata.org/), which processed them. The licences are those its metadata gave on 25 December 2026. For the V-Dem series the file holds rescaled averages for each country. The other two sources do not clearly allow redistribution, so the file holds no figures from them. It holds a game level of 0, 100, 200 and so on up to 1000 for each country. The rule: for capacity, the mean of the last five years, placed on a scale from −2.0 to 2.5 and rounded to the nearest level; for religion, the share in the latest survey wave, rounded in the same way. Whether these derived levels need permission is still to be confirmed before a public release.
 
 Limits:
 

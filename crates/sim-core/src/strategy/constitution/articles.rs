@@ -12,6 +12,7 @@ simple_enum!(
         Answers => "Government answers to",
         HeadChoice => "Choice of the head of state",
         HeadPowers => "Powers of the head of state",
+        TermLength => "Length of a term",
         TermLimit => "Limit on terms",
         Houses => "Chambers",
         Review => "Review by courts",
@@ -69,6 +70,12 @@ pub enum Provision {
     Arbiter,
     Governing,
     Unbound,
+    TermThree,
+    TermFour,
+    TermFive,
+    TermSix,
+    TermSeven,
+    TermOpen,
     NoLimit,
     TwoInRow,
     TwoTerms,
@@ -156,6 +163,12 @@ impl Provision {
         Self::Arbiter,
         Self::Governing,
         Self::Unbound,
+        Self::TermThree,
+        Self::TermFour,
+        Self::TermFive,
+        Self::TermSix,
+        Self::TermSeven,
+        Self::TermOpen,
         Self::NoLimit,
         Self::TwoInRow,
         Self::TwoTerms,
@@ -240,6 +253,12 @@ impl Provision {
             Self::Arbiter => "Arbiter",
             Self::Governing => "Governing",
             Self::Unbound => "Without limits",
+            Self::TermThree => "Three years",
+            Self::TermFour => "Four years",
+            Self::TermFive => "Five years",
+            Self::TermSix => "Six years",
+            Self::TermSeven => "Seven years",
+            Self::TermOpen => "Not set",
             Self::NoLimit => "No limit",
             Self::TwoInRow => "Two terms in a row",
             Self::TwoTerms => "Two terms in a lifetime",
@@ -314,6 +333,9 @@ impl Article {
             Self::Answers => "Who can dismiss the government.",
             Self::HeadChoice => "How the highest office is filled.",
             Self::HeadPowers => "What the head of state may decide alone.",
+            Self::TermLength => {
+                "Years between regular votes for the president, or for parliament where no president is elected."
+            }
             Self::TermLimit => "How often the same person may lead the government.",
             Self::Houses => "Who votes on laws.",
             Self::Review => "Whether judges may set a law aside.",
@@ -340,6 +362,7 @@ impl Article {
             Self::Answers => "answers",
             Self::HeadChoice => "head_choice",
             Self::HeadPowers => "head_powers",
+            Self::TermLength => "term_length",
             Self::TermLimit => "term_limit",
             Self::Houses => "houses",
             Self::Review => "review",
@@ -393,7 +416,7 @@ const fn value(
     }
 }
 /// Every value, in `Provision::ALL` order.
-static PROVISIONS: [ProvisionDefinition; 81] = [
+static PROVISIONS: [ProvisionDefinition; 87] = [
     value(
         Article::Form,
         "No office of state is inherited.",
@@ -537,6 +560,42 @@ static PROVISIONS: [ProvisionDefinition; 81] = [
         "No other institution can stop a decision of the head of state.",
         [-1, -1, 0, -2, 1, 0, 0, -2],
         [-2, -2, 0, 3, 0, -1],
+    ),
+    value(
+        Article::TermLength,
+        "Voters are asked every three years.",
+        [-1, 0, 0, 0, 0, -1, 0, 1],
+        [1, 0, 0, -1, 0, 0],
+    ),
+    value(
+        Article::TermLength,
+        "Voters are asked every four years.",
+        [0, 0, 0, 0, 0, 0, 0, 1],
+        [1, 0, 0, 0, 0, 0],
+    ),
+    value(
+        Article::TermLength,
+        "Voters are asked every five years.",
+        [0, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0],
+    ),
+    value(
+        Article::TermLength,
+        "Voters are asked every six years.",
+        [0, 0, 0, -1, 0, 1, 0, -1],
+        [-1, 0, 0, 1, 0, 0],
+    ),
+    value(
+        Article::TermLength,
+        "Voters are asked every seven years.",
+        [0, -1, 0, -1, 0, 1, 0, -2],
+        [-2, 0, 0, 1, 0, 0],
+    ),
+    value(
+        Article::TermLength,
+        "The text names no date by which power must be renewed.",
+        [-1, -1, 0, -2, 1, 0, 0, -2],
+        [-3, -1, 0, 2, 0, 0],
     ),
     value(
         Article::TermLimit,

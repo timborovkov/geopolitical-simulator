@@ -153,7 +153,11 @@ impl World {
                 {
                     Provision::Ceremonial
                 }
-                (Article::HeadPowers | Article::TermLimit, _) if !opened && forced => usual,
+                (Article::HeadPowers | Article::TermLength | Article::TermLimit, _)
+                    if !opened && forced =>
+                {
+                    usual
+                }
                 (Article::Speech, Provision::SpeechDenied) if opened => Provision::SpeechLimited,
                 (Article::Speech, Provision::SpeechProtected) if !opened => {
                     Provision::SpeechLimited

@@ -78,7 +78,7 @@ impl Provision {
             P::Hereditary => elected || *regime == R::AbsoluteMonarchy,
             P::ChosenByParty => matches!(regime, R::SingleParty | R::Personalist),
             P::SelfAppointed => matches!(regime, R::Military | R::Personalist),
-            P::ByDecree | P::Unbound => !elected,
+            P::ByDecree | P::Unbound | P::TermOpen => !elected,
             P::Ceremonial | P::Arbiter => elected,
             _ => true,
         }
@@ -122,6 +122,11 @@ impl Provision {
                     P::Governing
                 }
                 _ => P::Unbound,
+            },
+            A::TermLength => match regime {
+                R::AbsoluteMonarchy | R::Military | R::Personalist => P::TermOpen,
+                R::SingleParty | R::Theocracy => P::TermFive,
+                _ => P::TermFour,
             },
             A::TermLimit => match regime {
                 R::Presidential | R::SemiPresidential => P::TwoInRow,
@@ -168,6 +173,7 @@ impl BasicLaw {
                 let value = written
                     .and_then(|c| c.provisions.get(a.key()).copied())
                     .filter(|p| p.suits(regime))
+                    .or_else(|| known_term(id, regime).filter(|_| *a == Article::TermLength))
                     .unwrap_or_else(|| Provision::usual(*a, regime));
                 (*a, value)
             })
@@ -196,6 +202,12 @@ impl BasicLaw {
             annals: vec![],
         }
     }
+}
+/// The term the electoral calendar of a country already follows.
+fn known_term(id: &CountryId, regime: &Regime) -> Option<Provision> {
+    let office = term_office(id, regime);
+    let known = power_kit(&id.0)?.terms.iter().find(|t| t.office == office);
+    known.map(|t| Provision::term_of(t.years))
 }
 /// A crown and an inherited office always go together.
 pub(in crate::strategy) fn settle_crown(list: &mut BTreeMap<Article, Provision>, regime: &Regime) {

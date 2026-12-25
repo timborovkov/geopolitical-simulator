@@ -200,7 +200,7 @@ fn civil(year: u16, month: u8, day: u8) -> CampaignDay {
         .and_then(crate::CivilDate::campaign_day)
         .unwrap_or(CampaignDay::new(0))
 }
-fn years_after(day: CampaignDay, years: u16) -> CampaignDay {
+pub(in crate::strategy) fn years_after(day: CampaignDay, years: u16) -> CampaignDay {
     date(day)
         .parse::<crate::CivilDate>()
         .and_then(|d| d.anniversary(years))
@@ -322,11 +322,8 @@ pub(super) fn region_votes(id: &CountryId, p: &Polity, region: usize) -> Votes {
 /// terms are allowed is an article of the constitution.
 struct TermLimit {
     country: &'static str,
-    days: u32,
     before_2000: u32,
 }
-/// Five years, where no other length is written down.
-const PLAIN_TERM: u32 = 1826;
 /// As the constitutions in force in 2000 had it: the United States by its
 /// 22nd Amendment, Brazil by article 14 as amended in 1997, Russia by article 81 of 1993,
 /// South Africa by section 88 of 1996 and Ukraine by article 103 of 1996. Leaders took
@@ -336,32 +333,26 @@ const PLAIN_TERM: u32 = 1826;
 const TERM_LIMITS: [TermLimit; 6] = [
     TermLimit {
         country: "USA",
-        days: 1461,
         before_2000: 2537,
     },
     TermLimit {
         country: "BRA",
-        days: 1461,
         before_2000: 1826,
     },
     TermLimit {
         country: "RUS",
-        days: 1461,
         before_2000: 1,
     },
     TermLimit {
         country: "ZAF",
-        days: 1826,
         before_2000: 201,
     },
     TermLimit {
         country: "UKR",
-        days: 1826,
         before_2000: 1992,
     },
     TermLimit {
         country: "KOR",
-        days: 1826,
         before_2000: 675,
     },
 ];
@@ -570,7 +561,7 @@ impl World {
     // ---- Daily business ---------------------------------------------------------------
 
     /// Keep the calendar in step with the date the older engine holds.
-    pub(super) fn sync_calendar(&mut self, id: &CountryId) {
+    pub(in crate::strategy) fn sync_calendar(&mut self, id: &CountryId) {
         let Some(office) = self.deciding_office(id) else {
             return;
         };
@@ -657,8 +648,13 @@ impl World {
         self.settle_election_dispute(id);
         self.confidence_crisis(id);
     }
+    /// The constitution first; the calendar where it is silent.
+    fn term_in_force(&self, id: &CountryId, office: ElectedOffice) -> u16 {
+        self.written_term(id, office)
+            .unwrap_or_else(|| term_years(id, office))
+    }
     fn schedule_next(&mut self, id: &CountryId, office: ElectedOffice) {
-        let next = years_after(self.day, term_years(id, office));
+        let next = years_after(self.day, self.term_in_force(id, office));
         let e = &mut self.polity_mut(id).elections;
         for c in &mut e.calendar {
             if c.office == office {
@@ -670,7 +666,7 @@ impl World {
     /// Date of the next deciding vote after one held today.
     pub(crate) fn next_term(&self, id: &CountryId) -> Option<CampaignDay> {
         let office = self.deciding_office(id)?;
-        Some(years_after(self.day, term_years(id, office)))
+        Some(years_after(self.day, self.term_in_force(id, office)))
     }
 
     // ---- The count ------------------------------------------------------------------
@@ -1353,7 +1349,8 @@ impl World {
             return false;
         }
         let known = TERM_LIMITS.iter().find(|l| l.country == id.0);
-        let days = terms * known.map_or(PLAIN_TERM, |l| l.days);
+        let years = b.provision(Article::TermLength).term_years().unwrap_or(5);
+        let days = terms * u32::from(years) * 1461 / 4;
         let c = &self.countries[id];
         let Some(office) = &c.executive_identity else {
             return false;

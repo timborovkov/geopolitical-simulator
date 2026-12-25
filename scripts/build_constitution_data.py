@@ -38,7 +38,7 @@ BEFORE |= {code: "SRB" for code in "HRV SVN BIH MKD MNE".split()}
 BEFORE |= {"SVK": "CZE", "ERI": "ETH", "BGD": "PAK", "NAM": "ZAF"}
 
 ARTICLES = (
-    "form answers head_choice head_powers term_limit houses review regions religion speech assembly "
+    "form answers head_choice head_powers term_length term_limit houses review regions religion speech assembly "
     "belief equality property trial privacy death_penalty emergency citizenship secession amendment"
 ).split()
 RIGHTS = {"P": "protected", "L": "limited", "D": "denied"}
@@ -62,81 +62,81 @@ def row(top, seven, rest, entrenched="", source="", note=""):
 
 C = "https://www.constituteproject.org/constitution/"
 COUNTRIES = {
-    "GBR": row("constitutional_crown to_parliament hereditary ceremonial no_limit weak_upper partial_review devolved_state established_church",
+    "GBR": row("constitutional_crown to_parliament hereditary ceremonial term_five no_limit weak_upper partial_review devolved_state established_church",
                "PPPPPPL", "death_abolished executive_short citizen_by_both secession_silent simple_majority", "",
                "https://www.legislation.gov.uk/ukpga/1998/46/contents",
                "No single document. Scotland Act 1998, Government of Wales Act 1998, Parliament Acts 1911 and 1949, British Nationality Act 1981. Courts could set aside laws only where European Community law applied."),
-    "USA": row("republic to_president popular_vote governing two_terms equal_houses full_review federal_state secular",
+    "USA": row("republic to_president popular_vote governing term_four two_terms equal_houses full_review federal_state secular",
                "PPPPPPP", "death_retained executive_short citizen_by_birth secession_barred two_thirds_regions", "",
                C + "United_States_of_America_1992", "The president is elected through state electors. Amendments need three quarters of the states."),
-    "FRA": row("republic to_both popular_vote governing no_limit weak_upper partial_review unitary_state secular",
+    "FRA": row("republic to_both popular_vote governing term_seven no_limit weak_upper partial_review unitary_state secular",
                "PPPPPPP", "death_abolished executive_short citizen_by_both secession_barred three_fifths", "form",
-               C + "France_2008", "Text of 1958 as it stood before the change of the presidential term in 2000. Laws were reviewed only before promulgation."),
-    "DEU": row("republic to_parliament chosen_by_assembly ceremonial no_limit weak_upper full_review federal_state secular",
+               C + "France_2008", "Text of 1958 as it stood on 1 January 2000, with a presidential term of seven years. Laws were reviewed only before promulgation."),
+    "DEU": row("republic to_parliament chosen_by_assembly ceremonial term_four no_limit weak_upper full_review federal_state secular",
                "PPPPPPP", "death_abolished parliament_consents citizen_by_both secession_barred two_thirds_regions", "form regions",
                C + "German_Federal_Republic_2014", "Article 79(3) protects the federal order and the principles of Articles 1 and 20. The new nationality act took effect on 1 January 2000."),
-    "RUS": row("republic to_both popular_vote governing two_in_row weak_upper partial_review federal_state secular",
+    "RUS": row("republic to_both popular_vote governing term_four two_in_row weak_upper partial_review federal_state secular",
                "LLLPLLL", "death_retained executive_short citizen_by_descent secession_barred two_thirds_regions",
                "form speech assembly belief equality property trial privacy amendment",
                C + "Russia_2014", "Chapters 1, 2 and 9 need a constitutional assembly. A court ruling of February 1999 suspended death sentences without abolishing them."),
-    "CHN": row("party_state to_party chosen_by_party governing two_in_row one_house no_review devolved_state religion_controlled",
+    "CHN": row("party_state to_party chosen_by_party governing term_five two_in_row one_house no_review devolved_state religion_controlled",
                "DDLPLDD", "death_retained executive_free citizen_by_descent secession_barred two_thirds", "",
                C + "China_2004", "The text of 1982 names freedoms that no court enforced. The two-term limit applied to the presidency."),
-    "IND": row("republic to_parliament chosen_by_assembly ceremonial no_limit weak_upper full_review federal_state secular",
+    "IND": row("republic to_parliament chosen_by_assembly ceremonial term_five no_limit weak_upper full_review federal_state secular",
                "PPPPLPL", "death_retained parliament_consents citizen_by_both secession_barred two_thirds_regions", "form review",
                C + "India_2016", "The Supreme Court protects a basic structure (Kesavananda Bharati, 1973). Property stopped being a fundamental right in 1978."),
-    "JPN": row("constitutional_crown to_parliament hereditary ceremonial no_limit weak_upper full_review unitary_state secular",
+    "JPN": row("constitutional_crown to_parliament hereditary ceremonial term_four no_limit weak_upper full_review unitary_state secular",
                "PPPPPPP", "death_retained parliament_consents citizen_by_descent secession_silent two_thirds_referendum", "",
                C + "Japan_1946"),
-    "BRA": row("republic to_president popular_vote governing two_in_row equal_houses full_review federal_state secular",
+    "BRA": row("republic to_president popular_vote governing term_four two_in_row equal_houses full_review federal_state secular",
                "PPPPPPP", "death_wartime parliament_consents citizen_by_birth secession_barred three_fifths",
                "regions speech assembly belief equality property trial privacy",
                C + "Brazil_2017", "Article 60(4) protects the federation, the vote, the separation of powers and individual rights."),
-    "ZAF": row("republic to_parliament chosen_by_assembly governing two_terms weak_upper full_review devolved_state secular",
+    "ZAF": row("republic to_parliament chosen_by_assembly governing term_five two_terms weak_upper full_review devolved_state secular",
                "PPPPPPP", "death_abolished parliament_consents citizen_by_both secession_silent two_thirds_regions", "",
                C + "South_Africa_2012"),
-    "SAU": row("ruling_crown to_crown hereditary unbound no_limit no_house no_review unitary_state religious_law",
+    "SAU": row("ruling_crown to_crown hereditary unbound term_four no_limit no_house no_review unitary_state religious_law",
                "DDDDLDD", "death_retained executive_free citizen_by_descent secession_barred by_decree", "",
                C + "Saudi_Arabia_2005", "Basic Law of Governance of 1992. The Consultative Council advises and passes no laws."),
-    "IRN": row("religious_state to_clergy chosen_by_clergy governing no_limit one_house no_review unitary_state religious_law",
+    "IRN": row("religious_state to_clergy chosen_by_clergy governing term_four no_limit one_house no_review unitary_state religious_law",
                "LLLDLDD", "death_retained parliament_consents citizen_by_descent secession_barred two_thirds_referendum", "form religion",
                C + "Iran_1989", "The Guardian Council reviews laws for conformity with Islam, which is not review by courts."),
-    "CUB": row("party_state to_party chosen_by_party governing no_limit one_house no_review unitary_state secular",
+    "CUB": row("party_state to_party chosen_by_party governing term_five no_limit one_house no_review unitary_state secular",
                "DDLPDDD", "death_retained executive_free citizen_by_birth secession_barred two_thirds", "",
                C + "Cuba_2002", "Text of 1976 as amended in 1992."),
-    "PRK": row("party_state to_party chosen_by_party unbound no_limit one_house no_review unitary_state religion_controlled",
+    "PRK": row("party_state to_party chosen_by_party unbound term_five no_limit one_house no_review unitary_state religion_controlled",
                "DDDLDDD", "death_retained executive_free citizen_by_descent secession_barred two_thirds", "",
                C + "Peoples_Republic_of_Korea_1998"),
-    "MMR": row("army_state to_army self_appointed unbound no_limit no_house no_review unitary_state secular",
+    "MMR": row("army_state to_army self_appointed unbound term_open no_limit no_house no_review unitary_state secular",
                "DDLLLDD", "death_retained executive_free citizen_by_descent secession_barred by_decree", "",
                C + "Myanmar_2008", "The constitution of 1974 was suspended in 1988. The assembly elected in 1990 never met."),
-    "ITA": row("republic to_parliament chosen_by_assembly arbiter no_limit equal_houses full_review devolved_state secular",
+    "ITA": row("republic to_parliament chosen_by_assembly arbiter term_five no_limit equal_houses full_review devolved_state secular",
                "PPPPPPP", "death_abolished parliament_consents citizen_by_descent secession_barred two_thirds", "form",
                C + "Italy_2020", "Article 138 also allows an absolute majority followed by a possible referendum."),
-    "TUR": row("republic to_parliament chosen_by_assembly arbiter no_limit one_house full_review unitary_state secular",
+    "TUR": row("republic to_parliament chosen_by_assembly arbiter term_five no_limit one_house full_review unitary_state secular",
                "LLLPPLL", "death_retained executive_short citizen_by_descent secession_barred three_fifths", "form regions religion",
                C + "Turkey_2017", "Text of 1982 as it stood in 1999. No execution had taken place since 1984."),
-    "PAK": row("army_state to_army self_appointed unbound no_limit no_house no_review devolved_state religious_law",
+    "PAK": row("army_state to_army self_appointed unbound term_open no_limit no_house no_review devolved_state religious_law",
                "LLLLPLL", "death_retained executive_free citizen_by_both secession_barred by_decree", "",
                C + "Pakistan_2018", "The federal constitution of 1973 was held in abeyance and the assemblies suspended in October 1999. Courts could not rule against the chief executive, and governors were appointed."),
-    "POL": row("republic to_both popular_vote arbiter two_terms weak_upper full_review unitary_state secular",
+    "POL": row("republic to_both popular_vote arbiter term_five two_terms weak_upper full_review unitary_state secular",
                "PPPPPPP", "death_abolished parliament_consents citizen_by_descent secession_barred two_thirds", "",
                C + "Poland_2009"),
-    "UKR": row("republic to_both popular_vote governing two_in_row one_house partial_review devolved_state secular",
+    "UKR": row("republic to_both popular_vote governing term_five two_in_row one_house partial_review devolved_state secular",
                "LLPPLLL", "death_abolished parliament_consents citizen_by_descent secession_barred two_thirds", "",
                C + "Ukraine_2019", "The Constitutional Court ruled the death penalty unconstitutional at the end of December 1999. Rights are entered as they were applied: registration of unions and state ownership of farmland limited them."),
-    "FIN": row("republic to_both popular_vote governing two_in_row one_house no_review devolved_state established_church",
+    "FIN": row("republic to_both popular_vote governing term_six two_in_row one_house no_review devolved_state established_church",
                "PPPPPPP", "death_abolished parliament_consents citizen_by_descent secession_silent two_thirds", "",
                C + "Finland_2011", "Instrument of Government of 1919. A new constitution was due in March 2000 and is not assumed here."),
-    "KOR": row("republic to_president popular_vote governing one_term one_house full_review unitary_state secular",
+    "KOR": row("republic to_president popular_vote governing term_five one_term one_house full_review unitary_state secular",
                "LPPPPPL", "death_retained executive_short citizen_by_descent secession_silent two_thirds_referendum", "",
                C + "Republic_of_Korea_1987"),
-    "CAN": row("constitutional_crown to_parliament hereditary ceremonial no_limit weak_upper full_review federal_state secular",
+    "CAN": row("constitutional_crown to_parliament hereditary ceremonial term_five no_limit weak_upper full_review federal_state secular",
                "PPPPLPP", "death_abolished parliament_consents citizen_by_birth secession_by_vote two_thirds_regions", "",
                C + "Canada_2011", "The Supreme Court held in 1998 that a clear vote to leave would oblige governments to negotiate. The Charter does not name property."),
-    "EGY": row("republic to_leader chosen_by_assembly governing no_limit weak_upper partial_review unitary_state religious_law",
+    "EGY": row("republic to_leader chosen_by_assembly governing term_five no_limit weak_upper partial_review unitary_state religious_law",
                "LLLLLLL", "death_retained executive_free citizen_by_descent secession_barred two_thirds_referendum", "",
-               C + "Egypt_2014", "Text of 1971 as amended in 1980. A state of emergency had been in force since 1981."),
+               C + "Egypt_2014", "Text of 1971 as amended in 1980. The term is that of the People's Assembly; the president served six years. A state of emergency had been in force since 1981."),
 }
 # Estimates of this project from 0 to 1000: attachment to a crown, wish of regions for
 # self-government, and a correction to the readiness to follow a strong hand.
@@ -192,6 +192,11 @@ def scaled(value, low=0.0, high=1.0):
     return None if value is None else max(0, min(1000, round((value - low) / (high - low) * 1000)))
 
 
+def level(value):
+    """One of eleven coarse game levels, for sources that do not clearly allow redistribution."""
+    return None if value is None else (value + 50) // 100 * 100
+
+
 def build(folder):
     tables, digests = {}, {}
     for key, slug in SERIES.items():
@@ -203,13 +208,13 @@ def build(folder):
         if elections is None or speech is None or private is None:
             continue
         waves = tables["religion"].get(code, {})
-        survey = scaled(waves[max(waves)], 0, 100) if waves else None
+        survey = level(scaled(waves[max(waves)], 0, 100)) if waves else None
         entry = {
             "elections": elections,
             "liberty": scaled((speech + private) / 2),
             "faith": survey if survey is not None else FAITH.get(code),
             "faith_measured": survey is not None,
-            "reach": scaled(recent(tables["capacity"], code), -2.0, 2.5),
+            "reach": level(scaled(recent(tables["capacity"], code), -2.0, 2.5)),
             "courts": scaled(recent(tables["courts"], code)),
             "law": scaled(recent(tables["law"], code)),
             "honesty": scaled(None if (c := recent(tables["corruption"], code)) is None else 1 - c),

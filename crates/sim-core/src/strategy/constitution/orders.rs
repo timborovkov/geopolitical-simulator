@@ -63,6 +63,7 @@ impl World {
                 };
                 q.days = Some(look.days);
                 q.lines.push(to.definition().text.into());
+                q.lines.extend(self.tenure_lines(id, *to));
                 q.lines.push(format!(
                     "{}% chance of success as things stand",
                     look.chance

@@ -272,13 +272,7 @@ impl World {
                         );
                     }
                 }
-                if let Some(article) = self.law_conflict(actor, *law) {
-                    q.lines.push(format!(
-                        "Against the constitution: {}, {}",
-                        lower(article.article().label()),
-                        lower(article.label())
-                    ));
-                }
+                q.lines.extend(self.conflict_lines(actor, *law));
                 let risk = self.challenge_risk(actor, *law, *decree);
                 if risk > 0 {
                     q.lines.push(format!(

@@ -222,6 +222,10 @@ impl World {
                 out.push((label.into(), v));
             }
         };
+        let own = !matches!(stage.step, AmendStep::Drafting | AmendStep::Signing);
+        if own && self.own_term(id, to) {
+            add("The government lengthens its own term", -10);
+        }
         match stage.step {
             AmendStep::Drafting | AmendStep::Signing => {}
             AmendStep::Chamber => {
@@ -507,6 +511,7 @@ impl World {
                 self.group_remember(id, MemoryTopic::Legitimacy, 5, 540, why);
             }
         }
+        self.postpone_vote(id, to);
         self.write_provision(content, id, to);
         self.set_politics_cooldown(id, amend_key(to.article()), AMEND_REST_DAYS);
         let text = format!(
