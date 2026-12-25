@@ -416,17 +416,19 @@ pub(crate) fn ground(
 /// Header plate of a panel, with the ministry's sign struck into its right half.
 pub(crate) fn panel_header(ui: &egui::Ui, rect: Rect, icon: &str, color: Color32) {
     let p = ui.painter().with_clip_rect(rect.intersect(ui.clip_rect()));
+    // Gold laid over slate turns brown, so national headers tint only their sign.
+    let tint = if color == theme::NATION { 0.0 } else { 1.0 };
     theme::wash(
         &p,
         rect,
-        material::PLATE.0.lerp_to_gamma(color, 0.10),
-        material::PLATE.1.lerp_to_gamma(color, 0.03),
+        material::PLATE.0.lerp_to_gamma(color, 0.10 * tint),
+        material::PLATE.1.lerp_to_gamma(color, 0.03 * tint),
     );
     material::fade(
         &p,
         Rect::from_min_max(pos2(rect.center().x - 40.0, rect.top()), rect.max),
         true,
-        color.gamma_multiply(0.13),
+        color.gamma_multiply(0.13 * tint),
     );
     if rect.width() > 300.0 {
         p.text(

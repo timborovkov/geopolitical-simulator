@@ -493,7 +493,7 @@ impl FocusTable {
                     // Links between limbs stay faint until one end is picked.
                     (1.0, LINE.gamma_multiply(0.45))
                 } else {
-                    (1.4, Color32::from_rgb(92, 88, 80))
+                    (1.4, Color32::from_rgb(78, 91, 114))
                 };
                 let (a, b) = (from.center_bottom(), to.center_top());
                 let bend = ((b.y - a.y).abs() * 0.5).max(16.0 * z);
