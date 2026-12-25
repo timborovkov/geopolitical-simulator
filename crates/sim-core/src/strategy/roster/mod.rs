@@ -23,6 +23,7 @@ mod pakistan;
 mod turkey;
 mod weight;
 mod world;
+pub use weight::within_reach;
 pub(in crate::strategy) use weight::{world_quarrels, worth_a_quarrel};
 pub(in crate::strategy) use world::{WorldPlan, WorldSituation, world_capital};
 

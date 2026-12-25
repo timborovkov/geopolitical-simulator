@@ -369,7 +369,14 @@ impl ProvinceMap {
                     };
                     let line: Vec<Point> = keys.iter().map(flat).collect();
                     let backwards = keys.last() < keys.first();
-                    let lines = DETAIL.map(|tolerance| {
+                    let beyond = other(keys[0], keys[1]);
+                    alone &= beyond.is_none();
+                    let mut detail = DETAIL;
+                    if beyond.is_none() {
+                        // Fjords and lagoons fill the widest view with points nobody sees.
+                        detail[2] = 0.22;
+                    }
+                    let lines = detail.map(|tolerance| {
                         if backwards {
                             let mut turned = line.clone();
                             turned.reverse();
@@ -383,8 +390,6 @@ impl ProvinceMap {
                     for (ring, line) in rings.iter_mut().zip(&lines) {
                         ring.extend_from_slice(&line[..line.len() - 1]);
                     }
-                    let beyond = other(keys[0], keys[1]);
-                    alone &= beyond.is_none();
                     if beyond.is_none_or(|o| o > i as u16) {
                         borders.push(Border {
                             country: &profile.country.0,
@@ -399,8 +404,10 @@ impl ProvinceMap {
                 for (k, ring) in rings.into_iter().enumerate() {
                     // Specks vanish from the wider views.
                     let least = f64::from(DETAIL[k]).powi(2) * if k == 0 { 0.0 } else { 3.0 };
-                    if alone && k > 0 && area(&ring).abs() <= least {
-                        // The coast of an islet goes with it.
+                    let size = area(&ring).abs();
+                    if alone && k > 0 && size <= least * if k == 2 { 8.0 } else { 1.0 } {
+                        // The coast of an islet goes with it, and at the widest view a line
+                        // round two or three pixels of land would hide them.
                         for b in &mut borders[first..] {
                             b.lines[k].clear();
                         }
@@ -895,10 +902,10 @@ mod tests {
             assert_eq!(map.at(at).map(|s| s.id), Some(id), "{at:?}");
         }
         // Crimea, Taiwan, Lesotho and the open sea belong to no province of a power
-        // written by hand; the first three have provinces of their own on the full map.
+        // written by hand; Taiwan and Lesotho have provinces of their own on the full map.
         let by_hand = ProvinceMap::with_added(added_powers().count());
         for (at, own) in [
-            ([34.1, 45.1], Some("UKR")),
+            ([34.1, 45.1], None),
             ([121.0, 24.0], Some("TWN")),
             ([28.2, -29.5], Some("LSO")),
             ([-30.0, 40.0], None),

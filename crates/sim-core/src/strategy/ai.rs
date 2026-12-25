@@ -175,6 +175,7 @@ impl World {
                 rules
                     .minors
                     .iter()
+                    .filter(|m| within_reach(rules, id, &m.code))
                     .filter(|m| !self.nation(id).envoys.iter().any(|e| e.target == m.code))
                     .map(|m| (self.envoy_value(content, id, m), m.code.as_str()))
                     .max()

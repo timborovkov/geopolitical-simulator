@@ -98,6 +98,8 @@ fn an_order_about_a_full_nation_meets_its_government() {
         })
         .contains("your own")
     );
+    let rules = content.strategy.as_ref().unwrap();
+    assert!(within_reach(rules, &me, "NOR") && !within_reach(rules, &me, "AGO"));
     // Influence abroad is still open to everybody.
     let deal = StrategyAction::Develop {
         target: "EST".into(),

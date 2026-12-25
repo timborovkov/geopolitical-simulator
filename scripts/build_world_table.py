@@ -61,6 +61,9 @@ PARTY = ["name", "leader", "ideology", "economic", "social", "seats", "governing
 RULED_BY_HEAD = "TGO TCD TUN MRT SYR YEM RWA DZA SEN GNB LAO KGZ".split()
 # Judgements changed after the tables were read together.
 TENSION = {"COL": 2}
+# The World Bank counts these apart, but in 2000 they were one state. People are added up;
+# output too where a figure exists (none for Kosovo; Sudan's output includes the south).
+PARTS = {"population": {"SRB": ["MNE", "XKX"], "SDN": ["SSD"]}, "gdp": {"SRB": ["MNE"]}}
 TITLES = {
     "AFG": "Leader of the Islamic Emirate", "ARE": "President", "BHR": "Emir", "BRN": "Sultan",
     "BTN": "King", "COM": "Head of State", "JOR": "King", "KWT": "Emir", "LBY": "Leader of the Revolution",
@@ -101,6 +104,14 @@ def main():
         for row in json.loads((folder / f"{series}.json").read_text())[1]:
             if row["value"] is not None:
                 table.setdefault(row["countryiso3code"], {})[row["date"]] = row["value"]
+
+    for key, wholes in PARTS.items():
+        for code, parts in wholes.items():
+            rows = raw[key][code]
+            raw[key][code] = {
+                y: v + sum(raw[key][p][y] for p in parts)
+                for y, v in rows.items() if all(y in raw[key].get(p, {}) for p in parts)
+            }
 
     def observed(key, code):
         rows = raw[key].get(code, {})

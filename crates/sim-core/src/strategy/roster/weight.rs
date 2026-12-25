@@ -54,3 +54,22 @@ pub(in crate::strategy) fn worth_a_quarrel(
         || rules.adjacent(x, y)
         || state.opinion(x, y) <= -20
 }
+impl StrategyState {
+    /// Whether two governments would think of a treaty with each other. Smaller nations
+    /// deal with their own part of the world and with friends.
+    pub(in crate::strategy) fn on_the_list(&self, a: &CountryId, b: &CountryId) -> bool {
+        let home = |c: &CountryId| power_kit(&c.0).map(|k| k.home);
+        !is_world_power(&a.0) && !is_world_power(&b.0)
+            || self.opinion(a, b) >= 15
+            || home(a).is_some() && home(a) == home(b)
+    }
+}
+/// Whether a government would think of courting a state at all: the smaller nations look
+/// to their own part of the world.
+pub fn within_reach(rules: &StrategyDefinition, id: &CountryId, code: &str) -> bool {
+    if !is_world_power(&id.0) {
+        return true;
+    }
+    let region = |c: &str| rules.minor(c).map(|m| m.region.as_str());
+    code != id.0 && region(code) == region(&id.0)
+}
