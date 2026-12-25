@@ -2,12 +2,14 @@
 //! would compile the simulation's generic code again. Add new files to this list;
 //! `scripts/validate.py` fails when one is missing.
 mod alliances;
+mod bubbles;
 mod casus;
 mod cheats;
 mod cities;
 mod currencies;
 mod economy;
 mod economy_budget;
+mod economy_orders;
 mod embassies;
 mod espionage;
 mod focus_trees;
@@ -28,6 +30,7 @@ mod province_war;
 mod provinces;
 mod rebellion;
 mod research;
+mod routes;
 mod slow_effects;
 mod society;
 mod start_of_2000;

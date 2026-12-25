@@ -33,7 +33,7 @@ impl World {
         for id in ids {
             let interest = self.interest_share(&id);
             let c = &self.countries[&id];
-            let book = EcoBook {
+            let mut book = EcoBook {
                 tax: c.tax,
                 offices: c.administration,
                 services: c.services,
@@ -43,8 +43,10 @@ impl World {
                 used_to: economy.bought(&id.0),
                 first_output: economy.lands.get(&id.0).map_or(1, |l| l.flows.gdp),
                 grown: ECO_ONE,
+                first_works: economy.lands.get(&id.0).map_or(0, |l| l.works),
                 ..EcoBook::default()
             };
+            self.open_research(&id, &mut book);
             let Some(l) = economy.lands.get_mut(&id.0) else {
                 continue;
             };

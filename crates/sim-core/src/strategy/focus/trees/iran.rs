@@ -32,7 +32,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Legitimacy(9), R::Law(S::NationalPolice), R::Loyalty(-8), R::Wing(Wing::Reform, 6)]),
         focus("irn_guardianship", STA, "Leadership Succession Plan", "users_four", 130, "Prepare the Assembly of Experts to choose the next supreme leader.").any(&["irn_principles", "irn_spring"]).open(&[C::Rule(&[Regime::Theocracy])])
             .gives(&[R::Succession(24), R::Loyalty(5)]).lean(5),
-        focus("irn_referendum", STA, "Constitutional Referendum", "question", 180, "Let voters decide on a new system of government, risking a break with the clergy.").all(&["irn_elected_power"]).open(&[C::Rule(&[Regime::Theocracy])]).needs(&[C::Year(2006)])
+        focus("irn_referendum", STA, "Constitutional Referendum", "question", 180, "Let voters decide on a new system of government, risking a break with the clergy.").all(&["irn_elected_power"]).open(&[C::Rule(&[Regime::Theocracy])]).needs(&[C::UnrestAbove(35)])
             .gives(&[R::Law(S::SemiPresidentialRule), R::World(8), R::Loyalty(-16), R::Unrest(8)]).lean(-12),
         focus("irn_guards_state", STA, "Guards' Economic Power", "medal", 160, "Give the Revolutionary Guards control over major contracts and public companies.").all(&["irn_principles"]).needs(&[C::Year(2005)])
             .gives(&[R::Spirit("irn_guard_economy"), R::Group(G::Security, 10), R::Group(G::Business, -8), R::Infamy(2)]),
@@ -66,7 +66,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::World(4), R::Toward("DEU", 8), R::Toward("FRA", 8), R::Toward("GBR", 8), R::Heat(F::Gulf, -10)]).lean(6),
         focus("irn_3", WOR, "Regional Allies Network", "target", 140, "Fund and arm allied groups in Lebanon, Syria and Iraq, raising tension with Washington.").all(&["foreign_service"]).not(&["irn_1"])
             .gives(&[R::Foothold("LBN", 14), R::Foothold("SYR", 12), R::Foothold("IRQ", 10), R::Heat(F::Levant, 10), R::Infamy(4), R::Toward("USA", -10)]).lean(4),
-        focus("irn_great_deal", WOR, "Nuclear Agreement", "scroll", 190, "Negotiate limits on the nuclear programme in return for better relations and trade.").all(&["irn_1"]).needs(&[C::Year(2005)])
+        focus("irn_great_deal", WOR, "Nuclear Agreement", "scroll", 190, "Negotiate limits on the nuclear programme in return for better relations and trade.").all(&["irn_1"]).needs(&[C::Any(&[C::Friend("USA", -45), C::Friend("FRA", 5)])])
             .gives(&[R::Toward("USA", 20), R::Embassy("USA"), R::Heat(F::Gulf, -12), R::Loyalty(-6), R::Gain(E::Prestige, 5)]),
         mission("irn_free_trade", WOR, "End of Sanctions", "bank", "Live without sanctions from any power.").any(&["irn_great_deal", "irn_foreign_money"])
             .needs(&[C::NoSanctions]).gives(&[R::Spirit("irn_reconnected"), R::Gain(E::Approval, 5)]),

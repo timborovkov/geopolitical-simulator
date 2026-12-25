@@ -1,5 +1,6 @@
 //! When stories begin, when their cards arrive, and how governments answer them.
 use super::super::views::name;
+use super::bubble_run::waits_for_a_bubble;
 use super::*;
 
 /// Chance in percent, each month, that a government with little on its plate starts
@@ -19,6 +20,9 @@ impl World {
         for id in ids {
             self.close_misfits(id);
         }
+        if today % 30 == 1 {
+            self.bubbles_monthly(content, ids);
+        }
         if today % 30 == 3 {
             self.start_world_story(content, ids);
         }
@@ -37,7 +41,11 @@ impl World {
             let Some((chain, step)) = due else {
                 continue;
             };
-            if id != &self.player {
+            let open = id == &self.player
+                && (self.st().decisions.iter()).any(|d| d.event == card_key(&chain, &step));
+            if !open && self.bubble_passed(id, &chain, &step) {
+                self.end_story(id, &chain);
+            } else if id != &self.player {
                 self.ai_story(content, id, &chain, &step);
             } else if self.card_room() {
                 self.open_story(content, &chain, &step);
@@ -111,7 +119,29 @@ impl World {
             self.st_mut().decisions.retain(|d| !keys.contains(&d.event));
         }
     }
-    fn begin(&mut self, id: &CountryId, chain: &Chain, wait: u32, region: Option<String>) {
+    /// The story ends without another card.
+    pub(super) fn end_story(&mut self, id: &CountryId, chain: &str) {
+        let day = self.day;
+        self.withdraw_card(id, chain);
+        let l = self.ledger_mut(id);
+        l.runs.retain(|r| r.chain != chain);
+        l.ended.insert(chain.into(), day);
+    }
+    /// An open card of a story that has moved on is taken back.
+    pub(super) fn withdraw_card(&mut self, id: &CountryId, chain: &str) {
+        if id == &self.player {
+            self.st_mut()
+                .decisions
+                .retain(|d| read_key(&d.event).is_none_or(|(c, _)| c.id != chain));
+        }
+    }
+    pub(super) fn begin(
+        &mut self,
+        id: &CountryId,
+        chain: &Chain,
+        wait: u32,
+        region: Option<String>,
+    ) {
         let day = self.day;
         let l = self.ledger_mut(id);
         // A story told again does not remember how it went the last time.
@@ -197,7 +227,7 @@ impl World {
         }
         let anyone = self.player.clone();
         let ready: Vec<(&Chain, i32)> = chains()
-            .filter(|c| c.scope == Scope::World)
+            .filter(|c| c.scope == Scope::World && !waits_for_a_bubble(c.id))
             .filter(|c| {
                 (state.stories.world.get(c.id))
                     .is_none_or(|d| c.rest > 0 && today - d.units() >= c.rest * YEAR)
@@ -313,6 +343,7 @@ impl World {
             let list = if won { g.good } else { g.bad };
             self.apply_story(content, id, list, &card.title, echo);
         }
+        self.bubble_answer(id, (chain.id, step.id), option, won);
         let day = self.day;
         let next = if won { c.next } else { c.other };
         let wait = next.map_or(0, |(_, from, to)| {

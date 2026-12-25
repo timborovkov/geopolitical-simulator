@@ -111,7 +111,11 @@ pub const ECO_RESERVE_WEEKS: i64 = 10;
 impl EcoBuilding {
     /// Millionths of a level at work.
     fn work(&self) -> i64 {
-        let staffed = eco_part(self.size * 10_000, self.staff, self.posts().max(1));
+        let staffed = eco_part(
+            self.size * 10_000,
+            self.staff.min(self.posts()),
+            self.posts().max(1),
+        );
         let skilled = eco_part(staffed, self.skill, ECO_ONE);
         if self.info().public() {
             staffed
@@ -240,8 +244,11 @@ impl EcoState {
         }
         // 2. Homes choose goods for their needs by price and by what the shops have.
         let mut wants: Vec<[i64; ECO_GOODS]> = vec![];
+        let weights: Vec<_> = t.goods.iter().map(|g| eco_class_weight(&g.id)).collect();
+        let mut first: BTreeMap<&str, [[i64; ECO_CLASSES]; ECO_NEEDS]> = BTreeMap::new();
         for (p, place) in self.places.iter().enumerate() {
             let (m, land) = (where_sold[p], &self.lands[&place.land]);
+            let tastes = pops.tastes(&place.id);
             let mut shares: Vec<Vec<(usize, i64)>> = vec![];
             let mut costs = [0; ECO_NEEDS];
             for (n, need) in t.needs.iter().enumerate() {
@@ -259,25 +266,61 @@ impl EcoState {
                         } else {
                             last_cover[m][g]
                         };
-                        (g, usual * there * land.tastes[g] / price, price)
+                        let taste = land.tastes[g] * tastes[g] / 1000;
+                        (g, usual * there * taste / price, price)
                     })
                     .collect();
                 let all: i64 = facts.iter().map(|f| f.1).sum::<i64>().max(1);
                 costs[n] = facts.iter().map(|f| f.1 * f.2).sum::<i64>() / all;
                 shares.push(facts.iter().map(|f| (f.0, f.1 * 1_000_000 / all)).collect());
             }
-            let mut orders = [0; ECO_NEEDS];
-            pops.plan(&place.id, &costs, &land.habits, &mut orders);
+            let orders = pops.plan_by_class(&place.id, &costs, &land.habits);
+            let sums = first
+                .entry(&place.land)
+                .or_insert([[0; ECO_CLASSES]; ECO_NEEDS]);
+            for (sum, order) in sums.iter_mut().enumerate().flat_map(|(n, row)| {
+                row.iter_mut()
+                    .enumerate()
+                    .map(move |(c, sum)| (sum, (c, n)))
+            }) {
+                *sum += orders[order.0][order.1];
+            }
             let mut want = [0; ECO_GOODS];
             for (n, list) in shares.iter().enumerate() {
-                for &(g, share) in list {
-                    want[g] += eco_part(orders[n], share, 1_000_000);
+                let usual = land.classes.get(n).copied().unwrap_or([0, 1000, 0]);
+                for (class, order) in orders.iter().map(|o| o[n]).enumerate().filter(|o| o.1 != 0) {
+                    let weigh = |&(g, share): &(usize, i64)| {
+                        let w = &weights[g];
+                        let then: i64 = usual.iter().zip(w).map(|(u, w)| u * w).sum();
+                        (g, share * w[class] / (then / 1000).max(1))
+                    };
+                    let all: i64 = list.iter().map(|s| weigh(s).1).sum();
+                    for (g, share) in list.iter().map(weigh) {
+                        want[g] += eco_part(order, share, all.max(1));
+                    }
                 }
             }
             for (g, v) in want.iter().enumerate() {
                 floor.stand(m, p, g).buys += v;
             }
             wants.push(want);
+        }
+        let first: Vec<(String, Vec<[i64; ECO_CLASSES]>)> = first
+            .into_iter()
+            .filter(|(code, _)| self.lands[*code].classes.is_empty())
+            .map(|(code, rows)| {
+                let part = |row: &[i64; ECO_CLASSES]| {
+                    let all: i64 = row.iter().sum();
+                    if all <= 0 {
+                        return [0, 1000, 0];
+                    }
+                    row.map(|v| eco_part(v, 1000, all))
+                };
+                (code.to_string(), rows.iter().map(part).collect())
+            })
+            .collect();
+        for (code, rows) in first {
+            self.lands.get_mut(&code).expect("a country").classes = rows;
         }
         // 3. Trade centres and building sites.
         let mut world = self
@@ -488,7 +531,12 @@ impl EcoState {
                 if tr.out[g] > 0 {
                     let got = there.share(claim_abroad(l, there.price, tr.out[g], g));
                     let dearer = eco_part(got, l.rate - ECO_ONE, ECO_ONE);
-                    tr.earned += got + dearer;
+                    let duty = eco_part(got + dearer, l.duty_out(g), ECO_ONE);
+                    tr.earned += got + dearer - duty;
+                    l.treasury += duty;
+                    flows.taxes += duty;
+                    flows.duties += duty;
+                    flows.gdp += duty;
                     l.pool -= dearer;
                     l.abroad += got;
                     flows.exports += got;
@@ -558,6 +606,13 @@ impl EcoState {
                 flows.real += real - run.real_bought;
                 b.sales += (sales - b.sales) / 8;
                 b.profit += (profit - b.profit) / 8;
+                if land.subsidies.contains(&b.kind) && b.cash < 0 {
+                    let grant = -b.cash;
+                    b.cash += grant;
+                    land.treasury -= grant;
+                    flows.grants += grant;
+                    flows.outlays += grant;
+                }
                 let costs = run.bought + run.wear + wages + payroll;
                 let reserve = costs * ECO_RESERVE_WEEKS;
                 let full = eco_part(b.cash.max(0), 1000, reserve.max(1)).min(1000);
@@ -568,6 +623,7 @@ impl EcoState {
                 let state = paid * b.state / 1000;
                 let tax = eco_part(paid - state, land.taxes.dividends, ECO_ONE);
                 land.treasury += state + tax;
+                flows.state_gains += state;
                 flows.taxes += tax;
                 let private = paid - state - tax;
                 let room = if land.pool < land.full_pool() {
@@ -622,7 +678,7 @@ impl EcoState {
         }
         // 6. Hiring, wages and prices for the next week.
         for place in &mut self.places {
-            hire(place, pops);
+            hire(place, pops, &self.lands[&place.land].subsidies);
         }
         self.close_week(&floor, &where_sold, &abroad, &mut world, &week);
         self.world = Some(world);
@@ -724,6 +780,9 @@ impl EcoLand {
     pub fn duty(&self, good: usize) -> i64 {
         self.duties.get(&(good as u8)).copied().unwrap_or(0)
     }
+    pub fn duty_out(&self, good: usize) -> i64 {
+        self.duties_out.get(&(good as u8)).copied().unwrap_or(0)
+    }
     /// Millionths of the country's people who live here.
     fn share(&self, place: &str) -> i64 {
         self.elders.get(place).copied().unwrap_or(0)
@@ -768,7 +827,7 @@ pub(super) fn share_gains(k: &EcoKind, sum: i64, gains: &mut [i64; ECO_JOBS]) {
     gains[owners[0].0] += left;
 }
 /// Every building says how many people it wants; the province sends who can come.
-fn hire(place: &mut EcoPlace, pops: &mut dyn EcoPops) {
+fn hire(place: &mut EcoPlace, pops: &mut dyn EcoPops, kept_up: &std::collections::BTreeSet<u8>) {
     let jobs = &eco_table().jobs;
     let mut wanted = [0; ECO_JOBS];
     let mut kept = [0; ECO_JOBS];
@@ -776,7 +835,7 @@ fn hire(place: &mut EcoPlace, pops: &mut dyn EcoPops) {
     let plans: Vec<i64> = place
         .buildings
         .iter()
-        .map(EcoBuilding::wanted_staff)
+        .map(|b| b.wanted_staff(kept_up.contains(&b.kind)))
         .collect();
     let post = |r: &EcoRecipe, j: usize, n: i64| eco_part(n, r.posts[j], r.all_posts);
     for (b, plan) in place.buildings.iter().zip(&plans) {
@@ -851,14 +910,17 @@ impl EcoBuilding {
         (self.sales - self.profit).max(1) * ECO_RESERVE_WEEKS
     }
     /// How many people it wants next week.
-    fn wanted_staff(&self) -> i64 {
+    fn wanted_staff(&self, kept_up: bool) -> i64 {
         let posts = self.posts();
         if self.info().public() {
             return posts;
         }
         let open = (posts - self.staff).max(0);
         let short_of_cash = self.cash < self.reserve() / 4;
-        let staff = if self.profit < 0 && short_of_cash {
+        let staff = if kept_up {
+            // The state pays the losses, so empty posts are filled again.
+            self.staff + open / 5 + i64::from(open > 0)
+        } else if self.profit < 0 && short_of_cash {
             // Losses with nothing left to pay them from.
             self.staff - self.staff / 40 - 1
         } else if self.profit >= 0 {

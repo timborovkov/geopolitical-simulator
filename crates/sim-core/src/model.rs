@@ -736,6 +736,7 @@ impl World {
         world.seed_private_payroll(content)?;
         world.seed_production(content)?;
         world.seed_executive_identities(content)?;
+        world.open_routes(content);
         for (id, country) in &mut world.countries {
             country.budget.forecast =
                 country.forecast_for_content(content.country(id).expect("definition"), content);

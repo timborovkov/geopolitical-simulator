@@ -51,7 +51,7 @@ impl EcoLand {
     /// those ahead of them, the faster the better they are schooled.
     pub fn learning(&self, schooling: i64) -> i64 {
         let behind = (1000 - eco_part(self.output_each(), 1000, LEADER)).max(0);
-        50 + eco_part(behind * behind / 1000 * 400, 300 + schooling, 1_000_000)
+        50 + eco_part(behind * behind / 1000 * 350, 600 + schooling / 2, 1_000_000)
     }
     /// Yearly real output of one worker in dollars.
     pub fn output_each(&self) -> i64 {
@@ -95,23 +95,7 @@ impl EcoState {
             });
         }
         for q in done {
-            let Ok(i) = self
-                .places
-                .binary_search_by(|p| p.id.as_str().cmp(&q.place))
-            else {
-                continue;
-            };
-            if let Some(b) = self.places[i]
-                .buildings
-                .iter_mut()
-                .find(|b| b.kind == q.kind)
-            {
-                if q.renews {
-                    b.skill += eco_part(b.skill, q.size, 1_000_000).max(1);
-                } else {
-                    b.size += q.size;
-                }
-            }
+            self.open_site(&q);
         }
         let mut next = self.next_project;
         let mut plans: Vec<(String, Vec<EcoProject>)> = vec![];
@@ -120,6 +104,9 @@ impl EcoState {
             // Big countries build in more places at once.
             let sites = ECO_SITES + self.places_of(code).count() * 2;
             for private in [true, false] {
+                if !private && !l.officials {
+                    continue;
+                }
                 let budget = l.weekly_budget(private);
                 let open = l
                     .queue
@@ -162,17 +149,48 @@ impl EcoState {
                         continue;
                     };
                     // A site takes about half a year; all together spend the weekly budget.
-                    let one = b.level_cost(l.cost);
-                    // Without hands for new posts, those that are there are given better tools.
-                    let empty = b.staff * 100 < b.posts() * 95 || p.hands < 500;
-                    let renews = private && (!p.spare || empty);
                     let points = (budget * 26 / sites as i64).max(1);
+                    // One site in eight is something new, where that would pay.
+                    let luck = draw(self.week, code, 1000 + n as u64);
+                    if private
+                        && !first
+                        && luck.is_multiple_of(8)
+                        && let Some((i, kind, one)) = self.founding(code, luck / 8)
+                    {
+                        let size = eco_part(points, 100, one).clamp(5, 100);
+                        next += 1;
+                        let points = eco_part(size, one, 100).max(1);
+                        work += points;
+                        plan.push(EcoProject {
+                            id: next,
+                            place: self.places[i].id.clone(),
+                            kind: kind as u8,
+                            size,
+                            renews: false,
+                            points,
+                            done: 0,
+                            pace: 0,
+                            private,
+                            ordered: false,
+                        });
+                        continue;
+                    }
+                    let one = b.level_cost(l.cost);
+                    // Without hands for new posts, land or ore, those that are there are given
+                    // better tools.
+                    let empty = b.staff * 100 < b.posts() * 95 || p.hands < 500;
+                    let room = p.room_for(b.info(), &l.queue);
+                    if !private && room == 0 {
+                        continue;
+                    }
+                    let renews = private && (!p.spare || empty || room == 0);
                     let (size, points) = if renews {
                         let all = eco_part(eco_part(one, b.size, 100), l.lead(), 1000).max(1);
                         let gain = eco_part(points, 1_000_000, all).clamp(1, 60_000);
                         (gain, eco_part(all, gain, 1_000_000).max(1))
                     } else {
-                        let size = eco_part(points, 100, one).clamp(1, (b.size / 5).max(1));
+                        let size =
+                            eco_part(points, 100, one).clamp(1, (b.size / 5).max(1).min(room));
                         (size, eco_part(size, one, 100).max(1))
                     };
                     next += 1;
@@ -211,14 +229,31 @@ impl EcoState {
                 .binary_search_by(|m| m.id.cmp(code))
                 .expect("a market")];
             for private in [true, false] {
-                let budget = eco_part(l.weekly_budget(private), ECO_ONE, market.prices[ECO_POINTS]);
+                let mut budget =
+                    eco_part(l.weekly_budget(private), ECO_ONE, market.prices[ECO_POINTS]);
+                // What the government ordered comes first, in the order of its list.
+                for q in l.queue.iter_mut().filter(|q| q.ordered && !private) {
+                    q.pace = (q.points / ECO_FASTEST + 1)
+                        .min(budget)
+                        .min(q.points - q.done);
+                    budget -= q.pace;
+                }
                 let left: i64 = l
                     .queue
                     .iter()
-                    .filter(|q| q.private == private)
+                    .filter(|q| q.private == private && !q.ordered)
                     .map(|q| q.points - q.done)
                     .sum();
-                for q in l.queue.iter_mut().filter(|q| q.private == private) {
+                let officials = private || l.officials;
+                for q in l
+                    .queue
+                    .iter_mut()
+                    .filter(|q| q.private == private && !q.ordered)
+                {
+                    if !officials {
+                        q.pace = 0;
+                        continue;
+                    }
                     q.pace = eco_part(budget, q.points - q.done, left.max(1)) + 1;
                 }
             }
@@ -274,6 +309,8 @@ impl EcoState {
     }
     /// Once a month: what stands empty for long is given up.
     pub(super) fn close_month(&mut self) {
+        self.choose_methods();
+        self.apply_gains();
         for p in &mut self.places {
             let land = self.lands.get_mut(&p.land).expect("a country");
             let learned = land.learning(p.schooling) * 100 / 13;
@@ -282,7 +319,9 @@ impl EcoState {
                     continue;
                 }
                 b.skill += eco_part(b.skill, learned, 1_000_000);
-                b.renew_method(&land.known);
+                if !b.fixed {
+                    b.renew_method(&land.known);
+                }
                 let empty = b.posts() - b.staff;
                 if b.profit < 0 && empty * 20 > b.posts() {
                     let levels = eco_part(empty, 100, b.recipe().all_posts);

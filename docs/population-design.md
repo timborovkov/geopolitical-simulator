@@ -103,7 +103,8 @@ weights lean:
 | Country | Fitted once, so that homes open with the purchases the economy has worked out for them |
 
 `tastes` weighs single goods by the peoples and faiths of a province, from `data/pop-tastes.json`. The
-economy does not read it yet.
+economy multiplies its own shares by these weights each week. The three classes also order separately, and
+the economy weighs the goods of a need by class (`eco_class_weight`).
 
 ### Classes
 
@@ -239,7 +240,7 @@ moves and weighing countries against each other. Between months the layer is sha
   economy.
 - Pensions and benefits are shared by heads, not by who is old or poor.
 - Some countries drift from the published balance of people from abroad within five years: Canada gains about
-  11 in a thousand a year instead of 5, Sri Lanka 13 instead of 7, and Saudi Arabia loses 3 to 4 once
+  10 in a thousand a year instead of 5, Sri Lanka 12 instead of 7, and Saudi Arabia loses 3 to 4 once
   living standards there fall with its oil income.
 - Of a thousand villagers, four a year move to town even when farms still need them. This rate and the pace at
   which towns can grow are game values.
@@ -268,8 +269,8 @@ moves and weighing countries against each other. Between months the layer is sha
 | Pops, opening composition from open data | Built |
 | Births, deaths, ageing, one owner of each number | Built; soldiers killed in battle leave their community |
 | Professions, wealth, needs, classes, owners | Built behind `EcoPops` |
-| Tastes of peoples and faiths | Table and weights built; not read by the economy |
-| Substitution within a need by class | Missing: every class splits a need between goods alike |
+| Tastes of peoples and faiths | Built; the economy reads them each week |
+| Substitution within a need by class | Built with the weights of the economy |
 | Moves within a country, towns, residence permits | Built |
 | Moves between countries, refugees, waves, brain drain, money sent home | Built |
 | Border guard, visas, refugees, people without papers, amnesty, expulsion, exit permits and bans | Built |

@@ -102,7 +102,8 @@ impl EcoState {
                     ECO_ONE + l.duty(g) + l.border.dearer_imports(g),
                     ECO_ONE,
                 );
-                let fetched = eco_part(outside, ECO_ONE - l.border.cheaper_exports(g), ECO_ONE);
+                let kept = ECO_ONE - l.border.cheaper_exports(g) - l.duty_out(g);
+                let fetched = eco_part(outside, kept, ECO_ONE);
                 let step = |quantity: &mut i64, gap: i64| {
                     let by = (gap / 8).clamp(-200, 500);
                     *quantity += eco_part(*quantity, by, ECO_ONE);
@@ -278,8 +279,8 @@ impl EcoState {
             l.issued += state + pool;
             l.treasury += state;
             l.pool += pool;
-            // Lopsided trade does not last for ever: it shrinks by some 8% a year.
-            l.lending -= l.lending / 156;
+            // Lopsided trade does not last for ever, but it lasts long: it shrinks by some 1% a year.
+            l.lending -= l.lending / 1000;
         }
     }
 }

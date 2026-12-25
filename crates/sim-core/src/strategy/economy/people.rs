@@ -2,6 +2,34 @@
 //! population layer, one record for each province and profession.
 use super::*;
 
+/// Lower, middle and upper class.
+pub const ECO_CLASSES: usize = 3;
+/// Dollars a week at base prices by class and need.
+pub type EcoClassOrders = [[i64; ECO_NEEDS]; ECO_CLASSES];
+
+/// How much more or less the lower and the upper class take of a good than the middle does, where
+/// other goods would meet the same need; in thousandths. AUTHORED.
+pub fn eco_class_weight(good: &str) -> [i64; ECO_CLASSES] {
+    let (lower, upper) = match good {
+        "grain" => (1400, 500),
+        "coal" | "timber" => (1600, 400),
+        "produce" => (1000, 1200),
+        "meat" => (700, 1200),
+        "fish" => (800, 1400),
+        "electricity" | "gas" => (800, 1100),
+        "furniture" => (800, 1400),
+        "transport" => (1200, 800),
+        "tobacco" => (1300, 600),
+        "coffee" => (800, 1400),
+        "medicines" => (1200, 900),
+        "software" => (700, 1300),
+        "appliances" => (1200, 800),
+        "computers" => (500, 1400),
+        "fine_clothes" => (700, 1200),
+        _ => (1000, 1000),
+    };
+    [lower, 1000, upper]
+}
 /// What the economy asks of whoever keeps the people.
 pub trait EcoPops {
     /// Workers of a province by profession.
@@ -25,6 +53,22 @@ pub trait EcoPops {
         habits: &[i64],
         orders: &mut [i64; ECO_NEEDS],
     );
+    /// The same orders for the lower, the middle and the upper class. Homes without classes count
+    /// as the middle.
+    fn plan_by_class(
+        &mut self,
+        place: &str,
+        needs: &[i64; ECO_NEEDS],
+        habits: &[i64],
+    ) -> EcoClassOrders {
+        let mut orders = [[0; ECO_NEEDS]; ECO_CLASSES];
+        self.plan(place, needs, habits, &mut orders[1]);
+        orders
+    }
+    /// Thousandths of the usual weight of each good when people of a province choose.
+    fn tastes(&self, _place: &str) -> [i64; ECO_GOODS] {
+        [1000; ECO_GOODS]
+    }
     /// Take the bill for what arrived. Returns what was paid.
     fn charge(&mut self, place: &str, dollars: i64) -> i64;
     /// Take the part of savings that is more than people like to keep, for investors to use.

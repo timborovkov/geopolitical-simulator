@@ -88,6 +88,17 @@ impl EcoPops for CampaignHomes<'_> {
     ) {
         self.at_mut(place).plan(place, needs, habits, orders);
     }
+    fn plan_by_class(
+        &mut self,
+        place: &str,
+        needs: &[i64; ECO_NEEDS],
+        habits: &[i64],
+    ) -> EcoClassOrders {
+        self.at_mut(place).plan_by_class(place, needs, habits)
+    }
+    fn tastes(&self, place: &str) -> [i64; ECO_GOODS] {
+        self.at(place).tastes(place)
+    }
     fn charge(&mut self, place: &str, dollars: i64) -> i64 {
         self.at_mut(place).charge(place, dollars)
     }
@@ -155,6 +166,7 @@ impl World {
         let mut economy = std::mem::take(&mut self.st_mut().economy);
         self.follow_map(&mut economy);
         self.set_borders(&mut economy);
+        self.follow_research(&mut economy);
         self.with_homes(&mut economy, |world, economy, homes| {
             world.bring_books(economy, homes);
             economy.run_week_with(homes);

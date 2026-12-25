@@ -57,6 +57,7 @@ impl World {
             self.cities_monthly(content);
             self.unions_monthly(content, &ids);
             self.rebels_monthly(content, &ids);
+            self.routes_monthly(content);
         }
         if day % 30 == 12 {
             for id in &ids {
@@ -70,13 +71,16 @@ impl World {
                     self.nuclear_ai(content, id);
                     self.provinces_ai(content, id);
                     self.population_ai(content, id);
+                    self.economy_ai(content, id);
                     self.unions_ai(content, id);
                     self.rebels_ai(content, id);
+                    self.routes_ai(content, id);
                 }
             }
             self.regional_crisis(content, &ids);
         }
         self.provinces_daily(content);
+        self.routes_daily(content);
         self.economy_daily();
         if self.st().score_history.is_empty() || day.is_multiple_of(90) {
             let scores = self
@@ -790,6 +794,7 @@ impl World {
         self.provinces_validate()?;
         self.population_validate()?;
         self.cities_validate()?;
+        self.routes_validate()?;
         self.economy_validate()?;
         self.unions_validate(content)?;
         self.rebels_valid()?;

@@ -98,8 +98,6 @@ impl WealthClass {
         }
     }
 }
-/// Spending of a province on each need by class, in dollars a week at base prices.
-pub type ClassOrders = [[i64; ECO_NEEDS]; WEALTH_CLASSES];
 
 /// Weeks of income a home likes to keep.
 const KEPT_WEEKS: i64 = ECO_SAVED_WEEKS;
@@ -776,11 +774,22 @@ impl EcoPops for PopulationState {
         _habits: &[i64],
         orders: &mut [i64; ECO_NEEDS],
     ) {
-        for class in self.plan_by_class(place, needs) {
+        for class in self.class_orders(place, needs) {
             for (o, v) in orders.iter_mut().zip(class) {
                 *o += v;
             }
         }
+    }
+    fn plan_by_class(
+        &mut self,
+        place: &str,
+        needs: &[i64; ECO_NEEDS],
+        _habits: &[i64],
+    ) -> EcoClassOrders {
+        self.class_orders(place, needs)
+    }
+    fn tastes(&self, place: &str) -> [i64; ECO_GOODS] {
+        self.customs_of(place)
     }
     fn charge(&mut self, place: &str, dollars: i64) -> i64 {
         let Some(p) = self.provinces.get_mut(place) else {
@@ -841,8 +850,8 @@ impl EcoPops for PopulationState {
 }
 impl PopulationState {
     /// What each class of a province wants to spend on each need this week.
-    pub fn plan_by_class(&mut self, place: &str, needs: &[i64; ECO_NEEDS]) -> ClassOrders {
-        let mut orders = ClassOrders::default();
+    pub fn class_orders(&mut self, place: &str, needs: &[i64; ECO_NEEDS]) -> EcoClassOrders {
+        let mut orders = EcoClassOrders::default();
         let Some(p) = self.provinces.get_mut(place) else {
             return orders;
         };
@@ -1111,7 +1120,7 @@ impl PopulationState {
     /// Thousandths of the usual weight of each good among those that meet the same need, by
     /// the customs of the peoples and faiths of a province. The purchases of a whole country
     /// in 2000 count as usual.
-    pub fn tastes(&self, place: &str) -> [i64; ECO_GOODS] {
+    pub fn customs_of(&self, place: &str) -> [i64; ECO_GOODS] {
         let mut out = [1000; ECO_GOODS];
         let Some(p) = self.provinces.get(place) else {
             return out;

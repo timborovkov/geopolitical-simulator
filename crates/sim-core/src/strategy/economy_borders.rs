@@ -6,6 +6,10 @@ use super::*;
 /// AUTHORED, as in the older rules.
 const COLLECTED: i64 = 700;
 
+/// Ten-thousandths of the price that reach the Treasury, or that it really pays.
+fn really(percent: i64) -> i64 {
+    percent * 100 * if percent > 0 { COLLECTED } else { 1000 } / 1000
+}
 /// The coarse good of tariffs, embargoes and sanctions that a good of the economy belongs to.
 pub fn eco_coarse_good(id: &str) -> Good {
     match id {
@@ -102,6 +106,14 @@ impl World {
                     list[g] += row[coarse()[g].index()] * part / 1000;
                 }
             }
+            // Straits, sea lanes and pipelines that are shut keep part of the rest away.
+            let lanes = self.route_lanes(&CountryId(code.clone()));
+            for (list, open) in [(&mut closed.0, &lanes.0), (&mut closed.1, &lanes.1)] {
+                for (g, v) in list.iter_mut().enumerate() {
+                    let through = open[coarse()[g].index()].clamp(0, 1000);
+                    *v = 1000 - (1000 - (*v).min(1000)) * through / 1000;
+                }
+            }
             for (list, into) in [(closed.0, &mut b.no_sellers), (closed.1, &mut b.no_buyers)] {
                 let some = list.into_iter().enumerate().filter(|(_, v)| *v > 0);
                 into.extend(some.map(|(g, v)| (g as u8, v.min(1000))));
@@ -111,6 +123,12 @@ impl World {
         for (code, l) in &mut economy.lands {
             l.border = borders.remove(code).unwrap_or_default();
             l.duties = duties.get(&l.market).cloned().unwrap_or_default();
+            let own = economy.books.get(code).filter(|_| l.market == *code);
+            let leaving = own
+                .iter()
+                .flat_map(|b| &b.border)
+                .filter(|(_, v)| v[1] != 0);
+            l.duties_out = leaving.map(|(g, v)| (*g, really(v[1].into()))).collect();
         }
     }
     fn refusals(&self) -> Refusals {
@@ -160,7 +178,10 @@ impl World {
             let Some(n) = s.industry.nations.get(&id) else {
                 continue;
             };
-            let free: Vec<&EcoLand> = if n.tariffs.iter().any(|t| *t > 0) {
+            // A member of a union has no duties of its own.
+            let own = economy.books.get(code).filter(|_| l.market == *code);
+            let taxed = own.is_some_and(|b| b.border.values().any(|v| v[0] != 0));
+            let free: Vec<&EcoLand> = if taxed || n.tariffs.iter().any(|t| *t > 0) {
                 let others = economy.lands.iter().filter(|(_, o)| o.market != l.market);
                 others
                     .filter(|(o, _)| self.trades_freely(&id, &CountryId((*o).clone())))
@@ -172,18 +193,20 @@ impl World {
             for (g, sum) in row.iter_mut().enumerate() {
                 let size = l.imports[g] + 1;
                 sum.1 += size;
-                let percent = i64::from(n.tariffs[coarse()[g].index()]);
-                if percent > 0 {
+                let set = own.and_then(|b| b.border.get(&(g as u8)));
+                let percent = set.map_or(n.tariffs[coarse()[g].index()], |b| b[0]);
+                let percent = i64::from(percent);
+                if percent != 0 {
                     let all: i64 = economy.lands.values().map(|o| o.exports[g]).sum();
                     let part: i64 = free.iter().map(|o| o.exports[g]).sum();
                     let pay = 1000 - eco_part(part, 1000, all.max(1));
-                    sum.0 += eco_part(size, percent * 100 * COLLECTED / 1000 * pay / 1000, 1);
+                    sum.0 += size * really(percent) * pay / 1000;
                 }
             }
         }
         sums.into_iter()
             .map(|(market, row)| {
-                let duty = row.iter().enumerate().filter(|(_, s)| s.0 > 0);
+                let duty = row.iter().enumerate().filter(|(_, s)| s.0 != 0);
                 let duty = duty.map(|(g, s)| (g as u8, s.0 / s.1.max(1)));
                 (market, duty.collect())
             })

@@ -822,6 +822,7 @@ impl EcoState {
                     profit: 0,
                     state: 0,
                     abroad: 0,
+                    fixed: false,
                 });
             }
             let mut place = EcoPlace {
@@ -836,7 +837,9 @@ impl EcoState {
                 spare: true,
                 schooling: p.schooling,
                 people: p.people,
+                limits: BTreeMap::new(),
             };
+            place.open_limits(p.coast, &p.known_for);
             place.open_roads(p.infrastructure);
             places.push(place);
         }
@@ -898,8 +901,10 @@ impl EcoState {
             exports: far(&plan.exports, 0),
             imports: far(&plan.imports, 1),
             duties: BTreeMap::new(),
+            duties_out: BTreeMap::new(),
             fee: ECO_FEE,
             border: EcoBorder::default(),
+            classes: vec![],
             near: vec![],
             issued: 0,
             money_weeks: 0,
@@ -926,6 +931,10 @@ impl EcoState {
                 .iter()
                 .map(|p| (p.id.clone(), eco_part(p.people, 1_000_000, all_people)))
                 .collect(),
+            officials: true,
+            subsidies: Default::default(),
+            gains: BTreeMap::new(),
+            thrifts: BTreeMap::new(),
             known: seed.known.clone(),
         };
         self.open_homes(seed, &plan, &mut land, &mut places);

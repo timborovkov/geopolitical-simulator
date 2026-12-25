@@ -49,7 +49,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Spirit("rus_reserve"), R::Gain(E::Income, 5)]).lean(8),
         focus("rus_flat", ECO, "Flat Income Tax", "percent", 90, "Introduce a single thirteen per cent rate to improve tax collection.").all(&["growth_compact"])
             .gives(&[R::Law(S::FlatTax), R::Gain(E::Income, 8), R::Group(G::Business, 5)]),
-        focus("rus_import_swap", ECO, "Import Substitution", "package", 160, "Protect the home market and build domestic food, consumer and machine production.").any(&["rus_2", "rus_court"]).not(&["rus_silicon_forest"]).needs(&[C::Year(2008)])
+        focus("rus_import_swap", ECO, "Import Substitution", "package", 160, "Protect the home market and build domestic food, consumer and machine production.").any(&["rus_2", "rus_court"]).not(&["rus_silicon_forest"]).needs(&[C::Any(&[C::Sanctioned, C::TensionAbove(35)])])
             .gives(&[R::Law(S::ProtectedMarkets), R::Factory(Good::Consumer), R::Factory(Good::Machinery), R::Toward("DEU", -5)]),
         focus("rus_silicon_forest", ECO, "Technology City", "cpu", 170, "Build a research centre near Moscow to keep scientists in the country.").any(&["rus_open_fields", "rus_rule_law", "rus_fund"]).not(&["rus_import_swap"]).needs(&[C::Year(2008)])
             .gives(&[R::Gain(E::Research, 5), R::Tech("many_core_processors"), R::Factory(Good::Electronics)]),
@@ -75,7 +75,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .needs(&[C::Region("eurasia", 4)]).gives(&[R::Gain(E::Income, 7), R::Gain(E::InfluenceGain, 5)]),
         focus("rus_kyiv", WOR, "Respect for Ukraine's Choice", "door_open", 150, "Confirm the border with Ukraine, charge market prices for gas and end political interference.").any(&["rus_partner", "rus_federation"])
             .gives(&[R::Foothold("UKR", 10), R::Region("europe", 4), R::Infamy(-8), R::Toward("USA", 8), R::Group(G::Security, -7)]),
-        focus("rus_tighten", WOR, "Pressure on Kyiv", "warning", 140, "Use gas cuts and military exercises against Ukraine. Its borders do not change, and Western sanctions are likely.").all(&["rus_3"]).not(&["rus_kyiv"]).needs(&[C::Year(2006)])
+        focus("rus_tighten", WOR, "Pressure on Kyiv", "warning", 140, "Use gas cuts and military exercises against Ukraine. Its borders do not change, and Western sanctions are likely.").all(&["rus_3"]).not(&["rus_kyiv"]).needs(&[C::Cold("UKR", 0)])
             .gives(&[R::Claim("UKR"), R::Gain(E::Tension, 5), R::Infamy(10), R::Toward("USA", -14), R::Toward("DEU", -12), R::Toward("GBR", -12), R::Spirit("rus_besieged")]).lean(-6),
         focus("rus_dragon", WOR, "Partnership with China", "handshake", 150, "Expand trade, arms sales and investment while managing mutual distrust.").all(&["summit_circuit"])
             .gives(&[R::Offer("CHN", Pact::Trade), R::Treaty("CHN", D::Arms, D::Investment), R::Cohesion(6)]).lean(5),

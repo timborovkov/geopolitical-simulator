@@ -128,7 +128,9 @@ impl World {
                     index,
                     label: c.label.into(),
                     text: self.story_words(content, id, run, c.text),
-                    tags: self.story_tags(content, id, c),
+                    tags: (self.story_tags(content, id, c).into_iter())
+                        .chain(self.bubble_tag(chain.id, step.id, index))
+                        .collect(),
                     odds: self.story_odds(content, id, c),
                     silent: silent == Some(index),
                     returns: c.next.is_some() || c.other.is_some(),

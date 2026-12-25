@@ -58,7 +58,9 @@ impl GameApp {
             }
             map::MapClick::Mark { code, tab } => {
                 let id = CountryId(code);
-                if sim_core::province_profile(&id.0).is_some() {
+                if self.shell.industry.open_route(&id.0) {
+                    self.shell.reset_scroll = true;
+                } else if sim_core::province_profile(&id.0).is_some() {
                     self.shell.provinces.selected = Some(id.0);
                     self.shell.reset_scroll = true;
                 } else if self.content.country(&id).is_some() {
@@ -418,6 +420,11 @@ impl GameApp {
             AlertTarget::Finance => self.tab = Tab::Finance,
             AlertTarget::Policies => self.tab = Tab::Policies,
             AlertTarget::Industry => self.tab = Tab::Industry,
+            AlertTarget::Route(key) => {
+                self.shell.industry.open_route(&key);
+                self.shell.reset_scroll = true;
+                self.tab = Tab::Industry;
+            }
             AlertTarget::Province(id) => {
                 self.shell.provinces.selected = id;
                 self.shell.provinces.uprisings = false;
@@ -490,7 +497,7 @@ fn alert_tab(target: &grand::alerts::AlertTarget) -> Option<Tab> {
         AlertTarget::Treasury => Tab::Treasury,
         AlertTarget::Finance => Tab::Finance,
         AlertTarget::Policies => Tab::Policies,
-        AlertTarget::Industry => Tab::Industry,
+        AlertTarget::Industry | AlertTarget::Route(_) => Tab::Industry,
         AlertTarget::Province(_) | AlertTarget::Uprisings => Tab::Provinces,
         AlertTarget::Research => Tab::Research,
         AlertTarget::Politics => Tab::Factions,

@@ -143,8 +143,12 @@ impl World {
         if !involved.contains(&&player) {
             self.event(&player, false, format!("World news: {text}"));
         }
+        let mut own = text.to_string();
+        if let Some(first) = own.get_mut(..1) {
+            first.make_ascii_uppercase();
+        }
         for id in involved {
-            self.event(id, *id == &player, text.to_string());
+            self.event(id, *id == &player, own.clone());
         }
     }
     pub(super) fn start_war(

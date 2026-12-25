@@ -36,7 +36,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Group(G::Farmers, 10), R::Unrest(-4), R::Group(G::Business, -7), R::Gain(E::FoodCapacity, 3)]),
         focus("bra_agribusiness", ECO, "Agribusiness Expansion", "tractor", 140, "Support large mechanised grain farms, despite environmental objections.").all(&["harvest_guarantee"]).not(&["bra_land"])
             .gives(&[R::Tech("precision_farming"), R::Factory(Good::Grain), R::Factory(Good::Grain), R::Group(G::Business, 6), R::Group(G::Civic, -4)]),
-        focus("bra_games", SOC, "Rio Olympic Games", "trophy", 190, "Host the Games to gain prestige, at high public cost.").any(&["bra_hill_schools", "bra_2"]).needs(&[C::Year(2009)])
+        focus("bra_games", SOC, "Rio Olympic Games", "trophy", 190, "Host the Games to gain prestige, at high public cost.").any(&["bra_hill_schools", "bra_2"]).needs(&[C::Prestige(42)])
             .gives(&[R::Gain(E::Prestige, 9), R::Gain(E::Cash, -45), R::World(3), R::Letter("bra_bus_fare", 400)]).lean(4),
         focus("bra_3", ECO, "Offshore Oil Fields", "lightning", 200, "Drill deep beneath the seabed off the Atlantic coast.").all(&["energy_security"])
             .gives(&[R::Tech("horizontal_drilling"), R::Tech("deepwater_fields"), R::Factory(Good::Oil), R::Factory(Good::Oil)]).lean(8),
@@ -74,7 +74,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Talks(F::Andes, 20), R::Heat(F::Andes, -10), R::Gain(E::Prestige, 3)]).lean(5),
         focus("bra_council_seat", WOR, "Security Council Seat Bid", "bank", 170, "Campaign with Germany, Japan and India for permanent seats on the Council.").any(&["bra_2", "bra_northern_star"]).needs(&[C::Prestige(35)])
             .gives(&[R::Gain(E::InfluenceGain, 5), R::Toward("DEU", 6), R::Toward("JPN", 6), R::Toward("IND", 6)]),
-        focus("bra_five_letters", WOR, "Emerging Economies", "globe", 180, "Offer trade agreements to China, India, South Africa and Russia.").all(&["bra_council_seat"]).needs(&[C::Year(2009)])
+        focus("bra_five_letters", WOR, "Emerging Economies", "globe", 180, "Offer trade agreements to China, India, South Africa and Russia.").all(&["bra_council_seat"]).needs(&[C::Friend("CHN", 20), C::Friend("IND", 20)])
             .gives(&[R::Offer("CHN", Pact::Trade), R::Offer("IND", Pact::Trade), R::Offer("ZAF", Pact::Trade), R::Offer("RUS", Pact::Trade)]),
         focus("bra_portuguese", WOR, "Shared Language Ties", "book", 120, "Build closer ties with Angola and Mozambique through language and trade.").all(&["summit_circuit"])
             .gives(&[R::Foothold("AGO", 14), R::Foothold("MOZ", 14), R::Region("africa", 2)]),

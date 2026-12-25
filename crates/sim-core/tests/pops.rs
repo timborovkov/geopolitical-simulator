@@ -25,7 +25,7 @@ fn orders(
     pop: &PopulationState,
     place: &str,
     change: impl Fn(&PopTrade) -> i64,
-) -> (ClassOrders, [i64; ECO_NEEDS]) {
+) -> (EcoClassOrders, [i64; ECO_NEEDS]) {
     let mut pop = pop.clone();
     let p = pop.provinces.get_mut(place).unwrap();
     for t in p.communities.iter_mut().flat_map(|c| &mut c.trades) {
@@ -34,9 +34,9 @@ fn orders(
         t.savings = t.income * ECO_SAVED_WEEKS;
     }
     // Lives follow means a quarter of a level a week.
-    let mut out = ClassOrders::default();
+    let mut out = EcoClassOrders::default();
     for _ in 0..400 {
-        out = pop.plan_by_class(place, &PLAIN);
+        out = pop.class_orders(place, &PLAIN);
         for t in pop
             .provinces
             .get_mut(place)
@@ -151,7 +151,7 @@ fn a_growing_middle_class_wants_cars_machines_travel_and_services() {
     let (poor, before) = orders(pop, place, |t| t.income);
     let (rich, after) = orders(pop, place, richer);
     let middle = WealthClass::Middle as usize;
-    let sum = |o: &ClassOrders| o[middle].iter().sum::<i64>();
+    let sum = |o: &EcoClassOrders| o[middle].iter().sum::<i64>();
     assert!(sum(&rich) > sum(&poor) * 3);
     let times = |name: &str| after[need(name)] * 100 / before[need(name)].max(1);
     // Against all spending, which grows by less than three times.
@@ -253,6 +253,15 @@ fn faiths_and_peoples_have_their_own_tastes() {
     assert!(kashmir[good("meat")] > orissa[good("meat")]);
     assert!(kashmir[good("alcohol")] < orissa[good("alcohol")]);
     assert_eq!(kashmir[good("steel")], 1000);
+}
+#[test]
+fn the_market_hears_what_each_class_wants() {
+    let (content, mut world) = campaign("DEU");
+    world.advance(&content, DaySpan::new(7)).unwrap();
+    let classes = |code: &str| state(&world).economy.lands[code].classes[need("Basic food")];
+    let (india, germany) = (classes("IND"), classes("DEU"));
+    assert!(india[0] > 800 && germany[0] < 200, "{india:?} {germany:?}");
+    assert!(germany[2] > india[2], "{india:?} {germany:?}");
 }
 #[test]
 fn soldiers_killed_in_a_war_leave_their_communities() {

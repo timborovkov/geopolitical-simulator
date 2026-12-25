@@ -127,7 +127,7 @@ const LATE: FocusLate = FocusLate {
             .gives(&[R::Law(S::IndependentCourts), R::Legitimacy(7), R::Toward("DEU", 4), R::Party(-5)]).lean(6),
         focus("pol_robes_bend", STA, "Replace Senior Judges", "gavel", 90, "Retire independent judges early and appoint loyal ones, against European criticism.").any(&["pol_warsaw_hand", "pol_pulpit"]).not(&["pol_robes_stand"]).needs(&[C::Year(2015)])
             .gives(&[R::Law(S::LoyalCourts), R::Gain(E::Administration, 4), R::Legitimacy(-7), R::Toward("DEU", -6), R::Toward("FRA", -6), R::Cohesion(-6)]).lean(-14),
-        focus("pol_flank", ARM, "Defend the Eastern Flank", "shield_chevron", 180, "Strengthen forces along the narrow land link between Poland and Lithuania.").any(&["pol_fighters", "pol_battalion"]).needs(&[C::Year(2014)])
+        focus("pol_flank", ARM, "Defend the Eastern Flank", "shield_chevron", 180, "Strengthen forces along the narrow land link between Poland and Lithuania.").any(&["pol_fighters", "pol_battalion"]).needs(&[C::TensionAbove(30)])
             .gives(&[R::Gain(E::Army, 9), R::Tech("early_warning_radar"), R::Foothold("LTU", 8), R::Foothold("EST", 5), R::Gain(E::Cash, -30)]).lean(8),
         focus("pol_chimneys", ECO, "Clean Air Programme", "wind", 160, "Replace old coal stoves and build wind farms to reduce winter smog.").any(&["pol_retrain", "pol_clinic"]).needs(&[C::Year(2016)])
             .gives(&[R::Law(S::CleanAir), R::Tech("wind_farms"), R::Gain(E::PublicMood, 1), R::Group(G::Labour, -4)]),

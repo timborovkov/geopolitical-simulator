@@ -10,6 +10,7 @@
 mod balance;
 mod book;
 mod build;
+mod command;
 mod handover;
 mod opening;
 mod people;
@@ -21,6 +22,7 @@ mod week;
 pub use balance::*;
 pub use book::*;
 pub use build::*;
+pub use command::*;
 pub use opening::*;
 pub use people::*;
 pub use roads::*;
@@ -60,6 +62,9 @@ pub struct EcoBuilding {
     /// Thousandths owned by the state, and by people abroad.
     pub state: i64,
     pub abroad: i64,
+    /// The government chose how it works.
+    #[serde(default, skip_serializing_if = "is_not")]
+    pub fixed: bool,
 }
 impl EcoBuilding {
     pub fn info(&self) -> &'static EcoKind {
@@ -122,6 +127,9 @@ pub struct EcoPlace {
     /// Everybody who lives here, where the campaign keeps the people.
     #[serde(default)]
     pub people: i64,
+    /// Hundredths of a level that its farmland, forest, coast, rivers and deposits can carry.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub limits: BTreeMap<String, i64>,
 }
 /// Rates in ten-thousandths.
 #[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
@@ -167,12 +175,17 @@ pub struct EcoFlows {
     /// imports above.
     #[serde(default)]
     pub near: i64,
+    /// Paid to businesses that lose money, and received from those that the state owns.
+    #[serde(default)]
+    pub grants: i64,
+    #[serde(default)]
+    pub state_gains: i64,
 }
 impl EcoFlows {
     pub fn tax_dividends(&self) -> i64 {
         self.taxes - self.tax_wages - self.tax_goods - self.tax_payroll - self.duties
     }
-    fn figures(&mut self) -> [&mut i64; 18] {
+    fn figures(&mut self) -> [&mut i64; 20] {
         [
             &mut self.gdp,
             &mut self.real,
@@ -192,6 +205,8 @@ impl EcoFlows {
             &mut self.tax_payroll,
             &mut self.duties,
             &mut self.near,
+            &mut self.grants,
+            &mut self.state_gains,
         ]
     }
     /// Move an eighth, or any other part, of the way to this week's figures.
@@ -200,6 +215,12 @@ impl EcoFlows {
             *old += (*new - *old) / part;
         }
     }
+}
+fn is_not(v: &bool) -> bool {
+    !*v
+}
+fn yes() -> bool {
+    true
 }
 fn usual_fee() -> i64 {
     ECO_FEE
@@ -228,6 +249,10 @@ pub struct EcoLand {
     pub usage: Vec<i64>,
     /// Thousandths of the usual weight of each good when homes choose between goods.
     pub tastes: Vec<i64>,
+    /// Thousandths of each need that every class ordered in the first week. The tastes above were
+    /// found for that mix.
+    #[serde(default)]
+    pub classes: Vec<[i64; ECO_CLASSES]>,
     /// Thousandths of the usual cost of building.
     pub cost: i64,
     /// Thousandths of the usual spending on each need.
@@ -254,6 +279,9 @@ pub struct EcoLand {
     /// Import duty by good, in ten-thousandths.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub duties: BTreeMap<u8, i64>,
+    /// Duty on what leaves; negative where the state pays for it to leave.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub duties_out: BTreeMap<u8, i64>,
     /// What its merchants take on each side of the border, in ten-thousandths of the price.
     #[serde(default = "usual_fee")]
     pub fee: i64,
@@ -280,6 +308,18 @@ pub struct EcoLand {
     pub centres: i64,
     /// Millionths of all transfers that go to each province.
     pub elders: BTreeMap<String, i64>,
+    /// Whether officials choose sites with what the orders of the government leave over.
+    #[serde(default = "yes")]
+    pub officials: bool,
+    /// Kinds of building whose losses the state pays.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
+    pub subsidies: std::collections::BTreeSet<u8>,
+    /// Better output by kind of building, and lower use by good, that research has promised and
+    /// that has not arrived yet; in millionths.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub gains: BTreeMap<u8, i64>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub thrifts: BTreeMap<u8, i64>,
     /// Names of the technologies its buildings can use.
     pub known: std::collections::BTreeSet<String>,
 }
