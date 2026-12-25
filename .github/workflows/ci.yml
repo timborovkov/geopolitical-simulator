@@ -61,7 +61,7 @@ jobs:
             echo "$name=passed-$name-$(git ls-files -s -- "${files[@]}" | sha256sum | cut -d' ' -f1)" | tee -a "$GITHUB_OUTPUT"
           }
           plan code .
-          plan simulation crates/sim-core crates/sim-tests data Cargo.toml Cargo.lock rust-toolchain.toml scripts/simulation_tests.py .github/workflows/ci.yml
+          plan simulation crates/sim-core crates/sim-tests data Cargo.toml Cargo.lock rust-toolchain.toml scripts/simulation_tests.py scripts/simulation_test_seconds.json .github/workflows/ci.yml
       - name: Look for a pass of the same code
         id: code
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
