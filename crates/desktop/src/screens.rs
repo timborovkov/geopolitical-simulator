@@ -1981,7 +1981,8 @@ impl GameApp {
             (
                 "Support in the legislature",
                 c.legislative_support,
-                !legislature,
+                // An assembly the ruler appoints has no support to win.
+                !legislature && !world.appointed_house(&world.player),
             ),
             ("Backing of the elite", c.elite_support, legislature),
         ] {

@@ -69,13 +69,13 @@ only when it is merged and works in the game.
 
 - [ ] Economies hardly grow over the years (solved by item 5)
 - [ ] An idle Ukraine runs out of money within about two years
-- [ ] Britain and Iran, and Britain and Myanmar, still go to war too often
-- [ ] The same events appear in many countries, and each important news card must be closed by hand
-- [ ] War forecasts show the exact strength of a foreign army
+- [x] Britain and Iran, and Britain and Myanmar, still go to war too often
+- [x] The same events appear in many countries, and each important news card must be closed by hand
+- [x] War forecasts show the exact strength of a foreign army
 - [ ] Iran and Russia lose nearly all legitimacy in long games
 - [ ] The daily balance swings after the first month
-- [ ] Two campaigns with the same country share their automatic saves
-- [ ] Politics uses two different measures of support
-- [ ] Some long button labels are cut off; the guide's walkthrough overlaps the newer tour
-- [ ] Generated surnames repeat
+- [x] Two campaigns with the same country share their automatic saves
+- [x] Politics uses two different measures of support
+- [x] Some long button labels are cut off; the guide's walkthrough overlaps the newer tour
+- [ ] Generated surnames still repeat in long games: 18 are on file for each country
 - [ ] Library updates waiting: interface and graphics libraries, two small ones

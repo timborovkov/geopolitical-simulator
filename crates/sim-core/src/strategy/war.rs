@@ -103,7 +103,7 @@ impl World {
             _ => "The defender holds the advantage".into(),
         });
         notes.push(format!(
-            "The figures for {} are an estimate; confidence is {}",
+            "The figures for {} are estimates. How sure your service is: {}",
             name(content, defender),
             confidence_word(theirs.confidence)
         ));

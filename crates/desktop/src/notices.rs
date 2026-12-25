@@ -76,6 +76,17 @@ fn worth_a_line(stops: Stops, content: &Content, world: &World, event: &Event) -
         && (event.important || event.text.starts_with("A posting ends: "))
         && !card(stops, content, world, event)
         && !briefing::is_letter(&event.text)
+        && !embassy_letter(content, world, event)
+}
+/// Trouble at an embassy comes as a letter that tells the same words.
+fn embassy_letter(content: &Content, world: &World, event: &Event) -> bool {
+    let Some(state) = &world.strategy else {
+        return false;
+    };
+    let same = |story: String| with_articles(&story) == with_articles(&event.text);
+    (state.statecraft.embassies.troubles.iter())
+        .filter(|t| t.since == event.day)
+        .any(|t| same(t.story(content, &world.player)))
 }
 /// The page a line of news belongs to; none leads to the chronicle.
 fn leads_to(text: &str) -> Option<AlertTarget> {
@@ -254,8 +265,8 @@ impl Stack {
                     WIDTH - 66.0,
                 )
             });
-            // Three lines tell what happened; the page and the chronicle tell the rest.
-            let height = galley.size().y.min(54.0) + 30.0;
+            // Four lines tell what happened; the page and the chronicle tell the rest.
+            let height = galley.size().y.min(4.0 * 18.0) + 30.0;
             let rect = Rect::from_min_max(
                 Pos2::new(area.right() - WIDTH, bottom - height),
                 Pos2::new(area.right(), bottom),
@@ -304,7 +315,8 @@ impl Stack {
                 let close = ui
                     .put(
                         cross,
-                        egui::Button::new(theme::icon_text("x", 13.0, theme::MUTED)).frame(false),
+                        egui::Button::new(theme::icon_text("close", 13.0, theme::MUTED))
+                            .frame(false),
                     )
                     .on_hover_text("Close");
                 if close.clicked() {

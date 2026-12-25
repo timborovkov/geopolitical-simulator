@@ -17,7 +17,7 @@ pub fn show(ui: &mut egui::Ui, content: &Content, world: &World) -> bool {
                 view.threshold,
             )
             .on_hover_text(format!(
-                "Government #{} · a support score, not a vote count. Source: {} / {}.",
+                "Budgets and programmes need this backing. It follows legitimacy, which Politics explains; the loyalty shown there decides whether officers plot.\nGovernment #{} · a support score, not a vote count. Source: {} / {}.",
                 view.context.government, view.primary.source, view.primary.source_version
             ));
             if let Some(council) = &view.council {

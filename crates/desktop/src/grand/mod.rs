@@ -253,6 +253,14 @@ pub(crate) fn shrink(painter: &Painter, text: &str, size: f32, width: f32) -> Fo
         .x;
     display((size * width / natural.max(1.0)).clamp(18.0, size).floor())
 }
+/// A font a little smaller, down to `least`, where the text would not fit otherwise.
+pub(crate) fn snug(painter: &Painter, text: &str, font: FontId, least: f32, width: f32) -> FontId {
+    let natural = (painter.layout_no_wrap(text.to_owned(), font.clone(), PARCHMENT))
+        .size()
+        .x;
+    let size = (font.size * width / natural.max(1.0)).clamp(least, font.size);
+    FontId { size, ..font }
+}
 /// Wrapped, centred text limited to `rows` lines, starting at the top centre.
 pub(crate) fn centered(
     painter: &Painter,
@@ -653,14 +661,13 @@ fn paint_order(
     }
     // A long label is set a little smaller before it is cut off; the tooltip has all of it.
     let room = right - left - 2.0;
-    let natural = p.layout_no_wrap(label.to_owned(), bold(14.0), ink).size().x;
-    let size = (14.0 * room / natural.max(1.0)).clamp(11.5, 14.0);
+    let font = snug(p, label, bold(14.0), 11.5, room);
     line(
         p,
         Pos2::new(left, rect.center().y),
         Align2::LEFT_CENTER,
         label,
-        bold(size),
+        font,
         ink,
         room,
     );
