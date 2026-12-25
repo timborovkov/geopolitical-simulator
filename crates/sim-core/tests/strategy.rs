@@ -11,6 +11,7 @@ mod currencies;
 mod economy;
 mod economy_budget;
 mod economy_orders;
+mod economy_report;
 mod embassies;
 mod espionage;
 mod focus_trees;

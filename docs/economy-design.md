@@ -675,6 +675,21 @@ a year, as published output does, so a price that was quoted or stored stays rig
 pay, receive income, orders for given prices, pay the bill, lend savings, whether people are to spare, sum of savings.
 `EcoPeople` in the same file stands in until the population layer has professions and wealth.
 
+## Screens
+
+| Where | What it shows and orders |
+|---|---|
+| Industry, Buildings | Every kind of building with levels, staff, cash and profit. A kind opens its methods, subsidy, provinces, and for each province what holds it back, its accounts, an extension with a forecast, and its owner |
+| Industry, Market | All goods by group with price against the usual price, orders and trade. A good opens its price at home and abroad, who makes it, who uses it, the provinces that make it and its duties |
+| Industry, Construction | Sites of the state and of investors in one queue, the building budget, and where one more level would earn most |
+| Industry, Deals and sanctions; Energy | As before |
+| Treasury | The weekly budget of the state above the older list of single payments |
+| Provinces | Buildings that stand there, jobs, share of the economy, and the best sites |
+| Map | Province industry, Industry, Market (price of the chosen good) and Resources (who sells and buys it) |
+
+A good or building named on one page opens its own page. Alerts name a scarce good and a trade that is running out of cash.
+Prices are kept every four weeks for four years. On the first day there is no past week, so sales and profits start empty.
+
 ## Progress
 
 | Stage | State |
@@ -686,7 +701,7 @@ pay, receive income, orders for given prices, pay the bill, lend savings, whethe
 | E construction and investment | Done: orders for sites, methods, owners, subsidies and duties, computer governments that use them, limits of land and deposits, research. Railways and ports built by the older province orders do not yet widen market access |
 | F state budget | The Treasury of the 24 powers and the economy are one purse: taxes, services, transfers, interest and every payment of other systems. The older daily accounts no longer run. Costs, debts and power follow the output published each year. The older goods layer still sets its own prices |
 | G opening of 2000 | Solved from published figures for all countries |
-| H screens | Not started |
+| H screens | Done, described below. The older goods layer has no screens of its own any more, except the fuel page under Energy |
 | I long runs | Ten-year runs are used for tuning; table below |
 
 Not in the model yet: land tax and dividends to foreign owners. State ownership is nil everywhere on the first day, which is wrong for China and others.

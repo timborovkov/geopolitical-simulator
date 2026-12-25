@@ -3,6 +3,11 @@
 How the Industry and Research tabs of the grand-strategy campaign work, what was
 written by hand, and what is left out.
 
+> **New campaigns** use buildings, 61 goods and markets by country, described in the
+> [design of the economy](economy-design.md). The goods, levels and orders of industry on this page belong to the
+> older layer, which older saves replay. In new campaigns it still runs in the background until it is replaced, but
+> its screens are gone.
+
 ## The loop
 
 Fourteen goods trade on one world market: oil, gas, coal, metals, grain, chemicals,
