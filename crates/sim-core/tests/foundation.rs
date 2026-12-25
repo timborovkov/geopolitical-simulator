@@ -100,3 +100,6 @@ mod typed_identities;
 mod undertakings;
 mod undertakings_starter;
 mod units;
+
+#[global_allocator]
+static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;

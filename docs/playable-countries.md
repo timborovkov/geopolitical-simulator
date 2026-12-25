@@ -134,7 +134,7 @@ A campaign begun with fifteen powers still loads and goes on with fifteen: the g
 3. Choose as `template` one of the first fifteen with the same system of rule. Neutral entries, such as the list of ministries, are copied from it.
 4. Add the kit **at the end** of `KITS` in `roster/mod.rs`, the tree to `focus/trees/mod.rs` and the stories to `stories/mod.rs`.
 5. Run `python3 scripts/build_province_borders.py` so that wars can move between its provinces and those of its neighbours. If the capital is not in the richest province, name it in `seat_province` in `theatre/axis.rs`, and list mountains, jungle, desert or steppe in `province_terrain`.
-6. Run `cargo test -p sim-core --test strategy playable_countries::` and `cargo test -p sim-core --lib strategy`. The first names each table in which a country is missing. The second checks the tree and the stories.
+6. Run `cargo test -p sim-tests --test strategy playable_countries::` and `cargo test -p sim-core --lib strategy`. The first names each table in which a country is missing. The second checks the tree and the stories.
 6. Add the country and its sources to this page.
 
 The facts, the province list, the focus tree and the stories are hand work. The rest is a page of numbers to weigh against a similar country.
