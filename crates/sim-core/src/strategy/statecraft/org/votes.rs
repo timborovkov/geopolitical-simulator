@@ -638,6 +638,12 @@ impl World {
         {
             out.push(("No contested elections".to_string(), 50));
         }
+        if org.has(OrgArticle::HumanRights) && self.bondage_weight(code) > 0 {
+            out.push((
+                "Forced labour".to_string(),
+                20 + self.bondage_weight(code) * 4,
+            ));
+        }
         if state.nations.contains_key(&id) {
             if self.infamy(&id) >= WARY_AT {
                 out.push(("Its infamy".into(), self.infamy(&id) / 2));

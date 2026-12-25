@@ -26,6 +26,7 @@
 - [Constitutions and political transformation](constitution-design.md): basic law, amendment, culture, changes of system and weak governments
 - [Opening constitutions compared with the texts](constitution-sources.md): fifteen countries, sources, corrections and remaining doubts
 - [Markets and trade](markets-and-trade-design.md): planned regional markets
+- [Population](population-design.md): people by province, migration, borders, pensions and forced labour
 - [Data notes](../data/README.md): provenance, coverage and licences of the bundled data
 
 ## Research

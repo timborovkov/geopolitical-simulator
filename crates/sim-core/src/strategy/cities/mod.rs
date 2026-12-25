@@ -7,8 +7,8 @@
 //! ([`CityChange`]). Speeds, limits and shares are AUTHORED GAME VALUES.
 //!
 //! Cities follow the people who live in towns, read in one place only:
-//! [`World::town_figures`]. It answers from an estimate until the population layer is
-//! joined; then its body becomes `urban_share(province)` and `urban_people(province)`.
+//! [`World::town_figures`]. It answers from the communities of the province, and from an
+//! estimate in campaigns that do not follow their people.
 use super::*;
 
 mod names;
@@ -123,7 +123,18 @@ impl World {
     }
     /// The only place where cities ask how many people live in towns.
     pub fn town_figures(&self, content: &Content, province: &str) -> TownFigures {
-        self.estimated_towns(content, province)
+        let real = self
+            .strategy
+            .as_ref()
+            .and_then(|s| s.province_people(province));
+        // Campaigns that do not follow their people keep the estimate.
+        real.map_or_else(
+            || self.estimated_towns(content, province),
+            |p| TownFigures {
+                share: p.towns,
+                people: p.town_people(),
+            },
+        )
     }
     /// The province's share of its country's people, and a share in towns that creeps up
     /// as farms need fewer hands, faster where most people still live in villages.

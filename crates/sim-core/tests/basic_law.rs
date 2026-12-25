@@ -481,6 +481,28 @@ fn plan(world: &mut World, country: &str, aim: Overhaul, groundwork: i32) {
         launched: None,
     });
 }
+/// Laws that bind people meet both the constitution and what people are used to.
+#[test]
+fn a_free_country_rules_out_forced_work() {
+    let (_, world) = campaign("DEU");
+    let conflict = |law| world.law_conflict(&id("DEU"), law);
+    assert_eq!(
+        conflict(Statute::PrisonLabour),
+        Some(Provision::TrialProtected)
+    );
+    assert_eq!(
+        conflict(Statute::Serfdom),
+        Some(Provision::EqualityProtected)
+    );
+    assert_eq!(conflict(Statute::FreeLabour), None);
+    let dislike = |country: &str| {
+        let view = world.law_view(&id(country), GroupKind::Civic, Statute::NoDeparture);
+        view.iter()
+            .find(|(why, _)| why == "Political culture")
+            .map_or(0, |(_, v)| *v)
+    };
+    assert!(dislike("DEU") < dislike("RUS"), "habit of liberty counts");
+}
 /// Ending a monarchy is a contest wherever people are attached to the crown.
 #[test]
 fn monarchists_make_a_republic_a_contest() {

@@ -14,11 +14,15 @@ impl Provision {
                 S::UnionsBanned | S::OfficialUnions | S::ApprovedLists | S::NoBallot
             ),
             Self::AssemblyLimited => law == S::UnionsBanned,
-            Self::TrialProtected => matches!(law, S::SecretPolice | S::LoyalCourts),
+            Self::TrialProtected => {
+                matches!(law, S::SecretPolice | S::LoyalCourts | S::PrisonLabour)
+            }
             Self::PrivacyProtected => matches!(law, S::BulkCollection | S::SecretPolice),
             Self::FullReview => matches!(law, S::LoyalCourts | S::LimitedReview),
             Self::PartialReview => law == S::LoyalCourts,
-            Self::EqualityProtected => law == S::Guardianship,
+            Self::EqualityProtected => {
+                matches!(law, S::Guardianship | S::BondedLabour | S::Serfdom)
+            }
             Self::PropertyProtected => matches!(law, S::CommandEconomy | S::StateLand),
             Self::PropertyDenied => matches!(law, S::FreeMarket | S::LandMarket | S::GreatEstates),
             Self::ReligionControlled => law == S::FaithSchools,

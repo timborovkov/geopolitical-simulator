@@ -68,7 +68,7 @@ impl PoliticalCulture {
     }
 }
 /// Hundredths of a point to the nearest whole one.
-pub(in crate::strategy) fn whole(v: i32) -> i32 {
+pub(in crate::strategy) fn whole_points(v: i32) -> i32 {
     (v + 50 * v.signum()) / 100
 }
 /// What each law asks of political culture, in `CultureAxis::ALL` order.
@@ -109,6 +109,10 @@ pub(in crate::strategy) fn culture_weights(law: Statute) -> [i32; 6] {
         S::AppointedGovernors => [-1, 0, 0, 1, 0, -2],
         S::ElectedCouncils => [1, 0, 0, 0, 0, 1],
         S::FederalStates => [0, 0, 0, -1, 0, 3],
+        S::ExitPermits | S::ResidencePermits => [0, -1, 0, 1, 0, 0],
+        S::NoDeparture | S::FixedResidence => [0, -3, 0, 2, 0, 0],
+        S::PrisonLabour => [0, -1, 0, 1, 0, 0],
+        S::BondedLabour | S::Serfdom => [0, -3, 0, 1, 0, 0],
         _ => [0; 6],
     }
 }
@@ -151,7 +155,7 @@ impl World {
         new: Statute,
         old: Statute,
     ) -> i32 {
-        whole(self.law_taste(id, kind, new) - self.law_taste(id, kind, old))
+        whole_points(self.law_taste(id, kind, new) - self.law_taste(id, kind, old))
     }
     /// What a part of society thinks of a law: the views of the interest groups its people
     /// lean towards, and its own needs, in hundredths of a point.
@@ -226,7 +230,7 @@ impl World {
         law: Statute,
     ) -> i32 {
         let sum: i32 = self.law_view(id, kind, law).iter().map(|(_, v)| v).sum();
-        whole(sum).clamp(-3, 3)
+        whole_points(sum).clamp(-3, 3)
     }
     /// How far a group has gained or lost ways of life it knew when the campaign began.
     pub(in crate::strategy) fn custom_mood(&self, id: &CountryId, kind: GroupKind) -> i32 {
@@ -246,7 +250,7 @@ impl World {
                 .pull(&culture_weights(Statute::of_regime(&p.regime)), kind)
             - b.culture
                 .pull(&culture_weights(Statute::of_regime(&b.origin)), kind);
-        whole(sum * 3).clamp(-18, 9)
+        whole_points(sum * 3).clamp(-18, 9)
     }
     /// Why a group would welcome or oppose a change of one article, in hundredths of a point.
     pub fn provision_view(&self, id: &CountryId, kind: GroupKind, next: Provision) -> Reasons {
@@ -271,7 +275,7 @@ impl World {
             .iter()
             .map(|(_, v)| v)
             .sum();
-        whole(sum).clamp(-3, 3)
+        whole_points(sum).clamp(-3, 3)
     }
     /// Support across the country, from −300 to 300, weighted by strength.
     pub fn provision_backing(&self, id: &CountryId, next: Provision) -> i32 {

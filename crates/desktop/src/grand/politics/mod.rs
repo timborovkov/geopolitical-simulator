@@ -98,6 +98,9 @@ fn category_icon(category: LawCategory) -> &'static str {
         LawCategory::Family => "users_three",
         LawCategory::Regions => "map_trifold",
         LawCategory::Pensions => "hourglass",
+        LawCategory::Leaving => "exit",
+        LawCategory::Residence => "house",
+        LawCategory::Bondage => "lock",
     }
 }
 fn trait_icon(quality: GroupTrait) -> &'static str {

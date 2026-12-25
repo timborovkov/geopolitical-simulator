@@ -46,6 +46,7 @@ mod law_orders;
 mod law_web;
 mod laws;
 mod laws_modern;
+mod laws_people;
 mod movements;
 mod nations;
 mod orders;

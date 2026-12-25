@@ -21,6 +21,7 @@ mod organisations;
 mod parties;
 mod playable_countries;
 mod politics;
+mod population;
 mod province_war;
 mod provinces;
 mod rebellion;

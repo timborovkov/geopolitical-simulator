@@ -78,10 +78,12 @@ promise freedoms that no court would enforce.
 | Education | Religion and state | Review by the courts |
 | Work and unions | Assembly and parties | Review by the courts |
 | Local autonomy | Regions | Review by the courts |
+| Forced work | Fair trial, equality before the law | Review by the courts |
 | All others | None | — |
 
-Migration, pension and forced-labour laws belong to the [population system](grand-strategy.md); the citizenship
-article only limits who may become a citizen.
+Migration, pension and forced-labour laws belong to the [population system](population-design.md). A protected
+fair trial rules out forced work for the state, and protected equality rules out bonded labour and serfdom. The
+citizenship article only limits who may become a citizen.
 
 A law that does not fit can still be passed. Where courts may review laws they can strike it down. Where they
 may not, or where the government ignores the ruling, the law stands and the breach is recorded, with costs in
