@@ -46,11 +46,23 @@ impl EcoState {
             }
         }
     }
+    /// Dollars of goods that the merchants of each country can move in a week, in and out.
+    pub fn trade_rooms(&self) -> BTreeMap<String, i64> {
+        let mut rooms = BTreeMap::new();
+        for p in &self.places {
+            for b in p.buildings.iter().filter(|b| b.info().main == ECO_TRADE) {
+                *rooms.entry(p.land.clone()).or_insert(0) += b.trade_room();
+            }
+        }
+        rooms
+    }
     /// Traders move goods towards the better price, a little every week.
     fn trade_week(&mut self) {
+        let room = self.trade_rooms();
         let Some(world) = &self.world else { return };
         let goods = &eco_table().goods;
-        for l in self.lands.values_mut() {
+        for (code, l) in &mut self.lands {
+            let room = room.get(code).copied().unwrap_or(0);
             let home = &self.markets[self
                 .markets
                 .binary_search_by(|m| m.id.cmp(&l.market))
@@ -80,13 +92,21 @@ impl EcoState {
                 // Nobody sells more abroad than the market has.
                 l.exports[g] = l.exports[g].min(home.sells[g] * 95 / 100);
             }
+            // What the merchants have no hands for stays where it is.
+            let wish: i64 = l.exports.iter().chain(&l.imports).sum();
+            let over = eco_part(wish - room, ECO_ONE, wish.max(1)).clamp(-1000, 1000);
+            if over > 0 {
+                for q in l.exports.iter_mut().chain(&mut l.imports) {
+                    *q -= eco_part(*q, over, ECO_ONE);
+                }
+            }
         }
     }
     /// Savings of surplus countries reach the pools of others; the exchange rate does the rest.
     fn lend_week(&mut self) {
         let wish = |l: &EcoLand| {
             // A pool that holds more than half a year of building looks for uses abroad.
-            let idle = (l.pool - eco_part(l.flows.gdp, l.thrift, ECO_ONE) * 26).max(0);
+            let idle = (l.pool - l.full_pool()).max(0);
             eco_part(l.flows.gdp, l.lending, 1_000_000) - idle / 26
         };
         let (mut give, mut take) = (0, 0);
@@ -216,9 +236,14 @@ impl EcoState {
             let aim = eco_part(eco_part(l.flows.real, l.money_weeks, 100), lean, ECO_ONE);
             let most = l.flows.gdp.max(0) * i64::from(ECO_MONTH) * 3 / 100;
             let new = ((aim - money[code]) / 13).clamp(-most, most);
-            l.issued += new;
-            l.pool += new - new / 2;
-            l.treasury += new / 2;
+            // New money is the Treasury's. Too much of it is taken back only where it lies idle:
+            // from a Treasury with more than its reserve, then from the pool.
+            let spare = (l.treasury - l.flows.outlays * ECO_TREASURY_WEEKS).max(0);
+            let state = new.max(-spare);
+            let pool = (new - state).max(-l.pool.max(0) / 4);
+            l.issued += state + pool;
+            l.treasury += state;
+            l.pool += pool;
             // Lopsided trade does not last for ever: it shrinks by some 8% a year.
             l.lending -= l.lending / 156;
         }

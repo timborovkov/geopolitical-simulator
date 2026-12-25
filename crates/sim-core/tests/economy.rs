@@ -108,6 +108,47 @@ fn the_first_half_year_brings_no_slump() {
     assert!(after * 100 >= before * 96, "{before} to {after}");
 }
 #[test]
+fn trade_lasts_and_nobody_moves_more_than_merchants_can_carry() {
+    let mut s = opening().clone();
+    let volume = |s: &EcoState, code: &str| -> i64 {
+        let l = &s.lands[code];
+        l.exports.iter().chain(&l.imports).sum()
+    };
+    let start: Vec<i64> = POWERS.iter().map(|c| volume(&s, c)).collect();
+    for _ in 0..104 {
+        s.run_week();
+    }
+    let rooms = s.trade_rooms();
+    let mut kept = 0;
+    for (code, before) in POWERS.iter().zip(start) {
+        let now = volume(&s, code);
+        assert!(
+            now <= rooms[*code] * 101 / 100,
+            "{code} trades without hands"
+        );
+        kept += i32::from(now * 100 >= before * 70);
+    }
+    assert!(kept >= 20, "only {kept} of 24 powers keep their trade");
+}
+#[test]
+fn merchants_live_on_their_margin() {
+    let s = later();
+    for code in ["DEU", "FRA", "GBR", "KOR", "CHN", "CAN"] {
+        let (mut profit, mut sales) = (0, 0);
+        for b in s
+            .places
+            .iter()
+            .filter(|p| p.land == code)
+            .flat_map(|p| &p.buildings)
+            .filter(|b| b.info().main == ECO_TRADE)
+        {
+            profit += b.profit;
+            sales += b.sales;
+        }
+        assert!(profit * 5 > -sales, "{code}: {profit} on {sales}");
+    }
+}
+#[test]
 fn a_province_takes_its_buildings_and_no_money_is_lost() {
     let mut s = later().clone();
     let owned = |s: &EcoState| s.all_money() - s.all_issued();

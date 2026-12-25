@@ -57,6 +57,10 @@ impl EcoLand {
     pub fn output_each(&self) -> i64 {
         eco_part(self.flows.real, ECO_WEEKS, self.at_work.max(1))
     }
+    /// Half a year of building: a pool that holds more looks for uses abroad.
+    pub(super) fn full_pool(&self) -> i64 {
+        eco_part(self.flows.gdp, self.thrift, ECO_ONE) * 26
+    }
     /// Dollars a week for building from the pool, or from the Treasury.
     pub fn weekly_budget(&self, private: bool) -> i64 {
         if private {

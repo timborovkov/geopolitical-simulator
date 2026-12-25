@@ -12,7 +12,7 @@ const COMFORT: i64 = 110;
 /// Thousandths of the people of working age who want work.
 const WANT_WORK: i64 = 890;
 /// Weeks in which people grow used to a new standard of living.
-const USED_TO: i64 = 104;
+const USED_TO: i64 = 52;
 /// Foreigners always hold at least this part of all opening money, enough for any payment.
 const ABROAD: i64 = 4;
 
