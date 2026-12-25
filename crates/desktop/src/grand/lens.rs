@@ -4,6 +4,7 @@ use super::*;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Lens {
     Regime,
+    Freedom,
     Unrest,
     Industry,
     Market,
@@ -49,6 +50,7 @@ pub const QUIET: Color32 = Color32::from_rgb(78, 84, 94);
 impl Lens {
     pub const ALL: &'static [Self] = &[
         Self::Regime,
+        Self::Freedom,
         Self::Unrest,
         Self::Industry,
         Self::Market,
@@ -80,6 +82,7 @@ impl Lens {
     pub fn title(self) -> &'static str {
         match self {
             Self::Regime => "Government type",
+            Self::Freedom => "Freedom",
             Self::Unrest => "Unrest",
             Self::Industry => "Industry",
             Self::Market => "Market",
@@ -112,6 +115,7 @@ impl Lens {
     pub fn icon(self) -> &'static str {
         match self {
             Self::Regime => "bank",
+            Self::Freedom => "dove",
             Self::Unrest => "fist",
             Self::Industry => "factory",
             Self::Market => "scales",
@@ -146,6 +150,7 @@ impl Lens {
             Self::Regime => {
                 "Who rules and how: democracies, one-party states, monarchies and juntas."
             }
+            Self::Freedom => "Free elections and rights, as each constitution gives them.",
             Self::Unrest => "Where governments are losing their grip.",
             Self::Industry => "Industrial strength by country.",
             Self::Market => "What the good you have selected costs in each country.",
@@ -182,6 +187,7 @@ impl Lens {
     /// Colour for a map code, major or regional; `None` leaves it quiet.
     pub fn shade(self, content: &Content, world: &World, code: &str) -> Option<Shade> {
         match self {
+            Self::Freedom => politics::freedom_shade(world, code),
             Self::Regime | Self::Unrest => politics::shade(self, content, world, code),
             Self::Industry | Self::Market | Self::Resources | Self::Factories => {
                 economy::shade(self, world, code)
@@ -207,6 +213,7 @@ impl Lens {
     /// Colour key, most useful first.
     pub fn legend(self, content: &Content, world: &World) -> Vec<(Color32, String)> {
         match self {
+            Self::Freedom => politics::freedom_legend(),
             Self::Regime | Self::Unrest => politics::legend(self, content, world),
             Self::Industry | Self::Market | Self::Resources | Self::Factories => {
                 economy::legend(self)
@@ -232,6 +239,7 @@ impl Lens {
     /// One short line for the map tooltip.
     pub fn hint(self, content: &Content, world: &World, code: &str) -> Option<String> {
         match self {
+            Self::Freedom => politics::freedom_hint(world, code),
             Self::Regime | Self::Unrest => politics::hint(self, content, world, code),
             Self::Industry | Self::Market | Self::Resources | Self::Factories => {
                 economy::hint(self, world, code)

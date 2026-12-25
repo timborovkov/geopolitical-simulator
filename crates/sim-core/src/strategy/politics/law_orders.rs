@@ -529,7 +529,7 @@ impl World {
                 r.level = (r.level + 15).min(100);
                 let (law, old) = (r.law, r.old);
                 for k in GroupKind::ALL {
-                    if law.stance(*k) < old.stance(*k) {
+                    if self.law_gain(id, *k, law, old) < 0 {
                         self.group_remember(
                             id,
                             Topic::Group(*k),

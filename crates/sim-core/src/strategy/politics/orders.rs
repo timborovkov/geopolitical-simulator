@@ -271,6 +271,7 @@ impl World {
                         );
                     }
                 }
+                q.lines.extend(self.conflict_lines(actor, *law));
                 let risk = self.challenge_risk(actor, *law, *decree);
                 if risk > 0 {
                     q.lines.push(format!(

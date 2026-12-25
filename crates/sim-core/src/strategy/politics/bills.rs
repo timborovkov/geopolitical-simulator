@@ -249,7 +249,12 @@ impl World {
             .max_by_key(|l| (l.lean.max(0) * l.clout, std::cmp::Reverse(l.group)))
             .map_or(GroupKind::Civic, |l| l.group)
     }
-    pub(super) fn set_politics_cooldown(&mut self, id: &CountryId, key: String, days: u32) {
+    pub(in crate::strategy) fn set_politics_cooldown(
+        &mut self,
+        id: &CountryId,
+        key: String,
+        days: u32,
+    ) {
         let until = CampaignDay::new(self.day.units() + days);
         self.polity_mut(id).cooldowns.insert(key, until);
     }

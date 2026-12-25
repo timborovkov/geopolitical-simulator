@@ -264,6 +264,10 @@ impl World {
             If::Peace => state.wars_of(id).next().is_none(),
             If::Sanctioned => state.trade.sanctions.iter().any(|c| &c.target == id),
             If::Lives(law) => p.statutes().any(|s| s == law),
+            If::Opening => self.overhaul_direction(id) > 0,
+            If::Closing => self.overhaul_direction(id) < 0,
+            If::Throne => self.crown(id).is_some(),
+            If::NoVote => self.basic_law(id).is_some_and(|b| b.interim.is_some()),
         }
     }
     fn story_gauge(&self, content: &Content, id: &CountryId, gauge: Gauge) -> i32 {
