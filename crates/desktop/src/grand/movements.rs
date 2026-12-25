@@ -42,8 +42,17 @@ fn strength_word(v: i32) -> &'static str {
         _ => "Strong enough to make demands",
     }
 }
-/// Movements abroad on the page before somebody asks for all of them.
+/// Movements in the list of the strongest.
 const SHOWN: usize = 12;
+/// What the list of movements abroad can show.
+const ABROAD: [(&str, &str); 3] = [
+    ("Strongest", "The twelve strongest movements abroad"),
+    ("Neighbours", "Movements in the countries next to yours"),
+    ("All", "Every movement abroad"),
+];
+fn next_door(content: &Content, me: &CountryId, other: &CountryId) -> bool {
+    (content.strategy.as_ref()).is_some_and(|d| d.adjacent(me, other) || d.adjacent(other, me))
+}
 /// The page: demands and movements at home, movements abroad, history.
 pub(crate) fn page(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
     let s = &state(world)?.independence;
@@ -80,25 +89,35 @@ pub(crate) fn page(ui: &mut Ui, content: &Content, world: &World) -> Option<Outc
     });
     if !abroad.is_empty() {
         theme::section(ui, "Abroad, by strength");
-        let key = egui::Id::new("movements-abroad-all");
-        let all = ui.data(|d| d.get_temp(key)).unwrap_or(false);
-        let count = abroad.len();
+        let key = egui::Id::new("movements-abroad");
+        let mut choice: usize = ui.data(|d| d.get_temp(key)).unwrap_or(0);
+        ui.horizontal(|ui| {
+            for (i, (label, about)) in ABROAD.iter().enumerate() {
+                let text = RichText::new(*label).font(bold(13.0));
+                if ui
+                    .selectable_label(choice == i, text)
+                    .on_hover_text(*about)
+                    .clicked()
+                {
+                    choice = i;
+                    ui.data_mut(|d| d.insert_temp(key, i));
+                }
+            }
+        });
+        match choice {
+            0 => abroad.truncate(SHOWN),
+            1 => abroad.retain(|m| next_door(content, me, &m.country)),
+            _ => {}
+        }
+        if abroad.is_empty() {
+            empty(ui, "dove", "No people next door has a movement.");
+        }
         ui.scope(|ui| {
             ui.spacing_mut().item_spacing.y = 2.0;
-            for m in abroad.into_iter().take(if all { count } else { SHOWN }) {
+            for m in abroad {
                 outcome = abroad_row(ui, content, world, m).or(outcome.take());
             }
         });
-        if count > SHOWN {
-            let label = if all {
-                "Show only the strongest".to_owned()
-            } else {
-                format!("Show all {count}")
-            };
-            if ui.button(label).clicked() {
-                ui.data_mut(|d| d.insert_temp(key, !all));
-            }
-        }
     }
     if !s.records.is_empty() {
         theme::section(ui, "History");
