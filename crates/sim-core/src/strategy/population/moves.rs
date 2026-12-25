@@ -6,7 +6,7 @@ use crate::demographics::PeoplePosting;
 
 /// Moves inside a country are planned in one direction only, towards the better place. They
 /// stand for the balance between two streams that nearly cancel out, so few people move.
-const NET_MOVES: i64 = 42;
+const NET_MOVES: i64 = 58;
 /// How ready each age is to move.
 const MOBILITY: [i64; AGE_BANDS] = [
     30, 22, 16, 60, 100, 90, 70, 50, 36, 26, 18, 14, 12, 10, 8, 6, 5,
