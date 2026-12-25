@@ -127,7 +127,9 @@ impl StraitMeasure {
     pub fn about(self) -> &'static str {
         match self {
             Self::Search => "Every ship is boarded. Trade slows and insurers charge more.",
-            Self::Close => "Nobody passes without your leave.",
+            Self::Close => {
+                "Nobody passes without your leave. Foreign ships avoid your own ports too."
+            }
             Self::Mine => {
                 "Closes the passage for your own ships too. The mines stay after you change your mind."
             }
@@ -339,10 +341,11 @@ impl World {
             StraitMeasure::Mine => 260,
             m => m.danger(),
         });
-        let leave = s.passes.get(id).is_some_and(|d| *d > self.day)
-            || s.closure.as_ref().is_some_and(|c| &c.by == id);
-        if leave {
+        if s.passes.get(id).is_some_and(|d| *d > self.day) {
             grip -= decided * 9 / 10;
+        } else if s.closure.as_ref().is_some_and(|c| &c.by == id) {
+            // Half of its own trade sails under foreign flags, which stay away.
+            grip -= decided * 45 / 100;
         }
         if s.escorts.contains(id) {
             // Escorts keep pirates and gunboats off. They cannot open a canal.

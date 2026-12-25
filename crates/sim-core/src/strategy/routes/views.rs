@@ -110,7 +110,14 @@ impl World {
                 label: format!("By sea through {}", s.the()),
                 share: *v,
                 line: None,
-                arrives: 1000 - self.strait_grip_for(*s, id),
+                arrives: {
+                    let shut = (self.strait_grip_for(*s, id) - 100).max(0) * 10 / 9;
+                    // Where there is a way round, most of it comes late rather than never.
+                    match s {
+                        Strait::Hormuz | Strait::Turkish | Strait::Danish => 1000 - shut,
+                        _ => 1000 - shut * 26 / 100,
+                    }
+                },
             });
             if sea > *v {
                 out.push(EnergySource {
@@ -142,6 +149,11 @@ impl World {
                 continue;
             };
             let danger = v.own_grip.max(v.target.min(v.own_grip + 200));
+            // Nobody needs to be told what he does himself.
+            let closed_by_us = |s: &StraitState| s.closure.as_ref().is_some_and(|c| &c.by == id);
+            if self.strait(*strait).is_some_and(closed_by_us) {
+                continue;
+            }
             if v.reliance < 80 || danger < STRAIT_THREATENED {
                 continue;
             }

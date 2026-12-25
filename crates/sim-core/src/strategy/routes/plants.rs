@@ -41,12 +41,12 @@ impl PowerSource {
     /// Tenths of a basis point of the economy.
     fn cost(self) -> i64 {
         match self {
-            Self::Coal => 120,
-            Self::Oil => 75,
-            Self::Gas => 75,
-            Self::Nuclear => 400,
-            Self::Hydro => 190,
-            Self::Renewable => 120,
+            Self::Coal => 180,
+            Self::Oil => 115,
+            Self::Gas => 115,
+            Self::Nuclear => 600,
+            Self::Hydro => 285,
+            Self::Renewable => 180,
         }
     }
     pub fn about(self) -> &'static str {
@@ -162,7 +162,11 @@ impl World {
             .filter(|(p, _)| self.plant_site(content, id, p).is_ok())
             .map(|(p, _)| (p.to_string(), self.plant_days(content, id, source, p)))
             .collect();
-        out.sort_by(|a, b| (a.1, &a.0).cmp(&(b.1, &b.0)));
+        // The quickest first, then where most power is used.
+        out.sort_by_cached_key(|(p, days)| {
+            let size = province_profile(p).map_or(0, |i| i.economy);
+            (*days, -size, p.clone())
+        });
         out
     }
     pub(super) fn step_plants(&mut self, content: &Content) {

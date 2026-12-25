@@ -70,8 +70,14 @@ pub(super) struct Mark {
     pub tab: Tab,
 }
 impl Mark {
+    /// Its name, for the few marks that carry one on the map.
+    fn caption(&self) -> Option<&str> {
+        self.key.ends_with(NAMED).then_some(self.title.as_str())
+    }
     fn width(&self) -> f32 {
-        if self.count.is_some() {
+        if let Some(name) = self.caption() {
+            PLATE + 7.0 * name.chars().count() as f32 + 4.0
+        } else if self.count.is_some() {
             PLATE * 2.1
         } else {
             PLATE
@@ -104,6 +110,8 @@ const COUNTRY: f32 = 34.0;
 
 const PLATE: f32 = 24.0;
 const GAP: f32 = 2.0;
+/// End of the key of a mark that shows its name.
+const NAMED: &str = ":named";
 /// Marks at least this heavy pulse and are never left out.
 const URGENT: i32 = 80;
 
@@ -506,7 +514,15 @@ fn passages(s: &Scene, out: &mut Vec<Mark>) {
         }
         out.push(Mark {
             at: strait.info().at.map(|x| x as f32 / 10.0),
-            key: format!("strait:{}", strait.index()),
+            key: format!(
+                "strait:{}{}",
+                strait.index(),
+                if lens && s.scale >= CONTINENT {
+                    NAMED
+                } else {
+                    ""
+                }
+            ),
             icon: if strait.info().canal {
                 "boat"
             } else {
@@ -549,12 +565,12 @@ fn plants(s: &Scene, out: &mut Vec<Mark>) {
             icon: crate::grand::energy::source_icon(p.source),
             tone: theme::ECONOMY,
             title: format!(
-                "{} power in {}",
-                p.source.label(),
+                "Power station in {}",
                 s.world.province_name(s.content, &p.province)
             ),
             text: format!(
-                "Power station, {}% built, {} days of work left.",
+                "{}, {}% built, {} days of work left.",
+                p.source.label(),
                 p.percent(),
                 p.days.saturating_sub(p.done)
             ),
@@ -979,7 +995,15 @@ pub(super) fn paint(
                 theme::PARCHMENT
             },
         );
-        if let Some(count) = mark.count {
+        if let Some(name) = mark.caption() {
+            painter.text(
+                rect.left_center() + Vec2::new(PLATE + 1.0, -1.5),
+                Align2::LEFT_CENTER,
+                name,
+                theme::bold(13.0),
+                theme::PARCHMENT,
+            );
+        } else if let Some(count) = mark.count {
             painter.text(
                 rect.right_center() - Vec2::new(5.0, 1.5),
                 Align2::RIGHT_CENTER,

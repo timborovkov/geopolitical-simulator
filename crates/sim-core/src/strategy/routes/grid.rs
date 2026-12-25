@@ -11,7 +11,7 @@ simple_enum!(PowerSource {
     Gas => "Gas",
     Nuclear => "Nuclear",
     Hydro => "Hydro",
-    Renewable => "Wind, sun and biomass",
+    Renewable => "Renewables",
 });
 pub const POWER_SOURCES: usize = 6;
 /// Electricity a country used at the start of the campaign, in units of its own.

@@ -410,7 +410,11 @@ impl World {
                     return Err(format!("You are at war with {}.", name(content, &keeper)));
                 }
                 q.influence = 15;
-                q.cash = Money(self.money_of(content, actor, 90));
+                // A fee the one who holds the passage finds handsome, not a ransom.
+                let fee = self
+                    .money_of(content, actor, 90)
+                    .min(self.money_of(content, &keeper, 200));
+                q.cash = Money(fee);
                 q.days = None;
                 q.lines.push(format!(
                     "Free passage for {PASS_DAYS} days, except past mines and wrecks"

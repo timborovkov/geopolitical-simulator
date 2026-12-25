@@ -77,6 +77,8 @@ fn lean(world: &World, who: &str, cargo: RouteCargo, strait: Strait) -> i32 {
 #[test]
 fn the_world_opens_with_the_dependences_of_2000() {
     let (content, world) = campaign("GBR");
+    let first = World::new(&content, id("GBR"), 2000).unwrap();
+    assert!(!routes(&first).is_empty() && first.power_report(&id("GBR")).is_some());
     for who in ["JPN", "CHN", "USA", "DEU", "FRA", "ITA", "TUR", "GBR"] {
         let row: Vec<String> = Strait::ALL
             .iter()
@@ -209,6 +211,9 @@ fn closing_hormuz_hurts_slowly_and_costs_the_closer_dearly() {
     wait(&content, &mut still, 60);
     println!("JPN oil arriving {} then {}", early, arrives(&world));
     assert!(arrives(&world) < 820, "{}", arrives(&world));
+    // Foreign tankers avoid the ports of the one who closed it, too.
+    let leaves = routes(&world).ledgers[&id("IRN")].leaves[RouteCargo::Oil.index()];
+    assert!(leaves < 800, "{leaves}");
     let oil = Good::Oil.index();
     let price = |w: &World| w.strategy.as_ref().unwrap().industry.prices[oil];
     println!("oil price {} against {}", price(&world), price(&still));

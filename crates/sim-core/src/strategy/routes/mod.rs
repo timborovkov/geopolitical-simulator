@@ -89,8 +89,11 @@ impl World {
             RouteCargo::of(Good::ALL[k]).map_or(0, |c| i64::from(stranded[c.index()]))
         })
     }
-    /// A campaign saved before routes existed starts with the opening tables.
-    fn open_routes(&mut self, content: &Content) {
+    /// The opening tables, for a new campaign or one saved before routes existed.
+    pub(crate) fn open_routes(&mut self, content: &Content) {
+        if self.strategy.is_none() {
+            return;
+        }
         let ids: Vec<CountryId> = self.st().nations.keys().cloned().collect();
         let straits = Strait::ALL
             .iter()

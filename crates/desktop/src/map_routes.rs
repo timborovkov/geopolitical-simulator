@@ -6,15 +6,15 @@ use super::{
     field,
 };
 use crate::theme;
-use eframe::egui::{self, Align2, Color32, Pos2, Rect, Shape, Stroke, Vec2};
+use eframe::egui::{self, Color32, Pos2, Rect, Shape, Stroke, Vec2};
 use sim_core::{
     Content, PIPELINES, PipelineStage, ROUTE_LANES, RouteCargo, STRAIT_CLOSED, STRAIT_THREATENED,
-    Strait, World,
+    World,
 };
 use std::sync::{Arc, OnceLock};
 
 pub(super) const CALM: Color32 = Color32::from_rgb(120, 196, 232);
-pub(super) const OIL: Color32 = Color32::from_rgb(236, 168, 82);
+pub(super) const OIL: Color32 = Color32::from_rgb(200, 150, 236);
 pub(super) const GAS: Color32 = Color32::from_rgb(166, 232, 196);
 
 /// Traffic of every lane, worked out once a week.
@@ -261,37 +261,6 @@ pub(super) fn paint(
             }
         }
     }
-    // Names of the passages, where the map is large enough to read them.
-    if frame.scale >= 4.6 {
-        for strait in Strait::ALL {
-            let at = strait.info().at.map(|v| v as f32 / 10.0);
-            let p = frame.project(at) + Vec2::new(0.0, 15.0);
-            if !clip.contains(p) {
-                continue;
-            }
-            let grip = world.strait(*strait).map_or(0, |s| s.grip);
-            let ink = if grip >= STRAIT_THREATENED {
-                danger_color(grip)
-            } else {
-                theme::PARCHMENT
-            };
-            let font = theme::bold(if frame.scale >= 11.0 { 13.0 } else { 11.0 });
-            for shift in [
-                Vec2::new(1.0, 1.0),
-                Vec2::new(-1.0, 1.0),
-                Vec2::new(0.0, -1.0),
-            ] {
-                painter.text(
-                    p + shift,
-                    Align2::CENTER_TOP,
-                    strait.label(),
-                    font.clone(),
-                    Color32::from_black_alpha(210),
-                );
-            }
-            painter.text(p, Align2::CENTER_TOP, strait.label(), font, ink);
-        }
-    }
     note
 }
 /// A pipeline in two or three sentences.
@@ -339,6 +308,7 @@ pub(super) fn legend() -> Vec<(Color32, &'static str)> {
         (theme::BAD, "Closed or cut"),
         (OIL, "Oil pipeline"),
         (GAS, "Gas pipeline"),
+        (theme::MUTED, "Dashed: not finished"),
     ]
 }
 

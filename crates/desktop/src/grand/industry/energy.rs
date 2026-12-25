@@ -37,7 +37,7 @@ pub(crate) fn source_icon(source: PowerSource) -> &'static str {
 fn source_color(source: PowerSource) -> Color32 {
     let [r, g, b] = match source {
         PowerSource::Coal => [150, 146, 142],
-        PowerSource::Oil => [226, 146, 74],
+        PowerSource::Oil => [196, 150, 230],
         PowerSource::Gas => [104, 206, 178],
         PowerSource::Nuclear => [232, 204, 88],
         PowerSource::Hydro => [92, 156, 226],
@@ -198,9 +198,10 @@ impl Energy {
         balance(ui, world, grid, &report);
         ui.add_space(4.0);
         mix(ui, grid, &report);
-        if !report.losses.is_empty() {
+        let losses: Vec<_> = report.losses.iter().filter(|(_, v)| *v >= 500).collect();
+        if !losses.is_empty() {
             small(ui, "What holds the stations back");
-            for (why, units) in &report.losses {
+            for (why, units) in losses {
                 reason(ui, why, &format!("−{}", pct(units / 100)), WARN);
             }
         }
@@ -277,10 +278,10 @@ impl Energy {
             } else if abroad < 20 {
                 note(ui, "Hardly any comes from abroad.");
             }
-            let suppliers = world.suppliers(content, &world.player, good);
+            let suppliers = sellers(content, world, good, cargo);
             if abroad >= 20 && !suppliers.is_empty() {
                 small(ui, "Who sells it");
-                for s in suppliers.iter().take(3) {
+                for s in suppliers.iter().take(4) {
                     source_row(ui, content, world, s);
                 }
             }
@@ -295,9 +296,9 @@ impl Energy {
         let sources = world.energy_sources(content, &world.player, cargo);
         let hues = [
             cargo_color(cargo),
-            VIOLET,
             INFO,
             BRASS,
+            good_color(Good::Grain),
             good_color(Good::Chemicals),
         ];
         let (rect, _) =
@@ -462,7 +463,14 @@ impl Energy {
                 .take(3)
                 .map(|(c, _)| name_of(content, c))
                 .collect();
-        let detail = if ends.is_empty() {
+        let detail = if l.customer(&world.player.0) > 0 {
+            let from = name_of(content, l.from);
+            let me = name_of(content, &world.player.0);
+            match l.to.len() {
+                1 => format!("{from} to {me}"),
+                n => format!("{from} to {me} and {} more", n - 1),
+            }
+        } else if ends.is_empty() {
             format!("{} to the sea", name_of(content, l.from))
         } else {
             format!("{} to {}", name_of(content, l.from), ends.join(", "))
@@ -501,6 +509,44 @@ impl Energy {
             None
         }
     }
+}
+/// Who sells a fuel to the player: pipelines first, then the ships that bring the rest.
+fn sellers(
+    content: &Content,
+    world: &World,
+    good: Good,
+    cargo: Option<RouteCargo>,
+) -> Vec<Supplier> {
+    let mut by_ship = world.suppliers(content, &world.player, good);
+    let Some(cargo) = cargo else {
+        return by_ship;
+    };
+    let mut out: Vec<Supplier> = vec![];
+    for s in world.energy_sources(content, &world.player, cargo) {
+        let Some(l) = s.line.and_then(pipeline_line) else {
+            continue;
+        };
+        let origin = Origin::Power(id(l.from));
+        match out.iter_mut().find(|o| o.origin == origin) {
+            Some(o) => o.share += s.share,
+            None => out.push(Supplier {
+                origin,
+                share: s.share,
+            }),
+        }
+    }
+    let sea = 1000 - out.iter().map(|s| s.share).sum::<i32>();
+    by_ship.retain(|s| !out.iter().any(|o| o.origin == s.origin));
+    let whole = by_ship.iter().map(|s| s.share).sum::<i32>().max(1);
+    // Little gas travels by ship, and its sellers change from cargo to cargo.
+    if cargo != RouteCargo::Gas || sea >= 500 {
+        out.extend(by_ship.into_iter().map(|s| Supplier {
+            share: s.share * sea / whole,
+            ..s
+        }));
+    }
+    out.sort_by_key(|s| -s.share);
+    out
 }
 fn map_button(ui: &mut Ui) -> Option<Outcome> {
     let quote = Ok(Quote::default());
@@ -633,7 +679,7 @@ fn balance(ui: &mut Ui, world: &World, grid: &EnergyGrid, report: &PowerReport) 
 }
 /// The electricity mix as one bar and its key.
 fn mix(ui: &mut Ui, grid: &EnergyGrid, report: &PowerReport) {
-    small(ui, "Where the power comes from");
+    small(ui, "Where the power comes from. The line marks demand.");
     let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 18.0), Sense::hover());
     let total = report.supply().max(report.demand).max(1) as f32;
     let parts: Vec<_> = PowerSource::ALL
@@ -975,7 +1021,12 @@ fn passage(ui: &mut Ui, content: &Content, world: &World, v: &StraitView) -> Opt
                 outcome = Some(o);
             }
         }
-        for (target, _) in victims.iter().take(4) {
+        // Those one might want to refuse: the least liked of all who sail here.
+        let mut targets = victims.clone();
+        if let Some(state) = state(world) {
+            targets.sort_by_key(|(t, _)| state.opinion(me, t));
+        }
+        for (target, _) in targets.iter().take(3) {
             let on = !s.bars.iter().any(|b| &b.by == me && &b.against == target);
             let them = name_of(content, &target.0);
             let label = if on {
@@ -1182,7 +1233,7 @@ const HOLDER: Color32 = Color32::from_rgb(168, 138, 74);
 const TRANSIT: Color32 = Color32::from_rgb(96, 128, 112);
 const HEAVY: Color32 = Color32::from_rgb(142, 74, 66);
 const SOME: Color32 = Color32::from_rgb(118, 96, 82);
-const FREE: Color32 = Color32::from_rgb(74, 92, 112);
+const FREE: Color32 = Color32::from_rgb(62, 104, 150);
 /// The passage a power leans on most.
 fn heaviest(world: &World, code: &str) -> Option<(i32, Strait)> {
     let ledger = state(world)?.routes.ledgers.get(&id(code))?;
@@ -1193,6 +1244,9 @@ fn heaviest(world: &World, code: &str) -> Option<(i32, Strait)> {
         .max_by_key(|(v, s)| (*v, std::cmp::Reverse(*s)))
 }
 fn holds(code: &str) -> Option<Strait> {
+    if code == "GRL" {
+        return None; // Its keeper's straits are far away.
+    }
     Strait::ALL
         .iter()
         .find(|s| s.can_close() && s.info().shores.contains(&code))

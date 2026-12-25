@@ -26,7 +26,7 @@ Danger runs from 0 to 100. From 15 a passage is **threatened**, from 60 it is **
   round by sea; only pipelines avoid them.
 - Only governments on the shore can obstruct a passage: a power that lies there, the power that holds the
   shore, or one whose word is law in the small state there. In peace this brings infamy, anger, lost trust
-  and a reason for war to everyone who leans on it. A passage with a treaty of its own costs more.
+  and a reason for war to everyone who leans on it. Foreign ships then avoid its own ports too. A passage with a treaty of its own costs more.
 - A government can also refuse the ships of one country.
 - **Escorts** cut the danger for your own ships by 45%, in a canal by 15%. **Minesweepers** clear mines.
   Both cost money every month. You can **pay for a year of passage** if the closer agrees.
@@ -76,7 +76,11 @@ They build stations for the demand of five years ahead, protect ships on routes 
 passage and settle quarrels. They shut a passage or a valve almost only in war, and open it again when
 the war ends.
 
-RUNS_HERE
+In an unattended run of twelve years nobody closed a passage, valves were shut or halved for 28 of the more
+than 3,000 months of all lines together, governments began 109 power stations, and six new pipelines were
+started, among them Blue Stream and the Baltic line. The worst power cut above the usual was 10.5% of
+demand, in fast-growing China. In a trial, sixty days after Iran closed the Strait of Hormuz 78% of Japan's oil
+still arrived and the oil price stood 18% higher. These are observations, not guarantees.
 
 ## Facts and their sources
 
