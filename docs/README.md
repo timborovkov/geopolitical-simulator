@@ -22,6 +22,7 @@
 - [Technical overview](technical-research.md) and [world-data specification](world-data-specification.md)
 - [War and diplomacy](war-and-diplomacy-design.md): planned detailed treaty texts, supply routes and unit movement
 - [Markets and trade](markets-and-trade-design.md): planned regional markets
+- [Population](population-design.md): people by province, migration, borders, pensions and forced labour
 - [Data notes](../data/README.md): provenance, coverage and licences of the bundled data
 
 ## Research
