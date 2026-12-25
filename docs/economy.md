@@ -163,8 +163,8 @@ shaped to behave like an economy and are not statistics.
 - Companies have no names, branches or balance sheets of their own.
 - A shortage is national: goods do not travel between [provinces](provinces.md).
 - Smaller states trade at the world price and have no home market.
-- The published GDP figure belongs to the older accounts. Booms move industrial output, pay, prices
-  and jobs, but hardly GDP.
+- Booms move [the whole economy](economic-growth.md), but taxes, public spending and rankings still
+  use the GDP of 2000.
 - Inflation, interest, exchange rates and debt belong to [public finance](public-finance.md) and
   [currencies and prices](currencies-and-prices.md). The home price index only measures prices
   relative to an ordinary year.

@@ -3,7 +3,7 @@
 ## Playing
 
 - [Grand strategy](grand-strategy.md): every system in the default campaign, with controls and map modes
-- System pages: [statecraft](statecraft.md), [international organisations](organisations.md), [unions and statehood](unions.md), [domestic politics](politics.md), [industry and research](industry-and-research.md), [provinces](provinces.md), [home markets](economy.md), [public finance](public-finance.md), [currencies and prices](currencies-and-prices.md), [war](theatres-of-war.md), [land and loyalty](provincial-war-and-rebellion.md), [nuclear weapons](nuclear.md), [stories](stories.md)
+- System pages: [statecraft](statecraft.md), [international organisations](organisations.md), [unions and statehood](unions.md), [domestic politics](politics.md), [industry and research](industry-and-research.md), [provinces](provinces.md), [home markets](economy.md), [the whole economy](economic-growth.md), [public finance](public-finance.md), [currencies and prices](currencies-and-prices.md), [war](theatres-of-war.md), [land and loyalty](provincial-war-and-rebellion.md), [nuclear weapons](nuclear.md), [stories](stories.md)
 - [Playable countries](playable-countries.md): the 24 powers, sources for the added ones and how to add another
 - [National focus trees](focus-trees.md): one plan per power, with choices, missions and national spirits
 - [Gameplay reference](gameplay-reference.md): campaign variants, terminal commands, saves and replay
