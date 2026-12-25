@@ -93,6 +93,35 @@ fn few_people_change_province_at_the_opening() {
     }
 }
 #[test]
+fn families_and_the_old_leave_the_dearest_cities_and_the_young_move_in() {
+    let (content, mut world) = campaign("GBR");
+    let old = |w: &World, place: &str| {
+        let s = w.population_in(place).unwrap();
+        s.ages[13..].iter().sum::<i64>() * 10_000 / s.people
+    };
+    let before = old(&world, "GBR.london") - old(&world, "GBR.south_east");
+    wait(&content, &mut world, 360);
+    let rate = |place: &str| {
+        let s = world.population_in(place).unwrap();
+        (s.year.came - s.year.left) * 10_000 / s.people
+    };
+    // London and Paris grow, but not at the cost of the rest of the country.
+    for place in ["GBR.london", "FRA.ile_de_france"] {
+        assert!((-80..=5).contains(&rate(place)), "{place} {}", rate(place));
+        let year = world.population_in(place).unwrap().year;
+        let others = year.births - year.deaths + year.arrived - year.departed;
+        assert!(
+            others > 0 && others + year.came - year.left > 0,
+            "{place} {year:?}"
+        );
+    }
+    assert!(rate("GBR.south_east") > 0);
+    // Cities of poorer countries still draw people in.
+    assert!(rate("POL.masovia") > 0 && rate("IND.maharashtra") > 0);
+    let after = old(&world, "GBR.london") - old(&world, "GBR.south_east");
+    assert!(after < before, "{after} {before}");
+}
+#[test]
 fn every_country_opens_with_its_published_people() {
     let (content, world) = campaign("GBR");
     world.validate(&content).unwrap();

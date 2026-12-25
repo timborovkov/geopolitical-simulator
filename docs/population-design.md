@@ -255,8 +255,15 @@ moves and weighing countries against each other. Between months the layer is sha
 ## Known limits
 
 - Sexes are not stored; half of each age is taken to be women.
-- Moves inside a country are planned as net streams towards the better place. Newcomers settle in towns
+- Moves inside a country are planned as net streams towards the better place. One stream runs the other way: up to
+  10 in a thousand families and older people a year leave a rich country's great city regions (above 4 million
+  people, 86% urban and 5% more output a head than the country) for cheaper provinces nearby. These limits are
+  authored, so that London and Paris grow by births and from abroad and not at the cost of other provinces. Newcomers settle in towns
   more often than the people already there, but not where there is hardly a town.
+- Every province opens with the ages of its country. Real capitals are younger and villages older, so the births of
+  a city such as London are too low at the start and those of remote provinces too high.
+- The pull of Warsaw, Mumbai and Khuzestan on the rest of their countries is still stronger than it was about 2000
+  (about 10 in a thousand a year).
 - Named cities follow the town people of their province (`World::town_figures`).
 - The eight territories without provinces of their own people (such as Barbados and Macao) keep the plain homes of the
   economy.

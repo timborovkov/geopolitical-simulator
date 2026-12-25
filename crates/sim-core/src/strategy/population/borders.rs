@@ -303,6 +303,7 @@ impl World {
                     count: n,
                     papers: PopPapers::Citizen,
                     picked: 0,
+                    settled: false,
                 });
             }
         }

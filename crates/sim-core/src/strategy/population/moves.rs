@@ -11,6 +11,27 @@ const NET_MOVES: i64 = 20;
 const MOBILITY: [i64; AGE_BANDS] = [
     30, 22, 16, 60, 100, 90, 70, 50, 36, 26, 18, 14, 12, 10, 8, 6, 5,
 ];
+/// The ages of those who leave a dear city for more room: families with children, and people
+/// at the end of their working life.
+const SETTLED: [i64; AGE_BANDS] = [
+    24, 20, 10, 2, 2, 8, 18, 22, 20, 14, 16, 22, 28, 28, 20, 12, 8,
+];
+/// People in a thousand a year who leave the dearest province of a rich country for that
+/// reason. AUTHORED, so that London and Paris lose about as many as they gain at home.
+const DEAR_LEAVE: i64 = 10;
+/// Output a head against the country, in thousandths, where a province begins to be dear and
+/// where it is as dear as can be; and income a head where a country begins to be rich.
+const DEAR: [i64; 2] = [1050, 1300];
+const RICH: [i64; 2] = [20_000, 35_000];
+/// People of a province that begins to be a great city region, and of one that is.
+const GREAT: [i64; 2] = [4_000_000, 8_000_000];
+/// Thousandths in towns where a province is more city than country.
+const CITY: [i64; 2] = [860, 900];
+
+/// Thousandths of the way from the first to the second.
+fn along(v: i64, [from, to]: [i64; 2]) -> i64 {
+    ((v - from) * 1000 / (to - from)).clamp(0, 1000)
+}
 /// One group on the road. All moves of a month are planned from the same picture of the
 /// world and carried out together.
 #[derive(Clone, Debug)]
@@ -23,15 +44,17 @@ pub(super) struct Move {
     pub papers: PopPapers,
     /// Thousandths by which those who leave are better schooled than those who stay.
     pub picked: i64,
+    /// Families and older people rather than the young who look for work.
+    pub settled: bool,
 }
-/// Take people out of a community, the young and the unemployed first.
-pub(super) fn set_out(c: &mut Community, count: i64, picked: i64) -> Community {
+/// Take people out of a community, the unemployed first and each age as often as it moves.
+fn set_out(c: &mut Community, count: i64, picked: i64, mobility: &[i64; AGE_BANDS]) -> Community {
     let all = c.count();
     let count = count.clamp(0, all);
     let weights: Vec<i64> = c
         .ages
         .iter()
-        .zip(MOBILITY)
+        .zip(mobility)
         .map(|(n, m)| i64::from(*n) * m)
         .collect();
     let mut ages = [0_u32; AGE_BANDS];
@@ -117,7 +140,12 @@ impl World {
             if count <= 0 {
                 continue;
             }
-            let mut group = set_out(c, count, m.picked);
+            let mut group = set_out(
+                c,
+                count,
+                m.picked,
+                if m.settled { &SETTLED } else { &MOBILITY },
+            );
             group.papers = m.papers;
             // Villages empty before towns do.
             *towns.entry(m.from.clone()).or_insert(urban) -=
@@ -286,6 +314,68 @@ impl World {
                             count: n,
                             papers: c.papers,
                             picked: 100,
+                            settled: false,
+                        });
+                    }
+                }
+            }
+        }
+        moves
+    }
+    /// Families and older people who leave the dearest provinces of rich countries for
+    /// cheaper ones nearby, against the stream of the young.
+    pub(super) fn plan_moves_out_of_town(
+        &self,
+        pop: &PopulationState,
+        appeal: &AppealBook,
+        month: u64,
+    ) -> Vec<Move> {
+        let mut moves = vec![];
+        for (from, p) in &pop.provinces {
+            let wealth = i64::from(labour::province_wealth(from));
+            let rich = land_facts(&p.counted_for).map_or(0, |f| along(f.income, RICH));
+            let great = along(p.count(), GREAT) * along(p.towns.into(), CITY) / 1000;
+            let push = along(wealth, DEAR) * great / 1000 * rich / 1000
+                * self.residence_freedom(&p.counted_for);
+            if push == 0 {
+                continue;
+            }
+            let mut goals: Vec<(i64, &String)> = pop
+                .provinces
+                .iter()
+                .filter(|(id, to)| *id != from && to.counted_for == p.counted_for)
+                .filter(|(id, _)| i64::from(labour::province_wealth(id)) < wealth - 50)
+                .map(|(id, to)| {
+                    let far = appeal.distance_km(from, id) / 100 + 2;
+                    (to.count() / far / far + 1, id)
+                })
+                .collect();
+            goals.sort_by_key(|(w, id)| (-*w, *id));
+            goals.truncate(6);
+            if goals.is_empty() {
+                continue;
+            }
+            let place = stir(month, crate::stable_hash(from.as_bytes()));
+            for (k, c) in p.communities.iter().enumerate() {
+                let party = (c.count() / 100).clamp(20, 100);
+                let count = whole(
+                    c.count(),
+                    (push * DEAR_LEAVE, 1_000_000 * 1000 * 12 * party),
+                    stir(place, 700 + k as u64),
+                ) * party;
+                let near = goals.len().min((count / 400 + 1) as usize);
+                let goals = &goals[..near];
+                let weights: Vec<i64> = goals.iter().map(|(w, _)| *w).collect();
+                for ((_, to), n) in goals.iter().zip(apportion(count, &weights)) {
+                    if n > 0 {
+                        moves.push(Move {
+                            from: from.clone(),
+                            community: k,
+                            to: (*to).clone(),
+                            count: n,
+                            papers: c.papers,
+                            picked: 0,
+                            settled: true,
                         });
                     }
                 }

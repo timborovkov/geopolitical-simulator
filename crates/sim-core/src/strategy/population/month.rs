@@ -564,6 +564,7 @@ impl World {
         // Both plans look at the same picture; people who go abroad leave first.
         let mut moves = self.plan_moves_abroad(pop, &appeal, &hard, month);
         moves.extend(self.plan_moves_within(pop, &appeal, month));
+        moves.extend(self.plan_moves_out_of_town(pop, &appeal, month));
         steps.push(self.carry_out(pop, moves));
         if self.day.units().is_multiple_of(360) {
             for p in pop.provinces.values_mut() {

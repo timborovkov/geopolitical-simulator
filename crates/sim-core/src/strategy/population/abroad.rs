@@ -567,6 +567,7 @@ impl World {
                         count: n,
                         papers,
                         picked,
+                        settled: false,
                     });
                 }
             }
