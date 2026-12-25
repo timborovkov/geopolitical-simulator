@@ -41,7 +41,7 @@ struct OpeningCrown {
 }
 /// Birth years from the public biographies of the reigning families. Claims and respect
 /// are authored game values.
-const CROWNS: [OpeningCrown; 4] = [
+const CROWNS: [OpeningCrown; 10] = [
     OpeningCrown {
         country: "GBR",
         house: "House of Windsor",
@@ -69,6 +69,49 @@ const CROWNS: [OpeningCrown; 4] = [
         born: 1921,
         respect: 55,
         heirs: &[(1924, 80), (1928, 70)],
+    },
+    OpeningCrown {
+        country: "AUS",
+        house: "House of Windsor",
+        born: 1926,
+        respect: 52,
+        heirs: &[(1948, 65), (1982, 80), (1984, 75)],
+    },
+    OpeningCrown {
+        country: "ESP",
+        house: "House of Bourbon",
+        born: 1938,
+        respect: 74,
+        heirs: &[(1968, 88), (1963, 50)],
+    },
+    OpeningCrown {
+        country: "THA",
+        house: "House of Chakri",
+        born: 1927,
+        respect: 90,
+        heirs: &[(1952, 60), (1955, 75)],
+    },
+    OpeningCrown {
+        country: "NPL",
+        house: "House of Shah",
+        born: 1945,
+        respect: 66,
+        heirs: &[(1971, 82), (1978, 70)],
+    },
+    // The rulers of the states take turns; the next in turn stand for the line here.
+    OpeningCrown {
+        country: "MYS",
+        house: "Conference of Rulers",
+        born: 1926,
+        respect: 64,
+        heirs: &[(1943, 88), (1962, 85)],
+    },
+    OpeningCrown {
+        country: "MAR",
+        house: "Alaouite dynasty",
+        born: 1963,
+        respect: 70,
+        heirs: &[(1970, 80)],
     },
 ];
 impl Crown {

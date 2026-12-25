@@ -842,12 +842,13 @@ fn crown_page(ui: &mut Ui, content: &Content, world: &World, b: &BasicLaw) -> Op
             "The monarch represents the state and does not govern."
         },
     );
+    note(ui, &format!("Reigning monarch, born {}.", c.born));
     stat(
         ui,
-        &format!("Reigning monarch, born {}", c.born),
+        "Respect for the monarch",
         c.respect,
         &format!("{}%", c.respect),
-        |ui| note(ui, "Respect for the monarch. It makes a succession safer."),
+        |ui| note(ui, "Respect makes a succession safer."),
     );
     if let Some(d) = c.regency_until {
         chip(
@@ -869,7 +870,7 @@ fn crown_page(ui: &mut Ui, content: &Content, world: &World, b: &BasicLaw) -> Op
     let safe = total_of(&list).clamp(5, 97);
     stat(
         ui,
-        "Undisputed succession",
+        "Chance of an undisputed succession",
         safe,
         &format!("{safe}%"),
         |ui| reasons_tip(ui, "If the crown passed on today", &list, "%"),
@@ -881,12 +882,21 @@ fn crown_page(ui: &mut Ui, content: &Content, world: &World, b: &BasicLaw) -> Op
     for (n, h) in c.heirs.iter().enumerate() {
         let age = world.heir_age(h);
         let word = if age < REGNAL_AGE { ", a child" } else { "" };
+        note(
+            ui,
+            &format!("{} in line, born {}{word}.", ordinal(n + 1), h.born),
+        );
         stat(
             ui,
-            &format!("{} in line, born {}{word}", ordinal(n + 1), h.born),
+            "Acceptance of the claim",
             h.claim,
             &format!("{}%", h.claim),
-            |ui| note(ui, "How widely this claim is accepted."),
+            |ui| {
+                note(
+                    ui,
+                    "How widely this claim to the crown is accepted. A weak claim can be disputed.",
+                )
+            },
         );
         if rules && n > 0 {
             let order = CharterOrder::NameHeir { heir: n as u32 };
