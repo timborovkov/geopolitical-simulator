@@ -59,6 +59,8 @@ PARTY = ["name", "leader", "ideology", "economic", "social", "seats", "governing
 
 # Where the head of state ruled although the constitution names a prime minister.
 RULED_BY_HEAD = "TGO TCD TUN MRT SYR YEM RWA DZA SEN GNB LAO KGZ".split()
+# Judgements changed after the tables were read together.
+TENSION = {"COL": 2}
 TITLES = {
     "AFG": "Leader of the Islamic Emirate", "ARE": "President", "BHR": "Emir", "BRN": "Sultan",
     "BTN": "King", "COM": "Head of State", "JOR": "King", "KWT": "Emir", "LBY": "Leader of the Revolution",
@@ -148,6 +150,15 @@ def main():
         entry = {"code": code, "name": state["name"], "region": state["region"], "income": group[code]}
         entry |= {k: p[k] for k in KEEP if p.get(k) not in (None, [], "")}
         entry["leader"], entry["leader_office"] = leader(code, p)
+        if "turnout" in entry:
+            entry["turnout"] = round(entry["turnout"])
+        # A house without a published size cannot be seated; the note keeps its name.
+        for h in entry.get("houses", []):
+            if h["seats"] is None:
+                missing.append([code, f"seats of the {h['name']}", "left out"])
+        if "houses" in entry:
+            entry["houses"] = [h for h in entry["houses"] if h["seats"]]
+        entry["tension"] = TENSION.get(code, entry["tension"])
         entry["parties"] = [{k: q[k] for k in PARTY if q.get(k) is not None} for q in p["parties"]]
         faith = p["religion"]
         if isinstance(faith, list):

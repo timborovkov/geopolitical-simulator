@@ -213,7 +213,7 @@ impl StrategyDefinition {
         }
         if !unique(self.minors.iter().map(|m| m.code.as_str()).collect())
             || self.minors.iter().any(|m| {
-                known(&CountryId(m.code.clone()))
+                known(&CountryId(m.code.clone())) && !is_world_power(&m.code)
                     || !self.regions.contains_key(&m.region)
                     || !(1..=10).contains(&m.weight)
                     || !(0..=100).contains(&m.stability)

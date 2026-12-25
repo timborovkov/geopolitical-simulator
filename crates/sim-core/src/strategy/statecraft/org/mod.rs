@@ -16,6 +16,7 @@ mod votes;
 pub(in crate::strategy) use ai::founding_city;
 pub use charter::*;
 pub use data::{OrgEmblem, org_opening_status};
+pub(in crate::strategy) use data::{founding_members, was_closed};
 pub use home::*;
 pub use orders::*;
 pub use union::*;

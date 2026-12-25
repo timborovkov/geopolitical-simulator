@@ -7,6 +7,7 @@ use super::*;
 mod brazil;
 mod britain;
 mod china;
+mod common;
 mod cuba;
 mod france;
 mod germany;
@@ -79,7 +80,12 @@ mod short {
         }
     }
 }
-/// Every national plan, in the order of country codes, later countries last.
+/// The shared plan as it reads in each country built from the tables.
+pub fn default_focus_trees() -> &'static [FocusTree] {
+    static TREES: std::sync::OnceLock<Vec<FocusTree>> = std::sync::OnceLock::new();
+    TREES.get_or_init(|| world_plans().iter().map(common::tree).collect())
+}
+/// Every national plan written for one country, in the order of country codes, later countries last.
 pub fn focus_trees() -> &'static [FocusTree] {
     static TREES: [FocusTree; 18] = [
         brazil::TREE,
