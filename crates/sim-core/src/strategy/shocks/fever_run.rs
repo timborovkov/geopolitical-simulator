@@ -8,6 +8,9 @@ const KEPT: usize = 14;
 /// Outbreaks worth telling a year in the whole world, in hundredths.
 const NEW_A_YEAR: i64 = 170;
 
+/// Percent of infections that full epidemic control prevents while patients are few.
+pub(super) const TRACED: i64 = 62;
+
 /// What the week needs to know about a country, worked out once.
 struct Ward {
     people: i64,
@@ -101,14 +104,16 @@ impl World {
         let Some(holder) = self.st().province_holder(home).map(str::to_owned) else {
             return;
         };
-        // Steep curves again: most diseases neither spread well nor kill often.
+        // Steep curves again: most diseases neither spread well nor kill often. Those in the
+        // air are set so that one kills over a million people in about twenty years and tens
+        // of millions about once a century (`epidemics_of_many_campaigns` prints it).
         let rare = |dice: &mut Dice, least: i64, most: i64| {
             (least * 1000 / (dice.next(1000) as i64 + 1)).min(most)
         };
         let (catching, deadly) = match way {
             Spreads::Air => (
-                dice.about(100, 60, 105) + rare(dice, 6, 260),
-                rare(dice, 250, 28_000),
+                dice.about(100, 60, 105) + rare(dice, 4, 260),
+                rare(dice, 800, 12_000),
             ),
             Spreads::Water => (dice.about(100, 110, 180), dice.about(100, 60, 400) * 10),
             Spreads::Touch => (dice.about(100, 60, 135), rare(dice, 6000, 450_000)),
@@ -264,7 +269,7 @@ impl World {
             // Contact tracing works while there are few patients, and only on what is known.
             let few = 1_000_000 / (1000 + ill / 2);
             let traced = if l.known {
-                w.tracing * few / 1000 * 62 / 100
+                w.tracing * few / 1000 * TRACED / 100
             } else {
                 w.tracing / 12
             };
@@ -650,9 +655,9 @@ impl World {
 
     // ---- Governments run by the computer -------------------------------------------------
 
-    pub(super) fn curbs_ai(&mut self, content: &Content, id: &CountryId) {
+    /// The rules a government run by the computer wants this month.
+    pub(super) fn curb_wanted(&self, id: &CountryId) -> Curb {
         let state = self.st();
-        let now = state.shocks.nations.get(id).map_or(Curb::None, |p| p.curb);
         let worst = (state.shocks.outbreaks.iter())
             .filter(|o| o.over.is_none())
             .filter_map(|o| {
@@ -666,35 +671,30 @@ impl World {
             })
             .max();
         let Some(worst) = worst else {
-            if now != Curb::None {
-                self.ai_order(
-                    content,
-                    id,
-                    StrategyAction::Shock(ShockOrder::SetCurb { curb: Curb::None }),
-                );
-            }
-            return;
+            return Curb::None;
         };
         let strict = !self.polity(id).regime.competitive();
         let bar = |v: i64| if strict { v * 2 / 3 } else { v };
         let weary = self.protection(id).weary;
-        let mut want = match worst {
-            v if v >= bar(900) => Curb::Lockdown,
+        match worst {
+            _ if weary >= 12 => Curb::Advice,
+            v if v >= bar(900) && weary < 7 => Curb::Lockdown,
             v if v >= bar(150) => Curb::Restrict,
             _ => Curb::Advice,
-        };
-        if weary >= 7 && want == Curb::Lockdown {
-            want = Curb::Restrict;
         }
-        if weary >= 12 {
-            want = Curb::Advice;
-        }
+    }
+    pub(super) fn curbs_ai(&mut self, content: &Content, id: &CountryId) {
+        let now = (self.st().shocks.nations.get(id)).map_or(Curb::None, |p| p.curb);
+        let want = self.curb_wanted(id);
         if want != now {
             self.ai_order(
                 content,
                 id,
                 StrategyAction::Shock(ShockOrder::SetCurb { curb: want }),
             );
+        }
+        if want == Curb::None {
+            return;
         }
         let rich = income_of(&id.0) >= 15_000;
         if rich && !self.protection(id).shares && self.ai_chance(id, "share", 3) {

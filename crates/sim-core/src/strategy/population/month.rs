@@ -520,7 +520,11 @@ impl World {
         let market = self.plain_labour_market(content, pop);
         for (id, p) in &mut pop.provinces {
             if let Some(r) = rates.get(&(p.counted_for.clone(), home_land(id).to_string())) {
-                work_month(p, market.posts(id), r);
+                let draw = labour::even_draw(
+                    u64::from(self.day.units() / 30),
+                    crate::stable_hash(id.as_bytes()),
+                );
+                work_month(p, market.posts(id), r, draw);
             }
         }
         self.bondage_month(pop, month);

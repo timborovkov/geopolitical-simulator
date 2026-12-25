@@ -48,7 +48,8 @@ One function per system in `shocks/harm.rs` does the damage, so that other syste
 
 ## Preparing
 
-Six kinds of protection, each set to a level from none to high. Money is due at once and every year;
+Six kinds of protection, each set to a level from none to high. The page shows for each what it prevents, and for
+every level the price at once and a year. Money is due at once and every year;
 the protection itself grows over years and decays slowly when it is cut.
 
 | Protection | Helps against | Time to build |
@@ -119,8 +120,12 @@ loses one in twenty of its people. Large disasters of two campaigns hardly ever 
 Protection changes the damage and never whether, when or where something strikes.
 
 Six seeds of thirty years gave about 25 earthquakes, 160 floods and 50 storms a year, and three to four disasters a
-year with over a thousand dead. An epidemic with over a million dead comes about once in a generation or more
-seldom. The worst seen in a full campaign killed 97 million, about as large a part of mankind as the influenza of 1918.
+year with over a thousand dead.
+
+Epidemics alone, with governments that set rules, in 40 campaigns of thirty years: 51 killed over a million people
+(one in about 24 years), 8 over ten million (one in about 150 years) and none over fifty million. The same diseases
+without any rules killed 587 million people instead of 321 million. `epidemics_of_many_campaigns` prints the list, and
+`governments_lower_the_deaths_of_a_pandemic` checks that rules save lives.
 
 ## Limits
 

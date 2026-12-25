@@ -99,3 +99,22 @@ fn people_without_a_home_move_on_or_go_back() {
     assert!((hit.2 - calm.2).abs() < 60_000, "{calm:?} {hit:?}");
     assert!(hit.3 < homeless - moved / 2, "{hit:?}");
 }
+#[test]
+fn no_province_is_flooded_with_the_homeless() {
+    let (_, w) = world("PAK");
+    let pop = &w.st().population;
+    let leaving: BTreeMap<String, i64> = [
+        ("PAK.punjab".to_string(), 900_000),
+        ("PAK.frontier".to_string(), 700_000),
+    ]
+    .into();
+    let mut came: BTreeMap<String, i64> = BTreeMap::new();
+    for m in w.plan_flight(pop, &leaving) {
+        assert!(!leaving.contains_key(&m.to));
+        *came.entry(m.to).or_default() += m.count;
+    }
+    assert!(came.len() > 2, "{came:?}");
+    for (id, n) in &came {
+        assert!(*n * 400 <= pop.provinces[id].count(), "{id}: {n}");
+    }
+}

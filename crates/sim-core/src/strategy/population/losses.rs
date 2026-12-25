@@ -19,6 +19,9 @@ const BANDS: [std::ops::Range<usize>; 3] = [0..3, 3..13, 13..AGE_BANDS];
 const REFUGES: usize = 4;
 /// Fewer than this do not set out together.
 const PARTY: i64 = 20;
+/// A province takes in one for every so many of its own people in a month. The others wait
+/// where they are, without a home, and may still see it rebuilt.
+const ROOM: i64 = 400;
 
 impl World {
     /// Bury the dead: `[children, working age, old]` by province. They are spread over the
@@ -67,7 +70,8 @@ impl World {
         step.0
     }
     /// Where people go who give up their homes: to provinces of the same country that are
-    /// large, close and unharmed. Nobody can leave a country of one province this way;
+    /// large, close and unharmed, first of all to their towns, and no more than a province has
+    /// room for. Nobody can leave a country of one province this way;
     /// there the loss of homes counts among the reasons to go abroad.
     pub(super) fn plan_flight(
         &self,
@@ -75,6 +79,7 @@ impl World {
         leaving: &BTreeMap<String, i64>,
     ) -> Vec<Move> {
         let mut moves = vec![];
+        let mut taken: BTreeMap<&String, i64> = BTreeMap::new();
         for (from, count) in leaving {
             let Some(here) = pop.provinces.get(from).filter(|_| *count >= PARTY) else {
                 continue;
@@ -86,7 +91,7 @@ impl World {
                 })
                 .map(|(id, p)| {
                     let km = province_distance(at, province_place(id)).isqrt() * 111 / 10;
-                    (p.count() / (km + 200) + 1, id)
+                    ((p.count() + p.town_people() * 3) / (km + 200) + 1, id)
                 })
                 .collect();
             goals.sort_by_key(|(w, id)| (-*w, *id));
@@ -94,6 +99,9 @@ impl World {
             let weights: Vec<i64> = goals.iter().map(|(w, _)| *w).collect();
             let sizes: Vec<i64> = here.communities.iter().map(Community::count).collect();
             for ((_, to), n) in goals.iter().zip(labour::share_out(*count, &weights)) {
+                let full = taken.entry(to).or_default();
+                let n = n.min(pop.provinces[*to].count() / ROOM - *full).max(0);
+                *full += n;
                 let parts = labour::share_out(n, &sizes);
                 for (community, count) in parts.into_iter().enumerate().filter(|(_, n)| *n > 0) {
                     moves.push(Move {
