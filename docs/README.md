@@ -15,6 +15,7 @@
 
 ## Roadmap
 
+- [To-do list](todo.md): what is done, being built and next, in plain words
 - [Implementation order](implementation-order.md) and [requirement register](implementation-register.csv)
 - [Development progress](development-progress.md): the latest audit
 
