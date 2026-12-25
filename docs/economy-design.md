@@ -791,9 +791,10 @@ Known faults:
   about as much from it as other countries, while they really gained far more. Nigeria and the oil exporters shrink or stand still.
 - Countries that live from one mine are fragile: a strike of eight weeks in the one industry that exports costs Botswana 15% of a
   year's output, since strikes stop a whole group of goods in a whole country.
-- Buildings are used less each year for the first ten years ("use" above). Part of it is that new posts draw people from work on their
-  own account, whose output is lost. Where everyone has work already, every new level can only be manned from an older one. The
-  split between these causes has not been measured.
+- Buildings are used less in the first ten years ("use" above). Measured: the campaign opens with every post manned and everything sold;
+  within a year about 4% of posts stand empty and 2% to 5% of the goods find no buyer. After that it goes on only where everyone already
+  has work: the USA has 11% more posts after ten years but 1% more people in them, so 9% are empty. In China and India, where people
+  still come from work on their own account, 98% stay manned.
 - Poor countries lose 1% to 12% of their output in the first year before they grow.
 - Over thirty years a government left to itself can take too much: Brazil's reaches almost half of output.
 - These runs are of the economy alone. A campaign adds research, governments, wars, events and a population that grows. It has not been
