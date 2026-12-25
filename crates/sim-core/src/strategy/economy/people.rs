@@ -122,6 +122,40 @@ pub(super) fn heir(job: usize, lives: impl Fn(usize) -> bool) -> Option<usize> {
 pub const ECO_SAVED_WEEKS: i64 = 8;
 
 impl EcoHome {
+    /// The home with what capital and land bring in under their own names again. The opening
+    /// books it with whoever runs the business where no owners are counted, see [`heir`].
+    /// Income and savings only change hands.
+    pub(in crate::strategy) fn with_owners(&self, place: &EcoPlace, land: &EcoLand) -> Self {
+        let mut gains = [0; ECO_JOBS];
+        for b in &place.buildings {
+            if !b.is_informal() && !b.info().public() {
+                let own = eco_part(b.profit.max(0), 1000 - b.state, 1000);
+                let net = eco_part(own, ECO_ONE - land.taxes.dividends, ECO_ONE);
+                let kept = net - eco_part(net, land.reinvest, ECO_ONE);
+                share_gains(b.info(), kept, &mut gains);
+            }
+        }
+        let mut home = self.clone();
+        for job in [eco_job::CAPITALIST, eco_job::LANDOWNER] {
+            let from = heir(job, |j| self.folk[j].workers > 0).unwrap_or(job);
+            if from == job {
+                continue;
+            }
+            let income = gains[job].clamp(0, home.folk[from].income.max(0));
+            let savings = eco_part(
+                home.folk[from].savings,
+                income,
+                home.folk[from].income.max(1),
+            );
+            for (j, sign) in [(from, -1), (job, 1)] {
+                let f = &mut home.folk[j];
+                f.income += sign * income;
+                f.got += sign * income;
+                f.savings += sign * savings;
+            }
+        }
+        home
+    }
     pub fn labour(&self) -> i64 {
         self.folk.iter().map(|f| f.workers).sum()
     }

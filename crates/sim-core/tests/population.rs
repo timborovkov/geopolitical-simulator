@@ -176,10 +176,21 @@ fn ages_jobs_and_towns_follow_the_published_shares() {
         );
         let hands = s.work[PopJob::Farm as usize] * 1000 / busy;
         assert!(hands <= published + 6, "{code}: {hands} of {published}");
-        assert!(
-            hands * 100 >= published * 40,
-            "{code}: {hands} of {published}"
-        );
+        // Those who work the land themselves are as many as farms, forests and boats have posts
+        // for: few where machines do the work, as in the forests of Sweden.
+        let posts: i64 = state(&world)
+            .economy
+            .places_of(code)
+            .flat_map(|p| &p.buildings)
+            .filter(|b| b.info().sector() == 0)
+            .map(|b| {
+                let r = b.recipe();
+                let by_hand = [eco_job::FARMER, eco_job::LABOURER, eco_job::INFORMAL];
+                b.staff * by_hand.iter().map(|j| r.posts[*j]).sum::<i64>() / r.all_posts
+            })
+            .sum();
+        let posts = posts * 1000 / busy;
+        near(hands, posts, 6 + posts / 50, "farm hands");
         let able: i64 = s.ages[3..13].iter().sum();
         near(s.labour() * 1000 / able, facts.active, 40, "people at work");
     }

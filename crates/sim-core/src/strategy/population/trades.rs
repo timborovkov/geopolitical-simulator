@@ -922,7 +922,7 @@ impl PopulationState {
                 resting: home.resting as i32,
                 ..place.labourers()
             });
-            settle_trades(p, home);
+            settle_trades(p, &home.with_owners(place, &eco.lands[&place.land]));
             let plots = eco_part(p.trade_heads()[INFORMAL], 1_000_000, p.labour().max(1));
             if let Some(market) = &mut p.market {
                 market.plots = plots as i32;

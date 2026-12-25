@@ -219,14 +219,18 @@ fn a_middle_class_buys_cars_and_travel_and_the_poor_buy_staples_and_clothes() {
 fn taxing_the_rich_for_pensions_moves_orders_from_luxury_to_food_heat_and_health() {
     let (_, world) = campaign("BRA");
     let pop = &state(&world).population;
-    let place = state(&world).provinces_of("BRA").next().unwrap().0;
-    let trades = || {
-        pop.provinces[place]
-            .communities
-            .iter()
-            .flat_map(|c| &c.trades)
+    let trades_of = |place: &str| {
+        let homes = &pop.provinces[place].communities;
+        homes.iter().flat_map(|c| &c.trades)
     };
     let rich = |t: &PopTrade| t.wealth >= 5000;
+    // Nobody is rich in the poorer provinces.
+    let place = state(&world)
+        .provinces_of("BRA")
+        .map(|(place, _)| place)
+        .find(|place| trades_of(place).any(rich))
+        .expect("rich Brazilians");
+    let trades = || trades_of(place);
     let poor = |t: &PopTrade| t.wealth < 2500;
     let tax: i64 = trades()
         .filter(|t| rich(t))
@@ -267,10 +271,24 @@ fn every_country_has_its_own_lower_middle_and_upper_class() {
     let share = |code: &str| state(&world).population.class_shares(code);
     for code in world.countries.keys() {
         let [lower, middle, upper] = share(&code.0);
-        assert!((250..=850).contains(&lower), "{code:?} {lower}");
+        // The most in North Korea, where few have an office or a business.
+        assert!((250..=870).contains(&lower), "{code:?} {lower}");
         assert!((100..=650).contains(&middle), "{code:?} {middle}");
-        // Hardly anybody in Finland or Japan lives off what they own.
-        assert!((2..=120).contains(&upper), "{code:?} {upper}");
+        // Hardly anybody in Finland or Japan lives off what they own, and fewer still where the
+        // state takes over three quarters of the profits, as in Cuba and Saudi Arabia.
+        let (mut profit, mut public) = (0, 0);
+        let places = state(&world).economy.places_of(&code.0);
+        for b in places.flat_map(|p| &p.buildings) {
+            if !b.is_informal() && !b.info().public() {
+                profit += b.profit.max(0);
+                public += b.profit.max(0) * b.state / 1000;
+            }
+        }
+        let least = if public * 4 > profit * 3 { 0 } else { 2 };
+        assert!((least..=120).contains(&upper), "{code:?} {upper}");
+        let rows = world.trades_in(&code.0);
+        let owner = |r: &TradeView| r.job == eco_job::CAPITALIST && r.class == WealthClass::Upper;
+        assert!(rows.iter().any(owner), "{code:?} has no owners");
     }
     let (usa, india) = (share("USA"), share("IND"));
     assert!(usa[0] >= 300, "{usa:?}");
