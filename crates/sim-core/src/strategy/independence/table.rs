@@ -22,6 +22,16 @@ pub struct MovementRow {
     pub language: LanguageStatus,
     pub self_rule: SelfRuleStatus,
     pub policy: SelfRulePolicy,
+    /// What the group calls itself where the name of one people would mislead.
+    #[serde(default)]
+    pub name: Option<String>,
+    /// Further peoples that the movement speaks for.
+    #[serde(default)]
+    pub with: Vec<String>,
+    /// The movement is of a region: it claims its homeland and nothing else, although
+    /// the same people lives elsewhere too.
+    #[serde(default)]
+    pub region: bool,
     /// Provinces that count as homeland whatever share lives there today.
     #[serde(default)]
     pub homeland: Vec<String>,

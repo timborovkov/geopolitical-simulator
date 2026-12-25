@@ -365,20 +365,29 @@ usual in the country.
 
 ## Movements for self-rule in 2000
 
-[movements-2000.json](movements-2000.json) lists 37 movements in 15 of the 24 countries of the grand-strategy campaign, keyed by country
+[movements-2000.json](movements-2000.json) lists 89 movements in 54 of the 174 countries of a new campaign, keyed by country
 and people, with the provinces that each calls its homeland. [build_movements_data.py](../scripts/build_movements_data.py)
 writes it from the rows in the script and from [movement-facts-2000.json](movement-facts-2000.json), and `--check` compares them.
 
 | Part | Origin |
 |---|---|
-| `facts` | Short statements in our own words about the situation on 1 January 2000, each with the page it was read from: mostly Wikipedia articles, then Human Rights Watch reports of 1997 and 1999 and a few official or press pages. No text or table is copied |
+| `facts` | Short statements in our own words about the situation on 1 January 2000, each with the page it was read from: mostly Wikipedia articles, then the US State Department's human rights reports on 1999, Human Rights Watch reports of the 1990s, UN documents and a few official or press pages. No text or table is copied |
 | `aim`, `language`, `self_rule` | Set by hand after reading those pages. One aim stands for a whole movement, although most had several wings |
+| `name`, `with`, `region` | Set by hand where a movement speaks for several peoples (southern Sudan) or for one region of a people that also lives elsewhere (Somaliland, Cabinda, Kosovo) |
 | `support`, `organisation`, `memory`, `policy` | Judgements for play from 0 to 100, not opinion polls or measurements |
 
 Limits: many facts rest on a single encyclopaedia article. The evidence is weakest for the Rakhine, the Baloch in Iran and
 Alsace. The goal of a united Ireland is entered as independence from the United Kingdom, because joining a neighbour is not
 in the game yet. Peoples of north-east India and the Chins share one row, whose facts are about the Nagas. The rows imply no
-judgement on any claim. Movements of countries that are not in the campaign are left out.
+judgement on any claim. `separate` means that the
+government did not run the area on that day, whoever has the right to it: Kosovo under UN administration, Abkhazia,
+South Ossetia, Transnistria, Nagorno-Karabakh, northern Cyprus, Iraqi Kurdistan, Somaliland and Anjouan.
+
+Further limits: evidence is thin for the Igbo and Pamiri movements and for the Armenians of Javakheti, whose organisation had
+mostly fallen apart. The federation asked for by the Turkish Cypriots stands for a loose union of two states. No organised
+movement was found for Karakalpakstan, and Adjara was run by a regional leader, so neither has a row. Puntland is
+missing because a country holds one movement of each people. The Palestinian territories, New Caledonia and East Timor have no
+province of their own in the campaign, and Taiwan is a country there, so they are not in this table.
 
 ## Global display atlas
 

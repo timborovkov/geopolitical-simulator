@@ -37,7 +37,7 @@ impl World {
     pub fn self_rule_met(&self, m: &SelfRuleMovement, aim: SelfRuleAim) -> bool {
         match aim {
             SelfRuleAim::Rights => m.language >= LanguageStatus::Regional,
-            SelfRuleAim::Autonomy => self.self_rule_status(m) == SelfRuleStatus::Real,
+            SelfRuleAim::Autonomy => self.self_rule_status(m) >= SelfRuleStatus::Real,
             SelfRuleAim::Federation => {
                 self.basic_law(&m.country).is_some()
                     && self.provision(&m.country, Article::Territory) == Provision::FederalState
@@ -213,13 +213,15 @@ impl World {
         let Some(first) = self.first_people(id) else {
             return;
         };
-        let taken: BTreeSet<PeopleId> = self.ind().within(id).map(|m| m.people).collect();
+        let taken: BTreeSet<PeopleId> = self.ind().within(id).flat_map(|m| m.peoples()).collect();
         let mut peoples: BTreeSet<PeopleId> = BTreeSet::new();
         for (_, p) in self.st().peopled(&id.0) {
             let all = p.count();
             for c in &p.communities {
                 if c.people != first
                     && c.papers == PopPapers::Citizen
+                    // The rest of a table is no people.
+                    && !c.people.id().starts_with("other")
                     && !taken.contains(&c.people)
                     && c.count() * 1000 >= all * i64::from(CLAIM_SHARE)
                 {
