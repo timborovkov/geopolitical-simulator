@@ -14,7 +14,7 @@ pub(super) static CHAINS: &[Chain] = &[
             &[
                 choose("Guarantee all deposits", "Issue a blanket sovereign backstop to halt panic, staking the state's balance sheet on market confidence.")
                     .pay(5, 0).odds(63, Home, &[(Under(G::Debt, 50), 10, "low public debt"), (Over(G::Debt, 90), -15, "high public debt")], &[Legit(6), Now(Approval, 2)], &[Now(Cash, -30), Legit(-5), For(Income, -12, 600)]).mark("world_guarantee").then("queue", 150, 300),
-                choose("Recapitalize banks for equity", "Inject emergency treasury funds in exchange for controlling public stakes in major lenders.")
+                choose("Recapitalise banks for equity", "Inject emergency treasury funds in exchange for controlling public stakes in major lenders.")
                     .pay(10, 30).does(&[For(Income, 10, 1500), Mood(Of::Business, 5), Mood(Of::Labour, -5), Now(Approval, -2)]).mark("world_shares").then("queue", 150, 300),
                 choose("Allow insolvent lenders to fail", "Refuse bailouts and let market discipline clear distressed institutions, risking a sharp credit contraction.")
                     .does(&[For(Income, -20, 720), Mood(Of::Business, -9), People(Folk::Clerks, -6), Legit(1)]).then("queue", 150, 300),
@@ -30,7 +30,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[With("all", -3), Mood(Of::Labour, 5), Mood(Of::Farmers, 4), For(Income, -5, 900)]).then("blame", 500, 800),
             ]),
         step("blame", "Post-Crisis Reckoning", "scales",
-            "Markets have stabilized, but public anger over regulatory failures remains intense. Parliamentary committees and independent economists are pressing for structural reform of the financial sector.",
+            "Markets have stabilised, but public anger over regulatory failures remains intense. Parliamentary committees and independent economists are pressing for structural reform of the financial sector.",
             &[
                 choose("Enact strict financial oversight", "Impose higher capital requirements and empower an independent regulatory commission.")
                     .pay(20, 0).does(&[Legit(7), Mood(Of::Business, -6), Now(Administration, 2), For(Income, 5, 2000)]),
@@ -46,7 +46,7 @@ pub(super) static CHAINS: &[Chain] = &[
             &[
                 choose("Release strategic reserves", "Draw down national petroleum stockpiles to cool domestic fuel prices and calm markets.")
                     .odds(62, Desk, &[(Makes(Good::Oil, 15), 12, "domestic oil production")], &[Now(Approval, 3), Legit(2)], &[Now(EnergyCapacity, -4)]).then("habit", 250, 450),
-                choose("Subsidize fuel at the pump", "Absorb the price spike through the treasury to shield motorists and logistics operators.")
+                choose("Subsidise fuel at the pump", "Absorb the price spike through the treasury to shield motorists and logistics operators.")
                     .pay(0, 22).does(&[Now(Approval, 4), People(Folk::Workers, 4)]).then("habit", 250, 450),
                 choose("Target relief to low-income households", "Let market prices encourage conservation while issuing direct energy rebates to vulnerable families.")
                     .pay(0, 8).does(&[Now(EnergyCapacity, 4), People(Folk::Precarious, 4), Now(Approval, -2)]).mark("world_thrift").then("habit", 250, 450),
@@ -62,7 +62,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .pay(20, 0).odds(60, Abroad, &[], &[Now(EnergyCapacity, 6), With("SAU", 5), With("RUS", 3)], &[Now(Prestige, -2)]),
                 choose("Expand domestic extraction", "Open new offshore and frontier exploration blocks despite environmental opposition.")
                     .pay(5, 14).does(&[Plant(Good::Oil, 1), Plant(Good::Gas, 1), Mood(Of::Civic, -7)]),
-                choose("Maintain current policy", "Allow energy markets to normalize without committing new public capital.")
+                choose("Maintain current policy", "Allow energy markets to normalise without committing new public capital.")
                     .does(&[Now(Approval, 1), Now(EnergyCapacity, -2)]),
             ]).echo(&[(Did("world_thrift"), "Higher fuel prices have already driven measurable conservation across transport and industry.")]),
     ]).again(9).shakes(Shock::OilSqueeze, 30).driven(&[(Hot(At::Gulf, 50), 12), (Dear(Good::Oil, 112), 10), (Over(G::Tension, 35), 5)]),
@@ -80,7 +80,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Legit(-3), Now(Approval, 1)]).then("spread", 60, 130),
             ]),
         step("spread", "Community Transmission", "house",
-            "The pathogen has reached major urban centers. Hospital wards are nearing capacity, commercial activity is slowing, and cabinet ministers are divided between aggressive containment and keeping the economy open.",
+            "The pathogen has reached major urban centres. Hospital wards are nearing capacity, commercial activity is slowing, and cabinet ministers are divided between aggressive containment and keeping the economy open.",
             &[
                 choose("Enforce a six-week lockdown", "Close non-essential venues and restrict movement to break transmission chains.")
                     .odds(66, Home, &[(Did("world_honest"), 12, "high public trust in briefings"), (Did("world_closed"), 5, "slower initial seeding")], &[Legit(6), For(Income, -18, 180), Now(Approval, 2)], &[Unrest(9), For(Income, -22, 260), Now(Approval, -4)]).then("jab", 250, 420),
@@ -94,7 +94,7 @@ pub(super) static CHAINS: &[Chain] = &[
             &[
                 choose("Commit to global dose sharing", "Dedicate a fixed share of initial deliveries to international health pools.")
                     .pay(10, 5).does(&[Now(Prestige, 9), With("all", 3), Region("africa", 3), Region("south_asia", 2), Votes(-4)]),
-                choose("Prioritize domestic coverage first", "Complete national immunization before authorizing international exports.")
+                choose("Prioritise domestic coverage first", "Complete national immunisation before authorising international exports.")
                     .does(&[Now(Approval, 3), With("all", -1), For(PublicMood, 2, 400)]),
                 choose("Build regional manufacturing capacity", "Fund new domestic pharmaceutical plants to expand global supply for future outbreaks.")
                     .pay(5, 20).does(&[Plant(Good::Pharma, 2), Science(70), Now(Prestige, 4)]),
@@ -102,9 +102,9 @@ pub(super) static CHAINS: &[Chain] = &[
     ]).again(12).shakes(Shock::HealthScare, 25),
     chain("world_boom", "Global Technology Boom", World, &[Over(G::Years, 3)], &[
         step("garage", "Breakthrough Consumer Tech", "cpu",
-            "A new wave of personal computing hardware and software has triggered explosive global demand. Venture capital is flooding into electronics hubs, and manufacturers are scrambling to secure skilled labor and supply chains.",
+            "A new wave of personal computing hardware and software has triggered explosive global demand. Venture capital is flooding into electronics hubs, and manufacturers are scrambling to secure skilled labour and supply chains.",
             &[
-                choose("Subsidize domestic assembly", "Offer tax incentives, power infrastructure, and expedited permits to capture manufacturing.")
+                choose("Subsidise domestic assembly", "Offer tax incentives, power infrastructure, and expedited permits to capture manufacturing.")
                     .pay(10, 18).odds(57, Desk, &[(Makes(Good::Electronics, 8), 12, "existing electronics base")], &[Plant(Good::Electronics, 2), For(Income, 10, 1500)], &[Now(Cash, -5), Mood(Of::Business, -3)]).mark("world_factory").then("bubble", 500, 900),
                 choose("Invest in STEM education", "Expand technical curricula and university engineering grants to build long-term talent.")
                     .pay(5, 14).does(&[Science(90), People(Folk::Students, 7)]).then("bubble", 500, 900),
@@ -114,7 +114,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Mood(Of::Professionals, -3)]).then("bubble", 500, 900),
             ]),
         step("bubble", "Speculative Overheating", "chart",
-            "Tech valuations have decoupled from underlying earnings. Retail investors are borrowing heavily to buy unproven startups, and your central bank warns of a sharp correction.",
+            "Tech valuations have decoupled from underlying earnings. Retail investors are borrowing heavily to buy unproven start-ups, and your central bank warns of a sharp correction.",
             &[
                 choose("Tighten credit and margin rules", "Cool speculative excess early, accepting short-term backlash from investors.")
                     .pay(20, 0).odds(58, Desk, &[], &[Legit(4), For(Income, 8, 1500), Now(Administration, 1)], &[Mood(Of::Business, -7), For(Income, -6, 500)]),
@@ -132,7 +132,7 @@ pub(super) static CHAINS: &[Chain] = &[
             &[
                 choose("Dispatch immediate airlift relief", "Deploy emergency shelters, clean water, and rescue teams within hours.")
                     .pay(5, 10).does(&[Now(Prestige, 6), With("all", 2), Legit(3)]).mark("world_first").then("rubble", 200, 400),
-                choose("Match public charitable donations", "Double citizen contributions through the treasury to mobilize broad civil support.")
+                choose("Match public charitable donations", "Double citizen contributions through the treasury to mobilise broad civil support.")
                     .pay(0, 7).odds(70, Home, &[], &[Now(Approval, 4), Now(Prestige, 4), Mood(Of::Civic, 7)], &[Now(Prestige, 1)]).then("rubble", 200, 400),
                 choose("Deploy naval hospital and logistics vessels", "Use military sealift to deliver heavy medical and engineering capacity.")
                     .odds(60, Force, &[], &[Now(Prestige, 7), With("all", 1), Mood(Of::Security, 5)], &[Now(Prestige, -2), Now(Readiness, -3)]).then("rubble", 200, 400),
@@ -144,7 +144,7 @@ pub(super) static CHAINS: &[Chain] = &[
             &[
                 choose("Fund permanent schools and clinics", "Commit multi-year reconstruction grants tied to resilient local building standards.")
                     .pay(5, 10).does(&[Now(Prestige, 5), With("all", 1), For(InfluenceGain, 20, 1000)]),
-                choose("Finance regional early-warning networks", "Invest in coastal sensors, seismic monitoring, and civil-defense infrastructure.")
+                choose("Finance regional early-warning networks", "Invest in coastal sensors, seismic monitoring, and civil-defence infrastructure.")
                     .pay(10, 6).does(&[Now(Prestige, 5), Science(40), Legit(2)]),
                 choose("Conclude emergency assistance", "End foreign disaster spending and refocus resources on domestic priorities.")
                     .does(&[Now(Prestige, -1), Legit(-1)]),
@@ -152,11 +152,11 @@ pub(super) static CHAINS: &[Chain] = &[
     ]).again(9),
     chain("world_exodus", "Regional Refugee Crisis", World, &[Over(G::Years, 2)], &[
         step("road", "Mass Displacement from {place}", "path",
-            "Conflict and economic collapse in {place} have displaced hundreds of thousands of civilians across regional borders. Neighboring states are overwhelmed, and international agencies are calling for burden-sharing.",
+            "Conflict and economic collapse in {place} have displaced hundreds of thousands of civilians across regional borders. Neighbouring states are overwhelmed, and international agencies are calling for burden-sharing.",
             &[
-                choose("Establish a structured resettlement quota", "Admit vetted refugees under a fixed national intake program with integration support.")
+                choose("Establish a structured resettlement quota", "Admit vetted refugees under a fixed national intake programme with integration support.")
                     .pay(10, 12).does(&[Now(Prestige, 6), With("all", 1), Votes(-4), For(Income, 5, 1800)]).mark("world_doors").then("camp", 300, 550),
-                choose("Finance frontline host countries", "Provide sustained bilateral aid to neighboring states managing the bulk of the displacement.")
+                choose("Finance frontline host countries", "Provide sustained bilateral aid to neighbouring states managing the bulk of the displacement.")
                     .pay(5, 14).does(&[Now(Prestige, 4), For(InfluenceGain, 20, 900), With("all", 1)]).then("camp", 300, 550),
                 choose("Tighten border enforcement", "Halt asylum inflows and reinforce frontier security, drawing criticism abroad.")
                     .does(&[Votes(5), Mood(Of::Security, 4), Now(Prestige, -5), Mood(Of::Civic, -7), People(Folk::Minorities, -5)]).then("camp", 300, 550),
@@ -164,7 +164,7 @@ pub(super) static CHAINS: &[Chain] = &[
         step("camp", "Protracted Displacement", "house",
             "Temporary refugee settlements have hardened into semi-permanent towns with limited legal status or employment. Host governments and aid agencies warn that an entire generation risks being left without education or work.",
             &[
-                choose("Grant work permits and education access", "Integrate displaced families into the formal labor market and public schools.")
+                choose("Grant work permits and education access", "Integrate displaced families into the formal labour market and public schools.")
                     .pay(10, 6).odds(64, Desk, &[(Did("world_doors"), 10, "established resettlement agencies")], &[For(Income, 9, 2000), People(Folk::Minorities, 6), Now(Prestige, 4)], &[Votes(-7), Unrest(3)]),
                 choose("Convene a regional peace conference", "Spend diplomatic capital to broker a political settlement enabling safe returns.")
                     .pay(25, 0).odds(44, Abroad, &[], &[Now(Prestige, 9), Now(Tension, -4), With("all", 2)], &[Now(Prestige, -3)]),
@@ -174,7 +174,7 @@ pub(super) static CHAINS: &[Chain] = &[
     ]).again(9).driven(&[(Over(G::Tension, 30), 10), (Dear(Good::Grain, 115), 8)]),
     chain("world_climate", "Global Climate Summit", World, &[Over(G::Years, 4)], &[
         step("plane", "International Emissions Negotiations", "globe",
-            "Delegations from nearly every nation have convened to negotiate binding emissions reductions. Major industrial economies are split over decarbonization timelines, financing, and competitive trade disadvantages.",
+            "Delegations from nearly every nation have convened to negotiate binding emissions reductions. Major industrial economies are split over decarbonisation timelines, financing, and competitive trade disadvantages.",
             &[
                 choose("Commit to unilateral emissions cuts", "Set ambitious national targets immediately to build diplomatic momentum.")
                     .pay(10, 10).does(&[Now(Prestige, 6), With("all", 2), Mood(Of::Civic, 9), Mood(Of::Business, -4)]).mark("world_pledge").then("bill", 700, 1100),
@@ -186,9 +186,9 @@ pub(super) static CHAINS: &[Chain] = &[
         step("bill", "Extreme Weather Season", "fire",
             "Record heatwaves, drought, and wildfires have strained power grids, damaged grain harvests, and forced emergency municipal measures across multiple regions. Pressure for a concrete domestic response is mounting.",
             &[
-                choose("Introduce carbon pricing", "Tax industrial and transport emissions to accelerate decarbonization and raise transition revenue.")
+                choose("Introduce carbon pricing", "Tax industrial and transport emissions to accelerate decarbonisation and raise transition revenue.")
                     .pay(20, 0).odds(54, Home, &[(Did("world_pledge"), 10, "existing climate framework")], &[Now(Cash, 20), Now(EnergyCapacity, 6), Mood(Of::Civic, 9), Science(40)], &[Unrest(9), Now(Approval, -4), Mood(Of::Labour, -5)]),
-                choose("Invest in climate adaptation", "Fund flood defenses, drought-resistant irrigation, and urban cooling infrastructure.")
+                choose("Invest in climate adaptation", "Fund flood defences, drought-resistant irrigation, and urban cooling infrastructure.")
                     .pay(5, 22).does(&[Now(FoodCapacity, 7), Legit(4), People(Folk::Farmers, 5)]),
                 choose("Back clean-tech R&D", "Direct public grants toward grid storage, clean generation, and industrial efficiency breakthroughs.")
                     .pay(5, 14).does(&[Science(130), Now(EnergyCapacity, 2)]),
@@ -200,23 +200,23 @@ pub(super) static CHAINS: &[Chain] = &[
         step("silo", "Simultaneous Harvest Failures", "grains",
             "Severe droughts across three major grain-exporting basins have doubled benchmark wheat prices. Importing nations face acute food inflation, and several exporters are weighing trade restrictions.",
             &[
-                choose("Ban grain exports", "Keep domestic harvests at home to stabilize local food prices at the cost of regional relations.")
+                choose("Ban grain exports", "Keep domestic harvests at home to stabilise local food prices at the cost of regional relations.")
                     .does(&[Now(FoodCapacity, 4), Now(Approval, 2), Mood(Of::Farmers, -7), With("all", -3)]).then("field", 300, 600),
-                choose("Subsidize staple foods", "Protect consumers from bread and grain inflation through temporary treasury subsidies.")
+                choose("Subsidise staple foods", "Protect consumers from bread and grain inflation through temporary treasury subsidies.")
                     .pay(0, 18).does(&[People(Folk::Precarious, 8), Now(Approval, 3), Unrest(-4)]).then("field", 300, 600),
-                choose("Release reserves to allied importers", "Sell surplus grain at pre-crisis prices to stabilize vulnerable trading partners.")
+                choose("Release reserves to allied importers", "Sell surplus grain at pre-crisis prices to stabilise vulnerable trading partners.")
                     .odds(63, Desk, &[(Over(G::Food, 110), 15, "abundant domestic reserves")], &[Now(Prestige, 8), With("all", 3), Now(Cash, 8)], &[Now(FoodCapacity, -4), Now(Approval, -3), Now(Prestige, 3)]).mark("world_grain").then("field", 300, 600),
                 choose("Let market prices clear", "Allow higher prices to stimulate farm output while leaving consumers to adjust.")
                     .does(&[Mood(Of::Farmers, 6), Unrest(5), People(Folk::Precarious, -7)]).then("field", 300, 600),
             ]),
-        step("field", "Agricultural Modernization", "tractor",
-            "An aging rural workforce and rising input costs threaten long-term domestic food output. The agriculture ministry proposes three competing models for the next generation of farming.",
+        step("field", "Agricultural Modernisation", "tractor",
+            "An ageing rural workforce and rising input costs threaten long-term domestic food output. The agriculture ministry proposes three competing models for the next generation of farming.",
             &[
                 choose("Invest in rural infrastructure and farm credit", "Support family farms with modern logistics, rural broadband, and stable floor prices.")
                     .pay(5, 18).does(&[Mood(Of::Farmers, 10), Now(FoodCapacity, 8), People(Folk::Farmers, 6)]),
-                choose("Back high-tech urban agriculture", "Subsidize vertical farming and precision agritech startups.")
+                choose("Back high-tech urban agriculture", "Subsidise vertical farming and precision agritech start-ups.")
                     .pay(5, 12).odds(48, Luck, &[(Over(G::Science, 25), 12, "strong research base")], &[Now(FoodCapacity, 10), Science(60)], &[Now(Cash, -3)]),
-                choose("Encourage corporate consolidation", "Ease land-ownership rules to allow large agribusinesses to maximize economies of scale.")
+                choose("Encourage corporate consolidation", "Ease land-ownership rules to allow large agribusinesses to maximise economies of scale.")
                     .does(&[Now(FoodCapacity, 5), Mood(Of::Farmers, -8), Mood(Of::Business, 5)]),
             ]).echo(&[(Did("world_grain"), "Partner governments continue to cite your grain reserve sales during the crisis in trade negotiations.")]),
     ]).again(10).shakes(Shock::HarvestFailure, 25).driven(&[(Dear(Good::Grain, 108), 12)]),

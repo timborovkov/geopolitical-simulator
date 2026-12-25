@@ -102,7 +102,7 @@ impl ChallengeKind {
         match self {
             Self::Court => "Judges will decide whether the law stands, shrinks or falls.",
             Self::Bargaining => {
-                "Nobody says no. The files simply stop moving until a price is agreed."
+                "There is no open refusal. The files stop moving until a price is agreed."
             }
             Self::Palace => "Relatives and courtiers ask for a private audience about it.",
             Self::Clerics => "Senior clerics doubt that the law agrees with doctrine.",

@@ -222,9 +222,13 @@ impl World {
             }
             PartyOrder::Congress { wing } => {
                 only_elected("A party congress of this kind")?;
-                self.rested(id, "congress", "Delegates have only just gone home. Meet")?;
+                self.rested(
+                    id,
+                    "congress",
+                    "The last party congress was held recently. Meet",
+                )?;
                 if p.elections.campaign.is_some() {
-                    return Err("Nobody holds a congress in the middle of a campaign.".into());
+                    return Err("No congress can be held in the middle of a campaign.".into());
                 }
                 q.influence = 12;
                 q.lines = vec![
@@ -244,9 +248,13 @@ impl World {
                 ];
             }
             PartyOrder::Recruit => {
-                self.rested(id, "recruit", "Recruiters are still out. Send more")?;
+                self.rested(
+                    id,
+                    "recruit",
+                    "A recruitment drive is still under way. Send more",
+                )?;
                 if x.organisation >= 95 {
-                    return Err("There is a branch in every village already.".into());
+                    return Err("The party already has branches across the whole country.".into());
                 }
                 q.influence = 4;
                 q.cash = cash(1);
@@ -334,7 +342,7 @@ impl World {
                 self.rested(
                     id,
                     "message",
-                    "Voters need to hear a message twice. Change it",
+                    "Voters need time to hear your message. Change it",
                 )?;
                 if c.team(&x.id)
                     .is_some_and(|t| t.issue == *issue && t.tone == *tone)
@@ -363,7 +371,7 @@ impl World {
             PartyOrder::Tour { region: r } => {
                 self.running(id)?;
                 let name = region(*r)?.name;
-                self.rested(id, "tour", "The campaign bus is on the road. Travel")?;
+                self.rested(id, "tour", "A campaign tour is already under way. Travel")?;
                 q.influence = 3;
                 q.lines = vec![
                     format!("{} of the vote in {name}", tenths(self.tour_gain(id))),
@@ -382,7 +390,7 @@ impl World {
             PartyOrder::Adverts { region: r } => {
                 self.running(id)?;
                 let name = region(*r)?.name;
-                self.rested(id, "adverts", "The airtime is booked. Buy more")?;
+                self.rested(id, "adverts", "Advertising is already booked. Buy more")?;
                 q.lines = vec![
                     fund(ADVERT_FUNDS)?,
                     format!("+1.6% of the vote in {name}, +0.3% elsewhere"),
@@ -479,7 +487,11 @@ impl World {
                 ];
             }
             PartyOrder::Commission => {
-                self.rested(id, "commission", "The last reform is bedding in. Reform")?;
+                self.rested(
+                    id,
+                    "commission",
+                    "The last reform is still taking effect. Reform",
+                )?;
                 only_elected("An independent electoral commission")?;
                 if p.elections.commission >= 95 {
                     return Err("The commission is as independent as it can be.".into());
@@ -828,7 +840,8 @@ impl World {
                         365,
                         "Party funding scandal",
                     );
-                    "The money arrives. So does a journalist with the donor list.".into()
+                    "The party receives the money, but a journalist obtains the list of donors."
+                        .into()
                 } else {
                     "Donors open their wallets.".into()
                 }
@@ -855,7 +868,7 @@ impl World {
                         if let Some(c) = &mut self.polity_mut(id).elections.challenge {
                             c.fighting = true;
                         }
-                        "The chair fights for every vote.".into()
+                        "The chair campaigns for the votes of every wing.".into()
                     }
                     ChairAnswer::Deal => {
                         rest(self, "challenge", 540);
@@ -894,7 +907,7 @@ impl World {
                     t.tone = *tone;
                 }
                 format!(
-                    "The campaign is about one thing now: {}.",
+                    "The government's campaign now concentrates on one issue: {}.",
                     lower(issue.label())
                 )
             }
@@ -935,9 +948,9 @@ impl World {
                     c.debate = Some((day, if won { party.clone() } else { rival }));
                 }
                 match (stance, won) {
-                    (DebateStance::Skip, _) => "An empty chair stands in for you at the debate.",
-                    (_, true) => "The studio audience has made up its mind: you won.",
-                    _ => "The debate goes badly. The clip runs all week.",
+                    (DebateStance::Skip, _) => "You do not attend the television debate, and your rivals criticise your absence.",
+                    (_, true) => "Viewers judge that you won the television debate.",
+                    _ => "The debate goes badly and is reported all week.",
                 }
                 .into()
             }
@@ -958,7 +971,7 @@ impl World {
                     c.fraud.sort_unstable();
                 }
                 // Only the government itself hears of this.
-                self.event(id, false, "An order is given that nobody writes down.");
+                self.event(id, false, "Secret instructions are given about the vote.");
                 return Ok(());
             }
             PartyOrder::Observers => {
@@ -975,7 +988,7 @@ impl World {
                 please(x, Wing::Reform, 6, 0);
                 please(x, Wing::OldGuard, -6, 0);
                 self.group_remember(id, MemoryTopic::Legitimacy, 2, 730, "Clean election reform");
-                "The electoral commission gets judges, a budget and teeth.".into()
+                "The electoral commission gains independent judges, a larger budget and stronger powers.".into()
             }
             PartyOrder::AnswerDispute { answer } => match answer {
                 DisputeAnswer::Rerun => {
@@ -1004,7 +1017,7 @@ impl World {
                     );
                     self.group_remember(id, MemoryTopic::Unrest, 10, 365, "The court was defied");
                     self.add_infamy(id, 4, "Defied the court over a stolen vote");
-                    "Ministers tell the judges to mind their own business.".into()
+                    "Ministers refuse to accept the ruling of the court.".into()
                 }
             },
             PartyOrder::Dissolve => {
@@ -1071,7 +1084,7 @@ impl World {
             PartyOrder::Vet { vetting } => {
                 self.prepare(id).vetting = Some(*vetting);
                 format!(
-                    "The guardians are told how to read the lists: {}.",
+                    "The guardians receive instructions on which candidates to approve: {}.",
                     lower(vetting.label())
                 )
             }
@@ -1080,7 +1093,7 @@ impl World {
                 self.event(
                     id,
                     false,
-                    "The interior ministry learns the result in good time.",
+                    "The interior ministry is told the result before the vote.",
                 );
                 return Ok(());
             }

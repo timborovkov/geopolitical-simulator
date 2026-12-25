@@ -55,7 +55,7 @@ impl OrgArticle {
         // Effect, obligation, icon, weight.
         match self {
             Self::Consultation => (
-                "Members remember one another kindly: +1 where relations settle",
+                "Members trust one another more: +1 where relations settle",
                 "Send a delegation",
                 "users_three",
                 1,

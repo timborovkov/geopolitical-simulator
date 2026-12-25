@@ -88,7 +88,7 @@ impl CashFlows {
         if country != &world.player {
             return;
         }
-        Drawer::new("Trace realized cash transfers").show(ui, |ui| {
+        Drawer::new("Trace realised cash transfers").show(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
                 ui.selectable_value(&mut self.days, 1, "Current day");
                 ui.selectable_value(&mut self.days, 30, "Last 30 days");

@@ -13,17 +13,19 @@ impl NuclearDoctrine {
     pub fn about(self) -> &'static str {
         match self {
             Self::RetaliationOnly => {
-                "Only after a nuclear attack on your own country. The calmest promise, and no comfort to allies."
+                "Use only after a nuclear attack on your own country. Reassures rivals but does not protect allies."
             }
             Self::NoFirstUse => {
-                "Never first, but always in answer, for you and for those you protect."
+                "Never strike first, but answer any nuclear attack on you or those you protect."
             }
-            Self::Ambiguity => "Nobody is told where the line is. Threats stay believable.",
+            Self::Ambiguity => {
+                "Never say when you would use them. Rivals must take every threat seriously."
+            }
             Self::FirstUse => {
-                "Weapons may answer a lost battle. Frightens enemies and friends alike."
+                "Use may answer a defeat in conventional war. Alarms enemies and allies."
             }
             Self::LaunchOnWarning => {
-                "Fire before the first blow lands. Saves the land missiles, and turns a false alarm into a war."
+                "Launch when an attack is detected. Protects land missiles, but a false alarm could start a war."
             }
         }
     }
@@ -51,9 +53,11 @@ simple_enum!(
 impl NuclearAim {
     pub fn about(self) -> &'static str {
         match self {
-            Self::Minimum => "Enough to answer, and no more. Cheap and reassuring.",
+            Self::Minimum => {
+                "A small force that can answer an attack. Cheap and less alarming to others."
+            }
             Self::Warfighting => {
-                "Plans for every step of a nuclear war. Upkeep rises by a sixth, and others arm against it."
+                "Plans for every stage of a nuclear war. Upkeep rises by a sixth, and others arm in response."
             }
         }
     }
@@ -70,13 +74,15 @@ impl LaunchAuthority {
     pub fn about(self) -> &'static str {
         match self {
             Self::Leader => {
-                "Fastest. One mistake, one madness or one bomb on the capital decides it all."
+                "Fastest. One person's mistake, or one strike on the capital, could decide everything."
             }
-            Self::LeaderAndMinister => "Nearly as fast, and a second person has to agree.",
-            Self::Cabinet => "Slow, with many ways to say no. Hard to silence with one blow.",
-            Self::Party => "The inner leadership decides together, behind closed doors.",
+            Self::LeaderAndMinister => "Nearly as fast, but a second person must agree.",
+            Self::Cabinet => {
+                "Slow, with several people able to refuse. Hard to disable with one strike."
+            }
+            Self::Party => "The inner leadership decides together in secret.",
             Self::Council => {
-                "Officers hold the key. Quick and hard to destroy, and a power of its own at home."
+                "Officers can order a launch. Fast and hard to disable, but it gives the military power at home."
             }
         }
     }

@@ -71,8 +71,8 @@ pub(super) static KIT: PowerKit = PowerKit {
         color: [104, 158, 204],
         army: 30, navy: 24, air: 28, envoys: 4, prestige: 50, assertiveness: 10,
         neighbours: &["FRA"],
-        trait_name: "Workshop Districts",
-        trait_text: "Ten thousand family firms, each the world's best at one part.",
+        trait_name: "Industrial Districts",
+        trait_text: "Thousands of specialised family firms export high-quality goods.",
         trait_effects: &[(E::Income, 6), (E::EnvoyEffect, 6)],
     },
     relations: &[
@@ -86,18 +86,18 @@ pub(super) static KIT: PowerKit = PowerKit {
     ],
     agendas: [
         KitAgenda {
-            name: "The Long Privatisation", icon: "receipt",
-            text: "Motorways, telephones and panettone: the state sells what it cannot explain owning.",
+            name: "Continue Privatisation", icon: "receipt",
+            text: "Sell state shares in companies to reduce the public debt.",
             effects: &[(E::Cash, 60, None), (E::Administration, 3, None)],
         },
         KitAgenda {
-            name: "Bridge of the Middle Sea", icon: "anchor",
-            text: "Every quarrel around the Mediterranean ends up on an Italian quay.",
+            name: "Mediterranean Partnership", icon: "anchor",
+            text: "Lead cooperation between Europe and the southern shore of the Mediterranean.",
             effects: &[(E::RegionInfluence, 8, Some("north_africa")), (E::Prestige, 4, None)],
         },
         KitAgenda {
-            name: "North and South, One Country", icon: "flag",
-            text: "Two speeds, one railway timetable, and an end to the excuses of both.",
+            name: "Unite North and South", icon: "flag",
+            text: "Close the gap in income and services between the two halves of the country.",
             effects: &[(E::Income, 18, None), (E::PublicMood, 3, None)],
         },
     ],
@@ -193,12 +193,12 @@ pub(super) static KIT: PowerKit = PowerKit {
     nuclear: KitNuclear { force: None, civil: 22, treaty: true, test_ban: AccordStage::Member, sheltered: true },
 
     interests: &[
-        interest("ITA", InterestKind::SecurityZone, 3, "The other shore", "Whatever breaks in the Balkans arrives in Apulia by boat.", &["ALB", "SVN", "HRV", "SRB", "BIH"]),
-        interest("ITA", InterestKind::Lifeline, 2, "Gas from the south and east", "Two thirds of the fuel comes through three pipelines.", &["DZA", "LBY", "TUN", "RUS"]),
-        interest("ITA", InterestKind::Partner, 3, "A chair in the first row", "Rome founded the union and hates to read about its meetings.", &["DEU", "FRA"]),
-        interest("ITA", InterestKind::Partner, 2, "The Atlantic guarantee", "Bases, fleets and fifty years of habit.", &["USA", "GBR"]),
-        interest("ITA", InterestKind::Ambition, 2, "The middle sea", "No other sea, and no other coast that matters as much.", &["MLT", "TUN", "LBY", "GRC", "CYP"]),
-        interest("ITA", InterestKind::Ambition, 1, "Old ties on the Horn", "Street names, railways and an unpaid debt of history.", &["ETH", "ERI", "SOM"]),
+        interest("ITA", InterestKind::SecurityZone, 3, "The Western Balkans", "Conflict across the Adriatic quickly brings refugees and instability to Italy.", &["ALB", "SVN", "HRV", "SRB", "BIH"]),
+        interest("ITA", InterestKind::Lifeline, 2, "Gas from the south and east", "Two thirds of the country's fuel arrives through three pipelines.", &["DZA", "LBY", "TUN", "RUS"]),
+        interest("ITA", InterestKind::Partner, 3, "Influence in Europe", "Italy is a founding member of the union and expects a say in its decisions.", &["DEU", "FRA"]),
+        interest("ITA", InterestKind::Partner, 2, "The Atlantic guarantee", "American bases and fifty years of membership in NATO.", &["USA", "GBR"]),
+        interest("ITA", InterestKind::Ambition, 2, "The Mediterranean", "Trade, energy and migration tie Italy to the states around this sea.", &["MLT", "TUN", "LBY", "GRC", "CYP"]),
+        interest("ITA", InterestKind::Ambition, 1, "Former colonies on the Horn", "Historical links and unsettled claims from the colonial period.", &["ETH", "ERI", "SOM"]),
     ],
     stakes: &[
         (FlashpointId::Balkans, stake_of("ITA", Some(1), 2)),
@@ -206,7 +206,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         (FlashpointId::Levant, stake_of("ITA", None, 1)),
     ],
     ties: &[
-        ("PRK", Ties::Severed, "No diplomatic relations yet; the two governments are about to open them, in the first week of January 2000."),
+        ("PRK", Ties::Severed, "No diplomatic relations yet; talks on opening them are almost complete."),
         ("USA", Ties::Mission, "Large missions, shared bases and a long alliance."),
     ],
     envoys: (["Ortensia", "Lapo", "Nicoletta", "Amedeo", "Viola", "Brando"],
@@ -250,16 +250,16 @@ pub(super) static KIT: PowerKit = PowerKit {
     ],
     brief: PowerBrief {
         challenge: 2,
-        appeal: "The workshops of Europe, a founder's chair in the euro, and governments that last a year on average.",
+        appeal: "A founding member of the euro with strong industry, high debt and governments that rarely last longer than a year.",
         problems: [
-            "Debt larger than a year's output",
-            "Your majority hangs on small partners",
-            "A rich north and a south left behind",
+            "Debt above a year's national output",
+            "A majority that depends on small partners",
+            "A deep divide between north and south",
         ],
         plan: [
-            "Pay down debt while money is cheap",
-            "Hold the coalition until the vote of 2001",
-            "Win the Balkans and North Africa with envoys",
+            "Reduce debt while interest rates are low",
+            "Keep the coalition together until 2001",
+            "Build influence in the Balkans and North Africa",
         ],
     },
 };

@@ -54,7 +54,7 @@ Keep requirements in `docs/implementation-order.md` synchronized with `docs/impl
 
 Before committing, run `python3 scripts/validate.py` for code, manifests, toolchain, validation or CI changes; use `--docs-only` for document-only edits. The document checks compare each requirement's ID, priority, subsystem, order and text between Markdown and CSV, summary counts, source counts, CSV structure and local Markdown file links. They do not verify remote URLs or Markdown fragment anchors. Review `git status --short` and the full diff, including new files, for unintended files or credentials. Keep build output and secrets ignored; keep `Cargo.lock` tracked.
 
-Use descriptive commits and focused branches; do not rewrite shared history without authorization. After an authorized push, verify the remote commit and inspect the configured CI checks. There is no release process yet; the [Packages workflow](docs/packaging.md) only keeps builds as artifacts.
+Use descriptive commits and focused branches; do not rewrite shared history without authorization. After an authorized push, verify the remote commit and inspect the configured CI checks. Large work can be a stack of pull requests: the CI check runs only on the one whose base is `main`. When the one below has merged, set the next one's base to `main` and push to it or start the Rust CI workflow on its branch; the check is required before merging. There is no release process yet; the [Packages workflow](docs/packaging.md) only keeps builds as artifacts.
 
 ## Pull requests and branch protection
 

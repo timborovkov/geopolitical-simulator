@@ -72,8 +72,8 @@ pub(super) static KIT: PowerKit = PowerKit {
         color: [200, 172, 110],
         army: 50, navy: 11, air: 25, envoys: 3, prestige: 40, assertiveness: 20,
         neighbours: &[],
-        trait_name: "Mother of the World",
-        trait_text: "Every Arab capital watches its films, quotes its poets and asks what Cairo thinks.",
+        trait_name: "Centre of the Arab World",
+        trait_text: "Egyptian films, books and diplomacy carry influence throughout the Arab world.",
         trait_effects: &[(E::InfluenceGain, 15), (E::EnvoyEffect, 6)],
     },
     relations: &[
@@ -87,18 +87,18 @@ pub(super) static KIT: PowerKit = PowerKit {
     ],
     agendas: [
         KitAgenda {
-            name: "The Canal at Toshka", icon: "drop",
-            text: "A second valley in the desert, drawn with a ruler. The pumps are the largest anywhere.",
+            name: "The Toshka Project", icon: "drop",
+            text: "Irrigate a second valley in the western desert with water pumped from Lake Nasser.",
             effects: &[(E::FoodCapacity, 8, None), (E::Prestige, 3, None)],
         },
         KitAgenda {
-            name: "The House of the Arabs", icon: "buildings",
-            text: "Twenty-two chairs around one table, and the table stands in Cairo.",
+            name: "Arab Leadership", icon: "buildings",
+            text: "Lead the twenty-two members of the Arab League from its headquarters in Cairo.",
             effects: &[(E::RegionInfluence, 8, Some("middle_east")), (E::Prestige, 4, None)],
         },
         KitAgenda {
-            name: "Bread, Work and a Door", icon: "grains",
-            text: "Half a million young people look for a first job each year. The ministry offers a chair in a corridor.",
+            name: "Jobs for the Young", icon: "grains",
+            text: "Create work for the half a million young people who enter the labour market each year.",
             effects: &[(E::Income, 16, None), (E::PublicMood, 2, None)],
         },
     ],
@@ -193,12 +193,12 @@ pub(super) static KIT: PowerKit = PowerKit {
     nuclear: KitNuclear { force: None, civil: 14, treaty: true, test_ban: AccordStage::Signed, sheltered: false },
 
     interests: &[
-        interest("EGY", InterestKind::Lifeline, 3, "The river", "Nearly every drop comes from somebody else's mountains.", &["SDN", "ETH", "UGA"]),
-        interest("EGY", InterestKind::SecurityZone, 3, "A quiet Sinai", "Four wars came across it, and then a treaty.", &["ISR", "JOR"]),
-        interest("EGY", InterestKind::Partner, 3, "The friend with the tanks", "Aid, aircraft and exercises since the peace.", &["USA"]),
-        interest("EGY", InterestKind::Partner, 2, "The Gulf", "Wages, visitors and loans arrive from there.", &["SAU", "KWT", "ARE"]),
-        interest("EGY", InterestKind::Ambition, 2, "The first Arab capital", "The league meets here, and Cairo likes to speak first.", &["LBN", "SYR", "YEM", "LBY"]),
-        interest("EGY", InterestKind::Rival, 1, "Tehran", "No full embassies for twenty years.", &["IRN"]),
+        interest("EGY", InterestKind::Lifeline, 3, "The Nile", "Nearly all of Egypt's water comes from countries upstream.", &["SDN", "ETH", "UGA"]),
+        interest("EGY", InterestKind::SecurityZone, 3, "Security in the Sinai", "The peninsula was the scene of four wars before the peace treaty with Israel.", &["ISR", "JOR"]),
+        interest("EGY", InterestKind::Partner, 3, "The American alliance", "Military aid, equipment and joint exercises since the peace treaty.", &["USA"]),
+        interest("EGY", InterestKind::Partner, 2, "Partners in the Gulf", "Workers' wages, tourists and loans come from the Gulf states.", &["SAU", "KWT", "ARE"]),
+        interest("EGY", InterestKind::Ambition, 2, "Leadership among Arabs", "The Arab League meets in Cairo, and Egypt seeks to guide its policy.", &["LBN", "SYR", "YEM", "LBY"]),
+        interest("EGY", InterestKind::Rival, 1, "Tehran", "The two states have had no full diplomatic relations for twenty years.", &["IRN"]),
     ],
     stakes: &[
         (FlashpointId::Levant, stake_of("EGY", None, 3)),
@@ -250,16 +250,16 @@ pub(super) static KIT: PowerKit = PowerKit {
     ],
     brief: PowerBrief {
         challenge: 2,
-        appeal: "The largest Arab country: one river, one canal, one president and no named successor.",
+        appeal: "The most populous Arab country, with control of the Suez Canal and an ageing president without a named successor.",
         problems: [
-            "A pound that costs dollars to defend",
-            "Emergency rule and no clear heir",
-            "Upper Egypt is poor and wary",
+            "Defending the pound uses up reserves",
+            "Emergency law and no clear successor",
+            "Poverty and tension in Upper Egypt",
         ],
         plan: [
-            "Decide what the pound is worth before others do",
-            "Manage the vote of autumn 2000, or free it",
-            "Agree on the Nile while there is time",
+            "Settle the exchange rate before reserves run low",
+            "Decide how free the autumn 2000 vote will be",
+            "Seek an agreement on the Nile waters",
         ],
     },
 };

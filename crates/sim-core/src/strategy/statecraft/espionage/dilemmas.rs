@@ -5,8 +5,8 @@ use super::*;
 simple_enum!(
     /// What has changed while an operation was being prepared.
     Complication {
-        Guard => "A new guard on the door",
-        Talker => "An agent who talks too much",
+        Guard => "Tighter security at the target",
+        Talker => "An indiscreet agent",
         Opening => "An unexpected opening",
     }
 );
@@ -111,18 +111,18 @@ impl Dilemma {
                 let them = name(content, target);
                 match turn {
                     Complication::Guard => format!(
-                        "Your people in {them} report new faces at the entrance and longer questions at the desk."
+                        "Your people in {them} report new guards at the entrance and stricter checks on visitors."
                     ),
                     Complication::Talker => format!(
-                        "One of the helpers in {them} drinks in the evening, and has started to tell stories."
+                        "One of the helpers in {them} drinks heavily and has begun to talk about the work."
                     ),
                     Complication::Opening => format!(
-                        "Half the office in {them} is at a wedding this week. It will not be this easy again."
+                        "Many of the staff at the office in {them} are away this week. It is an unusually good chance to act."
                     ),
                 }
             }
             DilemmaKind::Suspect { name, evidence, .. } => format!(
-                "The investigation ends with one name: {name}, an adviser with a good record and money nobody can explain. The investigators call the case {evidence}% certain."
+                "The investigation points to one person: {name}, an adviser with a good record and money that cannot be explained. The investigators call the case {evidence}% certain."
             ),
             DilemmaKind::Scandal => "A newspaper has files that show the service opened the letters of ordinary citizens. The committee of parliament wants to hear the chief under oath.".into(),
             DilemmaKind::ProudChief => format!(
@@ -237,7 +237,7 @@ impl Dilemma {
                     ..answer("Dismiss the chief", 8, 0, &[])
                 },
                 answer(
-                    "Give the chief a bigger house",
+                    "Give the chief a more comfortable post",
                     0,
                     2,
                     &["+25 loyalty of the chief"],
@@ -280,7 +280,7 @@ impl Dilemma {
                     ],
                 ),
                 answer(
-                    "Show the stranger the door",
+                    "Turn the stranger away",
                     0,
                     0,
                     &["Nothing gained, nothing lost"],
@@ -370,19 +370,19 @@ impl World {
                 let c = &mut s.levels[ServiceBranch::CounterIntelligence as usize];
                 *c = (*c - 4).max(0);
                 s.chief.loyalty = (s.chief.loyalty - 15).max(0);
-                "The hearings are long and honest.".into()
+                "The committee holds long and open hearings.".into()
             }
             (DilemmaKind::Scandal, 1) => {
                 self.next_chief(content, &me);
                 let s = self.service_mut(&me);
                 s.abuse = (s.abuse - 40).max(0);
-                "The old chief leaves by the back door.".into()
+                "The old chief is dismissed.".into()
             }
             (DilemmaKind::Scandal, 2) => {
                 if well(self, DENIAL) {
                     let s = self.service_mut(&me);
                     s.abuse = (s.abuse - 20).max(0);
-                    "Another story takes the front page.".into()
+                    "Other news soon replaces the story.".into()
                 } else {
                     self.shift_approval(&me, -4);
                     if let Some(p) = self.st_mut().politics.countries.get_mut(&me) {
@@ -390,28 +390,28 @@ impl World {
                     }
                     let s = self.service_mut(&me);
                     s.abuse = (s.abuse - 40).max(0);
-                    "The next edition prints the proof.".into()
+                    "The newspaper publishes proof the next day.".into()
                 }
             }
             (DilemmaKind::Scandal, _) => {
                 self.shift_approval(&me, -2);
                 let s = self.service_mut(&me);
                 s.abuse = (s.abuse - 15).max(0);
-                "The committee makes a note of the date.".into()
+                "The committee will return to the matter.".into()
             }
             (DilemmaKind::ProudChief, 0) => {
                 self.next_chief(content, &me);
                 if well(self, FILES) {
                     self.nation_mut(&me).gain_prestige(-3);
-                    "Within a week, private files are in every newspaper.".into()
+                    "Private files are leaked to the newspapers within a week.".into()
                 } else {
-                    "The keys and the files are handed over in good order.".into()
+                    "The chief hands over the office and the files without resistance.".into()
                 }
             }
             (DilemmaKind::ProudChief, 1) => {
                 let c = &mut self.service_mut(&me).chief;
                 c.loyalty = (c.loyalty + 25).min(100);
-                "The chief is touched, and says so.".into()
+                "The chief accepts the new post and promises loyalty.".into()
             }
             (DilemmaKind::ProudChief, 2) => {
                 let s = self.service_mut(&me);
@@ -419,7 +419,7 @@ impl World {
                 for b in [ServiceBranch::HumanSources, ServiceBranch::CovertAction] {
                     s.levels[b as usize] = (s.levels[b as usize] - 5).max(0);
                 }
-                "Two services now watch each other as closely as the enemy.".into()
+                "The two services now compete with and watch each other.".into()
             }
             (DilemmaKind::ProudChief, _) => {
                 self.chief_schemes(content, &me);
@@ -430,12 +430,12 @@ impl World {
                 if *genuine {
                     self.shift_network(&me, target, if careful { 6 } else { 10 });
                     self.file_dossier(content, target, if careful { 20 } else { 30 });
-                    "The papers are what they claim to be.".into()
+                    "The papers prove to be genuine.".into()
                 } else if careful {
-                    "The story does not hold. The stranger is gone by morning.".into()
+                    "The story proves false, and the stranger disappears.".into()
                 } else {
                     self.shift_network(&me, target, -12);
-                    "The papers were written for you, and two of your people are followed home."
+                    "The papers were false, and two of your people have been identified by the other side."
                         .into()
                 }
             }
@@ -493,7 +493,7 @@ impl World {
             (0, true) => {
                 self.plug_leak(content, me, true);
                 self.nation_mut(me).gain_prestige(2);
-                format!("{who} confesses on the second day.")
+                format!("{who} confesses during questioning.")
             }
             (0, false) => {
                 self.shift_approval(me, -2);
@@ -507,7 +507,7 @@ impl World {
                 if let Some(by) = by {
                     self.add_asset(AssetKind::Deception, me, &by, 360);
                 }
-                "The other side files every page and thanks its source.".into()
+                "The other side believes the false papers.".into()
             }
             (1, true) => {
                 if let Some((by, officer)) = self.leak(me) {
@@ -516,9 +516,9 @@ impl World {
                         None => self.drop_asset(AssetKind::Insider, &by, me),
                     }
                 }
-                format!("{who} does not come to work on Monday, or ever again.")
+                format!("{who} escapes abroad before the arrest.")
             }
-            (1, false) => "The papers never leave the building.".into(),
+            (1, false) => "The false papers never reach the other side.".into(),
             (2, true) => {
                 self.plug_leak(content, me, false);
                 format!("{who} retires to the coast.")
@@ -527,9 +527,9 @@ impl World {
                 if let Some(c) = self.countries.get_mut(me) {
                     nudge(&mut c.elite_support, -2, 0, 100);
                 }
-                format!("{who} leaves with a pension and a grudge.")
+                format!("{who} leaves the service with a pension.")
             }
-            _ => "The file goes back into the cabinet.".into(),
+            _ => "The case is closed without action.".into(),
         }
     }
     /// A disloyal chief who is left alone builds a kingdom of his own.

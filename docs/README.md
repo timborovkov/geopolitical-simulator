@@ -5,6 +5,7 @@
 - [Grand strategy](grand-strategy.md): every system in the default campaign, with controls and map modes
 - System pages: [statecraft](statecraft.md), [international organisations](organisations.md), [unions and statehood](unions.md), [domestic politics](politics.md), [industry and research](industry-and-research.md), [provinces](provinces.md), [home markets](economy.md), [public finance](public-finance.md), [currencies and prices](currencies-and-prices.md), [war](theatres-of-war.md), [land and loyalty](provincial-war-and-rebellion.md), [nuclear weapons](nuclear.md), [stories](stories.md)
 - [Playable countries](playable-countries.md): the 24 powers, sources for the added ones and how to add another
+- [The world of 1 January 2000](start-of-2000.md): names, flags, terms and events as they were, with sources
 - [National focus trees](focus-trees.md): one plan per power, with choices, missions and national spirits
 - [Gameplay reference](gameplay-reference.md): campaign variants, terminal commands, saves and replay
 - [Packages](packaging.md): downloadable builds, unsigned-app warnings, save folders and start-up problems
@@ -14,6 +15,7 @@
 
 ## Roadmap
 
+- [To-do list](todo.md): what is done, being built and next, in plain words
 - [Implementation order](implementation-order.md) and [requirement register](implementation-register.csv)
 - [Development progress](development-progress.md): the latest audit
 

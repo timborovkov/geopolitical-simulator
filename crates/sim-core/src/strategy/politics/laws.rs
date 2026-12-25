@@ -8,7 +8,7 @@ political_enum!(
 );
 political_enum!(
     /// A law on the books or on the table.
-    Statute { ParliamentaryRule => "Parliamentary government", PresidentialRule => "Presidential government", SemiPresidentialRule => "Semi-presidential government", OnePartyRule => "One-party state", RoyalRule => "Royal rule", ClericalRule => "Clerical rule", PersonalRule => "Personal rule", MilitaryRule => "Military rule", NoBallot => "No national ballot", ApprovedLists => "Approved candidates only", OpenBallot => "Open elections", ProportionalBallot => "Proportional elections", StatePress => "State press only", LicensedPress => "Licensed press and permits", FreePress => "Free press and assembly", OpenRecords => "Open government records", CommunityPolicing => "Community policing", NationalPolice => "National police", Gendarmerie => "Militarised police", SecretPolice => "Secret police", VolunteerArmy => "Volunteer army", SelectiveService => "Selective service", NationalService => "National service", PoliticalArmy => "Politically controlled army", FreeMarket => "Free market", SocialMarket => "Social market", GuidedMarket => "State-guided market", CommandEconomy => "Command economy", OpenTrade => "Open trade", ManagedTrade => "Managed trade", ProtectedMarkets => "Protected markets", SelfReliance => "Self-reliance", FlatTax => "One flat rate", ProgressiveTax => "Progressive income tax", ConsumptionTax => "Sales and value taxes", StateLevies => "State rents and levies", UnionsBanned => "Independent unions banned", OfficialUnions => "Official unions only", FreeUnions => "Free unions", BoardSeats => "Workers on the board", FamilyCare => "Family and charity", WorkTested => "Work-tested benefits", SocialInsurance => "Social insurance", UniversalCare => "Universal welfare", BasicSchools => "Basic schooling", FaithSchools => "Religious schooling", NationalSchools => "National curriculum", OpenUniversities => "Universities for all", ClosedBorders => "Closed borders", GuestWorkers => "Guest workers", SkilledEntry => "Skilled entry", OpenDoor => "Open door", ExtractFirst => "Extraction first", EnergyIndependence => "Energy independence", CleanAir => "Clean air and water", GreenTransition => "Green transition", LoyalCourts => "Loyal courts", LimitedReview => "Judges defer to lawmakers", IndependentCourts => "Independent courts", ConstitutionalCourt => "Constitutional court", OutOfPocket => "Pay at the clinic", PrivateCover => "Private insurance", HealthFunds => "Health insurance funds", NationalHealth => "National health service", StateMonopoly => "State energy monopoly", NationalChampion => "National champion", Concessions => "Foreign concessions", PrivateEnergy => "Private energy market", TreasuryBank => "Treasury runs the bank", GrowthMandate => "Jobs and prices", IndependentBank => "Independent central bank", FixedAnchor => "Currency anchor", BulkCollection => "Mass surveillance", WarrantOnly => "A judge's warrant", DataRights => "Data protection", HandsOffNet => "Hands-off internet", QuietFavours => "No questions asked", OpenDonations => "Declared donations", PublicFunding => "Public party funding", WatchdogAgency => "Anti-corruption agency", DisciplineInspectors => "Discipline inspectors", StateLand => "State and collective land", GreatEstates => "Protected estates", LandMarket => "Free land market", LandReform => "Land reform", PublicHousing => "Public housing", Guardianship => "Male guardianship", TraditionalFamily => "Traditional family law", EqualRights => "Equal rights", FamilyLeave => "Equal rights and family leave", CentralRule => "Rule from the capital", AppointedGovernors => "Appointed governors", ElectedCouncils => "Elected local councils", FederalStates => "Federal states", OldAgeAtHome => "Old age at home", StatePension => "State pension at 60", LaterPension => "Retire at 67", PensionAccounts => "Private pension accounts" }
+    Statute { ParliamentaryRule => "Parliamentary government", PresidentialRule => "Presidential government", SemiPresidentialRule => "Semi-presidential government", OnePartyRule => "One-party state", RoyalRule => "Royal rule", ClericalRule => "Clerical rule", PersonalRule => "Personal rule", MilitaryRule => "Military rule", NoBallot => "No national ballot", ApprovedLists => "Approved candidates only", OpenBallot => "Open elections", ProportionalBallot => "Proportional elections", StatePress => "State press only", LicensedPress => "Licensed press and permits", FreePress => "Free press and assembly", OpenRecords => "Open government records", CommunityPolicing => "Community policing", NationalPolice => "National police", Gendarmerie => "Militarised police", SecretPolice => "Secret police", VolunteerArmy => "Volunteer army", SelectiveService => "Selective service", NationalService => "National service", PoliticalArmy => "Politically controlled army", FreeMarket => "Free market", SocialMarket => "Social market", GuidedMarket => "State-guided market", CommandEconomy => "Command economy", OpenTrade => "Open trade", ManagedTrade => "Managed trade", ProtectedMarkets => "Protected markets", SelfReliance => "Self-reliance", FlatTax => "One flat rate", ProgressiveTax => "Progressive income tax", ConsumptionTax => "Sales and value taxes", StateLevies => "State rents and levies", UnionsBanned => "Independent unions banned", OfficialUnions => "Official unions only", FreeUnions => "Free unions", BoardSeats => "Workers on the board", FamilyCare => "Family and charity", WorkTested => "Work-tested benefits", SocialInsurance => "Social insurance", UniversalCare => "Universal welfare", BasicSchools => "Basic schooling", FaithSchools => "Religious schooling", NationalSchools => "National curriculum", OpenUniversities => "Universities for all", ClosedBorders => "Closed borders", GuestWorkers => "Guest workers", SkilledEntry => "Skilled entry", OpenDoor => "Open door", ExtractFirst => "Extraction first", EnergyIndependence => "Energy independence", CleanAir => "Clean air and water", GreenTransition => "Green transition", LoyalCourts => "Loyal courts", LimitedReview => "Judges defer to lawmakers", IndependentCourts => "Independent courts", ConstitutionalCourt => "Constitutional court", OutOfPocket => "Pay at the clinic", PrivateCover => "Private insurance", HealthFunds => "Health insurance funds", NationalHealth => "National health service", StateMonopoly => "State energy monopoly", NationalChampion => "National champion", Concessions => "Foreign concessions", PrivateEnergy => "Private energy market", TreasuryBank => "Treasury runs the bank", GrowthMandate => "Jobs and prices", IndependentBank => "Independent central bank", FixedAnchor => "Currency anchor", BulkCollection => "Mass surveillance", WarrantOnly => "Judicial warrants only", DataRights => "Data protection", HandsOffNet => "Hands-off internet", QuietFavours => "Unregulated donations", OpenDonations => "Declared donations", PublicFunding => "Public party funding", WatchdogAgency => "Anti-corruption agency", DisciplineInspectors => "Discipline inspectors", StateLand => "State and collective land", GreatEstates => "Protected estates", LandMarket => "Free land market", LandReform => "Land reform", PublicHousing => "Public housing", Guardianship => "Male guardianship", TraditionalFamily => "Traditional family law", EqualRights => "Equal rights", FamilyLeave => "Equal rights and family leave", CentralRule => "Rule from the capital", AppointedGovernors => "Appointed governors", ElectedCouncils => "Elected local councils", FederalStates => "Federal states", OldAgeAtHome => "Old age at home", StatePension => "State pension at 60", LaterPension => "Retire at 67", PensionAccounts => "Private pension accounts" }
 );
 /// Authored definition of one law.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -29,29 +29,29 @@ pub struct StatuteDefinition {
 impl LawCategory {
     pub fn text(self) -> &'static str {
         match self {
-            Self::Rule => "Who holds power and how they lose it.",
+            Self::Rule => "How the government is formed and how it can be removed.",
             Self::Ballot => "Who chooses the government.",
-            Self::Speech => "What may be said, printed and marched for.",
+            Self::Speech => "How far people may speak, publish and protest.",
             Self::Policing => "How order is kept.",
-            Self::Army => "Who serves and whom they answer to.",
-            Self::Economy => "Who owns and who decides.",
-            Self::Trade => "How open the borders are to goods.",
-            Self::Taxation => "Who pays for the state.",
+            Self::Army => "Who serves in the armed forces and who controls them.",
+            Self::Economy => "Who owns businesses and directs the economy.",
+            Self::Trade => "How freely goods may cross the border.",
+            Self::Taxation => "How the state raises its revenue.",
             Self::Labour => "What workers may demand.",
-            Self::Welfare => "Who catches those who fall.",
-            Self::Schools => "What the next generation learns.",
-            Self::Migration => "Who may come and stay.",
-            Self::Environment => "What the land is for.",
-            Self::Courts => "Who tells the government it broke the law.",
-            Self::Health => "Who pays when somebody falls ill.",
-            Self::Resources => "Who owns the wells, the grid and the profits.",
-            Self::Money => "Who can print money, and when.",
-            Self::Privacy => "What the state and companies may know about you.",
-            Self::Integrity => "What a favour costs and who has to declare it.",
-            Self::Land => "Who owns the ground and who can afford a home on it.",
-            Self::Family => "What the law expects of husbands, wives and employers.",
-            Self::Regions => "How much the capital lets others decide.",
-            Self::Pensions => "When people may stop working, and who pays then.",
+            Self::Welfare => "How the state supports people in need.",
+            Self::Schools => "What schools teach and who can study.",
+            Self::Migration => "Who may enter the country to live or work.",
+            Self::Environment => "How land and natural resources may be used.",
+            Self::Courts => "How far courts can overrule the government.",
+            Self::Health => "Who pays for medical treatment.",
+            Self::Resources => "Who owns oil, gas and electricity, and who receives the profits.",
+            Self::Money => "Who controls interest rates and the currency.",
+            Self::Privacy => "What the state and companies may learn about citizens.",
+            Self::Integrity => "How gifts and donations to politicians are regulated.",
+            Self::Land => "Who may own land and how housing is provided.",
+            Self::Family => "What rights the law gives men and women in the family and at work.",
+            Self::Regions => "How much power the capital leaves to the regions.",
+            Self::Pensions => "When people retire and who pays their pensions.",
         }
     }
     pub fn laws(self) -> impl Iterator<Item = &'static StatuteDefinition> {
@@ -135,17 +135,17 @@ impl Statute {
                 refuse("An elected government cannot put commissars in the army.")
             }
             Self::LoyalCourts if regime.competitive() => {
-                refuse("An elected government cannot appoint the verdicts.")
+                refuse("An elected government cannot give orders to judges.")
             }
             Self::ConstitutionalCourt if !regime.competitive() => {
                 refuse("A court above the government needs an elected system of rule.")
             }
             Self::OpenDonations | Self::PublicFunding if !regime.competitive() => {
-                refuse("There are no rival parties here to pay for.")
+                refuse("There are no rival parties here to receive the money.")
             }
-            Self::DisciplineInspectors if regime.competitive() => {
-                refuse("No leadership here can investigate everybody else. Set up an agency.")
-            }
+            Self::DisciplineInspectors if regime.competitive() => refuse(
+                "This needs a single ruling party that can discipline its members. Set up an agency.",
+            ),
             _ => Ok(()),
         }
     }
@@ -242,7 +242,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::PersonalRule,
         category: LawCategory::Rule,
-        text: "Power runs through one leader and those who owe him everything.",
+        text: "One leader controls the state through personal loyalty and patronage.",
         stances: [0, -1, 0, -2, 1, 0, 0, -2],
         effects: &[],
         order: 4,
@@ -262,7 +262,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::NoBallot,
         category: LawCategory::Ballot,
-        text: "Offices are filled from above. Nobody has to count anything.",
+        text: "The leadership appoints officials without a national election.",
         stances: [0, -1, 0, -1, 1, 1, 0, -2],
         effects: &[],
         order: 3,
@@ -292,7 +292,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::ProportionalBallot,
         category: LawCategory::Ballot,
-        text: "Seats follow votes, so smaller voices reach the chamber.",
+        text: "Seats are shared in proportion to votes, so small parties gain representation.",
         stances: [0, 1, 1, 1, -1, 0, 0, 2],
         effects: &[],
         order: 0,
@@ -302,7 +302,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::StatePress,
         category: LawCategory::Speech,
-        text: "Newspapers print what the ministry sends them.",
+        text: "All newspapers belong to the state and follow its instructions.",
         stances: [-1, -1, 0, -2, 1, 1, 0, -2],
         effects: &[
             (EffectKind::InfluenceGain, -4),
@@ -315,7 +315,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::LicensedPress,
         category: LawCategory::Speech,
-        text: "Papers and marches both need a permit, and permits can lapse.",
+        text: "Newspapers and marches need a permit, which the state can withdraw.",
         stances: [0, -1, 0, -1, 1, 1, 1, -1],
         effects: &[],
         order: 3,
@@ -325,7 +325,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::FreePress,
         category: LawCategory::Speech,
-        text: "People may publish, march and complain without asking.",
+        text: "People may publish, protest and criticise the government without permission.",
         stances: [1, 1, 0, 2, 0, -1, 0, 1],
         effects: &[(EffectKind::InfluenceGain, 3)],
         order: 0,
@@ -335,7 +335,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::OpenRecords,
         category: LawCategory::Speech,
-        text: "Anyone can ask to see the file, including the embarrassing one.",
+        text: "Citizens and journalists have a legal right to see government records.",
         stances: [0, 1, 1, 1, -1, -2, -1, 2],
         effects: &[
             (EffectKind::InfluenceGain, 5),
@@ -349,7 +349,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::CommunityPolicing,
         category: LawCategory::Policing,
-        text: "Local forces, local oversight, few surprises.",
+        text: "Local forces work with residents under local supervision.",
         stances: [0, 1, 1, 1, -1, 0, 1, 2],
         effects: &[(EffectKind::PublicMood, 1)],
         order: 1,
@@ -369,7 +369,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::Gendarmerie,
         category: LawCategory::Policing,
-        text: "Armoured vehicles on street corners settle most arguments.",
+        text: "Armed units patrol the cities and suppress disorder by force.",
         stances: [1, -1, 0, -1, 2, 0, 0, -2],
         effects: &[(EffectKind::PublicMood, -1), (EffectKind::Income, -3)],
         order: 7,
@@ -379,7 +379,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::SecretPolice,
         category: LawCategory::Policing,
-        text: "Informers in every office and a file on every neighbour.",
+        text: "Secret officers and informers watch the population for signs of opposition.",
         stances: [-1, -2, -1, -2, 1, 1, -1, -2],
         effects: &[(EffectKind::PublicMood, -3), (EffectKind::Covert, 15)],
         order: 11,
@@ -389,7 +389,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::VolunteerArmy,
         category: LawCategory::Army,
-        text: "Well trained, well paid and expensive.",
+        text: "A smaller professional force, well trained but expensive.",
         stances: [0, 1, 1, 1, 1, 0, 0, 1],
         effects: &[(EffectKind::Combat, 4), (EffectKind::Procurement, -5)],
         order: 0,
@@ -399,7 +399,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::SelectiveService,
         category: LawCategory::Army,
-        text: "A lottery fills whatever the recruiting office cannot.",
+        text: "Young people are drafted by lottery when there are too few volunteers.",
         stances: [0, 0, 0, 0, 1, 0, 1, -1],
         effects: &[(EffectKind::Procurement, 4)],
         order: 0,
@@ -409,7 +409,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::NationalService,
         category: LawCategory::Army,
-        text: "Every young adult gives the state a year or two.",
+        text: "Every young adult serves in the forces for one or two years.",
         stances: [-1, -1, -1, -1, 2, 1, 1, -2],
         effects: &[(EffectKind::Procurement, 12), (EffectKind::PublicMood, -2)],
         order: 2,
@@ -419,7 +419,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::PoliticalArmy,
         category: LawCategory::Army,
-        text: "Commissars check that officers fight for the right people.",
+        text: "Political officers supervise commanders to secure their loyalty.",
         stances: [-1, 0, 0, -1, -1, 1, 1, -2],
         effects: &[(EffectKind::Procurement, 8), (EffectKind::Combat, -4)],
         order: 4,
@@ -429,7 +429,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::FreeMarket,
         category: LawCategory::Economy,
-        text: "Private owners decide, and the state referees.",
+        text: "Private owners make the decisions and the state enforces basic rules.",
         stances: [2, -2, 0, 1, 0, -1, 0, -1],
         effects: &[(EffectKind::Income, 10), (EffectKind::PublicMood, -1)],
         order: 0,
@@ -439,7 +439,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::SocialMarket,
         category: LawCategory::Economy,
-        text: "Private enterprise within rules that share the gains.",
+        text: "Private enterprise operates under rules that protect workers and the poor.",
         stances: [1, 1, 1, 1, 0, 1, 0, 1],
         effects: &[(EffectKind::Income, 4)],
         order: 0,
@@ -449,7 +449,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::GuidedMarket,
         category: LawCategory::Economy,
-        text: "Ministries pick champions and banks take the hint.",
+        text: "Ministries choose key industries and steer bank loans towards them.",
         stances: [1, 0, 0, -1, 1, 2, 0, -1],
         effects: &[
             (EffectKind::Income, 7),
@@ -463,7 +463,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::CommandEconomy,
         category: LawCategory::Economy,
-        text: "The plan sets output, prices and disappointment.",
+        text: "State planners set production and prices, which often leads to shortages.",
         stances: [-2, 1, -1, -1, 1, 2, 0, -1],
         effects: &[
             (EffectKind::Income, -8),
@@ -477,7 +477,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::OpenTrade,
         category: LawCategory::Trade,
-        text: "Low tariffs, full containers and some empty factories.",
+        text: "Low tariffs bring cheap imports but expose home industry to competition.",
         stances: [2, -1, -1, 1, 0, 0, 0, 0],
         effects: &[
             (EffectKind::Income, 8),
@@ -491,7 +491,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::ManagedTrade,
         category: LawCategory::Trade,
-        text: "Openness by negotiation, one industry at a time.",
+        text: "Markets are opened through negotiation, one industry at a time.",
         stances: [0, 1, 1, 0, 0, 1, 0, 0],
         effects: &[(EffectKind::Income, 3)],
         order: 0,
@@ -511,7 +511,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::SelfReliance,
         category: LawCategory::Trade,
-        text: "If it cannot be made at home, it is not needed.",
+        text: "Imports are replaced by home production wherever possible.",
         stances: [-2, 0, 1, -2, 1, 1, 1, -1],
         effects: &[
             (EffectKind::Income, -9),
@@ -525,7 +525,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::FlatTax,
         category: LawCategory::Taxation,
-        text: "Everyone pays the same share. Accountants look for new work.",
+        text: "Everyone pays the same share of income, whatever they earn.",
         stances: [2, -2, 1, 0, 0, 0, 0, -1],
         effects: &[(EffectKind::Income, 4), (EffectKind::PublicMood, -1)],
         order: 0,
@@ -545,7 +545,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::ConsumptionTax,
         category: LawCategory::Taxation,
-        text: "Reliable revenue, collected one shopping basket at a time.",
+        text: "Taxes on goods bring steady revenue but weigh more on the poor.",
         stances: [1, -1, -1, 0, 0, 1, 0, -1],
         effects: &[(EffectKind::Income, 9), (EffectKind::PublicMood, -2)],
         order: 0,
@@ -555,7 +555,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::StateLevies,
         category: LawCategory::Taxation,
-        text: "Oil wells, permits and customs posts pay the bills.",
+        text: "The state lives on oil and mineral income, permits and customs duties.",
         stances: [-1, 0, -1, 0, 1, 1, 0, -1],
         effects: &[(EffectKind::Income, 5), (EffectKind::InfluenceGain, -3)],
         order: 0,
@@ -565,7 +565,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::UnionsBanned,
         category: LawCategory::Labour,
-        text: "Organising at work is a police matter.",
+        text: "The police break up any attempt to form an independent union.",
         stances: [2, -2, 0, -1, 1, 0, 0, -2],
         effects: &[(EffectKind::Income, 6), (EffectKind::PublicMood, -2)],
         order: 1,
@@ -575,7 +575,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::OfficialUnions,
         category: LawCategory::Labour,
-        text: "The union exists, and it agrees with management.",
+        text: "Only unions approved by the state may represent workers.",
         stances: [0, -1, 0, -1, 0, 2, 0, -1],
         effects: &[(EffectKind::Income, 3), (EffectKind::PublicMood, -1)],
         order: 2,
@@ -595,7 +595,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::BoardSeats,
         category: LawCategory::Labour,
-        text: "Large firms share their boardrooms with their staff.",
+        text: "Employees elect members to the boards of large firms.",
         stances: [-2, 2, 0, 1, 0, 0, 0, 1],
         effects: &[(EffectKind::PublicMood, 2), (EffectKind::Income, -5)],
         order: 1,
@@ -605,7 +605,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::FamilyCare,
         category: LawCategory::Welfare,
-        text: "Help comes from relatives, neighbours and prayer.",
+        text: "Families, neighbours and religious charities provide the only support.",
         stances: [1, -2, -1, -1, 0, -1, 2, -1],
         effects: &[(EffectKind::Income, 8), (EffectKind::PublicMood, -3)],
         order: 0,
@@ -615,7 +615,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::WorkTested,
         category: LawCategory::Welfare,
-        text: "Support for those who can show they looked for a job.",
+        text: "Support is paid to people who can show that they are looking for work.",
         stances: [1, -1, 0, 0, 0, 0, 0, -1],
         effects: &[(EffectKind::Income, 3), (EffectKind::PublicMood, -1)],
         order: 0,
@@ -625,7 +625,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::SocialInsurance,
         category: LawCategory::Welfare,
-        text: "Contributions in, pensions and care out.",
+        text: "Contributions from wages pay for pensions, sickness and unemployment.",
         stances: [0, 1, 1, 2, 0, 1, 0, 1],
         effects: &[(EffectKind::PublicMood, 1), (EffectKind::Income, -3)],
         order: 0,
@@ -645,7 +645,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::BasicSchools,
         category: LawCategory::Schools,
-        text: "Reading, arithmetic and an early start at work.",
+        text: "Children learn basic skills and most leave school early to work.",
         stances: [0, -1, 0, -2, 0, 0, 1, -1],
         effects: &[(EffectKind::Income, 3), (EffectKind::PublicMood, -1)],
         order: 0,
@@ -655,7 +655,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::FaithSchools,
         category: LawCategory::Schools,
-        text: "Clergy set the syllabus and most of the exams.",
+        text: "Religious authorities set the syllabus and run most schools.",
         stances: [-1, -1, 1, -2, 0, -1, 2, -2],
         effects: &[(EffectKind::InfluenceGain, -2)],
         order: 2,
@@ -665,7 +665,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::NationalSchools,
         category: LawCategory::Schools,
-        text: "The same textbooks from the capital to the border.",
+        text: "All schools follow one syllabus set by the government.",
         stances: [1, 1, 0, 1, 0, 1, 0, 0],
         effects: &[(EffectKind::InfluenceGain, 1)],
         order: 1,
@@ -675,7 +675,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::OpenUniversities,
         category: LawCategory::Schools,
-        text: "Free places, crowded lecture halls and lively corridors.",
+        text: "University places are free for every qualified student.",
         stances: [0, 1, 0, 2, 0, 0, -1, 2],
         effects: &[
             (EffectKind::Income, -6),
@@ -689,7 +689,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::ClosedBorders,
         category: LawCategory::Migration,
-        text: "Few arrive, and leaving takes paperwork.",
+        text: "Few people may settle, and citizens need permission to leave.",
         stances: [-1, 0, 0, -1, 2, 1, 1, -2],
         effects: &[(EffectKind::Income, -4), (EffectKind::Covert, 4)],
         order: 2,
@@ -699,7 +699,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::GuestWorkers,
         category: LawCategory::Migration,
-        text: "Welcome to work, less welcome to stay.",
+        text: "Foreign workers may come for a limited time but may not settle.",
         stances: [2, -1, 1, 0, 0, 0, -1, -1],
         effects: &[(EffectKind::Income, 6), (EffectKind::PublicMood, -1)],
         order: 0,
@@ -709,7 +709,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::SkilledEntry,
         category: LawCategory::Migration,
-        text: "Points for degrees, languages and a job offer.",
+        text: "Applicants are chosen by education, language skills and job offers.",
         stances: [1, 0, 0, 1, 0, 1, 0, 0],
         effects: &[(EffectKind::Income, 2)],
         order: 0,
@@ -719,7 +719,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::OpenDoor,
         category: LawCategory::Migration,
-        text: "Newcomers build lives, businesses and election issues.",
+        text: "Most people who wish to settle may do so, which divides voters.",
         stances: [1, -1, 0, 1, -2, -1, -1, 2],
         effects: &[
             (EffectKind::Income, 8),
@@ -733,7 +733,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::ExtractFirst,
         category: LawCategory::Environment,
-        text: "Dig, drill and fell now, and tidy up later.",
+        text: "Mining, drilling and logging come before environmental protection.",
         stances: [2, 0, -1, -1, 1, 0, 0, -2],
         effects: &[(EffectKind::Income, 7), (EffectKind::PublicMood, -2)],
         order: 0,
@@ -743,7 +743,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::EnergyIndependence,
         category: LawCategory::Environment,
-        text: "Reactors, dams and strategic stocks before cheap imports.",
+        text: "Invest in reactors, dams and reserves to depend less on imports.",
         stances: [1, 1, 1, 0, 1, 1, 0, 0],
         effects: &[(EffectKind::Procurement, 2)],
         order: 0,
@@ -753,7 +753,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::CleanAir,
         category: LawCategory::Environment,
-        text: "Factories clean up or pay up.",
+        text: "Factories must reduce pollution or pay fines.",
         stances: [-1, 0, -1, 2, 0, 0, 0, 1],
         effects: &[(EffectKind::PublicMood, 2), (EffectKind::Income, -4)],
         order: 0,
@@ -763,7 +763,7 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::GreenTransition,
         category: LawCategory::Environment,
-        text: "Wind, rail and insulation, whatever the coal lobby says.",
+        text: "Move from coal to wind power, railways and better insulation.",
         stances: [-2, -1, 1, 1, 0, 0, 0, 2],
         effects: &[
             (EffectKind::PublicMood, 1),

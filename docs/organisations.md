@@ -84,8 +84,9 @@ trade and fears point, and now and then one leaves.
 
 Some later events are tendencies with conditions, never certain: Greece and others adopt the
 euro, eastern candidates enter the European Union and NATO, the Organisation of African Unity
-becomes the African Union, the Shanghai Five becomes the Shanghai Cooperation Organisation, and
-Brazil, Russia, India and China found a forum.
+becomes the African Union, the Shanghai Five widen their work under a new name, and large states
+outside the military alliances found a forum. Their causes are described in
+[the world of 1 January 2000](start-of-2000.md#organisations).
 
 ## Limits
 
@@ -138,5 +139,4 @@ Brazil, Russia, India and China found a forum.
 - [OPEC](https://en.wikipedia.org/wiki/Member_states_of_OPEC),
   [Group of Eight](https://en.wikipedia.org/wiki/G8),
   [Organisation of the Islamic Conference](https://en.wikipedia.org/wiki/Member_states_of_the_Organisation_of_Islamic_Cooperation),
-  [Non-Aligned Movement](https://en.wikipedia.org/wiki/Non-Aligned_Movement),
-  [BRICS](https://en.wikipedia.org/wiki/BRICS)
+  [Non-Aligned Movement](https://en.wikipedia.org/wiki/Non-Aligned_Movement)

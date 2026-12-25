@@ -251,7 +251,7 @@ impl World {
         let rules = content.strategy.as_ref().expect("strategy rules");
         let today = self.day.units();
         for event in rules.events.iter().filter(|e| e.trigger.day == Some(today)) {
-            if story_retires(&event.id) {
+            if story_retires(&event.id) || !self.scheduled_event_holds(&event.id) {
                 continue;
             }
             self.open_decision(event);
@@ -285,8 +285,8 @@ impl World {
             // What lasting national programmes earn is credited in full, up to a point.
             let earned = n.modifier(EffectKind::PublicMood).clamp(0, 8);
             let settled = ((approval + n.expectations - earned - 52) * 2 / 3).clamp(0, 45);
-            // A government this popular is taken for granted sooner.
-            let pace = if approval > 70 { 2 } else { 1 };
+            // The more popular a government, the sooner it is taken for granted.
+            let pace = 1 + ((approval - 65) / 3).clamp(0, 4);
             n.expectations += (settled - n.expectations).clamp(-1, pace);
         }
         // Envoys, treaties and memory pull each relationship towards its own level.

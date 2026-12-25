@@ -1,9 +1,13 @@
 name: Rust CI
 
+# Only pull requests into main run this. One stacked on another pull request is
+# tested when its turn comes: once its base is main, push to it or start this
+# workflow on its branch. Until then the check is missing, so it cannot merge.
 on:
   push:
     branches: [main]
   pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:

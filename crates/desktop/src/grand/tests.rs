@@ -693,8 +693,8 @@ fn laboratories_show_decisions_projects_partners_and_the_world() {
         expect(
             &view(View::Tree),
             &[
-                "Over budget, naturally",
-                "Stretch it out",
+                "Project over budget",
+                "Extend the schedule",
                 "Otherwise:",
                 "Research plan",
                 "Open the whole tree",
@@ -724,7 +724,7 @@ fn laboratories_show_decisions_projects_partners_and_the_world() {
     }
     assert_eq!(world.hash(), before);
     let found = alerts::alerts(&content, &world);
-    assert!(found.iter().any(|a| a.title == "Over budget, naturally"));
+    assert!(found.iter().any(|a| a.title == "Project over budget"));
 }
 #[test]
 fn the_whole_tree_fits_every_screen_and_plans_a_path() {
