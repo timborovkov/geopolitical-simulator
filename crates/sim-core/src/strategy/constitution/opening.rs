@@ -276,7 +276,7 @@ mod tests {
     #[test]
     fn the_file_answers_every_question_and_nothing_else() {
         let f = file();
-        assert_eq!(f.countries.len(), 24);
+        assert_eq!(f.countries.len(), 55);
         let j = &f.judged;
         for list in [
             &j.elections,
@@ -302,6 +302,22 @@ mod tests {
                 assert!(Article::ALL.iter().any(|a| a.key() == key), "{code}: {key}");
             }
             assert!(c.source.starts_with("https://"), "{code}");
+        }
+    }
+    #[test]
+    fn the_further_countries_keep_every_written_article() {
+        let full = "GBR USA FRA DEU RUS CHN IND JPN BRA ZAF SAU IRN CUB PRK MMR ITA TUR PAK POL UKR FIN KOR CAN EGY";
+        for (code, c) in &file().countries {
+            if full.contains(code.as_str()) {
+                continue;
+            }
+            let regime = regional_regime(code).expect("a government");
+            for p in c.provisions.values() {
+                assert!(p.suits(&regime), "{code}: {p:?} under {regime:?}");
+            }
+            let law = BasicLaw::opening(&CountryId(code.clone()), &regime);
+            law.valid(&regime, CampaignDay::new(0)).unwrap();
+            assert!(c.provisions.values().all(|p| law.has(*p)), "{code}");
         }
     }
     #[test]
