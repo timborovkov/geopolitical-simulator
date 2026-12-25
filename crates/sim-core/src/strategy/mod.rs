@@ -15,6 +15,8 @@ mod economy;
 mod economy_borders;
 mod economy_budget;
 mod economy_campaign;
+mod economy_orders;
+mod economy_research;
 mod economy_start;
 mod explain;
 mod finance;
@@ -42,6 +44,8 @@ pub use definition::*;
 pub use economy::*;
 pub use economy_borders::*;
 pub use economy_campaign::*;
+pub use economy_orders::*;
+pub use economy_research::*;
 pub use economy_start::*;
 pub use explain::*;
 pub use finance::*;
@@ -461,6 +465,8 @@ pub enum StrategyAction {
     /// Where to build, what to connect, and building in the provinces of others.
     Province(ProvinceOrder),
     Population(PopulationOrder),
+    /// Buildings, methods, owners, subsidies and duties.
+    Economy(EcoOrder),
     /// Ladders, unions and federations, and ways out of them.
     Union(UnionOrder),
     /// Uprisings at home, and other people's civil wars.

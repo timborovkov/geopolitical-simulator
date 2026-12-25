@@ -38,6 +38,18 @@ pub struct EcoBook {
     /// published last. They appear once a year.
     pub first_output: i64,
     pub grown: i64,
+    /// Building by the state at the start, in ten-thousandths of output.
+    #[serde(default)]
+    pub first_works: i64,
+    /// Percent of duty on imports and on exports of a good that the government set itself.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub border: BTreeMap<u8, [i32; 2]>,
+    /// Technologies whose effects have reached the economy, and the percent that national efforts
+    /// gave industry, power and farms when they were last counted.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
+    pub learned: std::collections::BTreeSet<String>,
+    #[serde(default)]
+    pub efforts: [i64; 3],
 }
 impl EcoState {
     /// Money that others in the campaign paid to or took from firms, homes and foreigners

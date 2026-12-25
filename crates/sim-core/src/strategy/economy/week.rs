@@ -918,8 +918,8 @@ impl EcoBuilding {
         let open = (posts - self.staff).max(0);
         let short_of_cash = self.cash < self.reserve() / 4;
         let staff = if kept_up {
-            // The state pays the losses, so nobody is sent home.
-            self.staff
+            // The state pays the losses, so empty posts are filled again.
+            self.staff + open / 5 + i64::from(open > 0)
         } else if self.profit < 0 && short_of_cash {
             // Losses with nothing left to pay them from.
             self.staff - self.staff / 40 - 1

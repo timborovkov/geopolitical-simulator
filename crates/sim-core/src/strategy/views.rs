@@ -713,6 +713,7 @@ impl World {
             StrategyAction::Population(order) => {
                 return self.population_terms(content, actor, order);
             }
+            StrategyAction::Economy(order) => return self.economy_terms(content, actor, order),
             StrategyAction::Configure {
                 difficulty,
                 ambition,

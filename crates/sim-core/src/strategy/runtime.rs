@@ -70,6 +70,7 @@ impl World {
                     self.nuclear_ai(content, id);
                     self.provinces_ai(content, id);
                     self.population_ai(content, id);
+                    self.economy_ai(content, id);
                     self.unions_ai(content, id);
                     self.rebels_ai(content, id);
                 }

@@ -8,6 +8,7 @@ mod cities;
 mod currencies;
 mod economy;
 mod economy_budget;
+mod economy_orders;
 mod embassies;
 mod espionage;
 mod focus_trees;
