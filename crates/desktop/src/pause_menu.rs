@@ -522,6 +522,15 @@ mod tests {
         let mut app = app(&ctx);
         app.tab = Tab::Treasury;
         frame(&mut app, &ctx, vec![]);
+        // The opening letter lies in front of everything, so Escape sets it aside first.
+        let mut presses = 0;
+        while app.dialog_open(&ctx) {
+            assert!(presses < 5, "Escape leaves a dialog open");
+            frame(&mut app, &ctx, escape());
+            frame(&mut app, &ctx, vec![]);
+            presses += 1;
+        }
+        assert!(presses > 0 && app.tab == Tab::Treasury);
         frame(&mut app, &ctx, escape());
         assert!(app.tab == Tab::Overview && app.shell.pause_menu.is_none());
         frame(&mut app, &ctx, escape());
