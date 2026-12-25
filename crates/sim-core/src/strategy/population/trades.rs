@@ -528,7 +528,40 @@ impl Community {
         n - left
     }
 }
+/// Thousandths of what serfs earn that they may keep; the landowner takes the rest. AUTHORED.
+const SERF_KEEP: i64 = 500;
+/// Bound people do the work of four free farmers for every five.
+fn serf_work(bound: i64) -> i64 {
+    bound * 4 / 5
+}
 impl ProvincePeople {
+    /// Pay a profession. Returns the dollars nobody was there to take.
+    fn take_in(&mut self, job: usize, dollars: i64) -> i64 {
+        if dollars == 0 {
+            return 0;
+        }
+        // Owners who are not there leave their income to whoever runs the business.
+        let known = [job, SHOPKEEPER, MANAGER, INFORMAL];
+        for to in known.into_iter().chain((0..ECO_JOBS).rev()) {
+            let weights: Vec<i64> = self
+                .communities
+                .iter()
+                .map(|c| c.at_trade(to) * paid(c.papers))
+                .collect();
+            if weights.iter().all(|w| *w == 0) {
+                continue;
+            }
+            let parts = labour::share_out(dollars.abs(), &weights);
+            for (c, v) in self.communities.iter_mut().zip(parts) {
+                if let Some(t) = c.trades.iter_mut().find(|t| usize::from(t.job) == to) {
+                    t.savings += v * dollars.signum();
+                    t.got += v * dollars.signum();
+                }
+            }
+            return 0;
+        }
+        dollars
+    }
     /// Workers by profession.
     pub fn trade_heads(&self) -> [i64; ECO_JOBS] {
         let mut out = [0; ECO_JOBS];
@@ -666,8 +699,7 @@ impl EcoPops for PopulationState {
             return [0; ECO_JOBS];
         };
         let mut have = p.trade_heads();
-        // Bound people do the work of four free farmers for every five.
-        let serfs = (have[BOUND] * 4 / 5).min(wanted[FARMER]);
+        let serfs = serf_work(have[BOUND]).min(wanted[FARMER]);
         let mut wanted = *wanted;
         wanted[FARMER] -= serfs;
         for j in (0..INFORMAL).filter(|j| !matches!(*j, CAPITALIST | LANDOWNER)) {
@@ -745,27 +777,17 @@ impl EcoPops for PopulationState {
         let Some(p) = self.provinces.get_mut(place) else {
             return dollars;
         };
-        // Owners who are not there leave their income to whoever runs the business.
-        let known = [job, SHOPKEEPER, MANAGER, INFORMAL];
-        for to in known.into_iter().chain((0..ECO_JOBS).rev()) {
-            let weights: Vec<i64> = p
-                .communities
-                .iter()
-                .map(|c| c.at_trade(to) * paid(c.papers))
-                .collect();
-            if weights.iter().all(|w| *w == 0) {
-                continue;
-            }
-            let parts = labour::share_out(dollars.abs(), &weights);
-            for (c, v) in p.communities.iter_mut().zip(parts) {
-                if let Some(t) = c.trades.iter_mut().find(|t| usize::from(t.job) == to) {
-                    t.savings += v * dollars.signum();
-                    t.got += v * dollars.signum();
-                }
-            }
-            return 0;
+        if job != FARMER || dollars <= 0 {
+            return p.take_in(job, dollars);
         }
-        dollars
+        // What serfs earn on the farm goes to them only in part.
+        let have = p.trade_heads();
+        let work = serf_work(have[BOUND]);
+        let theirs = eco_part(dollars, work, (have[FARMER] + work).max(1));
+        let kept = theirs * SERF_KEEP / 1000;
+        p.take_in(FARMER, dollars - theirs)
+            + p.take_in(BOUND, kept)
+            + p.take_in(LANDOWNER, theirs - kept)
     }
     fn plan(
         &mut self,

@@ -205,7 +205,8 @@ times the benefit; the budget of 2000 already contains the cost of 2000, so only
 funded system builds assets over decades and still owes the old.
 
 Forced labour is a field of law like any other. It needs a state that represses and landowners in
-government. Bound workers produce less, move or flee when they can, and turn radical; other governments
+government. Bound workers keep half of what they earn, an authored share, and the
+landowner takes the rest. They produce less, move or flee when they can, and turn radical; other governments
 answer with sanctions and leave treaties. The game shows these costs before the decision.
 
 ## Budget of size and speed

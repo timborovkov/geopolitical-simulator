@@ -420,6 +420,24 @@ fn serfdom_is_open_only_to_the_worst_and_ruins_whoever_tries_it() {
     let (a, b) = (serfs.population_of("MMR"), world.population_of("MMR"));
     assert!(a.living < b.living && a.radical > b.radical);
     assert!(a.flows.departed > b.flows.departed);
+    // The landowner takes a part of what serfs earn.
+    let earns = |job: usize| {
+        let of = |t: &&PopTrade| usize::from(t.job) == job;
+        let homes = serfs
+            .strategy
+            .as_ref()
+            .unwrap()
+            .population
+            .provinces
+            .values();
+        let trades: Vec<_> = (homes.filter(|p| p.counted_for == "MMR"))
+            .flat_map(|p| &p.communities)
+            .flat_map(|c| c.trades.iter().filter(of))
+            .collect();
+        let heads: i64 = trades.iter().map(|t| i64::from(t.workers)).sum();
+        trades.iter().map(|t| t.income).sum::<i64>() * 100 / heads
+    };
+    assert!(earns(eco_job::BOUND) * 10 < earns(eco_job::FARMER) * 9);
     let income = |w: &World| {
         w.strategy.as_ref().unwrap().nations[&id("MMR")]
             .modifiers
