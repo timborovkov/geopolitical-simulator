@@ -15,7 +15,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("Support Rice Farmers", "Keep rice prices high at home to protect small farms.", &[R::Group(G::Farmers, 4)]),
         local("Export Through Busan", "Expand container traffic and production of electronics for export.", &[R::Factory(Good::Electronics)]),
         local("Open Press Conferences", "Answer journalists' questions that have not been agreed in advance.", &[]),
-        local("Civil Service Examinations", "Select officials through open and highly competitive examinations.", &[]),
+        local("Open Civil Service Exams", "Select officials through open and highly competitive examinations.", &[]),
         local("Support for the Unemployed", "Help those who lost their jobs in the financial crisis.", &[]),
         local("Active Trade Diplomacy", "Send trade missions to widen commercial contacts abroad.", &[]),
         local("Host East Asian Talks", "Invite regional governments to Seoul for regular meetings.", &[R::Region("east_asia", 2)]),

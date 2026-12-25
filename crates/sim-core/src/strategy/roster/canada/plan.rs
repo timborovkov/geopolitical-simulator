@@ -20,7 +20,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("Winter Emergency Plan", "Keep shelters, roads and transport working through extreme cold.", &[]),
         local("Patient Diplomacy", "Use Canada's reputation for courtesy to open difficult negotiations.", &[]),
         local("Middle Power Cooperation", "Coordinate with other medium-sized states on trade, peace and international law.", &[R::Gain(E::Prestige, 2)]),
-        local("Signals Intelligence", "Expand the listening service that follows foreign communications from Ottawa.", &[]),
+        local("Listening Service", "Expand the listening service that follows foreign communications from Ottawa.", &[]),
         local("Review Force Commitments", "Match a force of about sixty thousand to its many missions abroad.", &[]),
         local("Unified Armed Forces", "Improve cooperation between army, navy and air force under one command.", &[R::Commander]),
     ],

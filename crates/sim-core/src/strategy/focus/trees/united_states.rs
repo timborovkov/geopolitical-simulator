@@ -17,7 +17,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("Household Costs Plan", "Focus on wages, school fees and medical costs for working families.", &[R::Group(G::Labour, 4)]),
         local("Foreign Service Expansion", "Open more diplomatic posts and train more staff in foreign languages.", &[]),
         local("Shuttle Diplomacy", "Send senior envoys between capitals to support talks in the Levant.", &[R::Talks(F::Levant, 8)]),
-        local("Signals Intelligence", "Improve interception and hire analysts able to sort the growing volume of data.", &[R::Service(B::Analysis, 5)]),
+        local("Modern Interception", "Improve interception and hire analysts able to sort the growing volume of data.", &[R::Service(B::Analysis, 5)]),
         local("Quadrennial Defence Review", "Review forces, spending and readiness against future threats.", &[]),
         local("Joint Command Reform", "Improve cooperation and communications among the armed services.", &[R::Commander]),
     ],

@@ -13,7 +13,7 @@ pub(super) const TREE: FocusTree = FocusTree {
     trunk: [
         local("Pay Wages in Money", "End payment in goods and make sure public employees receive their wages in cash.", &[]),
         local("Metering at the Gas Border", "Measure gas deliveries accurately so that supply and debt can be agreed with Moscow.", &[]),
-        local("Black Earth Farming", "Raise harvests on some of the most fertile soil in the world.", &[R::Group(G::Farmers, 4)]),
+        local("Larger Grain Harvests", "Raise harvests on some of the most fertile soil in the world.", &[R::Group(G::Farmers, 4)]),
         local("Steel for Export", "Increase output at the steelworks and ship more through the port of Mariupol.", &[R::Factory(Good::Steel)]),
         local("Open Parliament Files", "Publish the full record of debates and decisions since independence in 1991.", &[]),
         local("Fewer Business Inspections", "Limit each firm to one yearly inspection so that small businesses face less harassment.", &[]),

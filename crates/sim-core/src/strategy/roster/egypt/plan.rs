@@ -9,7 +9,7 @@ pub(super) const TREE: FocusTree = FocusTree {
     motto: "The most populous Arab state on a single river",
     limbs: ["Pound and Canal", "Bread and School", "The Presidency", "Arabs and the Nile", "The Armed Forces"],
     trunk: [
-        local("Currency Stability", "Support confidence in the Egyptian pound and keep prices predictable.", &[]),
+        local("A Stable Pound", "Support confidence in the Egyptian pound and keep prices predictable.", &[]),
         local("Nile Valley Power Grid", "Maintain electricity supply along the densely settled river valley.", &[]),
         local("Raise Wheat Yields", "Help farmers grow more grain, since about half the country's wheat is imported.", &[R::Group(G::Farmers, 4)]),
         local("Egyptian Cotton Goods", "Spin and sew more long-staple cotton at home instead of exporting it raw.", &[R::Factory(Good::Consumer)]),
@@ -18,7 +18,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("Ration Card System", "Supply sugar, oil, rice and tea at low prices to households with ration cards.", &[]),
         local("Professional Diplomats", "Rely on an experienced foreign service to widen contacts in the region.", &[]),
         local("Host Peace Talks", "Invite rival delegations to Red Sea resorts for negotiations on the Middle East.", &[R::Region("middle_east", 3)]),
-        local("Informant Network", "Collect reports from doormen and local contacts to follow events in the cities.", &[]),
+        local("City Informants", "Collect reports from doormen and local contacts to follow events in the cities.", &[]),
         local("Review the Officer Corps", "Check senior posts and promotions to improve the command structure.", &[]),
         local("Joint Service Command", "Improve coordination between the army, navy, air force and air defence.", &[]),
     ],
