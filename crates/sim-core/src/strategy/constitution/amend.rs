@@ -114,7 +114,8 @@ impl World {
         if p.transition.is_some() || p.upheaval.is_some() {
             return Err("The state must settle before it can change its constitution.".into());
         }
-        if !to.suits(&p.regime) {
+        // Ending or founding a monarchy goes through its own campaign and referendum.
+        if article == Article::Form || !to.suits(&p.regime) {
             return Err("This changes who governs. Prepare a transformation instead.".into());
         }
         if article == Article::HeadChoice && b.crowned() {

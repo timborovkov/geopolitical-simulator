@@ -176,7 +176,7 @@ Movements pass through **stages**: petition, organising, marches and, if workers
 Nothing happens without at least 90 days of visible warning.
 
 - A **revolution** can follow a crisis that has lasted 90 days.
-- A **coup** can follow a plot that has lasted 90 days. Officers plot when the security services are strong, unhappy and the government's grip is weak.
+- A **coup** can follow a plot that has lasted 90 days. Officers plot when the security services are strong, unhappy and the government's grip is weak. In an elected system, old voting habits and independent courts hold them back, so a government that hollows out the courts also loses this protection.
 
 The standoff lasts 45 days. You can negotiate, send in loyal units or step down. If the government falls, you play on: an elected country goes to the polls or passes to the officers, a closed one gets a new system or a new leader. A lost standoff costs prestige, money, administration and part of the army. Stepping down costs much less. No new upheaval can start for three years.
 

@@ -566,7 +566,11 @@ impl World {
             return;
         }
         // Few governments ever touch the order they came to power under.
-        if !self.ai_chance(id, "overhaul", 2) {
+        // The wish lasts a year, so that a month without spare influence does not end it.
+        let year = self.day.units() / 365;
+        let mood = crate::stable_hash(format!("order:{}:{year}:{}", self.seed, id.0).as_bytes());
+        let mood = ((mood ^ (mood >> 31)).wrapping_mul(0x9e37_79b9_7f4a_7c15) >> 40) % 100;
+        if mood >= 20 {
             return;
         }
         let p = self.polity(id);
@@ -585,7 +589,7 @@ impl World {
                 Overhaul::Presidency,
                 Overhaul::Parliament,
             ]
-        } else if ambitious && young && (failing || self.ai_chance(id, "overhaul-ambition", 15)) {
+        } else if ambitious && young && (failing || mood < 7) {
             wanted = -100;
             &[Overhaul::StrongRule, Overhaul::PartyRule]
         } else {
@@ -601,7 +605,14 @@ impl World {
             .iter()
             .copied()
             .filter(|a| self.overhaul_bar(id, *a).is_ok())
-            .max_by_key(|a| self.overhaul_backing(id, *a))
+            .max_by_key(|a| {
+                // Whoever seizes power counts the officers, everybody else the groups.
+                if wanted < 0 {
+                    self.overhaul_chance(id, *a, OverhaulRoad::Force)
+                } else {
+                    self.overhaul_backing(id, *a)
+                }
+            })
             .filter(|a| self.overhaul_backing(id, *a) >= wanted);
         if let Some(aim) = best {
             give(self, CharterOrder::Prepare { aim });

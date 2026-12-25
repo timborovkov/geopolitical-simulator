@@ -64,6 +64,9 @@ impl World {
         } else {
             p.loyalty
         };
+        // Where voting is an old habit and judges are independent, officers stay in barracks
+        // through troubles that would bring them out elsewhere.
+        let grip = grip + self.officers_restraint(id);
         let plotting = p.plot_since.is_some();
         // Deep anger and a slipping grip each make up for some of the other.
         let starts = share >= 12 && mood < 40 && grip < 46 && mood + grip < 72;
@@ -84,6 +87,14 @@ impl World {
                 "The plot dissolves. Nobody admits there was one.".into(),
             );
         }
+    }
+    /// Points of grip that settled elections and independent courts are worth against a plot.
+    pub fn officers_restraint(&self, id: &CountryId) -> i32 {
+        let open = self.politics_of(id).is_some_and(|p| p.regime.competitive());
+        self.basic_law(id).filter(|_| open).map_or(0, |b| {
+            let settled = (b.culture.value(CultureAxis::Elections) + b.capacity.courts) / 2;
+            (settled - 500).max(0) / 20
+        })
     }
     pub(super) fn start_upheaval(&mut self, content: &Content, id: &CountryId) {
         let Some((kind, 0)) = self.breaking_point(id) else {

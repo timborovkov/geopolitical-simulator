@@ -577,12 +577,15 @@ impl World {
             c.courts = (c.courts - 5).max(150);
         }
         // Nothing of this size stays hidden, and those who would lose organise first.
+        // Early steps look harmless to most; the closer the change, the louder the answer.
+        let ground = self.charter(id).overhaul.as_ref().expect("plan").groundwork;
+        let alarm = 400 + ground * 6 / 10;
         let mut against = 0;
         for k in GroupKind::ALL {
             let view = self.overhaul_view(id, *k, plan.aim);
             if view <= -100 {
                 against += self.group_strength(id, *k);
-                let by = (view / 40).max(-10);
+                let by = (view / 40).max(-10) * alarm / 1000;
                 self.group_remember(
                     id,
                     MemoryTopic::Group(*k),
@@ -596,7 +599,7 @@ impl World {
             self.group_remember(
                 id,
                 MemoryTopic::Unrest,
-                against / 7,
+                against / 7 * alarm / 1000,
                 90,
                 "Protest against a new order",
             );

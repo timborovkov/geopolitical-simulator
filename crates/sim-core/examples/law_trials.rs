@@ -40,8 +40,8 @@ fn trial(player: &str, years: u32, seed: u64, law: Statute) -> String {
 /// Prepare one transformation, take every step on offer and decide when it looks possible.
 /// Several aims joined by `+` are taken one after the other. Laws and articles in the same
 /// list are reforms: the government tries them every month, and prepares the first aim
-/// once all are in force or after eight years. `crisis` brings a collapse of trust after ten
-/// years, from which the country recovers by the ordinary rules. Patience runs out: after eight
+/// once all are in force or after eight years. `crisis` brings a collapse of trust once the
+/// plan is 45 percent prepared, from which the country recovers by the ordinary rules. Patience runs out: after eight
 /// years a chance of 30 percent is enough, after twelve one of 20.
 fn transform(player: &str, years: u32, seed: u64, aims: &[Step]) -> String {
     let content = Content::grand_strategy_bundled().expect("bundled pack");
@@ -89,7 +89,12 @@ fn transform(player: &str, years: u32, seed: u64, aims: &[Step]) -> String {
                         })
                     })
                     .collect(),
-                Step::Crisis if month == 120 => {
+                Step::Crisis
+                    if world
+                        .basic_law(&me)
+                        .and_then(|b| b.overhaul.as_ref())
+                        .is_some_and(|o| o.groundwork >= 450) =>
+                {
                     crisis(&mut world, &me);
                     log.push(format!("{month}: crisis"));
                     return false;
