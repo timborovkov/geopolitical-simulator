@@ -202,7 +202,8 @@ impl World {
         target: &CountryId,
         case: &WarCase,
     ) -> Vec<AlarmShare> {
-        self.alarm_spread(content, actor, &target.0, attack_alarm(case.weight))
+        let severity = self.assault_alarm(content, target, case.weight);
+        self.alarm_spread(content, actor, &target.0, severity)
     }
     /// Who would be frightened most, as one line for a quote.
     pub(crate) fn alarm_line(
@@ -274,7 +275,7 @@ impl World {
             .flat_map(|s| &s.theatre.guarantees)
             .filter(move |g| g.state == code)
     }
-    pub(super) fn guarantee_legal(
+    pub(in crate::strategy) fn guarantee_legal(
         &self,
         content: &Content,
         actor: &CountryId,
@@ -288,6 +289,7 @@ impl World {
         if state.nations[actor].overlord.is_some() {
             return Err("A client gives no guarantees of its own.".into());
         }
+        self.nation_guarantee_refusal(content, actor, code)?;
         if self.holder_of(code).is_some() {
             return Err(format!("{place} is already occupied."));
         }
@@ -326,6 +328,7 @@ impl World {
             .iter()
             .filter(|m| by_land(&threat, &m.code) || interest_in(&threat, &m.code) >= 2)
             .filter(|m| self.guarantee_legal(content, id, &m.code).is_ok())
+            .filter(|m| self.guarantee_carries(id, &threat, &m.code))
             .map(|m| {
                 let mine =
                     10 * interest_in(id, &m.code) + if by_land(id, &m.code) { 12 } else { 0 };
@@ -342,7 +345,12 @@ impl World {
         }
     }
     /// An invasion runs into everybody who promised this would not happen.
-    pub(super) fn guarantees_tested(&mut self, content: &Content, actor: &CountryId, code: &str) {
+    pub(in crate::strategy) fn guarantees_tested(
+        &mut self,
+        content: &Content,
+        actor: &CountryId,
+        code: &str,
+    ) {
         let given: Vec<CountryId> = self
             .guarantor_of(code)
             .map(|g| g.guarantor.clone())

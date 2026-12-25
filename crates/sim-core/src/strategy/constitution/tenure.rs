@@ -264,6 +264,20 @@ mod tests {
         assert_eq!(world.written_term(&me, ElectedOffice::Presidency), Some(5));
     }
     #[test]
+    fn terms_served_before_the_campaign_count() {
+        let served = |code: &str, years| served_before_2000(&CountryId(code.into()), years);
+        // Mali voted in 1992 and 1997: one full term and more than half of the second.
+        let mali = served("MLI", 5).unwrap();
+        assert!((1826 + 800..1826 + 1100).contains(&mali), "{mali}");
+        // Bolivia's president took office in 1997 and is in the first term.
+        let bolivia = served("BOL", 5).unwrap();
+        assert!((800..1100).contains(&bolivia), "{bolivia}");
+        // Parliaments decide elsewhere, and the first countries keep their own record.
+        assert_eq!(served("SWE", 4), None);
+        assert_eq!(served("USA", 4), None);
+        assert_eq!(served("POL", 5), None);
+    }
+    #[test]
     fn a_breach_by_law_is_announced_beforehand() {
         let (_, world, me) = campaign("USA");
         let lines = world.conflict_lines(&me, Statute::StatePress);
