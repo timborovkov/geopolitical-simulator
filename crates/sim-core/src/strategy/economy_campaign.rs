@@ -37,7 +37,9 @@ fn opening(provinces: &BTreeMap<String, Province>) -> SharedEconomy {
         .entry(provinces.keys().cloned().collect())
         .or_insert_with(|| {
             let seeds = eco_seeds_where(|id| provinces.contains_key(id));
-            SharedEconomy(Arc::new(EcoState::opening(&seeds)))
+            let mut economy = EcoState::opening(&seeds);
+            economy.look_ahead();
+            SharedEconomy(Arc::new(economy))
         })
         .clone()
 }
@@ -48,6 +50,8 @@ impl World {
         if state.is_some_and(|s| !s.population.is_empty() && s.economy.is_empty()) {
             let mut economy = opening(&self.st().provinces.provinces);
             self.open_books(&mut economy);
+            // Who refuses to trade today is part of the trade of 1999.
+            self.set_borders(&mut economy);
             self.show_groups(&mut economy);
             self.st_mut().economy = economy;
             self.st_mut().industry.accept();

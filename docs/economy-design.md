@@ -404,8 +404,8 @@ pay for it loses levels. Levels without staff cost no upkeep; they are given up 
 **Wages.** A building has one wage; a profession earns its multiple of it. Owners first want 7%† a year on what the
 building cost. With posts that stay empty and more profit than that, the wage rises by 0.3% to 1.5% a week. Where a
 province has nobody to spare and profit is a quarter above it, by up to 0.3%. With applicants waiting and less than half of it:
-−0.2%. With losses and a reserve below a quarter: −1%, then dismissals. Officials follow private pay. Never below what
-people earn on their own account, nor below a third of the usual wage. A business that earns money dismisses nobody because
+−0.2%. With losses and a reserve below a quarter: −1%, then dismissals. Officials follow private pay. Below what
+people earn on their own account, or a third of the usual wage, it rises by 2%† a week, unless the business makes a loss. A business that earns money dismisses nobody because
 some of its goods stay unsold: the price tells it soon enough.
 
 **Output per worker** rises only when somebody pays for it. There is no yearly gain that comes by itself.
@@ -415,7 +415,9 @@ some of its goods stay unsold: the price tells it soon enough.
   output costs a country at the front three times† as much in tools as in new buildings. A country far behind copies
   what others have worked out and pays little more than for new buildings: the cheaper, the more it imports and the better its adults are
   schooled. When it stops trading, schooling or investing, catching up stops.
-- *Research.* What a technology promises is an offer. The tools for it cost half† as much, and nothing changes until a
+- *Replacement.* Worn-out machines are replaced by those of today, and owners pay for that as wear. The new ones have what
+  research has worked out since, and in a country behind the leaders up to 15%† more output, by what it is able to copy.
+- *Research.* What a technology promises is an offer. The tools for it cost 70%† as much, and nothing changes until a
   building's owners have paid for them.
 - *Methods.* A new main method is taken up when better tools have brought output per worker near what it promises. A second line of goods
   or automation is a building site that costs a quarter† of the building; firms start one if it earns 2%† a year or more. If
@@ -429,6 +431,11 @@ schooling, and laws, papers and discrimination lower the number. At most a fifth
 
 **Reserve and dividends.** Profit = sales − inputs − wages − wear − taxes. The reserve may hold ten weeks of
 costs. The nearer it is to full, the more of the profit is paid to the owners; beyond it, all.
+
+**What owners put back.** In 2000 it is the published investment of private owners. After a year they begin to follow what they
+see: enough for buildings to grow with the number of people at work, and a third† of a point of growth more for each point that
+buildings earn above 3.5%† a year. A habit takes about three years to change by half. State businesses keep the part of 2000.
+What the state's programmes and decisions pay to businesses goes into their cash, by the size of their sales.
 
 **Owners** hold levels: private people at home, a foreign country, the workers, the state. Dividends go to
 owner professions at home or abroad, to the staff, or to the Treasury.
@@ -486,13 +493,14 @@ The expected standard follows it slowly and rises with schooling. Below it peopl
 Every good flows both ways, because a German car is not a Japanese one: exports and imports start at their published
 size and move week by week with the gap between home and world price after tariff, freight and exchange rate.
 Trade centres earn a fee on each side of the border and the price gap. The fee starts at 4%† of the price; merchants who
-lose money ask a hundredth more each month and those who earn more than a twentieth of their sales a hundredth less, between 2% and 12%. Buyers of imports pay the fee and the
+lose money ask a hundredth more each month, those who cannot carry all that is wanted three hundredths more, and those who earn more than a twentieth of their sales a hundredth less, between 2% and 12%. Buyers of imports pay the fee and the
 tariff on top. What the staff of the centres can carry limits the total: trade beyond it falls away by up to a tenth a week, and the
 goods with the smallest gain in price go first. Merchants bring most of their own supplies, so an empty market at home does not stop imports.
-Trade keeps its share of a market that grows.
+Trade keeps its share of a market that grows. A twentieth of what a market sells stays there, or less where people at home use less:
+nearly all the nickel of Cuba leaves.
 
 **Customs unions.** Members bound by a customs union share one market: one price for each good, one exchange rate towards
-the rest of the world and no merchants between them. On 1 January 2000 those are the European Union and Mercosur.
+the rest of the world, the mean of its members' by the size of their trade, and no merchants between them. On 1 January 2000 those are the European Union and Mercosur.
 61.8% and 20.9% of the smaller side of their trade in each good stays inside. Building firms and local goods sell only at home. A country that
 joins turns a part of its trade into home trade, by the members' part of the world's buying and selling; one that leaves
 begins with the prices of the union and needs merchants again. The union has one tariff at its outer border, the mean of
@@ -504,25 +512,31 @@ agreement or bloc pay nothing, so the duty falls with their part of the world's 
 **Sanctions, embargoes and war** close the road between two countries. Goods then go through others: if all sellers
 of a good are out of reach its imports cost half as much again†, and in proportion if only some are. Exporters lose as much when buyers
 are out of reach. The extra price stays with those abroad who carry the goods. A blockade stops up to 60%† of what the
-trade centres can move.
+trade centres can move. What was closed on 1 January 2000 is not counted again, because the trade of 2000 did without it already.
 
 **Straits and pipelines.** What a closed strait, a dangerous sea lane or a shut valve keeps from a country that can be played counts in the same way
 as sellers and buyers out of reach. Higher freight keeps 0.3%† of trade away for each percent, and power cuts lower the output of industry. What a supply contract promises is spared by lanes and quotas.
 
 **Money between countries.** Imports are paid into one world pot and exports out of it. Savings flow from surplus to
 deficit countries through the investment pools, about 1% less each year. Where a country bought more abroad in 2000 than
-such loans explain, the rest is money sent to homes by relatives and donors. The exchange rate moves until trade and that flow agree.
+such loans explain, the rest is money sent to homes by relatives and donors. That money arrives first, and builders share what savers have left. The
+exchange rate moves until trade agrees with that flow and with what governments receive from abroad beyond the interest they paid
+abroad in 2000. Only what currencies are worth against each other counts, so their mean by trade stays at one. On the first day savers
+lend just what the trade of the first week needs, and no currency has a reason to move.
 
 **Construction.** Construction sectors turn goods and work into points. Points are sold like a good, to the
-government's queue, the private queue and to buildings for wear. A project takes at most a set number a week.
+government's queue, the private queue and to buildings for wear. A project takes at most a set number a week. Nobody adds more than
+a fifth† to a business before the last addition has opened. A site opens when 99.5%† of its points are there.
 
 **Private investment.** Weekly, the pool ranks building types and provinces by expected yearly return on the
 building cost and picks among the best few, only where hands and land are free. It also buys levels the
-state sells and, with an investment treaty, builds abroad.
+state sells and, with an investment treaty, builds abroad. A pool with more than half a year of building in hand takes no more of the profits and lends abroad.
 
 **New money.** The central bank issues or withdraws a little each month, so that money grows with real output and
-the price level returns to its aim. New money goes to the Treasury. It is taken back only from a Treasury with more than eight
-weeks of spending in hand and from the investment pool. Every dollar is recorded.
+the price level returns to its aim. New money goes to the Treasury, or to the investment pool where the Treasury has more than
+eight weeks of spending in hand. What a Treasury saves beyond that does not go round, so it does not count, and it is not
+taken away. Too much money is taken back from the pool, but not because output fell: the bank goes by output of the last two years or that
+of today, whichever is higher. A policy rate above the neutral one means less money and less building. Every dollar is recorded.
 
 **GDP** = value added of all buildings at local prices, before wear. Real GDP uses base prices. By spending: homes,
 investment, government, exports − imports. Both add up to the same number.
@@ -588,7 +602,12 @@ For each country, in this order. Nothing here is a rule of play: it runs once.
 8. Transfers and the tax on pay are set so that homes earn what the accounts say they spend. Habits are then fitted
    to that income, with the average habit at 1, so that a level of wealth means the same in every country.
 
-Everything opens at base prices with orders in balance.
+Everything opens at base prices with orders in balance. The books open on a trial week: profits are what businesses earn after
+merchants, importers and builders are paid. How much of them is put back into building, and how much help homes receive, is
+set so that the state neither saves nor borrows in the first week. Where even that is not enough, mostly in countries that
+live from oil, the state opens with a surplus. A business that would lose money in the trial week pays up to a fifth less in each round. What a building costs is set so that wear is the published part of investment
+(consumption of fixed capital, World Bank series NY.ADJ.DKAP.GN.ZS), but not less than 50%†: where little capital
+stood, the published part is so small that building would cost almost nothing.
 
 **State ownership.** For 26 countries in transition the private share of GDP is an estimate of the
 [European Bank for Reconstruction and Development](https://www.ebrd.com/content/dam/ebrd_dxp/assets/pdfs/office-of-the-chief-economist/transition-report-archive/transition-report-2000/Transition-Report-2000-Employment-Skills-and-Transition-English.pdf)
@@ -742,60 +761,65 @@ Prices are kept every four weeks for four years. On the first day there is no pa
 
 Not in the model yet: land tax and dividends to foreign owners.
 
-The first week makes within 10% of the published GDP in 146 of 176 countries and within 25% in 23 more. Seven make more than
-that: Iraq, Tajikistan, Palestine, Equatorial Guinea, Guyana, Lesotho and Timor-Leste, the last twice as much. Of the 24 powers all are
-within 10% but Ukraine, whose published output of coal and steel is more than its published GDP has room for.
+The published use of a good can cost a business more than it earns, as crude oil did in the refineries of more than a third of the provinces that have one. The opening
+then has it use no more than 97%† of what it makes pays for, and the world trades 7% less crude oil than the published figures say.
 
-Growth in the model against the World Bank's, in per cent a year (countries with both figures; real growth is never an
-input). These runs keep the number of people as it was in 2000, so the model's growth is growth per head, and the real figures contain
-the growth of population: about one point a year in rich countries and two to three in poor ones. Ten years, 2000 to 2010:
+The first week makes within 10% of the published GDP in 165 of 182 countries and within 25% in 13 more. Four make more than
+that: Palestine, Equatorial Guinea, Lesotho and Timor-Leste, the last almost twice as much.
 
-| GDP a head in 2000 | Countries | Model, median | Real, median | Model, by size | Real, by size | Model, lowest and highest |
+Growth of ten years in a whole campaign, 2001 to 2010, with 174 countries that govern themselves and an idle player in New Zealand, in
+per cent a year. Real growth is the World Bank's for 2000 to 2010 and never an input. Three campaigns that differ only by their seed:
+
+| GDP a head in 2000 | Countries | Game, median in three campaigns | Real, median | Game, lowest and highest |
+|---|---|---|---|---|
+| under $800 | 61 | 5.0 to 5.4 | 5.2 | −1.7 and 13.2 |
+| $800 to 3,000 | 47 | 4.4 to 4.7 | 4.5 | −2.3 and 10.9 |
+| $3,000 to 10,000 | 29 | 2.9 | 3.7 | −1.5 and 8.5 |
+| over $10,000 | 37 | 2.0 to 2.2 | 2.1 | −0.8 and 8.3 |
+
+Half of all countries lie within 1.7 to 1.9 points of their real growth, half further away. The order from poor to rich holds, but which
+country in a group grows fast is mostly the game's own: the correlation with the real figures is 0.3. Between the three campaigns the
+same country differs by 0.8 points at the median. No government ends with an empty Treasury.
+
+What growth came from in one campaign, mean of nine years, in points of per cent. The parts are means of yearly accounts and need not add
+up exactly to the yearly growth between two dates:
+
+| Country | Growth, three campaigns | Real | People | Buildings | Tools and methods | Use |
 |---|---|---|---|---|---|---|
-| under $800 | 59 | 3.4 | 5.2 | 2.8 | 6.1 | −0.3 and 9.9 |
-| $800 to 3,000 | 45 | 2.9 | 4.6 | 2.5 | 7.5 | −3.6 and 6.4 |
-| $3,000 to 10,000 | 28 | 2.0 | 3.7 | 2.2 | 3.2 | −0.3 and 3.8 |
-| over $10,000 | 41 | 0.8 | 2.1 | 0.8 | 1.6 | −1.3 and 3.8 |
+| United States | 1.4 to 1.8 | 1.8 | 1.2 | −0.2 | 1.4 | −0.6 |
+| Germany | 0.6 to 0.8 | 0.9 | −0.1 | 0.5 | 0.8 | −0.8 |
+| Japan | 0.1 to 0.4 | 0.6 | −0.1 | 0.5 | 0.8 | −0.7 |
+| Britain | 1.4 to 1.6 | 1.5 | 0.5 | 0.1 | 1.0 | −0.2 |
+| Korea | 3.3 to 3.4 | 4.7 | 0.1 | 0.8 | 2.9 | −0.1 |
+| China | 3.8 to 4.4 | 10.6 | 1.2 | 1.0 | 2.5 | −0.4 |
+| India | 5.4 to 6.2 | 6.8 | 2.6 | 1.1 | 2.8 | −0.8 |
+| Brazil | 1.8 to 2.1 | 3.7 | 2.1 | −0.8 | 1.0 | −0.3 |
+| Russia | 1.9 to 2.6 | 4.9 | 0.3 | 0.4 | 1.4 | −0.4 |
+| Ukraine | 1.0 to 1.7 | 4.5 | −0.1 | 0.7 | 1.6 | −0.8 |
+| Poland | 3.4 to 4.6 | 3.8 | 0.4 | 0.7 | 2.4 | 0.1 |
+| Saudi Arabia | 2.9 to 3.3 | 3.9 | 1.7 | −0.5 | 1.3 | 0.3 |
+| Nigeria | 2.2 to 3.5 | 8.0 | 3.2 | −2.2 | 1.7 | −0.3 |
+| Indonesia | 7.0 to 8.2 | 5.2 | 2.0 | 2.1 | 5.7 | −2.9 |
+| Vietnam | 11.3 to 13.2 | 6.6 | 2.4 | 3.5 | 6.9 | −0.9 |
+| Turkey | 1.8 to 2.7 | 4.3 | 1.7 | −1.0 | 1.0 | −0.3 |
+| South Africa | 2.9 to 3.4 | 3.5 | 3.0 | −1.8 | 0.9 | 0.2 |
 
-Thirty years in the model, against the real average of 2000 to 2019:
-
-| GDP a head in 2000 | Countries | Model, median | Real, median | Model, by size | Real, by size | Model, lowest and highest |
-|---|---|---|---|---|---|---|
-| under $800 | 57 | 3.1 | 5.3 | 3.0 | 5.8 | −1.2 and 6.7 |
-| $800 to 3,000 | 45 | 2.7 | 3.8 | 2.9 | 6.4 | 0.4 and 5.4 |
-| $3,000 to 10,000 | 28 | 1.7 | 3.3 | 2.1 | 2.5 | 0.1 and 3.0 |
-| over $10,000 | 41 | 1.2 | 2.0 | 1.1 | 1.7 | 0.1 and 3.5 |
-
-What it grew from, mean of nine years after the first quarter, in points of per cent:
-
-| Country | Output | People | Buildings | Tools and methods | Use | Real, 2000 to 2010 |
-|---|---|---|---|---|---|---|
-| USA | 0.8 | 0.1 | 0.6 | 1.1 | −1.0 | 1.8 |
-| China | 1.1 | 0.1 | 1.0 | 0.8 | −0.8 | 10.6 |
-| Germany | 0.9 | 0.4 | 0.4 | 0.7 | −0.4 | 0.9 |
-| India | 1.6 | 0.3 | 1.0 | 0.8 | −0.6 | 6.8 |
-| Korea | 2.4 | 0.3 | 0.3 | 1.6 | 0.2 | 4.7 |
-| Saudi Arabia | −0.1 | −0.2 | 0.6 | 0.5 | −1.0 | 3.9 |
-| Russia | 4.5 | 0.5 | 0.5 | 4.3 | −0.7 | 4.9 |
-| Ukraine | 4.5 | 0.4 | 1.9 | 3.5 | −1.2 | 4.5 |
-| Timor-Leste | 3.0 | −0.1 | 1.5 | 1.3 | 0.5 | 4.8 |
-| Bhutan | 1.4 | 0.0 | 1.3 | 0.4 | −0.3 | 8.3 |
-
+@@THIRTY@@
 Prices follow the plain rule of Victoria 3. A rule three times as steep left 0.9% of the orders without goods after ten years, the plain
 one 1.8%, with no price at the edge of its band. That is no failure, so the plain rule stays; with the later changes to wages and lending about 3% go without. Oil and gas are the
 exception: a quarter more orders than offers takes them to the end of the band, because nobody replaces them in a few weeks.
 
 Known faults:
 
-- Growth is too slow, and it is slowest where it was fastest: China and India invest as much as they did in 2000 and gain
-  about as much from it as other countries, while they really gained far more. Nigeria and the oil exporters shrink or stand still.
+- China grows by 4% where it really grew by 10.6%, and Nigeria by 2% to 4% instead of 8%. Nigeria's savings go abroad, as in 2000, and
+  China gets no more from a new building than other countries do.
+- Vietnam grows twice as fast as it did: it puts two fifths of output into building, its tools are cheap to copy, and with twenty million
+  people on small plots wages do not follow. Indonesia, Belarus, Azerbaijan and Turkmenistan are too fast as well.
+- Serbia, Libya, Iraq and Romania stand still or shrink.
 - Countries that live from one mine are fragile: a strike of eight weeks in the one industry that exports costs Botswana 15% of a
   year's output, since strikes stop a whole group of goods in a whole country.
 - Buildings are used less in the first ten years ("use" above). Measured: the campaign opens with every post manned and everything sold;
   within a year about 4% of posts stand empty and 2% to 5% of the goods find no buyer. After that it goes on only where everyone already
   has work: the USA has 11% more posts after ten years but 1% more people in them, so 9% are empty. In China and India, where people
   still come from work on their own account, 98% stay manned.
-- Poor countries lose 1% to 12% of their output in the first year before they grow.
 - Over thirty years a government left to itself can take too much: Brazil's reaches almost half of output.
-- These runs are of the economy alone. A campaign adds research, governments, wars, events and a population that grows. It has not been
-  measured since output per worker lost its yearly gain.

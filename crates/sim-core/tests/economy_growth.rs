@@ -57,10 +57,17 @@ fn without_building_output_per_head_stands_still() {
     }
     for code in LANDS {
         let years = &s.lands[code].growth.years;
-        let made: i32 = years.iter().map(|y| y.methods).sum();
-        assert_eq!(made, 0, "{code} had better tools for nothing");
+        // Worn-out machines are still replaced and paid for. Who leads has nothing newer to put in
+        // their place; the others get a little of what the leaders use already.
+        let made: Vec<i32> = years.iter().map(|y| y.methods).collect();
+        let most = if code == "USA" { 5 } else { 200 };
+        assert!(
+            made.iter().all(|m| (0..=most).contains(m)),
+            "{code}: {made:?}"
+        );
         let change = real(&s, code) * 100 / real(&first, code);
-        assert!((85..=104).contains(&change), "{code}: {change}%");
+        let top = if code == "USA" { 104 } else { 110 };
+        assert!((85..=top).contains(&change), "{code}: {change}%");
     }
 }
 #[test]
@@ -176,7 +183,7 @@ fn schooling_pays_only_after_years() {
     );
 }
 #[test]
-fn research_changes_nothing_until_somebody_pays_for_the_tools() {
+fn research_pays_only_through_machines_that_somebody_buys() {
     let offer = |s: &mut EcoState| {
         let l = s.lands.get_mut("DEU").unwrap();
         for k in 0..eco_table().kinds.len() {
@@ -188,8 +195,15 @@ fn research_changes_nothing_until_somebody_pays_for_the_tools() {
         offer(s);
         idle(s);
     };
-    assert_eq!(real(&run(60, both), "DEU"), real(&run(60, idle), "DEU"));
-    assert!(real(&run(52 * 4, offer), "DEU") > real(&run(52 * 4, |_| {}), "DEU"));
+    // Nothing in the first weeks, whatever has been found out.
+    assert_eq!(real(&run(10, both), "DEU"), real(&run(10, idle), "DEU"));
+    // Where nobody invests it comes in only as fast as machines wear out.
+    let gain =
+        |a: &EcoState, b: &EcoState| (real(a, "DEU") - real(b, "DEU")) * 1000 / real(b, "DEU");
+    let slow = gain(&run(52 * 4, both), &run(52 * 4, idle));
+    let fast = gain(&run(52 * 4, offer), &run(52 * 4, |_| {}));
+    assert!((1..70).contains(&slow), "{slow} per mille in four years");
+    assert!(fast > slow, "{fast} and {slow} per mille in four years");
 }
 #[test]
 fn new_demand_raises_the_price_then_the_staff_then_the_mills() {
@@ -241,4 +255,20 @@ fn a_richer_middle_class_wants_cars_appliances_and_services() {
     for id in ["cars", "appliances"] {
         assert!(more(id) > bread + 30, "{id}: {} against {bread}", more(id));
     }
+}
+#[test]
+fn currencies_move_against_each_other_and_not_all_the_same_way() {
+    let mut e = opening().clone();
+    // Gifts that nobody in the world gives lift every currency at once.
+    for _ in 0..104 {
+        for l in e.lands.values_mut() {
+            l.aid = l.flows.imports / 20;
+        }
+        e.run_week();
+    }
+    let trade = |l: &EcoLand| (l.flows.imports + l.flows.exports) / 1000;
+    let all: i64 = e.lands.values().map(trade).sum();
+    let mean = e.lands.values().map(|l| l.rate * trade(l)).sum::<i64>() / all;
+    assert!((9_800..=10_200).contains(&mean), "{mean}");
+    assert!(e.lands.values().any(|l| (l.rate - mean).abs() > 100));
 }

@@ -4,7 +4,7 @@ use super::*;
 
 /// Thousandths of the cost of the same output in new buildings that tools cost which research at
 /// home has worked out already. Authored.
-const WORKED_OUT: i64 = 500;
+const WORKED_OUT: i64 = 700;
 /// What investors expect at least, in ten-thousandths a year. Authored.
 pub(super) const HURDLE: i64 = 200;
 /// Thousandths of a building's worth that a second line or a step of automation costs. Authored.
@@ -13,6 +13,12 @@ const REFIT: i64 = 250;
 const DISTRUST: i64 = 200;
 /// Thousandths of the wages saved by better tools that owners expect to keep. Authored.
 const BEFORE_PAY: i64 = 250;
+/// Thousandths by which a new machine beats the worn-out one it replaces, where all that the leaders
+/// know can be copied. Authored.
+const NEWER: i64 = 150;
+const QUARTER: u32 = 12;
+/// What owners ask of a building a year after wear, in ten-thousandths of its cost.
+const ASKED: i64 = 350;
 /// Years that the account goes back.
 const KEPT: usize = 40;
 
@@ -151,6 +157,37 @@ impl EcoLand {
     }
 }
 impl EcoState {
+    /// Once a month: private owners come to put back what lets their buildings grow with the
+    /// number of people at work, and more where buildings earn more than they ask. What lenders
+    /// abroad bring or take counts as well. It takes them years to change a habit.
+    pub(super) fn put_back(&mut self) {
+        let mut books: BTreeMap<String, (i64, i64)> = BTreeMap::new();
+        for p in &self.places {
+            let cost = self.lands[&p.land].cost;
+            let sums = books.entry(p.land.clone()).or_default();
+            for b in &p.buildings {
+                if !b.info().public() && !b.is_informal() {
+                    sums.0 += b.profit * ECO_WEEKS;
+                    sums.1 += eco_part(b.level_cost(cost), b.size, 100);
+                }
+            }
+        }
+        for (code, l) in &mut self.lands {
+            let (Some((profit, worth)), Some(year)) = (books.get(code), l.growth.years.last())
+            else {
+                continue;
+            };
+            let earns = eco_part(*profit, ECO_ONE, (*worth).max(1));
+            let grow =
+                i64::from(year.people.clamp(0, 400)) + (earns - ASKED).clamp(-1000, 3000) / 3;
+            let wish = eco_part(*worth, grow, ECO_ONE) / ECO_WEEKS
+                - eco_part(l.flows.gdp, l.lending, 1_000_000);
+            let after = l.flows.dividends - l.flows.tax_dividends();
+            let aim = eco_part(wish, ECO_ONE, after.max(1)).clamp(200, 8500);
+            let now = l.put_back.unwrap_or(l.reinvest);
+            l.put_back = Some(now + (aim - now) / 60);
+        }
+    }
     /// Once a month: savings move towards the countries where businesses that sell to the whole
     /// market earn more. Poor countries must offer more, because lenders trust them less.
     pub(super) fn follow_returns(&mut self) {
@@ -188,6 +225,32 @@ impl EcoState {
     }
     pub(super) fn fade_habits(&mut self) {
         self.lands.values_mut().for_each(EcoLand::fade_habits);
+    }
+    /// Every quarter a part of all machines is worn out and replaced, which owners pay for as wear.
+    /// The new one is of today's kind: it has what research worked out since, and in a country
+    /// behind the leaders a part of what others use already.
+    pub(super) fn replace_worn(&mut self) {
+        if !self.week.is_multiple_of(QUARTER) {
+            return;
+        }
+        for p in &mut self.places {
+            let land = self.lands.get_mut(&p.land).expect("a country");
+            let newer = land.copies(p.schooling) * NEWER;
+            for b in &mut p.buildings {
+                if b.info().public() || b.is_informal() || b.posts() == 0 {
+                    continue;
+                }
+                let years = ECO_WEEKS * b.info().life * b.posts();
+                let part = |v: i64| eco_part(v, i64::from(QUARTER) * b.staff.min(b.posts()), years);
+                let over = eco_part(b.skill, 1000, ECO_ONE * 3 / 2).clamp(1000, 5000);
+                let known = part(land.untried(b));
+                let gain = known + eco_part(part(newer), 1_000_000, over * over);
+                b.taken += known;
+                b.grow(&mut land.growth, true, |b| {
+                    b.skill += eco_part(b.skill, gain, 1_000_000);
+                });
+            }
+        }
     }
     /// Once a year the account of growth is closed and the next one opened.
     pub(super) fn close_accounts(&mut self) {

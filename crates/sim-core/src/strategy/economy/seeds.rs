@@ -184,6 +184,7 @@ pub fn eco_land_seed(code: &str, gdp: Option<i64>, places: Vec<EcoPlaceSeed>) ->
         industry * 1000 / all,
         1000 - farm * 1000 / all - industry * 1000 / all,
     ];
+    let investment = get("inv", 3).clamp(60, 400);
     let health = get("hea", 4);
     // Published for the state; homes pay the rest.
     let schools = get("edu", 5) * 1000 / 850;
@@ -245,7 +246,14 @@ pub fn eco_land_seed(code: &str, gdp: Option<i64>, places: Vec<EcoPlaceSeed>) ->
         gdp,
         sectors,
         government: get("gov", 2).clamp(50, 400),
-        investment: get("inv", 3).clamp(60, 400),
+        investment,
+        // Three fifths where nothing is known. Published shares below two fifths come from
+        // countries with thin records of their capital, so they count as two fifths. AUTHORED.
+        wear: facts
+            .macros
+            .get("wear")
+            .map_or(600, |w| w * 1000 / investment)
+            .clamp(500, 950),
         military: get("mil", 6),
         health,
         free_health: (ghe * 1000 / health.max(1)).clamp(0, 950),
