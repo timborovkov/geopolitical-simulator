@@ -80,7 +80,10 @@ struct Conditions {
     power: i64,
     /// Industries under conversion.
     refit: [bool; GOODS],
-    growth: i64,
+    /// Orders of households and of companies outside industry against the opening, in
+    /// thousandths.
+    homes: [i64; GOODS],
+    firms: [i64; GOODS],
     /// Percent off freight and paperwork.
     freight: i32,
     /// Thousandths of ordinary building work and public purchases.
@@ -98,7 +101,8 @@ impl Conditions {
             arms: 100,
             fuel: 100,
             power: 1000,
-            growth: 1000,
+            homes: [1000; GOODS],
+            firms: [1000; GOODS],
             builders: 1000,
             state: 1000,
             port: (1000, 1000),
@@ -118,6 +122,13 @@ impl Conditions {
             }
         }
     }
+}
+/// The recipe of a good, for the national accounts.
+pub(in crate::strategy) fn industry_recipe(
+    good: Good,
+    method: PlantMethod,
+) -> impl Iterator<Item = (Good, i64)> {
+    recipe(good, method)
 }
 /// Input of `input` per thousand of output of `good` under a method.
 pub(super) fn recipe(good: Good, method: PlantMethod) -> impl Iterator<Item = (Good, i64)> {
@@ -176,6 +187,10 @@ fn taste(good: Good, day: Option<CampaignDay>) -> i64 {
         _ => 10,
     };
     day.map_or(0, |d| i64::from(d.units()) * yearly / 365)
+}
+/// Growing fashion for a good among households, in thousandths since the opening.
+pub(in crate::strategy) fn industry_taste(good: Good, day: CampaignDay) -> i64 {
+    taste(good, Some(day))
 }
 struct Shocks {
     supply: [i64; GOODS],
@@ -244,7 +259,8 @@ impl IndustryState {
                 let k = g.index();
                 let wants = Wants {
                     base: c.gdp * i64::from(profile.needs[k]) / 10_000,
-                    growth: c.growth,
+                    homes: c.homes[k],
+                    firms: c.firms[k],
                     taste: taste(*g, day),
                     forces: if *g == Good::Arms { c.arms } else { c.fuel },
                     builders: c.builders,
@@ -501,7 +517,8 @@ impl World {
             } else {
                 1000
             },
-            growth: 1000 + industry_profile(id).growth * i64::from(self.day.units()) / 365,
+            homes: [1000; GOODS],
+            firms: [1000; GOODS],
             port: self.blockaded(id).map_or((1000, 1000), |(_, control)| {
                 let grip = i64::from(control.clamp(0, 100));
                 (1000 - grip * 5, 1000 - grip * 6)
@@ -521,6 +538,16 @@ impl World {
             },
             ..Conditions::default()
         };
+        if let Some(e) = state.economy.nations.get(id) {
+            c.homes = e.homes_pull.map(i64::from);
+            c.firms = e.firms_pull.map(i64::from);
+            c.builders = c.builders * i64::from(e.invest_pull) / 1000;
+            c.state = c.state * i64::from(e.state_pull) / 1000;
+            // Larger economies keep larger forces supplied.
+            let size = e.now.volume * 100 / e.first.gdp.max(1);
+            c.arms = c.arms * size / 100;
+            c.fuel = c.fuel * size / 100;
+        }
         for w in n.works.iter().take(n.crews as usize) {
             if let WorksKind::Modernise { good, .. } = w.kind {
                 c.refit[good.index()] = true;

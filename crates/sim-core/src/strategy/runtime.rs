@@ -29,6 +29,7 @@ impl World {
         self.politics_daily(content, &ids);
         self.focus_daily(content, &ids);
         self.industry_daily(content, &ids);
+        self.econ_daily(content);
         self.statecraft_daily(content, &ids);
         self.theatre_daily(content, &ids);
         self.trade_daily(content);
@@ -48,6 +49,7 @@ impl World {
             self.settle_strategy_month(content, &ids);
             self.politics_monthly(content, &ids);
             self.industry_monthly(content, &ids);
+            self.econ_monthly(content, &ids);
             self.statecraft_monthly(content, &ids);
             self.theatre_monthly(content, &ids);
             self.trade_monthly(content);
@@ -763,6 +765,7 @@ impl World {
         };
         self.politics_validate(content)?;
         self.industry_validate(content)?;
+        self.econ_validate()?;
         self.statecraft_validate(content)?;
         self.theatre_validate(content)?;
         self.trade_validate()?;

@@ -9,6 +9,7 @@
 mod actions;
 mod ai;
 mod definition;
+mod economy;
 mod explain;
 mod finance;
 mod focus;
@@ -28,6 +29,7 @@ mod unions;
 mod views;
 mod war;
 pub use definition::*;
+pub use economy::*;
 pub use explain::*;
 pub use finance::*;
 pub use focus::*;
@@ -173,6 +175,9 @@ pub struct StrategyState {
     pub provinces: ProvinceState,
     #[serde(default)]
     pub unions: UnionsState,
+    /// Everything made and bought at home; opens on the first day of older saves.
+    #[serde(default)]
+    pub economy: EconomyState,
     /// Anger in the provinces, uprisings and civil wars.
     #[serde(default, skip_serializing_if = "RebelState::is_empty")]
     pub rebels: RebelState,
@@ -596,8 +601,10 @@ impl StrategyState {
             provinces: ProvinceState::default(),
             unions: UnionsState::opening(content),
             rebels: RebelState::default(),
+            economy: EconomyState::default(),
         };
         state.provinces = ProvinceState::opening(content, &state.industry);
+        state.economy = EconomyState::opening(content, &state.industry);
         if let Some(t) = state.nuclear.opening_treaty(state.next_id, start) {
             state.next_id += 1;
             state.statecraft.treaties.push(t);

@@ -13,6 +13,7 @@ mod market;
 mod orders;
 mod views;
 mod work;
+pub(in crate::strategy) use market::industry_price_answer;
 pub(super) use market::{Wants, equilibrium_shelf};
 pub use views::*;
 

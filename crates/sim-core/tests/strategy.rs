@@ -12,6 +12,7 @@ mod home_market;
 mod industry;
 mod korea_canada;
 mod laws;
+mod national_economy;
 mod nuclear;
 mod organisations;
 mod parties;

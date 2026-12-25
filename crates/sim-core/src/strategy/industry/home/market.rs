@@ -52,23 +52,6 @@ impl Want {
             _ => Self::Comfort,
         }
     }
-    /// Percent of an income change that shows in demand.
-    fn income(self) -> i64 {
-        match self {
-            Self::Basic => 25,
-            Self::Comfort => 90,
-            Self::Luxury => 160,
-        }
-    }
-    /// Thousandths of demand put off, or brought forward, for each point of confidence:
-    /// a car can wait for better times, bread cannot.
-    fn nerves(self) -> i64 {
-        match self {
-            Self::Basic => 0,
-            Self::Comfort => 3,
-            Self::Luxury => 7,
-        }
-    }
     /// Thousandths of demand lost for each point of price.
     fn slope(self) -> i64 {
         match self {
@@ -76,28 +59,6 @@ impl Want {
             Self::Comfort => -5,
             Self::Luxury => -8,
         }
-    }
-    /// Percent of the national bill paid by each social group.
-    pub fn shares(self) -> [i64; PURSES] {
-        match self {
-            // Workers, farmers, clerks, professionals, owners, state staff, students,
-            // pensioners, veterans, precarious.
-            Self::Basic => [22, 14, 13, 9, 3, 9, 5, 12, 3, 10],
-            Self::Comfort => [20, 9, 18, 17, 8, 12, 4, 7, 2, 3],
-            Self::Luxury => [10, 4, 15, 27, 25, 11, 3, 3, 1, 1],
-        }
-    }
-}
-/// Percent of national growth that shows in demand for a good: richer people buy more
-/// software and little more bread.
-fn engel(good: Good) -> i64 {
-    match good {
-        Good::Grain => 55,
-        Good::Coal => 60,
-        Good::Gas | Good::Oil => 90,
-        Good::Electronics | Good::Pharma | Good::Services => 125,
-        Good::Vehicles => 115,
-        _ => 100,
     }
 }
 /// Final demand for a good by buyer, in thousandths: homes, public services, builders,
@@ -120,11 +81,17 @@ fn split(good: Good) -> [i64; 4] {
         Good::Arms => [0, 0, 0, 1000],
     }
 }
+/// Thousandths of ordinary household orders at a price.
+pub(in crate::strategy) fn industry_price_answer(good: Good, price: i32) -> i64 {
+    answer_to(price, Want::of(good).slope(), 550, 1250)
+}
 /// What drives one country's final demand today.
 pub(in crate::strategy::industry) struct Wants {
     /// Yearly needs outside industry at the opening, in millions.
     pub base: i64,
-    pub growth: i64,
+    /// Orders of households and of small companies against the opening, in thousandths.
+    pub homes: i64,
+    pub firms: i64,
     pub taste: i64,
     /// Percent of the peacetime needs of the forces.
     pub forces: i64,
@@ -144,11 +111,14 @@ impl IndustryState {
         w: &Wants,
     ) -> [i64; HOME_BUYERS] {
         let price = self.national_price(n, good);
-        let base = w.base * (1000 + (w.growth - 1000) * engel(good) / 100 + w.taste) / 1000;
+        let base = w.base * (1000 + w.taste) / 1000;
         let shares = split(good);
         let want = Want::of(good);
-        let mut homes = base * shares[0] / 1000 * answer_to(price, want.slope(), 550, 1250) / 1000
-            * self.home_income_pull(n, want)
+        // Shops sell to families, whose orders come with their income, and to small companies.
+        let used = econ_firm_use(good).1;
+        let pull = (w.homes * (1000 - used) + w.firms * (1000 + w.taste) / 1000 * used) / 1000;
+        let mut homes = w.base * shares[0] / 1000 * pull / 1000
+            * answer_to(price, want.slope(), 550, 1250)
             / 1000
             * self.home_switching(n, good)
             / 1000;
@@ -175,20 +145,6 @@ impl IndustryState {
             out[HomeBuyer::Stocks as usize] = total * short.clamp(0, 600) * 6 / 100_000;
         }
         out
-    }
-    /// How the real incomes of the ten social groups move demand, in thousandths.
-    fn home_income_pull(&self, n: &NationIndustry, want: Want) -> i64 {
-        if n.home.purse.len() != PURSES {
-            return 1000;
-        }
-        let gap: i64 = want
-            .shares()
-            .iter()
-            .zip(&n.home.purse)
-            .map(|(share, purse)| share * i64::from(purse - 1000))
-            .sum();
-        let nerves = i64::from(n.home.confidence - 50) * want.nerves();
-        (1000 + gap * want.income() / 10_000 + nerves).clamp(450, 1800)
     }
     /// Heating and power switch to the cheapest fuel, and dear bread sends cooks to other
     /// shelves.

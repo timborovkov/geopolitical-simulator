@@ -433,8 +433,11 @@ fn a_poorer_people_drops_luxuries_before_bread() {
     days(&content, &mut world, 5);
     let want = |w: &World, g: Good| see(w, "BRA").home.demand[g.index()][HomeBuyer::Homes as usize];
     let before = [want(&world, Good::Grain), want(&world, Good::Vehicles)];
-    nation(&mut world, "BRA").home.purse = vec![700; 10];
-    days(&content, &mut world, 5);
+    let economy = &mut world.strategy.as_mut().unwrap().economy;
+    let budgets = &mut economy.nations.get_mut(&id("BRA")).unwrap().budgets;
+    *budgets = budgets.map(|v| v / 2);
+    // Families order anew once a month.
+    days(&content, &mut world, 30);
     let after = [want(&world, Good::Grain), want(&world, Good::Vehicles)];
     let kept = |i: usize| after[i] * 1000 / before[i];
     assert!(kept(0) > 880, "bread {}", kept(0));
