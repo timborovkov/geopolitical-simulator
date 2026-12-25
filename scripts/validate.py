@@ -104,6 +104,7 @@ def main():
         commands += [
             [sys.executable, "scripts/test_parallel_recovery.py"],
             [sys.executable, "scripts/test_native_launch.py"],
+            [sys.executable, "scripts/test_simulation_tests.py"],
             [sys.executable, "scripts/test_reference_data.py"],
             [sys.executable, "scripts/test_hydrology.py"],
             [sys.executable, "scripts/test_map_atlas.py"],
