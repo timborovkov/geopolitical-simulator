@@ -1099,13 +1099,11 @@ impl GameApp {
                 true,
                 Color32::from_black_alpha(90),
             );
-            for (x, color) in [
-                (rect.right() - 2.5, theme::BRASS_DIM),
-                (rect.right() - 1.5, material::SEAM),
-                (rect.right() - 0.5, material::SEAM),
-            ] {
-                p.vline(x, rect.y_range(), Stroke::new(1.0_f32, color));
-            }
+            p.vline(
+                rect.right() - 0.5,
+                rect.y_range(),
+                Stroke::new(1.0_f32, Color32::from_rgba_unmultiplied(148, 163, 184, 42)),
+            );
             let inner = Rect::from_min_max(
                 rect.min + vec2(0.0, head),
                 pos2(rect.right() - 3.0, rect.bottom() - foot),
