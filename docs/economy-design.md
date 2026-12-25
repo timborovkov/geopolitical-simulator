@@ -1,0 +1,543 @@
+# Economy: design
+
+**Draft, not reviewed. Nothing on this page is built.** The economy is to follow Victoria 3 as closely as
+we can: the same parts, joined in the same loop. Code, names, texts and numbers are our own, and the
+setting is the year 2000. What runs today is described in [the whole economy](economic-growth.md) and
+[home markets](economy.md).
+
+**Evidence.** The mechanics were checked on 25 December 2026 against search extracts of the developer
+diaries on [markets](https://forum.paradoxplaza.com/forum/threads/victoria-3-dev-diary-9-national-markets.1484917/),
+[employment](https://forum.paradoxplaza.com/forum/developer-diary/victoria-3-dev-diary-11-employment-and-qualifications.1487723/),
+[standard of living](https://forum.paradoxplaza.com/forum/threads/victoria-3-dev-diary-13-standard-of-living.1489327/),
+[construction](https://forum.paradoxplaza.com/forum/threads/dev-diary-36-construction.1513612/),
+[ownership](https://admin-forum.paradoxplaza.com/forum/developer-diary/victoria-3-dev-diary-110-building-ownership-foreign-investment.1647879/) and
+[the world market](https://admin-forum.paradoxplaza.com/forum/developer-diary/victoria-3-dev-diary-143-trade-rework-the-world-market.1733205),
+and against a summary of the official page on [customs unions](https://www.paradoxinteractive.com/games/victoria-3/news/dev-diary-37-market-expansion).
+The wiki and the forum pages themselves could not be opened. Rules marked † come from general knowledge of
+the game and **still need checking**. Every number here is authored for play unless a source stands beside it.
+
+## The loop
+
+People work in buildings. Buildings buy goods and sell goods in a market. Prices follow buy and sell orders.
+Profit pays wages and dividends. People spend on needs, and their orders are the demand. Buildings that earn
+well hire, and grow from the investment pool or by order of the government.
+
+## Units
+
+- **A level** is 5,000 posts.†
+- **A quantity** is stored as its value at base prices, in thousands of dollars a week. One number serves
+  orders, output and real GDP. The good's unit and base price turn it into tonnes or barrels for the player.
+- **A price** is stored in ten-thousandths of the base price.
+- **Money** is stored in thousands of dollars, as whole numbers (`i64`).
+
+## Goods
+
+<!-- table:goods -->
+
+| Good | Group | Unit | Base price, $ | Crosses borders | Made by | Bought by |
+|---|---|---|---:|---|---|---|
+| Grain | staple | tonne | 130 | yes | Grain farms, Smallholdings and informal work | Homes, Livestock farms, Fishing ports, Food factories and 1 more |
+| Meat and dairy | staple | tonne | 1,500 | yes | Livestock farms, Smallholdings and informal work | Homes, Food factories, Shops and restaurants |
+| Fish | staple | tonne | 1,300 | yes | Fishing ports | Homes, Food factories |
+| Fruit and vegetables | staple | tonne | 400 | yes | Grain farms, Fruit and vegetable farms, Smallholdings and informal work | Homes, Food factories, Drinks and tobacco works |
+| Groceries | staple | tonne | 1,100 | yes | Food factories | Homes, Shops and restaurants, Hospitals, Army bases and 2 more |
+| Timber | staple | cubic metre | 70 | yes | Forestry, Smallholdings and informal work | Homes, Fishing ports, Coal mines, Iron ore mines and 10 more |
+| Clothes | staple | thousand garments | 5,000 | yes | Clothing factories | Homes, Army bases |
+| Furniture | staple | thousand pieces | 60,000 | yes | Furniture and household goods works | Homes |
+| Household goods | staple | tonne | 2,500 | yes | Plastics works, Furniture and household goods works | Homes |
+| Sugar | industrial | tonne | 200 | yes | Sugar estates | Food factories, Drinks and tobacco works |
+| Coffee and tea | luxury | tonne | 1,700 | yes | Coffee and tea estates | Homes |
+| Drinks | luxury | thousand litres | 1,200 | yes | Drinks and tobacco works | Homes, Shops and restaurants |
+| Tobacco | luxury | million cigarettes | 30,000 | yes | Tobacco estates, Drinks and tobacco works | Homes, Drinks and tobacco works |
+| Designer clothes | luxury | thousand garments | 60,000 | yes | Clothing factories | Homes |
+| Luxury goods | luxury | thousand dollars | 1,000 | yes | Jewellers and luxury makers | Homes |
+| Household appliances | luxury | thousand machines | 180,000 | yes | Appliance works | Homes |
+| Consumer electronics | luxury | thousand devices | 150,000 | yes | Electronics works | Homes, Software and media houses, Telephone networks, Army bases and 2 more |
+| Cars | luxury | vehicle | 14,000 | yes | Car works | Homes, Railways and haulage |
+| Computers | luxury | thousand machines | 1,100,000 | yes | Electronics works | Homes, Software and media houses, Shops and restaurants, Banks and offices and 6 more |
+| Medicines | luxury | thousand treatments | 25,000 | yes | Medicine works | Homes, Livestock farms, Hospitals |
+| Software and media | luxury | thousand dollars | 1,000 | yes | Software and media houses | Homes, Machine works, Semiconductor works, Electronics works and 5 more |
+| Coal | industrial | tonne | 30 | yes | Coal mines | Homes, Coal power stations, Steelworks, Chemical works and 2 more |
+| Crude oil | industrial | barrel | 28 | yes | Oil fields | Refineries, Chemical works |
+| Natural gas | industrial | thousand cubic metres | 110 | yes | Oil fields, Gas fields | Homes, Gas power stations, Chemical works, Fertiliser works and 1 more |
+| Uranium | industrial | tonne | 25,000 | yes | Uranium mines | Nuclear power stations |
+| Iron ore | industrial | tonne | 25 | yes | Iron ore mines | Steelworks |
+| Copper | industrial | tonne | 1,800 | yes | Copper mines | Electrical works, Appliance works, Arms works, Telephone networks |
+| Bauxite | industrial | tonne | 25 | yes | Bauxite mines | Aluminium works |
+| Other metals | industrial | tonne | 4,000 | yes | Other metal mines | Steelworks, Semiconductor works, Jewellers and luxury makers, Tank and artillery works and 1 more |
+| Gold | industrial | kilogram | 9,000 | yes | Gold mines | Jewellers and luxury makers |
+| Cotton and fibres | industrial | tonne | 1,300 | yes | Cotton and fibre farms | Clothing factories, Jewellers and luxury makers |
+| Rubber | industrial | tonne | 700 | yes | Rubber estates | Engine and parts works, Car works |
+| Phosphates | industrial | tonne | 45 | yes | Phosphate quarries | Fertiliser works |
+| Motor and heating fuel | industrial | tonne | 260 | yes | Refineries | Homes, Grain farms, Livestock farms, Fruit and vegetable farms and 25 more |
+| Steel | industrial | tonne | 300 | yes | Steelworks | Oil fields, Gas fields, Machine works, Engine and parts works and 10 more |
+| Aluminium | industrial | tonne | 1,550 | yes | Aluminium works | Engine and parts works, Car works, Aircraft works, Construction sector |
+| Chemicals | industrial | tonne | 500 | yes | Refineries, Chemical works | Grain farms, Cotton and fibre farms, Rubber estates, Coal mines and 19 more |
+| Fertiliser | industrial | tonne | 140 | yes | Fertiliser works | Grain farms, Fruit and vegetable farms, Coffee and tea estates, Sugar estates and 3 more |
+| Plastics | industrial | tonne | 800 | yes | Chemical works, Plastics works | Fruit and vegetable farms, Engine and parts works, Electrical works, Clothing factories and 7 more |
+| Glass | industrial | tonne | 400 | yes | Cement and glass works | Furniture and household goods works, Drinks and tobacco works, Electronics works, Car works and 2 more |
+| Cement | industrial | tonne | 60 | yes | Cement and glass works | Hydroelectric dams, Construction sector, Housing |
+| Paper | industrial | tonne | 650 | yes | Paper mills | Homes, Furniture and household goods works, Food factories, Drinks and tobacco works and 7 more |
+| Machinery | industrial | thousand dollars | 1,000 | yes | Machine works | Grain farms, Livestock farms, Fruit and vegetable farms, Coffee and tea estates and 47 more |
+| Engines and vehicle parts | industrial | thousand dollars | 1,000 | yes | Engine and parts works | Machine works, Car works, Tank and artillery works, Aircraft works and 2 more |
+| Electrical equipment | industrial | thousand dollars | 1,000 | yes | Electrical works | Refineries, Coal power stations, Gas power stations, Hydroelectric dams and 27 more |
+| Semiconductors | industrial | thousand chips | 600 | yes | Semiconductor works | Machine works, Engine and parts works, Electrical works, Electronics works and 4 more |
+| Electricity | local | megawatt hour | 60 | no | Coal power stations, Gas power stations, Oil power stations and 3 more | Homes, Livestock farms, Fruit and vegetable farms, Coal mines and 40 more |
+| Shops, food and personal services | local | thousand dollars | 1,000 | no | Shops and restaurants, Smallholdings and informal work | Homes, Airports and airlines |
+| Business and financial services | local | thousand dollars | 1,000 | no | Banks and offices | Homes, Oil fields, Gas fields, Refineries and 26 more |
+| Transport | local | thousand dollars | 1,000 | no | Railways and haulage, Airports and airlines | Homes, Shops and restaurants, Banks and offices, Trade centres and 1 more |
+| Housing | local | thousand dollars | 1,000 | no | Housing | Homes |
+| Telephones and internet | local | thousand dollars | 1,000 | no | Telephone networks | Homes, Software and media houses, Banks and offices, Trade centres and 2 more |
+| Health care | local | thousand dollars | 1,000 | no | Hospitals | Homes |
+| Schooling | local | thousand dollars | 1,000 | no | Schools and universities | Homes, Medicine works |
+| Merchant shipping | local | thousand dollars | 1,000 | no | Ports | Trade centres |
+| Small arms | military | thousand dollars | 1,000 | yes | Arms works | Army bases |
+| Ammunition | military | thousand dollars | 1,000 | yes | Arms works | Army bases, Naval bases, Air bases |
+| Armoured vehicles and artillery | military | thousand dollars | 1,000 | yes | Tank and artillery works | Army bases |
+| Aircraft | military | thousand dollars | 1,000 | yes | Aircraft works | Airports and airlines, Air bases |
+| Ships | military | thousand dollars | 1,000 | yes | Shipyards | Fishing ports, Oil fields, Ports, Naval bases |
+| Missiles | military | thousand dollars | 1,000 | yes | Aircraft works | Army bases, Naval bases, Air bases |
+
+<!-- end:goods -->
+
+Base prices are rounded prices of about 2000 written from general knowledge. They must be checked against a
+published price table.
+
+## Buildings and methods
+
+Amounts are millions of dollars a year at base prices for one full level. A building has one method in
+each group. *Second line* methods add to or take from the first. Most industry also has an automation
+group: work by hand; assembly lines (800 fewer labourers, 300 more operators, for electricity and
+machinery); robots (600 fewer labourers, 500 fewer operators, 200 more engineers, for more of both).
+
+<!-- table:buildings -->
+
+| Building | Limit | Method | Makes | Uses | Posts | Technology |
+|---|---|---|---|---|---|---|
+| Grain farms | arable land | Hand tools | grain 10 | — | farmers 4000, labourers 900, landowners 100 | — |
+|  |  | Tractors and fertiliser | grain 48 | fertiliser 5, motor and heating fuel 4, machinery 2 | farmers 3000, labourers 1400, technicians 400, landowners 100, managers 100 | tractors |
+|  |  | Modern farming | grain 230 | fertiliser 24, motor and heating fuel 18, machinery 16, chemicals 10 | farmers 2600, technicians 1500, labourers 400, engineers 200, managers 300 | modern farming |
+|  |  | *Second line:* Grain only | — | — | — | — |
+|  |  | *Second line:* Orchards and gardens | fruit and vegetables 9 | grain -6 | — | — |
+| Livestock farms | arable land | Hand tools | meat and dairy 12 | — | farmers 4000, labourers 900, landowners 100 | — |
+|  |  | Tractors and fertiliser | meat and dairy 62 | grain 14, motor and heating fuel 3, medicines 1 | farmers 3000, labourers 1400, technicians 400, landowners 100, managers 100 | tractors |
+|  |  | Modern farming | meat and dairy 260 | grain 78, motor and heating fuel 8, medicines 4, machinery 9, electricity 4 | farmers 2600, technicians 1500, labourers 400, engineers 200, managers 300 | modern farming |
+| Fruit and vegetable farms | arable land | Hand tools | fruit and vegetables 11 | — | farmers 4000, labourers 900, landowners 100 | — |
+|  |  | Tractors and fertiliser | fruit and vegetables 50 | fertiliser 5, motor and heating fuel 3, machinery 2 | farmers 3000, labourers 1400, technicians 400, landowners 100, managers 100 | tractors |
+|  |  | Modern farming | fruit and vegetables 200 | fertiliser 16, motor and heating fuel 11, machinery 11, plastics 6, electricity 4 | farmers 2600, technicians 1500, labourers 400, engineers 200, managers 300 | modern farming |
+| Coffee and tea estates | arable land | Hand tools | coffee and tea 11 | — | farmers 4000, labourers 900, landowners 100 | — |
+|  |  | Tractors and fertiliser | coffee and tea 34 | fertiliser 5, motor and heating fuel 2 | farmers 3000, labourers 1400, technicians 400, landowners 100, managers 100 | tractors |
+|  |  | Modern farming | coffee and tea 90 | fertiliser 11, motor and heating fuel 5, machinery 6 | farmers 2600, technicians 1500, labourers 400, engineers 200, managers 300 | modern farming |
+| Sugar estates | arable land | Hand tools | sugar 11 | — | farmers 4000, labourers 900, landowners 100 | — |
+|  |  | Tractors and fertiliser | sugar 40 | fertiliser 6, motor and heating fuel 4, machinery 2 | farmers 3000, labourers 1400, technicians 400, landowners 100, managers 100 | tractors |
+|  |  | Modern farming | sugar 130 | fertiliser 16, motor and heating fuel 13, machinery 12 | farmers 2600, technicians 1500, labourers 400, engineers 200, managers 300 | modern farming |
+| Tobacco estates | arable land | Hand tools | tobacco 12 | — | farmers 4000, labourers 900, landowners 100 | — |
+|  |  | Tractors and fertiliser | tobacco 40 | fertiliser 5, motor and heating fuel 2 | farmers 3000, labourers 1400, technicians 400, landowners 100, managers 100 | tractors |
+|  |  | Modern farming | tobacco 110 | fertiliser 11, motor and heating fuel 6, machinery 7 | farmers 2600, technicians 1500, labourers 400, engineers 200, managers 300 | modern farming |
+| Cotton and fibre farms | arable land | Hand tools | cotton and fibres 10 | — | farmers 4000, labourers 900, landowners 100 | — |
+|  |  | Tractors and fertiliser | cotton and fibres 40 | fertiliser 7, motor and heating fuel 4, machinery 2 | farmers 3000, labourers 1400, technicians 400, landowners 100, managers 100 | tractors |
+|  |  | Modern farming | cotton and fibres 160 | fertiliser 20, motor and heating fuel 14, machinery 14, chemicals 9 | farmers 2600, technicians 1500, labourers 400, engineers 200, managers 300 | modern farming |
+| Rubber estates | arable land | Hand tools | rubber 9 | — | farmers 4000, labourers 900, landowners 100 | — |
+|  |  | Tractors and fertiliser | rubber 28 | fertiliser 4, motor and heating fuel 1 | farmers 3000, labourers 1400, technicians 400, landowners 100, managers 100 | tractors |
+|  |  | Modern farming | rubber 60 | fertiliser 8, chemicals 3, machinery 3 | farmers 2600, technicians 1500, labourers 400, engineers 200, managers 300 | modern farming |
+| Forestry | forest | Axes and saws | timber 12 | — | labourers 4200, technicians 500, clerks 100, engineers 100, managers 100 | — |
+|  |  | Chainsaws and lorries | timber 60 | motor and heating fuel 6, machinery 4 | labourers 2400, technicians 2000, clerks 200, engineers 200, managers 200 | tractors |
+|  |  | Harvesters | timber 260 | motor and heating fuel 22, machinery 24 | labourers 800, technicians 3000, clerks 300, engineers 600, managers 300 | modern farming |
+| Fishing ports | coast | Small boats | fish 13 | timber 1 | labourers 4200, technicians 500, clerks 100, engineers 100, managers 100 | — |
+|  |  | Trawlers | fish 70 | motor and heating fuel 14, ships 4 | labourers 2400, technicians 2000, clerks 200, engineers 200, managers 200 | tractors |
+|  |  | Factory ships and fish farms | fish 220 | motor and heating fuel 28, ships 16, grain 22 | labourers 800, technicians 3000, clerks 300, engineers 600, managers 300 | modern farming |
+| Coal mines | deposit of coal | Hand mining | coal 12 | timber 1 | labourers 4200, technicians 500, clerks 100, engineers 100, managers 100 | — |
+|  |  | Mechanised mining | coal 60 | motor and heating fuel 4, electricity 3, machinery 4 | labourers 2400, technicians 2000, clerks 200, engineers 200, managers 200 | heavy plant |
+|  |  | Large open pits | coal 330 | motor and heating fuel 20, electricity 14, machinery 24, chemicals 5 | labourers 800, technicians 3000, clerks 300, engineers 600, managers 300 | modern mining |
+| Iron ore mines | deposit of iron ore | Hand mining | iron ore 12 | timber 1 | labourers 4200, technicians 500, clerks 100, engineers 100, managers 100 | — |
+|  |  | Mechanised mining | iron ore 66 | motor and heating fuel 4, electricity 3, machinery 4 | labourers 2400, technicians 2000, clerks 200, engineers 200, managers 200 | heavy plant |
+|  |  | Large open pits | iron ore 360 | motor and heating fuel 20, electricity 14, machinery 24, chemicals 5 | labourers 800, technicians 3000, clerks 300, engineers 600, managers 300 | modern mining |
+| Copper mines | deposit of copper | Hand mining | copper 13 | timber 1 | labourers 4200, technicians 500, clerks 100, engineers 100, managers 100 | — |
+|  |  | Mechanised mining | copper 75 | motor and heating fuel 4, electricity 3, machinery 4 | labourers 2400, technicians 2000, clerks 200, engineers 200, managers 200 | heavy plant |
+|  |  | Large open pits | copper 380 | motor and heating fuel 20, electricity 14, machinery 24, chemicals 5 | labourers 800, technicians 3000, clerks 300, engineers 600, managers 300 | modern mining |
+| Bauxite mines | deposit of bauxite | Hand mining | bauxite 12 | timber 1 | labourers 4200, technicians 500, clerks 100, engineers 100, managers 100 | — |
+|  |  | Mechanised mining | bauxite 64 | motor and heating fuel 4, electricity 3, machinery 4 | labourers 2400, technicians 2000, clerks 200, engineers 200, managers 200 | heavy plant |
+|  |  | Large open pits | bauxite 330 | motor and heating fuel 20, electricity 14, machinery 24, chemicals 5 | labourers 800, technicians 3000, clerks 300, engineers 600, managers 300 | modern mining |
+| Other metal mines | deposit of rare metals | Hand mining | other metals 13 | timber 1 | labourers 4200, technicians 500, clerks 100, engineers 100, managers 100 | — |
+|  |  | Mechanised mining | other metals 72 | motor and heating fuel 4, electricity 3, machinery 4 | labourers 2400, technicians 2000, clerks 200, engineers 200, managers 200 | heavy plant |
+|  |  | Large open pits | other metals 360 | motor and heating fuel 20, electricity 14, machinery 24, chemicals 5 | labourers 800, technicians 3000, clerks 300, engineers 600, managers 300 | modern mining |
+| Gold mines | deposit of gold | Hand mining | gold 13 | timber 1 | labourers 4200, technicians 500, clerks 100, engineers 100, managers 100 | — |
+|  |  | Mechanised mining | gold 60 | motor and heating fuel 4, electricity 3, machinery 4 | labourers 2400, technicians 2000, clerks 200, engineers 200, managers 200 | heavy plant |
+|  |  | Large open pits | gold 320 | motor and heating fuel 20, electricity 14, machinery 24, chemicals 5 | labourers 800, technicians 3000, clerks 300, engineers 600, managers 300 | modern mining |
+| Phosphate quarries | deposit of phosphates | Hand mining | phosphates 12 | timber 1 | labourers 4200, technicians 500, clerks 100, engineers 100, managers 100 | — |
+|  |  | Mechanised mining | phosphates 60 | motor and heating fuel 4, electricity 3, machinery 4 | labourers 2400, technicians 2000, clerks 200, engineers 200, managers 200 | heavy plant |
+|  |  | Large open pits | phosphates 300 | motor and heating fuel 20, electricity 14, machinery 24, chemicals 5 | labourers 800, technicians 3000, clerks 300, engineers 600, managers 300 | modern mining |
+| Uranium mines | deposit of uranium | Hand mining | uranium 13 | timber 1 | labourers 4200, technicians 500, clerks 100, engineers 100, managers 100 | — |
+|  |  | Mechanised mining | uranium 66 | motor and heating fuel 4, electricity 3, machinery 4 | labourers 2400, technicians 2000, clerks 200, engineers 200, managers 200 | heavy plant |
+|  |  | Large open pits | uranium 330 | motor and heating fuel 20, electricity 14, machinery 24, chemicals 5 | labourers 800, technicians 3000, clerks 300, engineers 600, managers 300 | modern mining |
+| Oil fields | deposit of oil | Ageing wells | crude oil 420 | steel 12, machinery 18, electricity 10 | labourers 2400, technicians 2000, clerks 200, engineers 200, managers 200 | — |
+|  |  | Water and gas injection | crude oil 1100 | steel 30, machinery 55, chemicals 14, electricity 26, business and financial services 20 | labourers 800, technicians 3000, clerks 300, engineers 600, managers 300 | oil recovery |
+|  |  | Offshore and horizontal wells | crude oil 1700 | steel 80, machinery 170, chemicals 25, electricity 30, business and financial services 60, ships 20 | labourers 800, technicians 3000, clerks 300, engineers 600, managers 300 | deep wells |
+|  |  | *Second line:* Gas is burnt off | — | — | — | — |
+|  |  | *Second line:* Gas is collected | natural gas 120 | machinery 14 | — | heavy plant |
+| Gas fields | deposit of gas | Simple wells | natural gas 480 | steel 24, machinery 20 | labourers 2400, technicians 2000, clerks 200, engineers 200, managers 200 | — |
+|  |  | Compressors and pipelines | natural gas 1200 | steel 60, machinery 70, electricity 24, business and financial services 20 | labourers 800, technicians 3000, clerks 300, engineers 600, managers 300 | oil recovery |
+|  |  | Offshore and shale wells | natural gas 1800 | steel 110, machinery 180, chemicals 40, electricity 30, business and financial services 50 | labourers 800, technicians 3000, clerks 300, engineers 600, managers 300 | deep wells |
+| Refineries | — | Simple distillation | motor and heating fuel 1500, chemicals 60 | crude oil 1290, electricity 20, machinery 15 | labourers 2000, technicians 2100, clerks 500, engineers 200, managers 200 | — |
+|  |  | Cracking | motor and heating fuel 2900, chemicals 260 | crude oil 2380, electricity 60, machinery 70, business and financial services 30 | labourers 900, technicians 2600, clerks 700, engineers 500, managers 300 | refining |
+| Coal power stations | — | Old boilers | electricity 210 | coal 105, machinery 8 | labourers 2000, technicians 2100, clerks 500, engineers 200, managers 200 | — |
+|  |  | Modern boilers | electricity 620 | coal 250, machinery 34, electrical equipment 12 | labourers 900, technicians 2600, clerks 700, engineers 500, managers 300 | turbines |
+| Gas power stations | — | Steam turbines | electricity 300 | natural gas 165, machinery 10 | labourers 2000, technicians 2100, clerks 500, engineers 200, managers 200 | — |
+|  |  | Combined cycle | electricity 900 | natural gas 380, machinery 50, electrical equipment 20 | labourers 900, technicians 2600, clerks 700, engineers 500, managers 300 | turbines |
+| Oil power stations | — | Diesel and heavy oil | electricity 260 | motor and heating fuel 165, machinery 10 | labourers 2000, technicians 2100, clerks 500, engineers 200, managers 200 | — |
+| Hydroelectric dams | river | Dams | electricity 420 | machinery 30, electrical equipment 18, cement 12 | labourers 900, technicians 2600, clerks 700, engineers 500, managers 300 | — |
+| Nuclear power stations | licence | Reactors | electricity 700 | uranium 30, machinery 70, electrical equipment 30, business and financial services 40 | labourers 900, technicians 2600, clerks 700, engineers 500, managers 300 | nuclear power |
+| Wind and solar parks | — | Wind turbines | electricity 420 | electrical equipment 110, machinery 30 | labourers 900, technicians 2600, clerks 700, engineers 500, managers 300 | wind |
+|  |  | Large parks | electricity 900 | electrical equipment 160, machinery 50 | labourers 900, technicians 2600, clerks 700, engineers 500, managers 300 | cheap renewables |
+| Steelworks | — | Old furnaces | steel 170 | iron ore 34, coal 42, electricity 12, machinery 6 | labourers 2000, technicians 2100, clerks 500, engineers 200, managers 200 | — |
+|  |  | Oxygen furnaces | steel 520 | iron ore 90, coal 90, electricity 36, machinery 36, chemicals 12 | labourers 900, technicians 2600, clerks 700, engineers 500, managers 300 | modern steel |
+|  |  | Electric arc furnaces | steel 700 | iron ore 90, coal 40, electricity 110, machinery 60, other metals 24 | labourers 900, technicians 2600, clerks 700, engineers 500, managers 300 | electric steel |
+| Aluminium works | — | Smelters | aluminium 520 | bauxite 60, electricity 170, chemicals 24, machinery 20 | labourers 2000, technicians 2100, clerks 500, engineers 200, managers 200 | — |
+|  |  | Large smelters | aluminium 980 | bauxite 110, electricity 270, chemicals 40, machinery 60 | labourers 900, technicians 2600, clerks 700, engineers 500, managers 300 | modern steel |
+| Chemical works | — | Basic chemicals | chemicals 200 | crude oil 30, natural gas 24, coal 8, electricity 16, machinery 8 | labourers 2000, technicians 2100, clerks 500, engineers 200, managers 200 | — |
+|  |  | Petrochemicals | chemicals 760 | motor and heating fuel 140, natural gas 70, electricity 50, machinery 50, business and financial services 40 | labourers 900, technicians 2600, clerks 700, engineers 500, managers 300 | petrochemistry |
+|  |  | *Second line:* No other products | — | — | — | — |
+|  |  | *Second line:* Plastics | plastics 220 | chemicals -100, motor and heating fuel 40, electricity 8 | — | petrochemistry |
+| Fertiliser works | — | Small plants | fertiliser 150 | natural gas 34, phosphates 12, electricity 10, coal 8 | labourers 2000, technicians 2100, clerks 500, engineers 200, managers 200 | — |
+|  |  | Large ammonia plants | fertiliser 560 | natural gas 150, phosphates 36, electricity 30, machinery 36 | labourers 900, technicians 2600, clerks 700, engineers 500, managers 300 | petrochemistry |
+| Plastics works | — | Moulding | plastics 130, household goods 20 | chemicals 60, electricity 10, machinery 4 | labourers 3400, technicians 1100, clerks 300, engineers 100, managers 100 | — |
+|  |  | Large polymer plants | plastics 640, household goods 60 | chemicals 270, motor and heating fuel 40, electricity 44, machinery 40 | labourers 900, technicians 2600, clerks 700, engineers 500, managers 300 | petrochemistry |
+| Cement and glass works | — | Small kilns | cement 45, glass 18 | coal 14, electricity 5 | labourers 3400, technicians 1100, clerks 300, engineers 100, managers 100 | — |
+|  |  | Rotary kilns | cement 260, glass 110 | coal 38, natural gas 24, electricity 30, machinery 24 | labourers 900, technicians 2600, clerks 700, engineers 500, managers 300 | heavy plant |
+| Paper mills | — | Small mills | paper 80 | timber 26, electricity 8, chemicals 5 | labourers 3400, technicians 1100, clerks 300, engineers 100, managers 100 | — |
+|  |  | Large mills | paper 460 | timber 120, electricity 50, chemicals 34, machinery 34 | labourers 900, technicians 2600, clerks 700, engineers 500, managers 300 | heavy plant |
+| Machine works | — | Workshops | machinery 55 | steel 14, electricity 3 | labourers 3400, technicians 1100, clerks 300, engineers 100, managers 100 | — |
+|  |  | Series production | machinery 230 | steel 40, electrical equipment 20, engines and vehicle parts 14, electricity 8 | labourers 2000, technicians 2100, clerks 500, engineers 200, managers 200 | precision tools |
+|  |  | Computer-controlled tools | machinery 560 | steel 60, electrical equipment 60, semiconductors 20, engines and vehicle parts 30, electricity 14, software and media 14, business and financial services 30 | labourers 900, technicians 2600, clerks 700, engineers 500, managers 300 | computer control |
+| Engine and parts works | — | Workshops | engines and vehicle parts 60 | steel 16, rubber 3, electricity 3 | labourers 3400, technicians 1100, clerks 300, engineers 100, managers 100 | — |
+|  |  | Series production | engines and vehicle parts 260 | steel 52, aluminium 12, rubber 10, plastics 10, machinery 12, electricity 8 | labourers 2000, technicians 2100, clerks 500, engineers 200, managers 200 | precision tools |
+|  |  | Electronic engines | engines and vehicle parts 600 | steel 74, aluminium 40, rubber 18, plastics 34, electrical equipment 40, semiconductors 14, machinery 40, electricity 14, business and financial services 24 | labourers 900, technicians 2600, clerks 700, engineers 500, managers 300 | computer control |
+| Electrical works | — | Simple equipment | electrical equipment 62 | copper 14, steel 6, plastics 4 | labourers 3400, technicians 1100, clerks 300, engineers 100, managers 100 | — |
+|  |  | Motors and switchgear | electrical equipment 260 | copper 46, steel 20, plastics 16, machinery 12, electricity 6 | labourers 2000, technicians 2100, clerks 500, engineers 200, managers 200 | precision tools |
+|  |  | Power electronics | electrical equipment 600 | copper 74, steel 24, plastics 34, semiconductors 50, machinery 36, electricity 12, business and financial services 26 | labourers 900, technicians 2600, clerks 700, engineers 500, managers 300 | computer control |
+| Semiconductor works | — | Older circuits | semiconductors 260 | chemicals 20, other metals 16, electricity 16, machinery 50 | labourers 900, technicians 2600, clerks 700, engineers 500, managers 300 | microchips |
+|  |  | Fine circuits | semiconductors 720 | chemicals 40, other metals 34, electricity 34, machinery 160, software and media 24, business and financial services 30 | labourers 900, technicians 2600, clerks 700, engineers 500, managers 300 | fine chips |
+| Clothing factories | — | Sewing workshops | clothes 34 | cotton and fibres 11, electricity 1 | labourers 3400, technicians 1100, clerks 300, engineers 100, managers 100 | — |
+|  |  | Mechanised mills | clothes 120 | cotton and fibres 24, chemicals 12, electricity 6, machinery 4 | labourers 2000, technicians 2100, clerks 500, engineers 200, managers 200 | precision tools |
+|  |  | Fast production | clothes 300 | cotton and fibres 44, chemicals 40, plastics 14, electricity 12, machinery 16, business and financial services 22 | labourers 900, technicians 2600, clerks 700, engineers 500, managers 300 | computer control |
+|  |  | *Second line:* Everyday clothes | — | — | — | — |
+|  |  | *Second line:* Designer lines | designer clothes 60 | clothes -36, cotton and fibres 4, business and financial services 6 | — | fashion houses |
+| Furniture and household goods works | — | Joiners | furniture 22, household goods 14 | timber 8, steel 2 | labourers 3400, technicians 1100, clerks 300, engineers 100, managers 100 | — |
+|  |  | Series production | furniture 90, household goods 80 | timber 22, steel 10, plastics 14, glass 5, paper 6, electricity 5 | labourers 2000, technicians 2100, clerks 500, engineers 200, managers 200 | precision tools |
+|  |  | Flat packs | furniture 220, household goods 220 | timber 46, steel 22, plastics 46, glass 14, paper 20, chemicals 14, electricity 12, machinery 20, business and financial services 26 | labourers 900, technicians 2600, clerks 700, engineers 500, managers 300 | computer control |
+| Food factories | — | Small mills and dairies | groceries 80 | grain 22, meat and dairy 10, fruit and vegetables 6, sugar 3 | labourers 3400, technicians 1100, clerks 300, engineers 100, managers 100 | — |
+|  |  | Canning and freezing | groceries 300 | grain 56, meat and dairy 46, fish 14, fruit and vegetables 20, sugar 8, paper 8, electricity 6, machinery 5 | labourers 2000, technicians 2100, clerks 500, engineers 200, managers 200 | precision tools |
+|  |  | Convenience food | groceries 760 | grain 104, meat and dairy 130, fish 36, fruit and vegetables 44, sugar 16, paper 30, plastics 26, electricity 18, machinery 26, business and financial services 50 | labourers 900, technicians 2600, clerks 700, engineers 500, managers 300 | computer control |
+| Drinks and tobacco works | — | Small breweries | drinks 60 | grain 12, sugar 4, glass 3 | labourers 3400, technicians 1100, clerks 300, engineers 100, managers 100 | — |
+|  |  | Large breweries | drinks 460 | grain 40, sugar 20, fruit and vegetables 22, glass 30, electricity 10, machinery 16, business and financial services 30 | labourers 900, technicians 2600, clerks 700, engineers 500, managers 300 | precision tools |
+|  |  | *Second line:* Drinks only | — | — | — | — |
+|  |  | *Second line:* Cigarettes | tobacco 80 | tobacco 20, paper 4 | — | — |
+| Medicine works | — | Copied medicines | medicines 120 | chemicals 26, plastics 5, paper 3, electricity 3 | labourers 2000, technicians 2100, clerks 500, engineers 200, managers 200 | — |
+|  |  | Research medicines | medicines 900 | chemicals 90, plastics 20, paper 12, electricity 14, machinery 34, schooling 60, business and financial services 90 | labourers 900, technicians 2600, clerks 700, engineers 500, managers 300 | biotech |
+| Appliance works | — | Assembly | household appliances 80 | steel 14, electrical equipment 14, plastics 6 | labourers 3400, technicians 1100, clerks 300, engineers 100, managers 100 | — |
+|  |  | Series production | household appliances 420 | steel 50, electrical equipment 80, plastics 34, copper 8, machinery 20, electricity 10, business and financial services 20 | labourers 900, technicians 2600, clerks 700, engineers 500, managers 300 | precision tools |
+| Electronics works | — | Assembly from parts | consumer electronics 100 | semiconductors 30, plastics 8, electrical equipment 12 | labourers 3400, technicians 1100, clerks 300, engineers 100, managers 100 | — |
+|  |  | Televisions and telephones | consumer electronics 480 | semiconductors 120, plastics 40, electrical equipment 44, glass 14, machinery 22, electricity 10, business and financial services 24 | labourers 900, technicians 2600, clerks 700, engineers 500, managers 300 | precision tools |
+|  |  | *Second line:* Consumer devices | — | — | — | — |
+|  |  | *Second line:* Computers | computers 260 | consumer electronics -90, semiconductors 80, software and media 24, plastics 10 | — | personal computers |
+| Car works | — | Licensed assembly | cars 150 | engines and vehicle parts 50, steel 22, rubber 4, glass 3, plastics 4 | labourers 3400, technicians 1100, clerks 300, engineers 100, managers 100 | — |
+|  |  | Large series | cars 640 | engines and vehicle parts 190, steel 74, rubber 12, glass 12, plastics 26, electrical equipment 26, electricity 10, machinery 24 | labourers 2000, technicians 2100, clerks 500, engineers 200, managers 200 | precision tools |
+|  |  | Lean production | cars 1300 | engines and vehicle parts 390, steel 110, aluminium 24, rubber 20, glass 24, plastics 64, electrical equipment 74, semiconductors 20, electricity 18, machinery 66, business and financial services 50 | labourers 900, technicians 2600, clerks 700, engineers 500, managers 300 | computer control |
+| Jewellers and luxury makers | — | Craftsmen | luxury goods 60 | gold 18, other metals 2 | labourers 3400, technicians 1100, clerks 300, engineers 100, managers 100 | — |
+|  |  | Famous brands | luxury goods 420 | gold 80, other metals 20, cotton and fibres 6, business and financial services 70 | labourers 900, technicians 2600, clerks 700, engineers 500, managers 300 | fashion houses |
+| Software and media houses | — | Newspapers and film | software and media 110 | paper 14, consumer electronics 3, business and financial services 6 | clerks 2800, labourers 500, managers 1200, engineers 500 | — |
+|  |  | Packaged software | software and media 640 | computers 40, telephones and internet 20, business and financial services 70, electricity 4 | clerks 2800, labourers 500, managers 1200, engineers 500 | personal computers |
+|  |  | Online services | software and media 1100 | computers 90, telephones and internet 70, business and financial services 110, electricity 14 | clerks 2800, labourers 500, managers 1200, engineers 500 | internet |
+| Arms works | — | Rifles and shells | small arms 40, ammunition 40 | steel 14, chemicals 9, copper 5 | labourers 2000, technicians 2100, clerks 500, engineers 200, managers 200 | — |
+|  |  | Modern infantry arms | small arms 160, ammunition 180 | steel 34, chemicals 34, copper 14, semiconductors 6, machinery 16 | labourers 1400, technicians 2400, clerks 500, engineers 500, managers 200 | precision tools |
+| Tank and artillery works | — | Older designs | armoured vehicles and artillery 110 | steel 24, engines and vehicle parts 16, electrical equipment 4 | labourers 2000, technicians 2100, clerks 500, engineers 200, managers 200 | — |
+|  |  | Modern armour | armoured vehicles and artillery 460 | steel 54, engines and vehicle parts 60, electrical equipment 34, semiconductors 14, machinery 30, other metals 8 | labourers 1400, technicians 2400, clerks 500, engineers 500, managers 200 | precision tools |
+| Aircraft works | — | Licensed designs | aircraft 160 | aluminium 24, engines and vehicle parts 30, electrical equipment 14 | labourers 2000, technicians 2100, clerks 500, engineers 200, managers 200 | — |
+|  |  | Jet aircraft | aircraft 720 | aluminium 70, engines and vehicle parts 110, electrical equipment 80, semiconductors 24, other metals 20, machinery 40, software and media 14, business and financial services 40 | labourers 1400, technicians 2400, clerks 500, engineers 500, managers 200 | jet engines |
+|  |  | *Second line:* Aircraft only | — | — | — | — |
+|  |  | *Second line:* Missiles | missiles 220 | aircraft -110, chemicals 20, semiconductors 14, electrical equipment 10 | — | rocketry |
+| Shipyards | — | Small yards | ships 60 | steel 18, engines and vehicle parts 6 | labourers 3400, technicians 1100, clerks 300, engineers 100, managers 100 | — |
+|  |  | Large docks | ships 420 | steel 110, engines and vehicle parts 50, electrical equipment 20, machinery 20, electricity 6 | labourers 900, technicians 2600, clerks 700, engineers 500, managers 300 | precision tools |
+| Construction sector | — | Hand labour | construction points 60 | cement 7, timber 6, steel 4 | labourers 3800, technicians 600, shopkeepers 400, engineers 100, managers 100 | — |
+|  |  | Building machines | construction points 260 | cement 24, timber 14, steel 26, glass 8, machinery 14, motor and heating fuel 8, plastics 4 | labourers 2200, technicians 1800, clerks 300, shopkeepers 300, engineers 200, managers 200 | heavy plant |
+|  |  | Prefabricated parts | construction points 560 | cement 36, timber 24, steel 52, glass 22, aluminium 12, machinery 34, motor and heating fuel 14, plastics 18, electrical equipment 24, business and financial services 30 | labourers 1400, technicians 2000, clerks 400, shopkeepers 400, engineers 500, managers 300 | modern building |
+| Shops and restaurants | people in towns | Street markets | shops, food and personal services 24 | groceries 2, transport 1 | shopkeepers 2600, labourers 2000, clerks 400 | — |
+|  |  | Shops and restaurants | shops, food and personal services 140 | groceries 8, meat and dairy 3, electricity 5, transport 8, paper 2 | shopkeepers 1600, clerks 2000, labourers 1300, managers 100 | retail |
+|  |  | Chains and shopping centres | shops, food and personal services 330 | groceries 14, meat and dairy 6, drinks 5, electricity 14, transport 24, computers 5, business and financial services 26 | shopkeepers 900, clerks 2500, labourers 1200, managers 400 | personal computers |
+| Banks and offices | people in towns | Paper files | business and financial services 60 | paper 2, electricity 1 | clerks 2600, labourers 1200, managers 600, shopkeepers 600 | — |
+|  |  | Telephones and computers | business and financial services 330 | paper 6, electricity 6, telephones and internet 14, computers 8, transport 6 | clerks 2800, labourers 500, managers 1200, engineers 500 | personal computers |
+|  |  | Networked offices | business and financial services 660 | paper 5, electricity 10, telephones and internet 40, computers 22, software and media 40, transport 14 | clerks 2800, labourers 500, managers 1200, engineers 500 | internet |
+| Housing | people | Simple homes | housing 60 | timber 3, cement 3 | labourers 3000, shopkeepers 1600, clerks 300, managers 100 | — |
+|  |  | Blocks and houses | housing 800 | timber 10, cement 14, steel 8, electricity 8, business and financial services 40 | labourers 2400, shopkeepers 1400, clerks 800, managers 400 | retail |
+| Railways and haulage | — | Lorries and buses | transport 60 | motor and heating fuel 13, engines and vehicle parts 5, cars 2 | labourers 2000, technicians 2200, shopkeepers 500, clerks 300 | — |
+|  |  | Railways and motorways | transport 330 | motor and heating fuel 40, engines and vehicle parts 24, cars 14, steel 12, electricity 14, business and financial services 10 | labourers 1200, technicians 2600, clerks 800, engineers 200, managers 200 | heavy plant |
+| Airports and airlines | — | Regional flights | transport 220 | motor and heating fuel 46, aircraft 30, shops, food and personal services 6 | labourers 2000, technicians 2100, clerks 500, engineers 200, managers 200 | — |
+|  |  | Hub airports | transport 700 | motor and heating fuel 130, aircraft 110, shops, food and personal services 30, computers 6, business and financial services 40 | labourers 900, technicians 2600, clerks 700, engineers 500, managers 300 | jet engines |
+| Ports | coast | Cranes and dockers | merchant shipping 60 | motor and heating fuel 9, ships 7 | labourers 4200, technicians 500, clerks 100, engineers 100, managers 100 | — |
+|  |  | Container port | merchant shipping 420 | motor and heating fuel 60, ships 70, electricity 8, machinery 14, computers 3 | labourers 900, technicians 2600, clerks 700, engineers 500, managers 300 | containers |
+| Telephone networks | — | Telephone exchanges | telephones and internet 110 | electrical equipment 16, copper 5, electricity 4 | labourers 2000, technicians 2100, clerks 500, engineers 200, managers 200 | — |
+|  |  | Mobile networks | telephones and internet 640 | electrical equipment 80, consumer electronics 30, electricity 14, software and media 14, business and financial services 40 | clerks 2800, labourers 500, managers 1200, engineers 500 | mobile phones |
+|  |  | Fibre and broadband | telephones and internet 980 | electrical equipment 120, consumer electronics 50, glass 10, electricity 24, software and media 40, business and financial services 60 | clerks 2800, labourers 500, managers 1200, engineers 500 | internet |
+| Trade centres | coast or border | Merchants | trade capacity 50 | merchant shipping 8, transport 5 | clerks 2200, labourers 1400, shopkeepers 1000, managers 400 | — |
+|  |  | Trading houses | trade capacity 260 | merchant shipping 30, transport 20, telephones and internet 6, computers 4, business and financial services 12 | clerks 2800, labourers 500, managers 1200, engineers 500 | containers |
+| Hospitals | — | Clinics | health care 30 | medicines 5, electricity 1 | academics 1000, managers 600, clerks 1200, labourers 2200 | — |
+|  |  | District hospitals | health care 180 | medicines 24, electricity 5, electrical equipment 5, groceries 3, paper 1 | academics 1200, managers 1200, clerks 1400, labourers 1200 | modern medicine |
+|  |  | High-tech hospitals | health care 400 | medicines 64, electricity 9, electrical equipment 24, computers 6, groceries 5, business and financial services 12 | academics 1400, managers 1400, engineers 400, clerks 1200, labourers 600 | biotech |
+| Schools and universities | — | Chalk and slates | schooling 26 | paper 2 | academics 3600, clerks 600, labourers 800 | — |
+|  |  | Full schooling | schooling 180 | paper 7, electricity 4, computers 3, software and media 1 | academics 3800, clerks 700, labourers 500 | retail |
+|  |  | Digital schooling | schooling 300 | paper 6, electricity 6, computers 14, software and media 12, telephones and internet 4 | academics 4000, engineers 200, clerks 500, labourers 300 | internet |
+| Government offices | — | Registers and stamps | administration 100 | paper 3 | civil servants 3200, clerks 1400, managers 400 | — |
+|  |  | Computer files | administration 220 | paper 6, computers 6, electricity 4, telephones and internet 6, business and financial services 8 | civil servants 3200, clerks 1200, managers 600 | personal computers |
+|  |  | Online offices | administration 340 | computers 14, software and media 14, electricity 5, telephones and internet 14, business and financial services 12 | civil servants 3200, clerks 800, managers 700, engineers 300 | internet |
+| Army bases | — | Conscript infantry | army strength 100 | small arms 3, ammunition 2, clothes 2, groceries 4 | soldiers 4700, officers 300 | — |
+|  |  | Mechanised army | army strength 220 | small arms 8, ammunition 14, armoured vehicles and artillery 26, motor and heating fuel 8, clothes 3, groceries 6, transport 4 | soldiers 4400, officers 400, technicians 200 | precision tools |
+|  |  | Networked army | army strength 400 | small arms 14, ammunition 28, armoured vehicles and artillery 64, missiles 12, motor and heating fuel 14, consumer electronics 14, clothes 4, groceries 7, transport 8 | soldiers 4100, officers 500, technicians 300, engineers 100 | computer control |
+| Naval bases | coast | Coastal fleet | naval strength 100 | ships 24, motor and heating fuel 7, ammunition 3, groceries 4 | soldiers 4200, officers 400, technicians 400 | — |
+|  |  | Ocean fleet | naval strength 300 | ships 130, motor and heating fuel 26, missiles 24, consumer electronics 14, groceries 7 | soldiers 3800, officers 500, technicians 500, engineers 200 | jet engines |
+| Air bases | — | Older jets | air strength 100 | aircraft 40, motor and heating fuel 14, ammunition 4, groceries 4 | soldiers 3600, officers 600, technicians 800 | — |
+|  |  | Modern air force | air strength 300 | aircraft 170, motor and heating fuel 36, missiles 34, consumer electronics 14, groceries 6 | soldiers 3000, officers 700, technicians 900, engineers 400 | jet engines |
+| Smallholdings and informal work | free land | Own use and odd jobs | grain 1.6, fruit and vegetables 1, meat and dairy 0.6, timber 0.4, shops, food and personal services 1.4 | — | subsistence farmers 4900, landowners 100 | — |
+
+<!-- end:buildings -->
+
+Construction points, administration, trade capacity and the strength of the forces are not goods. They are
+used by the owner of the building.
+
+## Professions
+
+<!-- table:professions -->
+
+| Profession | Kind of work | Schooling needed, ‰ | Pay against a labourer |
+|---|---|---:|---:|
+| Capitalists | owner | — | 5.0 |
+| Landowners | owner | — | 3.8 |
+| Managers and professionals | professional | 600 | 3.0 |
+| Engineers | professional | 700 | 2.5 |
+| Academics and teachers | professional | 700 | 2.0 |
+| Clergy | public | 300 | 1.1 |
+| Civil servants | public | 400 | 1.6 |
+| Officers | public | 500 | 2.1 |
+| Shopkeepers and self-employed | owner | 150 | 1.5 |
+| Clerks | service | 350 | 1.5 |
+| Technicians and machine operators | industry | 250 | 1.5 |
+| Labourers | service | — | 1.0 |
+| Farmers | farm | — | 1.0 |
+| Soldiers | public | — | 1.1 |
+| Subsistence farmers and informal workers | farm | — | — |
+| Bound workers | bound | — | 0.1 |
+| Unemployed | idle | — | — |
+
+<!-- end:professions -->
+
+The population layer has eight jobs today. They become these seventeen, and the eight remain as groups for
+display: the second column names the group. People outside the labour force stay dependants.
+
+## Needs
+
+Dollars a year for one person at base prices. Values between two columns are interpolated.
+
+<!-- table:needs -->
+
+| Need | Goods that can meet it (usual share, %) | Wealth 5 | Wealth 10 | Wealth 20 | Wealth 35 | Wealth 50 | Wealth 65 | Wealth 90 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Basic food | grain 20, groceries 45, fruit and vegetables 14, meat and dairy 14, fish 7 | 180 | 330 | 480 | 560 | 600 | 560 | 500 |
+| Heating and power | electricity 45, natural gas 20, motor and heating fuel 15, coal 12, timber 8 | 25 | 60 | 130 | 260 | 420 | 600 | 850 |
+| Clothing | clothes 100 | 20 | 55 | 130 | 280 | 420 | 460 | 480 |
+| Housing | housing 100 | 40 | 140 | 520 | 1,700 | 3,600 | 7,000 | 16,000 |
+| Household goods | household goods 40, furniture 40, paper 20 | 12 | 45 | 160 | 420 | 800 | 1,300 | 2,200 |
+| Everyday services | shops, food and personal services 100 | 25 | 90 | 420 | 1,700 | 3,800 | 7,000 | 14,000 |
+| Getting about | transport 70, motor and heating fuel 30 | 8 | 40 | 200 | 750 | 1,300 | 1,800 | 2,600 |
+| Drinks and tobacco | drinks 55, tobacco 25, coffee and tea 20 | 10 | 35 | 110 | 260 | 420 | 600 | 1,000 |
+| Health | health care 75, medicines 25 | 12 | 45 | 230 | 1,100 | 2,700 | 4,600 | 8,000 |
+| Learning | schooling 85, paper 15 | 10 | 35 | 170 | 700 | 1,300 | 2,200 | 4,500 |
+| Better food | meat and dairy 40, fish 15, fruit and vegetables 20, coffee and tea 10, groceries 15 | 0 | 12 | 120 | 420 | 850 | 1,500 | 3,200 |
+| Staying in touch | telephones and internet 75, software and media 25 | 0 | 12 | 80 | 330 | 700 | 1,000 | 1,600 |
+| Appliances and electronics | household appliances 35, consumer electronics 40, computers 25 | 0 | 10 | 90 | 330 | 700 | 1,100 | 2,000 |
+| Cars | cars 100 | 0 | 0 | 60 | 480 | 1,300 | 2,600 | 5,500 |
+| Leisure | shops, food and personal services 50, software and media 30, transport 20 | 0 | 0 | 60 | 420 | 1,300 | 3,200 | 9,000 |
+| Insurance and banking | business and financial services 100 | 0 | 0 | 60 | 500 | 1,500 | 3,600 | 9,000 |
+| Luxury | luxury goods 45, designer clothes 35, drinks 20 | 0 | 0 | 0 | 60 | 420 | 2,600 | 18,000 |
+| **All** | | **342** | **909** | **3,020** | **10,270** | **22,130** | **41,720** | **98,430** |
+
+<!-- end:needs -->
+
+## Formulas
+
+`clamp(x, a, b)` keeps x between a and b. All are to be whole-number formulas.
+
+**Price.** For buy orders B and sell orders S in a market:
+`price = base × (1 + 0.75 × clamp((B − S) / min(B, S), −1, 1))`.† A price moves a fifth of the way there each week.
+
+**Market access** of a province: `clamp(infrastructure / use, 0, 1)`. Each level uses infrastructure; roads,
+railways, ports and technology add it. **Local price** = `access × market price + (1 − access) × price from
+local orders alone`.
+
+**Goods received.** With `cover = min(1, S / B)`, each buyer gets and pays for `order × cover`. Sellers share
+what buyers paid in proportion to their sell orders. Unsold goods earn nothing.
+
+**Output** of a building = `amount × levels × staff × input × throughput`. `staff` is filled posts against all
+posts, where the scarcest group counts. `input` is the cover of its inputs. `throughput` is `1 + scale + local
+skill + technology + laws`; `scale` is 1% for each level above the first in a province, up to 20%.†
+
+**Wages.** A building has one wage; a profession earns its multiple of it. Each week, with open posts and
+profit: +2%. With all posts filled and applicants waiting: −1%. With losses and a reserve below a quarter:
+−3%, then dismissals. Never below the minimum wage or what smallholding earns.
+
+**Hiring** each week in a province: posts are offered in order of pay. The unemployed come first, then people in
+worse paid work who would gain at least a tenth. Only those who qualify can be hired: a profession asks for
+schooling, and laws, papers and discrimination lower the number. At most a fifth of open posts fill in a week.
+
+**Reserve and dividends.** Profit = sales − inputs − wages − taxes. The reserve may hold ten weeks of costs. The
+nearer it is to full, the more of the profit is paid to the owners; beyond it, all. A building that cannot pay
+loses staff, then after half a year a level each quarter.
+
+**Owners** hold levels: private people at home, a foreign country, the workers, the state. Dividends go to
+owner professions at home or abroad, to the staff, or to the Treasury.
+
+**Reinvestment.** Owners put part of their dividends into the investment pool: capitalists 40%, managers 25%,
+landowners 15%, shopkeepers 10%; laws change this.
+
+**Spending.** People's needs at their wealth give a value for each need. Goods within a need split it by
+`usual share × what the market offers / price`, so cheap and plentiful goods replace dear ones. Consumption
+tax adds to the price.
+
+**Wealth** (1 to 99) of each pop: each month +1 if income exceeds the cost of the next level's needs. If income
+falls short, savings pay first, then −1. Living standard = wealth with changes for hunger, health and housing.
+The expected standard follows it slowly and rises with schooling. Below it people turn radical, above it loyal.
+
+**World market.** Each traded good has one world price by the same rule, from what trade centres offer and ask.
+Each trade centre compares it with the local price after tariff, freight by sea route and its advantage
+(relations, treaties, distance, scale) and moves up to 5% of its capacity a week to what pays best. Embargoes
+and sanctions close pairs of countries. Landlocked markets need a neighbour that lets goods pass.
+
+**Construction.** Construction sectors give points each week and buy goods for them. A project takes at most a set
+number of points a week. The law sets what part the pool may use; unused points pass to the other side. Each
+side pays for the points it uses.
+
+**Private investment.** Weekly, the pool ranks building types and provinces by expected yearly return on the
+building cost and picks among the best few, only where hands and land are free. It also buys levels the
+state sells and, with an investment treaty, builds abroad.
+
+**GDP** = value added of all buildings at local prices. Real GDP uses base prices. By spending: homes, investment,
+government, exports − imports. Both add up to the same number.
+
+## Order of a week and a month
+
+Every seventh day:
+
+1. Buildings place orders from staff and methods; pops, government, construction and trade centres place theirs.
+2. Each market adds up orders, moves prices and works out cover; the world market does the same.
+3. Goods are paid for; wages, taxes, tariffs, dividends and reinvestment are paid.
+4. Wages change; people are hired and dismissed.
+5. Construction advances; the pool picks projects.
+
+Every thirtieth day, after births and moves: wealth and living standard, expected standard, qualifications,
+urban centres, closures, ownership, choice of methods by private owners and governments, statistics.
+
+## Whose money
+
+| Purse | Money comes from | Money goes to |
+|---|---|---|
+| Building reserve | sales, subsidy | inputs, wages, taxes, dividends |
+| Pop savings | wages, dividends, pensions and benefits, money sent home | needs, taxes, loans to the state |
+| Investment pool | reinvested dividends | construction points for private projects |
+| Treasury | taxes, tariffs, dividends of state levels, borrowing | wages and goods of government buildings, benefits, construction, interest |
+| Trade centre | the price difference | freight, tariffs, wages, owners |
+| World account, one for each country | imports paid | exports paid, foreign dividends, interest and loans |
+
+The sum of all purses changes only by money a central bank issues, which is recorded. A test should add up
+every purse before and after each week.
+
+## State
+
+| Part | Contents | At 174 countries and 1,000 provinces |
+|---|---|---|
+| Building | type, levels by owner, methods, staff by profession, wage, reserve, last profit | 25,000 × 90 bytes = 2.3 MB |
+| Market | members, price and orders of 61 goods | 160 × 1.5 kB = 0.24 MB |
+| Trade centre | import and export of goods it trades | 700 × 0.4 kB = 0.28 MB |
+| Province | infrastructure, land in use, local price differences | 1,000 × 0.4 kB = 0.4 MB |
+| Pop | wealth and expected standard by profession; savings by community | adds about 2.5 MB to the population layer |
+| Country | budget, taxes, pool, queue, history | 174 × 3 kB = 0.5 MB |
+
+About 6 MB in a save. These are estimates and none is measured.
+
+## The opening of 2000
+
+1. People by profession and province come from the population layer; employment by sector is published.
+2. Published output in tonnes, barrels or units sets the raw and heavy goods; output per worker picks the methods.
+   Provinces get levels by specialities, deposits, people and economy.
+3. The rest of industry, farming and services is filled to the published shares of value added.
+4. **Local skill** is solved so that value added sums to published GDP exactly. It then moves only with
+   schooling, health and roads.
+5. Trade opens at published exports and imports; wealth is set so that spending matches published consumption.
+6. The market runs for a hidden year with levels fixed, so prices, wages and reserves start at rest.
+
+Shares of value added, government consumption, investment, employment and labour force of 24 powers are in
+[the whole economy](economic-growth.md#sources). Still to be collected: output by country and trade by good.
+
+## What the old layers do today, and what happens to them
+
+The old layer stays in the code for older campaigns, which must replay exactly. In the newest campaign it is
+to be off. Counts are files that mention the part, found by text search on 25 December 2026.
+
+| Old part | Strategy files | Screen files | Replaced by |
+|---|---:|---:|---|
+| `accounts` (treasury, households, firms, external) | 12 | 5 | Purses |
+| Household groups | 12 | 6 | Pops |
+| `report` (output, energy, food, services) | 8 | 6 | Building and market reports; cover of food and energy needs |
+| Arrears | 12 | 13 | The new budget |
+| Available cash | 21 | 15 | The new budget |
+| Debt | 18 | 11 | The new budget, with the finance system |
+| Fixed GDP: `gdp`, `bps`, `scale` (239 uses) | 75 | 8 read the definition | Present GDP; the figure of 2000 only where a fixed size is meant |
+| `EffectKind::Income` (102 uses) | 25 | 4 | Budget lines |
+| The 14 goods (752 mentions) | 78 | 9 | 61 goods; each old good maps to one new good for focuses, stories and events |
+| National industry | 34 | 11 | Buildings |
+| `PlainLabourMarket` | population layer | — | Posts and pay of buildings |
+
+`rules.rs settle()` holds the old circuit: private income, income tax, service exports, public service pay,
+welfare, maintenance, interest, arrears and household consumption. Its food and energy stocks, approval and
+employment are read from the same function. Move the readers behind functions with today's meaning first
+(present GDP, cash, debt, food and energy cover, size of industry, price of a good), then one system at a time.
+
+## Differences from Victoria 3
+
+| Here | Why |
+|---|---|
+| Buyers receive no more than sellers sell, and money is conserved | The brief asks for conserved money; a shortage is then felt at once instead of beyond a threshold |
+| Quantities are kept in value at base prices and shown in real units | Published output of 2000 can be used directly |
+| A local skill in each province and sector | Output per worker in 2000 differed more than methods and wages explain |
+| Software and media cross borders; shops, health and schooling do not | Trade in services is otherwise missing |
+| People have ages, papers and pensions | Asked for by the user and already built |
+| Housing, health care, schooling, telephones and banking are needs | They are a large part of spending in rich countries |
+| Money moves between countries when trade is unequal | Exchange rates and reserves already exist |
+
+## Work that can be done in parallel
+
+| Part | Needs | Delivers |
+|---|---|---|
+| Output of 2000 | The goods table | Amount by country and good in the good's unit, with year and source; gaps named |
+| Trade of 2000 | The goods table | Exports and imports by country and good |
+| Land and deposits | List of provinces | Arable land, forest, coast, rivers and deposits by province |
+| Base prices | The goods table | Checked prices with sources |
+| Technologies | Last column of the building table | Those names in the technology tree |
+| Screens: buildings, market, queue, people, budget | The read functions below | The five screens, first with sample data |
+| Pops with seventeen professions, wealth and savings | The profession table | A wider `Community`; hiring and dismissing |
+
+Proposed read functions for screens:
+
+```rust
+pub fn market_of(&self, country: &str) -> Option<&Market>;
+pub fn good_page(&self, country: &str, good: GoodId) -> GoodPage;
+pub fn buildings_in(&self, province: &str) -> &[Building];
+pub fn building_page(&self, province: &str, kind: BuildingId) -> BuildingPage;
+pub fn build_queue(&self, country: &str) -> Vec<BuildLine>;
+pub fn pops_of(&self, place: &str) -> Vec<PopLine>;
+pub fn budget_of(&self, country: &str) -> Budget;
+pub fn gdp_now(&self, country: &str) -> i64;
+```
+
+## Stages
+
+A is this page and its data table, both drafts. Not started: B core loop, C needs and wealth, D world market and
+customs unions, E construction and investment, F state budget and every reader of the old layers, G opening of
+2000, H screens, I long runs and balance.

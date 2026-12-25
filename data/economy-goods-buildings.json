@@ -1,0 +1,5810 @@
+{
+ "note": "Goods, professions, buildings and production methods. AUTHORED GAME VALUES: method amounts are tenths of a million dollars a year at base prices for one full level of 5,000 posts. Base prices are rounded prices of about 2000, not yet checked against a source.",
+ "posts_per_level": 5000,
+ "goods": [
+  {
+   "id": "grain",
+   "name": "Grain",
+   "group": "staple",
+   "unit": "tonne",
+   "price": 130,
+   "traded": true
+  },
+  {
+   "id": "meat",
+   "name": "Meat and dairy",
+   "group": "staple",
+   "unit": "tonne",
+   "price": 1500,
+   "traded": true
+  },
+  {
+   "id": "fish",
+   "name": "Fish",
+   "group": "staple",
+   "unit": "tonne",
+   "price": 1300,
+   "traded": true
+  },
+  {
+   "id": "produce",
+   "name": "Fruit and vegetables",
+   "group": "staple",
+   "unit": "tonne",
+   "price": 400,
+   "traded": true
+  },
+  {
+   "id": "groceries",
+   "name": "Groceries",
+   "group": "staple",
+   "unit": "tonne",
+   "price": 1100,
+   "traded": true
+  },
+  {
+   "id": "timber",
+   "name": "Timber",
+   "group": "staple",
+   "unit": "cubic metre",
+   "price": 70,
+   "traded": true
+  },
+  {
+   "id": "clothes",
+   "name": "Clothes",
+   "group": "staple",
+   "unit": "thousand garments",
+   "price": 5000,
+   "traded": true
+  },
+  {
+   "id": "furniture",
+   "name": "Furniture",
+   "group": "staple",
+   "unit": "thousand pieces",
+   "price": 60000,
+   "traded": true
+  },
+  {
+   "id": "household",
+   "name": "Household goods",
+   "group": "staple",
+   "unit": "tonne",
+   "price": 2500,
+   "traded": true
+  },
+  {
+   "id": "sugar",
+   "name": "Sugar",
+   "group": "industrial",
+   "unit": "tonne",
+   "price": 200,
+   "traded": true
+  },
+  {
+   "id": "coffee",
+   "name": "Coffee and tea",
+   "group": "luxury",
+   "unit": "tonne",
+   "price": 1700,
+   "traded": true
+  },
+  {
+   "id": "alcohol",
+   "name": "Drinks",
+   "group": "luxury",
+   "unit": "thousand litres",
+   "price": 1200,
+   "traded": true
+  },
+  {
+   "id": "tobacco",
+   "name": "Tobacco",
+   "group": "luxury",
+   "unit": "million cigarettes",
+   "price": 30000,
+   "traded": true
+  },
+  {
+   "id": "fine_clothes",
+   "name": "Designer clothes",
+   "group": "luxury",
+   "unit": "thousand garments",
+   "price": 60000,
+   "traded": true
+  },
+  {
+   "id": "luxuries",
+   "name": "Luxury goods",
+   "group": "luxury",
+   "unit": "thousand dollars",
+   "price": 1000,
+   "traded": true
+  },
+  {
+   "id": "appliances",
+   "name": "Household appliances",
+   "group": "luxury",
+   "unit": "thousand machines",
+   "price": 180000,
+   "traded": true
+  },
+  {
+   "id": "electronics",
+   "name": "Consumer electronics",
+   "group": "luxury",
+   "unit": "thousand devices",
+   "price": 150000,
+   "traded": true
+  },
+  {
+   "id": "cars",
+   "name": "Cars",
+   "group": "luxury",
+   "unit": "vehicle",
+   "price": 14000,
+   "traded": true
+  },
+  {
+   "id": "computers",
+   "name": "Computers",
+   "group": "luxury",
+   "unit": "thousand machines",
+   "price": 1100000,
+   "traded": true
+  },
+  {
+   "id": "medicines",
+   "name": "Medicines",
+   "group": "luxury",
+   "unit": "thousand treatments",
+   "price": 25000,
+   "traded": true
+  },
+  {
+   "id": "software",
+   "name": "Software and media",
+   "group": "luxury",
+   "unit": "thousand dollars",
+   "price": 1000,
+   "traded": true
+  },
+  {
+   "id": "coal",
+   "name": "Coal",
+   "group": "industrial",
+   "unit": "tonne",
+   "price": 30,
+   "traded": true
+  },
+  {
+   "id": "oil",
+   "name": "Crude oil",
+   "group": "industrial",
+   "unit": "barrel",
+   "price": 28,
+   "traded": true
+  },
+  {
+   "id": "gas",
+   "name": "Natural gas",
+   "group": "industrial",
+   "unit": "thousand cubic metres",
+   "price": 110,
+   "traded": true
+  },
+  {
+   "id": "uranium",
+   "name": "Uranium",
+   "group": "industrial",
+   "unit": "tonne",
+   "price": 25000,
+   "traded": true
+  },
+  {
+   "id": "iron_ore",
+   "name": "Iron ore",
+   "group": "industrial",
+   "unit": "tonne",
+   "price": 25,
+   "traded": true
+  },
+  {
+   "id": "copper",
+   "name": "Copper",
+   "group": "industrial",
+   "unit": "tonne",
+   "price": 1800,
+   "traded": true
+  },
+  {
+   "id": "bauxite",
+   "name": "Bauxite",
+   "group": "industrial",
+   "unit": "tonne",
+   "price": 25,
+   "traded": true
+  },
+  {
+   "id": "rare_metals",
+   "name": "Other metals",
+   "group": "industrial",
+   "unit": "tonne",
+   "price": 4000,
+   "traded": true
+  },
+  {
+   "id": "gold",
+   "name": "Gold",
+   "group": "industrial",
+   "unit": "kilogram",
+   "price": 9000,
+   "traded": true
+  },
+  {
+   "id": "fibres",
+   "name": "Cotton and fibres",
+   "group": "industrial",
+   "unit": "tonne",
+   "price": 1300,
+   "traded": true
+  },
+  {
+   "id": "rubber",
+   "name": "Rubber",
+   "group": "industrial",
+   "unit": "tonne",
+   "price": 700,
+   "traded": true
+  },
+  {
+   "id": "phosphates",
+   "name": "Phosphates",
+   "group": "industrial",
+   "unit": "tonne",
+   "price": 45,
+   "traded": true
+  },
+  {
+   "id": "fuel",
+   "name": "Motor and heating fuel",
+   "group": "industrial",
+   "unit": "tonne",
+   "price": 260,
+   "traded": true
+  },
+  {
+   "id": "steel",
+   "name": "Steel",
+   "group": "industrial",
+   "unit": "tonne",
+   "price": 300,
+   "traded": true
+  },
+  {
+   "id": "aluminium",
+   "name": "Aluminium",
+   "group": "industrial",
+   "unit": "tonne",
+   "price": 1550,
+   "traded": true
+  },
+  {
+   "id": "chemicals",
+   "name": "Chemicals",
+   "group": "industrial",
+   "unit": "tonne",
+   "price": 500,
+   "traded": true
+  },
+  {
+   "id": "fertiliser",
+   "name": "Fertiliser",
+   "group": "industrial",
+   "unit": "tonne",
+   "price": 140,
+   "traded": true
+  },
+  {
+   "id": "plastics",
+   "name": "Plastics",
+   "group": "industrial",
+   "unit": "tonne",
+   "price": 800,
+   "traded": true
+  },
+  {
+   "id": "glass",
+   "name": "Glass",
+   "group": "industrial",
+   "unit": "tonne",
+   "price": 400,
+   "traded": true
+  },
+  {
+   "id": "cement",
+   "name": "Cement",
+   "group": "industrial",
+   "unit": "tonne",
+   "price": 60,
+   "traded": true
+  },
+  {
+   "id": "paper",
+   "name": "Paper",
+   "group": "industrial",
+   "unit": "tonne",
+   "price": 650,
+   "traded": true
+  },
+  {
+   "id": "machine_tools",
+   "name": "Machinery",
+   "group": "industrial",
+   "unit": "thousand dollars",
+   "price": 1000,
+   "traded": true
+  },
+  {
+   "id": "engines",
+   "name": "Engines and vehicle parts",
+   "group": "industrial",
+   "unit": "thousand dollars",
+   "price": 1000,
+   "traded": true
+  },
+  {
+   "id": "electrical",
+   "name": "Electrical equipment",
+   "group": "industrial",
+   "unit": "thousand dollars",
+   "price": 1000,
+   "traded": true
+  },
+  {
+   "id": "chips",
+   "name": "Semiconductors",
+   "group": "industrial",
+   "unit": "thousand chips",
+   "price": 600,
+   "traded": true
+  },
+  {
+   "id": "electricity",
+   "name": "Electricity",
+   "group": "local",
+   "unit": "megawatt hour",
+   "price": 60,
+   "traded": false
+  },
+  {
+   "id": "services",
+   "name": "Shops, food and personal services",
+   "group": "local",
+   "unit": "thousand dollars",
+   "price": 1000,
+   "traded": false
+  },
+  {
+   "id": "business",
+   "name": "Business and financial services",
+   "group": "local",
+   "unit": "thousand dollars",
+   "price": 1000,
+   "traded": false
+  },
+  {
+   "id": "transport",
+   "name": "Transport",
+   "group": "local",
+   "unit": "thousand dollars",
+   "price": 1000,
+   "traded": false
+  },
+  {
+   "id": "housing",
+   "name": "Housing",
+   "group": "local",
+   "unit": "thousand dollars",
+   "price": 1000,
+   "traded": false
+  },
+  {
+   "id": "telecom",
+   "name": "Telephones and internet",
+   "group": "local",
+   "unit": "thousand dollars",
+   "price": 1000,
+   "traded": false
+  },
+  {
+   "id": "health",
+   "name": "Health care",
+   "group": "local",
+   "unit": "thousand dollars",
+   "price": 1000,
+   "traded": false
+  },
+  {
+   "id": "schooling",
+   "name": "Schooling",
+   "group": "local",
+   "unit": "thousand dollars",
+   "price": 1000,
+   "traded": false
+  },
+  {
+   "id": "shipping",
+   "name": "Merchant shipping",
+   "group": "local",
+   "unit": "thousand dollars",
+   "price": 1000,
+   "traded": false
+  },
+  {
+   "id": "small_arms",
+   "name": "Small arms",
+   "group": "military",
+   "unit": "thousand dollars",
+   "price": 1000,
+   "traded": true
+  },
+  {
+   "id": "ammunition",
+   "name": "Ammunition",
+   "group": "military",
+   "unit": "thousand dollars",
+   "price": 1000,
+   "traded": true
+  },
+  {
+   "id": "heavy_weapons",
+   "name": "Armoured vehicles and artillery",
+   "group": "military",
+   "unit": "thousand dollars",
+   "price": 1000,
+   "traded": true
+  },
+  {
+   "id": "aircraft",
+   "name": "Aircraft",
+   "group": "military",
+   "unit": "thousand dollars",
+   "price": 1000,
+   "traded": true
+  },
+  {
+   "id": "ships",
+   "name": "Ships",
+   "group": "military",
+   "unit": "thousand dollars",
+   "price": 1000,
+   "traded": true
+  },
+  {
+   "id": "missiles",
+   "name": "Missiles",
+   "group": "military",
+   "unit": "thousand dollars",
+   "price": 1000,
+   "traded": true
+  }
+ ],
+ "professions": [
+  {
+   "id": "capitalist",
+   "name": "Capitalists",
+   "kind": "owner",
+   "schooling": 0,
+   "pay": 4000
+  },
+  {
+   "id": "landowner",
+   "name": "Landowners",
+   "kind": "owner",
+   "schooling": 0,
+   "pay": 3000
+  },
+  {
+   "id": "manager",
+   "name": "Managers and professionals",
+   "kind": "professional",
+   "schooling": 600,
+   "pay": 2400
+  },
+  {
+   "id": "engineer",
+   "name": "Engineers",
+   "kind": "professional",
+   "schooling": 700,
+   "pay": 2000
+  },
+  {
+   "id": "academic",
+   "name": "Academics and teachers",
+   "kind": "professional",
+   "schooling": 700,
+   "pay": 1600
+  },
+  {
+   "id": "clergy",
+   "name": "Clergy",
+   "kind": "public",
+   "schooling": 300,
+   "pay": 900
+  },
+  {
+   "id": "civil",
+   "name": "Civil servants",
+   "kind": "public",
+   "schooling": 400,
+   "pay": 1300
+  },
+  {
+   "id": "officer",
+   "name": "Officers",
+   "kind": "public",
+   "schooling": 500,
+   "pay": 1700
+  },
+  {
+   "id": "shopkeeper",
+   "name": "Shopkeepers and self-employed",
+   "kind": "owner",
+   "schooling": 150,
+   "pay": 1200
+  },
+  {
+   "id": "clerk",
+   "name": "Clerks",
+   "kind": "service",
+   "schooling": 350,
+   "pay": 1200
+  },
+  {
+   "id": "operator",
+   "name": "Technicians and machine operators",
+   "kind": "industry",
+   "schooling": 250,
+   "pay": 1200
+  },
+  {
+   "id": "labourer",
+   "name": "Labourers",
+   "kind": "service",
+   "schooling": 0,
+   "pay": 800
+  },
+  {
+   "id": "farmer",
+   "name": "Farmers",
+   "kind": "farm",
+   "schooling": 0,
+   "pay": 800
+  },
+  {
+   "id": "soldier",
+   "name": "Soldiers",
+   "kind": "public",
+   "schooling": 0,
+   "pay": 900
+  },
+  {
+   "id": "informal",
+   "name": "Subsistence farmers and informal workers",
+   "kind": "farm",
+   "schooling": 0,
+   "pay": 0
+  },
+  {
+   "id": "bound",
+   "name": "Bound workers",
+   "kind": "bound",
+   "schooling": 0,
+   "pay": 100
+  },
+  {
+   "id": "idle",
+   "name": "Unemployed",
+   "kind": "idle",
+   "schooling": 0,
+   "pay": 0
+  }
+ ],
+ "buildings": [
+  {
+   "id": "grain_farm",
+   "name": "Grain farms",
+   "category": "farm",
+   "limit": "arable",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Hand tools",
+     "out": {
+      "grain": 100
+     },
+     "uses": {},
+     "posts": {
+      "farmer": 4000,
+      "labourer": 900,
+      "landowner": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Tractors and fertiliser",
+     "out": {
+      "grain": 480
+     },
+     "uses": {
+      "fertiliser": 50,
+      "fuel": 40,
+      "machine_tools": 20
+     },
+     "posts": {
+      "farmer": 3000,
+      "labourer": 1400,
+      "operator": 400,
+      "landowner": 100,
+      "manager": 100
+     },
+     "needs": "tractors"
+    },
+    {
+     "group": "base",
+     "name": "Modern farming",
+     "out": {
+      "grain": 2300
+     },
+     "uses": {
+      "fertiliser": 240,
+      "fuel": 180,
+      "machine_tools": 160,
+      "chemicals": 100
+     },
+     "posts": {
+      "farmer": 2600,
+      "operator": 1500,
+      "labourer": 400,
+      "engineer": 200,
+      "manager": 300
+     },
+     "needs": "modern_farming"
+    },
+    {
+     "group": "side",
+     "name": "Grain only",
+     "out": {},
+     "uses": {},
+     "posts": {},
+     "needs": ""
+    },
+    {
+     "group": "side",
+     "name": "Orchards and gardens",
+     "out": {
+      "produce": 90
+     },
+     "uses": {
+      "grain": -60
+     },
+     "posts": {},
+     "needs": ""
+    }
+   ]
+  },
+  {
+   "id": "ranch",
+   "name": "Livestock farms",
+   "category": "farm",
+   "limit": "arable",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Hand tools",
+     "out": {
+      "meat": 120
+     },
+     "uses": {},
+     "posts": {
+      "farmer": 4000,
+      "labourer": 900,
+      "landowner": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Tractors and fertiliser",
+     "out": {
+      "meat": 620
+     },
+     "uses": {
+      "grain": 140,
+      "fuel": 30,
+      "medicines": 10
+     },
+     "posts": {
+      "farmer": 3000,
+      "labourer": 1400,
+      "operator": 400,
+      "landowner": 100,
+      "manager": 100
+     },
+     "needs": "tractors"
+    },
+    {
+     "group": "base",
+     "name": "Modern farming",
+     "out": {
+      "meat": 2600
+     },
+     "uses": {
+      "grain": 780,
+      "fuel": 80,
+      "medicines": 40,
+      "machine_tools": 90,
+      "electricity": 40
+     },
+     "posts": {
+      "farmer": 2600,
+      "operator": 1500,
+      "labourer": 400,
+      "engineer": 200,
+      "manager": 300
+     },
+     "needs": "modern_farming"
+    }
+   ]
+  },
+  {
+   "id": "garden_farm",
+   "name": "Fruit and vegetable farms",
+   "category": "farm",
+   "limit": "arable",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Hand tools",
+     "out": {
+      "produce": 110
+     },
+     "uses": {},
+     "posts": {
+      "farmer": 4000,
+      "labourer": 900,
+      "landowner": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Tractors and fertiliser",
+     "out": {
+      "produce": 500
+     },
+     "uses": {
+      "fertiliser": 50,
+      "fuel": 30,
+      "machine_tools": 20
+     },
+     "posts": {
+      "farmer": 3000,
+      "labourer": 1400,
+      "operator": 400,
+      "landowner": 100,
+      "manager": 100
+     },
+     "needs": "tractors"
+    },
+    {
+     "group": "base",
+     "name": "Modern farming",
+     "out": {
+      "produce": 2000
+     },
+     "uses": {
+      "fertiliser": 160,
+      "fuel": 110,
+      "machine_tools": 110,
+      "plastics": 60,
+      "electricity": 40
+     },
+     "posts": {
+      "farmer": 2600,
+      "operator": 1500,
+      "labourer": 400,
+      "engineer": 200,
+      "manager": 300
+     },
+     "needs": "modern_farming"
+    }
+   ]
+  },
+  {
+   "id": "coffee_estate",
+   "name": "Coffee and tea estates",
+   "category": "farm",
+   "limit": "arable",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Hand tools",
+     "out": {
+      "coffee": 110
+     },
+     "uses": {},
+     "posts": {
+      "farmer": 4000,
+      "labourer": 900,
+      "landowner": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Tractors and fertiliser",
+     "out": {
+      "coffee": 340
+     },
+     "uses": {
+      "fertiliser": 50,
+      "fuel": 20
+     },
+     "posts": {
+      "farmer": 3000,
+      "labourer": 1400,
+      "operator": 400,
+      "landowner": 100,
+      "manager": 100
+     },
+     "needs": "tractors"
+    },
+    {
+     "group": "base",
+     "name": "Modern farming",
+     "out": {
+      "coffee": 900
+     },
+     "uses": {
+      "fertiliser": 110,
+      "fuel": 50,
+      "machine_tools": 60
+     },
+     "posts": {
+      "farmer": 2600,
+      "operator": 1500,
+      "labourer": 400,
+      "engineer": 200,
+      "manager": 300
+     },
+     "needs": "modern_farming"
+    }
+   ]
+  },
+  {
+   "id": "sugar_estate",
+   "name": "Sugar estates",
+   "category": "farm",
+   "limit": "arable",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Hand tools",
+     "out": {
+      "sugar": 110
+     },
+     "uses": {},
+     "posts": {
+      "farmer": 4000,
+      "labourer": 900,
+      "landowner": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Tractors and fertiliser",
+     "out": {
+      "sugar": 400
+     },
+     "uses": {
+      "fertiliser": 60,
+      "fuel": 40,
+      "machine_tools": 20
+     },
+     "posts": {
+      "farmer": 3000,
+      "labourer": 1400,
+      "operator": 400,
+      "landowner": 100,
+      "manager": 100
+     },
+     "needs": "tractors"
+    },
+    {
+     "group": "base",
+     "name": "Modern farming",
+     "out": {
+      "sugar": 1300
+     },
+     "uses": {
+      "fertiliser": 160,
+      "fuel": 130,
+      "machine_tools": 120
+     },
+     "posts": {
+      "farmer": 2600,
+      "operator": 1500,
+      "labourer": 400,
+      "engineer": 200,
+      "manager": 300
+     },
+     "needs": "modern_farming"
+    }
+   ]
+  },
+  {
+   "id": "tobacco_estate",
+   "name": "Tobacco estates",
+   "category": "farm",
+   "limit": "arable",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Hand tools",
+     "out": {
+      "tobacco": 120
+     },
+     "uses": {},
+     "posts": {
+      "farmer": 4000,
+      "labourer": 900,
+      "landowner": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Tractors and fertiliser",
+     "out": {
+      "tobacco": 400
+     },
+     "uses": {
+      "fertiliser": 50,
+      "fuel": 20
+     },
+     "posts": {
+      "farmer": 3000,
+      "labourer": 1400,
+      "operator": 400,
+      "landowner": 100,
+      "manager": 100
+     },
+     "needs": "tractors"
+    },
+    {
+     "group": "base",
+     "name": "Modern farming",
+     "out": {
+      "tobacco": 1100
+     },
+     "uses": {
+      "fertiliser": 110,
+      "fuel": 60,
+      "machine_tools": 70
+     },
+     "posts": {
+      "farmer": 2600,
+      "operator": 1500,
+      "labourer": 400,
+      "engineer": 200,
+      "manager": 300
+     },
+     "needs": "modern_farming"
+    }
+   ]
+  },
+  {
+   "id": "fibre_estate",
+   "name": "Cotton and fibre farms",
+   "category": "farm",
+   "limit": "arable",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Hand tools",
+     "out": {
+      "fibres": 100
+     },
+     "uses": {},
+     "posts": {
+      "farmer": 4000,
+      "labourer": 900,
+      "landowner": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Tractors and fertiliser",
+     "out": {
+      "fibres": 400
+     },
+     "uses": {
+      "fertiliser": 70,
+      "fuel": 40,
+      "machine_tools": 20
+     },
+     "posts": {
+      "farmer": 3000,
+      "labourer": 1400,
+      "operator": 400,
+      "landowner": 100,
+      "manager": 100
+     },
+     "needs": "tractors"
+    },
+    {
+     "group": "base",
+     "name": "Modern farming",
+     "out": {
+      "fibres": 1600
+     },
+     "uses": {
+      "fertiliser": 200,
+      "fuel": 140,
+      "machine_tools": 140,
+      "chemicals": 90
+     },
+     "posts": {
+      "farmer": 2600,
+      "operator": 1500,
+      "labourer": 400,
+      "engineer": 200,
+      "manager": 300
+     },
+     "needs": "modern_farming"
+    }
+   ]
+  },
+  {
+   "id": "rubber_estate",
+   "name": "Rubber estates",
+   "category": "farm",
+   "limit": "arable",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Hand tools",
+     "out": {
+      "rubber": 90
+     },
+     "uses": {},
+     "posts": {
+      "farmer": 4000,
+      "labourer": 900,
+      "landowner": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Tractors and fertiliser",
+     "out": {
+      "rubber": 280
+     },
+     "uses": {
+      "fertiliser": 40,
+      "fuel": 10
+     },
+     "posts": {
+      "farmer": 3000,
+      "labourer": 1400,
+      "operator": 400,
+      "landowner": 100,
+      "manager": 100
+     },
+     "needs": "tractors"
+    },
+    {
+     "group": "base",
+     "name": "Modern farming",
+     "out": {
+      "rubber": 600
+     },
+     "uses": {
+      "fertiliser": 80,
+      "chemicals": 30,
+      "machine_tools": 30
+     },
+     "posts": {
+      "farmer": 2600,
+      "operator": 1500,
+      "labourer": 400,
+      "engineer": 200,
+      "manager": 300
+     },
+     "needs": "modern_farming"
+    }
+   ]
+  },
+  {
+   "id": "logging",
+   "name": "Forestry",
+   "category": "farm",
+   "limit": "forest",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Axes and saws",
+     "out": {
+      "timber": 120
+     },
+     "uses": {},
+     "posts": {
+      "labourer": 4200,
+      "operator": 500,
+      "clerk": 100,
+      "engineer": 100,
+      "manager": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Chainsaws and lorries",
+     "out": {
+      "timber": 600
+     },
+     "uses": {
+      "fuel": 60,
+      "machine_tools": 40
+     },
+     "posts": {
+      "labourer": 2400,
+      "operator": 2000,
+      "clerk": 200,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": "tractors"
+    },
+    {
+     "group": "base",
+     "name": "Harvesters",
+     "out": {
+      "timber": 2600
+     },
+     "uses": {
+      "fuel": 220,
+      "machine_tools": 240
+     },
+     "posts": {
+      "labourer": 800,
+      "operator": 3000,
+      "clerk": 300,
+      "engineer": 600,
+      "manager": 300
+     },
+     "needs": "modern_farming"
+    }
+   ]
+  },
+  {
+   "id": "fishery",
+   "name": "Fishing ports",
+   "category": "farm",
+   "limit": "coast",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Small boats",
+     "out": {
+      "fish": 130
+     },
+     "uses": {
+      "timber": 10
+     },
+     "posts": {
+      "labourer": 4200,
+      "operator": 500,
+      "clerk": 100,
+      "engineer": 100,
+      "manager": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Trawlers",
+     "out": {
+      "fish": 700
+     },
+     "uses": {
+      "fuel": 140,
+      "ships": 40
+     },
+     "posts": {
+      "labourer": 2400,
+      "operator": 2000,
+      "clerk": 200,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": "tractors"
+    },
+    {
+     "group": "base",
+     "name": "Factory ships and fish farms",
+     "out": {
+      "fish": 2200
+     },
+     "uses": {
+      "fuel": 280,
+      "ships": 160,
+      "grain": 220
+     },
+     "posts": {
+      "labourer": 800,
+      "operator": 3000,
+      "clerk": 300,
+      "engineer": 600,
+      "manager": 300
+     },
+     "needs": "modern_farming"
+    }
+   ]
+  },
+  {
+   "id": "coal_mine",
+   "name": "Coal mines",
+   "category": "mine",
+   "limit": "deposit:coal",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Hand mining",
+     "out": {
+      "coal": 120
+     },
+     "uses": {
+      "timber": 10
+     },
+     "posts": {
+      "labourer": 4200,
+      "operator": 500,
+      "clerk": 100,
+      "engineer": 100,
+      "manager": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Mechanised mining",
+     "out": {
+      "coal": 600
+     },
+     "uses": {
+      "fuel": 40,
+      "electricity": 30,
+      "machine_tools": 40
+     },
+     "posts": {
+      "labourer": 2400,
+      "operator": 2000,
+      "clerk": 200,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": "heavy_plant"
+    },
+    {
+     "group": "base",
+     "name": "Large open pits",
+     "out": {
+      "coal": 3300
+     },
+     "uses": {
+      "fuel": 200,
+      "electricity": 140,
+      "machine_tools": 240,
+      "chemicals": 50
+     },
+     "posts": {
+      "labourer": 800,
+      "operator": 3000,
+      "clerk": 300,
+      "engineer": 600,
+      "manager": 300
+     },
+     "needs": "modern_mining"
+    }
+   ]
+  },
+  {
+   "id": "iron_mine",
+   "name": "Iron ore mines",
+   "category": "mine",
+   "limit": "deposit:iron_ore",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Hand mining",
+     "out": {
+      "iron_ore": 120
+     },
+     "uses": {
+      "timber": 10
+     },
+     "posts": {
+      "labourer": 4200,
+      "operator": 500,
+      "clerk": 100,
+      "engineer": 100,
+      "manager": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Mechanised mining",
+     "out": {
+      "iron_ore": 660
+     },
+     "uses": {
+      "fuel": 40,
+      "electricity": 30,
+      "machine_tools": 40
+     },
+     "posts": {
+      "labourer": 2400,
+      "operator": 2000,
+      "clerk": 200,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": "heavy_plant"
+    },
+    {
+     "group": "base",
+     "name": "Large open pits",
+     "out": {
+      "iron_ore": 3600
+     },
+     "uses": {
+      "fuel": 200,
+      "electricity": 140,
+      "machine_tools": 240,
+      "chemicals": 50
+     },
+     "posts": {
+      "labourer": 800,
+      "operator": 3000,
+      "clerk": 300,
+      "engineer": 600,
+      "manager": 300
+     },
+     "needs": "modern_mining"
+    }
+   ]
+  },
+  {
+   "id": "copper_mine",
+   "name": "Copper mines",
+   "category": "mine",
+   "limit": "deposit:copper",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Hand mining",
+     "out": {
+      "copper": 130
+     },
+     "uses": {
+      "timber": 10
+     },
+     "posts": {
+      "labourer": 4200,
+      "operator": 500,
+      "clerk": 100,
+      "engineer": 100,
+      "manager": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Mechanised mining",
+     "out": {
+      "copper": 750
+     },
+     "uses": {
+      "fuel": 40,
+      "electricity": 30,
+      "machine_tools": 40
+     },
+     "posts": {
+      "labourer": 2400,
+      "operator": 2000,
+      "clerk": 200,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": "heavy_plant"
+    },
+    {
+     "group": "base",
+     "name": "Large open pits",
+     "out": {
+      "copper": 3800
+     },
+     "uses": {
+      "fuel": 200,
+      "electricity": 140,
+      "machine_tools": 240,
+      "chemicals": 50
+     },
+     "posts": {
+      "labourer": 800,
+      "operator": 3000,
+      "clerk": 300,
+      "engineer": 600,
+      "manager": 300
+     },
+     "needs": "modern_mining"
+    }
+   ]
+  },
+  {
+   "id": "bauxite_mine",
+   "name": "Bauxite mines",
+   "category": "mine",
+   "limit": "deposit:bauxite",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Hand mining",
+     "out": {
+      "bauxite": 120
+     },
+     "uses": {
+      "timber": 10
+     },
+     "posts": {
+      "labourer": 4200,
+      "operator": 500,
+      "clerk": 100,
+      "engineer": 100,
+      "manager": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Mechanised mining",
+     "out": {
+      "bauxite": 640
+     },
+     "uses": {
+      "fuel": 40,
+      "electricity": 30,
+      "machine_tools": 40
+     },
+     "posts": {
+      "labourer": 2400,
+      "operator": 2000,
+      "clerk": 200,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": "heavy_plant"
+    },
+    {
+     "group": "base",
+     "name": "Large open pits",
+     "out": {
+      "bauxite": 3300
+     },
+     "uses": {
+      "fuel": 200,
+      "electricity": 140,
+      "machine_tools": 240,
+      "chemicals": 50
+     },
+     "posts": {
+      "labourer": 800,
+      "operator": 3000,
+      "clerk": 300,
+      "engineer": 600,
+      "manager": 300
+     },
+     "needs": "modern_mining"
+    }
+   ]
+  },
+  {
+   "id": "metal_mine",
+   "name": "Other metal mines",
+   "category": "mine",
+   "limit": "deposit:rare_metals",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Hand mining",
+     "out": {
+      "rare_metals": 130
+     },
+     "uses": {
+      "timber": 10
+     },
+     "posts": {
+      "labourer": 4200,
+      "operator": 500,
+      "clerk": 100,
+      "engineer": 100,
+      "manager": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Mechanised mining",
+     "out": {
+      "rare_metals": 720
+     },
+     "uses": {
+      "fuel": 40,
+      "electricity": 30,
+      "machine_tools": 40
+     },
+     "posts": {
+      "labourer": 2400,
+      "operator": 2000,
+      "clerk": 200,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": "heavy_plant"
+    },
+    {
+     "group": "base",
+     "name": "Large open pits",
+     "out": {
+      "rare_metals": 3600
+     },
+     "uses": {
+      "fuel": 200,
+      "electricity": 140,
+      "machine_tools": 240,
+      "chemicals": 50
+     },
+     "posts": {
+      "labourer": 800,
+      "operator": 3000,
+      "clerk": 300,
+      "engineer": 600,
+      "manager": 300
+     },
+     "needs": "modern_mining"
+    }
+   ]
+  },
+  {
+   "id": "gold_mine",
+   "name": "Gold mines",
+   "category": "mine",
+   "limit": "deposit:gold",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Hand mining",
+     "out": {
+      "gold": 130
+     },
+     "uses": {
+      "timber": 10
+     },
+     "posts": {
+      "labourer": 4200,
+      "operator": 500,
+      "clerk": 100,
+      "engineer": 100,
+      "manager": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Mechanised mining",
+     "out": {
+      "gold": 600
+     },
+     "uses": {
+      "fuel": 40,
+      "electricity": 30,
+      "machine_tools": 40
+     },
+     "posts": {
+      "labourer": 2400,
+      "operator": 2000,
+      "clerk": 200,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": "heavy_plant"
+    },
+    {
+     "group": "base",
+     "name": "Large open pits",
+     "out": {
+      "gold": 3200
+     },
+     "uses": {
+      "fuel": 200,
+      "electricity": 140,
+      "machine_tools": 240,
+      "chemicals": 50
+     },
+     "posts": {
+      "labourer": 800,
+      "operator": 3000,
+      "clerk": 300,
+      "engineer": 600,
+      "manager": 300
+     },
+     "needs": "modern_mining"
+    }
+   ]
+  },
+  {
+   "id": "phosphate_mine",
+   "name": "Phosphate quarries",
+   "category": "mine",
+   "limit": "deposit:phosphates",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Hand mining",
+     "out": {
+      "phosphates": 120
+     },
+     "uses": {
+      "timber": 10
+     },
+     "posts": {
+      "labourer": 4200,
+      "operator": 500,
+      "clerk": 100,
+      "engineer": 100,
+      "manager": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Mechanised mining",
+     "out": {
+      "phosphates": 600
+     },
+     "uses": {
+      "fuel": 40,
+      "electricity": 30,
+      "machine_tools": 40
+     },
+     "posts": {
+      "labourer": 2400,
+      "operator": 2000,
+      "clerk": 200,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": "heavy_plant"
+    },
+    {
+     "group": "base",
+     "name": "Large open pits",
+     "out": {
+      "phosphates": 3000
+     },
+     "uses": {
+      "fuel": 200,
+      "electricity": 140,
+      "machine_tools": 240,
+      "chemicals": 50
+     },
+     "posts": {
+      "labourer": 800,
+      "operator": 3000,
+      "clerk": 300,
+      "engineer": 600,
+      "manager": 300
+     },
+     "needs": "modern_mining"
+    }
+   ]
+  },
+  {
+   "id": "uranium_mine",
+   "name": "Uranium mines",
+   "category": "mine",
+   "limit": "deposit:uranium",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Hand mining",
+     "out": {
+      "uranium": 130
+     },
+     "uses": {
+      "timber": 10
+     },
+     "posts": {
+      "labourer": 4200,
+      "operator": 500,
+      "clerk": 100,
+      "engineer": 100,
+      "manager": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Mechanised mining",
+     "out": {
+      "uranium": 660
+     },
+     "uses": {
+      "fuel": 40,
+      "electricity": 30,
+      "machine_tools": 40
+     },
+     "posts": {
+      "labourer": 2400,
+      "operator": 2000,
+      "clerk": 200,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": "heavy_plant"
+    },
+    {
+     "group": "base",
+     "name": "Large open pits",
+     "out": {
+      "uranium": 3300
+     },
+     "uses": {
+      "fuel": 200,
+      "electricity": 140,
+      "machine_tools": 240,
+      "chemicals": 50
+     },
+     "posts": {
+      "labourer": 800,
+      "operator": 3000,
+      "clerk": 300,
+      "engineer": 600,
+      "manager": 300
+     },
+     "needs": "modern_mining"
+    }
+   ]
+  },
+  {
+   "id": "oil_field",
+   "name": "Oil fields",
+   "category": "mine",
+   "limit": "deposit:oil",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Ageing wells",
+     "out": {
+      "oil": 4200
+     },
+     "uses": {
+      "steel": 120,
+      "machine_tools": 180,
+      "electricity": 100
+     },
+     "posts": {
+      "labourer": 2400,
+      "operator": 2000,
+      "clerk": 200,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Water and gas injection",
+     "out": {
+      "oil": 11000
+     },
+     "uses": {
+      "steel": 300,
+      "machine_tools": 550,
+      "chemicals": 140,
+      "electricity": 260,
+      "business": 200
+     },
+     "posts": {
+      "labourer": 800,
+      "operator": 3000,
+      "clerk": 300,
+      "engineer": 600,
+      "manager": 300
+     },
+     "needs": "oil_recovery"
+    },
+    {
+     "group": "base",
+     "name": "Offshore and horizontal wells",
+     "out": {
+      "oil": 17000
+     },
+     "uses": {
+      "steel": 800,
+      "machine_tools": 1700,
+      "chemicals": 250,
+      "electricity": 300,
+      "business": 600,
+      "ships": 200
+     },
+     "posts": {
+      "labourer": 800,
+      "operator": 3000,
+      "clerk": 300,
+      "engineer": 600,
+      "manager": 300
+     },
+     "needs": "deep_wells"
+    },
+    {
+     "group": "side",
+     "name": "Gas is burnt off",
+     "out": {},
+     "uses": {},
+     "posts": {},
+     "needs": ""
+    },
+    {
+     "group": "side",
+     "name": "Gas is collected",
+     "out": {
+      "gas": 1200
+     },
+     "uses": {
+      "machine_tools": 140
+     },
+     "posts": {},
+     "needs": "heavy_plant"
+    }
+   ]
+  },
+  {
+   "id": "gas_field",
+   "name": "Gas fields",
+   "category": "mine",
+   "limit": "deposit:gas",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Simple wells",
+     "out": {
+      "gas": 4800
+     },
+     "uses": {
+      "steel": 240,
+      "machine_tools": 200
+     },
+     "posts": {
+      "labourer": 2400,
+      "operator": 2000,
+      "clerk": 200,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Compressors and pipelines",
+     "out": {
+      "gas": 12000
+     },
+     "uses": {
+      "steel": 600,
+      "machine_tools": 700,
+      "electricity": 240,
+      "business": 200
+     },
+     "posts": {
+      "labourer": 800,
+      "operator": 3000,
+      "clerk": 300,
+      "engineer": 600,
+      "manager": 300
+     },
+     "needs": "oil_recovery"
+    },
+    {
+     "group": "base",
+     "name": "Offshore and shale wells",
+     "out": {
+      "gas": 18000
+     },
+     "uses": {
+      "steel": 1100,
+      "machine_tools": 1800,
+      "chemicals": 400,
+      "electricity": 300,
+      "business": 500
+     },
+     "posts": {
+      "labourer": 800,
+      "operator": 3000,
+      "clerk": 300,
+      "engineer": 600,
+      "manager": 300
+     },
+     "needs": "deep_wells"
+    }
+   ]
+  },
+  {
+   "id": "refinery",
+   "name": "Refineries",
+   "category": "industry",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Simple distillation",
+     "out": {
+      "fuel": 15000,
+      "chemicals": 600
+     },
+     "uses": {
+      "oil": 12900,
+      "electricity": 200,
+      "machine_tools": 150
+     },
+     "posts": {
+      "labourer": 2000,
+      "operator": 2100,
+      "clerk": 500,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Cracking",
+     "out": {
+      "fuel": 29000,
+      "chemicals": 2600
+     },
+     "uses": {
+      "oil": 23800,
+      "electricity": 600,
+      "machine_tools": 700,
+      "business": 300
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "refining"
+    },
+    {
+     "group": "automation",
+     "name": "Work by hand",
+     "out": {},
+     "uses": {},
+     "posts": {},
+     "needs": ""
+    },
+    {
+     "group": "automation",
+     "name": "Assembly lines",
+     "out": {},
+     "uses": {
+      "electricity": 10,
+      "machine_tools": 20
+     },
+     "posts": {
+      "labourer": -800,
+      "operator": 300
+     },
+     "needs": "automation"
+    },
+    {
+     "group": "automation",
+     "name": "Robots",
+     "out": {},
+     "uses": {
+      "electricity": 20,
+      "machine_tools": 50,
+      "electrical": 20
+     },
+     "posts": {
+      "labourer": -600,
+      "operator": -500,
+      "engineer": 200
+     },
+     "needs": "robotics"
+    }
+   ]
+  },
+  {
+   "id": "coal_power",
+   "name": "Coal power stations",
+   "category": "power",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Old boilers",
+     "out": {
+      "electricity": 2100
+     },
+     "uses": {
+      "coal": 1050,
+      "machine_tools": 80
+     },
+     "posts": {
+      "labourer": 2000,
+      "operator": 2100,
+      "clerk": 500,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Modern boilers",
+     "out": {
+      "electricity": 6200
+     },
+     "uses": {
+      "coal": 2500,
+      "machine_tools": 340,
+      "electrical": 120
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "turbines"
+    }
+   ]
+  },
+  {
+   "id": "gas_power",
+   "name": "Gas power stations",
+   "category": "power",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Steam turbines",
+     "out": {
+      "electricity": 3000
+     },
+     "uses": {
+      "gas": 1650,
+      "machine_tools": 100
+     },
+     "posts": {
+      "labourer": 2000,
+      "operator": 2100,
+      "clerk": 500,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Combined cycle",
+     "out": {
+      "electricity": 9000
+     },
+     "uses": {
+      "gas": 3800,
+      "machine_tools": 500,
+      "electrical": 200
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "turbines"
+    }
+   ]
+  },
+  {
+   "id": "oil_power",
+   "name": "Oil power stations",
+   "category": "power",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Diesel and heavy oil",
+     "out": {
+      "electricity": 2600
+     },
+     "uses": {
+      "fuel": 1650,
+      "machine_tools": 100
+     },
+     "posts": {
+      "labourer": 2000,
+      "operator": 2100,
+      "clerk": 500,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": ""
+    }
+   ]
+  },
+  {
+   "id": "hydro_power",
+   "name": "Hydroelectric dams",
+   "category": "power",
+   "limit": "river",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Dams",
+     "out": {
+      "electricity": 4200
+     },
+     "uses": {
+      "machine_tools": 300,
+      "electrical": 180,
+      "cement": 120
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": ""
+    }
+   ]
+  },
+  {
+   "id": "nuclear_power",
+   "name": "Nuclear power stations",
+   "category": "power",
+   "limit": "licence",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Reactors",
+     "out": {
+      "electricity": 7000
+     },
+     "uses": {
+      "uranium": 300,
+      "machine_tools": 700,
+      "electrical": 300,
+      "business": 400
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "nuclear_power"
+    }
+   ]
+  },
+  {
+   "id": "wind_power",
+   "name": "Wind and solar parks",
+   "category": "power",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Wind turbines",
+     "out": {
+      "electricity": 4200
+     },
+     "uses": {
+      "electrical": 1100,
+      "machine_tools": 300
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "wind"
+    },
+    {
+     "group": "base",
+     "name": "Large parks",
+     "out": {
+      "electricity": 9000
+     },
+     "uses": {
+      "electrical": 1600,
+      "machine_tools": 500
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "cheap_renewables"
+    }
+   ]
+  },
+  {
+   "id": "steelworks",
+   "name": "Steelworks",
+   "category": "industry",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Old furnaces",
+     "out": {
+      "steel": 1700
+     },
+     "uses": {
+      "iron_ore": 340,
+      "coal": 420,
+      "electricity": 120,
+      "machine_tools": 60
+     },
+     "posts": {
+      "labourer": 2000,
+      "operator": 2100,
+      "clerk": 500,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Oxygen furnaces",
+     "out": {
+      "steel": 5200
+     },
+     "uses": {
+      "iron_ore": 900,
+      "coal": 900,
+      "electricity": 360,
+      "machine_tools": 360,
+      "chemicals": 120
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "modern_steel"
+    },
+    {
+     "group": "base",
+     "name": "Electric arc furnaces",
+     "out": {
+      "steel": 7000
+     },
+     "uses": {
+      "iron_ore": 900,
+      "coal": 400,
+      "electricity": 1100,
+      "machine_tools": 600,
+      "rare_metals": 240
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "electric_steel"
+    },
+    {
+     "group": "automation",
+     "name": "Work by hand",
+     "out": {},
+     "uses": {},
+     "posts": {},
+     "needs": ""
+    },
+    {
+     "group": "automation",
+     "name": "Assembly lines",
+     "out": {},
+     "uses": {
+      "electricity": 10,
+      "machine_tools": 20
+     },
+     "posts": {
+      "labourer": -800,
+      "operator": 300
+     },
+     "needs": "automation"
+    },
+    {
+     "group": "automation",
+     "name": "Robots",
+     "out": {},
+     "uses": {
+      "electricity": 20,
+      "machine_tools": 50,
+      "electrical": 20
+     },
+     "posts": {
+      "labourer": -600,
+      "operator": -500,
+      "engineer": 200
+     },
+     "needs": "robotics"
+    }
+   ]
+  },
+  {
+   "id": "aluminium_works",
+   "name": "Aluminium works",
+   "category": "industry",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Smelters",
+     "out": {
+      "aluminium": 5200
+     },
+     "uses": {
+      "bauxite": 600,
+      "electricity": 1700,
+      "chemicals": 240,
+      "machine_tools": 200
+     },
+     "posts": {
+      "labourer": 2000,
+      "operator": 2100,
+      "clerk": 500,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Large smelters",
+     "out": {
+      "aluminium": 9800
+     },
+     "uses": {
+      "bauxite": 1100,
+      "electricity": 2700,
+      "chemicals": 400,
+      "machine_tools": 600
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "modern_steel"
+    },
+    {
+     "group": "automation",
+     "name": "Work by hand",
+     "out": {},
+     "uses": {},
+     "posts": {},
+     "needs": ""
+    },
+    {
+     "group": "automation",
+     "name": "Assembly lines",
+     "out": {},
+     "uses": {
+      "electricity": 10,
+      "machine_tools": 20
+     },
+     "posts": {
+      "labourer": -800,
+      "operator": 300
+     },
+     "needs": "automation"
+    },
+    {
+     "group": "automation",
+     "name": "Robots",
+     "out": {},
+     "uses": {
+      "electricity": 20,
+      "machine_tools": 50,
+      "electrical": 20
+     },
+     "posts": {
+      "labourer": -600,
+      "operator": -500,
+      "engineer": 200
+     },
+     "needs": "robotics"
+    }
+   ]
+  },
+  {
+   "id": "chemical_works",
+   "name": "Chemical works",
+   "category": "industry",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Basic chemicals",
+     "out": {
+      "chemicals": 2000
+     },
+     "uses": {
+      "oil": 300,
+      "gas": 240,
+      "coal": 80,
+      "electricity": 160,
+      "machine_tools": 80
+     },
+     "posts": {
+      "labourer": 2000,
+      "operator": 2100,
+      "clerk": 500,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Petrochemicals",
+     "out": {
+      "chemicals": 7600
+     },
+     "uses": {
+      "fuel": 1400,
+      "gas": 700,
+      "electricity": 500,
+      "machine_tools": 500,
+      "business": 400
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "petrochemistry"
+    },
+    {
+     "group": "side",
+     "name": "No other products",
+     "out": {},
+     "uses": {},
+     "posts": {},
+     "needs": ""
+    },
+    {
+     "group": "side",
+     "name": "Plastics",
+     "out": {
+      "plastics": 2200
+     },
+     "uses": {
+      "chemicals": -1000,
+      "fuel": 400,
+      "electricity": 80
+     },
+     "posts": {},
+     "needs": "petrochemistry"
+    },
+    {
+     "group": "automation",
+     "name": "Work by hand",
+     "out": {},
+     "uses": {},
+     "posts": {},
+     "needs": ""
+    },
+    {
+     "group": "automation",
+     "name": "Assembly lines",
+     "out": {},
+     "uses": {
+      "electricity": 10,
+      "machine_tools": 20
+     },
+     "posts": {
+      "labourer": -800,
+      "operator": 300
+     },
+     "needs": "automation"
+    },
+    {
+     "group": "automation",
+     "name": "Robots",
+     "out": {},
+     "uses": {
+      "electricity": 20,
+      "machine_tools": 50,
+      "electrical": 20
+     },
+     "posts": {
+      "labourer": -600,
+      "operator": -500,
+      "engineer": 200
+     },
+     "needs": "robotics"
+    }
+   ]
+  },
+  {
+   "id": "fertiliser_works",
+   "name": "Fertiliser works",
+   "category": "industry",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Small plants",
+     "out": {
+      "fertiliser": 1500
+     },
+     "uses": {
+      "gas": 340,
+      "phosphates": 120,
+      "electricity": 100,
+      "coal": 80
+     },
+     "posts": {
+      "labourer": 2000,
+      "operator": 2100,
+      "clerk": 500,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Large ammonia plants",
+     "out": {
+      "fertiliser": 5600
+     },
+     "uses": {
+      "gas": 1500,
+      "phosphates": 360,
+      "electricity": 300,
+      "machine_tools": 360
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "petrochemistry"
+    },
+    {
+     "group": "automation",
+     "name": "Work by hand",
+     "out": {},
+     "uses": {},
+     "posts": {},
+     "needs": ""
+    },
+    {
+     "group": "automation",
+     "name": "Assembly lines",
+     "out": {},
+     "uses": {
+      "electricity": 10,
+      "machine_tools": 20
+     },
+     "posts": {
+      "labourer": -800,
+      "operator": 300
+     },
+     "needs": "automation"
+    },
+    {
+     "group": "automation",
+     "name": "Robots",
+     "out": {},
+     "uses": {
+      "electricity": 20,
+      "machine_tools": 50,
+      "electrical": 20
+     },
+     "posts": {
+      "labourer": -600,
+      "operator": -500,
+      "engineer": 200
+     },
+     "needs": "robotics"
+    }
+   ]
+  },
+  {
+   "id": "plastics_works",
+   "name": "Plastics works",
+   "category": "industry",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Moulding",
+     "out": {
+      "plastics": 1300,
+      "household": 200
+     },
+     "uses": {
+      "chemicals": 600,
+      "electricity": 100,
+      "machine_tools": 40
+     },
+     "posts": {
+      "labourer": 3400,
+      "operator": 1100,
+      "clerk": 300,
+      "engineer": 100,
+      "manager": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Large polymer plants",
+     "out": {
+      "plastics": 6400,
+      "household": 600
+     },
+     "uses": {
+      "chemicals": 2700,
+      "fuel": 400,
+      "electricity": 440,
+      "machine_tools": 400
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "petrochemistry"
+    },
+    {
+     "group": "automation",
+     "name": "Work by hand",
+     "out": {},
+     "uses": {},
+     "posts": {},
+     "needs": ""
+    },
+    {
+     "group": "automation",
+     "name": "Assembly lines",
+     "out": {},
+     "uses": {
+      "electricity": 10,
+      "machine_tools": 20
+     },
+     "posts": {
+      "labourer": -800,
+      "operator": 300
+     },
+     "needs": "automation"
+    },
+    {
+     "group": "automation",
+     "name": "Robots",
+     "out": {},
+     "uses": {
+      "electricity": 20,
+      "machine_tools": 50,
+      "electrical": 20
+     },
+     "posts": {
+      "labourer": -600,
+      "operator": -500,
+      "engineer": 200
+     },
+     "needs": "robotics"
+    }
+   ]
+  },
+  {
+   "id": "cement_works",
+   "name": "Cement and glass works",
+   "category": "industry",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Small kilns",
+     "out": {
+      "cement": 450,
+      "glass": 180
+     },
+     "uses": {
+      "coal": 140,
+      "electricity": 50
+     },
+     "posts": {
+      "labourer": 3400,
+      "operator": 1100,
+      "clerk": 300,
+      "engineer": 100,
+      "manager": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Rotary kilns",
+     "out": {
+      "cement": 2600,
+      "glass": 1100
+     },
+     "uses": {
+      "coal": 380,
+      "gas": 240,
+      "electricity": 300,
+      "machine_tools": 240
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "heavy_plant"
+    },
+    {
+     "group": "automation",
+     "name": "Work by hand",
+     "out": {},
+     "uses": {},
+     "posts": {},
+     "needs": ""
+    },
+    {
+     "group": "automation",
+     "name": "Assembly lines",
+     "out": {},
+     "uses": {
+      "electricity": 10,
+      "machine_tools": 20
+     },
+     "posts": {
+      "labourer": -800,
+      "operator": 300
+     },
+     "needs": "automation"
+    },
+    {
+     "group": "automation",
+     "name": "Robots",
+     "out": {},
+     "uses": {
+      "electricity": 20,
+      "machine_tools": 50,
+      "electrical": 20
+     },
+     "posts": {
+      "labourer": -600,
+      "operator": -500,
+      "engineer": 200
+     },
+     "needs": "robotics"
+    }
+   ]
+  },
+  {
+   "id": "paper_mill",
+   "name": "Paper mills",
+   "category": "industry",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Small mills",
+     "out": {
+      "paper": 800
+     },
+     "uses": {
+      "timber": 260,
+      "electricity": 80,
+      "chemicals": 50
+     },
+     "posts": {
+      "labourer": 3400,
+      "operator": 1100,
+      "clerk": 300,
+      "engineer": 100,
+      "manager": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Large mills",
+     "out": {
+      "paper": 4600
+     },
+     "uses": {
+      "timber": 1200,
+      "electricity": 500,
+      "chemicals": 340,
+      "machine_tools": 340
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "heavy_plant"
+    },
+    {
+     "group": "automation",
+     "name": "Work by hand",
+     "out": {},
+     "uses": {},
+     "posts": {},
+     "needs": ""
+    },
+    {
+     "group": "automation",
+     "name": "Assembly lines",
+     "out": {},
+     "uses": {
+      "electricity": 10,
+      "machine_tools": 20
+     },
+     "posts": {
+      "labourer": -800,
+      "operator": 300
+     },
+     "needs": "automation"
+    },
+    {
+     "group": "automation",
+     "name": "Robots",
+     "out": {},
+     "uses": {
+      "electricity": 20,
+      "machine_tools": 50,
+      "electrical": 20
+     },
+     "posts": {
+      "labourer": -600,
+      "operator": -500,
+      "engineer": 200
+     },
+     "needs": "robotics"
+    }
+   ]
+  },
+  {
+   "id": "machine_works",
+   "name": "Machine works",
+   "category": "industry",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Workshops",
+     "out": {
+      "machine_tools": 550
+     },
+     "uses": {
+      "steel": 140,
+      "electricity": 30
+     },
+     "posts": {
+      "labourer": 3400,
+      "operator": 1100,
+      "clerk": 300,
+      "engineer": 100,
+      "manager": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Series production",
+     "out": {
+      "machine_tools": 2300
+     },
+     "uses": {
+      "steel": 400,
+      "electrical": 200,
+      "engines": 140,
+      "electricity": 80
+     },
+     "posts": {
+      "labourer": 2000,
+      "operator": 2100,
+      "clerk": 500,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": "precision_tools"
+    },
+    {
+     "group": "base",
+     "name": "Computer-controlled tools",
+     "out": {
+      "machine_tools": 5600
+     },
+     "uses": {
+      "steel": 600,
+      "electrical": 600,
+      "chips": 200,
+      "engines": 300,
+      "electricity": 140,
+      "software": 140,
+      "business": 300
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "computer_control"
+    },
+    {
+     "group": "automation",
+     "name": "Work by hand",
+     "out": {},
+     "uses": {},
+     "posts": {},
+     "needs": ""
+    },
+    {
+     "group": "automation",
+     "name": "Assembly lines",
+     "out": {},
+     "uses": {
+      "electricity": 10,
+      "machine_tools": 20
+     },
+     "posts": {
+      "labourer": -800,
+      "operator": 300
+     },
+     "needs": "automation"
+    },
+    {
+     "group": "automation",
+     "name": "Robots",
+     "out": {},
+     "uses": {
+      "electricity": 20,
+      "machine_tools": 50,
+      "electrical": 20
+     },
+     "posts": {
+      "labourer": -600,
+      "operator": -500,
+      "engineer": 200
+     },
+     "needs": "robotics"
+    }
+   ]
+  },
+  {
+   "id": "engine_works",
+   "name": "Engine and parts works",
+   "category": "industry",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Workshops",
+     "out": {
+      "engines": 600
+     },
+     "uses": {
+      "steel": 160,
+      "rubber": 30,
+      "electricity": 30
+     },
+     "posts": {
+      "labourer": 3400,
+      "operator": 1100,
+      "clerk": 300,
+      "engineer": 100,
+      "manager": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Series production",
+     "out": {
+      "engines": 2600
+     },
+     "uses": {
+      "steel": 520,
+      "aluminium": 120,
+      "rubber": 100,
+      "plastics": 100,
+      "machine_tools": 120,
+      "electricity": 80
+     },
+     "posts": {
+      "labourer": 2000,
+      "operator": 2100,
+      "clerk": 500,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": "precision_tools"
+    },
+    {
+     "group": "base",
+     "name": "Electronic engines",
+     "out": {
+      "engines": 6000
+     },
+     "uses": {
+      "steel": 740,
+      "aluminium": 400,
+      "rubber": 180,
+      "plastics": 340,
+      "electrical": 400,
+      "chips": 140,
+      "machine_tools": 400,
+      "electricity": 140,
+      "business": 240
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "computer_control"
+    },
+    {
+     "group": "automation",
+     "name": "Work by hand",
+     "out": {},
+     "uses": {},
+     "posts": {},
+     "needs": ""
+    },
+    {
+     "group": "automation",
+     "name": "Assembly lines",
+     "out": {},
+     "uses": {
+      "electricity": 10,
+      "machine_tools": 20
+     },
+     "posts": {
+      "labourer": -800,
+      "operator": 300
+     },
+     "needs": "automation"
+    },
+    {
+     "group": "automation",
+     "name": "Robots",
+     "out": {},
+     "uses": {
+      "electricity": 20,
+      "machine_tools": 50,
+      "electrical": 20
+     },
+     "posts": {
+      "labourer": -600,
+      "operator": -500,
+      "engineer": 200
+     },
+     "needs": "robotics"
+    }
+   ]
+  },
+  {
+   "id": "electrical_works",
+   "name": "Electrical works",
+   "category": "industry",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Simple equipment",
+     "out": {
+      "electrical": 620
+     },
+     "uses": {
+      "copper": 140,
+      "steel": 60,
+      "plastics": 40
+     },
+     "posts": {
+      "labourer": 3400,
+      "operator": 1100,
+      "clerk": 300,
+      "engineer": 100,
+      "manager": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Motors and switchgear",
+     "out": {
+      "electrical": 2600
+     },
+     "uses": {
+      "copper": 460,
+      "steel": 200,
+      "plastics": 160,
+      "machine_tools": 120,
+      "electricity": 60
+     },
+     "posts": {
+      "labourer": 2000,
+      "operator": 2100,
+      "clerk": 500,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": "precision_tools"
+    },
+    {
+     "group": "base",
+     "name": "Power electronics",
+     "out": {
+      "electrical": 6000
+     },
+     "uses": {
+      "copper": 740,
+      "steel": 240,
+      "plastics": 340,
+      "chips": 500,
+      "machine_tools": 360,
+      "electricity": 120,
+      "business": 260
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "computer_control"
+    },
+    {
+     "group": "automation",
+     "name": "Work by hand",
+     "out": {},
+     "uses": {},
+     "posts": {},
+     "needs": ""
+    },
+    {
+     "group": "automation",
+     "name": "Assembly lines",
+     "out": {},
+     "uses": {
+      "electricity": 10,
+      "machine_tools": 20
+     },
+     "posts": {
+      "labourer": -800,
+      "operator": 300
+     },
+     "needs": "automation"
+    },
+    {
+     "group": "automation",
+     "name": "Robots",
+     "out": {},
+     "uses": {
+      "electricity": 20,
+      "machine_tools": 50,
+      "electrical": 20
+     },
+     "posts": {
+      "labourer": -600,
+      "operator": -500,
+      "engineer": 200
+     },
+     "needs": "robotics"
+    }
+   ]
+  },
+  {
+   "id": "chip_works",
+   "name": "Semiconductor works",
+   "category": "industry",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Older circuits",
+     "out": {
+      "chips": 2600
+     },
+     "uses": {
+      "chemicals": 200,
+      "rare_metals": 160,
+      "electricity": 160,
+      "machine_tools": 500
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "microchips"
+    },
+    {
+     "group": "base",
+     "name": "Fine circuits",
+     "out": {
+      "chips": 7200
+     },
+     "uses": {
+      "chemicals": 400,
+      "rare_metals": 340,
+      "electricity": 340,
+      "machine_tools": 1600,
+      "software": 240,
+      "business": 300
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "fine_chips"
+    },
+    {
+     "group": "automation",
+     "name": "Work by hand",
+     "out": {},
+     "uses": {},
+     "posts": {},
+     "needs": ""
+    },
+    {
+     "group": "automation",
+     "name": "Assembly lines",
+     "out": {},
+     "uses": {
+      "electricity": 10,
+      "machine_tools": 20
+     },
+     "posts": {
+      "labourer": -800,
+      "operator": 300
+     },
+     "needs": "automation"
+    },
+    {
+     "group": "automation",
+     "name": "Robots",
+     "out": {},
+     "uses": {
+      "electricity": 20,
+      "machine_tools": 50,
+      "electrical": 20
+     },
+     "posts": {
+      "labourer": -600,
+      "operator": -500,
+      "engineer": 200
+     },
+     "needs": "robotics"
+    }
+   ]
+  },
+  {
+   "id": "textile_mill",
+   "name": "Clothing factories",
+   "category": "industry",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Sewing workshops",
+     "out": {
+      "clothes": 340
+     },
+     "uses": {
+      "fibres": 110,
+      "electricity": 10
+     },
+     "posts": {
+      "labourer": 3400,
+      "operator": 1100,
+      "clerk": 300,
+      "engineer": 100,
+      "manager": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Mechanised mills",
+     "out": {
+      "clothes": 1200
+     },
+     "uses": {
+      "fibres": 240,
+      "chemicals": 120,
+      "electricity": 60,
+      "machine_tools": 40
+     },
+     "posts": {
+      "labourer": 2000,
+      "operator": 2100,
+      "clerk": 500,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": "precision_tools"
+    },
+    {
+     "group": "base",
+     "name": "Fast production",
+     "out": {
+      "clothes": 3000
+     },
+     "uses": {
+      "fibres": 440,
+      "chemicals": 400,
+      "plastics": 140,
+      "electricity": 120,
+      "machine_tools": 160,
+      "business": 220
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "computer_control"
+    },
+    {
+     "group": "side",
+     "name": "Everyday clothes",
+     "out": {},
+     "uses": {},
+     "posts": {},
+     "needs": ""
+    },
+    {
+     "group": "side",
+     "name": "Designer lines",
+     "out": {
+      "fine_clothes": 600
+     },
+     "uses": {
+      "clothes": -360,
+      "fibres": 40,
+      "business": 60
+     },
+     "posts": {},
+     "needs": "fashion_houses"
+    },
+    {
+     "group": "automation",
+     "name": "Work by hand",
+     "out": {},
+     "uses": {},
+     "posts": {},
+     "needs": ""
+    },
+    {
+     "group": "automation",
+     "name": "Assembly lines",
+     "out": {},
+     "uses": {
+      "electricity": 10,
+      "machine_tools": 20
+     },
+     "posts": {
+      "labourer": -800,
+      "operator": 300
+     },
+     "needs": "automation"
+    },
+    {
+     "group": "automation",
+     "name": "Robots",
+     "out": {},
+     "uses": {
+      "electricity": 20,
+      "machine_tools": 50,
+      "electrical": 20
+     },
+     "posts": {
+      "labourer": -600,
+      "operator": -500,
+      "engineer": 200
+     },
+     "needs": "robotics"
+    }
+   ]
+  },
+  {
+   "id": "furniture_works",
+   "name": "Furniture and household goods works",
+   "category": "industry",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Joiners",
+     "out": {
+      "furniture": 220,
+      "household": 140
+     },
+     "uses": {
+      "timber": 80,
+      "steel": 20
+     },
+     "posts": {
+      "labourer": 3400,
+      "operator": 1100,
+      "clerk": 300,
+      "engineer": 100,
+      "manager": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Series production",
+     "out": {
+      "furniture": 900,
+      "household": 800
+     },
+     "uses": {
+      "timber": 220,
+      "steel": 100,
+      "plastics": 140,
+      "glass": 50,
+      "paper": 60,
+      "electricity": 50
+     },
+     "posts": {
+      "labourer": 2000,
+      "operator": 2100,
+      "clerk": 500,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": "precision_tools"
+    },
+    {
+     "group": "base",
+     "name": "Flat packs",
+     "out": {
+      "furniture": 2200,
+      "household": 2200
+     },
+     "uses": {
+      "timber": 460,
+      "steel": 220,
+      "plastics": 460,
+      "glass": 140,
+      "paper": 200,
+      "chemicals": 140,
+      "electricity": 120,
+      "machine_tools": 200,
+      "business": 260
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "computer_control"
+    },
+    {
+     "group": "automation",
+     "name": "Work by hand",
+     "out": {},
+     "uses": {},
+     "posts": {},
+     "needs": ""
+    },
+    {
+     "group": "automation",
+     "name": "Assembly lines",
+     "out": {},
+     "uses": {
+      "electricity": 10,
+      "machine_tools": 20
+     },
+     "posts": {
+      "labourer": -800,
+      "operator": 300
+     },
+     "needs": "automation"
+    },
+    {
+     "group": "automation",
+     "name": "Robots",
+     "out": {},
+     "uses": {
+      "electricity": 20,
+      "machine_tools": 50,
+      "electrical": 20
+     },
+     "posts": {
+      "labourer": -600,
+      "operator": -500,
+      "engineer": 200
+     },
+     "needs": "robotics"
+    }
+   ]
+  },
+  {
+   "id": "food_works",
+   "name": "Food factories",
+   "category": "industry",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Small mills and dairies",
+     "out": {
+      "groceries": 800
+     },
+     "uses": {
+      "grain": 220,
+      "meat": 100,
+      "produce": 60,
+      "sugar": 30
+     },
+     "posts": {
+      "labourer": 3400,
+      "operator": 1100,
+      "clerk": 300,
+      "engineer": 100,
+      "manager": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Canning and freezing",
+     "out": {
+      "groceries": 3000
+     },
+     "uses": {
+      "grain": 560,
+      "meat": 460,
+      "fish": 140,
+      "produce": 200,
+      "sugar": 80,
+      "paper": 80,
+      "electricity": 60,
+      "machine_tools": 50
+     },
+     "posts": {
+      "labourer": 2000,
+      "operator": 2100,
+      "clerk": 500,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": "precision_tools"
+    },
+    {
+     "group": "base",
+     "name": "Convenience food",
+     "out": {
+      "groceries": 7600
+     },
+     "uses": {
+      "grain": 1040,
+      "meat": 1300,
+      "fish": 360,
+      "produce": 440,
+      "sugar": 160,
+      "paper": 300,
+      "plastics": 260,
+      "electricity": 180,
+      "machine_tools": 260,
+      "business": 500
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "computer_control"
+    },
+    {
+     "group": "automation",
+     "name": "Work by hand",
+     "out": {},
+     "uses": {},
+     "posts": {},
+     "needs": ""
+    },
+    {
+     "group": "automation",
+     "name": "Assembly lines",
+     "out": {},
+     "uses": {
+      "electricity": 10,
+      "machine_tools": 20
+     },
+     "posts": {
+      "labourer": -800,
+      "operator": 300
+     },
+     "needs": "automation"
+    },
+    {
+     "group": "automation",
+     "name": "Robots",
+     "out": {},
+     "uses": {
+      "electricity": 20,
+      "machine_tools": 50,
+      "electrical": 20
+     },
+     "posts": {
+      "labourer": -600,
+      "operator": -500,
+      "engineer": 200
+     },
+     "needs": "robotics"
+    }
+   ]
+  },
+  {
+   "id": "drinks_works",
+   "name": "Drinks and tobacco works",
+   "category": "industry",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Small breweries",
+     "out": {
+      "alcohol": 600
+     },
+     "uses": {
+      "grain": 120,
+      "sugar": 40,
+      "glass": 30
+     },
+     "posts": {
+      "labourer": 3400,
+      "operator": 1100,
+      "clerk": 300,
+      "engineer": 100,
+      "manager": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Large breweries",
+     "out": {
+      "alcohol": 4600
+     },
+     "uses": {
+      "grain": 400,
+      "sugar": 200,
+      "produce": 220,
+      "glass": 300,
+      "electricity": 100,
+      "machine_tools": 160,
+      "business": 300
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "precision_tools"
+    },
+    {
+     "group": "side",
+     "name": "Drinks only",
+     "out": {},
+     "uses": {},
+     "posts": {},
+     "needs": ""
+    },
+    {
+     "group": "side",
+     "name": "Cigarettes",
+     "out": {
+      "tobacco": 800
+     },
+     "uses": {
+      "tobacco": 200,
+      "paper": 40
+     },
+     "posts": {},
+     "needs": ""
+    },
+    {
+     "group": "automation",
+     "name": "Work by hand",
+     "out": {},
+     "uses": {},
+     "posts": {},
+     "needs": ""
+    },
+    {
+     "group": "automation",
+     "name": "Assembly lines",
+     "out": {},
+     "uses": {
+      "electricity": 10,
+      "machine_tools": 20
+     },
+     "posts": {
+      "labourer": -800,
+      "operator": 300
+     },
+     "needs": "automation"
+    },
+    {
+     "group": "automation",
+     "name": "Robots",
+     "out": {},
+     "uses": {
+      "electricity": 20,
+      "machine_tools": 50,
+      "electrical": 20
+     },
+     "posts": {
+      "labourer": -600,
+      "operator": -500,
+      "engineer": 200
+     },
+     "needs": "robotics"
+    }
+   ]
+  },
+  {
+   "id": "medicine_works",
+   "name": "Medicine works",
+   "category": "industry",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Copied medicines",
+     "out": {
+      "medicines": 1200
+     },
+     "uses": {
+      "chemicals": 260,
+      "plastics": 50,
+      "paper": 30,
+      "electricity": 30
+     },
+     "posts": {
+      "labourer": 2000,
+      "operator": 2100,
+      "clerk": 500,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Research medicines",
+     "out": {
+      "medicines": 9000
+     },
+     "uses": {
+      "chemicals": 900,
+      "plastics": 200,
+      "paper": 120,
+      "electricity": 140,
+      "machine_tools": 340,
+      "schooling": 600,
+      "business": 900
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "biotech"
+    },
+    {
+     "group": "automation",
+     "name": "Work by hand",
+     "out": {},
+     "uses": {},
+     "posts": {},
+     "needs": ""
+    },
+    {
+     "group": "automation",
+     "name": "Assembly lines",
+     "out": {},
+     "uses": {
+      "electricity": 10,
+      "machine_tools": 20
+     },
+     "posts": {
+      "labourer": -800,
+      "operator": 300
+     },
+     "needs": "automation"
+    },
+    {
+     "group": "automation",
+     "name": "Robots",
+     "out": {},
+     "uses": {
+      "electricity": 20,
+      "machine_tools": 50,
+      "electrical": 20
+     },
+     "posts": {
+      "labourer": -600,
+      "operator": -500,
+      "engineer": 200
+     },
+     "needs": "robotics"
+    }
+   ]
+  },
+  {
+   "id": "appliance_works",
+   "name": "Appliance works",
+   "category": "industry",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Assembly",
+     "out": {
+      "appliances": 800
+     },
+     "uses": {
+      "steel": 140,
+      "electrical": 140,
+      "plastics": 60
+     },
+     "posts": {
+      "labourer": 3400,
+      "operator": 1100,
+      "clerk": 300,
+      "engineer": 100,
+      "manager": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Series production",
+     "out": {
+      "appliances": 4200
+     },
+     "uses": {
+      "steel": 500,
+      "electrical": 800,
+      "plastics": 340,
+      "copper": 80,
+      "machine_tools": 200,
+      "electricity": 100,
+      "business": 200
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "precision_tools"
+    },
+    {
+     "group": "automation",
+     "name": "Work by hand",
+     "out": {},
+     "uses": {},
+     "posts": {},
+     "needs": ""
+    },
+    {
+     "group": "automation",
+     "name": "Assembly lines",
+     "out": {},
+     "uses": {
+      "electricity": 10,
+      "machine_tools": 20
+     },
+     "posts": {
+      "labourer": -800,
+      "operator": 300
+     },
+     "needs": "automation"
+    },
+    {
+     "group": "automation",
+     "name": "Robots",
+     "out": {},
+     "uses": {
+      "electricity": 20,
+      "machine_tools": 50,
+      "electrical": 20
+     },
+     "posts": {
+      "labourer": -600,
+      "operator": -500,
+      "engineer": 200
+     },
+     "needs": "robotics"
+    }
+   ]
+  },
+  {
+   "id": "electronics_works",
+   "name": "Electronics works",
+   "category": "industry",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Assembly from parts",
+     "out": {
+      "electronics": 1000
+     },
+     "uses": {
+      "chips": 300,
+      "plastics": 80,
+      "electrical": 120
+     },
+     "posts": {
+      "labourer": 3400,
+      "operator": 1100,
+      "clerk": 300,
+      "engineer": 100,
+      "manager": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Televisions and telephones",
+     "out": {
+      "electronics": 4800
+     },
+     "uses": {
+      "chips": 1200,
+      "plastics": 400,
+      "electrical": 440,
+      "glass": 140,
+      "machine_tools": 220,
+      "electricity": 100,
+      "business": 240
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "precision_tools"
+    },
+    {
+     "group": "side",
+     "name": "Consumer devices",
+     "out": {},
+     "uses": {},
+     "posts": {},
+     "needs": ""
+    },
+    {
+     "group": "side",
+     "name": "Computers",
+     "out": {
+      "computers": 2600
+     },
+     "uses": {
+      "electronics": -900,
+      "chips": 800,
+      "software": 240,
+      "plastics": 100
+     },
+     "posts": {},
+     "needs": "personal_computers"
+    },
+    {
+     "group": "automation",
+     "name": "Work by hand",
+     "out": {},
+     "uses": {},
+     "posts": {},
+     "needs": ""
+    },
+    {
+     "group": "automation",
+     "name": "Assembly lines",
+     "out": {},
+     "uses": {
+      "electricity": 10,
+      "machine_tools": 20
+     },
+     "posts": {
+      "labourer": -800,
+      "operator": 300
+     },
+     "needs": "automation"
+    },
+    {
+     "group": "automation",
+     "name": "Robots",
+     "out": {},
+     "uses": {
+      "electricity": 20,
+      "machine_tools": 50,
+      "electrical": 20
+     },
+     "posts": {
+      "labourer": -600,
+      "operator": -500,
+      "engineer": 200
+     },
+     "needs": "robotics"
+    }
+   ]
+  },
+  {
+   "id": "car_works",
+   "name": "Car works",
+   "category": "industry",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Licensed assembly",
+     "out": {
+      "cars": 1500
+     },
+     "uses": {
+      "engines": 500,
+      "steel": 220,
+      "rubber": 40,
+      "glass": 30,
+      "plastics": 40
+     },
+     "posts": {
+      "labourer": 3400,
+      "operator": 1100,
+      "clerk": 300,
+      "engineer": 100,
+      "manager": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Large series",
+     "out": {
+      "cars": 6400
+     },
+     "uses": {
+      "engines": 1900,
+      "steel": 740,
+      "rubber": 120,
+      "glass": 120,
+      "plastics": 260,
+      "electrical": 260,
+      "electricity": 100,
+      "machine_tools": 240
+     },
+     "posts": {
+      "labourer": 2000,
+      "operator": 2100,
+      "clerk": 500,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": "precision_tools"
+    },
+    {
+     "group": "base",
+     "name": "Lean production",
+     "out": {
+      "cars": 13000
+     },
+     "uses": {
+      "engines": 3900,
+      "steel": 1100,
+      "aluminium": 240,
+      "rubber": 200,
+      "glass": 240,
+      "plastics": 640,
+      "electrical": 740,
+      "chips": 200,
+      "electricity": 180,
+      "machine_tools": 660,
+      "business": 500
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "computer_control"
+    },
+    {
+     "group": "automation",
+     "name": "Work by hand",
+     "out": {},
+     "uses": {},
+     "posts": {},
+     "needs": ""
+    },
+    {
+     "group": "automation",
+     "name": "Assembly lines",
+     "out": {},
+     "uses": {
+      "electricity": 10,
+      "machine_tools": 20
+     },
+     "posts": {
+      "labourer": -800,
+      "operator": 300
+     },
+     "needs": "automation"
+    },
+    {
+     "group": "automation",
+     "name": "Robots",
+     "out": {},
+     "uses": {
+      "electricity": 20,
+      "machine_tools": 50,
+      "electrical": 20
+     },
+     "posts": {
+      "labourer": -600,
+      "operator": -500,
+      "engineer": 200
+     },
+     "needs": "robotics"
+    }
+   ]
+  },
+  {
+   "id": "luxury_works",
+   "name": "Jewellers and luxury makers",
+   "category": "industry",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Craftsmen",
+     "out": {
+      "luxuries": 600
+     },
+     "uses": {
+      "gold": 180,
+      "rare_metals": 20
+     },
+     "posts": {
+      "labourer": 3400,
+      "operator": 1100,
+      "clerk": 300,
+      "engineer": 100,
+      "manager": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Famous brands",
+     "out": {
+      "luxuries": 4200
+     },
+     "uses": {
+      "gold": 800,
+      "rare_metals": 200,
+      "fibres": 60,
+      "business": 700
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "fashion_houses"
+    }
+   ]
+  },
+  {
+   "id": "software_house",
+   "name": "Software and media houses",
+   "category": "industry",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Newspapers and film",
+     "out": {
+      "software": 1100
+     },
+     "uses": {
+      "paper": 140,
+      "electronics": 30,
+      "business": 60
+     },
+     "posts": {
+      "clerk": 2800,
+      "labourer": 500,
+      "manager": 1200,
+      "engineer": 500
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Packaged software",
+     "out": {
+      "software": 6400
+     },
+     "uses": {
+      "computers": 400,
+      "telecom": 200,
+      "business": 700,
+      "electricity": 40
+     },
+     "posts": {
+      "clerk": 2800,
+      "labourer": 500,
+      "manager": 1200,
+      "engineer": 500
+     },
+     "needs": "personal_computers"
+    },
+    {
+     "group": "base",
+     "name": "Online services",
+     "out": {
+      "software": 11000
+     },
+     "uses": {
+      "computers": 900,
+      "telecom": 700,
+      "business": 1100,
+      "electricity": 140
+     },
+     "posts": {
+      "clerk": 2800,
+      "labourer": 500,
+      "manager": 1200,
+      "engineer": 500
+     },
+     "needs": "internet"
+    }
+   ]
+  },
+  {
+   "id": "arms_works",
+   "name": "Arms works",
+   "category": "industry",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Rifles and shells",
+     "out": {
+      "small_arms": 400,
+      "ammunition": 400
+     },
+     "uses": {
+      "steel": 140,
+      "chemicals": 90,
+      "copper": 50
+     },
+     "posts": {
+      "labourer": 2000,
+      "operator": 2100,
+      "clerk": 500,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Modern infantry arms",
+     "out": {
+      "small_arms": 1600,
+      "ammunition": 1800
+     },
+     "uses": {
+      "steel": 340,
+      "chemicals": 340,
+      "copper": 140,
+      "chips": 60,
+      "machine_tools": 160
+     },
+     "posts": {
+      "labourer": 1400,
+      "operator": 2400,
+      "clerk": 500,
+      "engineer": 500,
+      "manager": 200
+     },
+     "needs": "precision_tools"
+    }
+   ]
+  },
+  {
+   "id": "tank_works",
+   "name": "Tank and artillery works",
+   "category": "industry",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Older designs",
+     "out": {
+      "heavy_weapons": 1100
+     },
+     "uses": {
+      "steel": 240,
+      "engines": 160,
+      "electrical": 40
+     },
+     "posts": {
+      "labourer": 2000,
+      "operator": 2100,
+      "clerk": 500,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Modern armour",
+     "out": {
+      "heavy_weapons": 4600
+     },
+     "uses": {
+      "steel": 540,
+      "engines": 600,
+      "electrical": 340,
+      "chips": 140,
+      "machine_tools": 300,
+      "rare_metals": 80
+     },
+     "posts": {
+      "labourer": 1400,
+      "operator": 2400,
+      "clerk": 500,
+      "engineer": 500,
+      "manager": 200
+     },
+     "needs": "precision_tools"
+    }
+   ]
+  },
+  {
+   "id": "aircraft_works",
+   "name": "Aircraft works",
+   "category": "industry",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Licensed designs",
+     "out": {
+      "aircraft": 1600
+     },
+     "uses": {
+      "aluminium": 240,
+      "engines": 300,
+      "electrical": 140
+     },
+     "posts": {
+      "labourer": 2000,
+      "operator": 2100,
+      "clerk": 500,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Jet aircraft",
+     "out": {
+      "aircraft": 7200
+     },
+     "uses": {
+      "aluminium": 700,
+      "engines": 1100,
+      "electrical": 800,
+      "chips": 240,
+      "rare_metals": 200,
+      "machine_tools": 400,
+      "software": 140,
+      "business": 400
+     },
+     "posts": {
+      "labourer": 1400,
+      "operator": 2400,
+      "clerk": 500,
+      "engineer": 500,
+      "manager": 200
+     },
+     "needs": "jet_engines"
+    },
+    {
+     "group": "side",
+     "name": "Aircraft only",
+     "out": {},
+     "uses": {},
+     "posts": {},
+     "needs": ""
+    },
+    {
+     "group": "side",
+     "name": "Missiles",
+     "out": {
+      "missiles": 2200
+     },
+     "uses": {
+      "aircraft": -1100,
+      "chemicals": 200,
+      "chips": 140,
+      "electrical": 100
+     },
+     "posts": {},
+     "needs": "rocketry"
+    }
+   ]
+  },
+  {
+   "id": "shipyard",
+   "name": "Shipyards",
+   "category": "industry",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Small yards",
+     "out": {
+      "ships": 600
+     },
+     "uses": {
+      "steel": 180,
+      "engines": 60
+     },
+     "posts": {
+      "labourer": 3400,
+      "operator": 1100,
+      "clerk": 300,
+      "engineer": 100,
+      "manager": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Large docks",
+     "out": {
+      "ships": 4200
+     },
+     "uses": {
+      "steel": 1100,
+      "engines": 500,
+      "electrical": 200,
+      "machine_tools": 200,
+      "electricity": 60
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "precision_tools"
+    }
+   ]
+  },
+  {
+   "id": "construction",
+   "name": "Construction sector",
+   "category": "service",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Hand labour",
+     "out": {
+      "construction": 600
+     },
+     "uses": {
+      "cement": 70,
+      "timber": 60,
+      "steel": 40
+     },
+     "posts": {
+      "labourer": 3800,
+      "operator": 600,
+      "shopkeeper": 400,
+      "engineer": 100,
+      "manager": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Building machines",
+     "out": {
+      "construction": 2600
+     },
+     "uses": {
+      "cement": 240,
+      "timber": 140,
+      "steel": 260,
+      "glass": 80,
+      "machine_tools": 140,
+      "fuel": 80,
+      "plastics": 40
+     },
+     "posts": {
+      "labourer": 2200,
+      "operator": 1800,
+      "clerk": 300,
+      "shopkeeper": 300,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": "heavy_plant"
+    },
+    {
+     "group": "base",
+     "name": "Prefabricated parts",
+     "out": {
+      "construction": 5600
+     },
+     "uses": {
+      "cement": 360,
+      "timber": 240,
+      "steel": 520,
+      "glass": 220,
+      "aluminium": 120,
+      "machine_tools": 340,
+      "fuel": 140,
+      "plastics": 180,
+      "electrical": 240,
+      "business": 300
+     },
+     "posts": {
+      "labourer": 1400,
+      "operator": 2000,
+      "clerk": 400,
+      "shopkeeper": 400,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "modern_building"
+    }
+   ]
+  },
+  {
+   "id": "shops",
+   "name": "Shops and restaurants",
+   "category": "urban",
+   "limit": "town",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Street markets",
+     "out": {
+      "services": 240
+     },
+     "uses": {
+      "groceries": 20,
+      "transport": 10
+     },
+     "posts": {
+      "shopkeeper": 2600,
+      "labourer": 2000,
+      "clerk": 400
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Shops and restaurants",
+     "out": {
+      "services": 1400
+     },
+     "uses": {
+      "groceries": 80,
+      "meat": 30,
+      "electricity": 50,
+      "transport": 80,
+      "paper": 20
+     },
+     "posts": {
+      "shopkeeper": 1600,
+      "clerk": 2000,
+      "labourer": 1300,
+      "manager": 100
+     },
+     "needs": "retail"
+    },
+    {
+     "group": "base",
+     "name": "Chains and shopping centres",
+     "out": {
+      "services": 3300
+     },
+     "uses": {
+      "groceries": 140,
+      "meat": 60,
+      "alcohol": 50,
+      "electricity": 140,
+      "transport": 240,
+      "computers": 50,
+      "business": 260
+     },
+     "posts": {
+      "shopkeeper": 900,
+      "clerk": 2500,
+      "labourer": 1200,
+      "manager": 400
+     },
+     "needs": "personal_computers"
+    }
+   ]
+  },
+  {
+   "id": "offices",
+   "name": "Banks and offices",
+   "category": "urban",
+   "limit": "town",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Paper files",
+     "out": {
+      "business": 600
+     },
+     "uses": {
+      "paper": 20,
+      "electricity": 10
+     },
+     "posts": {
+      "clerk": 2600,
+      "labourer": 1200,
+      "manager": 600,
+      "shopkeeper": 600
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Telephones and computers",
+     "out": {
+      "business": 3300
+     },
+     "uses": {
+      "paper": 60,
+      "electricity": 60,
+      "telecom": 140,
+      "computers": 80,
+      "transport": 60
+     },
+     "posts": {
+      "clerk": 2800,
+      "labourer": 500,
+      "manager": 1200,
+      "engineer": 500
+     },
+     "needs": "personal_computers"
+    },
+    {
+     "group": "base",
+     "name": "Networked offices",
+     "out": {
+      "business": 6600
+     },
+     "uses": {
+      "paper": 50,
+      "electricity": 100,
+      "telecom": 400,
+      "computers": 220,
+      "software": 400,
+      "transport": 140
+     },
+     "posts": {
+      "clerk": 2800,
+      "labourer": 500,
+      "manager": 1200,
+      "engineer": 500
+     },
+     "needs": "internet"
+    }
+   ]
+  },
+  {
+   "id": "housing_estate",
+   "name": "Housing",
+   "category": "urban",
+   "limit": "people",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Simple homes",
+     "out": {
+      "housing": 600
+     },
+     "uses": {
+      "timber": 30,
+      "cement": 30
+     },
+     "posts": {
+      "labourer": 3000,
+      "shopkeeper": 1600,
+      "clerk": 300,
+      "manager": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Blocks and houses",
+     "out": {
+      "housing": 8000
+     },
+     "uses": {
+      "timber": 100,
+      "cement": 140,
+      "steel": 80,
+      "electricity": 80,
+      "business": 400
+     },
+     "posts": {
+      "labourer": 2400,
+      "shopkeeper": 1400,
+      "clerk": 800,
+      "manager": 400
+     },
+     "needs": "retail"
+    }
+   ]
+  },
+  {
+   "id": "haulage",
+   "name": "Railways and haulage",
+   "category": "transport",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Lorries and buses",
+     "out": {
+      "transport": 600
+     },
+     "uses": {
+      "fuel": 130,
+      "engines": 50,
+      "cars": 20
+     },
+     "posts": {
+      "labourer": 2000,
+      "operator": 2200,
+      "shopkeeper": 500,
+      "clerk": 300
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Railways and motorways",
+     "out": {
+      "transport": 3300
+     },
+     "uses": {
+      "fuel": 400,
+      "engines": 240,
+      "cars": 140,
+      "steel": 120,
+      "electricity": 140,
+      "business": 100
+     },
+     "posts": {
+      "labourer": 1200,
+      "operator": 2600,
+      "clerk": 800,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": "heavy_plant"
+    }
+   ]
+  },
+  {
+   "id": "airport",
+   "name": "Airports and airlines",
+   "category": "transport",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Regional flights",
+     "out": {
+      "transport": 2200
+     },
+     "uses": {
+      "fuel": 460,
+      "aircraft": 300,
+      "services": 60
+     },
+     "posts": {
+      "labourer": 2000,
+      "operator": 2100,
+      "clerk": 500,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Hub airports",
+     "out": {
+      "transport": 7000
+     },
+     "uses": {
+      "fuel": 1300,
+      "aircraft": 1100,
+      "services": 300,
+      "computers": 60,
+      "business": 400
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "jet_engines"
+    }
+   ]
+  },
+  {
+   "id": "port",
+   "name": "Ports",
+   "category": "transport",
+   "limit": "coast",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Cranes and dockers",
+     "out": {
+      "shipping": 600
+     },
+     "uses": {
+      "fuel": 90,
+      "ships": 70
+     },
+     "posts": {
+      "labourer": 4200,
+      "operator": 500,
+      "clerk": 100,
+      "engineer": 100,
+      "manager": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Container port",
+     "out": {
+      "shipping": 4200
+     },
+     "uses": {
+      "fuel": 600,
+      "ships": 700,
+      "electricity": 80,
+      "machine_tools": 140,
+      "computers": 30
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "containers"
+    }
+   ]
+  },
+  {
+   "id": "telecom_net",
+   "name": "Telephone networks",
+   "category": "transport",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Telephone exchanges",
+     "out": {
+      "telecom": 1100
+     },
+     "uses": {
+      "electrical": 160,
+      "copper": 50,
+      "electricity": 40
+     },
+     "posts": {
+      "labourer": 2000,
+      "operator": 2100,
+      "clerk": 500,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Mobile networks",
+     "out": {
+      "telecom": 6400
+     },
+     "uses": {
+      "electrical": 800,
+      "electronics": 300,
+      "electricity": 140,
+      "software": 140,
+      "business": 400
+     },
+     "posts": {
+      "clerk": 2800,
+      "labourer": 500,
+      "manager": 1200,
+      "engineer": 500
+     },
+     "needs": "mobile_phones"
+    },
+    {
+     "group": "base",
+     "name": "Fibre and broadband",
+     "out": {
+      "telecom": 9800
+     },
+     "uses": {
+      "electrical": 1200,
+      "electronics": 500,
+      "glass": 100,
+      "electricity": 240,
+      "software": 400,
+      "business": 600
+     },
+     "posts": {
+      "clerk": 2800,
+      "labourer": 500,
+      "manager": 1200,
+      "engineer": 500
+     },
+     "needs": "internet"
+    }
+   ]
+  },
+  {
+   "id": "trade_centre",
+   "name": "Trade centres",
+   "category": "transport",
+   "limit": "border",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Merchants",
+     "out": {
+      "trade": 500
+     },
+     "uses": {
+      "shipping": 80,
+      "transport": 50
+     },
+     "posts": {
+      "clerk": 2200,
+      "labourer": 1400,
+      "shopkeeper": 1000,
+      "manager": 400
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Trading houses",
+     "out": {
+      "trade": 2600
+     },
+     "uses": {
+      "shipping": 300,
+      "transport": 200,
+      "telecom": 60,
+      "computers": 40,
+      "business": 120
+     },
+     "posts": {
+      "clerk": 2800,
+      "labourer": 500,
+      "manager": 1200,
+      "engineer": 500
+     },
+     "needs": "containers"
+    }
+   ]
+  },
+  {
+   "id": "hospital",
+   "name": "Hospitals",
+   "category": "government",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Clinics",
+     "out": {
+      "health": 300
+     },
+     "uses": {
+      "medicines": 50,
+      "electricity": 10
+     },
+     "posts": {
+      "academic": 1000,
+      "manager": 600,
+      "clerk": 1200,
+      "labourer": 2200
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "District hospitals",
+     "out": {
+      "health": 1800
+     },
+     "uses": {
+      "medicines": 240,
+      "electricity": 50,
+      "electrical": 50,
+      "groceries": 30,
+      "paper": 10
+     },
+     "posts": {
+      "academic": 1200,
+      "manager": 1200,
+      "clerk": 1400,
+      "labourer": 1200
+     },
+     "needs": "modern_medicine"
+    },
+    {
+     "group": "base",
+     "name": "High-tech hospitals",
+     "out": {
+      "health": 4000
+     },
+     "uses": {
+      "medicines": 640,
+      "electricity": 90,
+      "electrical": 240,
+      "computers": 60,
+      "groceries": 50,
+      "business": 120
+     },
+     "posts": {
+      "academic": 1400,
+      "manager": 1400,
+      "engineer": 400,
+      "clerk": 1200,
+      "labourer": 600
+     },
+     "needs": "biotech"
+    }
+   ]
+  },
+  {
+   "id": "school",
+   "name": "Schools and universities",
+   "category": "government",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Chalk and slates",
+     "out": {
+      "schooling": 260
+     },
+     "uses": {
+      "paper": 20
+     },
+     "posts": {
+      "academic": 3600,
+      "clerk": 600,
+      "labourer": 800
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Full schooling",
+     "out": {
+      "schooling": 1800
+     },
+     "uses": {
+      "paper": 70,
+      "electricity": 40,
+      "computers": 30,
+      "software": 10
+     },
+     "posts": {
+      "academic": 3800,
+      "clerk": 700,
+      "labourer": 500
+     },
+     "needs": "retail"
+    },
+    {
+     "group": "base",
+     "name": "Digital schooling",
+     "out": {
+      "schooling": 3000
+     },
+     "uses": {
+      "paper": 60,
+      "electricity": 60,
+      "computers": 140,
+      "software": 120,
+      "telecom": 40
+     },
+     "posts": {
+      "academic": 4000,
+      "engineer": 200,
+      "clerk": 500,
+      "labourer": 300
+     },
+     "needs": "internet"
+    }
+   ]
+  },
+  {
+   "id": "administration",
+   "name": "Government offices",
+   "category": "government",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Registers and stamps",
+     "out": {
+      "authority": 1000
+     },
+     "uses": {
+      "paper": 30
+     },
+     "posts": {
+      "civil": 3200,
+      "clerk": 1400,
+      "manager": 400
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Computer files",
+     "out": {
+      "authority": 2200
+     },
+     "uses": {
+      "paper": 60,
+      "computers": 60,
+      "electricity": 40,
+      "telecom": 60,
+      "business": 80
+     },
+     "posts": {
+      "civil": 3200,
+      "clerk": 1200,
+      "manager": 600
+     },
+     "needs": "personal_computers"
+    },
+    {
+     "group": "base",
+     "name": "Online offices",
+     "out": {
+      "authority": 3400
+     },
+     "uses": {
+      "computers": 140,
+      "software": 140,
+      "electricity": 50,
+      "telecom": 140,
+      "business": 120
+     },
+     "posts": {
+      "civil": 3200,
+      "clerk": 800,
+      "manager": 700,
+      "engineer": 300
+     },
+     "needs": "internet"
+    }
+   ]
+  },
+  {
+   "id": "barracks",
+   "name": "Army bases",
+   "category": "military",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Conscript infantry",
+     "out": {
+      "army": 1000
+     },
+     "uses": {
+      "small_arms": 30,
+      "ammunition": 20,
+      "clothes": 20,
+      "groceries": 40
+     },
+     "posts": {
+      "soldier": 4700,
+      "officer": 300
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Mechanised army",
+     "out": {
+      "army": 2200
+     },
+     "uses": {
+      "small_arms": 80,
+      "ammunition": 140,
+      "heavy_weapons": 260,
+      "fuel": 80,
+      "clothes": 30,
+      "groceries": 60,
+      "transport": 40
+     },
+     "posts": {
+      "soldier": 4400,
+      "officer": 400,
+      "operator": 200
+     },
+     "needs": "precision_tools"
+    },
+    {
+     "group": "base",
+     "name": "Networked army",
+     "out": {
+      "army": 4000
+     },
+     "uses": {
+      "small_arms": 140,
+      "ammunition": 280,
+      "heavy_weapons": 640,
+      "missiles": 120,
+      "fuel": 140,
+      "electronics": 140,
+      "clothes": 40,
+      "groceries": 70,
+      "transport": 80
+     },
+     "posts": {
+      "soldier": 4100,
+      "officer": 500,
+      "operator": 300,
+      "engineer": 100
+     },
+     "needs": "computer_control"
+    }
+   ]
+  },
+  {
+   "id": "naval_base",
+   "name": "Naval bases",
+   "category": "military",
+   "limit": "coast",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Coastal fleet",
+     "out": {
+      "navy": 1000
+     },
+     "uses": {
+      "ships": 240,
+      "fuel": 70,
+      "ammunition": 30,
+      "groceries": 40
+     },
+     "posts": {
+      "soldier": 4200,
+      "officer": 400,
+      "operator": 400
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Ocean fleet",
+     "out": {
+      "navy": 3000
+     },
+     "uses": {
+      "ships": 1300,
+      "fuel": 260,
+      "missiles": 240,
+      "electronics": 140,
+      "groceries": 70
+     },
+     "posts": {
+      "soldier": 3800,
+      "officer": 500,
+      "operator": 500,
+      "engineer": 200
+     },
+     "needs": "jet_engines"
+    }
+   ]
+  },
+  {
+   "id": "air_base",
+   "name": "Air bases",
+   "category": "military",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Older jets",
+     "out": {
+      "air": 1000
+     },
+     "uses": {
+      "aircraft": 400,
+      "fuel": 140,
+      "ammunition": 40,
+      "groceries": 40
+     },
+     "posts": {
+      "soldier": 3600,
+      "officer": 600,
+      "operator": 800
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Modern air force",
+     "out": {
+      "air": 3000
+     },
+     "uses": {
+      "aircraft": 1700,
+      "fuel": 360,
+      "missiles": 340,
+      "electronics": 140,
+      "groceries": 60
+     },
+     "posts": {
+      "soldier": 3000,
+      "officer": 700,
+      "operator": 900,
+      "engineer": 400
+     },
+     "needs": "jet_engines"
+    }
+   ]
+  },
+  {
+   "id": "subsistence",
+   "name": "Smallholdings and informal work",
+   "category": "subsistence",
+   "limit": "free land",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Own use and odd jobs",
+     "out": {
+      "grain": 16,
+      "produce": 10,
+      "meat": 6,
+      "timber": 4,
+      "services": 14
+     },
+     "uses": {},
+     "posts": {
+      "informal": 4900,
+      "landowner": 100
+     },
+     "needs": ""
+    }
+   ]
+  }
+ ],
+ "needs": [
+  {
+   "name": "Basic food",
+   "spend": [
+    180,
+    330,
+    480,
+    560,
+    600,
+    560,
+    500
+   ],
+   "goods": {
+    "grain": 20,
+    "groceries": 45,
+    "produce": 14,
+    "meat": 14,
+    "fish": 7
+   }
+  },
+  {
+   "name": "Heating and power",
+   "spend": [
+    25,
+    60,
+    130,
+    260,
+    420,
+    600,
+    850
+   ],
+   "goods": {
+    "electricity": 45,
+    "gas": 20,
+    "fuel": 15,
+    "coal": 12,
+    "timber": 8
+   }
+  },
+  {
+   "name": "Clothing",
+   "spend": [
+    20,
+    55,
+    130,
+    280,
+    420,
+    460,
+    480
+   ],
+   "goods": {
+    "clothes": 100
+   }
+  },
+  {
+   "name": "Housing",
+   "spend": [
+    40,
+    140,
+    520,
+    1700,
+    3600,
+    7000,
+    16000
+   ],
+   "goods": {
+    "housing": 100
+   }
+  },
+  {
+   "name": "Household goods",
+   "spend": [
+    12,
+    45,
+    160,
+    420,
+    800,
+    1300,
+    2200
+   ],
+   "goods": {
+    "household": 40,
+    "furniture": 40,
+    "paper": 20
+   }
+  },
+  {
+   "name": "Everyday services",
+   "spend": [
+    25,
+    90,
+    420,
+    1700,
+    3800,
+    7000,
+    14000
+   ],
+   "goods": {
+    "services": 100
+   }
+  },
+  {
+   "name": "Getting about",
+   "spend": [
+    8,
+    40,
+    200,
+    750,
+    1300,
+    1800,
+    2600
+   ],
+   "goods": {
+    "transport": 70,
+    "fuel": 30
+   }
+  },
+  {
+   "name": "Drinks and tobacco",
+   "spend": [
+    10,
+    35,
+    110,
+    260,
+    420,
+    600,
+    1000
+   ],
+   "goods": {
+    "alcohol": 55,
+    "tobacco": 25,
+    "coffee": 20
+   }
+  },
+  {
+   "name": "Health",
+   "spend": [
+    12,
+    45,
+    230,
+    1100,
+    2700,
+    4600,
+    8000
+   ],
+   "goods": {
+    "health": 75,
+    "medicines": 25
+   }
+  },
+  {
+   "name": "Learning",
+   "spend": [
+    10,
+    35,
+    170,
+    700,
+    1300,
+    2200,
+    4500
+   ],
+   "goods": {
+    "schooling": 85,
+    "paper": 15
+   }
+  },
+  {
+   "name": "Better food",
+   "spend": [
+    0,
+    12,
+    120,
+    420,
+    850,
+    1500,
+    3200
+   ],
+   "goods": {
+    "meat": 40,
+    "fish": 15,
+    "produce": 20,
+    "coffee": 10,
+    "groceries": 15
+   }
+  },
+  {
+   "name": "Staying in touch",
+   "spend": [
+    0,
+    12,
+    80,
+    330,
+    700,
+    1000,
+    1600
+   ],
+   "goods": {
+    "telecom": 75,
+    "software": 25
+   }
+  },
+  {
+   "name": "Appliances and electronics",
+   "spend": [
+    0,
+    10,
+    90,
+    330,
+    700,
+    1100,
+    2000
+   ],
+   "goods": {
+    "appliances": 35,
+    "electronics": 40,
+    "computers": 25
+   }
+  },
+  {
+   "name": "Cars",
+   "spend": [
+    0,
+    0,
+    60,
+    480,
+    1300,
+    2600,
+    5500
+   ],
+   "goods": {
+    "cars": 100
+   }
+  },
+  {
+   "name": "Leisure",
+   "spend": [
+    0,
+    0,
+    60,
+    420,
+    1300,
+    3200,
+    9000
+   ],
+   "goods": {
+    "services": 50,
+    "software": 30,
+    "transport": 20
+   }
+  },
+  {
+   "name": "Insurance and banking",
+   "spend": [
+    0,
+    0,
+    60,
+    500,
+    1500,
+    3600,
+    9000
+   ],
+   "goods": {
+    "business": 100
+   }
+  },
+  {
+   "name": "Luxury",
+   "spend": [
+    0,
+    0,
+    0,
+    60,
+    420,
+    2600,
+    18000
+   ],
+   "goods": {
+    "luxuries": 45,
+    "fine_clothes": 35,
+    "alcohol": 20
+   }
+  }
+ ]
+}
