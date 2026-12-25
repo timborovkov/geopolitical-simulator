@@ -78,16 +78,17 @@ pub struct PlaceMarket {
     pub street: i32,
 }
 simple_enum!(
-    /// Classes follow from wealth alone.
+    /// What people can buy follows from wealth alone, see [`WealthClass::of`]; the class they
+    /// belong to follows from their own country, see [`WealthClass::at_home`].
     WealthClass {
         Lower => "Lower class", Middle => "Middle class", Upper => "Upper class",
     }
 );
 pub const WEALTH_CLASSES: usize = WealthClass::ALL.len();
 impl WealthClass {
-    /// Lowest wealth level of the middle and of the upper class.
+    /// Lowest wealth level at which people buy as the middle and as the upper class.
     pub const FROM: [i64; 2] = [25, 55];
-    /// `wealth` in hundredths of a level.
+    /// How people of this wealth buy, on one scale for the world; hundredths of a level.
     pub fn of(wealth: i64) -> Self {
         if wealth < Self::FROM[0] * 100 {
             Self::Lower
@@ -1048,21 +1049,6 @@ impl PopulationState {
                 b.first.living = (living / people.max(1)) as i32;
             }
         }
-    }
-    /// Thousandths of a country's people in each class.
-    pub fn class_shares(&self, code: &str) -> [i32; WEALTH_CLASSES] {
-        let mut sums = [0; WEALTH_CLASSES];
-        for p in self.provinces.values().filter(|p| p.counted_for == code) {
-            for c in &p.communities {
-                let (people, labour) = (c.count(), c.labour().max(1));
-                for t in &c.trades {
-                    sums[WealthClass::of(t.wealth.into()) as usize] +=
-                        eco_part(people, t.heads(), labour);
-                }
-            }
-        }
-        let all = sums.iter().sum::<i64>().max(1);
-        sums.map(|v| (v * 1000 / all) as i32)
     }
 }
 #[derive(Deserialize)]

@@ -215,14 +215,42 @@ fn taxing_the_rich_for_pensions_moves_orders_from_luxury_to_food_heat_and_health
     assert!(after[health] * sum(&before) > before[health] * sum(&after));
 }
 #[test]
-fn classes_differ_between_rich_and_poor_countries() {
+fn every_country_has_its_own_lower_middle_and_upper_class() {
     let (_, world) = campaign("USA");
     let share = |code: &str| state(&world).population.class_shares(code);
+    for code in world.countries.keys() {
+        let [lower, middle, upper] = share(&code.0);
+        assert!((250..=850).contains(&lower), "{code:?} {lower}");
+        assert!((100..=650).contains(&middle), "{code:?} {middle}");
+        // Hardly anybody in Finland or Japan lives off what they own.
+        assert!((2..=120).contains(&upper), "{code:?} {upper}");
+    }
     let (usa, india) = (share("USA"), share("IND"));
-    assert!(usa[WealthClass::Middle as usize] > 600, "{usa:?}");
-    assert!(usa[WealthClass::Upper as usize] > 50, "{usa:?}");
-    assert!(india[WealthClass::Lower as usize] > 800, "{india:?}");
+    assert!(usa[0] >= 300, "{usa:?}");
+    assert!(india[0] > usa[0] && india[1] < usa[1], "{india:?} {usa:?}");
     assert_eq!(world.class_history("USA"), [usa, usa]);
+}
+#[test]
+fn class_follows_the_country_and_wealth_follows_the_world() {
+    let (_, world) = campaign("USA");
+    let row = |code: &str, job: usize| {
+        let rows = world.trades_in(code);
+        rows.into_iter().find(|r| r.job == job).unwrap()
+    };
+    // An American labourer can buy more than an Indian clerk, and still stands lower at home.
+    let (labourer, clerk) = (row("USA", eco_job::LABOURER), row("IND", eco_job::CLERK));
+    assert!(labourer.wealth > clerk.wealth);
+    assert_eq!(labourer.class, WealthClass::Lower);
+    assert_eq!(clerk.class, WealthClass::Middle);
+    for (job, percent, class) in [
+        (eco_job::CAPITALIST, 300, WealthClass::Upper),
+        (eco_job::CAPITALIST, 150, WealthClass::Middle),
+        (eco_job::CLERK, 60, WealthClass::Lower),
+        (eco_job::OPERATOR, 160, WealthClass::Middle),
+        (eco_job::BOUND, 900, WealthClass::Lower),
+    ] {
+        assert_eq!(WealthClass::at_home(job, percent), class, "{job} {percent}");
+    }
 }
 #[test]
 fn age_and_climate_change_what_people_need() {

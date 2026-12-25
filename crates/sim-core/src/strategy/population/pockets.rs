@@ -7,10 +7,13 @@ use eco_job::{
 };
 
 /// The people of one profession in a province or a country.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TradeView {
     /// Position in the list of professions.
     pub job: usize,
+    /// The class of an average member in the country, and their income against its median.
+    pub class: WealthClass,
+    pub of_median: i64,
     pub workers: i64,
     /// Workers and the people who live on what they earn.
     pub people: i64,
@@ -26,9 +29,6 @@ pub struct TradeView {
     pub met: [i32; ECO_NEEDS],
 }
 impl TradeView {
-    pub fn class(&self) -> WealthClass {
-        WealthClass::of(self.wealth)
-    }
     /// Dollars a year for one person.
     pub fn each(&self, sum: i64) -> i64 {
         sum / self.people.max(1)
@@ -97,7 +97,16 @@ impl World {
         let mut out: Vec<TradeView> = (0..ECO_JOBS)
             .map(|job| TradeView {
                 job,
-                ..TradeView::default()
+                class: WealthClass::Lower,
+                of_median: 0,
+                workers: 0,
+                people: 0,
+                wealth: 0,
+                hopes: 0,
+                income: 0,
+                savings: 0,
+                wants: [0; ECO_NEEDS],
+                met: [0; ECO_NEEDS],
             })
             .collect();
         let mut got = [[0_i64; ECO_NEEDS]; ECO_JOBS];
@@ -154,9 +163,15 @@ impl World {
             }
         }
         out.retain(|r| r.workers > 0);
+        let country = s.population.provinces.get(place);
+        let country = country.map_or(place, |p| p.counted_for.as_str());
+        let median = s.population.median_income(country).max(1);
         for r in &mut out {
             r.wealth /= r.workers;
             r.hopes /= r.workers;
+            let week = eco_part(r.income, 1000, r.people.max(1)) / ECO_WEEKS;
+            r.of_median = eco_part(week, 100, median);
+            r.class = WealthClass::at_home(r.job, r.of_median);
             let got = &got[r.job];
             for ((met, want), got) in r.met.iter_mut().zip(r.wants).zip(got) {
                 *met = if want == 0 {

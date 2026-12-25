@@ -103,14 +103,26 @@ weights lean:
 | Country | Fitted once, so that homes open with the purchases the economy has worked out for them |
 
 `tastes` weighs single goods by the peoples and faiths of a province, from `data/pop-tastes.json`. The
-economy multiplies its own shares by these weights each week. The three classes also order separately, and
+economy multiplies its own shares by these weights each week. The three buying classes also order separately, and
 the economy weighs the goods of a need by class (`eco_class_weight`).
 
 ### Classes
 
-Lower, middle and upper class follow from wealth alone: below 25, from 25 to 54, and 55 or more. The
-limits are game values, the same for every country, so nearly nobody in a rich country is counted as
-lower class and nearly everybody in a poor one is. Shares are kept for every year.
+Two things are kept apart. What people buy follows from their wealth on one scale for the world: they buy
+as the lower class below 25, as the middle class from 25 to 54, and as the upper class from 55
+(`WealthClass::of`). The class they belong to follows from their profession and from their income against
+the median of their own country (`WealthClass::at_home`):
+
+| Class | Who |
+|---|---|
+| Upper | Capitalists and landowners from 200% of the median income a head, anybody from 500% |
+| Middle | Trained and office professions from 75%, other workers from 150%, owners below 200% |
+| Lower | Everybody else, and always the unemployed and bound workers |
+
+The limits are game values. The shares count households with their children and old people, are shown on
+the population screen and are kept for every year. On 1 January 2000 the lower class is 40% of the
+people in the United States, 45% in Germany, 53% in India and 73% in China. The upper class of some rich
+countries is thin (0.2% in Finland, 0.3% in Japan) because few people there live off what they own.
 
 ### Politics
 

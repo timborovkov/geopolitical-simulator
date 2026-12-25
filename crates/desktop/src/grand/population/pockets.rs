@@ -92,7 +92,7 @@ fn trade_row(ui: &mut Ui, t: &TradeView, on: bool) -> Response {
     p.rect_filled(
         Rect::from_center_size(rect.left_center() + Vec2::new(9.0, 0.0), Vec2::splat(8.0)),
         1.0,
-        CLASS_LOOK[t.class() as usize],
+        CLASS_LOOK[t.class as usize],
     );
     line(
         p,
@@ -221,16 +221,7 @@ impl Population {
                         if change < 0 { "−" } else { "+" },
                         change.abs() / 10,
                         change.abs() % 10,
-                        match c {
-                            WealthClass::Lower => format!("Wealth below {}.", WealthClass::FROM[0]),
-                            WealthClass::Middle => format!(
-                                "Wealth from {} to {}.",
-                                WealthClass::FROM[0],
-                                WealthClass::FROM[1]
-                            ),
-                            WealthClass::Upper =>
-                                format!("Wealth of {} and more.", WealthClass::FROM[1]),
-                        }
+                        c.rule(),
                     ),
                 );
             }
@@ -247,9 +238,11 @@ impl Population {
             trade_head(ui);
             for t in &trades {
                 let response = trade_row(ui, t, t.job == job).on_hover_text(format!(
-                    "{} workers and their families. Income is after tax, for one person a year. \
-                     They think they are owed a wealth of {}.",
+                    "{} workers and their families, {}. Income is after tax, for one person a year: \
+                     {}% of the national median. They think they are owed a wealth of {}.",
                     count_text(t.workers),
+                    t.class.label().to_lowercase(),
+                    t.of_median,
                     t.hopes / 100
                 ));
                 if response.clicked() {

@@ -21,6 +21,7 @@ mod orders;
 mod pensions;
 mod pockets;
 mod politics;
+mod strata;
 mod tables;
 mod trades;
 mod views;
