@@ -1721,10 +1721,15 @@ impl WorldMap {
                     theme::PARCHMENT,
                 );
             }
+            // The people of a province differ from those of its country.
+            let place = match self.layer {
+                Layer::Lens(Lens::Living | Lens::Peoples | Lens::Moves) => {
+                    self.canvas.provinces.hovered.unwrap_or(&owner.code)
+                }
+                _ => &owner.code,
+            };
             if let Layer::Lens(lens) = self.layer
-                && let Some(text) = cast
-                    .world
-                    .and_then(|w| lens.hint(cast.content, w, &owner.code))
+                && let Some(text) = cast.world.and_then(|w| lens.hint(cast.content, w, place))
             {
                 fact(ui, lens.icon(), text, theme::PARCHMENT);
             }
@@ -1949,6 +1954,7 @@ impl WorldMap {
                         Layer::Lens(Lens::Unions),
                         Layer::Lens(Lens::Flashpoints),
                         Layer::Lens(Lens::Infamy),
+                        Layer::Lens(Lens::Alarm),
                         Layer::Lens(Lens::Embassies),
                         Layer::Lens(Lens::Coverage),
                     ],
@@ -1984,6 +1990,9 @@ impl WorldMap {
                         Layer::Lens(Lens::Unrest),
                         Layer::Lens(Lens::Mood),
                         Layer::Lens(Lens::Uprisings),
+                        Layer::Lens(Lens::Living),
+                        Layer::Lens(Lens::Peoples),
+                        Layer::Lens(Lens::Moves),
                         Layer::Approval,
                         Layer::Needs,
                     ],
