@@ -1133,14 +1133,6 @@ impl World {
                     p.expected_inflation = (p.expected_inflation + 200).min(MAX_INFLATION);
                 }
                 self.rest(id, "bank", MANDATE_REST_DAYS);
-                self.event(
-                    id,
-                    true,
-                    format!(
-                        "The central bank's standing changes: {}.",
-                        mandate.label().to_lowercase()
-                    ),
-                );
                 self.world_news(
                     &[id],
                     &format!(
