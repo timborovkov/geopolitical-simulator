@@ -35,6 +35,7 @@ mod mideast_africa;
 mod occasions;
 #[path = "../roster/pakistan/stories.rs"]
 mod pakistan;
+mod places;
 #[path = "../roster/poland/stories.rs"]
 mod poland;
 mod regimes;
@@ -244,6 +245,8 @@ enum If {
     /// Any country but these, whose land or place in the world contradicts the story: no
     /// rain feeds the fields of Egypt, and the pilgrims travel to Saudi Arabia.
     Not(&'static [&'static str]),
+    /// One of these countries: its land, neighbours or trade are what the story is about.
+    Among(&'static [&'static str]),
     /// The opposite of another fact.
     No(&'static If),
     /// At least one of these.
@@ -483,6 +486,7 @@ fn chains() -> impl Iterator<Item = &'static Chain> {
         constitution::CHAINS,
         shared::CHAINS,
         character::CHAINS,
+        places::CHAINS,
         world::CHAINS,
         bubbles::CHAINS,
         italy::CHAINS,

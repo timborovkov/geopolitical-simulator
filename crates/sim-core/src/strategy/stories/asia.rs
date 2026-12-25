@@ -287,7 +287,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Adapt to a smaller population", "Plan for decline and accept slower growth.")
                     .does(&[For(Income, -6, 1800), Legit(2), Mood(Of::Civic, 2)]).then("nurse", 800, 1200),
             ]),
-        step("nurse", "Care for the Elderly", "cpu",
+        step("nurse", "Robots in a Care Home", "cpu",
             "A care home in Nagoya uses robot animals to comfort its residents. Staff are in short supply, and the number of elderly people is growing. The health ministry asks where to invest.",
             &[
                 choose("Develop care robots", "Create a new export industry and ease the shortage of staff.")

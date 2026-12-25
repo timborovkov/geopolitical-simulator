@@ -1,11 +1,45 @@
-//! World stories: every government gets the same news within a few weeks and answers it
-//! in its own way. A story of this kind begins when the simulated world gives it a
+//! World stories: the governments they concern get the same news within a few weeks and
+//! answer it in their own way; the others only read about it. A story of this kind begins when the simulated world gives it a
 //! cause, at most one every eighteen months. A new illness and a natural disaster need none. All of it is authored fiction; the crash, the virus, the
 //! wave and the summit are none of the real ones of the years after January 2000.
 //!
 //! Causes and drives here may only look at the world (prices, tension, disputes),
 //! because one story begins for everybody at once.
 use super::prelude::*;
+
+/// Whom a world story concerns besides the region where it happens: at least one of the
+/// facts must hold. A story that is not listed concerns everybody.
+pub(super) static CONCERNS: &[(&str, &[super::If])] = &[
+    // Countries that sell much oil gain from a high price.
+    ("world_oil", &[No(&Makes(Good::Oil, 3))]),
+    // An illness arrives with the travellers.
+    (
+        "world_fever",
+        &[Over(G::Wealth, 4_000), Over(G::People, 60)],
+    ),
+    (
+        "world_boom",
+        &[Over(G::Wealth, 5_000), Makes(Good::Electronics, 3)],
+    ),
+    // Donors are asked for help, and so are the neighbours.
+    (
+        "world_wave",
+        &[Over(G::Wealth, 9_000), Over(G::Prestige, 45)],
+    ),
+    ("world_exodus", &[Over(G::Wealth, 12_000)]),
+    (
+        "world_climate",
+        &[Over(G::Wealth, 9_000), Over(G::People, 60)],
+    ),
+    (
+        "world_bread",
+        &[
+            Under(G::Wealth, 4_000),
+            Under(G::Food, 95),
+            Makes(Good::Grain, 5),
+        ],
+    ),
+];
 
 pub(super) static CHAINS: &[Chain] = &[
     chain("world_crash", "Global Financial Freeze", World, &[], &[
