@@ -111,7 +111,11 @@ pub const ECO_RESERVE_WEEKS: i64 = 10;
 impl EcoBuilding {
     /// Millionths of a level at work.
     fn work(&self) -> i64 {
-        let staffed = eco_part(self.size * 10_000, self.staff, self.posts().max(1));
+        let staffed = eco_part(
+            self.size * 10_000,
+            self.staff.min(self.posts()),
+            self.posts().max(1),
+        );
         let skilled = eco_part(staffed, self.skill, ECO_ONE);
         if self.info().public() {
             staffed
@@ -527,7 +531,12 @@ impl EcoState {
                 if tr.out[g] > 0 {
                     let got = there.share(claim_abroad(l, there.price, tr.out[g], g));
                     let dearer = eco_part(got, l.rate - ECO_ONE, ECO_ONE);
-                    tr.earned += got + dearer;
+                    let duty = eco_part(got + dearer, l.duty_out(g), ECO_ONE);
+                    tr.earned += got + dearer - duty;
+                    l.treasury += duty;
+                    flows.taxes += duty;
+                    flows.duties += duty;
+                    flows.gdp += duty;
                     l.pool -= dearer;
                     l.abroad += got;
                     flows.exports += got;
@@ -597,6 +606,13 @@ impl EcoState {
                 flows.real += real - run.real_bought;
                 b.sales += (sales - b.sales) / 8;
                 b.profit += (profit - b.profit) / 8;
+                if land.subsidies.contains(&b.kind) && b.cash < 0 {
+                    let grant = -b.cash;
+                    b.cash += grant;
+                    land.treasury -= grant;
+                    flows.grants += grant;
+                    flows.outlays += grant;
+                }
                 let costs = run.bought + run.wear + wages + payroll;
                 let reserve = costs * ECO_RESERVE_WEEKS;
                 let full = eco_part(b.cash.max(0), 1000, reserve.max(1)).min(1000);
@@ -607,6 +623,7 @@ impl EcoState {
                 let state = paid * b.state / 1000;
                 let tax = eco_part(paid - state, land.taxes.dividends, ECO_ONE);
                 land.treasury += state + tax;
+                flows.state_gains += state;
                 flows.taxes += tax;
                 let private = paid - state - tax;
                 let room = if land.pool < land.full_pool() {
@@ -661,7 +678,7 @@ impl EcoState {
         }
         // 6. Hiring, wages and prices for the next week.
         for place in &mut self.places {
-            hire(place, pops);
+            hire(place, pops, &self.lands[&place.land].subsidies);
         }
         self.close_week(&floor, &where_sold, &abroad, &mut world, &week);
         self.world = Some(world);
@@ -763,6 +780,9 @@ impl EcoLand {
     pub fn duty(&self, good: usize) -> i64 {
         self.duties.get(&(good as u8)).copied().unwrap_or(0)
     }
+    pub fn duty_out(&self, good: usize) -> i64 {
+        self.duties_out.get(&(good as u8)).copied().unwrap_or(0)
+    }
     /// Millionths of the country's people who live here.
     fn share(&self, place: &str) -> i64 {
         self.elders.get(place).copied().unwrap_or(0)
@@ -807,7 +827,7 @@ pub(super) fn share_gains(k: &EcoKind, sum: i64, gains: &mut [i64; ECO_JOBS]) {
     gains[owners[0].0] += left;
 }
 /// Every building says how many people it wants; the province sends who can come.
-fn hire(place: &mut EcoPlace, pops: &mut dyn EcoPops) {
+fn hire(place: &mut EcoPlace, pops: &mut dyn EcoPops, kept_up: &std::collections::BTreeSet<u8>) {
     let jobs = &eco_table().jobs;
     let mut wanted = [0; ECO_JOBS];
     let mut kept = [0; ECO_JOBS];
@@ -815,7 +835,7 @@ fn hire(place: &mut EcoPlace, pops: &mut dyn EcoPops) {
     let plans: Vec<i64> = place
         .buildings
         .iter()
-        .map(EcoBuilding::wanted_staff)
+        .map(|b| b.wanted_staff(kept_up.contains(&b.kind)))
         .collect();
     let post = |r: &EcoRecipe, j: usize, n: i64| eco_part(n, r.posts[j], r.all_posts);
     for (b, plan) in place.buildings.iter().zip(&plans) {
@@ -890,14 +910,17 @@ impl EcoBuilding {
         (self.sales - self.profit).max(1) * ECO_RESERVE_WEEKS
     }
     /// How many people it wants next week.
-    fn wanted_staff(&self) -> i64 {
+    fn wanted_staff(&self, kept_up: bool) -> i64 {
         let posts = self.posts();
         if self.info().public() {
             return posts;
         }
         let open = (posts - self.staff).max(0);
         let short_of_cash = self.cash < self.reserve() / 4;
-        let staff = if self.profit < 0 && short_of_cash {
+        let staff = if kept_up {
+            // The state pays the losses, so nobody is sent home.
+            self.staff
+        } else if self.profit < 0 && short_of_cash {
             // Losses with nothing left to pay them from.
             self.staff - self.staff / 40 - 1
         } else if self.profit >= 0 {
