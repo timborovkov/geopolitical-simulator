@@ -154,6 +154,15 @@ impl World {
         economy.people = plain;
         self.st_mut().population = population;
     }
+    /// One week of the economy with the households of the campaign and nothing else: no
+    /// calendar, borders or budgets. For trying out what a change does to markets.
+    pub fn run_economy_week(&mut self) {
+        let mut economy = std::mem::take(&mut self.st_mut().economy);
+        self.with_homes(&mut economy, |_, economy, homes| {
+            economy.run_week_with(homes);
+        });
+        self.st_mut().economy = economy;
+    }
     /// Every dollar there is less what central banks have issued. It never changes.
     pub fn economy_money(&self) -> i64 {
         let s = self.st();
