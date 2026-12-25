@@ -33,8 +33,9 @@ const OPENS: [(&str, &str); 26] = [
 ];
 /// Governments that must master something before others can learn it from them.
 const FEW: usize = 5;
-/// Millionths in a percent.
-const PERCENT: i64 = 10_000;
+/// Millionths that a promised percent brings. Half of ordinary progress is already in what people
+/// learn every year in every country. AUTHORED.
+const PERCENT: i64 = 5_000;
 
 /// The technology that opens a method.
 pub fn eco_tech_for(method: &str) -> Option<&'static Tech> {

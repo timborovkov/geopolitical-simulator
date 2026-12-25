@@ -51,7 +51,7 @@ impl EcoLand {
     /// those ahead of them, the faster the better they are schooled.
     pub fn learning(&self, schooling: i64) -> i64 {
         let behind = (1000 - eco_part(self.output_each(), 1000, LEADER)).max(0);
-        50 + eco_part(behind * behind / 1000 * 400, 300 + schooling, 1_000_000)
+        50 + eco_part(behind * behind / 1000 * 350, 600 + schooling / 2, 1_000_000)
     }
     /// Yearly real output of one worker in dollars.
     pub fn output_each(&self) -> i64 {
