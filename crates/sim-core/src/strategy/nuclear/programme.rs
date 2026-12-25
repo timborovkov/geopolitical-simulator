@@ -495,7 +495,7 @@ impl World {
             && self.assertiveness(content, target) >= 40
             && self
                 .war_forecast(content, target, id)
-                .is_some_and(|f| f.attacker_power * 100 >= f.defender_power * 85)
+                .is_some_and(|f| Self::believed_ratio(&f) >= 85)
             && self.war_legal(content, target, id).is_ok()
         {
             self.start_war(content, target, id, WarGoal::Humiliate);

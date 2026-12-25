@@ -77,7 +77,14 @@ impl World {
             }
         });
         let (front, report) = self.imagined_front(content, &war)?;
-        let (attacker_power, defender_power) = (report.sides[0].power, report.sides[1].power);
+        // The attacker plans with what its service believes, not with the truth.
+        let strength = |i: usize, all: &[CountryId], leader| {
+            let helpers = without(all, leader);
+            let power = report.sides[i].power;
+            self.judged_strength(attacker, leader, &helpers, power, current.is_some())
+        };
+        let ours = strength(0, &war.attackers, attacker);
+        let theirs = strength(1, &war.defenders, defender);
         let mut notes = vec![];
         if !rules.adjacent(attacker, defender) {
             notes
@@ -89,12 +96,17 @@ impl World {
         if report.season.is_some() {
             notes.push("The season favours the defender".into());
         }
-        notes.push(match attacker_power * 100 / defender_power.max(1) {
+        notes.push(match ours.believed * 100 / theirs.believed.max(1) {
             200.. => "Overwhelming advantage for the attacker".into(),
             130..200 => "Clear advantage for the attacker".into(),
             80..130 => "Evenly matched; expect a long war".into(),
             _ => "The defender holds the advantage".into(),
         });
+        notes.push(format!(
+            "The figures for {} are an estimate; confidence is {}",
+            name(content, defender),
+            confidence_word(theirs.confidence)
+        ));
         let nuclear: Vec<_> = [attacker, defender]
             .into_iter()
             .filter(|id| self.nuclear_power(content, id))
@@ -130,12 +142,19 @@ impl World {
             }
         }
         Some(WarForecast {
-            attacker_power,
-            defender_power,
+            attacker: ours,
+            defender: theirs,
             attacker_allies: without(&war.attackers, attacker),
             defender_allies: without(&war.defenders, defender),
-            notes,
+            notes: notes
+                .iter()
+                .map(|n| crate::strategy::with_articles(n))
+                .collect(),
         })
+    }
+    /// Percent of the defender's strength the attacker believes it can bring.
+    pub(super) fn believed_ratio(f: &WarForecast) -> i32 {
+        f.attacker.believed * 100 / f.defender.believed.max(1)
     }
     /// A news line for the player, never interrupting unless the player is involved.
     pub(super) fn world_news(&mut self, involved: &[&CountryId], text: &str) {

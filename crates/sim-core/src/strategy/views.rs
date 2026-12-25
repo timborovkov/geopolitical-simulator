@@ -57,8 +57,9 @@ pub struct AmbitionGoal {
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct WarForecast {
-    pub attacker_power: i32,
-    pub defender_power: i32,
+    /// Both sides as the attacker's own service sees them.
+    pub attacker: Strength,
+    pub defender: Strength,
     pub attacker_allies: Vec<CountryId>,
     pub defender_allies: Vec<CountryId>,
     pub notes: Vec<String>,
@@ -1124,7 +1125,8 @@ impl World {
                 if let Some(forecast) = self.war_forecast(content, actor, target) {
                     q.lines.push(format!(
                         "Expected strength {} against {}",
-                        forecast.attacker_power, forecast.defender_power
+                        forecast.attacker.text(),
+                        forecast.defender.text()
                     ));
                     if !forecast.defender_allies.is_empty() {
                         q.lines.push(format!(
