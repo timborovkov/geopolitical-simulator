@@ -44,8 +44,20 @@ fn the_old_government_acts_for_itself_and_the_new_one_waits_for_orders() {
     world.advance(&content, DaySpan::new(100)).unwrap();
     let before = world.clone();
     take(&mut world, &content, "FRA").unwrap();
-    // Nothing but the desk changes on the day itself.
+    // Letters still on the desk are settled by the staff left behind, who may pay
+    // for it. Nothing else changes on the day itself.
+    let open = before.strategy.as_ref().unwrap().decisions.len();
+    let settled = world
+        .events
+        .iter()
+        .filter(|e| e.day == world.day && e.text.contains("no answer came"))
+        .count();
+    assert_eq!(settled, open);
+    assert!(world.strategy.as_ref().unwrap().decisions.is_empty());
     for (code, country) in &before.countries {
+        if open > 0 && code.0 == "DEU" {
+            continue;
+        }
         let now = &world.countries[code];
         assert_eq!(
             (country.available_cash(), country.debt),
