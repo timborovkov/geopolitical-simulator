@@ -127,7 +127,7 @@ fn a_state_without_money_pays_what_comes_in_and_the_country_lives_on() {
         c.tax = 10;
     };
     let mut world = campaign(0, spender);
-    let owned = world.economy_money() - economy(&world).all_issued();
+    let owned = world.economy_money();
     let real = |w: &World| economy(w).lands["POL"].flows.real;
     let first = real(&world);
     world.advance(content(), DaySpan::new(2 * 365)).unwrap();
@@ -146,5 +146,5 @@ fn a_state_without_money_pays_what_comes_in_and_the_country_lives_on() {
         "{early} then {late} weeks behind"
     );
     assert!(real(&world) * 100 > first * 70, "{first} {}", real(&world));
-    assert_eq!(owned, world.economy_money() - economy(&world).all_issued());
+    assert_eq!(owned, world.economy_money());
 }
