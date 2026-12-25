@@ -8,8 +8,10 @@
 //! the capital, or a province goes its own way.
 //!
 //! A smaller state is one place: it has a civil war or it has none, and powers may back
-//! either side. No conflict that was being fought on 1 January 2000 is represented.
+//! either side. Uprisings for independence belong to a movement for self-rule where the
+//! campaign has them; those fought on 1 January 2000 come from its table.
 //! Every threshold, speed and size here is an AUTHORED GAME VALUE.
+mod armed_movements;
 mod climate;
 mod course;
 mod endings;
@@ -74,6 +76,9 @@ pub struct RebelRising {
     /// Where it began: a province, or the smaller state itself.
     pub home: String,
     pub cause: RebelCause,
+    /// The movement for self-rule whose people are fighting.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub movement: Option<u64>,
     pub stage: RebelStage,
     pub began: CampaignDay,
     pub stage_since: CampaignDay,
@@ -226,15 +231,24 @@ impl World {
         let (mut losses, mut mood, mut reform, mut army) = (0, 0, 0, 0);
         for r in self.rb().against(&id.0) {
             let step = r.stage as i32;
+            // The opening budget already pays for a war of the first day as it was then.
+            let paid = self.opening_war(r);
             if r.armed() {
-                losses -= 4 * (step - 1) + r.strength / 5;
-                mood -= step - 1;
+                let (lost, sad) = paid.map_or((0, 0), |w| {
+                    (
+                        4 * (w.stage() as i32 - 1) + w.strength / 5,
+                        w.stage() as i32 - 1,
+                    )
+                });
+                losses -= (4 * (step - 1) + r.strength / 5 - lost).max(0);
+                mood -= (step - 1 - sad).max(0);
             }
             if r.reform.is_some_and(|d| d > self.day) {
                 reform -= 12;
             }
             if r.stance == RebelStance::Army {
-                army -= 6 + r.strength / 10;
+                let sent = (paid.filter(|w| w.army)).map_or(0, |w| 6 + w.strength / 10);
+                army -= (6 + r.strength / 10 - sent).max(0);
             }
         }
         let rule: i32 = self

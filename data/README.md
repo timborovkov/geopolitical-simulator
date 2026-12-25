@@ -352,6 +352,11 @@ writes it from the rows in the script and from [movement-facts-2000.json](moveme
 | `name`, `with`, `region` | Set by hand where a movement speaks for several peoples (southern Sudan) or for one region of a people that also lives elsewhere (Somaliland, Cabinda, Kosovo) |
 | `support`, `organisation`, `memory`, `policy` | Judgements for play from 0 to 100, not opinion polls or measurements |
 
+`war` marks ten movements that were being fought on that day. That fighting went on is in their `facts`; the strength, the
+percent of each province in the fighters' hands and the province with most of the fighting are judgements. Groups under a
+ceasefire have no entry (Nagas, Kachin, Casamance, Bougainville, Western Sahara, the PKK after September 1999, the IRA).
+Smaller armed groups in Assam and the Niger Delta are left out.
+
 Limits: many facts rest on a single encyclopaedia article. The evidence is weakest for the Rakhine, the Baloch in Iran and
 Alsace. The goal of a united Ireland is entered as independence from the United Kingdom, because joining a neighbour is not
 in the game yet. Peoples of north-east India and the Chins share one row, whose facts are about the Nagas. The rows imply no

@@ -16,7 +16,9 @@ impl World {
         let regions = (self.charter(id).culture.value(CultureAxis::Autonomy) - 500) / 25;
         let hard = self.assertiveness(content, id) / 2 + if open { -regions.max(0) } else { 35 };
         for m in mine {
-            if m.demand.is_some() {
+            if m.vote.as_ref().is_some_and(|v| !v.agreed) || m.declared.is_some() {
+                self.meet_self_rule_vote(content, id, &m, hard, open);
+            } else if m.demand.is_some() {
                 self.meet_self_rule_demand(content, id, &m, hard, open);
             } else if m.self_rule != SelfRuleStatus::Separate {
                 self.review_treatment(content, id, &m, hard, open);
@@ -46,7 +48,12 @@ impl World {
         let price = match d.aim {
             SelfRuleAim::Rights => 0,
             SelfRuleAim::Autonomy => 20 + if open { 0 } else { 25 },
-            _ => 100,
+            SelfRuleAim::Federation => 100,
+            // Those who expect to win a vote risk it sooner.
+            SelfRuleAim::Independence => {
+                let (low, high) = self.vote_outlook(m, true);
+                20 + (low + high - 70).max(0) / 2 + if open { 0 } else { 40 }
+            }
         };
         let pressure = self.self_rule_strength(m) / 2;
         let order = |answer| SelfRuleOrder::Answer { movement, answer };
@@ -67,6 +74,83 @@ impl World {
             return;
         }
         self.self_rule_order(content, id, order(SelfRuleAnswer::Refuse));
+    }
+    fn meet_self_rule_vote(
+        &mut self,
+        content: &Content,
+        id: &CountryId,
+        m: &SelfRuleMovement,
+        hard: i32,
+        open: bool,
+    ) {
+        if !self.ai_chance(id, &format!("vote-answer:{}", m.id), 25) {
+            return;
+        }
+        let movement = m.id;
+        let draw = self.roll(&format!("vote-answer:{movement}"), 100);
+        if m.declared.is_some() {
+            let yields = if open { 45 } else { 15 } + self.self_rule_strength(m) / 2 - hard;
+            if draw < yields {
+                self.self_rule_order(content, id, SelfRuleOrder::LetGo { movement });
+            } else if draw >= 65 - hard / 2 {
+                self.self_rule_order(content, id, SelfRuleOrder::Suspend { movement });
+            }
+            return;
+        }
+        if draw < if open { 30 } else { 5 } - hard / 2
+            && self.self_rule_order(content, id, SelfRuleOrder::Vote { movement })
+        {
+            return;
+        }
+        // Many governments let such a vote pass and call it worthless.
+        if draw >= 75 - hard {
+            self.self_rule_order(content, id, SelfRuleOrder::StopVote { movement });
+        }
+    }
+    /// Now and then a government helps a movement in a country it quarrels with, and hardly
+    /// ever when it has one of its own.
+    pub(in crate::strategy) fn self_rule_friends_ai(&mut self, content: &Content, id: &CountryId) {
+        let list: Vec<SelfRuleMovement> = (self.ind().movements.iter())
+            .filter(|m| &m.country != id && m.self_rule != SelfRuleStatus::Separate)
+            .filter(|m| m.friends.contains_key(id) || self.st().opinion(id, &m.country) <= -45)
+            .cloned()
+            .collect();
+        if list.is_empty() {
+            return;
+        }
+        let glass = self.self_rule_at_home(id);
+        let bold = self.assertiveness(content, id);
+        for m in list {
+            let movement = m.id;
+            if let Some(f) = m.friends.get(id) {
+                let made_up = self.st().opinion(id, &m.country) >= -15;
+                let tired = if made_up {
+                    20
+                } else {
+                    i32::from(f.known && f.help == SelfRuleHelp::Money) * 5 + 1
+                };
+                if self.ai_chance(id, &format!("unfriend:{movement}"), tired) {
+                    self.self_rule_order(content, id, SelfRuleOrder::Unfriend { movement });
+                }
+                continue;
+            }
+            if self.self_rule_strength(&m) < 20 || glass && bold < 70 {
+                continue;
+            }
+            if self.ai_chance(id, &format!("friend:{movement}"), 1 + bold / 50) {
+                let paid = SelfRuleOrder::Befriend {
+                    movement,
+                    help: SelfRuleHelp::Money,
+                };
+                if self.cash_reserve(content, id, 40) <= 0
+                    || !self.self_rule_order(content, id, paid)
+                {
+                    let help = SelfRuleHelp::Voice;
+                    self.self_rule_order(content, id, SelfRuleOrder::Befriend { movement, help });
+                }
+                return;
+            }
+        }
     }
     fn review_treatment(
         &mut self,

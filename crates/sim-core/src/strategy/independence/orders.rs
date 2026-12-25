@@ -19,15 +19,45 @@ pub enum SelfRuleOrder {
         answer: SelfRuleAnswer,
     },
     /// Raise the standing of the language without being asked.
-    Language { movement: u64 },
+    Language {
+        movement: u64,
+    },
     /// Give the provinces of the people a parliament of their own.
-    Autonomy { movement: u64 },
+    Autonomy {
+        movement: u64,
+    },
     /// Take the parliament away again.
-    Revoke { movement: u64 },
+    Revoke {
+        movement: u64,
+    },
     /// How the authorities treat the movement from now on.
     Treat {
         movement: u64,
         policy: SelfRulePolicy,
+    },
+    /// Agree to a vote on independence and to its result.
+    Vote {
+        movement: u64,
+    },
+    /// Stop a vote that was called without agreement.
+    StopVote {
+        movement: u64,
+    },
+    /// Accept a declaration of independence.
+    LetGo {
+        movement: u64,
+    },
+    /// Declare it void and take over the offices of the provinces.
+    Suspend {
+        movement: u64,
+    },
+    /// Help a movement in another country.
+    Befriend {
+        movement: u64,
+        help: SelfRuleHelp,
+    },
+    Unfriend {
+        movement: u64,
     },
 }
 impl SelfRuleOrder {
@@ -37,6 +67,12 @@ impl SelfRuleOrder {
             | Self::Language { movement }
             | Self::Autonomy { movement }
             | Self::Revoke { movement }
+            | Self::Vote { movement }
+            | Self::StopVote { movement }
+            | Self::LetGo { movement }
+            | Self::Suspend { movement }
+            | Self::Befriend { movement, .. }
+            | Self::Unfriend { movement }
             | Self::Treat { movement, .. } => *movement,
         }
     }
@@ -124,6 +160,22 @@ impl World {
             .ind()
             .movement(order.movement())
             .ok_or("That movement no longer exists.")?;
+        match order {
+            SelfRuleOrder::Befriend { help, .. } => {
+                let mut q = Quote::default();
+                self.friend_terms(content, actor, m, *help, &mut q)?;
+                return Ok(q);
+            }
+            SelfRuleOrder::Unfriend { .. } => {
+                if !m.friends.contains_key(actor) {
+                    return Err("You are not helping them.".into());
+                }
+                let mut q = Quote::default();
+                q.lines.push("The help stops today".into());
+                return Ok(q);
+            }
+            _ => {}
+        }
         if &m.country != actor {
             return Err("That is another government's affair.".into());
         }
@@ -149,9 +201,7 @@ impl World {
                             );
                         }
                         SelfRuleAim::Independence => {
-                            return Err(
-                                "There is no agreed way for provinces to leave this state.".into(),
-                            );
+                            self.vote_terms(m, &mut q)?;
                         }
                     },
                     SelfRuleAnswer::Promise => {
@@ -177,6 +227,57 @@ impl World {
                     }
                     SelfRuleAnswer::Silence => return Err("Say yes, no or later.".into()),
                 }
+            }
+            SelfRuleOrder::Befriend { .. } | SelfRuleOrder::Unfriend { .. } => {}
+            SelfRuleOrder::Vote { .. } => {
+                if m.vote.is_none() {
+                    return Err("Nobody has called a vote.".into());
+                }
+                self.vote_terms(m, &mut q)?;
+            }
+            SelfRuleOrder::StopVote { .. } => {
+                match &m.vote {
+                    None => return Err("Nobody has called a vote.".into()),
+                    Some(v) if v.agreed => {
+                        return Err("You have agreed to this vote.".into());
+                    }
+                    Some(_) => {}
+                }
+                q.influence = 20;
+                q.lines
+                    .push("Organisation −6, remembered wrongs +15".into());
+                q.lines
+                    .push("−4 opinion with every elected government".into());
+                q.lines
+                    .push("Closing a lawful way makes an armed one more likely".into());
+            }
+            SelfRuleOrder::LetGo { .. } => {
+                if m.declared.is_none() {
+                    return Err("They have not declared independence.".into());
+                }
+                let places: Vec<String> = self
+                    .leaving(m)
+                    .iter()
+                    .map(|p| self.province_name(content, p))
+                    .collect();
+                q.influence = 10;
+                q.lines.push(format!("You give up {}", places.join(", ")));
+                q.lines.push(
+                    "−4 prestige and −3 approval, half of what losing them would cost".into(),
+                );
+            }
+            SelfRuleOrder::Suspend { .. } => {
+                if m.declared.is_none() {
+                    return Err("They have not declared independence.".into());
+                }
+                q.influence = 40;
+                q.lines
+                    .push("Their parliament is dissolved and its leaders are arrested".into());
+                q.lines
+                    .push("Organisation −15, remembered wrongs +25".into());
+                q.lines
+                    .push("−6 opinion with every elected government".into());
+                q.lines.push("Some of them may take up arms".into());
             }
             SelfRuleOrder::Revoke { .. } => {
                 if self.self_rule_status(m) != SelfRuleStatus::Real {
@@ -261,7 +362,17 @@ impl World {
         quote: &Quote,
     ) -> Result<(), String> {
         if quote.cash.0 > 0 {
-            self.strategy_spend(id, Account::Firms, quote.cash.0, "Language rights", false);
+            self.strategy_spend(
+                id,
+                Account::Firms,
+                quote.cash.0,
+                if matches!(order, SelfRuleOrder::Befriend { .. }) {
+                    "Movements abroad"
+                } else {
+                    "Language rights"
+                },
+                false,
+            );
         }
         match order {
             SelfRuleOrder::Answer { movement, answer } => {
@@ -269,6 +380,18 @@ impl World {
             }
             SelfRuleOrder::Language { movement } => self.raise_language(content, *movement),
             SelfRuleOrder::Autonomy { movement } => self.grant_autonomy(content, *movement),
+            SelfRuleOrder::Vote { movement } => self.agree_vote(content, *movement),
+            SelfRuleOrder::StopVote { movement } => self.stop_vote(content, *movement),
+            SelfRuleOrder::LetGo { movement } => {
+                let m = self.ind().movement(*movement).ok_or("That is over.")?;
+                let area = self.leaving(m);
+                self.separate_self_rule(content, *movement, area, true);
+            }
+            SelfRuleOrder::Suspend { movement } => self.suspend_self_rule(content, *movement),
+            SelfRuleOrder::Befriend { movement, help } => {
+                self.befriend(content, id, *movement, *help);
+            }
+            SelfRuleOrder::Unfriend { movement } => self.unfriend(content, id, *movement),
             SelfRuleOrder::Revoke { movement } => self.revoke_autonomy(content, *movement),
             SelfRuleOrder::Treat { movement, policy } => {
                 let day = self.day;
@@ -301,7 +424,7 @@ impl World {
         Ok(())
     }
     /// Elected governments think less of a state for what it did.
-    fn elected_frown(&mut self, id: &CountryId, by: i32) {
+    pub(super) fn elected_frown(&mut self, id: &CountryId, by: i32) {
         let others: Vec<CountryId> = self
             .st()
             .politics
@@ -331,7 +454,7 @@ impl World {
         self.note_self_rule(&m, &text);
         self.world_news(&[&m.country], &text);
     }
-    fn grant_autonomy(&mut self, content: &Content, movement: u64) {
+    pub(in crate::strategy) fn grant_autonomy(&mut self, content: &Content, movement: u64) {
         let Some(m) = self.ind().movement(movement).cloned() else {
             return;
         };
@@ -428,6 +551,7 @@ impl World {
             SelfRuleAnswer::Grant => {
                 match d.aim {
                     SelfRuleAim::Rights => self.raise_language(content, movement),
+                    SelfRuleAim::Independence => self.agree_vote(content, movement),
                     _ => self.grant_autonomy(content, movement),
                 }
                 return;

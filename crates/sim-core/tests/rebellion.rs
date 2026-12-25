@@ -15,6 +15,15 @@ fn new(player: &str) -> (Content, World) {
     let world = World::new(&content, id(player), 2000).unwrap();
     (content, world)
 }
+/// The same without the wars of the first day, which `independence.rs` covers: here every
+/// uprising is placed by hand or grows from nothing.
+fn peaceful(player: &str) -> (Content, World) {
+    let (content, mut world) = new(player);
+    let rebels = &mut state(&mut world).rebels;
+    rebels.risings.clear();
+    rebels.anger.clear();
+    (content, world)
+}
 fn months(content: &Content, world: &mut World, n: u32) {
     for _ in 0..n {
         world.advance(content, DaySpan::new(30)).unwrap();
@@ -52,6 +61,7 @@ fn rising(
         country,
         home: home.into(),
         cause,
+        movement: None,
         stage,
         began: day,
         stage_since: day,
@@ -88,7 +98,7 @@ fn source(world: &World, who: &str, name: &str, kind: EffectKind) -> i32 {
 
 #[test]
 fn anger_takes_years_and_warns_before_anyone_shoots() {
-    let (content, mut world) = new("RUS");
+    let (content, mut world) = peaceful("RUS");
     let home = "RUS.north_caucasus";
     assert!(!world.province_anger_parts(home).is_empty());
     let mut seen = vec![];
@@ -132,7 +142,7 @@ fn content_countries_never_see_a_rising() {
 
 #[test]
 fn the_army_beats_rebels_and_talks_end_in_home_rule() {
-    let (content, mut world) = new("IND");
+    let (content, mut world) = peaceful("IND");
     let home = "IND.kashmir";
     let r = rising(
         &mut world,
@@ -175,7 +185,7 @@ fn the_army_beats_rebels_and_talks_end_in_home_rule() {
         0
     );
 
-    let (content, mut world) = new("IND");
+    let (content, mut world) = peaceful("IND");
     let r = rising(
         &mut world,
         home,
@@ -216,7 +226,7 @@ fn the_army_beats_rebels_and_talks_end_in_home_rule() {
 
 #[test]
 fn land_in_rebel_hands_earns_nothing_and_neighbours_join_a_civil_war() {
-    let (content, mut world) = new("RUS");
+    let (content, mut world) = peaceful("RUS");
     let home = "RUS.volga";
     let home = if province_profile(home).is_some() {
         home.to_string()
@@ -261,7 +271,7 @@ fn land_in_rebel_hands_earns_nothing_and_neighbours_join_a_civil_war() {
 
 #[test]
 fn rebels_can_take_the_capital_through_the_ordinary_change_of_regime() {
-    let (content, mut world) = new("GBR");
+    let (content, mut world) = peaceful("GBR");
     let home = st(&world)
         .provinces_of("MMR")
         .map(|(p, _)| p.to_string())
@@ -299,7 +309,7 @@ fn rebels_can_take_the_capital_through_the_ordinary_change_of_regime() {
 
 #[test]
 fn a_province_can_break_away_and_the_books_still_balance() {
-    let (content, mut world) = new("IND");
+    let (content, mut world) = peaceful("IND");
     let home = "IND.northeast";
     let r = rising(
         &mut world,
@@ -357,7 +367,7 @@ fn a_province_can_break_away_and_the_books_still_balance() {
 
 #[test]
 fn a_ceded_province_may_go_home() {
-    let (content, mut world) = new("GBR");
+    let (content, mut world) = peaceful("GBR");
     let home = "CHN.jilin_heilongjiang";
     world.transfer_province(home, "RUS").unwrap();
     let r = rising(
@@ -393,7 +403,7 @@ fn a_ceded_province_may_go_home() {
 
 #[test]
 fn powers_back_a_side_and_pay_when_found_out() {
-    let (content, mut world) = new("GBR");
+    let (content, mut world) = peaceful("GBR");
     let r = rising(
         &mut world,
         "IRN.kurdistan",
@@ -453,7 +463,7 @@ fn powers_back_a_side_and_pay_when_found_out() {
 
 #[test]
 fn a_smaller_state_has_two_sides_powers_can_back() {
-    let (content, mut world) = new("USA");
+    let (content, mut world) = peaceful("USA");
     let code = st(&world)
         .minors
         .iter()

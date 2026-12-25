@@ -357,3 +357,236 @@ fn nobody_rises_against_a_government_that_is_not_there() {
         assert!(beyond.iter().all(|p| !r.covers(p)), "{}", r.home);
     }
 }
+
+/// A movement for independence that is refused, at the given support.
+fn refused(world: &mut World, country: &str, people: &str, support: i32) -> SelfRuleMovement {
+    let m = find(world, country, people);
+    change(world, m.id, |m| {
+        m.aim = SelfRuleAim::Independence;
+        m.organisation = 90;
+        m.refusals = 1;
+        m.will += 40;
+        m.support.values_mut().for_each(|v| *v = support * 10);
+    });
+    find(world, country, people)
+}
+fn allow_leaving(world: &mut World, country: &str) {
+    let p = state(world).charters.countries.get_mut(&id(country));
+    p.unwrap()
+        .provisions
+        .insert(Article::Secession, Provision::SecessionByVote);
+}
+
+#[test]
+fn an_agreed_vote_is_held_and_its_result_counts() {
+    for (support, leaves) in [(85, true), (20, false)] {
+        let (content, mut world) = new("GBR");
+        allow_leaving(&mut world, "GBR");
+        let m = refused(&mut world, "GBR", "scottish", support);
+        let movement = m.id;
+        demand(&mut world, movement, SelfRuleAim::Independence);
+        let answer = SelfRuleAnswer::Grant;
+        issue(
+            &content,
+            &mut world,
+            SelfRuleOrder::Answer { movement, answer },
+        )
+        .unwrap();
+        assert!(find(&world, "GBR", "scottish").vote.unwrap().agreed);
+        let soon = CampaignDay::new(world.day.units() + 15);
+        change(&mut world, movement, |m| {
+            m.vote.as_mut().unwrap().day = soon;
+            m.support.values_mut().for_each(|v| *v = support * 10);
+        });
+        months(&content, &mut world, 1);
+        let m = find(&world, "GBR", "scottish");
+        let result = m.result.clone().expect("the vote was held");
+        assert_eq!(result.won(), leaves, "{result:?}");
+        assert_eq!(m.self_rule == SelfRuleStatus::Separate, leaves);
+        assert_eq!(
+            world.provinces_beyond_control(&id("GBR")).is_empty(),
+            !leaves
+        );
+        if !leaves {
+            assert_eq!(m.aim, SelfRuleAim::Autonomy);
+        }
+    }
+}
+
+#[test]
+fn a_constitution_that_forbids_leaving_binds_the_government() {
+    let (content, mut world) = new("GBR");
+    let movement = refused(&mut world, "GBR", "scottish", 60).id;
+    let p = state(&mut world).charters.countries.get_mut(&id("GBR"));
+    p.unwrap()
+        .provisions
+        .insert(Article::Secession, Provision::SecessionBarred);
+    demand(&mut world, movement, SelfRuleAim::Independence);
+    let answer = SelfRuleAnswer::Grant;
+    let no = issue(
+        &content,
+        &mut world,
+        SelfRuleOrder::Answer { movement, answer },
+    );
+    assert!(no.unwrap_err().contains("Leaving the state"));
+}
+
+#[test]
+fn a_vote_without_agreement_draws_its_own_side_and_counts_for_less() {
+    let (_, mut world) = new("GBR");
+    let m = refused(&mut world, "GBR", "scottish", 45);
+    let (own, agreed) = (
+        world.vote_count(&m, false, 0),
+        world.vote_count(&m, true, 0),
+    );
+    assert!(own.all.yes > agreed.all.yes, "{own:?} {agreed:?}");
+    assert!(own.all.turnout < agreed.all.turnout);
+    let weak = refused(&mut world, "GBR", "scottish", 15);
+    let weak = world.vote_count(&weak, false, 0);
+    assert!(
+        !weak.won() && weak.all.turnout < OWN_VOTE_TURNOUT * 10,
+        "{weak:?}"
+    );
+}
+
+#[test]
+fn a_declaration_can_be_accepted_put_down_or_outlasted() {
+    let start = || {
+        let (content, mut world) = new("GBR");
+        let movement = refused(&mut world, "GBR", "scottish", 80).id;
+        let day = world.day;
+        change(&mut world, movement, |m| m.declared = Some(day));
+        (content, world, movement)
+    };
+    let (content, mut world, movement) = start();
+    issue(&content, &mut world, SelfRuleOrder::LetGo { movement }).unwrap();
+    let m = find(&world, "GBR", "scottish");
+    assert!(m.parted.unwrap().agreed);
+
+    let (content, mut world, movement) = start();
+    issue(&content, &mut world, SelfRuleOrder::Suspend { movement }).unwrap();
+    let m = find(&world, "GBR", "scottish");
+    assert_eq!(world.self_rule_status(&m), SelfRuleStatus::None);
+    assert!(m.memory >= 25 && m.declared.is_none());
+    assert!(world.lawful_way_closed(&m));
+    world.validate(&content).unwrap();
+
+    let (content, mut world, movement) = start();
+    months(&content, &mut world, DECLARED_WAIT / 30 + 1);
+    let m = st(&world).independence.movement(movement).unwrap();
+    assert!(!m.parted.as_ref().unwrap().agreed);
+}
+
+#[test]
+fn help_from_abroad_costs_opinion_and_helps_the_movement() {
+    let (content, mut world) = new("FRA");
+    let movement = find(&world, "RUS", "tatar").id;
+    let before = st(&world).opinion(&id("FRA"), &id("RUS"));
+    let voice = SelfRuleHelp::Voice;
+    let order = SelfRuleOrder::Befriend {
+        movement,
+        help: voice,
+    };
+    issue(&content, &mut world, order.clone()).unwrap();
+    assert!(issue(&content, &mut world, order).is_err(), "only once");
+    assert!(st(&world).opinion(&id("FRA"), &id("RUS")) < before);
+    let m = find(&world, "RUS", "tatar");
+    let place = m.homeland()[0].clone();
+    let voices = |w: &World| {
+        w.self_rule_parts(&find(w, "RUS", "tatar"), &place)
+            .iter()
+            .any(|(l, v)| l.contains("speak up") && *v > 0)
+    };
+    assert!(voices(&world));
+    issue(&content, &mut world, SelfRuleOrder::Unfriend { movement }).unwrap();
+    assert!(!voices(&world));
+    // Money needs people on the ground.
+    let help = SelfRuleHelp::Money;
+    let no = issue(
+        &content,
+        &mut world,
+        SelfRuleOrder::Befriend { movement, help },
+    );
+    assert!(no.unwrap_err().contains("spy network"));
+}
+
+#[test]
+fn wars_of_the_first_day_belong_to_movements_and_the_ceasefires_hold() {
+    let content = Content::grand_strategy_world().unwrap();
+    let world = World::new(&content, id("SRB"), 2000).unwrap();
+    let rebels = &st(&world).rebels;
+    let wars = movement_rows().iter().filter(|r| r.war.is_some()).count();
+    assert_eq!(rebels.risings.len(), wars);
+    for r in &rebels.risings {
+        let m = st(&world).independence.movement(r.movement.unwrap());
+        assert_eq!(m.unwrap().country.0, r.country);
+        assert!(r.armed());
+    }
+    for quiet in ["ESP", "GBR", "FRA", "SEN", "PNG", "MAR", "SRB"] {
+        assert_eq!(rebels.against(quiet).count(), 0, "{quiet}");
+    }
+    world.validate(&content).unwrap();
+}
+
+#[test]
+fn a_won_war_parts_the_whole_area_and_a_lost_one_leaves_wrongs() {
+    let (content, mut world) = new("TUR");
+    let m = find(&world, "TUR", "kurdish");
+    let day = world.day;
+    let places: Vec<String> = m.homeland().to_vec();
+    let s = state(&mut world);
+    let rising = s.next_id;
+    s.next_id += 1;
+    s.rebels.risings.push(RebelRising {
+        id: rising,
+        country: "TUR".into(),
+        home: places[0].clone(),
+        cause: RebelCause::OwnCountry,
+        movement: Some(m.id),
+        stage: RebelStage::CivilWar,
+        began: day,
+        stage_since: day,
+        strength: 90,
+        trend: 0,
+        held: places.iter().map(|p| (p.clone(), 100)).collect(),
+        backers: Default::default(),
+        stance: RebelStance::Local,
+        talks: None,
+        next_talks: None,
+        reform: None,
+        amnesty: None,
+    });
+    let mut lost = world.clone();
+    let press = |w: &mut World, strength| {
+        let r = state(w).rebels.risings.iter_mut();
+        if let Some(r) = r.into_iter().find(|r| r.id == rising) {
+            r.strength = strength;
+        }
+    };
+    for _ in 0..90 {
+        press(&mut world, 95);
+        months(&content, &mut world, 1);
+        if find(&world, "TUR", "kurdish").parted.is_some() {
+            break;
+        }
+    }
+    let won = find(&world, "TUR", "kurdish");
+    assert_eq!(won.self_rule, SelfRuleStatus::Separate);
+    let area: BTreeSet<&String> = won.area.iter().collect();
+    assert_eq!(
+        area,
+        places.iter().collect(),
+        "one area, not three small states"
+    );
+    assert!(st(&world).rebels.free.is_empty());
+    assert_eq!(st(&world).rebels.against("TUR").count(), 0);
+
+    change(&mut lost, m.id, |m| {
+        m.support.values_mut().for_each(|v| *v = 0)
+    });
+    press(&mut lost, 1);
+    months(&content, &mut lost, 1);
+    let after = find(&lost, "TUR", "kurdish");
+    assert!(after.memory > m.memory && after.organisation < m.organisation);
+    assert_eq!(st(&lost).rebels.against("TUR").count(), 0);
+}

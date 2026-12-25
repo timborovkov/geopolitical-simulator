@@ -77,6 +77,7 @@ impl World {
             SelfRulePolicy::Suppressed => 6 + average / 3 + (long / 360).min(12) as i32,
         }
         .clamp(0, 100);
+        let goal = (goal + m.funds()).min(100);
         let suppressed = m.policy == SelfRulePolicy::Suppressed;
         let fades = (day.units() / 30).is_multiple_of(6);
         let now = self.self_rule_mut(id).expect("movement");
@@ -107,7 +108,10 @@ impl World {
             self.end_self_rule(&m, &text);
             return;
         }
-        self.review_aim(content, &m);
+        self.watch_friends(content, &m);
+        if !self.step_vote(content, &m) {
+            self.review_aim(content, &m);
+        }
     }
     fn end_self_rule(&mut self, m: &SelfRuleMovement, text: &str) {
         self.note_self_rule(m, text);
@@ -131,6 +135,7 @@ impl World {
         if strength < FALLS_BACK && settled {
             if met {
                 if strength < DISSOLVES
+                    && !self.self_rule_fighting(m)
                     && self.day.units() - m.since.units() >= LIVES
                     && self.roll(&format!("gone:{}", m.id), 100) < 2
                 {
@@ -259,6 +264,12 @@ impl World {
                 next_demand: Some(CampaignDay::new(day.units() + OPENING_QUIET)),
                 promised: None,
                 refusals: 0,
+                vote: None,
+                result: None,
+                declared: None,
+                parted: None,
+                area: vec![],
+                friends: BTreeMap::new(),
             };
             let targets = self.self_rule_targets(&m);
             let best = targets.values().max().copied().unwrap_or(0);
@@ -281,6 +292,13 @@ impl World {
     /// What the treatment of movements costs a state, by name.
     pub(super) fn self_rule_accounts(&mut self, id: &CountryId) {
         let (mut police, mut mood) = (0, 0);
+        let paid = self
+            .ind()
+            .movements
+            .iter()
+            .filter_map(|m| m.friends.get(id))
+            .filter(|f| f.help == SelfRuleHelp::Money)
+            .count() as i32;
         for m in self.ind().within(id) {
             match m.policy {
                 SelfRulePolicy::Lawful => {}
@@ -303,6 +321,7 @@ impl World {
         }
         let n = self.nation_mut(id);
         n.set_modifier("Police against movements", EffectKind::Income, police);
+        n.set_modifier("Money for movements abroad", EffectKind::Income, -3 * paid);
         n.set_modifier("Suppressed movements", EffectKind::PublicMood, mood);
     }
 }

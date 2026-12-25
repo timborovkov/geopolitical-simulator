@@ -540,7 +540,13 @@
      "text": "The Oromo Liberation Front's low-level insurgency intensified after war broke out between Ethiopia and Eritrea.",
      "url": "https://www.hrw.org/legacy/wr2k/Africa-03.htm"
     }
-   ]
+   ],
+   "war": {
+    "home": "ETH.oromia",
+    "strength": 20,
+    "army": true,
+    "held": {}
+   }
   },
   {
    "people": "somali",
@@ -568,7 +574,13 @@
      "text": "In 1999 Ethiopian forces carried out more low-level operations against parts of the Ogaden National Liberation Front.",
      "url": "https://www.govinfo.gov/content/pkg/CPRT-106JPRT63935/html/CPRT-106JPRT63935-VolumeI.htm"
     }
-   ]
+   ],
+   "war": {
+    "home": "ETH.the_ogaden",
+    "strength": 22,
+    "army": true,
+    "held": {}
+   }
   },
   {
    "people": "swedish",
@@ -872,7 +884,13 @@
      "text": "During 1999 students, local members of parliament and religious leaders called for a referendum on Aceh's future.",
      "url": "https://www.hrw.org/legacy/wr2k/Asia-05.htm"
     }
-   ]
+   ],
+   "war": {
+    "home": "IDN.aceh",
+    "strength": 26,
+    "army": true,
+    "held": {}
+   }
   },
   {
    "people": "papuan",
@@ -976,7 +994,13 @@
      "text": "In 1999 fighting between India and Pakistan in Kashmir killed more than 1,200 people.",
      "url": "https://www.hrw.org/legacy/wr2k/Asia-04.htm"
     }
-   ]
+   ],
+   "war": {
+    "home": "IND.kashmir",
+    "strength": 26,
+    "army": true,
+    "held": {}
+   }
   },
   {
    "people": "punjabi",
@@ -1264,7 +1288,16 @@
      "text": "A constitutional change of 1987 created provincial councils and made Tamil an official language beside Sinhala.",
      "url": "https://en.wikipedia.org/wiki/Thirteenth_Amendment_to_the_Constitution_of_Sri_Lanka"
     }
-   ]
+   ],
+   "war": {
+    "home": "LKA.jaffna_and_the_north",
+    "strength": 58,
+    "army": true,
+    "held": {
+     "LKA.jaffna_and_the_north": 60,
+     "LKA.the_east": 30
+    }
+   }
   },
   {
    "people": "amazigh",
@@ -1513,7 +1546,15 @@
      "text": "It had no ceasefire, and it killed eleven captured immigration officers in March 1999.",
      "url": "https://www.hrw.org/legacy/wr2k/Asia-01.htm"
     }
-   ]
+   ],
+   "war": {
+    "home": "MMR.kayin",
+    "strength": 32,
+    "army": true,
+    "held": {
+     "MMR.kayin": 25
+    }
+   }
   },
   {
    "people": "mon",
@@ -1617,7 +1658,15 @@
      "text": "The army kept driving villagers from their homes in Shan State in 1999.",
      "url": "https://www.hrw.org/legacy/wr2k/Asia-01.htm"
     }
-   ]
+   ],
+   "war": {
+    "home": "MMR.shan",
+    "strength": 30,
+    "army": true,
+    "held": {
+     "MMR.shan": 10
+    }
+   }
   },
   {
    "people": "lozi",
@@ -1951,7 +2000,15 @@
      "text": "The siege and assault on Grozny had been under way since 25 December 1999.",
      "url": "https://en.wikipedia.org/wiki/Battle_of_Grozny_(1999–2000)"
     }
-   ]
+   ],
+   "war": {
+    "home": "RUS.north_caucasus",
+    "strength": 50,
+    "army": true,
+    "held": {
+     "RUS.north_caucasus": 20
+    }
+   }
   },
   {
    "people": "tatar",
@@ -2016,7 +2073,17 @@
     "equatorian",
     "acholi"
    ],
-   "region": true
+   "region": true,
+   "war": {
+    "home": "SDN.equatoria",
+    "strength": 60,
+    "army": true,
+    "held": {
+     "SDN.equatoria": 60,
+     "SDN.bahr_al_ghazal": 55,
+     "SDN.the_upper_nile": 40
+    }
+   }
   },
   {
    "people": "nuba",
@@ -2044,7 +2111,15 @@
      "text": "In August 1999 the government bombed the rebel-held Nuba Mountains despite its own declaration of a ceasefire.",
      "url": "https://www.hrw.org/legacy/wr2k/Africa-11.htm"
     }
-   ]
+   ],
+   "war": {
+    "home": "SDN.kordofan_and_the_nuba_mountains",
+    "strength": 32,
+    "army": true,
+    "held": {
+     "SDN.kordofan_and_the_nuba_mountains": 15
+    }
+   }
   },
   {
    "people": "jola",

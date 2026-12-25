@@ -35,8 +35,25 @@ pub struct MovementRow {
     /// Provinces that count as homeland whatever share lives there today.
     #[serde(default)]
     pub homeland: Vec<String>,
+    /// Fighting that was under way on the first day.
+    #[serde(default)]
+    pub war: Option<OpeningWar>,
     #[serde(default)]
     pub facts: Vec<MovementFact>,
+}
+/// An armed struggle on 1 January 2000. That it was fought is sourced, its size is judged.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct OpeningWar {
+    pub strength: i32,
+    /// Percent of a province in the hands of the movement's fighters.
+    #[serde(default)]
+    pub held: BTreeMap<String, i32>,
+    /// Whether the army, and not only the police, is fighting them.
+    #[serde(default)]
+    pub army: bool,
+    /// The province where most of the fighting is.
+    pub home: String,
 }
 #[derive(Deserialize)]
 struct MovementTable {

@@ -89,7 +89,7 @@ out: the chance each month is shown. The price is lost opinion and trust, infamy
 covert operation that arms separatists also strengthens an uprising that has begun.
 
 **Endings.** The rebels are beaten; both sides sign; the rebels take the capital, which changes the
-government by the same rules as a revolution; or the province breaks away. A province that broke away
+government by the same rules as a revolution; or the province breaks away. Outside of movements a province that broke away
 governs itself, or returns to the country it once belonged to. After twelve years it may vote to come
 back to a government that people trust. A country stays quiet for ten years after an uprising that went
 beyond discontent.
@@ -98,8 +98,18 @@ beyond discontent.
 discontent to protest to civil war. Powers with a little influence there can back either side, and the
 winner's friends gain most of the influence.
 
-No conflict that was being fought on 1 January 2000 is represented. The campaign opens without
-uprisings.
+**Uprisings for a country of their own** belong to a [movement for self-rule](independence-design.md) in new campaigns.
+They begin only where its lawful way is closed: it is suppressed, or it was refused and has no parliament. Support for the
+movement and its organisation decide the fighters' strength, and they hold land where many of the people support it. Where
+their people is a small minority, they hold little more than its own villages. If they win, the whole area they hold leaves
+the government's control together. If both sides sign, the provinces get a parliament. A defeat weakens the organisation and
+adds to the wrongs that people remember. Provinces that belonged to another country before still follow the older rules, and
+so do campaigns begun before movements existed.
+
+**On 1 January 2000** ten struggles of movements were being fought: in Chechnya, northern and eastern Sri Lanka, southern
+Sudan, the Nuba Mountains, the Karen and Shan states, Kashmir, Aceh, Oromia and the Ogaden. The
+[data notes](../data/README.md#movements-for-self-rule-in-2000) say what is sourced and what is judged. Wars about the
+government of a country, such as those in Afghanistan, Angola, Colombia and Congo, are not represented yet.
 
 ## Map
 

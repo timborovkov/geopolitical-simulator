@@ -83,9 +83,13 @@ impl World {
         } else {
             QUIET_AFTER_RISING
         };
+        let until = CampaignDay::new(day.units() + rest);
+        if self.rising_movement(&r).is_some() {
+            self.rest_from_arms(&r, until);
+        } else {
+            self.rb_mut().rest.insert(r.country.clone(), until);
+        }
         let s = self.rb_mut();
-        s.rest
-            .insert(r.country.clone(), CampaignDay::new(day.units() + rest));
         if ending != RebelEnding::Faded || r.stage > RebelStage::Protest {
             s.records.push(RebelRecord {
                 country: r.country.clone(),
@@ -112,6 +116,9 @@ impl World {
         id: &CountryId,
         ending: RebelEnding,
     ) {
+        if self.movement_after(content, r, id, ending) {
+            return;
+        }
         let place = self.province_name(content, &r.home);
         let country = name(content, id);
         let mut places: Vec<String> = r.held.keys().cloned().collect();
@@ -172,7 +179,7 @@ impl World {
         self.world_news(&[id], &text);
     }
     /// The side they paid for won. Gratitude is worth something.
-    fn reward_backers(
+    pub(super) fn reward_backers(
         &mut self,
         content: &Content,
         r: &RebelRising,

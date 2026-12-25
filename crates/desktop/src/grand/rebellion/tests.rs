@@ -15,6 +15,7 @@ fn troubled() -> (Content, World) {
             country: country.into(),
             home: home.into(),
             cause,
+            movement: None,
             stage,
             began: day,
             stage_since: day,

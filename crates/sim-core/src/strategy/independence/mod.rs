@@ -8,16 +8,20 @@
 //! model, `data/README.md` the opening figures. Every threshold, speed and size here is an
 //! AUTHORED GAME VALUE.
 mod course;
+mod friends;
 mod orders;
 mod reasons;
 mod self_rule_ai;
 mod table;
+mod votes;
 pub use course::*;
+pub use friends::*;
 pub use orders::*;
 pub use reasons::*;
 pub use table::*;
+pub use votes::*;
 
-use super::views::name;
+use super::views::{bps, money_text, name};
 use super::*;
 use std::collections::BTreeSet;
 
@@ -107,6 +111,30 @@ pub struct SelfRuleMovement {
     /// Refusals of the present aim.
     #[serde(default)]
     pub refusals: i32,
+    /// A vote on independence that has been called.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vote: Option<SelfRuleVote>,
+    /// The last vote that was held.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub result: Option<SelfRuleResult>,
+    /// Independence declared without agreement and not yet decided.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub declared: Option<CampaignDay>,
+    /// How its provinces left the government's hands during the campaign.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub parted: Option<SelfRuleParting>,
+    /// Provinces it runs since then. Those that had separated before run their homeland.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub area: Vec<String>,
+    /// Governments that help it.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub friends: BTreeMap<CountryId, SelfRuleFriend>,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct SelfRuleParting {
+    pub day: CampaignDay,
+    /// Whether the government let them go.
+    pub agreed: bool,
 }
 /// Something worth remembering in the history of a movement.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -210,9 +238,18 @@ impl World {
                 next_demand: Some(CampaignDay::new(day.units() + OPENING_QUIET)),
                 promised: None,
                 refusals: 0,
+                vote: None,
+                result: None,
+                declared: None,
+                parted: None,
+                area: vec![],
+                friends: BTreeMap::new(),
             };
             self.settle_will(&mut m, row.support);
             self.ind_mut().movements.push(m);
+            if let Some(war) = &row.war {
+                self.open_war(id, war);
+            }
         }
     }
     pub(in crate::strategy) fn independence_valid(&self) -> Result<(), String> {
@@ -234,6 +271,11 @@ impl World {
                             || state.population.provinces.contains_key(p)),
                 )
                 && m.demand.as_ref().is_none_or(|d| d.expires >= d.made)
+                && m.friends
+                    .keys()
+                    .all(|f| *f != m.country && state.nations.contains_key(f))
+                && (m.parted.is_none() || m.self_rule == SelfRuleStatus::Separate)
+                && m.area.iter().all(|p| province_profile(p).is_some())
         }) && s.records.iter().all(|r| r.day <= self.day);
         if ok {
             Ok(())

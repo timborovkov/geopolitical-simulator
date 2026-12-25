@@ -34,10 +34,19 @@ impl World {
         let friends = r.backers_of(RebelSide::Government).count() as i32;
         if let Some(id) = self.rebel_power(r) {
             let n = &state.nations[&id];
-            add(
-                "Support among the people",
-                ((self.province_anger(&r.home) - 35) / 8).clamp(-3, 6),
-            );
+            if let Some(m) = self.rising_movement(r) {
+                let support = m.support.get(&r.home).map_or(0, |v| v / 10);
+                add(
+                    "Support among the people",
+                    ((support - 25) / 8).clamp(-3, 6),
+                );
+                add("An organised movement", m.organisation / 30);
+            } else {
+                add(
+                    "Support among the people",
+                    ((self.province_anger(&r.home) - 35) / 8).clamp(-3, 6),
+                );
+            }
             let legitimacy = self.polity(&id).legitimacy;
             add("Weak government", ((45 - legitimacy) / 12).clamp(0, 3));
             add(
@@ -98,14 +107,19 @@ impl World {
             .filter(|id| {
                 !r.held.contains_key(**id)
                     && Some(**id) != seat
-                    && !beyond.contains(*id)
+                    && !beyond.contains(**id)
                     && self.st().province_holder(id) == Some(r.country.as_str())
                     && !self.st().theatre.ground.contains_key(**id)
                     && self.rb().rising_in(id).is_none()
-                    && (r.cause == RebelCause::Power || self.rebel_cause_of(id) == r.cause)
+                    && (r.movement.is_none() || self.movement_joins(r, id))
+                    && (r.movement.is_some()
+                        || r.cause == RebelCause::Power
+                        || self.rebel_cause_of(id) == r.cause)
             })
             .map(|id| (self.province_anger(id), std::cmp::Reverse(*id)))
-            .filter(|(anger, _)| *anger >= if r.cause == RebelCause::Power { 25 } else { 35 })
+            .filter(|(anger, _)| {
+                r.movement.is_some() || *anger >= if r.cause == RebelCause::Power { 25 } else { 35 }
+            })
             .max()
             .map(|(_, id)| id.0.to_string())
     }
@@ -117,6 +131,7 @@ impl World {
         // A state that has lost its independence has other worries.
         if minor && self.holder_of(&r.country).is_some()
             || !minor && self.st().province_holder(&r.home) != Some(r.country.as_str())
+            || r.movement.is_some() && self.rising_movement(&r).is_none()
         {
             self.close_rising(content, id, RebelEnding::Faded);
             return;
@@ -130,7 +145,7 @@ impl World {
                 self.minor_step(&r, since)
             } else {
                 let anger = self.province_anger(&r.home);
-                if self.anger_gone(&r) {
+                if self.anger_gone(&r) || self.movement_calm(&r) {
                     self.close_rising(content, id, RebelEnding::Faded);
                     return;
                 }
@@ -164,6 +179,7 @@ impl World {
         let joins = (strength >= REBELS_DIVIDE - 10)
             .then(|| self.next_to_join(&r))
             .flatten();
+        let most = self.movement_reach(&r);
         let rising = self.rising_mut(id).expect("uprising");
         rising.strength = strength;
         rising.trend = strength - r.strength;
@@ -172,8 +188,9 @@ impl World {
             rising.held.entry(home).or_insert(0);
         }
         let pace = (strength - REBELS_HOLD + 5).clamp(-15, 12);
-        for v in rising.held.values_mut() {
-            *v = (*v + pace).clamp(0, 100);
+        for (p, v) in &mut rising.held {
+            let most = most.get(p).copied().unwrap_or(100).max(*v);
+            *v = (*v + pace).clamp(0, most);
         }
         rising.held.retain(|_, v| *v > 0);
         if let Some(p) = joins {
