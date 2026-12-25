@@ -1,4 +1,5 @@
 use super::*;
+use std::collections::BTreeSet;
 
 fn world(seed: u64, code: &str) -> (Content, World) {
     let content = Content::grand_strategy_bundled().unwrap();
@@ -432,4 +433,56 @@ fn only_great_disasters_abroad_reach_the_news() {
             "{l}"
         );
     }
+}
+
+type Strike = (u32, Hazard, String);
+/// Large disasters and outbreaks of ten years, by day, kind and place.
+fn story_of(seed: u64) -> (BTreeSet<Strike>, BTreeSet<Strike>) {
+    let (content, mut w) = world(seed, "JPN");
+    let (mut all, mut large) = (BTreeSet::new(), BTreeSet::new());
+    years(&content, &mut w, 10, |_, d| {
+        let strike = (d.day.units(), d.hazard, d.province.clone());
+        if d.size >= 4 {
+            large.insert(strike.clone());
+        }
+        all.insert(strike);
+    });
+    (all, large)
+}
+/// No two campaigns live through the same disasters.
+#[test]
+fn every_seed_has_its_own_disasters() {
+    let runs: Vec<_> = (31..36).map(story_of).collect();
+    for (i, a) in runs.iter().enumerate() {
+        assert!(a.1.len() >= 10, "{}", a.1.len());
+        for b in &runs[i + 1..] {
+            let shared = a.0.intersection(&b.0).count();
+            let great = a.1.intersection(&b.1).count();
+            assert!(shared * 20 < a.0.len(), "{shared} of {}", a.0.len());
+            assert!(great * 10 <= a.1.len(), "{great} of {}", a.1.len());
+        }
+    }
+}
+/// Protection changes what a disaster does, never whether, when or where it comes.
+#[test]
+fn preparation_leaves_the_dice_alone() {
+    let run = |level: u8| {
+        let (content, mut w) = world(8, "FRA");
+        let ids: Vec<CountryId> = w.st().nations.keys().cloned().collect();
+        for id in &ids {
+            guard(&mut w, &id.0, level);
+        }
+        let (mut strikes, mut dead) = (vec![], 0);
+        years(&content, &mut w, 6, |w, d| {
+            // Old small records are cleared once a month, by size.
+            if d.day.units() % 30 != 0 && w.is_power(&d.holder) {
+                strikes.push((d.day.units(), d.hazard, d.province.clone(), d.places));
+                dead += d.dead;
+            }
+        });
+        (strikes, dead)
+    };
+    let (bare, safe) = (run(0), run(3));
+    assert_eq!(bare.0, safe.0);
+    assert!(safe.1 * 10 < bare.1 * 7, "{} {}", safe.1, bare.1);
 }
