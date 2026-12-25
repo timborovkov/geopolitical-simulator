@@ -32,6 +32,8 @@ pub(super) struct Row {
     pub religion: BTreeMap<String, f64>,
     pub gdp_published: String,
     pub stats: BTreeMap<String, (i64, String, i64)>,
+    /// Thousandths of the electricity by source, whether it is published, and its year.
+    pub power: ([i32; POWER_SOURCES], String, i64),
 }
 /// A government elected before the campaign that takes office after it begins.
 #[derive(Deserialize)]
@@ -186,7 +188,9 @@ impl Land {
                 .filter(|p| p.country == code)
                 .collect(),
             near: tables.provinces.borders.iter().filter_map(across).collect(),
-            people: row.stats["population"].0,
+            people: land_facts(code)
+                .unwrap_or_else(|| panic!("{code}: no population"))
+                .people,
             // Money is counted in whole millions; a smaller economy could not pay a day's
             // wages, so the smallest are raised to one billion a year.
             gdp: row.stats["gdp"].0.max(LEAST_GDP),
@@ -206,6 +210,9 @@ impl Land {
     /// A figure of the table; thousandths, basis points or persons as its name says.
     pub fn stat(&self, key: &str) -> i64 {
         self.row.stats.get(key).map_or(0, |v| v.0)
+    }
+    pub fn facts(&self) -> &'static LandFacts {
+        land_facts(self.code).expect("checked when the land was read")
     }
     pub fn published(&self, key: &str) -> bool {
         (self.row.stats.get(key)).is_some_and(|v| v.1 == "published_observation")
@@ -271,4 +278,10 @@ pub(super) fn capital(code: &str) -> Option<&'static str> {
     rows.iter()
         .find(|p| p.capital && p.country == code)
         .map(|p| p.id.as_str())
+}
+/// Where the electricity of a country built from the tables came from.
+pub(in crate::strategy) fn world_power_mix(code: &str) -> Option<[i32; POWER_SOURCES]> {
+    let rows = &tables().countries;
+    let at = rows.binary_search_by(|r| r.code.as_str().cmp(code)).ok()?;
+    Some(rows[at].power.0)
 }

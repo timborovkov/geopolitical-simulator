@@ -18,18 +18,34 @@ pub use gaps::roster_gaps;
 pub(in crate::strategy) use handover::president_elect;
 pub(in crate::strategy) use kit::*;
 
+mod canada;
+mod egypt;
+mod finland;
 mod italy;
 mod pakistan;
+mod poland;
+mod south_korea;
 mod turkey;
+mod ukraine;
 mod weight;
 mod world;
 pub use weight::within_reach;
 pub(in crate::strategy) use weight::{world_quarrels, worth_a_quarrel};
-pub(in crate::strategy) use world::{WorldPlan, WorldSituation, world_capital};
+pub(in crate::strategy) use world::{WorldPlan, WorldSituation, world_capital, world_power_mix};
 
 /// Every country added by hand. Append only: a save begun with the first few of them still
 /// finds its own pack through [`Content::with_added_powers`].
-static HAND: &[&PowerKit] = &[&italy::KIT, &turkey::KIT, &pakistan::KIT];
+static HAND: &[&PowerKit] = &[
+    &italy::KIT,
+    &turkey::KIT,
+    &pakistan::KIT,
+    &poland::KIT,
+    &ukraine::KIT,
+    &finland::KIT,
+    &south_korea::KIT,
+    &canada::KIT,
+    &egypt::KIT,
+];
 
 /// The kits written by hand, then the countries built from the tables.
 struct Roster {

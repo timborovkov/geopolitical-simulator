@@ -2,7 +2,7 @@
 
 ![The British focus tree with a choice selected](images/focus-tree.png)
 
-Each of the 18 powers in the [grand-strategy campaign](grand-strategy.md) has a
+Each of the 24 powers in the [grand-strategy campaign](grand-strategy.md) has a
 plan of its own. It replaces the shared agenda list of earlier builds; the ids of that
 list still work in orders and saves.
 
@@ -59,7 +59,7 @@ Rewards go through the systems that already exist, with their own rules and vote
 Others may refuse. What cannot happen on the day, such as a bill while another is before
 the house, is tried again for three years.
 
-## The 18 plans
+## The 24 plans
 
 Each plan has a trunk of twelve focuses that every power shares in idea, but with local
 names, words and extra effects. Everything else belongs to the country.
@@ -84,6 +84,10 @@ names, words and extra effects. Everything else belongs to the country.
 | Italy | 55 | Honest books or promises, large champions or small firms, landings or pushing back, a strong premier or everybody in the room, the first row of Europe or a friend to all, a bridge to Sicily or not. |
 | Turkey | 55 | The lender's doctor or the own way, Brussels or the other window, headscarf, mother tongue and founder's portrait, a palace or the European homework, peace or a line in the Aegean, trees or an airport. |
 | Pakistan | 54 | Elections or a uniform for longer, accountability or a deal, Paris or own feet, a dam or small canals, seminaries, a phone call from Washington, the bus to Delhi or the line. |
+| Poland | 57 | The pits or new trades, shipyards for freighters or yachts, small farms or large ones, open files or a thick line, haste or haggling with Brussels, Washington or Weimar, robes that stand or bend. |
+| Ukraine | 56 | Money or barter for gas, family fields or giant ones, auctions or friends, a strong president or a governing parliament, the west, the east or neither, a small paid army or the inherited one. |
+| South Korea | 58 | Cutting up the great companies or backing them, one term or two, the security law, sunshine or nothing for nothing, two rocks or a shared tournament, own command or the alliance, a wide navy or guns facing north. |
+| Canada | 52 | A clear question or a new deal with Quebec, an elected or an appointed Senate, debt or tax cuts, oil sands or the ground, one queue or a cash desk, a common fence or an own house, coffee between the lines or the sharp end. |
 
 Focuses count the shared twelve. Both sides of a choice are counted, so one campaign sees fewer.
 
@@ -118,7 +122,9 @@ from a few runs, not guarantees.
 - `World::focus_finished_on` tells other systems, such as event chains, when a focus
   was completed. Nothing uses it for stories yet.
 - Focuses do not follow the calendar of real events. A year on a focus is the earliest
-  date for it, not a prediction.
+  date for it, not a prediction. Focuses that answer a crisis, a quarrel or an opening abroad
+  ask for that state of the campaign instead: debt, unrest, sanctions, tension, relations or a
+  [price bubble](price-bubbles.md).
 
 ## For contributors
 

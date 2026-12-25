@@ -209,6 +209,8 @@ impl World {
             StrategyAction::Finance(order) => self.finance_apply(content, id, order, &quote)?,
             StrategyAction::Nuclear(order) => self.nuclear_apply(content, id, order, &quote)?,
             StrategyAction::Province(order) => self.province_apply(content, id, order, &quote)?,
+            StrategyAction::Route(order) => self.route_apply(content, id, order, &quote)?,
+            StrategyAction::Population(order) => self.population_apply(content, id, order)?,
             StrategyAction::Union(order) => self.union_apply(content, id, order, &quote)?,
             StrategyAction::Rebellion(order) => self.rebel_apply(content, id, order, &quote)?,
             StrategyAction::Configure {
@@ -231,6 +233,8 @@ impl World {
                     ),
                 );
             }
+            StrategyAction::TakeOver { country } => self.take_over(content, country),
+            StrategyAction::Cheat(order) => self.cheat_apply(content, id, order),
             StrategyAction::StartAgenda { agenda } => {
                 let focus = agenda.clone();
                 self.focus_apply(content, id, &FocusOrder::Start { focus }, &quote);

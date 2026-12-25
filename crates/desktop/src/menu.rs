@@ -64,6 +64,7 @@ fn age(entry: &SaveEntry) -> String {
         0 => "just now".into(),
         1..60 => format!("{minutes} min ago"),
         60..1440 => format!("{} h ago", minutes / 60),
+        1440..2880 => "1 day ago".into(),
         _ => format!("{} days ago", minutes / 1440),
     }
 }
@@ -111,7 +112,7 @@ pub fn ambition_icon(ambition: Ambition) -> &'static str {
 }
 
 /// A plate of the main menu. The first one is the way on and carries brass.
-fn entry(ui: &mut egui::Ui, icon: &str, label: &str, enabled: bool) -> bool {
+pub(crate) fn entry(ui: &mut egui::Ui, icon: &str, label: &str, enabled: bool) -> bool {
     let (rect, response) = ui.allocate_exact_size(
         Vec2::new(ui.available_width(), 40.0),
         if enabled {

@@ -168,7 +168,7 @@ impl Hydrology {
             format!("\nAlso called {}", feature.alternate_name)
         };
         format!(
-            "{} · reference {kind}{alias}\nNatural Earth 1:110m · {} (source row {})\nGeneralized reference; not certified 2000 water extent, resources or territorial authority. Country selection follows the separate country outlines/markers.",
+            "{} · reference {kind}{alias}\nNatural Earth 1:110m · {} (source row {})\nGeneralised reference; not certified 2000 water extent, resources or territorial authority. Country selection follows the separate country outlines/markers.",
             feature.name, feature.id, feature.source_row
         )
     }

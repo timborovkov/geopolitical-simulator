@@ -46,6 +46,7 @@ mod law_orders;
 mod law_web;
 mod laws;
 mod laws_modern;
+mod laws_people;
 mod movements;
 mod nations;
 mod orders;
@@ -81,7 +82,7 @@ pub(in crate::strategy) use {
     chambers::{House, house},
     laws_modern::{ModernLaws, has_modern_laws},
     nations::{Opening, has_politics},
-    party_data::{Profile, Term, has_party_profile, part, profile, term},
+    party_data::{NO_DATE, Profile, Term, has_party_profile, part, profile, term},
     society::{SocialOpening, has_society, social},
 };
 

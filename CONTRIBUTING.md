@@ -32,9 +32,9 @@ cargo test --workspace --locked
 cargo build --workspace --release --locked
 ```
 
-The test profile compiles `sim-core` at optimization level 3 because the long campaign/replay checks run several times faster that way, retaining debug assertions and overflow checks. The other workspace packages keep their default test settings, and the release runner separately validates the production build. Hosted validation allows 360 minutes per operating system for cold builds and the expanded transactional campaign/recovery suite.
+The test profile compiles `sim-core` at optimization level 3 because the long campaign/replay checks run several times faster that way, retaining debug assertions and overflow checks. Dependencies are optimised as well, because the interface tests draw and decode a lot. Link-time optimisation is off, which saves a third of the build and hardly slows the tests. The other workspace packages keep their default test settings, and the release runner separately validates the production build. Hosted validation allows 360 minutes per operating system for cold builds and the expanded transactional campaign/recovery suite.
 
-The files in `crates/sim-core/tests/` are modules of two test programs, `strategy.rs` and `foundation.rs`, because building each file as its own program took most of an hour. List a new test file in one of them; the validator fails when one is missing. Run one topic with `cargo test -p sim-core --test strategy provinces::`.
+The files in `crates/sim-core/tests/` are modules of two test programs, `strategy.rs` and `foundation.rs`, because building each file as its own program took most of an hour. The `sim-tests` package builds them, so that the tests themselves are not optimised, which took longer than building the simulation. List a new test file in one of the two programs; the validator fails when one is missing. Run one topic with `cargo test -p sim-tests --test strategy provinces::`.
 
 Use `cargo fmt --all` to apply formatting. Add meaningful behavioral tests as game systems are implemented. A passing empty test harness only verifies the initial workspace compiles. GitHub Actions runs the quick checks on Linux for pull requests, and the full validation on macOS, Linux and Windows nightly; platform checks are only confirmed after those jobs run. CPU UI rendering tests cover the current screens without a GPU. Native interaction checks require a display; [packages](docs/packaging.md) are built and started by their own workflow, and installers remain future work.
 
@@ -54,11 +54,19 @@ Keep requirements in `docs/implementation-order.md` synchronized with `docs/impl
 
 Before committing, run `python3 scripts/validate.py` for code, manifests, toolchain, validation or CI changes; use `--docs-only` for document-only edits. The document checks compare each requirement's ID, priority, subsystem, order and text between Markdown and CSV, summary counts, source counts, CSV structure and local Markdown file links. They do not verify remote URLs or Markdown fragment anchors. Review `git status --short` and the full diff, including new files, for unintended files or credentials. Keep build output and secrets ignored; keep `Cargo.lock` tracked.
 
-Use descriptive commits and focused branches; do not rewrite shared history without authorization. After an authorized push, verify the remote commit and inspect the configured CI checks. There is no release process yet; the [Packages workflow](docs/packaging.md) only keeps builds as artifacts.
+Use descriptive commits and focused branches; do not rewrite shared history without authorization. After an authorized push, verify the remote commit and inspect the configured CI checks. Large work can be a stack of pull requests: the CI check runs only on the one whose base is `main`. When the one below has merged, set the next one's base to `main` and push to it or start the Rust CI workflow on its branch; the check is required before merging. There is no release process yet; the [Packages workflow](docs/packaging.md) only keeps builds as artifacts.
 
 ## Pull requests and branch protection
 
-`main` accepts changes only through pull requests. It cannot be deleted or force-pushed, and merging needs the **CI** status check. That check runs `validate.py --quick` on Linux: documents, formatting, Clippy, tests and Rust docs. Pull requests that change only `docs/` or Markdown files run just the document checks.
+`main` accepts changes only through pull requests. It cannot be deleted or force-pushed, and merging needs the **CI** status check. That check covers the same ground as `validate.py --quick` on Linux, and runs only what a change can affect:
+
+| Files changed | What runs |
+|---|---|
+| Only `docs/` or Markdown | Document checks |
+| Anything else, such as `crates/desktop` or `scripts` | Also data checks, formatting, Clippy, client tests and Rust docs |
+| `crates/sim-core`, `crates/sim-tests`, `data`, the Cargo files, the toolchain or the CI workflow | Also the simulation tests, in parallel jobs |
+
+Code that already passed is not tested again: each passing run is remembered by a hash of the files it covered, so a documentation commit on a pull request that already passed takes about a minute. A pull request sees its own passes and those of `main`. Start **Rust CI** by hand from the Actions tab to run everything regardless.
 
 The **Full validation** workflow adds release builds, long replay and recovery checks, and native launch checks on Linux, macOS and Windows. It runs nightly when `main` has new commits, and does not block merging. Start it by hand from the Actions tab before merging changes to simulation rules, saves, replay or platform code.
 

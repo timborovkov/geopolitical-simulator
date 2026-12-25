@@ -70,8 +70,14 @@ pub(super) struct Mark {
     pub tab: Tab,
 }
 impl Mark {
+    /// Its name, for the few marks that carry one on the map.
+    fn caption(&self) -> Option<&str> {
+        self.key.ends_with(NAMED).then_some(self.title.as_str())
+    }
     fn width(&self) -> f32 {
-        if self.count.is_some() {
+        if let Some(name) = self.caption() {
+            PLATE + 7.0 * name.chars().count() as f32 + 4.0
+        } else if self.count.is_some() {
             PLATE * 2.1
         } else {
             PLATE
@@ -86,6 +92,8 @@ const SOURCES: &[fn(&Scene, &mut Vec<Mark>)] = &[
     sanctions,
     projects,
     works,
+    passages,
+    plants,
     connections,
     uprisings,
     markets,
@@ -102,6 +110,8 @@ const COUNTRY: f32 = 34.0;
 
 const PLATE: f32 = 24.0;
 const GAP: f32 = 2.0;
+/// End of the key of a mark that shows its name.
+const NAMED: &str = ":named";
 /// Marks at least this heavy pulse and are never left out.
 const URGENT: i32 = 80;
 
@@ -473,6 +483,103 @@ fn connections(s: &Scene, out: &mut Vec<Mark>) {
             } else {
                 Tab::Influence
             },
+        });
+    }
+}
+/// Narrow seas: always shown in their own map mode, elsewhere only when in trouble.
+fn passages(s: &Scene, out: &mut Vec<Mark>) {
+    let me = &s.world.player;
+    for strait in sim_core::Strait::ALL {
+        let Some(v) = s.world.strait_view(s.content, me, *strait) else {
+            continue;
+        };
+        let lens = s.lens(Lens::Routes);
+        let grip = v.grip.max(v.own_grip);
+        let calm = grip < sim_core::STRAIT_THREATENED;
+        if calm && !lens {
+            continue;
+        }
+        let closed = grip >= sim_core::STRAIT_CLOSED;
+        let mut text = format!(
+            "{} {}% of your trade passes here.",
+            match (calm, closed) {
+                (true, _) => "Ships pass freely.",
+                (_, true) => "Almost no ships pass.",
+                _ => "Ships are delayed and insurance costs rise.",
+            },
+            (v.reliance + 5) / 10
+        );
+        for (why, n) in v.causes.iter().take(4) {
+            text += &format!("\n{why}: +{}% danger", (n + 5) / 10);
+        }
+        out.push(Mark {
+            at: strait.info().at.map(|x| x as f32 / 10.0),
+            key: format!(
+                "strait:{}{}",
+                strait.index(),
+                if lens && s.scale >= CONTINENT {
+                    NAMED
+                } else {
+                    ""
+                }
+            ),
+            icon: if strait.info().canal {
+                "boat"
+            } else {
+                "anchor"
+            },
+            tone: super::routes::danger_color(grip),
+            title: strait.label().into(),
+            text,
+            weight: match (closed, calm) {
+                (true, _) if v.reliance >= 80 => 82,
+                (true, _) => 70,
+                (_, false) => 58,
+                _ => 44,
+            },
+            from: if lens || closed { WORLD } else { CONTINENT },
+            count: None,
+            progress: None,
+            code: format!("route:{}", strait.index()),
+            tab: Tab::Industry,
+        });
+    }
+}
+/// The player's power stations under construction.
+fn plants(s: &Scene, out: &mut Vec<Mark>) {
+    let from = if s.lens(Lens::Industry) || s.lens(Lens::Routes) || s.lens(Lens::Roads) {
+        CONTINENT
+    } else {
+        COUNTRY
+    };
+    let Some(grid) = s.state.routes.grids.get(&s.world.player) else {
+        return;
+    };
+    for p in &grid.plants {
+        let Some(at) = ground(s, &p.province) else {
+            continue;
+        };
+        out.push(Mark {
+            at,
+            key: format!("works:{}", p.province),
+            icon: crate::grand::energy::source_icon(p.source),
+            tone: theme::ECONOMY,
+            title: format!(
+                "Power station in {}",
+                s.world.province_name(s.content, &p.province)
+            ),
+            text: format!(
+                "{}, {}% built, {} days of work left.",
+                p.source.label(),
+                p.percent(),
+                p.days.saturating_sub(p.done)
+            ),
+            weight: 30,
+            from,
+            count: None,
+            progress: Some(p.done as f32 / p.days.max(1) as f32),
+            code: "power".into(),
+            tab: Tab::Industry,
         });
     }
 }
@@ -888,7 +995,15 @@ pub(super) fn paint(
                 theme::PARCHMENT
             },
         );
-        if let Some(count) = mark.count {
+        if let Some(name) = mark.caption() {
+            painter.text(
+                rect.left_center() + Vec2::new(PLATE + 1.0, -1.5),
+                Align2::LEFT_CENTER,
+                name,
+                theme::bold(13.0),
+                theme::PARCHMENT,
+            );
+        } else if let Some(count) = mark.count {
             painter.text(
                 rect.right_center() - Vec2::new(5.0, 1.5),
                 Align2::RIGHT_CENTER,

@@ -98,6 +98,18 @@ fn target_in_range(content: &Content, policy: &PolicyId, value: i32) -> bool {
             .is_some_and(|p| (p.min..=p.max).contains(&value)),
     }
 }
+/// A deadline follows its project, which may build up to the ceiling of the content pack.
+fn goal_in_range(content: &Content, record: &UndertakingRecord) -> bool {
+    let (policy, target) = (&record.goal.policy, record.goal.target);
+    let ceiling = content
+        .demographics
+        .as_ref()
+        .map_or(200, |d| d.maximum_capacity.units() as i32);
+    target_in_range(content, policy, target)
+        || record.kind == UndertakingKind::ProjectDeadline
+            && matches!(policy.as_str(), "energy" | "agriculture")
+            && (0..=ceiling).contains(&target)
+}
 impl UndertakingDefinition {
     pub fn template(&self, id: &str) -> Option<&UndertakingTemplate> {
         self.templates.iter().find(|t| t.id == id)
@@ -832,7 +844,7 @@ impl World {
             "administration" => d.capacity.units() as i32,
             _ => return Err("Unknown undertaking policy".into()),
         };
-        if self.scenario == Scenario::FiscalSupplyCrisis && id == &self.player {
+        if self.scenario == Scenario::FiscalSupplyCrisis && id == self.opening_player() {
             level = match policy.as_str() {
                 "income_tax" => 10,
                 "services" => 18,
@@ -1001,7 +1013,7 @@ impl World {
                             / 10000)
                             .max(1),
                     )
-                || !target_in_range(content, &r.goal.policy, r.goal.target)
+                || !goal_in_range(content, r)
                 || r.baseline
                     != self.policy_level_at(content, id, &r.goal.policy, command.day, command.id)?
             {

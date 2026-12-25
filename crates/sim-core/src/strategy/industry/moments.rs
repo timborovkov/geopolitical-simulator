@@ -5,9 +5,9 @@ use EffectKind as K;
 use LabChange::*;
 
 simple_enum!(
-    MomentKind { Breakthrough => "A result nobody expected", Setback => "The prototype is on fire",
-        Poaching => "A letter from a foreign laboratory", Ethics => "The ethics board says no",
-        Overrun => "Over budget, naturally", Milestone => "Ahead of the plan" }
+    MomentKind { Breakthrough => "An unexpected result", Setback => "Prototype lost in a fire",
+        Poaching => "Staff offered jobs abroad", Ethics => "Objection from the ethics board",
+        Overrun => "Project over budget", Milestone => "Project ahead of schedule" }
 );
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LabChange {
@@ -55,22 +55,22 @@ impl MomentKind {
     pub fn text(self) -> &'static str {
         match self {
             Self::Breakthrough => {
-                "The night team ran the test again to be sure, and then a third time because it was fun."
+                "A test has given a far better result than expected. Repeated trials confirm it, and the team asks how to use it."
             }
             Self::Setback => {
-                "Nobody is hurt. The prototype, the ceiling and the schedule are less lucky."
+                "A fire has destroyed the prototype. Nobody was hurt, but part of the work must be repeated or replaced."
             }
             Self::Poaching => {
-                "Your best people have been offered more money, better weather and a parking space."
+                "A foreign laboratory has offered several of your leading researchers higher pay and better conditions."
             }
             Self::Ethics => {
-                "Twelve wise people have read the proposal. Eleven have questions and one has resigned."
+                "The ethics board has raised serious objections to the research and asks for changes before it continues."
             }
             Self::Overrun => {
-                "The original estimate has been found. It was written on the back of a lunch menu."
+                "The work costs far more than the original estimate. The project needs more money, more time or a smaller design."
             }
             Self::Milestone => {
-                "A great project is early. The auditors have been called to find out why."
+                "A great project is ahead of schedule. The team can keep up the pace or present its progress to the public."
             }
         }
     }
@@ -80,18 +80,18 @@ impl MomentKind {
             Self::Breakthrough => {
                 const A: &[MomentOption] = &[
                     o(
-                        "Publish it",
-                        "The world reads your name.",
+                        "Publish the result",
+                        "Share the result and gain recognition abroad.",
                         &[Work(12), Give(K::Prestige, 2)],
                     ),
                     o(
-                        "Keep it in the safe",
-                        "Nobody else needs to know yet.",
+                        "Keep it secret",
+                        "Use the result at home and tell no one else.",
                         &[Work(25)],
                     ),
                     o(
                         "Sell the patent",
-                        "The Treasury is suddenly fond of science.",
+                        "Earn money now and give up part of the lead.",
                         &[Work(6), Give(K::Cash, 5)],
                     ),
                 ];
@@ -100,18 +100,18 @@ impl MomentKind {
             Self::Setback => {
                 const A: &[MomentOption] = &[
                     o(
-                        "Start that part again",
-                        "Slowly, and further from the curtains.",
+                        "Repeat the lost work",
+                        "Accept the delay and improve fire safety.",
                         &[Work(-15)],
                     ),
                     o(
-                        "Pay for a new one",
-                        "The same again, with a sprinkler.",
+                        "Pay for a replacement",
+                        "Build a new prototype at once, at extra cost.",
                         &[Give(K::Cash, -4)],
                     ),
                     o(
-                        "Carry on regardless",
-                        "It was probably the only faulty part.",
+                        "Continue without repairs",
+                        "Save time, at the risk that other parts are damaged too.",
                         &[Gamble(50, &[Work(8)], &[Work(-28), Give(K::Approval, -1)])],
                     ),
                 ];
@@ -120,18 +120,18 @@ impl MomentKind {
             Self::Poaching => {
                 const A: &[MomentOption] = &[
                     o(
-                        "Wish them luck",
-                        "They will remember you kindly.",
+                        "Let them go",
+                        "Lose their skills but gain goodwill abroad.",
                         &[Work(-10), Give(K::Prestige, 1)],
                     ),
                     o(
                         "Match the offer",
-                        "Including the parking space.",
+                        "Raise their pay and keep the team together.",
                         &[Give(K::Cash, -3), Work(4)],
                     ),
                     o(
-                        "Lose their passports",
-                        "An unfortunate clerical matter.",
+                        "Withhold their passports",
+                        "Force them to stay, at the risk of an international scandal.",
                         &[Gamble(60, &[Work(4)], &[Work(-10), Give(K::Prestige, -3)])],
                     ),
                 ];
@@ -140,13 +140,13 @@ impl MomentKind {
             Self::Ethics => {
                 const A: &[MomentOption] = &[
                     o(
-                        "Listen to them",
-                        "Slower, and easier to defend.",
+                        "Follow its advice",
+                        "Work more slowly and keep public trust.",
                         &[Work(-10), Give(K::Approval, 1)],
                     ),
                     o(
-                        "Overrule them",
-                        "History will judge. So will the newspapers.",
+                        "Overrule the board",
+                        "Press on faster, at the risk of public anger.",
                         &[Gamble(65, &[Work(12)], &[Work(12), Give(K::Approval, -3)])],
                     ),
                 ];
@@ -155,18 +155,18 @@ impl MomentKind {
             Self::Overrun => {
                 const A: &[MomentOption] = &[
                     o(
-                        "Stretch it out",
-                        "Later, then. Everything is later.",
+                        "Extend the schedule",
+                        "Finish later and spend no more than planned.",
                         &[Delay(180)],
                     ),
                     o(
                         "Pay the difference",
-                        "The invoice is long and very confident.",
+                        "Cover the extra cost and keep the schedule.",
                         &[Give(K::Cash, -6)],
                     ),
                     o(
-                        "Cut the corners",
-                        "Nobody looks at the back.",
+                        "Reduce the safety margins",
+                        "Save time and money, at the risk of a costly failure.",
                         &[Gamble(55, &[], &[Delay(330), Give(K::Prestige, -2)])],
                     ),
                 ];
@@ -175,13 +175,13 @@ impl MomentKind {
             Self::Milestone => {
                 const A: &[MomentOption] = &[
                     o(
-                        "Press on",
-                        "Do not tell anyone. It might stop.",
+                        "Keep up the pace",
+                        "Finish several months early.",
                         &[Delay(-120)],
                     ),
                     o(
-                        "Invite the cameras",
-                        "A ribbon, a speech, a small orchestra.",
+                        "Invite the press",
+                        "Present the progress and win support at home and abroad.",
                         &[Give(K::Prestige, 2), Give(K::Approval, 1)],
                     ),
                 ];

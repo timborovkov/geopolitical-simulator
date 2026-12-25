@@ -35,11 +35,11 @@ fn busy() -> (Content, World) {
     });
     s.leases.push(ProvinceLease {
         project: 9_998,
-        province: "POL".into(),
+        province: "CZE".into(),
         work: ProvinceWork::Rail,
         terms: ProvinceTerms::Loan,
         investor: id("DEU"),
-        host: "POL".into(),
+        host: "CZE".into(),
         yearly: 70,
         starts: day,
         until: sim_core::CampaignDay::new(day.units() + 3650),
@@ -217,4 +217,25 @@ fn map_modes_colour_every_province() {
     for p in here() {
         assert!(map_notes(&content, &world, &p.id).len() >= 4, "{}", p.id);
     }
+}
+#[test]
+fn a_province_lists_its_cities_and_only_its_owner_may_rename_them() {
+    let (content, world) = busy();
+    let show = |panel_state: &mut Provinces| {
+        let shown = RefCell::new(panel_state);
+        panel(420.0, |ui| {
+            shown.borrow_mut().show(ui, &content, &world);
+        })
+    };
+    let mut own = open("DEU.bavaria");
+    own.naming.begin("DEU.bavaria", CityKind::Main, "München");
+    let words = show(&mut own);
+    expect(
+        &words,
+        &["Cities", "Munich", "Main city", "Rename", "Give this name"],
+    );
+    let mut foreign = open("FRA.normandy");
+    let words = show(&mut foreign);
+    expect(&words, &["Cities", "Rouen", "Le Havre", "Port"]);
+    assert!(!words.iter().any(|w| w == "Rename"), "{words:?}");
 }

@@ -8,17 +8,22 @@
 //! but never its capital. Smaller states can be occupied, made protectorates or annexed.
 mod actions;
 mod ai;
+mod cheats;
+mod cities;
 mod definition;
 mod explain;
 mod finance;
 mod focus;
+mod handover;
 mod industry;
 mod lag;
 mod nuclear;
 mod politics;
+mod population;
 mod provinces;
 mod rebellion;
 mod roster;
+mod routes;
 mod runtime;
 mod statecraft;
 mod stories;
@@ -27,17 +32,22 @@ mod trade;
 mod unions;
 mod views;
 mod war;
+pub use cheats::*;
+pub use cities::*;
 pub use definition::*;
 pub use explain::*;
 pub use finance::*;
 pub use focus::*;
+pub use handover::*;
 pub use industry::*;
 pub use lag::*;
 pub use nuclear::*;
 pub use politics::*;
+pub use population::*;
 pub use provinces::*;
 pub use rebellion::*;
 pub use roster::*;
+pub use routes::*;
 pub use statecraft::*;
 pub use stories::*;
 pub use theatre::*;
@@ -173,9 +183,24 @@ pub struct StrategyState {
     pub provinces: ProvinceState,
     #[serde(default)]
     pub unions: UnionsState,
+    /// Who lives where, how old they are and what they do.
+    #[serde(default, skip_serializing_if = "PopulationState::is_empty")]
+    pub population: SharedPopulation,
     /// Anger in the provinces, uprisings and civil wars.
     #[serde(default, skip_serializing_if = "RebelState::is_empty")]
     pub rebels: RebelState,
+    /// Names, growth and ruins of cities, where they differ from the table.
+    #[serde(default, skip_serializing_if = "CityState::is_empty")]
+    pub cities: CityState,
+    /// Every time the player left one government for another, oldest first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub handovers: Vec<Handover>,
+    /// Cheats the player left switched on.
+    #[serde(default, skip_serializing_if = "CheatState::is_empty")]
+    pub cheats: CheatState,
+    /// Sea routes, pipelines and power stations.
+    #[serde(default)]
+    pub routes: RouteState,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ScoreRecord {
@@ -350,6 +375,10 @@ pub enum StrategyAction {
         difficulty: Difficulty,
         ambition: Ambition,
     },
+    /// Leave this government to the computer and lead another from today.
+    TakeOver {
+        country: CountryId,
+    },
     /// The older name for starting a national focus.
     StartAgenda {
         agenda: String,
@@ -424,10 +453,15 @@ pub enum StrategyAction {
     Nuclear(NuclearOrder),
     /// Where to build, what to connect, and building in the provinces of others.
     Province(ProvinceOrder),
+    /// Passages, pipelines and power stations.
+    Route(RouteOrder),
+    Population(PopulationOrder),
     /// Ladders, unions and federations, and ways out of them.
     Union(UnionOrder),
     /// Uprisings at home, and other people's civil wars.
     Rebellion(RebelOrder),
+    /// Typed into the console by the player.
+    Cheat(CheatOrder),
 }
 
 impl Nation {
@@ -594,8 +628,13 @@ impl StrategyState {
             focuses,
             nuclear: NuclearState::opening(content),
             provinces: ProvinceState::default(),
+            population: SharedPopulation::default(),
             unions: UnionsState::opening(content),
             rebels: RebelState::default(),
+            cities: CityState::default(),
+            handovers: vec![],
+            cheats: CheatState::default(),
+            routes: RouteState::default(),
         };
         state.provinces = ProvinceState::opening(content, &state.industry);
         if let Some(t) = state.nuclear.opening_treaty(state.next_id, start) {

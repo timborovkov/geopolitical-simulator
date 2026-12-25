@@ -37,7 +37,7 @@ impl Panel {
                 .ok()?
             {
                 TerritorialForm::Federation => "Federal territorial charter",
-                TerritorialForm::DecentralizedUnitary => "Decentralized unitary charter",
+                TerritorialForm::DecentralizedUnitary => "Decentralised unitary charter",
                 TerritorialForm::DelegatedUnitary => {
                     "Unitary charter with delegated administration"
                 }

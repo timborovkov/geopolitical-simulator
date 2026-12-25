@@ -41,14 +41,14 @@ pub const BRIEFS: &[Brief] = &[
     Brief {
         country: "USA",
         challenge: Challenge::Gentle,
-        appeal: "The strongest economy and the largest forces. Every quarrel in the world finds its way to your desk.",
+        appeal: "The strongest economy and the largest armed forces, with interests in every region of the world.",
         problems: [
             "Alliances and spheres cost influence every day",
             "Large forces are dear to keep",
             "Voters judge you at home, not abroad",
         ],
         plan: [
-            "Open the focus tree and choose a road",
+            "Open the focus tree and choose a direction",
             "Hold your sphere before you widen it",
             "Add trade agreements while you are liked",
         ],
@@ -56,7 +56,7 @@ pub const BRIEFS: &[Brief] = &[
     Brief {
         country: "JPN",
         challenge: Challenge::Steady,
-        appeal: "A rich, orderly workshop that sells to the whole world and buys what it eats and burns.",
+        appeal: "A rich industrial exporter that depends on imports for much of its food and nearly all its fuel.",
         problems: [
             "Only about half of its food is grown at home",
             "Energy also comes by sea",
@@ -71,11 +71,11 @@ pub const BRIEFS: &[Brief] = &[
     Brief {
         country: "DEU",
         challenge: Challenge::Gentle,
-        appeal: "A wealthy economy in the middle of Europe, with good offices and neighbours who listen.",
+        appeal: "A wealthy economy in the middle of Europe, with strong institutions and good relations with its neighbours.",
         problems: [
-            "Voters expect a lot and tire of good news",
+            "Voters expect a lot and are hard to please",
             "Modest forces between larger powers",
-            "Idle money and influence gain you nothing",
+            "Unspent money and influence bring no benefit",
         ],
         plan: [
             "Begin your first national focus",
@@ -86,7 +86,7 @@ pub const BRIEFS: &[Brief] = &[
     Brief {
         country: "GBR",
         challenge: Challenge::Gentle,
-        appeal: "Old ties on every continent, a capable navy and the ear of Washington and Europe alike.",
+        appeal: "A global trading nation with a capable navy and close ties to both Washington and Europe.",
         problems: [
             "A quarter of its food must be bought abroad",
             "Energy falls a little short",
@@ -95,30 +95,30 @@ pub const BRIEFS: &[Brief] = &[
         plan: [
             "Fund food or energy early",
             "Use your four envoys from the first day",
-            "Trade with everybody who will sign",
+            "Sign trade agreements with willing partners",
         ],
     },
     Brief {
         country: "FRA",
         challenge: Challenge::Gentle,
-        appeal: "Food and power to spare, a strong army and influence across much of Africa.",
+        appeal: "Ample food and power, a strong army and influence across much of Africa.",
         problems: [
             "Rivals court the same African states",
-            "Quick to strike and slow to reform",
+            "Reforms are slow and meet resistance",
             "Forces eat into the budget",
         ],
         plan: [
             "Guard the states already in your sphere",
             "Pick one reform and see it through",
-            "Sell what you have in plenty",
+            "Export the goods you have in plenty",
         ],
     },
     Brief {
         country: "CHN",
         challenge: Challenge::Steady,
-        appeal: "The fastest climb of the new century, led by one party and more than a billion people.",
+        appeal: "A fast-growing economy led by one party, with more than a billion people.",
         problems: [
-            "Offices are thin, so tax is missed and works run late",
+            "Weak offices miss taxes and delay works",
             "Income per head is still low",
             "Growth unsettles older powers",
         ],
@@ -131,7 +131,7 @@ pub const BRIEFS: &[Brief] = &[
     Brief {
         country: "BRA",
         challenge: Challenge::Steady,
-        appeal: "Plenty of food and energy, no enemies next door and a whole continent to lead.",
+        appeal: "Plenty of food and energy, peaceful borders and the largest economy in South America.",
         problems: [
             "Weak tax collection",
             "Wide gaps between rich and poor",
@@ -146,7 +146,7 @@ pub const BRIEFS: &[Brief] = &[
     Brief {
         country: "IND",
         challenge: Challenge::Demanding,
-        appeal: "The largest democracy, courted by everyone and bound to no one.",
+        appeal: "The world's largest democracy, on good terms with several rival powers.",
         problems: [
             "Power cuts: a fifth of the energy is missing",
             "Weak offices and low incomes",
@@ -154,47 +154,47 @@ pub const BRIEFS: &[Brief] = &[
         ],
         plan: [
             "Start an energy programme at once",
-            "Stay on speaking terms with every camp",
+            "Keep good relations with every power",
             "Put research on farming and power",
         ],
     },
     Brief {
         country: "RUS",
         challenge: Challenge::Demanding,
-        appeal: "Vast energy and a vast arsenal, with an economy far smaller than its reputation.",
+        appeal: "Vast energy reserves and a large nuclear arsenal, but a much smaller economy than its rivals.",
         problems: [
             "Income leans on energy prices",
-            "Forces larger than the budget likes",
-            "Neighbours are wary of you",
+            "Forces cost more than the budget allows",
+            "Neighbours distrust you",
         ],
         plan: [
             "Turn energy income into factories",
-            "Mend relations before you test them",
+            "Improve relations with your neighbours",
             "Feed the country: food falls short",
         ],
     },
     Brief {
         country: "SAU",
         challenge: Challenge::Demanding,
-        appeal: "Oil enough to move the world price, ruled by a royal house and watched by the clergy.",
+        appeal: "A monarchy with enough oil to move the world price, where the clergy holds great influence.",
         problems: [
             "Half of all food must be imported",
             "Nearly all income comes from oil",
-            "No elections, so anger shows late",
+            "No elections, so discontent stays hidden",
         ],
         plan: [
             "Start a food programme on the first day",
-            "Keep the royal house and the scholars content",
-            "Use oil money to build other trades",
+            "Keep the royal house and clergy content",
+            "Use oil money to build other industries",
         ],
     },
     Brief {
         country: "ZAF",
         challenge: Challenge::Demanding,
-        appeal: "A young democracy with moral weight and the busiest economy in its region.",
+        appeal: "A young democracy with wide respect abroad and the largest economy in its region.",
         problems: [
             "Many people are out of work",
-            "Limited money for great hopes",
+            "Limited money for high expectations",
             "Small forces and few envoys",
         ],
         plan: [
@@ -206,7 +206,7 @@ pub const BRIEFS: &[Brief] = &[
     Brief {
         country: "IRN",
         challenge: Challenge::Harsh,
-        appeal: "Clerics and an elected assembly share power over a proud country with energy to spare.",
+        appeal: "A republic with large energy reserves, where clerics share power with elected institutions.",
         problems: [
             "Few friends and strong opponents",
             "Reformers and hardliners pull apart",
@@ -215,20 +215,20 @@ pub const BRIEFS: &[Brief] = &[
         plan: [
             "Watch unrest and loyalty every month",
             "Seek a pact with one large power",
-            "Raise approval before you raise your voice",
+            "Raise approval before provoking rivals",
         ],
     },
     Brief {
         country: "CUB",
         challenge: Challenge::Harsh,
-        appeal: "A small island with a big voice, one party and a very large neighbour.",
+        appeal: "A small island under one party, close to a powerful and hostile neighbour.",
         problems: [
             "Short of both energy and food",
             "Tiny income, few trading partners",
-            "Left alone, it can slide into revolution",
+            "If ignored, unrest can become revolution",
         ],
         plan: [
-            "Food and energy come before everything",
+            "Fund food and energy before anything else",
             "Find buyers and lenders abroad",
             "Keep the ruling circle loyal",
         ],
@@ -236,22 +236,22 @@ pub const BRIEFS: &[Brief] = &[
     Brief {
         country: "PRK",
         challenge: Challenge::Harsh,
-        appeal: "A closed state with an outsized army and almost nothing to feed it with.",
+        appeal: "A closed state with a very large army and severe shortages of food and energy.",
         problems: [
             "A third of food and energy is missing",
-            "Offices barely work",
+            "The administration barely works",
             "Nearly everyone distrusts you",
         ],
         plan: [
-            "Feed people before soldiers",
-            "Lean on the few friends you have",
+            "Fund food before the armed forces",
+            "Rely on the few friends you have",
             "Trade tension for aid",
         ],
     },
     Brief {
         country: "MMR",
         challenge: Challenge::Harsh,
-        appeal: "Officers rule a fertile country that the world would rather not talk to.",
+        appeal: "A fertile country under military rule, isolated by much of the world.",
         problems: [
             "The weakest offices of all",
             "A quarter of the energy is missing",

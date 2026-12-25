@@ -415,7 +415,7 @@ impl Finance {
                     "Savings melt, business cannot plan and taxes arrive worth less. The debt shrinks."
                 }
                 _ => {
-                    "Money is running out of meaning. Savings are gone and the treasury lives from day to day."
+                    "The currency is losing its value. Savings are gone and the treasury can barely plan ahead."
                 }
             },
         );

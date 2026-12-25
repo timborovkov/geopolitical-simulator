@@ -45,6 +45,7 @@ impl World {
         );
         let foreign = holder != profile.country;
         add("Under a new flag".into(), if foreign { 15 } else { 0 });
+        add("Forced labour".into(), self.bondage_weight(&holder.0) * 3);
         add(
             "Weak government".into(),
             ((50 - polity.legitimacy) * 2 / 3).clamp(0, 20),

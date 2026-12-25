@@ -71,8 +71,8 @@ motion are shared. `map_disputed::hatch` fills any outline with hatching.
 
 Disputed and undefined borders, lines of control and the extent of claims are drawn as neutral
 dashes from regional zoom on, and hovering says who disagrees. The dashes take no side. Crimea is
-Ukrainian land and is hatched: the modern reference data finds it under Russian occupation since
-2014, while at the 2000 start it is governed from Kyiv. No line cuts it off from Ukraine.
+drawn like the rest of Ukraine, and no line cuts it off: the game starts in 2000, and what happens
+later is up to the campaign.
 
 ## Motion, comfort and speed
 

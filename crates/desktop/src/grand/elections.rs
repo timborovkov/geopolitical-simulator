@@ -31,15 +31,15 @@ fn house_color(party: &str) -> Option<Color32> {
     let gold = Color32::from_rgb(222, 180, 74);
     Some(match party {
         "USA:republican" | "DEU:spd" | "GBR:labour" | "RUS:cprf" | "BRA:pt" | "ITA:ds"
-        | "TUR:mhp" => red,
+        | "TUR:mhp" | "CAN:liberal" => red,
         "USA:democratic" | "GBR:conservative" | "FRA:rpr" | "BRA:psdb" | "ZAF:dp" | "ITA:fi"
-        | "TUR:dsp" => blue,
-        "DEU:greens" | "ZAF:anc" | "ITA:lega" => green,
-        "DEU:fdp" | "GBR:libdem" | "TUR:anap" => gold,
+        | "TUR:dsp" | "KOR:gnp" | "CAN:pc" => blue,
+        "DEU:greens" | "ZAF:anc" | "ITA:lega" | "KOR:ncnp" | "CAN:reform" => green,
+        "DEU:fdp" | "GBR:libdem" | "TUR:anap" | "KOR:uld" => gold,
         "DEU:cdu" => Color32::from_rgb(98, 98, 104),
         "FRA:ps" => Color32::from_rgb(214, 104, 128),
-        "IND:bjp" => Color32::from_rgb(228, 142, 62),
-        "IND:inc" => Color32::from_rgb(88, 166, 200),
+        "IND:bjp" | "CAN:ndp" => Color32::from_rgb(228, 142, 62),
+        "IND:inc" | "CAN:bq" => Color32::from_rgb(88, 166, 200),
         _ => return None,
     })
 }
@@ -641,7 +641,7 @@ impl Polls {
         theme::card(ui, |ui| {
             note(
                 ui,
-                "Someone at the ministry says the result need not be left to chance. Each order is tested separately after the vote, and exposure costs more than defeat.",
+                "The interior ministry offers to influence the result. Each order is tested separately after the vote, and exposure costs more than defeat.",
             );
             for m in FraudMethod::ALL {
                 let risk = world.fraud_risk(me, *m);
@@ -1197,7 +1197,7 @@ fn dispute(ui: &mut Ui, content: &Content, world: &World, p: &Polity) -> Option<
             }),
             DisputeAnswer::Defy.label(),
             "hand_fist",
-            "Crowds are waiting for exactly this.",
+            "Use the crowds to demand a new result",
         )
         .or(outcome.take());
     });
@@ -1314,7 +1314,7 @@ fn polls(ui: &mut Ui, content: &Content, world: &World, p: &Polity) {
     }
     let latest = &polls[polls.len() - 1];
     response.on_hover_text(format!(
-        "Latest: {}, {}. About a thousand people asked; every house leans a little its own way and misses by up to 2%.",
+        "Latest: {}, {}. About a thousand people asked; every polling firm has a small bias and misses by up to 2%.",
         HOUSES[usize::from(latest.house)],
         short_date(latest.day)
     ));
@@ -1479,7 +1479,7 @@ fn gathering(ui: &mut Ui, content: &Content, world: &World, p: &Polity) -> Optio
     } else {
         note(
             ui,
-            "The result is known before the vote. How it reads is up to you, and so is who believes it.",
+            "You decide the result before the vote. Choose the figures you announce, but people may not believe them.",
         );
         for s in Script::ALL {
             let (turnout, share) = s.figures();

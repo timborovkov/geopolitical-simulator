@@ -35,7 +35,8 @@ Open it from the treasury, or press B.
 A new bond costs the world rate plus everything lenders hold against you: rating, term, the
 central bank's rate, fear of rising prices, nervous lenders, bonds sold this year, war,
 sanctions, an expected downgrade and missed payments. The page lists each one. The world rate
-moves between easy, normal and tight money and now and then a credit crunch. The game counts in
+moves between easy, normal and tight money. A credit crunch follows only when a large economy has
+let a [price bubble](price-bubbles.md) grow too far. The game counts in
 money of constant value, so every rate is over and above ordinary inflation.
 
 ## Rating

@@ -44,13 +44,23 @@ impl GameApp {
             }
             map::MapClick::Province(id) => {
                 self.shell.provinces.selected = Some(id);
+                self.shell.provinces.naming.chosen = None;
+                self.shell.provinces.uprisings = false;
+                self.shell.reset_scroll = true;
+                self.tab = Tab::Provinces;
+            }
+            map::MapClick::Town { province, city } => {
+                self.shell.provinces.selected = Some(province);
+                self.shell.provinces.naming.chosen = Some(city);
                 self.shell.provinces.uprisings = false;
                 self.shell.reset_scroll = true;
                 self.tab = Tab::Provinces;
             }
             map::MapClick::Mark { code, tab } => {
                 let id = CountryId(code);
-                if sim_core::province_profile(&id.0).is_some() {
+                if self.shell.industry.open_route(&id.0) {
+                    self.shell.reset_scroll = true;
+                } else if sim_core::province_profile(&id.0).is_some() {
                     self.shell.provinces.selected = Some(id.0);
                     self.shell.reset_scroll = true;
                 } else if self.content.country(&id).is_some() {
@@ -123,6 +133,7 @@ impl GameApp {
             Tab::Factions => self.shell.politics.show(ui, content, world),
             Tab::Finance => self.shell.finance.show(ui, content, world),
             Tab::Industry => self.shell.industry.show(ui, content, world),
+            Tab::Population => self.shell.population.show(ui, content, world),
             Tab::Provinces => self.shell.provinces.show(ui, content, world),
             Tab::Research => self.shell.research.show(ui, content, world),
             Tab::Council => self.shell.council.show(ui, content, world),
@@ -202,7 +213,7 @@ impl GameApp {
                 ui.painter().text(
                     head.left_center() + Vec2::new(10.0, -1.5),
                     egui::Align2::LEFT_CENTER,
-                    "Under way",
+                    "Outliner",
                     theme::display(16.0),
                     theme::BRASS_BRIGHT,
                 );
@@ -409,6 +420,11 @@ impl GameApp {
             AlertTarget::Finance => self.tab = Tab::Finance,
             AlertTarget::Policies => self.tab = Tab::Policies,
             AlertTarget::Industry => self.tab = Tab::Industry,
+            AlertTarget::Route(key) => {
+                self.shell.industry.open_route(&key);
+                self.shell.reset_scroll = true;
+                self.tab = Tab::Industry;
+            }
             AlertTarget::Province(id) => {
                 self.shell.provinces.selected = id;
                 self.shell.provinces.uprisings = false;
@@ -481,7 +497,7 @@ fn alert_tab(target: &grand::alerts::AlertTarget) -> Option<Tab> {
         AlertTarget::Treasury => Tab::Treasury,
         AlertTarget::Finance => Tab::Finance,
         AlertTarget::Policies => Tab::Policies,
-        AlertTarget::Industry => Tab::Industry,
+        AlertTarget::Industry | AlertTarget::Route(_) => Tab::Industry,
         AlertTarget::Province(_) | AlertTarget::Uprisings => Tab::Provinces,
         AlertTarget::Research => Tab::Research,
         AlertTarget::Politics => Tab::Factions,

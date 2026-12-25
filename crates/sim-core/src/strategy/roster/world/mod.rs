@@ -14,6 +14,7 @@ mod economy;
 mod outside;
 mod state;
 mod words;
+pub(in crate::strategy) use data::world_power_mix;
 use data::*;
 pub(in crate::strategy) use words::WorldSituation;
 

@@ -48,11 +48,18 @@ pub enum FocusCondition {
     Prestige(i64),
     /// Debt below a share of GDP, in percent.
     DebtBelow(i64),
+    DebtAbove(i64),
+    /// Power supply below a level.
+    EnergyBelow(i64),
     /// Place among the powers, 1 being the strongest.
     Rank(i64),
     Year(u32),
     Quiet(FlashpointId, i64),
     Hot(FlashpointId, i64),
+    /// One of these smaller states has stability below a level.
+    Troubled(&'static [&'static str], i64),
+    /// A crash of share or house prices has happened, or the central bank warns of one.
+    PriceCrash,
     TensionBelow(i64),
     TensionAbove(i64),
     InfamyBelow(i64),
@@ -61,6 +68,7 @@ pub enum FocusCondition {
     Service(ServiceBranch, i64),
     /// Nobody holds sanctions against the country.
     NoSanctions,
+    Sanctioned,
     Finished(i64),
     Any(&'static [FocusCondition]),
 }
@@ -292,6 +300,16 @@ impl World {
                 *n,
                 "Public debt, % of GDP, below".into(),
             ),
+            C::DebtAbove(n) => least(
+                self.countries[id].debt.0 * 100 / gdp(content, id).max(1),
+                *n,
+                "Public debt, % of GDP".into(),
+            ),
+            C::EnergyBelow(n) => most(
+                self.countries[id].energy_capacity.into(),
+                *n,
+                "Power supply, below".into(),
+            ),
             C::Rank(n) => {
                 let rank = 1 + self
                     .power_ranking(content)
@@ -327,6 +345,19 @@ impl World {
                 *n,
                 format!("Heat in the dispute: {}", place.info().name),
             ),
+            C::PriceCrash => yes(
+                self.bubble_felt(id),
+                "A crash of share or house prices, or a warning of one".into(),
+            ),
+            C::Troubled(codes, n) => {
+                let now = |code: &&str| state.minors.get(*code).map(|m| i64::from(m.stability));
+                let names: Vec<_> = codes.iter().map(|code| who(code)).collect();
+                most(
+                    codes.iter().filter_map(now).min().unwrap_or(100),
+                    *n,
+                    format!("Lowest stability of {}, below", names.join(", ")),
+                )
+            }
             C::TensionBelow(n) => most(state.tension.into(), *n, "World tension below".into()),
             C::TensionAbove(n) => least(state.tension.into(), *n, "World tension".into()),
             C::InfamyBelow(n) => most(self.infamy(id).into(), *n, "Infamy below".into()),
@@ -348,6 +379,10 @@ impl World {
             C::NoSanctions => yes(
                 state.trade.against(id).next().is_none(),
                 "No sanctions against you".into(),
+            ),
+            C::Sanctioned => yes(
+                state.trade.against(id).next().is_some(),
+                "Sanctions against you".into(),
             ),
             C::Finished(n) => least(nation.completed.len() as i64, *n, "Finished focuses".into()),
             C::Any(list) => {

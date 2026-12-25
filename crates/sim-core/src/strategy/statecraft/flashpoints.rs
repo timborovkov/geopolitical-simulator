@@ -262,7 +262,7 @@ static FLASHPOINTS: [FlashpointDefinition; 11] = [
         id: FlashpointId::Andes,
         name: "Northern Andes",
         icon: "fist",
-        text: "A civil war older than most of its soldiers, a drug trade that pays for it, and borders nobody can close.",
+        text: "A long civil war, paid for in part by the drug trade, with borders that no side controls.",
         sides: ["Bogota", "The armed movements"],
         places: &[("COL", Some(0)), ("VEN", None)],
         powers: &[on("USA", 0, 2), between("BRA", 2), between("CUB", 2)],
@@ -741,8 +741,13 @@ impl World {
                     "+2 infamy".into(),
                 ];
                 for (code, _) in d.places.iter().filter(|(_, s)| *s == Some(side)).take(2) {
-                    q.lines
-                        .push(format!("+4 share in {}", target_name(content, code)));
+                    let whom = target_name(content, code);
+                    // A party that is a power gives thanks, not a share in itself.
+                    if self.st().minors.contains_key(*code) {
+                        q.lines.push(format!("+4 share in {whom}"));
+                    } else if code != &actor.0 {
+                        q.lines.push(format!("+6 opinion with {whom}"));
+                    }
                 }
                 for p in self.across(d, side) {
                     if &p != actor {
@@ -784,7 +789,7 @@ impl World {
                 let near = d
                     .places
                     .iter()
-                    .any(|(c, _)| super::super::theatre::by_land(actor, c));
+                    .any(|(c, _)| c == &actor.0 || super::super::theatre::by_land(actor, c));
                 if reach < DETER_REACH && !near {
                     return Err(format!(
                         "Nobody would believe it: your forces can bring {reach} strength there, and it takes {DETER_REACH}."
@@ -941,6 +946,12 @@ impl World {
                 for (code, _) in d.places.iter().filter(|(_, s)| *s == Some(side)).take(2) {
                     if let Some(m) = self.st_mut().minors.get_mut(*code) {
                         m.gain(actor, 4);
+                    } else if code != &actor.0 {
+                        let party = CountryId((*code).into());
+                        if self.st().nations.contains_key(&party) {
+                            let why = format!("Arms for our side of a dispute: {place}");
+                            self.incident(actor, &party, &why, 6);
+                        }
                     }
                 }
                 for p in self.across(d, side) {

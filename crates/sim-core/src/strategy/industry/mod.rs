@@ -306,7 +306,7 @@ impl IndustryState {
                 .iter()
                 .map(|n| (n.country.clone(), NationIndustry::opening(&n.country)))
                 .collect(),
-            discovered: opening_discoveries(),
+            discovered: opening_discoveries(rules),
             labs: LabState::default(),
         };
         state.calibrate(content);
@@ -314,13 +314,15 @@ impl IndustryState {
     }
 }
 /// Who had each technology first when the campaign began.
-fn opening_discoveries() -> BTreeMap<String, CountryId> {
+fn opening_discoveries(rules: &StrategyDefinition) -> BTreeMap<String, CountryId> {
     let mut found: BTreeMap<String, CountryId> = TECHS
         .iter()
         .filter(|t| t.era == 0)
         .map(|t| (t.key.to_string(), CountryId("USA".into())))
         .collect();
-    for p in industry_profiles() {
+    // An older campaign has no place for countries that were added later.
+    let plays = |id: &str| rules.nation(&CountryId(id.into())).is_some();
+    for p in industry_profiles().filter(|p| plays(p.id)) {
         for key in p.techs {
             found
                 .entry(key.to_string())

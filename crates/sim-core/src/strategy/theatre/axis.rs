@@ -114,7 +114,7 @@ pub fn province_neighbours(id: &str) -> &'static [&'static str] {
 /// The province a government sits in. The first list names capitals that are not in the
 /// richest province of their country.
 pub fn seat_province(country: &CountryId) -> Option<&'static str> {
-    const SEATS: [&str; 9] = [
+    const SEATS: [&str; 10] = [
         "DEU.berlin",
         "USA.chesapeake",
         "CHN.beijing_hebei",
@@ -124,6 +124,7 @@ pub fn seat_province(country: &CountryId) -> Option<&'static str> {
         "ITA.lazio",
         "TUR.ankara",
         "PAK.islamabad",
+        "UKR.kyiv",
     ];
     static SEAT: std::sync::OnceLock<BTreeMap<&str, &str>> = std::sync::OnceLock::new();
     SEAT.get_or_init(|| {
@@ -175,7 +176,11 @@ pub fn province_terrain(id: &str) -> Terrain {
         | "PAK.frontier"
         | "PAK.tribal"
         | "PAK.azad_kashmir"
-        | "PAK.northern_areas" => Terrain::Mountains,
+        | "PAK.northern_areas"
+        | "UKR.carpathians"
+        | "KOR.gangwon"
+        | "KOR.north_chungcheong"
+        | "CAN.british_columbia" => Terrain::Mountains,
         "IND.northeast" | "BRA.amazonas" | "BRA.para" | "FRA.overseas" | "MMR.kachin"
         | "MMR.shan" | "MMR.kayah" | "MMR.kayin" | "MMR.sagaing" | "MMR.tanintharyi"
         | "MMR.rakhine" => Terrain::Jungle,
@@ -194,9 +199,13 @@ pub fn province_terrain(id: &str) -> Terrain {
         | "IRN.kerman_yazd"
         | "IRN.sistan"
         | "ZAF.northern_cape"
-        | "PAK.balochistan" => Terrain::Desert,
+        | "PAK.balochistan"
+        | "EGY.sinai"
+        | "EGY.western_desert"
+        | "EGY.red_sea" => Terrain::Desert,
         "RUS.west_siberia" | "RUS.east_siberia" | "RUS.yakutia" | "RUS.tyumen" | "RUS.north"
-        | "RUS.far_east" | "CHN.inner_mongolia" | "USA.plains" | "USA.alaska" => Terrain::Steppe,
+        | "RUS.far_east" | "CHN.inner_mongolia" | "USA.plains" | "USA.alaska" | "UKR.black_sea"
+        | "UKR.crimea" | "CAN.saskatchewan" | "CAN.yukon_nwt" | "CAN.nunavut" => Terrain::Steppe,
         _ => Terrain::Plains,
     }
 }

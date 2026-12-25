@@ -20,69 +20,107 @@ const OWN: [&str; 6] = [
     "strategy",
 ];
 
+const PUBLISHED: &str = include_str!("../../../../../data/initial-2000-grand-strategy.json");
+
+/// The published pack with the first `count` added countries written into it.
+fn with_kits(count: usize) -> Result<Value, String> {
+    let mut pack: Value =
+        serde_json::from_str(PUBLISHED).map_err(|e| format!("Content JSON: {e}"))?;
+    let misfit = |kit: &PowerKit| format!("{} does not fit the newest content pack", kit.code);
+    for kit in HAND.iter().take(count) {
+        graft(&mut pack, &[*kit]).ok_or_else(|| misfit(kit))?;
+        let id = format!(
+            "{}+{}",
+            pack["id"].as_str().unwrap_or_default(),
+            kit.code.to_lowercase()
+        );
+        pack["id"] = json!(id);
+        settle(&mut pack, kit).ok_or_else(|| misfit(kit))?;
+    }
+    if count > HAND.len() {
+        // Countries with the same template are written in one walk through the pack.
+        let world = &power_kits()[HAND.len()..count.min(power_kits().len())];
+        let mut groups: BTreeMap<&str, Vec<&PowerKit>> = BTreeMap::new();
+        for kit in world {
+            groups.entry(kit.template).or_default().push(kit);
+        }
+        for kits in groups.values() {
+            graft(&mut pack, kits).ok_or_else(|| misfit(kits[0]))?;
+        }
+        for kit in world {
+            settle(&mut pack, kit).ok_or_else(|| misfit(kit))?;
+        }
+        let id = format!(
+            "{}+world-{}",
+            pack["id"].as_str().unwrap_or_default(),
+            world.len()
+        );
+        pack["id"] = json!(id);
+    }
+    Ok(pack)
+}
+/// Takes out of the pack what only became true after 1 January 2000.
+/// Sources: `docs/start-of-2000.md`.
+fn as_of_2000(pack: &mut Value) -> Option<()> {
+    // The Republican candidate was chosen during 2000; the Speaker led the party in office.
+    let (later, then) = ("George W. Bush", "Dennis Hastert");
+    let usa = (list(pack, "/countries")?.iter_mut()).find(|c| c["id"] == "USA")?;
+    let party = (usa["parties"].as_array_mut()?.iter_mut()).find(|p| p["leader"] == later)?;
+    party["leader"] = json!(then);
+    let people = list(pack, "/identities/people")?;
+    people.iter_mut().find(|p| p["name"] == later)?["name"] = json!(then);
+    let events = list(pack, "/strategy/events")?;
+    events.retain(|e| !e["id"].as_str().is_some_and(story_retires));
+    for (id, text) in [
+        (
+            "millennium_summit",
+            "The General Assembly has called heads of state and government to New York to agree on goals for the new century.",
+        ),
+        (
+            "euro_cash",
+            "The countries of the shared currency put notes and coins into circulation today, as their law of 1998 provides.",
+        ),
+    ] {
+        events.iter_mut().find(|e| e["id"] == id)?["text"] = json!(text);
+    }
+    Some(())
+}
+
 impl Content {
     /// The campaign the game opens with: every country of the world a full nation.
     pub fn grand_strategy_world() -> Result<Self, String> {
         static PACK: OnceLock<Result<Content, String>> = OnceLock::new();
-        PACK.get_or_init(|| Self::with_added_powers(usize::MAX))
-            .clone()
+        PACK.get_or_init(|| Self::opening_pack(usize::MAX)).clone()
     }
     /// The grand-strategy campaign with the countries written by hand: every recommended
     /// system plus diplomacy, spheres, agendas, decision events, forces and wars. The rest
     /// of the world takes part as smaller states.
     pub fn grand_strategy_bundled() -> Result<Self, String> {
         static PACK: OnceLock<Result<Content, String>> = OnceLock::new();
-        PACK.get_or_init(|| Self::with_added_powers(HAND.len()))
-            .clone()
+        PACK.get_or_init(|| Self::opening_pack(HAND.len())).clone()
+    }
+    fn opening_pack(count: usize) -> Result<Self, String> {
+        let mut pack = with_kits(count)?;
+        as_of_2000(&mut pack).ok_or("The newest content pack has another shape")?;
+        Self::from_json(&pack.to_string())
     }
     /// The newest pack with only the first `count` added countries, as it was before
     /// the later ones joined. None gives the pack exactly as it is on disk.
     pub fn with_added_powers(count: usize) -> Result<Self, String> {
-        let json = include_str!("../../../../../data/initial-2000-grand-strategy.json");
         if count == 0 {
-            return Self::from_json(json);
+            return Self::from_json(PUBLISHED);
         }
-        let mut pack: Value =
-            serde_json::from_str(json).map_err(|e| format!("Content JSON: {e}"))?;
-        let misfit = |kit: &PowerKit| format!("{} does not fit the newest content pack", kit.code);
-        for kit in HAND.iter().take(count) {
-            graft(&mut pack, &[*kit]).ok_or_else(|| misfit(kit))?;
-            let id = format!(
-                "{}+{}",
-                pack["id"].as_str().unwrap_or_default(),
-                kit.code.to_lowercase()
-            );
-            pack["id"] = json!(id);
-            settle(&mut pack, kit).ok_or_else(|| misfit(kit))?;
-        }
-        if count > HAND.len() {
-            // Countries with the same template are written in one walk through the pack.
-            let world = &power_kits()[HAND.len()..count.min(power_kits().len())];
-            let mut groups: BTreeMap<&str, Vec<&PowerKit>> = BTreeMap::new();
-            for kit in world {
-                groups.entry(kit.template).or_default().push(kit);
-            }
-            for kits in groups.values() {
-                graft(&mut pack, kits).ok_or_else(|| misfit(kits[0]))?;
-            }
-            for kit in world {
-                settle(&mut pack, kit).ok_or_else(|| misfit(kit))?;
-            }
-            let id = format!(
-                "{}+world-{}",
-                pack["id"].as_str().unwrap_or_default(),
-                world.len()
-            );
-            pack["id"] = json!(id);
-        }
-        Self::from_json(&pack.to_string())
+        Self::from_json(&with_kits(count)?.to_string())
     }
-    /// The pack of a save begun with fewer added countries.
+    /// The pack of a save begun with fewer added countries, or before `as_of_2000`.
     pub(crate) fn earlier_roster(hash: u64) -> Option<Self> {
-        (0..HAND.len())
-            .chain([usize::MAX])
-            .filter_map(|n| Self::with_added_powers(n).ok())
+        let whole = [Self::grand_strategy_world, Self::grand_strategy_bundled];
+        let known = whole.iter().filter_map(|pack| pack().ok());
+        let mut earlier = (0..=HAND.len()).filter_map(|n| Self::with_added_powers(n).ok());
+        known
+            .into_iter()
             .find(|c| c.hash() == hash)
+            .or_else(|| earlier.find(|c| c.hash() == hash))
     }
 }
 

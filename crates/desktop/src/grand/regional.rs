@@ -131,7 +131,7 @@ fn weight_dots(p: &Painter, left: Pos2, weight: i32, size: f32) -> f32 {
             if i < weight {
                 BRASS_BRIGHT
             } else {
-                Color32::from_rgb(59, 57, 54)
+                theme::LINE
             },
         );
     }

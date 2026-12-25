@@ -403,7 +403,7 @@ impl Orgs {
             Kind::Applicants => {
                 let list: Vec<String> = o.candidates.iter().map(|c| c.code.clone()).collect();
                 if list.is_empty() {
-                    note(ui, "Nobody is at the door.");
+                    note(ui, "No applications at the moment.");
                     return None;
                 }
                 let code = pick(ui, list, &mut t.code)?;

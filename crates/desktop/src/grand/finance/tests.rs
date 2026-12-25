@@ -36,7 +36,14 @@ fn every_page_fits_narrow_and_wide_panels() {
                 ),
                 (
                     Page::Bank,
-                    &["Central bank rate", "Prices rise", "Run the presses"][..],
+                    &[
+                        "Central bank rate",
+                        "Prices rise",
+                        "Run the presses",
+                        "Share and house prices",
+                        "Supervision of banks",
+                        "Pressure each month",
+                    ][..],
                 ),
                 (
                     Page::Currency,

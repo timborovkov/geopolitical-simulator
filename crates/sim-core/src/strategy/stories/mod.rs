@@ -10,25 +10,40 @@
 //! is common knowledge about the country around 1 January 2000. Everything that happens
 //! in a chain is invented: no event after that date is retold, no person, company, party
 //! or armed group is named, and every price, chance and effect is an authored game value.
+mod bubble_run;
+mod bubbles;
 mod effects;
 mod run;
 mod view;
 
 mod americas;
 mod asia;
+#[path = "../roster/canada/stories.rs"]
+mod canada;
+#[path = "../roster/egypt/stories.rs"]
+mod egypt;
 mod europe;
+#[path = "../roster/finland/stories.rs"]
+mod finland;
 #[path = "../roster/italy/stories.rs"]
 mod italy;
 mod mideast_africa;
 #[path = "../roster/pakistan/stories.rs"]
 mod pakistan;
+#[path = "../roster/poland/stories.rs"]
+mod poland;
 mod regimes;
 mod russia;
 mod shared;
+#[path = "../roster/south_korea/stories.rs"]
+mod south_korea;
 #[path = "../roster/turkey/stories.rs"]
 mod turkey;
+#[path = "../roster/ukraine/stories.rs"]
+mod ukraine;
 mod world;
 
+pub use bubble_run::*;
 pub use view::*;
 
 use super::*;
@@ -47,7 +62,7 @@ const STORY_RUNS: usize = 3;
 const STORY_PREFIX: &str = "story:";
 /// Dated events of the pack that retell disasters nobody could foresee on 1 January
 /// 2000. Shared chains tell stories of the same kind, with causes and without a date.
-const RETIRED_EVENTS: [&str; 3] = ["september", "epidemic", "tsunami"];
+const RETIRED_EVENTS: [&str; 4] = ["dotcom", "september", "epidemic", "tsunami"];
 
 // ---- Saved state -----------------------------------------------------------------
 
@@ -56,6 +71,9 @@ pub struct StoryState {
     pub nations: BTreeMap<CountryId, StoryLedger>,
     /// Last day each world story began.
     pub world: BTreeMap<String, CampaignDay>,
+    /// Share and house prices, by government.
+    #[serde(default)]
+    pub bubbles: BTreeMap<CountryId, BubbleRecord>,
 }
 /// What one government is living through and what it has done before.
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
@@ -418,9 +436,16 @@ fn chains() -> impl Iterator<Item = &'static Chain> {
         regimes::CHAINS,
         shared::CHAINS,
         world::CHAINS,
+        bubbles::CHAINS,
         italy::CHAINS,
         turkey::CHAINS,
         pakistan::CHAINS,
+        poland::CHAINS,
+        ukraine::CHAINS,
+        finland::CHAINS,
+        south_korea::CHAINS,
+        canada::CHAINS,
+        egypt::CHAINS,
     ]
     .into_iter()
     .flatten()
@@ -446,6 +471,17 @@ fn read_key(key: &str) -> Option<(&'static Chain, &'static Step)> {
 /// Whether an open decision belongs to a story rather than to the pack.
 pub(super) fn is_story(event: &str) -> bool {
     event.starts_with(STORY_PREFIX)
+}
+impl World {
+    /// Events with a day are those that were on the calendar before the campaign began.
+    /// They still need what they are about.
+    pub fn scheduled_event_holds(&self, event: &str) -> bool {
+        match event {
+            "euro_cash" => (self.finance_state()).is_some_and(|f| f.currency_union.is_some()),
+            "athens" => self.holder_of("GRC").is_none(),
+            _ => true,
+        }
+    }
 }
 /// Whether the calendar of the pack no longer announces this event.
 pub(super) fn story_retires(event: &str) -> bool {
@@ -515,7 +551,7 @@ impl World {
                 return fail(&format!("memory of {}", id.0));
             }
         }
-        Ok(())
+        self.bubbles_validate()
     }
 }
 

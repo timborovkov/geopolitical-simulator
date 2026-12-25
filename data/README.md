@@ -234,7 +234,7 @@ Owner-only event lookup can resolve a linked programme's current pending or hist
 
 [administrative-references-10m.json](administrative-references-10m.json) contains 726 pinned Natural Earth v3.3.0 admin-1 source features for the fifteen starter country IDs. [The manifest](administrative-references-manifest.json) attributes all four binary inputs, SHA-256 digests, UTF-8 encoding, revision, license, transformation and compiled checksum. The compiler preserves `ADM1_CODE` keys, original names/aliases, separate polygon parts and holes, rounding WGS84 coordinates to 0.001 degrees. Eight records have neither a source name nor a type and remain explicitly unnamed reference areas; they are not assigned invented labels or powers.
 
-[playable/](playable/) holds the first-level divisions of the countries that became playable later: 110 for Italy, 81 for Turkey and 8 for Pakistan. They come from Natural Earth v5.1.1, a newer release than the one above, with the same rounding. Each file carries its own source record and checksum; `scripts/import_added_geometry.py` writes and `--validate` checks them. See [playable countries](../docs/playable-countries.md).
+[playable/](playable/) holds the first-level divisions of the countries that became playable later: 110 for Italy, 81 for Turkey, 8 for Pakistan, 16 for Poland, 27 for Ukraine (Crimea and Sevastopol among them), 29 for Finland, 17 for South Korea, 13 for Canada and 27 for Egypt. They come from Natural Earth v5.1.1, a newer release than the one above, with the same rounding. Each file carries its own source record and checksum; `scripts/import_added_geometry.py` writes and `--validate` checks them. See [playable countries](../docs/playable-countries.md).
 
 Rebuild with `python3 scripts/import_administrative_geometry.py`; add `--source-dir PATH` to use original SHP/DBF/PRJ/CPG files offline. `--validate` checks the committed bytes, provenance, coverage and rings without downloading or writing. Source encoding support preserves the existing Latin-1 default used by the older country/hydrology imports. The administrative asset does not alter content-pack hashes, governing regions, sovereignty, control, public statistics or campaign saves. Administrative coverage is a geographic reference from this release, not a certified 2000 jurisdiction map. Dataset resolution differs from the existing 1:110m land/country outlines.
 
@@ -291,14 +291,45 @@ The optional [private payroll campaign](initial-2000-private-payroll.json) and [
 
 [initial-2000-grand-strategy.json](initial-2000-grand-strategy.json) (content/rules 42, snapshot 43) extends the business-finance starter with 15 strategic powers, 159 smaller states in 12 regions, opening relations, agendas and decision events. Run `python3 scripts/build_grand_strategy_world.py --check` to verify it. All added numbers are authored gameplay values, not observations. Dated events use well-known occasions as prompts only.
 
-The desktop bundles country flags from flag-icons and Phosphor icons (both MIT), and the Archivo font (SIL Open Font License). Licence texts sit beside them in `crates/desktop/assets`.
+The desktop bundles country flags from flag-icons and Phosphor icons (both MIT), and the Archivo font (SIL Open Font License). Licence texts sit beside them in `crates/desktop/assets`. `scripts/draw_flags_of_2000.py` redraws the flags of DR Congo, the Comoros, Lesotho and Iraq as they were on 1 January 2000.
+
+## People in 2000
+
+Two files describe the people that a campaign opens with. The game joins them with its own list of
+provinces; [the design of the population system](../docs/population-design.md) explains how.
+
+[population-2000.json](population-2000.json) holds one row for each of 234 countries and territories: people and
+their ages, births and deaths by age, town dwellers, work, schooling, income, foreign-born people and remittances. Stocks
+are those of 1 January 2000 and flows those of 1999, or the nearest earlier or later year with an observation.
+
+| Source | Release | Licence | Used for |
+|---|---|---|---|
+| United Nations, World Population Prospects | 2024 | CC BY 3.0 IGO | People by age, births, deaths, net migration, life expectancy |
+| World Bank, World Development Indicators | read on 25 December 2026 | CC BY 4.0 | Town dwellers, work, schooling, foreign-born people, remittances, income a head |
+| Natural Earth, through the bundled map | commit named below | public domain | Middle of the settled land, neighbours on land |
+
+Rebuild it with `python3 scripts/build_population_data.py --source-dir FOLDER`; `--check` compares instead of writing. The
+script pins the four United Nations files by SHA-256 and downloads what the folder lacks. The World Bank interface serves
+only its current revision, so those figures can change between two downloads. The script merges Serbia with Montenegro and
+Kosovo, and Sudan with South Sudan, as they were one country each. The field `guess` names every figure that is missing at
+the source and was filled in, by a simple rule from life expectancy or by hand. Taiwan's figures outside the United Nations tables are hand-made.
+The published rates are later reconstructions; a statistics office of the time did not know them so exactly.
+
+[peoples-2000.json](peoples-2000.json) lists the peoples and faiths of 194 countries. Shares marked `factbook` follow *The World
+Factbook 2000* of the US Central Intelligence Agency, a work in the public domain, read from the
+[Project Gutenberg text](https://www.gutenberg.org/ebooks/3672) (SHA-256 `97693aeae69173a73c349c9c0a956a45ef1a74ab3ecd9d7fb07d685601665db1`).
+They are rounded, often rest on censuses of the 1980s and 1990s, and some broad groups were split by hand. The 71 countries
+marked `estimate` were set by hand, because that text has no entry, gives no shares, or gives a count that events before 2000 had
+overtaken, as in Bosnia, Croatia and Kazakhstan. Homelands, leaning to town or village, foreign citizens, people without papers,
+refugees and the fifty province exceptions are hand-made estimates for play, not published statistics. Small neighbouring peoples are
+grouped. Names and groupings imply no judgement on any claim, and the table has no mark for people whom a state refuses citizenship.
 
 ## Global display atlas
 
 **Editorial correction:** the pinned Natural Earth layer draws de facto control and gives Crimea to Russia. The compiled atlas assigns the peninsula and its settlements to Ukraine, which held it on the start date and to which it still belongs under international law. `build_map_atlas.py` applies this on every build, `--correct` reapplies it to the packaged files, and `--validate` rejects an atlas without it. Other disputed borders keep the source's lines and are marked as disputed on the map; see below.
 
 `map-atlas/` contains a versioned offline Natural Earth atlas: 258 reference
-country/territory features, 7,325 settlement records, hydrology and generalized
+country/territory features, 7,325 settlement records (the game draws 7,323: two were founded later), hydrology and generalized
 roads (including source ferry connections), railways and urban outlines. These are modern reference features, not
 verified year-2000 geography, simulated infrastructure or additional playable
 countries. Raster terrain uses NE2_LR_LC_SR_W, with five tiled detail levels.
@@ -318,13 +349,12 @@ commit: `f04832c819e7a203d159dffe93cd9245332d6b33` in
 `10m_rasters/NE2_LR_LC_SR_W/NE2_LR_LC_SR_W.tif`. Required vector source paths
 are listed in the checksum lock. Sources are not downloaded by the game.
 
-`map-disputed-borders.json` holds the lines the map draws as neutral dashes, and the outline of
-Crimea for its hatching. `scripts/build_disputed_borders.py --source-dir FOLDER` compiles it with
-standard Python from three public-domain layers of the same vector commit
-(`10m_cultural/ne_10m_admin_0_boundary_lines_land`, `ne_10m_admin_0_boundary_lines_disputed_areas`
-and `ne_10m_admin_0_disputed_areas`, `.shp` and `.dbf`). The script and the file both record their
+`map-disputed-borders.json` holds the lines the map draws as neutral dashes.
+`scripts/build_disputed_borders.py --source-dir FOLDER` compiles it with standard Python from two
+public-domain layers of the same vector commit (`10m_cultural/ne_10m_admin_0_boundary_lines_land`
+and `ne_10m_admin_0_boundary_lines_disputed_areas`, `.shp` and `.dbf`). The script and the file both record their
 SHA-256 values; `--check` compares a rebuild with the committed file. Pieces that meet are joined,
-simplified at 0.012° (Crimea at 0.02°) and rounded to three decimal places.
+simplified at 0.012° and rounded to three decimal places.
 
 The selection is editorial. It keeps disputed, undefined and unrecognized lines, lines of control
 and claims. It leaves out the lines around Crimea, which is Ukrainian land, claims that arose well
@@ -347,3 +377,27 @@ uses quality 85, no chroma subsampling and no optimizer; mipmaps are produced by
 the runtime worker. JSON uses UTF-8, LF newlines, fixed ordering and POSIX source
 paths. Exact-byte regeneration has been verified on Linux with the pinned compiler
 dependencies; other compiler platforms remain unverified.
+
+## Named cities
+
+`cities.json` names up to three real places in every province and smaller state: the main city, a port
+where there is water for one, and an industrial centre or a second centre. `scripts/build_cities.py --source-dir DIR`
+writes it with standard Python; `--validate` checks the committed file without the sources. The file
+records the SHA-256 of every source it was built from.
+
+| Source | Used for | Licence |
+|---|---|---|
+| [Natural Earth 1:10m populated places](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/), version 5.1.2, with ports and coastline | Names, places, people, nearest coast | Public domain |
+| [GeoNames](https://download.geonames.org/export/dump/) `cities15000` | Places in provinces where Natural Earth names too few, and figures for towns whose record describes a whole district | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Contains data from GeoNames, changed: selected, renamed and rounded |
+| World Bank, World Development Indicators, `SP.POP.TOTL` for 2000; Taiwan from its statistics office | People of the smaller states, in `cities-states.json` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+
+`people` are thousands of inhabitants around 1 January 2000. Where Natural Earth carries the United Nations
+figure of an urban agglomeration for 2000, that figure is used. Every other size is an estimate reckoned back
+from a later count and is marked `estimate`; so are the sizes of harbour districts ("Port of …"), taken as a
+share of their city. Sizes are fitted so that the cities of a province never hold more people than it has.
+
+The choice of places is editorial. Rules pick them; the short tables at the top of the script hold the
+exceptions, among them names in English use on 1 January 2000 where the gazetteers give a later one.
+The cities of Crimea are Ukrainian; both gazetteers file some of them differently. `look` names the
+region whose buildings the map draws and is authored. `sea` and `shore` point
+to the most open water near by and are measured on the outlines of the display atlas.

@@ -5,6 +5,7 @@ use super::council::caption;
 use super::lens::Shade;
 use super::*;
 
+mod bubbles;
 mod money;
 mod pages;
 #[cfg(test)]
@@ -549,7 +550,7 @@ pub(super) fn alerts(content: &Content, world: &World) -> Vec<Alert> {
     let Some(p) = world.public_finance(me) else {
         return vec![];
     };
-    let mut out = vec![];
+    let mut out = bubbles::alerts(world);
     let mut add = |icon, color, title: &str, text: String| {
         out.push(Alert {
             icon,

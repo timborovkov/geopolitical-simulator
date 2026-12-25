@@ -271,7 +271,7 @@ fn a_focus_changes_costs_and_follows_the_law() {
         },
     )
     .unwrap_err();
-    assert!(error.contains("Free to change"), "{error}");
+    assert!(error.contains("You can change it again on"), "{error}");
     let closed = LabOrder::SetFocus {
         focus: ResearchFocus::ClosedInstitutes,
     };

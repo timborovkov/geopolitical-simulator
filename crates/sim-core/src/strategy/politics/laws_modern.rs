@@ -10,7 +10,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::LoyalCourts,
         category: LawCategory::Courts,
-        text: "Judges are appointed, promoted and telephoned by the people in power.",
+        text: "The government appoints judges and can influence their verdicts.",
         stances: [0, -1, -1, -2, 2, 1, 0, -2],
         effects: &[(EffectKind::Covert, 3), (EffectKind::InfluenceGain, -3)],
         order: 3,
@@ -20,7 +20,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::LimitedReview,
         category: LawCategory::Courts,
-        text: "Courts apply the law as written. Whoever writes it has the last word.",
+        text: "Courts apply the law as written and cannot overturn acts of the legislature.",
         stances: [0, 0, 0, 0, 0, 1, 0, -1],
         effects: &[],
         order: 1,
@@ -30,7 +30,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::IndependentCourts,
         category: LawCategory::Courts,
-        text: "Judges choose judges, and the state loses cases like anyone else.",
+        text: "Judges are chosen without political control and can rule against the state.",
         stances: [2, 0, 1, 1, -1, -1, 0, 1],
         effects: &[(EffectKind::Income, 3), (EffectKind::InfluenceGain, 1)],
         order: -1,
@@ -40,7 +40,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::ConstitutionalCourt,
         category: LawCategory::Courts,
-        text: "A handful of judges can strike down any law, including your favourite.",
+        text: "A constitutional court can strike down laws that violate basic rights.",
         stances: [1, 1, 0, 2, -2, -1, 0, 2],
         effects: &[(EffectKind::Income, 2), (EffectKind::InfluenceGain, 4)],
         order: -2,
@@ -50,7 +50,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::OutOfPocket,
         category: LawCategory::Health,
-        text: "No insurance, no queue, no treatment without cash.",
+        text: "Patients pay for treatment themselves, so many poor people go without care.",
         stances: [1, -2, -2, -1, 0, 0, 0, -2],
         effects: &[(EffectKind::Income, 7), (EffectKind::PublicMood, -2)],
         order: 0,
@@ -60,7 +60,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::PrivateCover,
         category: LawCategory::Health,
-        text: "Good hospitals for the insured and long forms for everyone.",
+        text: "Private insurers pay for care, and people without cover have few choices.",
         stances: [2, -1, -1, 0, 0, -1, 0, -2],
         effects: &[
             (EffectKind::Income, 4),
@@ -74,7 +74,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::HealthFunds,
         category: LawCategory::Health,
-        text: "Workers and employers pay in, and the funds argue with the doctors.",
+        text: "Workers and employers pay into funds that cover medical treatment.",
         stances: [0, 1, 0, 2, 0, 1, 0, 1],
         effects: &[(EffectKind::PublicMood, 1), (EffectKind::Income, -3)],
         order: 0,
@@ -84,7 +84,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::NationalHealth,
         category: LawCategory::Health,
-        text: "Free at the door, paid by taxes, and always short of nurses.",
+        text: "Care is free for patients and paid for by taxes, at high public cost.",
         stances: [-1, 2, 2, 0, 0, 1, 1, 1],
         effects: &[(EffectKind::PublicMood, 3), (EffectKind::Income, -8)],
         order: 0,
@@ -94,7 +94,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::StateMonopoly,
         category: LawCategory::Resources,
-        text: "One state company drills, sells and hires everybody's cousin.",
+        text: "One state company controls production and sales, often at low efficiency.",
         stances: [-2, 1, 0, -1, 1, 2, 0, 0],
         effects: &[(EffectKind::InfluenceGain, 4), (EffectKind::Income, -2)],
         order: 1,
@@ -104,7 +104,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::NationalChampion,
         category: LawCategory::Resources,
-        text: "The state holds the controlling share and leaves the drilling to managers.",
+        text: "The state holds a controlling share but leaves daily business to managers.",
         stances: [1, 1, 0, 0, 1, 1, 0, 0],
         effects: &[(EffectKind::Income, 3), (EffectKind::InfluenceGain, 2)],
         order: 0,
@@ -114,7 +114,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::Concessions,
         category: LawCategory::Resources,
-        text: "Foreign firms bring the rigs, and take a good part of the profit home.",
+        text: "Foreign firms invest and produce, but take part of the profit abroad.",
         stances: [1, -1, -1, 1, -1, -1, -1, -1],
         effects: &[
             (EffectKind::Income, 9),
@@ -128,7 +128,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::PrivateEnergy,
         category: LawCategory::Resources,
-        text: "Many suppliers, sharp prices and nobody to blame when the lights go out.",
+        text: "Private suppliers compete on price, with little public control over supply.",
         stances: [2, -1, 0, 1, 0, -1, 0, 0],
         effects: &[(EffectKind::Income, 5), (EffectKind::PublicMood, -1)],
         order: 0,
@@ -138,7 +138,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::TreasuryBank,
         category: LawCategory::Money,
-        text: "The minister sets the interest rate, usually before a difficult year.",
+        text: "The finance minister sets interest rates and can finance state spending.",
         stances: [-1, 1, 1, -1, 1, 1, 0, 0],
         effects: &[(EffectKind::Procurement, 4), (EffectKind::Income, -4)],
         order: 1,
@@ -148,7 +148,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::GrowthMandate,
         category: LawCategory::Money,
-        text: "The bank must steady prices without forgetting who is out of work.",
+        text: "The central bank must balance stable prices against employment.",
         stances: [0, 1, 1, 1, 0, 1, 0, 0],
         effects: &[(EffectKind::Income, 2)],
         order: 0,
@@ -158,7 +158,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::IndependentBank,
         category: LawCategory::Money,
-        text: "Stable money, set by people nobody elected.",
+        text: "An independent bank keeps prices stable, even when voters want cheap loans.",
         stances: [2, -1, -1, 1, 0, 0, 0, 0],
         effects: &[(EffectKind::Income, 5), (EffectKind::PublicMood, -1)],
         order: 0,
@@ -168,7 +168,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::FixedAnchor,
         category: LawCategory::Money,
-        text: "The exchange rate is fixed and everything else has to give.",
+        text: "The exchange rate is fixed, which limits spending and interest rate choices.",
         stances: [1, -1, 1, 0, 0, 0, 1, 0],
         effects: &[
             (EffectKind::Income, 3),
@@ -182,7 +182,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::BulkCollection,
         category: LawCategory::Privacy,
-        text: "Every call is logged. Most are about dinner.",
+        text: "The state records calls and messages without individual suspicion.",
         stances: [0, -1, 0, -2, 2, 1, 0, -2],
         effects: &[(EffectKind::Covert, 8), (EffectKind::PublicMood, -1)],
         order: 4,
@@ -192,7 +192,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::WarrantOnly,
         category: LawCategory::Privacy,
-        text: "The state may listen in once a judge agrees.",
+        text: "The state may intercept messages only when a judge has approved it.",
         stances: [0, 0, 0, 1, 1, 0, 0, 0],
         effects: &[(EffectKind::Covert, 2)],
         order: 1,
@@ -202,7 +202,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::DataRights,
         category: LawCategory::Privacy,
-        text: "People can see, correct and delete what others hold on them.",
+        text: "People can see, correct and delete the data that others hold on them.",
         stances: [-1, 1, 0, 2, -2, -1, 0, 2],
         effects: &[
             (EffectKind::PublicMood, 1),
@@ -216,7 +216,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::HandsOffNet,
         category: LawCategory::Privacy,
-        text: "No filters, no registers, no rules and a great many start-ups.",
+        text: "The internet has no filters or special rules, which helps new firms grow.",
         stances: [2, 0, 0, 1, -1, -1, -2, 1],
         effects: &[(EffectKind::Income, 3), (EffectKind::Research, 2)],
         order: -2,
@@ -226,7 +226,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::QuietFavours,
         category: LawCategory::Integrity,
-        text: "Envelopes change hands and everybody stays friends.",
+        text: "Gifts to officials are tolerated, at a high cost to trust and the economy.",
         stances: [1, -1, -1, -1, 1, 1, -1, -2],
         effects: &[(EffectKind::Income, -4), (EffectKind::InfluenceGain, 3)],
         order: 0,
@@ -236,7 +236,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::OpenDonations,
         category: LawCategory::Integrity,
-        text: "Anyone may give, as long as the sum is printed somewhere.",
+        text: "Private donations are allowed, but large sums must be made public.",
         stances: [2, -1, 0, 0, 0, 0, 0, -1],
         effects: &[(EffectKind::InfluenceGain, 1)],
         order: 0,
@@ -246,7 +246,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::PublicFunding,
         category: LawCategory::Integrity,
-        text: "Taxpayers fund the parties, and complain about the posters.",
+        text: "Parties receive public money and rely less on wealthy donors.",
         stances: [-1, 1, 0, 1, 0, 1, 0, 1],
         effects: &[(EffectKind::Income, -1), (EffectKind::InfluenceGain, 2)],
         order: 0,
@@ -256,7 +256,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::WatchdogAgency,
         category: LawCategory::Integrity,
-        text: "Investigators with their own budget and no friends at court.",
+        text: "An independent agency with its own budget investigates officials.",
         stances: [0, 1, 1, 1, -1, -2, 0, 2],
         effects: &[(EffectKind::Income, 4), (EffectKind::InfluenceGain, -3)],
         order: 0,
@@ -266,7 +266,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::DisciplineInspectors,
         category: LawCategory::Integrity,
-        text: "The leadership investigates its own people, often the ambitious ones.",
+        text: "Party inspectors punish corrupt officials, including political rivals.",
         stances: [-1, 1, 1, 0, 0, -1, 0, 0],
         effects: &[(EffectKind::Income, 3), (EffectKind::InfluenceGain, -1)],
         order: 2,
@@ -276,7 +276,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::StateLand,
         category: LawCategory::Land,
-        text: "The land belongs to everyone, so ask the office before you plough it.",
+        text: "The state or collective farms own the land and decide how it is used.",
         stances: [-2, 0, -1, -1, 1, 2, 0, -1],
         effects: &[(EffectKind::Production, -1), (EffectKind::Procurement, 3)],
         order: 2,
@@ -286,7 +286,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::GreatEstates,
         category: LawCategory::Land,
-        text: "Old titles stand, and old families stand behind them.",
+        text: "The law protects large estates and the old families that own them.",
         stances: [1, -1, -2, 0, 1, 0, 1, -2],
         effects: &[(EffectKind::Income, 4), (EffectKind::PublicMood, -1)],
         order: 0,
@@ -296,7 +296,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::LandMarket,
         category: LawCategory::Land,
-        text: "Buy, build, sell and hope the price keeps rising.",
+        text: "Land and homes can be bought and sold freely, so prices tend to rise.",
         stances: [2, -1, 0, 1, 0, 0, 0, -1],
         effects: &[(EffectKind::Income, 5), (EffectKind::PublicMood, -1)],
         order: 0,
@@ -306,7 +306,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::LandReform,
         category: LawCategory::Land,
-        text: "Large holdings are bought out and shared among those who work them.",
+        text: "The state buys large estates and divides them among those who work the land.",
         stances: [-2, 1, 2, 0, -1, 0, 0, 1],
         effects: &[(EffectKind::PublicMood, 2), (EffectKind::Income, -4)],
         order: 0,
@@ -316,7 +316,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::PublicHousing,
         category: LawCategory::Land,
-        text: "Councils build, rents stay low and waiting lists grow.",
+        text: "Councils build homes at low rents, at considerable public cost.",
         stances: [-1, 2, 0, 0, 0, 1, 0, 1],
         effects: &[(EffectKind::PublicMood, 2), (EffectKind::Income, -5)],
         order: 0,
@@ -326,7 +326,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::Guardianship,
         category: LawCategory::Family,
-        text: "A woman needs a relative's signature to travel, work or marry.",
+        text: "Women need a male relative's permission to travel, work or marry.",
         stances: [-1, 0, 1, -2, 0, 0, 2, -2],
         effects: &[(EffectKind::Income, -4), (EffectKind::InfluenceGain, -2)],
         order: 1,
@@ -356,7 +356,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::FamilyLeave,
         category: LawCategory::Family,
-        text: "Paid leave, nurseries and pay audits. Employers get the forms.",
+        text: "Parents receive paid leave and childcare, partly at employers' expense.",
         stances: [-1, 2, 0, 1, 0, 1, -1, 2],
         effects: &[
             (EffectKind::PublicMood, 2),
@@ -370,7 +370,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::CentralRule,
         category: LawCategory::Regions,
-        text: "Every road, school and licence is decided in one building.",
+        text: "The capital decides on regional roads, schools and permits.",
         stances: [0, -1, -2, -1, 2, 2, -1, -2],
         effects: &[(EffectKind::Procurement, 3), (EffectKind::PublicMood, -1)],
         order: 4,
@@ -380,7 +380,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::AppointedGovernors,
         category: LawCategory::Regions,
-        text: "Governors know their region well, and the leader better.",
+        text: "The capital appoints regional governors, who answer to the national leader.",
         stances: [0, 0, 0, -1, 1, 1, 0, -1],
         effects: &[],
         order: 2,
@@ -390,7 +390,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::ElectedCouncils,
         category: LawCategory::Regions,
-        text: "Towns and regions choose their own leaders and argue about the bill.",
+        text: "Towns and regions elect their own councils and share the cost of services.",
         stances: [0, 1, 1, 1, 0, -1, 0, 2],
         effects: &[(EffectKind::PublicMood, 1), (EffectKind::Income, -1)],
         order: -1,
@@ -400,7 +400,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::FederalStates,
         category: LawCategory::Regions,
-        text: "Regions have their own laws, taxes and excuses.",
+        text: "Regions pass their own laws and raise some of their own taxes.",
         stances: [1, 0, 2, 0, -1, -1, 1, 1],
         effects: &[(EffectKind::PublicMood, 1), (EffectKind::InfluenceGain, -2)],
         order: -2,
@@ -410,9 +410,9 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::OldAgeAtHome,
         category: LawCategory::Pensions,
-        text: "Children look after their parents, or say they do.",
+        text: "Older people depend on their children, with little help from the state.",
         stances: [1, -2, -1, -1, 0, -1, 1, -1],
-        effects: &[(EffectKind::Income, 5), (EffectKind::PublicMood, -2)],
+        effects: &[],
         order: 0,
         legitimacy: -1,
         clout: &[],
@@ -420,9 +420,9 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::StatePension,
         category: LawCategory::Pensions,
-        text: "Enough to stop work, if enough people keep working.",
+        text: "The state pays a pension from the age of 60, at a high and rising cost.",
         stances: [-1, 2, 1, 0, 1, 1, 0, 1],
-        effects: &[(EffectKind::PublicMood, 2), (EffectKind::Income, -6)],
+        effects: &[],
         order: 0,
         legitimacy: 1,
         clout: &[],
@@ -430,9 +430,9 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::LaterPension,
         category: LawCategory::Pensions,
-        text: "The sums add up. The marches start on Monday.",
+        text: "A later retirement age saves money but is unpopular with workers.",
         stances: [1, -2, -1, 1, 0, 0, 0, -1],
-        effects: &[(EffectKind::Income, 4), (EffectKind::PublicMood, -2)],
+        effects: &[],
         order: 0,
         legitimacy: 0,
         clout: &[],
@@ -440,9 +440,9 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::PensionAccounts,
         category: LawCategory::Pensions,
-        text: "Everybody saves, and everybody follows the stock market.",
+        text: "Workers save in private accounts whose value depends on the markets.",
         stances: [2, -2, -1, 1, 0, -1, 0, -1],
-        effects: &[(EffectKind::Income, 6), (EffectKind::PublicMood, -1)],
+        effects: &[],
         order: 0,
         legitimacy: 0,
         clout: &[(GroupKind::Business, 6)],
@@ -693,7 +693,12 @@ pub(super) fn opening_laws(id: &CountryId) -> impl Iterator<Item = Statute> {
         },
         |kit| &kit.modern_laws,
     );
-    opening(id).laws.iter().chain(modern).copied()
+    opening(id)
+        .laws
+        .iter()
+        .chain(modern)
+        .copied()
+        .chain(super::laws_people::people_laws(&id.0))
 }
 impl LawCategory {
     /// Fields that judge a government only by what it changes: people are used to

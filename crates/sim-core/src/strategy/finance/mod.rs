@@ -370,7 +370,7 @@ impl World {
         self.fin_mut().requests.retain(|r| r.expires > day);
     }
     pub(in crate::strategy) fn finance_monthly(&mut self, content: &Content, ids: &[CountryId]) {
-        self.step_world_credit();
+        self.step_world_credit(content);
         self.open_older_currencies(content);
         self.measure_world_trade(content);
         self.step_shared_bank(content);

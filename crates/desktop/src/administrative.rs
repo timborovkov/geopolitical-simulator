@@ -1,4 +1,5 @@
 //! Attributed geographic references, independent of governing jurisdictions and accounts.
+use crate::names_2000;
 use eframe::egui::{self, Color32, Painter, Pos2, Rect, Stroke, Ui, Vec2};
 use serde::Deserialize;
 use sim_core::{Content, CountryId};
@@ -33,6 +34,12 @@ const ADDED: &[&str] = &[
     // Every country built from the tables, one merged outline for each province;
     // `scripts/build_world_provinces.py` writes it.
     include_str!("../../../data/playable/world-divisions-10m.json"),
+    include_str!("../../../data/playable/POL-divisions-10m.json"),
+    include_str!("../../../data/playable/UKR-divisions-10m.json"),
+    include_str!("../../../data/playable/FIN-divisions-10m.json"),
+    include_str!("../../../data/playable/KOR-divisions-10m.json"),
+    include_str!("../../../data/playable/CAN-divisions-10m.json"),
+    include_str!("../../../data/playable/EGY-divisions-10m.json"),
 ];
 #[derive(Deserialize)]
 struct Manifest {
@@ -73,6 +80,10 @@ pub struct Division {
     pub name: String,
     pub alternate_name: String,
     pub kind: String,
+    /// The name of the modern reference where it is a later one, for searches.
+    later: String,
+    /// The division this one was still part of at the start.
+    whole: Option<ReferenceDivisionId>,
     source_row: u32,
     polygons: Vec<Footprint>,
     pub focus_bounds: Rect,
@@ -101,15 +112,36 @@ impl Division {
                 .expect("bundled subdivision parts")
                 .bounds;
         }
+        // Names and kinds of the start; the modern name stays searchable beside them.
+        let (mut name, mut also, mut kind) = (raw.name, raw.alternate_name, raw.kind);
+        let mut later = String::new();
+        if let Some((then, was)) = names_2000::division(&raw.id.0) {
+            also = String::new();
+            later = std::mem::replace(&mut name, then.into());
+            if !was.is_empty() {
+                kind = was.into();
+            }
+        }
         Self {
+            later,
+            whole: names_2000::division_whole(&raw.id.0).map(|id| ReferenceDivisionId(id.into())),
             id: raw.id,
             country: raw.country,
-            name: raw.name,
-            alternate_name: raw.alternate_name,
-            kind: raw.kind,
+            name,
+            alternate_name: also,
+            kind,
             source_row: raw.source_row,
             polygons,
             focus_bounds,
+        }
+    }
+    /// The source's own code, unless it files the division under another country.
+    pub fn source_code(&self) -> &str {
+        let id = self.id.0.as_str();
+        if id.starts_with(&self.country.0) {
+            id
+        } else {
+            &self.country.0
         }
     }
     pub fn display_name(&self) -> &str {
@@ -182,34 +214,45 @@ impl AdministrativeAtlas {
     pub fn coverage(&self, country: &CountryId) -> usize {
         self.divisions
             .values()
-            .filter(|division| &division.country == country)
+            .filter(|division| &division.country == country && division.whole.is_none())
             .count()
     }
     pub fn at(&self, content: &Content, country: &CountryId, point: [f32; 2]) -> Option<&Division> {
         content.country(country)?;
-        self.divisions.values().find(|division| {
+        let found = self.divisions.values().find(|division| {
             &division.country == country
                 && division
                     .polygons
                     .iter()
                     .any(|polygon| polygon.contains(point))
-        })
+        })?;
+        match &found.whole {
+            Some(whole) => self.divisions.get(whole),
+            None => Some(found),
+        }
     }
-    fn matches<'a>(&'a self, content: &Content, query: &str) -> Vec<&'a Division> {
+    pub(crate) fn matches<'a>(&'a self, content: &Content, query: &str) -> Vec<&'a Division> {
         let query = crate::hydrology::search_key(query.trim());
         let mut matches: Vec<_> = self
             .divisions
             .values()
+            .filter(|division| division.whole.is_none())
             .filter(|division| {
                 let Some(country) = content.country(&division.country) else {
                     return false;
                 };
                 query.is_empty()
                     || crate::hydrology::search_key(&format!(
-                        "{} {} {} {} {} {}",
+                        "{} {} {} {} {} {} {} {}",
                         division.display_name(),
+                        division.later,
+                        // A part that was split off later leads to its whole.
+                        (self.divisions.values())
+                            .filter(|part| part.whole.as_ref() == Some(&division.id))
+                            .map(|part| part.name.as_str())
+                            .collect::<String>(),
                         division.alternate_name,
-                        division.id.0,
+                        division.source_code(),
                         division.kind,
                         division.country.0,
                         country.name
@@ -334,7 +377,9 @@ impl AdministrativeAtlas {
             .values()
             .filter(|division| &division.country == country)
         {
-            let selected = selected == Some(&division.id);
+            let whole = division.whole.as_ref();
+            let marked = selected == Some(&division.id);
+            let selected = marked || whole.is_some() && selected == whole;
             let stroke = if selected {
                 Stroke::new(1.8_f32, Color32::from_rgb(239, 204, 124))
             } else {
@@ -354,7 +399,7 @@ impl AdministrativeAtlas {
                     ));
                 }
             }
-            if selected && viewport.contains(division.focus_bounds.center()) {
+            if marked && viewport.contains(division.focus_bounds.center()) {
                 let center = division.focus_bounds.center();
                 let center = project([center.x, center.y]);
                 painter.add(egui::Shape::closed_line(

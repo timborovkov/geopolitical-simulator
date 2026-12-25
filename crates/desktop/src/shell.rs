@@ -6,8 +6,9 @@ use egui::{Align, Align2, Area, Id, Layout, Order, Pos2, Rect, Sense, Shape, pos
 use material::{State, Tone};
 use theme::{BAD, BRASS, BRASS_BRIGHT, GOOD, MUTED, PARCHMENT, WARN};
 
-/// Days per step and pause between steps for speeds one to five.
-pub const SPEEDS: [(u32, u64); 5] = [(1, 600), (1, 260), (1, 110), (3, 90), (10, 60)];
+/// Milliseconds a day lasts at speeds one to five. A year takes about 12, 7, 4.5, 2.7 and
+/// 1.5 minutes: a long game is measured in evenings, and a two-month project can be watched.
+pub const SPEEDS: [u64; 5] = [2000, 1200, 750, 450, 240];
 /// Height of the bar along the upper edge.
 pub const TOP: f32 = 44.0;
 const PANEL_WIDTH: f32 = 604.0;
@@ -23,6 +24,8 @@ pub(crate) const OUTLINER_TRIM: f32 = 42.0;
 pub struct Shell {
     pub saves: Option<Vec<menu::SaveEntry>>,
     pub browse_saves: bool,
+    /// The game menu behind Escape.
+    pub pause_menu: Option<crate::pause_menu::PauseMenu>,
     pub ambition: sim_core::Ambition,
     pub difficulty: sim_core::Difficulty,
     /// Speed restored when the clock is resumed.
@@ -54,6 +57,7 @@ pub struct Shell {
     pub regional: grand::regional::Regional,
     pub politics: grand::politics::Politics,
     pub industry: grand::industry::Industry,
+    pub population: grand::population::Population,
     pub provinces: grand::provinces::Provinces,
     pub finance: grand::finance::Finance,
     pub research: grand::research::Research,
@@ -73,6 +77,7 @@ impl Default for Shell {
         Self {
             saves: None,
             browse_saves: false,
+            pause_menu: None,
             ambition: sim_core::Ambition::Prosperity,
             difficulty: sim_core::Difficulty::Standard,
             resume: 1,
@@ -94,6 +99,7 @@ impl Default for Shell {
             regional: Default::default(),
             politics: Default::default(),
             industry: Default::default(),
+            population: Default::default(),
             provinces: Default::default(),
             finance: Default::default(),
             research: Default::default(),
@@ -120,7 +126,7 @@ fn resource(
     let value = ui.painter().layout_no_wrap(value, theme::bold(15.5), color);
     let change =
         change.map(|(text, color)| ui.painter().layout_no_wrap(text, theme::body(11.5), color));
-    let width = 34.0 + value.size().x + change.as_ref().map_or(0.0, |c| c.size().x + 5.0) + 11.0;
+    let width = 36.0 + value.size().x + change.as_ref().map_or(0.0, |c| c.size().x + 5.0) + 12.0;
     let (rect, response) = ui.allocate_exact_size(vec2(width, TOP - 3.0), Sense::click());
     let hot = response.hovered() || response.has_focus();
     let p = ui.painter();
@@ -128,17 +134,17 @@ fn resource(
         theme::wash(
             p,
             rect,
-            Color32::from_white_alpha(20),
-            Color32::from_white_alpha(4),
+            Color32::from_white_alpha(22),
+            Color32::from_white_alpha(6),
         );
         p.rect_filled(
             Rect::from_min_max(pos2(rect.left(), rect.bottom() - 2.0), rect.max),
             0.0,
-            BRASS,
+            icon.1,
         );
     }
     // Engraved seam between two readouts: a dark cut with a lit right lip.
-    let cut = rect.shrink2(vec2(0.0, 6.0));
+    let cut = rect.shrink2(vec2(0.0, 8.0));
     p.vline(
         rect.right() - 1.5,
         cut.y_range(),
@@ -147,19 +153,29 @@ fn resource(
     p.vline(
         rect.right() - 0.5,
         cut.y_range(),
-        egui::Stroke::new(1.0_f32, Color32::from_white_alpha(26)),
+        egui::Stroke::new(1.0_f32, Color32::from_white_alpha(20)),
     );
     let y = rect.center().y;
-    for (dy, ink) in [(1.0, Color32::from_black_alpha(190)), (0.0, icon.1)] {
+    let badge = pos2(rect.left() + 19.0, y);
+    p.circle_filled(badge, 11.5, icon.1.gamma_multiply(0.14));
+    p.circle_stroke(
+        badge,
+        11.5,
+        egui::Stroke::new(
+            1.0_f32,
+            icon.1.gamma_multiply(if hot { 0.55 } else { 0.28 }),
+        ),
+    );
+    for (dy, ink) in [(1.0, Color32::from_black_alpha(180)), (0.0, icon.1)] {
         p.text(
-            pos2(rect.left() + 19.0, y + dy),
+            badge + vec2(0.0, dy),
             Align2::CENTER_CENTER,
             theme::icon(icon.0),
-            theme::icon_font(17.0),
+            theme::icon_font(15.0),
             ink,
         );
     }
-    let mut left = rect.left() + 33.0;
+    let mut left = rect.left() + 35.0;
     let top = y - value.size().y / 2.0;
     let baseline = top + value.size().y;
     let wide = value.size().x;
@@ -200,7 +216,13 @@ const AREAS: [(&str, Color32, &[Tab]); 6] = [
     (
         "Home affairs",
         theme::POLITICS,
-        &[Tab::Politics, Tab::Factions, Tab::Policies, Tab::Society],
+        &[
+            Tab::Politics,
+            Tab::Factions,
+            Tab::Population,
+            Tab::Policies,
+            Tab::Society,
+        ],
     ),
     (
         "Economy",
@@ -252,6 +274,7 @@ pub fn tab_title(tab: Tab) -> &'static str {
         Tab::Factions => "Politics",
         Tab::Industry => "Industry",
         Tab::Provinces => "Provinces",
+        Tab::Population => "Population",
         Tab::Research => "Research",
         Tab::Council => "World council",
         Tab::Chronicle => "Chronicle",
@@ -278,6 +301,7 @@ fn tab_icon(tab: Tab) -> &'static str {
         Tab::Factions => "megaphone",
         Tab::Industry => "factory",
         Tab::Provinces => "map_pin",
+        Tab::Population => "users_four",
         Tab::Research => "flask",
         Tab::Council => "gavel",
         Tab::Chronicle => "newspaper",
@@ -305,6 +329,7 @@ fn tab_about(tab: Tab) -> &'static str {
         Tab::Military => "Wars, forces, stores and doctrine.",
         Tab::Factions => "Groups, laws and unrest.",
         Tab::Industry => "Factories, goods and trade routes.",
+        Tab::Population => "Peoples, work, migration, borders and pensions.",
         Tab::Provinces => "Where things stand: roads, ports, sites and local mood.",
         Tab::Research => "Technology under study and next steps.",
         Tab::Council => "Organisations, votes, crises and spies.",
@@ -332,6 +357,7 @@ fn tab_key(tab: Tab) -> Option<egui::Key> {
         Tab::Finance => Key::B,
         Tab::Industry => Key::I,
         Tab::Provinces => Key::O,
+        Tab::Population => Key::W,
         Tab::Research => Key::R,
         Tab::Diplomacy => Key::D,
         Tab::Influence => Key::E,
@@ -354,6 +380,7 @@ fn strategic_only(tab: Tab) -> bool {
             | Tab::Factions
             | Tab::Finance
             | Tab::Industry
+            | Tab::Population
             | Tab::Provinces
             | Tab::Research
             | Tab::Council
@@ -369,6 +396,7 @@ impl Shell {
         self.regional = Default::default();
         self.politics = Default::default();
         self.industry = Default::default();
+        self.population = Default::default();
         self.provinces = Default::default();
         self.finance = Default::default();
         self.research = Default::default();
@@ -406,17 +434,19 @@ pub(crate) fn ground(
 /// Header plate of a panel, with the ministry's sign struck into its right half.
 pub(crate) fn panel_header(ui: &egui::Ui, rect: Rect, icon: &str, color: Color32) {
     let p = ui.painter().with_clip_rect(rect.intersect(ui.clip_rect()));
+    // Gold laid over slate turns brown, so national headers tint only their sign.
+    let tint = if color == theme::NATION { 0.0 } else { 1.0 };
     theme::wash(
         &p,
         rect,
-        material::PLATE.0.lerp_to_gamma(color, 0.10),
-        material::PLATE.1.lerp_to_gamma(color, 0.03),
+        material::PLATE.0.lerp_to_gamma(color, 0.10 * tint),
+        material::PLATE.1.lerp_to_gamma(color, 0.03 * tint),
     );
     material::fade(
         &p,
         Rect::from_min_max(pos2(rect.center().x - 40.0, rect.top()), rect.max),
         true,
-        color.gamma_multiply(0.13),
+        color.gamma_multiply(0.13 * tint),
     );
     if rect.width() > 300.0 {
         p.text(
@@ -490,10 +520,10 @@ impl GameApp {
         if self.speed == 0 || self.pending.is_some() {
             return;
         }
-        let (days, wait) = SPEEDS[(self.speed.clamp(1, 5) - 1) as usize];
+        let wait = SPEEDS[(self.speed.clamp(1, 5) - 1) as usize];
         if self.last_tick.elapsed() >= Duration::from_millis(wait) {
             self.last_tick = Instant::now();
-            self.advance(DaySpan::new(days));
+            self.advance(DaySpan::new(1));
         }
     }
 
@@ -920,7 +950,7 @@ impl GameApp {
             } else if i >= level {
                 theme::RAISED
             } else if running {
-                BRASS
+                GOOD.lerp_to_gamma(BRASS, 0.35)
             } else {
                 theme::BRASS_DIM
             };
@@ -939,7 +969,7 @@ impl GameApp {
         response.widget_info(|| {
             egui::WidgetInfo::labeled(egui::WidgetType::Slider, true, format!("Speed {level}"))
         });
-        let response = response.on_hover_text("Speed 1–5. Number keys work too.");
+        let response = response.on_hover_text("Speed 1–5. Number keys work too.\nA year takes about 12 minutes at speed 1 and a minute and a half at speed 5.");
         if response.clicked()
             && let Some(p) = response.interact_pointer_pos()
         {
@@ -1092,13 +1122,11 @@ impl GameApp {
                 true,
                 Color32::from_black_alpha(90),
             );
-            for (x, color) in [
-                (rect.right() - 2.5, theme::BRASS_DIM),
-                (rect.right() - 1.5, material::SEAM),
-                (rect.right() - 0.5, material::SEAM),
-            ] {
-                p.vline(x, rect.y_range(), Stroke::new(1.0_f32, color));
-            }
+            p.vline(
+                rect.right() - 0.5,
+                rect.y_range(),
+                Stroke::new(1.0_f32, Color32::from_rgba_unmultiplied(148, 163, 184, 42)),
+            );
             let inner = Rect::from_min_max(
                 rect.min + vec2(0.0, head),
                 pos2(rect.right() - 3.0, rect.bottom() - foot),
@@ -1168,27 +1196,27 @@ impl GameApp {
             .animate_bool_with_time(response.id.with("lit"), selected || hot, 0.10);
         let p = ui.painter();
         if selected {
-            // The open ministry is pressed in and runs into its panel.
+            // The open ministry is pressed in with a subtle domain tint and glowing left bar.
             theme::wash(
                 p,
                 rect,
-                Color32::from_rgb(52, 43, 27),
-                Color32::from_rgb(84, 68, 40),
+                color.lerp_to_gamma(theme::PANEL, 0.78),
+                color.lerp_to_gamma(theme::INK, 0.84),
             );
-            material::grained(p, rect, 0.8);
+            material::grained(p, rect, 0.25);
             for (y, ink) in [
                 (rect.top() + 0.5, material::SEAM),
-                (rect.bottom() - 0.5, theme::BRASS_DIM),
+                (rect.bottom() - 0.5, color.gamma_multiply(0.5)),
             ] {
                 p.hline(rect.x_range(), y, Stroke::new(1.0_f32, ink));
             }
             p.rect_filled(
-                Rect::from_min_size(rect.min, vec2(3.0, rect.height())),
+                Rect::from_min_size(rect.min, vec2(3.5, rect.height())),
                 0.0,
-                BRASS,
+                color,
             );
         } else if lit > 0.0 {
-            p.rect_filled(rect, 0.0, Color32::from_white_alpha((lit * 22.0) as u8));
+            p.rect_filled(rect, 0.0, color.gamma_multiply(lit * 0.14));
         }
         let at = pos2(rect.left() + (RAIL - 3.0) / 2.0 + 1.0, rect.center().y);
         let ink = color
@@ -1294,26 +1322,6 @@ impl GameApp {
             ui.close();
         }
     }
-    /// The campaign closes only after its manual save succeeds.
-    pub(crate) fn quit_to_menu(&mut self) {
-        self.save();
-        let saved = self.world.as_ref().is_some_and(|world| {
-            if self.bundled_catalog {
-                persistence::load_bundled(std::path::Path::new(&self.save_path))
-                    .is_ok_and(|(_, stored)| stored.hash() == world.hash())
-            } else {
-                persistence::load(std::path::Path::new(&self.save_path), &self.content)
-                    .is_ok_and(|stored| stored.hash() == world.hash())
-            }
-        });
-        if saved {
-            self.world = None;
-            self.tab = Tab::Overview;
-            self.shell.saves = None;
-            self.navigation = navigation::History::default();
-        }
-    }
-
     /// The docked ministry panel. Its scroll position is kept per tab and country.
     pub(crate) fn docked_panel(&mut self, ctx: &egui::Context, reset_scroll: bool) {
         let menu = self.world.is_none();
@@ -1449,6 +1457,7 @@ impl GameApp {
             | Tab::Factions
             | Tab::Finance
             | Tab::Industry
+            | Tab::Population
             | Tab::Provinces
             | Tab::Research
             | Tab::Council => {
@@ -1679,6 +1688,7 @@ mod tests {
             Tab::Finance,
             Tab::Industry,
             Tab::Provinces,
+            Tab::Population,
             Tab::Research,
             Tab::Diplomacy,
             Tab::Influence,

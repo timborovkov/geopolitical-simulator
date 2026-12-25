@@ -418,11 +418,16 @@ fn a_law_takes_hold_slowly_and_the_old_one_fades() {
         let push = law(LawOrder::Enforce { category: field });
         ok(&mut world, &content, push.clone());
         assert_eq!(mine(&world).enforced(field), start + 15);
-        no(&mut world, &content, push, "Again from");
+        no(&mut world, &content, push, "You can order more from");
         let settled = law(LawOrder::Enforce {
             category: LawCategory::Policing,
         });
-        no(&mut world, &content, settled, "settled long before");
+        no(
+            &mut world,
+            &content,
+            settled,
+            "in force since before you took office",
+        );
         polity(&mut world).challenge = None;
         days(&mut world, &content, 400);
         if mine(&world).has(wanted) {
@@ -688,7 +693,9 @@ fn governments_keep_legislating_for_years_and_stay_valid() {
     days(&mut world, &content, 365 * 4);
     let politics = &world.strategy.as_ref().unwrap().politics;
     let passed: usize = politics.countries.values().map(|p| p.rollouts.len()).sum();
-    assert!((8..=60).contains(&passed), "{passed}");
+    // At most 60 for 18 governments: well under one law a year for each.
+    let powers = politics.countries.len();
+    assert!(passed >= 8 && passed * 18 <= 60 * powers, "{passed}");
     let modern = politics
         .countries
         .values()

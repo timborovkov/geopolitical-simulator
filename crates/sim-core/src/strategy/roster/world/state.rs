@@ -449,7 +449,7 @@ pub(super) fn opening(land: &Land, parties: &[KitParty], coalition: &[&'static s
 pub(super) fn society(land: &Land) -> SocialOpening {
     let s = |key| land.stat(key);
     let farm = s("farming_permille");
-    let town = s("urban_permille");
+    let town = i64::from(land.facts().urban);
     // Farming employs far more people than its share of output.
     let farmers = (farm * 2).min(1000 - town / 2).max(20);
     let w = land.wealth as i64;
@@ -462,7 +462,7 @@ pub(super) fn society(land: &Land) -> SocialOpening {
         50 + 10 * w,
         55 + 22 * w,
         30 + 6 * w,
-        20 + s("old_permille") * 7 / 10,
+        20 + land.facts().ages[13..].iter().sum::<i64>() * 7 / 100,
         soldiers,
         60 + s("unemployed_permille") / 2 + 40 * (3 - w),
     ];
@@ -474,7 +474,7 @@ pub(super) fn society(land: &Land) -> SocialOpening {
         [62, 50, 38, 22][land.wealth]
     };
     let minorities = (8 + 8 * land.tension).min(35);
-    let life = s("life_expectancy") as i32;
+    let life = land.facts().life / 10;
     let living = (land.by_wealth([18, 28, 40, 58]) + (life - 65) / 3).clamp(10, 68);
     social(land.code, shares, [faith, minorities], living)
 }

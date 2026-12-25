@@ -437,7 +437,11 @@ impl World {
                     );
                 } else {
                     self.nation_mut(me).gain_prestige(-2);
-                    self.clash_news(me, &foe, format!("{us} calls {them}, and nobody picks up."));
+                    self.clash_news(
+                        me,
+                        &foe,
+                        format!("{us} calls {them} but receives no answer."),
+                    );
                 }
             }
             ClashAnswer::StrikeBack => {
@@ -559,7 +563,7 @@ impl World {
         }
     }
     /// Unanswered clashes end with both sides holding.
-    pub(super) fn lapse_skirmishes(&mut self, content: &Content) {
+    pub(in crate::strategy) fn lapse_skirmishes(&mut self, content: &Content) {
         let day = self.day;
         let due: Vec<u64> = self
             .th()

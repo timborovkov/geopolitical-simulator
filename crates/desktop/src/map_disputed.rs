@@ -1,4 +1,4 @@
-//! Disputed borders as neutral dashes, and land under foreign occupation as hatching.
+//! Disputed borders as neutral dashes, and the hatching other map modes lay over land.
 //! The lines come from `data/map-disputed-borders.json`; no line decides who is right.
 use super::{canvas::Frame, field};
 use crate::theme;
@@ -19,15 +19,8 @@ struct Line {
     bounds: [f32; 4],
 }
 #[derive(Deserialize)]
-struct Occupied {
-    code: String,
-    name: String,
-    rings: Vec<Vec<[f32; 2]>>,
-}
-#[derive(Deserialize)]
 struct Record {
     lines: Vec<Line>,
-    occupied: Vec<Occupied>,
 }
 fn record() -> &'static Record {
     static RECORD: OnceLock<Record> = OnceLock::new();
@@ -35,7 +28,14 @@ fn record() -> &'static Record {
         let mut record: Record =
             serde_json::from_str(include_str!("../../../data/map-disputed-borders.json"))
                 .expect("disputed borders are checked in");
+        // The first statement found of this claim is of May 2000.
+        record
+            .lines
+            .retain(|l| l.sides != ["Israel"] || l.claim != "Lebanese claim");
         for line in &mut record.lines {
+            for side in &mut line.sides {
+                *side = crate::names_2000::side(side).into();
+            }
             line.bounds = line
                 .points
                 .iter()
@@ -43,11 +43,6 @@ fn record() -> &'static Record {
                     [b[0].min(*x), b[1].min(*y), b[2].max(*x), b[3].max(*y)]
                 });
             for p in &mut line.points {
-                p[1] = field::miller(p[1]);
-            }
-        }
-        for ring in record.occupied.iter_mut().flat_map(|o| &mut o.rings) {
-            for p in ring {
                 p[1] = field::miller(p[1]);
             }
         }
@@ -140,17 +135,17 @@ pub(super) fn hatch(
     }
 }
 
-/// Draw everything in view. Returns a note for the line or area under the pointer.
+/// Draw every line in view. Returns a note for the one under the pointer.
 pub(super) fn paint(
     painter: &egui::Painter,
     frame: &Frame,
     window: Rect,
     pointer: Option<Pos2>,
 ) -> Option<Note> {
-    let mut note = None;
-    if frame.scale < 3.0 {
+    if frame.scale < FROM {
         return None;
     }
+    let mut note = None;
     let shown = |b: [f32; 4]| {
         [-360.0, 0.0, 360.0].into_iter().any(|shift| {
             b[0] + shift < window.right()
@@ -159,24 +154,6 @@ pub(super) fn paint(
                 && b[3] > window.top().min(window.bottom())
         })
     };
-    for area in &record().occupied {
-        let ink = Color32::from_rgb(24, 22, 26).gamma_multiply(0.50);
-        hatch(painter, frame, &area.rings, 7.0, Stroke::new(1.6_f32, ink));
-        if let Some(at) = pointer.map(|p| frame.unproject(p))
-            && area
-                .rings
-                .iter()
-                .any(|r| crate::geometry::inside_ring(r, [at[0], field::miller(at[1])]))
-        {
-            note = Some(Note {
-                title: format!("{} · {}", area.name, area.code),
-                text: "Ukrainian land. Hatched because the modern reference map finds it under Russian occupation since 2014; at the 2000 start it is governed from Kyiv.".into(),
-            });
-        }
-    }
-    if frame.scale < FROM {
-        return note;
-    }
     let fade = ((frame.scale - FROM) / 4.0).clamp(0.0, 1.0);
     let mut nearest = 6.0;
     for line in &record().lines {
@@ -256,10 +233,8 @@ mod tests {
     use crate::{map::Camera, reference_atlas::Atlas};
 
     #[test]
-    fn crimea_is_hatched_as_ukrainian_land_and_never_cut_off_from_it() {
+    fn crimea_is_ordinary_ukrainian_land() {
         let (atlas, _, _) = Atlas::load().unwrap();
-        let area = &record().occupied[0];
-        assert_eq!((area.code.as_str(), area.name.as_str()), ("UKR", "Crimea"));
         for city in ["Sevastopol", "Yalta", "Simferopol"] {
             let city = atlas.cities.iter().find(|c| c.name == city).unwrap();
             let at = city.position;
@@ -268,8 +243,6 @@ mod tests {
             let russia = atlas.countries.iter().find(|c| c.code == "RUS").unwrap();
             assert!(russia.lods.iter().flatten().all(|m| !m.contains(at)));
         }
-        let simferopol = [34.10, field::miller(44.95)];
-        assert!(crate::geometry::inside_ring(&area.rings[0], simferopol));
         // No line separates the peninsula, and none grants what was seized later.
         for line in &record().lines {
             assert!(

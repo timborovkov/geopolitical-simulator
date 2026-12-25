@@ -140,6 +140,10 @@ impl World {
         let Some(strategy) = self.strategy.as_mut() else {
             return;
         };
+        // Where people are followed one by one, the population buries them.
+        if !strategy.population.is_empty() {
+            return;
+        }
         let toll = std::mem::take(&mut strategy.nuclear.toll);
         let Some(state) = self.demographics.as_mut() else {
             return;

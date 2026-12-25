@@ -251,7 +251,7 @@ pub fn advice(content: &Content, world: &World) -> Vec<Advice> {
             ),
             None => (
                 "Post your free envoys".into(),
-                "An envoy at home wins you nothing.".into(),
+                "An envoy without a post brings no influence.".into(),
                 Go::Alert(AlertTarget::Envoys),
             ),
         };

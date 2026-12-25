@@ -1,5 +1,7 @@
 #[path = "map_canvas.rs"]
 mod canvas;
+#[path = "map_cities.rs"]
+mod cities;
 #[path = "map_disputed.rs"]
 mod disputed;
 #[path = "map_field.rs"]
@@ -16,6 +18,8 @@ mod motion;
 mod presentation;
 #[path = "map_provinces.rs"]
 mod provinces;
+#[path = "map_routes.rs"]
+pub(crate) mod routes;
 #[path = "map_tones.rs"]
 mod tones;
 #[path = "map_trade.rs"]
@@ -849,7 +853,7 @@ impl WorldMap {
             Color32::GRAY,
         );
         self.layer.details(ui, reports, selected, report_time);
-        ui.small("Natural Earth reference outlines · historical border review incomplete · display shapes do not define sovereignty or simulation regions · overlays use dated reports; gray means unknown");
+        ui.small("Natural Earth reference outlines · historical border review incomplete · display shapes do not define sovereignty or simulation regions · overlays use dated reports; grey means unknown");
         self.hydrology.provenance(ui);
         if self.divisions {
             let count = self.administrative.coverage(selected);
@@ -863,7 +867,7 @@ impl WorldMap {
                     "{} · {} · {}",
                     division.display_name(),
                     division.country.0,
-                    division.id.0
+                    division.source_code()
                 );
                 let bounds = division.focus_bounds;
                 let mut clear = false;

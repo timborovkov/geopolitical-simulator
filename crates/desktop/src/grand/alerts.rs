@@ -15,6 +15,8 @@ pub enum AlertTarget {
     Finance,
     Policies,
     Industry,
+    /// The energy page, at one passage, pipeline or the power supply.
+    Route(String),
     Research,
     Politics,
     Diplomacy(CountryId),
@@ -53,6 +55,7 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
     found.extend(theatre::alerts(content, world));
     found.extend(provinces::alerts(content, world));
     found.extend(rebellion::alerts(content, world));
+    found.extend(energy::alerts(content, world));
     let c = world.player_country();
     let mut add = |icon, color, title: String, text: String, target| {
         found.push(Alert {
@@ -475,6 +478,11 @@ fn entry(ui: &mut Ui, item: &Entry) -> Response {
     let height = if item.progress.is_some() { 27.0 } else { 25.0 };
     let (rect, response) = row(ui, height, &item.title, false);
     let p = ui.painter();
+    if let Some(share) = item.progress {
+        let mut wash_rect = rect.shrink(1.0);
+        wash_rect.set_width(wash_rect.width() * share.clamp(0.0, 1.0));
+        p.rect_filled(wash_rect, 0.0, item.color.gamma_multiply(0.11));
+    }
     let y = rect.center().y - if item.progress.is_some() { 2.0 } else { 0.0 };
     let icon_at = Pos2::new(rect.left() + 17.0, y);
     if let Some(code) = item.flag {

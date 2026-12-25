@@ -286,11 +286,12 @@ impl Preferences {
         }
         for (label, key) in [
             ("Settings", "F1"),
-            ("Pause and return to the map", "Esc"),
+            ("Close what is open, then the game menu", "Esc"),
             ("Back and forward", "Alt + arrows"),
             ("Map modes", "Alt + 1 to 6"),
             ("Next trouble spot", "."),
             ("Only the map", "F10"),
+            ("Cheat console", "Key left of 1 (`)"),
         ] {
             row(ui, label, |ui| {
                 ui.label(egui::RichText::new(key).color(theme::MUTED));

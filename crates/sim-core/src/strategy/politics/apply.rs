@@ -222,9 +222,9 @@ impl World {
                 }
                 self.set_politics_cooldown(id, "broadcast".into(), 270);
                 if elected {
-                    "Ministers take the case to the country.".into()
+                    "Ministers present the government's case across the country.".into()
                 } else {
-                    "Every channel carries the same good news.".into()
+                    "State media broadcast favourable news on every channel.".into()
                 }
             }
             PoliticsOrder::Inquiry => {
@@ -251,14 +251,14 @@ impl World {
                 let c = &mut **self.countries.get_mut(id).expect("country");
                 c.elite_support = (c.elite_support - 4).max(0);
                 self.set_politics_cooldown(id, "sack".into(), 540);
-                "Three ministers discover a sudden wish to see their families.".into()
+                "Three ministers are dismissed and leave the government.".into()
             }
             PoliticsOrder::Succession => {
                 let p = self.polity_mut(id);
                 p.succession = (p.succession + 25).min(90);
                 self.group_remember(id, Topic::Loyalty, -6, 365, "Rivals passed over");
                 self.set_politics_cooldown(id, "succession".into(), 365);
-                "An heir appears at the leader's side in every photograph.".into()
+                "The leader begins to appear in public with a chosen heir.".into()
             }
             PoliticsOrder::Emergency { declare } => {
                 self.polity_mut(id).emergency_until = declare.then(|| after(EMERGENCY_DAYS));
@@ -285,7 +285,7 @@ impl World {
                 }
                 if *answer == UpheavalAnswer::Negotiate {
                     self.group_remember(id, Topic::Unrest, -6, 180, "Talks at the palace");
-                    "Envoys carry offers across the barricades.".into()
+                    "Envoys carry offers to the leaders of the uprising.".into()
                 } else {
                     "Loyal units take up positions around the ministries.".into()
                 }

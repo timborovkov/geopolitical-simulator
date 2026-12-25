@@ -728,9 +728,11 @@ impl World {
         };
         world.open_public_finance(content);
         world.seed_demographics(content)?;
+        world.seed_population(content)?;
         world.seed_private_payroll(content)?;
         world.seed_production(content)?;
         world.seed_executive_identities(content)?;
+        world.open_routes(content);
         for (id, country) in &mut world.countries {
             country.budget.forecast =
                 country.forecast_for_content(content.country(id).expect("definition"), content);
@@ -1120,7 +1122,7 @@ impl World {
                 || command.day < previous_day
                 || command.day > self.day
                 || !self.countries.contains_key(&command.issuer)
-                || (entry.ai == (command.issuer == self.player)
+                || (entry.ai == (&command.issuer == self.player_at(command.id))
                     // A fallen player government does not choose its successor's constitution.
                     && !(entry.ai
                         && self.strategy.is_some()
@@ -1215,13 +1217,17 @@ impl World {
                 || !(0..=100).contains(&c.legislative_support)
                 || !(1..=100).contains(&c.administration)
                 || c.opening_energy_capacity
-                    != if self.scenario == Scenario::FiscalSupplyCrisis && id == &self.player {
+                    != if self.scenario == Scenario::FiscalSupplyCrisis
+                        && id == self.opening_player()
+                    {
                         40
                     } else {
                         d.energy.units() as i32
                     }
                 || c.opening_food_capacity
-                    != if self.scenario == Scenario::FiscalSupplyCrisis && id == &self.player {
+                    != if self.scenario == Scenario::FiscalSupplyCrisis
+                        && id == self.opening_player()
+                    {
                         40
                     } else {
                         d.food.units() as i32

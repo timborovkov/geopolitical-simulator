@@ -395,3 +395,15 @@ fn main_numbers_explain_themselves() {
         }
     }
 }
+
+#[test]
+fn every_map_mode_can_be_chosen_from_the_menu() {
+    let ctx = egui::Context::default();
+    let size = (1600.0, 1000.0);
+    let mut app = app(&ctx, start("GBR"));
+    click(&ctx, &mut app, size, "Political");
+    let words = settle(&ctx, &mut app, size);
+    for lens in grand::lens::Lens::ALL {
+        assert!(shows(&words, lens.title()), "{} is missing", lens.title());
+    }
+}

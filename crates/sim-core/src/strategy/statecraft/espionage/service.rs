@@ -58,7 +58,9 @@ impl ServicePowers {
             (Self::Wide, true) => "Letters and telephones without a warrant, told to nobody",
             (Self::Narrow, false) => "The secret police leaves ordinary people alone",
             (Self::Usual, false) => "Informers in ministries, universities and barracks",
-            (Self::Wide, false) => "An informer on every staircase and in every officers' mess",
+            (Self::Wide, false) => {
+                "A large network of informers across society and the armed forces"
+            }
         }
     }
 }

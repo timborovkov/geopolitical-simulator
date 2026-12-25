@@ -1,6 +1,6 @@
 # Domestic politics
 
-How power works inside the eighteen playable countries in the grand-strategy campaign. The Politics tab shows every number below with its reasons.
+How power works inside the twenty-four playable countries in the grand-strategy campaign. The Politics tab shows every number below with its reasons.
 
 ## Interest groups
 
@@ -19,9 +19,11 @@ Legitimacy (0 to 100) comes from the clout in government, how well the partners 
 
 ## Laws
 
-There are 23 fields and 98 laws. A law needs a sponsor in government, unless you take up a movement's demand or adopt a bill from outside.
+There are 26 fields and 108 laws. A law needs a sponsor in government, unless you take up a movement's demand or adopt a bill from outside.
 
 The opening laws of each country are simplified sketches of its position around 2000, written for the game. Ten fields (courts, health, oil and gas, the central bank, privacy, money in politics, land, family, local autonomy and pensions) count only from the moment they change: what a country was used to in 2000 neither pleases nor angers anyone.
+
+Three fields decide how far a state may bind its people: leaving the country, moving within it, and forced labour. They act through the [population](population-design.md), not through flat bonuses. Elected governments cannot forbid people to leave, tie them to a place, or introduce bonded labour or serfdom, and computer countries hardly ever try. Serfdom needs great estates and a political police. It costs output, sets off flight and unrest, brings sanctions and ends trade agreements.
 
 ### The road to a law
 
@@ -164,7 +166,7 @@ The Politics panel has two views for this. **Elections** (called **Leadership** 
 
 Votes become seats by first past the post, proportional count with a bar, a mix of the two, or two rounds. Houses are renewed whole or in part. Losing never ends the campaign: you go on through the new government, which arrives with its own promises, party and supporters. A fifth of your influence leaves with the old ministers.
 
-**Term limits.** Four heads of government may serve two terms and no more, as the constitutions in force in 2000 had it: the United States ([22nd Amendment](https://constitution.congress.gov/constitution/amendment-22/)), Brazil (article 14, amended in 1997), Russia (article 81) and South Africa (section 88). Years served before 2000 count, so a new person leads the United States after the vote of November 2000 whoever wins. If the same party wins, an invented successor takes over and your government, promises and partners stay. Limits elsewhere, and changing a limit by law, are not modelled.
+**Term limits.** Six heads of government face a limit, as the constitutions in force in 2000 had it. Two terms and no more: the United States ([22nd Amendment](https://constitution.congress.gov/constitution/amendment-22/)), Brazil (article 14, amended in 1997), Russia (article 81), South Africa (section 88) and Ukraine (article 103 of 1996). One term of five years: South Korea ([constitution of 1987](https://en.wikipedia.org/wiki/Constitution_of_South_Korea)). Years served before 2000 count, so a new person leads the United States after the vote of November 2000 whoever wins. If the same party wins, an invented successor takes over and your government, promises and partners stay. Limits elsewhere, and changing a limit by law, are not modelled.
 
 ### Support and polls
 
@@ -214,6 +216,6 @@ In Iran you decide how strictly candidates are vetted; a strict list costs turno
 ## What is modelled, authored and left out
 
 - **Modelled**: clout, approval, legitimacy, unrest, loyalty and bills change by the rules above. The dates of deciding votes, leadership changes and the constitution stay with the older systems; politics feeds them and follows their results.
-- **Authored**: the size, living standard, tastes and political weight of social groups in all 18 countries (rounded for play, not census figures), every agitator, challenger and cause, opening clout, laws, coalitions, grievances, group and leader names, law effects and incidents are game values. They are not measurements, and no leader is a real person. On the Regime map, smaller states carry a one-word simplification of their system around 2000, which does not change during play.
+- **Authored**: the size, living standard, tastes and political weight of social groups in all 24 countries (rounded for play, not census figures), every agitator, challenger and cause, opening clout, laws, coalitions, grievances, group and leader names, law effects and incidents are game values. They are not measurements, and no leader is a real person. On the Regime map, smaller states carry a one-word simplification of their system around 2000, which does not change during play.
 - **Authored for laws**: voting positions, ties, programmes, enforcement and the mood of the times are game rules. Chamber sizes follow the seats described in the chambers of each country; benches vote by party, not by named member.
 - **Not modelled**: individual religions or ethnic communities, incomes in money, migration between countries, individual legislators, the powers of regional governments, judges as people, and domestic politics inside smaller states. On the Unrest map those show their stability instead.

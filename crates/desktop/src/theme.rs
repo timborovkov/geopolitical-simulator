@@ -12,44 +12,44 @@ use eframe::egui::{
 };
 use std::{collections::BTreeMap, sync::Arc};
 
-pub const INK: Color32 = Color32::from_rgb(15, 15, 16);
-pub const PANEL: Color32 = Color32::from_rgb(29, 29, 29);
-pub const RAISED: Color32 = Color32::from_rgb(50, 49, 46);
-pub const RAISED_HOVER: Color32 = Color32::from_rgb(70, 67, 61);
-pub const LINE: Color32 = Color32::from_rgb(67, 64, 58);
+pub const INK: Color32 = Color32::from_rgb(8, 11, 17);
+pub const PANEL: Color32 = Color32::from_rgb(13, 17, 25);
+pub const RAISED: Color32 = Color32::from_rgb(24, 31, 45);
+pub const RAISED_HOVER: Color32 = Color32::from_rgb(35, 45, 64);
+pub const LINE: Color32 = Color32::from_rgb(44, 54, 74);
 /// Accent: selection, primary actions, things worth clicking.
-pub const BRASS: Color32 = Color32::from_rgb(201, 167, 101);
+pub const BRASS: Color32 = Color32::from_rgb(229, 184, 92);
 /// Trim and hairlines around raised surfaces.
-pub const BRASS_DIM: Color32 = Color32::from_rgb(112, 95, 62);
+pub const BRASS_DIM: Color32 = Color32::from_rgb(128, 106, 64);
 /// Headings and selected text.
-pub const BRASS_BRIGHT: Color32 = Color32::from_rgb(243, 232, 208);
-pub const PARCHMENT: Color32 = Color32::from_rgb(224, 219, 208);
-pub const MUTED: Color32 = Color32::from_rgb(178, 171, 158);
-pub const GOOD: Color32 = Color32::from_rgb(130, 190, 122);
-pub const BAD: Color32 = Color32::from_rgb(238, 128, 112);
-pub const WARN: Color32 = Color32::from_rgb(236, 164, 72);
-pub const INFO: Color32 = Color32::from_rgb(122, 176, 214);
+pub const BRASS_BRIGHT: Color32 = Color32::from_rgb(252, 242, 216);
+pub const PARCHMENT: Color32 = Color32::from_rgb(241, 245, 249);
+pub const MUTED: Color32 = Color32::from_rgb(164, 178, 198);
+pub const GOOD: Color32 = Color32::from_rgb(52, 211, 153);
+pub const BAD: Color32 = Color32::from_rgb(248, 113, 113);
+pub const WARN: Color32 = Color32::from_rgb(251, 191, 36);
+pub const INFO: Color32 = Color32::from_rgb(56, 189, 248);
 /// Lower end of the accent gradient, and the dark ink set on it.
 #[allow(dead_code)]
-pub const EMBER: Color32 = Color32::from_rgb(134, 106, 56);
+pub const EMBER: Color32 = Color32::from_rgb(154, 118, 46);
 #[allow(dead_code)]
-pub const ON_ACCENT: Color32 = Color32::from_rgb(26, 20, 10);
+pub const ON_ACCENT: Color32 = Color32::from_rgb(14, 12, 8);
 /// Fill behind a chosen row or option.
-pub const CHOSEN: Color32 = Color32::from_rgb(74, 62, 40);
+pub const CHOSEN: Color32 = Color32::from_rgb(38, 48, 68);
 /// Hues that identify areas of government.
-pub const NATION: Color32 = Color32::from_rgb(210, 176, 110);
-pub const POLITICS: Color32 = Color32::from_rgb(212, 150, 146);
-pub const ECONOMY: Color32 = Color32::from_rgb(142, 186, 146);
-pub const SCIENCE: Color32 = Color32::from_rgb(174, 160, 214);
-pub const DIPLOMACY: Color32 = Color32::from_rgb(132, 174, 206);
-pub const MILITARY: Color32 = Color32::from_rgb(220, 146, 116);
+pub const NATION: Color32 = Color32::from_rgb(234, 192, 104);
+pub const POLITICS: Color32 = Color32::from_rgb(244, 134, 158);
+pub const ECONOMY: Color32 = Color32::from_rgb(74, 212, 158);
+pub const SCIENCE: Color32 = Color32::from_rgb(168, 148, 250);
+pub const DIPLOMACY: Color32 = Color32::from_rgb(76, 192, 248);
+pub const MILITARY: Color32 = Color32::from_rgb(248, 132, 108);
 
 /// Corner radii: controls, cards, floating panels.
-pub const R: f32 = 1.0;
-pub const R_CARD: f32 = 1.0;
-pub const R_PANEL: f32 = 0.0;
+pub const R: f32 = 5.0;
+pub const R_CARD: f32 = 7.0;
+pub const R_PANEL: f32 = 6.0;
 
-/// Spectral: titles, headings and proper names.
+/// Space Grotesk: titles, headings and proper names.
 pub fn display(size: f32) -> FontId {
     FontId::new(size, FontFamily::Name("display".into()))
 }
@@ -97,6 +97,7 @@ pub fn icon(name: &str) -> char {
         "airplane" => '\u{e5d6}',
         "anchor" => '\u{e514}',
         "target" => '\u{e47c}',
+        "terminal" => '\u{e47e}',
         "crown" => '\u{e614}',
         "music" => '\u{e340}',
         "cpu" => '\u{e610}',
@@ -285,9 +286,9 @@ pub fn install(ctx: &egui::Context) {
         };
     }
     for (name, bytes) in [
-        font!("Archivo-Panel-Text"),
-        font!("Archivo-Panel-Strong"),
-        font!("Spectral-SemiBold"),
+        font!("IBMPlexSans-Text"),
+        font!("IBMPlexSans-SemiBold"),
+        font!("SpaceGrotesk-Bold"),
         font!("Archivo-Text-latin"),
         font!("Archivo-Text-latin-ext"),
         font!("Archivo-Text-vietnamese"),
@@ -299,31 +300,43 @@ pub fn install(ctx: &egui::Context) {
         font!("Archivo-Display-vietnamese"),
         font!("Phosphor-Fill"),
     ] {
-        fonts
-            .font_data
-            .insert(name.into(), Arc::new(FontData::from_static(bytes)));
+        let mut data = FontData::from_static(bytes);
+        if name.starts_with("IBMPlexSans") {
+            // Plex is wide and tall for its size; tables and buttons are laid out for less.
+            data.tweak.scale = 0.95;
+        }
+        fonts.font_data.insert(name.into(), Arc::new(data));
     }
     let fallback = fonts.families[&FontFamily::Proportional].clone();
     let sheets = |style: &str| ["latin", "latin-ext", "vietnamese"].map(|s| format!("{style}-{s}"));
     let one = |name: &str| vec![name.to_owned()];
     for (slot, faces) in [
-        (FontFamily::Proportional, one("Archivo-Panel-Text")),
-        (FontFamily::Name("bold".into()), one("Archivo-Panel-Strong")),
+        (FontFamily::Proportional, one("IBMPlexSans-Text")),
+        (FontFamily::Name("bold".into()), one("IBMPlexSans-SemiBold")),
         (
             FontFamily::Name("display".into()),
-            vec!["Spectral-SemiBold".into(), "Archivo-Panel-Strong".into()],
+            vec!["SpaceGrotesk-Bold".into(), "IBMPlexSans-SemiBold".into()],
         ),
         (
             FontFamily::Name("atlas".into()),
-            sheets("Archivo-Display").to_vec(),
+            vec!["SpaceGrotesk-Bold".into()]
+                .into_iter()
+                .chain(sheets("Archivo-Display"))
+                .collect(),
         ),
         (
             FontFamily::Name("place".into()),
-            sheets("Archivo-Text").to_vec(),
+            vec!["IBMPlexSans-Text".into()]
+                .into_iter()
+                .chain(sheets("Archivo-Text"))
+                .collect(),
         ),
         (
             FontFamily::Name("place-strong".into()),
-            sheets("Archivo-Strong").to_vec(),
+            vec!["IBMPlexSans-SemiBold".into()]
+                .into_iter()
+                .chain(sheets("Archivo-Strong"))
+                .collect(),
         ),
     ] {
         fonts
@@ -338,34 +351,35 @@ pub fn install(ctx: &egui::Context) {
     // The game has one look: a computer set to light mode must not swap in egui's white one.
     ctx.set_theme(egui::Theme::Dark);
     let mut v = egui::Visuals::dark();
+    let edge = Color32::from_rgba_unmultiplied(148, 163, 184, 42);
     v.panel_fill = PANEL;
     v.window_fill = PANEL;
     v.extreme_bg_color = INK;
-    v.faint_bg_color = Color32::from_rgb(36, 36, 35);
+    v.faint_bg_color = Color32::from_rgb(19, 25, 36);
     v.override_text_color = None;
-    v.window_stroke = Stroke::new(1.0_f32, BRASS_DIM);
-    v.window_corner_radius = CornerRadius::same(1);
-    v.menu_corner_radius = CornerRadius::same(1);
-    v.window_shadow = shadow_style(0.7);
-    v.popup_shadow = shadow_style(0.65);
+    v.window_stroke = Stroke::new(1.0_f32, edge);
+    v.window_corner_radius = CornerRadius::same(6);
+    v.menu_corner_radius = CornerRadius::same(6);
+    v.window_shadow = shadow_style(0.78);
+    v.popup_shadow = shadow_style(0.72);
     v.selection.bg_fill = CHOSEN;
     v.selection.stroke = Stroke::new(1.0_f32, BRASS);
-    v.hyperlink_color = BRASS;
+    v.hyperlink_color = INFO;
     v.warn_fg_color = WARN;
     v.error_fg_color = BAD;
     v.slider_trailing_fill = true;
     let w = &mut v.widgets;
     w.noninteractive.bg_fill = PANEL;
     w.noninteractive.weak_bg_fill = PANEL;
-    w.noninteractive.bg_stroke = Stroke::new(1.0_f32, LINE);
-    w.noninteractive.fg_stroke = Stroke::new(1.0_f32, Color32::from_rgb(212, 206, 194));
+    w.noninteractive.bg_stroke = Stroke::new(1.0_f32, edge);
+    w.noninteractive.fg_stroke = Stroke::new(1.0_f32, PARCHMENT);
     w.inactive.bg_fill = RAISED;
     w.inactive.weak_bg_fill = RAISED;
-    w.inactive.bg_stroke = Stroke::new(1.0_f32, LINE);
+    w.inactive.bg_stroke = Stroke::new(1.0_f32, edge);
     w.inactive.fg_stroke = Stroke::new(1.0_f32, PARCHMENT);
     w.hovered.bg_fill = RAISED_HOVER;
     w.hovered.weak_bg_fill = RAISED_HOVER;
-    w.hovered.bg_stroke = Stroke::new(1.0_f32, BRASS);
+    w.hovered.bg_stroke = Stroke::new(1.0_f32, BRASS.gamma_multiply(0.85));
     w.hovered.fg_stroke = Stroke::new(1.0_f32, BRASS_BRIGHT);
     w.active.bg_fill = CHOSEN;
     w.active.weak_bg_fill = CHOSEN;
@@ -379,24 +393,24 @@ pub fn install(ctx: &egui::Context) {
         &mut w.active,
         &mut w.open,
     ] {
-        s.corner_radius = CornerRadius::same(1);
+        s.corner_radius = CornerRadius::same(5);
         s.expansion = 0.0;
     }
     ctx.set_visuals(v);
     let mut style = (*ctx.style()).clone();
     style.spacing.item_spacing = Vec2::new(7.0, 5.0);
     style.spacing.button_padding = Vec2::new(10.0, 4.0);
-    style.spacing.window_margin = egui::Margin::same(12);
+    style.spacing.window_margin = egui::Margin::same(14);
     style.spacing.menu_margin = egui::Margin::same(8);
     style.spacing.scroll = egui::style::ScrollStyle {
-        bar_width: 8.0,
-        floating: false,
-        bar_inner_margin: 4.0,
+        bar_width: 7.0,
+        floating: true,
+        bar_inner_margin: 3.0,
         ..egui::style::ScrollStyle::solid()
     };
     style.text_styles = [
-        (egui::TextStyle::Small, body(12.0)),
-        (egui::TextStyle::Body, body(14.0)),
+        (egui::TextStyle::Small, body(12.5)),
+        (egui::TextStyle::Body, body(14.5)),
         (egui::TextStyle::Button, bold(13.5)),
         (egui::TextStyle::Heading, display(20.0)),
         (egui::TextStyle::Monospace, bold(14.0)),
@@ -543,12 +557,6 @@ pub fn glass(painter: &egui::Painter, rect: Rect, _radius: f32) {
 /// Feature ground inside a panel.
 pub fn plate(painter: &egui::Painter, rect: Rect) {
     material::slab(painter, rect, material::PLATE.0, material::PLATE.1);
-    painter.rect_stroke(
-        rect.shrink(2.0),
-        0.0,
-        Stroke::new(1.0_f32, BRASS_DIM.gamma_multiply(0.7)),
-        StrokeKind::Inside,
-    );
 }
 /// Raised tile inside a panel.
 pub fn tile(painter: &egui::Painter, rect: Rect, _radius: f32) {
@@ -558,10 +566,13 @@ pub fn tile(painter: &egui::Painter, rect: Rect, _radius: f32) {
 pub fn window_frame() -> egui::Frame {
     egui::Frame::new()
         .fill(PANEL)
-        .stroke(Stroke::new(1.0_f32, BRASS_DIM))
+        .stroke(Stroke::new(
+            1.0_f32,
+            Color32::from_rgba_unmultiplied(148, 163, 184, 46),
+        ))
         .corner_radius(R_PANEL)
         .inner_margin(egui::Margin::same(14))
-        .shadow(shadow_style(0.75))
+        .shadow(shadow_style(0.78))
 }
 /// Floating window on the panel material. The ground is painted at last frame's
 /// size, since a window only knows its height once its content is laid out.
@@ -574,13 +585,6 @@ pub fn on_material<R>(ui: &mut Ui, margin: Vec2, content: impl FnOnce(&mut Ui) -
     }
     let result = content(ui);
     let size = ui.min_rect().size();
-    // Trim over whatever the content painted up to the edge.
-    ui.painter().rect_stroke(
-        ui.min_rect().expand2(margin).shrink(2.0),
-        0.0,
-        Stroke::new(1.0_f32, BRASS_DIM),
-        StrokeKind::Inside,
-    );
     if ui.data(|d| d.get_temp::<Vec2>(key)) != Some(size) {
         ui.data_mut(|d| d.insert_temp(key, size));
         ui.ctx().request_repaint();
@@ -653,8 +657,8 @@ pub fn card<R>(ui: &mut Ui, content: impl FnOnce(&mut Ui) -> R) -> egui::InnerRe
         egui::epaint::RectShape::new(
             rect,
             R_CARD,
-            Color32::from_rgb(33, 33, 32),
-            Stroke::new(1.0_f32, LINE.gamma_multiply(0.8)),
+            Color32::from_rgb(20, 26, 38),
+            Stroke::new(1.0_f32, Color32::from_rgba_unmultiplied(148, 163, 184, 36)),
             StrokeKind::Inside,
         ),
     );
@@ -665,13 +669,16 @@ pub fn section(ui: &mut Ui, title: &str) {
     ui.add_space(7.0);
     let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 25.0), Sense::hover());
     let p = ui.painter();
-    p.text(
-        rect.left_center() + Vec2::new(1.0, -1.0),
-        Align2::LEFT_CENTER,
-        title,
-        display(16.5),
-        NATION.lerp_to_gamma(BRASS_BRIGHT, 0.45),
-    );
+    let ink = NATION.lerp_to_gamma(BRASS_BRIGHT, 0.45);
+    let set = |size| p.layout_no_wrap(title.to_owned(), display(size), ink);
+    let room = rect.width() - 2.0;
+    let mut words = set(16.5);
+    if words.size().x > room {
+        // A long heading steps down in size before it could leave a narrow panel.
+        words = set((16.5 * room / words.size().x).floor().max(10.0));
+    }
+    let at = rect.left_center() + Vec2::new(1.0, -1.0 - words.size().y / 2.0);
+    p.galley(at, words, ink);
     material::rule(p, rect.x_range(), rect.bottom() - 3.0);
 }
 pub fn icon_text(name: &str, size: f32, color: Color32) -> RichText {
@@ -693,12 +700,12 @@ pub fn paint_meter(painter: &egui::Painter, rect: Rect, fraction: f32, color: Co
         wash(
             painter,
             fill,
-            color.lerp_to_gamma(INK, 0.22),
-            color.lerp_to_gamma(INK, 0.52),
+            color.lerp_to_gamma(Color32::WHITE, 0.08),
+            color.lerp_to_gamma(INK, 0.38),
         );
         let mut light = fill;
         light.set_height(1.0);
-        painter.rect_filled(light, 0.0, Color32::from_white_alpha(56));
+        painter.rect_filled(light, 0.0, Color32::from_white_alpha(78));
     }
     if !text.is_empty() {
         for (offset, ink) in [

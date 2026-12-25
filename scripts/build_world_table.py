@@ -12,6 +12,9 @@ Bank indicator as the API returns it. Every value keeps its quality:
                          same income group, or of the income group alone when fewer than
                          three neighbours report
 
+People, their ages and where they live are not repeated here: they stand in
+data/population-2000.json, which this script reads for sums by head.
+
 Nothing is filled in silently: `missing` lists every estimate. Uses only the standard
 library.
 """
@@ -24,7 +27,6 @@ ROOT = Path(__file__).resolve().parents[1]
 YEARS = ["2000", "1999", "2001", "1998"]
 # Name in the table: indicator, factor to a whole number, lowest and highest estimate.
 SERIES = {
-    "population": ("SP.POP.TOTL", 1),
     "gdp": ("NY.GDP.MKTP.CD", 1e-6),
     "inflation_bps": ("FP.CPI.TOTL.ZG", 100),
     "debt_pct": ("GC.DOD.TOTL.GD.ZS", 1),
@@ -39,13 +41,11 @@ SERIES = {
     "services_permille": ("NV.SRV.TOTL.ZS", 10),
     "resource_rents_permille": ("NY.GDP.TOTL.RT.ZS", 10),
     "unemployed_permille": ("SL.UEM.TOTL.ZS", 10),
-    "migrants_permille": ("SM.POP.TOTL.ZS", 10),
-    "life_expectancy": ("SP.DYN.LE00.IN", 1),
-    "young_permille": ("SP.POP.0014.TO.ZS", 10),
-    "old_permille": ("SP.POP.65UP.TO.ZS", 10),
-    "urban_permille": ("SP.URB.TOTL.IN.ZS", 10),
     "reserves_bps": ("FI.RES.TOTL.CD", None),
 }
+# Electricity by source, in the order of the game: coal, oil, gas, nuclear, hydro, other
+# renewables; percent of all that is generated.
+POWER = ["COAL", "PETR", "NGAS", "NUCL", "HYRO", "RNWX"]
 # Taiwan is not in the World Bank files; its table names its own source.
 POLITICS = ["EUROPE", "AFRICA1", "AFRICA2", "AMERICAS_ASIA"]
 KEEP = [
@@ -61,9 +61,9 @@ PARTY = ["name", "leader", "ideology", "economic", "social", "seats", "governing
 RULED_BY_HEAD = "TGO TCD TUN MRT SYR YEM RWA DZA SEN GNB LAO KGZ".split()
 # Judgements changed after the tables were read together.
 TENSION = {"COL": 2}
-# The World Bank counts these apart, but in 2000 they were one state. People are added up;
-# output too where a figure exists (none for Kosovo; Sudan's output includes the south).
-PARTS = {"population": {"SRB": ["MNE", "XKX"], "SDN": ["SSD"]}, "gdp": {"SRB": ["MNE"]}}
+# The World Bank counts these apart, but in 2000 they were one state. Output is added
+# up where a figure exists (none for Kosovo; Sudan's output includes the south).
+PARTS = {"gdp": {"SRB": ["MNE"]}}
 TITLES = {
     "AFG": "Leader of the Islamic Emirate", "ARE": "President", "BHR": "Emir", "BRN": "Sultan",
     "BTN": "King", "COM": "Head of State", "JOR": "King", "KWT": "Emir", "LBY": "Leader of the Revolution",
@@ -89,6 +89,14 @@ def income_group(gdp, people):
     return "low" if head <= 755 else "lower_middle" if head <= 2995 else "upper_middle" if head <= 9265 else "high"
 
 
+def thousandths(parts):
+    """Whole thousandths in proportion; the largest part takes the rounding."""
+    total = sum(parts)
+    out = [round(v * 1000 / total) for v in parts]
+    out[out.index(max(out))] += 1000 - sum(out)
+    return out
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-dir", type=Path, required=True)
@@ -98,6 +106,8 @@ def main():
         politics.update(json.loads((folder / f"politics/{name}.json").read_text()))
     pack = json.loads((ROOT / "data/initial-2000-grand-strategy.json").read_text())
     states = {m["code"]: m for m in pack["strategy"]["minors"]}
+    lands = json.loads((ROOT / "data/population-2000.json").read_text())["countries"]
+    people = {code: lands[code]["people"] for code in states}
     raw = {}
     for key, (series, _) in SERIES.items():
         raw[key] = table = {}
@@ -131,11 +141,24 @@ def main():
                 own[key] = [round(found[0] * factor), "published_observation", int(found[1])]
                 if key == "gdp":
                     published[code] = repr(found[0])
+    current = {}
+    for source in POWER:
+        for row in json.loads((folder / f"EG.ELC.{source}.ZS.json").read_text())[1]:
+            if row["value"] is not None:
+                current.setdefault(row["countryiso3code"], {}).setdefault(row["date"], {})[source] = max(0, row["value"])
+    power = {}
+    for code in states:
+        for year in YEARS:
+            parts = current.get(code, {}).get(year, {})
+            if len(parts) == len(POWER) and sum(parts.values()) > 90:
+                power[code] = [thousandths([parts[s] for s in POWER]), "published_observation", int(year)]
+                break
+    # Not in the World Bank's files; a rounded estimate for an island with six reactors.
+    power["TWN"] = [[480, 170, 100, 200, 50, 0], "estimated", 2000]
     own, row = values["TWN"], politics["TWN"]
-    for key, field in (("population", "population"), ("gdp", "gdp_musd")):
-        own[key] = [row[field], "published_observation", 2000]
+    own["gdp"] = [row["gdp_musd"], "published_observation", 2000]
     published["TWN"] = str(row["gdp_musd"] * 10**6)
-    group = {c: income_group(v["gdp"][0], v["population"][0]) for c, v in values.items()}
+    group = {c: income_group(v["gdp"][0], people[c]) for c, v in values.items()}
 
     rows, missing = [], []
     for code in sorted(politics):
@@ -153,11 +176,22 @@ def main():
                 rule = "income group"
             if key == "soldiers":
                 # A head count is estimated through the share of the population.
-                shares = [v[key][0] / v["population"][0] for c, v in values.items()
+                shares = [v[key][0] / people[c] for c, v in values.items()
                           if key in v and group[c] == group[code]]
-                peers = [statistics.median(shares) * stats["population"][0]]
+                peers = [statistics.median(shares) * people[code]]
             stats[key] = [round(statistics.median(peers)), "estimated", 2000]
             missing.append([code, key, rule])
+        if code not in power:
+            # Nobody builds a reactor by estimate.
+            peers = [v[0] for c, v in power.items() if group[c] == group[code] and states[c]["region"] == state["region"]
+                     and v[1] != "estimated"]
+            if len(peers) < 3:
+                peers = [v[0] for c, v in power.items() if group[c] == group[code] and v[1] != "estimated"]
+            mean = [0 if s == "NUCL" else statistics.mean(p[i] for p in peers) for i, s in enumerate(POWER)]
+            power[code] = [thousandths(mean), "estimated", 2000]
+            missing.append([code, "power", "mean of region and income group"])
+        elif power[code][1] == "estimated":
+            missing.append([code, "power", "set by hand"])
         entry = {"code": code, "name": state["name"], "region": state["region"], "income": group[code]}
         entry |= {k: p[k] for k in KEEP if p.get(k) not in (None, [], "")}
         entry["leader"], entry["leader_office"] = leader(code, p)
@@ -180,6 +214,7 @@ def main():
         entry["president_next"] = str(p["president_next"] or "")
         entry["gdp_published"] = published[code]
         entry["stats"] = stats
+        entry["power"] = power[code]
         entry["political_sources"] = p["sources"]
         rows.append(entry)
     out = {
@@ -188,8 +223,9 @@ def main():
             "politics": "the pages in each country's political_sources",
             "stats": "World Bank, World Development Indicators through api.worldbank.org, read 24 December 2026",
             "TWN": politics["TWN"]["population_gdp_source"],
+            "people": "data/population-2000.json",
         },
-        "series": {k: s for k, (s, _) in SERIES.items()},
+        "series": {k: s for k, (s, _) in SERIES.items()} | {"power": "EG.ELC.*.ZS: coal, oil, gas, nuclear, hydro, other renewables in thousandths"},
         "countries": rows,
         "missing": missing,
     }

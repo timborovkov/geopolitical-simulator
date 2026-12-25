@@ -121,7 +121,7 @@ impl Row {
 const ROWS: [Row; 23] = [
     row(
         "eu", "European Union", "EU",
-        "One market from Finland to Portugal, and for eleven members one currency.",
+        "A single market of fifteen countries, eleven of which share a currency.",
         (F::Economic, M::Columns, 1957, S::Europe),
         &[A::Consultation, A::HumanRights, A::FreeTrade, A::CustomsUnion, A::SingleMarket, A::FreeMovement,
           A::CommonBudget, A::DevelopmentBank, A::Court, A::CommonParliament, A::CommonCurrency],
@@ -150,14 +150,14 @@ const ROWS: [Row; 23] = [
     ).runs(Preset::Assembly, 0, 50),
     row(
         "commonwealth", "Commonwealth of Nations", "Commonwealth",
-        "Most of the countries Britain once ruled, now as equals.",
+        "A voluntary association made up mostly of former British territories.",
         (F::Political, M::Key, 1931, S::OldEmpire),
         &[A::Consultation, A::HumanRights],
         "AUS BGD BHS BLZ BRN BWA CAN CMR CYP FJI GBR GHA GMB GUY IND JAM KEN LKA LSO MDV MLT MOZ MUS MWI MYS NAM NGA NZL PAK PNG SGP SLB SLE SWZ SYC TON TTO TZA UGA VUT WSM ZAF ZMB ZWE",
     ).asks(&[C::AtPeace]).runs(Preset::Consensus, 0, 50),
     row(
         "cis", "Commonwealth of Independent States", "CIS",
-        "What most of the Soviet Union kept when it broke up.",
+        "A loose association of most former Soviet republics.",
         (F::Political, M::Knot, 1991, S::Eurasia),
         &[A::Consultation],
         "ARM AZE BLR GEO KAZ KGZ MDA RUS TJK TKM UKR UZB",
@@ -171,21 +171,21 @@ const ROWS: [Row; 23] = [
     ).asks(&[C::AtPeace]).runs(Preset::Consensus, 0, 48),
     row(
         "shanghai", "Shanghai Five", "Shanghai Five",
-        "China, Russia and three neighbours keep their borders calm.",
+        "China, Russia and three neighbours cooperate on border security.",
         (F::Security, M::Gate, 1996, S::InnerAsia),
         &[A::Consultation, A::ArmsLimits],
         "CHN KAZ KGZ RUS TJK",
     ).runs(Preset::Consensus, 0, 50),
     row(
         "asean", "Association of Southeast Asian Nations", "ASEAN",
-        "Ten neighbours who trade freely and do not comment on one another.",
+        "Ten neighbours trade freely and do not interfere in one another's affairs.",
         (F::Economic, M::Wheat, 1967, S::SoutheastAsia),
         &[A::Consultation, A::NonInterference, A::FreeTrade],
         "BRN IDN KHM LAO MMR MYS PHL SGP THA VNM",
     ).runs(Preset::Consensus, 0, 56).led("THA", 206, 12),
     row(
         "saarc", "South Asian Association for Regional Cooperation", "SAARC",
-        "India and its neighbours at one table, when they are speaking.",
+        "India and its neighbours cooperate, though disputes often delay their work.",
         (F::Political, M::Lantern, 1985, S::SouthAsia),
         &[A::Consultation],
         "BGD BTN IND LKA MDV NPL PAK",
@@ -227,7 +227,7 @@ const ROWS: [Row; 23] = [
     ).runs(Preset::Consensus, 0, 46),
     row(
         "oas", "Organization of American States", "OAS",
-        "The Americas at one table. Cuba's seat has been empty since 1962.",
+        "A forum for the states of the Americas. Cuba has been excluded since 1962.",
         (F::Political, M::Bridge, 1948, S::Americas),
         &[A::Consultation, A::HumanRights],
         "ARG BHS BLZ BOL BRA CAN CHL COL CRI CUB DOM ECU GTM GUY HND HTI JAM MEX NIC PAN PER PRY SLV SUR TTO URY USA VEN",
@@ -248,7 +248,7 @@ const ROWS: [Row; 23] = [
     ).asks(&[C::OpenGovernment, C::Stable]).runs(Preset::Consensus, 0, 52),
     row(
         "andean", "Andean Community", "Andean Community",
-        "Free trade along the mountains. Peru is only half in.",
+        "Free trade among the Andean countries. Peru takes part only partially.",
         (F::Economic, M::Peaks, 1969, S::SouthAmerica),
         &[A::FreeTrade],
         "BOL COL ECU PER VEN",
@@ -276,7 +276,7 @@ const ROWS: [Row; 23] = [
     ).runs(Preset::Assembly, 0, 42).led("IRN", 316, 36),
     row(
         "nam", "Non-Aligned Movement", "Non-aligned",
-        "Countries that would rather not choose between the big powers.",
+        "Countries that remain outside the alliances of the major powers.",
         (F::Political, M::Tree, 1961, S::Unaligned),
         &[A::Consultation, A::NonInterference],
         "AGO BDI BEN BFA BWA CAF CIV CMR COD COG COM CPV DJI DZA EGY ERI ETH GAB GHA GIN GMB GNB GNQ KEN LBR LBY LSO MAR MDG MLI MOZ MRT MUS MWI NAM NER NGA RWA SDN SEN SLE SOM STP SWZ SYC TCD TGO TUN TZA UGA ZAF ZMB ZWE AFG ARE BGD BHR BRN BTN IDN IND IRN IRQ JOR KHM KWT LAO LBN LKA MDV MMR MNG MYS NPL OMN PAK PHL PRK QAT SAU SGP SYR THA TKM UZB VNM YEM BLR BHS BLZ BOL CHL COL CUB ECU GTM GUY HND JAM NIC PAN PER SUR TTO VEN PNG VUT CYP MLT",

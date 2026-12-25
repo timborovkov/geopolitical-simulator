@@ -11,6 +11,8 @@ struct Ties {
     shut: BTreeMap<(usize, usize), [i64; GOODS]>,
     /// Deliveries promised to a buyer by contract, a year.
     promised: BTreeMap<usize, [i64; GOODS]>,
+    /// Thousandths of the smaller states' output that cannot reach the market.
+    stranded: [i64; GOODS],
 }
 impl Ties {
     /// Ordinary trade between all, changed where two governments have a history.
@@ -35,6 +37,7 @@ impl Ties {
             weight,
             shut: BTreeMap::new(),
             promised: BTreeMap::new(),
+            stranded: [0; GOODS],
         }
     }
     fn places(&self, wanted: impl Fn(&CountryId) -> bool) -> Vec<usize> {
@@ -110,6 +113,10 @@ struct Conditions {
     port: (i64, i64),
     /// Percent of ordinary food needs when the household economy runs short.
     hunger: i64,
+    /// Thousandths of deliveries and sales that get past straits and through pipelines.
+    lanes: ([i64; GOODS], [i64; GOODS]),
+    /// Fuel for power stations above or below the ordinary, in millions a year.
+    thirst: [i64; GOODS],
 }
 impl Conditions {
     fn opening(content: &Content, id: &CountryId, n: &NationIndustry) -> Self {
@@ -123,6 +130,7 @@ impl Conditions {
             state: 1000,
             port: (1000, 1000),
             hunger: 100,
+            lanes: ([1000; GOODS], [1000; GOODS]),
             ..Self::default()
         };
         c.technology(&n.research);
@@ -289,7 +297,7 @@ impl IndustryState {
             for g in Good::ALL {
                 let k = g.index();
                 let wants = Wants {
-                    base: c.gdp * i64::from(profile.needs[k]) / 10_000,
+                    base: c.gdp * i64::from(profile.needs[k]) / 10_000 + c.thirst[k],
                     growth: c.growth,
                     taste: taste(*g, day),
                     forces: if *g == Good::Arms { c.arms } else { c.fuel },
@@ -335,7 +343,7 @@ impl IndustryState {
             let rest_made = self.rest_base[k] * i64::from(self.rest_capacity[k]) / 1000
                 * answer(price, 3)
                 / 1000
-                * shocks.supply[k].max(200)
+                * (shocks.supply[k] - ties.stranded[k]).max(100)
                 / 1000;
             let rest_need =
                 needs[k] * 1000 * (1000 + years + taste(*g, day)) / 1000 * answer(price, -3) / 1000
@@ -392,19 +400,23 @@ impl IndustryState {
                     lost += gaps[j] * (300 * sold / 1000).max(refusal(id, other)) / 1000;
                 }
                 let port = conditions[i].port;
-                let reach = (1000 - cut * 1000 / all.max(1)) * port.0 / 1000;
-                let sell = (1000 - lost * 1000 / buyers.max(1)) * port.1 / 1000;
+                let lanes = &conditions[i].lanes;
+                let near = (1000 - cut * 1000 / all.max(1)) * port.0 / 1000;
+                let reach = near * lanes.0[k] / 1000;
+                let sell = (1000 - lost * 1000 / buyers.max(1)) * port.1 / 1000 * lanes.1[k] / 1000;
                 let haul = match self.nations[id].home.haul[k] {
                     0 => 1000,
                     v => i64::from(v),
                 };
                 // Keen importers reach further, never past a closed frontier.
-                let inward = (openness * haul / 1000).min(1000) * reach / 1000;
+                let keen = (openness * haul / 1000).min(1000);
+                let inward = keen * reach / 1000;
                 let outward = openness * sell / 1000;
                 rows.push((inward, outward, reach));
                 let own = made[i][k].min(need[i][k]);
                 offered += own - leak(i, id) + spares[i] * outward / 1000;
-                wanted += own + gaps[i] * inward / 1000;
+                // Buyers whose ships are held up bid for what is left elsewhere.
+                wanted += own + gaps[i] * (keen * near / 1000) / 1000;
             }
             // Scarcity is shared: half shows in empty shelves, the rest in the price.
             let fill = 1000 - (1000 - (offered * 1000 / wanted.max(1)).min(1000)) / 2;
@@ -452,8 +464,10 @@ impl IndustryState {
             self.supply[k] = offered;
             self.demand[k] = wanted;
             let scarcity = (wanted - offered) * 10_000 / offered.max(1);
-            self.targets[k] =
-                (10_000 + scarcity * i64::from(g.info().swing) / 10).clamp(4500, 28_000) as i32;
+            // Traders hoard what they fear to lose when a passage or a pipeline closes.
+            let fear = ties.stranded[k] * 20;
+            self.targets[k] = (10_000 + scarcity * i64::from(g.info().swing) / 10 + fear)
+                .clamp(4500, 28_000) as i32;
         }
     }
     /// Size the smaller states so the opening market clears at ordinary prices, and
@@ -575,6 +589,11 @@ impl World {
         }
         c.technology(&n.research);
         c.freight += self.province_freight(id);
+        let routes = self.route_effects(content, id);
+        c.freight -= routes.freight;
+        c.power = c.power * routes.power / 1000;
+        c.lanes = (routes.inward, routes.outward);
+        c.thirst = routes.fuel;
         for (now, more) in c.per_good.iter_mut().zip(self.province_bonus(id)) {
             *now += more;
         }
@@ -603,6 +622,7 @@ impl World {
             }
         }
         let mut ties = ties.sanctioned(&state.trade);
+        ties.stranded = self.route_shortfall();
         for (buyer, good, volume) in self.contracted_deliveries() {
             if let Some(i) = ties.ids.iter().position(|c| c == &buyer) {
                 ties.promised.entry(i).or_insert([0; GOODS])[good.index()] += volume;
@@ -785,7 +805,12 @@ impl World {
             _ => need * alert / (1000 + alert),
         }
     }
-    pub(super) fn money_of(&self, content: &Content, id: &CountryId, tenths: i64) -> i64 {
+    pub(in crate::strategy) fn money_of(
+        &self,
+        content: &Content,
+        id: &CountryId,
+        tenths: i64,
+    ) -> i64 {
         (bps(content, id, 1) * tenths / 10)
             .max(gdp(content, id) * tenths / 100_000)
             .max(1)

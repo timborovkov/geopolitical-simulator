@@ -54,8 +54,10 @@ impl World {
             self.finance_monthly(content, &ids);
             self.nuclear_monthly(content, &ids);
             self.provinces_monthly(content);
+            self.cities_monthly(content);
             self.unions_monthly(content, &ids);
             self.rebels_monthly(content, &ids);
+            self.routes_monthly(content);
         }
         if day % 30 == 12 {
             for id in &ids {
@@ -68,13 +70,16 @@ impl World {
                     self.finance_ai(content, id);
                     self.nuclear_ai(content, id);
                     self.provinces_ai(content, id);
+                    self.population_ai(content, id);
                     self.unions_ai(content, id);
                     self.rebels_ai(content, id);
+                    self.routes_ai(content, id);
                 }
             }
             self.regional_crisis(content, &ids);
         }
         self.provinces_daily(content);
+        self.routes_daily(content);
         if self.st().score_history.is_empty() || day.is_multiple_of(90) {
             let scores = self
                 .power_ranking(content)
@@ -210,7 +215,7 @@ impl World {
             }
         }
     }
-    fn expire_offers(&mut self, content: &Content) {
+    pub(super) fn expire_offers(&mut self, content: &Content) {
         let day = self.day;
         let decisions: Vec<u64> = self
             .st()
@@ -252,7 +257,7 @@ impl World {
         let rules = content.strategy.as_ref().expect("strategy rules");
         let today = self.day.units();
         for event in rules.events.iter().filter(|e| e.trigger.day == Some(today)) {
-            if story_retires(&event.id) {
+            if story_retires(&event.id) || !self.scheduled_event_holds(&event.id) {
                 continue;
             }
             self.open_decision(event);
@@ -286,8 +291,8 @@ impl World {
             // What lasting national programmes earn is credited in full, up to a point.
             let earned = n.modifier(EffectKind::PublicMood).clamp(0, 8);
             let settled = ((approval + n.expectations - earned - 52) * 2 / 3).clamp(0, 45);
-            // A government this popular is taken for granted sooner.
-            let pace = if approval > 70 { 2 } else { 1 };
+            // The more popular a government, the sooner it is taken for granted.
+            let pace = 1 + ((approval - 65) / 3).clamp(0, 4);
             n.expectations += (settled - n.expectations).clamp(-1, pace);
         }
         // Envoys, treaties and memory pull each relationship towards its own level.
@@ -707,6 +712,20 @@ impl World {
         let n = &state.nations[id];
         let c = &self.countries[id];
         let days = self.day.units();
+        // Treaties in force at the opening were somebody else's work.
+        let signed = |pact: Pact| {
+            let opening = &content.strategy.as_ref().expect("strategy rules").relations;
+            state
+                .partners(id, pact)
+                .into_iter()
+                .filter(|other| {
+                    !opening.iter().any(|r| {
+                        r.pacts.contains(&pact)
+                            && ((&r.a == id && &r.b == other) || (&r.b == id && &r.a == other))
+                    })
+                })
+                .count()
+        };
         let won = || {
             state
                 .concluded
@@ -725,8 +744,8 @@ impl World {
                 })
             }),
             "sun_never_sets" => self.sphere_weight(content, id) >= 40,
-            "duty_free" => state.partners(id, Pact::Trade).len() >= 8,
-            "group_photo" => state.partners(id, Pact::Alliance).len() >= 5,
+            "duty_free" => signed(Pact::Trade) >= 8,
+            "group_photo" => signed(Pact::Alliance) >= 5,
             "to_do_list" => n.completed.len() >= 5,
             "inbox_zero" => n.completed.len() >= 30,
             "main_character" => focus_plan(id).is_some_and(|p| {
@@ -784,6 +803,9 @@ impl World {
         self.focus_validate(content)?;
         self.nuclear_validate()?;
         self.provinces_validate()?;
+        self.population_validate()?;
+        self.cities_validate()?;
+        self.routes_validate()?;
         self.unions_validate(content)?;
         self.rebels_valid()?;
         let fail = |what: &str| Err(format!("Invalid grand-strategy state: {what}"));

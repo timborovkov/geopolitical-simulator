@@ -250,6 +250,7 @@ def main():
     divisions = [Division(row, rings) for row, rings in zip(records(raw["dbf"], encoding="utf-8"), shapes(raw["shp"]))]
     divisions = [d for d in divisions if d.rings]
     table = {row["code"]: row for row in json.loads((DATA / "world-2000.json").read_text())["countries"]}
+    people = json.loads((DATA / "population-2000.json").read_text())["countries"]
     by_hand = {}
     if (DATA / "world-regions.json").exists():
         by_hand = json.loads((DATA / "world-regions.json").read_text())["countries"]
@@ -279,7 +280,7 @@ def main():
         if code in by_hand:
             groups = chosen(code, by_hand[code], members)
         else:
-            count = wanted(row["stats"]["population"][0], area)
+            count = wanted(people[code]["people"], area)
             groups = [(name, group, {}) for name, group in by_rule(members, near, count)]
         weight = [sum(d.area**0.35 for d in group) for _, group, _ in groups]
         capital = tuple(row["capital_at"])
