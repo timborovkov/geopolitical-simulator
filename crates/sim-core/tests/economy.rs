@@ -302,8 +302,18 @@ fn the_trade_policy_of_a_campaign_reaches_its_borders() {
     let duty = e.lands["JPN"].duties[&(good("cars") as u8)];
     assert!((1000..=1400).contains(&duty), "{duty}");
     assert!(e.lands["USA"].duties.is_empty());
-    // The campaign opens with American sanctions on Iran.
-    assert!(!e.lands["IRN"].border.no_buyers.is_empty());
+    // The campaign opens with American sanctions on Iran. The trade of 1999 did without those
+    // buyers already, so they count as usual rather than as a new loss.
+    let iran = &e.lands["IRN"];
+    assert!(!iran.usual.as_ref().unwrap()[1].is_empty());
+    assert!(iran.border.no_buyers.is_empty());
+    // Buyers come back when the sanctions end.
+    let s = world.strategy.as_mut().unwrap();
+    s.trade.sanctions.retain(|c| c.target.0 != "IRN");
+    world.advance(&content, DaySpan::new(7)).unwrap();
+    let e = &world.strategy.as_ref().unwrap().economy;
+    let back = &e.lands["IRN"].border.no_buyers;
+    assert!(!back.is_empty() && back.values().all(|v| *v < 0));
 }
 
 #[test]

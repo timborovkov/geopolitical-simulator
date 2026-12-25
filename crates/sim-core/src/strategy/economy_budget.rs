@@ -30,9 +30,17 @@ impl World {
     /// Join the Treasuries of the powers with the economy on its first day.
     pub(super) fn open_books(&mut self, economy: &mut EcoState) {
         let ids: Vec<CountryId> = self.countries.keys().cloned().collect();
+        let mut plans = std::mem::take(&mut economy.books);
         for id in ids {
             let interest = self.interest_share(&id);
             let c = &self.countries[&id];
+            let bonds = c.financing.as_ref().map_or((0, 0), |f| f.bond_numerator());
+            let abroad = (bonds.0 - bonds.1) as i64 * 7;
+            let owed = eco_part(
+                abroad,
+                ECO_MILLION,
+                crate::interest::INTEREST_DENOMINATOR as i64,
+            );
             let mut book = EcoBook {
                 tax: c.tax,
                 offices: c.administration,
@@ -44,7 +52,7 @@ impl World {
                 first_output: economy.lands.get(&id.0).map_or(1, |l| l.flows.gdp),
                 grown: ECO_ONE,
                 first_works: economy.lands.get(&id.0).map_or(0, |l| l.works),
-                ..EcoBook::default()
+                ..plans.remove(&id.0).unwrap_or_default()
             };
             self.open_research(&id, &mut book);
             let Some(l) = economy.lands.get_mut(&id.0) else {
@@ -55,6 +63,7 @@ impl World {
             l.treasury = purse;
             // Interest and the government's own programmes are part of what it spends.
             l.transfers = (l.transfers - interest - PROGRAMMES * 100).max(0);
+            l.owed = owed;
             l.last = l.flows;
             economy.books.insert(id.0.clone(), book);
             self.close_book(economy, &id);

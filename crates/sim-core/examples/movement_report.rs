@@ -54,6 +54,54 @@ fn main() -> Result<(), String> {
             r.ending.label()
         );
     }
+    println!("Uprisings under way");
+    for r in &rebels.risings {
+        println!(
+            "  {} {} {} {}: strength {}",
+            r.country,
+            r.home,
+            r.cause.label(),
+            r.stage.label(),
+            r.strength
+        );
+    }
+    println!("Votes and partings");
+    let list = &world
+        .strategy
+        .as_ref()
+        .expect("grand strategy")
+        .independence;
+    for m in &list.movements {
+        if let Some(v) = &m.result {
+            println!(
+                "  {} {} vote in year {}: {}% yes, {}% turnout, agreed {}",
+                m.country.0,
+                m.people.id(),
+                v.day.units() / 360,
+                v.all.yes / 10,
+                v.all.turnout / 10,
+                v.agreed
+            );
+        }
+        if let Some(p) = &m.parted {
+            let year = p.day.units() / 360;
+            println!(
+                "  {} {} left in year {year}, agreed {}",
+                m.country.0,
+                m.people.id(),
+                p.agreed
+            );
+        }
+        if m.declared.is_some() || !m.friends.is_empty() {
+            println!(
+                "  {} {} declared {:?}, friends {:?}",
+                m.country.0,
+                m.people.id(),
+                m.declared,
+                m.friends.keys()
+            );
+        }
+    }
     println!("Provinces on their own");
     for (id, f) in &rebels.free {
         println!("  {id} from {} in year {}", f.from.0, f.since.units() / 360);

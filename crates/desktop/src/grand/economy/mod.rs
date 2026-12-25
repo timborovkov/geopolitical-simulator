@@ -79,7 +79,7 @@ impl Economy {
         if let Some(jump) = sites::asked(ui) {
             self.follow(jump);
         }
-        headline(ui, e, me);
+        headline(ui, e, me, world.population_of(me).idle());
         ui.add_space(4.0);
         tabs(
             ui,
@@ -117,7 +117,7 @@ impl Economy {
     }
 }
 /// Output, work, prices and building at a glance.
-fn headline(ui: &mut Ui, e: &EcoState, me: &str) {
+fn headline(ui: &mut Ui, e: &EcoState, me: &str, jobless: i32) {
     let (Some(l), Some(book)) = (e.lands.get(me), e.books.get(me)) else {
         return;
     };
@@ -179,12 +179,13 @@ fn headline(ui: &mut Ui, e: &EcoState, me: &str) {
         figure(
             &mut cells[1],
             "users",
-            if filled < 850 { WARN } else { GOOD },
+            if jobless > 100 { WARN } else { GOOD },
             &count_text(staff),
-            &format!("at work, {}%", filled / 10),
+            &format!("at work, {}% idle", jobless / 10),
         )
         .on_hover_text(format!(
-            "{} posts are empty. Businesses that earn money raise wages until somebody comes.",
+            "Idle are those who look for work. {}% of the posts are filled and {} are empty. Businesses that earn money raise wages until somebody comes.",
+            filled / 10,
             count_text((posts - staff).max(0))
         ));
         figure(

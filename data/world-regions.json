@@ -57,7 +57,7 @@
  {"name":"The Northern Foothills","people":13,"economy":7,"restive":4,"peoples":{"Azeris":76,"Lezgins":13,"Avars":4},"divisions":["@Guba-Khachmaz Economic Region","@Shaki-Zaqatala Economic Region"]},
  {"name":"Lankaran and the South","people":10,"economy":5,"restive":3,"peoples":{"Azeris":72,"Talysh":26},"divisions":["@Lankaran Economic Region"]},
  {"name":"Nakhchivan","people":5,"economy":3,"restive":0,"peoples":{"Azeris":99},"divisions":["@Naxçıvan Autonomous Republic"]},
- {"name":"Karabakh","people":9,"economy":3,"restive":20,"peoples":{"Armenians":62,"Azeris":37},"divisions":["*"]}],
+ {"name":"Karabakh","people":9,"economy":3,"restive":20,"peoples":{"Azeris":80,"Armenians":19},"divisions":["*"]}],
 "BDI":[
  {"name":"Bujumbura and the Lake","people":22,"economy":40,"restive":8,"peoples":{"Hutu":72,"Tutsi":26},"divisions":["Bujumbura Mairie","Bujumbura Rural","Bubanza","Cibitoke"]},
  {"name":"The Northern Hills","people":30,"economy":22,"restive":6,"peoples":{"Hutu":87,"Tutsi":12},"divisions":["Kayanza","Ngozi","Kirundo","Muyinga"]},
@@ -447,7 +447,7 @@
  {"name":"Maseru and the Lowlands","people":72,"economy":86,"restive":1,"peoples":{"Basotho":99},"divisions":["Maseru","Berea","Leribe","Mafeteng","Mohale's Hoek","Butha-Buthe"]},
  {"name":"The Mountains","people":28,"economy":14,"restive":1,"peoples":{"Basotho":99},"divisions":["*"]}],
 "LTU":[
- {"name":"Vilnius and the East","people":32,"economy":41,"restive":1,"peoples":{"Lithuanians":71,"Poles":15,"Russians":8},"divisions":["Vilniaus","Utenos"]},
+ {"name":"Vilnius and the East","people":32,"economy":41,"restive":1,"peoples":{"Lithuanians":60,"Poles":21,"Russians":11},"divisions":["Vilniaus","Utenos"]},
  {"name":"Kaunas and the South","people":33,"economy":28,"restive":0,"peoples":{"Lithuanians":94,"Russians":3},"divisions":["Kauno","Alytaus","Marijampoles"]},
  {"name":"Klaipeda and Samogitia","people":20,"economy":19,"restive":0,"peoples":{"Lithuanians":90,"Russians":7},"divisions":["Klaipedos","Telšiai","Taurages"]},
  {"name":"Siauliai and Panevezys","people":15,"economy":12,"restive":0,"peoples":{"Lithuanians":95,"Russians":3},"divisions":["*"]}],

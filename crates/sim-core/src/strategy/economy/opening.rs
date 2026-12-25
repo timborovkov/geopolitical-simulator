@@ -16,6 +16,8 @@ pub struct EcoLandSeed {
     pub sectors: [i64; 3],
     pub government: i64,
     pub investment: i64,
+    /// Thousandths of it that only replace what wears out.
+    pub wear: i64,
     pub military: i64,
     /// All spending on health and schools, and the part of the state in each, in thousandths of it.
     pub health: i64,
@@ -250,6 +252,21 @@ fn plan(seed: &EcoLandSeed) -> Plan {
                 }
             }
         }
+        // Works that turn mostly one thing into another, as refineries do, must earn their keep.
+        let mut most = vec![1.8_f64; ECO_GOODS];
+        for k in kinds.iter().filter(|k| k.out > 0.0) {
+            let r = recipe(k);
+            let made: f64 = r.out.iter().map(|o| o.1).sum::<i64>() as f64;
+            let main = r.uses.iter().max_by_key(|u| u.1);
+            let Some((g, v)) = main.filter(|u| u.0 < ECO_GOODS && !t.kinds[k.kind].public()) else {
+                continue;
+            };
+            let rest: f64 = (r.uses.iter().filter(|u| u.0 != *g))
+                .map(|(o, w)| *w as f64 * usage[*o])
+                .sum();
+            let room = (made * WORTH_WORKING - rest) / *v as f64;
+            most[*g] = most[*g].min(room.max(0.5));
+        }
         fixed[ECO_POINTS] = invest;
         // Homes buy what is left of the budget.
         for g in 0..ECO_GOODS {
@@ -306,9 +323,10 @@ fn plan(seed: &EcoLandSeed) -> Plan {
                 if let Some(goal) = goal {
                     let home = goal + i - e;
                     let by = 1.0 + ((home / use_now.max(1.0)).clamp(0.5, 2.0) - 1.0) * 0.4;
-                    // Nobody uses far more of a thing than the methods have a place for: then
-                    // less of it is made than was published.
-                    usage[g] = (usage[g] * by).clamp(0.1, 1.8);
+                    // Nobody uses far more of a thing than the methods have a place for, or so much
+                    // of it that the work costs more than it brings in: then less of it is made
+                    // than was published.
+                    usage[g] = (usage[g] * by).clamp(0.1, most[g]);
                     taste[g] = (taste[g] * by).clamp(0.05, 6.0);
                     need = if by > 1.001 { need.max(least) } else { goal };
                 } else if g != points_like {
@@ -465,7 +483,7 @@ fn plan(seed: &EcoLandSeed) -> Plan {
             };
             wear += worth * info.capital as f64 / 10.0 / info.life as f64;
         }
-        cost = (invest * 0.55 / wear.max(1.0)).clamp(0.05, 3.0);
+        cost = (invest * seed.wear as f64 / 1000.0 / wear.max(1.0)).clamp(0.05, 3.0);
         wear *= cost;
         let _ = round;
     }
@@ -710,10 +728,13 @@ pub fn eco_world_report(seeds: &[EcoLandSeed]) -> String {
     }
     s
 }
+/// Share of what a business makes that its goods may cost on the first day.
+const WORTH_WORKING: f64 = 0.97;
 impl EcoState {
     pub fn opening(seeds: &[EcoLandSeed]) -> Self {
         let mut s = Self::default();
-        for seed in &eco_level_seeds(seeds) {
+        let seeds = &eco_level_seeds(seeds);
+        for seed in seeds {
             s.open_land(seed);
         }
         s.places.sort_by(|a, b| a.id.cmp(&b.id));
@@ -734,8 +755,54 @@ impl EcoState {
         s.level_trade();
         s.count_centres();
         s.settle();
+        for round in 0..4 {
+            s.reopen(seeds, round > 0);
+        }
         s.build_week();
         s
+    }
+    /// Try a first week and open the books on what businesses really earn in it, after merchants,
+    /// importers and builders have been paid.
+    /// Later rounds also balance the budget: what a state would pile up, businesses put aside for
+    /// building instead, and what homes lose by that comes back to them as pensions and help.
+    fn reopen(&mut self, seeds: &[EcoLandSeed], balance: bool) {
+        let mut trial = self.clone();
+        trial.build_week();
+        trial.run_week();
+        for (p, tried) in self.places.iter_mut().zip(&trial.places) {
+            for (b, t) in p.buildings.iter_mut().zip(&tried.buildings) {
+                if b.info().public() || b.is_informal() {
+                    continue;
+                }
+                // The books move an eighth of the way each week.
+                b.profit += (t.profit - b.profit) * 8;
+                b.sales += (t.sales - b.sales) * 8;
+                // Where the work brings in less than it costs, people earn less from the first day,
+                // or half the sugar estates of Cuba would close in the first year.
+                let bill = b.wages();
+                if b.profit < 0 && bill > 0 {
+                    let cut = eco_part(-b.profit, 1000, bill).min(200);
+                    b.wage -= b.wage * cut / 1000;
+                    b.profit += bill - b.wages();
+                }
+                b.cash = b.reserve();
+            }
+        }
+        for seed in seeds {
+            let mut land = self.lands.remove(&seed.code).expect("a country");
+            let mut places: Vec<EcoPlace> = vec![];
+            for row in &seed.places {
+                let at = self.places.iter().position(|p| p.id == row.id);
+                places.push(self.places.swap_remove(at.expect("a place")));
+            }
+            let flows = &trial.lands[&seed.code].flows;
+            let gap = (flows.revenue() - flows.outlays) as f64 / flows.dividends.max(1) as f64;
+            let kept = balance.then(|| land.reinvest as f64 / ECO_ONE as f64 + gap);
+            self.open_homes(seed, &plan(seed), &mut land, &mut places, Some(kept));
+            self.lands.insert(seed.code.clone(), land);
+            self.places.extend(places);
+        }
+        self.places.sort_by(|a, b| a.id.cmp(&b.id));
     }
     /// Try a first week, see what every counter lacks or has left, and let its makers work so much
     /// better or worse. After a few rounds the campaign opens with orders met.
@@ -959,6 +1026,7 @@ impl EcoState {
             habits: vec![1000; ECO_NEEDS],
             works: seed.investment * 3 / 2,
             reinvest: 0,
+            put_back: None,
             growth: EcoGrowth::default(),
             lending: (lent / gdp * M) as i64,
             sent_home: week(sent),
@@ -971,6 +1039,13 @@ impl EcoState {
             duties_out: BTreeMap::new(),
             fee: ECO_FEE,
             border: EcoBorder::default(),
+            usual: None,
+            usual_real: 0,
+            stance: 0,
+            trade_gap: (0, 0),
+            aid: 0,
+            owed: 0,
+            crowded: false,
             weather: EcoWeather::default(),
             stores: BTreeMap::new(),
             classes: vec![],
@@ -1006,7 +1081,14 @@ impl EcoState {
             thrifts: BTreeMap::new(),
             known: seed.known.clone(),
         };
-        self.open_homes(seed, &plan, &mut land, &mut places);
+        // What stands wears out as fast as national accounts say.
+        let wears: i64 = places
+            .iter()
+            .flat_map(|p| &p.buildings)
+            .map(|b| eco_part(b.level_cost(land.cost), b.size, 100 * b.info().life))
+            .sum();
+        land.cost = whole(land.cost as f64 * plan.wear / wears.max(1) as f64).max(1);
+        self.open_homes(seed, &plan, &mut land, &mut places, None);
         self.lands.insert(seed.code.clone(), land);
         self.places.extend(places);
     }
@@ -1017,7 +1099,12 @@ impl EcoState {
         plan: &Plan,
         land: &mut EcoLand,
         places: &mut [EcoPlace],
+        // After a trial week: the part of profits to put back, if that is known already.
+        tried: Option<Option<f64>>,
     ) {
+        land.taxes.wages = whole(plan.taxes[0] * ECO_ONE as f64);
+        land.taxes.payroll = whole(plan.taxes[3] * ECO_ONE as f64);
+        land.transfers = seed.transfers * 10;
         open_owners(&seed.code, land, places);
         // Profits first: they set the tax on dividends and the part that is put back.
         let (mut profits, mut state) = (0, 0);
@@ -1027,6 +1114,11 @@ impl EcoState {
                 .iter_mut()
                 .filter(|b| !b.info().public() && !b.is_informal())
             {
+                if tried.is_some() {
+                    profits += b.profit.max(0);
+                    state += eco_part(b.profit.max(0), b.state, 1000);
+                    continue;
+                }
                 let (k, r) = (b.info(), b.recipe());
                 let made: i64 = r.out.iter().map(|o| o.1).sum();
                 let inputs: i64 = r
@@ -1058,7 +1150,10 @@ impl EcoState {
             let less = f64::min(earned, due * 0.8);
             spare = earned - less;
             tax = f64::min((due - less) / own, 0.6);
-            put_back = (private / (own * (1.0 - tax) + state).max(1.0)).clamp(0.02, 0.85);
+            put_back = tried
+                .flatten()
+                .unwrap_or_else(|| private / (own * (1.0 - tax) + state).max(1.0))
+                .clamp(0.02, 0.85);
         }
         land.taxes.dividends = whole(tax * ECO_ONE as f64);
         land.reinvest = whole(put_back * ECO_ONE as f64);

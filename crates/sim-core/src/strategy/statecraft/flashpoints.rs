@@ -420,7 +420,7 @@ impl World {
         self.stakes(d)
             .into_iter()
             .filter(|s| s.side == Some(side))
-            .max_by_key(|s| s.weight)
+            .max_by_key(|s| self.patron_rank(s))
             .map(|s| CountryId(s.power.into()))
     }
     /// Disputes where two powers stand on opposite sides, with both stakes.

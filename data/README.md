@@ -336,8 +336,27 @@ Factbook 2000* of the US Central Intelligence Agency, a work in the public domai
 They are rounded, often rest on censuses of the 1980s and 1990s, and some broad groups were split by hand. The 71 countries
 marked `estimate` were set by hand, because that text has no entry, gives no shares, or gives a count that events before 2000 had
 overtaken, as in Bosnia, Croatia and Kazakhstan. Homelands, leaning to town or village, foreign citizens, people without papers,
-refugees and the fifty province exceptions are hand-made estimates for play, not published statistics. Small neighbouring peoples are
+refugees are hand-made estimates for play, not published statistics. Small neighbouring peoples are
 grouped. Names and groupings imply no judgement on any claim, and the table has no mark for people whom a state refuses citizenship.
+
+The part `provinces` gives the peoples of single provinces in thousandths, and
+[build_province_peoples.py](../scripts/build_province_peoples.py) writes most of it (`--check` compares). Census tables, added up
+over the divisions of a province:
+
+| Country | Table | Limits |
+|---|---|---|
+| United States | [Census 2000 PHC-T-6](https://www.census.gov/data/tables/2000/dec/phc-t-06.html), read through the [Iowa Data Center](https://www.iowadatacenter.org/datatables/UnitedStates/usstracehispanic2000.pdf), and [PHC-T-10](https://www.census.gov/data/tables/2000/dec/phc-t-10.html) | Asian Americans split by hand; Japanese Americans are missing |
+| Brazil | [IBGE, Censo 2000, table 2094](https://sidra.ibge.gov.br/tabela/2094) | Colour or race as people named it |
+| Russia | [Census of 2002 by region](http://www.demoscope.ru/weekly/ssp/rus_nac_02.php) | Small peoples joined with neighbours; peoples without an own entry left out |
+| South Africa | [Census 2001, Census in Brief](https://www.statssa.gov.za/census/census_2001/census_in_brief/CIB2001.pdf) | Home language and population group combined |
+| Ukraine | [Census of 2001 by region](http://2001.ukrcensus.gov.ua/eng/results/general/nationality/) | Kyiv city, Zaporizhzhia, Poltava, Khmelnytskyi and Ivano-Frankivsk entered from memory of the same census, not checked against its pages |
+| Pakistan | [Census of 1998, language usually spoken](https://www.pbs.gov.pk/sites/default/files/other/yearbooks/yearbook2010/Population/16-20.pdf) | "Others" shared out by hand; Kashmir, the northern and the tribal areas are estimates |
+| China | [Statistical Yearbook 2001, table 4-11](https://www.stats.gov.cn/english/Statisticaldata/yearlydata/YB2001e/htm/D0411e.htm) | Only Han against all minorities; the split among the minorities is an estimate |
+
+Provinces of Britain, India, Canada, Poland, Iran, Turkey, Germany, Saudi Arabia, France and all others in the list are estimates set
+by hand. For the first four they were set to agree with the census of 2001 or 2002 as remembered, without its tables at hand. Iran and
+Turkey publish no such count: estimates for the province of Tehran put Azerbaijanis between a fifth and a third, and one for Istanbul
+in 1990 put Kurds at 8 percent. Countries that the game holds as one province have only their national shares.
 
 ## Movements for self-rule in 2000
 
@@ -351,6 +370,13 @@ writes it from the rows in the script and from [movement-facts-2000.json](moveme
 | `aim`, `language`, `self_rule` | Set by hand after reading those pages. One aim stands for a whole movement, although most had several wings |
 | `name`, `with`, `region` | Set by hand where a movement speaks for several peoples (southern Sudan) or for one region of a people that also lives elsewhere (Somaliland, Cabinda, Kosovo) |
 | `support`, `organisation`, `memory`, `policy` | Judgements for play from 0 to 100, not opinion polls or measurements |
+
+`war` marks ten movements that were being fought on that day. That fighting went on is in their `facts`, and so is the year
+in `since` (Karen 1949, Aceh 1976, Sri Lanka and southern Sudan 1983, Nuba Mountains 1985, Kashmir 1989, Oromo 1992, Ogaden
+1994, Shan 1996, second Chechen war 1999); earlier wars of the same peoples are not counted. The strength, the
+percent of each province in the fighters' hands and the province with most of the fighting are judgements. Groups under a
+ceasefire have no entry (Nagas, Kachin, Casamance, Bougainville, Western Sahara, the PKK after September 1999, the IRA).
+Smaller armed groups in Assam and the Niger Delta are left out.
 
 Limits: many facts rest on a single encyclopaedia article. The evidence is weakest for the Rakhine, the Baloch in Iran and
 Alsace. The goal of a united Ireland is entered as independence from the United Kingdom, because joining a neighbour is not

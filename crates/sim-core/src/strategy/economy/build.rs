@@ -25,6 +25,11 @@ pub struct EcoProject {
     pub ordered: bool,
 }
 impl EcoProject {
+    /// Whether all but the last coat of paint is there. Builders deliver nearly all of what is
+    /// missing each week, so waiting for the last nail would take months.
+    pub fn finished(&self) -> bool {
+        self.points - self.done <= self.points / 200
+    }
     pub fn weekly(&self) -> i64 {
         self.pace.min(self.points - self.done).max(0)
     }
@@ -56,7 +61,10 @@ impl EcoLand {
     }
     /// Half a year of building: a pool that holds more looks for uses abroad.
     pub(super) fn full_pool(&self) -> i64 {
-        self.invest.max(self.flows.gdp / 100) * 26
+        self.invest
+            .min(self.flows.building)
+            .max(self.flows.gdp / 100)
+            * 26
     }
     /// Dollars a week for building from the pool, or from the Treasury.
     pub fn weekly_budget(&self, private: bool) -> i64 {
@@ -86,7 +94,7 @@ impl EcoState {
         let mut done = vec![];
         for l in self.lands.values_mut() {
             l.queue.retain(|q| {
-                let ready = q.done >= q.points;
+                let ready = q.finished();
                 if ready {
                     done.push(q.clone());
                 }
@@ -100,7 +108,9 @@ impl EcoState {
     /// Finished sites open, and investors pick new ones where buildings earn well.
     pub(super) fn build_week(&mut self) {
         for l in self.lands.values_mut() {
-            let wish = l.pool.max(0) / ECO_POOL_WEEKS * (1000 + l.weather.invest).max(0) / 1000;
+            // Dear credit puts investors off: a rate one point too high costs 4% of building.
+            let mood = 1000 + l.weather.invest - i64::from(l.stance) * 2 / 5;
+            let wish = l.pool.max(0) / ECO_POOL_WEEKS * mood.max(0) / 1000;
             l.invest += (wish - l.invest) / 13;
         }
         self.open_ready();
@@ -191,11 +201,19 @@ impl EcoState {
                         continue;
                     }
                     let renews = private && (*tools || room == 0);
+                    // Nobody adds more than a fifth to a business before that has opened.
+                    let most = (b.size / 5).max(1);
+                    let coming: i64 = (l.queue.iter().chain(&plan))
+                        .filter(|q| q.place == p.id && q.kind == b.kind && !q.renews)
+                        .map(|q| q.size)
+                        .sum();
+                    if !renews && !first && coming >= most {
+                        continue;
+                    }
                     let (size, points) = if renews {
                         l.tools_for(p, b, points)
                     } else {
-                        let size =
-                            eco_part(points, 100, one).clamp(1, (b.size / 5).max(1).min(room));
+                        let size = eco_part(points, 100, one).clamp(1, most.min(room));
                         (size, eco_part(size, one, 100).max(1))
                     };
                     next += 1;
@@ -328,8 +346,10 @@ impl EcoState {
         self.choose_methods();
         self.apply_gains();
         self.close_accounts();
+        self.replace_worn();
         self.fade_habits();
         self.follow_returns();
+        self.put_back();
         for p in &mut self.places {
             let land = self.lands.get_mut(&p.land).expect("a country");
             for b in &mut p.buildings {

@@ -796,8 +796,8 @@ fn a_war_with_every_part_in_motion_saves_and_replays_exactly() {
 
 #[test]
 fn an_unattended_world_uses_its_armies_without_burning_down() {
-    let content = Content::grand_strategy_bundled().unwrap();
-    // Six quiet years happen in one world in seven; three such worlds at once should not.
+    // The world people play: with 24 nations only two pairs could ever go to war.
+    let content = Content::grand_strategy_world().unwrap();
     let wars: Vec<usize> = std::thread::scope(|scope| {
         let runs: Vec<_> = [("BRA", 2000), ("BRA", 2001), ("BRA", 2002)]
             .into_iter()

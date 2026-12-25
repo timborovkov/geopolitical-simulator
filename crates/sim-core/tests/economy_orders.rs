@@ -142,7 +142,8 @@ fn methods_wait_for_their_technology_and_stay_as_chosen() {
         .known
         .insert("automation".into());
     order(&mut w, choose(Some(1))).unwrap();
-    weeks(&mut w, 30);
+    // New machines for all food works of the country take the building budget about a year.
+    weeks(&mut w, 52);
     let all = |w: &World, fixed: bool| {
         let mut list = economy(w)
             .places_of("POL")

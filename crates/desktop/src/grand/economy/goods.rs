@@ -117,7 +117,7 @@ impl Goods {
                 marked: false,
             };
             if entry(ui, &line)
-                .on_hover_text("Price: 100 is the usual price of 2000. Made, used and trade are a year's value at usual prices. Trade is what goes abroad less what comes in, also inside a customs union.")
+                .on_hover_text("Price: 100 is the usual price of 2000. Made, used and trade are a year's value at usual prices. Trade is what goes abroad less what comes in, also inside a customs union. The line below a name says who buys most of it.")
                 .clicked()
             {
                 self.open(g);
@@ -349,20 +349,19 @@ fn pressure(r: &EcoGoodReport) -> (String, Color32) {
 }
 /// Who buys most of it, for goods that are neither short nor plenty.
 fn main_buyers(r: &EcoGoodReport) -> String {
-    let others = [("homes", r.homes), ("other countries", r.exports)];
-    let users = r.users.iter().take(2);
-    let mut all: Vec<(String, i64)> = users
+    let others = [("homes", r.homes), ("abroad", r.exports)];
+    let users = r.users.iter();
+    let all: Vec<(String, i64)> = users
         .map(|(k, v)| (eco_table().kinds[*k].name.to_lowercase(), *v))
         .chain(others.map(|(n, v)| (n.to_string(), v)))
-        .filter(|b| b.1 > 0)
         .collect();
-    all.sort_by_key(|b| -b.1);
-    all.truncate(2);
-    let names: Vec<String> = all.into_iter().map(|b| b.0).collect();
-    match names.is_empty() {
-        true => String::new(),
-        false => format!("Mostly for {}", names.join(" and ")),
-    }
+    let whole: i64 = all.iter().map(|b| b.1).sum();
+    all.into_iter()
+        .filter(|b| b.1 > 0)
+        .max_by_key(|b| b.1)
+        .map_or(String::new(), |(name, v)| {
+            format!("{}% {name}", v * 100 / whole.max(1))
+        })
 }
 /// "$33 a barrel"
 fn real_price(good: usize, price: i64) -> String {

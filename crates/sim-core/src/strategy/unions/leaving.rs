@@ -273,6 +273,7 @@ impl World {
         };
         self.un_mut().bonds.remove(code);
         self.free_state(content, code);
+        self.leaves_patron(&CountryId(code.into()), &id);
         if let Some(m) = self.st_mut().minors.get_mut(code) {
             let share = if friendly { 45 } else { 15 };
             m.influence.clear();
