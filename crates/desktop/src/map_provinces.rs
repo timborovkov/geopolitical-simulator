@@ -329,7 +329,27 @@ impl ProvinceMap {
             }
         }
         let other = |a: Key, b: Key| owner.get(&(b, a)).copied();
-        let joint = |k: Key| touching.get(&k).is_none_or(|v| v.len() != 2);
+        // Two countries traced apart share corners but no edges. A line cut at every such
+        // corner can never be simplified, so one in eight holds the two sides together.
+        // The choice rests on the place alone: both sides make the same one.
+        let seam = |k: Key| {
+            let Some(ends) = touching.get(&k).filter(|v| v.len() == 4) else {
+                return false;
+            };
+            let mut who = vec![];
+            for end in ends {
+                match (owner.get(&(k, *end)), owner.get(&(*end, k))) {
+                    (Some(one), None) | (None, Some(one)) => who.push(*one),
+                    _ => return false,
+                }
+            }
+            who.sort_unstable();
+            who[0] == who[1] && who[1] != who[2] && who[2] == who[3]
+        };
+        let held = |k: Key| {
+            (k.0.wrapping_mul(0x9E37_79B1) ^ k.1.wrapping_mul(0x85EB_CA77)).is_multiple_of(8)
+        };
+        let joint = |k: Key| touching.get(&k).is_none_or(|v| v.len() != 2) && (held(k) || !seam(k));
         let mut borders = vec![];
         let mut shapes = vec![];
         for (i, own) in edges.iter().enumerate() {
@@ -374,7 +394,7 @@ impl ProvinceMap {
                     let beyond = other(keys[0], keys[1]);
                     alone &= beyond.is_none();
                     let mut detail = DETAIL;
-                    if beyond.is_none() {
+                    if beyond.is_none() && !keys.iter().any(|k| seam(*k)) {
                         // Fjords and lagoons fill the widest view with points nobody sees.
                         detail[2] = 0.22;
                     }
