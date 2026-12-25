@@ -256,3 +256,44 @@ fn stand_ins_for_real_figures_are_known_as_such() {
     assert!(output_is_estimated("TON") && !output_is_estimated("SWE"));
     assert!(debt_is_estimated("MLI") && !output_is_estimated("GBR"));
 }
+
+#[test]
+fn every_country_opens_under_its_own_system_of_rule() {
+    let content = content();
+    let w = World::new(&content, id("SWE"), 11).unwrap();
+    let law = |code: &str| w.basic_law(&id(code)).unwrap_or_else(|| panic!("{code}"));
+    for c in &content.countries {
+        let b = law(&c.id.0);
+        assert!((0..=100).contains(&b.freedom()), "{:?}", c.id);
+        assert_eq!(b.crown.is_some(), b.crowned(), "{:?}", c.id);
+        let ruling = b.has(Provision::RulingCrown);
+        assert_eq!(ruling, c.regime == Regime::AbsoluteMonarchy, "{:?}", c.id);
+        let party = b.has(Provision::PartyState);
+        assert_eq!(party, c.regime == Regime::SingleParty, "{:?}", c.id);
+        let army = b.has(Provision::ArmyState);
+        assert_eq!(army, c.regime == Regime::Military, "{:?}", c.id);
+    }
+    // A parliament under a monarch, or a monarch who rules: each with a family of its own.
+    for code in "AUS BEL BHS BLZ DNK ESP JAM KHM LSO LUX MYS NLD NOR NPL NZL PNG SLB SWE THA"
+        .split_whitespace()
+    {
+        assert!(law(code).has(Provision::ConstitutionalCrown), "{code}");
+    }
+    for code in "ARE BHR BRN BTN JOR KWT MAR OMN QAT SWZ TON".split_whitespace() {
+        assert!(law(code).has(Provision::RulingCrown), "{code}");
+    }
+    for c in &content.countries {
+        if let Some(crown) = &law(&c.id.0).crown {
+            assert_ne!(crown.house, "Reigning house", "{:?}", c.id);
+        }
+    }
+    for code in ["ISL", "SRB", "WSM"] {
+        assert!(law(code).has(Provision::Republic), "{code}");
+    }
+    assert!(law("VNM").has(Provision::PartyState) && law("SDN").has(Provision::ArmyState));
+    // Culture and capacity are the country's own, not the average of its system.
+    let elections = |code: &str| law(code).culture.value(CultureAxis::ALL[0]);
+    assert!(elections("SWE") > elections("HTI"));
+    assert!(law("NOR").capacity.reach > law("LBR").capacity.reach);
+    assert!(law("BLZ").capacity.courts != 500 && law("BRN").capacity.reach != 400);
+}

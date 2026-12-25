@@ -257,6 +257,18 @@ impl World {
         ] {
             self.group_remember(id, topic, amount, 540, reason);
         }
+        // Where hardly anyone supports the government, an announced victory is an insult.
+        let anger = (30 - self.countries[id].approval).max(0) * 2
+            + (self.polity(id).unrest - 45).max(0)
+            - self.polity(id).loyalty / 4;
+        if self.roll(&format!("stolen:{}", id.0), 100) < anger {
+            let why = "A stolen election";
+            self.group_remember(id, MemoryTopic::Unrest, 24, 365, why);
+            self.group_remember(id, MemoryTopic::Legitimacy, -14, 720, why);
+            self.group_remember(id, MemoryTopic::Loyalty, -10, 540, why);
+            let text = "Crowds fill the squares and reject the official result.";
+            self.record_politics(id, true, text.into());
+        }
         let benches = self
             .polity(id)
             .chambers
