@@ -1386,7 +1386,8 @@ impl World {
         };
         let served = self.day.units().saturating_sub(office.holder_since.units());
         let before = if office.holder_since == CampaignDay::new(0) {
-            known.map_or(0, |l| l.before_2000)
+            let table = || served_before_2000(id, years);
+            known.map(|l| l.before_2000).or_else(table).unwrap_or(0)
         } else {
             0
         };

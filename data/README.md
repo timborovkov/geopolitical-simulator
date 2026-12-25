@@ -295,7 +295,7 @@ The desktop bundles country flags from flag-icons and Phosphor icons (both MIT),
 
 ### Constitutions, political culture and state capacity
 
-[constitutions-2000.json](constitutions-2000.json) holds the constitution in force on 1 January 2000 for the 24 full countries, and opening values of political culture and state capacity for 179 countries. `python3 scripts/build_constitution_data.py` writes the file, and `--check` compares it with the script.
+[constitutions-2000.json](constitutions-2000.json) holds the constitution in force on 1 January 2000 for the 24 full countries and 31 of the largest further ones, and opening values of political culture and state capacity for 179 countries. The weight of religion is judged for 196 countries. `python3 scripts/build_constitution_data.py` writes the file, and `--check` compares it with the script.
 
 **Articles** follow the constitutions and basic laws named for each country. The [comparison with the texts](../docs/constitution-sources.md) lists what was checked.
 
@@ -305,6 +305,7 @@ Limits:
 
 - A step is a judgement for the game and not a measurement. Other people would place some countries one step higher or lower.
 - Each article reduces a long text to one of a few values. Where practice and text differ, the note of the country says which one was entered.
+- The weight of religion says how far religion shapes public life. The shares of believers in [peoples-2000.json](peoples-2000.json) only say who belongs to a faith, so they are not used as this value. The script checks that religion never weighs more than the share of believers.
 - Culture describes what a population has lived with. It is never derived from ethnicity.
 
 ## People in 2000

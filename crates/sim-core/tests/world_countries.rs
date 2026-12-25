@@ -297,3 +297,42 @@ fn every_country_opens_under_its_own_system_of_rule() {
     assert!(law("NOR").capacity.reach > law("LBR").capacity.reach);
     assert!(law("BLZ").capacity.courts != 500 && law("BRN").capacity.reach != 400);
 }
+/// The articles that are plain facts, on 1 January 2000.
+#[test]
+fn small_countries_open_with_the_articles_of_their_own_constitutions() {
+    use Provision as P;
+    let content = content();
+    let s = World::new(&content, id("CHE"), 7).unwrap();
+    let has = |codes: &str, value: P| {
+        for code in codes.split(' ') {
+            assert!(s.basic_law(&id(code)).unwrap().has(value), "{code}");
+        }
+    };
+    has("SWE KHM AGO URY", P::DeathAbolished);
+    has("ISR LVA BOL GRC", P::DeathWartime);
+    has("JAM ZWE KAZ TGO", P::DeathRetained);
+    has("AUT BEL BIH CHE ARE", P::FederalState);
+    has("DNK PRT TTO", P::DevolvedState);
+    has("CHE NLD URY LBR", P::EqualHouses);
+    has("IRL JAM CZE", P::WeakUpper);
+    has("SWE PRT ZWE BWA", P::OneHouse);
+    has("NOR MLT KHM JOR", P::EstablishedChurch);
+    has("SWE IRL SEN", P::Secular);
+    has("CHL ZWE", P::TermSix);
+    has("NZL", P::TermThree);
+    has("SEN BFA", P::TermSeven);
+    has("GTM TJK", P::OneTerm);
+    has("AUT IRL", P::PopularVote);
+    // A second chamber exists where the text has one, with the power it gives.
+    let upper = |code: &str| {
+        let c = &s.politics_of(&id(code)).unwrap().chambers;
+        c.iter()
+            .find(|c| c.kind == ChamberKind::Upper)
+            .map(|c| c.power)
+    };
+    assert_eq!(upper("CHE"), Some(ChamberPower::Equal));
+    assert_eq!(upper("KGZ"), Some(ChamberPower::Equal));
+    assert_eq!(upper("CZE"), Some(ChamberPower::Delay));
+    assert_eq!(upper("BWA"), Some(ChamberPower::Advisory));
+    assert_eq!(upper("SWE"), None);
+}

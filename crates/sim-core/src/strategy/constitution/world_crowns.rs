@@ -2,7 +2,7 @@
 //!
 //! Reigning monarchs and heirs come from the CIA World Factbook 2000; the sources of the
 //! birth years are listed in `docs/world-countries.md`. Claims and respect are authored game values. Oman and
-//! Swaziland had named no heir. Malaysia's rulers take turns: the deputy stands next.
+//! Swaziland had named no heir.
 use super::OpeningCrown;
 
 const fn crown(
@@ -22,13 +22,6 @@ const fn crown(
 }
 pub(super) const WORLD_CROWNS: &[OpeningCrown] = &[
     crown("ARE", "House of Nahyan", 1918, 84, &[(1948, 82)]),
-    crown(
-        "AUS",
-        "House of Windsor",
-        1926,
-        55,
-        &[(1948, 72), (1982, 85), (1984, 80)],
-    ),
     crown(
         "BEL",
         "House of Saxe-Coburg and Gotha",
@@ -61,13 +54,6 @@ pub(super) const WORLD_CROWNS: &[OpeningCrown] = &[
         &[(1968, 90), (1969, 80)],
     ),
     crown(
-        "ESP",
-        "House of Bourbon",
-        1938,
-        70,
-        &[(1968, 88), (1963, 70)],
-    ),
-    crown(
         "JAM",
         "House of Windsor",
         1926,
@@ -85,14 +71,6 @@ pub(super) const WORLD_CROWNS: &[OpeningCrown] = &[
         76,
         &[(1955, 92), (1981, 88)],
     ),
-    crown("MAR", "Alaouite dynasty", 1963, 68, &[(1970, 80)]),
-    crown(
-        "MYS",
-        "Rulers of the nine royal states",
-        1926,
-        64,
-        &[(1962, 75)],
-    ),
     crown(
         "NLD",
         "House of Orange-Nassau",
@@ -107,7 +85,6 @@ pub(super) const WORLD_CROWNS: &[OpeningCrown] = &[
         74,
         &[(1973, 88), (1971, 70)],
     ),
-    crown("NPL", "Shah dynasty", 1945, 66, &[(1971, 80), (1978, 70)]),
     crown(
         "NZL",
         "House of Windsor",
@@ -139,12 +116,5 @@ pub(super) const WORLD_CROWNS: &[OpeningCrown] = &[
         &[(1977, 90), (1979, 80)],
     ),
     crown("SWZ", "House of Dlamini", 1968, 62, &[]),
-    crown(
-        "THA",
-        "House of Chakri",
-        1927,
-        90,
-        &[(1952, 72), (1955, 70)],
-    ),
     crown("TON", "House of Tupou", 1918, 74, &[(1948, 82)]),
 ];

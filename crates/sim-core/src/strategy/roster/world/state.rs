@@ -510,21 +510,26 @@ fn date(text: &str) -> Option<(u16, u8, u8)> {
     ))
 }
 pub(super) fn terms(land: &Land) -> &'static [Term] {
+    let id = CountryId(land.code.into());
     let years = land.row.term_years.unwrap_or(5).clamp(2, 6);
+    let written = written_article(&id, Article::TermLength, &land.regime)
+        .and_then(Provision::term_years)
+        .unwrap_or(years);
+    // The constitution sets the term of one office; the table knows that of parliament.
+    let (head, lower_years) = if term_office(&id, &land.regime) == ElectedOffice::Presidency {
+        (written, years)
+    } else {
+        (years.max(4), written)
+    };
     let lower = date(&land.row.next_election).unwrap_or((2002, 6, 15));
     let president = date(&land.row.president_next).unwrap_or(lower);
     let mut list = vec![];
     if !land.regime.competitive() {
         list.push(term(ElectedOffice::Circle, (2002, 3, 15), 5, 100));
     }
-    list.push(term(
-        ElectedOffice::Presidency,
-        president,
-        years.max(4),
-        100,
-    ));
-    list.push(term(ElectedOffice::Lower, lower, years, 100));
-    if land.row.houses.iter().any(|h| h.upper) {
+    list.push(term(ElectedOffice::Presidency, president, head, 100));
+    list.push(term(ElectedOffice::Lower, lower, lower_years, 100));
+    if land.row.houses.len() > 1 {
         list.push(term(ElectedOffice::Upper, lower, years, 100));
     }
     if land.regime.competitive() {
@@ -539,20 +544,31 @@ pub(super) fn houses(land: &Land) -> &'static [House] {
     }
     let mut rows: Vec<&'static HouseRow> = land.row.houses.iter().collect();
     rows.sort_by_key(|h| h.upper);
+    let id = CountryId(land.code.into());
+    let written = written_article(&id, Article::Houses, &land.regime);
     let list = rows.into_iter().filter(|h| h.seats > 0);
     hold(
-        list.map(|h| {
-            let (kind, power) = match (h.upper, land.regime.competitive()) {
-                (false, _) if land.regime == Regime::AbsoluteMonarchy => {
-                    (ChamberKind::Lower, ChamberPower::Delay)
-                }
-                (false, _) => (ChamberKind::Lower, ChamberPower::Equal),
-                (true, true) => (ChamberKind::Upper, ChamberPower::Delay),
-                (true, false) => (ChamberKind::Upper, ChamberPower::Advisory),
-            };
-            house(kind, &h.name, h.seats, power, 0, &[])
-        })
-        .collect(),
+        list.enumerate()
+            .map(|(place, h)| {
+                // Of two chambers elected alike, the second one takes the upper place.
+                let upper = h.upper || place > 0;
+                let (kind, power) = match (upper, land.regime.competitive()) {
+                    (true, _) if written == Some(Provision::EqualHouses) => {
+                        (ChamberKind::Upper, ChamberPower::Equal)
+                    }
+                    (true, _) if written == Some(Provision::OneHouse) => {
+                        (ChamberKind::Upper, ChamberPower::Advisory)
+                    }
+                    (false, _) if land.regime == Regime::AbsoluteMonarchy => {
+                        (ChamberKind::Lower, ChamberPower::Delay)
+                    }
+                    (false, _) => (ChamberKind::Lower, ChamberPower::Equal),
+                    (true, true) => (ChamberKind::Upper, ChamberPower::Delay),
+                    (true, false) => (ChamberKind::Upper, ChamberPower::Advisory),
+                };
+                house(kind, &h.name, h.seats, power, 0, &[])
+            })
+            .collect(),
     )
 }
 pub(super) fn ballot(land: &Land) -> BallotSystem {
