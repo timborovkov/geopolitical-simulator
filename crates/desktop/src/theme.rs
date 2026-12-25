@@ -97,6 +97,7 @@ pub fn icon(name: &str) -> char {
         "airplane" => '\u{e5d6}',
         "anchor" => '\u{e514}',
         "target" => '\u{e47c}',
+        "terminal" => '\u{e47e}',
         "crown" => '\u{e614}',
         "music" => '\u{e340}',
         "cpu" => '\u{e610}',

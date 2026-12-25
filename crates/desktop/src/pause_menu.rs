@@ -25,6 +25,11 @@ pub struct PauseMenu {
     pub page: Page,
     running: bool,
 }
+impl PauseMenu {
+    pub fn was_running(&self) -> bool {
+        self.running
+    }
+}
 
 /// A file name every system accepts, or why the typed one will not do.
 fn file_name(typed: &str) -> Result<String, &'static str> {
@@ -66,6 +71,7 @@ enum Choice {
     Load,
     Settings,
     Guide,
+    Console,
     NewCampaign,
     MainMenu,
     Quit,
@@ -77,7 +83,8 @@ enum Choice {
 impl GameApp {
     /// Something in front of the map that answers Escape itself.
     pub(crate) fn dialog_open(&self, ctx: &egui::Context) -> bool {
-        self.shell.pause_menu.is_some()
+        self.console_open()
+            || self.shell.pause_menu.is_some()
             || self.shell.browse_saves
             || self.new_setup.is_some()
             || self.guidance.comfort.asking()
@@ -194,6 +201,7 @@ impl GameApp {
             }
             Choice::Settings => self.tab = Tab::Settings,
             Choice::Guide => self.tab = Tab::Guide,
+            Choice::Console => return self.open_console(),
             Choice::NewCampaign => self.open_new_campaign(),
             Choice::MainMenu => self.quit_to_menu(),
             Choice::Quit => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
@@ -232,6 +240,9 @@ impl GameApp {
         ui.add_space(4.0);
         row(ui, "gear", "Settings", true, Choice::Settings);
         row(ui, "question", "How to play", true, Choice::Guide);
+        if self.content.strategy.is_some() {
+            row(ui, "terminal", "Cheat console", true, Choice::Console);
+        }
         ui.add_space(4.0);
         row(
             ui,
@@ -335,7 +346,7 @@ impl GameApp {
         });
         choice
     }
-    fn lead(&mut self, country: CountryId) {
+    pub(crate) fn lead(&mut self, country: CountryId) {
         self.issue(Action::Strategy {
             action: StrategyAction::TakeOver {
                 country: country.clone(),
@@ -547,6 +558,7 @@ mod tests {
             "New campaign",
             "Settings",
             "How to play",
+            "Cheat console",
             "Save and go to main menu",
             "Quit game",
         ] {
