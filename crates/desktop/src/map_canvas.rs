@@ -1,6 +1,6 @@
 //! The strategic map surface: projection, colouring, lettering, overlays and controls.
 use super::{
-    disputed, field, labels, life, motion,
+    cities, disputed, field, labels, life, motion,
     provinces::{self, ProvinceMap},
     tones, trade, *,
 };
@@ -31,6 +31,11 @@ pub enum MapClick {
     /// Atlas feature without a government in the current rules.
     Reference(String),
     City(CityRef),
+    /// A named city of a province of a power.
+    Town {
+        province: String,
+        city: sim_core::CityKind,
+    },
     Ocean,
     /// A living mark: open this panel for this government or state.
     Mark {
@@ -72,6 +77,7 @@ pub(super) struct State {
     motion: motion::Motion,
     ambience: motion::Ambience,
     routes: trade::Cache,
+    towns: cities::Cache,
     /// Trade streams in every mode, not only in those about the economy.
     streams: bool,
     /// A mark on screen pulses.
@@ -105,7 +111,7 @@ impl State {
 
 const SOUTH: f32 = -62.0;
 const NORTH: f32 = 111.0;
-const MAX_ZOOM: f32 = 16.0;
+const MAX_ZOOM: f32 = 28.0;
 
 /// One frame's mapping between geography and the screen (Miller cylindrical).
 #[derive(Clone, Copy)]
@@ -702,7 +708,7 @@ impl WorldMap {
             ui.ctx().request_repaint();
         }
     }
-    /// Glide to a place. `zoom` 1 shows the world, 16 a province.
+    /// Glide to a place. `zoom` 1 shows the world, 16 a province, 28 its cities.
     pub fn focus(&mut self, longitude: f32, latitude: f32, zoom: f32) {
         self.canvas.flight = Some(Camera {
             longitude: wrap_longitude(longitude),
@@ -920,6 +926,14 @@ impl WorldMap {
                 |p| frame.project(p),
             );
         }
+        // Models of cities stand on the land and under everything written on it.
+        let mut towns = match lands.filter(|_| self.cities && !comfort.light) {
+            Some((w, _)) => {
+                let shown = &mut self.canvas.towns;
+                shown.paint(ui, painter, &frame, content, w, comfort.still)
+            }
+            None => vec![],
+        };
         // Seats of the simulated governments follow the scenario, not the modern atlas.
         let capitals: BTreeMap<&str, &City> = content
             .countries
@@ -967,6 +981,7 @@ impl WorldMap {
         let mut occupied = self.paint_names(
             ui, painter, frame, atlas, &cast, highlight, reports, &capitals,
         );
+        cities::labels(painter, frame.rect, &mut towns, &mut occupied);
         if let Some((_, map)) = lands {
             self.canvas
                 .provinces
@@ -976,7 +991,17 @@ impl WorldMap {
         let badges = self.paint_conflicts(painter, frame, atlas, &cast, &capitals, &mut occupied);
         occupied.extend(&badges);
         let marks = self.place_marks(atlas, &cast, frame, &seat, &mut occupied, names);
-        let cities = self.paint_cities(painter, frame, atlas, &capitals, &mut occupied);
+        let cities = self.paint_cities(
+            painter,
+            frame,
+            atlas,
+            &capitals,
+            &cities::replaced(&towns),
+            &world
+                .and_then(|w| w.strategy.as_ref())
+                .map_or_else(BTreeMap::new, cities::renamed),
+            &mut occupied,
+        );
         self.paint_badges(painter, &cast, &badges);
         let on_mark = life::paint(
             painter,
@@ -992,9 +1017,12 @@ impl WorldMap {
                 .min_by(|a, b| a.1.distance_sq(cursor).total_cmp(&b.1.distance_sq(cursor)))
                 .map(|(c, _)| *c)
         });
+        let town = pointer.and_then(|p| cities::under(&towns, p));
         if pointer.is_some() {
             if let Some(index) = on_mark {
                 hint(ui, response, |ui| life::explain(ui, &marks[index].mark));
+            } else if let Some(town) = town {
+                hint(ui, response, |ui| cities::explain(ui, &town.view));
             } else if let Some(index) = hovered {
                 self.tooltip(ui, response, atlas, &cast, index, city, reports, &notes);
             } else if !notes.is_empty() {
@@ -1022,6 +1050,14 @@ impl WorldMap {
             };
         }
         self.canvas.water = None;
+        if let Some(town) = cities::under(&towns, cursor)
+            && sim_core::province_profile(town.view.province).is_some()
+        {
+            return MapClick::Town {
+                province: town.view.province.into(),
+                city: town.view.kind(),
+            };
+        }
         if self.divisions
             && let Some(d) = self
                 .administrative
@@ -1271,6 +1307,8 @@ impl WorldMap {
                 let local = lands.map_or(0.0, |map| {
                     map.presence(&atlas.countries[fit.owner as usize].code, scale)
                 });
+                // Nor do they cover the cities of a smaller state.
+                let local = local.max(((scale - 34.0) / 24.0).clamp(0.0, 1.0));
                 let alpha = alpha * (1.0 - 0.62 * local);
                 if alpha <= 0.12 {
                     continue;
@@ -1365,12 +1403,15 @@ impl WorldMap {
         occupied
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn paint_cities<'a>(
         &self,
         painter: &egui::Painter,
         frame: Frame,
         atlas: &'a Atlas,
         capitals: &BTreeMap<&str, &City>,
+        replaced: &BTreeSet<&'static str>,
+        renamed: &BTreeMap<&'static str, &str>,
         occupied: &mut Vec<Rect>,
     ) -> Vec<(&'a City, Pos2)> {
         let scale = frame.scale;
@@ -1380,6 +1421,9 @@ impl WorldMap {
         };
         let mut visible: Vec<(bool, bool, &City, Pos2, f32)> = Vec::new();
         for city in &atlas.cities {
+            if replaced.contains(city.id.0.as_str()) {
+                continue;
+            }
             let own = chosen == Some(&city.id);
             let threshold = if own {
                 0.0
@@ -1422,7 +1466,14 @@ impl WorldMap {
                 Color32::from_rgb(236, 231, 217)
             }
             .gamma_multiply(alpha);
-            let galley = painter.layout_no_wrap(city.name.clone(), font, color);
+            let galley = painter.layout_no_wrap(
+                renamed
+                    .get(city.id.0.as_str())
+                    .map_or(city.name.as_str(), |n| *n)
+                    .to_owned(),
+                font,
+                color,
+            );
             let gap = if major { 9.0 } else { 6.0 };
             let size = galley.size();
             let options = [

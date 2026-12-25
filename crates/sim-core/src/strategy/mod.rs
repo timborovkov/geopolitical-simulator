@@ -9,6 +9,7 @@
 mod actions;
 mod ai;
 mod cheats;
+mod cities;
 mod constitution;
 mod definition;
 mod explain;
@@ -31,6 +32,7 @@ mod unions;
 mod views;
 mod war;
 pub use cheats::*;
+pub use cities::*;
 pub use constitution::*;
 pub use definition::*;
 pub use explain::*;
@@ -185,6 +187,9 @@ pub struct StrategyState {
     /// Constitutions, political culture and state capacity.
     #[serde(default)]
     pub charters: CharterState,
+    /// Names, growth and ruins of cities, where they differ from the table.
+    #[serde(default, skip_serializing_if = "CityState::is_empty")]
+    pub cities: CityState,
     /// Every time the player left one government for another, oldest first.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub handovers: Vec<Handover>,
@@ -619,6 +624,7 @@ impl StrategyState {
             unions: UnionsState::opening(content),
             rebels: RebelState::default(),
             charters: CharterState::opening(content),
+            cities: CityState::default(),
             handovers: vec![],
             cheats: CheatState::default(),
         };
