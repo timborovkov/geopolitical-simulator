@@ -90,6 +90,7 @@ impl World {
         if r.held.len() * 2 >= all {
             return None;
         }
+        let beyond = self.provinces_beyond_control(&CountryId(r.country.clone()));
         r.held
             .iter()
             .filter(|(_, v)| **v >= 100)
@@ -97,6 +98,7 @@ impl World {
             .filter(|id| {
                 !r.held.contains_key(**id)
                     && Some(**id) != seat
+                    && !beyond.contains(*id)
                     && self.st().province_holder(id) == Some(r.country.as_str())
                     && !self.st().theatre.ground.contains_key(**id)
                     && self.rb().rising_in(id).is_none()

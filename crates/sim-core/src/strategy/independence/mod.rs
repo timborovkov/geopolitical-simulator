@@ -45,6 +45,7 @@ simple_enum!(
         None => "No self-government",
         Paper => "Autonomy on paper",
         Real => "Own parliament",
+        Separate => "Outside the government's control",
     }
 );
 simple_enum!(
@@ -163,7 +164,7 @@ impl World {
         self.ind_mut().movements.iter_mut().find(|m| m.id == id)
     }
     fn note_self_rule(&mut self, m: &SelfRuleMovement, text: &str) {
-        let day = self.day;
+        let (day, me) = (self.day, self.player.clone());
         let list = &mut self.ind_mut().records;
         list.push(SelfRuleRecord {
             day,
@@ -171,8 +172,11 @@ impl World {
             people: m.people,
             text: with_articles(text),
         });
-        let extra = list.len().saturating_sub(SELF_RULE_RECORDS);
-        list.drain(..extra);
+        while list.len() > SELF_RULE_RECORDS {
+            // What happened at home is kept longest.
+            let oldest = list.iter().position(|r| r.country != me).unwrap_or(0);
+            list.remove(oldest);
+        }
     }
     /// Movements that existed when the campaign began, at rest: their support is what the
     /// opening state of things explains.

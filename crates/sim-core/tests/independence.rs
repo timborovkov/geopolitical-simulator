@@ -264,3 +264,96 @@ fn hard_rulers_do_not_open_up_within_years_and_met_aims_are_kept() {
         assert_eq!(m.aim, movement_row(&m.country, m.people).unwrap().aim);
     }
 }
+
+#[test]
+fn the_whole_world_opens_with_its_movements() {
+    let content = Content::grand_strategy_world().unwrap();
+    let mut world = World::new(&content, id("SRB"), 2000).unwrap();
+    assert_eq!(
+        st(&world).independence.movements.len(),
+        movement_rows().len(),
+        "every row belongs to a country of the full world"
+    );
+    for r in movement_rows() {
+        let m = find(&world, &r.country, &r.people);
+        let claims = world.self_rule_claims(&m);
+        let support = world.self_rule_support(&m);
+        println!(
+            "{} {:<28} support {support:>3} (asked {:>3}) will {:>3} strength {:>3} {:?}",
+            r.country,
+            m.group(),
+            r.support,
+            m.will,
+            world.self_rule_strength(&m),
+            claims
+                .iter()
+                .map(|c| (c.province.as_str(), c.share))
+                .collect::<Vec<_>>()
+        );
+        for h in &r.homeland {
+            assert!(claims.iter().any(|c| &c.province == h), "{h} not claimed");
+        }
+        assert!(
+            (support - r.support).abs() <= 3,
+            "{} {}",
+            r.country,
+            r.people
+        );
+        if r.region {
+            assert_eq!(claims.len(), r.homeland.len(), "{}", m.group());
+        }
+    }
+    // Several peoples can share a movement: nearly everybody in southern Sudan.
+    let south = find(&world, "SDN", "dinka");
+    assert_eq!(south.group(), "Southern Sudanese");
+    assert!(world.self_rule_claims(&south).iter().all(|c| c.share > 800));
+    // What a government does not control it cannot ban, close or reform.
+    let kosovo = find(&world, "SRB", "albanian");
+    let movement = kosovo.id;
+    assert_eq!(world.self_rule_status(&kosovo), SelfRuleStatus::Separate);
+    for order in [
+        SelfRuleOrder::Revoke { movement },
+        SelfRuleOrder::Autonomy { movement },
+        SelfRuleOrder::Language { movement },
+        SelfRuleOrder::Treat {
+            movement,
+            policy: SelfRulePolicy::Suppressed,
+        },
+    ] {
+        let said = issue(&content, &mut world, order).unwrap_err();
+        assert!(said.contains("does not control"), "{said}");
+    }
+    demand(&mut world, movement, SelfRuleAim::Independence);
+    let answer = SelfRuleAnswer::Refuse;
+    issue(
+        &content,
+        &mut world,
+        SelfRuleOrder::Answer { movement, answer },
+    )
+    .unwrap();
+    // The rest of a table is no people and founds nothing.
+    months(&content, &mut world, 6);
+    let all = &st(&world).independence.movements;
+    assert!(all.iter().all(|m| !m.people.id().starts_with("other")));
+}
+
+#[test]
+fn nobody_rises_against_a_government_that_is_not_there() {
+    let content = Content::grand_strategy_world().unwrap();
+    let mut world = World::new(&content, id("SRB"), 2000).unwrap();
+    let beyond = world.provinces_beyond_control(&id("SRB"));
+    assert_eq!(beyond.len(), 3, "{beyond:?}");
+    let all: Vec<String> = st(&world)
+        .provinces_of("SRB")
+        .map(|(p, _)| p.to_string())
+        .collect();
+    for p in all {
+        state(&mut world).rebels.anger.insert(p, 90);
+    }
+    months(&content, &mut world, 3);
+    let risings: Vec<_> = st(&world).rebels.against("SRB").collect();
+    assert!(!risings.is_empty(), "the rest of the country does rise");
+    for r in risings {
+        assert!(beyond.iter().all(|p| !r.covers(p)), "{}", r.home);
+    }
+}
