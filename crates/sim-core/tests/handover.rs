@@ -11,7 +11,7 @@ fn take(world: &mut World, content: &Content, code: &str) -> Result<(), String> 
 
 #[test]
 fn a_campaign_that_changes_hands_stays_valid_and_replays() {
-    let content = Content::bundled().unwrap();
+    let content = Content::grand_strategy_bundled().unwrap();
     let mut world = World::new(&content, id("GBR"), 4711).unwrap();
     let codes: Vec<String> = world.countries.keys().map(|c| c.0.clone()).collect();
     // Long enough at each desk for letters, stories and incidents to pile up on it.
@@ -39,7 +39,7 @@ fn a_campaign_that_changes_hands_stays_valid_and_replays() {
 
 #[test]
 fn the_old_government_acts_for_itself_and_the_new_one_waits_for_orders() {
-    let content = Content::bundled().unwrap();
+    let content = Content::grand_strategy_bundled().unwrap();
     let mut world = World::new(&content, id("DEU"), 9).unwrap();
     world.advance(&content, DaySpan::new(100)).unwrap();
     let before = world.clone();

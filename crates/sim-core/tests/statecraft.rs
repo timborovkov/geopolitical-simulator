@@ -385,6 +385,8 @@ fn a_pledge_to_stay_out_binds_until_it_is_broken() {
     let code = "NOR".to_string();
     {
         let m = state(&mut world).minors.get_mut(&code).unwrap();
+        // Only the two rivals, so that their shares leave room whoever else courts Norway.
+        m.influence.clear();
         m.influence.insert(id("GBR"), 30);
         m.influence.insert(id("RUS"), 30);
     }

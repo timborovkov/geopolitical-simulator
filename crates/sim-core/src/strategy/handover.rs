@@ -77,6 +77,16 @@ impl World {
             .embassies
             .reprisals
             .retain(|r| &r.by != target);
+        // The journal looks for the outcome with the government that gave the order.
+        self.event(
+            &from,
+            true,
+            format!(
+                "Another hand takes over {}. You leave for {}.",
+                name(content, &from),
+                name(content, target)
+            ),
+        );
         self.event(
             target,
             true,
