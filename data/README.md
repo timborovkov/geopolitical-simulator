@@ -350,7 +350,7 @@ dependencies; other compiler platforms remain unverified.
 ## Named cities
 
 `cities.json` names up to three real places in every province and smaller state: the main city, a port
-where there is water for one, and a works town or a second city. `scripts/build_cities.py --source-dir DIR`
+where there is water for one, and an industrial centre or a second centre. `scripts/build_cities.py --source-dir DIR`
 writes it with standard Python; `--validate` checks the committed file without the sources. The file
 records the SHA-256 of every source it was built from.
 
