@@ -19,7 +19,13 @@ impl World {
             CrisisDemand::StopProgramme,
             CrisisDemand::RegimeConcession,
             CrisisDemand::Reparations,
+            CrisisDemand::RestoreFuel,
         ];
+        list.extend(
+            Strait::ALL
+                .iter()
+                .map(|s| CrisisDemand::OpenPassage { strait: *s }),
+        );
         list.extend(
             state
                 .clients(target)
@@ -125,6 +131,8 @@ impl World {
                 let greed = match &demand {
                     CrisisDemand::OpenMarket => 8,
                     CrisisDemand::HandOverDissidents => 5,
+                    // Empty tankers concentrate minds.
+                    CrisisDemand::OpenPassage { .. } | CrisisDemand::RestoreFuel => 34,
                     other => other.severity(),
                 };
                 let score = odds + greed - state.opinion(id, &c) / 4

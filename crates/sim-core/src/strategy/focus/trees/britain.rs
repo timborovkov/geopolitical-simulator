@@ -37,7 +37,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Gain(E::Research, 4), R::Project("science_city")]),
         mission("gbr_drugs", ECO, "Pharmaceutical Export Hub", "pill", "Achieve a net export surplus in pharmaceuticals.").all(&["gbr_science"])
             .needs(&[C::Exports(Good::Pharma), C::Industry(Good::Pharma, 8)]).gives(&[R::Gain(E::Income, 6), R::Tech("targeted_therapies"), R::Gain(E::Prestige, 3)]),
-        focus("gbr_after_crash", ECO, "Ring-Fence the Banks", "bank", 180, "Separate retail banking from investment risk, raise capital reserves, and curb speculative bonuses.").all(&["gbr_light_touch"]).needs(&[C::Year(2008)])
+        focus("gbr_after_crash", ECO, "Ring-Fence the Banks", "bank", 180, "Separate retail banking from investment risk, raise capital reserves, and curb speculative bonuses.").all(&["gbr_light_touch"]).needs(&[C::PriceCrash])
             .gives(&[R::EndSpirit("gbr_big_bang"), R::Gain(E::Income, 8), R::Group(G::Business, -6), R::Gain(E::Approval, 4)]),
         focus("gbr_northern", ECO, "Northern Rail Corridor", "train", 200, "Build high-capacity rail links connecting northern industrial cities to London and major ports.").any(&["gbr_works", "gbr_science"]).needs(&[C::Year(2010), C::DebtBelow(110)])
             .gives(&[R::Project("rail_network"), R::Gain(E::Production, 2), R::EndSpirit("gbr_towns"), R::Unrest(-4)]),

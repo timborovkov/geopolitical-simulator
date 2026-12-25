@@ -50,7 +50,7 @@ pub(super) const GBR: FocusLate = FocusLate {
             .gives(&[R::Legitimacy(7), R::Group(G::CivilService, -4), R::Wing(Wing::Reform, 6)]),
         focus("gbr_two_seas", WOR, "Indo-Pacific Policy", "sailboat", 190, "Expand naval and trade links with Asian partners, to China's displeasure.").all(&["gbr_carriers"]).not(&["gbr_home_waters"]).needs(&[C::Year(2019)])
             .gives(&[R::Toward("JPN", 7), R::Toward("IND", 6), R::Toward("CHN", -6), R::Region("southeast_asia", 3), R::Gain(E::Navy, 5)]),
-        focus("gbr_home_waters", WOR, "Home Waters Defence", "anchor", 170, "Strengthen patrols around ports, pipelines and undersea cables.").any(&["gbr_carriers", "gbr_quiet_service"]).not(&["gbr_two_seas"]).needs(&[C::Year(2019)])
+        focus("gbr_home_waters", WOR, "Home Waters Defence", "anchor", 170, "Strengthen patrols around ports, pipelines and undersea cables.").any(&["gbr_carriers", "gbr_quiet_service"]).not(&["gbr_two_seas"]).needs(&[C::TensionAbove(30)])
             .gives(&[R::Service(B::Signals, 1), R::Gain(E::Navy, 7), R::Region("europe", 3), R::Toward("RUS", -4)]),
         focus("gbr_wider_union", STA, "Federal United Kingdom", "arrows_merge", 210, "Give England, Scotland, Wales and Northern Ireland equal places in a federal settlement.").any(&["gbr_two_seas", "gbr_home_waters", "gbr_second_chamber"]).needs(&[C::Year(2023), C::Finished(24)])
             .gives(&[R::Unrest(-8), R::Legitimacy(8), R::Gain(E::Approval, 5), R::Foothold("IRL", 6)]),
@@ -63,9 +63,9 @@ pub(super) const GBR: FocusLate = FocusLate {
 #[rustfmt::skip]
 pub(super) const FRA: FocusLate = FocusLate {
     focuses: &[
-        focus("fra_roundabouts", SOC, "National Public Debate", "chats", 160, "Hold local meetings on fuel prices, services and the cost of living.").any(&["fra_pensions", "fra_suburbs"]).not(&["fra_hold_line"]).needs(&[C::Year(2013)])
+        focus("fra_roundabouts", SOC, "National Public Debate", "chats", 160, "Hold local meetings on fuel prices, services and the cost of living.").any(&["fra_pensions", "fra_suburbs"]).not(&["fra_hold_line"]).needs(&[C::UnrestAbove(25)])
             .gives(&[R::Unrest(-9), R::Legitimacy(6), R::Gain(E::Cash, -30), R::Group(G::Professionals, 3)]),
-        focus("fra_hold_line", SOC, "Protest Control Plan", "shield_warning", 130, "Clear blocked roads and city centres by force, despite public criticism.").any(&["fra_pensions", "fra_firm_hand"]).not(&["fra_roundabouts"]).needs(&[C::Year(2013)])
+        focus("fra_hold_line", SOC, "Protest Control Plan", "shield_warning", 130, "Clear blocked roads and city centres by force, despite public criticism.").any(&["fra_pensions", "fra_firm_hand"]).not(&["fra_roundabouts"]).needs(&[C::UnrestAbove(25)])
             .gives(&[R::Law(S::Gendarmerie), R::Group(G::Security, 7), R::Unrest(6), R::Gain(E::Approval, -4)]),
         focus("fra_village_doctor", SOC, "Rural Health Centres", "first_aid", 180, "Fund clinics and remote consultations in areas without a local doctor.").any(&["fra_roundabouts", "fra_hold_line"]).needs(&[C::Year(2016)])
             .gives(&[R::Tech("telemedicine"), R::Gain(E::Approval, 5), R::Group(G::Farmers, 5), R::Gain(E::Cash, -25)]),
@@ -98,9 +98,9 @@ pub(super) const DEU: FocusLate = FocusLate {
             .gives(&[R::Law(S::GreenTransition), R::Group(G::Labour, -5), R::Group(G::Civic, 6), R::Tech("wind_farms")]),
         focus("deu_electric", ECO, "Electric Vehicle Transition", "engine", 200, "Convert car plants to electric production, accepting job losses in engine works.").any(&["deu_hidden", "deu_factory_four"]).needs(&[C::Year(2018)])
             .gives(&[R::Tech("electric_vehicles"), R::Method(Good::Vehicles, PlantMethod::Automated), R::Group(G::Labour, -4), R::Gain(E::Income, 6)]),
-        focus("deu_east_shop", WOR, "Trade Priority with China", "package", 170, "Expand exports to China, despite American concern over strategic dependence.").any(&["deu_surplus", "deu_ostpolitik"]).not(&["deu_fewer_eggs"]).needs(&[C::Year(2019)])
+        focus("deu_east_shop", WOR, "Trade Priority with China", "package", 170, "Expand exports to China, despite American concern over strategic dependence.").any(&["deu_surplus", "deu_ostpolitik"]).not(&["deu_fewer_eggs"]).needs(&[C::Friend("CHN", 15)])
             .gives(&[R::Toward("CHN", 9), R::Toward("USA", -6), R::Gain(E::Income, 8), R::Group(G::Business, 5)]),
-        focus("deu_fewer_eggs", WOR, "Supply Chain Diversification", "arrows_left_right", 180, "Shift trade towards India and Japan to reduce dependence on China, at higher cost.").any(&["deu_surplus", "deu_east"]).not(&["deu_east_shop"]).needs(&[C::Year(2019)])
+        focus("deu_fewer_eggs", WOR, "Supply Chain Diversification", "arrows_left_right", 180, "Shift trade towards India and Japan to reduce dependence on China, at higher cost.").any(&["deu_surplus", "deu_east"]).not(&["deu_east_shop"]).needs(&[C::Cold("CHN", 0)])
             .gives(&[R::Toward("IND", 7), R::Toward("JPN", 6), R::Toward("CHN", -5), R::Tech("strong_encryption"), R::Gain(E::Cash, -25)]),
         focus("deu_middle_age", STA, "National Cohesion Plan", "tree", 210, "Strengthen public institutions and present Germany as a reliable partner.").any(&["deu_east_shop", "deu_fewer_eggs", "deu_trains"]).needs(&[C::Year(2022), C::Finished(24)])
             .gives(&[R::World(4), R::Gain(E::Prestige, 5), R::Legitimacy(6), R::Unrest(-6)]),
@@ -138,7 +138,7 @@ pub(super) const RUS: FocusLate = FocusLate {
 #[rustfmt::skip]
 pub(super) const CHN: FocusLate = FocusLate {
     focuses: &[
-        focus("chn_ghost_towers", ECO, "Property Debt Limits", "buildings", 180, "Restrict lending to property developers, accepting slower growth to reduce empty construction.").any(&["chn_movers", "chn_champions"]).not(&["chn_build_on"]).needs(&[C::Year(2015)])
+        focus("chn_ghost_towers", ECO, "Property Debt Limits", "buildings", 180, "Restrict lending to property developers, accepting slower growth to reduce empty construction.").any(&["chn_movers", "chn_champions"]).not(&["chn_build_on"]).needs(&[C::Any(&[C::PriceCrash, C::Year(2015)])])
             .gives(&[R::Gain(E::Income, -6), R::Legitimacy(5), R::Group(G::Business, -5), R::Unrest(-3)]),
         focus("chn_build_on", ECO, "Construction Stimulus", "wrench", 160, "Fund more building to protect employment, adding to public debt.").any(&["chn_movers", "chn_champions"]).not(&["chn_ghost_towers"]).needs(&[C::Year(2015)])
             .gives(&[R::Factory(Good::Steel), R::Gain(E::Cash, -50), R::Group(G::Labour, 5), R::Spirit("chn_concrete")]),
@@ -148,9 +148,9 @@ pub(super) const CHN: FocusLate = FocusLate {
             .gives(&[R::Law(S::SocialInsurance), R::Tech("care_robotics"), R::Gain(E::Approval, 5), R::Gain(E::Cash, -40)]),
         focus("chn_last_poor", SOC, "Rural Poverty Programme", "mountains", 190, "Build roads, housing and services in the poorest villages.").all(&["chn_villages"]).needs(&[C::Year(2017)])
             .gives(&[R::Gain(E::Approval, 7), R::Gain(E::Prestige, 5), R::Group(G::Farmers, 7), R::Gain(E::Cash, -30)]),
-        focus("chn_two_markets", ECO, "Domestic Market Strategy", "swap", 180, "Reduce reliance on foreign technology and demand through home production.").all(&["chn_made_here"]).not(&["chn_open_gate"]).needs(&[C::Year(2020)])
+        focus("chn_two_markets", ECO, "Domestic Market Strategy", "swap", 180, "Reduce reliance on foreign technology and demand through home production.").all(&["chn_made_here"]).not(&["chn_open_gate"]).needs(&[C::Any(&[C::TensionAbove(35), C::Cold("USA", -25)])])
             .gives(&[R::Law(S::SelfReliance), R::Tech("many_core_processors"), R::Toward("USA", -6), R::Group(G::Business, -4)]).lean(4),
-        focus("chn_open_gate", ECO, "Wider Market Opening", "door_open", 170, "Remove more trade and investment barriers to improve foreign relations.").any(&["chn_private", "chn_made_here"]).not(&["chn_two_markets"]).needs(&[C::Year(2020)])
+        focus("chn_open_gate", ECO, "Wider Market Opening", "door_open", 170, "Remove more trade and investment barriers to improve foreign relations.").any(&["chn_private", "chn_made_here"]).not(&["chn_two_markets"]).needs(&[C::Friend("USA", 5)])
             .gives(&[R::Law(S::OpenTrade), R::Toward("USA", 6), R::Toward("DEU", 6), R::Toward("JPN", 5), R::Wing(Wing::Reform, 5)]),
         focus("chn_moderate", STA, "Moderate Prosperity", "smiley", 210, "Share the gains of growth through better services in every region.").any(&["chn_two_markets", "chn_open_gate"]).needs(&[C::Year(2023), C::Finished(26)])
             .gives(&[R::Gain(E::Approval, 6), R::Legitimacy(7), R::Unrest(-8), R::World(2)]),
@@ -173,9 +173,9 @@ pub(super) const IND: FocusLate = FocusLate {
             .gives(&[R::Law(S::CleanAir), R::Project("desalination_works"), R::Group(G::Faith, 5), R::Group(G::Business, -4)]),
         focus("ind_payments", ECO, "Mobile Payments", "device_mobile", 160, "Create a public payment system usable by banks, shops and street traders.").any(&["ind_identity", "ind_2"]).needs(&[C::Year(2016)])
             .gives(&[R::Tech("electronic_government"), R::Spirit("ind_code_cart"), R::Group(G::Business, 4)]),
-        focus("ind_four_corners", WOR, "Four-Power Partnership", "compass", 180, "Work with the United States, Japan and Australia on Indian Ocean security.").any(&["ind_strategic_partner", "ind_ocean"]).not(&["ind_own_pole"]).needs(&[C::Year(2019)])
+        focus("ind_four_corners", WOR, "Four-Power Partnership", "compass", 180, "Work with the United States, Japan and Australia on Indian Ocean security.").any(&["ind_strategic_partner", "ind_ocean"]).not(&["ind_own_pole"]).needs(&[C::Cold("CHN", -15)])
             .gives(&[R::Toward("USA", 8), R::Toward("JPN", 8), R::Toward("CHN", -7), R::Treaty("USA", D::Trade, D::Technology)]),
-        focus("ind_own_pole", WOR, "Strategic Autonomy", "star", 180, "Keep separate energy and defence partnerships without joining a formal bloc.").any(&["ind_old_friend", "ind_voice_south"]).not(&["ind_four_corners"]).needs(&[C::Year(2019)])
+        focus("ind_own_pole", WOR, "Strategic Autonomy", "star", 180, "Keep separate energy and defence partnerships without joining a formal bloc.").any(&["ind_old_friend", "ind_voice_south"]).not(&["ind_four_corners"]).needs(&[C::Friend("RUS", 40)])
             .gives(&[R::World(4), R::Toward("RUS", 5), R::Gain(E::InfluenceGain, 5), R::Gain(E::Prestige, 4)]).lean(5),
         focus("ind_hundred", STA, "Centenary Plan", "hourglass", 210, "Set long-term goals for education and research before independence reaches its centenary.").any(&["ind_four_corners", "ind_own_pole"]).needs(&[C::Year(2022), C::Finished(24)])
             .gives(&[R::Law(S::OpenUniversities), R::Gain(E::Research, 4), R::Legitimacy(6), R::Unrest(-6)]),
@@ -198,7 +198,7 @@ pub(super) const JPN: FocusLate = FocusLate {
             .gives(&[R::Tech("precision_farming"), R::Gain(E::FoodCapacity, 4), R::Group(G::Farmers, 4)]),
         focus("jpn_next_chips", ECO, "Advanced Chip Factory", "cpu", 200, "Subsidise a new semiconductor plant and the training of its workforce.").any(&["jpn_robots", "jpn_network"]).needs(&[C::Year(2018)])
             .gives(&[R::Factory(Good::Electronics), R::Tech("many_core_processors"), R::Gain(E::Cash, -45)]),
-        focus("jpn_counterstrike", ARM, "Counterstrike Capability", "target", 190, "Buy long-range weapons able to strike missile bases, changing post-war defence policy.").any(&["jpn_article", "jpn_shield"]).not(&["jpn_still_shield"]).needs(&[C::Year(2020)])
+        focus("jpn_counterstrike", ARM, "Counterstrike Capability", "target", 190, "Buy long-range weapons able to strike missile bases, changing post-war defence policy.").any(&["jpn_article", "jpn_shield"]).not(&["jpn_still_shield"]).needs(&[C::TensionAbove(35)])
             .gives(&[R::Gain(E::Navy, 7), R::Gain(E::Air, 6), R::Toward("CHN", -6), R::Toward("USA", 6), R::Group(G::Civic, -6)]),
         focus("jpn_still_shield", ARM, "Defensive Forces Only", "peace", 160, "Limit the armed forces to missile defence and protection of national territory.").any(&["jpn_shield", "jpn_blue_helmets"]).not(&["jpn_counterstrike"]).needs(&[C::Year(2020)])
             .gives(&[R::World(5), R::Group(G::Civic, 7), R::Infamy(-6), R::Tech("missile_defence")]),
@@ -215,9 +215,9 @@ pub(super) const BRA: FocusLate = FocusLate {
     focuses: &[
         focus("bra_dry_city", SOC, "Urban Water Reserve", "drop", 180, "São Paulo depends on a small number of reservoirs. Build new supply before a drought empties them.").any(&["bra_hill_schools", "bra_order"]).needs(&[C::Year(2014)])
             .gives(&[R::Project("desalination_works"), R::Gain(E::Approval, 5), R::Gain(E::Cash, -30)]),
-        focus("bra_slim_state", ECO, "Public Sector Reduction", "scales", 170, "Merge ministries and cut subsidies, against resistance from public staff.").any(&["bra_open_shop", "bra_clean_hands"]).not(&["bra_strong_state"]).needs(&[C::Year(2015)])
+        focus("bra_slim_state", ECO, "Public Sector Reduction", "scales", 170, "Merge ministries and cut subsidies, against resistance from public staff.").any(&["bra_open_shop", "bra_clean_hands"]).not(&["bra_strong_state"]).needs(&[C::DebtAbove(70)])
             .gives(&[R::Law(S::FreeMarket), R::Gain(E::Income, 8), R::Group(G::CivilService, -7), R::Unrest(4)]),
-        focus("bra_strong_state", ECO, "State Investment Plan", "hand_heart", 170, "Fund industry and employment through higher public borrowing.").any(&["bra_champions", "bra_1"]).not(&["bra_slim_state"]).needs(&[C::Year(2015)])
+        focus("bra_strong_state", ECO, "State Investment Plan", "hand_heart", 170, "Fund industry and employment through higher public borrowing.").any(&["bra_champions", "bra_1"]).not(&["bra_slim_state"]).needs(&[C::UnrestAbove(25)])
             .gives(&[R::Factory(Good::Machinery), R::Group(G::Labour, 7), R::Gain(E::Cash, -45), R::Party(8)]),
         focus("bra_pix", ECO, "Instant Payment System", "device_mobile", 160, "Create a public network for immediate, low-cost bank transfers.").any(&["bra_slim_state", "bra_strong_state"]).needs(&[C::Year(2018)])
             .gives(&[R::Tech("electronic_government"), R::Spirit("bra_quick_money"), R::Group(G::Business, 4)]),
@@ -278,9 +278,9 @@ pub(super) const SAU: FocusLate = FocusLate {
             .gives(&[R::Project("rail_network"), R::Group(G::Faith, 8), R::Region("southeast_asia", 3), R::Spirit("sau_hosts")]),
         focus("sau_rock_tombs", ECO, "Heritage Tourism", "mountains", 180, "Open the rock tombs of Hegra and other ancient sites to foreign visitors.").any(&["sau_beyond", "sau_stadium"]).needs(&[C::Year(2019)])
             .gives(&[R::Gain(E::Income, 8), R::World(2), R::Group(G::Business, 5)]),
-        focus("sau_balance", WOR, "Balanced Foreign Policy", "swap", 190, "Improve ties with China and Iran while preserving links with Washington.").any(&["sau_look_east", "sau_gulf_calm"]).not(&["sau_one_patron"]).needs(&[C::Year(2020)])
+        focus("sau_balance", WOR, "Balanced Foreign Policy", "swap", 190, "Improve ties with China and Iran while preserving links with Washington.").any(&["sau_look_east", "sau_gulf_calm"]).not(&["sau_one_patron"]).needs(&[C::Friend("IRN", -15)])
             .gives(&[R::Toward("CHN", 7), R::Toward("IRN", 7), R::Toward("USA", -4), R::Heat(F::Gulf, -10), R::Gain(E::InfluenceGain, 4)]),
-        focus("sau_one_patron", WOR, "Formal American Alliance", "scroll", 180, "Turn long-standing security cooperation into a written defence commitment.").any(&["sau_american_roof", "sau_quiet_friend"]).not(&["sau_balance"]).needs(&[C::Year(2020)])
+        focus("sau_one_patron", WOR, "Formal American Alliance", "scroll", 180, "Turn long-standing security cooperation into a written defence commitment.").any(&["sau_american_roof", "sau_quiet_friend"]).not(&["sau_balance"]).needs(&[C::TensionAbove(35)])
             .gives(&[R::Offer("USA", Pact::Alliance), R::Toward("USA", 8), R::Toward("IRN", -6), R::Toward("CHN", -4)]),
         focus("sau_vision_due", STA, "Diversification Review", "calendar", 210, "Complete priority projects and report progress on the plan to move beyond oil.").any(&["sau_balance", "sau_one_patron", "sau_rock_tombs"]).needs(&[C::Year(2023), C::Finished(24)])
             .gives(&[R::Factory(Good::Services), R::Tech("green_hydrogen"), R::Legitimacy(6), R::Gain(E::Prestige, 5)]),
@@ -303,7 +303,7 @@ pub(super) const IRN: FocusLate = FocusLate {
             .gives(&[R::Unrest(-10), R::Gain(E::Approval, 8), R::Group(G::Faith, -10), R::Loyalty(-6), R::Letter("irn_sermon", 60)]),
         focus("irn_cameras", SOC, "Dress Code Surveillance", "eye", 150, "Use cameras to identify and fine women who break dress rules, provoking protest.").all(&["irn_patrols"]).open(&[C::Unelected]).not(&["irn_loosen_scarf"]).needs(&[C::Year(2016)])
             .gives(&[R::Service(B::CounterIntelligence, 1), R::Group(G::Faith, 6), R::Unrest(10), R::Legitimacy(-8), R::Gain(E::Approval, -7)]).lean(-6),
-        focus("irn_gulf_bridge", WOR, "Gulf Trade Agreement", "chats", 180, "Offer Saudi Arabia trade and regular political talks.").all(&["irn_riyadh"]).needs(&[C::Year(2018)])
+        focus("irn_gulf_bridge", WOR, "Gulf Trade Agreement", "chats", 180, "Offer Saudi Arabia trade and regular political talks.").all(&["irn_riyadh"]).needs(&[C::Friend("SAU", -15)])
             .gives(&[R::Offer("SAU", Pact::Trade), R::Heat(F::Gulf, -12), R::Toward("SAU", 8), R::Region("middle_east", 3)]),
         focus("irn_scholars_home", SOC, "Return of Skilled Workers", "graduation", 190, "Offer research posts and housing to doctors and scientists living abroad.").any(&["irn_young_firms", "irn_loosen_scarf"]).needs(&[C::Year(2020)])
             .gives(&[R::Gain(E::Research, 5), R::Tech("targeted_therapies"), R::Group(G::Professionals, 6)]),
@@ -333,9 +333,9 @@ pub(super) const CUB: FocusLate = FocusLate {
             .gives(&[R::Law(S::FamilyCare), R::Group(G::Civic, 7), R::Group(G::Faith, -4), R::World(2)]),
         focus("cub_open_line", SOC, "Public Internet Access", "wifi_high", 160, "Add mobile networks and public wireless access points.").any(&["cub_school_seas", "cub_word_free"]).needs(&[C::Year(2013)])
             .gives(&[R::Tech("broadband_networks"), R::Group(G::Professionals, 6), R::Unrest(3), R::Spirit("cub_connected")]),
-        focus("cub_north", WOR, "Trade with the United States", "sailboat", 180, "Reopen ferries, investment and direct trade across the Florida Straits.").any(&["cub_thaw", "cub_open_harbour"]).not(&["cub_far_friends"]).needs(&[C::Year(2018)])
+        focus("cub_north", WOR, "Trade with the United States", "sailboat", 180, "Reopen ferries, investment and direct trade across the Florida Straits.").any(&["cub_thaw", "cub_open_harbour"]).not(&["cub_far_friends"]).needs(&[C::Friend("USA", -20)])
             .gives(&[R::Offer("USA", Pact::Trade), R::Toward("USA", 10), R::Group(G::Business, 5), R::Wing(Wing::OldGuard, -3)]),
-        focus("cub_far_friends", WOR, "Russian and Chinese Support", "anchor", 170, "Offer naval and intelligence access in return for credit and transport equipment.").any(&["cub_old_friend_east", "cub_red_tide"]).not(&["cub_north"]).needs(&[C::Year(2018)])
+        focus("cub_far_friends", WOR, "Russian and Chinese Support", "anchor", 170, "Offer naval and intelligence access in return for credit and transport equipment.").any(&["cub_old_friend_east", "cub_red_tide"]).not(&["cub_north"]).needs(&[C::Friend("RUS", 30)])
             .gives(&[R::Treaty("CHN", D::Trade, D::Investment), R::Toward("RUS", 7), R::Toward("USA", -8), R::Gain(E::Cash, 30)]),
         focus("cub_last_beard", STA, "Post-Revolution Generation", "users", 210, "Transfer senior positions from the revolutionary veterans to younger leaders.").any(&["cub_north", "cub_far_friends"]).needs(&[C::Year(2022), C::Finished(22)])
             .gives(&[R::Succession(12), R::Legitimacy(7), R::Gain(E::Approval, 5), R::Unrest(-5)]),
@@ -358,7 +358,7 @@ pub(super) const PRK: FocusLate = FocusLate {
             .gives(&[R::Gain(E::Approval, 4), R::Gain(E::Prestige, 3), R::Gain(E::Cash, -25), R::Group(G::Security, 3)]),
         focus("prk_clinics", SOC, "Provincial Health Service", "first_aid", 180, "Supply rural clinics with vaccines, basic medicine and trained staff.").any(&["prk_grandmothers", "prk_3"]).needs(&[C::Year(2018)])
             .gives(&[R::Tech("universal_vaccination"), R::Gain(E::Approval, 6), R::Unrest(-5), R::World(2)]),
-        focus("prk_open_sea", WOR, "Joint Fishing Zone", "boat", 180, "Agree on safe fishing grounds with South Korea near the maritime border.").any(&["prk_peace_treaty", "prk_singapore"]).not(&["prk_locked_bay"]).needs(&[C::Year(2019)])
+        focus("prk_open_sea", WOR, "Joint Fishing Zone", "boat", 180, "Agree on safe fishing grounds with South Korea near the maritime border.").any(&["prk_peace_treaty", "prk_singapore"]).not(&["prk_locked_bay"]).needs(&[C::Friend("KOR", -15)])
             .gives(&[R::Heat(F::Korea, -14), R::Talks(F::Korea, 10), R::Foothold("KOR", 5), R::Group(G::Security, -5)]),
         focus("prk_locked_bay", WOR, "Coastal Closure", "lock", 160, "Restrict fishing and shipping to prevent escape and foreign contact.").any(&["prk_brink", "prk_mountain_fort"]).not(&["prk_open_sea"]).needs(&[C::Year(2019)])
             .gives(&[R::Heat(F::Korea, 8), R::Loyalty(8), R::Gain(E::FoodCapacity, -3), R::World(-3)]).lean(-3),

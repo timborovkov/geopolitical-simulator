@@ -28,6 +28,11 @@ pub enum FinanceOrder {
     SetMandate {
         mandate: BankMandate,
     },
+    /// How closely banks are watched, and a levy on share and property deals.
+    Supervise {
+        level: BankSupervision,
+        levy: bool,
+    },
     /// Lean on a bank that is not under orders to cut its rate.
     LeanOnBank,
     /// Order a rate from a bank that is.
@@ -522,6 +527,9 @@ impl World {
                 }
             }
             FinanceOrder::Money(order) => return self.money_terms(content, id, order),
+            FinanceOrder::Supervise { level, levy } => {
+                self.supervision_terms(content, id, *level, *levy, &mut q)?;
+            }
             FinanceOrder::SetMandate { mandate } => {
                 self.shared_money_bars(id)?;
                 if *mandate == p.bank.mandate {
@@ -1115,6 +1123,7 @@ impl World {
                 );
             }
             FinanceOrder::Money(order) => self.money_apply(content, id, order, quote)?,
+            FinanceOrder::Supervise { level, levy } => self.supervision_apply(id, *level, *levy),
             FinanceOrder::SetMandate { mandate } => {
                 let p = self.purse_mut(id);
                 p.bank.mandate = *mandate;
@@ -1124,14 +1133,6 @@ impl World {
                     p.expected_inflation = (p.expected_inflation + 200).min(MAX_INFLATION);
                 }
                 self.rest(id, "bank", MANDATE_REST_DAYS);
-                self.event(
-                    id,
-                    true,
-                    format!(
-                        "The central bank's standing changes: {}.",
-                        mandate.label().to_lowercase()
-                    ),
-                );
                 self.world_news(
                     &[id],
                     &format!(

@@ -8,7 +8,7 @@ pub(super) fn rated(layer: Layer) -> bool {
         Layer::Countries | Layer::Terrain | Layer::Spheres => false,
         Layer::Lens(lens) => !matches!(
             lens,
-            Lens::Regime | Lens::Orgs | Lens::Alliances | Lens::Unions
+            Lens::Regime | Lens::Orgs | Lens::Alliances | Lens::Unions | Lens::Routes
         ),
         _ => true,
     }

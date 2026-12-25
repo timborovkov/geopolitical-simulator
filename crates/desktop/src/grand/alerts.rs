@@ -15,6 +15,8 @@ pub enum AlertTarget {
     Finance,
     Policies,
     Industry,
+    /// The energy page, at one passage, pipeline or the power supply.
+    Route(String),
     Research,
     Politics,
     Diplomacy(CountryId),
@@ -53,6 +55,7 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
     found.extend(theatre::alerts(content, world));
     found.extend(provinces::alerts(content, world));
     found.extend(rebellion::alerts(content, world));
+    found.extend(energy::alerts(content, world));
     let c = world.player_country();
     let mut add = |icon, color, title: String, text: String, target| {
         found.push(Alert {

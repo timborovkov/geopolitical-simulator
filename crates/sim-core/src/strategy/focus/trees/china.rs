@@ -60,7 +60,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Loyalty(8), R::Wing(Wing::OldGuard, 7), R::Gain(E::Approval, 4), R::Group(G::CivilService, -5)]).lean(6),
         focus("chn_great_firewall", STA, "Internet Controls", "lock", 140, "Filter foreign websites and monitor online speech, over objections from professionals.").all(&["chn_discipline"]).needs(&[C::Year(2003)])
             .gives(&[R::Law(S::StatePress), R::Tech("strong_encryption"), R::Gain(E::Covert, 8), R::Group(G::Professionals, -5)]),
-        focus("chn_core", STA, "Personal Leadership", "crown", 160, "Remove term limits and concentrate power in one leader, leaving the succession unclear.").any(&["chn_great_firewall", "chn_discipline"]).open(&[C::Rule(&[Regime::SingleParty])]).needs(&[C::Year(2012)]).not(&["chn_collective"])
+        focus("chn_core", STA, "Personal Leadership", "crown", 160, "Remove term limits and concentrate power in one leader, leaving the succession unclear.").any(&["chn_great_firewall", "chn_discipline"]).open(&[C::Rule(&[Regime::SingleParty])]).needs(&[C::Legitimacy(60)])
             .gives(&[R::Law(S::PersonalRule), R::Loyalty(10), R::Succession(-15)]).lean(-8),
         focus("chn_collective", STA, "Collective Leadership", "users_four", 130, "Share power among senior leaders and set rules for regular succession.").all(&["civil_service"]).open(&[C::Rule(&[Regime::SingleParty])]).not(&["chn_core"])
             .gives(&[R::Succession(18), R::Spirit("chn_orderly"), R::Legitimacy(5)]).lean(5),

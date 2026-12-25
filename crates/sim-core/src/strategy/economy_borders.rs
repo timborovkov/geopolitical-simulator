@@ -106,6 +106,14 @@ impl World {
                     list[g] += row[coarse()[g].index()] * part / 1000;
                 }
             }
+            // Straits, sea lanes and pipelines that are shut keep part of the rest away.
+            let lanes = self.route_lanes(&CountryId(code.clone()));
+            for (list, open) in [(&mut closed.0, &lanes.0), (&mut closed.1, &lanes.1)] {
+                for (g, v) in list.iter_mut().enumerate() {
+                    let through = open[coarse()[g].index()].clamp(0, 1000);
+                    *v = 1000 - (1000 - (*v).min(1000)) * through / 1000;
+                }
+            }
             for (list, into) in [(closed.0, &mut b.no_sellers), (closed.1, &mut b.no_buyers)] {
                 let some = list.into_iter().enumerate().filter(|(_, v)| *v > 0);
                 into.extend(some.map(|(g, v)| (g as u8, v.min(1000))));
