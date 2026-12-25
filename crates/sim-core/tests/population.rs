@@ -88,7 +88,7 @@ fn few_people_change_province_at_the_opening() {
             continue;
         }
         let s = world.population_in(place).unwrap();
-        let rate = (s.year.came - s.year.left).abs() * 1000 / s.people;
+        let rate = (s.flows.came - s.flows.left).abs() * 12_000 / s.people;
         assert!(rate <= 12, "{place}: {rate} per thousand a year");
     }
 }
