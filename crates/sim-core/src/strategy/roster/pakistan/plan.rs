@@ -74,7 +74,7 @@ pub(super) const TREE: FocusTree = FocusTree {
 
         focus("pak_2", WOR, "Alliance with China", "mountains", 130, "Deepen cooperation with Beijing on arms, roads and investment.").all(&["foreign_service"])
             .gives(&[R::Toward("CHN", 10), R::Treaty("CHN", D::Investment, D::Arms), R::Gain(E::Army, 5)]).lean(14),
-        focus("pak_phone_call", WOR, "With Us or Against Us", "device_mobile", 60, "The call from Washington lasts four minutes. The answer is expected during it.").all(&["pak_2"]).not(&["pak_no_thanks"]).needs(&[C::Year(2001)])
+        focus("pak_phone_call", WOR, "Cooperate with Washington over Afghanistan", "device_mobile", 60, "The United States wants bases, overflights and an end to support for the government in Kabul. Accept in return for aid.").all(&["pak_2"]).not(&["pak_no_thanks"]).needs(&[C::Any(&[C::TensionAbove(30), C::Troubled(&["AFG"], 15)])])
             .gives(&[R::Toward("USA", 22), R::Gain(E::Cash, 60), R::Foothold("AFG", -16), R::Group(G::Faith, -9), R::Unrest(7)]).lean(4),
         focus("pak_no_thanks", WOR, "Refuse Foreign Bases", "fist", 90, "Decline Washington's requests for the use of airfields and turn to China and Iran.").all(&["pak_2"]).not(&["pak_phone_call"])
             .gives(&[R::Toward("USA", -14), R::Toward("IRN", 7), R::Toward("CHN", 5), R::Group(G::Faith, 7), R::Gain(E::Prestige, 4)]),
@@ -133,7 +133,7 @@ const LATE: FocusLate = FocusLate {
             .gives(&[R::Gain(E::EnergyCapacity, 10), R::Treaty("CHN", D::Transit, D::Investment), R::Gain(E::Income, 7), R::Toward("IND", -6), R::Toward("USA", -4)]).lean(8),
         focus("pak_many_doors", ECO, "An Open Trading Port", "door_open", 180, "Invite Iran, Oman, Japan and others to invest instead of relying on China alone.").all(&["pak_gwadar"]).not(&["pak_corridor"]).needs(&[C::Year(2015)])
             .gives(&[R::Law(S::OpenTrade), R::Region("eurasia", 4), R::Toward("IRN", 5), R::Toward("JPN", 7), R::Gain(E::Income, 6)]),
-        focus("pak_flood", SOC, "Flood Protection", "waves", 170, "Improve maps, warning systems and rescue services along the Indus after severe floods.").any(&["pak_big_dam", "pak_3"]).needs(&[C::Year(2010)])
+        focus("pak_flood", SOC, "Flood Protection", "waves", 170, "The Indus floods regularly. Buy rescue boats, map the flood plain and improve warnings.").any(&["pak_big_dam", "pak_3"]).needs(&[C::Year(2010)])
             .gives(&[R::Tech("earth_observation"), R::Gain(E::Administration, 4), R::Gain(E::Cash, -25), R::Group(G::Farmers, 6), R::World(2)]),
         focus("pak_solar", ECO, "Rooftop Solar Power", "leaf", 160, "Encourage homes and businesses to install solar panels.").any(&["pak_gas", "pak_big_dam", "pak_3"]).needs(&[C::Year(2018)])
             .gives(&[R::Tech("cheap_solar"), R::Gain(E::EnergyCapacity, 9), R::Group(G::Business, 4)]).lean(6),

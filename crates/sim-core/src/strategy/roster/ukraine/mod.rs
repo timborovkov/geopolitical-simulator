@@ -252,7 +252,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         problems: [
             "Gas debts and very low reserves",
             "Business groups dominate politics",
-            "A divided parliament",
+            "A parliament without a steady majority",
         ],
         plan: [
             "Settle the gas debt before winter",

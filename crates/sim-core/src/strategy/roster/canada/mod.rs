@@ -206,7 +206,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         (FlashpointId::GreatLakes, stake_of("CAN", None, 1)),
     ],
     ties: &[
-        ("PRK", Ties::Severed, "No diplomatic relations yet; the two governments open them in February 2001."),
+        ("PRK", Ties::Severed, "No diplomatic relations yet."),
         ("USA", Ties::Mission, "The longest border, the largest trade and shared air defence."),
         ("GBR", Ties::Mission, "High commissions, a shared monarch and a long tradition of consultation."),
     ],

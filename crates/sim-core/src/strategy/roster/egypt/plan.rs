@@ -53,7 +53,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Factory(Good::Consumer), R::Factory(Good::Consumer), R::Group(G::Labour, 8), R::Gain(E::Income, -3)]).lean(6),
         focus("egy_1", ECO, "The Toshka Canal", "drop", 210, "Pump water from Lake Nasser into the desert to create new farmland at great expense.").all(&["energy_security"]).not(&["egy_old_fields"])
             .gives(&[R::Gain(E::FoodCapacity, 10), R::Gain(E::Cash, -40), R::Gain(E::Prestige, 5), R::Letter("egy_toshka", 1800)]).lean(8),
-        focus("egy_old_fields", ECO, "Modern Irrigation", "plant", 160, "Introduce drip irrigation in the Nile valley to grow more food with less water.").all(&["energy_security"]).not(&["egy_1"])
+        focus("egy_old_fields", ECO, "Modern Irrigation", "plant", 160, "Introduce drip irrigation in the Nile valley to grow more food with less water.").all(&["energy_security"]).not(&["egy_1"]).needs(&[C::Year(2010)])
             .gives(&[R::Tech("drip_irrigation"), R::Gain(E::FoodCapacity, 7), R::Group(G::Farmers, 7)]).lean(8),
         focus("egy_toll", ECO, "Suez Canal Services", "boat", 180, "Build ports, repair yards and warehouses along the canal to earn more than tolls.").all(&["export_offensive"])
             .gives(&[R::Project("great_port"), R::Gain(E::Income, 9), R::Gain(E::Prestige, 3)]).lean(14),
@@ -134,9 +134,9 @@ pub(super) const TREE: FocusTree = FocusTree {
 #[rustfmt::skip]
 const LATE: FocusLate = FocusLate {
     focuses: &[
-        focus("egy_square", STA, "Transfer of Power", "fist", 60, "Accept the demands of mass protests, end one-man rule and call open elections.").all(&["listening_posts"]).open(&[C::Unelected]).not(&["egy_clear"]).needs(&[C::Year(2011)])
+        focus("egy_square", STA, "Transfer of Power", "fist", 60, "Accept the demands of mass protests, end one-man rule and call open elections.").all(&["listening_posts"]).open(&[C::Unelected]).not(&["egy_clear"]).needs(&[C::UnrestAbove(45)])
             .gives(&[R::Law(S::PresidentialRule), R::Loyalty(-12), R::Unrest(-12), R::World(6), R::Legitimacy(10)]).lean(-2),
-        focus("egy_clear", STA, "Clear the Squares", "barricade", 50, "End mass protests by force and restrict gatherings, at heavy cost to legitimacy.").all(&["listening_posts"]).open(&[C::Unelected]).not(&["egy_square"]).needs(&[C::Year(2011)])
+        focus("egy_clear", STA, "Clear the Squares", "barricade", 50, "End mass protests by force and restrict gatherings, at heavy cost to legitimacy.").all(&["listening_posts"]).open(&[C::Unelected]).not(&["egy_square"]).needs(&[C::UnrestAbove(45)])
             .gives(&[R::Loyalty(8), R::Legitimacy(-10), R::World(-7), R::Group(G::Security, 8), R::Spirit("egy_silence")]).lean(4),
         focus("egy_second_lane", ECO, "Widen the Suez Canal", "boat", 200, "Dig a second lane so that ships can pass in both directions at the same time.").all(&["egy_toll"]).needs(&[C::Year(2014)])
             .gives(&[R::Gain(E::Income, 11), R::Gain(E::Cash, -40), R::Gain(E::Prestige, 5), R::Tech("automated_ports")]).lean(10),
@@ -146,9 +146,9 @@ const LATE: FocusLate = FocusLate {
             .gives(&[R::Law(S::PublicHousing), R::Unrest(-8), R::Gain(E::Cash, -30), R::Group(G::Labour, 5)]).lean(6),
         focus("egy_mirrors", ECO, "Solar Park at Aswan", "lightning", 170, "Build a large solar power station in the southern desert.").any(&["egy_gas", "egy_1", "egy_old_fields"]).needs(&[C::Year(2017)])
             .gives(&[R::Tech("cheap_solar"), R::Gain(E::EnergyCapacity, 11), R::Gain(E::Income, 4)]).lean(10),
-        focus("egy_dam_deal", WOR, "Fill It Slowly", "handshake", 160, "Upstream they have built the largest dam in Africa. Ask for a timetable instead of an apology.").any(&["egy_ten", "egy_share"]).not(&["egy_dam_threat"]).needs(&[C::Year(2020)])
+        focus("egy_dam_deal", WOR, "Agreement on the Blue Nile", "handshake", 160, "Most of the Nile water that reaches Egypt rises in Ethiopia. Offer Ethiopia support for dams there in return for an agreed timetable for filling them.").any(&["egy_ten", "egy_share"]).not(&["egy_dam_threat"]).needs(&[C::Year(2010)])
             .gives(&[R::Foothold("ETH", 12), R::Foothold("SDN", 7), R::World(5), R::Tech("climate_proof_harvests"), R::Loyalty(-4)]).lean(6),
-        focus("egy_dam_threat", WOR, "Warnings over the Nile", "megaphone", 70, "Threaten military action against upstream dam projects, raising tension in the region.").any(&["egy_ten", "egy_share"]).not(&["egy_dam_deal"]).needs(&[C::Year(2020)])
+        focus("egy_dam_threat", WOR, "Warnings over the Nile", "megaphone", 70, "Threaten military action against upstream dam projects, raising tension in the region.").any(&["egy_ten", "egy_share"]).not(&["egy_dam_deal"]).needs(&[C::Year(2010)])
             .gives(&[R::Heat(F::Horn, 12), R::Loyalty(8), R::Foothold("ETH", -12), R::Gain(E::Air, 6), R::World(-4)]).lean(-4),
         focus("egy_museum", SOC, "A New Museum at Giza", "bank", 180, "Move the treasures of the pharaohs into a modern museum to attract visitors.").all(&["egy_reef"]).needs(&[C::Year(2021)])
             .gives(&[R::Gain(E::Prestige, 9), R::Gain(E::Income, 7), R::Region("europe", 2), R::Region("east_asia", 2)]).lean(8),

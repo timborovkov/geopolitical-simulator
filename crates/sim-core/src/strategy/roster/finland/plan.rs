@@ -137,9 +137,9 @@ const LATE: FocusLate = FocusLate {
             .gives(&[R::Gain(E::Readiness, 7), R::Tech("hardened_state"), R::Service(B::CounterIntelligence, 6), R::Gain(E::Cash, -15)]).lean(6),
         focus("fin_new_wings", ARM, "New Fighter Programme", "drone", 190, "Choose a new fighter aircraft after a long comparison of several makers.").all(&["fin_road_runways"]).needs(&[C::Year(2018)])
             .gives(&[R::Gain(E::Air, 14), R::Gain(E::Cash, -35), R::Toward("USA", 5), R::Toward("RUS", -4)]).lean(6),
-        focus("fin_door_open", ARM, "An Answer in Eleven Weeks", "signature", 90, "For thirty years nobody would touch the question. Then the news from the south arrived, and everybody touched it at once.").all(&["fin_stay_out"]).not(&["fin_manage"]).needs(&[C::Year(2022)])
+        focus("fin_door_open", ARM, "Apply for NATO Membership", "signature", 90, "Relations with Russia or the world situation have worsened enough to reopen the question of joining the alliance.").all(&["fin_stay_out"]).not(&["fin_manage"]).needs(&[C::Any(&[C::Cold("RUS", -20), C::TensionAbove(45)])])
             .gives(&[R::JoinOrg("nato"), R::Toward("USA", 10), R::Toward("GBR", 6), R::Toward("RUS", -15), R::Gain(E::Readiness, 5)]).lean(6),
-        focus("fin_manage", ARM, "Independent Defence", "hand_heart", 90, "Decline alliance membership and pay for a stronger national defence instead.").all(&["fin_stay_out"]).not(&["fin_door_open"]).needs(&[C::Year(2022)])
+        focus("fin_manage", ARM, "Independent Defence", "hand_heart", 90, "Decline alliance membership and pay for a stronger national defence instead.").all(&["fin_stay_out"]).not(&["fin_door_open"]).needs(&[C::Any(&[C::Cold("RUS", -20), C::TensionAbove(45)])])
             .gives(&[R::Gain(E::Army, 10), R::Gain(E::Cash, -25), R::Toward("RUS", 4), R::Spirit("fin_alone")]).lean(4),
     ],
     spirits: &[

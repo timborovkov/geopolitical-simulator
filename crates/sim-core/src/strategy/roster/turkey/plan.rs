@@ -39,7 +39,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Gain(E::EnergyCapacity, 9), R::Gain(E::FoodCapacity, 5), R::World(-3), R::Unrest(4)]).lean(4),
         focus("tur_old_town", ECO, "Protect Ancient Hasankeyf", "church", 120, "Cancel the dam that would flood an ancient town and invest in wind power instead.").all(&["energy_security"]).not(&["tur_gap"])
             .gives(&[R::Gain(E::Prestige, 5), R::Foothold("SYR", 8), R::Foothold("IRQ", 6), R::Group(G::Civic, 7), R::Tech("wind_farms")]),
-        focus("tur_tunnel", ECO, "Rail Tunnel at the Bosphorus", "train", 210, "Connect the European and Asian railways under the strait, a slow and costly project.").any(&["tur_2", "tur_cars"]).needs(&[C::Year(2004)])
+        focus("tur_tunnel", ECO, "Rail Tunnel at the Bosphorus", "train", 210, "Connect the European and Asian railways under the strait, a slow and costly project.").any(&["tur_2", "tur_cars"]).needs(&[C::Year(2010)])
             .gives(&[R::Tech("high_speed_rail"), R::Gain(E::Income, 8), R::Gain(E::Prestige, 4), R::Gain(E::Cash, -30)]),
         mission("tur_workshop", ECO, "Consumer Goods Exports", "gear_six", "Export consumer goods with an industry level of thirty-four.").all(&["tur_2"])
             .needs(&[C::Exports(Good::Consumer), C::Industry(Good::Consumer, 34)]).gives(&[R::Gain(E::Income, 10), R::Gain(E::InfluenceGain, 4)]),
@@ -95,7 +95,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Law(S::SelectiveService), R::Gain(E::Combat, 4), R::Gain(E::Army, -6), R::Doctrine(Doctrine::Manoeuvre)]),
         focus("tur_own_arms", ARM, "National Arms Industry", "rocket_launch", 180, "Produce more weapons at home so that a foreign embargo cannot stop supplies.").any(&["tur_mehmetcik", "tur_professionals"])
             .gives(&[R::Factory(Good::Arms), R::Factory(Good::Arms), R::Gain(E::Procurement, 8)]).lean(8),
-        focus("tur_ships", ARM, "Build Warships at Home", "anchor", 170, "Design and launch corvettes in Turkish shipyards to strengthen the navy.").all(&["joint_command", "tur_own_arms"])
+        focus("tur_ships", ARM, "Build Warships at Home", "anchor", 170, "Design and launch corvettes in Turkish shipyards to strengthen the navy.").all(&["joint_command", "tur_own_arms"]).needs(&[C::Year(2010)])
             .gives(&[R::Gain(E::Navy, 12), R::Gain(E::Prestige, 3)]),
         focus("tur_mountain_brigades", ARM, "Mountain Brigades", "mountains", 130, "Train units for operations in snow and high passes.").all(&["joint_command"])
             .gives(&[R::Commander, R::Gain(E::Army, 5), R::Gain(E::Readiness, 6)]),
@@ -117,15 +117,15 @@ pub(super) const TREE: FocusTree = FocusTree {
 #[rustfmt::skip]
 const LATE: FocusLate = FocusLate {
     focuses: &[
-        focus("tur_drones", ARM, "National Drone Programme", "drone", 190, "Develop unmanned aircraft with young engineers and offer them for export.").all(&["tur_own_arms"]).needs(&[C::Year(2013)])
+        focus("tur_drones", ARM, "National Drone Programme", "drone", 190, "Develop unmanned aircraft with young engineers and offer them for export.").all(&["tur_own_arms"]).needs(&[C::Year(2015)])
             .gives(&[R::Tech("unmanned_aircraft"), R::Factory(Good::Arms), R::Spirit("tur_drone_sales"), R::Foothold("AZE", 6)]),
-        focus("tur_airport", ECO, "A New Istanbul Airport", "airplane", 200, "Build one of the world's largest airports, at great expense and with difficult working conditions.").any(&["tur_tunnel", "tur_cars"]).not(&["tur_gardens"]).needs(&[C::Year(2013)])
+        focus("tur_airport", ECO, "A New Istanbul Airport", "airplane", 200, "Build one of the world's largest airports, at great expense and with difficult working conditions.").any(&["tur_tunnel", "tur_cars"]).not(&["tur_gardens"]).needs(&[C::Year(2015)])
             .gives(&[R::Gain(E::Income, 9), R::Gain(E::Prestige, 5), R::Gain(E::Cash, -45), R::Group(G::Labour, -4)]),
         focus("tur_gardens", SOC, "Protect City Parks", "tree", 120, "Listen to residents and stop building on the last green spaces of the city centre.").any(&["tur_girls", "tur_criteria"]).not(&["tur_airport"]).needs(&[C::Year(2013)])
             .gives(&[R::Law(S::CleanAir), R::Group(G::Civic, 9), R::Unrest(-5), R::Group(G::Business, -4)]).lean(4),
-        focus("tur_guests", SOC, "Three Million Guests", "suitcase", 170, "They came for a fortnight. Their children now correct the neighbours' grammar.").any(&["tur_girls", "tur_health_card"]).not(&["tur_wall"]).needs(&[C::Year(2015)])
+        focus("tur_guests", SOC, "Reception of Refugees", "suitcase", 170, "A neighbouring state is in disorder. Admit the people who flee it and give them work permits.").any(&["tur_girls", "tur_health_card"]).not(&["tur_wall"]).needs(&[C::Troubled(&["SYR", "IRQ", "GEO"], 30)])
             .gives(&[R::Law(S::GuestWorkers), R::World(5), R::Foothold("SYR", 10), R::Gain(E::Income, -5), R::Letter("tur_brussels_cheque", 120)]),
-        focus("tur_wall", SOC, "A Wall on the Southern Border", "barricade", 140, "Close the southern border with concrete barriers, against humanitarian criticism.").any(&["tur_one_tongue", "tur_mountain_brigades"]).not(&["tur_guests"]).needs(&[C::Year(2015)])
+        focus("tur_wall", SOC, "A Wall on the Southern Border", "barricade", 140, "Close the southern border with concrete barriers, against humanitarian criticism.").any(&["tur_one_tongue", "tur_mountain_brigades"]).not(&["tur_guests"]).needs(&[C::Troubled(&["SYR", "IRQ", "GEO"], 30)])
             .gives(&[R::Law(S::ClosedBorders), R::Gain(E::Readiness, 6), R::World(-4)]),
         focus("tur_reactor", ECO, "The First Nuclear Plant", "nuclear_plant", 210, "Build four reactors on the Mediterranean coast with Russian partners.").any(&["tur_gap", "tur_old_town"]).needs(&[C::Year(2012)])
             .gives(&[R::Gain(E::EnergyCapacity, 9), R::Toward("RUS", 5), R::Gain(E::Cash, -30), R::Tech("wind_farms")]),

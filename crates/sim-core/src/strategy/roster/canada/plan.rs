@@ -128,7 +128,7 @@ const LATE: FocusLate = FocusLate {
             .gives(&[R::Law(S::PublicHousing), R::Gain(E::PublicMood, 1), R::Tech("modular_construction"), R::Group(G::Business, -5)]).lean(8),
         focus("can_grid_north", ECO, "Power Line to the Prairies", "lightning", 200, "Carry hydropower from Hudson Bay to the western provinces.").any(&["can_debt_first", "can_tax_cut"]).needs(&[C::Year(2010)])
             .gives(&[R::Gain(E::EnergyCapacity, 10), R::Tech("smart_grids"), R::Gain(E::Income, 5), R::Toward("USA", 3)]).lean(6),
-        focus("can_elbows", WOR, "A Firm Line with Washington", "fist", 130, "Answer pressure from the United States with national unity and closer ties to Europe.").any(&["can_own_house", "can_perimeter"]).needs(&[C::Year(2020), C::Finished(20)])
+        focus("can_elbows", WOR, "A Firm Line with Washington", "fist", 130, "Answer pressure from the United States with national unity and closer ties to Europe.").any(&["can_own_house", "can_perimeter"]).needs(&[C::Cold("USA", 25), C::Finished(20)])
             .gives(&[R::Spirit("can_elbows"), R::Toward("USA", -6), R::Toward("DEU", 5), R::Toward("FRA", 5), R::Party(8)]).lean(4),
         focus("can_arsenal", ARM, "Higher Defence Spending", "chart_line_up", 190, "Raise the defence budget to two per cent of national output, as allies request.").any(&["can_sharp_end", "can_peacekeepers"]).needs(&[C::Year(2018)])
             .gives(&[R::Gain(E::Army, 9), R::Gain(E::Air, 9), R::Factory(Good::Arms), R::Gain(E::Cash, -50), R::Toward("USA", 5)]).lean(4),
