@@ -174,6 +174,7 @@ impl World {
         });
         if economy.week.is_multiple_of(ECO_MONTH) {
             self.st_mut().population.follow_labourers(&economy);
+            self.st_mut().population.follow_support(&mut economy);
         }
         self.st_mut().economy = economy;
     }
@@ -224,7 +225,14 @@ impl World {
             let schooling = p.mean(|c| c.schooling.into());
             economy.count_people(id, p.count(), p.labour(), schooling.into());
         }
-        for land in economy.lands.keys().cloned().collect::<Vec<_>>() {
+        // Where the campaign follows the people it also says where support is needed.
+        let plain: std::collections::BTreeSet<String> = economy
+            .places
+            .iter()
+            .filter(|p| !s.population.provinces.contains_key(&p.id))
+            .map(|p| p.land.clone())
+            .collect();
+        for land in plain {
             economy.count_homes(&land);
         }
     }

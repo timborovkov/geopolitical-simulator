@@ -274,10 +274,10 @@ moves and weighing countries against each other. Between months the layer is sha
 - Named cities follow the town people of their province (`World::town_figures`).
 - The eight territories without provinces of their own people (such as Barbados and Macao) keep the plain homes of the
   economy.
-- Pensions and benefits are shared by heads, not by who is old or poor.
+- A province's part of pensions and benefits follows its old, its jobless and its children within about a year. Inside a
+  province they are still shared by heads, with four parts for the jobless, not by who is old or poor.
 - Some countries drift from the published balance of people from abroad within five years: Canada gains about
-  10 in a thousand a year instead of 5, Sri Lanka 12 instead of 7, and Saudi Arabia loses 3 to 4 once
-  living standards there fall with its oil income.
+  8 in a thousand a year instead of 5 and Sri Lanka 9 instead of 7 in the second year.
 - Of a thousand villagers, four a year move to town even when farms still need them. This rate and the pace at
   which towns can grow are game values.
 - Yearly births, deaths and moves on the screen are the pace of the last twelve months. Until the first month has
@@ -292,11 +292,10 @@ moves and weighing countries against each other. Between months the layer is sha
 - Published age bands differ from those of the household ledger, which is why its three bands are
   recounted once on the first day.
 - Soldiers killed in battle leave the provinces in proportion to the soldiers and young adults who live there. One casualty in four is counted as dead.
-- Money sent home by people abroad raises living standards there; it does not enter the trade balance.
+- Money sent home by people abroad raises living standards there. In the economy it is part of the balance with the
+  world and follows, by at most a tenth a month, how many live abroad and how well.
 - Neighbours answer visa bans, expulsions and forced labour with opinion, broken trade pacts and votes in
   organisations. They do not close their own borders in return.
-- Food in some countries starts below need in the existing economy. Hunger therefore counts from a level
-  that depends on income.
 
 ## Progress
 

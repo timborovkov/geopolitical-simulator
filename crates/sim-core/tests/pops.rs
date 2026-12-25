@@ -452,3 +452,38 @@ fn parties_gain_when_the_people_behind_them_grow_in_number() {
     assert!((3..=150).contains(&now), "{now}");
     assert!(world.pop_voice(&me)[GroupKind::Labour as usize] > labour);
 }
+#[test]
+fn support_follows_the_old_and_the_jobless_and_money_from_abroad_follows_those_who_left() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut w = World::new(&content, CountryId("POL".into()), 2000).unwrap();
+    w.advance(&content, DaySpan::new(60)).unwrap();
+    let money = w.economy_money();
+    let place = "POL.masovia";
+    let (mut poor, mut rich) = (w.clone(), w.clone());
+    // Everybody over fifty in one province is over seventy from now on, and twice as many
+    // relatives live abroad.
+    let pop = &mut poor.strategy.as_mut().unwrap().population;
+    for c in &mut pop.provinces.get_mut(place).unwrap().communities {
+        let moved: u32 = c.ages[10..14].iter().sum();
+        c.ages[10..14].fill(0);
+        c.ages[14] += moved;
+    }
+    for b in pop.countries.values_mut() {
+        b.sent_told /= 2;
+    }
+    for world in [&mut poor, &mut rich] {
+        world.advance(&content, DaySpan::new(35)).unwrap();
+        assert_eq!(world.economy_money(), money);
+    }
+    rich.validate(&content).unwrap();
+    let land = |w: &World| w.strategy.as_ref().unwrap().economy.lands["POL"].clone();
+    let (a, b) = (land(&poor), land(&rich));
+    assert_eq!(a.elders.values().sum::<i64>(), 1_000_000);
+    assert!(
+        a.elders[place] > b.elders[place],
+        "{:?} {:?}",
+        a.elders,
+        b.elders
+    );
+    assert!(a.sent_home > b.sent_home && b.sent_home > 0);
+}

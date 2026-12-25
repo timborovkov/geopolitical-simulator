@@ -22,6 +22,7 @@ mod pensions;
 mod pockets;
 mod politics;
 mod strata;
+mod support;
 mod tables;
 mod trades;
 mod views;
@@ -261,6 +262,9 @@ pub struct CountryPeople {
     pub sent: i64,
     #[serde(default)]
     pub first_sent: i64,
+    /// The same as the economy last heard of it.
+    #[serde(default)]
+    pub sent_told: i64,
     /// Percent of the food it wants that the country is used to getting. Nothing until the
     /// first month has been measured.
     #[serde(default)]
