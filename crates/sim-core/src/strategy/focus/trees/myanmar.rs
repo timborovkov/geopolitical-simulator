@@ -31,9 +31,9 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Loyalty(10), R::Service(B::CounterIntelligence, 10), R::Unrest(5), R::World(-3), R::Letter("mmr_monks", 1200)]),
         focus("mmr_lady", STA, "Release Aung San Suu Kyi", "key", 120, "End the opposition leader's detention and allow her to meet supporters.").all(&["mmr_1"]).open(&[C::Unelected])
             .gives(&[R::World(8), R::Gain(E::Approval, 7), R::Unrest(-6), R::Loyalty(-8), R::Toward("USA", 8), R::Toward("GBR", 8)]),
-        focus("mmr_new_capital", STA, "New Capital City", "buildings", 170, "Move the government to a purpose-built capital in the interior, at high cost.").any(&["mmr_iron", "mmr_1"]).open(&[C::Unelected]).needs(&[C::Year(2004)])
+        focus("mmr_new_capital", STA, "New Capital City", "buildings", 170, "Move the government to a purpose-built capital in the interior, at high cost.").any(&["mmr_iron", "mmr_1"]).open(&[C::Unelected]).needs(&[C::UnrestAbove(20)])
             .gives(&[R::Loyalty(7), R::Gain(E::Administration, 5), R::Gain(E::Cash, -40), R::Tech("trunk_routes")]),
-        focus("mmr_civilian_rule", STA, "Reserved Military Seats", "scroll", 190, "Hold elections but reserve one quarter of parliament for the armed forces.").all(&["mmr_lady"]).open(&[C::Unelected]).needs(&[C::Year(2006)])
+        focus("mmr_civilian_rule", STA, "Reserved Military Seats", "scroll", 190, "Hold elections but reserve one quarter of parliament for the armed forces.").all(&["mmr_lady"]).open(&[C::Unelected]).needs(&[C::UnrestAbove(25)])
             .gives(&[R::Law(S::ParliamentaryRule), R::Loyalty(-10), R::Wing(Wing::Reform, 8), R::World(6)]).lean(-4),
         focus("mmr_strongman", STA, "Rule by One General", "crown", 140, "Remove rivals in the council and concentrate power in one commander.").all(&["mmr_iron"]).open(&[C::Rule(&[Regime::Military])])
             .gives(&[R::Law(S::PersonalRule), R::Loyalty(-8), R::Succession(-10), R::Group(G::Security, 5)]).lean(-12),
@@ -85,7 +85,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::EndSpirit("mmr_hill_wars"), R::Unrest(-7), R::Gain(E::Procurement, 6), R::Factory(Good::Metals)]).lean(12),
         focus("mmr_four_cuts", ARM, "Four Cuts Campaign", "fire", 110, "Cut insurgents off from civilians by force. Villages suffer, and conflict and foreign condemnation grow.").all(&["force_review"]).not(&["mmr_2"])
             .gives(&[R::Infamy(12), R::Unrest(10), R::World(-6), R::Gain(E::Army, 5), R::Gain(E::Combat, 2), R::Legitimacy(-6)]).lean(-16),
-        focus("mmr_federal", ARM, "Federal Union", "map", 200, "Honour the 1947 Panglong promise through regional autonomy and equal rights.").all(&["mmr_2"]).needs(&[C::Year(2008), C::UnrestBelow(35)])
+        focus("mmr_federal", ARM, "Federal Union", "map", 200, "Honour the 1947 Panglong promise through regional autonomy and equal rights.").all(&["mmr_2"]).needs(&[C::Legitimacy(40), C::UnrestBelow(35)])
             .gives(&[R::Spirit("mmr_union"), R::Legitimacy(10), R::Law(S::CommunityPolicing), R::Gain(E::Prestige, 6)]).lean(4),
         focus("mmr_guard_force", ARM, "Border Guard Force", "shield", 140, "Bring former ceasefire groups into units under army command.").any(&["mmr_2", "mmr_four_cuts"])
             .gives(&[R::Gain(E::Army, 8), R::Commander, R::Doctrine(Doctrine::Depth), R::Law(S::NationalService)]),

@@ -3,6 +3,7 @@
 //! `scripts/validate.py` fails when one is missing.
 mod alliances;
 mod basic_law;
+mod bubbles;
 mod casus;
 mod cheats;
 mod cities;
@@ -26,6 +27,7 @@ mod province_war;
 mod provinces;
 mod rebellion;
 mod research;
+mod routes;
 mod slow_effects;
 mod society;
 mod start_of_2000;

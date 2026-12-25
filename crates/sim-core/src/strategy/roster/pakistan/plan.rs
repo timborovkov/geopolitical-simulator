@@ -74,7 +74,7 @@ pub(super) const TREE: FocusTree = FocusTree {
 
         focus("pak_2", WOR, "Alliance with China", "mountains", 130, "Deepen cooperation with Beijing on arms, roads and investment.").all(&["foreign_service"])
             .gives(&[R::Toward("CHN", 10), R::Treaty("CHN", D::Investment, D::Arms), R::Gain(E::Army, 5)]).lean(14),
-        focus("pak_phone_call", WOR, "Cooperate with Washington over Afghanistan", "device_mobile", 60, "The United States wants bases, overflights and an end to support for the government in Kabul. Accept in return for aid.").all(&["pak_2"]).not(&["pak_no_thanks"]).needs(&[C::Any(&[C::TensionAbove(30), C::Troubled(&["AFG"], 15)])])
+        focus("pak_phone_call", WOR, "Cooperate with Washington over Afghanistan", "device_mobile", 60, "The United States wants bases, overflights and an end to support for the government in Kabul. Accept in return for aid.").all(&["pak_2"]).not(&["pak_no_thanks"]).needs(&[C::TensionAbove(35)])
             .gives(&[R::Toward("USA", 22), R::Gain(E::Cash, 60), R::Foothold("AFG", -16), R::Group(G::Faith, -9), R::Unrest(7)]).lean(4),
         focus("pak_no_thanks", WOR, "Refuse Foreign Bases", "fist", 90, "Decline Washington's requests for the use of airfields and turn to China and Iran.").all(&["pak_2"]).not(&["pak_phone_call"])
             .gives(&[R::Toward("USA", -14), R::Toward("IRN", 7), R::Toward("CHN", 5), R::Group(G::Faith, 7), R::Gain(E::Prestige, 4)]),
@@ -125,9 +125,9 @@ pub(super) const TREE: FocusTree = FocusTree {
 #[rustfmt::skip]
 const LATE: FocusLate = FocusLate {
     focuses: &[
-        focus("pak_valley", ARM, "Retake the Swat Valley", "scales", 170, "Send the army against militants who have closed girls' schools near the capital.").any(&["pak_blind_eye", "pak_seminaries"]).not(&["pak_valley_truce"]).needs(&[C::Year(2010)])
+        focus("pak_valley", ARM, "Retake the Swat Valley", "scales", 170, "Send the army against militants who have closed girls' schools near the capital.").any(&["pak_blind_eye", "pak_seminaries"]).not(&["pak_valley_truce"]).needs(&[C::Year(2010), C::UnrestAbove(25)])
             .gives(&[R::Spirit("pak_cleared"), R::Gain(E::Army, -5), R::Unrest(6), R::Legitimacy(7), R::Toward("USA", 5)]).lean(4),
-        focus("pak_valley_truce", ARM, "A Truce in the Valley", "broadcast", 90, "Accept the militants' religious courts in return for a ceasefire, at the cost of authority.").any(&["pak_blind_eye", "pak_seminaries"]).not(&["pak_valley"]).needs(&[C::Year(2010)])
+        focus("pak_valley_truce", ARM, "A Truce in the Valley", "broadcast", 90, "Accept the militants' religious courts in return for a ceasefire, at the cost of authority.").any(&["pak_blind_eye", "pak_seminaries"]).not(&["pak_valley"]).needs(&[C::Year(2010), C::UnrestAbove(25)])
             .gives(&[R::Unrest(-4), R::Legitimacy(-9), R::World(-4), R::Group(G::Faith, 6), R::Group(G::Civic, -8)]),
         focus("pak_corridor", ECO, "Corridor to China", "path", 210, "Build roads, power stations and pipelines from Kashgar to the Arabian Sea.").all(&["pak_gwadar"]).not(&["pak_many_doors"]).needs(&[C::Year(2015)])
             .gives(&[R::Gain(E::EnergyCapacity, 10), R::Treaty("CHN", D::Transit, D::Investment), R::Gain(E::Income, 7), R::Toward("IND", -6), R::Toward("USA", -4)]).lean(8),

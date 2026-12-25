@@ -35,7 +35,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Law(S::GreenTransition), R::Tech("cheap_solar"), R::Gain(E::EnergyCapacity, 5), R::Group(G::Civic, 6)]),
         mission("usa_oil_seller", ECO, "Energy Independence", "fire", "Sell more oil or gas abroad than the country buys.").any(&["usa_shale", "usa_green_jobs"])
             .needs(&[C::Any(&[C::Exports(Good::Oil), C::Exports(Good::Gas)])]).gives(&[R::Gain(E::Income, 8), R::Gain(E::Prestige, 6)]),
-        focus("usa_wall_street", ECO, "Financial Regulation", "gavel", 150, "Tighten supervision of banks and complex financial products, over industry objections.").any(&["usa_tax_cut", "usa_lockbox"]).needs(&[C::Year(2008)])
+        focus("usa_wall_street", ECO, "Financial Regulation", "gavel", 150, "Tighten supervision of banks and complex financial products, over industry objections.").any(&["usa_tax_cut", "usa_lockbox"]).needs(&[C::PriceCrash])
             .gives(&[R::Law(S::SocialMarket), R::Spirit("usa_rules"), R::Group(G::Business, -7)]),
         focus("usa_moonshot", ECO, "Return to the Moon", "rocket_launch", 220, "Fund reusable rockets and space infrastructure for a return to the Moon.").all(&["usa_1"]).needs(&[C::Year(2012)])
             .gives(&[R::Tech("reusable_rockets"), R::Project("space_station"), R::Gain(E::Prestige, 6)]),
@@ -51,7 +51,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Law(S::OpenDoor), R::Gain(E::Income, 8), R::Region("latin_america", 4), R::Group(G::Faith, -5)]),
         focus("usa_schools", SOC, "School Standards", "graduation", 130, "Link federal school funding to regular testing and better access to university.").any(&["usa_health", "usa_own_feet"])
             .gives(&[R::Law(S::OpenUniversities), R::Gain(E::Research, 3), R::Tech("open_universities")]),
-        focus("usa_heal", SOC, "National Reconciliation", "handshake", 200, "Support local dialogue and cooperation between the parties to reduce division.").any(&["usa_dream", "usa_borderland"]).needs(&[C::Year(2016)])
+        focus("usa_heal", SOC, "National Reconciliation", "handshake", 200, "Support local dialogue and cooperation between the parties to reduce division.").any(&["usa_dream", "usa_borderland"]).needs(&[C::UnrestAbove(25)])
             .open(&[C::Elected]).gives(&[R::Spirit("usa_truce"), R::Unrest(-8), R::Legitimacy(6)]),
         focus("usa_campaign_money", STA, "Campaign Finance Reform", "hand_coins", 140, "Limit political donations and publish their sources.").all(&["open_government"])
             .open(&[C::Elected]).gives(&[R::Legitimacy(8), R::Law(S::OpenRecords), R::Group(G::Business, -4)]).lean(-4),

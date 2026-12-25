@@ -10,6 +10,8 @@
 //! is common knowledge about the country around 1 January 2000. Everything that happens
 //! in a chain is invented: no event after that date is retold, no person, company, party
 //! or armed group is named, and every price, chance and effect is an authored game value.
+mod bubble_run;
+mod bubbles;
 mod effects;
 mod run;
 mod view;
@@ -42,6 +44,7 @@ mod turkey;
 mod ukraine;
 mod world;
 
+pub use bubble_run::*;
 pub use view::*;
 
 use super::*;
@@ -69,6 +72,9 @@ pub struct StoryState {
     pub nations: BTreeMap<CountryId, StoryLedger>,
     /// Last day each world story began.
     pub world: BTreeMap<String, CampaignDay>,
+    /// Share and house prices, by government.
+    #[serde(default)]
+    pub bubbles: BTreeMap<CountryId, BubbleRecord>,
 }
 /// What one government is living through and what it has done before.
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
@@ -439,6 +445,7 @@ fn chains() -> impl Iterator<Item = &'static Chain> {
         constitution::CHAINS,
         shared::CHAINS,
         world::CHAINS,
+        bubbles::CHAINS,
         italy::CHAINS,
         turkey::CHAINS,
         pakistan::CHAINS,
@@ -553,7 +560,7 @@ impl World {
                 return fail(&format!("memory of {}", id.0));
             }
         }
-        Ok(())
+        self.bubbles_validate()
     }
 }
 
