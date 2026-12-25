@@ -139,12 +139,17 @@ impl World {
         if self.st().province_holder(&war.home) != Some(country.as_str()) {
             return;
         }
-        let id = self.open_rising(
+        let next = self.open_rising(
             country,
             war.home.clone(),
             RebelCause::OwnCountry,
             war.stage(),
         );
+        let id = OPENING_WARS + movement;
+        if let Some(r) = self.rising_mut(next) {
+            r.id = id;
+        }
+        self.st_mut().next_id = next;
         if let Some(r) = self.rising_mut(id) {
             r.movement = Some(movement);
             r.strength = war.strength;

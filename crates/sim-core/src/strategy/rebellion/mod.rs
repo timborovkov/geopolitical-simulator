@@ -174,6 +174,9 @@ impl RebelState {
     }
 }
 
+/// Wars of the first day are numbered from here, apart from the campaign's other numbers, on
+/// which the chance of many unrelated events depends.
+const OPENING_WARS: u64 = 1 << 40;
 /// Finished uprisings kept.
 const REBEL_RECORDS: usize = 60;
 
@@ -210,7 +213,12 @@ impl World {
         self.rb()
             .against(&id.0)
             .filter(|r| r.stance == RebelStance::Army)
-            .map(|r| 2 + r.strength / 12 + r.held.len() as i32)
+            .map(|r| {
+                // The opening forces are those that a war of the first day leaves free.
+                let sent = (self.opening_war(r).filter(|w| w.army))
+                    .map_or(0, |w| 2 + w.strength / 12 + w.held.len() as i32);
+                (2 + r.strength / 12 + r.held.len() as i32 - sent).max(0)
+            })
             .sum()
     }
     pub(in crate::strategy) fn rebels_monthly(&mut self, content: &Content, ids: &[CountryId]) {
@@ -287,7 +295,7 @@ impl World {
                 .iter()
                 .all(|(id, f)| place(id) && state.nations.contains_key(&f.from))
             && s.risings.iter().all(|r| {
-                r.id < state.next_id
+                (r.id < state.next_id || r.id > OPENING_WARS)
                     && place(&r.home)
                     && percent(&r.strength)
                     && r.held.iter().all(|(id, v)| place(id) && percent(v))

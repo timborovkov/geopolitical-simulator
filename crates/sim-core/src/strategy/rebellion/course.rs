@@ -323,7 +323,15 @@ impl World {
     pub(in crate::strategy) fn rebel_idle(&self, id: &CountryId) -> [i64; GOODS] {
         let mut lost = [0_i64; GOODS];
         let state = self.st();
-        for (place, share) in state.rebels.against(&id.0).flat_map(|r| &r.held) {
+        let held = state.rebels.against(&id.0).flat_map(|r| {
+            let war = self.opening_war(r);
+            // The opening figures already leave out what a war of the first day has stopped.
+            r.held.iter().map(move |(place, share)| {
+                let before = war.and_then(|w| w.held.get(place)).copied().unwrap_or(0);
+                (place, (share - before).max(0))
+            })
+        });
+        for (place, share) in held {
             if let Some(p) = state.province(place).filter(|p| p.holder == id.0) {
                 for (sum, v) in lost.iter_mut().zip(p.levels) {
                     *sum += i64::from(v * share);

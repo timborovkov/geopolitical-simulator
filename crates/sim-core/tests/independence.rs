@@ -45,6 +45,8 @@ fn issue(content: &Content, world: &mut World, order: SelfRuleOrder) -> Result<(
 fn demand(world: &mut World, movement: u64, aim: SelfRuleAim) {
     let made = world.day;
     change(world, movement, |m| {
+        m.temper = SelfRuleTemper::Bargaining;
+        m.leads_until = CampaignDay::new(100_000);
         m.demand = Some(SelfRuleDemand {
             aim,
             made,
