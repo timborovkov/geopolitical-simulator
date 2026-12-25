@@ -106,7 +106,8 @@ the government's control together. If both sides sign, the provinces get a parli
 adds to the wrongs that people remember. Provinces that belonged to another country before still follow the older rules, and
 so do campaigns begun before movements existed.
 
-Such wars last years. Advantages of one point or less cancel out and the fronts stand still; beyond that each point is worth
+Such wars last years, and so do armed struggles to replace a government. Those go by the month only where the state
+falls apart: legitimacy below 30, or an army with readiness below 10. Advantages of one point or less cancel out and the fronts stand still; beyond that each point is worth
 about 1.5 strength a year. Land changes hands only while one side gains, by a percent a month at most. The provinces of a
 movement can break away from strength 65, when its fighters have held 65% of their main province and thirty months of open
 war have passed. Small groups among their own people are hard to find, land they govern feeds them, and more

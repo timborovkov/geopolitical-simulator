@@ -46,7 +46,8 @@ fn main() -> Result<(), String> {
     println!("Uprisings that are over");
     for r in &rebels.records {
         println!(
-            "  {} {} {} {}: {}",
+            "  {}-{} {} {} {}: {}",
+            r.began.units() / 360,
             r.ended.units() / 360,
             r.country,
             r.home,

@@ -77,6 +77,9 @@ impl World {
                     "Support among the people",
                     ((self.province_anger(&r.home) - 35) / 8).clamp(-3, 6),
                 );
+                if self.long_war(r) {
+                    add("The fortunes of war this year", self.fortunes_of_war(r));
+                }
             }
             let legitimacy = self.polity(&id).legitimacy;
             add("Weak government", ((45 - legitimacy) / 12).clamp(0, 3));
@@ -114,8 +117,8 @@ impl World {
         add("Talks under way", if r.talks.is_some() { -1 } else { 0 });
         if r.stage >= RebelStage::Rebellion {
             let years = (day.units() - r.stage_since.units()) / 365;
-            // A people behind its fighters keeps finding new ones.
-            let most = if r.movement.is_some() { 2 } else { 4 };
+            // Long wars keep finding new fighters.
+            let most = if self.long_war(r) { 2 } else { 4 };
             add("Both sides are tired", -(years.min(most) as i32));
         }
         out
@@ -135,7 +138,7 @@ impl World {
         let beyond = self.provinces_beyond_control(&CountryId(r.country.clone()));
         r.held
             .iter()
-            .filter(|(_, v)| **v >= if r.movement.is_some() { 60 } else { 100 })
+            .filter(|(_, v)| **v >= if self.long_war(r) { 60 } else { 100 })
             .flat_map(|(id, _)| province_neighbours(id))
             .filter(|id| {
                 !r.held.contains_key(**id)
@@ -205,7 +208,7 @@ impl World {
             }
             return;
         }
-        if r.movement.is_some() {
+        if self.long_war(&r) {
             self.month_of_war(id, &r);
         } else {
             self.month_of_rising(id, &r);
@@ -293,14 +296,14 @@ impl World {
         };
         if r.stance == RebelStance::Army
             && r.stage >= RebelStage::Rebellion
-            && self.roll(&format!("wear:{}", r.id), 100) < if r.movement.is_some() { 5 } else { 25 }
+            && self.roll(&format!("wear:{}", r.id), 100) < if self.long_war(r) { 5 } else { 25 }
         {
             let n = self.nation_mut(&id);
             n.army = (n.army - 1).max(5);
         }
         let damage = i32::from(r.strength >= REBELS_HOLD);
         // What a long war costs is spread over its years.
-        let seldom = if r.movement.is_some() { 24 } else { 6 };
+        let seldom = if self.long_war(r) { 24 } else { 6 };
         for p in r.held.keys() {
             if self.roll(&format!("ruin:{p}"), seldom) == 0
                 && let Some(p) = self.st_mut().provinces.provinces.get_mut(p)
