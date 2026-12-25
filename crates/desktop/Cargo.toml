@@ -18,7 +18,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 earcutr = "0.4"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
-sha2 = "0.10"
+sha2 = "0.11"
 # Sound output only; the mixer in src/audio is our own. Linux builds need the ALSA headers.
 cpal = { version = "0.18", default-features = false }
 bytemuck = { version = "1", features = ["derive"] }
