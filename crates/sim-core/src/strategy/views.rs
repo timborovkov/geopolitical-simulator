@@ -671,6 +671,7 @@ impl World {
             StrategyAction::Union(order) => return self.union_terms(content, actor, order),
             StrategyAction::Rebellion(order) => return self.rebel_terms(content, actor, order),
             StrategyAction::Charter(order) => return self.charter_terms(content, actor, order),
+            StrategyAction::SelfRule(order) => return self.self_rule_terms(content, actor, order),
             StrategyAction::Politics(order) => return self.politics_terms(content, actor, order),
             StrategyAction::Industry(order) => return self.industry_terms(content, actor, order),
             StrategyAction::Statecraft(order) => {
