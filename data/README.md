@@ -358,6 +358,22 @@ by hand. For the first four they were set to agree with the census of 2001 or 20
 Turkey publish no such count: estimates for the province of Tehran put Azerbaijanis between a fifth and a third, and one for Istanbul
 in 1990 put Kurds at 8 percent. Countries that the game holds as one province have only their national shares.
 
+[province-ages-2000.json](province-ages-2000.json) says how much more or less common each age group is in a province than in
+its whole country. [build_province_ages.py](../scripts/build_province_ages.py) adds it up from the maps of
+[WorldPop](https://data.worldpop.org/GIS/AgeSex_structures/Global_2000_2020_1km/unconstrained/2000/), *Global age and sex
+structures 2000-2020*, unconstrained, one kilometre, year 2000 (CC BY 4.0), over the outlines of the provinces. Reading the maps
+needs the Python packages `numpy` and `rasterio`, some fifteen gigabytes of traffic and about 40 minutes; `--check` looks at the
+written file and needs nothing. Countries keep the ages of the United Nations table.
+
+- Nine of the seventeen age groups were read, and the others lie between their neighbours.
+- The maps give London the ages of the whole country. The United Kingdom therefore comes from the mid-2000 population estimates by
+  region of the Office for National Statistics, dataset NM_31_1 on [Nomis](https://www.nomisweb.co.uk/) (Open Government Licence
+  v3.0). Paris, Berlin, Tokyo, Seoul and Madrid look young in the maps, as they should; other cities were not all compared.
+- For Poland the maps repeat the regional figures of Eurostat for 2000. Elsewhere they rest on whatever census WorldPop had, often one of
+  about 2010, moved to the national ages of 2000. That was not checked country by country.
+- `national` names 18 countries whose maps know only the country: their provinces open with its ages, as do Aland, Greenland and the
+  overseas parts of France.
+
 [pop-tastes.json](pop-tastes.json) says which goods people of some faiths and peoples buy more or less of than others, in
 thousandths. It is authored for play from widely known customs, such as little alcohol where a faith forbids it. It is not a
 survey, says nothing about any single person, and lists only customs of food, drink and tobacco. Everybody who is not listed buys what is

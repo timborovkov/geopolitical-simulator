@@ -274,8 +274,9 @@ fn every_country_has_its_own_lower_middle_and_upper_class() {
         // The most in North Korea, where few have an office or a business.
         assert!((250..=870).contains(&lower), "{code:?} {lower}");
         assert!((100..=650).contains(&middle), "{code:?} {middle}");
-        // Hardly anybody in Finland or Japan lives off what they own, and fewer still where the
-        // state takes over three quarters of the profits, as in Cuba and Saudi Arabia.
+        // Few in Finland or Japan live off what they own, and fewer still where the state takes
+        // over three quarters of the profits, as in Cuba and Saudi Arabia. The best paid managers
+        // and engineers belong to the upper class everywhere.
         let (mut profit, mut public) = (0, 0);
         let places = state(&world).economy.places_of(&code.0);
         for b in places.flat_map(|p| &p.buildings) {
@@ -284,7 +285,7 @@ fn every_country_has_its_own_lower_middle_and_upper_class() {
                 public += b.profit.max(0) * b.state / 1000;
             }
         }
-        let least = if public * 4 > profit * 3 { 0 } else { 2 };
+        let least = if public * 4 > profit * 3 { 2 } else { 5 };
         assert!((least..=120).contains(&upper), "{code:?} {upper}");
         let rows = world.trades_in(&code.0);
         let owner = |r: &TradeView| r.job == eco_job::CAPITALIST && r.class == WealthClass::Upper;
@@ -312,6 +313,8 @@ fn class_follows_the_country_and_wealth_follows_the_world() {
         (eco_job::CAPITALIST, 150, WealthClass::Middle),
         (eco_job::CLERK, 60, WealthClass::Lower),
         (eco_job::OPERATOR, 160, WealthClass::Middle),
+        (eco_job::OPERATOR, 900, WealthClass::Middle),
+        (eco_job::MANAGER, 520, WealthClass::Upper),
         (eco_job::BOUND, 900, WealthClass::Lower),
     ] {
         assert_eq!(WealthClass::at_home(job, percent), class, "{job} {percent}");
@@ -504,4 +507,26 @@ fn support_follows_the_old_and_the_jobless_and_money_from_abroad_follows_those_w
         b.elders
     );
     assert!(a.sent_home > b.sent_home && b.sent_home > 0);
+}
+/// The upper class buys for itself even where no profession is rich as a whole.
+#[test]
+fn the_best_paid_of_a_profession_buy_as_the_upper_class() {
+    let (_, world) = campaign("USA");
+    let spent = |code: &str| {
+        let mut pop = state(&world).population.clone();
+        let mut sums = [0; WEALTH_CLASSES];
+        let places: Vec<String> = (state(&world).economy.places_of(code))
+            .map(|p| p.id.clone())
+            .collect();
+        for place in places {
+            for (sum, by) in sums.iter_mut().zip(pop.class_orders(&place, &PLAIN)) {
+                *sum += by.iter().sum::<i64>();
+            }
+        }
+        let all = sums.iter().sum::<i64>();
+        sums.map(|v| v * 1000 / all)
+    };
+    let (finland, germany, china) = (spent("FIN")[2], spent("DEU")[2], spent("CHN")[2]);
+    assert!(finland > 100 && germany > finland, "{finland} {germany}");
+    assert!(china < 50, "{china}");
 }

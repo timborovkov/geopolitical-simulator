@@ -44,6 +44,11 @@ pub trait EcoPops {
     ) -> [i64; ECO_JOBS];
     /// Pay a profession of a province. Returns the dollars nobody was there to take.
     fn receive(&mut self, place: &str, job: usize, dollars: i64) -> i64;
+    /// Hand out what the state pays the people of a province, to whoever needs it. Returns the
+    /// dollars nobody was there to take, or nothing where homes do not know who needs what.
+    fn help(&mut self, _place: &str, _dollars: i64) -> Option<i64> {
+        None
+    }
     /// Dollars a week at base prices that each profession wants to spend on each need, within its
     /// means, when a need costs so much in ten-thousandths.
     fn plan(

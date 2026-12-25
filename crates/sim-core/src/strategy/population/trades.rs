@@ -128,7 +128,7 @@ fn group(job: usize) -> PopJob {
     }
 }
 /// Pay by papers in thousandths of what citizens get for the same work.
-fn paid(papers: PopPapers) -> i64 {
+pub(super) fn paid(papers: PopPapers) -> i64 {
     match papers {
         PopPapers::Citizen => 1000,
         PopPapers::Resident => 900,
@@ -258,6 +258,28 @@ impl<'a> Shop<'a> {
     }
 }
 impl Basket {
+    /// Cost of living at a wealth.
+    fn cost_at(&self, wealth: i64) -> i64 {
+        let (k, at, of) = knot(wealth.max(50));
+        (self.cost[k - 1] + (self.cost[k] - self.cost[k - 1]) * at / of).max(1)
+    }
+    /// Orders by buying class. The best paid of a profession buy as the upper class although
+    /// the others do not; together they spend the same bill.
+    pub(super) fn order_by_class(&self, bill: i64, wealth: i64, orders: &mut EcoClassOrders) {
+        let from = WealthClass::FROM[1] * 100;
+        let line = eco_part(self.cost_at(from), 100, self.cost_at(wealth));
+        let rich = eco_part(bill, strata::above(line).1, 10_000);
+        if rich > 0 {
+            let upper = &mut orders[WealthClass::Upper as usize];
+            self.order(rich, wealth.max(from), upper);
+        }
+        let rest = wealth.min(from - 1);
+        self.order(
+            bill - rich,
+            rest,
+            &mut orders[WealthClass::of(rest) as usize],
+        );
+    }
     /// Add what a bill buys at a wealth to a list of orders at base prices.
     pub(super) fn order(&self, bill: i64, wealth: i64, orders: &mut [i64; ECO_NEEDS]) {
         let (k, at, of) = knot(wealth.max(50));
@@ -328,7 +350,7 @@ impl Community {
     pub fn trade(&self, job: usize) -> Option<&PopTrade> {
         self.trades.iter().find(|t| usize::from(t.job) == job)
     }
-    fn at_trade(&self, job: usize) -> i64 {
+    pub(super) fn at_trade(&self, job: usize) -> i64 {
         self.trade(job).map_or(0, PopTrade::heads)
     }
     pub(super) fn add_trade(&mut self, t: PopTrade) {
@@ -794,6 +816,11 @@ impl EcoPops for PopulationState {
             + p.take_in(BOUND, kept)
             + p.take_in(LANDOWNER, theirs - kept)
     }
+    fn help(&mut self, place: &str, dollars: i64) -> Option<i64> {
+        let p = self.provinces.get_mut(place)?;
+        let retire = (self.countries.get(&p.counted_for)).map_or(780, |b| b.pension.age);
+        Some(p.support(retire, dollars))
+    }
     fn plan(
         &mut self,
         place: &str,
@@ -903,7 +930,7 @@ impl PopulationState {
                 let now = now + (goal - now).clamp(-25, 25);
                 t.wealth = now as u16;
                 t.planned = bill.min(t.savings.max(0));
-                basket.order(t.planned, now, &mut orders[WealthClass::of(now) as usize]);
+                basket.order_by_class(t.planned, now, &mut orders);
             }
         }
         orders
@@ -1002,7 +1029,7 @@ impl PopulationState {
         book.power = (facts.income * 100 / each).clamp(60, 1200) as i32;
         book.wants = vec![1000; ECO_NEEDS];
         for round in 0..10 {
-            let mut now = [0; ECO_NEEDS];
+            let mut orders = EcoClassOrders::default();
             for (id, _) in &homes {
                 let Some(p) = self.provinces.get_mut(*id) else {
                     continue;
@@ -1017,10 +1044,12 @@ impl PopulationState {
                         if round == 0 {
                             (t.wealth, t.hopes) = (wealth as u16, wealth as u16);
                         }
-                        basket.order(bill, wealth, &mut now);
+                        basket.order_by_class(bill, wealth, &mut orders);
                     }
                 }
             }
+            let now: [i64; ECO_NEEDS] =
+                std::array::from_fn(|n| orders.iter().map(|by| by[n]).sum());
             if let Some(book) = self.countries.get_mut(code) {
                 for ((w, goal), now) in book.wants.iter_mut().zip(goal).zip(now) {
                     let next = eco_part(i64::from(*w), goal, now.max(1));

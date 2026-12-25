@@ -159,11 +159,12 @@ impl World {
                     row.hopes += t.heads() * i64::from(t.hopes);
                     row.income += t.income * ECO_WEEKS;
                     row.savings += t.savings;
-                    let mut orders = [0; ECO_NEEDS];
+                    let mut orders = EcoClassOrders::default();
                     let (bill, _) = shop.afford(t.means(), heads);
-                    basket.order(bill, t.wealth.into(), &mut orders);
+                    basket.order_by_class(bill, t.wealth.into(), &mut orders);
                     for n in 0..ECO_NEEDS {
-                        let spent = eco_part(orders[n] * ECO_WEEKS, costs[n], ECO_ONE);
+                        let all: i64 = orders.iter().map(|by| by[n]).sum();
+                        let spent = eco_part(all * ECO_WEEKS, costs[n], ECO_ONE);
                         row.wants[n] += spent;
                         got[usize::from(t.job)][n] += eco_part(spent, cover[n], 1000);
                     }

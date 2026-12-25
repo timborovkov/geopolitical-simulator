@@ -78,6 +78,9 @@ impl EcoPops for CampaignHomes<'_> {
     fn receive(&mut self, place: &str, job: usize, dollars: i64) -> i64 {
         self.at_mut(place).receive(place, job, dollars)
     }
+    fn help(&mut self, place: &str, dollars: i64) -> Option<i64> {
+        self.at_mut(place).help(place, dollars)
+    }
     fn plan(
         &mut self,
         place: &str,

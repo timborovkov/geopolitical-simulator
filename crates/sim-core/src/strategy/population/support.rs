@@ -23,6 +23,51 @@ impl ProvincePeople {
             + ages[..3].iter().sum::<i64>() * NEED[2]
     }
 }
+impl Community {
+    /// Need of the old and the children, who live with everybody of their people, and need of
+    /// those without work.
+    fn needs(&self, retire: i32) -> [i64; 2] {
+        let ages = self.ages.map(i64::from);
+        [
+            past_age(&ages, retire) * NEED[0] + ages[..3].iter().sum::<i64>() * NEED[2],
+            i64::from(self.work[PopJob::Idle as usize]) * NEED[1],
+        ]
+    }
+}
+impl ProvincePeople {
+    /// Give each group the part of the money that its old, its children and its jobless draw.
+    /// Returns the dollars nobody was there to take.
+    pub(super) fn support(&mut self, retire: i32, dollars: i64) -> i64 {
+        let mut weights = vec![];
+        for c in &self.communities {
+            // Whoever lives here without papers gets nothing from the state.
+            let papers = match c.papers {
+                PopPapers::Without => 0,
+                papers => trades::paid(papers),
+            };
+            let [family, idle] = c.needs(retire);
+            let heads: i64 = c.trades.iter().map(PopTrade::heads).sum::<i64>().max(1);
+            let jobless = c.at_trade(eco_job::IDLE).max(1);
+            for t in &c.trades {
+                let mut need = eco_part(family * 1000, t.heads(), heads);
+                if usize::from(t.job) == eco_job::IDLE {
+                    need += eco_part(idle * 1000, t.heads(), jobless);
+                }
+                weights.push(need * papers);
+            }
+        }
+        if dollars <= 0 || weights.iter().all(|w| *w == 0) {
+            return dollars;
+        }
+        let parts = labour::share_out(dollars, &weights);
+        let trades = self.communities.iter_mut().flat_map(|c| &mut c.trades);
+        for (t, v) in trades.zip(parts) {
+            t.savings += v;
+            t.got += v;
+        }
+        0
+    }
+}
 impl PopulationState {
     /// Tell the economy once a month where support is needed and how much money comes from
     /// people abroad. Both only steer payments; no money is made here.

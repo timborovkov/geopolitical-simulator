@@ -10,6 +10,7 @@ use super::*;
 use std::sync::Arc;
 
 mod abroad;
+mod ages;
 mod bondage;
 mod borders;
 mod labour;
@@ -28,6 +29,7 @@ mod trades;
 mod views;
 mod votes;
 pub use abroad::*;
+pub use ages::has_own_ages;
 pub use borders::*;
 use labour::work_month;
 pub use labour::*;
@@ -231,6 +233,9 @@ pub struct CountryPeople {
     /// when the campaign began; 2^20 is one.
     #[serde(default)]
     pub drive: i64,
+    /// The same for guests, who mostly go back to their own country.
+    #[serde(default)]
+    pub guest_drive: i64,
     #[serde(default)]
     pub draw: i64,
     /// Points of danger when the campaign began.

@@ -15,13 +15,63 @@ const MIDDLE_FROM: i64 = 75;
 const RISEN_FROM: i64 = 150;
 const RICH_FROM: i64 = 500;
 
+/// How incomes spread within one profession of one community: the part of its people, and of
+/// what they earn together, above so many hundredths of their average; ten-thousandths.
+/// AUTHORED: a bell curve of the logarithm with a width of 0.6, as pay within one kind of
+/// work usually looks.
+const SPREAD: [(i64, i64, i64); 12] = [
+    (25, 9778, 9955),
+    (50, 8037, 9272),
+    (75, 5712, 7820),
+    (100, 3821, 6179),
+    (125, 2508, 4713),
+    (150, 1645, 3535),
+    (200, 728, 1962),
+    (250, 338, 1099),
+    (300, 165, 629),
+    (400, 45, 222),
+    (600, 5, 36),
+    (800, 0, 0),
+];
+/// The people, and the part of the income, above a line that lies at so many hundredths of
+/// the average; ten-thousandths of each.
+pub(super) fn above(line: i64) -> (i64, i64) {
+    if line <= SPREAD[0].0 {
+        return (10_000, 10_000);
+    }
+    let Some(i) = SPREAD.iter().position(|(at, ..)| line < *at) else {
+        return (0, 0);
+    };
+    let (a, b) = (SPREAD[i - 1], SPREAD[i]);
+    let mix = |x: i64, y: i64| x + (y - x) * (line - a.0) / (b.0 - a.0);
+    (mix(a.1, b.1), mix(a.2, b.2))
+}
+
 impl WealthClass {
+    /// Ten-thousandths of the people of a profession with this much of the median income on
+    /// average, in percent, who earn enough for the upper class.
+    fn risen(job: usize, percent: i64) -> i64 {
+        let from = match job {
+            CAPITALIST | LANDOWNER => OWNER_FROM,
+            MANAGER | ENGINEER | ACADEMIC | CLERGY | CIVIL | OFFICER | SHOPKEEPER | CLERK => {
+                RICH_FROM
+            }
+            // Whoever works with their hands does not leave the working people for good pay,
+            // which is worth many times the median where most live off a plot.
+            _ => return 0,
+        };
+        above(from * 100 / percent.max(1)).0
+    }
     /// The class of a profession whose people have this much of the median income, in percent.
     pub fn at_home(job: usize, percent: i64) -> Self {
         match job {
             BOUND | IDLE => Self::Lower,
-            _ if percent >= RICH_FROM => Self::Upper,
             CAPITALIST | LANDOWNER if percent >= OWNER_FROM => Self::Upper,
+            MANAGER | ENGINEER | ACADEMIC | CLERGY | CIVIL | OFFICER | SHOPKEEPER | CLERK
+                if percent >= RICH_FROM =>
+            {
+                Self::Upper
+            }
             CAPITALIST | LANDOWNER | MANAGER | ENGINEER | ACADEMIC | CLERGY | CIVIL | OFFICER
             | SHOPKEEPER | CLERK
                 if percent >= MIDDLE_FROM =>
@@ -39,10 +89,10 @@ impl WealthClass {
                 "Workers, farmers and the unemployed, and anybody whose household has less than {MIDDLE_FROM}% of the national median income a head."
             ),
             Self::Middle => format!(
-                "Trained and office professions from {MIDDLE_FROM}% of the national median income a head, other workers from {RISEN_FROM}%, and owners who earn less than {OWNER_FROM}%."
+                "Trained and office professions from {MIDDLE_FROM}% of the national median income a head, other workers from {RISEN_FROM}%, and owners who earn less than {OWNER_FROM}%. The best paid of a profession can stand higher than the rest."
             ),
             Self::Upper => format!(
-                "Owners from {OWNER_FROM}% of the national median income a head, and anybody from {RICH_FROM}%."
+                "Owners from {OWNER_FROM}% of the national median income a head, and trained and office professions from {RICH_FROM}%. Incomes differ within a profession, so its best paid can belong here when the others do not."
             ),
         }
     }
@@ -71,14 +121,21 @@ impl PopulationState {
         median(&mut self.earners(code))
     }
     /// Ten-thousandths of a country's people by profession and class, class by class within
-    /// each profession.
+    /// each profession. The average decides between the lower and the middle class; who is
+    /// in the upper class follows from how incomes spread around it.
     pub(super) fn mix(&self, code: &str) -> Vec<i32> {
         let mut earners = self.earners(code);
         let middle = median(&mut earners).max(1);
         let mut sums = [0; POP_CELLS];
         for (job, heads, income) in earners {
-            let class = WealthClass::at_home(job, eco_part(income, 100, middle));
-            sums[job * WEALTH_CLASSES + class as usize] += heads;
+            let percent = eco_part(income, 100, middle);
+            let rich = eco_part(heads, WealthClass::risen(job, percent), 10_000);
+            let rest = match WealthClass::at_home(job, percent) {
+                WealthClass::Lower => WealthClass::Lower,
+                _ => WealthClass::Middle,
+            };
+            sums[job * WEALTH_CLASSES + WealthClass::Upper as usize] += rich;
+            sums[job * WEALTH_CLASSES + rest as usize] += heads - rich;
         }
         let all = sums.iter().sum::<i64>().max(1);
         sums.map(|v| eco_part(v, 10_000, all) as i32).to_vec()

@@ -119,7 +119,9 @@ fn families_and_the_old_leave_the_dearest_cities_and_the_young_move_in() {
     // Cities of poorer countries still draw people in.
     assert!(rate("POL.masovia") > 0 && rate("IND.maharashtra") > 0);
     let after = old(&world, "GBR.london") - old(&world, "GBR.south_east");
-    assert!(after < before, "{after} {before}");
+    // London opens four points younger than its surroundings, and both streams together keep it so.
+    assert!((-450..=-350).contains(&before), "{before}");
+    assert!((after - before).abs() <= 20, "{after} {before}");
 }
 #[test]
 fn every_country_opens_with_its_published_people() {
@@ -394,6 +396,35 @@ fn the_first_year_of_migration_is_close_to_the_published_balance() {
         assert!((least..=most).contains(&net), "{code}: {net} per 100,000");
     }
 }
+/// A war once drove a third of Pakistan abroad within seven months, millions of them overseas.
+#[test]
+fn even_the_worst_year_does_not_empty_a_country() {
+    let (content, mut world) = campaign("GBR");
+    let first = world.population_of("PAK").people;
+    let mut left = 0;
+    for _ in 0..12 {
+        let state = world.strategy.as_mut().unwrap();
+        // Hunger: the country was used to far more food than it now gets.
+        let pop = &mut *state.population;
+        pop.countries.get_mut("PAK").unwrap().fed = 200;
+        for p in (pop.provinces.values_mut()).filter(|p| p.counted_for == "PAK") {
+            for c in &mut p.communities {
+                c.living = 5;
+            }
+        }
+        world.advance(&content, DaySpan::new(30)).unwrap();
+        let months = &world.strategy.as_ref().unwrap().population.countries["PAK"].months;
+        left += months.last().unwrap().departed;
+    }
+    assert!(left > first / 50, "{left} of {first}");
+    assert!(left < first / 7, "{left} of {first}");
+    let went = &world.strategy.as_ref().unwrap().population.countries["PAK"].went_to;
+    let near: i64 = (["IND", "CHN", "IRN"].iter())
+        .filter_map(|c| went.get(*c))
+        .sum();
+    let all: i64 = went.values().sum();
+    assert!(near * 2 > all, "{near} of {all} to the neighbours");
+}
 #[test]
 fn closed_borders_and_an_exit_ban_really_stop_people() {
     let (content, mut open) = campaign("DEU");
@@ -576,5 +607,93 @@ fn numbers_of_people_are_rounded_to_the_nearest() {
         (1_234, "1,234"),
     ] {
         assert_eq!(count_text(n), text);
+    }
+}
+#[test]
+fn provinces_open_with_their_own_ages_and_countries_keep_theirs() {
+    let (_, world) = campaign("GBR");
+    // Thousandths of the people below fifteen, and from sixty-five on.
+    let shares = |s: &PopulationSummary| {
+        let of = |r: std::ops::Range<usize>| s.ages[r].iter().sum::<i64>() * 1000 / s.people;
+        (of(0..3), of(13..17))
+    };
+    let at = |place: &str| shares(&world.population_in(place).unwrap());
+    let ((young, old), (_, usual)) = (at("USA.florida"), at("USA.california"));
+    assert!(old > usual * 5 / 4, "Florida {old}, California {usual}");
+    assert!(young < 220, "{young}");
+    let (caucasus, moscow) = (at("RUS.north_caucasus").0, at("RUS.moscow").0);
+    assert!(caucasus > moscow * 3 / 2, "{caucasus} {moscow}");
+    for code in ["USA", "IND", "RUS", "POL"] {
+        let s = world.population_of(code);
+        let known = land_facts(code).unwrap().ages;
+        for (n, want) in s.ages.iter().zip(known) {
+            let is = n * 10_000 / s.people;
+            assert!((is - want).abs() <= 3, "{code}: {is}, not {want}");
+        }
+    }
+    assert!(has_own_ages("IND.kerala"));
+    assert!(!has_own_ages("TUR.istanbul"));
+}
+#[test]
+fn state_support_goes_to_the_old_the_young_and_the_jobless() {
+    let (_, world) = campaign("DEU");
+    let mut pops = state(&world).population.clone();
+    let place = "USA.florida";
+    let before = pops.provinces[place].clone();
+    let purse = pops.purse();
+    assert_eq!(pops.help(place, 10_000_000), Some(0));
+    assert_eq!(pops.purse(), purse + 10_000_000);
+    // What one worker of a profession got, in cents.
+    let gain = |idle: bool| {
+        let (mut heads, mut sum) = (0, 0);
+        for (old, new) in before
+            .communities
+            .iter()
+            .zip(&pops.provinces[place].communities)
+        {
+            let without = old.papers == PopPapers::Without;
+            for (a, b) in old.trades.iter().zip(&new.trades) {
+                assert!(!without || a.savings == b.savings);
+                if (usize::from(a.job) == eco_job::IDLE) == idle && !without {
+                    heads += i64::from(a.workers);
+                    sum += b.savings - a.savings;
+                }
+            }
+        }
+        sum * 100 / heads.max(1)
+    };
+    assert!(
+        gain(true) > gain(false) * 3 / 2,
+        "{} {}",
+        gain(true),
+        gain(false)
+    );
+}
+#[test]
+fn a_barred_country_bars_back_until_the_door_opens_again() {
+    let (content, mut world) = campaign("USA");
+    let bar = |rule| PopulationOrder::Visa {
+        country: "BRA".into(),
+        rule,
+    };
+    let answer = |w: &World| {
+        let b = w.border_service("BRA").unwrap();
+        b.visas.get("USA").copied()
+    };
+    order(&content, &mut world, bar(VisaRule::Barred)).unwrap();
+    assert_eq!(answer(&world), None);
+    let mut months = 0;
+    while answer(&world).is_none() {
+        wait(&content, &mut world, 30);
+        months += 1;
+        assert!(months < 60, "Brazil never answers");
+    }
+    assert_eq!(answer(&world), Some(VisaRule::Barred));
+    order(&content, &mut world, bar(VisaRule::Usual)).unwrap();
+    months = 0;
+    while answer(&world).is_some() {
+        wait(&content, &mut world, 30);
+        months += 1;
+        assert!(months < 60, "Brazil never opens again");
     }
 }

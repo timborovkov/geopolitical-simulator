@@ -79,6 +79,7 @@ within a province is hired, paid or poor is decided here.
 | `heads` | Adds up workers by profession |
 | `staff` | Fills posts, best paid first, from the unemployed and from worse paid work. Schooling and papers decide who qualifies. Movers take their savings along |
 | `receive` | Splits wages, profits, pensions and benefits over the pops of a profession. People without papers are paid less |
+| `help` | Splits what the state pays by the old, the children and the jobless of each community. People without papers get nothing |
 | `plan` | Orders for each need |
 | `charge` | Takes the bill in proportion to what each pop planned |
 | `lend` | Gives savings above what a pop likes to keep |
@@ -115,14 +116,19 @@ the median of their own country (`WealthClass::at_home`):
 
 | Class | Who |
 |---|---|
-| Upper | Capitalists and landowners from 200% of the median income a head, anybody from 500% |
+| Upper | Capitalists and landowners from 200% of the median income a head, trained and office professions from 500% |
 | Middle | Trained and office professions from 75%, other workers from 150%, owners below 200% |
 | Lower | Everybody else, and always the unemployed and bound workers |
 
 The limits are game values. The shares count households with their children and old people, are shown on
 the population screen and are kept for every year. On 1 January 2000 the lower class is 40% of the
-people in the United States, 45% in Germany, 53% in India and 73% in China. The upper class of some rich
-countries is thin (0.2% in Finland, 0.3% in Japan) because few people there live off what they own.
+people in the United States, 44% in Germany, 54% in India and 63% in China.
+
+Incomes differ within a profession: the game takes them to be spread around the average as a bell curve of the
+logarithm with a width of 0.6, the same everywhere (authored). The best paid therefore belong to the upper class, and
+buy as it does, when the rest of their profession does not. Workers, farmers and soldiers rise to the middle class at most. The upper
+class opens with 0.3% of the people in Saudi Arabia, 0.8% in Finland, 3% in the United States and Britain and 8% in the poorest
+countries, where the median lives off a plot. Only averages decide between the lower and the middle class.
 
 ### Politics
 
@@ -254,6 +260,10 @@ moves and weighing countries against each other. Between months the layer is sha
 
 ## Known limits
 
+- Natives of a country in balance rarely leave. Guests go back to the country where most of their people live, and move on to a
+  third one only when they flee. Danger drives people mostly to places nearby.
+- Beyond 2 in a hundred people a year, or twice what is usual there, moves out of and into a country slow down, and never exceed
+  that by more than 12 in a hundred. Both limits are authored.
 - Sexes are not stored; half of each age is taken to be women.
 - Moves inside a country are planned as net streams towards the better place. One stream runs the other way: up to
   10 in a thousand families and older people a year leave a rich country's great city regions (above 4 million
@@ -267,17 +277,17 @@ moves and weighing countries against each other. Between months the layer is sha
   not add up in the source and meet halfway, so the United Arab Emirates gain 4 percent a year instead of 5.5. Later
   years follow the economy: Liberia and Sao Tome drift, because output doubles in the one and shrinks in the other.
 - In countries of fewer than two million people fewer move between provinces, which lie close together.
-- Every province opens with the ages of its country. Real capitals are younger and villages older, so the births of
-  a city such as London are too low at the start and those of remote provinces too high.
+- 916 provinces open with ages of their own (`data/province-ages-2000.json`). The rest open with the ages of their
+  country, among them all of Turkey, Syria, Lebanon, Croatia, Lithuania and Latvia. Birth rates by age are national.
 - The pull of Warsaw, Mumbai and Khuzestan on the rest of their countries is still stronger than it was about 2000
   (about 10 in a thousand a year).
 - Named cities follow the town people of their province (`World::town_figures`).
 - The eight territories without provinces of their own people (such as Barbados and Macao) keep the plain homes of the
   economy.
-- A province's part of pensions and benefits follows its old, its jobless and its children within about a year. Inside a
-  province they are still shared by heads, with four parts for the jobless, not by who is old or poor.
-- Some countries drift from the published balance of people from abroad within five years: Canada gains about
-  8 in a thousand a year instead of 5 and Sri Lanka 9 instead of 7 in the second year.
+- A province's part of pensions and benefits follows its old, its jobless and its children within about a year, and inside a
+  province the money goes to the same people at once. Who is poor plays no part.
+- Yearly migration stays close to the published balance: half of all countries differ from it by less than 0.07 percent of their
+  people in the third year. Canada gains about 8 in a thousand instead of 5, the Emirates 26 instead of 55.
 - Of a thousand villagers, four a year move to town even when farms still need them. This rate and the pace at
   which towns can grow are game values.
 - Yearly births, deaths and moves on the screen are the pace of the last twelve months. Until the first month has
@@ -295,7 +305,9 @@ moves and weighing countries against each other. Between months the layer is sha
 - Money sent home by people abroad raises living standards there. In the economy it is part of the balance with the
   world and follows, by at most a tenth a month, how many live abroad and how well.
 - Neighbours answer visa bans, expulsions and forced labour with opinion, broken trade pacts and votes in
-  organisations. They do not close their own borders in return.
+  organisations. A government whose citizens are barred bars the other side in return and opens again when that ends. Easy visas end
+  where a law keeps nearly everybody out. When more than 25 (or 60) in a thousand people arrive within a year, governments
+  turn from settling refugees to camps (or send them back).
 
 ## Progress
 

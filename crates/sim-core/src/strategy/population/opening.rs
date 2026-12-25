@@ -247,6 +247,7 @@ impl PopulationState {
                     first_cells: vec![],
                     fed: 0,
                     drive: 0,
+                    guest_drive: 0,
                     draw: 0,
                     danger: 0,
                     borders: BorderService::default(),
@@ -383,6 +384,8 @@ fn settle_land(code: &str, facts: &LandFacts, grounds: &[Ground]) -> Vec<(String
         }
     }
     let active = activity(facts);
+    let places: Vec<(&str, i64)> = grounds.iter().map(|g| (g.id.as_str(), g.people)).collect();
+    let ages = ages::ages_by_province(&facts.ages, &places);
     let mut out: Vec<(String, ProvincePeople)> = grounds
         .iter()
         .enumerate()
@@ -396,7 +399,7 @@ fn settle_land(code: &str, facts: &LandFacts, grounds: &[Ground]) -> Vec<(String
                 let split = apportion(row[k], &[citizens, r.abroad, r.refugee, r.without]);
                 for (papers, n) in PopPapers::ALL.iter().zip(split) {
                     if n > 0 {
-                        communities.push(settlers(people, *papers, faith_mix(r), n, facts));
+                        communities.push(settlers(people, *papers, faith_mix(r), n, &ages[k]));
                     }
                 }
             }
@@ -508,9 +511,9 @@ fn settlers(
     papers: PopPapers,
     faiths: Vec<(FaithId, i32)>,
     n: i64,
-    facts: &LandFacts,
+    ages: &[i64],
 ) -> Community {
-    let ages = apportion(n, &facts.ages);
+    let ages = apportion(n, ages);
     Community {
         people,
         papers,
