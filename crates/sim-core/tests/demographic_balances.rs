@@ -55,6 +55,8 @@ fn setup() -> (
             day: CampaignDay::new(0),
             countries,
             migration_carries: BTreeMap::new(),
+            outside: [0; 3],
+            outside_households: 0,
         },
         profiles,
     )

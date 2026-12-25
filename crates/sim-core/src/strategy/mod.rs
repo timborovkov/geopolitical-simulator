@@ -19,6 +19,7 @@ mod industry;
 mod lag;
 mod nuclear;
 mod politics;
+mod population;
 mod provinces;
 mod rebellion;
 mod roster;
@@ -41,6 +42,7 @@ pub use industry::*;
 pub use lag::*;
 pub use nuclear::*;
 pub use politics::*;
+pub use population::*;
 pub use provinces::*;
 pub use rebellion::*;
 pub use roster::*;
@@ -179,6 +181,9 @@ pub struct StrategyState {
     pub provinces: ProvinceState,
     #[serde(default)]
     pub unions: UnionsState,
+    /// Who lives where, how old they are and what they do.
+    #[serde(default, skip_serializing_if = "PopulationState::is_empty")]
+    pub population: SharedPopulation,
     /// Anger in the provinces, uprisings and civil wars.
     #[serde(default, skip_serializing_if = "RebelState::is_empty")]
     pub rebels: RebelState,
@@ -443,6 +448,7 @@ pub enum StrategyAction {
     Nuclear(NuclearOrder),
     /// Where to build, what to connect, and building in the provinces of others.
     Province(ProvinceOrder),
+    Population(PopulationOrder),
     /// Ladders, unions and federations, and ways out of them.
     Union(UnionOrder),
     /// Uprisings at home, and other people's civil wars.
@@ -615,6 +621,7 @@ impl StrategyState {
             focuses,
             nuclear: NuclearState::opening(content),
             provinces: ProvinceState::default(),
+            population: SharedPopulation::default(),
             unions: UnionsState::opening(content),
             rebels: RebelState::default(),
             cities: CityState::default(),

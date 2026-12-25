@@ -20,6 +20,7 @@ pub mod lens;
 pub mod military;
 pub mod nuclear;
 pub mod politics;
+pub mod population;
 pub mod power;
 pub mod provinces;
 pub mod rebellion;

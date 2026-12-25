@@ -306,11 +306,12 @@ impl World {
                 caught.min(10)
             }
             SanctionReason::Repression => {
+                let bound = self.bondage_weight(&target.0);
                 if self.competitive(content, target) {
-                    0
+                    bound
                 } else {
                     let unrest = state.politics.countries[target].unrest;
-                    4 + (unrest / 15).min(4)
+                    (4 + (unrest / 15).min(4) + bound).min(10)
                 }
             }
             SanctionReason::BrokenWord => (-self.trust(by, target) / 8).clamp(0, 9),

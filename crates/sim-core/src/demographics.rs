@@ -163,6 +163,29 @@ pub struct CohortDemography {
     pub households: HouseholdUnits,
     pub flows: DemographicFlows,
     pub carries: DemographicCarries,
+    /// People moved between the three bands by the one count of real ages that opens a
+    /// campaign with communities; adds up to zero.
+    #[serde(default, skip_serializing_if = "unmoved")]
+    pub recounted: [i64; 3],
+}
+fn unmoved(v: &[i64; 3]) -> bool {
+    *v == [0; 3]
+}
+fn settled(v: &i64) -> bool {
+    *v == 0
+}
+/// What the population layer reports about one country for one day, in whole people by
+/// band. Deaths come first, then birthdays, births, departures and arrivals.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(crate) struct PeoplePosting {
+    pub births: u64,
+    pub deaths: [u64; 3],
+    pub into_working: u64,
+    pub into_older: u64,
+    pub departures: [u64; 3],
+    pub arrivals: [u64; 3],
+    /// Real people in each band, reported once.
+    pub recount: Option<[u64; 3]>,
 }
 impl CohortDemography {
     pub fn new(people: AgeStocks, households: HouseholdUnits) -> Result<Self, String> {
@@ -173,6 +196,7 @@ impl CohortDemography {
             households,
             flows: DemographicFlows::default(),
             carries: DemographicCarries::default(),
+            recounted: [0; 3],
         };
         result.validate()?;
         Ok(result)
@@ -188,7 +212,11 @@ impl CohortDemography {
             return Err("Demographic household counts must be nonempty exactly when residents exist and cannot exceed residents".into());
         }
         let f = &self.flows;
-        for (actual, initial, added, removed) in [
+        if self.recounted.iter().sum::<i64>() != 0 {
+            return Err("A count of ages cannot create or lose people".into());
+        }
+        let moved = [self.recounted[0], self.recounted[1], self.recounted[2], 0];
+        for ((actual, initial, added, removed), moved) in [
             (
                 self.people.young.0,
                 self.opening.young.0,
@@ -217,8 +245,13 @@ impl CohortDemography {
                 vec![f.households_formed.0, f.arriving_households.0],
                 vec![f.households_dissolved.0, f.departing_households.0],
             ),
-        ] {
-            let expected = i128::from(initial) + added.into_iter().map(i128::from).sum::<i128>()
+        ]
+        .into_iter()
+        .zip(moved)
+        {
+            let expected = i128::from(initial)
+                + i128::from(moved)
+                + added.into_iter().map(i128::from).sum::<i128>()
                 - removed.into_iter().map(i128::from).sum::<i128>();
             if expected != i128::from(actual) {
                 return Err(
@@ -329,6 +362,10 @@ impl CohortDemography {
         self.flows.deaths = self.flows.deaths.plus(deaths)?;
         self.flows.into_working_age.0 = add(self.flows.into_working_age.0, young_aging)?;
         self.flows.into_older_age.0 = add(self.flows.into_older_age.0, working_aging)?;
+        self.settle_homes(rates)
+    }
+    /// Households form and dissolve towards the number that people of working age keep.
+    fn settle_homes(&mut self, rates: &CohortDemographicRates) -> Result<(), String> {
         self.normalize_households()?;
         let population = self.people.total()?.0;
         let desired = u64::try_from(
@@ -388,8 +425,177 @@ pub struct DemographicBalances {
     pub day: CampaignDay,
     pub countries: BTreeMap<CountryId, BTreeMap<HouseholdGroupId, CohortDemography>>,
     pub migration_carries: BTreeMap<MigrationCorridorId, u64>,
+    /// People by band, and households, gained from places outside this ledger.
+    #[serde(default, skip_serializing_if = "unmoved")]
+    pub outside: [i64; 3],
+    #[serde(default, skip_serializing_if = "settled")]
+    pub outside_households: i64,
+}
+/// Split a count over groups by what each of them holds; never more than it holds.
+fn spread(total: u64, held: &[u64]) -> Result<Vec<u64>, String> {
+    let sum = held.iter().try_fold(0, |a, b| add(a, *b))?;
+    if total > sum {
+        return Err("The population layer reports more people than the ledger holds".into());
+    }
+    if total == 0 {
+        return Ok(vec![0; held.len()]);
+    }
+    let weights: Vec<i64> = held.iter().map(|v| *v as i64).collect();
+    Ok(apportion(total as i64, &weights)
+        .into_iter()
+        .map(|v| v as u64)
+        .collect())
+}
+impl AgeStocks {
+    fn bands(&mut self) -> [&mut u64; 3] {
+        [
+            &mut self.young.0,
+            &mut self.working_age.0,
+            &mut self.older.0,
+        ]
+    }
 }
 impl DemographicBalances {
+    /// Pass one day whose births, deaths and moves were counted by the population layer.
+    pub(crate) fn pass_day(
+        &mut self,
+        profiles: &BTreeMap<CountryId, BTreeMap<HouseholdGroupId, CohortDemographicRates>>,
+        steps: &[BTreeMap<CountryId, PeoplePosting>],
+        day: CampaignDay,
+    ) -> Result<(), String> {
+        if self.day.checked_add(DaySpan::new(1)) != Some(day) || day.units() > MAX_DAY {
+            return Err("Demography requires the next campaign day".into());
+        }
+        self.post(steps)?;
+        for (country, groups) in &mut self.countries {
+            for (id, group) in groups {
+                group.settle_homes(&profiles[country][id])?;
+            }
+        }
+        self.day = day;
+        self.validate()
+    }
+    /// Enter what happened to the people of each country, shared over its households by
+    /// how many people of that age each group holds.
+    pub(crate) fn post(
+        &mut self,
+        steps: &[BTreeMap<CountryId, PeoplePosting>],
+    ) -> Result<(), String> {
+        for step in steps {
+            for (country, p) in step {
+                let groups = self
+                    .countries
+                    .get_mut(country)
+                    .ok_or("Unknown demographic country")?;
+                let (left, homes_left) = Self::post_country(groups, p)?;
+                for (o, (came, gone)) in self.outside.iter_mut().zip(p.arrivals.iter().zip(left)) {
+                    *o += *came as i64 - gone as i64;
+                }
+                self.outside_households += homes_left;
+            }
+        }
+        Ok(())
+    }
+    fn post_country(
+        groups: &mut BTreeMap<HouseholdGroupId, CohortDemography>,
+        p: &PeoplePosting,
+    ) -> Result<([u64; 3], i64), String> {
+        fn held(groups: &BTreeMap<HouseholdGroupId, CohortDemography>, band: usize) -> Vec<u64> {
+            groups
+                .values()
+                .map(|g| *g.people.clone().bands()[band])
+                .collect()
+        }
+        if let Some(real) = p.recount {
+            let sizes: Vec<u64> = groups
+                .values()
+                .map(|g| Ok(g.people.total()?.0))
+                .collect::<Result<_, String>>()?;
+            // Older and young people are spread by the size of each group; what is left
+            // of each group is of working age.
+            let old = spread(real[2], &sizes)?;
+            let rest: Vec<u64> = sizes.iter().zip(&old).map(|(a, b)| a - b).collect();
+            let young = spread(real[0], &rest)?;
+            for (((g, old), young), size) in groups.values_mut().zip(old).zip(young).zip(sizes) {
+                let real = [young, size - old - young, old];
+                for ((have, now), moved) in
+                    g.people.bands().into_iter().zip(real).zip(&mut g.recounted)
+                {
+                    *moved += now as i64 - *have as i64;
+                    *have = now;
+                }
+            }
+        }
+        for band in 0..3 {
+            let dead = spread(p.deaths[band], &held(groups, band))?;
+            for (g, n) in groups.values_mut().zip(dead) {
+                *g.people.bands()[band] -= n;
+                *g.flows.deaths.bands()[band] += n;
+            }
+        }
+        // Nobody passes two birthdays that matter on one day.
+        let older = spread(p.into_older, &held(groups, 1))?;
+        let grown = spread(p.into_working, &held(groups, 0))?;
+        for ((g, older), grown) in groups.values_mut().zip(older).zip(grown) {
+            g.people.young.0 -= grown;
+            g.people.working_age.0 = g.people.working_age.0 - older + grown;
+            g.people.older.0 += older;
+            g.flows.into_working_age.0 += grown;
+            g.flows.into_older_age.0 += older;
+        }
+        let share = |total: u64, weights: Vec<u64>| -> Vec<u64> {
+            let weights: Vec<i64> = weights.iter().map(|w| *w as i64 + 1).collect();
+            apportion(total as i64, &weights)
+                .into_iter()
+                .map(|v| v as u64)
+                .collect()
+        };
+        let parents = held(groups, 1);
+        for (g, n) in groups.values_mut().zip(share(p.births, parents)) {
+            g.people.young.0 += n;
+            g.flows.births.0 += n;
+        }
+        let mut homes = 0_i64;
+        if p.departures != [0; 3] {
+            let before: Vec<u64> = groups
+                .values()
+                .map(|g| Ok(g.people.total()?.0))
+                .collect::<Result<_, String>>()?;
+            for band in 0..3 {
+                let gone = spread(p.departures[band], &held(groups, band))?;
+                for (g, n) in groups.values_mut().zip(gone) {
+                    *g.people.bands()[band] -= n;
+                    *g.flows.departures.bands()[band] += n;
+                }
+            }
+            for (g, before) in groups.values_mut().zip(before) {
+                let gone = before - g.people.total()?.0;
+                let moved = (u128::from(g.households.0) * u128::from(gone)
+                    / u128::from(before.max(1))) as u64;
+                g.households.0 -= moved;
+                g.flows.departing_households.0 += moved;
+                homes -= moved as i64;
+            }
+        }
+        if p.arrivals != [0; 3] {
+            for band in 0..3 {
+                let hosts = held(groups, band);
+                for (g, n) in groups.values_mut().zip(share(p.arrivals[band], hosts)) {
+                    *g.people.bands()[band] += n;
+                    *g.flows.arrivals.bands()[band] += n;
+                    // Three people to a household until they find their own homes.
+                    let moved = n / 3;
+                    g.households.0 += moved;
+                    g.flows.arriving_households.0 += moved;
+                    homes += moved as i64;
+                }
+            }
+        }
+        for g in groups.values_mut() {
+            g.normalize_households()?;
+        }
+        Ok((p.departures, homes))
+    }
     pub fn validate(&self) -> Result<(), String> {
         if self.day.units() > MAX_DAY || self.countries.is_empty() || self.countries.len() > 512 {
             return Err(
@@ -421,8 +627,14 @@ impl DemographicBalances {
                 households_out = add(households_out, group.flows.departing_households.0)?;
             }
         }
-        if arriving != departing
-            || households_in != households_out
+        let gap = |came: u64, left: u64| i128::from(came) - i128::from(left);
+        let outside = self.outside.map(i128::from);
+        if [
+            gap(arriving.young.0, departing.young.0),
+            gap(arriving.working_age.0, departing.working_age.0),
+            gap(arriving.older.0, departing.older.0),
+        ] != outside
+            || gap(households_in, households_out) != i128::from(self.outside_households)
             || self.migration_carries.values().any(|r| *r >= 365)
         {
             return Err("Demographic migration arrivals and departures do not reconcile".into());

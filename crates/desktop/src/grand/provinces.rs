@@ -184,6 +184,7 @@ impl Provinces {
                 });
             });
         });
+        population::province(ui, world, &profile.id);
         let mut outcome = cities::section(ui, content, world, &profile.id, &mut self.naming);
         theme::section(ui, "Known for");
         ui.horizontal_wrapped(|ui| {

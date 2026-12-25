@@ -200,6 +200,20 @@ fn a_project_deadline_reuses_the_owned_policy_commitment_and_never_orders_a_seco
     check(&w, &c);
 }
 #[test]
+fn a_deadline_may_follow_a_project_up_to_the_ceiling_of_the_pack() {
+    let c = Content::grand_strategy_bundled().unwrap();
+    let mut w = start(&c, "SAU");
+    let edit = sim_core::DeveloperEdit {
+        field: sim_core::DeveloperField::EnergyCapacity,
+        value: 200,
+    };
+    w.issue_developer(&c, w.player.clone(), edit).unwrap();
+    let source = enact(&mut w, &c, "energy", 1);
+    let id = declare(&mut w, &c, "project-deadline", Some(source));
+    assert_eq!(record(&w, id).goal.target, 215);
+    w.validate(&c).unwrap();
+}
+#[test]
 fn amending_or_withdrawing_the_attached_project_does_not_move_its_promised_target_or_deadline() {
     for withdraw in [false, true] {
         let c = content();

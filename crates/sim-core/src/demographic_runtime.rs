@@ -47,12 +47,28 @@ impl World {
             return Ok(());
         };
         let administration = self.demographic_administration()?;
+        if let Some(steps) = self.population_day(content) {
+            let state = self
+                .demographics
+                .as_mut()
+                .ok_or("Missing demographic campaign state")?;
+            state.pass_day(content, definition, &administration, &steps, self.day)?;
+            return self.sync_residents();
+        }
         let health = self.health_of_nations();
         let state = self
             .demographics
             .as_mut()
             .ok_or("Missing demographic campaign state")?;
         state.advance_day_in_health(content, definition, &administration, &health, self.day)?;
+        self.sync_residents()
+    }
+    /// Copy the resident stocks of the ledger to the countries and their households.
+    pub(crate) fn sync_residents(&mut self) -> Result<(), String> {
+        let state = self
+            .demographics
+            .as_ref()
+            .ok_or("Missing demographic campaign state")?;
         for (id, country) in &mut self.countries {
             country.population = state.country_population(id)?;
             for group in &mut country.households {
