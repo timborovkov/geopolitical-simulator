@@ -614,7 +614,7 @@ impl World {
                 "Approved external loan principal received"
             },
         );
-        let country = self.countries.get_mut(id).expect("borrowing country");
+        let country = &mut **self.countries.get_mut(id).expect("borrowing country");
         country.debt.0 += amount.0;
         country.budget.borrowing.0 += amount.0;
         country
@@ -704,7 +704,7 @@ impl World {
                 "Maturing external principal repaid",
             );
             if paid > 0 {
-                let country = self.countries.get_mut(id).expect("country");
+                let country = &mut **self.countries.get_mut(id).expect("country");
                 country.debt.0 -= paid;
                 country.budget.principal_repaid.0 += paid;
                 let record = country
@@ -735,7 +735,7 @@ impl World {
         if preview.consent_days.units() == 0 {
             self.disburse_loan(content, id, loan, amount, false);
         } else {
-            let country = self.countries.get_mut(id).expect("country");
+            let country = &mut **self.countries.get_mut(id).expect("country");
             country.financing.as_mut().expect("financing state").pending = Some(BorrowingRequest {
                 id: loan,
                 amount,
@@ -756,7 +756,7 @@ impl World {
         amount: Money,
     ) -> Result<(), String> {
         let rule = self.preview_emergency_borrowing(content, id, amount)?;
-        let country = self.countries.get_mut(id).expect("country");
+        let country = &mut **self.countries.get_mut(id).expect("country");
         let financing = country.financing.as_mut().expect("financing state");
         let count = financing
             .emergency_count

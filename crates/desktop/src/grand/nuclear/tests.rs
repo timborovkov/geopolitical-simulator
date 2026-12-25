@@ -41,7 +41,7 @@ fn programme(world: &mut World, code: &str) {
 }
 fn war(world: &mut World, a: &str, b: &str) {
     let day = world.day;
-    let s = world.strategy.as_mut().unwrap();
+    let s = &mut **world.strategy.as_mut().unwrap();
     let war = s.next_id;
     s.next_id += 1;
     s.wars.push(War {

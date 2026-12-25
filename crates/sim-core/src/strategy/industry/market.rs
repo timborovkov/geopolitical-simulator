@@ -15,21 +15,41 @@ struct Ties {
     stranded: [i64; GOODS],
 }
 impl Ties {
-    fn new(ids: Vec<CountryId>, look: impl Fn(&CountryId, &CountryId) -> i64) -> Self {
-        let weight = ids
-            .iter()
-            .map(|a| {
-                ids.iter()
-                    .map(|b| if a == b { 0 } else { look(a, b) })
-                    .collect()
-            })
-            .collect();
+    /// Ordinary trade between all, changed where two governments have a history.
+    fn usual<'a>(
+        ids: Vec<CountryId>,
+        relations: impl Iterator<Item = (&'a CountryId, &'a CountryId, i32, &'a [Pact])>,
+    ) -> Self {
+        let mut weight = vec![vec![100; ids.len()]; ids.len()];
+        for (i, row) in weight.iter_mut().enumerate() {
+            row[i] = 0;
+        }
+        // The nations come from an ordered map.
+        for (a, b, opinion, pacts) in relations {
+            if let (Ok(i), Ok(j)) = (ids.binary_search(a), ids.binary_search(b)) {
+                let w = tie_weight(opinion, pacts, false);
+                weight[i][j] = w;
+                weight[j][i] = w;
+            }
+        }
         Self {
             ids,
             weight,
             shut: BTreeMap::new(),
             promised: BTreeMap::new(),
             stranded: [0; GOODS],
+        }
+    }
+    fn places(&self, wanted: impl Fn(&CountryId) -> bool) -> Vec<usize> {
+        (0..self.ids.len())
+            .filter(|i| wanted(&self.ids[*i]))
+            .collect()
+    }
+    fn each_pair(&mut self, from: &[usize], to: &[usize], change: impl Fn(&mut i64)) {
+        for i in from {
+            for j in to.iter().filter(|j| *j != i) {
+                change(&mut self.weight[*i][*j]);
+            }
         }
     }
     fn sanctioned(mut self, trade: &TradeState) -> Self {
@@ -222,6 +242,32 @@ impl IndustryState {
         self.prices[good.index()]
     }
     /// One trading day: output, needs, deliveries and price targets.
+    /// For each nation the others with whom trade is closed, sanctioned or refused.
+    fn barriers(&self, ties: &Ties) -> Vec<Vec<usize>> {
+        let mut found: Vec<std::collections::BTreeSet<usize>> = (ties.weight.iter().enumerate())
+            .map(|(i, row)| {
+                (row.iter().enumerate())
+                    .filter(|(j, w)| **w == 0 && *j != i)
+                    .map(|(j, _)| j)
+                    .collect()
+            })
+            .collect();
+        for (i, j) in ties.shut.keys() {
+            found[*i].insert(*j);
+            found[*j].insert(*i);
+        }
+        for (i, id) in ties.ids.iter().enumerate() {
+            for e in &self.nations[id].embargoes {
+                if let Some(j) = ties.ids.iter().position(|x| x == &e.target) {
+                    found[i].insert(j);
+                    found[j].insert(i);
+                }
+            }
+        }
+        (found.into_iter().enumerate())
+            .map(|(i, row)| row.into_iter().filter(|j| *j != i).collect())
+            .collect()
+    }
     fn trade(
         &mut self,
         content: &Content,
@@ -289,6 +335,7 @@ impl IndustryState {
             n.cheap_freight = conditions[i].freight.min(60);
         }
         let needs = world_needs(content);
+        let barriers = self.barriers(ties);
         for g in Good::ALL {
             let k = g.index();
             let price = self.prices[k];
@@ -327,6 +374,7 @@ impl IndustryState {
                 .enumerate()
                 .map(|(i, id)| leak(i, id))
                 .collect();
+            let (all_spares, all_gaps): (i64, i64) = (spares.iter().sum(), gaps.iter().sum());
             let mut offered = rest_made;
             let mut wanted = rest_need;
             let mut rows = vec![];
@@ -334,12 +382,11 @@ impl IndustryState {
                 let openness = i64::from(industry_profile(id).openness) * 10;
                 let (mut cut, mut all) = (0i64, rest_spare + rest_need / 100);
                 let (mut lost, mut buyers) = (0i64, rest_gap + rest_made / 100);
-                for (j, other) in ties.ids.iter().enumerate() {
-                    if i == j {
-                        continue;
-                    }
-                    all += spares[j];
-                    buyers += gaps[j];
+                all += all_spares - spares[i];
+                buyers += all_gaps - gaps[i];
+                // Only a closed or narrowed road takes anything away.
+                for j in barriers[i].iter().copied() {
+                    let other = &ties.ids[j];
                     let refusal = |from: &CountryId, to: &CountryId| {
                         self.nations[from]
                             .embargoes
@@ -427,13 +474,13 @@ impl IndustryState {
     /// record what the public and the tax office are used to.
     pub(super) fn calibrate(&mut self, content: &Content) {
         let rules = content.strategy.as_ref().expect("strategy rules");
-        let ties = Ties::new(self.nations.keys().cloned().collect(), |a, b| {
+        let ties = Ties::usual(
+            self.nations.keys().cloned().collect(),
             rules
                 .relations
                 .iter()
-                .find(|r| (&r.a == a && &r.b == b) || (&r.a == b && &r.b == a))
-                .map_or(100, |r| tie_weight(r.opinion, &r.pacts, false))
-        })
+                .map(|r| (&r.a, &r.b, r.opinion, &r.pacts[..])),
+        )
         .sanctioned(&TradeState::opening(content));
         let conditions: Vec<Conditions> = ties
             .ids
@@ -555,19 +602,26 @@ impl World {
     }
     pub(super) fn step_market(&mut self, content: &Content) {
         let state = self.st();
-        let mut ties = Ties::new(state.nations.keys().cloned().collect(), |a, b| {
-            let war = state.at_war(a, b);
-            let weight = state.relation(a, b).map_or(if war { 0 } else { 100 }, |r| {
-                tie_weight(r.opinion, &r.pacts, war)
-            });
-            // Members of one free trade area need no agreement of their own.
-            if !war && state.statecraft.orgs.free_trade(&a.0, &b.0) {
-                weight.max(160)
-            } else {
-                weight
+        let mut ties = Ties::usual(
+            state.nations.keys().cloned().collect(),
+            state
+                .relations
+                .iter()
+                .map(|r| (&r.a, &r.b, r.opinion, &r.pacts[..])),
+        );
+        // Members of one free trade area need no agreement of their own.
+        for zone in state.statecraft.orgs.free_trade_areas() {
+            let inside = ties.places(|id| zone.contains(id.0.as_str()));
+            ties.each_pair(&inside, &inside, |w| *w = (*w).max(160));
+        }
+        for war in &state.wars {
+            for side in [true, false] {
+                let here = ties.places(|id| war.side(id) == Some(side));
+                let there = ties.places(|id| war.side(id) == Some(!side));
+                ties.each_pair(&here, &there, |w| *w = 0);
             }
-        })
-        .sanctioned(&state.trade);
+        }
+        let mut ties = ties.sanctioned(&state.trade);
         ties.stranded = self.route_shortfall();
         for (buyer, good, volume) in self.contracted_deliveries() {
             if let Some(i) = ties.ids.iter().position(|c| c == &buyer) {

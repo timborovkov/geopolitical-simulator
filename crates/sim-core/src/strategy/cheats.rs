@@ -565,7 +565,7 @@ impl World {
                 gained("approval", *points)
             }
             O::Support { points } => {
-                let c = self.countries.get_mut(id).expect("country");
+                let c = &mut **self.countries.get_mut(id).expect("country");
                 for v in [&mut c.legislative_support, &mut c.elite_support] {
                     *v = (*v + points).clamp(0, 100);
                 }

@@ -184,6 +184,8 @@ impl World {
             if self.rb().rest.get(&id.0).is_some_and(|d| *d > day) {
                 continue;
             }
+            // Nobody rises against an administration that is not there.
+            let beyond = self.provinces_beyond_control(id);
             for cause in RebelCause::ALL {
                 if self.rb().against(&id.0).any(|r| r.cause == *cause) {
                     continue;
@@ -191,7 +193,7 @@ impl World {
                 let mut angry: Vec<(i32, String)> = self
                     .st()
                     .provinces_of(&id.0)
-                    .filter(|(p, _)| province_profile(p).is_some())
+                    .filter(|(p, _)| province_profile(p).is_some() && !beyond.contains(p))
                     .filter(|(p, _)| self.province_anger(p) >= ANGER_HEARD)
                     .filter(|(p, _)| self.rebel_cause_of(p) == *cause)
                     .filter(|(p, _)| self.rb().rising_in(p).is_none())
@@ -265,6 +267,7 @@ impl World {
             .iter()
             .filter(|(code, m)| {
                 m.stability < 48
+                    && !self.is_dual(code)
                     && self.holder_of(code).is_none()
                     && self.rb().against(code).next().is_none()
                     && self.rb().rest.get(*code).is_none_or(|d| *d <= day)

@@ -46,7 +46,9 @@ pub fn roster_gaps(content: &Content, code: &str) -> Vec<String> {
         count(&|r| {
             let near = r.minors.iter().filter(|m| m.leanings.contains_key(&id));
             near.count()
-        }) >= 1,
+        }) >= 1
+            // Most countries of the tables are too small to have a say abroad.
+            || is_world_power(code),
         "influence in any smaller state",
         "content pack: strategy.minors",
     );
@@ -116,11 +118,20 @@ pub fn roster_gaps(content: &Content, code: &str) -> Vec<String> {
         "statecraft/org/ai.rs",
     );
     let provinces = province_profiles().iter().filter(|p| p.country == id);
-    need(
-        (8..=20).contains(&provinces.count()),
-        "8 to 20 provinces",
-        "data/provinces.json",
-    );
+    let drawn = provinces.count();
+    if is_world_power(code) {
+        need(
+            (1..=12).contains(&drawn),
+            "1 to 12 provinces",
+            "data/world-provinces.json",
+        );
+    } else {
+        need(
+            (8..=20).contains(&drawn),
+            "8 to 20 provinces",
+            "data/provinces.json",
+        );
+    }
     need(focus_plan(&id).is_some(), "national plan", "focus/trees");
     let own = (content.strategy.iter()).flat_map(|s| s.agendas.iter());
     for a in own.filter(|a| a.country.as_ref() == Some(&id)) {
@@ -130,6 +141,11 @@ pub fn roster_gaps(content: &Content, code: &str) -> Vec<String> {
             "focus/trees",
         );
     }
-    need(own_chains(code) > 0, "story of its own", "stories");
+    // Countries built from the tables live through the stories every country shares.
+    need(
+        own_chains(code) > 0 || is_world_power(code),
+        "story of its own",
+        "stories",
+    );
     gaps
 }

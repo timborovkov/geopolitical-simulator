@@ -328,7 +328,7 @@ impl World {
             p.fee.0,
             "National reserve procurement administration",
         );
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         c.budget.capital.0 += p.fee.0;
         c.committed_cash.0 += p.cost.0;
         let state = c.reserves.as_mut().expect("reserves");
@@ -368,7 +368,7 @@ impl World {
         Ok(())
     }
     fn close_reserve(&mut self, id: &CountryId, request: ReserveOrderId, status: ReserveStatus) {
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         let order = c
             .reserves
             .as_mut()
@@ -570,7 +570,7 @@ impl World {
                 "National reserve commodity procurement",
             );
             assert_eq!(paid, due, "reserved procurement cash must remain funded");
-            let c = self.countries.get_mut(id).unwrap();
+            let c = &mut **self.countries.get_mut(id).unwrap();
             c.budget.payments.0 += paid;
             c.report.spending.0 += paid;
             let s = c.reserves.as_mut().unwrap();

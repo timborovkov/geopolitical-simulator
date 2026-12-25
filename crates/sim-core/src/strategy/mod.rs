@@ -16,6 +16,7 @@ mod explain;
 mod finance;
 mod focus;
 mod handover;
+mod independence;
 mod industry;
 mod lag;
 mod nuclear;
@@ -42,6 +43,7 @@ pub use explain::*;
 pub use finance::*;
 pub use focus::*;
 pub use handover::*;
+pub use independence::*;
 pub use industry::*;
 pub use lag::*;
 pub use nuclear::*;
@@ -193,6 +195,9 @@ pub struct StrategyState {
     /// Anger in the provinces, uprisings and civil wars.
     #[serde(default, skip_serializing_if = "RebelState::is_empty")]
     pub rebels: RebelState,
+    /// Movements for self-rule and independence.
+    #[serde(default, skip_serializing_if = "IndependenceState::is_empty")]
+    pub independence: IndependenceState,
     /// Constitutions, political culture and state capacity.
     #[serde(default)]
     pub charters: CharterState,
@@ -473,6 +478,8 @@ pub enum StrategyAction {
     /// Uprisings at home, and other people's civil wars.
     Rebellion(RebelOrder),
     Charter(CharterOrder),
+    /// Answers to movements for self-rule and independence.
+    SelfRule(SelfRuleOrder),
     /// Typed into the console by the player.
     Cheat(CheatOrder),
 }
@@ -644,6 +651,7 @@ impl StrategyState {
             population: SharedPopulation::default(),
             unions: UnionsState::opening(content),
             rebels: RebelState::default(),
+            independence: IndependenceState::default(),
             charters: CharterState::opening(content),
             cities: CityState::default(),
             handovers: vec![],

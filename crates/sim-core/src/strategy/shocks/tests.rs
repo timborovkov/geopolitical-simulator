@@ -486,3 +486,148 @@ fn preparation_leaves_the_dice_alone() {
     assert_eq!(bare.0, safe.0);
     assert!(safe.1 * 10 < bare.1 * 7, "{} {}", safe.1, bare.1);
 }
+
+// ---- The campaign players get: every country a full nation ----------------------------
+
+fn whole(seed: u64, code: &str) -> (Content, World) {
+    let content = Content::grand_strategy_world().unwrap();
+    let world = World::new(&content, CountryId(code.into()), seed).unwrap();
+    (content, world)
+}
+#[test]
+fn every_country_of_the_world_has_risks_and_protection() {
+    let (_, w) = whole(3, "BGD");
+    assert_eq!(w.st().nations.len(), 174);
+    // What is left as smaller states has no province of its own on the map of 174.
+    for code in w.st().minors.keys() {
+        assert!(w.st().provinces_of(code).next().is_none(), "{code}");
+    }
+    for id in w.st().provinces.provinces.keys() {
+        assert!(
+            province_profile(id).is_some(),
+            "{id} has no place on the map"
+        );
+        let e = exposure_of(id);
+        assert!(e.at != [0, 0] && e.warm > 0, "{id}: {e:?}");
+        assert!(Hazard::ALL.iter().any(|h| e.grade(*h) > 0), "{id}: {e:?}");
+    }
+    let works = |code: &str| {
+        let all = Safeguard::ALL.iter().map(|s| w.protection_of(code, *s));
+        all.sum::<i32>() / SAFEGUARDS as i32
+    };
+    // The state delivers by income and capacity.
+    for (rich, poor) in [
+        ("CHE", "NPL"),
+        ("AUT", "HTI"),
+        ("NZL", "PHL"),
+        ("BEL", "TCD"),
+    ] {
+        assert!(works(rich) > works(poor) + 250, "{rich} {poor}");
+    }
+    let grips: BTreeSet<i32> = (w.st().nations.keys())
+        .map(|id| w.protection_grip(id))
+        .collect();
+    assert!(grips.len() > 20, "{grips:?}");
+}
+#[test]
+fn small_countries_ask_for_help_and_small_countries_send_it() {
+    let (content, mut w) = whole(5, "BGD");
+    let place = |code: &str| {
+        let found = province_profiles().iter().find(|p| p.country.0 == code);
+        found.unwrap().id.clone()
+    };
+    for (code, hazard) in [
+        ("HTI", Hazard::Quake),
+        ("NPL", Hazard::Quake),
+        ("HND", Hazard::Storm),
+        ("MOZ", Hazard::Flood),
+    ] {
+        w.disaster_strikes(&content, hazard, &place(code), 1500);
+    }
+    let holders = |w: &World| -> Vec<Disaster> {
+        (w.st().shocks.disasters.iter())
+            .filter(|d| ["HTI", "NPL", "HND", "MOZ"].contains(&d.holder.as_str()))
+            .cloned()
+            .collect()
+    };
+    for d in holders(&w) {
+        assert!(d.answer.is_some() || d.size < 3, "{d:?}");
+    }
+    for _ in 0..15 {
+        w.day = CampaignDay::new(w.day.units() + 1);
+        w.relief_daily(&content);
+    }
+    let helpers: BTreeSet<CountryId> = holders(&w).into_iter().flat_map(|d| d.helpers).collect();
+    assert!(helpers.len() >= 8, "{helpers:?}");
+    let old = Content::grand_strategy_bundled().unwrap();
+    let old = World::new(&old, CountryId("FRA".into()), 1).unwrap();
+    assert!(
+        helpers.iter().any(|h| !old.st().nations.contains_key(h)),
+        "{helpers:?}"
+    );
+    w.shocks_validate().unwrap();
+}
+/// A failed harvest kills where stores, money and neighbours do not fill the gap.
+#[test]
+fn hunger_is_counted_in_full_nations() {
+    let (content, base) = whole(5, "BGD");
+    let run = |code: &str, level: u8| {
+        let mut w = base.clone();
+        guard(&mut w, code, level);
+        let people = w.st().peopled(code).map(|(_, p)| p.count()).sum::<i64>();
+        let place = (province_profiles().iter())
+            .find(|p| p.country.0 == code)
+            .unwrap()
+            .id
+            .clone();
+        for _ in 0..12 {
+            let left = 30 - w.day.units() % 30;
+            w.advance(&content, DaySpan::new(left)).unwrap();
+            w.land_dries(&content, code, 350, &place, 3);
+        }
+        w.validate(&content).unwrap();
+        let died = (w.st().shocks.disasters.iter())
+            .filter(|d| d.holder == code && d.hazard == Hazard::Drought)
+            .map(|d| d.dead)
+            .sum::<i64>();
+        println!(
+            "{code} {level}: {died} of {people}, food {}",
+            w.countries[&CountryId(code.into())].report.food_coverage
+        );
+        died * 1_000_000 / people
+    };
+    let (bare, stocked) = (run("ETH", 0), run("ETH", 3));
+    let rich = run("CHE", 0);
+    assert!(bare > 200 && bare < 50_000, "{bare}");
+    assert!(stocked * 2 < bare, "{stocked} {bare}");
+    assert!(rich * 10 < bare, "{rich} {bare}");
+}
+#[test]
+fn weather_marches_and_partners_bring_carbon_policy() {
+    let (content, base) = whole(5, "BGD");
+    let id = CountryId("ITA".into());
+    let calm = base.carbon_score(&id);
+    let mut hit = base.clone();
+    let place = (province_profiles().iter())
+        .find(|p| p.country.0 == "ITA")
+        .unwrap()
+        .id
+        .clone();
+    hit.disaster_strikes(&content, Hazard::Flood, &place, 2000);
+    assert!(hit.carbon_score(&id) > calm);
+    let mut led = base.clone();
+    let others: Vec<CountryId> = led
+        .st()
+        .nations
+        .keys()
+        .filter(|o| **o != id)
+        .cloned()
+        .collect();
+    for o in &others {
+        led.protection_mut(o).carbon = 2;
+    }
+    assert!(led.carbon_score(&id) > calm + 8);
+    // The next step needs better reasons than the last.
+    led.protection_mut(&id).carbon = 1;
+    assert!(led.carbon_score(&id) < calm + 8);
+}

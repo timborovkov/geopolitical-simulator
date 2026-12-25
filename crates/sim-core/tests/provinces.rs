@@ -79,7 +79,12 @@ fn every_reference_division_belongs_to_exactly_one_province() {
             serde_json::from_str(&std::fs::read_to_string(file).unwrap()).unwrap()
         })
         .collect();
-    let rows: Vec<_> = (std::iter::once(&atlas).chain(&added))
+    // Countries from the tables share one file.
+    let world: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../data/playable/world-divisions-10m.json"
+    ))
+    .unwrap();
+    let rows: Vec<_> = (std::iter::once(&atlas).chain(&added).chain([&world]))
         .flat_map(|a| a["subdivisions"].as_array().unwrap())
         .collect();
     assert_eq!(rows.len(), owner.len());
@@ -87,13 +92,18 @@ fn every_reference_division_belongs_to_exactly_one_province() {
         let country = row["country"].as_str().unwrap();
         assert_eq!(owner.get(row["id"].as_str().unwrap()), Some(&country));
     }
-    let content = Content::grand_strategy_bundled().unwrap();
+    let content = Content::grand_strategy_world().unwrap();
     assert_eq!(
         count.len(),
         content.strategy.as_ref().unwrap().nations.len()
     );
     for (country, n) in count {
-        assert!((6..=20).contains(&n), "{country} has {n}");
+        let usual = if is_world_power(country) {
+            1..=12
+        } else {
+            6..=20
+        };
+        assert!(usual.contains(&n), "{country} has {n}");
         let rows = province_profiles()
             .iter()
             .filter(|p| p.country.0 == country);
@@ -146,7 +156,11 @@ fn the_opening_spreads_the_national_industry() {
     }
     assert_eq!(
         s.provinces.provinces.len(),
-        province_profiles().len() + s.minors.len()
+        province_profiles()
+            .iter()
+            .filter(|p| s.nations.contains_key(&p.country))
+            .count()
+            + s.minors.len()
     );
 }
 #[test]
@@ -212,7 +226,7 @@ fn building_has_limits_that_are_explained() {
         work: ProvinceWork::Port,
     };
     assert!(refuse(&world, port).contains("no coast"));
-    let s = world.strategy.as_mut().unwrap();
+    let s = &mut **world.strategy.as_mut().unwrap();
     s.provinces.provinces.get_mut("GBR.wales").unwrap().founded = -20;
     assert!(refuse(&world, build("GBR.wales", Good::Steel)).contains("full"));
 }
@@ -399,7 +413,7 @@ fn powers_weigh_an_offer_and_the_player_answers_in_person() {
     assert!(q.acceptance.is_none(), "the player decides");
     enrich(&mut world, "JPN");
     let expires = CampaignDay::new(world.day.units() + PROVINCE_OFFER_DAYS);
-    let s = world.strategy.as_mut().unwrap();
+    let s = &mut **world.strategy.as_mut().unwrap();
     s.provinces.offers.push(ProvinceOffer {
         id: s.next_id,
         from: id("JPN"),

@@ -88,6 +88,7 @@ impl World {
             }
         }
         self.st_mut().population = opened.into();
+        self.open_self_rule();
         step.0
     }
     /// Everything that happens to people today, in the order the ledger must enter it.

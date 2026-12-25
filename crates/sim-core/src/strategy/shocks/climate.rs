@@ -15,6 +15,9 @@ pub const CARBON_WORDS: [&str; 4] = [
 /// degree in ten years.
 const WARMING_MONTH: i64 = 1667;
 
+/// Will to act at which a government begins to consider it.
+const CARBON_WILL: i32 = 8;
+
 impl World {
     /// Warming since the start in thousandths of a degree.
     pub fn warming_permille(&self) -> i64 {
@@ -84,6 +87,103 @@ impl World {
                 // Power stations and cars last long; it takes about fifteen years.
                 self.protection_mut(&id).abated += (goal - now).clamp(-2, 3);
             }
+        }
+    }
+
+    // ---- Why governments act ---------------------------------------------------------
+
+    /// How hard storms, floods, droughts, heat and fires of the last three years hit a
+    /// country, 0 to 24.
+    pub(in crate::strategy) fn weather_harm(&self, id: &CountryId) -> i32 {
+        let today = self.day.units();
+        (self.st().shocks.disasters.iter())
+            .filter(|d| d.holder == id.0 && d.size >= 3 && today - d.day.units() < 1100)
+            .filter(|d| !matches!(d.hazard, Hazard::Quake | Hazard::Wave | Hazard::Volcano))
+            .map(|d| (i32::from(d.size) - 2) * 4)
+            .sum::<i32>()
+            .min(24)
+    }
+    /// Why a government would limit emissions one step further, or give a step up.
+    pub fn carbon_will(&self, id: &CountryId) -> Vec<(&'static str, i32)> {
+        let state = self.st();
+        let polity = self.polity(id);
+        let income = match income_of(&id.0) {
+            ..3000 => -14,
+            3000..9000 => -4,
+            9000..20_000 => 4,
+            _ => 10,
+        };
+        let answers = |s| Cause::Nature.laws().contains(s);
+        let marches: i32 = (polity.movements.iter())
+            .filter(|m| answers(&m.law))
+            .map(|m| m.support / 2)
+            .sum();
+        let talk: i32 = (polity.society.currents.iter())
+            .filter(|c| c.cause == Cause::Nature)
+            .map(|c| c.strength(self.day) * 2)
+            .sum();
+        // Trading partners and members of the same close organisations set an example.
+        let mut near = 0;
+        let mut act = 0;
+        for other in state.nations.keys().filter(|o| *o != id) {
+            if state.has_pact(id, other, Pact::Trade)
+                || state.statecraft.orgs.close_pair(&id.0, &other.0)
+            {
+                near += 1;
+                act += i32::from(self.carbon_level(other) > 0);
+            }
+        }
+        let fuel: i64 = (state.industry.nations.get(id)).map_or(0, |n| {
+            let of = |g: Good| i64::from(n.levels[g.index()]);
+            let all: i64 = n.levels.iter().map(|v| i64::from(*v)).sum();
+            (of(Good::Coal) + of(Good::Oil) + of(Good::Gas)) * 100 / all.max(1)
+        });
+        vec![
+            ("Harm done by the weather at home", self.weather_harm(id)),
+            (
+                "A warmer world",
+                (self.warming_permille() / 60).min(12) as i32,
+            ),
+            ("Income", income),
+            ("People who march for clean air", (marches + talk).min(20)),
+            ("Example of partners", act * 16 / near.max(4)),
+            ("Coal, oil and gas at home", -(fuel / 3).min(14) as i32),
+            (
+                "Already done",
+                -14 * i32::from(self.protection(id).carbon.max(self.carbon_floor(id))),
+            ),
+        ]
+    }
+    pub(in crate::strategy) fn carbon_score(&self, id: &CountryId) -> i32 {
+        self.carbon_will(id).iter().map(|(_, v)| v).sum()
+    }
+    /// Governments run by the computer follow the will of the day, slowly.
+    pub(super) fn carbon_ai(&mut self, content: &Content, id: &CountryId) {
+        let luck = self.roll(&format!("carbon:{}", id.0), 1000);
+        // Nobody can want it more than this, so most months end here.
+        if luck >= 60 {
+            return;
+        }
+        let will = self.carbon_score(id) - CARBON_WILL;
+        let now = self.protection(id).carbon;
+        // Those who need not win votes hear marches and neighbours less.
+        let open = self.polity(id).regime.competitive();
+        let level = if will > 0 {
+            if now >= 3
+                || luck >= if open { will } else { will / 2 }
+                || self.cash_reserve(content, id, 150) <= 0
+            {
+                return;
+            }
+            now.max(self.carbon_floor(id)) + 1
+        } else if now > self.carbon_floor(id) && luck < (-will - 12) / 2 {
+            now - 1
+        } else {
+            return;
+        };
+        if level <= 3 {
+            let order = ShockOrder::Carbon { level };
+            self.ai_order(content, id, StrategyAction::Shock(order));
         }
     }
 }

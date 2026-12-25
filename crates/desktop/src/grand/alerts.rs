@@ -32,6 +32,8 @@ pub enum AlertTarget {
     Uprisings,
     /// The page of disasters, epidemics and climate.
     Shocks,
+    /// The page of movements for self-rule.
+    Movements,
     /// The pages on unions and statehood.
     Statehood,
 }
@@ -58,6 +60,7 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
     found.extend(provinces::alerts(content, world));
     found.extend(rebellion::alerts(content, world));
     found.extend(shocks::alerts(content, world));
+    found.extend(movements::alerts(world));
     found.extend(energy::alerts(content, world));
     let c = world.player_country();
     let mut add = |icon, color, title: String, text: String, target| {

@@ -5,7 +5,7 @@ use super::*;
 impl World {
     /// Occupied and annexed states answer to nobody but their holder.
     pub(in crate::strategy) fn keep_holdings(&mut self) {
-        let state = self.strategy.as_mut().expect("strategy state");
+        let state = &mut **self.strategy.as_mut().expect("strategy state");
         for (code, h) in &state.theatre.holdings {
             if let Some(m) = state.minors.get_mut(code)
                 && (m.influence.len() != 1 || m.influence.get(&h.owner) != Some(&100))

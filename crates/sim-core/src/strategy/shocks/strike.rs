@@ -417,7 +417,12 @@ impl World {
             .position(|d| d.hazard == Hazard::Drought && d.holder == holder && d.over.is_none());
         let stores = self.protection_of(holder, Safeguard::Stores);
         let covered = loss * stores * 7 / 10_000;
-        let felt = loss - covered;
+        let mut felt = loss - covered;
+        if self.is_power(holder) {
+            // Grain from abroad: every helper brings a twelfth of what is missing.
+            let helpers = running.map_or(0, |at| self.st().shocks.disasters[at].helpers.len());
+            felt -= felt * (helpers as i32).min(6) / 12;
+        }
         self.harm_harvest(holder, felt, covered);
         let hungry = self.hunger_deaths(holder, felt);
         match running {
@@ -467,27 +472,55 @@ impl World {
             None => {}
         }
     }
-    /// Deaths a month in a smaller state that cannot feed itself. A full country has its
-    /// food supply worked out day by day, and the population system counts its dead.
+    /// Deaths of hunger in a month that a drought answers for. Shops may be full while
+    /// farmers who lost their crop cannot buy: that part depends on poverty and on whether
+    /// the state reaches them. Where food runs short in the whole country, the population
+    /// system counts the dead, and the drought gets its part of them.
     fn hunger_deaths(&mut self, holder: &str, felt: i32) -> i64 {
-        if self.is_power(holder) || felt < 80 {
-            return 0;
-        }
-        let Some(m) = self.st().minors.get(holder) else {
-            return 0;
+        let id = CountryId(holder.into());
+        let mut dead = 0;
+        let weak = if self.is_power(holder) {
+            let died = (self.st().population.countries.get(holder)).map_or(0, |b| b.hungry);
+            let short =
+                (self.countries.get(&id)).map_or(0, |c| i64::from(100 - c.report.food_coverage));
+            dead = died * i64::from(felt / 10).min(short) / short.max(1);
+            80 - self.protection_grip(&id)
+        } else {
+            match self.st().minors.get(holder) {
+                Some(m) => 55 - m.stability,
+                None => return 0,
+            }
         };
-        let weak = i64::from((55 - m.stability).clamp(0, 45));
         let poor = (poverty(income_of(holder)) - 450).max(0);
+        if felt < 80 || poor == 0 {
+            return dead;
+        }
         let helped = (self.st().shocks.disasters.iter())
             .filter(|d| d.over.is_none() && d.holder == holder)
             .map(|d| d.helpers.len() as i64)
             .sum::<i64>();
-        let people = self.shock_people(holder);
-        let dead =
-            people / 1_000_000 * i64::from(felt - 70) * weak * poor / 1000 / 7 / (1 + helped);
-        let dead = dead.min(people / 400);
-        self.harm_people(holder, dead, 0);
-        dead
+        // Villages die where it is dry.
+        let places: Vec<(String, i64)> = (self.st().provinces_of(holder))
+            .map(|(place, _)| {
+                let dry = i64::from(self.st().shocks.wound(place).dry);
+                (
+                    place.to_string(),
+                    self.shock_people(place) / 100 * (dry + 1),
+                )
+            })
+            .collect();
+        let people: i64 = places.iter().map(|(p, _)| self.shock_people(p)).sum();
+        let own = people / 100_000 * i64::from(felt - 70) * i64::from(weak.clamp(0, 45)) * poor
+            / 10_000
+            / 7
+            / (1 + helped);
+        let own = own.min(people / 400);
+        let all: i64 = places.iter().map(|(_, w)| w).sum::<i64>().max(1);
+        for (place, weight) in places {
+            let part = i128::from(own) * i128::from(weight) / i128::from(all);
+            self.harm_people(&place, part as i64, 0);
+        }
+        dead + own
     }
     /// Thousandths of the world's harvest that droughts have taken this month.
     pub fn world_harvest_lost(&self) -> i32 {

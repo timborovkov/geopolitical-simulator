@@ -400,6 +400,15 @@ fn standing(ui: &mut Ui, content: &Content, world: &World, id: &CountryId) {
             theme::grade(-(share / 100) as i32, -110, -70),
         )
         .on_hover_text("Share of a year's output. Nobody lends beyond 150%.");
+        let unsure = match (output_is_estimated(&id.0), debt_is_estimated(&id.0)) {
+            (true, true) => "The output and the debt of 2000 are estimates.",
+            (true, false) => "The output of 2000 is an estimate.",
+            (false, true) => "The debt of 2000 is an estimate.",
+            (false, false) => "",
+        };
+        if !unsure.is_empty() {
+            caption(ui, unsure);
+        }
         fact(ui, "New five-year bond", &rate_text(rate), PARCHMENT)
             .on_hover_ui(|ui| rate_hover(ui, content, world, id, BondTerm::Medium));
         fact(

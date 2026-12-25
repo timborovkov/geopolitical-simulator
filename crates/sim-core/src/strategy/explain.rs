@@ -16,8 +16,16 @@ pub type BalancePart = (&'static str, i64);
 impl World {
     /// The same terms as the monthly poll, weighted by the size of each household
     /// group. Approval closes about a quarter of the gap every month.
-    pub fn approval_outlook(&self, id: &CountryId) -> Option<ApprovalOutlook> {
+    ///
+    /// Companies pay out their profits once a month, on the day of the poll. Between two
+    /// polls the last payment is counted in, so that the outlook sees the income the next
+    /// poll will see.
+    pub fn approval_outlook(&self, content: &Content, id: &CountryId) -> Option<ApprovalOutlook> {
         let c = self.countries.get(id)?;
+        let definition = content.country(id)?;
+        let profits = (c.business.as_ref())
+            .and_then(|b| b.last_decision.as_ref())
+            .filter(|d| d.day < self.day);
         let total = c.population.0.max(1) as i64;
         let mut sums = [0_i64; 6];
         let mut heading = 0_i64;
@@ -27,15 +35,35 @@ impl World {
         let bills = if c.arrears.0 > 0 { -20 } else { 0 };
         let mood = self.strategy_mood(id);
         for h in &c.households {
+            let extra = (profits.iter().flat_map(|d| &d.owners))
+                .find(|o| o.group == h.id)
+                .map_or(0, |o| o.amount.0);
+            let income = h.income.0 + extra;
+            let due = |income: i64| match &content.income_taxes {
+                Some(rules) => rules
+                    .assess_for_population(
+                        definition,
+                        h.population,
+                        Money(income),
+                        c.tax,
+                        c.administration,
+                        content.demographics.is_some(),
+                    )
+                    .map_or(0, |a| a.collectible.0),
+                None => {
+                    crate::income_taxes::flat_withholding(Money(income), c.tax, c.administration).0
+                }
+            };
+            let tax = if extra > 0 { due(income) } else { h.tax.0 };
             let purchasing = if h.basket_cost.0 == 0 {
                 100
             } else {
-                ((h.income.0 - h.tax.0) * 100 / h.basket_cost.0).clamp(0, 150) as i32
+                ((income - tax) * 100 / h.basket_cost.0).clamp(0, 150) as i32
             };
-            let burden = if h.income.0 == 0 {
+            let burden = if income == 0 {
                 0
             } else {
-                (h.tax.0 * 100 / h.income.0) as i32
+                (tax * 100 / income) as i32
             };
             let jobless = 100
                 - (h.employed.0 * 100)
@@ -127,12 +155,9 @@ mod tests {
         let content = Content::grand_strategy_bundled().unwrap();
         for code in ["DEU", "CHN", "SAU"] {
             let mut world = World::new(&content, CountryId(code.into()), 7).unwrap();
-            // On the day of a poll. Public wages are paid on that day alone, so between two
-            // polls the outlook of a state with many employees reads too low: 45 for
-            // Saudi Arabia on day 95, where the poll of day 120 aims at 53.
-            world.advance(&content, DaySpan::new(120)).unwrap();
+            world.advance(&content, DaySpan::new(95)).unwrap();
             let id = world.player.clone();
-            let outlook = world.approval_outlook(&id).unwrap();
+            let outlook = world.approval_outlook(&content, &id).unwrap();
             let sum: i32 = outlook.parts.iter().map(|(_, v)| v).sum();
             assert!(
                 (sum.clamp(5, 95) - outlook.heading).abs() <= 4,
@@ -140,7 +165,7 @@ mod tests {
             );
             // Reading changes nothing.
             let before = world.hash();
-            world.approval_outlook(&id);
+            world.approval_outlook(&content, &id);
             assert_eq!(world.hash(), before);
             let (now, heading) = (outlook.now, outlook.heading);
             world.advance(&content, DaySpan::new(30)).unwrap();
@@ -152,6 +177,25 @@ mod tests {
                     "{code}: {now} heading {heading}, but {next} a month later"
                 );
             }
+        }
+    }
+    /// Company profits reach households on the day of the poll alone. The outlook in
+    /// between must not read as if they had stopped.
+    #[test]
+    fn the_outlook_holds_steady_between_polls() {
+        let content = Content::grand_strategy_bundled().unwrap();
+        for code in ["DEU", "SAU"] {
+            let mut world = World::new(&content, CountryId(code.into()), 7).unwrap();
+            world.advance(&content, DaySpan::new(120)).unwrap();
+            let id = world.player.clone();
+            let mut seen = vec![];
+            for _ in 0..30 {
+                let outlook = world.approval_outlook(&content, &id).unwrap();
+                seen.push(outlook.heading);
+                world.advance(&content, DaySpan::new(1)).unwrap();
+            }
+            let (low, high) = (seen.iter().min().unwrap(), seen.iter().max().unwrap());
+            assert!(high - low <= 3, "{code}: {seen:?}");
         }
     }
     #[test]

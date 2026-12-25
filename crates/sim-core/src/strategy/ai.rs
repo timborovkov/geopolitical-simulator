@@ -80,7 +80,7 @@ impl World {
     }
     /// How much a posting in a regional state is worth to this government.
     fn envoy_value(&self, content: &Content, id: &CountryId, m: &MinorProfile) -> i32 {
-        if self.pledged_out(id, &m.code).is_some() {
+        if id.0 == m.code || self.pledged_out(id, &m.code).is_some() {
             return 0;
         }
         let state = self.st();
@@ -175,6 +175,7 @@ impl World {
                 rules
                     .minors
                     .iter()
+                    .filter(|m| within_reach(rules, id, &m.code))
                     .filter(|m| !self.nation(id).envoys.iter().any(|e| e.target == m.code))
                     .map(|m| (self.envoy_value(content, id, m), m.code.as_str()))
                     .max()
@@ -206,6 +207,13 @@ impl World {
             let nuclear = |c: &CountryId| self.nuclear_power(content, c);
             let mut best: Option<(i32, CountryId, Pact)> = None;
             for c in &others {
+                // Smaller nations do not ask governments that would certainly refuse.
+                if c != &self.player
+                    && (is_world_power(&id.0) || is_world_power(&c.0))
+                    && self.st().opinion(id, c) < 8
+                {
+                    continue;
+                }
                 for pact in [Pact::Trade, Pact::Alliance, Pact::Nonaggression] {
                     if pact == Pact::Alliance && influence < 70
                         || pact == Pact::Nonaggression && self.st().has_pact(id, c, Pact::Alliance)
@@ -276,7 +284,9 @@ impl World {
                 .iter()
                 .filter(|m| {
                     let s = &self.st().minors[&m.code];
-                    s.sphere.is_none() && s.influence.get(id).copied().unwrap_or(0) >= 8
+                    m.code != id.0
+                        && s.sphere.is_none()
+                        && s.influence.get(id).copied().unwrap_or(0) >= 8
                 })
                 .map(|m| {
                     (
@@ -325,7 +335,7 @@ impl World {
             .as_ref()?
             .minors
             .iter()
-            .filter(|m| self.pledged_out(id, &m.code).is_none())
+            .filter(|m| m.code != id.0 && self.pledged_out(id, &m.code).is_none())
             .filter(|m| self.occupied_refusal(content, &m.code).is_ok())
             .filter_map(|m| {
                 let s = &state.minors[&m.code];

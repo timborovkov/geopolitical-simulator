@@ -63,6 +63,7 @@ impl Regional {
         let mut prospects: Vec<_> = rules
             .minors
             .iter()
+            .filter(|m| m.code != me.0)
             .filter(|m| self.region.as_ref().is_none_or(|r| r == &m.region))
             .filter_map(|profile| {
                 let minor = state.minors.get(&profile.code)?;

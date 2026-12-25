@@ -612,7 +612,7 @@ fn shortages_and_strikes_are_listed_with_a_remedy() {
 fn busy_laboratories(content: &Content) -> World {
     let mut world = World::new(content, id("FRA"), 3).unwrap();
     let day = world.day;
-    let s = world.strategy.as_mut().unwrap();
+    let s = &mut **world.strategy.as_mut().unwrap();
     for r in &mut s.relations {
         if r.a == id("DEU") && r.b == id("FRA") {
             r.opinion = 80;
@@ -904,7 +904,7 @@ fn a_letter_shows_both_answers_and_what_they_do() {
     let me = world.player.clone();
     let text = focus_plan(&me).unwrap().tree.letters[0];
     let arrives = world.day;
-    let state = world.strategy.as_mut().unwrap();
+    let state = &mut **world.strategy.as_mut().unwrap();
     state.focuses.nations.get_mut(&me).unwrap().letters = vec![PendingLetter {
         id: 1,
         key: text.key.into(),

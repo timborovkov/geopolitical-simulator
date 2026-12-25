@@ -92,7 +92,9 @@ fn embassy_letter(content: &Content, world: &World, event: &Event) -> bool {
 fn leads_to(text: &str) -> Option<AlertTarget> {
     let text = text.to_lowercase();
     let has = |words: &[&str]| words.iter().any(|w| text.contains(w));
-    Some(if has(&["a posting ends", "embassy", "envoy"]) {
+    Some(if has(&["movement of the "]) {
+        AlertTarget::Movements
+    } else if has(&["a posting ends", "embassy", "envoy"]) {
         AlertTarget::Envoys
     } else if has(&[
         "earthquake",
@@ -458,6 +460,10 @@ mod tests {
         for (text, page) in [
             ("A posting ends: Kenya.", Some(AlertTarget::Envoys)),
             ("Loan from another state", Some(AlertTarget::Finance)),
+            (
+                "The movement of the Welsh demands a parliament for its provinces.",
+                Some(AlertTarget::Movements),
+            ),
             (
                 "Protests spread through the cities.",
                 Some(AlertTarget::Politics),

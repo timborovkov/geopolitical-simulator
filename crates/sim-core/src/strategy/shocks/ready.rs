@@ -2,6 +2,8 @@
 //! government keeps against epidemics and emissions.
 use super::super::views::{bps, money_text};
 use super::*;
+use std::collections::BTreeSet;
+use std::sync::OnceLock;
 
 simple_enum!(
     /// One kind of protection, paid for every year and built up over many.
@@ -144,9 +146,19 @@ pub enum ShockOrder {
         level: u8,
     },
 }
-/// Protection a country opens with: authored estimates from income and risk, with a few
-/// countries known for one kind.
+/// Protection a country opens with, worked out once for every country of the map.
 fn opening_levels(code: &str) -> [u8; SAFEGUARDS] {
+    static KNOWN: OnceLock<BTreeMap<&str, [u8; SAFEGUARDS]>> = OnceLock::new();
+    let known = KNOWN.get_or_init(|| {
+        let codes: BTreeSet<&str> = (province_profiles().iter())
+            .map(|p| p.country.0.as_str())
+            .collect();
+        codes.into_iter().map(|c| (c, estimate_levels(c))).collect()
+    });
+    (known.get(code).copied()).unwrap_or_else(|| estimate_levels(code))
+}
+/// Authored estimates from income and risk, with a few countries known for one kind.
+fn estimate_levels(code: &str) -> [u8; SAFEGUARDS] {
     let income = land_facts(code).map_or(5000, |f| f.income);
     let rich: i32 = match income {
         ..2500 => 0,
@@ -482,22 +494,6 @@ impl World {
         }
         let p = self.protection(id);
         let rich = self.cash_reserve(content, id, 150) > 0;
-        // As the world grows warmer, governments that can afford it limit emissions.
-        let hot = (self.warming_permille() / 100 - 1).clamp(0, 8) as i32;
-        if rich
-            && p.carbon < 3
-            && income_of(&id.0) >= 9000
-            && self.polity(id).regime.competitive()
-            && self.ai_chance(id, "carbon", hot * 4 / (1 + i32::from(p.carbon)))
-        {
-            let level = p.carbon + 1;
-            self.ai_order(
-                content,
-                id,
-                StrategyAction::Shock(ShockOrder::Carbon { level }),
-            );
-            return;
-        }
         let today = self.day.units();
         let hurt = (self.st().shocks.disasters.iter())
             .filter(|d| d.holder == id.0 && d.size >= 3 && today - d.day.units() < 1100)

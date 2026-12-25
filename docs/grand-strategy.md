@@ -33,6 +33,7 @@ choices and consequences are fictional.
 | System | What it does | Limits |
 |---|---|---|
 | [Playable countries](playable-countries.md) | 24 powers; Italy, Turkey, Pakistan, Poland, Ukraine, Finland, South Korea, Canada and Egypt are added to the first fifteen | Their numbers for play are authored; Pakistan has only eight provinces |
+| [Countries built from tables](world-countries.md) | 150 more countries as full nations with provinces and a shared focus tree | Provincial shares and peoples are estimates; no stories or focus trees of their own |
 | Standing | Ranks powers by economy, military, reach, prestige and society | A game score, not a measure of national power |
 | [The world of 1 January 2000](start-of-2000.md) | Names, capitals, flags, election dates and scheduled events of the start, and later names that still work in a search | Outlines of countries are modern |
 | [National focus trees](focus-trees.md) | A plan for each power with choices, missions, letters and national spirits | Regional states have none; authored, not a forecast |
@@ -50,7 +51,7 @@ choices and consequences are fictional.
 | [Trade and sanctions](trade-and-sanctions.md) | Sanctions by measure, reason and demand, joint embargoes, trade deals with votes at home, disputes | Trade between two powers is an estimate; smaller states take no part |
 | [War](theatres-of-war.md) | Fronts, orders, formations, commanders, equipment, fuel, doctrine, blockades, occupation, peace terms, a nuclear ladder | No units moving between provinces |
 | [Land and loyalty](provincial-war-and-rebellion.md) | War by province: objectives, occupation, resistance, liberation, provinces at the peace table; anger, uprisings, civil wars and help from abroad | At most two provinces in one peace; no conflict of 1 January 2000 is represented; numbers are authored |
-| [Disasters, epidemics and climate](shocks.md) | Earthquakes, storms, floods, droughts, heat, fires and volcanoes by province; protection paid for years ahead, relief and help from abroad; epidemics that start and spread by themselves, rules of daily life, vaccines; warming and carbon policy | Deaths do not lower the population yet; smaller states have fixed protection |
+| [Disasters, epidemics and climate](shocks.md) | Earthquakes, storms, floods, droughts, heat, fires and volcanoes by province; protection paid for years ahead, relief and help from abroad; epidemics that start and spread by themselves, rules of daily life, vaccines; warming and carbon policy | Risks are averages of large cells |
 | [Nuclear weapons](nuclear.md) | Three legs, policy, launch authority, doctrine, programmes, treaties and inspections, sanctions, standoffs, false alarms, use and its aftermath | Abstract strengths; no weapon types, sites or yields |
 | [Population](population-design.md) | People by province with age, work, people, faith and papers; births, deaths and ageing; moving to town and abroad; border guards, visas, refugees, exit bans; pensions; forced labour laws | Jobs and pay come from industry levels and budgets; war deaths are abstract |
 | [Union and statehood](unions.md) | Smaller states that associate, join or leave by agreement; unions, federations and mergers of powers with votes at home, common powers, cohesion and secession | No purchase or lease of land; one shared currency in the world |

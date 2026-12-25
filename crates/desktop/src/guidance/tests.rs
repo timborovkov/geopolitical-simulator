@@ -362,7 +362,7 @@ fn the_clock_stops_only_for_what_the_player_chose() {
     assert_eq!(halts(&world), [false, true, false, false]);
     // The same trouble the next day is no news.
     assert_eq!(halts(&world), [false; 4]);
-    let state = world.strategy.as_mut().unwrap();
+    let state = &mut **world.strategy.as_mut().unwrap();
     state.decisions.push(sim_core::PendingDecision {
         id: 99_999,
         event: "test".into(),

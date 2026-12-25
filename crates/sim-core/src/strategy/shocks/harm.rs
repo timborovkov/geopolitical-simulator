@@ -4,7 +4,8 @@ use super::super::views::bps;
 use super::*;
 
 impl World {
-    /// Deaths and lost homes. The population system will take the dead from `toll`.
+    /// Deaths and lost homes. The population system buries the dead of `toll` at the end
+    /// of the month, and moves those who give up (`shock_leavers`).
     pub(super) fn harm_people(&mut self, province: &str, dead: i64, homeless: i64) {
         if dead > 0 {
             // Children and the old die more often than their number.
@@ -25,6 +26,25 @@ impl World {
             let most = self.shock_people(province) / 3;
             let w = self.st_mut().shocks.wound_mut(province);
             w.homeless = (w.homeless + homeless).min(most.max(w.homeless));
+        }
+    }
+    /// People without a home who give up on their province this month: one in fifty, so
+    /// that a slow repair drives more of them away for good.
+    pub(in crate::strategy) fn shock_leavers(&self) -> BTreeMap<String, i64> {
+        (self.st().shocks.wounds.iter())
+            .filter(|(_, w)| w.homeless >= 1000)
+            .map(|(id, w)| (id.clone(), w.homeless / 50))
+            .collect()
+    }
+    /// Those who moved away no longer wait for a home where they came from.
+    pub(in crate::strategy) fn shock_left<'a>(
+        &mut self,
+        gone: impl Iterator<Item = (&'a str, i64)>,
+    ) {
+        for (id, n) in gone {
+            if let Some(w) = self.st_mut().shocks.wounds.get_mut(id) {
+                w.homeless = (w.homeless - n).max(0);
+            }
         }
     }
     /// Industry that stands still until it is repaired, in thousandths.

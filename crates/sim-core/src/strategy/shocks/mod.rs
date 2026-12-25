@@ -86,7 +86,7 @@ pub struct ShockState {
     #[serde(default, skip_serializing_if = "none")]
     pub first_smoke: i64,
     /// The dead by province, in the three age bands of the household ledger: children,
-    /// people of working age, the old. Waits for the population system to bury them.
+    /// people of working age, the old. The population system buries them once a month.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub toll: BTreeMap<String, [i64; 3]>,
 }
@@ -161,6 +161,7 @@ impl World {
     }
     pub(super) fn shocks_ai(&mut self, content: &Content, id: &CountryId) {
         self.protection_ai(content, id);
+        self.carbon_ai(content, id);
         self.curbs_ai(content, id);
     }
     pub(super) fn shocks_validate(&self) -> Result<(), String> {

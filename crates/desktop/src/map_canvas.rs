@@ -278,8 +278,10 @@ fn political_palette(atlas: &Atlas, content: &Content, neighbours: &[(u16, u16)]
         .countries
         .iter()
         .map(|c| {
+            // The many countries from the tables share the muted tints below.
             rules?
                 .nation(&CountryId(c.code.clone()))
+                .filter(|n| !sim_core::is_world_power(&n.country.0))
                 .map(|n| n.color.map(|v| f32::from(v) / 255.0))
         })
         .collect();
@@ -356,7 +358,7 @@ impl<'a> Cast<'a> {
             content,
             world,
             state: match world {
-                Some(w) => w.strategy.as_ref().map(Cow::Borrowed),
+                Some(w) => w.strategy.as_deref().map(Cow::Borrowed),
                 None => StrategyState::opening(content).map(Cow::Owned),
             },
             owners: field::owners(atlas, content.strategy.as_ref().map(|r| &r.territories)),
@@ -1006,7 +1008,7 @@ impl WorldMap {
             &cities::replaced(&towns),
             &world
                 .and_then(|w| w.strategy.as_ref())
-                .map_or_else(BTreeMap::new, cities::renamed),
+                .map_or_else(BTreeMap::new, |s| cities::renamed(s)),
             &mut occupied,
         );
         self.paint_badges(painter, &cast, &badges);
@@ -2057,6 +2059,7 @@ impl WorldMap {
                         Layer::Lens(Lens::Unrest),
                         Layer::Lens(Lens::Mood),
                         Layer::Lens(Lens::Uprisings),
+                        Layer::Lens(Lens::Movements),
                         Layer::Lens(Lens::Living),
                         Layer::Lens(Lens::Peoples),
                         Layer::Lens(Lens::Moves),
@@ -2175,7 +2178,7 @@ impl WorldMap {
             Layer::Countries | Layer::Terrain => vec![],
             Layer::Spheres => {
                 let opening;
-                let state = match world.map(|w| w.strategy.as_ref()) {
+                let state = match world.map(|w| w.strategy.as_deref()) {
                     Some(state) => state,
                     None => {
                         opening = StrategyState::opening(content);
@@ -3175,7 +3178,7 @@ mod tests {
         let content = Content::grand_strategy_bundled().unwrap();
         let mut world = World::new(&content, CountryId("GBR".into()), 17).unwrap();
         let france = CountryId("FRA".into());
-        let state = world.strategy.as_mut().unwrap();
+        let state = &mut **world.strategy.as_mut().unwrap();
         state.politics.countries.get_mut(&france).unwrap().stage = sim_core::UnrestStage::Uprising;
         let before = world.hash();
         let ctx = egui::Context::default();

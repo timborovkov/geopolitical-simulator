@@ -41,7 +41,7 @@ LEFT_OUT = {
     ("BRA.amazonas", "Natal"), ("BRA.amazonas", "Crato"), ("BRA.para", "Vila Velha"),
     ("RUS.tyumen", "Nakhodka"), ("RUS.east_siberia", "Noginsk"), ("PAK.frontier", "Saidu"),
     ("PAK.frontier", "Saidu Sharif"), ("PRK.north_hwanghae", "Pyongsan"), ("PAN", "Bucaramanga"), ("MRT", "Saint-Louis"),
-    "Nay Pyi Taw",
+    "Nay Pyi Taw", ("SDN.bahr_al_ghazal", "Winejok"),
 }
 # Names in English use on 1 January 2000 where the gazetteers give a later one.
 IN_2000 = {
@@ -56,7 +56,7 @@ IN_2000 = {
     "Semey": "Semipalatinsk", "Kyzylorda": "Kyzylorda", "Türkmenabat": "Turkmenabat",
     "Khujand": "Khujand", "Bokhtar": "Kurgan-Tyube", "Qurghonteppa": "Kurgan-Tyube",
     "Xiangyang": "Xiangfan", "Pu'er": "Simao", "Saint-Denis, Réunion": "Saint-Denis",
-    "St. Petersburg": "Saint Petersburg", "Malabo": "Malabo", "Kryvyi Rih": "Kryvyi Rih", "Odessa": "Odesa",
+    "St. Petersburg": "Saint Petersburg", "Malabo": "Malabo", "Ferizaj": "Uroševac", "Pejë": "Peć", "Gjakovë": "Đakovica", "Kryvyi Rih": "Kryvyi Rih", "Odessa": "Odesa",
 }
 # Better known than what the rules would pick. Each must lie in its province.
 # "" leaves a place out, "district" makes the port a quarter of the main city.
@@ -123,6 +123,7 @@ CHOSEN = {
     "POL.kuyavia": dict(works="Włocławek", town="Toruń"), "POL.lodz": dict(works="Bełchatów"),
     "POL.subcarpathia": dict(works="Stalowa Wola", town="Przemyśl"), "POL.lower_silesia": dict(works="Legnica", town="Opole"),
     "FIN.uusimaa": dict(port="district"),
+    "SRB.montenegro": dict(port="Bar"),
     # Smaller states, one province each.
     "ARE": dict(main="Dubai", port="Sharjah", town="Abu Dhabi"), "ARG": dict(works="Rosario"), "CHL": dict(works="Antofagasta"),
     "ESP": dict(works="Bilbao"), "GMB": dict(main="Banjul", port="", works="Brikama"), "IRQ": dict(port="Basra"),
@@ -139,7 +140,7 @@ ALIAS = {
     "Chattogram": "Chittagong", "Makkah": "Mecca", "Songnim-ni": "Songnim", "Thoothukudi": "Tuticorin", "Halwan": "Helwan", "Nampho": "Nampo", "Al Kharj": "Al Kharj",
     "Raurkela": "Rourkela", "Maanshan": "Ma'anshan", "Vishakhapatnam": "Visakhapatnam", "Nasik": "Nashik",
     "Al 'Ashir min Ramadan": "10th of Ramadan", "Dumyat": "Damietta", "New York City": "New York", "Mangyshlak": "Aktau",
-    "Mahilyow": "Mogilev", "Loubomo": "Dolisie", "Qal at Bishah": "Bisha", "Yanbu al Bahr": "Yanbu", "New Mirpur City": "Mirpur",
+    "Mahilyow": "Mogilev", "Mitrovicë": "Mitrovica", "Loubomo": "Dolisie", "Qal at Bishah": "Bisha", "Yanbu al Bahr": "Yanbu", "New Mirpur City": "Mirpur",
 }
 CITY = {"Quebec City", "Kuwait City", "Panama City", "Mexico City", "Guatemala City", "Belize City"}
 OWN_ALPHABET = {"TR", "RO", "LV", "LT", "PL", "VN", "AZ", "TM"}
@@ -151,6 +152,19 @@ LOOKS = {
 }
 # Land the gazetteers file under a code of its own.
 PART_OF = {"ALD": "FIN", "KOS": "SRB", "MNE": "SRB", "SDS": "SDN", "SOL": "SOM", "CYN": "CYP", "KAB": "KAZ", "GRL": "DNK"}
+# Codes GeoNames gives to land that belonged to another state in 2000. Only provinces ask:
+# a smaller state under its own code keeps the places it had.
+ISO_PART_OF = {"SDN": "SS", "SRB": "XK"}
+# Provinces of small islands and valleys whose towns are below the size of both gazetteers:
+# record in GeoNames cities500, name, longitude, latitude, thousands of people today.
+SMALL_TOWNS = {
+    "BHS.the_out_islands": [(3572349, "George Town", -75.78665, 23.51616, 7.3), (3571913, "Marsh Harbour", -77.0636, 26.54124, 5.3)],
+    "BTN.the_eastern_valleys": [(1337388, "Samdrup Jongkhar", 91.50519, 26.80069, 9.3), (1252514, "Mongar", 91.23963, 27.27471, 3.0)],
+    "MLT.gozo": [(2562619, "Victoria", 14.24118, 36.04473, 6.6)],
+    "MUS.rodrigues": [(1545752, "Port Mathurin", 63.41667, -19.68333, 8.4)],
+    "SLB.malaita_and_the_east": [(2109701, "Auki", 160.69778, -8.76778, 7.0)],
+    "SLB.the_western_islands": [(2108857, "Gizo", 156.84186, -8.10303, 7.2), (2104863, "Noro", 157.19978, -8.22274, 7.2)],
+}
 KINDS = ("main", "port", "works", "town")
 
 
@@ -328,8 +342,9 @@ def regions():
     world = DATA / "world-2000.json"
     states = json.loads((DATA / "cities-states.json").read_text(encoding="utf-8"))["people"]
     if world.exists():
+        lands = json.loads((DATA / "population-2000.json").read_text(encoding="utf-8"))["countries"]
         for c in json.loads(world.read_text(encoding="utf-8"))["countries"]:
-            people[c["code"]] = c["stats"]["population"][0] / 1000
+            people[c["code"], "world"] = lands[c["code"]]["people"] / 1000
     outlines = {}
     files = [DATA / "administrative-references-10m.json", *sorted((DATA / "playable").glob("*.json"))]
     for file in files:
@@ -353,7 +368,7 @@ def regions():
     if world.exists():
         for p in json.loads(world.read_text(encoding="utf-8"))["provinces"]:
             out.append((p["id"], p["country"], p["people"], p["coast"], p.get("specialities", []), [p["division"]]))
-    rows = [(id, code, people[code] * share / 1000, port, goods, [g for d in made for g in outlines[d]])
+    rows = [(id, code, people.get((code, "world"), people.get(code)) * share / 1000, port, goods, [g for d in made for g in outlines[d]])
             for id, code, share, port, goods, made in out]
     look = {c: k for k, v in LOOKS.items() for c in v}
     text_ = (ROSTER.parent / "provinces/table.rs").read_text(encoding="utf-8")
@@ -382,12 +397,15 @@ def settle(rows, first, second, codes):
     for c in first + second:
         x, y = c["at"]
         near = [b for b in boxes if b[2] - step <= x <= b[4] + step and b[3] - step <= y <= b[5] + step
-                and (c["code"] == b[1] if c["code"] else c["iso"] in codes[b[1]])]
+                and (c["code"] == b[1] if c["code"] else c["iso"] in codes[b[1]] or c["iso"] == ISO_PART_OF.get(b[1]))]
         for dx, dy in around:
             found = next((b for b in near if within(b[6], (x + dx, y + dy))), None)
             if found:
                 home[found[0]].append(c)
                 break
+    for id, towns in SMALL_TOWNS.items():
+        for record, name, x, y, people in towns:
+            home[id].append(dict(id=f"gn:{record}", name=name, iso="", at=(x, y), people=people, estimate=True, capital=False, code=None))
     return home
 
 

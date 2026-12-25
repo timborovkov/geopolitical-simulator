@@ -7,7 +7,55 @@ const SOURCES: [&str; 3] = [
     "Economic organisations",
     "Political organisations",
 ];
+/// Sizes of the members of one organisation, weighed once for a whole round of effects.
+pub(in crate::strategy) struct OrgBooks {
+    masses: Vec<i64>,
+    /// Members under each article of the charter, taken together.
+    bound: Vec<i64>,
+    payer_line: i64,
+}
+/// Which organisations in force each country belongs to, with their books.
+pub(in super::super) type OrgRounds = BTreeMap<String, Vec<(usize, std::rc::Rc<OrgBooks>)>>;
+/// As `binds`, for a member already at hand of a charter known to hold the article.
+fn takes_part(m: &OrgMember, article: OrgArticle) -> bool {
+    m.active() && !m.opt_outs.contains(&article)
+}
 impl World {
+    fn org_books(&self, content: &Content, org: &Organisation) -> OrgBooks {
+        let masses: Vec<i64> = (org.members.iter())
+            .map(|m| self.org_mass(content, &m.code))
+            .collect();
+        let bound = (org.charter.iter())
+            .map(|c| {
+                (org.members.iter().zip(&masses))
+                    .filter(|(m, _)| takes_part(m, c.article))
+                    .map(|(_, v)| v)
+                    .sum()
+            })
+            .collect();
+        OrgBooks {
+            payer_line: Self::payer_line(org, &masses),
+            masses,
+            bound,
+        }
+    }
+    /// The books of every organisation in force, by member, in the order of the list.
+    pub(in super::super) fn org_rounds(&self, content: &Content) -> OrgRounds {
+        let mut rounds = OrgRounds::new();
+        for (i, o) in self.sc().orgs.list.iter().enumerate() {
+            if !o.in_force() {
+                continue;
+            }
+            let books = std::rc::Rc::new(self.org_books(content, o));
+            for m in &o.members {
+                let row = rounds.entry(m.code.clone()).or_default();
+                if row.last().is_none_or(|x| x.0 != i) {
+                    row.push((i, books.clone()));
+                }
+            }
+        }
+        rounds
+    }
     /// Percent of full strength a clause has for a member. New rules start weak.
     pub fn org_settled(&self, org: &Organisation, code: &str, article: OrgArticle) -> i32 {
         let Some(m) = org.member(code) else {
@@ -27,22 +75,32 @@ impl World {
         org: &Organisation,
         code: &str,
     ) -> Vec<(OrgArticle, EffectKind, i32)> {
+        self.org_effects_from(content, org, code, &self.org_books(content, org))
+    }
+    fn org_effects_from(
+        &self,
+        content: &Content,
+        org: &Organisation,
+        code: &str,
+        books: &OrgBooks,
+    ) -> Vec<(OrgArticle, EffectKind, i32)> {
         use EffectKind as E;
         use OrgArticle as A;
         let mut out = vec![];
         let partners = |a: A| -> i64 {
-            org.members
-                .iter()
-                .filter(|m| m.code != code && org.binds(&m.code, a))
-                .map(|m| self.org_mass(content, &m.code))
-                .sum()
+            let all = org.charter.iter().position(|c| c.article == a);
+            let own: i64 = (org.members.iter().zip(&books.masses))
+                .filter(|(m, _)| m.code == code && takes_part(m, a))
+                .map(|(_, v)| v)
+                .sum();
+            all.map_or(0, |i| books.bound[i] - own)
         };
         let trade = |a: A, per: i64, most: i64| (partners(a) / per).min(most) as i32;
         // Only these ask who pays; finding out means weighing every member.
         let pays = [A::CommonBudget, A::DevelopmentBank, A::FiscalUnion]
             .into_iter()
             .any(|a| org.binds(code, a))
-            && self.org_pays(content, org, code);
+            && self.org_mass(content, code) >= books.payer_line;
         for c in org.charter.iter().filter(|c| org.binds(code, c.article)) {
             let mut add = |kind: EffectKind, v: i32| out.push((c.article, kind, v));
             match c.article {
@@ -89,15 +147,17 @@ impl World {
         &self,
         content: &Content,
         id: &CountryId,
+        rounds: &OrgRounds,
         wanted: &mut Vec<(&'static str, EffectKind, i32)>,
     ) {
-        for o in self.sc().orgs.of(&id.0).filter(|o| o.in_force()) {
+        for (i, books) in rounds.get(&id.0).into_iter().flatten() {
+            let o = &self.sc().orgs.list[*i];
             let source = SOURCES[match o.field {
                 OrgField::Security => 0,
                 OrgField::Economic => 1,
                 OrgField::Political => 2,
             }];
-            for (article, kind, v) in self.org_member_effects(content, o, &id.0) {
+            for (article, kind, v) in self.org_effects_from(content, o, &id.0, books) {
                 // Costs come at once, benefits over years.
                 let v = if v > 0 {
                     v * self.org_settled(o, &id.0, article) / 100
@@ -107,7 +167,7 @@ impl World {
                 wanted.push((source, kind, v));
             }
             if o.dues > 0 && !o.has(OrgArticle::CommonBudget) {
-                let share = if self.org_pays(content, o, &id.0) {
+                let share = if self.org_mass(content, &id.0) >= books.payer_line {
                     o.dues
                 } else {
                     o.dues / 2

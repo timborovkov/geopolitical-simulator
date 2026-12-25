@@ -27,7 +27,7 @@ mod trunk;
 mod views;
 pub use conditions::*;
 pub use rewards::*;
-pub use trees::focus_trees;
+pub use trees::{default_focus_trees, focus_trees};
 pub use trunk::FocusTrunk;
 pub use views::*;
 
@@ -324,6 +324,7 @@ pub fn focus_plan(id: &CountryId) -> Option<&'static FocusPlan> {
         std::sync::LazyLock::new(|| {
             focus_trees()
                 .iter()
+                .chain(default_focus_trees())
                 .map(|t| (t.country, FocusPlan::build(t)))
                 .collect()
         });

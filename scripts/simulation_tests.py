@@ -1,7 +1,8 @@
 """Build the long simulation test programs once, then run them in equal parts on several machines.
 
 `build FOLDER` compiles the test programs and copies them to FOLDER.
-`run FOLDER 2/4` runs the second of four parts. Every test is in exactly one part.
+`run FOLDER 2/8` runs the second of eight parts. Every test is in exactly one part, except
+the few in NIGHTLY, which only run with `--all` and in the nightly full validation.
 `learn LOG...` updates simulation_test_seconds.json from the output of all parts.
 
 The parts are balanced by the seconds in that file, which lists the tests of five seconds
@@ -15,8 +16,10 @@ import os
 from pathlib import Path
 import re
 import shutil
+from statistics import median
 import subprocess
 import sys
+from threading import Lock
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,6 +28,13 @@ SECONDS = Path(__file__).with_name("simulation_test_seconds.json")
 LONG = 5
 SHORT_TEST = 0.5  # What the unlisted tests take on average.
 BATCH = 25
+# Too long for every pull request: up to ten minutes each on a slow machine. The nightly
+# full validation runs them with `cargo test`.
+NIGHTLY = {
+    "start_of_2000::new_organisations_depend_on_the_campaign",
+    "stories::thirty_years_of_cards_keep_their_pace_and_their_variety",
+    "unions::a_ratified_treaty_founds_a_union_and_takes_years",
+}
 
 
 def split(tests, seconds, parts):
@@ -50,7 +60,7 @@ def jobs_of(tests, seconds):
 def parse_part(text):
     part, parts = (int(number) for number in text.split("/"))
     if not 1 <= part <= parts:
-        raise argparse.ArgumentTypeError(f"{text}: expected 1/4, 2/4 and so on")
+        raise argparse.ArgumentTypeError(f"{text}: expected 1/8, 2/8 and so on")
     return part, parts
 
 
@@ -71,7 +81,7 @@ def build(folder):
         shutil.copy2(path, folder / program)
 
 
-def run(folder, part, parts):
+def run(folder, part, parts, everything):
     paths = {program: (folder / program).resolve() for program in PROGRAMS}
     crate = ROOT / "crates/sim-core"
     tests = []
@@ -83,9 +93,17 @@ def run(folder, part, parts):
         if not names:
             raise ValueError(f"{program}: no tests found")
         tests += [(program, name) for name in names]
+    unknown = NIGHTLY - {name for _, name in tests}
+    if unknown:
+        raise ValueError(f"NIGHTLY names tests that do not exist: {', '.join(sorted(unknown))}")
+    if not everything:
+        tests = [test for test in tests if test[1] not in NIGHTLY]
+        print(f"Left to the nightly run: {', '.join(sorted(NIGHTLY))}")
     seconds = json.loads(SECONDS.read_text(encoding="utf-8"))
     chosen = split(tests, seconds, parts)[part - 1]
     print(f"{len(chosen)} of {len(tests)} tests in part {part} of {parts}", flush=True)
+
+    printing = Lock()
 
     def execute(job):
         program, names = job
@@ -106,7 +124,8 @@ def run(folder, part, parts):
         failed = process.returncode != 0 or ran != len(names)
         if failed:
             lines.append(f"FAILED: {program}: exit code {process.returncode}, {ran} of {len(names)} tests reported")
-        print("\n".join(lines), flush=True)
+        with printing:  # Jobs finish at the same time, and their lines must not mix.
+            print("\n".join(lines), flush=True)
         return failed
 
     with ThreadPoolExecutor(os.cpu_count()) as pool:
@@ -117,15 +136,21 @@ def run(folder, part, parts):
 
 
 def learn(logs):
+    known = json.loads(SECONDS.read_text(encoding="utf-8"))
     found = {}
     for log in logs:
-        for name, taken in re.findall(r"test (\S+) .*\[([\d.]+) s\]", log.read_text(encoding="utf-8", errors="replace")):
-            found[name] = round(float(taken))
+        text = log.read_text(encoding="utf-8", errors="replace")
+        times = {name: float(taken) for name, taken in re.findall(r"test (\S+) .*\[([\d.]+) s\]", text)}
+        # Hosted machines differ in speed by a factor of two: compare with the known times.
+        speed = median([times[name] / known[name] for name in times if name in known] or [1])
+        print(f"{log}: {len(times)} tests, {speed:.2f} times the known seconds")
+        found |= {name: round(taken / speed) for name, taken in times.items()}
     if not found:
         raise ValueError("no test times in these logs")
-    long = {name: taken for name, taken in sorted(found.items()) if taken >= LONG}
+    # Tests that did not run this time, such as the nightly ones, keep their entry.
+    long = {name: taken for name, taken in sorted((known | found).items()) if taken >= LONG}
     SECONDS.write_text(json.dumps(long, indent=1) + "\n", encoding="utf-8")
-    print(f"{len(long)} of {len(found)} tests take {LONG} seconds or more.")
+    print(f"{len(long)} tests take {LONG} seconds or more.")
 
 
 def main():
@@ -135,6 +160,7 @@ def main():
     runner = commands.add_parser("run")
     runner.add_argument("folder", type=Path)
     runner.add_argument("part", type=parse_part)
+    runner.add_argument("--all", action="store_true", help="include the tests left to the nightly run")
     commands.add_parser("learn").add_argument("logs", type=Path, nargs="+")
     args = parser.parse_args()
     if args.command == "build":
@@ -142,7 +168,7 @@ def main():
     elif args.command == "learn":
         learn(args.logs)
     else:
-        run(args.folder, *args.part)
+        run(args.folder, *args.part, args.all)
 
 
 if __name__ == "__main__":

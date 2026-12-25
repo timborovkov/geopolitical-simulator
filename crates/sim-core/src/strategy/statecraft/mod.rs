@@ -470,12 +470,23 @@ impl World {
     /// Rebuild every lasting effect of treaties, organisations, resolutions and agencies.
     pub(in crate::strategy) fn refresh_statecraft(&mut self, content: &Content) {
         let ids: Vec<CountryId> = self.st().nations.keys().cloned().collect();
+        // Nothing below changes a membership or a mission, so both are counted once.
+        let rounds = self.org_rounds(content);
+        let missions = self.em().missions_by_country();
+        let mut bound: BTreeMap<CountryId, Vec<usize>> = BTreeMap::new();
+        for (i, t) in self.sc().treaties.iter().enumerate() {
+            bound.entry(t.a.clone()).or_default().push(i);
+            if t.a != t.b {
+                bound.entry(t.b.clone()).or_default().push(i);
+            }
+        }
         for id in ids {
             let mut wanted: Vec<(&'static str, EffectKind, i32)> = vec![];
-            self.treaty_effects(content, &id, &mut wanted);
-            self.org_effects(content, &id, &mut wanted);
+            let treaties = bound.get(&id).map_or(&[][..], Vec::as_slice);
+            self.treaty_effects(content, &id, treaties, &mut wanted);
+            self.org_effects(content, &id, &rounds, &mut wanted);
             self.council_effects(&id, &mut wanted);
-            self.embassy_effects(&id, &mut wanted);
+            self.embassy_effects(&id, missions.get(&id).copied().unwrap_or(0), &mut wanted);
             self.alliance_effects(&id, &mut wanted);
             self.espionage_effects(&id, &mut wanted);
             if let Some(c) = self.sc().containment(&id) {

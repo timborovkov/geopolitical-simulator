@@ -646,7 +646,7 @@ impl World {
             preview.upfront.0,
             "Territorial charter review administration",
         );
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         c.budget.capital.0 += preview.upfront.0;
         c.committed_cash.0 += preview.reserved.0;
         let state = c.territorial.as_mut().expect("territorial");
@@ -682,7 +682,7 @@ impl World {
         id: &CountryId,
         request: TerritorialOrderId,
     ) -> Result<(), String> {
-        let c = self.countries.get_mut(id).ok_or("Unknown government")?;
+        let c = &mut **self.countries.get_mut(id).ok_or("Unknown government")?;
         let record = c
             .territorial
             .as_mut()
@@ -699,7 +699,7 @@ impl World {
         Ok(())
     }
     pub(crate) fn territorial_succession(&mut self, id: &CountryId) {
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         let Some(state) = &mut c.territorial else {
             return;
         };
@@ -727,7 +727,7 @@ impl World {
         elite: i32,
         council: i32,
     ) {
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         c.approval = (c.approval - approval).clamp(0, 100);
         c.legislative_support = (c.legislative_support - legislative).clamp(0, 100);
         c.elite_support = (c.elite_support - elite).clamp(0, 100);
@@ -763,7 +763,7 @@ impl World {
                     self.check_local_charter_consent(content, id, &losses, record.contested)
                 })
         };
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         c.committed_cash.0 -= record.reserved.0;
         let pending = c
             .territorial
@@ -799,7 +799,7 @@ impl World {
         let future = rules
             .apply_template(base, &record.target)
             .expect("template");
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         c.budget.capital.0 += paid;
         for next in &future {
             c.subnational
@@ -883,7 +883,7 @@ impl World {
             "Contested local-fund requisition administration",
         );
         debug_assert_eq!(paid, preview.fee.0);
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         c.budget.capital.0 += paid;
         let state = c.territorial.as_mut().expect("state");
         state.next_requisition_day =

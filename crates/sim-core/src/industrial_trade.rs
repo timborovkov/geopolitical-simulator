@@ -434,7 +434,7 @@ impl World {
         if paid != quote.fee.0 {
             return Err("Industrial administration could not be paid".into());
         }
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         let reserved = if direction == IndustrialTradeDirection::Import {
             quote.quoted_cash
         } else {
@@ -471,7 +471,7 @@ impl World {
         request: IndustrialTradeId,
         status: IndustrialTradeStatus,
     ) -> Result<(), String> {
-        let c = self.countries.get_mut(id).ok_or("Unknown trade country")?;
+        let c = &mut **self.countries.get_mut(id).ok_or("Unknown trade country")?;
         let order = c
             .industrial_trade
             .as_mut()
@@ -699,7 +699,7 @@ impl World {
                 if self.pay(id, from, to, cash.0, &reason) != cash.0 {
                     return Err("Industrial fill payment differs from its funded quote".into());
                 }
-                let c = self.countries.get_mut(id).expect("country");
+                let c = &mut **self.countries.get_mut(id).expect("country");
                 match direction {
                     IndustrialTradeDirection::Import => {
                         c.budget.payments.0 = c
@@ -1385,7 +1385,7 @@ mod tests {
         let failed: Result<(), String> =
             world.event_transaction_for_content(&content, hash, |world| {
                 world.advance_days(&content, DaySpan::new(1))?;
-                let state = world.countries.get_mut(&id).unwrap();
+                let state = &mut **world.countries.get_mut(&id).unwrap();
                 let state = state.industrial_trade.as_mut().unwrap();
                 state.orders[1].reserved = Money(0);
                 let copy = state.orders[1].clone();

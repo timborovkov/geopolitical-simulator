@@ -14,6 +14,7 @@ mod bondage;
 mod borders;
 mod labour;
 mod ledger;
+mod losses;
 mod month;
 mod moves;
 mod opening;
@@ -234,6 +235,9 @@ pub struct CountryPeople {
     pub sent: i64,
     #[serde(default)]
     pub first_sent: i64,
+    /// People who died of hunger last month, among the month's deaths.
+    #[serde(default, skip_serializing_if = "nobody")]
+    pub hungry: i64,
     /// Where most newcomers of about the last year came from, and where most of those who
     /// left went.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -286,6 +290,9 @@ impl<'de> Deserialize<'de> for SharedPopulation {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         PopulationState::deserialize(deserializer).map(Self::from)
     }
+}
+fn nobody(v: &i64) -> bool {
+    *v == 0
 }
 impl CountryPeople {
     /// Money sent home by people abroad, in hundredths of a percent of the economy.

@@ -319,6 +319,7 @@ impl World {
     pub(crate) fn date_private_equipment(&mut self) {
         let mut notices = Vec::new();
         for c in self.countries.values_mut() {
+            let c = &mut **c;
             if let Some(s) = &mut c.private_investment {
                 s.as_of = self.day;
                 for equipment in &s.equipment {

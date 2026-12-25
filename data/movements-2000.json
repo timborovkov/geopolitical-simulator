@@ -1,0 +1,2494 @@
+{
+ "id": "movements-2000",
+ "as_of": "2000-01-01",
+ "judged": "Aim, support, organisation, memory and treatment are authored judgements.",
+ "movements": [
+  {
+   "people": "kongo",
+   "country": "AGO",
+   "aim": "independence",
+   "support": 55,
+   "organisation": 35,
+   "memory": 60,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "suppressed",
+   "homeland": [
+    "AGO.cabinda"
+   ],
+   "facts": [
+    {
+     "text": "Cabinda was made part of Angola by the Alvor agreement of January 1975. The liberation front FLEC declared it independent that August.",
+     "url": "https://en.wikipedia.org/wiki/Cabinda_War"
+    },
+    {
+     "text": "FLEC, split into factions, has fought for independence ever since.",
+     "url": "https://en.wikipedia.org/wiki/Front_for_the_Liberation_of_the_Enclave_of_Cabinda"
+    },
+    {
+     "text": "The Uppsala data record active conflict there in 1998 but not in 1999.",
+     "url": "https://ucdp.uu.se/downloads/ucdpprio/ucdp-prio-acd-241-csv.zip"
+    }
+   ],
+   "name": "Cabindans",
+   "region": true
+  },
+  {
+   "people": "armenian",
+   "country": "AZE",
+   "aim": "independence",
+   "support": 90,
+   "organisation": 85,
+   "memory": 85,
+   "language": "official",
+   "self_rule": "separate",
+   "policy": "watched",
+   "homeland": [
+    "AZE.karabakh"
+   ],
+   "facts": [
+    {
+     "text": "The war of 1988 to 1994 ended with a ceasefire on 12 May 1994.",
+     "url": "https://en.wikipedia.org/wiki/First_Nagorno-Karabakh_War"
+    },
+    {
+     "text": "A vote in 1991 backed independence. The self-declared republic has run its own affairs since then.",
+     "url": "https://en.wikipedia.org/wiki/Republic_of_Artsakh"
+    },
+    {
+     "text": "In 1999 the presidents of Azerbaijan and Armenia met several times to seek a settlement.",
+     "url": "https://www.hrw.org/legacy/wr2k/Eca-02.htm"
+    }
+   ],
+   "name": "Karabakh Armenians",
+   "region": true
+  },
+  {
+   "people": "fleming",
+   "country": "BEL",
+   "aim": "independence",
+   "support": 16,
+   "organisation": 45,
+   "memory": 8,
+   "language": "official",
+   "self_rule": "real",
+   "policy": "lawful",
+   "homeland": [
+    "BEL.antwerp_and_limburg",
+    "BEL.flanders_and_brabant"
+   ],
+   "facts": [
+    {
+     "text": "Belgium became a full federal state in the reform of 1993.",
+     "url": "https://en.wikipedia.org/wiki/State_reform_in_Belgium"
+    },
+    {
+     "text": "The Flemish Parliament has been directly elected since 1995.",
+     "url": "https://en.wikipedia.org/wiki/Flemish_Parliament"
+    },
+    {
+     "text": "In 1999 the Vlaams Blok, which wants an independent Flanders, won more than 15% of the vote in Flanders.",
+     "url": "https://en.wikipedia.org/wiki/Vlaams_Blok"
+    }
+   ]
+  },
+  {
+   "people": "hill_peoples",
+   "country": "BGD",
+   "aim": "autonomy",
+   "support": 50,
+   "organisation": 45,
+   "memory": 60,
+   "language": "tolerated",
+   "self_rule": "paper",
+   "policy": "watched",
+   "homeland": [
+    "BGD.chittagong"
+   ],
+   "facts": [
+    {
+     "text": "From 1977 to 1997 the Shanti Bahini, the armed wing of the hill peoples' party PCJSS, fought for autonomy and land rights.",
+     "url": "https://en.wikipedia.org/wiki/Chittagong_Hill_Tracts_conflict"
+    },
+    {
+     "text": "A peace accord signed on 2 December 1997 recognised the special status of the hill peoples and set up a Regional Council.",
+     "url": "https://en.wikipedia.org/wiki/Chittagong_Hill_Tracts_Peace_Accord"
+    },
+    {
+     "text": "In May 1999 the former insurgent leader Shantu Larma accepted the post of Regional Council chairman.",
+     "url": "https://www.govinfo.gov/content/pkg/CPRT-106JPRT63935/html/CPRT-106JPRT63935-VolumeII.htm"
+    }
+   ],
+   "name": "Peoples of the Chittagong Hills",
+   "region": true
+  },
+  {
+   "people": "croat",
+   "country": "BIH",
+   "aim": "autonomy",
+   "support": 38,
+   "organisation": 55,
+   "memory": 35,
+   "language": "official",
+   "self_rule": "paper",
+   "policy": "lawful",
+   "homeland": [
+    "BIH.herzegovina_and_the_west"
+   ],
+   "facts": [
+    {
+     "text": "Herzeg-Bosnia was proclaimed on 18 November 1991 as an unrecognised Croat entity and was abolished on 15 August 1996.",
+     "url": "https://en.wikipedia.org/wiki/Croatian_Republic_of_Herzeg-Bosnia"
+    },
+    {
+     "text": "The Washington Agreement of March 1994 created a Bosniak-Croat federation divided into ten autonomous cantons.",
+     "url": "https://en.wikipedia.org/wiki/Washington_Agreement"
+    },
+    {
+     "text": "In 1999 the Federation's joint institutions were only partly in place, and parallel Bosniak and Croat government structures often existed in practice.",
+     "url": "https://www.govinfo.gov/content/pkg/CPRT-106JPRT63935/html/CPRT-106JPRT63935-VolumeII.htm"
+    }
+   ],
+   "name": "Bosnian Croats",
+   "region": true
+  },
+  {
+   "people": "serb",
+   "country": "BIH",
+   "aim": "independence",
+   "support": 40,
+   "organisation": 65,
+   "memory": 60,
+   "language": "official",
+   "self_rule": "real",
+   "policy": "watched",
+   "homeland": [
+    "BIH.banja_luka_and_the_krajina",
+    "BIH.eastern_republika_srpska"
+   ],
+   "facts": [
+    {
+     "text": "The Dayton Agreement of 1995 made Republika Srpska one of the two entities of Bosnia and Herzegovina, with wide powers.",
+     "url": "https://en.wikipedia.org/wiki/Republika_Srpska"
+    },
+    {
+     "text": "In March 1999 the international High Representative dismissed its president, Nikola Poplašen, for blocking the choice of Milorad Dodik as prime minister.",
+     "url": "https://www.hrw.org/legacy/wr2k/Eca-04.htm"
+    },
+    {
+     "text": "Dodik's caretaker government shut Poplašen out of his office in September 1999.",
+     "url": "https://www.hrw.org/legacy/wr2k/Eca-04.htm"
+    }
+   ],
+   "name": "Bosnian Serbs",
+   "region": true
+  },
+  {
+   "people": "french_canadian",
+   "country": "CAN",
+   "aim": "independence",
+   "support": 44,
+   "organisation": 70,
+   "memory": 20,
+   "language": "official",
+   "self_rule": "real",
+   "policy": "lawful",
+   "homeland": [
+    "CAN.quebec"
+   ],
+   "facts": [
+    {
+     "text": "In the referendum of 30 October 1995 the No side won with 50.58% of the votes cast, a margin of 54,288 votes.",
+     "url": "https://en.wikipedia.org/wiki/1995_Quebec_referendum"
+    },
+    {
+     "text": "The sovereigntist Parti Québécois was returned to power in 1998 with 76 of the 125 seats.",
+     "url": "https://en.wikipedia.org/wiki/1998_Quebec_general_election"
+    },
+    {
+     "text": "On 13 December 1999 the federal government introduced a bill, C-20, on the rules for any future vote on secession.",
+     "url": "https://en.wikipedia.org/wiki/Clarity_Act"
+    }
+   ]
+  },
+  {
+   "people": "inuit",
+   "country": "CAN",
+   "aim": "autonomy",
+   "support": 40,
+   "organisation": 40,
+   "memory": 25,
+   "language": "official",
+   "self_rule": "real",
+   "policy": "lawful",
+   "homeland": [
+    "CAN.nunavut"
+   ],
+   "facts": [
+    {
+     "text": "Nunavut was separated from the Northwest Territories on 1 April 1999, giving the Inuit a territory of their own to govern.",
+     "url": "https://en.wikipedia.org/wiki/Nunavut"
+    },
+    {
+     "text": "Inuktitut is among the official languages listed in the languages act of the Northwest Territories.",
+     "url": "https://en.wikipedia.org/wiki/Official_Languages_Act_(Northwest_Territories)"
+    }
+   ]
+  },
+  {
+   "people": "mongol",
+   "country": "CHN",
+   "aim": "rights",
+   "support": 18,
+   "organisation": 10,
+   "memory": 30,
+   "language": "regional",
+   "self_rule": "paper",
+   "policy": "watched",
+   "homeland": [
+    "CHN.inner_mongolia"
+   ],
+   "facts": [
+    {
+     "text": "Inner Mongolia became the first autonomous region in 1947.",
+     "url": "https://en.wikipedia.org/wiki/Autonomous_administrative_divisions_of_China"
+    },
+    {
+     "text": "The activist Hada was sentenced to 15 years in prison in 1996 for separatism and espionage.",
+     "url": "https://en.wikipedia.org/wiki/Hada_(activist)"
+    },
+    {
+     "text": "The Inner Mongolian People's Party, which seeks independence, was founded in the United States in March 1997.",
+     "url": "https://en.wikipedia.org/wiki/Inner_Mongolian_People's_Party"
+    }
+   ]
+  },
+  {
+   "people": "tibetan",
+   "country": "CHN",
+   "aim": "autonomy",
+   "support": 62,
+   "organisation": 30,
+   "memory": 75,
+   "language": "regional",
+   "self_rule": "paper",
+   "policy": "suppressed",
+   "homeland": [
+    "CHN.tibet"
+   ],
+   "facts": [
+    {
+     "text": "The Tibet Autonomous Region was set up in 1965.",
+     "url": "https://en.wikipedia.org/wiki/Tibet_Autonomous_Region"
+    },
+    {
+     "text": "In his Strasbourg proposal of 15 June 1988 the Dalai Lama offered a self-governing Tibet in association with China.",
+     "url": "https://www.dalailama.com/messages/tibet/strasbourg-proposal-1988"
+    },
+    {
+     "text": "State control of religion tightened in 1999, and people who openly called for independence were detained.",
+     "url": "https://www.hrw.org/legacy/wr2k/Asia-03.htm"
+    }
+   ]
+  },
+  {
+   "people": "uyghur",
+   "country": "CHN",
+   "aim": "autonomy",
+   "support": 48,
+   "organisation": 20,
+   "memory": 60,
+   "language": "regional",
+   "self_rule": "paper",
+   "policy": "suppressed",
+   "homeland": [
+    "CHN.xinjiang"
+   ],
+   "facts": [
+    {
+     "text": "Xinjiang was made an autonomous region in 1955.",
+     "url": "https://en.wikipedia.org/wiki/Xinjiang"
+    },
+    {
+     "text": "Some Uyghur groups called for a separate state. Dozens of people were executed and others given long prison terms in 1999.",
+     "url": "https://www.hrw.org/legacy/wr2k/Asia-03.htm"
+    },
+    {
+     "text": "In February 1997 a protest in Ghulja was put down by force, and bombs on buses in Ürümqi killed nine people.",
+     "url": "https://en.wikipedia.org/wiki/East_Turkestan_independence_movement"
+    }
+   ]
+  },
+  {
+   "people": "comorian",
+   "country": "COM",
+   "aim": "independence",
+   "support": 55,
+   "organisation": 50,
+   "memory": 40,
+   "language": "official",
+   "self_rule": "separate",
+   "policy": "watched",
+   "homeland": [
+    "COM.anjouan"
+   ],
+   "facts": [
+    {
+     "text": "Anjouan declared itself independent of the Comoros on 3 August 1997 and asked to rejoin France, which refused.",
+     "url": "https://en.wikipedia.org/wiki/Anjouan"
+    },
+    {
+     "text": "In April 1999 Anjouan's representatives were the only party that refused to sign the Antananarivo reunification accord.",
+     "url": "https://www.govinfo.gov/content/pkg/CPRT-106JPRT63935/html/CPRT-106JPRT63935-VolumeI.htm"
+    },
+    {
+     "text": "Army commander Azali Assoumani took power in the Comoros in a bloodless coup on 29 and 30 April 1999.",
+     "url": "https://www.govinfo.gov/content/pkg/CPRT-106JPRT63935/html/CPRT-106JPRT63935-VolumeI.htm"
+    }
+   ],
+   "name": "Anjouanese",
+   "region": true
+  },
+  {
+   "people": "turkish_cypriot",
+   "country": "CYP",
+   "aim": "federation",
+   "support": 70,
+   "organisation": 75,
+   "memory": 70,
+   "language": "official",
+   "self_rule": "separate",
+   "policy": "watched",
+   "homeland": [
+    "CYP.the_north"
+   ],
+   "facts": [
+    {
+     "text": "Turkey sent troops in 1974, and the north declared independence in 1983. Only Turkey recognises it.",
+     "url": "https://en.wikipedia.org/wiki/Northern_Cyprus"
+    },
+    {
+     "text": "In 1983 the UN Security Council called the declaration legally invalid.",
+     "url": "https://documents.un.org/api/symbol/access?s=S/RES/541(1983)&l=en"
+    },
+    {
+     "text": "In November 1999 both leaders agreed to start indirect talks in New York on 3 December.",
+     "url": "https://documents.un.org/api/symbol/access?s=S/1999/1203&l=en"
+    }
+   ]
+  },
+  {
+   "people": "inuit",
+   "country": "DNK",
+   "aim": "autonomy",
+   "support": 38,
+   "organisation": 45,
+   "memory": 20,
+   "language": "official",
+   "self_rule": "real",
+   "policy": "lawful",
+   "homeland": [
+    "DNK.greenland"
+   ],
+   "facts": [
+    {
+     "text": "Denmark introduced home rule in Greenland in 1979, letting local authorities take over many areas of government.",
+     "url": "https://en.wikipedia.org/wiki/Greenland"
+    },
+    {
+     "text": "Greenland voted in 1982 to leave the European Economic Community and left it in 1985.",
+     "url": "https://en.wikipedia.org/wiki/History_of_Greenland"
+    },
+    {
+     "text": "Greenland's elected home rule government held all powers except foreign affairs, monetary affairs and national security.",
+     "url": "https://www.govinfo.gov/content/pkg/CPRT-106JPRT63935/html/CPRT-106JPRT63935-VolumeII.htm"
+    }
+   ]
+  },
+  {
+   "people": "kabyle",
+   "country": "DZA",
+   "aim": "rights",
+   "support": 48,
+   "organisation": 50,
+   "memory": 50,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "watched",
+   "homeland": [
+    "DZA.kabylia"
+   ],
+   "facts": [
+    {
+     "text": "Kabyle pupils and students boycotted school for a year from 1994 in protest at the exclusion of Tamazight from classrooms.",
+     "url": "https://merip.org/1998/09/rebels-and-martyrs/"
+    },
+    {
+     "text": "A presidential decree of 27 May 1995 created a High Commission to promote the Amazigh language.",
+     "url": "https://axl.cefan.ulaval.ca/afrique/algerie-4Berberes_ling.htm"
+    },
+    {
+     "text": "A law put into effect on 5 July 1998 required the exclusive use of Arabic in all areas of public life, with heavy fines for violations.",
+     "url": "https://merip.org/1998/09/rebels-and-martyrs/"
+    }
+   ]
+  },
+  {
+   "people": "basque",
+   "country": "ESP",
+   "aim": "independence",
+   "support": 35,
+   "organisation": 70,
+   "memory": 40,
+   "language": "official",
+   "self_rule": "real",
+   "policy": "watched",
+   "homeland": [
+    "ESP.the_basque_country_and_navarre"
+   ],
+   "facts": [
+    {
+     "text": "The Basque Country has governed itself under the Statute of Gernika, approved by referendum on 25 October 1979.",
+     "url": "https://en.wikipedia.org/wiki/Basque_Country_(autonomous_community)"
+    },
+    {
+     "text": "ETA declared an open-ended ceasefire in September 1998. Talks with the government failed, and it ended the truce in late 1999.",
+     "url": "https://en.wikipedia.org/wiki/2000_Spanish_general_election"
+    },
+    {
+     "text": "In the 1998 election the Basque Nationalist Party won 21 of 75 seats, and the coalition close to ETA won 14.",
+     "url": "https://en.wikipedia.org/wiki/1998_Basque_regional_election"
+    }
+   ]
+  },
+  {
+   "people": "catalan",
+   "country": "ESP",
+   "aim": "autonomy",
+   "support": 35,
+   "organisation": 60,
+   "memory": 15,
+   "language": "official",
+   "self_rule": "real",
+   "policy": "lawful",
+   "homeland": [
+    "ESP.catalonia"
+   ],
+   "facts": [
+    {
+     "text": "Catalonia regained self-government in 1977 and has had a Statute of Autonomy since 1979.",
+     "url": "https://en.wikipedia.org/wiki/Catalonia"
+    },
+    {
+     "text": "Jordi Pujol of Convergence and Union, a moderate nationalist alliance, led the Catalan government.",
+     "url": "https://en.wikipedia.org/wiki/1999_Catalan_regional_election"
+    },
+    {
+     "text": "Catalan is official beside Spanish.",
+     "url": "https://en.wikipedia.org/wiki/Catalan_language"
+    }
+   ],
+   "region": true
+  },
+  {
+   "people": "galician",
+   "country": "ESP",
+   "aim": "autonomy",
+   "support": 22,
+   "organisation": 40,
+   "memory": 10,
+   "language": "official",
+   "self_rule": "real",
+   "policy": "lawful",
+   "homeland": [
+    "ESP.galicia"
+   ],
+   "facts": [
+    {
+     "text": "Galicia has governed itself under the Statute of Autonomy of 1981.",
+     "url": "https://en.wikipedia.org/wiki/Galicia_(Spain)"
+    },
+    {
+     "text": "In 1997 the Galician Nationalist Bloc had its best result yet: almost 25% of the vote and 18 of 75 seats.",
+     "url": "https://en.wikipedia.org/wiki/Galician_Nationalist_Bloc"
+    }
+   ]
+  },
+  {
+   "people": "oromo",
+   "country": "ETH",
+   "aim": "independence",
+   "support": 28,
+   "organisation": 35,
+   "memory": 50,
+   "language": "regional",
+   "self_rule": "paper",
+   "policy": "suppressed",
+   "homeland": [
+    "ETH.oromia"
+   ],
+   "facts": [
+    {
+     "text": "The Oromo Liberation Front was formed in 1973 to seek self-determination for the Oromo people.",
+     "url": "https://en.wikipedia.org/wiki/Oromo_Liberation_Front"
+    },
+    {
+     "text": "Article 39 of Ethiopia's constitution, in force since August 1995, gives every nation a right to self-determination, including secession.",
+     "url": "https://en.wikipedia.org/wiki/Constitution_of_Ethiopia"
+    },
+    {
+     "text": "The Oromo Liberation Front's low-level insurgency intensified after war broke out between Ethiopia and Eritrea.",
+     "url": "https://www.hrw.org/legacy/wr2k/Africa-03.htm"
+    }
+   ]
+  },
+  {
+   "people": "somali",
+   "country": "ETH",
+   "aim": "independence",
+   "support": 42,
+   "organisation": 40,
+   "memory": 60,
+   "language": "regional",
+   "self_rule": "paper",
+   "policy": "suppressed",
+   "homeland": [
+    "ETH.the_ogaden"
+   ],
+   "facts": [
+    {
+     "text": "The Ogaden National Liberation Front was founded in 1984 by former members of the Western Somali Liberation Front.",
+     "url": "https://en.wikipedia.org/wiki/Ogaden_National_Liberation_Front"
+    },
+    {
+     "text": "The Ogaden National Liberation Front won most seats in the 1992 regional election and began an armed insurgency in 1994.",
+     "url": "https://en.wikipedia.org/wiki/Ogaden_National_Liberation_Front"
+    },
+    {
+     "text": "In 1999 Ethiopian forces carried out more low-level operations against parts of the Ogaden National Liberation Front.",
+     "url": "https://www.govinfo.gov/content/pkg/CPRT-106JPRT63935/html/CPRT-106JPRT63935-VolumeI.htm"
+    }
+   ]
+  },
+  {
+   "people": "swedish",
+   "country": "FIN",
+   "aim": "autonomy",
+   "support": 15,
+   "organisation": 40,
+   "memory": 0,
+   "language": "official",
+   "self_rule": "real",
+   "policy": "lawful",
+   "homeland": [
+    "FIN.aland"
+   ],
+   "facts": [
+    {
+     "text": "Åland has been self-governing since 1920 and first elected its own parliament in 1922.",
+     "url": "https://en.wikipedia.org/wiki/Åland"
+    },
+    {
+     "text": "The islands are demilitarised and Swedish is their only official language.",
+     "url": "https://en.wikipedia.org/wiki/Åland"
+    }
+   ]
+  },
+  {
+   "people": "alsatian",
+   "country": "FRA",
+   "aim": "rights",
+   "support": 12,
+   "organisation": 15,
+   "memory": 8,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "lawful",
+   "homeland": [
+    "FRA.alsace_lorraine"
+   ],
+   "facts": [
+    {
+     "text": "Alsace was an ordinary French region of two departments, Bas-Rhin and Haut-Rhin.",
+     "url": "https://en.wikipedia.org/wiki/Alsace"
+    },
+    {
+     "text": "A regionalist movement won about 6% and 9 seats in the regional election of 1998.",
+     "url": "https://en.wikipedia.org/wiki/Alsace_First"
+    },
+    {
+     "text": "The Constitution has stated since 1992 that French is the language of the Republic.",
+     "url": "https://en.wikipedia.org/wiki/Language_policy_in_France"
+    }
+   ]
+  },
+  {
+   "people": "breton",
+   "country": "FRA",
+   "aim": "rights",
+   "support": 18,
+   "organisation": 25,
+   "memory": 10,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "lawful",
+   "homeland": [
+    "FRA.brittany"
+   ],
+   "facts": [
+    {
+     "text": "The Breton Democratic Union, founded in 1964, sought self-government for Brittany and Loire-Atlantique.",
+     "url": "https://en.wikipedia.org/wiki/Breton_Democratic_Union"
+    },
+    {
+     "text": "The small Breton Revolutionary Army resumed attacks on buildings in October 1998. An attack in June 1999 followed the refusal to ratify the European charter on minority languages.",
+     "url": "https://en.wikipedia.org/wiki/Breton_Revolutionary_Army"
+    },
+    {
+     "text": "In June 1999 the Constitutional Council reviewed the languages charter and found clauses contrary to the Constitution.",
+     "url": "https://www.conseil-constitutionnel.fr/en/decision/1999/99412DC.htm"
+    }
+   ]
+  },
+  {
+   "people": "corsican",
+   "country": "FRA",
+   "aim": "autonomy",
+   "support": 30,
+   "organisation": 45,
+   "memory": 25,
+   "language": "tolerated",
+   "self_rule": "paper",
+   "policy": "watched",
+   "homeland": [
+    "FRA.corsica"
+   ],
+   "facts": [
+    {
+     "text": "Corsica had its own elected Assembly under a law of 2 March 1982, and since the early 1990s separate executive bodies as well.",
+     "url": "https://en.wikipedia.org/wiki/Corsican_Assembly"
+    },
+    {
+     "text": "On 23 December 1999 several armed groups merged into the FLNC-Union of Combatants and announced an indefinite ceasefire.",
+     "url": "https://en.wikipedia.org/wiki/FLNC-Canal_Historique"
+    },
+    {
+     "text": "In mid-December 1999 Prime Minister Lionel Jospin met Corsican politicians, among them nationalist leaders, and offered political talks.",
+     "url": "https://www.irishtimes.com/news/hopes-for-corsica-ceasefire-1.261445"
+    }
+   ]
+  },
+  {
+   "people": "irish",
+   "country": "GBR",
+   "aim": "independence",
+   "support": 55,
+   "organisation": 70,
+   "memory": 50,
+   "language": "tolerated",
+   "self_rule": "real",
+   "policy": "watched",
+   "homeland": [
+    "GBR.northern_ireland"
+   ],
+   "facts": [
+    {
+     "text": "Full powers were devolved to the Northern Ireland Assembly on 2 December 1999, ending a long period of direct rule.",
+     "url": "https://en.wikipedia.org/wiki/Northern_Ireland_Assembly"
+    },
+    {
+     "text": "The Good Friday Agreement was approved by 71% of voters in Northern Ireland, and the British-Irish Agreement came into force on 2 December 1999.",
+     "url": "https://en.wikipedia.org/wiki/Good_Friday_Agreement"
+    },
+    {
+     "text": "The Provisional IRA had been on ceasefire since July 1997.",
+     "url": "https://en.wikipedia.org/wiki/Provisional_Irish_Republican_Army"
+    }
+   ]
+  },
+  {
+   "people": "scottish",
+   "country": "GBR",
+   "aim": "independence",
+   "support": 30,
+   "organisation": 60,
+   "memory": 10,
+   "language": "tolerated",
+   "self_rule": "real",
+   "policy": "lawful",
+   "homeland": [
+    "GBR.scotland"
+   ],
+   "facts": [
+    {
+     "text": "In the 1997 referendum 74.29% agreed that there should be a Scottish Parliament and 63.48% that it should have tax-varying powers.",
+     "url": "https://en.wikipedia.org/wiki/1997_Scottish_devolution_referendum"
+    },
+    {
+     "text": "The first election to the Scottish Parliament was held on 6 May 1999. Labour won 56 of the 129 seats and governed with the Liberal Democrats; the Scottish National Party came second with 35.",
+     "url": "https://en.wikipedia.org/wiki/1999_Scottish_Parliament_election"
+    },
+    {
+     "text": "The Scottish Executive was established on 1 July 1999.",
+     "url": "https://en.wikipedia.org/wiki/Scottish_Government"
+    }
+   ]
+  },
+  {
+   "people": "welsh",
+   "country": "GBR",
+   "aim": "autonomy",
+   "support": 28,
+   "organisation": 45,
+   "memory": 10,
+   "language": "official",
+   "self_rule": "real",
+   "policy": "lawful",
+   "homeland": [
+    "GBR.wales"
+   ],
+   "facts": [
+    {
+     "text": "The 1997 referendum gave a narrow majority for devolution, which led to the Government of Wales Act 1998 and the National Assembly for Wales in 1999.",
+     "url": "https://en.wikipedia.org/wiki/1997_Welsh_devolution_referendum"
+    },
+    {
+     "text": "On 1 July 1999 the powers of the Secretary of State for Wales passed to the Assembly.",
+     "url": "https://en.wikipedia.org/wiki/Senedd"
+    },
+    {
+     "text": "The Welsh Language Act 1993 put Welsh on an equal footing with English in Wales in public business.",
+     "url": "https://en.wikipedia.org/wiki/Welsh_Language_Act_1993"
+    }
+   ]
+  },
+  {
+   "people": "abkhaz",
+   "country": "GEO",
+   "aim": "independence",
+   "support": 90,
+   "organisation": 80,
+   "memory": 85,
+   "language": "official",
+   "self_rule": "separate",
+   "policy": "watched",
+   "homeland": [
+    "GEO.abkhazia"
+   ],
+   "facts": [
+    {
+     "text": "A ceasefire agreed in Moscow in 1994 ended the war that began in 1992.",
+     "url": "https://en.wikipedia.org/wiki/Abkhaz–Georgian_conflict"
+    },
+    {
+     "text": "On 3 October 1999 the Abkhaz held a vote on their constitution and an unopposed presidential election.",
+     "url": "https://documents.un.org/api/symbol/access?s=S/1999/1087&l=en"
+    },
+    {
+     "text": "The UN Security Council called such elections unacceptable and wanted a settlement that kept Abkhazia within Georgia.",
+     "url": "https://documents.un.org/api/symbol/access?s=S/RES/1255(1999)&l=en"
+    }
+   ]
+  },
+  {
+   "people": "armenian",
+   "country": "GEO",
+   "aim": "autonomy",
+   "support": 28,
+   "organisation": 12,
+   "memory": 20,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "watched",
+   "homeland": [
+    "GEO.javakheti"
+   ],
+   "facts": [
+    {
+     "text": "The Armenian organisation Javakhk emerged in 1988 and aimed to protect Armenian heritage in schools and to win autonomy or union with Armenia.",
+     "url": "https://digital.lib.washington.edu/researchworks/bitstreams/9cc2b627-513e-4abd-aa77-a6ad3f8fbb1a/download"
+    },
+    {
+     "text": "In the mid-1990s Javakhk again demanded autonomy for Samtskhe-Javakheti, but the group later mostly fell apart.",
+     "url": "https://digital.lib.washington.edu/researchworks/bitstreams/9cc2b627-513e-4abd-aa77-a6ad3f8fbb1a/download"
+    },
+    {
+     "text": "In 1995 the two districts of Javakheti were merged with neighbouring Samtskhe to form a new administrative region of Georgia.",
+     "url": "https://en.wikipedia.org/wiki/Javakheti"
+    }
+   ]
+  },
+  {
+   "people": "ossetian",
+   "country": "GEO",
+   "aim": "independence",
+   "support": 80,
+   "organisation": 65,
+   "memory": 75,
+   "language": "official",
+   "self_rule": "separate",
+   "policy": "watched",
+   "homeland": [
+    "GEO.shida_kartli_and_south_ossetia"
+   ],
+   "facts": [
+    {
+     "text": "South Ossetia declared sovereignty in September 1990, and Georgia abolished its autonomy in December 1990.",
+     "url": "https://en.wikipedia.org/wiki/Georgian–Ossetian_conflict"
+    },
+    {
+     "text": "The Sochi agreement of 24 June 1992 ended the war.",
+     "url": "https://en.wikipedia.org/wiki/Georgian–Ossetian_conflict"
+    },
+    {
+     "text": "Russian troops served there as peacekeepers.",
+     "url": "https://www.gutenberg.org/cache/epub/3672/pg3672.txt"
+    }
+   ]
+  },
+  {
+   "people": "acehnese",
+   "country": "IDN",
+   "aim": "independence",
+   "support": 60,
+   "organisation": 55,
+   "memory": 75,
+   "language": "regional",
+   "self_rule": "paper",
+   "policy": "suppressed",
+   "homeland": [
+    "IDN.aceh"
+   ],
+   "facts": [
+    {
+     "text": "The Free Aceh Movement has fought for independence since 1976.",
+     "url": "https://en.wikipedia.org/wiki/Insurgency_in_Aceh"
+    },
+    {
+     "text": "The revolt flared up again in late 1998. In 1999 soldiers shot dead dozens of civilians on several occasions.",
+     "url": "https://www.hrw.org/legacy/wr2k/Asia-05.htm"
+    },
+    {
+     "text": "During 1999 students, local members of parliament and religious leaders called for a referendum on Aceh's future.",
+     "url": "https://www.hrw.org/legacy/wr2k/Asia-05.htm"
+    }
+   ]
+  },
+  {
+   "people": "papuan",
+   "country": "IDN",
+   "aim": "independence",
+   "support": 55,
+   "organisation": 35,
+   "memory": 60,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "suppressed",
+   "homeland": [
+    "IDN.papua"
+   ],
+   "facts": [
+    {
+     "text": "Indonesia has ruled the territory since 1963. A disputed vote by chosen elders in 1969 confirmed this.",
+     "url": "https://en.wikipedia.org/wiki/Papua_conflict"
+    },
+    {
+     "text": "On 26 February 1999 one hundred Papuan leaders told President Habibie that their people wanted independence. The government refused to discuss it.",
+     "url": "https://www.hrw.org/legacy/wr2k/Asia-05.htm"
+    },
+    {
+     "text": "Flag-raisings in July and September 1999 led to three deaths and many arrests.",
+     "url": "https://www.hrw.org/legacy/wr2k/Asia-05.htm"
+    }
+   ]
+  },
+  {
+   "people": "assamese",
+   "country": "IND",
+   "aim": "independence",
+   "support": 15,
+   "organisation": 30,
+   "memory": 30,
+   "language": "official",
+   "self_rule": "real",
+   "policy": "watched",
+   "homeland": [
+    "IND.northeast"
+   ],
+   "facts": [
+    {
+     "text": "The United Liberation Front of Asom, founded on 7 April 1979, fights for an independent Assam.",
+     "url": "https://en.wikipedia.org/wiki/United_Liberation_Front_of_Asom"
+    },
+    {
+     "text": "Violence went on throughout 1999, with repeated clashes between the Front, the police and former members who had surrendered.",
+     "url": "https://www.hrw.org/legacy/wr2k/Asia-04.htm"
+    }
+   ]
+  },
+  {
+   "people": "hill_peoples",
+   "country": "IND",
+   "aim": "independence",
+   "support": 40,
+   "organisation": 45,
+   "memory": 45,
+   "language": "tolerated",
+   "self_rule": "real",
+   "policy": "watched",
+   "homeland": [
+    "IND.northeast"
+   ],
+   "facts": [
+    {
+     "text": "Nagaland became a state of India on 1 December 1963.",
+     "url": "https://en.wikipedia.org/wiki/Nagaland"
+    },
+    {
+     "text": "The National Socialist Council of Nagaland wants one sovereign Naga state across north-east India and north-west Myanmar. It has been in ceasefire with India since 1997.",
+     "url": "https://en.wikipedia.org/wiki/National_Socialist_Council_of_Nagaland"
+    }
+   ]
+  },
+  {
+   "people": "kashmiri",
+   "country": "IND",
+   "aim": "independence",
+   "support": 62,
+   "organisation": 50,
+   "memory": 70,
+   "language": "tolerated",
+   "self_rule": "paper",
+   "policy": "suppressed",
+   "homeland": [
+    "IND.kashmir"
+   ],
+   "facts": [
+    {
+     "text": "Article 370 of the Indian Constitution gave Jammu and Kashmir its own constitution, flag and internal autonomy.",
+     "url": "https://en.wikipedia.org/wiki/Article_370_of_the_Constitution_of_India"
+    },
+    {
+     "text": "An armed revolt has gone on since 1989. Some groups want independence, others union with Pakistan.",
+     "url": "https://en.wikipedia.org/wiki/Insurgency_in_Jammu_and_Kashmir"
+    },
+    {
+     "text": "In 1999 fighting between India and Pakistan in Kashmir killed more than 1,200 people.",
+     "url": "https://www.hrw.org/legacy/wr2k/Asia-04.htm"
+    }
+   ]
+  },
+  {
+   "people": "punjabi",
+   "country": "IND",
+   "aim": "autonomy",
+   "support": 20,
+   "organisation": 35,
+   "memory": 40,
+   "language": "official",
+   "self_rule": "real",
+   "policy": "lawful",
+   "homeland": [
+    "IND.punjab"
+   ],
+   "facts": [
+    {
+     "text": "The Sikh armed revolt had been crushed by the end of 1993, and most of its leaders were dead.",
+     "url": "https://en.wikipedia.org/wiki/Khalistan_movement"
+    },
+    {
+     "text": "In 1997 the Shiromani Akali Dal won 75 of the 117 seats in the Punjab assembly in alliance with the BJP, and Parkash Singh Badal became chief minister.",
+     "url": "https://en.wikipedia.org/wiki/1997_Punjab_Legislative_Assembly_election"
+    },
+    {
+     "text": "Punjab was redrawn on the basis of language in 1966, and Punjabi is its official language.",
+     "url": "https://en.wikipedia.org/wiki/Punjab,_India"
+    }
+   ]
+  },
+  {
+   "people": "azeri",
+   "country": "IRN",
+   "aim": "rights",
+   "support": 18,
+   "organisation": 20,
+   "memory": 15,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "watched",
+   "homeland": [
+    "IRN.east_azerbaijan",
+    "IRN.west_azerbaijan"
+   ],
+   "facts": [
+    {
+     "text": "The main complaints of Iranian Azeris were cultural: there was no teaching in their language in schools.",
+     "url": "https://www.hrw.org/legacy/reports/1997/iran/Iran-06.htm"
+    },
+    {
+     "text": "In 1996 the authorities struck Mahmudali Chehregani off the ballot in Tabriz after he had won more than 100,000 votes. By his own account up to 40,000 people protested.",
+     "url": "https://www.hrw.org/legacy/reports/1997/iran/Iran-06.htm"
+    },
+    {
+     "text": "He was arrested again in December 1999, which kept him out of the coming parliamentary election.",
+     "url": "https://en.wikipedia.org/wiki/Mahmudali_Chehregani"
+    }
+   ]
+  },
+  {
+   "people": "baloch",
+   "country": "IRN",
+   "aim": "rights",
+   "support": 30,
+   "organisation": 18,
+   "memory": 35,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "suppressed",
+   "homeland": [
+    "IRN.sistan"
+   ],
+   "facts": [
+    {
+     "text": "Most Iranian Baloch are Sunni Muslims in a Shia state, and many Sunni clerics among them were reported to be in prison.",
+     "url": "https://www.hrw.org/reports/1997/iran/Iran-05.htm"
+    },
+    {
+     "text": "Exiled Baloch opposition figures were attacked abroad; a cleric was shot dead in Karachi in March 1996.",
+     "url": "https://www.hrw.org/reports/1997/iran/Iran-05.htm"
+    },
+    {
+     "text": "Political unrest in the province overlapped with fighting over drug smuggling.",
+     "url": "https://www.hrw.org/legacy/reports/1997/iran/Iran-06.htm"
+    }
+   ]
+  },
+  {
+   "people": "khuzestani_arab",
+   "country": "IRN",
+   "aim": "rights",
+   "support": 26,
+   "organisation": 15,
+   "memory": 30,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "suppressed",
+   "homeland": [
+    "IRN.khuzestan"
+   ],
+   "facts": [
+    {
+     "text": "Arabs made up about 70% of the three million people of Khuzestan, according to a 1997 report.",
+     "url": "https://www.hrw.org/legacy/reports/1997/iran/Iran-06.htm"
+    },
+    {
+     "text": "Arabic was not taught in primary schools, and activists said that Arab culture was being stamped out.",
+     "url": "https://www.hrw.org/legacy/reports/1997/iran/Iran-06.htm"
+    },
+    {
+     "text": "Arab separatists rose in April 1979, and Iraq backed them during the war of 1980 to 1988.",
+     "url": "https://en.wikipedia.org/wiki/Arab_separatism_in_Khuzestan"
+    }
+   ]
+  },
+  {
+   "people": "kurdish",
+   "country": "IRN",
+   "aim": "autonomy",
+   "support": 38,
+   "organisation": 30,
+   "memory": 45,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "suppressed",
+   "homeland": [
+    "IRN.kurdistan",
+    "IRN.west_azerbaijan"
+   ],
+   "facts": [
+    {
+     "text": "Kurdish groups led by the Democratic Party of Iranian Kurdistan and Komala fought the new Islamic Republic from 1979.",
+     "url": "https://www.hrw.org/legacy/reports/1997/iran/Iran-06.htm"
+    },
+    {
+     "text": "In 1996 the Democratic Party declared a ceasefire of its own after heavy Iranian attacks.",
+     "url": "https://en.wikipedia.org/wiki/Democratic_Party_of_Iranian_Kurdistan"
+    },
+    {
+     "text": "Some books and magazines were printed in Kurdish, under strict control of their content.",
+     "url": "https://www.hrw.org/legacy/reports/1997/iran/Iran-06.htm"
+    }
+   ]
+  },
+  {
+   "people": "kurdish",
+   "country": "IRQ",
+   "aim": "federation",
+   "support": 65,
+   "organisation": 75,
+   "memory": 90,
+   "language": "regional",
+   "self_rule": "separate",
+   "policy": "watched",
+   "homeland": [
+    "IRQ.kurdistan",
+    "IRQ.mosul_and_kirkuk"
+   ],
+   "facts": [
+    {
+     "text": "Baghdad did not control the three northern governorates of Duhok, Arbil and Sulaimaniya in 1999.",
+     "url": "https://www.hrw.org/legacy/wr2k/Mena-05.htm"
+    },
+    {
+     "text": "The two Kurdish parties that ran them, the KDP and the PUK, had kept a truce since the Washington agreement of September 1998 but still governed separately.",
+     "url": "https://www.hrw.org/legacy/wr2k/Mena-05.htm"
+    },
+    {
+     "text": "In the regional election of 19 May 1992, more than 88 per cent of the estimated electorate in Iraqi Kurdistan voted.",
+     "url": "https://csmonitor.com/1992/0527/27022.html"
+    },
+    {
+     "text": "No-fly zones imposed over northern and southern Iraq in 1991 and 1992 continued to deter Iraqi air attacks on the north in 1999.",
+     "url": "https://www.govinfo.gov/content/pkg/CPRT-106JPRT63935/html/CPRT-106JPRT63935-VolumeII.htm"
+    }
+   ]
+  },
+  {
+   "people": "german",
+   "country": "ITA",
+   "aim": "autonomy",
+   "support": 35,
+   "organisation": 55,
+   "memory": 15,
+   "language": "official",
+   "self_rule": "real",
+   "policy": "lawful",
+   "homeland": [
+    "ITA.alto_adige"
+   ],
+   "facts": [
+    {
+     "text": "South Tyrol has had wide self-government since 1972 and keeps almost 90% of the taxes raised there.",
+     "url": "https://en.wikipedia.org/wiki/South_Tyrol"
+    },
+    {
+     "text": "In 1992 Italy and Austria formally ended their dispute over the province.",
+     "url": "https://en.wikipedia.org/wiki/South_Tyrol"
+    },
+    {
+     "text": "In 1998 the South Tyrolean People's Party kept its outright majority in the province, while the Union for South Tyrol, which asked for self-determination, won 5.5%.",
+     "url": "https://en.wikipedia.org/wiki/Union_for_South_Tyrol"
+    }
+   ]
+  },
+  {
+   "people": "sardinian",
+   "country": "ITA",
+   "aim": "autonomy",
+   "support": 18,
+   "organisation": 25,
+   "memory": 5,
+   "language": "regional",
+   "self_rule": "real",
+   "policy": "lawful",
+   "homeland": [
+    "ITA.sardinia"
+   ],
+   "facts": [
+    {
+     "text": "Sardinia has been governed under a special statute of autonomy since 1948.",
+     "url": "https://en.wikipedia.org/wiki/Sardinia"
+    },
+    {
+     "text": "Sardinian was recognised by regional law in 1997 and by national law no. 482 of 1999.",
+     "url": "https://en.wikipedia.org/wiki/Sardinian_language"
+    },
+    {
+     "text": "The Sardinian Action Party, the main party for self-rule, had become marginal in the 1990s.",
+     "url": "https://en.wikipedia.org/wiki/Sardinian_Action_Party"
+    }
+   ]
+  },
+  {
+   "people": "okinawan",
+   "country": "JPN",
+   "aim": "rights",
+   "support": 18,
+   "organisation": 25,
+   "memory": 25,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "lawful",
+   "homeland": [
+    "JPN.okinawa"
+   ],
+   "facts": [
+    {
+     "text": "Okinawa was under United States rule until 15 May 1972 and is now an ordinary prefecture of Japan.",
+     "url": "https://en.wikipedia.org/wiki/Okinawa_Prefecture"
+    },
+    {
+     "text": "In a prefecture-wide vote on 8 September 1996, 89% backed a review of the US forces agreement and fewer American bases.",
+     "url": "https://en.wikipedia.org/wiki/1996_Okinawan_referendum"
+    },
+    {
+     "text": "In December 1996 the United States agreed to give back 21% of the land it used there.",
+     "url": "https://en.wikipedia.org/wiki/Special_Action_Committee_on_Okinawa"
+    }
+   ]
+  },
+  {
+   "people": "sri_lankan_tamil",
+   "country": "LKA",
+   "aim": "independence",
+   "support": 55,
+   "organisation": 80,
+   "memory": 85,
+   "language": "official",
+   "self_rule": "paper",
+   "policy": "suppressed",
+   "homeland": [
+    "LKA.jaffna_and_the_north",
+    "LKA.the_east"
+   ],
+   "facts": [
+    {
+     "text": "The Tamil Tigers, founded in 1976, fight for a separate state in the north and east.",
+     "url": "https://en.wikipedia.org/wiki/Liberation_Tigers_of_Tamil_Eelam"
+    },
+    {
+     "text": "On 2 November 1999 they began a large offensive in the north.",
+     "url": "https://en.wikipedia.org/wiki/Sri_Lankan_Civil_War"
+    },
+    {
+     "text": "A constitutional change of 1987 created provincial councils and made Tamil an official language beside Sinhala.",
+     "url": "https://en.wikipedia.org/wiki/Thirteenth_Amendment_to_the_Constitution_of_Sri_Lanka"
+    }
+   ]
+  },
+  {
+   "people": "amazigh",
+   "country": "MAR",
+   "aim": "rights",
+   "support": 20,
+   "organisation": 22,
+   "memory": 25,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "watched",
+   "homeland": [
+    "MAR.marrakesh_and_the_souss",
+    "MAR.the_rif_and_the_east"
+   ],
+   "facts": [
+    {
+     "text": "On 5 August 1991 a group of Amazigh associations adopted the Agadir Charter, which called for official recognition of their language.",
+     "url": "https://www.axl.cefan.ulaval.ca/afrique/maroc-charte_agadir-1991.htm"
+    },
+    {
+     "text": "In 1994 seven teachers were arrested after a May Day parade for carrying banners in Tifinagh, and three were sentenced to prison.",
+     "url": "https://merip.org/2004/12/amazigh-activism-and-the-moroccan-state/"
+    },
+    {
+     "text": "A royal speech in 1995 authorised the teaching of Amazigh languages in schools, but this had not been carried out by the end of 1999.",
+     "url": "https://www.govinfo.gov/content/pkg/CPRT-106JPRT63935/html/CPRT-106JPRT63935-VolumeII.htm"
+    }
+   ]
+  },
+  {
+   "people": "sahrawi",
+   "country": "MAR",
+   "aim": "independence",
+   "support": 70,
+   "organisation": 60,
+   "memory": 70,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "suppressed",
+   "homeland": [
+    "MAR.the_southern_provinces"
+   ],
+   "facts": [
+    {
+     "text": "Polisario proclaimed the Sahrawi Arab Democratic Republic on 27 February 1976. A ceasefire with Morocco has held since 1991.",
+     "url": "https://en.wikipedia.org/wiki/Polisario_Front"
+    },
+    {
+     "text": "In December 1999 the UN Secretary-General reported that disputes over the voters' list left little chance of a referendum before 2002 or even later.",
+     "url": "https://documents.un.org/api/symbol/access?s=S/1999/1219&l=en"
+    }
+   ]
+  },
+  {
+   "people": "gagauz",
+   "country": "MDA",
+   "aim": "autonomy",
+   "support": 30,
+   "organisation": 50,
+   "memory": 15,
+   "language": "official",
+   "self_rule": "real",
+   "policy": "lawful",
+   "homeland": [
+    "MDA.gagauzia"
+   ],
+   "facts": [
+    {
+     "text": "On 23 December 1994 Moldova's parliament passed a law on the special legal status of Gagauzia, in force from 14 January 1995.",
+     "url": "https://en.wikipedia.org/wiki/Gagauzia"
+    },
+    {
+     "text": "After a referendum on 5 March 1995, three towns and 26 communes joined the autonomous Gagauz territory.",
+     "url": "https://en.wikipedia.org/wiki/Gagauzia"
+    },
+    {
+     "text": "In September 1999 the Gagauz elected a new governor and the 35 deputies of their popular assembly in free and fair elections.",
+     "url": "https://www.govinfo.gov/content/pkg/CPRT-106JPRT63935/html/CPRT-106JPRT63935-VolumeII.htm"
+    }
+   ]
+  },
+  {
+   "people": "russian",
+   "country": "MDA",
+   "aim": "independence",
+   "support": 62,
+   "organisation": 75,
+   "memory": 40,
+   "language": "official",
+   "self_rule": "separate",
+   "policy": "watched",
+   "homeland": [
+    "MDA.transnistria"
+   ],
+   "facts": [
+    {
+     "text": "Transnistria broke away in September 1990. A short war ended with a ceasefire on 21 July 1992.",
+     "url": "https://en.wikipedia.org/wiki/Transnistria_War"
+    },
+    {
+     "text": "On 8 May 1997 the two sides signed a memorandum on normal relations, with the OSCE's help.",
+     "url": "https://en.wikipedia.org/wiki/Transnistria"
+    }
+   ],
+   "name": "Transnistrians",
+   "with": [
+    "ukrainian"
+   ],
+   "region": true
+  },
+  {
+   "people": "maya",
+   "country": "MEX",
+   "aim": "autonomy",
+   "support": 38,
+   "organisation": 50,
+   "memory": 55,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "watched",
+   "homeland": [
+    "MEX.chiapas"
+   ],
+   "facts": [
+    {
+     "text": "On 1 January 1994 an estimated 3,000 armed Zapatistas seized six towns and cities in the Chiapas highlands.",
+     "url": "https://en.wikipedia.org/wiki/Zapatista_Army_of_National_Liberation"
+    },
+    {
+     "text": "On 16 February 1996 the Zapatistas and the Mexican government signed the San Andres Accords on indigenous rights and autonomy.",
+     "url": "https://en.wikipedia.org/wiki/San_Andrés_Accords"
+    },
+    {
+     "text": "In 1999 the peace process remained stalled, although the government proposed a new initiative in September.",
+     "url": "https://www.govinfo.gov/content/pkg/CPRT-106JPRT63935/html/CPRT-106JPRT63935-VolumeI.htm"
+    }
+   ],
+   "name": "Maya of Chiapas",
+   "region": true
+  },
+  {
+   "people": "albanian",
+   "country": "MKD",
+   "aim": "rights",
+   "support": 45,
+   "organisation": 50,
+   "memory": 35,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "watched",
+   "homeland": [
+    "MKD.tetovo_and_the_polog",
+    "MKD.kumanovo_and_the_north_east"
+   ],
+   "facts": [
+    {
+     "text": "An Albanian-language university was founded in Tetovo on 17 December 1994 without government approval.",
+     "url": "https://en.wikipedia.org/wiki/University_of_Tetova"
+    },
+    {
+     "text": "In 1995 a clash between police and demonstrators over the Tetovo university left one ethnic Albanian dead and about 30 people injured.",
+     "url": "https://www.govinfo.gov/content/pkg/CPRT-106JPRT63935/html/CPRT-106JPRT63935-VolumeII.htm"
+    },
+    {
+     "text": "After the 1998 elections the governing coalition included one of the two main ethnic Albanian parties.",
+     "url": "https://www.govinfo.gov/content/pkg/CPRT-106JPRT63935/html/CPRT-106JPRT63935-VolumeII.htm"
+    }
+   ]
+  },
+  {
+   "people": "tuareg",
+   "country": "MLI",
+   "aim": "autonomy",
+   "support": 38,
+   "organisation": 35,
+   "memory": 50,
+   "language": "tolerated",
+   "self_rule": "paper",
+   "policy": "lawful",
+   "homeland": [
+    "MLI.the_sahara_north"
+   ],
+   "facts": [
+    {
+     "text": "On 11 April 1992 Mali and the United Movements and Fronts of Azawad signed a National Pact giving the north a particular status.",
+     "url": "https://pax.peaceagreements.org/media/documents/ag637_57d452fa26011.pdf"
+    },
+    {
+     "text": "The 1992 pact provided for an elected interregional assembly that northern regions could join voluntarily.",
+     "url": "https://pax.peaceagreements.org/media/documents/ag637_57d452fa26011.pdf"
+    },
+    {
+     "text": "In 1996 weapons were ceremonially burnt in Timbuktu to mark the end of the rebellion.",
+     "url": "https://en.wikipedia.org/wiki/Tuareg_rebellion_(1990–1995)"
+    }
+   ]
+  },
+  {
+   "people": "kachin",
+   "country": "MMR",
+   "aim": "federation",
+   "support": 52,
+   "organisation": 55,
+   "memory": 55,
+   "language": "tolerated",
+   "self_rule": "paper",
+   "policy": "watched",
+   "homeland": [
+    "MMR.kachin"
+   ],
+   "facts": [
+    {
+     "text": "The Kachin Independence Organisation agreed a ceasefire on 24 February 1994, after 33 years of war.",
+     "url": "https://en.wikipedia.org/wiki/Kachin_conflict"
+    },
+    {
+     "text": "The army had taken the jade mines, but the organisation kept control of much of the state.",
+     "url": "https://en.wikipedia.org/wiki/Kachin_State"
+    }
+   ]
+  },
+  {
+   "people": "karen",
+   "country": "MMR",
+   "aim": "federation",
+   "support": 55,
+   "organisation": 55,
+   "memory": 70,
+   "language": "tolerated",
+   "self_rule": "paper",
+   "policy": "suppressed",
+   "homeland": [
+    "MMR.kayin"
+   ],
+   "facts": [
+    {
+     "text": "The Karen National Union first sought independence but has asked for a federal system since 1976.",
+     "url": "https://en.wikipedia.org/wiki/Karen_National_Union"
+    },
+    {
+     "text": "It lost its headquarters at Manerplaw in January 1995, after a Buddhist faction had broken away.",
+     "url": "https://en.wikipedia.org/wiki/Karen_conflict"
+    },
+    {
+     "text": "It had no ceasefire, and it killed eleven captured immigration officers in March 1999.",
+     "url": "https://www.hrw.org/legacy/wr2k/Asia-01.htm"
+    }
+   ]
+  },
+  {
+   "people": "mon",
+   "country": "MMR",
+   "aim": "autonomy",
+   "support": 38,
+   "organisation": 35,
+   "memory": 45,
+   "language": "tolerated",
+   "self_rule": "paper",
+   "policy": "watched",
+   "homeland": [
+    "MMR.mon"
+   ],
+   "facts": [
+    {
+     "text": "Mon State was created in 1974, partly to answer Mon demands for separation.",
+     "url": "https://en.wikipedia.org/wiki/Mon_State"
+    },
+    {
+     "text": "The New Mon State Party made a ceasefire with the government in 1995 and kept some areas under its own control.",
+     "url": "https://en.wikipedia.org/wiki/New_Mon_State_Party"
+    }
+   ]
+  },
+  {
+   "people": "rakhine",
+   "country": "MMR",
+   "aim": "autonomy",
+   "support": 35,
+   "organisation": 25,
+   "memory": 45,
+   "language": "tolerated",
+   "self_rule": "paper",
+   "policy": "suppressed",
+   "homeland": [
+    "MMR.rakhine"
+   ],
+   "facts": [
+    {
+     "text": "Arakan was made a state in 1974.",
+     "url": "https://en.wikipedia.org/wiki/Rakhine_State"
+    },
+    {
+     "text": "The Arakan League for Democracy won most votes in the state in the 1990 election and was banned in March 1992.",
+     "url": "https://en.wikipedia.org/wiki/Arakan_League_for_Democracy"
+    },
+    {
+     "text": "The Arakan Liberation Party, founded in 1967 with Karen help, was a small armed group.",
+     "url": "https://en.wikipedia.org/wiki/Arakan_Liberation_Party"
+    }
+   ]
+  },
+  {
+   "people": "rohingya",
+   "country": "MMR",
+   "aim": "rights",
+   "support": 50,
+   "organisation": 15,
+   "memory": 80,
+   "language": "restricted",
+   "self_rule": "none",
+   "policy": "suppressed",
+   "homeland": [
+    "MMR.rakhine"
+   ],
+   "facts": [
+    {
+     "text": "The 1982 citizenship law left the Rohingya without full citizenship.",
+     "url": "https://en.wikipedia.org/wiki/Rohingya_people"
+    },
+    {
+     "text": "The return of refugees from Bangladesh began again in November 1998 but moved very slowly because of official obstacles.",
+     "url": "https://www.hrw.org/legacy/wr2k/Asia-01.htm"
+    }
+   ]
+  },
+  {
+   "people": "shan",
+   "country": "MMR",
+   "aim": "federation",
+   "support": 48,
+   "organisation": 50,
+   "memory": 60,
+   "language": "tolerated",
+   "self_rule": "paper",
+   "policy": "suppressed",
+   "homeland": [
+    "MMR.shan"
+   ],
+   "facts": [
+    {
+     "text": "The northern Shan State Army signed a ceasefire in 1989 and kept a special region.",
+     "url": "https://en.wikipedia.org/wiki/Shan_State_Army_–_North"
+    },
+    {
+     "text": "Fighters who refused to surrender with Khun Sa in 1996 formed the southern Shan State Army and fought on.",
+     "url": "https://en.wikipedia.org/wiki/Shan_State_Army_-_South"
+    },
+    {
+     "text": "The army kept driving villagers from their homes in Shan State in 1999.",
+     "url": "https://www.hrw.org/legacy/wr2k/Asia-01.htm"
+    }
+   ]
+  },
+  {
+   "people": "lozi",
+   "country": "NAM",
+   "aim": "independence",
+   "support": 28,
+   "organisation": 20,
+   "memory": 35,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "suppressed",
+   "homeland": [
+    "NAM.kavango_and_the_caprivi"
+   ],
+   "facts": [
+    {
+     "text": "The Caprivi Liberation Army was formed in 1994 with the aim of separating the Caprivi Strip from Namibia.",
+     "url": "https://en.wikipedia.org/wiki/Caprivi_Liberation_Army"
+    },
+    {
+     "text": "The Caprivi Liberation Army attacked on 2 August 1999, and the government declared a state of emergency that lasted more than three weeks.",
+     "url": "https://www.govinfo.gov/content/pkg/CPRT-106JPRT63935/html/CPRT-106JPRT63935-VolumeI.htm"
+    },
+    {
+     "text": "More than 2,500 people had fled from the Caprivi Strip to Botswana since late 1998, and the former opposition leader Mishake Muyongo received asylum.",
+     "url": "https://www.govinfo.gov/content/pkg/CPRT-106JPRT63935/html/CPRT-106JPRT63935-VolumeI.htm"
+    }
+   ]
+  },
+  {
+   "people": "tuareg",
+   "country": "NER",
+   "aim": "autonomy",
+   "support": 32,
+   "organisation": 30,
+   "memory": 45,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "lawful",
+   "homeland": [
+    "NER.agadez_and_the_desert"
+   ],
+   "facts": [
+    {
+     "text": "In the early 1990s Niger faced four Tuareg rebel organisations, among them the Liberation Front of Air and Azawak.",
+     "url": "https://en.wikipedia.org/wiki/Tuareg_rebellion_(1990–1995)"
+    },
+    {
+     "text": "A peace accord of April 1995 called for special development efforts in the mainly Tuareg north.",
+     "url": "https://www.govinfo.gov/content/pkg/CPRT-106JPRT63935/html/CPRT-106JPRT63935-VolumeI.htm"
+    },
+    {
+     "text": "The Tuareg insurgency in northern Niger effectively ended with a supplementary peace accord in November 1997.",
+     "url": "https://www.govinfo.gov/content/pkg/CPRT-106JPRT63935/html/CPRT-106JPRT63935-VolumeI.htm"
+    }
+   ]
+  },
+  {
+   "people": "igbo",
+   "country": "NGA",
+   "aim": "independence",
+   "support": 15,
+   "organisation": 15,
+   "memory": 55,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "watched",
+   "homeland": [
+    "NGA.the_igbo_east"
+   ],
+   "facts": [
+    {
+     "text": "Biafra declared independence from Nigeria in 1967, and the war that followed ended in its defeat on 15 January 1970.",
+     "url": "https://en.wikipedia.org/wiki/Nigerian_Civil_War"
+    },
+    {
+     "text": "The secessionist group MASSOB was founded in 1999 under the lawyer Ralph Uwazuruike.",
+     "url": "https://en.wikipedia.org/wiki/Movement_for_the_Actualization_of_the_Sovereign_State_of_Biafra"
+    },
+    {
+     "text": "MASSOB calls for a republic of Biafra and professes the principle of non-violence.",
+     "url": "https://en.wikipedia.org/wiki/Movement_for_the_Actualization_of_the_Sovereign_State_of_Biafra"
+    }
+   ]
+  },
+  {
+   "people": "ijaw",
+   "country": "NGA",
+   "aim": "autonomy",
+   "support": 48,
+   "organisation": 45,
+   "memory": 60,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "suppressed",
+   "homeland": [
+    "NGA.the_niger_delta"
+   ],
+   "facts": [
+    {
+     "text": "The Ijaw Youth Council's Kaiama Declaration of 11 December 1998 claimed all land and natural resources in Ijaw territory for Ijaw communities.",
+     "url": "https://en.wikipedia.org/wiki/Kaiama_Declaration"
+    },
+    {
+     "text": "On 20 November 1999 Nigerian troops attacked the mainly Ijaw town of Odi in Bayelsa State.",
+     "url": "https://en.wikipedia.org/wiki/Odi_massacre"
+    },
+    {
+     "text": "Police reports put the dead in the November 1999 clashes at Odi at 162, while local communities said that more than 500 were killed.",
+     "url": "https://www.govinfo.gov/content/pkg/CPRT-106JPRT63935/html/CPRT-106JPRT63935-VolumeI.htm"
+    }
+   ]
+  },
+  {
+   "people": "lenca",
+   "country": "NIC",
+   "aim": "autonomy",
+   "support": 35,
+   "organisation": 35,
+   "memory": 35,
+   "language": "regional",
+   "self_rule": "paper",
+   "policy": "lawful",
+   "homeland": [
+    "NIC.the_caribbean_coast"
+   ],
+   "facts": [
+    {
+     "text": "The northern and southern autonomous regions, created in 1987, cover 47 per cent of Nicaragua's territory.",
+     "url": "https://www.govinfo.gov/content/pkg/CPRT-106JPRT63935/html/CPRT-106JPRT63935-VolumeI.htm"
+    },
+    {
+     "text": "The 1987 autonomy statute gives the languages of the coast communities official use in the autonomous regions.",
+     "url": "https://axl.cefan.ulaval.ca/amsudant/nicaragua-statut-1987.htm"
+    },
+    {
+     "text": "In 1998 the president signed a disarmament agreement with armed Yatama groups, promising land and settlement of communal land disputes.",
+     "url": "https://www.govinfo.gov/content/pkg/CPRT-106JPRT63935/html/CPRT-106JPRT63935-VolumeI.htm"
+    }
+   ],
+   "name": "Peoples of the Caribbean Coast",
+   "with": [
+    "afro_latin_american"
+   ],
+   "region": true
+  },
+  {
+   "people": "baloch",
+   "country": "PAK",
+   "aim": "autonomy",
+   "support": 42,
+   "organisation": 35,
+   "memory": 45,
+   "language": "tolerated",
+   "self_rule": "paper",
+   "policy": "watched",
+   "homeland": [
+    "PAK.balochistan"
+   ],
+   "facts": [
+    {
+     "text": "Baloch rebels fought the Pakistani state in several rounds, the last from 1973 to 1977.",
+     "url": "https://en.wikipedia.org/wiki/Insurgency_in_Balochistan"
+    },
+    {
+     "text": "The Balochistan National Party, founded in 1996, did very well in the 1997 election and led a coalition government in the province for a time.",
+     "url": "https://en.wikipedia.org/wiki/Balochistan_National_Party_(Mengal)"
+    }
+   ]
+  },
+  {
+   "people": "pashtun",
+   "country": "PAK",
+   "aim": "autonomy",
+   "support": 22,
+   "organisation": 40,
+   "memory": 20,
+   "language": "tolerated",
+   "self_rule": "paper",
+   "policy": "lawful",
+   "homeland": [
+    "PAK.frontier",
+    "PAK.tribal"
+   ],
+   "facts": [
+    {
+     "text": "The Awami National Party broke with Prime Minister Sharif's party in 1998 over the Kalabagh Dam and the refusal to rename the North-West Frontier Province \"Pakhtunkhwa\".",
+     "url": "https://en.wikipedia.org/wiki/Awami_National_Party"
+    },
+    {
+     "text": "The tribal areas on the Afghan border were ruled directly by the federal government under the colonial Frontier Crimes Regulations.",
+     "url": "https://en.wikipedia.org/wiki/Federally_Administered_Tribal_Areas"
+    }
+   ]
+  },
+  {
+   "people": "sindhi",
+   "country": "PAK",
+   "aim": "autonomy",
+   "support": 32,
+   "organisation": 40,
+   "memory": 35,
+   "language": "regional",
+   "self_rule": "paper",
+   "policy": "watched",
+   "homeland": [
+    "PAK.sindh"
+   ],
+   "facts": [
+    {
+     "text": "G. M. Syed founded the movement for an independent Sindhudesh in 1972. It declined greatly after his death in 1995.",
+     "url": "https://en.wikipedia.org/wiki/Sindhudesh_movement"
+    },
+    {
+     "text": "Sindhi is an official language of the province of Sindh.",
+     "url": "https://en.wikipedia.org/wiki/Sindhi_language"
+    },
+    {
+     "text": "Sindhi, Baloch, Pashtun and Seraiki parties worked together in the Pakistan Oppressed Nations Movement.",
+     "url": "https://en.wikipedia.org/wiki/Pakistan_Oppressed_Nations_Movement"
+    }
+   ]
+  },
+  {
+   "people": "moro",
+   "country": "PHL",
+   "aim": "independence",
+   "support": 45,
+   "organisation": 65,
+   "memory": 65,
+   "language": "regional",
+   "self_rule": "real",
+   "policy": "watched",
+   "homeland": [
+    "PHL.muslim_mindanao_and_sulu"
+   ],
+   "facts": [
+    {
+     "text": "The Autonomous Region in Muslim Mindanao opened on 6 November 1990, after a vote in 1989.",
+     "url": "https://en.wikipedia.org/wiki/Autonomous_Region_in_Muslim_Mindanao"
+    },
+    {
+     "text": "The Moro National Liberation Front made peace with the government in 1996.",
+     "url": "https://en.wikipedia.org/wiki/Moro_National_Liberation_Front"
+    },
+    {
+     "text": "The Moro Islamic Liberation Front had a truce from July 1997, but clashes went on.",
+     "url": "https://en.wikipedia.org/wiki/Moro_Islamic_Liberation_Front"
+    }
+   ]
+  },
+  {
+   "people": "bougainvillean",
+   "country": "PNG",
+   "aim": "independence",
+   "support": 65,
+   "organisation": 60,
+   "memory": 80,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "lawful",
+   "homeland": [
+    "PNG.bougainville"
+   ],
+   "facts": [
+    {
+     "text": "The Bougainville Revolutionary Army, formed in 1988, fought for independence.",
+     "url": "https://en.wikipedia.org/wiki/Bougainville_Revolutionary_Army"
+    },
+    {
+     "text": "A permanent ceasefire took effect on 30 April 1998 under the Lincoln Agreement.",
+     "url": "https://documents.un.org/api/symbol/access?s=S/PRST/1998/10&l=en"
+    },
+    {
+     "text": "In late 1999 the UN office on the island was to stay for another year, with the support of all Bougainville parties.",
+     "url": "https://documents.un.org/api/symbol/access?s=S/1999/1152&l=en"
+    }
+   ]
+  },
+  {
+   "people": "hungarian",
+   "country": "ROU",
+   "aim": "autonomy",
+   "support": 35,
+   "organisation": 55,
+   "memory": 25,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "lawful",
+   "homeland": [
+    "ROU.the_szekely_land"
+   ],
+   "facts": [
+    {
+     "text": "A Magyar Autonomous Region existed in the Szekely area from 1952 and was abolished in 1968, when Romania returned to a system of counties.",
+     "url": "https://en.wikipedia.org/wiki/Székely_Land"
+    },
+    {
+     "text": "The Hungarian party UDMR joined Romania's governing coalition after the 1996 general election.",
+     "url": "https://www.govinfo.gov/content/pkg/CPRT-106JPRT63935/html/CPRT-106JPRT63935-VolumeII.htm"
+    },
+    {
+     "text": "A decree in force from 1999 let pupils in state primary and secondary schools be taught in their own language, except in Romanian history and geography.",
+     "url": "https://www.govinfo.gov/content/pkg/CPRT-106JPRT63935/html/CPRT-106JPRT63935-VolumeII.htm"
+    }
+   ]
+  },
+  {
+   "people": "chechen",
+   "country": "RUS",
+   "aim": "independence",
+   "support": 70,
+   "organisation": 60,
+   "memory": 85,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "suppressed",
+   "homeland": [
+    "RUS.north_caucasus"
+   ],
+   "facts": [
+    {
+     "text": "The Khasavyurt accord of 30 August 1996 ended the first war and put off a decision on Chechnya's status until late 2001.",
+     "url": "https://en.wikipedia.org/wiki/Khasavyurt_Accord"
+    },
+    {
+     "text": "In September 1999 Russian aircraft began bombing Chechnya and ground forces later moved into the north of the republic.",
+     "url": "https://www.hrw.org/legacy/wr2k/Eca-17.htm"
+    },
+    {
+     "text": "The siege and assault on Grozny had been under way since 25 December 1999.",
+     "url": "https://en.wikipedia.org/wiki/Battle_of_Grozny_(1999–2000)"
+    }
+   ]
+  },
+  {
+   "people": "tatar",
+   "country": "RUS",
+   "aim": "federation",
+   "support": 38,
+   "organisation": 50,
+   "memory": 20,
+   "language": "official",
+   "self_rule": "real",
+   "policy": "lawful",
+   "homeland": [
+    "RUS.tatarstan"
+   ],
+   "facts": [
+    {
+     "text": "On 21 March 1992, 62% of voters in Tatarstan approved its status as a sovereign state.",
+     "url": "https://en.wikipedia.org/wiki/1992_Tatarstani_sovereignty_referendum"
+    },
+    {
+     "text": "On 15 February 1994 Russia and Tatarstan signed a treaty sharing out powers between them.",
+     "url": "https://en.wikipedia.org/wiki/Tatarstan"
+    },
+    {
+     "text": "Tatar and Russian are the official languages of the republic. A 1999 law provided for a Latin alphabet for Tatar.",
+     "url": "https://en.wikipedia.org/wiki/Tatar_language"
+    }
+   ]
+  },
+  {
+   "people": "dinka",
+   "country": "SDN",
+   "aim": "independence",
+   "support": 60,
+   "organisation": 65,
+   "memory": 85,
+   "language": "tolerated",
+   "self_rule": "paper",
+   "policy": "suppressed",
+   "homeland": [
+    "SDN.bahr_al_ghazal",
+    "SDN.equatoria",
+    "SDN.the_upper_nile"
+   ],
+   "facts": [
+    {
+     "text": "The Sudan People's Liberation Army was in the sixteenth year of a war against the government in Khartoum.",
+     "url": "https://www.hrw.org/legacy/wr2k/Africa-11.htm"
+    },
+    {
+     "text": "In 1997 the government signed a peace deal with other southern groups. It promised a vote on self-determination in four years.",
+     "url": "https://www.hrw.org/legacy/wr2k/Africa-11.htm"
+    },
+    {
+     "text": "John Garang, leader of the Sudan People's Liberation Army, called for a secular \"New Sudan\" with room for many peoples.",
+     "url": "https://en.wikipedia.org/wiki/John_Garang"
+    }
+   ],
+   "name": "Southern Sudanese",
+   "with": [
+    "nuer",
+    "equatorian",
+    "acholi"
+   ],
+   "region": true
+  },
+  {
+   "people": "nuba",
+   "country": "SDN",
+   "aim": "autonomy",
+   "support": 50,
+   "organisation": 40,
+   "memory": 80,
+   "language": "restricted",
+   "self_rule": "none",
+   "policy": "suppressed",
+   "homeland": [
+    "SDN.kordofan_and_the_nuba_mountains"
+   ],
+   "facts": [
+    {
+     "text": "Nuba civilian leaders under Yousif Kuwa, a teacher and elected assembly member, joined the rebel SPLA after it was formed.",
+     "url": "https://www.hrw.org/reports/1999/sudan/SUDAWEB2-64.htm"
+    },
+    {
+     "text": "A government blockade cut off trade and relief to rebel areas of the Nuba Mountains, where an estimated 400,000 people lived.",
+     "url": "https://www.hrw.org/reports/1999/sudan/SUDAWEB2-64.htm"
+    },
+    {
+     "text": "In August 1999 the government bombed the rebel-held Nuba Mountains despite its own declaration of a ceasefire.",
+     "url": "https://www.hrw.org/legacy/wr2k/Africa-11.htm"
+    }
+   ]
+  },
+  {
+   "people": "jola",
+   "country": "SEN",
+   "aim": "independence",
+   "support": 40,
+   "organisation": 45,
+   "memory": 50,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "watched",
+   "homeland": [
+    "SEN.casamance"
+   ],
+   "facts": [
+    {
+     "text": "The Movement of Democratic Forces of Casamance marched for independence on 26 December 1982 and began its first military campaign in 1990.",
+     "url": "https://en.wikipedia.org/wiki/Movement_of_Democratic_Forces_of_Casamance"
+    },
+    {
+     "text": "A ceasefire was signed on 26 December 1999 at peace talks in Banjul, in the Gambia.",
+     "url": "https://news.abidjan.net/articles/359844/chronologie-de-la-rebellion"
+    }
+   ]
+  },
+  {
+   "people": "somali",
+   "country": "SOM",
+   "aim": "independence",
+   "support": 75,
+   "organisation": 70,
+   "memory": 75,
+   "language": "official",
+   "self_rule": "separate",
+   "policy": "watched",
+   "homeland": [
+    "SOM.somaliland"
+   ],
+   "facts": [
+    {
+     "text": "Clan elders declared the Republic of Somaliland independent in May 1991. No state has recognised it.",
+     "url": "https://www.gutenberg.org/cache/epub/3672/pg3672.txt"
+    },
+    {
+     "text": "In August 1999 the UN Secretary-General reported that it enjoyed \"relative peace\".",
+     "url": "https://documents.un.org/api/symbol/access?s=S/1999/882&l=en"
+    }
+   ],
+   "name": "Somalilanders",
+   "region": true
+  },
+  {
+   "people": "albanian",
+   "country": "SRB",
+   "aim": "independence",
+   "support": 88,
+   "organisation": 70,
+   "memory": 90,
+   "language": "regional",
+   "self_rule": "separate",
+   "policy": "watched",
+   "homeland": [
+    "SRB.pristina_and_eastern_kosovo",
+    "SRB.northern_kosovo",
+    "SRB.western_kosovo"
+   ],
+   "facts": [
+    {
+     "text": "Security Council resolution 1244 of 10 June 1999 put Kosovo under a UN administration, with \"substantial autonomy\" inside Yugoslavia.",
+     "url": "https://documents.un.org/api/symbol/access?s=S/RES/1244(1999)&l=en"
+    },
+    {
+     "text": "On 15 December 1999 the three main Albanian leaders agreed to share in a joint interim administration with the UN.",
+     "url": "https://documents.un.org/api/symbol/access?s=S/1999/1250&l=en"
+    },
+    {
+     "text": "The Kosovo Liberation Army had been demilitarised and a civilian Kosovo Protection Corps set up.",
+     "url": "https://documents.un.org/api/symbol/access?s=S/1999/1250&l=en"
+    }
+   ],
+   "name": "Kosovo Albanians",
+   "region": true
+  },
+  {
+   "people": "hungarian",
+   "country": "SRB",
+   "aim": "autonomy",
+   "support": 32,
+   "organisation": 45,
+   "memory": 25,
+   "language": "regional",
+   "self_rule": "paper",
+   "policy": "lawful",
+   "homeland": [
+    "SRB.vojvodina"
+   ],
+   "facts": [
+    {
+     "text": "The 1974 Yugoslav constitution gave Vojvodina a very high degree of autonomy, and local Hungarians took part in the provincial administration.",
+     "url": "https://en.wikipedia.org/wiki/Hungarians_in_Serbia"
+    },
+    {
+     "text": "In 1990 Serbia abolished the political autonomy of Vojvodina in all but name, and decisions were then centralised in Belgrade.",
+     "url": "https://www.govinfo.gov/content/pkg/CPRT-106JPRT63935/html/CPRT-106JPRT63935-VolumeII.htm"
+    },
+    {
+     "text": "The Alliance of Vojvodina Hungarians, founded in Senta in 1994, won four seats in the Serbian National Assembly in 1997.",
+     "url": "https://en.wikipedia.org/wiki/Alliance_of_Vojvodina_Hungarians"
+    }
+   ]
+  },
+  {
+   "people": "montenegrin",
+   "country": "SRB",
+   "aim": "independence",
+   "support": 38,
+   "organisation": 65,
+   "memory": 15,
+   "language": "official",
+   "self_rule": "real",
+   "policy": "watched",
+   "homeland": [
+    "SRB.montenegro"
+   ],
+   "facts": [
+    {
+     "text": "In the referendum of 1 March 1992, 95.96% voted to stay in a common state with Serbia; opponents had stayed away.",
+     "url": "https://en.wikipedia.org/wiki/1992_Montenegrin_independence_referendum"
+    },
+    {
+     "text": "In 1999 the government proposed a looser federation, and an independence movement was growing.",
+     "url": "https://www.hrw.org/legacy/wr2k/Eca-26.htm"
+    }
+   ]
+  },
+  {
+   "people": "hungarian",
+   "country": "SVK",
+   "aim": "rights",
+   "support": 28,
+   "organisation": 50,
+   "memory": 20,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "lawful",
+   "homeland": [
+    "SVK.nitra_and_the_southern_plain"
+   ],
+   "facts": [
+    {
+     "text": "The 1995 language law gave Slovak priority over other languages throughout Slovakia.",
+     "url": "https://en.wikipedia.org/wiki/Hungarians_in_Slovakia"
+    },
+    {
+     "text": "A law of July 1999 allowed minority languages in dealings with officials where a minority made up at least 20 per cent of residents.",
+     "url": "https://www.govinfo.gov/content/pkg/CPRT-106JPRT63935/html/CPRT-106JPRT63935-VolumeII.htm"
+    },
+    {
+     "text": "All members of the Hungarian coalition voted against the 1999 minority language law, saying that it did not go far enough.",
+     "url": "https://www.govinfo.gov/content/pkg/CPRT-106JPRT63935/html/CPRT-106JPRT63935-VolumeII.htm"
+    }
+   ]
+  },
+  {
+   "people": "kurdish",
+   "country": "SYR",
+   "aim": "rights",
+   "support": 42,
+   "organisation": 25,
+   "memory": 60,
+   "language": "restricted",
+   "self_rule": "none",
+   "policy": "suppressed",
+   "homeland": [
+    "SYR.the_euphrates_and_the_jazira"
+   ],
+   "facts": [
+    {
+     "text": "A special census in Hasakeh governorate in 1962 stripped about 120,000 Syrian Kurds of their citizenship.",
+     "url": "https://www.hrw.org/reports/1996/Syria.htm"
+    },
+    {
+     "text": "Restrictions on Syrian Kurds included bans on the use of the Kurdish language, on Kurdish private schools and on books in Kurdish.",
+     "url": "https://www.hrw.org/reports/1996/Syria.htm"
+    },
+    {
+     "text": "In March 1999 a United Nations committee named the treatment of Kurds, above all stateless Kurds, as a principal concern in Syria.",
+     "url": "https://www.hrw.org/legacy/wr2k/Mena-09.htm"
+    }
+   ]
+  },
+  {
+   "people": "malay",
+   "country": "THA",
+   "aim": "independence",
+   "support": 18,
+   "organisation": 15,
+   "memory": 45,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "suppressed",
+   "homeland": [
+    "THA.pattani_and_the_deep_south"
+   ],
+   "facts": [
+    {
+     "text": "In 1947 Haji Sulong led a petition campaign for autonomy, language and cultural rights, and Islamic law in the south.",
+     "url": "https://hrw.org/reports/2007/thailand0807/3.htm"
+    },
+    {
+     "text": "The Patani United Liberation Organisation, founded in 1968, called for an independent Patani.",
+     "url": "https://en.wikipedia.org/wiki/Pattani_United_Liberation_Organisation"
+    },
+    {
+     "text": "After Malaysia handed over four separatist leaders in January 1998, nearly 1,000 militants entered a Thai amnesty programme.",
+     "url": "https://hrw.org/reports/2007/thailand0807/3.htm"
+    }
+   ]
+  },
+  {
+   "people": "pamiri",
+   "country": "TJK",
+   "aim": "autonomy",
+   "support": 38,
+   "organisation": 25,
+   "memory": 45,
+   "language": "tolerated",
+   "self_rule": "paper",
+   "policy": "watched",
+   "homeland": [
+    "TJK.the_pamirs"
+   ],
+   "facts": [
+    {
+     "text": "When civil war broke out in 1992, the local government of Gorno-Badakhshan declared independence from Tajikistan.",
+     "url": "https://en.wikipedia.org/wiki/Gorno-Badakhshan"
+    },
+    {
+     "text": "Many politically active Pamiris joined La'l-i Badakhshan, a movement that demanded autonomy and democratic rule for the region.",
+     "url": "https://en.wikipedia.org/wiki/Gorno-Badakhshan"
+    },
+    {
+     "text": "Tajikistan's civil war began in May 1992 and ended in June 1997.",
+     "url": "https://en.wikipedia.org/wiki/Tajikistani_Civil_War"
+    }
+   ]
+  },
+  {
+   "people": "afro_caribbean",
+   "country": "TTO",
+   "aim": "autonomy",
+   "support": 28,
+   "organisation": 35,
+   "memory": 10,
+   "language": "official",
+   "self_rule": "real",
+   "policy": "lawful",
+   "homeland": [
+    "TTO.tobago"
+   ],
+   "facts": [
+    {
+     "text": "The Tobago House of Assembly was re-established by an act of 1980.",
+     "url": "https://www.tha.gov.tt/about-the-assembly/"
+    },
+    {
+     "text": "A new Tobago House of Assembly Act was passed in 1996.",
+     "url": "https://www.tha.gov.tt/about-the-assembly/"
+    },
+    {
+     "text": "In the first elections to the assembly, in November 1980, the party led by A. N. R. Robinson won eight of the twelve elected seats.",
+     "url": "https://en.wikipedia.org/wiki/Tobago_House_of_Assembly"
+    }
+   ],
+   "name": "Tobagonians",
+   "region": true
+  },
+  {
+   "people": "kurdish",
+   "country": "TUR",
+   "aim": "autonomy",
+   "support": 45,
+   "organisation": 55,
+   "memory": 70,
+   "language": "restricted",
+   "self_rule": "none",
+   "policy": "suppressed",
+   "homeland": [
+    "TUR.diyarbakir",
+    "TUR.van",
+    "TUR.southeast"
+   ],
+   "facts": [
+    {
+     "text": "Abdullah Öcalan, leader of the PKK, was seized in Kenya in February 1999 and put on trial in Turkey.",
+     "url": "https://www.hrw.org/legacy/wr2k/Eca-20.htm"
+    },
+    {
+     "text": "In September 1999 the PKK said that it would give up the armed struggle.",
+     "url": "https://www.hrw.org/legacy/wr2k/Eca-20.htm"
+    },
+    {
+     "text": "The mainly Kurdish party HADEP won no seats in parliament in April 1999 but took thirty-seven local authorities in the south-east, including Diyarbakır.",
+     "url": "https://www.hrw.org/legacy/wr2k/Eca-20.htm"
+    }
+   ]
+  },
+  {
+   "people": "swahili",
+   "country": "TZA",
+   "aim": "autonomy",
+   "support": 45,
+   "organisation": 55,
+   "memory": 35,
+   "language": "official",
+   "self_rule": "real",
+   "policy": "lawful",
+   "homeland": [
+    "TZA.zanzibar"
+   ],
+   "facts": [
+    {
+     "text": "Zanzibar united with Tanganyika in April 1964 to form Tanzania.",
+     "url": "https://en.wikipedia.org/wiki/Zanzibar"
+    },
+    {
+     "text": "It has its own president and House of Representatives for its internal affairs.",
+     "url": "https://www.gutenberg.org/cache/epub/3672/pg3672.txt"
+    },
+    {
+     "text": "In the 1995 election the ruling party was declared the winner in Zanzibar by less than 1%. The opposition Civic United Front refused to accept the result.",
+     "url": "https://en.wikipedia.org/wiki/1995_Tanzanian_general_election"
+    }
+   ],
+   "name": "Zanzibaris",
+   "region": true
+  },
+  {
+   "people": "baganda",
+   "country": "UGA",
+   "aim": "federation",
+   "support": 40,
+   "organisation": 45,
+   "memory": 35,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "lawful",
+   "homeland": [
+    "UGA.kampala_and_buganda"
+   ],
+   "facts": [
+    {
+     "text": "Uganda's 1967 constitution abolished the kingdoms, among them Buganda.",
+     "url": "https://en.wikipedia.org/wiki/Buganda"
+    },
+    {
+     "text": "In July 1993 Buganda's monarchy was restored, with the Kabaka as a cultural leader without executive power.",
+     "url": "https://www.kampalapost.com/articles/kings-without-kingdoms-how-nrm-restored-hereditary-monarchies-in-uganda"
+    },
+    {
+     "text": "Makers of the 1995 constitution let districts cooperate, but Buganda's leaders wanted the federal status they had held in 1962.",
+     "url": "https://www.newvision.co.ug/category/news/how-ca-delegates-handled-federal-debate-NV_218337"
+    }
+   ]
+  },
+  {
+   "people": "crimean_tatar",
+   "country": "UKR",
+   "aim": "rights",
+   "support": 50,
+   "organisation": 50,
+   "memory": 60,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "watched",
+   "homeland": [
+    "UKR.crimea"
+   ],
+   "facts": [
+    {
+     "text": "Since 1989 the Crimean Tatars had been allowed to return from the exile imposed on them by the Soviet Union.",
+     "url": "https://en.wikipedia.org/wiki/Crimean_Tatars"
+    },
+    {
+     "text": "Their elected council, the Mejlis, has spoken for them since 1991. A decree of 18 May 1999 gave it a place as an advisory council to the President of Ukraine.",
+     "url": "https://en.wikipedia.org/wiki/Mejlis_of_the_Crimean_Tatar_People"
+    }
+   ]
+  },
+  {
+   "people": "zulu",
+   "country": "ZAF",
+   "aim": "autonomy",
+   "support": 18,
+   "organisation": 40,
+   "memory": 20,
+   "language": "official",
+   "self_rule": "real",
+   "policy": "lawful",
+   "homeland": [
+    "ZAF.kwazulu_natal"
+   ],
+   "facts": [
+    {
+     "text": "KwaZulu-Natal was formed in 1994 by joining the KwaZulu homeland with Natal. It is the home of the Zulu monarchy.",
+     "url": "https://en.wikipedia.org/wiki/KwaZulu-Natal"
+    },
+    {
+     "text": "In 1999 the Inkatha Freedom Party won 8.58% and 34 seats in the national parliament.",
+     "url": "https://en.wikipedia.org/wiki/1999_South_African_general_election"
+    },
+    {
+     "text": "The 1999 vote in KwaZulu-Natal was largely peaceful, despite fears of new violence.",
+     "url": "https://www.hrw.org/legacy/wr2k/Africa-10.htm"
+    }
+   ]
+  },
+  {
+   "people": "lozi",
+   "country": "ZMB",
+   "aim": "autonomy",
+   "support": 30,
+   "organisation": 25,
+   "memory": 25,
+   "language": "regional",
+   "self_rule": "none",
+   "policy": "watched",
+   "homeland": [
+    "ZMB.barotseland"
+   ],
+   "facts": [
+    {
+     "text": "The Barotseland Agreement of May 1964 granted the Lozi kingdom a special status within an independent Zambia.",
+     "url": "https://en.wikipedia.org/wiki/Barotseland"
+    },
+    {
+     "text": "In 1969 Barotse Province was renamed Western Province and given the same status as Zambia's other provinces.",
+     "url": "https://en.wikipedia.org/wiki/Barotseland"
+    },
+    {
+     "text": "In August 1999 the leader of the small Barotse Patriotic Front was charged with belonging to an unlawful society after voicing support for a rebellion in Namibia.",
+     "url": "https://www.govinfo.gov/content/pkg/CPRT-106JPRT63935/html/CPRT-106JPRT63935-VolumeI.htm"
+    }
+   ]
+  }
+ ]
+}

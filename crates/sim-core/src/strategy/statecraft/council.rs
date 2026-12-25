@@ -508,7 +508,14 @@ impl World {
     }
     /// Everyone who votes: the powers, then the regional groups.
     pub fn council_voters(&self, content: &Content) -> Vec<(String, i32)> {
-        let powers = self.countries.keys().map(|c| (c.0.clone(), POWER_VOTES));
+        // Countries built from the tables sit in their regional group; only one that the
+        // player leads speaks for itself.
+        let powers = (self.countries.keys())
+            .filter(|c| !is_world_power(&c.0) || **c == self.player)
+            .map(|c| {
+                let votes = if is_world_power(&c.0) { 1 } else { POWER_VOTES };
+                (c.0.clone(), votes)
+            });
         let regions = content
             .strategy
             .iter()

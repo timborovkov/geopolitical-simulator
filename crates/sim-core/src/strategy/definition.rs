@@ -162,12 +162,18 @@ impl StrategyDefinition {
     }
     /// True when both powers have authored interests in at least one common region.
     pub fn neighbourhood(&self, a: &CountryId, b: &CountryId) -> bool {
-        let shares = |m: &&MinorProfile, id| m.leanings.get(id).is_some_and(|v| *v >= 20);
-        self.minors.iter().filter(|m| shares(m, a)).any(|x| {
-            self.minors
-                .iter()
-                .any(|y| x.region == y.region && shares(&y, b))
-        })
+        let near = self.home_regions(a);
+        self.home_regions(b).iter().any(|r| near.contains(r))
+    }
+    /// Regions where a power has had a real say since before the campaign.
+    pub(in crate::strategy) fn home_regions(
+        &self,
+        id: &CountryId,
+    ) -> std::collections::BTreeSet<&str> {
+        (self.minors.iter())
+            .filter(|m| m.leanings.get(id).is_some_and(|v| *v >= 20))
+            .map(|m| m.region.as_str())
+            .collect()
     }
     pub fn adjacent(&self, a: &CountryId, b: &CountryId) -> bool {
         self.nation(a).is_some_and(|n| n.neighbours.contains(b))
@@ -213,7 +219,7 @@ impl StrategyDefinition {
         }
         if !unique(self.minors.iter().map(|m| m.code.as_str()).collect())
             || self.minors.iter().any(|m| {
-                known(&CountryId(m.code.clone()))
+                known(&CountryId(m.code.clone())) && !is_world_power(&m.code)
                     || !self.regions.contains_key(&m.region)
                     || !(1..=10).contains(&m.weight)
                     || !(0..=100).contains(&m.stability)

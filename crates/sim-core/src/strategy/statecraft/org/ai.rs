@@ -153,7 +153,7 @@ impl World {
             } else if o.key == "own" || o.members.len() <= 20 {
                 // Shared dangers put shared answers on the table.
                 let sick = self.fever_scare();
-                let hot = self.warming_permille() >= 150;
+                let hot = self.carbon_score(id) >= 12;
                 for article in [
                     OrgArticle::HealthService,
                     OrgArticle::ClimateTreaty,
@@ -325,7 +325,11 @@ impl World {
             .into_iter()
             .filter(|c| c != &self.player)
             .map(|c| c.0)
-            .chain(self.st().minors.keys().cloned())
+            .chain(
+                (self.st().minors.keys())
+                    .filter(|c| !self.is_dual(c))
+                    .cloned(),
+            )
             .filter(|c| scope == OrgScope::Invited || data::in_scope(content, scope, c))
             .filter(|c| self.org_regard(content, me, c) >= 25)
             .filter(|c| self.org_founder_bar(content, &draft, c).is_ok())

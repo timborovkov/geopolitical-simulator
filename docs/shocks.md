@@ -32,11 +32,15 @@ province's people and industry, so chance alone never ruins a country.
 An event has a *force*, the part of the province that is hit hard. Deaths depend on force, hazard,
 income a head and protection. The rest builds up and heals slowly:
 
-- people: deaths, and homeless people who return home over months, sooner with relief;
+- people: the dead leave the [population](population-design.md) at the end of the month, by province and
+  age. Homeless people return over months, sooner with relief. Each month one in fifty of those still
+  without a home gives up and moves to a large, near and unharmed province of the same country. Lost homes also count
+  among the reasons to go abroad, which is the only way out of a country with one province;
 - cities: ruins that take months or years to clear; roads and power lines that must be rebuilt;
 - output: part of the province's industry stands still until it is repaired;
-- harvest: a drought lowers what the country's farms bring in. Stores, imports and money fill the gap;
-  poor, unstable or warring states go hungry;
+- harvest: a drought lowers what the country's farms bring in. Stores, imports, money and grain from
+  countries that answer an appeal fill the gap. Where they do not, people die of hunger, the youngest and the oldest first,
+  and the drought's record carries its part of them;
 - drought also leaves reservoirs low, so hydropower delivers less;
 - the public purse pays for relief and repair; the government is judged by its answer.
 
@@ -93,6 +97,12 @@ has levels from none to strict; it costs income and the goodwill of business and
 years. Organisations can adopt a *Climate treaty*, which binds members to at least the first level.
 One country alone changes little.
 
+Computer-run governments have no date for this. They weigh the harm that weather did at home in the last three
+years, the warmth so far, income, people who march for clean air, the example of trading partners and close
+allies, and the coal, oil and gas they live from; every step makes the next one harder. A government that
+loses the will gives a step up. The same view decides who proposes and who accepts a climate treaty, and bad
+weather makes a movement for clean air more likely. The player sees these reasons for the own country.
+
 ## On the screen
 
 Provinces, **Disasters** shows what happened, the six kinds of protection, epidemics and rules, climate
@@ -110,9 +120,8 @@ and never whether, when or where something strikes.
 
 ## Limits
 
-- Deaths are counted by province and age band but do not yet lower the population figures; the
-  population system has to take them over with a function of its own.
 - Hazards are averages of large cells; rivers, faults and slopes inside a province are not known.
-- Smaller states without a government of their own in the game have fixed protection by income and stability.
+- In campaigns begun before every country became a full nation, the smaller states have fixed protection by income and
+  stability, and their hunger is estimated.
 
 The code is in `crates/sim-core/src/strategy/shocks/`.

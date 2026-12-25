@@ -9,10 +9,13 @@
 //! `docs/playable-countries.md` explains how to add another country.
 use super::*;
 
+mod dual;
 mod fold;
 mod gaps;
+mod handover;
 mod kit;
 pub use gaps::roster_gaps;
+pub(in crate::strategy) use handover::president_elect;
 pub(in crate::strategy) use kit::*;
 
 mod canada;
@@ -24,10 +27,18 @@ mod poland;
 mod south_korea;
 mod turkey;
 mod ukraine;
+mod weight;
+mod world;
+pub use weight::within_reach;
+pub(in crate::strategy) use weight::{world_quarrels, worth_a_quarrel};
+pub(in crate::strategy) use world::{
+    WorldPlan, WorldSituation, world_capital, world_peoples, world_power_mix,
+};
+pub use world::{debt_is_estimated, output_is_estimated};
 
-/// Every added country. Append only: a save begun with the first few of them still finds
-/// its own pack through [`Content::with_added_powers`].
-static KITS: &[&PowerKit] = &[
+/// Every country added by hand. Append only: a save begun with the first few of them still
+/// finds its own pack through [`Content::with_added_powers`].
+static HAND: &[&PowerKit] = &[
     &italy::KIT,
     &turkey::KIT,
     &pakistan::KIT,
@@ -39,15 +50,56 @@ static KITS: &[&PowerKit] = &[
     &egypt::KIT,
 ];
 
+/// The kits written by hand, then the countries built from the tables.
+struct Roster {
+    kits: Vec<&'static PowerKit>,
+    /// Place of a kit by its code, one slot for every three capital letters.
+    place: Vec<u16>,
+}
+fn slot(code: &str) -> Option<usize> {
+    let letters: [u8; 3] = code.as_bytes().try_into().ok()?;
+    let digit = |b: u8| b.is_ascii_uppercase().then(|| usize::from(b - b'A'));
+    Some((digit(letters[0])? * 26 + digit(letters[1])?) * 26 + digit(letters[2])?)
+}
+fn roster() -> &'static Roster {
+    static ROSTER: std::sync::OnceLock<Roster> = std::sync::OnceLock::new();
+    ROSTER.get_or_init(|| {
+        let kits: Vec<_> = HAND
+            .iter()
+            .chain(&world::world_countries(HAND).kits)
+            .copied()
+            .collect();
+        let mut place = vec![u16::MAX; 26 * 26 * 26];
+        for (i, k) in kits.iter().enumerate() {
+            place[slot(k.code).expect("three capital letters")] = i as u16;
+        }
+        Roster { kits, place }
+    })
+}
 pub(in crate::strategy) fn power_kits() -> &'static [&'static PowerKit] {
-    KITS
+    &roster().kits
 }
 pub(in crate::strategy) fn power_kit(code: &str) -> Option<&'static PowerKit> {
-    KITS.iter().copied().find(|k| k.code == code)
+    let roster = roster();
+    let at = roster.place[slot(code)?];
+    roster.kits.get(usize::from(at)).copied()
 }
-/// Codes of the countries that were added, in order.
+/// What the shared national plan needs to know about the countries built from the tables.
+pub(in crate::strategy) fn world_plans() -> &'static [WorldPlan] {
+    &world::world_countries(HAND).plans
+}
+/// Codes of the countries that were added by hand, in order.
 pub fn added_powers() -> impl Iterator<Item = &'static str> {
-    KITS.iter().map(|k| k.code)
+    HAND.iter().map(|k| k.code)
+}
+/// Codes of the countries built from the tables, in order.
+pub fn world_powers() -> impl Iterator<Item = &'static str> {
+    power_kits()[HAND.len()..].iter().map(|k| k.code)
+}
+/// True for a country built from the tables. It is a full nation and keeps its entry among
+/// the smaller states as the face it shows to others.
+pub fn is_world_power(code: &str) -> bool {
+    power_kit(code).is_some() && !added_powers().any(|c| c == code)
 }
 /// The country of the base pack whose neutral entries an added country starts from.
 pub fn added_template(code: &str) -> Option<&'static str> {
@@ -85,11 +137,11 @@ pub(in crate::strategy) fn home_region(code: &str) -> &'static str {
 }
 /// Codes of added powers under the American nuclear umbrella.
 pub(in crate::strategy) fn sheltered_powers() -> impl Iterator<Item = &'static str> {
-    let kits = KITS.iter().filter(|k| k.nuclear.sheltered);
+    let kits = power_kits().iter().filter(|k| k.nuclear.sheltered);
     kits.map(|k| k.code)
 }
 pub(in crate::strategy) fn kit_provinces() -> impl Iterator<Item = ProvinceProfile> {
-    KITS.iter().flat_map(|k| {
+    power_kits().iter().flat_map(|k| {
         k.provinces.iter().map(|p| ProvinceProfile {
             id: format!("{}.{}", k.code, p.key),
             country: CountryId(k.code.into()),

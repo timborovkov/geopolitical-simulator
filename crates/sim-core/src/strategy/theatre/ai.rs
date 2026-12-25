@@ -194,6 +194,9 @@ impl World {
         let rules = content.strategy.as_ref().expect("strategy rules");
         let mut best: Option<(i32, String)> = None;
         for (code, m) in &self.st().minors {
+            if self.is_dual(code) {
+                continue;
+            }
             let near = by_land(id, code);
             // Far from home, armies only go where the country already has a stake.
             let stake = m.influence.get(id).is_some_and(|v| *v >= 20)

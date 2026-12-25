@@ -173,7 +173,7 @@ COUNTRIES = {
     "GHA": row("republic to_president popular_vote governing term_four two_terms one_house full_review unitary_state secular",
                "LPPLPLL", "death_retained parliament_consents citizen_by_descent secession_silent two_thirds", "form answers head_choice head_powers term_length term_limit houses review regions speech assembly belief equality property trial privacy death_penalty emergency amendment",
                "https://www.constituteproject.org/constitution/Ghana_1996?lang=en", "Much of the text, including the presidency and the rights, can change only by a referendum with 40 per cent taking part and three quarters in favour. Other articles need two thirds of parliament. Laws on libel still sent journalists to prison."),
-    "DZA": row("republic to_president popular_vote governing term_five two_terms equal_houses partial_review unitary_state established_church",
+    "DZA": row("republic to_both popular_vote governing term_five two_terms equal_houses partial_review unitary_state established_church",
                "LLLLLLL", "death_retained executive_free citizen_by_descent secession_barred two_thirds_referendum", "form religion speech assembly belief equality property trial privacy secession",
                "https://mjp.univ-perp.fr/constit/dz1996.htm", "A state of emergency had been in force since 1992. The upper chamber can stop any law. The lower chamber can bring down the cabinet, but the president appoints and dismisses its head."),
     "MAR": row("ruling_crown to_crown hereditary governing term_five no_limit weak_upper partial_review unitary_state established_church",
@@ -191,7 +191,7 @@ COUNTRIES = {
     "ARG": row("republic to_president popular_vote governing term_four two_in_row equal_houses full_review federal_state established_church",
                "PPPPPPP", "death_wartime parliament_consents citizen_by_birth secession_silent two_thirds", "",
                "https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/804/norma.htm", "Text of 1853 as amended in 1994. The state supports the Catholic Church without declaring it the religion of the state. Two thirds of Congress call for a reform, and an elected convention then writes it."),
-    "PER": row("republic to_president popular_vote governing term_five two_in_row one_house partial_review unitary_state secular",
+    "PER": row("republic to_leader popular_vote governing term_five two_in_row one_house partial_review unitary_state secular",
                "LLPPPLL", "death_wartime executive_short citizen_by_birth secession_barred two_thirds", "",
                "https://pdba.georgetown.edu/Constitutions/Peru/per93.html", "Text of 1993, which allows immediate re-election once. The Constitutional Court could strike down laws, but Congress had removed three of its judges in 1997. Two successive votes of two thirds amend the text; an absolute majority with a referendum also does."),
     "VEN": row("republic to_president popular_vote governing term_six two_terms one_house full_review federal_state secular",
@@ -257,13 +257,13 @@ ELECTIONS = [
     (1, "MMR", "The result of the vote of 1990 was ignored."),
     (5, "AUS BEL CHE DNK IRL ISL LUX NLD NOR NZL SWE",
      "Generations have changed governments by vote."),
-    (4, "AUT BRB BWA CHL COL CRI CYP GRC ISR JAM LKA MLT MUS TTO URY VEN",
+    (4, "AUT BHS BLZ BRB BWA CHL COL CRI CYP GRC ISR JAM LKA MLT MUS TTO URY VEN",
      "Competitive elections for most of living memory, with interruptions in some countries."),
-    (3, "ALB ARG ARM BGD BGR BOL CPV CZE DOM ECU ESP EST FJI GTM GUY HND HUN LTU LVA MDA MKD MNG NAM NIC NPL PAN PER PHL PNG PRT ROU SLB SLV STP SUR SVK SVN THA TWN VUT",
+    (3, "ALB ARG ARM BGD BGR BOL CPV CZE DOM ECU ESP EST FJI GTM GUY HND HUN LTU LVA MDA MKD MNG NAM NIC NPL PAN PER PHL PNG PRT ROU SLB SLV STP SUR SVK SVN THA TWN VUT WSM",
      "Free elections for a decade or two, or for longer with grave breaks."),
-    (2, "AZE BEN BFA BIH BLR CAF CIV CMR COM DJI ETH GAB GEO GHA GMB GNB HKG HRV HTI IDN JOR KAZ KEN KGZ KHM KWT LBN LBR LSO MAR MDG MEX MLI MNE MOZ MRT MWI MYS NER NGA PRY PSE SEN SGP SLE SRB SYC TGO TUN TZA UGA YEM ZMB ZWE",
+    (2, "AZE BEN BFA BIH BLR CAF CIV CMR COM DJI ETH GAB GEO GHA GMB GNB HKG HRV HTI IDN JOR KAZ KEN KGZ KHM KWT LBN LBR LSO MAR MDG MEX MLI MNE MOZ MRT MWI MYS NER NGA PRY PSE SEN SGP SLE SRB SYC TGO TON TUN TZA UGA YEM ZMB ZWE",
      "Elections are recent, unequal or often interrupted."),
-    (1, "AFG AGO ARE BDI BHR BTN COD COG DZA ERI GIN GNQ IRQ LAO LBY MDV OMN QAT RWA SDN SOM SWZ SYR TCD TJK TKM TLS UZB VNM",
+    (1, "AFG AGO ARE BDI BHR BRN BTN COD COG DZA ERI GIN GNQ IRQ LAO LBY MDV OMN QAT RWA SDN SOM SWZ SYR TCD TJK TKM TLS UZB VNM",
      "Voters have hardly ever chosen their government."),
 ]
 LIBERTY = [
@@ -293,13 +293,13 @@ LIBERTY = [
     (1, "MMR", "Censors read every page before printing."),
     (5, "AUS BEL CHE DNK IRL ISL LUX NLD NOR NZL SWE",
      "People have spoken and published freely for generations."),
-    (4, "AUT BRB BWA CRI CYP ESP GRC HKG ISR JAM MLT MUS PNG PRT TTO URY VEN",
+    (4, "AUT BHS BLZ BRB BWA CRI CYP ESP GRC HKG ISR JAM MLT MUS PNG PRT TTO URY VEN WSM",
      "Free speech for most of living memory, or with narrow limits."),
     (3, "ARG BEN BGR BOL CHL COL CPV CZE DOM ECU EST FJI GHA GTM GUY HND HUN LKA LSO LTU LVA MDA MKD MLI MNG MWI NAM NIC NPL PAN PER PHL PRY ROU SEN SLB SLV STP SUR SVK SVN THA TWN VUT",
      "Censorship ended within memory, or freedom has had long breaks."),
-    (2, "AGO ALB ARM AZE BFA BGD BIH BLR CAF CIV CMR COG COM DJI DZA ETH GAB GEO GIN GMB GNB HRV HTI IDN JOR KAZ KEN KGZ KHM KWT LBN LBR MAR MDG MDV MEX MNE MOZ MRT MYS NER NGA PSE SGP SLE SRB SWZ SYC TCD TGO TLS TUN TZA UGA YEM ZMB ZWE",
+    (2, "AGO ALB ARM AZE BFA BGD BIH BLR CAF CIV CMR COG COM DJI DZA ETH GAB GEO GIN GMB GNB HRV HTI IDN JOR KAZ KEN KGZ KHM KWT LBN LBR MAR MDG MDV MEX MNE MOZ MRT MYS NER NGA PSE SGP SLE SRB SWZ SYC TCD TGO TLS TON TUN TZA UGA YEM ZMB ZWE",
      "Some independent voices under pressure from the state or armed groups."),
-    (1, "AFG ARE BDI BHR BTN COD ERI GNQ IRQ LAO LBY OMN QAT RWA SDN SOM SYR TJK TKM UZB VNM",
+    (1, "AFG ARE BDI BHR BRN BTN COD ERI GNQ IRQ LAO LBY OMN QAT RWA SDN SOM SYR TJK TKM UZB VNM",
      "Open criticism is dangerous or impossible."),
 ]
 COURTS = [
@@ -329,11 +329,11 @@ COURTS = [
     (1, "MMR", "Judges serve the army command."),
     (5, "AUS AUT BEL CHE DNK IRL ISL LUX NLD NOR NZL SWE",
      "Independent courts that governments obey."),
-    (4, "BRB BWA CHL CRI CYP CZE ESP EST GRC HKG HUN ISR JAM LTU LVA MLT MUS NAM PRT SGP SVN TTO TWN URY",
+    (4, "BHS BLZ BRB BWA CHL CRI CYP CZE ESP EST GRC HKG HUN ISR JAM LTU LVA MLT MUS NAM PRT SGP SVN TTO TWN URY WSM",
      "Courts are independent in most matters."),
-    (3, "ARG ARM BEN BGR BOL BTN COL CPV DOM FJI GHA GUY JOR KWT LKA LSO MEX MKD MNG MWI MYS NPL PAN PHL PNG ROU SEN SLB SLV STP SUR SVK SYC THA VUT",
+    (3, "ARG ARM BEN BGR BOL BTN COL CPV DOM FJI GHA GUY JOR KWT LKA LSO MEX MKD MNG MWI MYS NPL PAN PHL PNG ROU SEN SLB SLV STP SUR SVK SYC THA TON VUT",
      "Courts act independently at times and give way under pressure."),
-    (2, "ALB ARE AZE BFA BGD BHR BIH CIV CMR COM DJI DZA ECU ETH GAB GEO GMB GNB GTM HND HRV IDN KAZ KEN KGZ LBN MAR MDA MDG MDV MLI MNE MOZ MRT NER NGA NIC OMN PER PRY PSE QAT SRB SWZ TGO TUN TZA UGA VEN YEM ZMB ZWE",
+    (2, "ALB ARE AZE BFA BGD BHR BIH BRN CIV CMR COM DJI DZA ECU ETH GAB GEO GMB GNB GTM HND HRV IDN KAZ KEN KGZ LBN MAR MDA MDG MDV MLI MNE MOZ MRT NER NGA NIC OMN PER PRY PSE QAT SRB SWZ TGO TUN TZA UGA VEN YEM ZMB ZWE",
      "Judges depend on the government, on money or on powerful families."),
     (1, "AFG AGO BDI BLR CAF COD COG ERI GIN GNQ HTI IRQ KHM LAO LBR LBY RWA SDN SLE SOM SYR TCD TJK TKM TLS UZB VNM",
      "Courts do not restrain those in power, or do not function."),
@@ -365,9 +365,9 @@ HONESTY = [
     (1, "MMR", "Officers and their partners control trade and licences."),
     (5, "AUS CHE DNK ISL LUX NLD NOR NZL SGP SWE",
      "Bribery is rare and is punished."),
-    (4, "AUT BEL BRB BTN BWA CHL CRI CYP ESP EST HKG IRL ISR MLT PRT SVN TWN URY",
+    (4, "AUT BEL BHS BRB BTN BWA CHL CRI CYP ESP EST HKG IRL ISR MLT PRT SVN TWN URY",
      "Most offices are honest, with some scandals over parties and contracts."),
-    (3, "ARE BHR CPV CZE ERI FJI GRC GUY HUN JAM JOR KWT LSO LTU LVA MNG MUS MWI MYS NAM OMN PAN QAT RWA SLB SLV STP SUR SVK SYC TTO TUN VUT",
+    (3, "ARE BHR BLZ BRN CPV CZE ERI FJI GRC GUY HUN JAM JOR KWT LSO LTU LVA MNG MUS MWI MYS NAM OMN PAN QAT RWA SLB SLV STP SUR SVK SYC TON TTO TUN VUT WSM",
      "Favours and gifts matter in some offices."),
     (2, "ALB ARG ARM BEN BFA BGR BIH BLR BOL CAF CIV COL COM DJI DOM DZA ECU ETH GAB GHA GIN GMB GNB GTM HND HRV KAZ KGZ LAO LBN LBY LKA MAR MDA MDG MDV MEX MKD MLI MNE MOZ MRT NER NIC NPL PER PHL PNG PSE ROU SEN SRB SWZ SYR THA TLS TZA UGA VEN VNM YEM ZMB ZWE",
      "Bribes and connections often decide."),
@@ -401,9 +401,9 @@ REACH = [
     (2, "MMR", "The army holds the towns, and armed groups run parts of the borderlands."),
     (5, "AUS AUT BEL CHE DNK ESP HKG IRL ISL ISR LUX NLD NOR NZL SGP SWE TWN",
      "Tax, registration and public services cover the whole country."),
-    (4, "ARE ARG BHR BLR BRB BWA CHL CPV CRI CYP CZE EST GRC HRV HUN JOR KWT LTU LVA MLT MUS MYS OMN PRT QAT SVK SVN SYC THA TUN URY",
+    (4, "ARE ARG BHR BHS BLR BRB BRN BWA CHL CPV CRI CYP CZE EST GRC HRV HUN JOR KWT LTU LVA MLT MUS MYS OMN PRT QAT SVK SVN SYC THA TUN URY",
      "A working administration with gaps in money, skill or distant districts."),
-    (3, "ALB ARM BGR BIH BOL COL DOM DZA ECU ERI FJI GHA GUY IDN IRQ JAM KAZ LBN LBY LKA MAR MDA MDV MEX MKD MNE MNG NAM PAN PER PHL PRY ROU SLV SRB SUR SWZ SYR TKM TTO UZB VEN VNM VUT",
+    (3, "ALB ARM BGR BIH BLZ BOL COL DOM DZA ECU ERI FJI GHA GUY IDN IRQ JAM KAZ LBN LBY LKA MAR MDA MDV MEX MKD MNE MNG NAM PAN PER PHL PRY ROU SLV SRB SUR SWZ SYR TKM TON TTO UZB VEN VNM VUT WSM",
      "Offices exist nearly everywhere, and orders are carried out unevenly."),
     (2, "AZE BEN BFA BGD BTN CIV CMR DJI ETH GAB GEO GIN GMB GNQ GTM HND KEN KGZ KHM LAO LSO MDG MLI MOZ MRT MWI NER NGA NIC NPL PNG RWA SDN SEN STP TCD TGO TZA UGA YEM ZMB ZWE",
      "Few taxes, few trained officials, and little presence outside the towns."),
@@ -448,6 +448,102 @@ FAITH = [
 ]
 
 
+# Plain facts of the countries without a full row, as of 1 January 2000. What a table does
+# not name follows from the system of rule: a unitary state, no official religion, one
+# chamber, no limit under a parliament and two terms in a row under an elected president.
+PLAIN_SOURCES = {
+    "death_penalty": "https://www.amnesty.org/en/wp-content/uploads/2021/06/act500052000en.pdf",
+    "houses": "https://www.gutenberg.org/ebooks/3672",
+    "regions": "https://www.gutenberg.org/ebooks/3672",
+    "religion": "https://en.wikipedia.org/wiki/State_religion",
+    "head_choice": "https://www.gutenberg.org/ebooks/3672",
+    "head_powers": "https://www.gutenberg.org/ebooks/3672",
+    "term_length": "https://www.gutenberg.org/ebooks/3672",
+    "term_limit": "https://mjp.univ-perp.fr/constit/constitintro.htm",
+}
+PLAIN = {
+    # Amnesty International, list of 1 January 2000. "death_wartime" is abolition for
+    # ordinary crimes only. Greece kept it for treason in war until 2004.
+    "death_penalty": {
+        "death_abolished": "AGO AUT AZE BEL BGR CHE CPV CRI CZE DJI DNK DOM ECU EST GEO GNB HND HRV HTI HUN IRL ISL KHM LTU LUX "
+                           "MDA MKD MOZ MUS NAM NIC NLD NOR NZL PAN PRT PRY SLB STP SVK SVN SWE SYC TKM URY VUT",
+        "death_wartime": "BIH BOL CYP FJI GRC ISR LVA MLT SLV",
+        # In the law, but unused for ten years or more.
+        "death_retained": "ALB BFA BRN BTN CAF CIV COG GMB MDG MDV MLI NER PNG SEN SUR TGO TON WSM "
+                          # In the law and used, or able to be used.
+                          "ARE ARM BDI BEN BHR BHS BLR BLZ BWA CHL CMR COM ERI GAB GIN GNQ GTM GUY JAM JOR KAZ KGZ KWT LAO LBN "
+                          "LBR LBY LSO MNG MRT MWI OMN QAT RWA SGP SLE SOM SRB SWZ SYR TCD TJK TTO TUN ZMB ZWE",
+    },
+    # The chambers that sat. A council that only advises a ruler is no chamber. Two chambers
+    # are equal where the upper one can stop any law.
+    "houses": {
+        "no_house": "ARE BHR BRN CIV COM OMN QAT SOM",
+        "one_house": "AGO ALB ARM AZE BDI BEN BGR BTN BWA CAF CMR COG CPV CRI CYP DJI DNK ECU ERI EST GEO GIN GMB GNB GNQ GRC GTM GUY "
+                     "HND HUN ISL ISR KWT LAO LBN LBY LTU LUX LVA MDA MDG MDV MKD MLI MLT MNG MOZ MUS MWI NER NIC NOR NZL PAN PNG "
+                     "PRT RWA SGP SLB SLE SLV STP SUR SVK SWE SYC SYR TCD TGO TJK TKM TON TUN VUT WSM ZMB ZWE",
+        "weak_upper": "AUT BEL BFA BHS BLR BLZ CZE FJI GAB HRV IRL JAM KAZ KHM LSO MRT NAM SEN SVN SWZ TTO",
+        "equal_houses": "BIH BOL CHE CHL DOM HTI JOR KGZ LBR NLD PRY SRB URY",
+    },
+    # Regions with rights of their own: Nakhichevan, Greenland and the Faroes, Abkhazia and
+    # Ajaria, Gagauzia, the Atlantic coast of Nicaragua, the provinces of Papua New Guinea,
+    # the Azores and Madeira, Principe, Gorno-Badakhshan and Tobago.
+    "regions": {
+        "federal_state": "ARE AUT BEL BIH CHE COM SRB",
+        "devolved_state": "AZE DNK GEO MDA NIC PNG PRT STP TJK TTO",
+    },
+    # Bolivia's constitution upheld the Catholic Church until 2009 and the Dominican Republic
+    # does so by its concordat. The Church of Sweden left the state on 1 January 2000.
+    "religion": {
+        "established_church": "ARE BHR BOL BRN BTN COM CRI DJI DNK DOM GRC ISL JOR KHM KWT LBY MLT NOR QAT TUN",
+        "religious_law": "MDV MRT OMN",
+    },
+    # Only where the usual way of the system of rule is wrong.
+    "head_choice": {
+        "popular_vote": "AUT BGR BIH IRL ISL MKD SGP SVK SVN",
+        "chosen_by_assembly": "MDV SRB SUR SYR",
+        "self_appointed": "COG LBY",
+    },
+    "head_powers": {"governing": "BWA"},
+    # Years between votes for the president, or for parliament where it decides who governs.
+    # Bosnia and Herzegovina voted every two years; three is the shortest term of the game.
+    "term_length": {
+        "term_three": "BIH BTN NZL TON",
+        "term_four": "ALB AUT BEL BGR CHE CRI CZE DNK DOM ECU EST GRC GTM HND HUN ISL ISR JOR KWT LBN LVA MDA MKD MNG NLD NOR SLB SRB "
+                     "SVK SVN SWE VUT",
+        "term_five": "AGO ARM AZE BEN BHS BLR BLZ BOL BWA CPV CYP FJI GEO GIN GMB GNB GUY HRV HTI IRL JAM KGZ KHM LAO LSO LTU LUX MDG "
+                     "MDV MLI MLT MOZ MUS MWI NAM NER NIC PAN PNG PRT PRY SGP SLE SLV STP SUR SWZ SYC TCD TGO TTO TUN URY WSM ZMB",
+        "term_six": "CAF CHL DJI LBR MRT ZWE",
+        "term_seven": "BFA CMR GAB GNQ KAZ SEN SYR TJK",
+    },
+    # "one_term" also covers presidents who may stand again after a pause.
+    "term_limit": {
+        "no_limit": "BFA CYP GMB GNQ GUY MDV MRT SEN SUR SYR TKM ZWE",
+        "two_in_row": "ARM CPV GEO GNB KAZ LTU MDA MWI PRT STP",
+        "two_terms": "AZE BEN BLR BWA CAF CMR DJI GAB GIN HRV LBR MLI MNG NAM NER SLE TCD TGO ZMB",
+        "one_term": "BOL CHL CRI DOM ECU GTM HND HTI NIC PAN PRY SLV TJK URY",
+    },
+}
+# Personal rulers whose written term is that of a president, not of parliament.
+PRESIDENT_TERMS = "AZE BFA BLR CMR GAB GIN GMB GNQ IRQ KAZ LBR MDV MRT PER SRB SYR TCD TGO TUN UGA UZB"
+
+
+def plain():
+    table = json.loads((ROOT / "data" / "world-2000.json").read_text(encoding="utf-8"))["countries"]
+    rest = {row["code"] for row in table} - set(COUNTRIES)
+    result = {}
+    for article, values in PLAIN.items():
+        listed = [code for codes in values.values() for code in codes.split()]
+        assert len(listed) == len(set(listed)), f"{article}: a country is named twice"
+        assert set(listed) <= rest, f"{article}: {set(listed) - rest} have a full row or no table"
+        if article in ("death_penalty", "houses"):
+            assert set(listed) == rest, f"{article}: nothing about {rest - set(listed)}"
+        result[article] = {
+            "source": PLAIN_SOURCES[article],
+            "values": {value: codes.split() for value, codes in values.items()},
+        }
+    return result
+
+
 def judged(rows):
     listed = [code for _, codes, _ in rows for code in codes.split()]
     assert len(listed) == len(set(listed)), "a country is judged twice"
@@ -481,6 +577,8 @@ def build():
         "id": "constitutions-2000-v1",
         "as_of": "2000-01-01",
         "countries": COUNTRIES,
+        "plain": plain(),
+        "president_terms": PRESIDENT_TERMS.split(),
         "judged": {name: judged(rows) for name, rows in judgements.items()},
     }
 

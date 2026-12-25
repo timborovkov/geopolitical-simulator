@@ -195,7 +195,7 @@ pub fn advice(content: &Content, world: &World) -> Vec<Advice> {
         }
     }
     if started
-        && let Some(outlook) = world.approval_outlook(me)
+        && let Some(outlook) = world.approval_outlook(content, me)
         && outlook.heading < 48
         && let Some((part, policy, _)) = explain::weakest(&outlook)
         && !has_work(world, policy)

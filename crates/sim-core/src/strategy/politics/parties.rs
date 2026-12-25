@@ -719,7 +719,7 @@ impl World {
         x.chair = winner.into();
         x.cohesion = (x.cohesion - 4).max(0);
         self.group_remember(id, MemoryTopic::Legitimacy, -5, 365, "Leadership toppled");
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         if elected {
             c.legislative_support = (c.legislative_support - 4).max(0);
         } else {

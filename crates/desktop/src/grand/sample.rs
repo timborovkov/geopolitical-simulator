@@ -15,7 +15,7 @@ pub fn world(content: &Content, player: &str) -> World {
         .expect("first reports");
     let now = world.day.units();
     let me = id(player);
-    let state = world.strategy.as_mut().expect("strategy state");
+    let state = &mut **world.strategy.as_mut().expect("strategy state");
     let nation = state.nations.get_mut(&me).expect("player nation");
     nation.influence = 13_450;
     nation.readiness = 41;

@@ -171,7 +171,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1/4, 2/4, 3/4, 4/4]
+        part: [1/8, 2/8, 3/8, 4/8, 5/8, 6/8, 7/8, 8/8]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -185,7 +185,8 @@ jobs:
         with:
           name: simulation-tests
           path: target/simulation-tests
-      - run: python scripts/simulation_tests.py run target/simulation-tests ${{ matrix.part }}
+      - name: Run this part, without the longest tests unless started by hand
+        run: python scripts/simulation_tests.py run target/simulation-tests ${{ matrix.part }} ${{ github.event_name == 'workflow_dispatch' && '--all' || '' }}
 
   # The status check that the main branch ruleset requires. Release builds, long replays
   # and the other platforms run nightly in full-validation.yml.

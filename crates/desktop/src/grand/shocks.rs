@@ -428,6 +428,22 @@ fn climate(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
         &format!("{smoke}% of 2000"),
         theme::grade(-(smoke as i32), -120, -90),
     );
+    let will = world.carbon_will(me);
+    let sum: i32 = will.iter().map(|(_, v)| v).sum();
+    let word = match sum {
+        ..=0 => "Few ask for limits",
+        1..=14 => "Some ask for limits",
+        _ => "Many ask for limits",
+    };
+    fact(ui, "Mood in the country", word, PARCHMENT).on_hover_ui(|ui| {
+        note(
+            ui,
+            "What speaks for a further step, and against it. Other governments weigh the same.",
+        );
+        for (label, v) in will.iter().filter(|(_, v)| *v != 0) {
+            fact(ui, label, &format!("{v:+}"), theme::grade(*v, 0, 1));
+        }
+    });
     let level = world.carbon_level(me);
     if world.carbon_floor(me) > 0 {
         note(
