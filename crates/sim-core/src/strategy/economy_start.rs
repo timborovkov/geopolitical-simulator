@@ -5,10 +5,11 @@ use super::*;
 /// People and workforce of each province, as a campaign counts them.
 pub(super) type Census = BTreeMap<String, (i64, i64)>;
 
-/// Smaller places have no economy of their own.
+/// Smaller places have no economy of their own, unless they are full nations with provinces.
 const FEWEST: i64 = 200_000;
 
-/// The opening of every country with published figures of people and more than 200,000 of them.
+/// The opening of every country with published figures of people that has provinces of its own or
+/// more than 200,000 people.
 pub fn eco_world_seeds() -> Vec<EcoLandSeed> {
     eco_seeds_for(&Census::new())
 }
@@ -22,7 +23,7 @@ pub(super) fn eco_seeds_for(census: &Census) -> Vec<EcoLandSeed> {
         .filter_map(|code| {
             let facts = land_facts(code)?;
             let rows = provinces.get(code).map_or(&[][..], Vec::as_slice);
-            (facts.people >= FEWEST && eco_known_land(code))
+            ((facts.people >= FEWEST || !rows.is_empty()) && eco_known_land(code))
                 .then(|| seed(code, facts, rows, census))
         })
         .collect()

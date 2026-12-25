@@ -245,6 +245,7 @@ impl PopulationState {
                     classes: vec![],
                     cells: vec![],
                     first_cells: vec![],
+                    fed: 0,
                     drive: 0,
                     draw: 0,
                     danger: 0,

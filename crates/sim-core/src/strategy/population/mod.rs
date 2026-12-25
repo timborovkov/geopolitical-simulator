@@ -261,6 +261,10 @@ pub struct CountryPeople {
     pub sent: i64,
     #[serde(default)]
     pub first_sent: i64,
+    /// Percent of the food it wants that the country is used to getting. Nothing until the
+    /// first month has been measured.
+    #[serde(default)]
+    pub fed: i32,
     /// Where most newcomers of about the last year came from, and where most of those who
     /// left went.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]

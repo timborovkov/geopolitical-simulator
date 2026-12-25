@@ -3,6 +3,8 @@ use super::ledger::{Postings, add_bands};
 use super::*;
 use crate::demographics::PeoplePosting;
 
+/// Points by which the food of a country goes up and down in ordinary weeks.
+const FOOD_SWING: i32 = 5;
 /// Rates of one country for a month, worked out once for all its people.
 pub(super) struct HomeRates {
     pub facts: &'static LandFacts,
@@ -317,7 +319,7 @@ impl World {
     pub fn vital_reasons(&self, code: &str) -> Option<[MoveReasons; 2]> {
         let state = self.strategy.as_ref()?;
         let book = state.population.countries.get(code)?;
-        let rates = self.home_rates(code, code, Some(&book.pension))?;
+        let rates = self.home_rates(code, code, &self.strategy.as_ref()?.population)?;
         let now = self.population_of(code);
         let first = &book.first;
         let change = |schooling: i32, living: i32, towns: i32| {
@@ -403,23 +405,40 @@ impl World {
             .get(province)
             .map_or_else(ProvinceAppeal::default, |(a, _)| *a)
     }
-    /// Percent of the food a country is short of. Richer countries waste more and store
-    /// more, so that they can lose more before anybody goes hungry.
-    fn food_gap(&self, holder: &str) -> i64 {
-        let spare = land_facts(holder).map_or(0, |f| f.income / 2000).min(20);
-        self.countries
-            .get(&CountryId(holder.into()))
-            .filter(|c| c.report.food_coverage > 0)
-            .map_or(0, |c| {
-                (92 - spare - i64::from(c.report.food_coverage)).max(0)
-            })
+    /// Percent of the food it wants that a country gets, up to the point where nobody goes
+    /// hungry. Richer countries waste more and store more, so that they can lose more.
+    fn food_level(&self, holder: &str) -> Option<i32> {
+        let spare = land_facts(holder).map_or(0, |f| f.income / 2000).min(20) as i32;
+        let c = self.countries.get(&CountryId(holder.into()))?;
+        (c.report.food_coverage > 0).then(|| c.report.food_coverage.min(92 - spare))
+    }
+    /// Points of food a country has lost against what it is used to. The births, deaths and
+    /// moves of 2000 were counted among people who were fed as they were in 2000, so only a
+    /// loss makes them worse.
+    fn food_gap(&self, pop: &PopulationState, holder: &str) -> i64 {
+        let usual = pop.countries.get(holder).map_or(0, |b| b.fed);
+        let now = self.food_level(holder).unwrap_or(usual);
+        i64::from((usual - now - FOOD_SWING).max(0))
+    }
+    /// People get used to better food within months, and never to hunger.
+    fn follow_food(&self, pop: &mut PopulationState) {
+        for (code, book) in &mut pop.countries {
+            if let Some(now) = self.food_level(code) {
+                book.fed = if book.fed == 0 {
+                    now
+                } else {
+                    now.min(book.fed + 1).max(book.fed)
+                };
+            }
+        }
     }
     pub(super) fn home_rates(
         &self,
         holder: &str,
         land: &str,
-        pension: Option<&PensionScheme>,
+        pop: &PopulationState,
     ) -> Option<HomeRates> {
+        let pension = pop.countries.get(holder).map(|b| &b.pension);
         let facts = land_facts(land)?;
         let id = CountryId(holder.into());
         // Health follows the budget and medicine in a power, and order in a smaller state.
@@ -439,7 +458,7 @@ impl World {
             // Care for mothers and small children counts for more than comfort does.
             children: health,
             risk: 2000 - health,
-            hunger: self.food_gap(holder),
+            hunger: self.food_gap(pop, holder),
         })
     }
     /// Points of anger from laws that lock people in, by country.
@@ -461,7 +480,7 @@ impl World {
         pop.provinces
             .iter()
             .filter_map(|(id, p)| {
-                let hunger = self.food_gap(&p.counted_for).min(40) as i32 / 2;
+                let hunger = self.food_gap(pop, &p.counted_for).min(40) as i32 / 2;
                 let v = hunger
                     + if occupied.contains_key(id) { 15 } else { 0 }
                     + if rebels.contains_key(id) { 8 } else { 0 };
@@ -479,15 +498,12 @@ impl World {
         for p in pop.provinces.values_mut() {
             p.month = PopFlows::default();
         }
+        self.follow_food(pop);
         let mut rates: BTreeMap<(String, String), HomeRates> = BTreeMap::new();
         for (id, p) in &pop.provinces {
             let key = (p.counted_for.clone(), home_land(id).to_string());
             if !rates.contains_key(&key)
-                && let Some(r) = self.home_rates(
-                    &key.0,
-                    &key.1,
-                    pop.countries.get(&key.0).map(|b| &b.pension),
-                )
+                && let Some(r) = self.home_rates(&key.0, &key.1, pop)
             {
                 rates.insert(key, r);
             }
