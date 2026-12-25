@@ -19,9 +19,11 @@ Legitimacy (0 to 100) comes from the clout in government, how well the partners 
 
 ## Laws
 
-There are 23 fields and 98 laws. A law needs a sponsor in government, unless you take up a movement's demand or adopt a bill from outside.
+There are 26 fields and 108 laws. A law needs a sponsor in government, unless you take up a movement's demand or adopt a bill from outside.
 
 The opening laws of each country are simplified sketches of its position around 2000, written for the game. Ten fields (courts, health, oil and gas, the central bank, privacy, money in politics, land, family, local autonomy and pensions) count only from the moment they change: what a country was used to in 2000 neither pleases nor angers anyone.
+
+Three fields decide how far a state may bind its people: leaving the country, moving within it, and forced labour. They act through the [population](population-design.md), not through flat bonuses. Elected governments cannot forbid people to leave, tie them to a place, or introduce bonded labour or serfdom, and computer countries hardly ever try. Serfdom needs great estates and a political police. It costs output, sets off flight and unrest, brings sanctions and ends trade agreements.
 
 ### The road to a law
 

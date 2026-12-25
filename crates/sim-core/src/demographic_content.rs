@@ -141,6 +141,8 @@ impl DemographicDefinition {
             day: content.start_day()?,
             countries,
             migration_carries: self.corridors.iter().map(|c| (c.id.clone(), 0)).collect(),
+            outside: [0; 3],
+            outside_households: 0,
         };
         result.validate()?;
         Ok(result)

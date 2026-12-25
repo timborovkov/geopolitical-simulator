@@ -57,7 +57,7 @@ be renamed. The new name shows on the map, in panels and in later news.
 ## Limits
 
 - Speeds, shares and marks are authored game values, not measurements.
-- How many people live in towns is an estimate from infrastructure until the game counts households by province.
+- How many people live in towns comes from the [population](population-design.md). Its split over the provinces of a country is an estimate, except that the named cities always fit in.
 - City figures describe the place; they do not yet change taxes, output or recruitment.
 - Nuclear ruins are recorded for a whole country, so all its cities suffer, not only the one that was hit.
 - Launch sites and military bases are not drawn.

@@ -210,6 +210,7 @@ impl World {
             StrategyAction::Nuclear(order) => self.nuclear_apply(content, id, order, &quote)?,
             StrategyAction::Province(order) => self.province_apply(content, id, order, &quote)?,
             StrategyAction::Route(order) => self.route_apply(content, id, order, &quote)?,
+            StrategyAction::Population(order) => self.population_apply(content, id, order)?,
             StrategyAction::Union(order) => self.union_apply(content, id, order, &quote)?,
             StrategyAction::Rebellion(order) => self.rebel_apply(content, id, order, &quote)?,
             StrategyAction::Configure {

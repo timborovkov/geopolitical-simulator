@@ -133,6 +133,7 @@ impl GameApp {
             Tab::Factions => self.shell.politics.show(ui, content, world),
             Tab::Finance => self.shell.finance.show(ui, content, world),
             Tab::Industry => self.shell.industry.show(ui, content, world),
+            Tab::Population => self.shell.population.show(ui, content, world),
             Tab::Provinces => self.shell.provinces.show(ui, content, world),
             Tab::Research => self.shell.research.show(ui, content, world),
             Tab::Council => self.shell.council.show(ui, content, world),

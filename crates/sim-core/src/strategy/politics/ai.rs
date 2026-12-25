@@ -245,6 +245,10 @@ impl World {
                 .map(|l| l.clout * l.lean * if l.governs { 3 } else { 1 })
                 .sum();
             let old = p.law(d.category).definition();
+            // Hardly any government binds its people, and most that do keep doing it.
+            if d.law.binds_people() && !self.would_bind(id, d.law) {
+                continue;
+            }
             // Closed systems do not open up on a whim, nor open ones close down.
             let caution = if elected {
                 5 * (d.order - old.order).max(0)
@@ -286,6 +290,20 @@ impl World {
                 || !elected && self.polity(id).legitimacy >= 60 && self.ai_chance(id, "decree", 25);
             self.politics_order(content, id, PoliticsOrder::Propose { law, decree });
         }
+    }
+    /// Whether a government of the computer would lock people in or put them to work: only
+    /// a hated one that holds the street, and forced labour hardly ever.
+    fn would_bind(&self, id: &CountryId, law: Statute) -> bool {
+        let p = self.polity(id);
+        let hard = matches!(
+            law,
+            Statute::PrisonLabour | Statute::BondedLabour | Statute::Serfdom
+        );
+        !p.regime.competitive()
+            && p.legitimacy < 45
+            && p.law(LawCategory::Policing).definition().order >= 2
+            && self.roll(&format!("bind:{}:{}", id.0, law.label()), 1000)
+                < if hard { 2 } else { 12 }
     }
     /// Keep the powerful from drifting into opposition.
     fn ai_groups(&mut self, content: &Content, id: &CountryId) {

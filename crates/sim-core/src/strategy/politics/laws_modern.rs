@@ -412,7 +412,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
         category: LawCategory::Pensions,
         text: "Older people depend on their children, with little help from the state.",
         stances: [1, -2, -1, -1, 0, -1, 1, -1],
-        effects: &[(EffectKind::Income, 5), (EffectKind::PublicMood, -2)],
+        effects: &[],
         order: 0,
         legitimacy: -1,
         clout: &[],
@@ -422,7 +422,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
         category: LawCategory::Pensions,
         text: "The state pays a pension from the age of 60, at a high and rising cost.",
         stances: [-1, 2, 1, 0, 1, 1, 0, 1],
-        effects: &[(EffectKind::PublicMood, 2), (EffectKind::Income, -6)],
+        effects: &[],
         order: 0,
         legitimacy: 1,
         clout: &[],
@@ -432,7 +432,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
         category: LawCategory::Pensions,
         text: "A later retirement age saves money but is unpopular with workers.",
         stances: [1, -2, -1, 1, 0, 0, 0, -1],
-        effects: &[(EffectKind::Income, 4), (EffectKind::PublicMood, -2)],
+        effects: &[],
         order: 0,
         legitimacy: 0,
         clout: &[],
@@ -442,7 +442,7 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
         category: LawCategory::Pensions,
         text: "Workers save in private accounts whose value depends on the markets.",
         stances: [2, -2, -1, 1, 0, -1, 0, -1],
-        effects: &[(EffectKind::Income, 6), (EffectKind::PublicMood, -1)],
+        effects: &[],
         order: 0,
         legitimacy: 0,
         clout: &[(GroupKind::Business, 6)],
@@ -693,7 +693,12 @@ pub(super) fn opening_laws(id: &CountryId) -> impl Iterator<Item = Statute> {
         },
         |kit| &kit.modern_laws,
     );
-    opening(id).laws.iter().chain(modern).copied()
+    opening(id)
+        .laws
+        .iter()
+        .chain(modern)
+        .copied()
+        .chain(super::laws_people::people_laws(&id.0))
 }
 impl LawCategory {
     /// Fields that judge a government only by what it changes: people are used to

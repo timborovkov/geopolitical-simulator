@@ -70,6 +70,7 @@ impl World {
                     self.finance_ai(content, id);
                     self.nuclear_ai(content, id);
                     self.provinces_ai(content, id);
+                    self.population_ai(content, id);
                     self.unions_ai(content, id);
                     self.rebels_ai(content, id);
                     self.routes_ai(content, id);
@@ -789,6 +790,7 @@ impl World {
         self.focus_validate(content)?;
         self.nuclear_validate()?;
         self.provinces_validate()?;
+        self.population_validate()?;
         self.cities_validate()?;
         self.routes_validate()?;
         self.unions_validate(content)?;
