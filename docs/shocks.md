@@ -1,0 +1,102 @@
+# Disasters, epidemics and climate
+
+In the [grand-strategy campaign](grand-strategy.md) nature and disease strike countries that did not
+ask for it. Nothing comes on a date and nothing repeats real history. Where a disaster can happen
+follows from geography, climate and the season; whether it does is chance; how bad it gets depends on
+wealth, on the state and on what governments did in the years before. Every rate, chance and effect
+is an authored game value unless this page names a source.
+
+## Where and when
+
+`data/hazards.json` holds a world grid with cells of 2.5 degrees, built from public-domain
+observations before 2000 ([sources](../data/README.md#natural-hazards-and-climate)): strong
+earthquakes, tropical cyclones and their month, volcanoes, rain, how much rain differs from year to
+year, the wettest month, and the warmest month. Each province reads the cell it lies in and the cells
+around it, so a province added later has its risks from its position and coast alone.
+
+| Hazard | Follows from | Season |
+|---|---|---|
+| Earthquake, tsunami | Strong earthquakes near by; a tsunami needs a very strong one and a coast | None |
+| Storm | Cyclone tracks; winter storms on coasts of the middle latitudes | Cyclone month, or winter |
+| Flood | Rain of the wettest month, a wet year | Months around the wettest |
+| Drought | How uneven rain is; a dry spell lasts months and covers whole regions | Harvest year |
+| Heatwave, wildfire | Warmth of the warmest month, dryness | Around the warmest month |
+| Volcano | Volcanoes that erupted in historical times | None |
+
+Sizes follow a steep curve: most events are small and stay in the list of regional news, one twice as
+strong is about half as frequent, and a great one is rare. No event can hit more than a quarter of a
+province's people and industry, so chance alone never ruins a country.
+
+## What it does
+
+An event has a *force*, the part of the province that is hit hard. Deaths depend on force, hazard,
+income a head and protection. The rest builds up and heals slowly:
+
+- people: deaths, and homeless people who return home over months, sooner with help;
+- cities: ruins that take months or years to clear; roads and power lines that must be rebuilt;
+- output: part of the province's industry stands still until it is repaired;
+- harvest: a drought lowers what the country's farms bring in. Stores, imports and money fill the gap;
+  poor, unstable or warring states go hungry;
+- drought also leaves reservoirs low, so hydropower delivers less;
+- the public purse pays for relief and repair; the government is judged by its answer.
+
+One function per system in `shocks/harm.rs` does the damage, so that other systems can take over their part.
+
+## Preparing
+
+Six kinds of protection, each set to a level from none to high. Money is due at once and every year;
+the protection itself grows over years and decays slowly when it is cut.
+
+| Protection | Helps against | Time to build |
+|---|---|---|
+| Building rules | Earthquakes, storms | 15 years |
+| Warning systems | Storms, tsunamis, heat, volcanoes | 3 years |
+| Dykes and drainage | Floods, storm surges, tsunamis | 8 years |
+| Food stores and irrigation | Droughts; stores are used up and refilled | 4 years |
+| Disaster service | All, and repair | 4 years |
+| Epidemic control | Finds outbreaks early, traces contacts | 4 years |
+
+A state that is corrupt or cannot reach its regions gets only part of what it pays for; this is the
+state capacity of the constitution. Computer-run governments buy protection by risk, wealth and
+memory of the last disaster.
+
+## Answering
+
+A large disaster brings a card: help with what is at hand, spend on full relief, ask other countries
+for help, or play the damage down. Asking costs some prestige and brings money from governments that
+think well of the country and of openness. Playing it down is offered only where the press is not
+free. It avoids the loss of trust at first, delays help and costs lives; if the truth comes out, trust
+falls further. When another country is hit, the player can send help, which its government remembers.
+
+## Epidemics
+
+An outbreak starts by chance, more often where people live close to animals, health services are weak,
+the climate is warm or a disaster has just struck. Its contagiousness, severity and way of spreading
+come from the campaign seed. Each week it spreads inside provinces, through towns to other provinces,
+and abroad along borders, travel and migration. Most die out in their region. A pandemic needs a
+contagious disease that nobody caught in time.
+
+Early discovery and contact tracing stop small outbreaks. Later there are advice, restrictions and
+lockdowns, which slow the disease and cost income and patience. Reporting an outbreak openly alerts
+others and brings help, but costs trade for some months; hiding it lets it spread. Research produces
+a vaccine after one to three years, sooner with modern medicine and when countries share results.
+Organisations can take *Common health service* into their charter: members warn each other and share
+vaccines. Diseases are nature's work only; there are no biological weapons in this system.
+
+## Climate
+
+Emissions follow industrial output and the way electricity is made. They warm the world by about two
+tenths of a degree in ten years at the level of 2000. Warmth makes heat, drought, fire, floods and
+strong storms more frequent, coasts a little more exposed, and earthquakes no different. Carbon policy
+has levels from none to strict; it costs income and the goodwill of business and lowers emissions over
+years. Organisations can adopt a *Climate treaty*, which binds members to at least the first level.
+One country alone changes little.
+
+## Limits
+
+- Deaths are counted by province and age band but do not yet lower the population figures; the
+  population system has to take them over with a function of its own.
+- Hazards are averages of large cells; rivers, faults and slopes inside a province are not known.
+- Smaller states without a government of their own in the game have fixed protection by income and stability.
+
+The code is in `crates/sim-core/src/strategy/shocks/`.

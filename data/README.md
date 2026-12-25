@@ -339,6 +339,27 @@ overtaken, as in Bosnia, Croatia and Kazakhstan. Homelands, leaning to town or v
 refugees and the fifty province exceptions are hand-made estimates for play, not published statistics. Small neighbouring peoples are
 grouped. Names and groupings imply no judgement on any claim, and the table has no mark for people whom a state refuses citizenship.
 
+## Natural hazards and climate
+
+[hazards.json](hazards.json) is a world grid of 72 rows and 144 columns with cells of 2.5 degrees. It holds only
+observations made before 2000; the game reads risks for [disasters](../docs/shocks.md) from it. All sources are
+works of the United States government in the public domain, read on 25 December 2026.
+
+| Source | Used for |
+|---|---|
+| [USGS earthquake catalogue](https://earthquake.usgs.gov/fdsnws/event/1/), magnitude 6 and above, 1950 to 1999 | Strong earthquakes a century within 250 km; deep ones count less |
+| [NOAA IBTrACS v04r01](https://www.ncei.noaa.gov/products/international-best-track-archive), 1970 to 1999 | Cyclones of hurricane strength a century within 200 km, and their main month |
+| [NOAA NCEI volcano locations](https://www.ngdc.noaa.gov/hazel/view/hazards/volcano/loc-search) | Volcanoes with eruptions in historical times within 150 km |
+| [NOAA PSL, CMAP precipitation](https://psl.noaa.gov/data/gridded/data.cmap.html), 1979 to 1999 | Rain a day, its difference from year to year, the wettest month |
+| [NOAA PSL, NCEP/NCAR reanalysis](https://psl.noaa.gov/data/gridded/data.ncep.reanalysis.html), 1970 to 1999 | Mean temperature of the warmest month |
+
+`scripts/build_hazards.py DIRECTORY` builds the file with numpy and netCDF4 from downloads named `quake.csv`
+(catalogue query as CSV), `ibtracs.csv` (`ibtracs.ALL.list.v04r01.csv`), `volcanoes-1.json` and so on (the pages of the
+`volcanolocs` service), `precip.mon.mean.nc` and `air.mon.mean.nc`. The archives are revised from time to time, so a later
+download can differ slightly. Rates are stored on a scale on which four steps double them. The catalogues are less
+complete for the 1950s and early 1960s, and a large cell hides differences within it. How often an event does damage, and how
+much, is an authored game value.
+
 ## Global display atlas
 
 **Editorial correction:** the pinned Natural Earth layer draws de facto control and gives Crimea to Russia. The compiled atlas assigns the peninsula and its settlements to Ukraine, which held it on the start date and to which it still belongs under international law. `build_map_atlas.py` applies this on every build, `--correct` reapplies it to the packaged files, and `--validate` rejects an atlas without it. Other disputed borders keep the source's lines and are marked as disputed on the map; see below.
