@@ -46,7 +46,9 @@ pub fn roster_gaps(content: &Content, code: &str) -> Vec<String> {
         count(&|r| {
             let near = r.minors.iter().filter(|m| m.leanings.contains_key(&id));
             near.count()
-        }) >= 1,
+        }) >= 1
+            // Most countries of the tables are too small to have a say abroad.
+            || is_world_power(code),
         "influence in any smaller state",
         "content pack: strategy.minors",
     );

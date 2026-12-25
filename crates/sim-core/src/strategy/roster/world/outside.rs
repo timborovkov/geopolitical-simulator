@@ -81,7 +81,10 @@ fn bond(land: &Land, other: &str) -> Option<(i32, Vec<Pact>)> {
     if story.is_some_and(|v| v < 0) {
         pacts.clear();
     }
-    let heard = near || lean.is_some() || story.is_some() || !pacts.is_empty() || warmth >= 26;
+    // Permanent members of the Security Council have a mission nearly everywhere.
+    let council = ["USA", "GBR", "CHN"].contains(&other);
+    let heard =
+        council || near || lean.is_some() || story.is_some() || !pacts.is_empty() || warmth >= 26;
     pacts.sort_unstable();
     heard.then(|| (story.unwrap_or(warmth).clamp(-90, 78), pacts))
 }

@@ -7,9 +7,10 @@ pub(super) fn oil(land: &Land) -> i64 {
     leading_share(land.code, Oil)
 }
 pub(super) fn tax(land: &Land) -> i32 {
-    // The table counts taxes of the central government; the game's rate covers the state.
+    // The table counts taxes of the central government; the game's rate covers the whole
+    // state and, in poor countries, the grants of donors. The additions are estimates.
     let taken = land.stat("tax_permille") as i32 / 10;
-    (taken + land.by_wealth([6, 7, 8, 6])).clamp(15, 36)
+    (taken + land.by_wealth([11, 8, 8, 6])).clamp(18, 36)
 }
 pub(super) fn energy(land: &Land) -> i32 {
     let dug: i64 = [Oil, Gas, Coal]
@@ -17,7 +18,7 @@ pub(super) fn energy(land: &Land) -> i32 {
         .iter()
         .sum();
     let per_dollar = dug * 9_000_000 / land.gdp / 1000;
-    (72 + land.wealth as i32 * 6 + (per_dollar as i32).min(80)).clamp(60, 170)
+    (80 + land.wealth as i32 * 4 + (per_dollar as i32).min(80)).clamp(60, 170)
 }
 pub(super) fn food(land: &Land) -> i32 {
     let farms = land.stat("farming_permille") as i32;
@@ -176,14 +177,21 @@ pub(super) fn character(land: &Land) -> Character {
     character_of(land.code, likes, focus, goals, projects)
 }
 pub(super) fn credit(land: &Land) -> CreditOpening {
-    let debt = land.stat("debt_pct").clamp(1, 240);
-    let source = if land.published("debt_pct") {
+    // Poor countries owed most of their debt to public lenders at rates far below the
+    // market. The game counts what it is worth at market rates: an estimated half.
+    let face = land.stat("debt_pct").clamp(1, 240);
+    let debt = if land.wealth == 0 {
+        (face / 2).max(1)
+    } else {
+        face
+    };
+    let source = if land.published("debt_pct") && land.wealth > 0 {
         CreditSource::WorldBank
     } else {
         CreditSource::Authored
     };
     let euro = land.row.currency == "EUR";
-    let trust = land.by_wealth([34, 46, 60, 84]) - (debt / 12) as i32 - land.tension * 4;
+    let trust = land.by_wealth([42, 48, 60, 84]) - (debt / 12) as i32 - land.tension * 4;
     credit_of(
         land.code,
         debt,

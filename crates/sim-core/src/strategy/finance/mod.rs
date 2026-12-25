@@ -281,7 +281,8 @@ impl PublicFinance {
             outlook_since: start,
             bank: CentralBank {
                 mandate: d.mandate,
-                rate: (NEUTRAL_RATE + (d.inflation - ORDINARY_INFLATION) / 3).max(0),
+                rate: (NEUTRAL_RATE + (d.inflation - ORDINARY_INFLATION) / 3)
+                    .clamp(0, MAX_BANK_RATE),
                 ordered: NEUTRAL_RATE,
                 pressed_until: None,
                 next_change: start,
