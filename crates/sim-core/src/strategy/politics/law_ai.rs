@@ -19,7 +19,7 @@ impl World {
             let clout = p.clout();
             p.coalition
                 .iter()
-                .map(|k| clout[*k as usize] * (law.stance(*k) - old.stance(*k)))
+                .map(|k| clout[*k as usize] * self.law_gain(id, *k, law, old))
                 .sum()
         };
         let mut orders = vec![];
