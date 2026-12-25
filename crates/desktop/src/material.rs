@@ -1,7 +1,7 @@
 //! Surfaces of the interface, painted in code: grained graphite slabs, sunken wells,
 //! brass trim, header plates and pressed buttons. Light always falls from above, so
 //! raised things carry a bright upper edge and sunken ones a dark one.
-use crate::theme::{BRASS, BRASS_BRIGHT, BRASS_DIM, INK, PARCHMENT, bold, wash};
+use crate::theme::{BRASS, BRASS_BRIGHT, INK, PARCHMENT, bold, wash};
 use eframe::egui::{
     self, Color32, Painter, Pos2, Rect, Response, Sense, Shape, Stroke, StrokeKind, Ui, Vec2,
     epaint::Mesh, pos2, vec2,
@@ -10,69 +10,24 @@ use eframe::egui::{
 const fn rgb(r: u8, g: u8, b: u8) -> Color32 {
     Color32::from_rgb(r, g, b)
 }
+fn rgba(r: u8, g: u8, b: u8, a: u8) -> Color32 {
+    Color32::from_rgba_unmultiplied(r, g, b, a)
+}
 /// Upper and lower shade of the body of a panel.
-pub const BODY: (Color32, Color32) = (rgb(37, 37, 37), rgb(25, 25, 26));
+pub const BODY: (Color32, Color32) = (rgb(16, 21, 31), rgb(11, 15, 23));
 /// Header plates, tabs in front, group headings.
-pub const PLATE: (Color32, Color32) = (rgb(61, 58, 53), rgb(38, 37, 36));
+pub const PLATE: (Color32, Color32) = (rgb(25, 32, 46), rgb(18, 24, 35));
 /// Buttons and tiles standing on a panel.
-pub const RAISED: (Color32, Color32) = (rgb(61, 59, 55), rgb(40, 39, 38));
+pub const RAISED: (Color32, Color32) = (rgb(30, 38, 54), rgb(22, 28, 41));
 /// The dark seam between any two pieces.
-pub const SEAM: Color32 = rgb(9, 9, 10);
+pub const SEAM: Color32 = rgb(6, 9, 14);
+/// Crisp modern translucent edge stroke.
+fn edge_stroke() -> Color32 {
+    rgba(148, 163, 184, 40)
+}
 
-const GRAIN: usize = 128;
-/// Tileable brushed grain: fine speckle over short horizontal strokes.
-fn grain(ctx: &egui::Context) -> egui::TextureId {
-    let id = egui::Id::new("frame-grain");
-    ctx.data(|d| d.get_temp::<egui::TextureHandle>(id))
-        .unwrap_or_else(|| {
-            let noise = |x: usize, y: usize| {
-                let mut h = ((x % GRAIN) as u32).wrapping_mul(374_761_393)
-                    ^ ((y % GRAIN) as u32).wrapping_mul(668_265_263);
-                h = (h ^ (h >> 13)).wrapping_mul(1_274_126_177);
-                ((h ^ (h >> 16)) & 0xff) as f32 / 127.5 - 1.0
-            };
-            let mut pixels = Vec::with_capacity(GRAIN * GRAIN);
-            for y in 0..GRAIN {
-                for x in 0..GRAIN {
-                    let stroke = (0..14).map(|i| noise(x + i, y + 7)).sum::<f32>() / 14.0;
-                    let value = noise(x, y) * 0.34 + stroke * 1.7;
-                    pixels.push(if value > 0.0 {
-                        Color32::from_white_alpha((value * 13.0).min(16.0) as u8)
-                    } else {
-                        Color32::from_black_alpha((-value * 46.0).min(60.0) as u8)
-                    });
-                }
-            }
-            let texture = ctx.load_texture(
-                "frame-grain",
-                egui::ColorImage::new([GRAIN, GRAIN], pixels),
-                egui::TextureOptions {
-                    wrap_mode: egui::TextureWrapMode::Repeat,
-                    ..egui::TextureOptions::LINEAR
-                },
-            );
-            ctx.data_mut(|d| d.insert_temp(id, texture.clone()));
-            texture
-        })
-        .id()
-}
-fn grain_uv(painter: &Painter, p: Pos2) -> Pos2 {
-    let scale = painter.pixels_per_point().max(1.0).floor() / GRAIN as f32;
-    pos2(p.x * scale, p.y * scale)
-}
-/// Lay grain over a surface that is already coloured.
-pub fn grained(painter: &Painter, rect: Rect, strength: f32) {
-    if !rect.is_positive() {
-        return;
-    }
-    let mut mesh = Mesh::with_texture(grain(painter.ctx()));
-    mesh.add_rect_with_uv(
-        rect,
-        Rect::from_min_max(grain_uv(painter, rect.min), grain_uv(painter, rect.max)),
-        Color32::from_white_alpha((255.0 * strength.clamp(0.0, 1.0)) as u8),
-    );
-    painter.add(Shape::mesh(mesh));
-}
+/// Kept as a clean no-op so panels stay smooth and modern without gritty noise.
+pub fn grained(_painter: &Painter, _rect: Rect, _strength: f32) {}
 fn hline(painter: &Painter, rect: Rect, y: f32, color: Color32) {
     painter.rect_filled(
         Rect::from_min_max(pos2(rect.left(), y), pos2(rect.right(), y + 1.0)),
@@ -80,80 +35,70 @@ fn hline(painter: &Painter, rect: Rect, y: f32, color: Color32) {
         color,
     );
 }
-/// Dark outline with a lit upper and a dim lower inner edge.
+/// Clean single hairline border with a subtle top specular sheen.
 pub fn bevel(painter: &Painter, rect: Rect, light: u8) {
-    painter.rect_stroke(rect, 0.0, Stroke::new(1.0_f32, SEAM), StrokeKind::Inside);
-    let inner = rect.shrink(1.0);
-    hline(
-        painter,
-        inner,
-        inner.top(),
-        Color32::from_white_alpha(light),
+    painter.rect_stroke(
+        rect,
+        4.0,
+        Stroke::new(1.0_f32, edge_stroke()),
+        StrokeKind::Inside,
     );
-    hline(
-        painter,
-        inner,
-        inner.bottom() - 1.0,
-        Color32::from_black_alpha(70),
-    );
+    if light > 0 {
+        let inner = rect.shrink2(vec2(3.0, 1.0));
+        if inner.is_positive() {
+            hline(
+                painter,
+                inner,
+                inner.top(),
+                Color32::from_white_alpha((light / 2).min(24)),
+            );
+        }
+    }
 }
-/// A raised piece: gradient, grain and bevel.
+/// A raised piece: sleek rounded fill, subtle gradient, single clean border.
 pub fn slab(painter: &Painter, rect: Rect, top: Color32, bottom: Color32) {
     if !rect.is_positive() {
         return;
     }
-    wash(painter, rect, top, bottom);
-    grained(painter, rect, 0.8);
-    bevel(painter, rect, 34);
+    painter.rect_filled(rect, 5.0, bottom);
+    wash(painter, rect.shrink(1.0), top, bottom);
+    painter.rect_stroke(
+        rect,
+        5.0,
+        Stroke::new(1.0_f32, edge_stroke()),
+        StrokeKind::Inside,
+    );
 }
-/// A sunken field: dark floor, shadow under the upper lip, light on the lower one.
+/// A sunken field: clean dark obsidian slot with a subtle hairline border.
 pub fn well(painter: &Painter, rect: Rect) {
     if !rect.is_positive() {
         return;
     }
-    painter.rect_filled(rect, 0.0, INK);
-    let mut lip = rect;
-    lip.set_height(rect.height().min(7.0));
-    wash(
-        painter,
-        lip,
-        Color32::from_black_alpha(170),
-        Color32::TRANSPARENT,
-    );
-    painter.rect_stroke(rect, 0.0, Stroke::new(1.0_f32, SEAM), StrokeKind::Inside);
-    hline(
-        painter,
+    painter.rect_filled(rect, 5.0, INK);
+    painter.rect_stroke(
         rect,
-        rect.bottom() - 1.0,
-        Color32::from_white_alpha(20),
+        5.0,
+        Stroke::new(1.0_f32, rgba(148, 163, 184, 28)),
+        StrokeKind::Inside,
     );
 }
-/// The body of a docked or floating panel.
+/// The body of a docked or floating panel: clean dark obsidian-glass with a single crisp edge.
 pub fn body(painter: &Painter, rect: Rect) {
     if !rect.is_positive() {
         return;
     }
     wash(painter, rect, BODY.0, BODY.1);
-    grained(painter, rect, 0.7);
-    // Shade gathers along both long sides, as on a recessed board.
-    let depth = 22.0_f32.min(rect.width() / 4.0);
-    for (from, to) in [
-        (rect.left(), rect.left() + depth),
-        (rect.right(), rect.right() - depth),
-    ] {
-        fade(
-            painter,
-            Rect::from_two_pos(pos2(from, rect.top()), pos2(to, rect.bottom())),
-            from > to,
-            Color32::from_black_alpha(64),
-        );
-    }
-    bevel(painter, rect, 26);
     painter.rect_stroke(
-        rect.shrink(2.0),
+        rect,
         0.0,
-        Stroke::new(1.0_f32, BRASS_DIM.gamma_multiply(0.55)),
+        Stroke::new(1.0_f32, edge_stroke()),
         StrokeKind::Inside,
+    );
+    hline(
+        painter,
+        rect.shrink(1.0),
+        rect.top() + 1.0,
+        Color32::from_white_alpha(16),
     );
 }
 /// Colour on one side of a rectangle that runs out to nothing on the other.
@@ -172,25 +117,16 @@ pub fn fade(painter: &Painter, rect: Rect, from_right: bool, color: Color32) {
     mesh.add_triangle(0, 2, 3);
     painter.add(Shape::mesh(mesh));
 }
-/// Brass moulding along a horizontal edge: seam, metal, seam.
+/// Clean 1px accent hairline along a horizontal edge.
 pub fn moulding(painter: &Painter, rect: Rect, y: f32) {
-    let band = |dy: f32, color: Color32| hline(painter, rect, y + dy, color);
-    band(-1.0, SEAM);
-    band(0.0, BRASS.lerp_to_gamma(Color32::WHITE, 0.12));
-    band(1.0, BRASS_DIM);
-    band(2.0, SEAM);
+    hline(painter, rect, y, rgba(148, 163, 184, 54));
+    hline(painter, rect, y + 1.0, Color32::from_black_alpha(120));
 }
-/// A thin rule that starts in brass and runs out to the right.
+/// A thin modern section rule that starts in gold and fades cleanly to the right.
 pub fn rule(painter: &Painter, x: egui::Rangef, y: f32) {
     let rect = Rect::from_min_max(pos2(x.min, y), pos2(x.max, y + 1.0));
-    hline(
-        painter,
-        rect.translate(vec2(0.0, 1.0)),
-        y + 1.0,
-        Color32::from_black_alpha(120),
-    );
-    hline(painter, rect, y, BRASS_DIM.gamma_multiply(0.45));
-    fade(painter, rect, false, BRASS);
+    hline(painter, rect, y, rgba(148, 163, 184, 30));
+    fade(painter, rect, false, BRASS.gamma_multiply(0.75));
 }
 /// Rectangle with cut corners: left top, right top, right bottom, left bottom.
 pub fn cut(rect: Rect, [lt, rt, rb, lb]: [f32; 4]) -> Vec<Pos2> {
@@ -210,7 +146,7 @@ pub fn cut(rect: Rect, [lt, rt, rb, lb]: [f32; 4]) -> Vec<Pos2> {
     corner(rect.left_bottom(), lb, right, -down);
     points
 }
-/// A convex raised piece of any outline, with grain, seam and a metal edge.
+/// A convex raised piece of any outline, with sleek gradient and single clean border.
 pub fn shaped(painter: &Painter, points: &[Pos2], top: Color32, bottom: Color32, metal: Color32) {
     let bounds = Rect::from_points(points);
     let shade = |y: f32| {
@@ -220,46 +156,28 @@ pub fn shaped(painter: &Painter, points: &[Pos2], top: Color32, bottom: Color32,
         )
     };
     let mut plain = Mesh::default();
-    let mut grained = Mesh::with_texture(grain(painter.ctx()));
     for p in points {
         plain.colored_vertex(*p, shade(p.y));
-        grained.vertices.push(egui::epaint::Vertex {
-            pos: *p,
-            uv: grain_uv(painter, *p),
-            color: Color32::from_white_alpha(200),
-        });
     }
     for i in 2..points.len() as u32 {
         plain.add_triangle(0, i - 1, i);
-        grained.add_triangle(0, i - 1, i);
     }
     painter.add(Shape::mesh(plain));
-    painter.add(Shape::mesh(grained));
-    let center = bounds.center();
-    let inset = |by: f32| -> Vec<Pos2> {
-        points
-            .iter()
-            .map(|p| {
-                pos2(
-                    p.x - (p.x - center.x).signum() * by,
-                    p.y - (p.y - center.y).signum() * by,
-                )
-            })
-            .collect()
-    };
-    painter.add(Shape::closed_line(inset(2.0), Stroke::new(1.0_f32, metal)));
-    painter.add(Shape::closed_line(inset(0.5), Stroke::new(1.5_f32, SEAM)));
+    painter.add(Shape::closed_line(
+        points.to_vec(),
+        Stroke::new(1.0_f32, metal.gamma_multiply(0.7)),
+    ));
 }
-/// Shadow of a docked piece on the map beside or below it.
+/// Soft ambient shadow of a floating or docked piece over the map.
 pub fn cast(painter: &Painter, rect: Rect) {
     painter.add(
         egui::Shadow {
-            offset: [0, 3],
-            blur: 18,
-            spread: 1,
-            color: Color32::from_black_alpha(165),
+            offset: [0, 6],
+            blur: 26,
+            spread: 2,
+            color: Color32::from_black_alpha(180),
         }
-        .as_shape(rect, 0.0),
+        .as_shape(rect, 4.0),
     );
 }
 
@@ -292,82 +210,55 @@ impl State {
         self
     }
 }
-/// Paint a button face. Returns the ink for its words and for its icon.
+/// Paint a sleek modern rounded button. Returns the ink for its words and for its icon.
 pub fn button(painter: &Painter, rect: Rect, tone: Tone, state: State) -> (Color32, Color32) {
-    let faint = rgb(150, 144, 133);
+    let faint = rgb(118, 130, 148);
+    let r = 5.0;
     if !state.enabled && !state.on {
-        painter.rect_filled(rect, 0.0, rgb(31, 31, 31));
+        painter.rect_filled(rect, r, rgb(18, 23, 33));
         painter.rect_stroke(
             rect,
-            0.0,
-            Stroke::new(1.0_f32, rgb(48, 47, 45)),
+            r,
+            Stroke::new(1.0_f32, rgba(148, 163, 184, 24)),
             StrokeKind::Inside,
         );
         return (faint, faint);
     }
-    let (mut top, mut bottom, metal, ink, accent) = match tone {
-        _ if state.on => (
-            rgb(52, 43, 27),
-            rgb(84, 68, 40),
-            BRASS,
-            BRASS_BRIGHT,
-            BRASS_BRIGHT,
-        ),
-        Tone::Plain => (RAISED.0, RAISED.1, Color32::TRANSPARENT, PARCHMENT, BRASS),
+    let (mut fill, mut edge, ink, accent) = match tone {
+        _ if state.on => (rgb(44, 54, 76), BRASS, BRASS_BRIGHT, BRASS),
+        Tone::Plain => (rgb(28, 36, 51), edge_stroke(), PARCHMENT, BRASS),
         Tone::Prime => (
-            rgb(112, 90, 51),
-            rgb(65, 51, 29),
-            rgb(206, 174, 110),
-            rgb(255, 247, 228),
-            rgb(255, 230, 172),
+            rgb(168, 126, 48),
+            rgb(238, 198, 112),
+            rgb(255, 252, 244),
+            rgb(255, 240, 192),
         ),
         Tone::Grave => (
-            rgb(104, 46, 40),
-            rgb(66, 30, 28),
-            rgb(150, 74, 62),
-            rgb(248, 226, 218),
-            rgb(240, 170, 152),
+            rgb(138, 42, 46),
+            rgb(220, 96, 98),
+            rgb(255, 240, 240),
+            rgb(252, 186, 186),
         ),
     };
     if state.down {
-        std::mem::swap(&mut top, &mut bottom);
-        top = top.lerp_to_gamma(Color32::BLACK, 0.18);
+        fill = fill.lerp_to_gamma(Color32::BLACK, 0.20);
     } else if state.hot && !state.on {
-        top = top.lerp_to_gamma(Color32::WHITE, 0.10);
-        bottom = bottom.lerp_to_gamma(Color32::WHITE, 0.07);
+        fill = fill.lerp_to_gamma(Color32::WHITE, 0.10);
+        if tone == Tone::Plain {
+            edge = BRASS.gamma_multiply(0.85);
+        }
     }
-    let sunk = state.down || state.on;
-    if tone == Tone::Prime && !state.on {
-        // The main action is cut like a nameplate.
-        shaped(painter, &cut(rect, [6.0; 4]), top, bottom, metal);
-        return (ink, accent);
-    }
-    wash(painter, rect, top, bottom);
-    grained(painter, rect, 0.8);
-    bevel(painter, rect, if sunk { 0 } else { 42 });
-    if sunk {
-        let mut lip = rect.shrink(1.0);
-        lip.set_height(5.0_f32.min(lip.height()));
-        wash(
-            painter,
-            lip,
-            Color32::from_black_alpha(130),
-            Color32::TRANSPARENT,
+    painter.rect_filled(rect, r, fill);
+    if !state.down {
+        let top_sheen = Rect::from_min_max(
+            pos2(rect.left() + r, rect.top() + 1.0),
+            pos2(rect.right() - r, rect.top() + 2.0),
         );
+        if top_sheen.is_positive() {
+            painter.rect_filled(top_sheen, 0.0, Color32::from_white_alpha(26));
+        }
     }
-    let edge = if state.hot && tone == Tone::Plain {
-        BRASS
-    } else {
-        metal
-    };
-    if edge != Color32::TRANSPARENT {
-        painter.rect_stroke(
-            rect.shrink(1.0),
-            0.0,
-            Stroke::new(1.0_f32, edge.gamma_multiply(if sunk { 0.9 } else { 0.7 })),
-            StrokeKind::Inside,
-        );
-    }
+    painter.rect_stroke(rect, r, Stroke::new(1.0_f32, edge), StrokeKind::Inside);
     if state.hot && tone == Tone::Plain {
         (Color32::WHITE, BRASS_BRIGHT)
     } else {
@@ -380,7 +271,7 @@ pub fn text_button(ui: &mut Ui, enabled: bool, label: &str, size: f32) -> Respon
         .painter()
         .layout_no_wrap(label.to_owned(), bold(size), PARCHMENT);
     let (rect, response) = ui.allocate_exact_size(
-        galley.size() + vec2(size * 1.3, size * 0.62),
+        galley.size() + vec2(size * 1.4, size * 0.68),
         if enabled {
             Sense::click()
         } else {
@@ -399,17 +290,20 @@ pub fn text_button(ui: &mut Ui, enabled: bool, label: &str, size: f32) -> Respon
     }
     response
 }
-/// Heading of a table or group: a narrow plate with room for a figure at its end.
+/// Heading of a table or group: a clean flat header strip.
 pub fn header(painter: &Painter, rect: Rect, lit: bool) {
-    let (top, bottom) = if lit {
-        (
-            PLATE.0.lerp_to_gamma(Color32::WHITE, 0.08),
-            PLATE.1.lerp_to_gamma(Color32::WHITE, 0.05),
-        )
+    let fill = if lit {
+        PLATE.0.lerp_to_gamma(Color32::WHITE, 0.08)
     } else {
-        PLATE
+        PLATE.0
     };
-    slab(painter, rect, top, bottom);
+    painter.rect_filled(rect, 4.0, fill);
+    painter.rect_stroke(
+        rect,
+        4.0,
+        Stroke::new(1.0_f32, rgba(148, 163, 184, 24)),
+        StrokeKind::Inside,
+    );
 }
 
 #[cfg(test)]

@@ -35,7 +35,7 @@ fn front_card(
     egui::Frame::new()
         .fill(ROW)
         .stroke(Stroke::new(1.0_f32, LINE))
-        .corner_radius(1)
+        .corner_radius(theme::R)
         .inner_margin(egui::Margin::same(10))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());

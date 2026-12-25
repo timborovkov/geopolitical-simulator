@@ -310,6 +310,8 @@ impl GameApp {
             });
         let mut choice = Choice::Stay;
         let mut ready = None;
+        // The space for the terms is there from the start, so the buttons stay put.
+        let terms = ui.next_widget_position().y + 68.0;
         if let Some(country) = chosen.clone() {
             ui.add_space(4.0);
             let action = StrategyAction::TakeOver {
@@ -327,7 +329,7 @@ impl GameApp {
                 }
             }
         }
-        ui.add_space(6.0);
+        ui.add_space((terms - ui.next_widget_position().y).max(0.0) + 6.0);
         ui.horizontal(|ui| {
             let label = ready.as_ref().map_or_else(
                 || "Choose a country".to_owned(),

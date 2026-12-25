@@ -113,13 +113,13 @@ static ACHIEVEMENTS: [AchievementDefinition; 20] = [
     trophy(
         "duty_free",
         "Duty Free",
-        "Hold eight trade agreements at once.",
+        "Sign eight trade agreements and hold them at once.",
         "package",
     ),
     trophy(
         "group_photo",
         "Group Photo",
-        "Hold five alliances at once. Everyone squeeze in.",
+        "Sign five alliances and hold them at once.",
         "handshake",
     ),
     trophy(
