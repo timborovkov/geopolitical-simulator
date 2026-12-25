@@ -842,7 +842,7 @@ fn crown_page(ui: &mut Ui, content: &Content, world: &World, b: &BasicLaw) -> Op
             "The monarch represents the state and does not govern."
         },
     );
-    note(ui, &format!("Reigning monarch, born {}.", c.born));
+    note(ui, format!("Reigning monarch, born {}.", c.born));
     stat(
         ui,
         "Respect for the monarch",
@@ -884,7 +884,7 @@ fn crown_page(ui: &mut Ui, content: &Content, world: &World, b: &BasicLaw) -> Op
         let word = if age < REGNAL_AGE { ", a child" } else { "" };
         note(
             ui,
-            &format!("{} in line, born {}{word}.", ordinal(n + 1), h.born),
+            format!("{} in line, born {}{word}.", ordinal(n + 1), h.born),
         );
         stat(
             ui,
