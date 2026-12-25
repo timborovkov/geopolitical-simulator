@@ -13,7 +13,8 @@ The first step is in the game for all 174 countries of a new campaign:
 - [Movements that existed on 1 January 2000](../data/README.md#movements-for-self-rule-in-2000), each with a people, a
   homeland, an aim and an opening support. Another people can found one when its support is high enough for long enough.
 - A movement can speak for several peoples or for one region only. Areas that a government did not run on
-  1 January 2000 are marked as outside its control: it can neither ban nor reform anything there.
+  1 January 2000 are marked as outside its control: it can neither ban nor reform anything there,
+  and no uprising against it begins or spreads there.
 - Support in each claimed province with its reasons, organisation, remembered wrongs, and claims over several provinces.
 - Four aims: cultural rights, autonomy, a federal state and independence. Two refusals raise the aim, a weak movement lowers it.
 - Demands with a deadline. A government grants, promises or refuses; silence counts as a refusal, and so does a broken promise.

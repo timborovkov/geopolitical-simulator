@@ -175,6 +175,20 @@ impl World {
             m.self_rule
         }
     }
+    /// Provinces of a country that its government does not run: homelands of movements that
+    /// had separated before the campaign.
+    pub fn provinces_beyond_control(&self, id: &CountryId) -> BTreeSet<&'static str> {
+        let Some(state) = &self.strategy else {
+            return BTreeSet::new();
+        };
+        state
+            .independence
+            .within(id)
+            .filter(|m| m.self_rule == SelfRuleStatus::Separate)
+            .flat_map(|m| m.homeland())
+            .map(String::as_str)
+            .collect()
+    }
     /// Causes shared by the whole people. The first is what no law or income explains.
     fn self_rule_common(&self, m: &SelfRuleMovement) -> Vec<(String, i32)> {
         let id = &m.country;

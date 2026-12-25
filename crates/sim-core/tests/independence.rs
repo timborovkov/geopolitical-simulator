@@ -336,3 +336,24 @@ fn the_whole_world_opens_with_its_movements() {
     let all = &st(&world).independence.movements;
     assert!(all.iter().all(|m| !m.people.id().starts_with("other")));
 }
+
+#[test]
+fn nobody_rises_against_a_government_that_is_not_there() {
+    let content = Content::grand_strategy_world().unwrap();
+    let mut world = World::new(&content, id("SRB"), 2000).unwrap();
+    let beyond = world.provinces_beyond_control(&id("SRB"));
+    assert_eq!(beyond.len(), 3, "{beyond:?}");
+    let all: Vec<String> = st(&world)
+        .provinces_of("SRB")
+        .map(|(p, _)| p.to_string())
+        .collect();
+    for p in all {
+        state(&mut world).rebels.anger.insert(p, 90);
+    }
+    months(&content, &mut world, 3);
+    let risings: Vec<_> = st(&world).rebels.against("SRB").collect();
+    assert!(!risings.is_empty(), "the rest of the country does rise");
+    for r in risings {
+        assert!(beyond.iter().all(|p| !r.covers(p)), "{}", r.home);
+    }
+}

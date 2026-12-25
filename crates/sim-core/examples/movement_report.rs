@@ -42,6 +42,22 @@ fn main() -> Result<(), String> {
     }
     println!("After {years} years");
     show(&world);
+    let rebels = &world.strategy.as_ref().expect("grand strategy").rebels;
+    println!("Uprisings that are over");
+    for r in &rebels.records {
+        println!(
+            "  {} {} {} {}: {}",
+            r.ended.units() / 360,
+            r.country,
+            r.home,
+            r.cause.label(),
+            r.ending.label()
+        );
+    }
+    println!("Provinces on their own");
+    for (id, f) in &rebels.free {
+        println!("  {id} from {} in year {}", f.from.0, f.since.units() / 360);
+    }
     println!("Records");
     for r in &world
         .strategy
