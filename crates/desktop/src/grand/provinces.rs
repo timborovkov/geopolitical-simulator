@@ -29,6 +29,8 @@ pub struct Provinces {
     work: ProvinceWork,
     /// Shows uprisings instead of the ministry of works.
     pub uprisings: bool,
+    /// Which city is marked or being renamed.
+    pub naming: cities::Naming,
 }
 impl Default for Provinces {
     fn default() -> Self {
@@ -37,6 +39,7 @@ impl Default for Provinces {
             sort: Sort::Economy,
             work: ProvinceWork::Rail,
             uprisings: false,
+            naming: cities::Naming::default(),
         }
     }
 }
@@ -181,6 +184,7 @@ impl Provinces {
                 });
             });
         });
+        let mut outcome = cities::section(ui, content, world, &profile.id, &mut self.naming);
         theme::section(ui, "Known for");
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing = Vec2::new(5.0, 5.0);
@@ -196,7 +200,6 @@ impl Provinces {
         });
         theme::section(ui, "Industry here");
         industry_grid(ui, state, profile, p);
-        let mut outcome = None;
         if let Some(h) = state.theatre.ground.get(&profile.id) {
             theme::section(ui, "Under occupation");
             theme::meter(

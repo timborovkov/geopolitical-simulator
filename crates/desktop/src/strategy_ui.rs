@@ -44,6 +44,14 @@ impl GameApp {
             }
             map::MapClick::Province(id) => {
                 self.shell.provinces.selected = Some(id);
+                self.shell.provinces.naming.chosen = None;
+                self.shell.provinces.uprisings = false;
+                self.shell.reset_scroll = true;
+                self.tab = Tab::Provinces;
+            }
+            map::MapClick::Town { province, city } => {
+                self.shell.provinces.selected = Some(province);
+                self.shell.provinces.naming.chosen = Some(city);
                 self.shell.provinces.uprisings = false;
                 self.shell.reset_scroll = true;
                 self.tab = Tab::Provinces;
