@@ -313,7 +313,7 @@ impl World {
             a.add(format!("{them} started a war"), 12);
         }
         let price = state.industry.prices[good.index()];
-        a.add("Fuel is dear, and scarcity pays", (price - 10_000) / 600);
+        a.add("Fuel is scarce and expensive", (price - 10_000) / 600);
         a
     }
 }

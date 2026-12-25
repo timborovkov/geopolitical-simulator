@@ -700,7 +700,7 @@ impl World {
         };
         match approach {
             Approach::Meet => {
-                add("An open door", 60);
+                add("Willing to talk", 60);
                 add("Legitimacy", (p.legitimacy - 50) / 3);
                 match a.quality {
                     T::Conciliator => add("A conciliator", 20),
@@ -708,11 +708,11 @@ impl World {
                     _ => {}
                 }
                 if !free {
-                    add("They fear a trap", -12);
+                    add("They fear an arrest", -12);
                 }
             }
             Approach::CoOpt => {
-                add("A desk, a car and a title", 28);
+                add("The offer of a post", 28);
                 add("Legitimacy", (p.legitimacy - 45) / 2);
                 match a.quality {
                     T::Ambitious => add("Ambitious", 28),
@@ -721,7 +721,7 @@ impl World {
                     T::Incendiary => add("An incendiary", -12),
                     _ => {}
                 }
-                add("They have more to lose", -a.popularity / 5);
+                add("Their following is large", -a.popularity / 5);
                 if a.movement.is_some() {
                     add("A movement is watching", -8);
                 }
@@ -732,17 +732,17 @@ impl World {
                 add("Legitimacy", (p.legitimacy - 50) / 3);
                 add("Their popularity", -(a.popularity - 20) / 3);
                 if a.quality == T::Showman {
-                    add("Born for the stage", -15);
+                    add("A skilled public speaker", -15);
                 }
                 if a.exposed && a.backer.is_some() {
-                    add("Everybody knows who pays them", 20);
+                    add("Their foreign backer is known", 20);
                 }
             }
             Approach::Discredit => {
-                add("A thick file", if free { 42 } else { 60 });
+                add("Police records about them", if free { 42 } else { 60 });
                 match a.quality {
                     T::Incorruptible => add("Incorruptible", -20),
-                    T::Showman | T::Ambitious => add("A careless past", 10),
+                    T::Showman | T::Ambitious => add("Mistakes in the past", 10),
                     _ => {}
                 }
                 if a.exposed && a.backer.is_some() {
@@ -986,7 +986,7 @@ impl World {
                 }
                 q.influence = 5;
                 q.lines = vec![
-                    "Guards at the door and a quiet word to the police".into(),
+                    "Bodyguards and protection by the police".into(),
                     "+5 popularity, and −8 radicalism in their movement".into(),
                     format!(
                         "+4 approval for a year: {}",

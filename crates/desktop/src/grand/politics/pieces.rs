@@ -257,7 +257,7 @@ pub(super) fn group_actions(
                     action,
                     label,
                     icon,
-                    "Arrests make enemies, and the frightened rarely tell you so.",
+                    "Arrests turn people against the government, and polls show it only in part.",
                 )
             } else {
                 order_button(ui, content, world, action, label, icon)

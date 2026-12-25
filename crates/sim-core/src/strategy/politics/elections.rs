@@ -1148,7 +1148,7 @@ impl World {
         };
         let c = &self.countries[id];
         let mut t: Reasons = vec![
-            ("A taste for office".into(), 24),
+            ("Interest in ministries".into(), 24),
             ("Common ground".into(), a.closeness(b) - 50),
         ];
         if c.coalition.contains(lead) && c.coalition.contains(partner) {
@@ -1415,7 +1415,7 @@ impl World {
         let share = self.house_share(id, &c.coalition);
         let own = self.own_party(id);
         let mut t: Reasons = vec![
-            ("An even house".into(), 50),
+            ("Even chances in the chamber".into(), 50),
             (
                 "Seats behind the government".into(),
                 ((share - 50) * 5).clamp(-45, 45),

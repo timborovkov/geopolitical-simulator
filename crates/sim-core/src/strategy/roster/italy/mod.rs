@@ -117,8 +117,8 @@ pub(super) static KIT: PowerKit = PowerKit {
         ],
         unrest: 12, grievances: 4, loyalty: 55, succession: 70,
         groups: [
-            "Confederation of Industry", "Three Union Table", "Growers' League", "Orders of the Professions",
-            "Defence Staff Circle", "Ministries of Rome", "Parish and Family", "Associations of the Square",
+            "Confederation of Industry", "Trade Union Confederations", "Growers' League", "Orders of the Professions",
+            "Defence Staff Circle", "Ministries of Rome", "Parish and Family", "Citizens' Committees",
         ],
         given: ["Ettore", "Loredana", "Fulvio", "Mirella", "Corrado", "Nives", "Tullio", "Graziella"],
         family: ["Bellandi", "Moscarini", "Tarquini", "Zorzetto", "Laviano", "Cossaro", "Pedrelli", "Andreozzi"],

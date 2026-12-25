@@ -62,7 +62,7 @@ pub(super) static CHAINS: &[Chain] = &[
         step("duties", "The heir asks for public duties", "user",
             "The heir would like to open hospitals, visit the regions and speak about unemployment. Officials point out that speeches about unemployment are political. The last speech was kinder to the unemployed than to the ministry responsible for them.",
             &[
-                choose("Agree on duties and a common text", "Few people remember the speeches. Many remember the visits.")
+                choose("Agree on duties and a common text", "The speeches change little. The visits improve relations.")
                     .pay(15, 0).does(&[Now(Approval, 1), Mood(Of::Faith, 4)]),
                 choose("Allow the heir to speak freely", "The next speech is about housing, and the minister hears it on the radio.")
                     .odds(52, Home, &[(Did("order_accounts"), 8, "the court has shown its accounts")], &[Legit(4), Mood(Of::Faith, 4)], &[Now(Approval, -2), Legit(-2)]),
@@ -86,7 +86,7 @@ pub(super) static CHAINS: &[Chain] = &[
             &[
                 choose("Release the leaders and allow the congresses", "They criticise the government for two days, and on the third they discuss lists of candidates.")
                     .does(&[Legit(6), Unrest(-4), Loyal(-6), Mood(Of::Civic, 7)]),
-                choose("Allow small meetings with permits", "The permits arrive late, but they arrive.")
+                choose("Allow small meetings with permits", "The permits arrive after a delay.")
                     .odds(54, Desk, &[(Did("order_hearing"), 10, "they were heard before")], &[Legit(2), Unrest(-2)], &[Unrest(4), Legit(-2)]),
                 choose("Refuse", "The congresses take place in private houses. The guest lists reach you, and also the newspapers abroad.")
                     .does(&[Loyal(3), Legit(-5), Unrest(5), Mood(Of::Civic, -7)]),

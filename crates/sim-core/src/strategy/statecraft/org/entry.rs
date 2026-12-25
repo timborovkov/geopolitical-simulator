@@ -180,7 +180,7 @@ impl World {
             a.add("Made for others", -40);
         }
         if o.key == "own" {
-            a.add("Young and untested", -8);
+            a.add("Founded only recently", -8);
         }
         a
     }

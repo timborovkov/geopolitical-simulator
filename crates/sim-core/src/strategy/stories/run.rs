@@ -546,11 +546,16 @@ impl World {
             return;
         }
         let event = list[self.roll(&format!("{key}:pick"), list.len() as i32) as usize];
-        let option = &event.options[self.ai_event_option(content, id, event)];
+        let answer = self.ai_event_option(content, id, event);
+        let option = &event.options[answer];
         let title = self.occasion_words(content, id, event).0;
         self.apply_effects(content, id, &option.effects, &title);
         let day = self.day;
         self.ledger_mut(id).met.insert(event.id.clone(), day);
-        self.event(id, false, format!("{title}: \"{}\".", option.label));
+        self.event(
+            id,
+            false,
+            format!("{title}: \"{}\".", answer_words(event, answer).0),
+        );
     }
 }

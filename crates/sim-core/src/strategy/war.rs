@@ -649,7 +649,7 @@ impl World {
             self.world_news(
                 &[&client, &overlord],
                 &format!(
-                    "{} throws off the tutelage of {}.",
+                    "{} ends its dependence on {}.",
                     name(content, &client),
                     name(content, &overlord)
                 ),

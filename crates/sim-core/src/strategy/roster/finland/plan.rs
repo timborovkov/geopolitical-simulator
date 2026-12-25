@@ -73,7 +73,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("fin_newcomers", SOC, "Integration Programme", "suitcase", 130, "Offer language courses and work to refugees and other newcomers.").all(&["fin_jobs"])
             .gives(&[R::Law(S::OpenDoor), R::Gain(E::Income, 6), R::Group(G::Civic, 5), R::Group(G::Faith, -5), R::Unrest(3)]).lean(-2),
 
-        focus("fin_core", WOR, "At the Core of the Union", "map_trifold", 140, "Work closely with the larger members on European policy and the common currency.").all(&["foreign_service"]).not(&["fin_3"])
+        focus("fin_core", WOR, "Closer European Cooperation", "map_trifold", 140, "Work closely with the larger members on European policy and the common currency.").all(&["foreign_service"]).not(&["fin_3"])
             .gives(&[R::Toward("DEU", 6), R::Toward("FRA", 6), R::Treaty("DEU", D::Investment, D::Technology), R::Gain(E::Income, 4)]).lean(8),
         focus("fin_3", WOR, "The Northern Dimension", "compass", 140, "Promote cooperation with Russia and the Baltic states on water, harbours and the environment.").all(&["foreign_service"]).not(&["fin_core"])
             .gives(&[R::Region("europe", 4), R::Toward("RUS", 6), R::Foothold("NOR", 6), R::Foothold("SWE", 5), R::Gain(E::Prestige, 4)]).lean(8),

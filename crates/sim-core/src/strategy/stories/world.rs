@@ -1,9 +1,9 @@
 //! World stories: every government gets the same news within a few weeks and answers it
 //! in its own way. A story of this kind begins when the simulated world gives it a
-//! cause, at most one every eighteen months. All of it is authored fiction; the crash, the virus, the
+//! cause, at most one every eighteen months. A new illness and a natural disaster need none. All of it is authored fiction; the crash, the virus, the
 //! wave and the summit are none of the real ones of the years after January 2000.
 //!
-//! Causes and drives here may only look at the world (prices, tension, disputes, years),
+//! Causes and drives here may only look at the world (prices, tension, disputes),
 //! because one story begins for everybody at once.
 use super::prelude::*;
 

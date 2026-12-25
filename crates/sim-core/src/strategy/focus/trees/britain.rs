@@ -9,13 +9,13 @@ pub(super) const TREE: FocusTree = FocusTree {
     motto: "Between Europe, the Atlantic, and renewal at home",
     limbs: ["City and Industry", "Towns and Services", "Westminster", "Europe and the Ocean", "The Forces"],
     trunk: [
-        local("Prudence with a Purpose", "Anchor fiscal credibility with binding borrowing rules before expanding long-term commitments.", &[]),
-        local("After the North Sea", "Prepare alternative energy supply chains while North Sea oil and gas revenues remain strong.", &[]),
-        local("Farms Fit for the Shelf", "Tighten biosecurity, modernise rural supply chains, and rebuild confidence in British agriculture.", &[R::Group(G::Farmers, 6)]),
-        local("The City Sells the World", "Promote financial services, legal arbitration, and creative exports across global markets.", &[R::Factory(Good::Services)]),
+        local("Binding Budget Rules", "Anchor fiscal credibility with binding borrowing rules before expanding long-term commitments.", &[]),
+        local("Replacement for North Sea Gas", "Prepare alternative energy supply chains while North Sea oil and gas revenues remain strong.", &[]),
+        local("Food Safety Reform", "Tighten biosecurity, modernise rural supply chains, and rebuild confidence in British agriculture.", &[R::Group(G::Farmers, 6)]),
+        local("Financial Services Exports", "Promote financial services, legal arbitration, and creative exports across global markets.", &[R::Factory(Good::Services)]),
         local("Freedom of Information", "Enshrine public access to government records to strengthen institutional accountability.", &[R::Group(G::Civic, 4)]),
         local("A Delivery Unit", "Establish a central cabinet performance office to track departmental targets and public outcomes.", &[]),
-        local("New Deal for the Young", "Guarantee subsidised employment, apprenticeships, or training for young jobseekers.", &[R::Group(G::Labour, 4)]),
+        local("Youth Employment Programme", "Guarantee subsidised employment, apprenticeships, or training for young jobseekers.", &[R::Group(G::Labour, 4)]),
         local("Diplomatic Expansion", "Open new embassies and trade missions across emerging economic regions.", &[]),
         local("Commonwealth Summit", "Leverage Commonwealth ties to deepen trade, diplomatic alignment, and development partnerships.", &[R::Region("africa", 2)]),
         local("Signals Modernisation", "Upgrade GCHQ cryptanalysis, satellite interception, and technical intelligence capabilities.", &[]),
@@ -70,7 +70,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         // Europe and the ocean
         focus("gbr_3", WOR, "Transatlantic Bridge", "handshake", 110, "Position London as the indispensable diplomatic link between Washington and European capitals.").all(&["foreign_service"]).not(&["gbr_alone"])
             .gives(&[R::Toward("USA", 8), R::Toward("FRA", 6), R::Toward("DEU", 6), R::Cohesion(5)]).lean(12),
-        focus("gbr_heart_europe", WOR, "At the Heart of Europe", "flag", 150, "Deepen integration with European institutions to shape single-market rules from the inside.").all(&["gbr_3"]).not(&["gbr_ocean"])
+        focus("gbr_heart_europe", WOR, "Closer European Integration", "flag", 150, "Deepen integration with European institutions to shape single-market rules from the inside.").all(&["gbr_3"]).not(&["gbr_ocean"])
             .open(&[C::Org(OrgField::Economic)]).gives(&[R::Spirit("gbr_single_market"), R::Cohesion(8), R::Law(S::OpenTrade), R::Letter("gbr_referendum", 3000)]),
         focus("gbr_ocean", WOR, "The Special Relationship", "handshake", 150, "Prioritise strategic intelligence, defence technology, and diplomatic alignment with the United States.").all(&["gbr_3"]).not(&["gbr_heart_europe"])
             .open(&[C::Ally("USA")]).gives(&[R::Treaty("USA", D::Intelligence, D::Technology), R::Toward("FRA", -6), R::Service(B::Signals, 10)]).lean(4),

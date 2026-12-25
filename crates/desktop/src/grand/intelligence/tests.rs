@@ -119,7 +119,12 @@ fn every_page_fits_every_panel() {
                 ),
                 (
                     Page::Home,
-                    &["A name in the file", "Morgan Ellery", "Severe", "Prisoners"],
+                    &[
+                        "A suspect in the service",
+                        "Morgan Ellery",
+                        "Severe",
+                        "Prisoners",
+                    ],
                 ),
                 (
                     Page::Service,
@@ -175,7 +180,10 @@ fn alerts_letters_and_the_map_tell_the_same_story() {
         .into_iter()
         .map(|a| a.title)
         .collect();
-    expect(&titles, &["A name in the file", "One of ours is in prison"]);
+    expect(
+        &titles,
+        &["A suspect in the service", "One of ours is in prison"],
+    );
 
     let mut quiet = world.clone();
     let state = &mut **quiet.strategy.as_mut().unwrap();

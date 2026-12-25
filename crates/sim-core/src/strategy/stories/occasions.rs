@@ -29,6 +29,24 @@ const fn tell(
 }
 static TELLINGS: &[Telling] = &[
     tell(
+        "millennium_summit",
+        &[],
+        "The Millennium Summit",
+        "The United Nations has called heads of state and government to New York to agree on goals for the new century. Every member may send its leader.",
+    ),
+    tell(
+        "euro_cash",
+        &[],
+        "New Notes and Coins in Europe",
+        "The countries of the common currency are putting its notes and coins into circulation. Banks and shops ask what position your government takes.",
+    ),
+    tell(
+        "athens",
+        &[],
+        "The Olympic Games in Athens",
+        "The stadiums in Athens are ready, and the Summer Games will open soon. The sports ministry asks how much money the national team will receive.",
+    ),
+    tell(
         "strike_wave",
         &[No(&Lives(Statute::UnionsBanned)), Over(G::Wealth, 10_000)],
         "Strikes in Public Services",

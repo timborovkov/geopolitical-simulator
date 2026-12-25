@@ -104,8 +104,8 @@ pub(super) static KIT: PowerKit = PowerKit {
         ],
         unrest: 14, grievances: 5, loyalty: 55, succession: 60,
         groups: [
-            "The Great Houses", "Shipyard and Car Unions", "Rice Farmers' League", "Lawyers and Professors",
-            "The Armistice Generals", "The Examination Class", "Churches and Temples", "Citizens' Watch",
+            "Industrial Conglomerates", "Shipyard and Car Unions", "Rice Farmers' League", "Lawyers and Professors",
+            "Armed Forces Command", "Senior Civil Servants", "Churches and Temples", "Citizens' Watch",
         ],
         given: ["Hye-ran", "Tae-gyu", "Soon-ok", "Byung-hoon", "Mi-sook", "Dong-wook", "Kyung-ae", "Chang-ho"],
         family: ["Gwak", "Seok", "Byun", "Namgung", "Do", "Heo", "Ban", "Pyo"],

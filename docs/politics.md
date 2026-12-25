@@ -82,7 +82,7 @@ Nine named sets of three or four laws give a lasting bonus when all of them stan
 
 ### Why nothing is settled for good
 
-The mood of the times turns every few years and tips groups without firm views. A law older than eight years becomes easier to replace. Limits run out, new governments revoke orders, and losers come back with bills of their own.
+The main public concern (shown on the Laws page) changes every few years and tips groups without firm views. A law older than eight years becomes easier to replace. Limits run out, new governments revoke orders, and losers come back with bills of their own.
 
 ## The constitution
 
@@ -254,5 +254,5 @@ In Iran you decide how strictly candidates are vetted; a strict list costs turno
 
 - **Modelled**: clout, approval, legitimacy, unrest, loyalty and bills change by the rules above. The dates of deciding votes, leadership changes and the constitution stay with the older systems; politics feeds them and follows their results.
 - **Authored**: the size, living standard, tastes and political weight of social groups in all 24 countries (rounded for play, not census figures), every agitator, challenger and cause, opening clout, laws, coalitions, grievances, group and leader names, law effects and incidents are game values. They are not measurements, and no leader is a real person. On the Regime map, smaller states carry a one-word simplification of their system around 2000, which does not change during play.
-- **Authored for laws**: voting positions, ties, programmes, enforcement and the mood of the times are game rules. Chamber sizes follow the seats described in the chambers of each country; benches vote by party, not by named member.
+- **Authored for laws**: voting positions, ties, programmes, enforcement and the main public concern are game rules. Chamber sizes follow the seats described in the chambers of each country; benches vote by party, not by named member.
 - **Not modelled**: individual religions or ethnic communities, incomes in money, migration between countries, individual legislators, the powers of regional governments, judges as people, and domestic politics inside smaller states. On the Unrest map those show their stability instead.

@@ -402,7 +402,7 @@ impl World {
                 }
             }
             K::Suspend { code: c } | K::Expel { code: c } => {
-                a.add("Nobody likes to shut a door", -16);
+                a.add("Reluctance to expel a member", -16);
                 let all: i64 = org
                     .members
                     .iter()
@@ -608,7 +608,7 @@ impl World {
                 );
             }
             K::Federate => {
-                a.add("A country gives itself up", -30);
+                a.add("Loss of national independence", -30);
                 a.add("May stay out itself", 16);
                 a.add("How far it likes to go", eager * 2);
                 a.add("Cohesion against the 80 this needs", org.cohesion - 80);

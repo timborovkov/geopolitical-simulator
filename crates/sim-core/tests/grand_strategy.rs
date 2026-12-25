@@ -659,7 +659,7 @@ fn decisions_arrive_and_answer_themselves_when_ignored() {
         world
             .events
             .iter()
-            .any(|e| e.text.contains("Lead on development")),
+            .any(|e| e.text.contains("Commit to development aid")),
         "the first option applies by default"
     );
     validate(&world, &content);

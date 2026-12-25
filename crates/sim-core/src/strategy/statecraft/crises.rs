@@ -667,7 +667,7 @@ impl World {
                     1 + c.demand.severity() / 6,
                     &format!("Forced {bn} to give way"),
                 );
-                self.incident(a, b, "Humbled in a crisis", -18);
+                self.incident(a, b, "Gave way in a crisis", -18);
                 self.enforce_demand(content, a, b, &c.demand, true);
                 format!("{bn} gives way to {an} and agrees to {what}.")
             }

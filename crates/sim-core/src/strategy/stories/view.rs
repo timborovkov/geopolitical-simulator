@@ -82,8 +82,8 @@ impl World {
             options: options
                 .map(|(index, o)| StoryOption {
                     index,
-                    label: o.label.clone(),
-                    text: o.text.clone(),
+                    label: answer_words(event, index).0.into(),
+                    text: answer_words(event, index).1.into(),
                     tags: (o.effects.iter())
                         .filter(|e| e.amount != 0)
                         .map(|e| effect_tag(content, &self.player, e))

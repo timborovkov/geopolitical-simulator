@@ -416,13 +416,13 @@ impl World {
         };
         let rival = self.main_rival(id).map_or(50, |r| r.appeal);
         let mut t: Reasons = vec![
-            ("An even stage".into(), 50),
+            ("Even chances".into(), 50),
             ("Your party chair".into(), (x.appeal - 50) / 2),
             ("The main rival".into(), (50 - rival) / 2),
             ("Your record".into(), (self.countries[id].approval - 52) / 2),
         ];
         if stance == DebateStance::Bold {
-            t.push(("A gamble on the attack".into(), -6));
+            t.push(("Risk of an attack in the debate".into(), -6));
         }
         t.retain(|(_, v)| *v != 0);
         t

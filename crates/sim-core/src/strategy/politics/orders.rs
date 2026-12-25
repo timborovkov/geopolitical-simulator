@@ -422,7 +422,7 @@ impl World {
                 self.politics_ready(
                     actor,
                     "broadcast",
-                    "People have heard enough for now. Speak to them",
+                    "Your last speech was too recent. You can speak to the nation",
                 )?;
                 q.influence = 8;
                 q.cash = cash(3);

@@ -118,8 +118,8 @@ pub(super) static KIT: PowerKit = PowerKit {
         ],
         unrest: 7, grievances: 3, loyalty: 60, succession: 80,
         groups: [
-            "The Street of Banks", "Car Plants and Sawmills", "The Grain Pool", "Bench, Bar and Campus",
-            "Headquarters on the Canal", "The Mandarins", "Parish and Prairie Chapel", "Band Councils and Greens",
+            "Banks and Employers", "Car Plants and Sawmills", "Grain Growers", "Lawyers and Academics",
+            "National Defence Headquarters", "Senior Civil Service", "Parishes and Congregations", "First Nations and Greens",
         ],
         given: ["Margot", "Duncan", "Solange", "Wendell", "Thérèse", "Lorne", "Anik", "Fergus"],
         family: ["Beauchesne", "MacAskill", "Kowalchuk", "Dufault", "Penner", "Tootalik", "Ransome", "Lachapelle"],

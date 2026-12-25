@@ -894,7 +894,7 @@ impl World {
             }
         }
         lines.push(format!(
-            "Runs {} year{}; breaking it early costs trust, prestige and infamy",
+            "Runs {} year{}; breaking it early costs trust and prestige and adds infamy",
             draft.years,
             if draft.years == 1 { "" } else { "s" }
         ));

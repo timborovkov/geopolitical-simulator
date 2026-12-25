@@ -17,9 +17,10 @@ mod run;
 mod view;
 
 mod americas;
+mod answers;
 mod asia;
-#[path = "../roster/canada/stories.rs"]
 mod awaited;
+#[path = "../roster/canada/stories.rs"]
 mod canada;
 mod character;
 mod constitution;
@@ -47,6 +48,7 @@ mod turkey;
 mod ukraine;
 mod world;
 
+pub(in crate::strategy) use answers::answer_words;
 pub use bubble_run::*;
 pub use view::*;
 
@@ -82,11 +84,11 @@ pub struct StoryState {
     /// Share and house prices, by government.
     #[serde(default)]
     pub bubbles: BTreeMap<CountryId, BubbleRecord>,
-}
-/// What one government is living through and what it has done before.
     /// How far the occasions agreed before the campaign have been prepared.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub awaited: BTreeMap<String, u32>,
+}
+/// What one government is living through and what it has done before.
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
 pub struct StoryLedger {
     pub runs: Vec<StoryRun>,
@@ -244,10 +246,10 @@ enum If {
     Not(&'static [&'static str]),
     /// The opposite of another fact.
     No(&'static If),
-}
-/// A fact, what it adds to a chance, and how the card explains it.
     /// At least one of these.
     Either(&'static [If]),
+}
+/// A fact, what it adds to a chance, and how the card explains it.
 type Swing = (If, i32, &'static str);
 /// What a gamble leans on besides the swings written for it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

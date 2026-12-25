@@ -43,7 +43,7 @@ pub fn grave(text: &str) -> bool {
 /// Somebody is trying to bring the government down today.
 fn upheaval(text: &str) -> bool {
     text.starts_with("Tanks leave their barracks")
-        || text.starts_with("The square is full and will not empty")
+        || text.starts_with("Protesters occupy the main square")
 }
 /// Wars, crises and peace count when the own country is named in them.
 fn between_states(text: &str) -> bool {
