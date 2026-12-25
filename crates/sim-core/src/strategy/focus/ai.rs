@@ -38,7 +38,11 @@ impl World {
                 }
                 FocusReward::Law(law) => {
                     // A bill the ruling groups dislike is a poor plan.
-                    let lean: i32 = politics.coalition.iter().map(|k| law.stance(*k)).sum();
+                    let lean: i32 = politics
+                        .coalition
+                        .iter()
+                        .map(|k| self.law_lean(id, *k, *law))
+                        .sum();
                     lean * 2
                 }
                 _ => 0,

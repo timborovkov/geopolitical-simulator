@@ -151,6 +151,7 @@ fn every_view_fits_every_width_for_every_power() {
         for view in [
             View::Government,
             View::Laws,
+            View::Constitution,
             View::People,
             View::Elections,
             View::Party,
@@ -164,6 +165,7 @@ fn every_view_fits_every_width_for_every_power() {
                     match view {
                         View::Government => "Tools of government",
                         View::Laws => "The statute book",
+                        View::Constitution => "Form of state",
                         View::People => "How people live",
                         View::Elections if c.regime.competitive() => "Opinion polls",
                         View::Elections => "chance the leadership is confirmed",
@@ -800,6 +802,7 @@ fn page_names_stay_put_from_page_to_page() {
             assert!(first < 60.0, "the page names lead the panel");
             for view in [
                 View::Laws,
+                View::Constitution,
                 View::People,
                 View::Elections,
                 View::Party,

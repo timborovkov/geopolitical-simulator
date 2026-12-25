@@ -1,0 +1,35 @@
+# Opening constitutions compared with the texts
+
+This page records how the opening articles of fifteen countries were compared with their constitutions as in force on 1 January 2000. The articles are in [constitutions-2000.json](../data/constitutions-2000.json); the rules of the system are in [constitution-design.md](constitution-design.md).
+
+Compared were: form of state, whom the government answers to, choice and powers of the head of state, length and limit of terms, chambers, court review, religion, death penalty, emergency rule and amendment. Territory, the seven rights, citizenship and secession were not compared line by line.
+
+## What the comparison changed
+
+| Country | Article | Before | Now | Reason |
+|---|---|---|---|---|
+| Iran | Number of terms | No limit | Two in a row | Article 114: the president may be re-elected for a following term only once |
+| Turkey | Emergency rule | Government alone for some weeks | Parliament consents | Article 121: the decision goes to the assembly at once, which may shorten, extend or lift it |
+| Russia | Emergency rule | Government alone for some weeks | Parliament consents | Article 102: the Federation Council approves the president's decree |
+
+## Sources and remaining doubts
+
+| Country | Text read | Articles relied on | Limits of the check |
+|---|---|---|---|
+| United States | [Constitution](https://www.constituteproject.org/constitution/United_States_of_America_1992?lang=en), [Amendments 11 to 27](https://www.archives.gov/founding-docs/amendments-11-27) | I s. 7, II s. 1, III, V, VI; Amendments I, V, XXII | Electors choose the president; "elected by citizens" describes practice. The text has no general rule on emergencies, so that entry is a judgement about ordinary law |
+| United Kingdom | [Parliament Act 1911](https://www.legislation.gov.uk/ukpga/Geo5/1-2/13), [Emergency Powers Act 1920](https://www.legislation.gov.uk/ukpga/Geo5/10-11/55/contents), [Murder Act 1965](https://www.legislation.gov.uk/ukpga/1965/71/section/1), [Crime and Disorder Act 1998](https://www.legislation.gov.uk/ukpga/1998/37/section/36), [Human Rights Act 1998](https://www.legislation.gov.uk/ukpga/1998/42/section/22) | 1911 ss. 2 and 7; 1920 s. 1 (a proclamation lasts one month at most) | There is no single text. Confidence, the crown's powers, the established church and amendment by ordinary law rest on convention and were not found in one act. The Act of Settlement could not be opened |
+| France | [Text of 1958](https://fr.wikisource.org/wiki/Constitution_fran%C3%A7aise_de_1958_(version_initiale)), [text of 2008](https://www.constituteproject.org/constitution/France_2008?lang=en) | 5, 6, 8, 9, 16, 20, 36, 45, 49, 61, 89 | No text of 1999 was opened: direct election and the term of seven years come from comparing both. Article 20 makes the government answer to parliament and Article 5 calls the president an arbiter. The game enters "both" and "leads the government", because the president names the prime minister and chairs the cabinet |
+| Germany | [Basic Law, text of 2014](https://www.constituteproject.org/constitution/German_Federal_Republic_2014?lang=en), [text of 1949](https://de.wikisource.org/wiki/Grundgesetz_f%C3%BCr_die_Bundesrepublik_Deutschland) | 39, 54, 58, 63, 67, 68, 77, 79, 100, 102, 115a | Article 58 frees a few acts of the president from countersignature; "ceremonial" is still the closest value. The Bundesrat has a veto over some laws only |
+| Russia | [Constitution of 1993](http://www.constitution.ru/en/10003000-01.htm) | 14, 20, 81, 88, 102, 105, 111, 117, 125, 136 | The page shows the term of six years set later; four years applied in 2000. Article 125 allows the Constitutional Court to strike down any federal law. Limited review is entered because judges mostly deferred |
+| China | [Text of 1982 with later changes marked](https://en.wikisource.org/wiki/Constitution_of_the_People%27s_Republic_of_China_(1982)) | 36, 60, 62, 64, 67, 79, 89 | By the text the congress elects the president and imposes martial law. The game enters who decided in practice: the party leadership |
+| India | [Text of 2015](https://www.constituteproject.org/constitution/India_2015?lang=en) | 13, 54, 74, 75, 83, 107 to 109, 352, 368 | A later edition was read. Only some amendments need the states. Full review also rests on judgements of the Supreme Court |
+| Japan | [Constitution of 1946](https://www.constituteproject.org/constitution/Japan_1946?lang=en) | 1 to 7, 20, 45, 54, 59, 66, 81, 96 | The text is silent on the death penalty |
+| Saudi Arabia | [Basic Law and Council law](https://www.constituteproject.org/constitution/Saudi_Arabia_2013?lang=en) | 1, 5, 7, 44, 56, 57, 61, 62, 83; Council law 13 and 17 | The Consultative Council votes on advice and not on laws, so "no chamber" is entered. Its term is four lunar years. Article 7 binds the king to religious law, which no other institution enforces |
+| Iran | [Text of 1979 as revised in 1989](https://www.constituteproject.org/constitution/Iran_1989?lang=en) | 1, 4, 57, 58, 79, 94, 107, 110, 114, 177 | Amendment starts with the Leader and passes a council before a referendum; no value of the game says exactly that. The Guardian Council reviews laws and is not a court |
+| Turkey | [Translation of the text with the changes of 1987, 1993 and 1995](https://www.anayasa.gen.tr/1982constitution.htm) | 2, 75, 77, 87, 89, 99, 101, 102, 104, 119 to 121, 148, 150, 175 | The changes of 1999 concern public services and security courts. The president serves one term of seven years; the game enters the five years of the assembly, which decides who governs |
+| Brazil | [Official text](https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm) | 5, 14, 44, 49, 60, 76, 77, 82 | Equal power of the chambers and court review were not read in the text |
+| South Africa | [Text of 1996](https://en.wikisource.org/wiki/Constitution_of_the_Republic_of_South_Africa,_1996/Unamended) | 37, 42, 49, 74 to 76, 86, 88, 92, 167, 172 | An emergency ends after 21 days unless the assembly extends it. The end of the death penalty comes from a judgement of 1995 that was not opened |
+| Poland | [Constitution of 1997](https://www.constituteproject.org/constitution/Poland_1997?lang=en) | 1, 25, 98, 121, 122, 127, 144, 157 to 159, 188, 190, 230, 231, 235 | The cabinet falls by a vote of the Sejm alone. "Both" is entered because the president is elected and can refuse laws. An emergency lasts 90 days at most and needs consent to go on |
+| Ukraine | [Constitution of 1996](https://en.wikisource.org/wiki/Constitution_of_Ukraine,_1996) | 5, 35, 75, 76, 85, 87, 103, 106, 113, 147 to 152, 155, 156 | The five years are those of the president; the assembly sat for four. Article 150 allows full review; limited review is entered because judges mostly deferred. The judgement on the death penalty was not opened |
+
+Several editions are translations or later texts. The nine other full countries were entered from the sources named in the data file and have not been compared line by line.

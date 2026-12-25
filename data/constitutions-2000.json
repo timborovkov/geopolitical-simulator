@@ -1,0 +1,2960 @@
+{
+ "id": "constitutions-2000-v1",
+ "as_of": "2000-01-01",
+ "countries": {
+  "GBR": {
+   "provisions": {
+    "form": "constitutional_crown",
+    "answers": "to_parliament",
+    "head_choice": "hereditary",
+    "head_powers": "ceremonial",
+    "term_length": "term_five",
+    "term_limit": "no_limit",
+    "houses": "weak_upper",
+    "review": "partial_review",
+    "regions": "devolved_state",
+    "religion": "established_church",
+    "speech": "speech_protected",
+    "assembly": "assembly_protected",
+    "belief": "belief_protected",
+    "equality": "equality_protected",
+    "property": "property_protected",
+    "trial": "trial_protected",
+    "privacy": "privacy_limited",
+    "death_penalty": "death_abolished",
+    "emergency": "executive_short",
+    "citizenship": "citizen_by_both",
+    "secession": "secession_silent",
+    "amendment": "simple_majority"
+   },
+   "entrenched": [],
+   "source": "https://www.legislation.gov.uk/ukpga/1998/46/contents",
+   "note": "No single document. Scotland Act 1998, Government of Wales Act 1998, Parliament Acts 1911 and 1949, British Nationality Act 1981. Courts could set aside laws only where European Community law applied.",
+   "estimates": {
+    "crown": 750,
+    "autonomy": 500,
+    "authority_shift": 0
+   }
+  },
+  "USA": {
+   "provisions": {
+    "form": "republic",
+    "answers": "to_president",
+    "head_choice": "popular_vote",
+    "head_powers": "governing",
+    "term_length": "term_four",
+    "term_limit": "two_terms",
+    "houses": "equal_houses",
+    "review": "full_review",
+    "regions": "federal_state",
+    "religion": "secular",
+    "speech": "speech_protected",
+    "assembly": "assembly_protected",
+    "belief": "belief_protected",
+    "equality": "equality_protected",
+    "property": "property_protected",
+    "trial": "trial_protected",
+    "privacy": "privacy_protected",
+    "death_penalty": "death_retained",
+    "emergency": "executive_short",
+    "citizenship": "citizen_by_birth",
+    "secession": "secession_barred",
+    "amendment": "two_thirds_regions"
+   },
+   "entrenched": [],
+   "source": "https://www.constituteproject.org/constitution/United_States_of_America_1992",
+   "note": "The president is elected through state electors. Amendments need three quarters of the states.",
+   "estimates": {
+    "crown": 40,
+    "autonomy": 750,
+    "authority_shift": 0
+   }
+  },
+  "FRA": {
+   "provisions": {
+    "form": "republic",
+    "answers": "to_both",
+    "head_choice": "popular_vote",
+    "head_powers": "governing",
+    "term_length": "term_seven",
+    "term_limit": "no_limit",
+    "houses": "weak_upper",
+    "review": "partial_review",
+    "regions": "unitary_state",
+    "religion": "secular",
+    "speech": "speech_protected",
+    "assembly": "assembly_protected",
+    "belief": "belief_protected",
+    "equality": "equality_protected",
+    "property": "property_protected",
+    "trial": "trial_protected",
+    "privacy": "privacy_protected",
+    "death_penalty": "death_abolished",
+    "emergency": "executive_short",
+    "citizenship": "citizen_by_both",
+    "secession": "secession_barred",
+    "amendment": "three_fifths"
+   },
+   "entrenched": [
+    "form"
+   ],
+   "source": "https://www.constituteproject.org/constitution/France_2008",
+   "note": "Text of 1958 as it stood on 1 January 2000, with a presidential term of seven years. Laws were reviewed only before promulgation.",
+   "estimates": {
+    "crown": 80,
+    "autonomy": 250,
+    "authority_shift": 40
+   }
+  },
+  "DEU": {
+   "provisions": {
+    "form": "republic",
+    "answers": "to_parliament",
+    "head_choice": "chosen_by_assembly",
+    "head_powers": "ceremonial",
+    "term_length": "term_four",
+    "term_limit": "no_limit",
+    "houses": "weak_upper",
+    "review": "full_review",
+    "regions": "federal_state",
+    "religion": "secular",
+    "speech": "speech_protected",
+    "assembly": "assembly_protected",
+    "belief": "belief_protected",
+    "equality": "equality_protected",
+    "property": "property_protected",
+    "trial": "trial_protected",
+    "privacy": "privacy_protected",
+    "death_penalty": "death_abolished",
+    "emergency": "parliament_consents",
+    "citizenship": "citizen_by_both",
+    "secession": "secession_barred",
+    "amendment": "two_thirds_regions"
+   },
+   "entrenched": [
+    "form",
+    "regions"
+   ],
+   "source": "https://www.constituteproject.org/constitution/German_Federal_Republic_2014",
+   "note": "Article 79(3) protects the federal order and the principles of Articles 1 and 20. The new nationality act took effect on 1 January 2000.",
+   "estimates": {
+    "crown": 80,
+    "autonomy": 700,
+    "authority_shift": -40
+   }
+  },
+  "RUS": {
+   "provisions": {
+    "form": "republic",
+    "answers": "to_both",
+    "head_choice": "popular_vote",
+    "head_powers": "governing",
+    "term_length": "term_four",
+    "term_limit": "two_in_row",
+    "houses": "weak_upper",
+    "review": "partial_review",
+    "regions": "federal_state",
+    "religion": "secular",
+    "speech": "speech_limited",
+    "assembly": "assembly_limited",
+    "belief": "belief_limited",
+    "equality": "equality_protected",
+    "property": "property_limited",
+    "trial": "trial_limited",
+    "privacy": "privacy_limited",
+    "death_penalty": "death_retained",
+    "emergency": "parliament_consents",
+    "citizenship": "citizen_by_descent",
+    "secession": "secession_barred",
+    "amendment": "two_thirds_regions"
+   },
+   "entrenched": [
+    "form",
+    "speech",
+    "assembly",
+    "belief",
+    "equality",
+    "property",
+    "trial",
+    "privacy",
+    "amendment"
+   ],
+   "source": "https://www.constituteproject.org/constitution/Russia_2014",
+   "note": "Chapters 1, 2 and 9 need a constitutional assembly. A court ruling of February 1999 suspended death sentences without abolishing them. Article 125 lets the Constitutional Court strike down any federal law; limited review is entered because judges mostly deferred to those in power.",
+   "estimates": {
+    "crown": 220,
+    "autonomy": 500,
+    "authority_shift": 60
+   }
+  },
+  "CHN": {
+   "provisions": {
+    "form": "party_state",
+    "answers": "to_party",
+    "head_choice": "chosen_by_party",
+    "head_powers": "governing",
+    "term_length": "term_five",
+    "term_limit": "two_in_row",
+    "houses": "one_house",
+    "review": "no_review",
+    "regions": "devolved_state",
+    "religion": "religion_controlled",
+    "speech": "speech_denied",
+    "assembly": "assembly_denied",
+    "belief": "belief_limited",
+    "equality": "equality_protected",
+    "property": "property_limited",
+    "trial": "trial_denied",
+    "privacy": "privacy_denied",
+    "death_penalty": "death_retained",
+    "emergency": "executive_free",
+    "citizenship": "citizen_by_descent",
+    "secession": "secession_barred",
+    "amendment": "two_thirds"
+   },
+   "entrenched": [],
+   "source": "https://www.constituteproject.org/constitution/China_2004",
+   "note": "The text of 1982 names freedoms that no court enforced. The two-term limit applied to the presidency.",
+   "estimates": {
+    "crown": 60,
+    "autonomy": 250,
+    "authority_shift": 0
+   }
+  },
+  "IND": {
+   "provisions": {
+    "form": "republic",
+    "answers": "to_parliament",
+    "head_choice": "chosen_by_assembly",
+    "head_powers": "ceremonial",
+    "term_length": "term_five",
+    "term_limit": "no_limit",
+    "houses": "weak_upper",
+    "review": "full_review",
+    "regions": "federal_state",
+    "religion": "secular",
+    "speech": "speech_protected",
+    "assembly": "assembly_protected",
+    "belief": "belief_protected",
+    "equality": "equality_protected",
+    "property": "property_limited",
+    "trial": "trial_protected",
+    "privacy": "privacy_limited",
+    "death_penalty": "death_retained",
+    "emergency": "parliament_consents",
+    "citizenship": "citizen_by_both",
+    "secession": "secession_barred",
+    "amendment": "two_thirds_regions"
+   },
+   "entrenched": [
+    "form",
+    "review"
+   ],
+   "source": "https://www.constituteproject.org/constitution/India_2016",
+   "note": "The Supreme Court protects a basic structure (Kesavananda Bharati, 1973). Property stopped being a fundamental right in 1978.",
+   "estimates": {
+    "crown": 100,
+    "autonomy": 700,
+    "authority_shift": 80
+   }
+  },
+  "JPN": {
+   "provisions": {
+    "form": "constitutional_crown",
+    "answers": "to_parliament",
+    "head_choice": "hereditary",
+    "head_powers": "ceremonial",
+    "term_length": "term_four",
+    "term_limit": "no_limit",
+    "houses": "weak_upper",
+    "review": "full_review",
+    "regions": "unitary_state",
+    "religion": "secular",
+    "speech": "speech_protected",
+    "assembly": "assembly_protected",
+    "belief": "belief_protected",
+    "equality": "equality_protected",
+    "property": "property_protected",
+    "trial": "trial_protected",
+    "privacy": "privacy_protected",
+    "death_penalty": "death_retained",
+    "emergency": "parliament_consents",
+    "citizenship": "citizen_by_descent",
+    "secession": "secession_silent",
+    "amendment": "two_thirds_referendum"
+   },
+   "entrenched": [],
+   "source": "https://www.constituteproject.org/constitution/Japan_1946",
+   "note": "",
+   "estimates": {
+    "crown": 750,
+    "autonomy": 300,
+    "authority_shift": 20
+   }
+  },
+  "BRA": {
+   "provisions": {
+    "form": "republic",
+    "answers": "to_president",
+    "head_choice": "popular_vote",
+    "head_powers": "governing",
+    "term_length": "term_four",
+    "term_limit": "two_in_row",
+    "houses": "equal_houses",
+    "review": "full_review",
+    "regions": "federal_state",
+    "religion": "secular",
+    "speech": "speech_protected",
+    "assembly": "assembly_protected",
+    "belief": "belief_protected",
+    "equality": "equality_protected",
+    "property": "property_protected",
+    "trial": "trial_protected",
+    "privacy": "privacy_protected",
+    "death_penalty": "death_wartime",
+    "emergency": "parliament_consents",
+    "citizenship": "citizen_by_birth",
+    "secession": "secession_barred",
+    "amendment": "three_fifths"
+   },
+   "entrenched": [
+    "regions",
+    "speech",
+    "assembly",
+    "belief",
+    "equality",
+    "property",
+    "trial",
+    "privacy"
+   ],
+   "source": "https://www.constituteproject.org/constitution/Brazil_2017",
+   "note": "Article 60(4) protects the federation, the vote, the separation of powers and individual rights.",
+   "estimates": {
+    "crown": 130,
+    "autonomy": 600,
+    "authority_shift": 40
+   }
+  },
+  "ZAF": {
+   "provisions": {
+    "form": "republic",
+    "answers": "to_parliament",
+    "head_choice": "chosen_by_assembly",
+    "head_powers": "governing",
+    "term_length": "term_five",
+    "term_limit": "two_terms",
+    "houses": "weak_upper",
+    "review": "full_review",
+    "regions": "devolved_state",
+    "religion": "secular",
+    "speech": "speech_protected",
+    "assembly": "assembly_protected",
+    "belief": "belief_protected",
+    "equality": "equality_protected",
+    "property": "property_protected",
+    "trial": "trial_protected",
+    "privacy": "privacy_protected",
+    "death_penalty": "death_abolished",
+    "emergency": "parliament_consents",
+    "citizenship": "citizen_by_both",
+    "secession": "secession_silent",
+    "amendment": "two_thirds_regions"
+   },
+   "entrenched": [],
+   "source": "https://www.constituteproject.org/constitution/South_Africa_2012",
+   "note": "",
+   "estimates": {
+    "crown": 100,
+    "autonomy": 450,
+    "authority_shift": 0
+   }
+  },
+  "SAU": {
+   "provisions": {
+    "form": "ruling_crown",
+    "answers": "to_crown",
+    "head_choice": "hereditary",
+    "head_powers": "unbound",
+    "term_length": "term_four",
+    "term_limit": "no_limit",
+    "houses": "no_house",
+    "review": "no_review",
+    "regions": "unitary_state",
+    "religion": "religious_law",
+    "speech": "speech_denied",
+    "assembly": "assembly_denied",
+    "belief": "belief_denied",
+    "equality": "equality_denied",
+    "property": "property_limited",
+    "trial": "trial_denied",
+    "privacy": "privacy_denied",
+    "death_penalty": "death_retained",
+    "emergency": "executive_free",
+    "citizenship": "citizen_by_descent",
+    "secession": "secession_barred",
+    "amendment": "by_decree"
+   },
+   "entrenched": [],
+   "source": "https://www.constituteproject.org/constitution/Saudi_Arabia_2005",
+   "note": "Basic Law of Governance of 1992. The Consultative Council advises and passes no laws.",
+   "estimates": {
+    "crown": 850,
+    "autonomy": 250,
+    "authority_shift": 0
+   }
+  },
+  "IRN": {
+   "provisions": {
+    "form": "religious_state",
+    "answers": "to_clergy",
+    "head_choice": "chosen_by_clergy",
+    "head_powers": "governing",
+    "term_length": "term_four",
+    "term_limit": "two_in_row",
+    "houses": "one_house",
+    "review": "no_review",
+    "regions": "unitary_state",
+    "religion": "religious_law",
+    "speech": "speech_limited",
+    "assembly": "assembly_limited",
+    "belief": "belief_limited",
+    "equality": "equality_denied",
+    "property": "property_limited",
+    "trial": "trial_denied",
+    "privacy": "privacy_denied",
+    "death_penalty": "death_retained",
+    "emergency": "parliament_consents",
+    "citizenship": "citizen_by_descent",
+    "secession": "secession_barred",
+    "amendment": "two_thirds_referendum"
+   },
+   "entrenched": [
+    "form",
+    "religion"
+   ],
+   "source": "https://www.constituteproject.org/constitution/Iran_1989",
+   "note": "The Guardian Council reviews laws for conformity with Islam, which is not review by courts. The term and its limit are those of the elected president; the Leader has neither. An amendment starts with the Leader, passes a council and needs a referendum.",
+   "estimates": {
+    "crown": 220,
+    "autonomy": 350,
+    "authority_shift": -60
+   }
+  },
+  "CUB": {
+   "provisions": {
+    "form": "party_state",
+    "answers": "to_party",
+    "head_choice": "chosen_by_party",
+    "head_powers": "governing",
+    "term_length": "term_five",
+    "term_limit": "no_limit",
+    "houses": "one_house",
+    "review": "no_review",
+    "regions": "unitary_state",
+    "religion": "secular",
+    "speech": "speech_denied",
+    "assembly": "assembly_denied",
+    "belief": "belief_limited",
+    "equality": "equality_protected",
+    "property": "property_denied",
+    "trial": "trial_denied",
+    "privacy": "privacy_denied",
+    "death_penalty": "death_retained",
+    "emergency": "executive_free",
+    "citizenship": "citizen_by_birth",
+    "secession": "secession_barred",
+    "amendment": "two_thirds"
+   },
+   "entrenched": [],
+   "source": "https://www.constituteproject.org/constitution/Cuba_2002",
+   "note": "Text of 1976 as amended in 1992.",
+   "estimates": {
+    "crown": 30,
+    "autonomy": 100,
+    "authority_shift": 0
+   }
+  },
+  "PRK": {
+   "provisions": {
+    "form": "party_state",
+    "answers": "to_party",
+    "head_choice": "chosen_by_party",
+    "head_powers": "unbound",
+    "term_length": "term_five",
+    "term_limit": "no_limit",
+    "houses": "one_house",
+    "review": "no_review",
+    "regions": "unitary_state",
+    "religion": "religion_controlled",
+    "speech": "speech_denied",
+    "assembly": "assembly_denied",
+    "belief": "belief_denied",
+    "equality": "equality_limited",
+    "property": "property_denied",
+    "trial": "trial_denied",
+    "privacy": "privacy_denied",
+    "death_penalty": "death_retained",
+    "emergency": "executive_free",
+    "citizenship": "citizen_by_descent",
+    "secession": "secession_barred",
+    "amendment": "two_thirds"
+   },
+   "entrenched": [],
+   "source": "https://www.constituteproject.org/constitution/Peoples_Republic_of_Korea_1998",
+   "note": "",
+   "estimates": {
+    "crown": 100,
+    "autonomy": 50,
+    "authority_shift": 60
+   }
+  },
+  "MMR": {
+   "provisions": {
+    "form": "army_state",
+    "answers": "to_army",
+    "head_choice": "self_appointed",
+    "head_powers": "unbound",
+    "term_length": "term_open",
+    "term_limit": "no_limit",
+    "houses": "no_house",
+    "review": "no_review",
+    "regions": "unitary_state",
+    "religion": "secular",
+    "speech": "speech_denied",
+    "assembly": "assembly_denied",
+    "belief": "belief_limited",
+    "equality": "equality_limited",
+    "property": "property_limited",
+    "trial": "trial_denied",
+    "privacy": "privacy_denied",
+    "death_penalty": "death_retained",
+    "emergency": "executive_free",
+    "citizenship": "citizen_by_descent",
+    "secession": "secession_barred",
+    "amendment": "by_decree"
+   },
+   "entrenched": [],
+   "source": "https://www.constituteproject.org/constitution/Myanmar_2008",
+   "note": "The constitution of 1974 was suspended in 1988. The assembly elected in 1990 never met.",
+   "estimates": {
+    "crown": 100,
+    "autonomy": 600,
+    "authority_shift": -60
+   }
+  },
+  "ITA": {
+   "provisions": {
+    "form": "republic",
+    "answers": "to_parliament",
+    "head_choice": "chosen_by_assembly",
+    "head_powers": "arbiter",
+    "term_length": "term_five",
+    "term_limit": "no_limit",
+    "houses": "equal_houses",
+    "review": "full_review",
+    "regions": "devolved_state",
+    "religion": "secular",
+    "speech": "speech_protected",
+    "assembly": "assembly_protected",
+    "belief": "belief_protected",
+    "equality": "equality_protected",
+    "property": "property_protected",
+    "trial": "trial_protected",
+    "privacy": "privacy_protected",
+    "death_penalty": "death_abolished",
+    "emergency": "parliament_consents",
+    "citizenship": "citizen_by_descent",
+    "secession": "secession_barred",
+    "amendment": "two_thirds"
+   },
+   "entrenched": [
+    "form"
+   ],
+   "source": "https://www.constituteproject.org/constitution/Italy_2020",
+   "note": "Article 138 also allows an absolute majority followed by a possible referendum.",
+   "estimates": {
+    "crown": 120,
+    "autonomy": 550,
+    "authority_shift": 20
+   }
+  },
+  "TUR": {
+   "provisions": {
+    "form": "republic",
+    "answers": "to_parliament",
+    "head_choice": "chosen_by_assembly",
+    "head_powers": "arbiter",
+    "term_length": "term_five",
+    "term_limit": "no_limit",
+    "houses": "one_house",
+    "review": "full_review",
+    "regions": "unitary_state",
+    "religion": "secular",
+    "speech": "speech_limited",
+    "assembly": "assembly_limited",
+    "belief": "belief_limited",
+    "equality": "equality_protected",
+    "property": "property_protected",
+    "trial": "trial_limited",
+    "privacy": "privacy_limited",
+    "death_penalty": "death_retained",
+    "emergency": "parliament_consents",
+    "citizenship": "citizen_by_descent",
+    "secession": "secession_barred",
+    "amendment": "three_fifths"
+   },
+   "entrenched": [
+    "form",
+    "regions",
+    "religion"
+   ],
+   "source": "https://www.constituteproject.org/constitution/Turkey_2017",
+   "note": "Text of 1982 as it stood in 1999. No execution had taken place since 1984. The president served one term of seven years.",
+   "estimates": {
+    "crown": 60,
+    "autonomy": 300,
+    "authority_shift": 80
+   }
+  },
+  "PAK": {
+   "provisions": {
+    "form": "army_state",
+    "answers": "to_army",
+    "head_choice": "self_appointed",
+    "head_powers": "unbound",
+    "term_length": "term_open",
+    "term_limit": "no_limit",
+    "houses": "no_house",
+    "review": "no_review",
+    "regions": "devolved_state",
+    "religion": "religious_law",
+    "speech": "speech_limited",
+    "assembly": "assembly_limited",
+    "belief": "belief_limited",
+    "equality": "equality_limited",
+    "property": "property_protected",
+    "trial": "trial_limited",
+    "privacy": "privacy_limited",
+    "death_penalty": "death_retained",
+    "emergency": "executive_free",
+    "citizenship": "citizen_by_both",
+    "secession": "secession_barred",
+    "amendment": "by_decree"
+   },
+   "entrenched": [],
+   "source": "https://www.constituteproject.org/constitution/Pakistan_2018",
+   "note": "The federal constitution of 1973 was held in abeyance and the assemblies suspended in October 1999. Courts could not rule against the chief executive, and governors were appointed.",
+   "estimates": {
+    "crown": 100,
+    "autonomy": 600,
+    "authority_shift": 20
+   }
+  },
+  "POL": {
+   "provisions": {
+    "form": "republic",
+    "answers": "to_both",
+    "head_choice": "popular_vote",
+    "head_powers": "arbiter",
+    "term_length": "term_five",
+    "term_limit": "two_terms",
+    "houses": "weak_upper",
+    "review": "full_review",
+    "regions": "unitary_state",
+    "religion": "secular",
+    "speech": "speech_protected",
+    "assembly": "assembly_protected",
+    "belief": "belief_protected",
+    "equality": "equality_protected",
+    "property": "property_protected",
+    "trial": "trial_protected",
+    "privacy": "privacy_protected",
+    "death_penalty": "death_abolished",
+    "emergency": "parliament_consents",
+    "citizenship": "citizen_by_descent",
+    "secession": "secession_barred",
+    "amendment": "two_thirds"
+   },
+   "entrenched": [],
+   "source": "https://www.constituteproject.org/constitution/Poland_2009",
+   "note": "",
+   "estimates": {
+    "crown": 80,
+    "autonomy": 350,
+    "authority_shift": -60
+   }
+  },
+  "UKR": {
+   "provisions": {
+    "form": "republic",
+    "answers": "to_both",
+    "head_choice": "popular_vote",
+    "head_powers": "governing",
+    "term_length": "term_five",
+    "term_limit": "two_in_row",
+    "houses": "one_house",
+    "review": "partial_review",
+    "regions": "devolved_state",
+    "religion": "secular",
+    "speech": "speech_limited",
+    "assembly": "assembly_limited",
+    "belief": "belief_protected",
+    "equality": "equality_protected",
+    "property": "property_limited",
+    "trial": "trial_limited",
+    "privacy": "privacy_limited",
+    "death_penalty": "death_abolished",
+    "emergency": "parliament_consents",
+    "citizenship": "citizen_by_descent",
+    "secession": "secession_barred",
+    "amendment": "two_thirds"
+   },
+   "entrenched": [],
+   "source": "https://www.constituteproject.org/constitution/Ukraine_2019",
+   "note": "The Constitutional Court ruled the death penalty unconstitutional at the end of December 1999. Article 150 lets that court strike down any law; limited review is entered because judges mostly deferred to lawmakers. Rights are entered as they were applied: registration of unions and state ownership of farmland limited them.",
+   "estimates": {
+    "crown": 50,
+    "autonomy": 450,
+    "authority_shift": 20
+   }
+  },
+  "FIN": {
+   "provisions": {
+    "form": "republic",
+    "answers": "to_both",
+    "head_choice": "popular_vote",
+    "head_powers": "governing",
+    "term_length": "term_six",
+    "term_limit": "two_in_row",
+    "houses": "one_house",
+    "review": "no_review",
+    "regions": "devolved_state",
+    "religion": "established_church",
+    "speech": "speech_protected",
+    "assembly": "assembly_protected",
+    "belief": "belief_protected",
+    "equality": "equality_protected",
+    "property": "property_protected",
+    "trial": "trial_protected",
+    "privacy": "privacy_protected",
+    "death_penalty": "death_abolished",
+    "emergency": "parliament_consents",
+    "citizenship": "citizen_by_descent",
+    "secession": "secession_silent",
+    "amendment": "two_thirds"
+   },
+   "entrenched": [],
+   "source": "https://www.constituteproject.org/constitution/Finland_2011",
+   "note": "Instrument of Government of 1919. A new constitution was due in March 2000 and is not assumed here.",
+   "estimates": {
+    "crown": 50,
+    "autonomy": 350,
+    "authority_shift": 0
+   }
+  },
+  "KOR": {
+   "provisions": {
+    "form": "republic",
+    "answers": "to_president",
+    "head_choice": "popular_vote",
+    "head_powers": "governing",
+    "term_length": "term_five",
+    "term_limit": "one_term",
+    "houses": "one_house",
+    "review": "full_review",
+    "regions": "unitary_state",
+    "religion": "secular",
+    "speech": "speech_limited",
+    "assembly": "assembly_protected",
+    "belief": "belief_protected",
+    "equality": "equality_protected",
+    "property": "property_protected",
+    "trial": "trial_protected",
+    "privacy": "privacy_limited",
+    "death_penalty": "death_retained",
+    "emergency": "executive_short",
+    "citizenship": "citizen_by_descent",
+    "secession": "secession_silent",
+    "amendment": "two_thirds_referendum"
+   },
+   "entrenched": [],
+   "source": "https://www.constituteproject.org/constitution/Republic_of_Korea_1987",
+   "note": "",
+   "estimates": {
+    "crown": 80,
+    "autonomy": 350,
+    "authority_shift": 0
+   }
+  },
+  "CAN": {
+   "provisions": {
+    "form": "constitutional_crown",
+    "answers": "to_parliament",
+    "head_choice": "hereditary",
+    "head_powers": "ceremonial",
+    "term_length": "term_five",
+    "term_limit": "no_limit",
+    "houses": "weak_upper",
+    "review": "full_review",
+    "regions": "federal_state",
+    "religion": "secular",
+    "speech": "speech_protected",
+    "assembly": "assembly_protected",
+    "belief": "belief_protected",
+    "equality": "equality_protected",
+    "property": "property_limited",
+    "trial": "trial_protected",
+    "privacy": "privacy_protected",
+    "death_penalty": "death_abolished",
+    "emergency": "parliament_consents",
+    "citizenship": "citizen_by_birth",
+    "secession": "secession_by_vote",
+    "amendment": "two_thirds_regions"
+   },
+   "entrenched": [],
+   "source": "https://www.constituteproject.org/constitution/Canada_2011",
+   "note": "The Supreme Court held in 1998 that a clear vote to leave would oblige governments to negotiate. The Charter does not name property.",
+   "estimates": {
+    "crown": 500,
+    "autonomy": 800,
+    "authority_shift": -20
+   }
+  },
+  "EGY": {
+   "provisions": {
+    "form": "republic",
+    "answers": "to_leader",
+    "head_choice": "chosen_by_assembly",
+    "head_powers": "governing",
+    "term_length": "term_five",
+    "term_limit": "no_limit",
+    "houses": "weak_upper",
+    "review": "partial_review",
+    "regions": "unitary_state",
+    "religion": "religious_law",
+    "speech": "speech_limited",
+    "assembly": "assembly_limited",
+    "belief": "belief_limited",
+    "equality": "equality_limited",
+    "property": "property_limited",
+    "trial": "trial_limited",
+    "privacy": "privacy_limited",
+    "death_penalty": "death_retained",
+    "emergency": "executive_free",
+    "citizenship": "citizen_by_descent",
+    "secession": "secession_barred",
+    "amendment": "two_thirds_referendum"
+   },
+   "entrenched": [],
+   "source": "https://www.constituteproject.org/constitution/Egypt_2014",
+   "note": "Text of 1971 as amended in 1980. The term is that of the People's Assembly; the president served six years. A state of emergency had been in force since 1981.",
+   "estimates": {
+    "crown": 120,
+    "autonomy": 150,
+    "authority_shift": 20
+   }
+  }
+ },
+ "judged": {
+  "elections": [
+   {
+    "step": 5,
+    "countries": [
+     "USA"
+    ],
+    "reason": "Regular elections since the 18th century."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "GBR"
+    ],
+    "reason": "Parliament has decided who governs for generations, with a wide vote since 1918."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "FRA"
+    ],
+    "reason": "Competitive elections since the 19th century, broken off in 1940."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "CAN"
+    ],
+    "reason": "Regular elections since 1867."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "FIN"
+    ],
+    "reason": "Elections with a full vote since 1906."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "DEU"
+    ],
+    "reason": "Free elections since 1949, and in the east since 1990."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "JPN"
+    ],
+    "reason": "Free elections since 1946, nearly always won by the same party."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "ITA"
+    ],
+    "reason": "Free elections with a full vote since 1946."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "IND"
+    ],
+    "reason": "Free elections since 1951, with an emergency from 1975 to 1977."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "POL"
+    ],
+    "reason": "Partly free elections in 1989 and free ones since 1991."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "KOR"
+    ],
+    "reason": "Direct free presidential elections since 1987."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "BRA"
+    ],
+    "reason": "Free elections before 1964 and again since the 1980s."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "TUR"
+    ],
+    "reason": "Many changes of government by vote since 1950, and three army takeovers."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "ZAF"
+    ],
+    "reason": "The whole population first voted in 1994."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "RUS"
+    ],
+    "reason": "Competitive votes since 1989, with heavy use of state resources."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "UKR"
+    ],
+    "reason": "Competitive votes since 1990, with heavy use of state resources."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "PAK"
+    ],
+    "reason": "Elected governments were removed again and again."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "IRN"
+    ],
+    "reason": "Lively votes among candidates whom the clergy admits."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "EGY"
+    ],
+    "reason": "One party has won every vote, and the president stands alone."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "CHN"
+    ],
+    "reason": "The national assembly is chosen indirectly from approved lists."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "CUB"
+    ],
+    "reason": "One candidate for each seat."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "PRK"
+    ],
+    "reason": "One candidate for each seat."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "SAU"
+    ],
+    "reason": "No national vote has been held."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "MMR"
+    ],
+    "reason": "The result of the vote of 1990 was ignored."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "AUS",
+     "BEL",
+     "CHE",
+     "DNK",
+     "IRL",
+     "ISL",
+     "LUX",
+     "NLD",
+     "NOR",
+     "NZL",
+     "SWE"
+    ],
+    "reason": "Generations have changed governments by vote."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "AUT",
+     "BRB",
+     "BWA",
+     "CHL",
+     "COL",
+     "CRI",
+     "CYP",
+     "GRC",
+     "ISR",
+     "JAM",
+     "LKA",
+     "MLT",
+     "MUS",
+     "TTO",
+     "URY",
+     "VEN"
+    ],
+    "reason": "Competitive elections for most of living memory, with interruptions in some countries."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "ALB",
+     "ARG",
+     "ARM",
+     "BGD",
+     "BGR",
+     "BOL",
+     "CPV",
+     "CZE",
+     "DOM",
+     "ECU",
+     "ESP",
+     "EST",
+     "FJI",
+     "GTM",
+     "GUY",
+     "HND",
+     "HUN",
+     "LTU",
+     "LVA",
+     "MDA",
+     "MKD",
+     "MNG",
+     "NAM",
+     "NIC",
+     "NPL",
+     "PAN",
+     "PER",
+     "PHL",
+     "PNG",
+     "PRT",
+     "ROU",
+     "SLB",
+     "SLV",
+     "STP",
+     "SUR",
+     "SVK",
+     "SVN",
+     "THA",
+     "TWN",
+     "VUT"
+    ],
+    "reason": "Free elections for a decade or two, or for longer with grave breaks."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "AZE",
+     "BEN",
+     "BFA",
+     "BIH",
+     "BLR",
+     "CAF",
+     "CIV",
+     "CMR",
+     "COM",
+     "DJI",
+     "ETH",
+     "GAB",
+     "GEO",
+     "GHA",
+     "GMB",
+     "GNB",
+     "HKG",
+     "HRV",
+     "HTI",
+     "IDN",
+     "JOR",
+     "KAZ",
+     "KEN",
+     "KGZ",
+     "KHM",
+     "KWT",
+     "LBN",
+     "LBR",
+     "LSO",
+     "MAR",
+     "MDG",
+     "MEX",
+     "MLI",
+     "MNE",
+     "MOZ",
+     "MRT",
+     "MWI",
+     "MYS",
+     "NER",
+     "NGA",
+     "PRY",
+     "PSE",
+     "SEN",
+     "SGP",
+     "SLE",
+     "SRB",
+     "SYC",
+     "TGO",
+     "TUN",
+     "TZA",
+     "UGA",
+     "YEM",
+     "ZMB",
+     "ZWE"
+    ],
+    "reason": "Elections are recent, unequal or often interrupted."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "AFG",
+     "AGO",
+     "ARE",
+     "BDI",
+     "BHR",
+     "BTN",
+     "COD",
+     "COG",
+     "DZA",
+     "ERI",
+     "GIN",
+     "GNQ",
+     "IRQ",
+     "LAO",
+     "LBY",
+     "MDV",
+     "OMN",
+     "QAT",
+     "RWA",
+     "SDN",
+     "SOM",
+     "SWZ",
+     "SYR",
+     "TCD",
+     "TJK",
+     "TKM",
+     "TLS",
+     "UZB",
+     "VNM"
+    ],
+    "reason": "Voters have hardly ever chosen their government."
+   }
+  ],
+  "liberty": [
+   {
+    "step": 5,
+    "countries": [
+     "USA"
+    ],
+    "reason": "Free speech has been guarded by courts for generations."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "GBR"
+    ],
+    "reason": "A free press and open debate for generations."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "CAN"
+    ],
+    "reason": "Free speech by long custom, and by charter since 1982."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "FIN"
+    ],
+    "reason": "A free press by long custom, careful about Moscow during the Cold War."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "FRA"
+    ],
+    "reason": "A free press since 1881, broken off in 1940."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "DEU"
+    ],
+    "reason": "Free speech since 1949, and in the east since 1989."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "JPN"
+    ],
+    "reason": "Free speech since 1947, with close press clubs."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "ITA"
+    ],
+    "reason": "A free press since the war, with few large owners."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "IND"
+    ],
+    "reason": "A lively free press, with laws against offence and censorship from 1975 to 1977."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "POL"
+    ],
+    "reason": "Censorship ended in 1990. An underground press was strong before that."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "KOR"
+    ],
+    "reason": "The press has been free since the late 1980s, and praise of the North is still punished."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "BRA"
+    ],
+    "reason": "Censorship ended with the 1980s."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "ZAF"
+    ],
+    "reason": "Free speech since the 1990s after decades of bans."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "TUR"
+    ],
+    "reason": "Many papers, and prison for some opinions."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "RUS"
+    ],
+    "reason": "Open debate since the late 1980s, with owners close to power."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "UKR"
+    ],
+    "reason": "Open debate since the late 1980s, with pressure on editors."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "PAK"
+    ],
+    "reason": "An outspoken press under repeated military rule."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "EGY"
+    ],
+    "reason": "Some opposition papers under emergency law."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "IRN"
+    ],
+    "reason": "Reformist papers open and are shut down again."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "CHN"
+    ],
+    "reason": "The party directs all news."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "CUB"
+    ],
+    "reason": "The state owns all news media."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "PRK"
+    ],
+    "reason": "No independent word is permitted."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "SAU"
+    ],
+    "reason": "News is approved and public criticism is punished."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "MMR"
+    ],
+    "reason": "Censors read every page before printing."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "AUS",
+     "BEL",
+     "CHE",
+     "DNK",
+     "IRL",
+     "ISL",
+     "LUX",
+     "NLD",
+     "NOR",
+     "NZL",
+     "SWE"
+    ],
+    "reason": "People have spoken and published freely for generations."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "AUT",
+     "BRB",
+     "BWA",
+     "CRI",
+     "CYP",
+     "ESP",
+     "GRC",
+     "HKG",
+     "ISR",
+     "JAM",
+     "MLT",
+     "MUS",
+     "PNG",
+     "PRT",
+     "TTO",
+     "URY",
+     "VEN"
+    ],
+    "reason": "Free speech for most of living memory, or with narrow limits."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "ARG",
+     "BEN",
+     "BGR",
+     "BOL",
+     "CHL",
+     "COL",
+     "CPV",
+     "CZE",
+     "DOM",
+     "ECU",
+     "EST",
+     "FJI",
+     "GHA",
+     "GTM",
+     "GUY",
+     "HND",
+     "HUN",
+     "LKA",
+     "LSO",
+     "LTU",
+     "LVA",
+     "MDA",
+     "MKD",
+     "MLI",
+     "MNG",
+     "MWI",
+     "NAM",
+     "NIC",
+     "NPL",
+     "PAN",
+     "PER",
+     "PHL",
+     "PRY",
+     "ROU",
+     "SEN",
+     "SLB",
+     "SLV",
+     "STP",
+     "SUR",
+     "SVK",
+     "SVN",
+     "THA",
+     "TWN",
+     "VUT"
+    ],
+    "reason": "Censorship ended within memory, or freedom has had long breaks."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "AGO",
+     "ALB",
+     "ARM",
+     "AZE",
+     "BFA",
+     "BGD",
+     "BIH",
+     "BLR",
+     "CAF",
+     "CIV",
+     "CMR",
+     "COG",
+     "COM",
+     "DJI",
+     "DZA",
+     "ETH",
+     "GAB",
+     "GEO",
+     "GIN",
+     "GMB",
+     "GNB",
+     "HRV",
+     "HTI",
+     "IDN",
+     "JOR",
+     "KAZ",
+     "KEN",
+     "KGZ",
+     "KHM",
+     "KWT",
+     "LBN",
+     "LBR",
+     "MAR",
+     "MDG",
+     "MDV",
+     "MEX",
+     "MNE",
+     "MOZ",
+     "MRT",
+     "MYS",
+     "NER",
+     "NGA",
+     "PSE",
+     "SGP",
+     "SLE",
+     "SRB",
+     "SWZ",
+     "SYC",
+     "TCD",
+     "TGO",
+     "TLS",
+     "TUN",
+     "TZA",
+     "UGA",
+     "YEM",
+     "ZMB",
+     "ZWE"
+    ],
+    "reason": "Some independent voices under pressure from the state or armed groups."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "AFG",
+     "ARE",
+     "BDI",
+     "BHR",
+     "BTN",
+     "COD",
+     "ERI",
+     "GNQ",
+     "IRQ",
+     "LAO",
+     "LBY",
+     "OMN",
+     "QAT",
+     "RWA",
+     "SDN",
+     "SOM",
+     "SYR",
+     "TJK",
+     "TKM",
+     "UZB",
+     "VNM"
+    ],
+    "reason": "Open criticism is dangerous or impossible."
+   }
+  ],
+  "faith": [
+   {
+    "step": 5,
+    "countries": [
+     "SAU"
+    ],
+    "reason": "Religious law and religious police shape daily life."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "PAK"
+    ],
+    "reason": "Religion is the declared basis of the state and of much schooling."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "EGY"
+    ],
+    "reason": "Religious practice is widespread and shapes family law."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "IRN"
+    ],
+    "reason": "The clergy governs, while many city dwellers keep a distance."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "IND"
+    ],
+    "reason": "Temples, mosques and festivals organise much of social life."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "TUR"
+    ],
+    "reason": "Widely practised under a strictly secular constitution."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "USA"
+    ],
+    "reason": "Churchgoing is common and counts in elections."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "BRA"
+    ],
+    "reason": "The Catholic Church and growing Protestant churches are strong in public life."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "ZAF"
+    ],
+    "reason": "Most people belong to an active church."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "POL"
+    ],
+    "reason": "The Catholic Church held great authority through and after communist rule."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "MMR"
+    ],
+    "reason": "Monasteries school and support much of the population."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "ITA"
+    ],
+    "reason": "The Church keeps a voice, while practice declines."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "CAN"
+    ],
+    "reason": "Practice declines, with differences between regions."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "UKR"
+    ],
+    "reason": "Churches revive after the Soviet period and compete with each other."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "RUS"
+    ],
+    "reason": "The Orthodox Church regained standing, and few attend."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "KOR"
+    ],
+    "reason": "Active churches and temples beside a large secular half."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "GBR"
+    ],
+    "reason": "An established church with few regular worshippers."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "FRA"
+    ],
+    "reason": "Public life is strictly secular and practice is low."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "DEU"
+    ],
+    "reason": "Churches run many services, and the east is largely secular."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "FIN"
+    ],
+    "reason": "Most belong to the national church and few attend."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "CUB"
+    ],
+    "reason": "The state was atheist until 1992, and belief is mostly private."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "JPN"
+    ],
+    "reason": "Rites are common, but few say that they follow a religion."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "CHN"
+    ],
+    "reason": "The ruling party is atheist and controls all worship."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "PRK"
+    ],
+    "reason": "Independent worship is not tolerated."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "AFG",
+     "ARE",
+     "BGD",
+     "BHR",
+     "COM",
+     "DJI",
+     "DZA",
+     "ETH",
+     "GIN",
+     "GMB",
+     "IDN",
+     "IRQ",
+     "JOR",
+     "KWT",
+     "LBY",
+     "MAR",
+     "MDV",
+     "MLI",
+     "MRT",
+     "NER",
+     "NGA",
+     "OMN",
+     "QAT",
+     "SDN",
+     "SEN",
+     "SOM",
+     "YEM"
+    ],
+    "reason": "Religion orders daily life, family law or schooling for most people."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "AGO",
+     "BDI",
+     "BEN",
+     "BFA",
+     "BOL",
+     "BRB",
+     "BTN",
+     "BWA",
+     "CAF",
+     "CIV",
+     "CMR",
+     "COD",
+     "COG",
+     "COL",
+     "CPV",
+     "CRI",
+     "CYP",
+     "DOM",
+     "ECU",
+     "ERI",
+     "FJI",
+     "GAB",
+     "GEO",
+     "GHA",
+     "GNB",
+     "GNQ",
+     "GRC",
+     "GTM",
+     "GUY",
+     "HND",
+     "HTI",
+     "IRL",
+     "JAM",
+     "KEN",
+     "KHM",
+     "LBN",
+     "LBR",
+     "LKA",
+     "LSO",
+     "MDG",
+     "MEX",
+     "MLT",
+     "MOZ",
+     "MWI",
+     "MYS",
+     "NAM",
+     "NIC",
+     "NPL",
+     "PAN",
+     "PER",
+     "PHL",
+     "PNG",
+     "PRY",
+     "PSE",
+     "ROU",
+     "RWA",
+     "SLB",
+     "SLE",
+     "SLV",
+     "STP",
+     "SUR",
+     "SWZ",
+     "SYC",
+     "SYR",
+     "TCD",
+     "TGO",
+     "THA",
+     "TLS",
+     "TTO",
+     "TUN",
+     "TZA",
+     "UGA",
+     "VEN",
+     "VUT",
+     "ZMB",
+     "ZWE"
+    ],
+    "reason": "Most people practise, and religious bodies have a public voice."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "ALB",
+     "ARG",
+     "ARM",
+     "AUT",
+     "AZE",
+     "BIH",
+     "CHL",
+     "ESP",
+     "HRV",
+     "ISR",
+     "KGZ",
+     "LAO",
+     "LTU",
+     "MDA",
+     "MKD",
+     "MNE",
+     "MUS",
+     "PRT",
+     "SGP",
+     "SRB",
+     "SVK",
+     "TJK",
+     "TKM",
+     "UZB"
+    ],
+    "reason": "Belonging is common, and practice or public influence is limited."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "AUS",
+     "BEL",
+     "BGR",
+     "BLR",
+     "CHE",
+     "DNK",
+     "HKG",
+     "HUN",
+     "ISL",
+     "KAZ",
+     "LUX",
+     "LVA",
+     "MNG",
+     "NLD",
+     "NOR",
+     "NZL",
+     "SVN",
+     "SWE",
+     "TWN",
+     "URY",
+     "VNM"
+    ],
+    "reason": "A minority practises regularly, and politics is largely secular."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "CZE",
+     "EST"
+    ],
+    "reason": "Few people belong to a religious body."
+   }
+  ],
+  "reach": [
+   {
+    "step": 5,
+    "countries": [
+     "USA"
+    ],
+    "reason": "Taxes, courts and federal agencies work in every state."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "GBR"
+    ],
+    "reason": "A professional civil service and tax office reach every district."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "FRA"
+    ],
+    "reason": "Prefects and a trained administration carry out orders in every department."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "DEU"
+    ],
+    "reason": "Federal and state offices apply the same law everywhere."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "JPN"
+    ],
+    "reason": "Ministries and prefectures carry out plans in detail."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "CAN"
+    ],
+    "reason": "Federal and provincial services reach a widely scattered population."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "FIN"
+    ],
+    "reason": "Municipal services and tax records cover the whole country."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "KOR"
+    ],
+    "reason": "A strong central administration guided decades of industrial growth."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "ITA"
+    ],
+    "reason": "A full administration, with slow offices and organised crime in parts of the south."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "POL"
+    ],
+    "reason": "An administration rebuilt during the 1990s, with new regions since 1999."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "CHN"
+    ],
+    "reason": "Party and state reach every township, though provinces bend central orders."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "TUR"
+    ],
+    "reason": "A strong central state, contested in the south-east."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "CUB"
+    ],
+    "reason": "State organisations reach every neighbourhood, with few means."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "BRA"
+    ],
+    "reason": "Capable federal agencies, weak in the poorest states and the Amazon."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "RUS"
+    ],
+    "reason": "Governors ignored Moscow and taxes went unpaid for much of the 1990s."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "IND"
+    ],
+    "reason": "A respected senior service on top of thinly staffed districts."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "ZAF"
+    ],
+    "reason": "Strong ministries beside local offices still being built after apartheid."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "IRN"
+    ],
+    "reason": "Ministries work beside foundations and guards that answer to others."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "SAU"
+    ],
+    "reason": "Oil pays for wide services, and few taxes or statistics exist."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "EGY"
+    ],
+    "reason": "A very large bureaucracy with little pay and slow results."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "UKR"
+    ],
+    "reason": "Inherited offices, unpaid wages and strong business clans."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "PRK"
+    ],
+    "reason": "Tight control, while supply and rationing broke down in the 1990s."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "PAK"
+    ],
+    "reason": "Few people pay income tax, and tribal areas are run apart."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "MMR"
+    ],
+    "reason": "The army holds the towns, and armed groups run parts of the borderlands."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "AUS",
+     "AUT",
+     "BEL",
+     "CHE",
+     "DNK",
+     "ESP",
+     "HKG",
+     "IRL",
+     "ISL",
+     "ISR",
+     "LUX",
+     "NLD",
+     "NOR",
+     "NZL",
+     "SGP",
+     "SWE",
+     "TWN"
+    ],
+    "reason": "Tax, registration and public services cover the whole country."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "ARE",
+     "ARG",
+     "BHR",
+     "BLR",
+     "BRB",
+     "BWA",
+     "CHL",
+     "CPV",
+     "CRI",
+     "CYP",
+     "CZE",
+     "EST",
+     "GRC",
+     "HRV",
+     "HUN",
+     "JOR",
+     "KWT",
+     "LTU",
+     "LVA",
+     "MLT",
+     "MUS",
+     "MYS",
+     "OMN",
+     "PRT",
+     "QAT",
+     "SVK",
+     "SVN",
+     "SYC",
+     "THA",
+     "TUN",
+     "URY"
+    ],
+    "reason": "A working administration with gaps in money, skill or distant districts."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "ALB",
+     "ARM",
+     "BGR",
+     "BIH",
+     "BOL",
+     "COL",
+     "DOM",
+     "DZA",
+     "ECU",
+     "ERI",
+     "FJI",
+     "GHA",
+     "GUY",
+     "IDN",
+     "IRQ",
+     "JAM",
+     "KAZ",
+     "LBN",
+     "LBY",
+     "LKA",
+     "MAR",
+     "MDA",
+     "MDV",
+     "MEX",
+     "MKD",
+     "MNE",
+     "MNG",
+     "NAM",
+     "PAN",
+     "PER",
+     "PHL",
+     "PRY",
+     "ROU",
+     "SLV",
+     "SRB",
+     "SUR",
+     "SWZ",
+     "SYR",
+     "TKM",
+     "TTO",
+     "UZB",
+     "VEN",
+     "VNM",
+     "VUT"
+    ],
+    "reason": "Offices exist nearly everywhere, and orders are carried out unevenly."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "AZE",
+     "BEN",
+     "BFA",
+     "BGD",
+     "BTN",
+     "CIV",
+     "CMR",
+     "DJI",
+     "ETH",
+     "GAB",
+     "GEO",
+     "GIN",
+     "GMB",
+     "GNQ",
+     "GTM",
+     "HND",
+     "KEN",
+     "KGZ",
+     "KHM",
+     "LAO",
+     "LSO",
+     "MDG",
+     "MLI",
+     "MOZ",
+     "MRT",
+     "MWI",
+     "NER",
+     "NGA",
+     "NIC",
+     "NPL",
+     "PNG",
+     "RWA",
+     "SDN",
+     "SEN",
+     "STP",
+     "TCD",
+     "TGO",
+     "TZA",
+     "UGA",
+     "YEM",
+     "ZMB",
+     "ZWE"
+    ],
+    "reason": "Few taxes, few trained officials, and little presence outside the towns."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "AFG",
+     "AGO",
+     "BDI",
+     "CAF",
+     "COD",
+     "COG",
+     "COM",
+     "GNB",
+     "HTI",
+     "LBR",
+     "PSE",
+     "SLB",
+     "SLE",
+     "SOM",
+     "TJK",
+     "TLS"
+    ],
+    "reason": "War, recent collapse or a state only being founded."
+   }
+  ],
+  "courts": [
+   {
+    "step": 5,
+    "countries": [
+     "USA"
+    ],
+    "reason": "Courts overturn acts of presidents and lawmakers."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "GBR"
+    ],
+    "reason": "Independent judges, though bound by acts of parliament."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "DEU"
+    ],
+    "reason": "The constitutional court is obeyed by every government."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "CAN"
+    ],
+    "reason": "The Supreme Court applies a charter of rights."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "FIN"
+    ],
+    "reason": "Independent courts and a respected chancellor of justice."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "FRA"
+    ],
+    "reason": "Independent administrative and constitutional judges."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "JPN"
+    ],
+    "reason": "Independent courts that rarely contradict the government."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "ITA"
+    ],
+    "reason": "Independent magistrates and very slow trials."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "KOR"
+    ],
+    "reason": "An active constitutional court since 1988."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "POL"
+    ],
+    "reason": "Independent courts since 1989."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "IND"
+    ],
+    "reason": "An activist Supreme Court over badly crowded lower courts."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "ZAF"
+    ],
+    "reason": "A new constitutional court with wide respect."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "BRA"
+    ],
+    "reason": "Independent higher courts, and little protection for the poor."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "TUR"
+    ],
+    "reason": "Assertive high courts beside state security courts."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "RUS"
+    ],
+    "reason": "Judges depend on governors, money and the executive."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "UKR"
+    ],
+    "reason": "Judges depend on the executive and on money."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "PAK"
+    ],
+    "reason": "Judges had to swear loyalty to army rulers."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "EGY"
+    ],
+    "reason": "Respected senior judges, passed over by emergency courts."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "IRN"
+    ],
+    "reason": "The judiciary answers to the Leader."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "SAU"
+    ],
+    "reason": "Religious judges beside a king who has the last word."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "CHN"
+    ],
+    "reason": "Courts follow the party."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "CUB"
+    ],
+    "reason": "Courts follow the party and the state."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "PRK"
+    ],
+    "reason": "Courts carry out orders."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "MMR"
+    ],
+    "reason": "Judges serve the army command."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "AUS",
+     "AUT",
+     "BEL",
+     "CHE",
+     "DNK",
+     "IRL",
+     "ISL",
+     "LUX",
+     "NLD",
+     "NOR",
+     "NZL",
+     "SWE"
+    ],
+    "reason": "Independent courts that governments obey."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "BRB",
+     "BWA",
+     "CHL",
+     "CRI",
+     "CYP",
+     "CZE",
+     "ESP",
+     "EST",
+     "GRC",
+     "HKG",
+     "HUN",
+     "ISR",
+     "JAM",
+     "LTU",
+     "LVA",
+     "MLT",
+     "MUS",
+     "NAM",
+     "PRT",
+     "SGP",
+     "SVN",
+     "TTO",
+     "TWN",
+     "URY"
+    ],
+    "reason": "Courts are independent in most matters."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "ARG",
+     "ARM",
+     "BEN",
+     "BGR",
+     "BOL",
+     "BTN",
+     "COL",
+     "CPV",
+     "DOM",
+     "FJI",
+     "GHA",
+     "GUY",
+     "JOR",
+     "KWT",
+     "LKA",
+     "LSO",
+     "MEX",
+     "MKD",
+     "MNG",
+     "MWI",
+     "MYS",
+     "NPL",
+     "PAN",
+     "PHL",
+     "PNG",
+     "ROU",
+     "SEN",
+     "SLB",
+     "SLV",
+     "STP",
+     "SUR",
+     "SVK",
+     "SYC",
+     "THA",
+     "VUT"
+    ],
+    "reason": "Courts act independently at times and give way under pressure."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "ALB",
+     "ARE",
+     "AZE",
+     "BFA",
+     "BGD",
+     "BHR",
+     "BIH",
+     "CIV",
+     "CMR",
+     "COM",
+     "DJI",
+     "DZA",
+     "ECU",
+     "ETH",
+     "GAB",
+     "GEO",
+     "GMB",
+     "GNB",
+     "GTM",
+     "HND",
+     "HRV",
+     "IDN",
+     "KAZ",
+     "KEN",
+     "KGZ",
+     "LBN",
+     "MAR",
+     "MDA",
+     "MDG",
+     "MDV",
+     "MLI",
+     "MNE",
+     "MOZ",
+     "MRT",
+     "NER",
+     "NGA",
+     "NIC",
+     "OMN",
+     "PER",
+     "PRY",
+     "PSE",
+     "QAT",
+     "SRB",
+     "SWZ",
+     "TGO",
+     "TUN",
+     "TZA",
+     "UGA",
+     "VEN",
+     "YEM",
+     "ZMB",
+     "ZWE"
+    ],
+    "reason": "Judges depend on the government, on money or on powerful families."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "AFG",
+     "AGO",
+     "BDI",
+     "BLR",
+     "CAF",
+     "COD",
+     "COG",
+     "ERI",
+     "GIN",
+     "GNQ",
+     "HTI",
+     "IRQ",
+     "KHM",
+     "LAO",
+     "LBR",
+     "LBY",
+     "RWA",
+     "SDN",
+     "SLE",
+     "SOM",
+     "SYR",
+     "TCD",
+     "TJK",
+     "TKM",
+     "TLS",
+     "UZB",
+     "VNM"
+    ],
+    "reason": "Courts do not restrain those in power, or do not function."
+   }
+  ],
+  "honesty": [
+   {
+    "step": 5,
+    "countries": [
+     "FIN"
+    ],
+    "reason": "Bribery of officials is very rare."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "CAN"
+    ],
+    "reason": "Scandals are uncommon and are investigated."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "GBR"
+    ],
+    "reason": "Strict rules for officials, with doubts over party money."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "DEU"
+    ],
+    "reason": "Honest offices, with a scandal over party donations in 1999."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "USA"
+    ],
+    "reason": "Honest offices, with much private money in campaigns."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "FRA"
+    ],
+    "reason": "Honest offices, with trials over party funding in the 1990s."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "JPN"
+    ],
+    "reason": "Honest local offices, with repeated scandals between business and politics."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "ITA"
+    ],
+    "reason": "Trials in the early 1990s ended the old parties."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "POL"
+    ],
+    "reason": "Mostly honest offices, with favours in privatisation."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "KOR"
+    ],
+    "reason": "Two former presidents were convicted of taking bribes in 1996."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "ZAF"
+    ],
+    "reason": "New institutions, with first scandals over arms contracts."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "CUB"
+    ],
+    "reason": "Little large-scale bribery that is known, and much petty trade in state goods."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "BRA"
+    ],
+    "reason": "A president left office over bribery in 1992, and votes are often traded."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "TUR"
+    ],
+    "reason": "Ties between politicians, police and crime were exposed in 1996."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "IND"
+    ],
+    "reason": "Small bribes are common and large scandals frequent."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "CHN"
+    ],
+    "reason": "Bribery grew with the market, and large cases end in prison."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "IRN"
+    ],
+    "reason": "Foundations manage great wealth without public accounts."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "EGY"
+    ],
+    "reason": "Small bribes are part of dealing with offices."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "SAU"
+    ],
+    "reason": "State and royal money are hard to tell apart."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "PRK"
+    ],
+    "reason": "Small bribes grew as rations failed."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "RUS"
+    ],
+    "reason": "State companies were sold cheaply to insiders."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "UKR"
+    ],
+    "reason": "Business clans and officials share contracts."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "PAK"
+    ],
+    "reason": "Two governments in the 1990s fell over charges of corruption."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "MMR"
+    ],
+    "reason": "Officers and their partners control trade and licences."
+   },
+   {
+    "step": 5,
+    "countries": [
+     "AUS",
+     "CHE",
+     "DNK",
+     "ISL",
+     "LUX",
+     "NLD",
+     "NOR",
+     "NZL",
+     "SGP",
+     "SWE"
+    ],
+    "reason": "Bribery is rare and is punished."
+   },
+   {
+    "step": 4,
+    "countries": [
+     "AUT",
+     "BEL",
+     "BRB",
+     "BTN",
+     "BWA",
+     "CHL",
+     "CRI",
+     "CYP",
+     "ESP",
+     "EST",
+     "HKG",
+     "IRL",
+     "ISR",
+     "MLT",
+     "PRT",
+     "SVN",
+     "TWN",
+     "URY"
+    ],
+    "reason": "Most offices are honest, with some scandals over parties and contracts."
+   },
+   {
+    "step": 3,
+    "countries": [
+     "ARE",
+     "BHR",
+     "CPV",
+     "CZE",
+     "ERI",
+     "FJI",
+     "GRC",
+     "GUY",
+     "HUN",
+     "JAM",
+     "JOR",
+     "KWT",
+     "LSO",
+     "LTU",
+     "LVA",
+     "MNG",
+     "MUS",
+     "MWI",
+     "MYS",
+     "NAM",
+     "OMN",
+     "PAN",
+     "QAT",
+     "RWA",
+     "SLB",
+     "SLV",
+     "STP",
+     "SUR",
+     "SVK",
+     "SYC",
+     "TTO",
+     "TUN",
+     "VUT"
+    ],
+    "reason": "Favours and gifts matter in some offices."
+   },
+   {
+    "step": 2,
+    "countries": [
+     "ALB",
+     "ARG",
+     "ARM",
+     "BEN",
+     "BFA",
+     "BGR",
+     "BIH",
+     "BLR",
+     "BOL",
+     "CAF",
+     "CIV",
+     "COL",
+     "COM",
+     "DJI",
+     "DOM",
+     "DZA",
+     "ECU",
+     "ETH",
+     "GAB",
+     "GHA",
+     "GIN",
+     "GMB",
+     "GNB",
+     "GTM",
+     "HND",
+     "HRV",
+     "KAZ",
+     "KGZ",
+     "LAO",
+     "LBN",
+     "LBY",
+     "LKA",
+     "MAR",
+     "MDA",
+     "MDG",
+     "MDV",
+     "MEX",
+     "MKD",
+     "MLI",
+     "MNE",
+     "MOZ",
+     "MRT",
+     "NER",
+     "NIC",
+     "NPL",
+     "PER",
+     "PHL",
+     "PNG",
+     "PSE",
+     "ROU",
+     "SEN",
+     "SRB",
+     "SWZ",
+     "SYR",
+     "THA",
+     "TLS",
+     "TZA",
+     "UGA",
+     "VEN",
+     "VNM",
+     "YEM",
+     "ZMB",
+     "ZWE"
+    ],
+    "reason": "Bribes and connections often decide."
+   },
+   {
+    "step": 1,
+    "countries": [
+     "AFG",
+     "AGO",
+     "AZE",
+     "BDI",
+     "BGD",
+     "CMR",
+     "COD",
+     "COG",
+     "GEO",
+     "GNQ",
+     "HTI",
+     "IDN",
+     "IRQ",
+     "KEN",
+     "KHM",
+     "LBR",
+     "NGA",
+     "PRY",
+     "SDN",
+     "SLE",
+     "SOM",
+     "TCD",
+     "TGO",
+     "TJK",
+     "TKM",
+     "UZB"
+    ],
+    "reason": "Public money is widely treated as private."
+   }
+  ]
+ }
+}
