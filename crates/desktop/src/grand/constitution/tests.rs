@@ -60,7 +60,7 @@ fn every_page_fits_narrow_and_wide_panels() {
 }
 #[test]
 fn the_pages_say_what_matters() {
-    let (content, mut w) = world("GBR");
+    let (content, w) = world("GBR");
     let mut page = Charter::default();
     let text = words(&w, &content, &mut page, 520.0).join("\n");
     assert!(text.contains("Constitutional monarchy"), "{text}");
@@ -81,5 +81,8 @@ fn the_pages_say_what_matters() {
     pakistan.advance(&content, DaySpan::new(31)).unwrap();
     let text = words(&pakistan, &content, &mut Charter::default(), 520.0).join("\n");
     assert!(text.contains("No elected parliament"), "{text}");
-    w.advance(&content, DaySpan::new(1)).unwrap();
+    let titles: Vec<_> = (alerts(&content, &pakistan).into_iter())
+        .map(|a| a.title)
+        .collect();
+    assert!(titles.contains(&"No elected parliament".to_string()));
 }

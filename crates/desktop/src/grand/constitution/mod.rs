@@ -163,6 +163,16 @@ fn voices_bar(ui: &mut Ui, world: &World, voices: &[Voice]) {
     }
 }
 fn stat(ui: &mut Ui, label: &str, value: i32, text: &str, tip: impl FnOnce(&mut Ui)) {
+    measure(ui, label, value, text, grade(value, 35, 60), tip);
+}
+fn measure(
+    ui: &mut Ui,
+    label: &str,
+    value: i32,
+    text: &str,
+    color: Color32,
+    tip: impl FnOnce(&mut Ui),
+) {
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 22.0), Sense::hover());
     let p = ui.painter();
@@ -179,7 +189,7 @@ fn stat(ui: &mut Ui, label: &str, value: i32, text: &str, tip: impl FnOnce(&mut 
         PARCHMENT,
         track.left() - rect.left() - 8.0,
     );
-    bar(p, track, value as f32 / 100.0, grade(value, 35, 60));
+    bar(p, track, value as f32 / 100.0, color);
     p.text(
         rect.right_center(),
         Align2::RIGHT_CENTER,
@@ -583,7 +593,11 @@ impl Charter {
                 Align2::RIGHT_CENTER,
                 word,
                 body(13.5),
-                sign_color(i64::from(backing)),
+                if backing.abs() < 30 {
+                    MUTED
+                } else {
+                    sign_color(i64::from(backing))
+                },
             );
             if response
                 .on_hover_cursor(egui::CursorIcon::PointingHand)
@@ -648,7 +662,10 @@ impl Charter {
                 bold(14.0),
                 chance_color(odds),
             );
-            response.on_hover_ui(|ui| reasons_tip(ui, road.label(), list, "%"));
+            response.on_hover_ui(|ui| {
+                reasons_tip(ui, road.label(), list, "%");
+                note(ui, "The chance always stays between 1% and 95%.");
+            });
         }
         let mean = |sign: i32| {
             look.abroad
@@ -805,10 +822,9 @@ fn crown_page(ui: &mut Ui, content: &Content, world: &World, b: &BasicLaw) -> Op
             "The monarch represents the state and does not govern."
         },
     );
-    let age = world.monarch_age(me).unwrap_or(0);
     stat(
         ui,
-        &format!("Reigning monarch, aged {age}"),
+        &format!("Reigning monarch, born {}", c.born),
         c.respect,
         &format!("{}%", c.respect),
         |ui| note(ui, "Respect for the monarch. It makes a succession safer."),
@@ -847,7 +863,7 @@ fn crown_page(ui: &mut Ui, content: &Content, world: &World, b: &BasicLaw) -> Op
         let word = if age < REGNAL_AGE { ", a child" } else { "" };
         stat(
             ui,
-            &format!("{} in line, aged {age}{word}", ordinal(n + 1)),
+            &format!("{} in line, born {}{word}", ordinal(n + 1), h.born),
             h.claim,
             &format!("{}%", h.claim),
             |ui| note(ui, "How widely this claim is accepted."),
@@ -871,7 +887,11 @@ fn crown_page(ui: &mut Ui, content: &Content, world: &World, b: &BasicLaw) -> Op
         content,
         world,
         act(CharterOrder::Abdicate),
-        "Abdicate",
+        if rules {
+            "Abdicate"
+        } else {
+            "Ask the monarch to abdicate"
+        },
         "door_open",
         "The first in line takes the crown at once. A weak claim can be disputed.",
     )
@@ -917,7 +937,8 @@ fn state_page(ui: &mut Ui, content: &Content, world: &World, b: &BasicLaw) -> Op
     );
     for a in CultureAxis::ALL {
         let v = b.culture.value(*a) / 10;
-        stat(ui, a.label(), v, &format!("{v}%"), |ui| {
+        // A description of a people, neither good nor bad.
+        measure(ui, a.label(), v, &format!("{v}%"), BRASS, |ui| {
             ui.set_max_width(300.0);
             note(ui, a.text());
         });
@@ -971,6 +992,7 @@ pub(in crate::grand) fn freedom_legend() -> Vec<(Color32, String)> {
         (freedom_color(55), "Elections, with limited rights".into()),
         (freedom_color(20), "No free elections, some rights".into()),
         (freedom_color(0), "No free elections, few rights".into()),
+        (Color32::from_gray(120), "Smaller state, no record".into()),
     ]
 }
 pub(in crate::grand) fn freedom_hint(world: &World, code: &str) -> Option<String> {
