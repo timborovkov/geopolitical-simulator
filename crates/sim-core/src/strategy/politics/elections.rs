@@ -978,8 +978,22 @@ impl World {
             results.remove(0);
         }
     }
+    /// Fill every elected house by the same shares, the lower one with its new size.
+    pub(in crate::strategy) fn seat_houses(
+        &mut self,
+        id: &CountryId,
+        lower: Option<i32>,
+        shares: &[(PartyId, i64)],
+    ) {
+        for c in &mut self.polity_mut(id).chambers {
+            if c.kind == ChamberKind::Lower {
+                c.seats = lower.unwrap_or(c.seats);
+            }
+            c.benches = chambers::benches(c.seats, shares);
+        }
+    }
     /// Publish the lower house as the hundred-seat summary the older rules read.
-    pub(super) fn share_seats(&mut self, id: &CountryId) {
+    pub(in crate::strategy) fn share_seats(&mut self, id: &CountryId) {
         let p = self.polity(id);
         let list: Vec<(PartyId, i64)> = p
             .parties
@@ -1080,7 +1094,11 @@ impl World {
         );
         Ok(())
     }
-    fn natural_allies(&self, id: &CountryId, lead: &PartyId) -> Vec<PartyId> {
+    pub(in crate::strategy) fn natural_allies(
+        &self,
+        id: &CountryId,
+        lead: &PartyId,
+    ) -> Vec<PartyId> {
         let p = self.polity(id);
         let Some(me) = p.party(lead) else {
             return vec![];
@@ -1169,6 +1187,7 @@ impl World {
         id: &CountryId,
     ) -> Result<(), String> {
         self.hold_founding(content, id)?;
+        self.hand_over_office(content, id)?;
         let Some(f) = self.polity(id).elections.formation.clone() else {
             return Ok(());
         };
@@ -1223,7 +1242,7 @@ impl World {
         self.sync_executive_identity(content, id)
     }
     /// Put a government in office, or confirm the one that is there.
-    fn install_government(
+    pub(in crate::strategy) fn install_government(
         &mut self,
         content: &Content,
         id: &CountryId,

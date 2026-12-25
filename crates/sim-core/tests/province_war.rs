@@ -69,7 +69,10 @@ fn held(world: &World, by: &str) -> Vec<String> {
 fn every_province_can_be_reached_and_every_power_has_a_seat() {
     for p in province_profiles() {
         let near = province_neighbours(&p.id);
-        assert!(!near.is_empty(), "{} is cut off", p.id);
+        // A country that is one group of islands has nowhere to march to.
+        let alone = is_world_power(&p.country.0)
+            && (province_profiles().iter()).all(|o| o.country != p.country || o.id == p.id);
+        assert!(alone || !near.is_empty(), "{} is cut off", p.id);
         for n in near {
             assert!(province_neighbours(n).contains(&p.id.as_str()), "{n}");
         }

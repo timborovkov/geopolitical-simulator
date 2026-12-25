@@ -44,6 +44,31 @@ pub(super) struct WorldCountries {
 pub(in crate::strategy) fn world_capital(code: &str) -> Option<&'static str> {
     data::capital(code)
 }
+/// A government that had already won its election on 1 January 2000.
+pub(super) struct Incoming {
+    /// Days after the start of the campaign.
+    pub day: u32,
+    pub executive: &'static str,
+    pub house_seats: Option<i32>,
+    /// Name in the table and thousandths of the new lower house.
+    pub seats: Vec<(&'static str, i64)>,
+}
+pub(super) fn incoming(code: &str) -> Option<Incoming> {
+    let row = tables().countries.iter().find(|r| r.code == code)?;
+    let next = row.incoming.as_ref()?;
+    // All of them fall in the first quarter of 2000.
+    let mut parts = next.executive_from.split('-').skip(1);
+    let month: u32 = parts.next()?.parse().ok()?;
+    let day: u32 = parts.next()?.parse().ok()?;
+    Some(Incoming {
+        day: [0, 31, 60][(month as usize - 1).min(2)] + day - 1,
+        executive: &next.executive,
+        house_seats: next.house_seats,
+        seats: (next.seats.iter())
+            .map(|(name, share)| (name.as_str(), (share * 10.0) as i64))
+            .collect(),
+    })
+}
 pub(super) fn world_countries(by_hand: &[&'static PowerKit]) -> &'static WorldCountries {
     static WORLD: OnceLock<WorldCountries> = OnceLock::new();
     WORLD.get_or_init(|| {

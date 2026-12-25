@@ -22,6 +22,8 @@ pub(super) struct Row {
     #[serde(default)]
     pub turnout: Option<i32>,
     pub tension: i32,
+    #[serde(default)]
+    pub incoming: Option<IncomingRow>,
     pub leader: String,
     pub leader_office: String,
     #[serde(default)]
@@ -30,6 +32,15 @@ pub(super) struct Row {
     pub religion: BTreeMap<String, f64>,
     pub gdp_published: String,
     pub stats: BTreeMap<String, (i64, String, i64)>,
+}
+/// A government elected before the campaign that takes office after it begins.
+#[derive(Deserialize)]
+pub(super) struct IncomingRow {
+    pub executive: String,
+    pub executive_from: String,
+    #[serde(default)]
+    pub house_seats: Option<i32>,
+    pub seats: BTreeMap<String, f64>,
 }
 #[derive(Deserialize)]
 pub(super) struct HouseRow {

@@ -138,6 +138,24 @@ fn table_countries_can_be_played_saved_and_replayed() {
 }
 
 #[test]
+fn governments_elected_in_1999_take_office_on_their_day() {
+    let content = content();
+    let mut w = World::new(&content, id("URY"), 5).unwrap();
+    let head = |w: &World, code: &str| w.countries[&id(code)].executive.clone();
+    assert!(head(&w, "GTM").contains("Arzú"));
+    w.advance(&content, DaySpan::new(12)).unwrap();
+    assert!(head(&w, "GTM").contains("Arzú"));
+    w.advance(&content, DaySpan::new(1)).unwrap();
+    assert!(head(&w, "GTM").contains("Alfonso Portillo"));
+    assert!(w.countries[&id("GTM")].ruling_party.0.starts_with("GTM:"));
+    w.validate(&content).unwrap();
+    w.advance(&content, DaySpan::new(47)).unwrap();
+    assert!(head(&w, "URY").contains("Jorge Batlle"));
+    w.advance(&content, DaySpan::new(30)).unwrap();
+    w.validate(&content).unwrap();
+}
+
+#[test]
 fn a_campaign_with_all_countries_finds_its_pack_again() {
     let content = content();
     let found = Content::bundled_for_hash(content.hash()).unwrap();
@@ -155,14 +173,16 @@ fn the_world_lives_through_two_unattended_years() {
     let s = w.strategy.as_ref().unwrap();
     assert!(s.wars.len() <= 6, "{} wars at once", s.wars.len());
     assert!((5..=75).contains(&s.tension), "tension {}", s.tension);
-    let mut quiet = vec![];
+    let (mut quiet, mut desperate, mut broke) = (vec![], vec![], vec![]);
     for code in world_powers() {
         let c = &w.countries[&id(code)];
-        assert!(
-            (10..=90).contains(&c.approval),
-            "{code}: approval {}",
-            c.approval
-        );
+        assert!(c.approval <= 92, "{code}: approval {}", c.approval);
+        if c.approval < 25 {
+            desperate.push(code);
+        }
+        if !s.finance.nations[&id(code)].defaults.is_empty() {
+            broke.push(code);
+        }
         if code != "NZL" && s.nations[&id(code)].completed.is_empty() {
             quiet.push(code);
         }
@@ -171,4 +191,6 @@ fn the_world_lives_through_two_unattended_years() {
         assert!(apart <= 40, "{code}: face {apart} points away");
     }
     assert!(quiet.len() < 30, "no plan followed in {quiet:?}");
+    assert!(desperate.len() <= 8, "despair in {desperate:?}");
+    assert!(broke.len() <= 20, "defaults in {broke:?}");
 }

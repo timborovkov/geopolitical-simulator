@@ -12,8 +12,10 @@ use super::*;
 mod dual;
 mod fold;
 mod gaps;
+mod handover;
 mod kit;
 pub use gaps::roster_gaps;
+pub(in crate::strategy) use handover::president_elect;
 pub(in crate::strategy) use kit::*;
 
 mod italy;

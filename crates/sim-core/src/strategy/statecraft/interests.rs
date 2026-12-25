@@ -419,7 +419,10 @@ mod tests {
             }
         }
         assert_eq!(
-            all_interests().count(),
+            // Countries of the larger pack have theirs too.
+            all_interests()
+                .filter(|i| rules.nation(&CountryId(i.power.into())).is_some())
+                .count(),
             rules
                 .nations
                 .iter()

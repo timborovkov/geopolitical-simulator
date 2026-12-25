@@ -42,6 +42,7 @@ pub(crate) fn generated_government(
         opening(id).given[(h >> 40) as usize % 8],
         agitators::family_name(id, (h >> 48) as usize & 0xff),
     );
+    let who = president_elect(id, government.0).map_or(who, str::to_owned);
     match kind {
         crate::ExecutiveBodyKind::Cabinet => format!("Cabinet of {who}"),
         crate::ExecutiveBodyKind::LeadershipCouncil => format!("Leadership of {who}"),
@@ -143,7 +144,12 @@ impl World {
         }
     }
     /// Keep a line for the panel and tell the government itself.
-    pub(super) fn record_politics(&mut self, id: &CountryId, important: bool, text: String) {
+    pub(in crate::strategy) fn record_politics(
+        &mut self,
+        id: &CountryId,
+        important: bool,
+        text: String,
+    ) {
         let day = self.day;
         let p = self.polity_mut(id);
         p.records.push(PoliticalRecord {
