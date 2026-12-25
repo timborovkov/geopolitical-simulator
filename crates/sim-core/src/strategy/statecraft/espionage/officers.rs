@@ -301,7 +301,7 @@ impl World {
                     ));
                 }
                 q.influence = 12;
-                q.cash = Money(bps(content, actor, 2));
+                q.cash = Money(self.bps(content, actor, 2));
                 q.acceptance = Some(answer);
                 q.lines = vec![format!("{} comes home", o.name)];
             }

@@ -353,6 +353,7 @@ impl EcoState {
             flows.homes += paid;
             flows.public += free;
             flows.taxes += paid - bill;
+            flows.tax_goods += paid - bill;
             flows.gdp += paid - bill;
         }
         for s in &sites {
@@ -405,6 +406,7 @@ impl EcoState {
                     l.abroad -= cost;
                     flows.imports += cost;
                     flows.taxes += duty;
+                    flows.duties += duty;
                     flows.gdp += duty;
                 }
             }
@@ -491,6 +493,7 @@ impl EcoState {
                 b.cash += sales - wages - payroll;
                 land.treasury += payroll;
                 flows.taxes += payroll;
+                flows.tax_payroll += payroll;
                 flows.gdp += sales - run.bought;
                 flows.real += real - run.real_bought;
                 b.sales += (sales - b.sales) / 8;
@@ -531,6 +534,7 @@ impl EcoState {
                 let tax = eco_part(pay[j], land.taxes.wages, ECO_ONE);
                 land.treasury += tax;
                 flows.taxes += tax;
+                flows.tax_wages += tax;
                 let help = eco_part(gift, weight(j), all);
                 left -= help;
                 let sum = pay[j] - tax + gains[j] + help;
@@ -589,7 +593,9 @@ impl EcoState {
             }
         }
         for (code, l) in &mut self.lands {
-            l.flows.blend(week[code], 13);
+            // The opening knows only some of the figures, so the averages start with week 1.
+            l.flows
+                .blend(week[code], if self.week <= 1 { 1 } else { 13 });
             l.last = week[code];
         }
     }

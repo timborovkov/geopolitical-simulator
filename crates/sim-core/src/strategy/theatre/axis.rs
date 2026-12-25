@@ -211,7 +211,7 @@ impl World {
     }
     /// Opening share of the country's output, as basis points of the holder's own GDP.
     fn province_worth(&self, content: &Content, province: &str, in_terms_of: &CountryId) -> i32 {
-        let gdp = |id| super::super::views::gdp(content, id);
+        let gdp = |id| self.gdp(content, id);
         province_profile(province).map_or(0, |p| {
             (i64::from(p.economy) * 10 * gdp(&p.country) / gdp(in_terms_of)).min(20_000) as i32
         })

@@ -618,7 +618,7 @@ impl World {
                     return Err("Everybody has heard you.".into());
                 }
                 q.influence = 12;
-                q.cash = Money(super::super::super::views::bps(content, actor, 1));
+                q.cash = Money(self.bps(content, actor, 1));
                 q.lines = vec!["+8% chance of a yes".into()];
                 if h.route == OrgRoute::Referendum {
                     q.lines.push(

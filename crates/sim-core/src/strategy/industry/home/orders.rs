@@ -1,6 +1,6 @@
 //! What a government can do about its home market, and what each step costs.
 use super::*;
-use crate::strategy::views::{bps, gdp, money_text};
+use crate::strategy::views::money_text;
 
 fn points(price: i32) -> i32 {
     (price + 50) / 100
@@ -31,14 +31,14 @@ impl World {
     }
     /// Yearly cost of championing an industry.
     fn home_champion_bill(&self, content: &Content, id: &CountryId) -> i64 {
-        bps(content, id, 8).max(1)
+        self.bps(content, id, 8).max(1)
     }
     /// What the plants of an industry are worth, by the share given in percent.
     fn home_worth(&self, content: &Content, id: &CountryId, good: Good, share: i32) -> i64 {
         let levels = self
             .national_industry(id)
             .map_or(0, |n| i64::from(n.levels[good.index()]));
-        let plant = gdp(content, id) * PLANT_BPS * i64::from(good.info().size) / 1_000_000;
+        let plant = self.gdp(content, id) * PLANT_BPS * i64::from(good.info().size) / 1_000_000;
         (plant * levels * 25 / 100 * i64::from(share) / 100).max(1)
     }
     /// Goods an emergency contract would bring, at base prices: forty days of need.
@@ -351,7 +351,7 @@ impl World {
             }
             HomeOrder::SettleStrike => {
                 let strike = n.home.strike.ok_or("Nobody is on strike.")?;
-                q.cash = Money(bps(content, actor, 3).max(1));
+                q.cash = Money(self.bps(content, actor, 3).max(1));
                 q.influence = 5;
                 q.lines.push(format!(
                     "{} go back to work tomorrow",

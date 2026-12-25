@@ -170,23 +170,30 @@ fn plus(v: i32) -> String {
 fn place(content: &Content, code: &str) -> String {
     crate::strategy::views::with_articles(&target_name(content, code))
 }
-pub fn focus_spirit_text(content: &Content, id: &CountryId, spirit: &FocusSpirit) -> Vec<String> {
-    spirit
-        .effects
-        .iter()
-        .map(|(kind, amount)| {
-            effect_text(
-                content,
-                id,
-                &Effect {
-                    kind: *kind,
-                    amount: *amount,
-                    days: None,
-                    target: None,
-                },
-            )
-        })
-        .collect()
+impl World {
+    pub fn focus_spirit_text(
+        &self,
+        content: &Content,
+        id: &CountryId,
+        spirit: &FocusSpirit,
+    ) -> Vec<String> {
+        spirit
+            .effects
+            .iter()
+            .map(|(kind, amount)| {
+                self.effect_text(
+                    content,
+                    id,
+                    &Effect {
+                        kind: *kind,
+                        amount: *amount,
+                        days: None,
+                        target: None,
+                    },
+                )
+            })
+            .collect()
+    }
 }
 impl World {
     /// When a national spirit ends.
@@ -218,7 +225,7 @@ impl World {
     ) -> String {
         use FocusReward as R;
         let effect = |kind, amount, target: Option<&str>| {
-            effect_text(
+            self.effect_text(
                 content,
                 id,
                 &Effect {
@@ -245,7 +252,7 @@ impl World {
                     format!(
                         "National spirit \"{}\": {}, {}",
                         s.name,
-                        focus_spirit_text(content, id, s).join(", "),
+                        self.focus_spirit_text(content, id, s).join(", "),
                         self.focus_spirit_end(content, id, s)
                     )
                 },
@@ -329,7 +336,7 @@ impl World {
                         ProjectStatus::Running(_) => "already under way: 60 research points instead".into(),
                         ProjectStatus::Ready => {
                             format!("begins as soon as there is room and money, for {} a year",
-                                money_text(bps(content, id, p.yearly)))
+                                money_text(self.bps(content, id, p.yearly)))
                         }
                         ProjectStatus::Locked(why) => {
                             format!("waits up to three years. {why}")

@@ -1081,7 +1081,7 @@ fn great_projects_name_their_bill_before_the_player_commits() {
         labs::projects(ui, &content, &world);
     });
     for project in &PROJECTS {
-        let bill = labs::yearly_bill(&content, &world.player, project);
+        let bill = labs::yearly_bill(&world, &content, &world.player, project);
         assert!(bill.starts_with('$') && bill != "$0M", "{bill}");
         assert!(
             words

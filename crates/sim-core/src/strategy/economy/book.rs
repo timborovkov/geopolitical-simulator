@@ -34,8 +34,10 @@ pub struct EcoBook {
     pub abroad: i64,
     /// What a person is used to buying a week, in thousandths of a dollar of base prices.
     pub used_to: i64,
-    /// Thousandths of the workforce with work at the start.
-    pub first_work: i64,
+    /// Output of a week at the start in dollars, and ten-thousandths of it by the figures
+    /// published last. They appear once a year.
+    pub first_output: i64,
+    pub grown: i64,
 }
 impl EcoState {
     /// Money that others in the campaign paid to or took from firms, homes and foreigners

@@ -606,9 +606,14 @@ most 1.1% and down by at most 1.7% every four weeks. One point of welfare is one
 Governments run by the computer also adjust their rates a little every month to keep eight weeks of spending in hand;
 the player's rates move only by order. Bills that the Treasury cannot pay are shown as arrears and are met first when
 money comes in. Computer governments save only with a deficit above 3% of output or less than two weeks of spending in
-hand, and take cuts back when the Treasury is full. People measure their purchases against what they grew used to over
-about three years. Regions have no budgets of their own in these campaigns. At the opening, transfers are lower by the interest on the debt and by 1% of output, which is left for the
+hand, and take cuts back when the Treasury is full. People measure their purchases against the average of
+what they have known, and after two years against that of the last years. Polls take work, pay and prices from this
+economy alone; the same questions of the older goods layer are left out of them. Regions have no budgets of their own in these campaigns. At the opening, transfers are lower by the interest on the debt and by 1% of output, which is left for the
 government's own programmes; that split is authored.
+
+Costs of orders, limits of debt and the weight of a power are measured by its yearly output. That figure appears once
+a year, as published output does, so a price that was quoted or stored stays right in between. It is the output of
+2000 times the growth of this economy at market prices.
 
 ## Interface to the population
 
@@ -625,7 +630,7 @@ pay, receive income, orders for given prices, pay the bill, lend savings, whethe
 | C pops' spending | Stand-in people spend; the population layer is not joined |
 | D world market | Trade, exchange rates and lending run; customs unions, embargoes and tariffs by treaty do not |
 | E construction and investment | Queue and pool run; no orders by players, no AI |
-| F state budget | The Treasury of the 24 powers and the economy are one purse: taxes, services, transfers, interest and every payment of other systems. The older daily accounts no longer run. Costs of orders are still scaled by the output of 2000, and the older goods layer still sets its own prices |
+| F state budget | The Treasury of the 24 powers and the economy are one purse: taxes, services, transfers, interest and every payment of other systems. The older daily accounts no longer run. Costs, debts and power follow the output published each year. The older goods layer still sets its own prices |
 | G opening of 2000 | Solved from published figures for all countries |
 | H screens | Not started |
 | I long runs | Ten-year runs are used for tuning; table below |

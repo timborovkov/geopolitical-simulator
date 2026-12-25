@@ -617,7 +617,7 @@ impl World {
         let mine = &t.owner == actor;
         let mut q = Quote {
             influence: answer.influence,
-            cash: Money(bps(content, actor, answer.cash)),
+            cash: Money(self.bps(content, actor, answer.cash)),
             ..Default::default()
         };
         if answer.sure != NONE || answer.gamble.is_none() {
@@ -649,7 +649,7 @@ impl World {
             return;
         };
         let them = t.other(&me).clone();
-        let cost = bps(content, &me, answer.cash);
+        let cost = self.bps(content, &me, answer.cash);
         if cost > 0 {
             self.strategy_spend(&me, Account::Firms, cost, t.kind.label(), false);
         }

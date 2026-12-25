@@ -876,6 +876,9 @@ impl EcoState {
                 homes: week(plan.homes.iter().sum()),
                 taxes: week(plan.spend_public),
                 outlays: week(plan.spend_public),
+                tax_wages: week(plan.spend_public * TAX_MIX[0]),
+                tax_goods: week(plan.spend_public * TAX_MIX[1]),
+                tax_payroll: week(plan.spend_public * TAX_MIX[3]),
                 ..EcoFlows::default()
             },
             last: EcoFlows::default(),

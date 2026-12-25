@@ -8,9 +8,11 @@ use crate::{DailyReport, Money};
 /// Percent of output a year that a government keeps free for its own programmes.
 const PROGRAMMES: i64 = 1;
 /// Purchasing power at the start, in percent of what a home needs.
-const COMFORT: i64 = 130;
+const COMFORT: i64 = 110;
+/// Thousandths of the people of working age who want work.
+const WANT_WORK: i64 = 890;
 /// Weeks in which people grow used to a new standard of living.
-const USED_TO: i64 = 156;
+const USED_TO: i64 = 104;
 /// Foreigners always hold at least this part of all opening money, enough for any payment.
 const ABROAD: i64 = 4;
 
@@ -39,7 +41,8 @@ impl World {
                 first_services: c.services,
                 staffing: 1000,
                 used_to: economy.bought(&id.0),
-                first_work: economy.working(&id.0),
+                first_output: economy.lands.get(&id.0).map_or(1, |l| l.flows.gdp),
+                grown: ECO_ONE,
                 ..EcoBook::default()
             };
             let Some(l) = economy.lands.get_mut(&id.0) else {
@@ -54,6 +57,7 @@ impl World {
             economy.books.insert(id.0.clone(), book);
             self.close_book(economy, &id);
         }
+        economy.own_money = economy.all_money() - economy.all_issued();
     }
     /// Yearly interest in hundredths of a percent of output.
     fn interest_share(&self, id: &CountryId) -> i64 {
@@ -151,8 +155,14 @@ impl World {
             welfare: c.welfare,
         });
         let buys = economy.bought(&id.0);
+        let (week, output) = (economy.week, economy.lands[&id.0].flows.gdp);
         let book = economy.books.get_mut(&id.0).expect("a book");
-        book.used_to += (buys - book.used_to) / USED_TO;
+        if week > 0 && week.is_multiple_of(ECO_YEAR) {
+            book.grown = eco_part(output, ECO_ONE, book.first_output.max(1)).max(1);
+        }
+        // At first the average of all they have known, later that of the last years.
+        let known = i64::from(week).clamp(1, USED_TO);
+        book.used_to += (buys - book.used_to) / known;
         (book.firms, book.homes, book.abroad) = (
             c.accounts.firms.0,
             c.accounts.households.0,
@@ -203,8 +213,8 @@ impl World {
             h.consumption = Money(part(spent.0));
             let free = h.income.0 - h.tax.0;
             h.basket_cost = Money((free * 100_000 / (COMFORT * bought.max(1))).max(1));
-            // 84 of 100 people of working age count as employed at the start.
-            let share = (work * 840 / book.first_work.max(1)).clamp(0, 1000) as u64;
+            // Some people of working age keep house or study; the rest want work.
+            let share = (work * WANT_WORK / 1000).clamp(0, 1000) as u64;
             h.employed.0 = h.working_age.0 * share / 1000;
             h.food_coverage = eased(economy.food_met(&id.0));
         }

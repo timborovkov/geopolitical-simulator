@@ -445,7 +445,7 @@ impl World {
         else {
             return;
         };
-        let cost = (gdp_of(content, id) * route.cost_bps.units_i64() / 10_000).max(1);
+        let cost = (self.gdp(content, id) * route.cost_bps.units_i64() / 10_000).max(1);
         let short = cost - self.countries[id].available_cash().0;
         let c = self.countries.get_mut(id).expect("country");
         // The groups that carried the change now sit where the older rules look for consent.
@@ -635,9 +635,6 @@ impl World {
         }
         n.set_modifier(LEGITIMACY_SOURCE, EffectKind::InfluenceGain, legitimacy);
     }
-}
-fn gdp_of(content: &Content, id: &CountryId) -> i64 {
-    content.country(id).map_or(1, |d| d.gdp.units().max(1))
 }
 pub(super) fn law_key(category: LawCategory) -> String {
     format!("law:{}", category.label())

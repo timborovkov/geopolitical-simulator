@@ -94,6 +94,24 @@ impl World {
         if window == 0 {
             return vec![];
         }
+        if let Some(l) = (self.strategy.as_ref()).and_then(|s| s.economy.lands.get(&id.0)) {
+            let day = |weekly: i64| weekly / 7 / ECO_MILLION;
+            let (f, strategic) = (&l.flows, self.strategy_income(content, id).0 / 365);
+            let mut parts = vec![
+                ("Income tax", day(f.tax_wages)),
+                ("Tax on goods", day(f.tax_goods)),
+                ("Payroll contributions", day(f.tax_payroll)),
+                ("Tax on profits", day(f.tax_dividends())),
+                ("Import duties", day(f.duties)),
+                ("Pensions and benefits", -day(f.transfers)),
+                ("Trade, spheres, forces and envoys", strategic),
+                ("Interest on debt", -c.report.interest.0),
+            ];
+            let rest = total - parts.iter().map(|(_, v)| v).sum::<i64>();
+            parts.push(("Offices, schools, hospitals and building", rest));
+            parts.retain(|(_, v)| *v != 0);
+            return parts;
+        }
         let taxes = self
             .ledger
             .iter()

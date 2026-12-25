@@ -1,7 +1,7 @@
 //! Research with a direction: the plan, the national focus, joint programmes,
 //! licences and what is kept from rivals. All numbers are AUTHORED GAME VALUES.
 use super::*;
-use crate::strategy::views::{bps, money_text, name};
+use crate::strategy::views::{money_text, name};
 
 /// How a country organises its science: what gets easier and what waits.
 #[derive(
@@ -774,8 +774,8 @@ impl World {
     ) -> i64 {
         let points = self.research_cost(buyer, t).0 / 100 * i64::from(LICENCE_WORK) / 100;
         let share = (points / 45).max(2) as i32;
-        bps(content, buyer, share)
-            .min(bps(content, seller, share * 4))
+        self.bps(content, buyer, share)
+            .min(self.bps(content, seller, share * 4))
             .max(1)
     }
     fn licence_check(
@@ -945,7 +945,7 @@ impl World {
     ) -> Acceptance {
         let mut a = self.lab_trust(partner, lead, true, false);
         a.add("A share of the prestige", 12);
-        if self.cash_reserve(content, partner, 250) < bps(content, partner, p.yearly) {
+        if self.cash_reserve(content, partner, 250) < self.bps(content, partner, p.yearly) {
             a.add("The Treasury says no", -60);
         }
         a
@@ -1171,11 +1171,11 @@ impl World {
                         self.partner_check(content, &o.from, actor, p)?;
                         q.lines.push(format!(
                             "Costs {} a year until it is finished",
-                            money_text(bps(content, actor, p.yearly * PARTNER_SHARE / 100))
+                            money_text(self.bps(content, actor, p.yearly * PARTNER_SHARE / 100))
                         ));
                         for e in p.effects {
                             q.lines
-                                .push(format!("Then {}", tech_effect_text(content, actor, e)));
+                                .push(format!("Then {}", self.tech_effect_text(content, actor, e)));
                         }
                     }
                 }

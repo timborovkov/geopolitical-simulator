@@ -1352,7 +1352,7 @@ impl World {
                             .into(),
                     });
                 }
-                q.cash = Money(super::super::views::bps(content, id, 5).max(1));
+                q.cash = Money(self.bps(content, id, 5).max(1));
                 q.lines = vec![format!("+9 approval for a year: {who}")];
             }
             DemandAnswer::Promise => {

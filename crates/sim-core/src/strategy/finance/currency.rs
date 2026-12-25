@@ -286,7 +286,7 @@ impl World {
     pub fn currency_cover(&self, content: &Content, id: &CountryId) -> i64 {
         let m = self.coin(id);
         let line = m.swap.as_ref().map_or(0, |s| s.amount);
-        (m.reserves + line) * 10_000 / gdp(content, id)
+        (m.reserves + line) * 10_000 / self.gdp(content, id)
     }
     /// What the currency ought to be worth, reason by reason, around 10 000.
     pub fn currency_value_parts(&self, content: &Content, id: &CountryId) -> Vec<(String, i32)> {
@@ -338,7 +338,7 @@ impl World {
         );
         add(
             "Money printed",
-            -((p.printed * 30_000 / gdp(content, id)).min(2500) as i32),
+            -((p.printed * 30_000 / self.gdp(content, id)).min(2500) as i32),
         );
         add("Unrest", -((polity.unrest - 40) * 15).max(0) / flows);
         if polity.upheaval.is_some() || polity.transition.is_some() {
@@ -365,7 +365,7 @@ impl World {
     }
     pub(super) fn trade_share(&self, content: &Content, id: &CountryId) -> i32 {
         let t = self.home_trade_value(id);
-        ((t.exports - t.imports) * 10_000 / gdp(content, id)) as i32
+        ((t.exports - t.imports) * 10_000 / self.gdp(content, id)) as i32
     }
     /// Real value now against `months` ago, in basis points.
     pub fn currency_change(&self, id: &CountryId, months: usize) -> i32 {
@@ -434,7 +434,7 @@ impl World {
         let (mut weight, mut drift, mut prices) = (0i64, 0i64, 0i64);
         for id in &ids {
             let now = self.trade_share(content, id);
-            let w = gdp(content, id) / 1000;
+            let w = self.gdp(content, id) / 1000;
             let p = self.purse_mut(id);
             let usual = p.money.usual_trade.get_or_insert(now);
             // People grow used to a new balance over some years.
@@ -456,7 +456,7 @@ impl World {
         };
         let (mut weight, mut fair, mut real, mut prices) = (0i64, 0i64, 0i64, 0i64);
         for id in &u.members {
-            let w = gdp(content, id) / 1000;
+            let w = self.gdp(content, id) / 1000;
             weight += w;
             fair += w * i64::from(self.currency_fair_value(content, id));
             real += w * i64::from(self.purse(id).currency);
@@ -474,7 +474,7 @@ impl World {
     }
     pub(super) fn step_currency(&mut self, content: &Content, id: &CountryId) {
         let day = self.day;
-        let size = gdp(content, id);
+        let size = self.gdp(content, id);
         let m = self.coin_mut(id);
         if m.defended_until.is_some_and(|d| d <= day) {
             m.defended_until = None;
@@ -525,7 +525,7 @@ impl World {
     }
     /// The bank buys or sells its own currency; only reserves change hands.
     fn spend_reserves(&mut self, content: &Content, id: &CountryId, by: i64) {
-        let size = gdp(content, id);
+        let size = self.gdp(content, id);
         // Banks stop piling up money abroad once they hold plenty.
         let have = self.coin(id).reserves * 10_000 / size;
         let by = if by > 0 {
@@ -577,11 +577,11 @@ impl World {
         }
         if now >= 55 {
             // Savers run for the door, and the bank has to meet them.
-            let run = gdp(content, id) * i64::from(now - 50) / 5000;
+            let run = self.gdp(content, id) * i64::from(now - 50) / 5000;
             self.spend_reserves(content, id, -run);
         }
         let m = self.coin(id);
-        let size = gdp(content, id);
+        let size = self.gdp(content, id);
         if m.reserves * 10_000 / size < EMPTY_RESERVES && !self.draw_swap(content, id) && now >= 35
         {
             self.currency_crisis(content, id);

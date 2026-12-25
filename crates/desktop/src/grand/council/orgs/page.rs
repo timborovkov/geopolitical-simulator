@@ -603,7 +603,7 @@ fn meaning(ui: &mut Ui, content: &Content, world: &World, o: &Organisation) {
             p,
             Pos2::new(rect.right(), y),
             Align2::RIGHT_CENTER,
-            &effect_text(content, me, &effect(now)),
+            &world.effect_text(content, me, &effect(now)),
             bold(13.0),
             color,
             rect.width() * 0.56,
@@ -632,7 +632,7 @@ fn meaning(ui: &mut Ui, content: &Content, world: &World, o: &Organisation) {
                     format!(
                         "Works at {}% today. In full: {}.",
                         m.settled,
-                        effect_text(content, me, &effect(m.full))
+                        world.effect_text(content, me, &effect(m.full))
                     ),
                 );
             }

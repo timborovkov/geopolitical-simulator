@@ -145,9 +145,22 @@ pub struct EcoFlows {
     /// Dividends that went into the pool.
     #[serde(default)]
     pub pooled: i64,
+    /// The parts of `taxes` on wages, on goods, on payrolls and on imports. The rest is on
+    /// dividends.
+    #[serde(default)]
+    pub tax_wages: i64,
+    #[serde(default)]
+    pub tax_goods: i64,
+    #[serde(default)]
+    pub tax_payroll: i64,
+    #[serde(default)]
+    pub duties: i64,
 }
 impl EcoFlows {
-    fn figures(&mut self) -> [&mut i64; 13] {
+    pub fn tax_dividends(&self) -> i64 {
+        self.taxes - self.tax_wages - self.tax_goods - self.tax_payroll - self.duties
+    }
+    fn figures(&mut self) -> [&mut i64; 17] {
         [
             &mut self.gdp,
             &mut self.real,
@@ -162,6 +175,10 @@ impl EcoFlows {
             &mut self.transfers,
             &mut self.outlays,
             &mut self.pooled,
+            &mut self.tax_wages,
+            &mut self.tax_goods,
+            &mut self.tax_payroll,
+            &mut self.duties,
         ]
     }
     /// Move an eighth, or any other part, of the way to this week's figures.
@@ -262,6 +279,9 @@ pub struct EcoState {
     #[serde(default)]
     pub people: EcoPeople,
     pub next_project: u64,
+    /// All money less what was issued, which never changes in a campaign.
+    #[serde(default)]
+    pub own_money: i64,
     /// Countries whose government the campaign runs.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub books: BTreeMap<String, EcoBook>,

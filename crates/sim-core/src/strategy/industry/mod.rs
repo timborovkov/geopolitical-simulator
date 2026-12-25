@@ -33,7 +33,6 @@ pub(super) use labs_ai::{Character, character_of, has_character};
 pub use market::region_share;
 pub(super) use market::tie_weight;
 pub use moments::*;
-pub use orders::{bond_text, tech_effect_text};
 pub use projects::*;
 pub use research::*;
 pub use techs::*;

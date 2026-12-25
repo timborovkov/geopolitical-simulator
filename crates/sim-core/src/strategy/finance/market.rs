@@ -45,7 +45,7 @@ pub fn rate_text(bps: i32) -> String {
 impl World {
     /// Debt as a share of a year's output, in basis points.
     pub fn debt_share(&self, content: &Content, id: &CountryId) -> i64 {
-        self.countries[id].debt.0 * 10_000 / gdp(content, id)
+        self.countries[id].debt.0 * 10_000 / self.gdp(content, id)
     }
     /// Yearly interest on every bond that is being paid.
     pub fn yearly_interest(&self, id: &CountryId) -> i64 {
@@ -61,7 +61,7 @@ impl World {
         if w.len() < 3 {
             return 0;
         }
-        (w[w.len() - 1] - w[0]) * 12 * 10_000 / (w.len() as i64 - 1) / gdp(content, id)
+        (w[w.len() - 1] - w[0]) * 12 * 10_000 / (w.len() as i64 - 1) / self.gdp(content, id)
     }
     pub(super) fn net_worth(&self, id: &CountryId) -> i64 {
         let c = &self.countries[id];
@@ -83,7 +83,7 @@ impl World {
     pub fn credit_score_parts(&self, content: &Content, id: &CountryId) -> Vec<(String, i32)> {
         let p = self.purse(id);
         let c = &self.countries[id];
-        let size = gdp(content, id);
+        let size = self.gdp(content, id);
         let polity = self.polity(id);
         let mut out: Vec<(String, i32)> = vec![];
         let mut add = |label: &str, v: i64| {
@@ -288,7 +288,7 @@ impl World {
         add("Nervous lenders".into(), f.panic * (19 - p.rating) / 6);
         add(
             "Bonds sold this year".into(),
-            (p.borrowed * 1000 / gdp(content, id)).min(200) as i32,
+            (p.borrowed * 1000 / self.gdp(content, id)).min(200) as i32,
         );
         add("War".into(), self.wars_home(id).min(2) * 40);
         add(
@@ -338,7 +338,7 @@ impl World {
         plan: &BondPlan,
     ) -> Vec<(String, i32)> {
         let p = self.purse(id);
-        let size = gdp(content, id);
+        let size = self.gdp(content, id);
         let mut out = vec![("Lenders with money to place".to_string(), 115)];
         let mut add = |label: &str, v: i64| {
             if v != 0 {

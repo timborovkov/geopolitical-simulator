@@ -1,5 +1,5 @@
 //! Motions inside an organisation: who stands where, why, and what follows.
-use super::super::super::views::{gdp, name, target_name};
+use super::super::super::views::{name, target_name};
 use super::*;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -184,7 +184,7 @@ impl World {
     pub(super) fn org_mass(&self, content: &Content, code: &str) -> i64 {
         let id = CountryId(code.into());
         if self.countries.contains_key(&id) {
-            i64::from(gdp(content, &id).max(1).unsigned_abs().isqrt() as u32)
+            i64::from(self.gdp(content, &id).max(1).unsigned_abs().isqrt() as u32)
         } else {
             let w = i64::from(
                 content

@@ -1,6 +1,6 @@
 //! Orders about people: guards, visas, refugees, papers and expulsions.
 use super::*;
-use crate::strategy::views::{Quote, bps, target_name};
+use crate::strategy::views::{Quote, target_name};
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
@@ -62,7 +62,7 @@ impl World {
                 q.influence = 5;
                 q.lines.push(format!(
                     "{} a year {} for the Treasury",
-                    crate::strategy::money_text(bps(content, actor, more.abs())),
+                    crate::strategy::money_text(self.bps(content, actor, more.abs())),
                     if more > 0 { "more" } else { "less" }
                 ));
                 let target = self.guard_target(&actor.0, *level);
@@ -178,7 +178,7 @@ impl World {
                 q.lines.push(format!(
                     "The Treasury {} {} a year once it is complete",
                     if gain >= 0 { "saves" } else { "pays" },
-                    crate::strategy::money_text(bps(content, actor, gain.abs()))
+                    crate::strategy::money_text(self.bps(content, actor, gain.abs()))
                 ));
                 if *saved > s.saved {
                     q.lines.push(

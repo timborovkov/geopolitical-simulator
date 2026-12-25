@@ -1,5 +1,5 @@
 //! Applying validated strategic orders.
-use super::views::{bps, name, target_name};
+use super::views::{name, target_name};
 use super::*;
 
 /// Influence charged when another government turns an offer down.
@@ -95,7 +95,7 @@ impl World {
                     self.nation_mut(id).capacity_changes.push(change);
                 }
                 E::Cash => {
-                    let amount = bps(content, id, v);
+                    let amount = self.bps(content, id, v);
                     if amount >= 0 {
                         self.strategy_receive(id, amount, source);
                     } else {
@@ -594,7 +594,7 @@ impl World {
             .effects
             .iter()
             .filter(|e| e.amount != 0)
-            .map(|e| effect_text(content, &id, e))
+            .map(|e| self.effect_text(content, &id, e))
             .collect::<Vec<_>>()
             .join(", ");
         self.event(

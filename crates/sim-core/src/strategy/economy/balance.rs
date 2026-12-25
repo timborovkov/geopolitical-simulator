@@ -4,6 +4,8 @@ use super::*;
 
 /// Weeks between two reviews of slow things.
 pub const ECO_MONTH: u32 = 4;
+/// Weeks between two years of published figures.
+pub const ECO_YEAR: u32 = 52;
 /// Weeks of spending that a Treasury likes to have in hand.
 pub const ECO_TREASURY_WEEKS: i64 = 8;
 

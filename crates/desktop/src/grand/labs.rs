@@ -76,7 +76,7 @@ pub(super) fn moment(ui: &mut Ui, content: &Content, world: &World) -> Option<Ou
             // Set in under its own button, clear of the next one.
             ui.horizontal(|ui| {
                 ui.add_space(26.0);
-                ui.vertical(|ui| note(ui, o.lines(content, &world.player).join(". ")));
+                ui.vertical(|ui| note(ui, o.lines(world, content, &world.player).join(". ")));
             });
             ui.add_space(5.0);
         }
@@ -201,7 +201,7 @@ fn effects(ui: &mut Ui, content: &Content, world: &World, p: &GreatProject) {
             chip(
                 ui,
                 icon,
-                &tech_effect_text(content, &world.player, e),
+                &world.tech_effect_text(content, &world.player, e),
                 color,
             );
         }
@@ -230,9 +230,13 @@ fn neighbours(world: &World) -> Vec<CountryId> {
     out
 }
 /// What a great project costs its leader each year.
-pub(super) fn yearly_bill(content: &Content, id: &CountryId, p: &GreatProject) -> String {
-    let gdp = content.country(id).map_or(0, |d| d.gdp.units());
-    money_text(gdp * i64::from(p.yearly) / 10_000)
+pub(super) fn yearly_bill(
+    world: &World,
+    content: &Content,
+    id: &CountryId,
+    p: &GreatProject,
+) -> String {
+    money_text(world.gdp(content, id) * i64::from(p.yearly) / 10_000)
 }
 pub(super) fn projects(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
     let me = &world.player;
@@ -272,7 +276,7 @@ pub(super) fn projects(ui: &mut Ui, content: &Content, world: &World) -> Option<
                 // The bill stands on the card, before the player presses anything.
                 _ => format!(
                     "{} a year for {} years",
-                    yearly_bill(content, me, p),
+                    yearly_bill(world, content, me, p),
                     p.days / 365
                 ),
             };

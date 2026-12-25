@@ -18,7 +18,7 @@ impl World {
     fn price_pushes(&self, content: &Content, id: &CountryId) -> Vec<(String, i32)> {
         let p = self.purse(id);
         let m = &p.money;
-        let size = gdp(content, id);
+        let size = self.gdp(content, id);
         let mut out = vec![(
             "Ordinary rise".to_string(),
             m.target
@@ -279,7 +279,7 @@ impl World {
         if !self.coin(id).subsidies {
             return;
         }
-        let due = bps(content, id, SUBSIDY_BPS) / 12;
+        let due = self.bps(content, id, SUBSIDY_BPS) / 12;
         let paid = self.savers_pay(id, Account::Treasury, due, "Subsidies on food and fuel");
         self.countries
             .get_mut(id)

@@ -23,7 +23,7 @@ impl World {
         if owed <= 0 {
             0
         } else {
-            (owed * 10_000 / gdp(content, debtor) / 40).clamp(1, 10) as i32
+            (owed * 10_000 / self.gdp(content, debtor) / 40).clamp(1, 10) as i32
         }
     }
     /// Money already placed with others.
@@ -49,7 +49,7 @@ impl World {
             "Cheaper than the market",
             ((market - rate) / 12).clamp(-30, 30),
         );
-        let cash = self.countries[debtor].available_cash().0 * 100 / gdp(content, debtor);
+        let cash = self.countries[debtor].available_cash().0 * 100 / self.gdp(content, debtor);
         a.add(
             "Need for money",
             (12 - 4 * cash.clamp(0, 6) as i32).max(-12),
@@ -60,7 +60,8 @@ impl World {
         a.add("Opinion of you", self.st().opinion(lender, debtor) / 5);
         a.add(
             "Fear of owing you too much",
-            -(((self.owed_between(lender, debtor) + amount) * 100 / gdp(content, debtor)) as i32
+            -(((self.owed_between(lender, debtor) + amount) * 100 / self.gdp(content, debtor))
+                as i32
                 * 2),
         );
         if self.rivals_with(lender, debtor) || self.rivals_with(debtor, lender) {
@@ -156,7 +157,7 @@ impl World {
                 }
             }
         }
-        let points = (owed * 1000 / gdp(content, debtor)).clamp(4, 25) as i32;
+        let points = (owed * 1000 / self.gdp(content, debtor)).clamp(4, 25) as i32;
         self.st_mut().shift_opinion(lender, debtor, points);
         self.nation_mut(lender).gain_prestige(2);
         self.shift_worth(debtor, owed);
