@@ -11,13 +11,13 @@ const fn rgb(r: u8, g: u8, b: u8) -> Color32 {
     Color32::from_rgb(r, g, b)
 }
 /// Upper and lower shade of the body of a panel.
-pub const BODY: (Color32, Color32) = (rgb(37, 37, 37), rgb(25, 25, 26));
+pub const BODY: (Color32, Color32) = (rgb(22, 27, 38), rgb(14, 18, 26));
 /// Header plates, tabs in front, group headings.
-pub const PLATE: (Color32, Color32) = (rgb(61, 58, 53), rgb(38, 37, 36));
+pub const PLATE: (Color32, Color32) = (rgb(36, 43, 58), rgb(24, 29, 40));
 /// Buttons and tiles standing on a panel.
-pub const RAISED: (Color32, Color32) = (rgb(61, 59, 55), rgb(40, 39, 38));
+pub const RAISED: (Color32, Color32) = (rgb(40, 48, 64), rgb(26, 32, 44));
 /// The dark seam between any two pieces.
-pub const SEAM: Color32 = rgb(9, 9, 10);
+pub const SEAM: Color32 = rgb(7, 9, 14);
 
 const GRAIN: usize = 128;
 /// Tileable brushed grain: fine speckle over short horizontal strokes.
@@ -103,29 +103,29 @@ pub fn slab(painter: &Painter, rect: Rect, top: Color32, bottom: Color32) {
         return;
     }
     wash(painter, rect, top, bottom);
-    grained(painter, rect, 0.8);
-    bevel(painter, rect, 34);
+    grained(painter, rect, 0.32);
+    bevel(painter, rect, 38);
 }
 /// A sunken field: dark floor, shadow under the upper lip, light on the lower one.
 pub fn well(painter: &Painter, rect: Rect) {
     if !rect.is_positive() {
         return;
     }
-    painter.rect_filled(rect, 0.0, INK);
+    painter.rect_filled(rect, 2.0, INK);
     let mut lip = rect;
     lip.set_height(rect.height().min(7.0));
     wash(
         painter,
         lip,
-        Color32::from_black_alpha(170),
+        Color32::from_black_alpha(150),
         Color32::TRANSPARENT,
     );
-    painter.rect_stroke(rect, 0.0, Stroke::new(1.0_f32, SEAM), StrokeKind::Inside);
+    painter.rect_stroke(rect, 2.0, Stroke::new(1.0_f32, SEAM), StrokeKind::Inside);
     hline(
         painter,
         rect,
         rect.bottom() - 1.0,
-        Color32::from_white_alpha(20),
+        Color32::from_white_alpha(22),
     );
 }
 /// The body of a docked or floating panel.
@@ -134,7 +134,7 @@ pub fn body(painter: &Painter, rect: Rect) {
         return;
     }
     wash(painter, rect, BODY.0, BODY.1);
-    grained(painter, rect, 0.7);
+    grained(painter, rect, 0.28);
     // Shade gathers along both long sides, as on a recessed board.
     let depth = 22.0_f32.min(rect.width() / 4.0);
     for (from, to) in [
@@ -145,14 +145,14 @@ pub fn body(painter: &Painter, rect: Rect) {
             painter,
             Rect::from_two_pos(pos2(from, rect.top()), pos2(to, rect.bottom())),
             from > to,
-            Color32::from_black_alpha(64),
+            Color32::from_black_alpha(52),
         );
     }
-    bevel(painter, rect, 26);
+    bevel(painter, rect, 28);
     painter.rect_stroke(
         rect.shrink(2.0),
         0.0,
-        Stroke::new(1.0_f32, BRASS_DIM.gamma_multiply(0.55)),
+        Stroke::new(1.0_f32, BRASS_DIM.gamma_multiply(0.50)),
         StrokeKind::Inside,
     );
 }
@@ -294,47 +294,47 @@ impl State {
 }
 /// Paint a button face. Returns the ink for its words and for its icon.
 pub fn button(painter: &Painter, rect: Rect, tone: Tone, state: State) -> (Color32, Color32) {
-    let faint = rgb(150, 144, 133);
+    let faint = rgb(138, 146, 162);
     if !state.enabled && !state.on {
-        painter.rect_filled(rect, 0.0, rgb(31, 31, 31));
+        painter.rect_filled(rect, 3.0, rgb(22, 27, 36));
         painter.rect_stroke(
             rect,
-            0.0,
-            Stroke::new(1.0_f32, rgb(48, 47, 45)),
+            3.0,
+            Stroke::new(1.0_f32, rgb(42, 49, 64)),
             StrokeKind::Inside,
         );
         return (faint, faint);
     }
     let (mut top, mut bottom, metal, ink, accent) = match tone {
         _ if state.on => (
-            rgb(52, 43, 27),
-            rgb(84, 68, 40),
+            rgb(62, 52, 30),
+            rgb(96, 78, 42),
             BRASS,
             BRASS_BRIGHT,
             BRASS_BRIGHT,
         ),
         Tone::Plain => (RAISED.0, RAISED.1, Color32::TRANSPARENT, PARCHMENT, BRASS),
         Tone::Prime => (
-            rgb(112, 90, 51),
-            rgb(65, 51, 29),
-            rgb(206, 174, 110),
-            rgb(255, 247, 228),
-            rgb(255, 230, 172),
+            rgb(132, 102, 48),
+            rgb(76, 58, 28),
+            rgb(228, 192, 114),
+            rgb(255, 249, 232),
+            rgb(255, 234, 176),
         ),
         Tone::Grave => (
-            rgb(104, 46, 40),
-            rgb(66, 30, 28),
-            rgb(150, 74, 62),
-            rgb(248, 226, 218),
-            rgb(240, 170, 152),
+            rgb(122, 44, 42),
+            rgb(74, 26, 28),
+            rgb(186, 82, 74),
+            rgb(252, 230, 224),
+            rgb(246, 174, 160),
         ),
     };
     if state.down {
         std::mem::swap(&mut top, &mut bottom);
         top = top.lerp_to_gamma(Color32::BLACK, 0.18);
     } else if state.hot && !state.on {
-        top = top.lerp_to_gamma(Color32::WHITE, 0.10);
-        bottom = bottom.lerp_to_gamma(Color32::WHITE, 0.07);
+        top = top.lerp_to_gamma(Color32::WHITE, 0.12);
+        bottom = bottom.lerp_to_gamma(Color32::WHITE, 0.08);
     }
     let sunk = state.down || state.on;
     if tone == Tone::Prime && !state.on {
@@ -343,8 +343,8 @@ pub fn button(painter: &Painter, rect: Rect, tone: Tone, state: State) -> (Color
         return (ink, accent);
     }
     wash(painter, rect, top, bottom);
-    grained(painter, rect, 0.8);
-    bevel(painter, rect, if sunk { 0 } else { 42 });
+    grained(painter, rect, 0.30);
+    bevel(painter, rect, if sunk { 0 } else { 44 });
     if sunk {
         let mut lip = rect.shrink(1.0);
         lip.set_height(5.0_f32.min(lip.height()));

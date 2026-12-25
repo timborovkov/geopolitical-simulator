@@ -646,12 +646,12 @@ impl Plain for egui::epaint::PathStroke {
 }
 fn legend(p: &Painter, view: Rect) {
     let entries = [
-        ("check", "Finished", BRASS_BRIGHT),
-        ("hourglass", "Under way", INFO),
-        ("hexagon", "Open", BRASS),
-        ("lock", "Not yet", FAINT),
+        ("check", "Completed", BRASS_BRIGHT),
+        ("hourglass", "In progress", INFO),
+        ("hexagon", "Available", BRASS),
+        ("lock", "Locked", FAINT),
         ("prohibit", "Closed", BAD),
-        ("x_circle", "Either, not both", BAD),
+        ("x_circle", "Mutually exclusive", BAD),
         ("flag_banner", "Mission", GOOD),
     ];
     let bar = Rect::from_min_max(
@@ -692,83 +692,119 @@ fn paint_focus(
     look: &Look,
 ) {
     let color = limb_color(f.limb);
-    let (top, bottom, edge, ink, tint) = match status {
+    let (top, bottom, edge, ink, tint, stripe) = match status {
         FocusStatus::Done(_) => (
-            theme::CHOSEN,
-            Color32::from_rgb(46, 38, 28),
+            theme::CHOSEN.lerp_to_gamma(BRASS, 0.14),
+            Color32::from_rgb(32, 28, 20),
             BRASS,
-            PARCHMENT,
             BRASS_BRIGHT,
+            BRASS_BRIGHT,
+            BRASS,
         ),
         FocusStatus::Running(..) => (
-            Color32::from_rgb(58, 56, 53),
-            Color32::from_rgb(37, 35, 33),
+            Color32::from_rgb(28, 42, 62),
+            Color32::from_rgb(18, 26, 40),
             INFO,
             PARCHMENT,
+            INFO,
             INFO,
         ),
         FocusStatus::Paused(..) => (
-            Color32::from_rgb(52, 50, 47),
-            Color32::from_rgb(36, 35, 33),
+            Color32::from_rgb(44, 38, 26),
+            Color32::from_rgb(26, 22, 18),
             WARN,
             PARCHMENT,
+            WARN,
             WARN,
         ),
         FocusStatus::Open => (
-            Color32::from_rgb(58, 55, 50),
-            Color32::from_rgb(38, 36, 34),
-            color,
+            color.lerp_to_gamma(Color32::from_rgb(30, 38, 52), 0.84),
+            Color32::from_rgb(20, 25, 36),
+            color.gamma_multiply(0.88),
             PARCHMENT,
+            color,
             color,
         ),
         FocusStatus::Locked(_) => (
-            Color32::from_rgb(33, 32, 31),
-            Color32::from_rgb(27, 26, 25),
-            LINE,
+            Color32::from_rgb(20, 24, 34),
+            Color32::from_rgb(15, 19, 27),
+            LINE.gamma_multiply(0.85),
             MUTED,
             color.gamma_multiply(0.55),
+            color.gamma_multiply(0.32),
         ),
         FocusStatus::Closed(_) => (
-            Color32::from_rgb(28, 23, 22),
-            Color32::from_rgb(24, 20, 19),
+            Color32::from_rgb(24, 18, 22),
+            Color32::from_rgb(18, 14, 17),
             BAD.gamma_multiply(0.35),
-            FAINT.gamma_multiply(0.8),
-            FAINT.gamma_multiply(0.6),
+            FAINT.gamma_multiply(0.75),
+            FAINT.gamma_multiply(0.55),
+            BAD.gamma_multiply(0.30),
         ),
     };
-    let fade = |c: Color32| if look.dim { c.gamma_multiply(0.28) } else { c };
+    let fade = |c: Color32| if look.dim { c.gamma_multiply(0.26) } else { c };
+    let radius = (4.0 * z).clamp(1.5, 6.0);
     if (look.chosen || look.on_path) && !look.dim {
-        theme::glow(p, rect, BRASS_BRIGHT, if look.chosen { 0.5 } else { 0.25 });
+        theme::glow(p, rect, BRASS_BRIGHT, if look.chosen { 0.55 } else { 0.28 });
     }
-    gradient(p, rect, fade(top), fade(bottom));
+    p.rect_filled(rect, radius, fade(bottom));
+    gradient(p, rect.shrink(0.5), fade(top), fade(bottom));
+    // Domain accent bar along the left edge.
+    let bar_w = (3.5 * z).max(2.0);
+    p.rect_filled(
+        Rect::from_min_size(rect.min, Vec2::new(bar_w, rect.height())),
+        0.0,
+        fade(stripe),
+    );
+    if matches!(
+        status,
+        FocusStatus::Open | FocusStatus::Done(_) | FocusStatus::Running(..)
+    ) {
+        p.hline(
+            (rect.left() + bar_w)..=(rect.right() - 1.0),
+            rect.top() + 1.0,
+            Stroke::new(1.0_f32, fade(Color32::from_white_alpha(28))),
+        );
+    }
+    if let FocusStatus::Running(done, days) | FocusStatus::Paused(done, days) = status {
+        let share = (*done as f32 / (*days).max(1) as f32).clamp(0.0, 1.0);
+        let mut fill = rect.shrink(1.0);
+        fill.set_width(fill.width() * share);
+        p.rect_filled(fill, 0.0, fade(tint.gamma_multiply(0.16)));
+        let mut bar = rect;
+        bar.set_top(rect.bottom() - (4.0 * z).max(2.5));
+        p.rect_filled(bar, 0.0, theme::INK);
+        bar.set_width(rect.width() * share);
+        p.rect_filled(bar, 0.0, fade(tint));
+    }
     let (width, line_color) = if look.chosen {
         (2.4_f32, BRASS_BRIGHT)
     } else if look.on_path {
         (1.8, BRASS_BRIGHT)
     } else if look.hovered {
-        (1.4, PARCHMENT)
+        (1.5, PARCHMENT)
     } else {
         (1.1_f32, edge)
     };
     p.rect_stroke(
         rect,
-        1.0,
+        radius,
         Stroke::new(width, fade(line_color)),
         StrokeKind::Inside,
     );
     let words = z >= WORDS;
     let center = if words {
-        rect.left_center() + Vec2::new(27.0, 0.0) * z
+        rect.left_center() + Vec2::new(28.0, 0.0) * z
     } else {
         rect.center()
     };
     let size = if words {
-        19.0 * z
+        18.5 * z
     } else {
         (rect.height() * 0.42).max(7.0)
     };
     if f.is_mission() {
-        // A shield for missions, a seal for work.
+        // A shield for missions, a medallion for focuses.
         let r = Rect::from_center_size(center, Vec2::splat(size * 1.9));
         p.add(Shape::convex_polygon(
             vec![
@@ -789,14 +825,6 @@ fn paint_focus(
         ));
     }
     glyph(p, center, f.icon, size, fade(tint));
-    if let FocusStatus::Running(done, days) | FocusStatus::Paused(done, days) = status {
-        let share = *done as f32 / (*days).max(1) as f32;
-        let mut bar = rect;
-        bar.set_top(rect.bottom() - (4.0 * z).max(2.0));
-        p.rect_filled(bar, 0.0, theme::INK);
-        bar.set_width(rect.width() * share.clamp(0.0, 1.0));
-        p.rect_filled(bar, 0.0, fade(tint));
-    }
     if !words {
         return;
     }
@@ -824,8 +852,18 @@ fn paint_focus(
         glyph(p, corner, name, 12.0 * z, fade(c));
     }
     if look.fork {
-        let at = rect.right_bottom() + Vec2::new(-11.0, -12.0) * z;
-        glyph(p, at, "git_fork", 11.0 * z, fade(BAD.gamma_multiply(0.75)));
+        let at = rect.right_bottom() + Vec2::new(-11.0, -11.0) * z;
+        glyph(p, at, "git_fork", 11.0 * z, fade(BAD.gamma_multiply(0.8)));
+    } else if !f.is_mission() && z >= 0.72 && !matches!(status, FocusStatus::Done(_)) {
+        line(
+            p,
+            rect.right_bottom() + Vec2::new(-7.0, -8.5) * z,
+            Align2::RIGHT_CENTER,
+            &format!("{}d", f.days),
+            body(10.0 * z),
+            fade(MUTED.gamma_multiply(0.85)),
+            36.0 * z,
+        );
     }
     let room = rect.width() - 72.0 * z;
     let font = bold(12.5 * z);
@@ -833,8 +871,8 @@ fn paint_focus(
     centered(
         p,
         Pos2::new(
-            rect.left() + 51.0 * z + room / 2.0,
-            rect.top() + if long { 13.0 } else { 20.5 } * z,
+            rect.left() + 52.0 * z + room / 2.0,
+            rect.top() + if long { 12.0 } else { 20.0 } * z,
         ),
         f.name,
         font,
@@ -971,16 +1009,16 @@ fn card(
     ui.add_space(3.0);
     status_words(ui, &status);
     let outcome = buttons(ui, content, world, f, &status);
-    small(ui, "What it brings");
+    small(ui, "Effects");
     rewards(ui, content, world, f);
     let checks = world.focus_checks(content, me, f);
     if !checks.is_empty() {
         small(
             ui,
             if f.is_mission() {
-                "To claim it"
+                "Completion criteria"
             } else {
-                "What it needs"
+                "Requirements"
             },
         );
         for c in &checks {
@@ -1030,11 +1068,11 @@ fn card(
             }
         }
     };
-    go(ui, "Follows all of", f.all, "lock", MUTED);
-    go(ui, "Follows any one of", f.any, "lock", MUTED);
+    go(ui, "Requires all of", f.all, "lock", MUTED);
+    go(ui, "Requires any of", f.any, "lock", MUTED);
     go(
         ui,
-        "Closes, or is closed by",
+        "Mutually exclusive with",
         plan.rivals(f.id),
         "x_circle",
         BAD,
@@ -1046,11 +1084,7 @@ fn card(
             .filter_map(|k| plan.focus(k))
             .map(|f| f.days)
             .sum();
-        let title = format!(
-            "The way there: {} focuses, {} of work",
-            path.len(),
-            span(days)
-        );
+        let title = format!("Path: {} focuses ({})", path.len(), span(days));
         go(ui, &title, &path, "arrow_right", BRASS);
     }
     ui.add_space(8.0);
@@ -1082,13 +1116,13 @@ fn buttons(
                 plain(
                     ui,
                     FocusOrder::Unqueue { focus: focus() },
-                    "Take out of line",
+                    "Remove from queue",
                     "minus",
                 );
             }
         }
         FocusStatus::Running(..) => {
-            plain(ui, FocusOrder::Pause, "Lay aside", "pause");
+            plain(ui, FocusOrder::Pause, "Pause", "pause");
             let order = focus_order(FocusOrder::Abandon { focus: focus() });
             let o = confirm_order_button(
                 ui,
@@ -1097,7 +1131,7 @@ fn buttons(
                 order,
                 "Abandon",
                 "close",
-                "The work and the money are lost",
+                "Progress and spent funds will be lost",
             );
             outcome = outcome.or(o);
         }
@@ -1110,20 +1144,15 @@ fn buttons(
                 plain(
                     ui,
                     FocusOrder::Unqueue { focus: focus() },
-                    "Take out of line",
+                    "Remove from queue",
                     "minus",
                 );
             } else if busy || matches!(status, FocusStatus::Locked(_)) {
-                plain(
-                    ui,
-                    FocusOrder::Queue { focus: focus() },
-                    "Put in line",
-                    "plus",
-                );
+                plain(ui, FocusOrder::Queue { focus: focus() }, "Queue", "plus");
             }
             if !busy {
                 let label = if matches!(status, FocusStatus::Paused(..)) {
-                    "Take it up again".into()
+                    "Resume".into()
                 } else {
                     format!("Begin ({} days)", f.days)
                 };
@@ -1146,7 +1175,7 @@ fn buttons(
                     order,
                     "Abandon",
                     "close",
-                    "The work and the money are lost",
+                    "Progress and spent funds will be lost",
                 );
                 outcome = outcome.or(o);
             }
