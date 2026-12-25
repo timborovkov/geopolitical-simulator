@@ -32,9 +32,9 @@ pub struct Disaster {
     pub over: Option<CampaignDay>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub answer: Option<ReliefAnswer>,
-    /// The government has asked other countries for help.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub appeal: bool,
+    /// The day on which the government asked other countries for help.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub appeal: Option<CampaignDay>,
     /// Who sent help.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub helpers: Vec<CountryId>,
@@ -342,7 +342,7 @@ impl World {
             ready,
             over: Some(day),
             answer: None,
-            appeal: false,
+            appeal: None,
             helpers: vec![],
             hidden: false,
         });
@@ -456,7 +456,7 @@ impl World {
                     ready: stores,
                     over: None,
                     answer: None,
-                    appeal: false,
+                    appeal: None,
                     helpers: vec![],
                     hidden: false,
                 });
@@ -504,6 +504,8 @@ impl World {
     pub(super) fn forget_disasters(&mut self) {
         let today = self.day.units();
         let player = self.player.0.clone();
+        // A card on the desk needs the record it is about.
+        let asked = self.disasters_asked();
         let list = &mut self.st_mut().shocks.disasters;
         list.retain(|d| {
             let age = today - d.over.unwrap_or(d.day).units();
@@ -513,11 +515,11 @@ impl World {
                 3 => 540,
                 _ => REMEMBERED,
             } * if d.holder == player { 2 } else { 1 };
-            d.over.is_none() || age < worth
+            d.over.is_none() || age < worth || asked.contains(&d.id)
         });
         while list.len() > RECORDS {
             let least = (list.iter().enumerate())
-                .filter(|(_, d)| d.over.is_some())
+                .filter(|(_, d)| d.over.is_some() && !asked.contains(&d.id))
                 .min_by_key(|(_, d)| (d.size + u8::from(d.holder == player), d.day.units()))
                 .map(|(i, _)| i);
             match least {

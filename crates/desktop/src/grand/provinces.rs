@@ -22,13 +22,21 @@ enum Sort {
     Mood,
     Room,
 }
+/// What the ministry shows.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Page {
+    #[default]
+    Works,
+    Uprisings,
+    /// Disasters, epidemics and climate.
+    Shocks,
+}
 pub struct Provinces {
     /// Province shown in detail.
     pub selected: Option<String>,
     sort: Sort,
     work: ProvinceWork,
-    /// Shows uprisings instead of the ministry of works.
-    pub uprisings: bool,
+    pub page: Page,
     /// Which city is marked or being renamed.
     pub naming: cities::Naming,
 }
@@ -38,7 +46,7 @@ impl Default for Provinces {
             selected: None,
             sort: Sort::Economy,
             work: ProvinceWork::Rail,
-            uprisings: false,
+            page: Page::Works,
             naming: cities::Naming::default(),
         }
     }
@@ -91,14 +99,22 @@ impl Provinces {
         };
         tabs(
             ui,
-            &mut self.uprisings,
-            &[(false, "Provinces"), (true, &label)],
+            &mut self.page,
+            &[
+                (Page::Works, "Provinces"),
+                (Page::Uprisings, &label),
+                (Page::Shocks, "Disasters"),
+            ],
         );
         ui.add_space(4.0);
-        if self.uprisings {
-            let outcome = rebellion::page(ui, content, world);
+        let other = match self.page {
+            Page::Works => None,
+            Page::Uprisings => Some(rebellion::page(ui, content, world)),
+            Page::Shocks => Some(shocks::page(ui, content, world)),
+        };
+        if let Some(outcome) = other {
             if let Some(Outcome::SelectProvince(_)) = outcome {
-                self.uprisings = false;
+                self.page = Page::Works;
             }
             return outcome;
         }
@@ -211,6 +227,7 @@ impl Provinces {
             )
             .on_hover_ui(|ui| theatre::resistance_tip(ui, content, world, &profile.id, h));
         }
+        shocks::province(ui, world, &profile.id);
         outcome = theatre::objective(ui, content, world, &profile.id).or(outcome);
         outcome = rebellion::province(ui, content, world, &profile.id).or(outcome);
         if own {
@@ -1026,7 +1043,12 @@ impl Lens {
     pub fn provincial(self) -> bool {
         matches!(
             self,
-            Self::Roads | Self::Factories | Self::Mood | Self::Uprisings
+            Self::Roads
+                | Self::Factories
+                | Self::Mood
+                | Self::Uprisings
+                | Self::Hazards
+                | Self::Outbreak
         )
     }
 }
@@ -1059,6 +1081,9 @@ fn average(state: &StrategyState, lens: Lens, code: &str) -> Option<i32> {
 pub fn fills(lens: Lens, world: &World) -> BTreeMap<&'static str, Color32> {
     if lens == Lens::Uprisings {
         return rebellion::fills(world);
+    }
+    if matches!(lens, Lens::Hazards | Lens::Outbreak) {
+        return shocks::fills(lens, world);
     }
     let Some(state) = state(world) else {
         return BTreeMap::new();
@@ -1190,6 +1215,7 @@ pub fn map_notes(
         ));
     }
     out.extend(rebellion::map_notes(content, world, id));
+    out.extend(shocks::map_notes(world, id));
     if p.holder != profile.country.0 && p.holder != id {
         out.push((
             "flag",

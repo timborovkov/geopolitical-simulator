@@ -93,9 +93,12 @@ impl World {
         let text = disaster_words(&d, &place);
         if self.is_power(&d.holder) {
             let own = holder == self.player;
-            self.event(&holder, own && d.size >= 4, text.clone());
+            // The decision card that follows stops the clock by itself.
+            self.event(&holder, false, text.clone());
             self.judge_readiness(&holder, &d);
-            if own {
+            if d.answer.is_some() {
+                // A drought grew worse after the government had answered.
+            } else if own {
                 self.shock_calls(content, &format!("shock:{id}"));
             } else {
                 let answer = self.ai_relief(content, &holder, &d);
@@ -105,6 +108,7 @@ impl World {
         if let Some(m) = self.st_mut().minors.get_mut(&d.holder) {
             m.stability = (m.stability - i32::from(d.size) + 1).max(0);
         }
+        let today = self.day;
         if !self.is_power(&d.holder)
             && let Some(d) = self
                 .st_mut()
@@ -113,7 +117,7 @@ impl World {
                 .iter_mut()
                 .find(|x| x.id == id)
         {
-            d.appeal = d.size >= 4;
+            d.appeal = (d.size >= 4).then_some(today);
             d.answer = Some(ReliefAnswer::Local);
         }
         let hushed = self.st().shocks.disaster(id).is_some_and(|d| d.hidden);
@@ -170,8 +174,10 @@ impl World {
             return;
         };
         if d.answer.is_some() || d.holder != id.0 {
+            self.event(id, false, "The answer comes too late to change anything.");
             return;
         }
+        let today = self.day;
         let price = self.relief_price(content, &d, answer);
         if price > 0 {
             self.strategy_spend(id, Account::Firms, price, "Disaster relief", false);
@@ -197,12 +203,11 @@ impl World {
         {
             r.answer = Some(answer);
             r.dead += later;
-            r.appeal = answer == ReliefAnswer::Abroad;
+            r.appeal = (answer == ReliefAnswer::Abroad).then_some(today);
             r.hidden = answer == ReliefAnswer::Hush;
         }
         if answer == ReliefAnswer::Abroad {
             self.nation_mut(id).gain_prestige(-1);
-            self.call_for_help(content, disaster);
         }
         let place = self.disaster_place(content, &d);
         self.event(
@@ -250,7 +255,7 @@ impl World {
         if d.holder == giver.0 {
             return Err("This disaster is in your own country.".into());
         }
-        if !d.appeal || self.day.units() - d.day.units() > APPEAL_DAYS && d.over.is_some() {
+        if (d.appeal).is_none_or(|day| self.day.units() - day.units() > APPEAL_DAYS) {
             return Err("No help has been asked for, or it is no longer needed.".into());
         }
         if d.helpers.contains(giver) {
@@ -325,12 +330,23 @@ impl World {
             format!("{} in relief sent to {whom}.", money_text(paid)),
         );
     }
-    /// Governments run by the computer hear the appeal and answer by goodwill and means.
-    fn call_for_help(&mut self, content: &Content, disaster: u64) {
+    /// Governments run by the computer hear an appeal within two weeks and answer it by
+    /// goodwill and means. Each looks at it once.
+    pub(super) fn relief_daily(&mut self, content: &Content) {
+        let today = self.day.units();
+        let open: Vec<(u64, u32)> = (self.st().shocks.disasters.iter())
+            .filter_map(|d| Some((d.id, today - d.appeal?.units())))
+            .filter(|(_, age)| (2..14).contains(age))
+            .collect();
+        if open.is_empty() {
+            return;
+        }
         let ids: Vec<CountryId> = self.st().nations.keys().cloned().collect();
-        for id in ids {
-            if id != self.player {
-                self.ai_send(content, &id, disaster);
+        for (disaster, age) in open {
+            for (n, id) in ids.iter().enumerate() {
+                if n as u32 % 12 + 2 == age && *id != self.player {
+                    self.ai_send(content, id, disaster);
+                }
             }
         }
     }
@@ -338,6 +354,9 @@ impl World {
         let Some(d) = self.st().shocks.disaster(disaster) else {
             return;
         };
+        if d.holder == giver.0 {
+            return;
+        }
         let to = CountryId(d.holder.clone());
         let warm = if self.is_power(&d.holder) {
             self.st().opinion(giver, &to)
@@ -355,23 +374,6 @@ impl World {
                 giver,
                 StrategyAction::Shock(ShockOrder::SendRelief { disaster }),
             );
-        }
-    }
-    /// Disasters in smaller states wait for the monthly look at the world.
-    pub(super) fn relief_ai(&mut self, content: &Content, id: &CountryId) {
-        let today = self.day.units();
-        let open: Vec<u64> = (self.st().shocks.disasters.iter())
-            .filter(|d| {
-                d.appeal
-                    && d.holder != id.0
-                    && !self.is_power(&d.holder)
-                    && today - d.day.units() <= 30
-                    && !d.helpers.contains(id)
-            })
-            .map(|d| d.id)
-            .collect();
-        for disaster in open {
-            self.ai_send(content, id, disaster);
         }
     }
 

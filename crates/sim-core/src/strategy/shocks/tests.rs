@@ -293,8 +293,18 @@ fn a_large_disaster_asks_for_an_answer_and_trust_follows() {
     let (full, helped) = try_out(1);
     assert!(local.dead > helped.dead);
     assert!(full.repair_pace("JPN") > base.repair_pace("JPN"));
-    let (abroad, asked) = try_out(2);
-    assert!(asked.appeal && !asked.helpers.is_empty(), "nobody helped");
+    let (mut abroad, _) = try_out(2);
+    for _ in 0..15 {
+        abroad.day = CampaignDay::new(abroad.day.units() + 1);
+        abroad.relief_daily(&content);
+    }
+    let asked = (abroad.st().shocks.disasters.iter())
+        .find(|d| d.answer.is_some())
+        .unwrap();
+    assert!(
+        asked.appeal.is_some() && !asked.helpers.is_empty(),
+        "nobody helped"
+    );
     assert!(abroad.nation(&me).prestige < base.nation(&me).prestige);
     abroad.shocks_validate().unwrap();
 }

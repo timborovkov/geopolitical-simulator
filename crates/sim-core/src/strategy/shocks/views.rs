@@ -7,9 +7,9 @@ impl Hazard {
             Self::Quake => "warning",
             Self::Wave | Self::Flood => "waves",
             Self::Storm => "wind",
-            Self::Drought => "drop",
-            Self::Heat => "sun",
-            Self::Fire => "fire",
+            Self::Drought => "grains",
+            Self::Heat => "fire",
+            Self::Fire => "tree",
             Self::Volcano => "mountains",
         }
     }

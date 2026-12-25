@@ -142,6 +142,7 @@ impl World {
     }
     pub(super) fn shocks_daily(&mut self, content: &Content) {
         self.strikes_daily(content);
+        self.relief_daily(content);
         if self.day.units() % 7 == 3 {
             self.fevers_weekly(content);
         }
@@ -161,7 +162,6 @@ impl World {
     pub(super) fn shocks_ai(&mut self, content: &Content, id: &CountryId) {
         self.protection_ai(content, id);
         self.curbs_ai(content, id);
-        self.relief_ai(content, id);
     }
     pub(super) fn shocks_validate(&self) -> Result<(), String> {
         let state = self.st();

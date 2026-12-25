@@ -536,6 +536,11 @@ fn scene_for(event: &str, icon: &str) -> Scene {
         | "story:fra_hours:century"
         | "story:cub_two:table"
         | "story:closed_list:mothers" => Scene::Hall,
+        _ if event.starts_with("shock:") => match icon {
+            "wind" => Scene::Storm,
+            "warning" => Scene::NightCity,
+            _ => Scene::for_icon(icon),
+        },
         _ => Scene::for_icon(icon),
     }
 }

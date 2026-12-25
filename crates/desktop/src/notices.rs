@@ -94,6 +94,20 @@ fn leads_to(text: &str) -> Option<AlertTarget> {
     let has = |words: &[&str]| words.iter().any(|w| text.contains(w));
     Some(if has(&["a posting ends", "embassy", "envoy"]) {
         AlertTarget::Envoys
+    } else if has(&[
+        "earthquake",
+        "tsunami",
+        "storm in ",
+        "flood in ",
+        "drought around",
+        "eruption in",
+        "wildfire in",
+        "heatwave in",
+        "an outbreak of",
+        "epidemic",
+        "vaccine",
+    ]) {
+        AlertTarget::Shocks
     } else if has(&["nuclear"]) {
         AlertTarget::Nuclear
     } else if has(&[
@@ -146,6 +160,7 @@ fn sign(target: Option<&AlertTarget>, text: &str) -> &'static str {
     }
     match target {
         Some(AlertTarget::Envoys) => "handshake",
+        Some(AlertTarget::Shocks) => "siren",
         Some(AlertTarget::Nuclear) => "radioactive",
         Some(AlertTarget::Military) => "sword",
         Some(AlertTarget::Council) => "globe",

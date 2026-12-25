@@ -50,6 +50,7 @@ choices and consequences are fictional.
 | [Trade and sanctions](trade-and-sanctions.md) | Sanctions by measure, reason and demand, joint embargoes, trade deals with votes at home, disputes | Trade between two powers is an estimate; smaller states take no part |
 | [War](theatres-of-war.md) | Fronts, orders, formations, commanders, equipment, fuel, doctrine, blockades, occupation, peace terms, a nuclear ladder | No units moving between provinces |
 | [Land and loyalty](provincial-war-and-rebellion.md) | War by province: objectives, occupation, resistance, liberation, provinces at the peace table; anger, uprisings, civil wars and help from abroad | At most two provinces in one peace; no conflict of 1 January 2000 is represented; numbers are authored |
+| [Disasters, epidemics and climate](shocks.md) | Earthquakes, storms, floods, droughts, heat, fires and volcanoes by province; protection paid for years ahead, relief and help from abroad; epidemics that start and spread by themselves, rules of daily life, vaccines; warming and carbon policy | Deaths do not lower the population yet; smaller states have fixed protection |
 | [Nuclear weapons](nuclear.md) | Three legs, policy, launch authority, doctrine, programmes, treaties and inspections, sanctions, standoffs, false alarms, use and its aftermath | Abstract strengths; no weapon types, sites or yields |
 | [Population](population-design.md) | People by province with age, work, people, faith and papers; births, deaths and ageing; moving to town and abroad; border guards, visas, refugees, exit bans; pensions; forced labour laws | Jobs and pay come from industry levels and budgets; war deaths are abstract |
 | [Union and statehood](unions.md) | Smaller states that associate, join or leave by agreement; unions, federations and mergers of powers with votes at home, common powers, cohesion and secession | No purchase or lease of land; one shared currency in the world |
@@ -110,8 +111,8 @@ replays carry it, and only the player can use one. In the terminal game, put `ch
 
 The chooser groups the modes, and the map desk in the lower right corner keeps common ones a click away.
 Click or drag on its small world map to travel.
-They cover politics (Political, Terrain, Spheres, Relations, Organisations, Crises, Infamy, Embassies,
-Government type, Intelligence, Unrest, Province mood, Standard of living, Peoples, Net migration),
+They cover politics (Political, Terrain, Natural hazards, Spheres, Relations, Organisations, Crises, Infamy, Embassies,
+Government type, Intelligence, Unrest, Province mood, Standard of living, Peoples, Net migration, Epidemics),
 economy (Industry, Province industry, Infrastructure, Market, Resources, Technology, Credit, Currencies), war (War fronts, Supply, Nuclear) and the published statistics
 (Approval, Needs, Debt). A legend explains every mode that needs one. Land held by a foreign army is
 striped in the holder's colour in the Political mode. Provinces that changed hands for good

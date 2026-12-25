@@ -201,7 +201,7 @@ impl World {
             for (code, l) in &o.lands {
                 let people = wards.get(code).map_or(1, |w| w.people);
                 // A second card once the hospitals are full.
-                if l.known && l.week > 0 && l.week * 100_000 / people.max(1) >= 1 {
+                if l.known && !l.asked && l.week * 100_000 / people.max(1) >= 1 {
                     news.push((o.id, code.clone(), false));
                 }
             }
@@ -224,6 +224,7 @@ impl World {
             if first {
                 self.fever_found(content, id, &code);
             } else if code == self.player.0 {
+                self.fever_land(id, &code, |l| l.asked = true);
                 self.shock_calls(content, &format!("fever:{id}:full"));
             }
         }
@@ -463,6 +464,11 @@ impl World {
         }
         found
     }
+    /// A common health service obliges its members to report.
+    pub(super) fn may_hide_fever(&self, id: &CountryId) -> bool {
+        let mut own = self.st().statecraft.orgs.of(&id.0);
+        self.may_hush(id) && !own.any(|o| o.in_force() && o.binds(&id.0, OrgArticle::HealthService))
+    }
     /// A government learns that the disease is in its country and decides what to say.
     fn fever_found(&mut self, content: &Content, id: u64, code: &str) {
         let Some(o) = self.st().shocks.outbreak(id).cloned() else {
@@ -474,7 +480,7 @@ impl World {
         let hide = power
             && first
             && land != self.player
-            && self.may_hush(&land)
+            && self.may_hide_fever(&land)
             && !self.polity(&land).regime.competitive()
             && self.ai_chance(&land, "quiet", 45);
         if power {

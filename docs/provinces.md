@@ -9,7 +9,8 @@ numbers stay the authority: the industry of a power is always the sum of its pro
 Province borders fade in as you zoom, thin and inside the stronger country borders. Names follow, and
 country names fade behind them. Hover a province for its numbers; click it for its panel. **O** opens
 the list of your own provinces. Three map modes colour each province: **Infrastructure**, **Province
-industry** and **Province mood**. In a war between powers, provinces behind the front are striped in the
+industry** and **Province mood**; [natural hazards and epidemics](shocks.md) have
+two more. In a war between powers, provinces behind the front are striped in the
 colour of the army that holds them.
 
 ## What a province has

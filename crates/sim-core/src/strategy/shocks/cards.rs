@@ -37,7 +37,7 @@ fn fever_choice(full: bool, option: usize) -> Option<(Curb, bool)> {
 impl World {
     /// Put a card on the player's desk, once for each occasion.
     pub(super) fn shock_calls(&mut self, content: &Content, event: &str) {
-        if self.st().event_history.contains_key(event) {
+        if self.st().decisions.iter().any(|d| d.event == event) {
             return;
         }
         let Some(card) = self.shock_card(content, event) else {
@@ -46,10 +46,6 @@ impl World {
         let day = self.day;
         let me = self.player.clone();
         let state = self.st_mut();
-        // Old occasions of this kind never come back.
-        state
-            .event_history
-            .retain(|k, d| !is_shock_card(k) || day.units() - d.units() < 1500);
         let id = state.allocate();
         state.decisions.push(PendingDecision {
             id,
@@ -57,9 +53,17 @@ impl World {
             day,
             expires: CampaignDay::new(day.units() + 30),
         });
-        state.event_history.insert(event.into(), day);
         self.note_card();
         self.event(&me, true, format!("Decision needed: {}.", card.title));
+    }
+    /// Disasters that a card on the desk asks about.
+    pub(super) fn disasters_asked(&self) -> Vec<u64> {
+        (self.st().decisions.iter())
+            .filter_map(|d| match read_call(&d.event)? {
+                Call::Disaster(id) => Some(id),
+                Call::Fever(..) => None,
+            })
+            .collect()
     }
     pub(in crate::strategy) fn shock_card(
         &self,
@@ -198,7 +202,7 @@ impl World {
                 _ => " Laboratories and contact tracers are ready.",
             });
         }
-        let quiet = !full && o.told.is_none() && self.may_hush(me);
+        let quiet = !full && o.told.is_none() && self.may_hide_fever(me);
         let now = self.protection(me).curb;
         let options = (0..4)
             .filter_map(|index| Some((index, fever_choice(full, index)?)))
@@ -296,6 +300,13 @@ impl World {
                 }
                 if curb != self.protection(&me).curb {
                     self.set_curb(&me, curb);
+                } else {
+                    let text = if hide {
+                        "Doctors are told to keep quiet about the outbreak."
+                    } else {
+                        "The rules against the epidemic stay as they are."
+                    };
+                    self.event(&me, false, text);
                 }
             }
             None => {}

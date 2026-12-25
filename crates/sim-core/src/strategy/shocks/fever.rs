@@ -80,6 +80,9 @@ pub struct FeverLand {
     /// Largest number of people ill in one week, per million.
     #[serde(default, skip_serializing_if = "still")]
     pub peak: i32,
+    /// The government has been asked what to do about full hospitals.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub asked: bool,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Outbreak {

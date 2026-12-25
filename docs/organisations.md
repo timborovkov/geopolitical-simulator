@@ -32,6 +32,8 @@ play**: weights, cohesion, progress of entry talks, effects, costs, doubts and q
 | Common currency | Up to 0.02% more | One interest rate. See [currencies](currencies-and-prices.md) |
 | Common taxes and debt | 0.02% for rich members, 0.06% for others | A treaty |
 | Common foreign policy | +0.06 influence a day | Common sanctions bind everybody |
+| Common health service | Members warn one another of epidemics and share vaccines. See [epidemics](shocks.md#epidemics) | Outbreaks are reported to the others |
+| Climate treaty | Slower warming for everybody | Carbon policy of at least the first level: 0.04% of GDP a year |
 | Common armed forces | +3% combat strength, arms 4% cheaper | A treaty |
 
 Costs come at once. Benefits need five years to reach full strength, for new members and for new

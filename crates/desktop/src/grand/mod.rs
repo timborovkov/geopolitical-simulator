@@ -29,6 +29,7 @@ pub mod research;
 #[cfg(test)]
 mod sample;
 mod scenes;
+pub mod shocks;
 mod techmap;
 #[cfg(test)]
 mod tests;

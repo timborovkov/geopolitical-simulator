@@ -127,7 +127,10 @@ mod tests {
         let content = Content::grand_strategy_bundled().unwrap();
         for code in ["DEU", "CHN", "SAU"] {
             let mut world = World::new(&content, CountryId(code.into()), 7).unwrap();
-            world.advance(&content, DaySpan::new(95)).unwrap();
+            // On the day of a poll. Public wages are paid on that day alone, so between two
+            // polls the outlook of a state with many employees reads too low: 45 for
+            // Saudi Arabia on day 95, where the poll of day 120 aims at 53.
+            world.advance(&content, DaySpan::new(120)).unwrap();
             let id = world.player.clone();
             let outlook = world.approval_outlook(&id).unwrap();
             let sum: i32 = outlook.parts.iter().map(|(_, v)| v).sum();

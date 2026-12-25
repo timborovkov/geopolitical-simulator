@@ -32,7 +32,7 @@ province's people and industry, so chance alone never ruins a country.
 An event has a *force*, the part of the province that is hit hard. Deaths depend on force, hazard,
 income a head and protection. The rest builds up and heals slowly:
 
-- people: deaths, and homeless people who return home over months, sooner with help;
+- people: deaths, and homeless people who return home over months, sooner with relief;
 - cities: ruins that take months or years to clear; roads and power lines that must be rebuilt;
 - output: part of the province's industry stands still until it is repaired;
 - harvest: a drought lowers what the country's farms bring in. Stores, imports and money fill the gap;
@@ -57,40 +57,54 @@ the protection itself grows over years and decays slowly when it is cut.
 | Epidemic control | Finds outbreaks early, traces contacts | 4 years |
 
 A state that is corrupt or cannot reach its regions gets only part of what it pays for; this is the
-state capacity of the constitution. Computer-run governments buy protection by risk, wealth and
-memory of the last disaster.
+state capacity of the constitution. Countries open with protection by income and
+risk. Computer-run governments buy more after a disaster if they can afford it, and cut it when bills
+stay unpaid.
 
 ## Answering
 
 A large disaster brings a card: help with what is at hand, spend on full relief, ask other countries
 for help, or play the damage down. Asking costs some prestige and brings money from governments that
-think well of the country and of openness. Playing it down is offered only where the press is not
+think well of the country, and from rich ones. Playing it down is offered only where the press is not
 free. It avoids the loss of trust at first, delays help and costs lives; if the truth comes out, trust
 falls further. When another country is hit, the player can send help, which its government remembers.
 
 ## Epidemics
 
-An outbreak starts by chance, more often where people live close to animals, health services are weak,
-the climate is warm or a disaster has just struck. Its contagiousness, severity and way of spreading
+An outbreak starts by chance, more often where many people live in villages, incomes are low and the
+climate is warm, or after a large disaster in a poor place. Its contagiousness, severity and way of spreading
 come from the campaign seed. Each week it spreads inside provinces, through towns to other provinces,
 and abroad along borders, travel and migration. Most die out in their region. A pandemic needs a
 contagious disease that nobody caught in time.
 
 Early discovery and contact tracing stop small outbreaks. Later there are advice, restrictions and
 lockdowns, which slow the disease and cost income and patience. Reporting an outbreak openly alerts
-others and brings help, but costs trade for some months; hiding it lets it spread. Research produces
+others but costs some trade while it lasts; hiding it lets it spread unnoticed. Research produces
 a vaccine after one to three years, sooner with modern medicine and when countries share results.
 Organisations can take *Common health service* into their charter: members warn each other and share
 vaccines. Diseases are nature's work only; there are no biological weapons in this system.
 
 ## Climate
 
-Emissions follow industrial output and the way electricity is made. They warm the world by about two
+Emissions follow the size of the economy, the demand for power and the way electricity is made. They warm the world by about two
 tenths of a degree in ten years at the level of 2000. Warmth makes heat, drought, fire, floods and
-strong storms more frequent, coasts a little more exposed, and earthquakes no different. Carbon policy
+strong storms more frequent, and earthquakes no different. Carbon policy
 has levels from none to strict; it costs income and the goodwill of business and lowers emissions over
 years. Organisations can adopt a *Climate treaty*, which binds members to at least the first level.
 One country alone changes little.
+
+## On the screen
+
+Provinces, **Disasters** shows what happened, the six kinds of protection, epidemics and rules, climate
+policy, large disasters abroad and the risks of the own provinces. The map modes **Natural hazards**
+and **Epidemics** colour every province. Large events at home bring a card; small ones stay in the
+chronicle, and foreign ones reach the news only when thousands die or the damage is very large.
+
+## How often
+
+`crates/sim-core/src/strategy/shocks/tests.rs` plays thirty years with three seeds and checks the
+result: 6 to 18 damaging earthquakes a year in the world, 40 to 120 floods and 15 to 60 storms, one to
+five disasters a year with over a thousand dead, and no country that loses one in twenty of its people.
 
 ## Limits
 

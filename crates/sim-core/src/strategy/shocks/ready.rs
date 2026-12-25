@@ -443,6 +443,12 @@ impl World {
                     self.st_mut()
                         .shift_opinion(id, &c, if *share { 2 } else { -3 });
                 }
+                let text = if *share {
+                    "Vaccines and results are shared with every country."
+                } else {
+                    "Vaccines are kept for the own people first."
+                };
+                self.event(id, false, text);
             }
             ShockOrder::Disclose { outbreak } => self.disclose(content, id, *outbreak),
             ShockOrder::Carbon { level } => {

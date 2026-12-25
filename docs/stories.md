@@ -97,10 +97,12 @@ is told once per campaign. A shared one can begin again after nine years at the 
 | Rich democracies | The Late Trains; The Waiting List |
 | Small countries | The National Airline |
 | Large poor countries | The City without a Plan |
-| Any government | A Morning in the Capital; The State of Your Health*; The River Is Rising; The Locked Archive; The Bridge That Needs a Name |
-| The whole world | The Day the Tills Stood Still; The Tap and the Tanker; The New Fever; The Next Big Thing; The Ground Moved; People on the Road; The Summit on the Weather; The Price of Bread |
+| Any government | A Morning in the Capital; The State of Your Health*; The Locked Archive; The Bridge That Needs a Name |
+| The whole world | The Day the Tills Stood Still; The Tap and the Tanker; The Next Big Thing; People on the Road; The Summit on the Weather; The Price of Bread |
 
-Stories marked * begin only in later years.
+Stories marked * begin only in later years. *The Price of Bread* waits for failed harvests. *The River
+Is Rising*, *The New Fever* and *The Ground Moved* no longer begin: [floods, epidemics and
+earthquakes](shocks.md) now come from the world itself. A campaign that is living through one finishes it.
 
 ## Measuring
 
