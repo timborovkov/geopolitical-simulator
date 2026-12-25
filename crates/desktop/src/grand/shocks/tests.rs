@@ -109,7 +109,13 @@ fn hazards_and_epidemics_are_on_the_map_and_among_the_alerts() {
     assert!(found.iter().any(|a| a.title.contains("Hanoi fever")));
     for lens in [Lens::Hazards, Lens::Outbreak] {
         assert!(lens.provincial());
-        assert_eq!(fills(lens, &world).len(), province_profiles().len());
+        // The small world of the tests leaves many provinces without a holder of their own.
+        let held = |p: &&sim_core::ProvinceProfile| {
+            lens == Lens::Hazards || state(&world).unwrap().province_holder(&p.id).is_some()
+        };
+        let all = province_profiles().iter().filter(held).count();
+        assert!(all > 300);
+        assert_eq!(fills(lens, &world).len(), all);
         assert!(legend(lens).len() >= 5);
         assert!(hint(lens, &world, "JPN.tokyo").is_some());
     }

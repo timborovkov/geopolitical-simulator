@@ -424,7 +424,7 @@ fn climate(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
     let smoke = world.world_smoke() / 10;
     fact(
         ui,
-        "Emissions of the powers",
+        "Emissions of the world",
         &format!("{smoke}% of 2000"),
         theme::grade(-(smoke as i32), -120, -90),
     );

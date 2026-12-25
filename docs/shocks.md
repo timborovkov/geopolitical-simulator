@@ -124,6 +124,8 @@ seldom. The worst seen in a full campaign killed 97 million, about as large a pa
 
 ## Limits
 
+- Earthquake risk rests on the catalogue of 1950 to 1999. Regions whose great earthquakes came earlier, such as Gansu
+  and Shaanxi, count as quieter than their longer history shows.
 - Hazards are averages of large cells; rivers, faults and slopes inside a province are not known.
 - In campaigns begun before every country became a full nation, the smaller states have fixed protection by income and
   stability, and their hunger is estimated.

@@ -403,7 +403,7 @@ fn main_numbers_explain_themselves() {
                 egui::CentralPanel::default().show(ctx, |ui| {
                     explain::cash(ui, content(), &world);
                     explain::influence(ui, content(), &world);
-                    explain::approval(ui, &world);
+                    explain::approval(ui, content(), &world);
                     explain::needs(ui, &world);
                     explain::rank(ui, content(), &world);
                     explain::forces(ui, &world);

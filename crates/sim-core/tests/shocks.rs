@@ -80,9 +80,19 @@ fn unattended_years_stay_valid_and_a_save_carries_everything() {
     }
     let s = &world.strategy.as_ref().unwrap().shocks;
     assert!(!s.disasters.is_empty() && s.warming > 0);
-    // The dead are buried once a month and leave the books of the population.
+    // The dead are buried once a month and leave the books of the population. Only those of
+    // the same day wait: the month of a drought is counted after the burials.
     assert_eq!(world.day.units() % 30, 0);
-    assert!(s.toll.is_empty(), "{:?}", s.toll);
+    let state = world.strategy.as_ref().unwrap();
+    for (place, dead) in &s.toll {
+        let holder = state.province_holder(place).unwrap();
+        let fresh = (s.disasters.iter()).any(|d| {
+            d.holder == holder
+                && (d.day == world.day
+                    || d.hazard == Hazard::Drought && d.over.is_none_or(|o| o == world.day))
+        });
+        assert!(fresh, "{place}: {dead:?}");
+    }
     // Every government the computer runs has answered what struck it.
     for d in s
         .disasters

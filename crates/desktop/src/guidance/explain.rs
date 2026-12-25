@@ -148,7 +148,7 @@ pub fn influence(ui: &mut egui::Ui, content: &Content, world: &World) {
         ],
     );
 }
-pub fn approval(ui: &mut egui::Ui, world: &World) {
+pub fn approval(ui: &mut egui::Ui, content: &Content, world: &World) {
     let me = &world.player;
     let elected = world
         .politics_of(me)

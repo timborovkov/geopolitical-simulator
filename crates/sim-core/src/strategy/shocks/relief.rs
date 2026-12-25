@@ -420,7 +420,7 @@ impl World {
             let text = format!(
                 "Reports reveal that the {} in {place} was far worse than the government admitted: about {} dead.",
                 d.hazard.label().to_lowercase(),
-                count_text(d.dead)
+                about(d.dead)
             );
             if d.size >= 4 || id == self.player {
                 self.world_news(&[&id], &lower_first(&text));
@@ -449,6 +449,14 @@ fn lower_first(text: &str) -> String {
     }
     out
 }
+/// Nobody counts the dead of a disaster one by one: two figures are enough.
+pub(super) fn about(n: i64) -> String {
+    let mut step = 1;
+    while n / step >= 100 {
+        step *= 10;
+    }
+    count_text((n + step / 2) / step * step)
+}
 /// One sentence about what happened.
 pub fn disaster_words(d: &Disaster, place: &str) -> String {
     let more = match d.places {
@@ -461,7 +469,7 @@ pub fn disaster_words(d: &Disaster, place: &str) -> String {
     };
     if d.hazard == Hazard::Drought {
         let dead = if d.dead >= 1000 {
-            format!(" About {} people have died of hunger.", count_text(d.dead))
+            format!(" About {} people have died of hunger.", about(d.dead))
         } else {
             String::new()
         };
@@ -473,7 +481,7 @@ pub fn disaster_words(d: &Disaster, place: &str) -> String {
     }
     let mut parts = vec![];
     if d.dead > 0 {
-        parts.push(format!("about {} dead", count_text(d.dead)));
+        parts.push(format!("about {} dead", about(d.dead)));
     }
     if d.homeless >= 1000 {
         parts.push(format!("{} homeless", count_text(d.homeless)));

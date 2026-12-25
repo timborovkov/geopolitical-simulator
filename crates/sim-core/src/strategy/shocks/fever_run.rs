@@ -232,7 +232,7 @@ impl World {
             if felt || dead >= 20_000 {
                 let text = format!(
                     "the {name} epidemic is over. About {} people died.",
-                    count_text(dead)
+                    super::relief::about(dead)
                 );
                 let me = self.player.clone();
                 let list = if felt { vec![&me] } else { vec![] };
