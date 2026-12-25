@@ -103,6 +103,7 @@ impl World {
         pop.adopt_economy(eco, &hard);
         self.measure_abroad(&mut pop);
         self.st_mut().population = pop;
+        self.settle_opening_movements();
     }
     /// Everything that happens to people today, in the order the ledger must enter it.
     /// `None` when the campaign has no communities.

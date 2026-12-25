@@ -22,7 +22,11 @@ pub(super) fn eco_seeds_for(census: &Census) -> Vec<EcoLandSeed> {
     land_codes()
         .filter_map(|code| {
             let facts = land_facts(code)?;
-            let rows = provinces.get(code).map_or(&[][..], Vec::as_slice);
+            // A campaign that holds a country as one whole counts its people that way too.
+            let rows = provinces
+                .get(code)
+                .filter(|r| census.is_empty() || r.iter().any(|p| census.contains_key(&p.id)))
+                .map_or(&[][..], Vec::as_slice);
             ((facts.people >= FEWEST || !rows.is_empty()) && eco_known_land(code))
                 .then(|| seed(code, facts, rows, census))
         })

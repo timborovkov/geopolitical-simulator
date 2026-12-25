@@ -334,7 +334,7 @@ impl World {
         // Even a country in balance sees people come and go.
         let turnover =
             |v: &LandView| land_facts(&v.code).map_or(200, |f| i64::from(f.foreign) * 6 + 60);
-        let net = |v: &LandView| land_facts(&v.code).map_or(0, |f| f.net.clamp(-1500, 2500));
+        let net = |v: &LandView| land_facts(&v.code).map_or(0, |f| f.net.clamp(-4000, 6000));
         let mut out: Vec<i128> = vec![];
         let mut inn: Vec<i128> = vec![];
         // The published balances do not add up over the world. Gains and losses meet halfway;

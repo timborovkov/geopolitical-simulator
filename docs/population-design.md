@@ -263,9 +263,10 @@ moves and weighing countries against each other. Between months the layer is sha
 - Hunger counts from what a country is used to. The first measured month sets the level, better food raises it by a point
   a month, and only a loss of more than 5 points costs lives and makes people flee. The published rates of 2000 already
   contain the shortages of that year.
-- With all 174 nations the first year follows the published balances of migration, held between -1.5 and 2.5 percent of
-  the people a year. Real rates beyond that, as in the United Arab Emirates, Qatar and Georgia, are therefore too low.
-  Liberia draws fewer people than it should, because the economy opens with many more out of work there.
+- With all 174 nations the first year follows the published balances of migration. The losses and gains of the world do
+  not add up in the source and meet halfway, so the United Arab Emirates gain 4 percent a year instead of 5.5. Later
+  years follow the economy: Liberia and Sao Tome drift, because output doubles in the one and shrinks in the other.
+- In countries of fewer than two million people fewer move between provinces, which lie close together.
 - Every province opens with the ages of its country. Real capitals are younger and villages older, so the births of
   a city such as London are too low at the start and those of remote provinces too high.
 - The pull of Warsaw, Mumbai and Khuzestan on the rest of their countries is still stronger than it was about 2000

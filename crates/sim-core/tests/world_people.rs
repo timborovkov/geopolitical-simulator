@@ -43,6 +43,24 @@ fn every_nation_has_people_in_all_provinces_and_an_economy() {
 }
 
 #[test]
+fn people_and_economy_share_their_places_in_both_campaigns() {
+    let small = Content::grand_strategy_bundled().unwrap();
+    let mut few = World::new(&small, CountryId("GBR".into()), 2000).unwrap();
+    few.advance(&small, DaySpan::new(1)).unwrap();
+    for w in [&few, &worlds().1] {
+        let places = &state(w).economy.places;
+        let lost: Vec<&String> = state(w)
+            .population
+            .provinces
+            .iter()
+            .filter(|(id, p)| p.count() > 200_000 && !places.iter().any(|e| e.id == **id))
+            .map(|(id, _)| id)
+            .collect();
+        assert!(lost.is_empty(), "{lost:?} have people and no economy");
+    }
+}
+
+#[test]
 fn no_country_empties_in_the_first_months() {
     let (content, _, later) = worlds();
     let mut wrong = vec![];
@@ -50,7 +68,7 @@ fn no_country_empties_in_the_first_months() {
         let s = later.population_of(&c.id.0);
         // People in a hundred thousand a year, as published and as it happens. Liberia is the
         // furthest off: the economy opens with many more people out of work there.
-        let published = land_facts(&c.id.0).unwrap().net.clamp(-1500, 2500);
+        let published = land_facts(&c.id.0).unwrap().net.clamp(-4000, 6000);
         let now = (s.year.arrived - s.year.departed) * 100_000 / s.people;
         if (now - published).abs() > 1500 {
             wrong.push((c.id.0.clone(), published, now));

@@ -165,7 +165,10 @@ fn a_province_takes_its_buildings_and_no_money_is_lost() {
     assert!(output(&s, "DEU") < germany && output(&s, "POL") > poland);
     // A new state, and one that loses its last province.
     s.hand_over(&place, "NEW");
-    s.hand_over("AUT", "DEU");
+    let austria: Vec<String> = s.places_of("AUT").map(|p| p.id.clone()).collect();
+    for place in &austria {
+        s.hand_over(place, "DEU");
+    }
     assert_eq!(owned(&s), before);
     assert_eq!(s.lands["AUT"].treasury, 0);
     let s = run(&s, 8);
