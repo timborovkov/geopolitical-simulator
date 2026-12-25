@@ -479,6 +479,7 @@ impl World {
         }
         if s.currency_unions.iter().enumerate().any(|(i, u)| {
             u.members.len() < 2
+                || [&u.code, &u.name, &u.bank].iter().any(|t| t.is_empty())
                 || s.currency_unions[..i]
                     .iter()
                     .any(|o| o.code == u.code || o.members.iter().any(|m| u.members.contains(m)))
