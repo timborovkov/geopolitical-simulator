@@ -310,7 +310,7 @@ impl CrossRate {
         let mut places = 4u32;
         if r.units >= r.per * 1000 {
             places = 0;
-        } else if r.units >= r.per * 100 {
+        } else if r.units >= r.per * 10 {
             places = 2;
         } else {
             while r.units * 10u128.pow(places) < r.per * 1000 && places < 12 {

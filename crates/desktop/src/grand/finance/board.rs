@@ -55,6 +55,21 @@ fn rows(content: &Content, world: &World) -> Vec<CountryId> {
     }
     found
 }
+/// A shared currency belongs to no one country, so it has its sign for a flag.
+fn emblem(p: &Painter, rect: Rect, code: &str) {
+    p.rect_filled(rect, 1.0, Color32::from_rgb(28, 62, 140));
+    let sign = world_currency(code).map_or(code, |c| &c.sign);
+    let size = if sign.chars().count() > 1 { 9.5 } else { 14.0 };
+    line(
+        p,
+        rect.center(),
+        Align2::CENTER_CENTER,
+        sign,
+        bold(size),
+        BRASS_BRIGHT,
+        rect.width(),
+    );
+}
 fn row(ui: &mut Ui, content: &Content, world: &World, other: &CountryId, on: bool) -> Response {
     let me = &world.player;
     let (rect, response) =
@@ -86,7 +101,10 @@ fn row(ui: &mut Ui, content: &Content, world: &World, other: &CountryId, on: boo
             Pos2::new(rect.left() + 22.0, rect.center().y),
             Vec2::new(24.0, 16.0),
         );
-        theme::paint_flag(ui.ctx(), p, flag, &other.0);
+        match world.currency_union_of(other) {
+            Some(u) => emblem(p, flag, &u.code),
+            None => theme::paint_flag(ui.ctx(), p, flag, &other.0),
+        }
         let (text, color) = match year {
             Some(v) => (signed_change(v), money::change_color(v)),
             None => ("—".into(), FAINT),
