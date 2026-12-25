@@ -346,3 +346,27 @@ uses quality 85, no chroma subsampling and no optimizer; mipmaps are produced by
 the runtime worker. JSON uses UTF-8, LF newlines, fixed ordering and POSIX source
 paths. Exact-byte regeneration has been verified on Linux with the pinned compiler
 dependencies; other compiler platforms remain unverified.
+
+## Named cities
+
+`cities.json` names up to three real places in every province and smaller state: the main city, a port
+where there is water for one, and a works town or a second city. `scripts/build_cities.py --source-dir DIR`
+writes it with standard Python; `--validate` checks the committed file without the sources. The file
+records the SHA-256 of every source it was built from.
+
+| Source | Used for | Licence |
+|---|---|---|
+| [Natural Earth 1:10m populated places](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/), version 5.1.2, with ports and coastline | Names, places, people, nearest coast | Public domain |
+| [GeoNames](https://download.geonames.org/export/dump/) `cities15000` | Places in provinces where Natural Earth names too few, and figures for towns whose record describes a whole district | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Contains data from GeoNames, changed: selected, renamed and rounded |
+| World Bank, World Development Indicators, `SP.POP.TOTL` for 2000; Taiwan from its statistics office | People of the smaller states, in `cities-states.json` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+
+`people` are thousands of inhabitants around 1 January 2000. Where Natural Earth carries the United Nations
+figure of an urban agglomeration for 2000, that figure is used. Every other size is an estimate reckoned back
+from a later count and is marked `estimate`; so are the sizes of harbour districts ("Port of …"), taken as a
+share of their city. Sizes are fitted so that the cities of a province never hold more people than it has.
+
+The choice of places is editorial. Rules pick them; the short tables at the top of the script hold the
+exceptions, among them names in English use on 1 January 2000 where the gazetteers give a later one.
+The cities of Crimea are Ukrainian; both gazetteers file some of them differently. `look` names the
+region whose buildings the map draws and is authored. `sea` and `shore` point
+to the most open water near by and are measured on the outlines of the display atlas.

@@ -81,7 +81,7 @@ pub fn province_has_coast(id: &str) -> bool {
     province_profile(id).map_or(!INLAND.contains(&id), |p| p.port)
 }
 /// Roads and power in smaller states at the start: an authored level by region.
-pub(super) fn minor_infrastructure(region: &str, stability: i32) -> i32 {
+pub(in crate::strategy) fn minor_infrastructure(region: &str, stability: i32) -> i32 {
     let base = match region {
         "europe" => 56,
         "north_america" | "caribbean" => 42,

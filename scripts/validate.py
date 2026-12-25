@@ -128,6 +128,7 @@ def main():
             [sys.executable, "scripts/build_sounds.py", "--validate"],
             [sys.executable, "scripts/import_country_geometry.py", "--validate"],
             [sys.executable, "scripts/import_hydrology.py", "--validate"],
+            [sys.executable, "scripts/build_cities.py", "--validate"],
             [sys.executable, "scripts/import_administrative_geometry.py", "--validate"],
             ["cargo", "fmt", "--all", "--", "--check"],
             ["cargo", "clippy", "--workspace", "--all-targets", "--locked", "--", "-D", "warnings"],
