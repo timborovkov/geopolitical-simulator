@@ -61,6 +61,7 @@ mod social_memberships;
 mod sovereignty;
 mod strategy_ui;
 mod subnational;
+mod sums;
 mod technologies;
 
 mod theme;
@@ -1040,6 +1041,13 @@ impl eframe::App for GameApp {
         }
         // Drawing may replace the campaign, so keep this frame's pack alive.
         let content = self.content.clone();
+        let own = self.preferences.active.own_money;
+        theme::count_in(
+            self.world
+                .as_ref()
+                .filter(|w| own && w.strategy.is_some())
+                .map(|w| w.money_unit(&w.player)),
+        );
         content.pinned(|| self.render(ctx));
     }
 }

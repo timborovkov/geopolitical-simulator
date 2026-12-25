@@ -249,7 +249,7 @@ pub(super) fn body_frame<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
 pub(super) fn story(ui: &mut Ui, text: &str) {
     ui.add(
         egui::Label::new(
-            RichText::new(text)
+            RichText::new(theme::told(text))
                 .font(body(15.5))
                 .line_height(Some(22.5))
                 .color(PARCHMENT),
@@ -309,7 +309,7 @@ struct Sheet<'a> {
 }
 impl<'a> Sheet<'a> {
     fn text(&mut self, p: &Painter, text: String, font: FontId, color: Color32) {
-        let galley = p.layout(text, font, color, self.room);
+        let galley = p.layout(theme::told(&text), font, color, self.room);
         let height = galley.size().y;
         self.pieces.push(Piece {
             at: Vec2::new(0.0, self.y),

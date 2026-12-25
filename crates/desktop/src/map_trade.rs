@@ -189,8 +189,8 @@ pub(super) fn paint(
                 format!(
                     "Mostly {}, about {} a year of {} in all.",
                     r.good.lower(),
-                    theme::money(r.value),
-                    theme::money(r.total)
+                    theme::dollars(r.value),
+                    theme::dollars(r.total)
                 )
             };
             note = Some(Note {

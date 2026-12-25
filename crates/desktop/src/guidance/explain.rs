@@ -93,6 +93,10 @@ pub fn cash(ui: &mut egui::Ui, content: &Content, world: &World) {
     if c.arrears.0 > 0 {
         rows.push(("Unpaid bills".into(), money(c.arrears.0), BAD));
     }
+    if !crate::sums::mark().is_empty() {
+        let cash = theme::dollars(c.available_cash().0);
+        rows.push(("Free cash in US dollars".into(), cash, PARCHMENT));
+    }
     let about = if world.average_daily_balance(content) == 0 && rows.len() < 2 {
         "Money you can spend today. Let a day pass, and this will show where it comes from and where it goes."
     } else if first_month(content, world) {

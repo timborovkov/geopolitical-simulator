@@ -70,7 +70,8 @@ fn euro_notes_need_a_currency_union() {
         let mut world = World::new(&content, id("ZAF"), 11).unwrap();
         world.day = CampaignDay::new(730);
         if dissolved {
-            world.strategy.as_mut().unwrap().finance.currency_union = None;
+            let finance = &mut world.strategy.as_mut().unwrap().finance;
+            finance.currency_unions.clear();
         }
         // Only the calendar matters here, so the day is reached directly.
         let fires = world.scheduled_event_holds("euro_cash");

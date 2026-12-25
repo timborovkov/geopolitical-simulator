@@ -292,8 +292,8 @@ fn in_force(ui: &mut Ui, content: &Content, world: &World, c: &SanctionsCase) {
             ui,
             format!(
                 "Costs them {} a year and you {}.",
-                money(view.target_loss),
-                money(view.own_loss)
+                theme::dollars(view.target_loss),
+                theme::dollars(view.own_loss)
             ),
         );
     }
@@ -685,7 +685,11 @@ fn price(ui: &mut Ui, content: &Content, world: &World, other: &CountryId, plan:
             &if amount == 0 {
                 format!("{who}: next to nothing")
             } else {
-                format!("{who}: {} ({} of the economy)", money(amount), share(bps))
+                format!(
+                    "{who}: {} ({} of the economy)",
+                    theme::dollars(amount),
+                    share(bps)
+                )
             },
         );
     }

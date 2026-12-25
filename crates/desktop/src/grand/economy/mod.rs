@@ -133,7 +133,7 @@ fn headline(ui: &mut Ui, e: &EcoState, me: &str) {
             &mut cells[0],
             "chart",
             theme::ECONOMY,
-            &dollars(l.flows.gdp * ECO_WEEKS),
+            &cash(l.flows.gdp * ECO_WEEKS),
             &growth.map_or("output a year".into(), |g| {
                 format!("output, {}", permille_change(g))
             }),
@@ -143,7 +143,7 @@ fn headline(ui: &mut Ui, e: &EcoState, me: &str) {
             breakdown(
                 ui,
                 "Output by who buys it",
-                (dollars(f.gdp * ECO_WEEKS), PARCHMENT),
+                (cash(f.gdp * ECO_WEEKS), PARCHMENT),
                 &[
                     ("Homes", f.homes),
                     ("Government", f.public),
@@ -157,7 +157,7 @@ fn headline(ui: &mut Ui, e: &EcoState, me: &str) {
                 .map(|(name, v)| {
                     (
                         name.to_string(),
-                        dollars(v * ECO_WEEKS),
+                        cash(v * ECO_WEEKS),
                         sign_color(v),
                     )
                 })
@@ -205,14 +205,14 @@ fn headline(ui: &mut Ui, e: &EcoState, me: &str) {
             &mut cells[3],
             "hammer",
             theme::INFO,
-            &dollars(building * ECO_WEEKS),
+            &cash(building * ECO_WEEKS),
             "building a year",
         )
         .on_hover_text(format!(
             "Construction sectors sell at {} of the usual price. The state's sites take {} a year; investors have {} in hand.",
             price_text(points.price),
-            dollars(l.weekly_budget(false) * ECO_WEEKS),
-            dollars(l.pool)
+            cash(l.weekly_budget(false) * ECO_WEEKS),
+            cash(l.pool)
         ));
     });
 }

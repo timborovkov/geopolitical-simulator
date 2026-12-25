@@ -515,7 +515,7 @@ impl World {
     /// They still need what they are about.
     pub fn scheduled_event_holds(&self, event: &str) -> bool {
         match event {
-            "euro_cash" => (self.finance_state()).is_some_and(|f| f.currency_union.is_some()),
+            "euro_cash" => self.euro_union().is_some(),
             "athens" => self.holder_of("GRC").is_none(),
             _ => true,
         }

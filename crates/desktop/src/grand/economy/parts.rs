@@ -1,11 +1,6 @@
 //! Pieces that the pages of the economy share.
 use super::*;
 
-/// Dollars in words, with a proper minus.
-pub(super) fn dollars(v: i64) -> String {
-    let text = eco_money(v.abs());
-    if v < 0 { format!("−{text}") } else { text }
-}
 /// Thousandths as a signed percentage with one digit.
 pub(super) fn permille_change(v: i64) -> String {
     let sign = if v < 0 { "−" } else { "+" };
@@ -36,10 +31,10 @@ pub(super) fn levels(v: i64) -> String {
 /// A weekly amount at base prices as real units a year.
 pub(super) fn amount(good: usize, weekly: i64) -> String {
     let Some(g) = eco_table().goods.get(good) else {
-        return dollars(weekly * ECO_WEEKS);
+        return cash(weekly * ECO_WEEKS);
     };
     if g.unit == "thousand dollars" {
-        return dollars(weekly * ECO_WEEKS);
+        return cash(weekly * ECO_WEEKS);
     }
     let (many, unit) = match g.unit.strip_prefix("thousand ") {
         Some(rest) if rest != "cubic metres" => (1000, rest.to_string()),
@@ -253,7 +248,7 @@ pub(super) fn fact(ui: &mut Ui, label: &str, value: &str, color: Color32) -> Res
         PARCHMENT,
         drawn.left() - rect.left() - 14.0,
     );
-    response
+    theme::with_dollars(response, value)
 }
 /// Lines over the last four years on one scale, the first in front. `base` is always in sight.
 pub(super) fn chart(ui: &mut Ui, lines: &[(Vec<f32>, Color32)], base: Option<f32>, least: f32) {

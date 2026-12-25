@@ -153,7 +153,7 @@ pub(in crate::grand) fn hint(lens: Lens, world: &World, code: &str) -> Option<St
             let each = output_each(e, code)?;
             format!(
                 "Output {} a year, ${} a person",
-                dollars(e.lands[code].flows.gdp * ECO_WEEKS),
+                theme::dollars(e.lands[code].flows.gdp * ECO_WEEKS / ECO_MILLION),
                 grouped(each)
             )
         }

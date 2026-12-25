@@ -658,7 +658,7 @@ pub(crate) fn tile(
         fill.set_width(track.width() * fraction.clamp(0.0, 1.0));
         p.rect_filled(fill, 0.0, color);
     }
-    response
+    theme::with_dollars(response, value)
 }
 fn headline(ui: &mut Ui, content: &Content, world: &World, nation: &sim_core::Nation) {
     let c = world.player_country();

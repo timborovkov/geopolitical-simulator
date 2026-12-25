@@ -55,10 +55,7 @@ impl World {
     /// Orders that make no sense for a country without its own money.
     pub(super) fn shared_money_bars(&self, id: &CountryId) -> Result<(), String> {
         match self.currency_union_of(id) {
-            Some(u) => Err(format!(
-                "The shared central bank of the {} decides that, not you.",
-                u.name
-            )),
+            Some(u) => Err(format!("The {} decides that for all members.", u.bank)),
             None => Ok(()),
         }
     }
@@ -442,9 +439,8 @@ impl World {
         }
         match order {
             MoneyOrder::SetRegime { regime } => {
-                let m = self.coin_mut(id);
-                m.regime = *regime;
-                m.pressure /= 2;
+                self.set_regime(id, *regime);
+                self.coin_mut(id).pressure /= 2;
                 self.rest(id, "regime", CURRENCY_REST_DAYS);
                 let word = regime.label().to_lowercase();
                 self.world_news(&[id], &format!("the currency of {me} changes: {word}."));
@@ -647,8 +643,11 @@ impl World {
                 p.expected_inflation = p.expected_inflation * kept / 100;
                 p.inflation = p.inflation * (kept + 25).min(100) / 100;
                 p.money.wages = p.money.wages * kept / 100;
-                p.money.quote = p.money.quote.saturating_mul(1000).min(1_000_000_000_000);
-                p.money.quote_history.clear();
+                p.money.quote = p.money.quote.saturating_mul(1000).min(MOST_QUOTE);
+                if let Some(t) = &mut p.money.tie {
+                    t.parity = t.parity.saturating_mul(1000);
+                }
+                p.money.old_units = p.money.old_units.saturating_mul(1000);
                 p.money.reforms += 1;
                 self.rest(id, "reform", 1800);
                 self.group_remember(

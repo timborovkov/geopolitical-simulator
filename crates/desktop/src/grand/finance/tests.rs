@@ -1,4 +1,4 @@
-use super::super::tests::{expect, panel};
+use super::super::tests::{expect, left_in_dollars, panel};
 use super::*;
 
 fn act(world: &mut World, content: &Content, order: FinanceOrder) {
@@ -53,7 +53,8 @@ fn every_page_fits_narrow_and_wide_panels() {
                         "What moves it",
                         "How should the rate be set?",
                         "Join the euro",
-                        "Other currencies",
+                        "Exchange rates",
+                        "Course of any two currencies",
                     ][..],
                 ),
                 (
@@ -212,4 +213,57 @@ fn trouble_with_money_raises_alerts_and_colours_the_map() {
         credit_card(ui, &content, &world, &id("RUS"));
     });
     expect(&words, &["Currency"]);
+}
+#[test]
+fn every_sum_on_the_money_pages_follows_the_chosen_currency() {
+    let content = Content::grand_strategy_world().unwrap();
+    for player in ["KWT", "TUR", "FIN", "JPN", "MEX"] {
+        let world = World::new(&content, id(player), 3).unwrap();
+        let unit = world.money_unit(&id(player));
+        for own in [false, true] {
+            theme::count_in(own.then(|| unit.clone()));
+            for which in [
+                Page::Debt,
+                Page::Bank,
+                Page::Currency,
+                Page::Prices,
+                Page::Fund,
+                Page::Lending,
+            ] {
+                for width in [272.0, 420.0] {
+                    let words = panel(width, |ui| {
+                        page(which).show(ui, &content, &world);
+                    });
+                    let text = format!("{words:?}");
+                    if own {
+                        assert!(!left_in_dollars(&text), "{player} {which:?}: {text}");
+                    }
+                    if which == Page::Debt {
+                        let sign = if own { &*unit.sign } else { "$" };
+                        assert!(text.contains(sign), "{player}: no {sign} in {text}");
+                    }
+                }
+            }
+        }
+        theme::count_in(None);
+    }
+}
+#[test]
+fn the_board_lists_the_main_currencies_and_those_next_door() {
+    let content = Content::grand_strategy_world().unwrap();
+    let world = World::new(&content, id("FIN"), 3).unwrap();
+    let words = panel(420.0, |ui| {
+        page(Page::Currency).show(ui, &content, &world);
+    });
+    expect(
+        &words,
+        &[
+            "Your currency: euro",
+            "US dollar",
+            "Yen",
+            "Pound sterling",
+            "Swedish krona",
+            "Russian rouble",
+        ],
+    );
 }

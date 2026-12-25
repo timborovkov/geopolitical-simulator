@@ -809,20 +809,7 @@ pub fn signed(value: i64) -> String {
         value.to_string()
     }
 }
-/// Compact money: 83276 (m) -> "83.3B".
-pub fn money(millions: i64) -> String {
-    let v = millions.abs() as f64;
-    let sign = if millions < 0 { "-" } else { "" };
-    if v >= 1_000_000.0 {
-        format!("{sign}{:.2}T", v / 1_000_000.0)
-    } else if v >= 10_000.0 {
-        format!("{sign}{:.0}B", v / 1000.0)
-    } else if v >= 1000.0 {
-        format!("{sign}{:.1}B", v / 1000.0)
-    } else {
-        format!("{sign}{v:.0}M")
-    }
-}
+pub use crate::sums::{cash, cents, count_in, dollars, money, told, with_dollars};
 /// "14 March 2001" from a campaign day.
 pub fn long_date(day: sim_core::CampaignDay) -> String {
     let iso = sim_core::date(day);
@@ -880,8 +867,8 @@ mod tests {
         {
             assert!(index.contains(&code), "missing flag {code}");
         }
-        assert_eq!(money(83276), "83B");
-        assert_eq!(money(-1500), "-1.5B");
+        assert_eq!(money(83276), "$83B");
+        assert_eq!(money(-1500), "-$1.5B");
         assert_eq!(
             long_date(sim_core::CampaignDay::new(59)),
             "29 February 2000"

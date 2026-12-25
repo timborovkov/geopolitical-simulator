@@ -12,6 +12,10 @@ impl World {
         self.ai_prices(content, id);
         if self.currency_union_of(id).is_some() {
             // Only a country at the end of its rope thinks of leaving.
+            // A union tied to another currency gives its members little rate to quarrel about.
+            if self.currency_union_of(id).is_some_and(|u| u.tie.is_some()) {
+                return;
+            }
             let lost = self.polity(id).unrest > 65 && self.purse(id).rating < SAFE_GRADE;
             if lost && self.ai_chance(id, "leave-union", 4) {
                 self.money_order(content, id, MoneyOrder::LeaveUnion);

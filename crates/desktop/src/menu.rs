@@ -530,7 +530,7 @@ impl GameApp {
                                     } else {
                                         "Economy a year"
                                     },
-                                    format!("${}", theme::money(d.gdp.units())),
+                                    theme::dollars(d.gdp.units()),
                                 );
                                 ui.end_row();
                                 fact(

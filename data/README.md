@@ -410,6 +410,14 @@ the runtime worker. JSON uses UTF-8, LF newlines, fixed ordering and POSIX sourc
 paths. Exact-byte regeneration has been verified on Linux with the pinned compiler
 dependencies; other compiler platforms remain unverified.
 
+## Currencies of January 2000
+
+`currencies-2000.json` holds 152 currencies (ISO code of that time, name, customary sign, units for one US
+dollar in millionths, date, source, published or estimated) and what each of the 174 countries used, how its
+rate was set and what it was tied to. `scripts/build_currencies.py` writes it from three downloaded files; the
+tables at the top of the script hold the choice between sources and the few rates set by hand. How the sources
+were chosen, and where they disagree, is in [Currencies and prices](../docs/currencies-and-prices.md#where-the-opening-figures-come-from).
+
 ## Named cities
 
 `cities.json` names up to three real places in every province and smaller state: the main city, a port

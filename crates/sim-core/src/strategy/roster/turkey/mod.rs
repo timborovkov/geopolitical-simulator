@@ -166,7 +166,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         &["motorway_ring", "great_port", "desalination_works"]),
     habits: ResearchHabits { carriers: false, fast_trains: true, engineered_crops: false, new_reactors: true },
     credit: credit_of("TUR", 39, CreditSource::CentralGovernment, 45, 60, 520, 40, 5490, BankMandate::Controlled),
-    currency: currency_of("TUR", CurrencyRegime::Peg, CurrencySource::Authored, false, 950, CurrencySource::WorldBank),
+    currency: currency_of("TUR", false, 950, CurrencySource::WorldBank),
     former_need: 17,
     sells_energy: false,
 

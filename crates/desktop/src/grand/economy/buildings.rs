@@ -106,7 +106,7 @@ impl Buildings {
                     if informal {
                         "—".into()
                     } else {
-                        dollars(money * ECO_WEEKS)
+                        cash(money * ECO_WEEKS)
                     },
                     if state { PARCHMENT } else { sign_color(money) },
                     96.0,
@@ -204,10 +204,10 @@ impl Buildings {
                     &mut cells[2],
                     "coins",
                     if k.public() { INFO } else { sign_color(r.profit) },
-                    &dollars(if k.public() { r.wages } else { r.profit } * ECO_WEEKS),
+                    &cash(if k.public() { r.wages } else { r.profit } * ECO_WEEKS),
                     if k.public() { "pay a year" } else { "profit a year" },
                 );
-                figure(&mut cells[3], "vault", INFO, &dollars(r.cash), "cash in hand")
+                figure(&mut cells[3], "vault", INFO, &cash(r.cash), "cash in hand")
                     .on_hover_text("With a full reserve all profit goes to the owners. Without cash, people are dismissed.");
             });
         } else {
@@ -288,7 +288,7 @@ impl Buildings {
                 if k.public() || informal {
                     "—".into()
                 } else {
-                    dollars(b.profit * ECO_WEEKS)
+                    cash(b.profit * ECO_WEEKS)
                 },
                 sign_color(b.profit),
                 96.0,
@@ -322,10 +322,10 @@ impl Buildings {
             ui.columns(two, |cells| {
                 let last = cells.len() - 1;
                 let ui = &mut cells[0];
-                fact(ui, "A labourer earns", &format!("${}.{:02} a week", b.wage / 100, b.wage % 100), PARCHMENT);
-                fact(ui, "Wages a year", &dollars(b.wages() * ECO_WEEKS), PARCHMENT);
-                fact(ui, "Sales a year", &dollars(b.sales * ECO_WEEKS), PARCHMENT);
-                fact(ui, "Cash in hand", &dollars(b.cash), sign_color(b.cash));
+                fact(ui, "A labourer earns", &format!("{} a week", theme::cents(b.wage)), PARCHMENT);
+                fact(ui, "Wages a year", &cash(b.wages() * ECO_WEEKS), PARCHMENT);
+                fact(ui, "Sales a year", &cash(b.sales * ECO_WEEKS), PARCHMENT);
+                fact(ui, "Cash in hand", &cash(b.cash), sign_color(b.cash));
                 let ui = &mut cells[last];
                 fact(ui, "Output per worker", &format!("{}% of the method", b.skill / 100), PARCHMENT)
                     .on_hover_text("People learn over the years, faster with better schooling, and tools improve where hands are short.");
@@ -393,21 +393,21 @@ impl Buildings {
             fact(
                 ui,
                 "Costs a year once open",
-                &dollars((f.wages + f.inputs) * n * ECO_WEEKS),
+                &cash((f.wages + f.inputs) * n * ECO_WEEKS),
                 WARN,
             );
         } else {
             fact(
                 ui,
                 "Sales at today's prices",
-                &dollars(f.sales * n * ECO_WEEKS),
+                &cash(f.sales * n * ECO_WEEKS),
                 PARCHMENT,
             );
-            fact(ui, "Inputs", &dollars(-f.inputs * n * ECO_WEEKS), PARCHMENT);
+            fact(ui, "Inputs", &cash(-f.inputs * n * ECO_WEEKS), PARCHMENT);
             fact(
                 ui,
                 "Wages and upkeep",
-                &dollars(-(f.wages + f.upkeep) * n * ECO_WEEKS),
+                &cash(-(f.wages + f.upkeep) * n * ECO_WEEKS),
                 PARCHMENT,
             );
             fact(
@@ -415,7 +415,7 @@ impl Buildings {
                 "Profit a year",
                 &format!(
                     "{} ({} of the cost)",
-                    dollars(f.profit * n * ECO_WEEKS),
+                    cash(f.profit * n * ECO_WEEKS),
                     yearly(f.yearly_return())
                 ),
                 sign_color(f.profit),
@@ -429,7 +429,7 @@ impl Buildings {
             kind: k.id.clone(),
             levels: self.levels,
         };
-        let label = format!("Build for {}", dollars(f.cost * n));
+        let label = format!("Build for {}", cash(f.cost * n));
         prime_order_button(ui, content, world, order(action), &label, "hammer")
     }
     /// Provinces where another level would earn most.

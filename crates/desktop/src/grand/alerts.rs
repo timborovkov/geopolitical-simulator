@@ -427,7 +427,7 @@ pub fn more_button(ui: &mut Ui, rest: &[Alert]) -> Option<AlertTarget> {
                         );
                         if response
                             .on_hover_cursor(egui::CursorIcon::PointingHand)
-                            .on_hover_text(&alert.text)
+                            .on_hover_text(theme::told(&alert.text))
                             .clicked()
                         {
                             chosen = Some(alert.target.clone());
@@ -468,7 +468,7 @@ pub fn alert_button(ui: &mut Ui, alert: &Alert) -> Response {
                     .font(display(17.0))
                     .color(alert.color),
             );
-            ui.add(egui::Label::new(&alert.text).wrap());
+            ui.add(egui::Label::new(theme::told(&alert.text)).wrap());
         })
 }
 struct Entry<'a> {

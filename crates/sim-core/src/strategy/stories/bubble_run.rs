@@ -308,9 +308,9 @@ impl World {
             return 0;
         }
         let pact = self.st().has_pact(from, to, Pact::Trade);
-        let shared = (self.finance_state())
-            .and_then(|f| f.currency_union.as_ref())
-            .is_some_and(|u| u.members.contains(from) && u.members.contains(to));
+        let shared = (self.finance_state()).is_some_and(|f| {
+            (f.currency_unions.iter()).any(|u| u.members.contains(from) && u.members.contains(to))
+        });
         let closed = self.polity_of(to).law(LawCategory::Economy) == Statute::CommandEconomy;
         let open = self.world_weight(content, from) * 3 / 2
             + if pact { 10 } else { 0 }

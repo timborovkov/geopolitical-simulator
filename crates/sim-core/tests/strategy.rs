@@ -45,6 +45,7 @@ mod theatre;
 mod trade;
 mod unions;
 mod world_countries;
+mod world_money;
 
 #[global_allocator]
 static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;

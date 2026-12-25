@@ -140,7 +140,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         &["great_port", "power_spine", "seed_vault"]),
     habits: ResearchHabits { carriers: false, fast_trains: false, engineered_crops: true, new_reactors: true },
     credit: credit_of("PAK", 61, CreditSource::CentralGovernment, 50, 95, 330, 36, 440, BankMandate::Controlled),
-    currency: currency_of("PAK", CurrencyRegime::Managed, CurrencySource::Authored, true, 340, CurrencySource::WorldBank),
+    currency: currency_of("PAK", true, 340, CurrencySource::WorldBank),
     former_need: 8,
     sells_energy: false,
 

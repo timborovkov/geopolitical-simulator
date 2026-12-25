@@ -11,6 +11,7 @@
 //! figures taken from public statistics are named in `data.rs`.
 mod ai;
 mod bank;
+mod coins;
 mod currency;
 mod data;
 mod fund;
@@ -24,6 +25,7 @@ mod prices;
 mod trouble;
 mod views;
 pub use bank::*;
+pub use coins::*;
 pub use currency::*;
 pub use data::*;
 pub use fund::*;
@@ -136,9 +138,13 @@ pub struct FinanceState {
     /// Governments asking the player for a loan.
     pub requests: Vec<LoanRequest>,
     pub world_history: Vec<i32>,
-    /// The one shared currency, while it has members.
-    #[serde(default)]
-    pub currency_union: Option<CurrencyUnion>,
+    /// Currencies that several countries share.
+    #[serde(
+        default,
+        alias = "currency_union",
+        deserialize_with = "one_or_more_unions"
+    )]
+    pub currency_unions: Vec<CurrencyUnion>,
     /// How far trade balances have moved on average, in basis points of output.
     #[serde(default)]
     pub trade_drift: i32,
@@ -252,10 +258,14 @@ impl FinanceState {
                 )
             })
             .collect();
-        let currency_union = opening_union(&nations);
-        for id in currency_union.iter().flat_map(|u| &u.members) {
-            let bank = &mut nations.get_mut(id).expect("member").bank;
-            bank.rate = NEUTRAL_RATE;
+        let currency_unions = opening_unions(nations.keys());
+        for u in &currency_unions {
+            for id in &u.members {
+                let bank = &mut nations.get_mut(id).expect("member").bank;
+                bank.rate = NEUTRAL_RATE;
+                // One bank for all of them, out of reach of any one government.
+                bank.mandate = BankMandate::Independent;
+            }
         }
         Self {
             world_rate: 260,
@@ -264,7 +274,7 @@ impl FinanceState {
             panic: 5,
             next_bond: FIRST_BOND,
             nations,
-            currency_union,
+            currency_unions,
             trade_drift: 0,
             world_prices: ORDINARY_INFLATION,
             requests: vec![],
@@ -373,9 +383,12 @@ impl World {
         self.step_world_credit(content);
         self.open_older_currencies(content);
         self.measure_world_trade(content);
-        self.step_shared_bank(content);
-        self.step_currency_union(content);
-        for id in ids {
+        self.step_shared_banks(content);
+        self.step_currency_unions(content);
+        // Whoever follows another currency moves after it.
+        let mut ids = ids.to_vec();
+        ids.sort_by_key(|id| self.tie_depth(id));
+        for id in &ids {
             self.step_prices(content, id);
             self.step_bank(id);
             self.step_currency(content, id);
@@ -385,7 +398,7 @@ impl World {
             self.collect_loan_interest(content, id);
             self.step_credit(content, id);
         }
-        self.refresh_finance(content, ids);
+        self.refresh_finance(content, &ids);
     }
     fn refresh_finance(&mut self, content: &Content, ids: &[CountryId]) {
         for id in ids {
@@ -464,8 +477,12 @@ impl World {
         }) {
             return fail("loan requests");
         }
-        if s.currency_union.as_ref().is_some_and(|u| {
+        if s.currency_unions.iter().enumerate().any(|(i, u)| {
             u.members.len() < 2
+                || s.currency_unions[..i]
+                    .iter()
+                    .any(|o| o.code == u.code || o.members.iter().any(|m| u.members.contains(m)))
+                || u.tie.as_ref().is_some_and(|t| t.parity <= 0)
                 || u.members.windows(2).any(|w| w[0] >= w[1])
                 || u.members.iter().any(|m| !state.nations.contains_key(m))
         }) {
@@ -495,10 +512,7 @@ impl World {
             {
                 return fail(&format!("record of {}", id.0));
             }
-            let member = s
-                .currency_union
-                .as_ref()
-                .is_some_and(|u| u.members.contains(id));
+            let member = s.currency_unions.iter().any(|u| u.members.contains(id));
             if !p.money.valid(day, size, member)
                 || p.money
                     .swap

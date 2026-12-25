@@ -18,6 +18,8 @@ pub struct Settings {
     pub next_event: Key,
     pub ui_scale: f32,
     pub pause_on_focus_loss: bool,
+    /// Sums in the money of the country in play, not in US dollars.
+    pub own_money: bool,
     pub map: Comfort,
     pub sound: audio::Settings,
 }
@@ -30,6 +32,7 @@ impl Default for Settings {
             next_event: Key::N,
             ui_scale: 1.0,
             pause_on_focus_loss: true,
+            own_money: true,
             map: Comfort::default(),
             sound: audio::Settings::default(),
         }
@@ -87,7 +90,7 @@ impl Settings {
     fn json(&self) -> Value {
         let s = &self.sound;
         let sound = json!({"master":s.master,"interface":s.interface,"events":s.events,"ambience":s.ambience,"mute":s.mute,"mute_in_background":s.mute_in_background});
-        json!({"version":1,"sound":sound,"pause":self.pause.name(),"save":self.save.name(),"load":self.load.name(),"next_event":self.next_event.name(),"ui_scale":self.ui_scale,"pause_on_focus_loss":self.pause_on_focus_loss,"map":self.map.json()})
+        json!({"version":1,"sound":sound,"pause":self.pause.name(),"save":self.save.name(),"load":self.load.name(),"next_event":self.next_event.name(),"ui_scale":self.ui_scale,"pause_on_focus_loss":self.pause_on_focus_loss,"own_money":self.own_money,"map":self.map.json()})
     }
     fn parse(value: &Value) -> Result<Self, String> {
         if value["version"].as_u64() != Some(1) {
@@ -108,6 +111,8 @@ impl Settings {
             pause_on_focus_loss: value["pause_on_focus_loss"]
                 .as_bool()
                 .ok_or("Missing focus preference")?,
+            // Files from before the choice existed lack it.
+            own_money: value["own_money"].as_bool().unwrap_or(true),
             map: Comfort::parse(&value["map"])?,
             sound: sound(&value["sound"]),
         };
@@ -304,6 +309,11 @@ impl Preferences {
         row(ui, "Pause when you switch windows", |ui| {
             ui.checkbox(&mut self.draft.pause_on_focus_loss, "");
         });
+        row(ui, "Show sums in", |ui| {
+            ui.selectable_value(&mut self.draft.own_money, false, "US dollars");
+            ui.selectable_value(&mut self.draft.own_money, true, "Own currency")
+                .on_hover_text(crate::sums::EXPLAINED);
+        });
         for (label, about, on) in self.draft.map.entries() {
             row(ui, label, |ui| {
                 ui.checkbox(on, "").on_hover_text(about);
@@ -364,6 +374,7 @@ mod tests {
     fn files_from_before_the_sound_settings_still_load() {
         let mut old = Settings::default().json();
         old.as_object_mut().unwrap().remove("sound");
+        old.as_object_mut().unwrap().remove("own_money");
         assert_eq!(Settings::parse(&old).unwrap(), Settings::default());
         old["sound"] = json!({"master": 900, "events": "loud", "mute": true});
         let sound = Settings::parse(&old).unwrap().sound;

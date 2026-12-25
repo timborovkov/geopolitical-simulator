@@ -4,7 +4,7 @@ use super::*;
 /// "40–55", or one number when it is certain.
 pub(in crate::grand) fn range(e: &Estimate, subject: Subject) -> String {
     let show = |v: i64| match subject {
-        Subject::Treasury => money(v),
+        Subject::Treasury => theme::dollars(v),
         Subject::Readiness => format!("{v}%"),
         _ => v.to_string(),
     };

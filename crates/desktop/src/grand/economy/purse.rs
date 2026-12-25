@@ -49,7 +49,7 @@ pub(crate) fn budget(ui: &mut Ui, world: &World) {
                 .color(BRASS_BRIGHT),
         );
         for (name, v, word, rate) in income.iter().filter(|r| r.1 != 0) {
-            let response = fact(ui, name, &dollars(*v), GOOD);
+            let response = fact(ui, name, &cash(*v), GOOD);
             if !word.is_empty() {
                 response.on_hover_text(format!(
                     "{word}: {}. The tax setting moves all rates together.",
@@ -57,7 +57,7 @@ pub(crate) fn budget(ui: &mut Ui, world: &World) {
                 ));
             }
         }
-        fact(ui, "Together", &dollars(taken), PARCHMENT);
+        fact(ui, "Together", &cash(taken), PARCHMENT);
         let ui = &mut cells[1];
         ui.label(
             RichText::new("Spending a year")
@@ -65,9 +65,9 @@ pub(crate) fn budget(ui: &mut Ui, world: &World) {
                 .color(BRASS_BRIGHT),
         );
         for (name, v) in outlays.iter().filter(|r| r.1 != 0) {
-            fact(ui, name, &dollars(*v), BAD);
+            fact(ui, name, &cash(*v), BAD);
         }
-        fact(ui, "Together", &dollars(paid), PARCHMENT);
+        fact(ui, "Together", &cash(paid), PARCHMENT);
     });
     let gap = taken - paid;
     let output = (f.gdp * ECO_WEEKS).max(1);
@@ -76,7 +76,7 @@ pub(crate) fn budget(ui: &mut Ui, world: &World) {
         if gap < 0 { "Deficit" } else { "Surplus" },
         &format!(
             "{} ({} of output)",
-            dollars(gap.abs()),
+            cash(gap.abs()),
             yearly(gap.abs() / (output / ECO_ONE).max(1))
         ),
         sign_color(gap),
@@ -87,18 +87,23 @@ pub(crate) fn budget(ui: &mut Ui, world: &World) {
     let line = |pick: fn(&EcoPast) -> i64, now: i64| -> Vec<f32> {
         let past = book.past.iter().map(pick);
         past.chain([now / ECO_MILLION])
-            .map(|v| v as f32 * ECO_WEEKS as f32 / 1000.0)
+            .map(|v| (v * ECO_WEEKS) as f32)
             .collect()
     };
-    let lines = [
+    let mut lines = [
         (line(|p| p.taxes, f.taxes), GOOD),
         (line(|p| p.outlays, f.outlays), BAD),
     ];
+    let all = lines.iter().flat_map(|l| l.0.iter().copied());
+    let (by, unit) = crate::sums::step(f64::from(all.fold(0.0, f32::max)));
+    for v in lines.iter_mut().flat_map(|l| l.0.iter_mut()) {
+        *v *= by as f32;
+    }
     chart(ui, &lines, None, 0.0);
     key(
         ui,
         &[
-            ("Taxes, $ billion a year", GOOD),
+            (&format!("Taxes, {unit} a year"), GOOD),
             ("Spending without interest", BAD),
         ],
     );

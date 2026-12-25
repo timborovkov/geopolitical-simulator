@@ -154,7 +154,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         &["rail_network", "great_port", "supercomputer"]),
     habits: ResearchHabits { carriers: false, fast_trains: true, engineered_crops: false, new_reactors: true },
     credit: credit_of("KOR", 16, CreditSource::GeneralGovernment, 20, 50, 400, 58, 230, BankMandate::Independent),
-    currency: currency_of("KOR", CurrencyRegime::Float, CurrencySource::Authored, false, 1440, CurrencySource::WorldBank),
+    currency: currency_of("KOR", false, 1440, CurrencySource::WorldBank),
     former_need: 30,
     sells_energy: false,
 

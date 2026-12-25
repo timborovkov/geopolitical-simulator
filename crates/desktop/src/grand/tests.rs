@@ -990,3 +990,37 @@ fn a_decision_card_fits_a_low_screen() {
         assert!(at.top() > 0.0 && at.bottom() < 514.0, "{label} at {at:?}");
     }
 }
+/// A sum in dollars that nobody converted: "$" before a digit, without a letter in front.
+pub(super) fn left_in_dollars(words: &str) -> bool {
+    let mut before = ' ';
+    let mut letters = words.chars().peekable();
+    while let Some(c) = letters.next() {
+        let digit = letters.peek().is_some_and(char::is_ascii_digit);
+        if c == '$' && digit && !before.is_alphabetic() {
+            return true;
+        }
+        before = c;
+    }
+    false
+}
+#[test]
+fn no_panel_leaves_a_sum_of_the_player_in_dollars() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let world = sample::world(&content, "JPN");
+    theme::count_in(Some(world.money_unit(&world.player)));
+    let mut words = panel(420.0, |ui| {
+        power::Nation::default().show(ui, &content, &world);
+        military::show(ui, &content, &world);
+        desk().show(ui, &content, &world);
+        regional::Regional::default().show(ui, &content, &world, Some("NOR"));
+        alerts::outliner(ui, &content, &world);
+    });
+    words.extend(panel(420.0, |ui| {
+        industry::Industry::default().show(ui, &content, &world);
+    }));
+    words.extend(dossier(420.0, &content, &world, "IND"));
+    theme::count_in(None);
+    let left: Vec<_> = words.iter().filter(|w| left_in_dollars(w)).collect();
+    assert!(left.is_empty(), "{left:?}");
+    assert!(words.iter().any(|w| w.contains('¥')));
+}

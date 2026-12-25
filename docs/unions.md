@@ -54,8 +54,8 @@ If one country says no, the plan is dead for five years.
 ### The union at work
 
 Common powers begin one after another: the budget after a year, defence and currency after two, foreign
-policy after three. A shared currency uses the game's one currency union, so a member must already
-belong to it.
+policy after three. A shared currency is the euro or a CFA franc that a member already uses; the
+other members take it up.
 
 - **Government.** A council that takes turns, an elected president, one ruling party or a crown. You can
   run for the leadership wherever there are elections.
@@ -110,7 +110,7 @@ of real opinion in any country.
 
 - The European Union has its own page: [international organisations](organisations.md). When its members
   ratify the last treaty, they become a federation as described here.
-- Only one shared currency can exist at a time.
+- A union cannot found a currency of its own; members can only take up one that a member already uses.
 - A union has no currency, army list or parliament of its own; these are drawn from the members.
 - Two smaller states cannot unite with each other.
 - Rulers and leaders of a union have invented names.
