@@ -1504,7 +1504,7 @@ impl GameApp {
             .on_hover_text(exact(c.arrears.0)),
         }
         });
-        if !opening {
+        if !opening && !crate::grand::economy::runs(w) {
             versus(
                 ui,
                 &[("Raised", income, GOOD), ("Due to pay", outgoings, BAD)],
@@ -1572,8 +1572,13 @@ impl GameApp {
             heading(ui, "The budget");
             crate::grand::economy::budget(ui, w);
         }
-        heading(ui, "Yesterday's money");
-        if opening {
+        // The budget above says the same and more.
+        let older = !crate::grand::economy::runs(w);
+        if older {
+            heading(ui, "Yesterday's money");
+        }
+        if !older {
+        } else if opening {
             ui.line("Advance one day to see what came in and what went out.");
         } else {
             let mut flows: [std::collections::BTreeMap<String, i64>; 2] = Default::default();

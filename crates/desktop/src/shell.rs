@@ -1440,9 +1440,15 @@ impl GameApp {
         if material::text_button(ui, forward, "Forward", 12.5).clicked() {
             self.navigate_history(true);
         }
-        let back = self.navigation.can_back() && free;
+        // A page inside the ministry of industry goes back to its own list first.
+        let inside = self.tab == Tab::Industry && self.shell.industry.inside();
+        let back = (self.navigation.can_back() || inside) && free;
         if material::text_button(ui, back, "Back", 12.5).clicked() {
-            self.navigate_history(false);
+            if inside {
+                self.shell.industry.leave();
+            } else {
+                self.navigate_history(false);
+            }
         }
     }
 

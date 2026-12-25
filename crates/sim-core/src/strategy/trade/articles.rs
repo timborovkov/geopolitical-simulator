@@ -379,9 +379,10 @@ impl World {
         lines.push(article.about().into());
         lines
     }
-    /// Deliveries promised to each buyer under contracts in force: buyer, good and
-    /// yearly quantity.
-    pub(in crate::strategy) fn contracted_deliveries(&self) -> Vec<(CountryId, Good, i64)> {
+    /// Deliveries promised under contracts in force: seller, buyer, good and yearly quantity.
+    pub(in crate::strategy) fn contracted_deliveries(
+        &self,
+    ) -> Vec<(CountryId, CountryId, Good, i64)> {
         let state = self.st();
         let mut out = vec![];
         for t in &state.statecraft.treaties {
@@ -393,7 +394,7 @@ impl World {
                     };
                     if state.industry.nations[giver].controls[good.index()] != ExportControl::Ban {
                         let volume = self.contract_volume(giver, taker, *good);
-                        out.push((taker.clone(), *good, volume));
+                        out.push((giver.clone(), taker.clone(), *good, volume));
                     }
                 }
             }

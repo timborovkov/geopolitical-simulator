@@ -30,16 +30,14 @@ const ERA_COST: [i32; 6] = [200, 640, 1250, 2600, 7200, 19000];
 pub enum TechEffect {
     /// Percent more output from one industry.
     Output(Good, i32),
-    /// Lets a country found an industry it does not have.
-    Unlock(Good),
-    Method(PlantMethod),
+    /// Opens methods of work to buildings, by what they wait for in the table of buildings.
+    Opens(&'static str),
     /// Percent more usable deposits.
     Deposits(Good, i32),
     /// Percent less of a good needed at home.
     Saves(Good, i32),
     /// Percent faster construction.
     BuildSpeed(i32),
-    Crew,
     /// One more research team, and so one more project at a time.
     Team,
     /// Percent less industrial smoke.

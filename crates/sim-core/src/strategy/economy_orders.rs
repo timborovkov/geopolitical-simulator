@@ -136,6 +136,9 @@ impl World {
                         "coast" if room == 0 && !p.limits.contains_key("coast") => {
                             "This province has no coast.".into()
                         }
+                        "arable" if room == 0 && eco_needs_nature(k.main) => {
+                            "The crop does not grow in this province.".into()
+                        }
                         "arable" => format!("Farmland for {} more levels is left.", room / 100),
                         by if by.starts_with("deposit") && room == 0 => {
                             "No more of the deposit is known here.".into()
@@ -243,6 +246,7 @@ impl World {
                     });
                 }
                 let (mut posts, mut profit, mut some, mut all) = (0, 0, false, true);
+                let mut cost = 0;
                 for p in e.places_of(&actor.0) {
                     let Some(b) = p.building(at).filter(|b| b.staff > 0) else {
                         continue;
@@ -251,6 +255,9 @@ impl World {
                     all &= b.method[usize::from(*group)] == *m && b.fixed;
                     let mut other = b.clone();
                     other.method[usize::from(*group)] = *m;
+                    if b.method != other.method {
+                        cost += e.refit_cost(p, b);
+                    }
                     let (now, then) = (e.forecast(p, b), e.forecast(p, &other));
                     posts += eco_part(then.posts - now.posts, b.size, 100);
                     profit += eco_part(then.profit - now.profit, b.size, 100);
@@ -261,6 +268,10 @@ impl World {
                 if all {
                     return Err("They work this way already.".into());
                 }
+                q.lines.push(format!(
+                    "Costs {} from the building budget",
+                    eco_money(cost)
+                ));
                 if *group > 0 {
                     q.lines.push(format!("{} posts", signed(posts)));
                     q.lines.push(format!(
@@ -269,8 +280,7 @@ impl World {
                     ));
                 } else {
                     q.lines.push(
-                        "Output stays the same at first and grows as people learn the new way"
-                            .into(),
+                        "Output stays the same at first; better tools then raise it further".into(),
                     );
                 }
             }

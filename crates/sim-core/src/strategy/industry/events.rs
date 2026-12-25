@@ -1,4 +1,4 @@
-//! Market shocks with their warnings, and work on the building sites.
+//! Market shocks with their warnings. What happens in the campaign brings them, never dice.
 use super::*;
 
 simple_enum!(
@@ -80,63 +80,6 @@ impl Shock {
     }
 }
 impl World {
-    pub(super) fn draw_market_event(&mut self, content: &Content) {
-        let today = self.day.units();
-        let market = &self.st().industry;
-        if today < 150
-            || !market.events.is_empty()
-            || market.last_event.is_some_and(|d| today - d.units() < 270)
-            || self.roll("market:chance", 100) >= 16
-        {
-            return;
-        }
-        let shock = Shock::ALL[self.roll("market:shock", Shock::ALL.len() as i32) as usize];
-        let supply = shock.touches().iter().find(|(_, s, _)| *s);
-        let region = supply.and_then(|(good, _, _)| {
-            let mut regions: Vec<(i64, String)> = content
-                .strategy
-                .as_ref()?
-                .regions
-                .keys()
-                .map(|r| (region_share(content, r, *good), r.clone()))
-                .filter(|(share, _)| *share >= 100_000)
-                .collect();
-            regions.sort_by(|a, b| b.cmp(a));
-            let pick = self.roll("market:region", regions.len().min(3) as i32) as usize;
-            regions.into_iter().nth(pick).map(|r| r.1)
-        });
-        let strength = if region.is_some() {
-            60 + self.roll("market:size", 31)
-        } else {
-            16 + self.roll("market:size", 11)
-        };
-        let starts = today + 45 + self.roll("market:notice", 46) as u32;
-        let ends = starts + 180 + self.roll("market:length", 241) as u32;
-        let event = MarketEvent {
-            shock,
-            region: region.clone(),
-            strength,
-            warned: self.day,
-            starts: CampaignDay::new(starts),
-            ends: CampaignDay::new(ends),
-        };
-        let place = region.map_or(String::new(), |r| {
-            let label = content
-                .strategy
-                .as_ref()
-                .and_then(|s| s.regions.get(&r).cloned())
-                .unwrap_or(r);
-            format!(" in {label}")
-        });
-        let notice = format!(
-            "Market warning: {}{place} expected around {}. {}",
-            shock.label().to_lowercase(),
-            spelled(event.starts),
-            shock.advice()
-        );
-        self.st_mut().industry.events.push(event);
-        self.world_news(&[], &notice);
-    }
     pub(super) fn step_market_events(&mut self) {
         let day = self.day;
         let events = self.st().industry.events.clone();
@@ -152,47 +95,8 @@ impl World {
                     &[],
                     &format!("Markets: the {} is over.", e.shock.label().to_lowercase()),
                 );
-                self.st_mut().industry.last_event = Some(day);
             }
         }
         self.st_mut().industry.events.retain(|e| e.ends > day);
-    }
-
-    // ---- Construction ----------------------------------------------------------
-
-    pub(super) fn step_works(&mut self, ids: &[CountryId]) {
-        for id in ids {
-            let n = self.st_mut().industry.nations.get_mut(id).expect("nation");
-            let crews = n.crews as usize;
-            let mut finished = vec![];
-            for w in n.works.iter_mut().take(crews) {
-                w.done += 1;
-                if w.done >= w.days {
-                    finished.push(*w);
-                }
-            }
-            if finished.is_empty() {
-                continue;
-            }
-            n.works.retain(|w| w.done < w.days);
-            for w in &finished {
-                match w.kind {
-                    WorksKind::Expand { good } => {
-                        n.levels[good.index()] = (n.levels[good.index()] + 1).min(200);
-                    }
-                    WorksKind::Modernise { good, method } => n.methods[good.index()] = method,
-                    WorksKind::Crew => n.crews = (n.crews + 1).min(MAX_CREWS),
-                }
-            }
-            if id == &self.player {
-                for w in finished {
-                    self.event(
-                        id,
-                        false,
-                        format!("Construction complete: {}.", w.kind.title()),
-                    );
-                }
-            }
-        }
     }
 }

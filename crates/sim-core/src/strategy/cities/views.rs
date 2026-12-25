@@ -57,9 +57,19 @@ impl World {
             .country(&CountryId(p.holder.clone()))
             .map_or("", |c| c.capital.as_str());
         let here = |name: &str| same_place(name, seat);
-        let works = |id: u64| {
-            let mut all = state.industry.nations.values().flat_map(|n| &n.works);
-            all.find(|w| w.id == id)
+        // What is being built here, with the part that is done.
+        let queue = state.economy.lands.get(&p.holder).map(|l| &l.queue);
+        let mut sites: BTreeMap<u8, (i64, i64)> = BTreeMap::new();
+        for q in queue.into_iter().flatten() {
+            if q.place == province && !q.renews {
+                let sum = sites.entry(q.kind).or_default();
+                *sum = (sum.0 + q.done, sum.1 + q.points);
+            }
+        }
+        let home = |k: &EcoKind| {
+            let traded = k.main < ECO_GOODS && eco_table().goods[k.main].traded;
+            let good = traded.then(|| eco_coarse_good(&eco_table().goods[k.main].id));
+            good.map_or(CityKind::Main, |g| group.home_of(g))
         };
         group
             .hubs
@@ -73,18 +83,11 @@ impl World {
                     .filter(|(_, v)| *v > 0)
                     .collect();
                 industry.sort_by_key(|(g, v)| (-v, *g));
-                let mut building: Vec<(String, i32)> = state
-                    .provinces
-                    .sites
+                let mut building: Vec<(String, i32)> = sites
                     .iter()
-                    .filter(|(_, s)| s.province == province && group.home_of(s.good) == kind)
-                    .filter_map(|(id, s)| {
-                        let w = works(*id)?;
-                        Some((
-                            s.good.info().industry.to_string(),
-                            (w.done * 100 / w.days.max(1)) as i32,
-                        ))
-                    })
+                    .map(|(kind, v)| (&eco_table().kinds[usize::from(*kind)], v))
+                    .filter(|(k, _)| home(k) == kind)
+                    .map(|(k, v)| (k.name.clone(), eco_part(v.0, 100, v.1.max(1)) as i32))
                     .collect();
                 building.extend(
                     state

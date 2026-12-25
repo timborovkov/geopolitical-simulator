@@ -20,6 +20,7 @@ impl EcoState {
             p.spare = pops.spare(&p.id);
         }
         self.trade_week();
+        self.lend_reserves();
         self.lend_week();
         self.build_week();
         self.count_centres();
@@ -115,10 +116,21 @@ impl EcoState {
                 let buying = eco_part(inside, ECO_ONE, landed.max(1)) - ECO_ONE;
                 let selling = eco_part(fetched, ECO_ONE, inside.max(1)) - ECO_ONE;
                 step(&mut l.imports[g], buying);
-                step(&mut l.exports[g], selling);
+                // Nobody loads more ships while the last ones wait in port.
+                let waiting = l.border.stuck(g) > 0;
+                step(
+                    &mut l.exports[g],
+                    if waiting { selling.min(0) } else { selling },
+                );
+                // What finds no buyer at home is offered abroad where it fetches more: after a strike
+                // or a lost customer the goods do not wait for the slow habit of trade.
+                let unsold = home.sells[g] - home.buys[g];
+                if selling > 500 && !waiting && l.market == *code && l.exports[g] > 0 {
+                    l.exports[g] += unsold.max(0) / 4;
+                }
                 pays[g] = [buying > 1000, selling > 1000];
                 // Nobody sells more abroad than the market has.
-                l.exports[g] = l.exports[g].min(home.sells[g] * 95 / 100);
+                l.exports[g] = l.exports[g].min(l.border.may_leave(g, home.sells[g]) * 95 / 100);
             }
             // What the merchants have no hands for stays where it is.
             for dear in [false, true] {
@@ -221,8 +233,10 @@ impl EcoState {
     fn tax_month(&mut self) {
         for l in self.lands.values_mut().filter(|l| l.auto_taxes) {
             let aim = l.flows.outlays * ECO_TREASURY_WEEKS;
-            let gap = l.flows.outlays - l.flows.taxes + (aim - l.treasury) / 104;
-            let by = eco_part(gap, ECO_ONE, l.flows.taxes.max(1)).clamp(-200, 200) / 2;
+            let income = l.flows.revenue();
+            let gap = l.flows.outlays - income + (aim - l.treasury) / 104;
+            // A state in need moves faster than one with money to give away.
+            let by = eco_part(gap, ECO_ONE, l.flows.taxes.max(1)).clamp(-200, 600) / 2;
             for rate in [
                 &mut l.taxes.wages,
                 &mut l.taxes.goods,

@@ -394,10 +394,6 @@ impl World {
     pub(super) fn grant_effects(&mut self, id: &CountryId, source: &str, effects: &[TechEffect]) {
         for e in effects {
             match e {
-                TechEffect::Crew => {
-                    let n = self.st_mut().industry.nations.get_mut(id).expect("nation");
-                    n.crews = (n.crews + 1).min(MAX_CREWS);
-                }
                 TechEffect::Team => {
                     let r = self.research_mut(id);
                     r.teams = (r.teams + 1).min(MAX_TEAMS);

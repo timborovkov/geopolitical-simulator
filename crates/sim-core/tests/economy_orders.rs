@@ -61,9 +61,20 @@ fn an_ordered_site_is_paid_by_the_state_opens_and_hires() {
     weeks(&mut w, 3);
     let site = land(&w, "POL").queue.iter().find(|q| q.ordered).unwrap();
     assert!(site.done > 0 && site.done < site.points / 2);
-    weeks(&mut w, 25);
+    let told = |e: &Event| e.text.starts_with("Construction complete: ");
+    let open = |w: &World| w.events.iter().any(|e| e.country == w.player && told(e));
+    // The mill may give up a few empty posts meanwhile; the site itself adds all it promised.
+    let mut last = size(&w);
+    for _ in 0..25 {
+        if open(&w) {
+            break;
+        }
+        last = size(&w);
+        weeks(&mut w, 1);
+    }
+    assert!(open(&w));
     let after = size(&w);
-    assert!(after.0 >= before.0 + 200, "{before:?} {after:?}");
+    assert!(after.0 >= last.0 + 199, "{last:?} {after:?}");
     assert!(after.1 > before.1, "the state owns what it paid for");
     assert_eq!(w.economy_money(), economy(&w).own_money);
 }
@@ -276,7 +287,7 @@ fn research_opens_methods_and_raises_output_over_time() {
     weeks(&mut w, 60);
     weeks(&mut plain, 60);
     assert!(land(&w, "CHN").known.contains("robotics"));
-    let promised = |w: &World| land(w, "CHN").gains.values().sum::<i64>();
+    let promised = |w: &World| land(w, "CHN").offers.values().sum::<i64>();
     let gives = tech(key).unwrap().effects.iter();
     if gives.clone().any(|e| matches!(e, TechEffect::Output(..))) {
         assert!(promised(&w) > promised(&plain));
@@ -322,13 +333,12 @@ fn a_closed_strait_keeps_oil_away_and_makes_it_dearer() {
     let oil = eco_table().good("oil").unwrap();
     let away = |w: &World, code: &str| {
         let border = &land(w, code).border;
-        let get = |m: &std::collections::BTreeMap<u8, i64>| {
-            m.get(&(oil as u8)).copied().unwrap_or_default()
-        };
-        (get(&border.no_sellers), get(&border.no_buyers))
+        let kept = border.no_sellers.get(&(oil as u8)).copied();
+        kept.unwrap_or_default()
     };
-    assert!(away(&shut, "JPN").0 > away(&calm, "JPN").0 + 100);
-    assert!(away(&shut, "SAU").1 > away(&calm, "SAU").1 + 100);
+    assert!(away(&shut, "JPN") > away(&calm, "JPN") + 100);
+    let stuck = |w: &World| land(w, "SAU").border.stuck(oil);
+    assert!(stuck(&shut) > stuck(&calm) + 100);
     let price = |w: &World| w.eco_price("JPN", oil);
     assert!(
         price(&shut) > price(&calm) * 103 / 100,

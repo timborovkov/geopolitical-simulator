@@ -16,6 +16,8 @@ mod economy;
 mod economy_borders;
 mod economy_budget;
 mod economy_campaign;
+mod economy_groups;
+mod economy_nature;
 mod economy_orders;
 mod economy_research;
 mod economy_start;
@@ -73,6 +75,8 @@ pub use unions::*;
 pub use views::*;
 
 use crate::*;
+use economy_borders::coarse;
+use provinces::portion;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 

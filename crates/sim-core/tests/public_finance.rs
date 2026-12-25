@@ -865,7 +865,11 @@ fn what_homes_lend_leaves_their_savings_and_no_forged_purse_passes() {
         s.economy.purses_of(&*s.population, "BRA").1 / ECO_MILLION
     };
     let lent = saved(&without) - saved(&world);
-    assert!(lent > 0 && lent <= amount, "{lent} of {amount}");
+    // The two campaigns drift a little apart on the way.
+    assert!(
+        lent * 100 >= amount * 95 && lent <= amount,
+        "{lent} of {amount}"
+    );
     round_trip(&world, &content);
     // A purse that hides a part of the loan does not pass.
     let state = world.strategy.as_mut().unwrap();

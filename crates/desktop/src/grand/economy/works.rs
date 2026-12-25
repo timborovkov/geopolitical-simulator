@@ -33,6 +33,7 @@ pub(super) fn show(ui: &mut Ui, content: &Content, world: &World, e: &EcoState) 
         };
         outcome = order_button(ui, content, world, action, label, icon).or(outcome.take());
     });
+    growth(ui, l);
     let points = e.good_report(me, ECO_POINTS);
     let cover = points.sells * 100 / points.buys.max(1);
     if cover < 95 {
@@ -92,7 +93,12 @@ fn site(
         format!("about {}", span(days))
     });
     let price = e.mean_price(&world.player.0, ECO_POINTS);
-    let what = if q.renews {
+    let what = if let Some(next) = q.method {
+        let now = e.place(&q.place).and_then(|p| p.building(kind));
+        let new = (0..3).find(|g| now.is_none_or(|b| b.method[*g] != next[*g]));
+        let way = new.and_then(|g| k.methods[g].get(usize::from(next[g])));
+        way.map_or("new method".into(), |m| format!("changes to: {}", m.name))
+    } else if q.renews {
         "better tools".to_string()
     } else {
         format!("+{} levels", levels(q.size))
@@ -145,4 +151,65 @@ fn site(
         });
     }
     outcome
+}
+/// What output grew from in the last years. The parts add up to the whole.
+fn growth(ui: &mut Ui, l: &EcoLand) {
+    theme::section(ui, "Where growth came from");
+    if l.growth.years.is_empty() {
+        note(ui, "The first account is closed after a year.");
+        return;
+    }
+    columns(
+        ui,
+        "Per cent a year",
+        &[
+            ("People", 62.0),
+            ("Buildings", 74.0),
+            ("Tools", 62.0),
+            ("Use", 62.0),
+            ("Output", 66.0),
+        ],
+    );
+    let last = l.growth.years.len();
+    for (i, y) in l.growth.years.iter().enumerate().rev().take(5) {
+        let ago = match last - 1 - i {
+            0 => "Last account".to_string(),
+            1 => "A year before".into(),
+            n => format!("{n} years before"),
+        };
+        let (rect, response) = row(ui, 20.0, &ago, false);
+        response.on_hover_text("People: more or fewer at work. Buildings: what was built and closed, beyond what the new workers needed. Tools: better tools and methods that owners paid for. Use: how full buildings are, what they lack and what they sell.");
+        let mut right = rect.right() - 5.0;
+        for (v, wide) in [
+            (y.all, 66.0),
+            (y.usage, 62.0),
+            (y.methods, 62.0),
+            (y.capacity, 74.0),
+            (y.people, 62.0),
+        ] {
+            let text = format!("{:+.1}", v as f32 / 100.0).replace('-', "\u{2212}");
+            let at = Pos2::new(right, rect.center().y);
+            let color = sign_color(v.into());
+            line(
+                ui.painter(),
+                at,
+                Align2::RIGHT_CENTER,
+                &text,
+                bold(13.0),
+                color,
+                wide,
+            );
+            right -= wide;
+        }
+        let at = rect.left_center() + Vec2::new(5.0, 0.0);
+        line(
+            ui.painter(),
+            at,
+            Align2::LEFT_CENTER,
+            &ago,
+            body(13.5),
+            PARCHMENT,
+            150.0,
+        );
+    }
 }

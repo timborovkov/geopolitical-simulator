@@ -53,6 +53,15 @@ pub struct EcoBook {
     /// What homes ordered last week, by good, in dollars at base prices.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub shopped: Vec<i64>,
+    /// The same for the lower, the middle and the upper class.
+    #[serde(default)]
+    pub shoppers: Vec<[i64; ECO_CLASSES]>,
+    /// What the plants of each of the fourteen groups of goods could make a week on the first day,
+    /// in dollars at base prices, and the ten-thousandths of real output that were paid as wages.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub plants: Vec<i64>,
+    #[serde(default)]
+    pub first_pay: i64,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub past: Vec<EcoPast>,
 }

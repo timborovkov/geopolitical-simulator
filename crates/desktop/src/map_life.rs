@@ -15,8 +15,6 @@ use sim_core::{
     UnrestStage, World,
 };
 
-/// Position and name of a settlement.
-pub(super) type Town = ([f32; 2], String);
 /// What a source of marks can read.
 pub(super) struct Scene<'a> {
     pub content: &'a Content,
@@ -27,8 +25,6 @@ pub(super) struct Scene<'a> {
     pub scale: f32,
     /// Capital of a government, or the middle of a state without one.
     pub seat: &'a dyn Fn(&str) -> Option<[f32; 2]>,
-    /// Large towns of a country other than its capital, largest first.
-    pub towns: &'a dyn Fn(&str) -> Vec<Town>,
     /// The middle of the largest state in a region.
     pub region: &'a dyn Fn(&str) -> Option<[f32; 2]>,
 }
@@ -372,11 +368,9 @@ fn works(s: &Scene, out: &mut Vec<Mark>) {
     } else {
         COUNTRY
     };
-    let me = &s.world.player;
-    let Some(n) = s.state.industry.nations.get(me).filter(|_| s.scale >= from) else {
+    if s.scale < from {
         return;
-    };
-    // Crews in training and modernised plants have no single place.
+    }
     for site in crate::grand::economy::ordered(s.world) {
         let Some(at) = ground(s, &site.place) else {
             continue;
@@ -397,57 +391,6 @@ fn works(s: &Scene, out: &mut Vec<Mark>) {
             progress: Some(site.done),
             code: site.place,
             tab: Tab::Provinces,
-        });
-    }
-    let mut towns = (s.towns)(&me.0).into_iter();
-    for work in &n.works {
-        let site = s.state.provinces.sites.get(&work.id);
-        let place = site.map(|x| s.world.province_name(s.content, &x.province));
-        let (at, key, place, code, tab) = match (site, place) {
-            (Some(x), Some(name)) => {
-                let Some(at) = ground(s, &x.province) else {
-                    continue;
-                };
-                let key = format!("works:{}", x.province);
-                (
-                    at,
-                    key,
-                    format!("In {name}."),
-                    x.province.clone(),
-                    Tab::Provinces,
-                )
-            }
-            _ => {
-                let Some((at, town)) = towns.next() else {
-                    continue;
-                };
-                let key = format!("works:{town}");
-                let place = format!("Shown near {town} as a symbol.");
-                (at, key, place, me.0.clone(), Tab::Industry)
-            }
-        };
-        let share = work.done as f32 / work.days.max(1) as f32;
-        out.push(Mark {
-            at,
-            key,
-            icon: "hard_hat",
-            tone: theme::ECONOMY,
-            title: work.kind.title(),
-            text: if work.done == 0 {
-                format!("Waiting for a crew. {place}")
-            } else {
-                format!(
-                    "{:.0}% built, {} days of work left. {place}",
-                    share * 100.0,
-                    work.days.saturating_sub(work.done)
-                )
-            },
-            weight: 24,
-            from,
-            count: None,
-            progress: Some(share),
-            code,
-            tab,
         });
     }
 }
@@ -1145,7 +1088,6 @@ mod tests {
             layer: Layer::Countries,
             scale: 90.0,
             seat: &seat,
-            towns: &|_| vec![],
             region: &|_| None,
         };
         let marks = gather(&scene);

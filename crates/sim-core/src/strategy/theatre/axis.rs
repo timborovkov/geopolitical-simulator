@@ -843,27 +843,6 @@ impl World {
             .map(|(p, _)| self.ground_garrison(p))
             .sum()
     }
-    /// Percent of each industry that stands idle behind enemy lines.
-    pub(in super::super) fn ground_idle(&self, id: &CountryId) -> [i64; GOODS] {
-        let mut lost = [0_i64; GOODS];
-        let state = self.st();
-        if state.theatre.ground.is_empty() {
-            return lost;
-        }
-        for province in state.theatre.ground.keys() {
-            if let Some(p) = state.province(province).filter(|p| p.holder == id.0) {
-                for (sum, v) in lost.iter_mut().zip(p.levels) {
-                    *sum += i64::from(v);
-                }
-            }
-        }
-        if let Some(n) = state.industry.nations.get(id) {
-            for (sum, all) in lost.iter_mut().zip(n.levels) {
-                *sum = *sum * 70 / i64::from(all.max(1));
-            }
-        }
-        lost
-    }
     /// Drop occupations whose war is over and fronts that have closed. After an
     /// armistice both armies stay where they are.
     pub(in super::super) fn sort_ground(&mut self, content: &Content) {

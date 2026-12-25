@@ -1,5 +1,6 @@
 //! What a government can decide about buildings: where the state builds, how work is done,
 //! who owns it and who is kept alive with public money. And what a new site would earn.
+use super::growth::HURDLE;
 use super::*;
 
 /// Weeks in which a site that the government ordered is finished at the soonest.
@@ -26,6 +27,11 @@ const REACH: [(&str, i64); 14] = [
 ];
 /// Hundredths of a level that a famous deposit or a coast has at least.
 const LEAST: i64 = 300;
+
+/// The key under which a province keeps that a crop grows there.
+fn climate(good: usize) -> String {
+    format!("climate:{}", eco_table().goods[good].id)
+}
 
 impl EcoKind {
     /// The part of nature that it needs, with a limit in levels.
@@ -61,6 +67,15 @@ impl EcoPlace {
                 *room = (*room * percent + 99) / 100;
             }
         }
+        // Coffee and rubber do not grow everywhere: only where they stood in 2000, and there other
+        // land can be planted with them.
+        for b in &self.buildings {
+            let main = b.info().main;
+            if b.info().category == "farm" && eco_needs_nature(main) {
+                let room = (b.size * 250 / 100).max(LEAST);
+                self.limits.insert(climate(main), room);
+            }
+        }
         if coast {
             let room = self.limits.entry("coast".into()).or_insert(LEAST);
             *room = (*room).max(LEAST);
@@ -73,6 +88,19 @@ impl EcoPlace {
     pub fn room_for(&self, kind: &EcoKind, queue: &[EcoProject]) -> i64 {
         if kind.limit == "coast" && !self.limits.contains_key("coast") {
             return 0;
+        }
+        if kind.category == "farm" && eco_needs_nature(kind.main) {
+            let own = |k: u8| eco_table().kinds[usize::from(k)].main == kind.main;
+            let there: i64 = (self.buildings.iter())
+                .filter(|b| own(b.kind))
+                .map(|b| b.size)
+                .sum();
+            let coming: i64 = (queue.iter())
+                .filter(|q| q.place == self.id && !q.renews && own(q.kind))
+                .map(|q| q.size)
+                .sum();
+            let room = self.limits.get(&climate(kind.main)).copied();
+            return (room.unwrap_or(0) - there - coming).max(0);
         }
         let Some(by) = kind.bound_by() else {
             return i64::MAX;
@@ -175,6 +203,12 @@ impl EcoState {
             profit: 0,
             state: 0,
             abroad: 0,
+            taken: self.lands[&place.land]
+                .offers
+                .get(&(kind as u8))
+                .copied()
+                .unwrap_or(0)
+                .max(0),
             fixed: false,
         }
     }
@@ -231,6 +265,7 @@ impl EcoState {
             kind: kind as u8,
             size,
             renews: false,
+            method: None,
             points,
             done: 0,
             pace: 0,
@@ -260,9 +295,30 @@ impl EcoState {
                 at
             }
         };
-        let b = &mut self.places[i].buildings[at];
+        let p = &mut self.places[i];
+        let Some(land) = self.lands.get_mut(&p.land) else {
+            return;
+        };
+        let b = &mut p.buildings[at];
+        let untried = land.untried(b);
         if q.renews {
-            b.skill += eco_part(b.skill, q.size, 1_000_000).max(1);
+            let (known, account) = (&land.known, &mut land.growth);
+            if let Some(method) = q.method {
+                // Where the new method needs fewer posts, the plant keeps its people and makes more.
+                let hands = b.recipe().all_posts;
+                b.grow(account, true, |b| {
+                    b.take_method(method);
+                    b.size = eco_part(b.size, hands, b.recipe().all_posts.max(1)).max(1);
+                });
+                return;
+            }
+            b.taken += q.size.min(untried);
+            b.grow(account, true, |b| {
+                b.skill += eco_part(b.skill, q.size, 1_000_000).max(1);
+            });
+            if !b.fixed {
+                b.renew_method(known);
+            }
             return;
         }
         let built = |owned: i64, part: i64| {
@@ -271,23 +327,32 @@ impl EcoState {
         };
         b.state = built(b.state, if q.private { 0 } else { 1000 });
         b.abroad = built(b.abroad, 0);
-        b.size += q.size;
+        b.grow(&mut land.growth, false, |b| b.size += q.size);
     }
-    /// Give all buildings of a kind in a country another method in one of the three groups.
-    /// Output changes over time, as people have to learn it.
+    /// Have all buildings of a kind in a country work by another method in one of the three
+    /// groups. The state pays for the sites, and each building changes when its own is done.
     pub fn order_method(&mut self, land: &str, kind: usize, group: usize, method: u8) {
-        for p in self.places.iter_mut().filter(|p| p.land == land) {
-            for b in p
-                .buildings
-                .iter_mut()
-                .filter(|b| usize::from(b.kind) == kind)
-            {
+        let mut sites = vec![];
+        for p in self.places.iter().filter(|p| p.land == land) {
+            for b in p.buildings.iter().filter(|b| usize::from(b.kind) == kind) {
                 let mut next = b.method;
                 next[group] = method;
-                b.take_method(next);
+                if next != b.method {
+                    sites.push(self.refit(p, b, next, true));
+                }
+            }
+        }
+        for p in self.places.iter_mut().filter(|p| p.land == land) {
+            let same = |b: &&mut EcoBuilding| usize::from(b.kind) == kind;
+            for b in p.buildings.iter_mut().filter(same) {
                 b.fixed = true;
             }
         }
+        if let Some(l) = self.lands.get_mut(land) {
+            l.queue
+                .retain(|q| q.method.is_none() || usize::from(q.kind) != kind);
+        }
+        self.queue_refits(sites);
     }
     /// What a share of a building is worth: what it would cost to build, less a third where it
     /// loses money, and the cash it holds.
@@ -393,20 +458,24 @@ impl EcoState {
                         }
                     }
                 }
-                if best.1 != b.method {
-                    changes.push((i, j, best.1));
+                // It must earn back what the site costs.
+                if best.1 == b.method || self.refits(p, b.kind) {
+                    continue;
+                }
+                let site = self.refit(p, b, best.1, false);
+                let more = eco_part((best.0 - now.profit) * ECO_WEEKS, b.size, 100);
+                if eco_part(more, ECO_ONE, site.points) > HURDLE {
+                    changes.push(site);
                 }
             }
         }
-        for (i, j, method) in changes {
-            self.places[i].buildings[j].method = method;
-        }
+        self.queue_refits(changes);
     }
-    /// What research gave works its way into the buildings over about three years.
+    /// Lower use that research has found spreads over about three years.
     pub(super) fn apply_gains(&mut self) {
         const MONTHS: i64 = 36;
-        for (code, l) in &mut self.lands {
-            if l.gains.is_empty() && l.thrifts.is_empty() {
+        for l in self.lands.values_mut() {
+            if l.thrifts.is_empty() {
                 continue;
             }
             for (g, left) in &mut l.thrifts {
@@ -416,22 +485,6 @@ impl EcoState {
                 *usage = (*usage - eco_part(*usage, now, 1_000_000)).max(200);
             }
             l.thrifts.retain(|_, left| *left > 0);
-            let steps: BTreeMap<u8, i64> = l
-                .gains
-                .iter()
-                .map(|(k, left)| (*k, left / MONTHS + left.signum()))
-                .collect();
-            for p in self.places.iter_mut().filter(|p| p.land == *code) {
-                for b in &mut p.buildings {
-                    if let Some(step) = steps.get(&b.kind) {
-                        b.skill = (b.skill + eco_part(b.skill, *step, 1_000_000)).max(1);
-                    }
-                }
-            }
-            for (k, step) in steps {
-                *l.gains.get_mut(&k).expect("a gain") -= step;
-            }
-            l.gains.retain(|_, left| *left != 0);
         }
     }
 }

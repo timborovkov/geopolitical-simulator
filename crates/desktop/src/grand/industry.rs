@@ -78,6 +78,14 @@ impl Industry {
         }
         found
     }
+    /// Whether the page of one building or good is open.
+    pub fn inside(&self) -> bool {
+        self.economy.inside()
+    }
+    /// Back to the list that the open page belongs to.
+    pub fn leave(&mut self) {
+        self.economy.leave();
+    }
     pub fn show(&mut self, ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
         let mine = world.national_industry(&world.player);
         let Some(mine) = mine.filter(|_| economy::runs(world)) else {

@@ -627,15 +627,9 @@ impl World {
     }
     /// Why a group lives as it does. The total is where its standard is heading.
     pub fn living_reasons(&self, content: &Content, id: &CountryId, kind: SocialGroup) -> Reasons {
-        self.living_from(content, id, kind, &self.industry_books(content, id))
+        self.living_from(content, id, kind)
     }
-    fn living_from(
-        &self,
-        content: &Content,
-        id: &CountryId,
-        kind: SocialGroup,
-        books: &IndustryBooks,
-    ) -> Reasons {
+    fn living_from(&self, content: &Content, id: &CountryId, kind: SocialGroup) -> Reasons {
         use SocialGroup as G;
         let c = &self.countries[id];
         let opening = content.country(id);
@@ -699,20 +693,9 @@ impl World {
                 .clamp(-10, 10),
             );
         }
-        for (label, v) in &books.mood {
-            let weight = match (*label, kind) {
-                ("Factory jobs", G::Workers | G::Precarious) => 2,
-                ("Factory jobs", _) => 0,
-                ("Smoke and dirty water", G::Owners) => 0,
-                ("Cost of living", G::Owners | G::Farmers) => 0,
-                ("Cost of living", _) if fragile => 2,
-                // Each group feels its own purse below.
-                ("Pay packets", _) => 0,
-                _ => 1,
-            };
-            add(label, weight * v);
+        if kind != G::Owners {
+            add(SMOKE, self.st().industry.smoke_mood(id));
         }
-        add("Household budget", self.home_purse_mood(id, kind));
         add("Pension rules", self.pension_living(id, kind));
         add("War economy", -nation.exhaustion / 8);
         if c.arrears.0 > 0 {
@@ -975,10 +958,9 @@ impl World {
     // ---- The passing of time ---------------------------------------------------
 
     pub(super) fn step_society(&mut self, content: &Content, id: &CountryId) {
-        let books = self.industry_books(content, id);
-        self.shift_shares(content, id, &books);
+        self.shift_shares(content, id);
         for kind in SocialGroup::ALL {
-            let living = total(&self.living_from(content, id, *kind, &books)).clamp(2, 98);
+            let living = total(&self.living_from(content, id, *kind)).clamp(2, 98);
             let score = total(&self.temper_reasons(id, *kind));
             let roll = self.roll(&format!("hopes:{}:{}", id.0, kind.label()), 6);
             let s = &mut self.polity_mut(id).society.strata[*kind as usize];
@@ -1005,7 +987,7 @@ impl World {
         self.step_agitators(content, id);
     }
     /// Countries grow older, leave the land and follow the jobs.
-    fn shift_shares(&mut self, content: &Content, id: &CountryId, books: &IndustryBooks) {
+    fn shift_shares(&mut self, content: &Content, id: &CountryId) {
         use SocialGroup as G;
         let o = social_opening(id);
         let start = content.start_day().map_or(0, CampaignDay::units);
@@ -1016,11 +998,6 @@ impl World {
         } else {
             ((self.day.units() - start) / 365) as i32
         };
-        let jobs = books
-            .mood
-            .iter()
-            .find(|(l, _)| *l == "Factory jobs")
-            .map_or(0, |(_, v)| *v);
         let c = &self.countries[id];
         let n = self.nation(id);
         let p = self.polity(id);
@@ -1043,7 +1020,7 @@ impl World {
         };
         let left = o.shares[G::Farmers as usize] * 10 * years.min(60) / 80;
         add(G::Farmers, -left);
-        add(G::Workers, left / 3 + 8 * jobs);
+        add(G::Workers, left / 3);
         add(G::Clerks, left / 3 + years.min(40));
         add(
             G::Professionals,
@@ -1051,7 +1028,7 @@ impl World {
         );
         add(
             G::Precarious,
-            left / 6 - 8 * jobs + if c.arrears.0 > 0 { 10 } else { 0 },
+            left / 6 + if c.arrears.0 > 0 { 10 } else { 0 },
         );
         add(
             G::Pensioners,

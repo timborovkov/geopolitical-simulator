@@ -138,14 +138,14 @@ impl World {
         let rest = total - kept - c.accounts.firms.0 - c.accounts.households.0;
         c.accounts.external = Money(rest.max(c.opening_money.0 / ABROAD));
         let saved: Vec<i64> = c.households.iter().map(|h| h.cash.0.max(1)).collect();
-        let homes = apportion(c.accounts.households.0, &saved);
-        for (h, cash) in c.households.iter_mut().zip(homes) {
+        let parts = apportion(c.accounts.households.0, &saved);
+        for (h, cash) in c.households.iter_mut().zip(parts) {
             h.cash = Money(cash);
         }
         let flows = &economy.lands[&id.0].flows;
         let day = |weekly: i64| Money(millions(weekly / 7));
         c.public_day = Some(crate::PublicDay {
-            revenue: day(flows.taxes),
+            revenue: day(flows.revenue()),
             spending: day(flows.outlays),
             services_cost: day(flows.outlays - flows.transfers),
             output: day(flows.gdp),
@@ -185,7 +185,6 @@ impl World {
             "Interest arrears paid to original creditors",
         );
         self.record_interest_payment(id, Money(interest + late));
-        self.home_pay_builders(id);
         let c = self.countries.get_mut(id).expect("country");
         c.arrears_external.0 += due - interest - late;
         c.arrears.0 += due - interest - late;
@@ -219,7 +218,7 @@ impl World {
             h.food_coverage = eased(economy.food_met(&id.0));
         }
         c.report = DailyReport {
-            revenue: day(l.flows.taxes),
+            revenue: day(l.flows.revenue()),
             spending: day(l.flows.outlays),
             interest: Money(interest),
             unpaid: Money(due - interest),

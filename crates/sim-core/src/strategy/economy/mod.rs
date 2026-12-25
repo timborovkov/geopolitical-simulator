@@ -11,8 +11,11 @@ mod balance;
 mod book;
 mod build;
 mod command;
+mod growth;
 mod handover;
+mod nature;
 mod opening;
+mod owners;
 mod people;
 mod report;
 mod roads;
@@ -24,7 +27,10 @@ pub use balance::*;
 pub use book::*;
 pub use build::*;
 pub use command::*;
+pub use growth::*;
+pub use nature::*;
 pub use opening::*;
+use owners::open_owners;
 pub use people::*;
 pub use report::*;
 pub use roads::*;
@@ -64,6 +70,9 @@ pub struct EcoBuilding {
     /// Thousandths owned by the state, and by people abroad.
     pub state: i64,
     pub abroad: i64,
+    /// Millionths of better output that research offered and it has taken up.
+    #[serde(default, skip_serializing_if = "is_nought")]
+    pub taken: i64,
     /// The government chose how it works.
     #[serde(default, skip_serializing_if = "is_not")]
     pub fixed: bool,
@@ -132,6 +141,9 @@ pub struct EcoPlace {
     /// Hundredths of a level that its farmland, forest, coast, rivers and deposits can carry.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub limits: BTreeMap<String, i64>,
+    /// Thousandths of its buildings that stand still behind enemy lines or in rebel hands.
+    #[serde(default)]
+    pub idle: i64,
 }
 /// Rates in ten-thousandths.
 #[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
@@ -184,6 +196,10 @@ pub struct EcoFlows {
     pub state_gains: i64,
 }
 impl EcoFlows {
+    /// What reaches the Treasury in a week: taxes and duties, and what state businesses pay in.
+    pub fn revenue(&self) -> i64 {
+        self.taxes + self.state_gains
+    }
     pub fn tax_dividends(&self) -> i64 {
         self.taxes - self.tax_wages - self.tax_goods - self.tax_payroll - self.duties
     }
@@ -218,6 +234,15 @@ impl EcoFlows {
         }
     }
 }
+fn in_full() -> i64 {
+    1000
+}
+fn is_nought(v: &i64) -> bool {
+    *v == 0
+}
+fn is_full(v: &i64) -> bool {
+    *v == 1000
+}
 fn is_not(v: &bool) -> bool {
     !*v
 }
@@ -244,6 +269,9 @@ pub struct EcoLand {
     pub auto_taxes: bool,
     /// Weekly transfers to homes, in ten-thousandths of weekly GDP.
     pub transfers: i64,
+    /// Thousandths of its bills that the state pays: less than all once it is weeks behind.
+    #[serde(default = "in_full", skip_serializing_if = "is_full")]
+    pub pays: i64,
     /// Thousandths of the bills for health care and schooling that the state pays.
     pub free_health: i64,
     pub free_schooling: i64,
@@ -263,8 +291,6 @@ pub struct EcoLand {
     pub works: i64,
     /// Ten-thousandths of dividends after tax that owners put into the pool.
     pub reinvest: i64,
-    /// The most of GDP that owners put aside, in ten-thousandths: a quarter more than in 2000.
-    pub thrift: i64,
     /// Savings from abroad that reach the pool, in millionths of GDP; negative when it lends.
     pub lending: i64,
     /// Money that people and donors abroad send to homes each week, and what has arrived.
@@ -316,12 +342,21 @@ pub struct EcoLand {
     /// Kinds of building whose losses the state pays.
     #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
     pub subsidies: std::collections::BTreeSet<u8>,
-    /// Better output by kind of building, and lower use by good, that research has promised and
-    /// that has not arrived yet; in millionths.
+    /// Better output by kind of building that research and training have worked out since 2000,
+    /// in millionths. A building has it once its owners pay for the tools.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub gains: BTreeMap<u8, i64>,
+    pub offers: BTreeMap<u8, i64>,
+    /// Where its growth came from.
+    #[serde(default)]
+    pub growth: EcoGrowth,
+    /// Lower use by good that research has promised and that has not arrived yet; in millionths.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub thrifts: BTreeMap<u8, i64>,
+    #[serde(default)]
+    pub weather: EcoWeather,
+    /// Reserves of the government by good.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub stores: BTreeMap<u8, EcoStore>,
     /// Names of the technologies its buildings can use.
     pub known: std::collections::BTreeSet<String>,
 }

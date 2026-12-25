@@ -86,7 +86,7 @@ impl World {
         }
         self.provinces_daily(content);
         self.routes_daily(content);
-        self.economy_daily();
+        self.economy_daily(content);
         if self.st().score_history.is_empty() || day.is_multiple_of(90) {
             let scores = self
                 .power_ranking(content)

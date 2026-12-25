@@ -188,7 +188,7 @@ impl Provinces {
                     theme::ECONOMY,
                     &format!("Infrastructure {}: {}", p.infrastructure, roads_word(p.infrastructure)),
                 )
-                .on_hover_text("Roads, railways, ports, power and telephones. Every 4 points add 1% to what industry here makes.");
+                .on_hover_text("Roads, railways, ports, power and telephones. Every new stage of roads, port or power grid adds to it.");
             });
             ui.scope(|ui| {
                 ui.set_width(half);
@@ -202,7 +202,6 @@ impl Provinces {
                     let parts = world.province_mood_parts(&profile.id, occupier.is_some());
                     let goal = parts.iter().map(|(_, v)| v).sum::<i32>().clamp(0, 100);
                     breakdown(ui, "Where the mood is heading", (goal.to_string(), grade(goal, 35, 50)), &signed_lines(&parts));
-                    note(ui, "Below 40 industry here works less.");
                 });
             });
         });
@@ -212,10 +211,8 @@ impl Provinces {
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing = Vec2::new(5.0, 5.0);
             for g in &profile.specialities {
-                chip(ui, good_icon(*g), g.info().industry, good_color(*g)).on_hover_text(format!(
-                    "{} does well here: 8% more output, and first choice for new sites.",
-                    g.info().industry
-                ));
+                chip(ui, good_icon(*g), g.info().industry, good_color(*g))
+                    .on_hover_text(format!("{} stood here in 2000.", g.info().industry));
             }
             if profile.port {
                 chip(ui, "anchor", "Coast", theme::INFO).on_hover_text("A port can be built here.");
@@ -805,14 +802,14 @@ fn province_row(
         (0.0, "users", short, PARCHMENT),
     ] {
         let x = right - slot * 58.0;
-        paint.text(
+        let drawn = paint.text(
             Pos2::new(x, y),
             Align2::RIGHT_CENTER,
             value,
             bold(14.0),
             color,
         );
-        glyph(paint, Pos2::new(x - 31.0, y), name, 14.0, FAINT);
+        glyph(paint, Pos2::new(drawn.left() - 9.0, y), name, 14.0, FAINT);
     }
     response.on_hover_text(format!(
         "{name}. Infrastructure {}, mood {}, {} people employed.",

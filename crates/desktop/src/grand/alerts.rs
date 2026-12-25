@@ -122,10 +122,21 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
             "coins",
             BAD,
             "Bills unpaid".into(),
-            format!(
-                "The state owes {}. Raise cash before services suffer.",
-                money(c.arrears.0)
-            ),
+            match world
+                .strategy
+                .as_ref()
+                .map(|s| s.economy.lands.get(&world.player.0))
+            {
+                Some(Some(l)) if l.pays < 1000 => format!(
+                    "The state owes {} and pays only {}% of its wages, benefits and orders.",
+                    money(c.arrears.0),
+                    l.pays / 10
+                ),
+                _ => format!(
+                    "The state owes {}. Raise cash before services suffer.",
+                    money(c.arrears.0)
+                ),
+            },
             AlertTarget::Treasury,
         );
     }
@@ -703,7 +714,7 @@ pub fn outliner(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome
                 );
             }
             let sites = economy::ordered(world);
-            if !mine.works.is_empty() || !sites.is_empty() {
+            if !sites.is_empty() {
                 heading(ui, "Construction");
             }
             for site in sites.into_iter().take(5) {
@@ -716,20 +727,6 @@ pub fn outliner(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome
                         detail: site.days.map_or("—".into(), |d| format!("{d}d")),
                         color: GOOD,
                         progress: Some(site.done),
-                    },
-                    Outcome::Open(crate::Tab::Industry),
-                );
-            }
-            for works in mine.works.iter().take(mine.crews.max(0) as usize) {
-                show(
-                    ui,
-                    Entry {
-                        icon: "hammer",
-                        flag: None,
-                        title: works.kind.title(),
-                        detail: format!("{}d", works.days - works.done),
-                        color: GOOD,
-                        progress: Some(works.done as f32 / works.days.max(1) as f32),
                     },
                     Outcome::Open(crate::Tab::Industry),
                 );

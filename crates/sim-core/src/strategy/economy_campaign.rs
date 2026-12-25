@@ -1,7 +1,7 @@
 //! The economy inside a campaign: it opens with the campaign, takes a step every week and
 //! follows borders and people.
 use super::*;
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 /// The economy of the world, shared between copies of the campaign like its people are.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -27,20 +27,19 @@ impl<'de> Deserialize<'de> for SharedEconomy {
         EcoState::deserialize(deserializer).map(|s| Self(Arc::new(s)))
     }
 }
-/// The economy of 1 January 2000 is the same in every campaign that opens with the same
-/// people, so it is solved once.
+/// The economy of 1 January 2000 is the same in every campaign that opens with the same people in
+/// the same provinces, so it is solved once for each of them.
 fn opening(census: Census) -> SharedEconomy {
-    static OPENING: OnceLock<(Census, SharedEconomy)> = OnceLock::new();
-    let solve = |c: &Census| SharedEconomy(Arc::new(EcoState::opening(&eco_seeds_for(c))));
-    let (known, economy) = OPENING.get_or_init(|| {
-        let economy = solve(&census);
-        (census.clone(), economy)
-    });
-    if *known == census {
-        economy.clone()
-    } else {
-        solve(&census)
+    static OPENINGS: OnceLock<Mutex<BTreeMap<Census, SharedEconomy>>> = OnceLock::new();
+    let known = OPENINGS.get_or_init(Mutex::default);
+    let mut known = known.lock().unwrap_or_else(PoisonError::into_inner);
+    if let Some(economy) = known.get(&census) {
+        return economy.clone();
     }
+    let seeds = eco_seeds_where(|id| census.contains_key(id), &census);
+    let economy = SharedEconomy(Arc::new(EcoState::opening(&seeds)));
+    known.insert(census, economy.clone());
+    economy
 }
 /// Homes of a campaign: the pops where they are followed, and the plain homes of the few
 /// territories that are not.
@@ -118,8 +117,8 @@ impl EcoPops for CampaignHomes<'_> {
 impl World {
     /// Campaigns whose people live in provinces have an economy of goods and buildings.
     pub(crate) fn open_economy(&mut self) {
-        let peopled = |s: &StrategyState| !s.population.is_empty() && s.economy.is_empty();
-        if self.strategy.as_ref().is_some_and(|s| peopled(s)) {
+        let state = self.strategy.as_ref();
+        if state.is_some_and(|s| !s.population.is_empty() && s.economy.is_empty()) {
             let homes = &self.st().population.provinces;
             let count = |p: &ProvincePeople| (p.count(), p.labour());
             let census = homes.iter().map(|(id, p)| (id.clone(), count(p)));
@@ -134,7 +133,9 @@ impl World {
             self.with_homes(&mut economy, |world, economy, homes| {
                 world.open_books(economy, homes);
             });
+            self.show_groups(&mut economy);
             self.st_mut().economy = economy;
+            self.st_mut().industry.accept();
         }
     }
     /// Do something with the economy and the homes of the campaign.
@@ -158,7 +159,7 @@ impl World {
         let s = self.st();
         s.economy.all_money() + s.population.purse() - s.economy.all_issued()
     }
-    pub(super) fn economy_daily(&mut self) {
+    pub(super) fn economy_daily(&mut self, content: &Content) {
         self.open_economy();
         if self.st().economy.is_empty() || !self.day.units().is_multiple_of(7) {
             return;
@@ -166,17 +167,41 @@ impl World {
         let mut economy = std::mem::take(&mut self.st_mut().economy);
         self.follow_map(&mut economy);
         self.set_borders(&mut economy);
+        self.follow_nature(content, &mut economy);
         self.follow_research(&mut economy);
+        let sites = self.ordered_sites(&economy);
         self.with_homes(&mut economy, |world, economy, homes| {
             world.bring_books(economy, homes);
             economy.run_week_with(homes);
             world.close_books(economy, homes);
         });
+        self.tell_openings(sites, &economy);
+        self.show_groups(&mut economy);
         if economy.week.is_multiple_of(ECO_MONTH) {
             self.st_mut().population.follow_labourers(&economy);
             self.st_mut().population.follow_support(&mut economy);
         }
         self.st_mut().economy = economy;
+    }
+    /// Sites that the player ordered.
+    fn ordered_sites(&self, economy: &EcoState) -> Vec<EcoProject> {
+        let land = economy.lands.get(&self.player.0);
+        let queue = land.into_iter().flat_map(|l| &l.queue);
+        queue.filter(|q| q.ordered).cloned().collect()
+    }
+    /// What the player ordered and opened this week.
+    fn tell_openings(&mut self, before: Vec<EcoProject>, economy: &EcoState) {
+        let left = self.ordered_sites(economy);
+        let me = self.player.clone();
+        for q in before {
+            if left.iter().any(|l| l.id == q.id) {
+                continue;
+            }
+            let kind = &eco_table().kinds[usize::from(q.kind)].name;
+            let place = province_profile(&q.place).map_or(q.place.clone(), |p| p.name.clone());
+            let text = format!("Construction complete: {kind} in {place}.");
+            self.event(&me, false, text);
+        }
     }
     /// A saved economy has every dollar it began with or was issued, known countries and
     /// no negative staff.

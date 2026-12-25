@@ -5,30 +5,27 @@ use super::*;
 /// People and workforce of each province, as a campaign counts them.
 pub(super) type Census = BTreeMap<String, (i64, i64)>;
 
-/// Smaller places have no economy of their own, unless they are full nations with provinces.
+/// Smaller places have no economy of their own, unless they have a government in the campaign.
 const FEWEST: i64 = 200_000;
 
-/// The opening of every country with published figures of people that has provinces of its own or
+/// The opening of every country with published figures: all that can be played, and others with
 /// more than 200,000 people.
 pub fn eco_world_seeds() -> Vec<EcoLandSeed> {
-    eco_seeds_for(&Census::new())
+    eco_seeds_where(|_| true, &Census::new())
 }
-/// The same with the people a campaign has counted, where it has.
-pub(super) fn eco_seeds_for(census: &Census) -> Vec<EcoLandSeed> {
+/// The same for a campaign in which only some provinces are drawn. A country without any is one
+/// place that carries its code. People are those the campaign has counted, where it has.
+pub(super) fn eco_seeds_where(drawn: impl Fn(&str) -> bool, census: &Census) -> Vec<EcoLandSeed> {
     let mut provinces: BTreeMap<&str, Vec<&ProvinceProfile>> = BTreeMap::new();
-    for p in province_profiles() {
+    for p in province_profiles().iter().filter(|p| drawn(&p.id)) {
         provinces.entry(p.country.0.as_str()).or_default().push(p);
     }
     land_codes()
         .filter_map(|code| {
             let facts = land_facts(code)?;
-            // A campaign that holds a country as one whole counts its people that way too.
-            let rows = provinces
-                .get(code)
-                .filter(|r| census.is_empty() || r.iter().any(|p| census.contains_key(&p.id)))
-                .map_or(&[][..], Vec::as_slice);
-            ((facts.people >= FEWEST || !rows.is_empty()) && eco_known_land(code))
-                .then(|| seed(code, facts, rows, census))
+            let rows = provinces.get(code).map_or(&[][..], Vec::as_slice);
+            let counts = facts.people >= FEWEST || power_kit(code).is_some();
+            (counts && eco_known_land(code)).then(|| seed(code, facts, rows, census))
         })
         .collect()
 }

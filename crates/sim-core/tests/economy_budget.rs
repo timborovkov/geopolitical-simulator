@@ -119,3 +119,35 @@ fn half_a_year_without_orders_closes_no_schools() {
         e.books.len()
     );
 }
+/// A government that lowers taxes to nearly nothing and never looks at its budget again.
+#[test]
+fn a_state_without_money_pays_what_comes_in_and_the_country_lives_on() {
+    let spender = |w: &mut World| {
+        let c = w.countries.get_mut(&id("POL")).unwrap();
+        c.tax = 10;
+    };
+    let mut world = campaign(0, spender);
+    let owned = economy(&world).all_money() - economy(&world).all_issued();
+    let real = |w: &World| economy(w).lands["POL"].flows.real;
+    let first = real(&world);
+    world.advance(content(), DaySpan::new(2 * 365)).unwrap();
+    let weeks_behind = |w: &World| {
+        let l = &economy(w).lands["POL"];
+        -l.treasury / l.flows.revenue().max(1)
+    };
+    let early = weeks_behind(&world);
+    let l = &economy(&world).lands["POL"];
+    assert!((250..1000).contains(&l.pays), "pays {}", l.pays);
+    assert!(world.countries[&id("POL")].arrears.0 > 0);
+    world.advance(content(), DaySpan::new(365)).unwrap();
+    let late = weeks_behind(&world);
+    assert!(
+        late <= early.max(20) + 4,
+        "{early} then {late} weeks behind"
+    );
+    assert!(real(&world) * 100 > first * 70, "{first} {}", real(&world));
+    assert_eq!(
+        owned,
+        economy(&world).all_money() - economy(&world).all_issued()
+    );
+}

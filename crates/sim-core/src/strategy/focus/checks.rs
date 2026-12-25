@@ -434,7 +434,7 @@ fn every_reward_changes_the_world_it_promises_to_change() {
         "Cohesion",
         "Rivalry",
         "Factory",
-        "Method",
+        "Skill",
         "Tech",
         "Research",
         "Doctrine",

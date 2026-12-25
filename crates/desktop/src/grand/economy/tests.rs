@@ -134,7 +134,13 @@ fn building_and_building_methods_are_one_click() {
     let content = Content::grand_strategy_bundled().unwrap();
     let world = world(&content, "GBR", 0);
     let e = &world.strategy.as_ref().unwrap().economy;
-    let site = e.best_sites("GBR", None).into_iter().next().unwrap();
+    let sites = e.best_sites("GBR", None);
+    let stands = |s: &&EcoSite| {
+        let there = e.place(&s.place).and_then(|p| p.building(s.kind));
+        there.is_some_and(|b| b.size >= 5)
+    };
+    // One more of what stands in a province, from its own card.
+    let site = sites.iter().find(stands).unwrap();
     let open = |ui: &mut Ui| {
         let mut economy = Economy::default();
         economy.buildings.open(site.kind);
@@ -144,6 +150,23 @@ fn building_and_building_methods_are_one_click() {
     assert_eq!(
         press_first("Build for", &open),
         Some(Outcome::Order(order(site.order())))
+    );
+    // The best site of all, from the list of places, also where it is the first of its kind.
+    let best = &sites[0];
+    let list = |ui: &mut Ui| {
+        let mut economy = Economy::default();
+        economy.buildings.open(best.kind);
+        page(economy).show(ui, &content, &world)
+    };
+    let place = name_of(&content, &best.place);
+    let label = if stands(&best) {
+        format!("{place}: ")
+    } else {
+        format!("{place}, the first there: ")
+    };
+    assert_eq!(
+        press_first(&label, &list),
+        Some(Outcome::Order(order(best.order())))
     );
     let steel = |ui: &mut Ui| {
         let mut economy = Economy::default();
@@ -195,7 +218,7 @@ fn the_budget_names_taxes_and_spending() {
 }
 #[test]
 fn economic_map_modes_answer_for_countries_and_provinces() {
-    let content = Content::grand_strategy_bundled().unwrap();
+    let content = Content::grand_strategy_world().unwrap();
     let world = world(&content, "GBR", 0);
     for good in ["oil", "housing", "grain"] {
         choose_for_test(eco_table().good(good).unwrap());

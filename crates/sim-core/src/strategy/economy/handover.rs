@@ -14,6 +14,8 @@ impl EcoLand {
         Self {
             market: code.into(),
             treasury: 0,
+            growth: EcoGrowth::default(),
+            pays: 1000,
             pool: 0,
             invest: 0,
             sent_home: 0,
@@ -23,6 +25,8 @@ impl EcoLand {
             imports: vec![0; ECO_GOODS],
             duties: BTreeMap::new(),
             border: EcoBorder::default(),
+            weather: EcoWeather::default(),
+            stores: BTreeMap::new(),
             near: vec![],
             issued: 0,
             flows: EcoFlows::default(),

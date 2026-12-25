@@ -300,22 +300,4 @@ impl World {
             None => self.minor_news(&r.country, &text),
         }
     }
-    /// Industry that stands still in land the rebels hold, in percent of each good.
-    pub(in crate::strategy) fn rebel_idle(&self, id: &CountryId) -> [i64; GOODS] {
-        let mut lost = [0_i64; GOODS];
-        let state = self.st();
-        for (place, share) in state.rebels.against(&id.0).flat_map(|r| &r.held) {
-            if let Some(p) = state.province(place).filter(|p| p.holder == id.0) {
-                for (sum, v) in lost.iter_mut().zip(p.levels) {
-                    *sum += i64::from(v * share);
-                }
-            }
-        }
-        if let Some(n) = state.industry.nations.get(id) {
-            for (sum, all) in lost.iter_mut().zip(n.levels) {
-                *sum = *sum * 60 / 100 / i64::from(all.max(1));
-            }
-        }
-        lost
-    }
 }
