@@ -197,8 +197,19 @@ impl World {
                     .sum::<i32>();
                 let own = matches!(c.scope, Scope::Nation(_));
                 let fresh = !ledger.ended.contains_key(c.id);
-                let weight = (10 + pull).max(1) * if own { 3 } else { 1 };
-                (c, weight * if fresh { 2 } else { 1 })
+                let mut weight = (10 + pull).max(1) * if own { 3 } else { 1 };
+                // A story made for this kind of country goes before one that fits all.
+                if !own && character::CHAINS.iter().any(|x| x.id == c.id) {
+                    weight = weight * 5 / 2;
+                }
+                if fresh {
+                    weight *= 2;
+                }
+                if !own && self.told_elsewhere(id, c.id) {
+                    // Computer governments wait for another one; the player's chance shrinks.
+                    weight = if id == &self.player { weight / 3 } else { 0 };
+                }
+                (c, weight)
             })
             .collect();
         let total: i32 = ready.iter().map(|(_, w)| w).sum();
@@ -213,6 +224,16 @@ impl World {
             }
             at -= w;
         }
+    }
+    /// Whether enough other governments live through a story, or lately did.
+    fn told_elsewhere(&self, id: &CountryId, chain: &str) -> bool {
+        let today = self.day.units();
+        let others = (self.st().stories.nations.iter()).filter(|(n, _)| *n != id);
+        let lately = others.filter(|(_, l)| {
+            l.runs.iter().any(|r| r.chain == chain)
+                || (l.ended.get(chain)).is_some_and(|d| today - d.units() < STORY_ELSEWHERE)
+        });
+        lately.count() * STORY_SPREAD >= self.countries.len()
     }
     fn start_world_story(&mut self, content: &Content, ids: &[CountryId]) {
         let today = self.day.units();
@@ -480,6 +501,7 @@ impl World {
                     && t.min_approval.is_none_or(|v| c.approval >= v)
                     && t.max_energy.is_none_or(|v| c.energy_capacity <= v)
                     && t.min_tension.is_none_or(|v| self.st().tension >= v)
+                    && self.occasion_fits(content, id, &e.id)
             })
             .collect()
     }
@@ -510,15 +532,24 @@ impl World {
             return;
         }
         let met = self.ledger(id).map(|l| l.met.clone()).unwrap_or_default();
-        let list = self.occasions(content, id, &met);
+        let mut list = self.occasions(content, id, &met);
+        // What another government met within the year is not told again next door.
+        list.retain(|e| {
+            let others = (self.st().stories.nations.iter())
+                .filter(|(n, _)| *n != id)
+                .filter_map(|(_, l)| l.met.get(&e.id));
+            let lately = others.filter(|d| self.day.units() - d.units() < YEAR);
+            lately.count() * STORY_SPREAD < self.countries.len()
+        });
         if list.is_empty() {
             return;
         }
         let event = list[self.roll(&format!("{key}:pick"), list.len() as i32) as usize];
         let option = &event.options[self.ai_event_option(content, id, event)];
-        self.apply_effects(content, id, &option.effects, &event.title);
+        let title = self.occasion_words(content, id, event).0;
+        self.apply_effects(content, id, &option.effects, &title);
         let day = self.day;
         self.ledger_mut(id).met.insert(event.id.clone(), day);
-        self.event(id, false, format!("{}: \"{}\".", event.title, option.label));
+        self.event(id, false, format!("{title}: \"{}\".", option.label));
     }
 }

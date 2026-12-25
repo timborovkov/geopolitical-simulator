@@ -398,8 +398,8 @@ impl Politics {
                 )
                 .on_hover_ui(|ui| {
                     ui.set_max_width(280.0);
-                    ui.label(RichText::new("Legislative support").font(display(16.0)).color(BRASS_BRIGHT));
-                    note(ui, "Backing for budgets and programmes. It follows seats, approval and legitimacy.");
+                    ui.label(RichText::new("Support in the legislature").font(display(16.0)).color(BRASS_BRIGHT));
+                    note(ui, "Backing for budgets and programmes, as shown on Government. It follows seats, approval and legitimacy.");
                     if let Some(day) = c.next_election {
                         note(ui, format!("Next election: {}.", theme::long_date(day)));
                     }
@@ -415,6 +415,13 @@ impl Politics {
                 .on_hover_ui(|ui| {
                     why(ui, "Loyalty of the inner circle", p.loyalty, &world.loyalty_reasons(me), true);
                     note(ui, "Below 35, unhappy officers begin to plot.");
+                    note(
+                        ui,
+                        format!(
+                            "Budgets and programmes need something else: the backing of the elite, now {}. See Government.",
+                            world.player_country().elite_support
+                        ),
+                    );
                 });
                 gauge(
                     &mut cells[2],

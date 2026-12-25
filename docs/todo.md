@@ -44,7 +44,7 @@ only when it is merged and works in the game.
    - [ ] Long games with growth and recessions like those of real countries
 6. [ ] About 150 more countries as full countries, with a shared national plan at first
 7. [x] Two or three named cities in each province that grow, can be renamed and show on the map
-8. [ ] Constitution: basic laws any country can change, monarchy and republic, big transformations, dominant parties that can lose, weak governments, countries without a parliament
+8. [x] Constitution: basic laws any country can change, monarchy and republic, big transformations, dominant parties that can lose, weak governments, countries without a parliament
 
 ## Next
 
@@ -69,13 +69,13 @@ only when it is merged and works in the game.
 
 - [ ] Economies hardly grow over the years (solved by item 5)
 - [ ] An idle Ukraine runs out of money within about two years
-- [ ] Britain and Iran, and Britain and Myanmar, still go to war too often
-- [ ] The same events appear in many countries, and each important news card must be closed by hand
-- [ ] War forecasts show the exact strength of a foreign army
-- [ ] Iran and Russia lose nearly all legitimacy in long games
+- [x] Britain and Iran, and Britain and Myanmar, still go to war too often
+- [x] The same events appear in many countries, and each important news card must be closed by hand
+- [x] War forecasts show the exact strength of a foreign army
+- [ ] Iran and Russia can still fall to nearly no legitimacy for a year or two, mostly when the player rules them and does nothing; fewer lost wars have made it rarer for a computer-run Iran
 - [ ] The daily balance swings after the first month
-- [ ] Two campaigns with the same country share their automatic saves
-- [ ] Politics uses two different measures of support
-- [ ] Some long button labels are cut off; the guide's walkthrough overlaps the newer tour
-- [ ] Generated surnames repeat
+- [x] Two campaigns with the same country share their automatic saves
+- [x] Politics uses two different measures of support
+- [x] Some long button labels are cut off; the guide's walkthrough overlaps the newer tour
+- [ ] Generated surnames still repeat in long games: 18 are on file for each country
 - [ ] Library updates waiting: interface and graphics libraries, two small ones

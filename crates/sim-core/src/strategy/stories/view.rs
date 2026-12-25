@@ -72,11 +72,12 @@ impl World {
         }
         let event = content.strategy.as_ref()?.event(&d.event)?;
         let options = event.options.iter().enumerate();
+        let (title, text) = self.occasion_words(content, &self.player, event);
         Some(StoryCard {
-            title: event.title.clone(),
+            title,
             caption: String::new(),
             icon: event.icon.clone(),
-            text: event.text.clone(),
+            text,
             options: options
                 .map(|(index, o)| StoryOption {
                     index,
@@ -267,6 +268,20 @@ impl World {
             If::Opening => self.overhaul_direction(id) > 0,
             If::Closing => self.overhaul_direction(id) < 0,
             If::Throne => self.crown(id).is_some(),
+            If::Not(codes) => !codes.contains(&id.0.as_str()),
+            If::No(other) => !self.story_fact(content, id, *other),
+            If::Faithful(family, percent) => {
+                let family = match family {
+                    Family::Islam => "islam",
+                    Family::Christian => "christian",
+                };
+                let summary = self.population_of(&id.0);
+                let count: i64 = (summary.faiths.iter())
+                    .filter(|(f, _)| f.profile().family == family)
+                    .map(|(_, n)| n)
+                    .sum();
+                count * 100 >= i64::from(percent) * summary.people.max(1)
+            }
             If::NoVote => self.basic_law(id).is_some_and(|b| b.interim.is_some()),
         }
     }
@@ -290,6 +305,20 @@ impl World {
             Gauge::Office => {
                 ((self.day.units() - p.office_since.units().min(self.day.units())) / 365) as i32
             }
+            Gauge::Wealth => content.country(id).map_or(0, |d| {
+                let heads = i64::try_from(d.population.0).unwrap_or(i64::MAX).max(1);
+                i32::try_from(d.gdp.units() * 1_000_000 / heads).unwrap_or(i32::MAX)
+            }),
+            Gauge::People => {
+                i32::try_from(self.population_of(&id.0).people / 1_000_000).unwrap_or(i32::MAX)
+            }
+            Gauge::Towns => self.population_of(&id.0).towns / 10,
+            Gauge::Peoples => {
+                let summary = self.population_of(&id.0);
+                let large = |(_, n): &&(PeopleId, i64)| n * 20 >= summary.people;
+                summary.peoples.iter().filter(large).count() as i32
+            }
+            Gauge::Navy => n.navy,
             Gauge::Science => state.industry.nations[id].research.known().count() as i32,
         }
     }

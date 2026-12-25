@@ -160,14 +160,17 @@ impl World {
         weight_of(a, R, &b.0).max(weight_of(b, R, &a.0))
     }
     /// Whether two powers without a common border have a reason of their own to fight:
-    /// an old rivalry, or an open dispute that matters to both. Patronage too close to
-    /// home is answered with demands and influence, not with a war across a continent.
+    /// a serious old rivalry, or an open dispute that is vital to both. Poor relations and
+    /// public criticism (a rivalry of weight 1), or a dispute in which one of them only
+    /// supports somebody else, feed sanctions, crises and proxy quarrels, not wars.
+    /// Patronage too close to home is answered with demands and influence, not with a war
+    /// across a continent.
     pub(in crate::strategy) fn lasting_quarrel(&self, id: &CountryId, other: &CountryId) -> bool {
-        self.old_rivalry(id, other) > 0
+        self.old_rivalry(id, other) >= 2
             || self
                 .opposed_over(id, other)
                 .iter()
-                .any(|(f, _, mine, theirs)| !f.is_settled() && *mine.min(theirs) >= 2)
+                .any(|(f, _, mine, theirs)| !f.is_settled() && *mine.min(theirs) >= 3)
     }
     /// What two powers gain from each other beyond any one quarrel.
     pub(super) fn partnership(&self, a: &CountryId, b: &CountryId) -> i32 {
@@ -441,5 +444,7 @@ mod tests {
         assert!(quarrel("USA", "IRN") && quarrel("USA", "PRK") && quarrel("SAU", "IRN"));
         assert!(!quarrel("RUS", "SAU") && !quarrel("RUS", "ZAF") && !quarrel("FRA", "PRK"));
         assert!(!quarrel("CHN", "SAU") && !quarrel("IND", "SAU") && !quarrel("RUS", "BRA"));
+        // Poor relations and criticism are no reason to cross an ocean with an army.
+        assert!(!quarrel("GBR", "IRN") && !quarrel("GBR", "MMR"));
     }
 }

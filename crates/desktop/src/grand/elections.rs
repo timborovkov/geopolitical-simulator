@@ -1433,6 +1433,16 @@ fn gathering(ui: &mut Ui, content: &Content, world: &World, p: &Polity) -> Optio
         .find(|c| c.office != ElectedOffice::Circle);
     let Some(vote) = vote else { return outcome };
     theme::section(ui, &contest_name(p, vote.office));
+    if world.appointed_house(me) {
+        note(
+            ui,
+            format!(
+                "The ruler appoints the members; there is no vote. New appointments on {}.",
+                theme::long_date(vote.day)
+            ),
+        );
+        return outcome;
+    }
     note(
         ui,
         format!(
@@ -1627,6 +1637,8 @@ pub(super) fn notices(world: &World, p: &Polity) -> Vec<(&'static str, Color32, 
     } else if !p.regime.competitive()
         && let Some(c) = e.calendar.first()
         && days_left(world, c.day) <= GATHERING_DAYS
+        // Appointments to an assembly nobody votes for need no preparation.
+        && (c.office == ElectedOffice::Circle || !world.appointed_house(&world.player))
     {
         found.push((
             "users_four",

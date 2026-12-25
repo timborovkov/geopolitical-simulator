@@ -127,7 +127,11 @@ pub struct Saved {
     pub finished: bool,
     /// The list of next steps is folded to its title.
     pub folded: bool,
+    /// Named anew when calmer news became the rule, so older files take the new default.
+    #[serde(rename = "clock_stops")]
     pub stops: comfort::Stops,
+    /// Other news stays in the chronicle instead of passing by beside the map.
+    pub quiet: bool,
 }
 const PROGRESS: &str = "saves/first-hour.progress";
 

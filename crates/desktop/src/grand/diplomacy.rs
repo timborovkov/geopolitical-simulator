@@ -698,8 +698,8 @@ fn forecast_ui(
     other: &CountryId,
     forecast: &WarForecast,
 ) {
-    let total = (forecast.attacker_power + forecast.defender_power).max(1);
-    let share = forecast.attacker_power as f32 / total as f32;
+    let total = (forecast.attacker.believed + forecast.defender.believed).max(1);
+    let share = forecast.attacker.believed as f32 / total as f32;
     let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 44.0), Sense::hover());
     let p = ui.painter();
     let bar = Rect::from_min_max(
@@ -743,7 +743,11 @@ fn forecast_ui(
     p.text(
         Pos2::new(rect.center().x, rect.top() + 11.0),
         Align2::CENTER_CENTER,
-        format!("{} vs {}", forecast.attacker_power, forecast.defender_power),
+        format!(
+            "{} vs {}",
+            forecast.attacker.text(),
+            forecast.defender.text()
+        ),
         bold(16.0),
         if share >= 0.55 {
             GOOD

@@ -425,6 +425,16 @@ fn closed_systems_hold_their_own_contests() {
                     vetting: Vetting::Strict,
                 },
             );
+        } else if arranged && world.appointed_house(&id(code)) {
+            // Where the law knows no ballot, the ruler appoints and nobody counts votes.
+            no(
+                &mut world,
+                &content,
+                PartyOrder::Script {
+                    script: Script::Unanimous,
+                },
+                "Nobody votes here",
+            );
         } else if arranged {
             ok(
                 &mut world,
@@ -440,10 +450,34 @@ fn closed_systems_hold_their_own_contests() {
             "{code}"
         );
         let results = &mine(&world).elections.results;
-        assert_eq!(!results.is_empty(), arranged, "{code}");
+        let voted = arranged && !world.appointed_house(&id(code));
+        assert_eq!(!results.is_empty(), voted, "{code}");
         assert!(results.iter().all(|r| !r.trusted));
         assert!(mine(&world).elections.calendar[0].day > world.day);
     }
+}
+
+/// Saudi Arabia used to report "comes first with 90 seats, turnout 88%".
+#[test]
+fn an_absolute_monarchy_has_no_election_news() {
+    let (content, mut world) = campaign("SAU", 5);
+    let mut seen = std::collections::BTreeSet::new();
+    for _ in 0..12 {
+        let day = CampaignDay::new(world.day.units() + 2);
+        for c in &mut polity(&mut world).elections.calendar {
+            c.day = c.day.min(day);
+        }
+        days(&mut world, &content, 5);
+        seen.extend(mine(&world).records.iter().map(|r| r.text.clone()));
+    }
+    assert!(mine(&world).elections.results.is_empty());
+    for word in ["comes first", "urnout", "election"] {
+        assert!(!seen.iter().any(|t| t.contains(word)), "{word}: {seen:#?}");
+    }
+    assert!(
+        seen.iter().any(|t| t.contains("appoints the members")),
+        "{seen:#?}"
+    );
 }
 
 #[test]

@@ -804,7 +804,7 @@ fn goal_row(ui: &mut Ui, goal: &AmbitionGoal) {
     let value = p.text(
         Pos2::new(rect.right(), y),
         Align2::RIGHT_CENTER,
-        format!("{} / {}", figure(goal.current), figure(goal.target)),
+        format!("{} · goal {}", figure(goal.current), figure(goal.target)),
         bold(14.0),
         if goal.met { GOOD } else { WARN },
     );

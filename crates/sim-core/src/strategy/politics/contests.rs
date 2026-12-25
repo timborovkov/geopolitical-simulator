@@ -53,6 +53,30 @@ impl World {
             p.regime == Regime::Theocracy && p.parties.iter().filter(|x| x.base >= 80).count() > 1
         })
     }
+    /// Whether the ruler names the members of the assembly, so that nobody votes at all.
+    pub fn appointed_house(&self, id: &CountryId) -> bool {
+        self.politics_of(id).is_some_and(|p| {
+            !p.regime.competitive() && p.law(LawCategory::Ballot) == Statute::NoBallot
+        })
+    }
+    /// A new term of an appointed assembly: a favour to hand out, not an election.
+    fn renew_appointments(&mut self, id: &CountryId, office: ElectedOffice) {
+        let upper = office == ElectedOffice::Upper;
+        // A consultative assembly takes the place of a lower house.
+        let Some(house) = (self.polity(id).chambers.iter())
+            .find(|c| (c.kind == ChamberKind::Upper) == upper)
+            .map(|c| c.name.clone())
+        else {
+            return;
+        };
+        let why = "Appointments to the assembly";
+        self.group_remember(id, MemoryTopic::Loyalty, 2, 540, why);
+        self.record_politics(
+            id,
+            false,
+            format!("{house}: the ruler appoints the members for a new term."),
+        );
+    }
     /// Chance that the ruler leaves the decisive meeting still in charge.
     pub fn circle_reasons(&self, id: &CountryId) -> Reasons {
         let p = self.polity(id);
@@ -96,6 +120,8 @@ impl World {
     ) {
         if office == ElectedOffice::Circle {
             self.hold_circle(id);
+        } else if self.appointed_house(id) {
+            self.renew_appointments(id, office);
         } else if self.vetted_vote(id) {
             self.hold_vetted_vote(content, id, office);
         } else {

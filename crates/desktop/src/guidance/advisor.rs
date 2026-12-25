@@ -237,7 +237,10 @@ pub fn advice(content: &Content, world: &World) -> Vec<Advice> {
         let posting = suggest::posting(content, world);
         let (title, why, go) = match posting {
             Some((code, months)) => (
-                format!("Send an envoy to {}", grand::name_of(content, &code)),
+                sim_core::with_articles(&format!(
+                    "Send an envoy to {}",
+                    grand::name_of(content, &code)
+                )),
                 format!(
                     "It could follow your lead in about {}. {}",
                     time(months.max(1) * 30).replace("30 days", "a month"),

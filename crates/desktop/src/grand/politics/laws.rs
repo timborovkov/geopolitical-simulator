@@ -1029,7 +1029,7 @@ fn field_card(
         18.0,
         if chosen { BRASS_BRIGHT } else { BRASS },
     );
-    let room = rect.width() - 44.0;
+    let room = rect.width() - 40.0;
     for (y, text, font, color) in [
         (14.0, category.label(), body(12.0), MUTED),
         (30.0, law.label(), bold(12.5), PARCHMENT),
@@ -1039,7 +1039,7 @@ fn field_card(
             Pos2::new(rect.left() + 36.0, rect.top() + y),
             Align2::LEFT_CENTER,
             text,
-            font,
+            crate::grand::snug(painter, text, font, 10.5, room),
             color,
             room,
         );

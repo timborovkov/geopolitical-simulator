@@ -183,6 +183,40 @@ fn leading_the_service_costs_what_it_says() {
     round_trip(&world, &content);
 }
 
+/// War forecasts used to print the exact strength of a foreign army.
+#[test]
+fn a_foreign_army_is_judged_and_never_counted() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let world = World::new(&content, id("GBR"), 5).unwrap();
+    let (me, them) = (id("GBR"), id("IRN"));
+    let judge = |w: &World, reader: &CountryId, who: &CountryId, contact| {
+        w.judged_strength(reader, who, &[], 1000, contact)
+    };
+    let own = judge(&world, &me, &me, false);
+    assert_eq!((own.low, own.high, own.believed), (1000, 1000, 1000));
+    let far = judge(&world, &me, &them, false);
+    assert!(far.low < far.believed && far.believed < far.high, "{far:?}");
+    assert!(far.text().contains(" to "));
+    // Contact at the front narrows the range.
+    let near = judge(&world, &me, &them, true);
+    assert!(
+        near.high - near.low < far.high - far.low,
+        "{near:?} {far:?}"
+    );
+    // Asking again brings no better guess, and services can be badly wrong, both ways.
+    assert_eq!(far, judge(&world, &me, &them, false));
+    let mut errors = vec![];
+    for seed in 0..40 {
+        let w = World::new(&content, me.clone(), seed).unwrap();
+        errors.push(judge(&w, &them, &me, false).believed - 1000);
+    }
+    assert!(errors.iter().any(|e| *e > 100), "{errors:?}");
+    assert!(errors.iter().any(|e| *e < -100), "{errors:?}");
+    // The forecast itself shows the enemy as a range and the own side as it is.
+    let f = world.war_forecast(&content, &me, &them).unwrap();
+    assert!(f.defender.low < f.defender.high);
+}
+
 #[test]
 fn estimates_are_ranges_that_narrow_with_coverage() {
     let (content, mut world) = campaign("FRA");
