@@ -60,3 +60,16 @@ fn every_country_has_a_page_a_colour_and_a_hint() {
         assert!(hint(&w, &code.0).is_some());
     }
 }
+
+#[test]
+fn neighbours_are_told_from_the_rest_of_the_world() {
+    let content = Content::grand_strategy_world().unwrap();
+    let me = id("SRB");
+    assert!(next_door(&content, &me, &id("BIH")));
+    assert!(next_door(&content, &me, &id("MKD")));
+    assert!(!next_door(&content, &me, &id("CAN")));
+    let world = World::new(&content, me, 5).unwrap();
+    panel(400.0, |ui| {
+        page(ui, &content, &world);
+    });
+}

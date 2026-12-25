@@ -18,7 +18,7 @@ impl World {
         for m in mine {
             if m.demand.is_some() {
                 self.meet_self_rule_demand(content, id, &m, hard, open);
-            } else {
+            } else if m.self_rule != SelfRuleStatus::Separate {
                 self.review_treatment(content, id, &m, hard, open);
             }
         }

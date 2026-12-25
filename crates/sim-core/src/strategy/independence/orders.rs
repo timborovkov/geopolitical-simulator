@@ -105,7 +105,7 @@ impl World {
         q.cash = Money(bps(content, &m.country, 2));
         q.lines.push(format!(
             "The language of the {} becomes: {}",
-            m.people.name(),
+            m.group(),
             next.label().to_lowercase()
         ));
         q.lines
@@ -126,6 +126,12 @@ impl World {
             .ok_or("That movement no longer exists.")?;
         if &m.country != actor {
             return Err("That is another government's affair.".into());
+        }
+        let refusal = SelfRuleAnswer::Refuse;
+        if m.self_rule == SelfRuleStatus::Separate
+            && !matches!(order, SelfRuleOrder::Answer { answer, .. } if *answer == refusal)
+        {
+            return Err("The government does not control these provinces.".into());
         }
         let mut q = Quote::default();
         match order {
@@ -319,7 +325,7 @@ impl World {
         let text = format!(
             "{} raises the standing of the language of the {}: {}.",
             name(content, &m.country),
-            m.people.name(),
+            m.group(),
             m.language.label().to_lowercase()
         );
         self.note_self_rule(&m, &text);
@@ -380,7 +386,7 @@ impl World {
         let text = format!(
             "{} closes the parliament of the {}.",
             name(content, &m.country),
-            m.people.name()
+            m.group()
         );
         self.note_self_rule(&m, &text);
         self.world_news(&[&m.country], &text);
