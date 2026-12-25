@@ -41,9 +41,9 @@ fn trial(player: &str, years: u32, seed: u64, law: Statute) -> String {
 /// Several aims joined by `+` are taken one after the other. Laws and articles in the same
 /// list are reforms: the government tries them every month, and prepares the first aim
 /// once all are in force or after eight years. With `crisis` the government also courts the
-/// officers all along, and once the plan is 60 percent prepared trust collapses, after which
+/// officers all along, and once the plan is 70 percent prepared trust collapses, after which
 /// the country recovers by the ordinary rules. Patience runs out: after eight years a chance
-/// of 30 percent is enough, after twelve one of 20.
+/// of 30 percent is enough, after twelve one of 20, or of 10 for the hard government.
 fn transform(player: &str, years: u32, seed: u64, aims: &[Step]) -> String {
     let content = Content::grand_strategy_bundled().expect("bundled pack");
     let me = CountryId(player.into());
@@ -105,10 +105,11 @@ fn transform(player: &str, years: u32, seed: u64, aims: &[Step]) -> String {
                     if world
                         .basic_law(&me)
                         .and_then(|b| b.overhaul.as_ref())
-                        .is_some_and(|o| o.groundwork >= 600) =>
+                        .is_some_and(|o| o.groundwork >= 700) =>
                 {
                     crisis(&mut world, &me);
-                    log.push(format!("{month}: crisis"));
+                    let why = world.overhaul_odds(&me, aim, OverhaulRoad::Force);
+                    log.push(format!("{month}: crisis, by force {why:?}"));
                     return false;
                 }
                 Step::Crisis | Step::Aim(_) => vec![],
@@ -143,6 +144,7 @@ fn transform(player: &str, years: u32, seed: u64, aims: &[Step]) -> String {
                 let enough = match month {
                     0..96 => 45,
                     96..144 => 30,
+                    _ if hard => 10,
                     _ => 20,
                 };
                 for road in OverhaulRoad::ALL {

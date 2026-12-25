@@ -144,8 +144,8 @@ who changes the constitution by decree has to wait 300 days before the next decr
 
 **Old democracies close slowly, if at all.** Protest grows with the preparation, courts and voting habits count
 against every step, and a government that loses office takes its plan with it. Officers in a settled democracy do not
-plot over ordinary trouble. When legitimacy falls below 40 or unrest rises above 50, fear of disorder makes groups
-readier for a strong hand; the effect is limited, and half as strong among civic groups.
+plot over ordinary trouble. When legitimacy falls below 40, fear of collapse adds up to 24 points to the chance of
+closing the system by force.
 
 **Ending a monarchy** depends on attachment to the crown. Above 300 of 1000 it counts against the change, and from
 450 a campaign for the monarchy takes part in the referendum.
@@ -222,5 +222,5 @@ Requirements advanced (their status in the register is unchanged): P08-02, P08-0
 P08-08, P08-09, P08-10, P08-11, P11-09, P11-14, P12-09, P13-09 and P29-06.
 
 Still missing: courts and judges as people, regional governments with budgets of their own, power struggles
-inside a royal house, a trial or truth commission after a transition, and a check of every opening article
-against the text of the constitution it stands for.
+inside a royal house, a trial or truth commission after a transition, and a check of the articles of
+the nine full countries that the [list of sources](constitution-sources.md) does not cover.

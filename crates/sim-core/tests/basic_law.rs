@@ -245,7 +245,10 @@ fn a_breach_can_fail_and_costs_the_government_dearly() {
 fn achieve(world: &mut World, content: &Content, aim: Overhaul, road: OverhaulRoad) {
     let me = world.player.clone();
     order(world, content, CharterOrder::Prepare { aim }).unwrap();
+    // Every try starts from the same day before, so that failures leave no trace.
+    let mut before = world.clone();
     for _ in 0..40 {
+        *world = before.clone();
         let started = world.day;
         let plan = OverhaulPlan {
             aim,
@@ -274,6 +277,7 @@ fn achieve(world: &mut World, content: &Content, aim: Overhaul, road: OverhaulRo
             days(world, content, 420);
             return;
         }
+        days(&mut before, content, 1);
     }
     panic!("{aim:?} never won");
 }
