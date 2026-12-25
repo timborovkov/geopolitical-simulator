@@ -597,17 +597,19 @@ impl World {
         }
         // What the country lacks and could make itself is ordered where it would pay best.
         let open = l.queue.iter().filter(|q| q.ordered).count();
-        if weeks > 4 && open < 2 && self.ai_chance(id, "eco-site", 40) {
-            if let Some((place, kind)) = e.scarce_site(&id.0) {
-                return act(
-                    self,
-                    EcoOrder::Build {
-                        place,
-                        kind,
-                        levels: 1,
-                    },
-                );
-            }
+        if weeks > 4
+            && open < 2
+            && self.ai_chance(id, "eco-site", 40)
+            && let Some((place, kind)) = e.scarce_site(&id.0)
+        {
+            return act(
+                self,
+                EcoOrder::Build {
+                    place,
+                    kind,
+                    levels: 1,
+                },
+            );
         }
         // Governments that believe in markets sell what earns money, now and then.
         let sells = self.eco_has_law(id, Statute::FreeMarket)

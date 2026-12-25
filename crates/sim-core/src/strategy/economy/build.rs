@@ -152,26 +152,28 @@ impl EcoState {
                     let points = (budget * 26 / sites as i64).max(1);
                     // One site in eight is something new, where that would pay.
                     let luck = draw(self.week, code, 1000 + n as u64);
-                    if private && !first && luck.is_multiple_of(8) {
-                        if let Some((i, kind, one)) = self.founding(code, luck / 8) {
-                            let size = eco_part(points, 100, one).clamp(5, 100);
-                            next += 1;
-                            let points = eco_part(size, one, 100).max(1);
-                            work += points;
-                            plan.push(EcoProject {
-                                id: next,
-                                place: self.places[i].id.clone(),
-                                kind: kind as u8,
-                                size,
-                                renews: false,
-                                points,
-                                done: 0,
-                                pace: 0,
-                                private,
-                                ordered: false,
-                            });
-                            continue;
-                        }
+                    if private
+                        && !first
+                        && luck.is_multiple_of(8)
+                        && let Some((i, kind, one)) = self.founding(code, luck / 8)
+                    {
+                        let size = eco_part(points, 100, one).clamp(5, 100);
+                        next += 1;
+                        let points = eco_part(size, one, 100).max(1);
+                        work += points;
+                        plan.push(EcoProject {
+                            id: next,
+                            place: self.places[i].id.clone(),
+                            kind: kind as u8,
+                            size,
+                            renews: false,
+                            points,
+                            done: 0,
+                            pace: 0,
+                            private,
+                            ordered: false,
+                        });
+                        continue;
                     }
                     let one = b.level_cost(l.cost);
                     // Without hands for new posts, land or ore, those that are there are given
