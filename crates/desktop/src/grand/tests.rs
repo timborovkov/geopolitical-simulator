@@ -372,7 +372,7 @@ fn popups_show_the_story_and_can_be_set_aside() {
     run(press(later, true));
     run(press(later, false));
     let next = texts(&run(vec![]));
-    assert!(next.iter().any(|(t, _)| t == "Whales in the Harbour"));
+    assert!(next.iter().any(|(t, _)| t == "Whales in the Exercise Area"));
     assert!(decisions::blocking(&ctx, &content, &world));
     decisions::reopen(&ctx);
     let again = texts(&run(vec![]));

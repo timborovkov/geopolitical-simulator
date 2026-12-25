@@ -28,6 +28,15 @@ causes and without a date. The pack itself is unchanged; see
   story. Which ones can begin, and how likely they are, depends on the simulated world: energy, prices,
   tension, disputes, approval, years in office. The rest is a seeded roll, so the same story comes at a
   different time in another campaign, or not at all.
+- **The kind of country.** Many shared stories need a certain country: poor or rich, small or large, mostly
+  rural, one that lives from oil, one with several peoples, a monarchy, a one-party state, or one whose
+  population is mostly Muslim or mostly Christian. These come up two and a half times as often as
+  stories that fit everybody. A reform, a boom or a change of system closes some and opens others.
+- **Memory.** When one government in twelve is living through a shared story, or did so in the last two
+  years, no other computer government starts it, and it is a third as likely for you. The same holds
+  for occasional events within a year.
+- **Occasional events** of the pack also need a fitting country, and some are told differently: a
+  scandal is a newspaper report where the press is free and a private letter where it is not.
 - **Chapters.** An answer sets the next chapter months or years ahead. Later chapters remember
   earlier choices, in their text and in their odds.
 - **Answers.** Two to four per card. The card shows the price, every certain effect, the chance of a
@@ -76,6 +85,17 @@ is told once per campaign. A shared one can begin again after nine years at the 
 | Military governments | The Officers' Mess; Temporary Measures |
 | Personal rule | The Hall of Mirrors; The Court |
 | Every closed system | The Man Who Told a Joke; The List |
+| Poor countries | The Rains Fail; The Vaccination Teams; Power Cuts; Herders and Farmers; Money from Abroad; The Unlicensed Mines |
+| Oil producers | The Oil Villages (poor); Jobs for the Young (middle income) |
+| Richer monarchies | The Workers' Camps |
+| Monarchies, further | The Family Allowances |
+| Single-party states, further | The Village Land; The Model Factory |
+| Mostly Muslim countries | The Pilgrim Season |
+| Mostly Christian countries of middle income | The Parish School |
+| Middle-income countries | The Shipyard; Two Prices for a Doctor |
+| Rich democracies | The Late Trains; The Waiting List |
+| Small countries | The National Airline |
+| Large poor countries | The City without a Plan |
 | Any government | A Morning in the Capital; The State of Your Health*; The River Is Rising; The Locked Archive; The Bridge That Needs a Name |
 | The whole world | The Day the Tills Stood Still; The Tap and the Tanker; The New Fever; The Next Big Thing; The Ground Moved; People on the Road; The Summit on the Weather; The Price of Bread |
 

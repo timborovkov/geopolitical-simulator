@@ -41,7 +41,7 @@ impl World {
         if day % 15 == 7
             && let Some(event) = self.player_occasion(content)
         {
-            self.open_decision(&event);
+            self.open_decision(content, &event);
         }
         self.stories_daily(content, &ids);
         if day.is_multiple_of(30) {
@@ -240,7 +240,7 @@ impl World {
             self.answer_proposal(content, id, false, true);
         }
     }
-    fn open_decision(&mut self, event: &StrategyEvent) {
+    fn open_decision(&mut self, content: &Content, event: &StrategyEvent) {
         let day = self.day;
         let state = self.st_mut();
         let id = state.allocate();
@@ -253,7 +253,8 @@ impl World {
         state.event_history.insert(event.id.clone(), day);
         self.note_card();
         let player = self.player.clone();
-        self.event(&player, true, format!("Decision needed: {}.", event.title));
+        let title = self.occasion_words(content, &player, event).0;
+        self.event(&player, true, format!("Decision needed: {title}."));
     }
     fn dated_events(&mut self, content: &Content, ids: &[CountryId]) {
         let rules = content.strategy.as_ref().expect("strategy rules");
@@ -262,7 +263,7 @@ impl World {
             if story_retires(&event.id) || !self.scheduled_event_holds(&event.id) {
                 continue;
             }
-            self.open_decision(event);
+            self.open_decision(content, event);
             for id in ids {
                 if id == &self.player {
                     continue;

@@ -20,6 +20,7 @@ mod americas;
 mod asia;
 #[path = "../roster/canada/stories.rs"]
 mod canada;
+mod character;
 mod constitution;
 #[path = "../roster/egypt/stories.rs"]
 mod egypt;
@@ -29,6 +30,7 @@ mod finland;
 #[path = "../roster/italy/stories.rs"]
 mod italy;
 mod mideast_africa;
+mod occasions;
 #[path = "../roster/pakistan/stories.rs"]
 mod pakistan;
 #[path = "../roster/poland/stories.rs"]
@@ -60,6 +62,10 @@ pub const STORY_YEARLY: usize = 4;
 pub const STORY_YEARLY_IN_TROUBLE: usize = 2;
 /// Chains one government lives through at the same time.
 const STORY_RUNS: usize = 3;
+/// A shared story is news in one country in so many at a time, and stays away from the
+/// others until this many days have passed since it ended there.
+const STORY_SPREAD: usize = 12;
+const STORY_ELSEWHERE: u32 = 730;
 const STORY_PREFIX: &str = "story:";
 /// Dated events of the pack that retell disasters nobody could foresee on 1 January
 /// 2000. Shared chains tell stories of the same kind, with causes and without a date.
@@ -182,6 +188,21 @@ enum Gauge {
     Office,
     /// Technologies known.
     Science,
+    /// Opening output per head, in dollars.
+    Wealth,
+    /// Millions of people.
+    People,
+    /// Percent who live in towns.
+    Towns,
+    /// Peoples with at least a twentieth of the population each.
+    Peoples,
+    Navy,
+}
+/// Families of faith, as the table of peoples groups them.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Family {
+    Islam,
+    Christian,
 }
 /// A fact about the simulated world that a cause, a chance or a sentence depends on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -210,6 +231,10 @@ enum If {
     Throne,
     /// People expect a parliament and have none.
     NoVote,
+    /// At least this percent of the people belong to a family of faith.
+    Faithful(Family, i32),
+    /// The opposite of another fact.
+    No(&'static If),
 }
 /// A fact, what it adds to a chance, and how the card explains it.
 type Swing = (If, i32, &'static str);
@@ -430,8 +455,8 @@ mod prelude {
     pub(super) use super::Lean::*;
     pub(super) use super::Scope::{Nation, System, World};
     pub(super) use super::{
-        ANY, CLERGY, CLOSED, CROWN, Chain, FlashpointId as At, Good, GroupKind as Of, JUNTA, PARTY,
-        PERSON, Shock, SocialGroup as Folk, Statute, VOTE, chain, choose, step,
+        ANY, CLERGY, CLOSED, CROWN, Chain, Family, FlashpointId as At, Good, GroupKind as Of,
+        JUNTA, PARTY, PERSON, Shock, SocialGroup as Folk, Statute, VOTE, chain, choose, step,
     };
 }
 fn chains() -> impl Iterator<Item = &'static Chain> {
@@ -444,6 +469,7 @@ fn chains() -> impl Iterator<Item = &'static Chain> {
         regimes::CHAINS,
         constitution::CHAINS,
         shared::CHAINS,
+        character::CHAINS,
         world::CHAINS,
         bubbles::CHAINS,
         italy::CHAINS,
