@@ -27,7 +27,7 @@ def parse_part(text):
 
 
 def build(folder):
-    command = ["cargo", "test", "-p", "sim-core", "--locked", "--no-run", "--message-format=json-render-diagnostics"]
+    command = ["cargo", "test", "-p", "sim-tests", "--locked", "--no-run", "--message-format=json-render-diagnostics"]
     for program in PROGRAMS:
         command += ["--test", program]
     output = subprocess.run(command, cwd=ROOT, stdout=subprocess.PIPE, encoding="utf-8", check=True).stdout

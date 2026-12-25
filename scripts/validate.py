@@ -92,7 +92,7 @@ def main():
     scope = parser.add_mutually_exclusive_group()
     scope.add_argument("--docs-only", action="store_true", help="skip Rust checks")
     scope.add_argument("--quick", action="store_true", help="skip release builds and long replay/recovery checks")
-    parser.add_argument("--skip-simulation-tests", action="store_true", help="leave out the sim-core tests, which CI runs in parallel jobs")
+    parser.add_argument("--skip-tests", action="store_true", help="leave out the Rust tests, which CI runs in parallel jobs")
     parser.add_argument("--recovery-workers", type=int, choices=range(1, 5), default=4, help="parallel independent replay commands (1..4; default 4)")
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
@@ -283,9 +283,8 @@ def main():
     if args.quick:
         commands = [command for command in commands if "--release" not in command]
 
-    if args.skip_simulation_tests and not args.docs_only:
-        everything = ["cargo", "test", "--workspace", "--locked"]
-        commands[commands.index(everything)] = ["cargo", "test", "-p", "desktop", "-p", "headless", "--locked"]
+    if args.skip_tests:
+        commands = [command for command in commands if command[:2] != ["cargo", "test"]]
 
     independent = []
     for command in commands:

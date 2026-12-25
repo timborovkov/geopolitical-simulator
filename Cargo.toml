@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/sim-core", "crates/headless", "crates/desktop"]
+members = ["crates/sim-core", "crates/sim-tests", "crates/headless", "crates/desktop"]
 default-members = ["crates/headless"]
 resolver = "3"
 
@@ -16,8 +16,17 @@ unsafe_code = "forbid"
 [workspace.lints.clippy]
 all = "warn"
 
+[profile.test]
+# Repeating the optimisation across the parts of a crate takes a third of the build of
+# sim-core and hardly makes it faster.
+lto = "off"
+
 # Long campaign/replay checks exercise production-like loops without dropping guards.
 [profile.test.package.sim-core]
 opt-level = 3
 debug-assertions = true
 overflow-checks = true
+
+# Rarely rebuilt, and slow without: the allocator, JSON, images and the interface.
+[profile.test.package."*"]
+opt-level = 3

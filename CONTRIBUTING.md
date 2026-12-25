@@ -32,9 +32,9 @@ cargo test --workspace --locked
 cargo build --workspace --release --locked
 ```
 
-The test profile compiles `sim-core` at optimization level 3 because the long campaign/replay checks run several times faster that way, retaining debug assertions and overflow checks. The other workspace packages keep their default test settings, and the release runner separately validates the production build. Hosted validation allows 360 minutes per operating system for cold builds and the expanded transactional campaign/recovery suite.
+The test profile compiles `sim-core` at optimization level 3 because the long campaign/replay checks run several times faster that way, retaining debug assertions and overflow checks. Dependencies are optimised as well, because the interface tests draw and decode a lot. Link-time optimisation is off, which saves a third of the build and hardly slows the tests. The other workspace packages keep their default test settings, and the release runner separately validates the production build. Hosted validation allows 360 minutes per operating system for cold builds and the expanded transactional campaign/recovery suite.
 
-The files in `crates/sim-core/tests/` are modules of two test programs, `strategy.rs` and `foundation.rs`, because building each file as its own program took most of an hour. List a new test file in one of them; the validator fails when one is missing. Run one topic with `cargo test -p sim-core --test strategy provinces::`.
+The files in `crates/sim-core/tests/` are modules of two test programs, `strategy.rs` and `foundation.rs`, because building each file as its own program took most of an hour. The `sim-tests` package builds them, so that the tests themselves are not optimised, which took longer than building the simulation. List a new test file in one of the two programs; the validator fails when one is missing. Run one topic with `cargo test -p sim-tests --test strategy provinces::`.
 
 Use `cargo fmt --all` to apply formatting. Add meaningful behavioral tests as game systems are implemented. A passing empty test harness only verifies the initial workspace compiles. GitHub Actions runs the quick checks on Linux for pull requests, and the full validation on macOS, Linux and Windows nightly; platform checks are only confirmed after those jobs run. CPU UI rendering tests cover the current screens without a GPU. Native interaction checks require a display; [packages](docs/packaging.md) are built and started by their own workflow, and installers remain future work.
 
@@ -64,7 +64,7 @@ Use descriptive commits and focused branches; do not rewrite shared history with
 |---|---|
 | Only `docs/` or Markdown | Document checks |
 | Anything else, such as `crates/desktop` or `scripts` | Also data checks, formatting, Clippy, client tests and Rust docs |
-| `crates/sim-core`, `data`, the Cargo files, the toolchain or the CI workflow | Also the simulation tests, in parallel jobs |
+| `crates/sim-core`, `crates/sim-tests`, `data`, the Cargo files, the toolchain or the CI workflow | Also the simulation tests, in parallel jobs |
 
 Code that already passed is not tested again: each passing run is remembered by a hash of the files it covered, so a documentation commit on a pull request that already passed takes about a minute. A pull request sees its own passes and those of `main`. Start **Rust CI** by hand from the Actions tab to run everything regardless.
 

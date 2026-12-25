@@ -57,7 +57,7 @@ jobs:
             echo "$name=passed-$name-$(git ls-files -s -- "${files[@]}" | sha256sum | cut -d' ' -f1)" | tee -a "$GITHUB_OUTPUT"
           }
           plan code .
-          plan simulation crates/sim-core data Cargo.toml Cargo.lock rust-toolchain.toml scripts/simulation_tests.py .github/workflows/ci.yml
+          plan simulation crates/sim-core crates/sim-tests data Cargo.toml Cargo.lock rust-toolchain.toml scripts/simulation_tests.py .github/workflows/ci.yml
       - name: Look for a pass of the same code
         id: code
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
@@ -73,8 +73,8 @@ jobs:
           key: ${{ steps.keys.outputs.simulation }}
           lookup-only: true
 
-  checks:
-    name: Lints and game client
+  lints:
+    name: Lints and data
     needs: plan
     if: needs.plan.outputs.run-code == 'true'
     runs-on: ubuntu-latest
@@ -93,8 +93,27 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Install Linux sound headers
         run: sudo apt-get update && sudo apt-get install -y libasound2-dev
-      - name: Check formatting, lints, data, client tests and Rust docs
-        run: python scripts/validate.py --quick --skip-simulation-tests
+      - name: Check formatting, lints, data and Rust docs
+        run: python scripts/validate.py --quick --skip-tests
+
+  client:
+    name: Game client tests
+    needs: plan
+    if: needs.plan.outputs.run-code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Install Linux sound headers
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev
+      - run: cargo test -p desktop -p headless --locked
 
   simulation-units:
     name: Simulation unit tests
@@ -168,7 +187,7 @@ jobs:
   # and the other platforms run nightly in full-validation.yml.
   ci:
     name: CI
-    needs: [plan, checks, simulation-units, simulation-build, simulation]
+    needs: [plan, lints, client, simulation-units, simulation-build, simulation]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -178,12 +197,12 @@ jobs:
           PLAN: ${{ needs.plan.result }}
           RUN_CODE: ${{ needs.plan.outputs.run-code }}
           RUN_SIMULATION: ${{ needs.plan.outputs.run-simulation }}
-          CODE: ${{ needs.checks.result }}
+          CODE: ${{ needs.lints.result }} ${{ needs.client.result }}
           SIMULATION: ${{ needs.simulation-units.result }} ${{ needs.simulation-build.result }} ${{ needs.simulation.result }}
         run: |
           echo "plan: $PLAN; code ($RUN_CODE): $CODE; simulation ($RUN_SIMULATION): $SIMULATION"
           [ "$PLAN" = success ]
-          [ "$RUN_CODE" = false ] || [ "$CODE" = success ]
+          [ "$RUN_CODE" = false ] || [ "$CODE" = "success success" ]
           [ "$RUN_SIMULATION" = false ] || [ "$SIMULATION" = "success success success" ]
           date > .ci-passed
       - name: Remember that this code passed

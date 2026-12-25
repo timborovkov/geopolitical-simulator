@@ -30,3 +30,6 @@ mod stories;
 mod theatre;
 mod trade;
 mod unions;
+
+#[global_allocator]
+static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
