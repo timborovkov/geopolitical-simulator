@@ -505,7 +505,7 @@ impl World {
             }
             OperationKind::InfluencePolitics => {
                 self.st_mut().shift_opinion(&o.owner, &o.target, 12);
-                let c = self.countries.get_mut(&o.target).expect("country");
+                let c = &mut **self.countries.get_mut(&o.target).expect("country");
                 nudge(&mut c.elite_support, -4, 0, 100);
             }
             OperationKind::Sabotage => {
@@ -522,7 +522,7 @@ impl World {
             }
             OperationKind::SupportMovement => {
                 self.shift_approval(&o.target, -6);
-                let c = self.countries.get_mut(&o.target).expect("country");
+                let c = &mut **self.countries.get_mut(&o.target).expect("country");
                 nudge(&mut c.elite_support, -5, 0, 100);
                 self.agitators_funded(&o.owner, &o.target);
             }

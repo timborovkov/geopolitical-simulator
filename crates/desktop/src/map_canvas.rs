@@ -2100,7 +2100,7 @@ impl WorldMap {
             Layer::Countries | Layer::Terrain => vec![],
             Layer::Spheres => {
                 let opening;
-                let state = match world.map(|w| w.strategy.as_ref()) {
+                let state = match world.map(|w| w.strategy.as_deref()) {
                     Some(state) => state,
                     None => {
                         opening = StrategyState::opening(content);

@@ -487,7 +487,7 @@ impl World {
             .min_by_key(|(id, day)| (*day, id.0))
     }
     fn undertaking_effect(&mut self, id: &CountryId, effect: &PoliticalEffect) {
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         c.approval = (c.approval + effect.approval).clamp(0, 100);
         c.legislative_support = (c.legislative_support + effect.legislative).clamp(0, 100);
         c.elite_support = (c.elite_support + effect.elite).clamp(0, 100);
@@ -516,7 +516,7 @@ impl World {
             preview.fee.0,
             "Delivery undertaking administration",
         );
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         c.budget.capital.0 += preview.fee.0;
         let state = c.undertakings.as_mut().expect("undertakings");
         state.next_declaration.insert(
@@ -589,7 +589,7 @@ impl World {
         Ok(())
     }
     pub(crate) fn undertaking_succession(&mut self, id: &CountryId) {
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         let Some(state) = &mut c.undertakings else {
             return;
         };

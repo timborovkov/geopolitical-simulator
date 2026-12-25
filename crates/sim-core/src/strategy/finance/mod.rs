@@ -346,7 +346,7 @@ impl World {
             let mut next = self.fin().next_bond;
             let bonds = opening_bonds(content, &id, self.day, &mut next);
             self.fin_mut().next_bond = next;
-            let c = self.countries.get_mut(&id).expect("country");
+            let c = &mut **self.countries.get_mut(&id).expect("country");
             c.debt = Money(bonds.iter().map(|b| b.outstanding.0).sum());
             if let Some(f) = &mut c.financing {
                 f.instruments = bonds;

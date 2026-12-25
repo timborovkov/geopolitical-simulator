@@ -1460,16 +1460,12 @@ impl World {
             let own = state.nations[target].total_force().max(1);
             let ratio = state.nations[actor].total_force() * 10 / own;
             a.add("Your military weight", (ratio - 5).clamp(-6, 12));
-            let hostile = |x: &CountryId| {
-                state
-                    .nations
-                    .keys()
-                    .filter(|o| *o != x && state.opinion(x, o) <= -40)
-                    .cloned()
-                    .collect::<Vec<_>>()
-            };
-            let foes = hostile(target);
-            let shared = hostile(actor).iter().filter(|x| foes.contains(x)).count() as i32;
+            // Two shared rivals already count in full.
+            let hostile = |x: &CountryId, o: &CountryId| state.opinion(x, o) <= -40;
+            let shared = (state.nations.keys())
+                .filter(|o| *o != actor && *o != target && hostile(actor, o) && hostile(target, o))
+                .take(2)
+                .count() as i32;
             a.add("Shared rivals", (shared * 6).min(12));
         }
         if pact != Pact::Alliance && state.has_pact(actor, target, Pact::Alliance) {

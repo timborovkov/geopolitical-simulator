@@ -80,7 +80,7 @@ fn sale(content: &Content, code: &str, bps: i64, term: BondTerm) -> BondPlan {
 fn call_in_the_debt(world: &mut World) {
     let me = world.player.clone();
     let tomorrow = CampaignDay::new(world.day.units() + 1);
-    let c = world.countries.get_mut(&me).unwrap();
+    let c = &mut **world.countries.get_mut(&me).unwrap();
     for b in &mut c.financing.as_mut().unwrap().instruments {
         b.maturity_day = Some(tomorrow);
     }
@@ -251,7 +251,7 @@ fn bonds_that_fall_due_are_swapped_or_paid() {
     };
     ok(&mut world, &content, instruct.clone());
     no(&mut world, &content, instruct, "already");
-    let c = world.countries.get_mut(&id("GBR")).unwrap();
+    let c = &mut **world.countries.get_mut(&id("GBR")).unwrap();
     let b = &mut c.financing.as_mut().unwrap().instruments[0];
     let open = b.outstanding.0;
     b.maturity_day = Some(CampaignDay::new(world.day.units() + 1));
@@ -423,7 +423,7 @@ fn a_rescue_brings_money_and_conditions_that_bite() {
         },
         "last offer",
     );
-    let c = world.countries.get_mut(&me).unwrap();
+    let c = &mut **world.countries.get_mut(&me).unwrap();
     c.legislative_support = 100;
     let (before, sum) = (cash(&world, "BRA"), total(&world, "BRA"));
     let q = ok(
@@ -748,7 +748,7 @@ fn damaged_records_are_refused() {
             f.stakes.insert(id("GBR"), f.value + 1);
         },
         |w| {
-            let c = w.countries.get_mut(&id("GBR")).unwrap();
+            let c = &mut **w.countries.get_mut(&id("GBR")).unwrap();
             c.financing.as_mut().unwrap().instruments[0].id = LoanId(3);
         },
     ];

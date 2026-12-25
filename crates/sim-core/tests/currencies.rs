@@ -300,7 +300,7 @@ fn leaving_the_shared_currency_is_possible_and_dear() {
 fn leave_the_union(content: Content, others_stay: bool) {
     let mut world = World::new(&content, id("FRA"), 2000).unwrap();
     refill(&mut world);
-    let c = world.countries.get_mut(&id("FRA")).unwrap();
+    let c = &mut **world.countries.get_mut(&id("FRA")).unwrap();
     c.legislative_support = 100;
     let politics = &mut state(&mut world).politics;
     politics.countries.get_mut(&id("FRA")).unwrap().unrest = 100;

@@ -209,7 +209,7 @@ impl World {
             return;
         }
         if h.route != OrgRoute::Government {
-            let c = self.countries.get_mut(&h.who).expect("country");
+            let c = &mut **self.countries.get_mut(&h.who).expect("country");
             let blow = if h.route == OrgRoute::Referendum {
                 3
             } else {

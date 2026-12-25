@@ -104,7 +104,7 @@ impl World {
         if self.polity(&id).regime.competitive() {
             self.call_early_election(&id);
         } else {
-            let c = self.countries.get_mut(&id).expect("country");
+            let c = &mut **self.countries.get_mut(&id).expect("country");
             c.elite_support = c.elite_support.min(35);
         }
         // Whoever governs next owes the post to the power that made room for it.

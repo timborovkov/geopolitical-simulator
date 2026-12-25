@@ -270,7 +270,7 @@ impl World {
             preview.fee.0,
             "Electoral registration and review administration",
         );
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         c.budget.capital.0 += preview.fee.0;
         let state = c.electoral_authority.as_mut().expect("authority");
         state.next_request_day = crate::CampaignDay::new(
@@ -324,7 +324,7 @@ impl World {
             return;
         };
         let form = self.governing_regime(content, id).expect("form").clone();
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         let state = c.electoral_authority.as_mut().expect("authority");
         let changed = state.regime != form;
         let successor = state.government != c.government_number;
@@ -379,7 +379,7 @@ impl World {
         } else {
             self.election_jurisdiction(content, id).err()
         };
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         let request = c
             .electoral_authority
             .as_mut()
@@ -409,7 +409,7 @@ impl World {
         let Some(rules) = &content.elections else {
             return;
         };
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         let state = c.electoral_authority.as_mut().expect("authority");
         let case = state
             .cases

@@ -206,6 +206,13 @@ impl World {
             let nuclear = |c: &CountryId| self.nuclear_power(content, c);
             let mut best: Option<(i32, CountryId, Pact)> = None;
             for c in &others {
+                // Smaller nations do not ask governments that would certainly refuse.
+                if c != &self.player
+                    && (is_world_power(&id.0) || is_world_power(&c.0))
+                    && self.st().opinion(id, c) < 8
+                {
+                    continue;
+                }
                 for pact in [Pact::Trade, Pact::Alliance, Pact::Nonaggression] {
                     if pact == Pact::Alliance && influence < 70
                         || pact == Pact::Nonaggression && self.st().has_pact(id, c, Pact::Alliance)

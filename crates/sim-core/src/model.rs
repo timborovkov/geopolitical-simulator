@@ -464,7 +464,7 @@ pub struct World {
     /// ```
     pub day: CampaignDay,
     pub player: CountryId,
-    pub countries: BTreeMap<CountryId, Country>,
+    pub countries: BTreeMap<CountryId, crate::Shared<Country>>,
     pub next_command: CommandId,
     pub next_project: u64,
     pub journal: Vec<JournalEntry>,
@@ -694,6 +694,7 @@ impl World {
                     },
                 )
             })
+            .map(|(id, country): (CountryId, Country)| (id, country.into()))
             .collect();
         let mut world = Self {
             strategy: crate::StrategyState::opening(content).map(crate::Shared::new),
@@ -815,7 +816,7 @@ impl World {
         reason: &str,
         weights: Option<&[i64]>,
     ) -> i64 {
-        let c = self.countries.get_mut(country).expect("known country");
+        let c = &mut **self.countries.get_mut(country).expect("known country");
         if self.rules >= 29
             && to == Account::Households
             && !weights.map_or_else(

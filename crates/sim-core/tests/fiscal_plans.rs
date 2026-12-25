@@ -353,7 +353,7 @@ fn combined_costs_and_local_claims_are_checked_before_any_fee_is_paid() {
     let (c, mut w) = setup();
     let p = w.preview_budget(&c, &w.player, 2000, &target()).unwrap();
     // Preserve the four-account total while leaving less than the package requires.
-    let ctry = w.countries.get_mut(&w.player.clone()).unwrap();
+    let ctry = &mut **w.countries.get_mut(&w.player.clone()).unwrap();
     let remaining = p.implementation_cost.0 + p.fee.0 - 1;
     let moved = ctry.accounts.treasury.0 - remaining;
     ctry.accounts.treasury.0 -= moved;
@@ -376,7 +376,7 @@ fn combined_costs_and_local_claims_are_checked_before_any_fee_is_paid() {
     let (c, mut w) = setup();
     w.advance(&c, sim_core::DaySpan::new(10)).unwrap();
     let p = w.preview_budget(&c, &w.player, 2000, &target()).unwrap();
-    let ctry = w.countries.get_mut(&w.player.clone()).unwrap();
+    let ctry = &mut **w.countries.get_mut(&w.player.clone()).unwrap();
     let local = ctry.accounts.treasury.0 - ctry.available_cash().0;
     assert!(local > 0);
     let remaining = (p.implementation_cost.0 + p.fee.0).max(local);

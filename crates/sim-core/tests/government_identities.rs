@@ -187,7 +187,7 @@ fn exhausted_successor_identity_refuses_the_tick_without_wrapping_or_mutating_it
     world.advance(&pack, DaySpan::new(29)).unwrap();
     // Inject an exhausted allocator to exercise the error path; this is not
     // presented as a normal campaign or as a replayable historical mandate.
-    let country = world.countries.get_mut(&id).unwrap();
+    let country = &mut **world.countries.get_mut(&id).unwrap();
     country.government_number = GovernmentId(u32::MAX);
     country.elite_support = 0;
     let before = world.clone();

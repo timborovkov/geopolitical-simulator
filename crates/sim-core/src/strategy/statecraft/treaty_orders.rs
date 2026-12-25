@@ -294,7 +294,7 @@ impl World {
                         self.nation_mut(giver).gain_prestige(-3);
                     }
                     A::PoliticalReform => {
-                        let c = self.countries.get_mut(giver).expect("country");
+                        let c = &mut **self.countries.get_mut(giver).expect("country");
                         nudge(&mut c.elite_support, -8, 0, 100);
                         self.nation_mut(taker).gain_prestige(3);
                     }

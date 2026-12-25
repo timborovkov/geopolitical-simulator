@@ -995,7 +995,7 @@ impl World {
             .collect();
         if list.iter().all(|(_, n)| *n == 0) {
             // No house, or one of independents only: the table names the ruling party.
-            let c = self.countries.get_mut(id).expect("country");
+            let c = &mut **self.countries.get_mut(id).expect("country");
             c.seats.values_mut().for_each(|v| *v = 0);
             c.seats.insert(c.ruling_party.clone(), 100);
             return;
@@ -1070,7 +1070,7 @@ impl World {
             refused: vec![],
             settled: false,
         });
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         c.legislative_support = c.legislative_support.min(48);
         let name = self.party_name(content, id, winner);
         self.record_politics(
@@ -1244,13 +1244,13 @@ impl World {
             .government_number
             .checked_add(1)
             .ok_or("Government identity exhausted")?;
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         c.coalition = coalition;
         c.legislative_support = share;
         c.confidence_crises = 0;
         if !changed {
             let text = if self.term_is_up(id) {
-                let c = self.countries.get_mut(id).expect("country");
+                let c = &mut **self.countries.get_mut(id).expect("country");
                 let leaving = c.executive.clone();
                 c.government_number = next;
                 c.replace_generated_executive(
@@ -1408,7 +1408,7 @@ impl World {
         if self.roll(&format!("confidence:{}", id.0), 100) < odds {
             let x = self.own_party_mut(id);
             x.cohesion = (x.cohesion + 8).min(100);
-            let c = self.countries.get_mut(id).expect("country");
+            let c = &mut **self.countries.get_mut(id).expect("country");
             c.legislative_support = (c.legislative_support + 8).min(100);
             self.record_politics(id, true, "The government wins a vote of confidence.".into());
         } else {
@@ -1434,7 +1434,7 @@ impl World {
     /// Bring the deciding vote forward; never past a date already set.
     pub(super) fn call_vote(&mut self, id: &CountryId, days: u32) {
         let day = CampaignDay::new(self.day.units() + days);
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         if c.next_election.is_some_and(|d| d > day) {
             c.next_election = Some(day);
         }

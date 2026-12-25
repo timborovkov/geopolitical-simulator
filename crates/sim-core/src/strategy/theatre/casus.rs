@@ -441,7 +441,7 @@ impl World {
     ) {
         self.shift_approval(id, case.approval);
         if case.elite != 0 {
-            let c = self.countries.get_mut(id).expect("country");
+            let c = &mut **self.countries.get_mut(id).expect("country");
             c.elite_support = (c.elite_support + case.elite).clamp(0, 100);
         }
         self.st_mut()
