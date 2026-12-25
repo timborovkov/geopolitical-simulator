@@ -6,6 +6,7 @@
 pub mod agendas;
 pub mod alerts;
 pub mod casus;
+pub mod cities;
 pub mod council;
 pub mod decisions;
 pub mod diplomacy;

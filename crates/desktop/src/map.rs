@@ -1,5 +1,7 @@
 #[path = "map_canvas.rs"]
 mod canvas;
+#[path = "map_cities.rs"]
+mod cities;
 #[path = "map_disputed.rs"]
 mod disputed;
 #[path = "map_field.rs"]
