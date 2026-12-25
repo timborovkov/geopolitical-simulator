@@ -279,7 +279,7 @@ fn org_row(ui: &mut Ui, content: &Content, world: &World, o: &Organisation) -> R
     );
     let mut facts = vec![format!("{} members", o.members.len())];
     if !o.candidates.is_empty() {
-        facts.push(format!("{} at the door", o.candidates.len()));
+        facts.push(format!("{} applying", o.candidates.len()));
     }
     if !o.motions.is_empty() {
         facts.push(match o.motions.len() {

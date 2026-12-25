@@ -60,6 +60,8 @@ pub fn posting(content: &Content, world: &World) -> Option<(String, u32)> {
         .minors
         .iter()
         .filter(|m| m.code != me.0 && sim_core::within_reach(rules, me, &m.code))
+        // A hostile capital is not where a new government sends its first envoy.
+        .filter(|m| state.opinion(me, &CountryId(m.code.clone())) > -20)
         .filter(|m| {
             state
                 .minors

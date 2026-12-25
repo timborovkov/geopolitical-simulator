@@ -48,7 +48,10 @@ impl Board {
             theme::section(ui, "Press a demand");
             let mut targets: Vec<CountryId> =
                 state.nations.keys().filter(|c| *c != me).cloned().collect();
-            targets.sort_by_key(|c| (state.opinion(me, c), c.clone()));
+            targets.sort_by_key(|c| {
+                let near = (content.strategy.as_ref()).is_some_and(|r| r.adjacent(me, c));
+                (state.opinion(me, c), !near, name_of(content, &c.0))
+            });
             flag_picker(ui, content, &targets, &mut self.target, |c| {
                 vec![format!(
                     "{} ({})",
@@ -564,6 +567,8 @@ fn nerves(ui: &mut Ui, content: &Content, world: &World, c: &Crisis) {
         }
     });
 }
+/// Rows of flags between the two sides of a crisis.
+const LEANING_LANES: usize = 4;
 /// Undecided governments between the two sides, placed by how they lean.
 fn leanings(ui: &mut Ui, content: &Content, world: &World, c: &Crisis) {
     let mut list: Vec<(i32, CountryId, Acceptance)> = world
@@ -578,7 +583,8 @@ fn leanings(ui: &mut Ui, content: &Content, world: &World, c: &Crisis) {
     if list.is_empty() {
         return;
     }
-    list.sort_by_key(|(lean, p, _)| (std::cmp::Reverse(*lean), p.clone()));
+    // The governments closest to a decision are drawn first; most of the world has no part in it.
+    list.sort_by_key(|(lean, p, _)| (std::cmp::Reverse(lean.abs()), p.clone()));
     // Flags that would overlap move to the next lane down.
     let width = ui.available_width();
     let (margin, size) = (14.0, Vec2::new(24.0, 18.0));
@@ -586,22 +592,26 @@ fn leanings(ui: &mut Ui, content: &Content, world: &World, c: &Crisis) {
         let t = 0.5 - (lean as f32 / (2.0 * COMMIT_AT as f32)).clamp(-0.5, 0.5);
         margin + t * (width - 2.0 * margin)
     };
-    let mut lanes: Vec<f32> = vec![];
-    let spots: Vec<(f32, usize)> = list
-        .iter()
-        .map(|(lean, _, _)| {
-            let x = place(*lean);
-            let lane = lanes
-                .iter()
-                .position(|right| x - size.x / 2.0 > *right + 2.0)
-                .unwrap_or_else(|| {
-                    lanes.push(f32::MIN);
-                    lanes.len() - 1
-                });
-            lanes[lane] = x + size.x / 2.0;
-            (x, lane)
-        })
-        .collect();
+    let mut lanes: Vec<Vec<f32>> = vec![];
+    let mut spots: Vec<(f32, usize)> = vec![];
+    let total = list.len();
+    list.retain(|(lean, _, _)| {
+        let x = place(*lean);
+        let free = (lanes.iter())
+            .position(|taken| taken.iter().all(|other| (x - other).abs() >= size.x + 2.0));
+        let lane = match free {
+            Some(lane) => lane,
+            None if lanes.len() < LEANING_LANES => {
+                lanes.push(vec![]);
+                lanes.len() - 1
+            }
+            None => return false,
+        };
+        lanes[lane].push(x);
+        spots.push((x, lane));
+        true
+    });
+    let hidden = total - list.len();
     caption(ui, "Undecided");
     let height = 10.0 + lanes.len() as f32 * (size.y + 4.0);
     let (rect, _) = ui.allocate_exact_size(Vec2::new(width, height), Sense::hover());
@@ -635,6 +645,12 @@ fn leanings(ui: &mut Ui, content: &Content, world: &World, c: &Crisis) {
                     color,
                 );
             });
+    }
+    if hidden > 0 {
+        caption(
+            ui,
+            &format!("{hidden} more governments are undecided and further from a decision."),
+        );
     }
 }
 fn log(ui: &mut Ui, c: &Crisis) {

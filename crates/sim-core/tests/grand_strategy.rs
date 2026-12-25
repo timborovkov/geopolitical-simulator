@@ -1059,3 +1059,22 @@ fn habitual_aggressors_pay_more_and_harsh_peace_is_remembered() {
     });
     assert!(line(&world).contains("(6 of it for your other recent wars)"));
 }
+
+/// The news of 170 other governments used to push the player's own out within weeks.
+#[test]
+fn the_chronicle_keeps_the_news_of_the_player() {
+    let content = Content::grand_strategy_world().unwrap();
+    let mut world = World::new(&content, id("FIN"), 5).unwrap();
+    let first = world.events[..]
+        .iter()
+        .find(|e| e.country == world.player)
+        .unwrap()
+        .clone();
+    world.advance(&content, DaySpan::new(150)).unwrap();
+    assert!(world.events.contains(&first));
+    let others = |w: &World| w.events.iter().filter(|e| e.country != w.player).count();
+    assert!(others(&world) > 0);
+    assert_eq!(world.events.len(), 1000);
+    let json = persistence::encode(&world, &content).unwrap();
+    assert_eq!(persistence::decode(&json, &content).unwrap(), world);
+}
