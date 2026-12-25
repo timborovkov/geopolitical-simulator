@@ -651,14 +651,18 @@ fn paint_order(
             }
         }
     }
+    // A long label is set a little smaller before it is cut off; the tooltip has all of it.
+    let room = right - left - 2.0;
+    let natural = p.layout_no_wrap(label.to_owned(), bold(14.0), ink).size().x;
+    let size = (14.0 * room / natural.max(1.0)).clamp(11.5, 14.0);
     line(
         p,
         Pos2::new(left, rect.center().y),
         Align2::LEFT_CENTER,
         label,
-        bold(14.0),
+        bold(size),
         ink,
-        right - left - 2.0,
+        room,
     );
 }
 /// Full-width order button. Returns its response and whether it was pressed.

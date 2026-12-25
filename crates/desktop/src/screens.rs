@@ -1966,7 +1966,8 @@ impl GameApp {
             } else {
                 ("Governing elite", c.elite_support)
             };
-            backing_gauge(ui, label, value, government.threshold);
+            backing_gauge(ui, label, value, government.threshold)
+                .on_hover_text("Budgets and programmes need this much backing. It follows legitimacy, which is explained on Politics.");
         }
         if !council_shown && government.council_threshold > 0 {
             backing_gauge(
@@ -1985,7 +1986,8 @@ impl GameApp {
             ("Backing of the elite", c.elite_support, legislature),
         ] {
             if shown {
-                gauge(ui, label, value, None, INFO);
+                gauge(ui, label, value, None, INFO)
+                    .on_hover_text("Not needed for a decision under your system of government, but it moves with legitimacy.");
             }
         }
         gauge(
