@@ -44,7 +44,7 @@ type Count = BTreeMap<Hazard, [u32; 5]>;
 fn thirty_years_are_believable() {
     let mut deaths = vec![];
     for seed in [11, 12, 13] {
-        let (content, mut w) = world(seed, "JPN");
+        let (content, mut w) = whole(seed, "JPN");
         let people: BTreeMap<String, i64> = (w.st().provinces.provinces.keys())
             .map(|id| (id.clone(), w.shock_people(id)))
             .collect();
@@ -55,9 +55,9 @@ fn thirty_years_are_believable() {
             great += u32::from(d.hazard != Hazard::Drought && d.dead >= 1000);
         });
         let a_year = |h: Hazard| n[&h].iter().sum::<u32>() / 30;
-        assert!((6..=18).contains(&a_year(Hazard::Quake)), "{n:?}");
-        assert!((40..=120).contains(&a_year(Hazard::Flood)), "{n:?}");
-        assert!((15..=60).contains(&a_year(Hazard::Storm)), "{n:?}");
+        assert!((15..=45).contains(&a_year(Hazard::Quake)), "{n:?}");
+        assert!((90..=220).contains(&a_year(Hazard::Flood)), "{n:?}");
+        assert!((30..=90).contains(&a_year(Hazard::Storm)), "{n:?}");
         for h in [Hazard::Quake, Hazard::Flood, Hazard::Storm] {
             let c = n[&h];
             // Disasters of the two highest sizes are the exception.
@@ -509,8 +509,10 @@ fn every_country_of_the_world_has_risks_and_protection() {
             "{id} has no place on the map"
         );
         let e = exposure_of(id);
-        assert!(e.at != [0, 0] && e.warm > 0, "{id}: {e:?}");
-        assert!(Hazard::ALL.iter().any(|h| e.grade(*h) > 0), "{id}: {e:?}");
+        assert!(e.at != [0, 0], "{id}: {e:?}");
+        // Nothing worse than cold ever comes to the ice of Greenland.
+        let quiet = Hazard::ALL.iter().all(|h| e.grade(*h) == 0);
+        assert!(!quiet || e.warm == 0, "{id}: {e:?}");
     }
     let works = |code: &str| {
         let all = Safeguard::ALL.iter().map(|s| w.protection_of(code, *s));
@@ -591,10 +593,6 @@ fn hunger_is_counted_in_full_nations() {
             .filter(|d| d.holder == code && d.hazard == Hazard::Drought)
             .map(|d| d.dead)
             .sum::<i64>();
-        println!(
-            "{code} {level}: {died} of {people}, food {}",
-            w.countries[&CountryId(code.into())].report.food_coverage
-        );
         died * 1_000_000 / people
     };
     let (bare, stocked) = (run("ETH", 0), run("ETH", 3));

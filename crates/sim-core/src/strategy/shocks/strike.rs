@@ -512,7 +512,7 @@ impl World {
         let people: i64 = places.iter().map(|(p, _)| self.shock_people(p)).sum();
         let own = people / 100_000 * i64::from(felt - 70) * i64::from(weak.clamp(0, 45)) * poor
             / 10_000
-            / 7
+            / 14
             / (1 + helped);
         let own = own.min(people / 400);
         let all: i64 = places.iter().map(|(_, w)| w).sum::<i64>().max(1);

@@ -112,11 +112,15 @@ chronicle, and foreign ones reach the news only when thousands die or the damage
 
 ## How often
 
-`crates/sim-core/src/strategy/shocks/tests.rs` plays thirty years with three seeds and checks the
-result: 6 to 18 damaging earthquakes a year in the world, 40 to 120 floods and 15 to 60 storms, one to
-five disasters a year with over a thousand dead, and no country that loses one in twenty of its people.
-Large disasters of two campaigns hardly ever share day, kind and place. Protection changes the damage
-and never whether, when or where something strikes.
+`crates/sim-core/src/strategy/shocks/tests.rs` plays thirty years with three seeds in the world of 174
+countries and checks the result: 15 to 45 damaging earthquakes a year, 90 to 220 floods and 30 to 90
+storms, most of them small, one to five disasters a year with over a thousand dead, and no country that
+loses one in twenty of its people. Large disasters of two campaigns hardly ever share day, kind and place.
+Protection changes the damage and never whether, when or where something strikes.
+
+Six seeds of thirty years gave about 25 earthquakes, 160 floods and 50 storms a year, and three to four disasters a
+year with over a thousand dead. An epidemic with over a million dead comes about once in a generation or more
+seldom. The worst seen in a full campaign killed 97 million, about as large a part of mankind as the influenza of 1918.
 
 ## Limits
 
