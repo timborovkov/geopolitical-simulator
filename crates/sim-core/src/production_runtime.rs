@@ -91,7 +91,7 @@ impl World {
                 },
             );
         }
-        self.production = Some(NationalProduction { countries });
+        self.production = Some(NationalProduction { countries }.into());
         Ok(())
     }
     /// Maintenance supplied yesterday constrains only funded additions to the

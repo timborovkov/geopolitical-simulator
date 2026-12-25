@@ -122,6 +122,12 @@ impl EcoState {
                     &mut l.exports[g],
                     if waiting { selling.min(0) } else { selling },
                 );
+                // What finds no buyer at home is offered abroad where it fetches more: after a strike
+                // or a lost customer the goods do not wait for the slow habit of trade.
+                let unsold = home.sells[g] - home.buys[g];
+                if selling > 500 && !waiting && l.market == *code && l.exports[g] > 0 {
+                    l.exports[g] += unsold.max(0) / 4;
+                }
                 pays[g] = [buying > 1000, selling > 1000];
                 // Nobody sells more abroad than the market has.
                 l.exports[g] = l.exports[g].min(l.border.may_leave(g, home.sells[g]) * 95 / 100);

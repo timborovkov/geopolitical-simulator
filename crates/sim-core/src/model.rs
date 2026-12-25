@@ -441,13 +441,13 @@ impl Scenario {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct World {
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub strategy: Option<crate::StrategyState>,
+    pub strategy: Option<crate::Shared<crate::StrategyState>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub diplomacy: Option<crate::DiplomacyState>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub production: Option<crate::NationalProduction>,
+    pub production: Option<crate::Shared<crate::NationalProduction>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub demographics: Option<crate::DemographyState>,
+    pub demographics: Option<crate::Shared<crate::DemographyState>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub event_sequences: Option<BTreeMap<CountryId, u64>>,
     #[serde(skip)]
@@ -467,7 +467,7 @@ pub struct World {
     /// ```
     pub day: CampaignDay,
     pub player: CountryId,
-    pub countries: BTreeMap<CountryId, Country>,
+    pub countries: BTreeMap<CountryId, crate::Shared<Country>>,
     pub next_command: CommandId,
     pub next_project: u64,
     pub journal: Vec<JournalEntry>,
@@ -698,9 +698,10 @@ impl World {
                     },
                 )
             })
+            .map(|(id, country): (CountryId, Country)| (id, country.into()))
             .collect();
         let mut world = Self {
-            strategy: crate::StrategyState::opening(content),
+            strategy: crate::StrategyState::opening(content).map(crate::Shared::new),
             diplomacy: content
                 .diplomacy
                 .as_ref()
@@ -822,7 +823,7 @@ impl World {
         reason: &str,
         weights: Option<&[i64]>,
     ) -> i64 {
-        let c = self.countries.get_mut(country).expect("known country");
+        let c = &mut **self.countries.get_mut(country).expect("known country");
         if self.rules >= 29
             && to == Account::Households
             && !weights.map_or_else(

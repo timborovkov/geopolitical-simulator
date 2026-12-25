@@ -280,7 +280,7 @@ impl World {
     ) {
         let day = self.day;
         let mut lenders: Vec<CountryId> = vec![];
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         // Unpaid interest is lost to the holders and leaves the unpaid bills.
         let lost = c.arrears_external.0;
         c.arrears_external.0 = 0;
@@ -454,7 +454,7 @@ impl World {
         let rate = (self.fin().world_rate + 120).min(600);
         let mut kept: Vec<(CreditHolder, bool, i64)> = vec![];
         let mut lost = 0;
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         if let Some(f) = &mut c.financing {
             for b in &mut f.instruments {
                 let Some((holder, _, foreign_money, stopped)) = b.bond_terms() else {

@@ -90,6 +90,8 @@ impl World {
         let mut ideas: Vec<(i32, String)> = rules
             .minors
             .iter()
+            // A full nation is asked province by province, like the older powers.
+            .filter(|m| !self.is_dual(&m.code))
             .filter(|m| self.occupied_refusal(content, &m.code).is_ok())
             .filter_map(|m| {
                 let s = &state.minors[&m.code];

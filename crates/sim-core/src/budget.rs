@@ -405,7 +405,7 @@ impl World {
         if self.countries[id].budget.end_day != self.day {
             return;
         }
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         let d = content.country(id).expect("definition");
         c.budget_reviews.push(BudgetReview {
             period: c.budget.clone(),

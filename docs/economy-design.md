@@ -506,7 +506,7 @@ of a good are out of reach its imports cost half as much again†, and in propor
 are out of reach. The extra price stays with those abroad who carry the goods. A blockade stops up to 60%† of what the
 trade centres can move.
 
-**Straits and pipelines.** What a closed strait, a dangerous sea lane or a shut valve keeps from one of the 24 powers counts in the same way
+**Straits and pipelines.** What a closed strait, a dangerous sea lane or a shut valve keeps from a country that can be played counts in the same way
 as sellers and buyers out of reach. Higher freight keeps 0.3%† of trade away for each percent, and power cuts lower the output of industry. What a supply contract promises is spared by lanes and quotas.
 
 **Money between countries.** Imports are paid into one world pot and exports out of it. Savings flow from surplus to
@@ -680,6 +680,7 @@ What to know about the figures:
 | Tariffs and closed borders work on a good, not on each pair of countries | Trade runs between a country and the world market, as in the current game; pairs would need a second set of accounts |
 | The first 5% of a missing input does not lower output | A gap of 3% in one of ten inputs would otherwise stop 3% of a factory; real works keep stores |
 | Businesses of the state put the same part of profits into building as private ones | Their owner would otherwise have to order every machine by hand |
+| The price of oil and gas reacts four times as strongly to a shortage or a glut | Nobody replaces them in a few weeks; with the plain rule a closed strait of Hormuz moved the price of oil by 6% |
 | Exchange rates | They already exist, and trade needs them once money is conserved |
 
 ## The old accounts
@@ -730,11 +731,11 @@ Prices are kept every four weeks for four years. On the first day there is no pa
 | Stage | State |
 |---|---|
 | A design | Done |
-| B core loop | Part of every campaign with a population: 177 countries take a step each week and follow borders and the number of people. It adds 6.6 MB to a save |
+| B core loop | Part of every campaign with a population: 182 countries take a step each week, the 174 that can be played with full accounts, and follow borders and the number of people. It adds 6.6 MB to a save |
 | C pops' spending | Stand-in people spend; the population layer is not joined |
 | D world market | Done: trade, exchange rates, lending, customs unions, tariffs, free trade, sanctions, embargoes, blockades and market access. Tariffs on a group of goods count for each good that has no duty of its own |
 | E construction and investment | Done: orders for sites, methods, owners, subsidies and duties, computer governments that use them, limits of land and deposits, research. Roads, ports and grids ordered for a province widen market access, trade centres and power stations |
-| F state budget | The Treasury of the 24 powers and the economy are one purse: taxes, services, transfers, interest and every payment of other systems. The older daily accounts no longer run. Costs, debts and power follow the output published each year. |
+| F state budget | The Treasury of the 174 countries that can be played and the economy are one purse: taxes, services, transfers, interest and every payment of other systems. The older daily accounts no longer run. Costs, debts and power follow the output published each year. |
 | G opening of 2000 | Done for all countries: output, trade, employment, owners, incomes. The gaps are named below |
 | H screens | Done, described below. The older goods layer is gone |
 | I long runs | Ten-year runs are used for tuning; table below |
@@ -751,44 +752,48 @@ the growth of population: about one point a year in rich countries and two to th
 
 | GDP a head in 2000 | Countries | Model, median | Real, median | Model, by size | Real, by size | Model, lowest and highest |
 |---|---|---|---|---|---|---|
-| under $800 | 59 | 3.3 | 5.2 | 2.6 | 6.1 | −0.8 and 10.7 |
-| $800 to 3,000 | 45 | 3.1 | 4.6 | 2.6 | 7.5 | −2.2 and 7.0 |
-| $3,000 to 10,000 | 28 | 2.2 | 3.7 | 2.2 | 3.2 | −0.4 and 4.0 |
-| over $10,000 | 41 | 1.0 | 2.1 | 0.9 | 1.6 | −1.4 and 4.2 |
+| under $800 | 59 | 3.4 | 5.2 | 2.8 | 6.1 | −0.3 and 9.9 |
+| $800 to 3,000 | 45 | 2.9 | 4.6 | 2.5 | 7.5 | −3.6 and 6.4 |
+| $3,000 to 10,000 | 28 | 2.0 | 3.7 | 2.2 | 3.2 | −0.3 and 3.8 |
+| over $10,000 | 41 | 0.8 | 2.1 | 0.8 | 1.6 | −1.3 and 3.8 |
 
 Thirty years in the model, against the real average of 2000 to 2019:
 
 | GDP a head in 2000 | Countries | Model, median | Real, median | Model, by size | Real, by size | Model, lowest and highest |
 |---|---|---|---|---|---|---|
-| under $800 | 57 | 3.2 | 5.3 | 2.9 | 5.8 | −1.6 and 7.3 |
-| $800 to 3,000 | 45 | 2.7 | 3.8 | 3.0 | 6.4 | 0.6 and 5.9 |
-| $3,000 to 10,000 | 28 | 2.0 | 3.3 | 2.1 | 2.5 | 0.3 and 3.2 |
-| over $10,000 | 41 | 1.3 | 2.0 | 1.1 | 1.7 | −0.2 and 3.6 |
+| under $800 | 57 | 3.1 | 5.3 | 3.0 | 5.8 | −1.2 and 6.7 |
+| $800 to 3,000 | 45 | 2.7 | 3.8 | 2.9 | 6.4 | 0.4 and 5.4 |
+| $3,000 to 10,000 | 28 | 1.7 | 3.3 | 2.1 | 2.5 | 0.1 and 3.0 |
+| over $10,000 | 41 | 1.2 | 2.0 | 1.1 | 1.7 | 0.1 and 3.5 |
 
 What it grew from, mean of nine years after the first quarter, in points of per cent:
 
 | Country | Output | People | Buildings | Tools and methods | Use | Real, 2000 to 2010 |
 |---|---|---|---|---|---|---|
-| USA | 0.9 | 0.1 | 0.6 | 1.1 | −0.9 | 1.8 |
-| China | 1.1 | 0.1 | 1.0 | 0.8 | −0.9 | 10.6 |
-| Germany | 0.9 | 0.4 | 0.4 | 0.7 | −0.6 | 0.9 |
-| India | 1.2 | 0.3 | 1.1 | 0.8 | −1.0 | 6.8 |
-| Korea | 2.5 | 0.3 | 0.4 | 1.7 | 0.1 | 4.7 |
-| Saudi Arabia | 0.0 | −0.1 | 0.7 | 0.7 | −1.3 | 3.9 |
-| Russia | 4.7 | 0.4 | 0.5 | 3.5 | 0.2 | 4.9 |
-| Ukraine | 4.3 | 0.4 | 1.4 | 3.3 | −0.8 | 4.5 |
-| Timor-Leste | 3.3 | −0.1 | 1.8 | 0.8 | 0.7 | 4.8 |
-| Bhutan | 0.5 | 0.0 | 0.9 | 0.5 | −0.8 | 8.3 |
+| USA | 0.8 | 0.1 | 0.6 | 1.1 | −1.0 | 1.8 |
+| China | 1.1 | 0.1 | 1.0 | 0.8 | −0.8 | 10.6 |
+| Germany | 0.9 | 0.4 | 0.4 | 0.7 | −0.4 | 0.9 |
+| India | 1.6 | 0.3 | 1.0 | 0.8 | −0.6 | 6.8 |
+| Korea | 2.4 | 0.3 | 0.3 | 1.6 | 0.2 | 4.7 |
+| Saudi Arabia | −0.1 | −0.2 | 0.6 | 0.5 | −1.0 | 3.9 |
+| Russia | 4.5 | 0.5 | 0.5 | 4.3 | −0.7 | 4.9 |
+| Ukraine | 4.5 | 0.4 | 1.9 | 3.5 | −1.2 | 4.5 |
+| Timor-Leste | 3.0 | −0.1 | 1.5 | 1.3 | 0.5 | 4.8 |
+| Bhutan | 1.4 | 0.0 | 1.3 | 0.4 | −0.3 | 8.3 |
 
 Prices follow the plain rule of Victoria 3. A rule three times as steep left 0.9% of the orders without goods after ten years, the plain
-one 1.8%, with no price at the edge of its band. That is no failure, so the plain rule stays. (Measured before the later changes to wages and lending; now about 3%.)
+one 1.8%, with no price at the edge of its band. That is no failure, so the plain rule stays; with the later changes to wages and lending about 3% go without. Oil and gas are the
+exception: a quarter more orders than offers takes them to the end of the band, because nobody replaces them in a few weeks.
 
 Known faults:
 
 - Growth is too slow, and it is slowest where it was fastest: China and India invest as much as they did in 2000 and gain
   about as much from it as other countries, while they really gained far more. Nigeria and the oil exporters shrink or stand still.
+- Countries that live from one mine are fragile: a strike of eight weeks in the one industry that exports costs Botswana 15% of a
+  year's output, since strikes stop a whole group of goods in a whole country.
 - Buildings are used less each year for the first ten years ("use" above). Part of it is that new posts draw people from work on their
-  own account, whose output is lost; the rest is not explained yet.
+  own account, whose output is lost. Where everyone has work already, every new level can only be manned from an older one. The
+  split between these causes has not been measured.
 - Poor countries lose 1% to 12% of their output in the first year before they grow.
 - Over thirty years a government left to itself can take too much: Brazil's reaches almost half of output.
 - These runs are of the economy alone. A campaign adds research, governments, wars, events and a population that grows. It has not been

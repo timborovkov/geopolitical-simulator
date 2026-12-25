@@ -23,11 +23,39 @@ const OWN: [&str; 6] = [
 const PUBLISHED: &str = include_str!("../../../../../data/initial-2000-grand-strategy.json");
 
 /// The published pack with the first `count` added countries written into it.
-fn added_powers(count: usize) -> Result<Value, String> {
-    let mut pack = serde_json::from_str(PUBLISHED).map_err(|e| format!("Content JSON: {e}"))?;
-    for kit in KITS.iter().take(count) {
-        fold(&mut pack, kit)
-            .ok_or_else(|| format!("{} does not fit the newest content pack", kit.code))?;
+fn with_kits(count: usize) -> Result<Value, String> {
+    let mut pack: Value =
+        serde_json::from_str(PUBLISHED).map_err(|e| format!("Content JSON: {e}"))?;
+    let misfit = |kit: &PowerKit| format!("{} does not fit the newest content pack", kit.code);
+    for kit in HAND.iter().take(count) {
+        graft(&mut pack, &[*kit]).ok_or_else(|| misfit(kit))?;
+        let id = format!(
+            "{}+{}",
+            pack["id"].as_str().unwrap_or_default(),
+            kit.code.to_lowercase()
+        );
+        pack["id"] = json!(id);
+        settle(&mut pack, kit).ok_or_else(|| misfit(kit))?;
+    }
+    if count > HAND.len() {
+        // Countries with the same template are written in one walk through the pack.
+        let world = &power_kits()[HAND.len()..count.min(power_kits().len())];
+        let mut groups: BTreeMap<&str, Vec<&PowerKit>> = BTreeMap::new();
+        for kit in world {
+            groups.entry(kit.template).or_default().push(kit);
+        }
+        for kits in groups.values() {
+            graft(&mut pack, kits).ok_or_else(|| misfit(kits[0]))?;
+        }
+        for kit in world {
+            settle(&mut pack, kit).ok_or_else(|| misfit(kit))?;
+        }
+        let id = format!(
+            "{}+world-{}",
+            pack["id"].as_str().unwrap_or_default(),
+            world.len()
+        );
+        pack["id"] = json!(id);
     }
     Ok(pack)
 }
@@ -59,16 +87,22 @@ fn as_of_2000(pack: &mut Value) -> Option<()> {
 }
 
 impl Content {
-    /// The full grand-strategy campaign: every recommended system plus diplomacy,
-    /// spheres, agendas, decision events, forces and wars, with every added country.
+    /// The campaign the game opens with: every country of the world a full nation.
+    pub fn grand_strategy_world() -> Result<Self, String> {
+        static PACK: OnceLock<Result<Content, String>> = OnceLock::new();
+        PACK.get_or_init(|| Self::opening_pack(usize::MAX)).clone()
+    }
+    /// The grand-strategy campaign with the countries written by hand: every recommended
+    /// system plus diplomacy, spheres, agendas, decision events, forces and wars. The rest
+    /// of the world takes part as smaller states.
     pub fn grand_strategy_bundled() -> Result<Self, String> {
         static PACK: OnceLock<Result<Content, String>> = OnceLock::new();
-        PACK.get_or_init(|| {
-            let mut pack = added_powers(KITS.len())?;
-            as_of_2000(&mut pack).ok_or("The newest content pack has another shape")?;
-            Self::from_json(&pack.to_string())
-        })
-        .clone()
+        PACK.get_or_init(|| Self::opening_pack(HAND.len())).clone()
+    }
+    fn opening_pack(count: usize) -> Result<Self, String> {
+        let mut pack = with_kits(count)?;
+        as_of_2000(&mut pack).ok_or("The newest content pack has another shape")?;
+        Self::from_json(&pack.to_string())
     }
     /// The newest pack with only the first `count` added countries, as it was before
     /// the later ones joined. None gives the pack exactly as it is on disk.
@@ -76,13 +110,17 @@ impl Content {
         if count == 0 {
             return Self::from_json(PUBLISHED);
         }
-        Self::from_json(&added_powers(count)?.to_string())
+        Self::from_json(&with_kits(count)?.to_string())
     }
     /// The pack of a save begun with fewer added countries, or before `as_of_2000`.
     pub(crate) fn earlier_roster(hash: u64) -> Option<Self> {
-        (0..=KITS.len())
-            .filter_map(|n| Self::with_added_powers(n).ok())
+        let whole = [Self::grand_strategy_world, Self::grand_strategy_bundled];
+        let known = whole.iter().filter_map(|pack| pack().ok());
+        let mut earlier = (0..=HAND.len()).filter_map(|n| Self::with_added_powers(n).ok());
+        known
+            .into_iter()
             .find(|c| c.hash() == hash)
+            .or_else(|| earlier.find(|c| c.hash() == hash))
     }
 }
 
@@ -92,24 +130,34 @@ fn list<'a>(pack: &'a mut Value, path: &str) -> Option<&'a mut Vec<Value>> {
 fn table<'a>(pack: &'a mut Value, path: &str) -> Option<&'a mut Map<String, Value>> {
     pack.pointer_mut(path)?.as_object_mut()
 }
-/// `None` when the pack does not have the shape this code knows.
-fn fold(pack: &mut Value, kit: &PowerKit) -> Option<()> {
-    let f = &kit.facts;
-    let code = kit.code;
-    let find = |list: &[Value]| list.iter().find(|c| c["id"] == kit.template).cloned();
-    let mut country = find(pack["countries"].as_array()?)?;
-    let from = country["name"].as_str()?.to_string();
-    let words = Words {
-        code: [kit.template, code],
-        name: [&from, f.name],
-    };
+/// The country a kit starts from, as the pack describes it.
+fn template(pack: &Value, code: &str) -> Option<Value> {
+    let countries = pack["countries"].as_array()?;
+    countries.iter().find(|c| c["id"] == code).cloned()
+}
+/// Copies the shared entries of one template for each of its countries. `None`, here and
+/// below, when the pack does not have the shape this code knows.
+fn graft(pack: &mut Value, kits: &[&PowerKit]) -> Option<()> {
+    let from = kits.first()?.template;
+    let name = template(pack, from)?["name"].as_str()?.to_string();
+    let words: Vec<Words> = (kits.iter())
+        .map(|kit| Words {
+            code: [from, kit.code],
+            name: [&name, kit.facts.name],
+        })
+        .collect();
     for (key, section) in pack.as_object_mut()? {
         if !OWN.contains(&key.as_str()) {
-            words.graft(section);
+            graft_into(section, &words);
         }
     }
-    let id = format!("{}+{}", pack["id"].as_str()?, code.to_lowercase());
-    pack["id"] = json!(id);
+    Some(())
+}
+/// Writes what is a country's own.
+fn settle(pack: &mut Value, kit: &PowerKit) -> Option<()> {
+    let f = &kit.facts;
+    let code = kit.code;
+    let mut country = template(pack, kit.template)?;
 
     // The country itself.
     let own = country.as_object_mut()?;
@@ -208,36 +256,39 @@ impl Words<'_> {
             _ => v.clone(),
         }
     }
-    /// Wherever a section names the template, it names the new country as well.
-    fn graft(&self, v: &mut Value) {
-        let [from, to] = self.code;
-        match v {
-            Value::Object(o) => {
-                if let Some(own) = o.get(from) {
-                    let own = self.renamed(own);
-                    o.insert(to.into(), own);
-                } else {
-                    o.values_mut().for_each(|x| self.graft(x));
+}
+/// Wherever a section names the template, it names the new countries as well.
+fn graft_into(v: &mut Value, words: &[Words]) {
+    let first = &words[0];
+    match v {
+        Value::Object(o) => {
+            if let Some(own) = o.get(first.code[0]).cloned() {
+                for w in words {
+                    o.insert(w.code[1].into(), w.renamed(&own));
                 }
+            } else {
+                o.values_mut().for_each(|x| graft_into(x, words));
             }
-            Value::Array(a) => {
-                let mut more = vec![];
-                for x in a.iter_mut() {
-                    let about = |s: &Value| s.as_str().is_some_and(|s| self.text(s) != s);
-                    let ours = match x {
-                        Value::Object(o) => o.values().any(about),
-                        _ => about(x),
-                    };
-                    if ours {
-                        more.push(self.renamed(x));
-                    } else {
-                        self.graft(x);
-                    }
-                }
-                a.append(&mut more);
-            }
-            _ => {}
         }
+        Value::Array(a) => {
+            let mut more: Vec<Vec<Value>> = vec![vec![]; words.len()];
+            for x in a.iter_mut() {
+                let about = |s: &Value| s.as_str().is_some_and(|s| first.text(s) != s);
+                let ours = match x {
+                    Value::Object(o) => o.values().any(about),
+                    _ => about(x),
+                };
+                if ours {
+                    for (list, w) in more.iter_mut().zip(words) {
+                        list.push(w.renamed(x));
+                    }
+                } else {
+                    graft_into(x, words);
+                }
+            }
+            a.extend(more.into_iter().flatten());
+        }
+        _ => {}
     }
 }
 
@@ -309,7 +360,11 @@ fn sources(pack: &mut Value, kit: &PowerKit) -> Option<()> {
             f.gdp_published.into(),
             "current USD",
             f.gdp,
-            "Divide annual observation by one million and round down; use as bookmark proxy.",
+            if f.gdp_published.len() < 10 || f.gdp_published.find('.').is_some_and(|i| i < 10) {
+                "Raised to one billion, the smallest economy whose daily payments the game can count in whole millions; use as bookmark proxy."
+            } else {
+                "Divide annual observation by one million and round down; use as bookmark proxy."
+            },
         ),
     ] {
         facts.push(
@@ -392,20 +447,26 @@ fn identities(pack: &mut Value, kit: &PowerKit) -> Option<()> {
             head = Some(person);
         }
     }
-    let head = head.unwrap_or_else(|| {
-        let person = format!("{code}:executive:opening-person");
-        people.push(signed(json!({"id": person, "name": f.executive})));
-        person
-    });
+    let head = if f.executive == "Collective leadership" {
+        table(pack, "/executive_identities/initial_collectives")?.insert(
+            code.into(),
+            json!(format!("reference:{code}:governing-body")),
+        );
+        json!({"kind": "collective", "name": f.executive, "members": []})
+    } else {
+        let person = head.unwrap_or_else(|| {
+            let person = format!("{code}:executive:opening-person");
+            people.push(signed(json!({"id": person, "name": f.executive})));
+            person
+        });
+        json!({"kind": "person", "person": person})
+    };
     let mut office = model;
     office["id"] = json!(format!("{code}:governing-office"));
     office["country"] = json!(code);
     office["title"] = json!(f.office);
     offices.push(office);
-    post(
-        &format!("{code}:governing-office"),
-        json!({"kind": "person", "person": head}),
-    );
+    post(&format!("{code}:governing-office"), head);
     let money = signed(
         json!({"id": format!("{code}:opening-currency"), "country": code,
         "code": f.currency, "validity": day}),
@@ -434,8 +495,10 @@ fn strategy(pack: &mut Value, kit: &PowerKit) -> Option<()> {
     let plain: Vec<_> = n.trait_effects.iter().map(|e| (e.0, e.1, None)).collect();
     let minors = list(pack, "/strategy/minors")?;
     let before = minors.len();
-    minors.retain(|m| m["code"] != code);
-    if minors.len() + 1 != before {
+    // A country from the tables stays on the list as the face it shows to others.
+    let stays = is_world_power(code);
+    minors.retain(|m| stays || m["code"] != code);
+    if minors.len() + usize::from(!stays) != before {
         return None;
     }
     for (state, share) in kit.leanings {

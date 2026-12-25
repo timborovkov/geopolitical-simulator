@@ -218,7 +218,7 @@ fn the_budget_names_taxes_and_spending() {
 }
 #[test]
 fn economic_map_modes_answer_for_countries_and_provinces() {
-    let content = Content::grand_strategy_bundled().unwrap();
+    let content = Content::grand_strategy_world().unwrap();
     let world = world(&content, "GBR", 0);
     for good in ["oil", "housing", "grain"] {
         choose_for_test(eco_table().good(good).unwrap());

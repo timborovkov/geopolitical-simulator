@@ -91,7 +91,7 @@ impl World {
             }
             change += b.outstanding.0 - old;
         }
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         c.debt.0 += change;
         if id == &self.player && change.abs() * 100 > self.gdp(content, id) {
             self.event(

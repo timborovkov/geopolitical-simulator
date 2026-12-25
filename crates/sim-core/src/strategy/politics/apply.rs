@@ -50,7 +50,7 @@ impl World {
                     if elected { "Party deal" } else { "Patronage" },
                 );
                 if elected {
-                    let c = self.countries.get_mut(id).expect("country");
+                    let c = &mut **self.countries.get_mut(id).expect("country");
                     c.legislative_support = (c.legislative_support + 3).min(100);
                 } else {
                     self.group_remember(id, Topic::Loyalty, 6, 365, "Patronage");
@@ -67,7 +67,7 @@ impl World {
                 self.group_remember(id, Topic::Loyalty, 12, 365, "Fear after the purge");
                 self.group_remember(id, Topic::Legitimacy, -6, 365, "The purge");
                 self.replace_leader(id, *group, "is appointed");
-                let c = self.countries.get_mut(id).expect("country");
+                let c = &mut **self.countries.get_mut(id).expect("country");
                 c.elite_support = (c.elite_support - 6).max(0);
                 let p = self.polity_mut(id);
                 let g = p.group_mut(*group);
@@ -238,7 +238,7 @@ impl World {
                     365,
                     "Public inquiry",
                 );
-                let c = self.countries.get_mut(id).expect("country");
+                let c = &mut **self.countries.get_mut(id).expect("country");
                 c.legislative_support = (c.legislative_support - 3).max(0);
                 self.set_politics_cooldown(id, "inquiry".into(), 540);
                 "A judge opens a public inquiry.".into()
@@ -248,7 +248,7 @@ impl World {
                 for k in self.polity(id).coalition.clone() {
                     self.group_remember(id, Topic::Group(k), -5, 365, "Our minister was sacked");
                 }
-                let c = self.countries.get_mut(id).expect("country");
+                let c = &mut **self.countries.get_mut(id).expect("country");
                 c.elite_support = (c.elite_support - 4).max(0);
                 self.set_politics_cooldown(id, "sack".into(), 540);
                 "Three ministers are dismissed and leave the government.".into()

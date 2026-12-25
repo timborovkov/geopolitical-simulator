@@ -95,5 +95,11 @@ pub(crate) fn budget(ui: &mut Ui, world: &World) {
         (line(|p| p.outlays, f.outlays), BAD),
     ];
     chart(ui, &lines, None, 0.0);
-    key(ui, &[("Taxes, $ billion a year", GOOD), ("Spending", BAD)]);
+    key(
+        ui,
+        &[
+            ("Taxes, $ billion a year", GOOD),
+            ("Spending without interest", BAD),
+        ],
+    );
 }

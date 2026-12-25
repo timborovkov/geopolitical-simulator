@@ -1,0 +1,48 @@
+//! Prints how movements for self-rule fare in an unattended campaign.
+//! `cargo run --release -p sim-core --example movement_report -- GBR 2000 30`
+use sim_core::*;
+
+fn main() -> Result<(), String> {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let player = CountryId(args.first().map_or("GBR", String::as_str).into());
+    let number = |i: usize, or: u64| args.get(i).and_then(|v| v.parse().ok()).unwrap_or(or);
+    let (seed, years) = (number(1, 2000), number(2, 30));
+    let content = Content::grand_strategy_bundled()?;
+    let mut world = World::new(&content, player, seed)?;
+    let show = |world: &World| {
+        let state = world.strategy.as_ref().expect("grand strategy");
+        for m in &state.independence.movements {
+            println!(
+                "  {} {:<18} {:<14} support {:>3} organised {:>3} strength {:>3} wrongs {:>3} {} | {} | {}",
+                m.country.0,
+                m.people.id(),
+                m.aim.label(),
+                world.self_rule_support(m),
+                m.organisation,
+                world.self_rule_strength(m),
+                m.memory,
+                m.language.label(),
+                world.self_rule_status(m).label(),
+                m.policy.label(),
+            );
+        }
+    };
+    println!("Opening");
+    show(&world);
+    for _ in 0..years * 73 {
+        world.advance(&content, DaySpan::new(5))?;
+    }
+    println!("After {years} years");
+    show(&world);
+    println!("Records");
+    for r in &world
+        .strategy
+        .as_ref()
+        .expect("grand strategy")
+        .independence
+        .records
+    {
+        println!("  {} {} {}", r.day.units() / 365, r.country.0, r.text);
+    }
+    Ok(())
+}

@@ -54,7 +54,8 @@ master costs less, and less again when a partner holds it, so leaders can be cau
 - **Theft**: a strong intelligence network can copy part of the work on something the target
   knows and you could study. Secrecy technologies reduce the share.
 
-Technologies open building methods, raise output, save fuel, reach new deposits, cut
+Technologies open building methods and better tools, which every building must still pay for before it
+makes more ([how](economy-design.md)). They also save fuel, reach new deposits, cut
 freight costs, add a research team, and strengthen each branch of the forces or the state.
 Other governments use the same orders, each with its own favourite branches and projects.
 

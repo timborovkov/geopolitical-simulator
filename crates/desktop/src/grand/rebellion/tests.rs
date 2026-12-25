@@ -6,7 +6,7 @@ fn troubled() -> (Content, World) {
     let content = Content::grand_strategy_bundled().unwrap();
     let mut world = World::new(&content, id("IND"), 5).unwrap();
     let day = world.day;
-    let s = world.strategy.as_mut().unwrap();
+    let s = &mut **world.strategy.as_mut().unwrap();
     let mut add = |country: &str, home: &str, cause, stage, strength| {
         let id = s.next_id;
         s.next_id += 1;

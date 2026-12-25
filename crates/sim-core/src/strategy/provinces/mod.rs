@@ -112,7 +112,7 @@ impl ProvinceState {
                 );
             }
         }
-        for m in &rules.minors {
+        for m in rules.minors.iter().filter(|m| !rules.is_promoted(&m.code)) {
             state.provinces.insert(
                 m.code.clone(),
                 Province {
@@ -158,7 +158,7 @@ impl World {
     /// Hand a province to another power or state, or to itself. Its industries change hands with it;
     /// people, taxes and the national accounts are the caller's business.
     pub fn transfer_province(&mut self, province: &str, to: &str) -> Result<(), String> {
-        let state = self.strategy.as_mut().ok_or("No provinces here.")?;
+        let state: &mut StrategyState = self.strategy.as_mut().ok_or("No provinces here.")?;
         let p = state
             .provinces
             .provinces
@@ -209,12 +209,15 @@ impl World {
                 p.holder.clone_from(code);
             }
         }
+        let mut owned: BTreeMap<String, Vec<(i32, &mut Province)>> = BTreeMap::new();
+        for (key, p) in &mut provinces.provinces {
+            if let Some(profile) = province_profile(key) {
+                let own = owned.entry(p.holder.clone()).or_default();
+                own.push((profile.economy, p));
+            }
+        }
         for (id, n) in &state.industry.nations {
-            let own = provinces.provinces.iter_mut();
-            let mut own: Vec<(i32, &mut Province)> = own
-                .filter(|(_, p)| p.holder == id.0)
-                .filter_map(|(key, p)| Some((province_profile(key)?.economy, p)))
-                .collect();
+            let mut own = owned.remove(&id.0).unwrap_or_default();
             for k in 0..GOODS {
                 let placed: i32 = own.iter().map(|(_, p)| p.levels[k]).sum();
                 let mut more = n.levels[k] - placed;

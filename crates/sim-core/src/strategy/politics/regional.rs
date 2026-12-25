@@ -98,7 +98,7 @@ impl World {
         let x = self.own_party_mut(id);
         x.cohesion = (x.cohesion + (3 * change).clamp(-9, 6)).clamp(0, 100);
         x.appeal = (x.appeal + (2 * change).clamp(-6, 4)).clamp(10, 90);
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         c.legislative_support = (c.legislative_support + (2 * change).clamp(-6, 4)).clamp(0, 100);
         let verdict = match change {
             0 => "as before".to_string(),

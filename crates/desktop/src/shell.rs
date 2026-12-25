@@ -37,6 +37,8 @@ pub struct Shell {
     pub rail_names: bool,
     /// Height of the nation card in the main menu, from last frame.
     pub card_height: f32,
+    /// What the player typed to find a country in the main menu.
+    pub find: String,
     /// Ministries with something to answer, from last frame's alerts.
     pub marks: Vec<(Tab, Color32)>,
     /// Headlines already shown this session, by day and text.
@@ -85,6 +87,7 @@ impl Default for Shell {
             outliner: true,
             rail_names: false,
             card_height: 560.0,
+            find: String::new(),
             marks: Vec::new(),
             announced: Default::default(),
             reset_scroll: false,
@@ -1424,9 +1427,15 @@ impl GameApp {
         if material::text_button(ui, forward, "Forward", 12.5).clicked() {
             self.navigate_history(true);
         }
-        let back = self.navigation.can_back() && free;
+        // A page inside the ministry of industry goes back to its own list first.
+        let inside = self.tab == Tab::Industry && self.shell.industry.inside();
+        let back = (self.navigation.can_back() || inside) && free;
         if material::text_button(ui, back, "Back", 12.5).clicked() {
-            self.navigate_history(false);
+            if inside {
+                self.shell.industry.leave();
+            } else {
+                self.navigate_history(false);
+            }
         }
     }
 

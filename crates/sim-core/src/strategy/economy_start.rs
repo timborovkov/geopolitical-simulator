@@ -2,20 +2,27 @@
 //! bundled tables of people, provinces, output and trade.
 use super::*;
 
-/// Smaller places have no economy of their own.
+/// Smaller places have no economy of their own, unless they have a government in the campaign.
 const FEWEST: i64 = 200_000;
 
-/// The opening of every country with published figures of people and more than 200,000 of them.
+/// The opening of every country with published figures: all that can be played, and others with
+/// more than 200,000 people.
 pub fn eco_world_seeds() -> Vec<EcoLandSeed> {
+    eco_seeds_where(|_| true)
+}
+/// The same for a campaign in which only some provinces are drawn. A country without any is one
+/// place that carries its code.
+pub(super) fn eco_seeds_where(drawn: impl Fn(&str) -> bool) -> Vec<EcoLandSeed> {
     let mut provinces: BTreeMap<&str, Vec<&ProvinceProfile>> = BTreeMap::new();
-    for p in province_profiles() {
+    for p in province_profiles().iter().filter(|p| drawn(&p.id)) {
         provinces.entry(p.country.0.as_str()).or_default().push(p);
     }
     land_codes()
         .filter_map(|code| {
             let facts = land_facts(code)?;
             let rows = provinces.get(code).map_or(&[][..], Vec::as_slice);
-            (facts.people >= FEWEST && eco_known_land(code)).then(|| seed(code, facts, rows))
+            let counts = facts.people >= FEWEST || power_kit(code).is_some();
+            (counts && eco_known_land(code)).then(|| seed(code, facts, rows))
         })
         .collect()
 }

@@ -137,11 +137,8 @@ impl World {
         let rest = total - kept - c.accounts.firms.0 - c.accounts.households.0;
         c.accounts.external = Money(rest.max(c.opening_money.0 / ABROAD));
         let saved: Vec<i64> = c.households.iter().map(|h| h.cash.0.max(1)).collect();
-        for (h, cash) in c
-            .households
-            .iter_mut()
-            .zip(apportion(c.accounts.households.0, &saved))
-        {
+        let parts = apportion(c.accounts.households.0, &saved);
+        for (h, cash) in c.households.iter_mut().zip(parts) {
             h.cash = Money(cash);
         }
         let flows = &economy.lands[&id.0].flows;

@@ -298,7 +298,7 @@ impl AccruedInterest {
 }
 impl World {
     pub(crate) fn assess_interest(&mut self, id: &CountryId) -> Money {
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         if let Some(f) = &mut c.financing
             && let (numerator, _) = f.bond_numerator()
             && let Some(state) = f.interest_accrual.as_mut()

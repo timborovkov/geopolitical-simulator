@@ -104,7 +104,7 @@ fn new_medicine_slowly_makes_people_healthier() {
     run(&mut plain, &content, 2, hold);
     run(&mut cured, &content, 2, hold);
     for key in ["genome_mapping", "universal_vaccination", "medical_imaging"] {
-        let state = cured.strategy.as_mut().unwrap();
+        let state = &mut **cured.strategy.as_mut().unwrap();
         let known = &mut state.industry.nations.get_mut(&id).unwrap().research.known;
         known.insert(key.into());
     }

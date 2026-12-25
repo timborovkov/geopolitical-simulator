@@ -1,7 +1,7 @@
 //! The economy inside a campaign: it opens with the campaign, takes a step every week and
 //! follows borders and people.
 use super::*;
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 /// The economy of the world, shared between copies of the campaign like its people are.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -27,19 +27,26 @@ impl<'de> Deserialize<'de> for SharedEconomy {
         EcoState::deserialize(deserializer).map(|s| Self(Arc::new(s)))
     }
 }
-/// The economy of 1 January 2000 is the same in every campaign, so it is solved once.
-fn opening() -> SharedEconomy {
-    static OPENING: OnceLock<SharedEconomy> = OnceLock::new();
-    OPENING
-        .get_or_init(|| SharedEconomy(Arc::new(EcoState::opening(&eco_world_seeds()))))
+/// The economy of 1 January 2000 is the same in every campaign with the same provinces, so it is
+/// solved once for each set of them.
+fn opening(provinces: &BTreeMap<String, Province>) -> SharedEconomy {
+    static OPENINGS: OnceLock<Mutex<BTreeMap<Vec<String>, SharedEconomy>>> = OnceLock::new();
+    let known = OPENINGS.get_or_init(Mutex::default);
+    let mut known = known.lock().unwrap_or_else(PoisonError::into_inner);
+    known
+        .entry(provinces.keys().cloned().collect())
+        .or_insert_with(|| {
+            let seeds = eco_seeds_where(|id| provinces.contains_key(id));
+            SharedEconomy(Arc::new(EcoState::opening(&seeds)))
+        })
         .clone()
 }
 impl World {
     /// Campaigns whose people live in provinces have an economy of goods and buildings.
     pub(crate) fn open_economy(&mut self) {
-        let peopled = |s: &StrategyState| !s.population.is_empty() && s.economy.is_empty();
-        if self.strategy.as_ref().is_some_and(peopled) {
-            let mut economy = opening();
+        let state = self.strategy.as_ref();
+        if state.is_some_and(|s| !s.population.is_empty() && s.economy.is_empty()) {
+            let mut economy = opening(&self.st().provinces.provinces);
             self.open_books(&mut economy);
             self.show_groups(&mut economy);
             self.st_mut().economy = economy;

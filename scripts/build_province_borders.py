@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Derive which provinces share a land border from the bundled division outlines.
 
-Run it again whenever data/provinces.json, data/playable or the provinces of an added
-country in strategy/roster change. Islands and provinces that touch no other province
+Run it again whenever data/provinces.json, data/world-provinces.json, data/playable or the
+provinces of an added country in strategy/roster change. Islands and provinces that touch no other province
 get no pair here; the game links them to the nearest ones.
 """
 import collections
@@ -24,9 +24,18 @@ def added_provinces():
     """Divisions of the provinces in the kits, by province."""
     for kit in sorted(ROSTER.glob("*/mod.rs")):
         text = kit.read_text()
-        code = re.search(r'code: "([A-Z]{3})"', text)[1]
+        code = re.search(r'code: "([A-Z]{3})"', text)
+        if not code:
+            continue  # the table countries, read from data/world-provinces.json
+        code = code[1]
         for key, divisions in re.findall(r'\bprovince\(\s*"(\w+)".*?&\[((?:\s*"[A-Z]{3}-\w+",?)+)\s*\]', text, re.S):
             yield code, f"{code}.{key}", re.findall(r'"([^"]+)"', divisions)
+
+
+def world_provinces():
+    """The provinces of the countries built from the tables, each one division."""
+    for p in json.loads((ROOT / "world-provinces.json").read_text())["provinces"]:
+        yield p["country"], p["id"], [p["division"]]
 
 
 def close_borders(points, country):
@@ -54,9 +63,15 @@ def main():
     for code, province, divisions in added_provinces():
         country[province] = code
         home.update((division, province) for division in divisions)
+    by_hand = set(country.values())
+    for code, province, divisions in world_provinces():
+        country[province] = code
+        home.update((division, province) for division in divisions)
+    world = set(country.values()) - by_hand
     added = {code for code in country.values()} - {p["country"] for p in provinces}
     subdivisions = [d for d in atlas["subdivisions"] if d["country"] not in added]
-    for code in sorted(added):
+    subdivisions += json.loads((ROOT / "playable/world-divisions-10m.json").read_text())["subdivisions"]
+    for code in sorted(added - world):
         subdivisions += json.loads((ROOT / f"playable/{code}-divisions-10m.json").read_text())["subdivisions"]
     points = collections.defaultdict(set)
     sides = collections.defaultdict(set)

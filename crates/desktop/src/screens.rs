@@ -245,6 +245,11 @@ impl GameApp {
         cells(ui, 4, 172.0, |ui, index| {
             let (icon, label, value) = match index {
                 0 => ("people", "Population", people(d.population.0)),
+                1 if output_is_estimated(&d.id.0) => (
+                    "coins",
+                    "Opening GDP, estimated",
+                    theme::money(d.gdp.units()),
+                ),
                 1 => ("coins", "Opening GDP", theme::money(d.gdp.units())),
                 2 => (
                     "lightning",
@@ -1499,7 +1504,7 @@ impl GameApp {
             .on_hover_text(exact(c.arrears.0)),
         }
         });
-        if !opening {
+        if !opening && !crate::grand::economy::runs(w) {
             versus(
                 ui,
                 &[("Raised", income, GOOD), ("Due to pay", outgoings, BAD)],
@@ -1567,8 +1572,13 @@ impl GameApp {
             heading(ui, "The budget");
             crate::grand::economy::budget(ui, w);
         }
-        heading(ui, "Yesterday's money");
-        if opening {
+        // The budget above says the same and more.
+        let older = !crate::grand::economy::runs(w);
+        if older {
+            heading(ui, "Yesterday's money");
+        }
+        if !older {
+        } else if opening {
             ui.line("Advance one day to see what came in and what went out.");
         } else {
             let mut flows: [std::collections::BTreeMap<String, i64>; 2] = Default::default();

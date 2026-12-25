@@ -80,7 +80,7 @@ fn sale(content: &Content, code: &str, bps: i64, term: BondTerm) -> BondPlan {
 fn call_in_the_debt(world: &mut World) {
     let me = world.player.clone();
     let tomorrow = CampaignDay::new(world.day.units() + 1);
-    let c = world.countries.get_mut(&me).unwrap();
+    let c = &mut **world.countries.get_mut(&me).unwrap();
     for b in &mut c.financing.as_mut().unwrap().instruments {
         b.maturity_day = Some(tomorrow);
     }
@@ -92,7 +92,12 @@ fn every_country_opens_with_its_own_debt_rate_and_rating() {
     let (content, world) = campaign("GBR");
     world.validate(&content).unwrap();
     assert_eq!(CREDIT_OPENINGS.len(), 15);
-    for o in credit_openings() {
+    let here = |o: &&CreditOpening| world.countries.contains_key(&id(o.country));
+    assert_eq!(
+        credit_openings().filter(here).count(),
+        world.countries.len()
+    );
+    for o in credit_openings().filter(here) {
         let who = id(o.country);
         let share = world.debt_share(&content, &who);
         assert!((share - o.debt * 100).abs() <= 2, "{}: {share}", o.country);
@@ -251,7 +256,7 @@ fn bonds_that_fall_due_are_swapped_or_paid() {
     };
     ok(&mut world, &content, instruct.clone());
     no(&mut world, &content, instruct, "already");
-    let c = world.countries.get_mut(&id("GBR")).unwrap();
+    let c = &mut **world.countries.get_mut(&id("GBR")).unwrap();
     let b = &mut c.financing.as_mut().unwrap().instruments[0];
     let open = b.outstanding.0;
     b.maturity_day = Some(CampaignDay::new(world.day.units() + 1));
@@ -423,7 +428,7 @@ fn a_rescue_brings_money_and_conditions_that_bite() {
         },
         "last offer",
     );
-    let c = world.countries.get_mut(&me).unwrap();
+    let c = &mut **world.countries.get_mut(&me).unwrap();
     c.legislative_support = 100;
     let (before, sum) = (cash(&world, "BRA"), total(&world, "BRA"));
     let q = ok(
@@ -748,7 +753,7 @@ fn damaged_records_are_refused() {
             f.stakes.insert(id("GBR"), f.value + 1);
         },
         |w| {
-            let c = w.countries.get_mut(&id("GBR")).unwrap();
+            let c = &mut **w.countries.get_mut(&id("GBR")).unwrap();
             c.financing.as_mut().unwrap().instruments[0].id = LoanId(3);
         },
     ];
@@ -860,7 +865,11 @@ fn what_homes_lend_leaves_their_savings_and_no_forged_purse_passes() {
         economy.purses_of("BRA").1 / ECO_MILLION
     };
     let lent = saved(&without) - saved(&world);
-    assert!(lent > 0 && lent <= amount, "{lent} of {amount}");
+    // The two campaigns drift a little apart on the way.
+    assert!(
+        lent * 100 >= amount * 95 && lent <= amount,
+        "{lent} of {amount}"
+    );
     round_trip(&world, &content);
     // A purse that hides a part of the loan does not pass.
     let state = world.strategy.as_mut().unwrap();

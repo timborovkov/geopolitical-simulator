@@ -87,7 +87,7 @@ pub(super) struct PeopleLand {
     pub peoples: Vec<PeopleRow>,
 }
 #[derive(Clone, Debug, Deserialize)]
-pub(super) struct ProvinceShare {
+pub(in crate::strategy) struct ProvinceShare {
     pub people: String,
     pub share: i64,
 }
@@ -130,8 +130,23 @@ pub fn land_codes() -> impl Iterator<Item = &'static str> {
 pub(super) fn people_rows(code: &str) -> Option<&'static PeopleLand> {
     people_table().countries.get(code)
 }
+/// The entry of a people that lives in one province of a country and is too few to stand
+/// in the row of the whole country, as another country has it.
+pub(super) fn stray_people(id: &str) -> Option<PeopleRow> {
+    let mut rows = (people_table().countries.values()).flat_map(|l| &l.peoples);
+    let row = rows.find(|r| r.people == id)?;
+    Some(PeopleRow {
+        share: 1,
+        homes: vec![],
+        abroad: 0,
+        without: 0,
+        refugee: 0,
+        ..row.clone()
+    })
+}
 pub(super) fn province_exception(province: &str) -> Option<&'static [ProvinceShare]> {
-    people_table().provinces.get(province).map(Vec::as_slice)
+    let known = people_table().provinces.get(province);
+    known.map(Vec::as_slice).or_else(|| world_peoples(province))
 }
 pub fn people_profiles() -> &'static [PeopleProfile] {
     &people_table().peoples

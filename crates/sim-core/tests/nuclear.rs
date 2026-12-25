@@ -517,7 +517,7 @@ fn a_programme_climbs_its_stages_and_ends_in_a_test_the_world_feels() {
     let mut stages = vec![ProgrammeStage::Study];
     for _ in 0..150 {
         run(&mut world, &content, 30);
-        let bra = world.countries.get_mut(&id("BRA")).unwrap();
+        let bra = &mut **world.countries.get_mut(&id("BRA")).unwrap();
         bra.approval = 60;
         let Some(p) = &of(&world, "BRA").programme else {
             panic!("the programme vanished");

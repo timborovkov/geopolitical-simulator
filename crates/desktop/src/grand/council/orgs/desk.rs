@@ -249,7 +249,7 @@ impl Desk {
             .nations
             .keys()
             .map(|c| c.0.clone())
-            .chain(state.minors.keys().cloned())
+            .chain(state.minors.keys().filter(|c| !world.is_dual(c)).cloned())
             .filter(|c| *c != me.0 && !d.founders.contains(c))
             .filter(|c| World::org_scope_covers_draft(content, d, c))
             .collect();

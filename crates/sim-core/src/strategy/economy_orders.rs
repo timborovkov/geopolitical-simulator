@@ -280,8 +280,7 @@ impl World {
                     ));
                 } else {
                     q.lines.push(
-                        "Output stays the same at first; better tools then raise it further"
-                            .into(),
+                        "Output stays the same at first; better tools then raise it further".into(),
                     );
                 }
             }

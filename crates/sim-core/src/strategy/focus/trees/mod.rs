@@ -9,6 +9,7 @@ mod britain;
 #[path = "../../roster/canada/plan.rs"]
 mod canada;
 mod china;
+mod common;
 mod cuba;
 #[path = "../../roster/egypt/plan.rs"]
 mod egypt;
@@ -91,7 +92,12 @@ mod short {
         }
     }
 }
-/// Every national plan, in the order of country codes, later countries last.
+/// The shared plan as it reads in each country built from the tables.
+pub fn default_focus_trees() -> &'static [FocusTree] {
+    static TREES: std::sync::OnceLock<Vec<FocusTree>> = std::sync::OnceLock::new();
+    TREES.get_or_init(|| world_plans().iter().map(common::tree).collect())
+}
+/// Every national plan written for one country, in the order of country codes, later countries last.
 pub fn focus_trees() -> &'static [FocusTree] {
     static TREES: [FocusTree; 24] = [
         brazil::TREE,

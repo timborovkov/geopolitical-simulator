@@ -339,7 +339,7 @@ impl World {
             p.fee.0,
             "Budget proposal administration",
         );
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         c.budget.capital.0 += p.fee.0;
         c.committed_cash.0 += p.implementation_cost.0;
         let baseline = FiscalTargets::current(c);
@@ -379,7 +379,7 @@ impl World {
         id: &CountryId,
         bill: BudgetBillId,
     ) -> Result<(), String> {
-        let c = self.countries.get_mut(id).ok_or("Unknown country")?;
+        let c = &mut **self.countries.get_mut(id).ok_or("Unknown country")?;
         let b = c
             .fiscal_plans
             .as_mut()
@@ -395,7 +395,7 @@ impl World {
         Ok(())
     }
     pub(crate) fn budget_succession(&mut self, id: &CountryId) {
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         let Some(state) = &mut c.fiscal_plans else {
             return;
         };
@@ -430,7 +430,7 @@ impl World {
         };
         // Resolve as an atomic package; refusal never leaves half a budget funded.
         let mut trial = self.clone();
-        let c = trial.countries.get_mut(id).expect("country");
+        let c = &mut **trial.countries.get_mut(id).expect("country");
         c.committed_cash.0 -= b.implementation_cost.0;
         let stored = c
             .fiscal_plans
@@ -488,7 +488,7 @@ impl World {
                 self.event(id,true,format!("Budget #{} enacted. Reserved implementation paid for its linked programmes; settings change only when each programme operates. Recurring bills remain subject to daily funding.",b.id.0));
             }
             Err(reason) => {
-                let c = self.countries.get_mut(id).expect("country");
+                let c = &mut **self.countries.get_mut(id).expect("country");
                 c.committed_cash.0 -= b.implementation_cost.0;
                 let b = c
                     .fiscal_plans

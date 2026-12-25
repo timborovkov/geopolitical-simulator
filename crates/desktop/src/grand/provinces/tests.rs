@@ -197,9 +197,13 @@ fn stalled_work_and_offers_ask_for_attention() {
 #[test]
 fn map_modes_colour_every_province() {
     let (content, world) = busy();
+    let here = || {
+        let all = province_profiles().iter();
+        all.filter(|p| world.countries.contains_key(&p.country))
+    };
     for lens in [Lens::Roads, Lens::Factories, Lens::Mood] {
         assert!(lens.provincial());
-        assert_eq!(fills(lens, &world).len(), province_profiles().len());
+        assert_eq!(fills(lens, &world).len(), here().count());
         assert!(legend(lens).len() >= 5);
         for code in ["GBR", "NOR"] {
             assert!(
@@ -209,7 +213,7 @@ fn map_modes_colour_every_province() {
             assert!(lens.hint(&content, &world, code).is_some() || lens == Lens::Factories);
         }
     }
-    for p in province_profiles() {
+    for p in here() {
         assert!(map_notes(&content, &world, &p.id).len() >= 4, "{}", p.id);
     }
 }

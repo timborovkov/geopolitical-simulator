@@ -38,6 +38,8 @@ pub struct EcoGoodReport {
     pub sites: i64,
     pub imports: i64,
     pub exports: i64,
+    /// What other members of the customs union sent, less what they took. Nothing outside one.
+    pub near: i64,
     /// Orders and offers in the whole market, which other countries of a union share.
     pub buys: i64,
     pub sells: i64,
@@ -247,6 +249,9 @@ impl EcoState {
             if let Some(m) = market {
                 (r.buys, r.sells) = (m.buys[good], m.sells[good]);
             }
+        }
+        if l.market != land && r.abroad.is_some() {
+            r.near = r.used() + r.exports - r.made() - r.imports;
         }
         r
     }

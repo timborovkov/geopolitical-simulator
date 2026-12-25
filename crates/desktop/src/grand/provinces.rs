@@ -22,13 +22,20 @@ enum Sort {
     Mood,
     Work,
 }
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum ProvinceLeaf {
+    #[default]
+    Works,
+    Movements,
+    Uprisings,
+}
 pub struct Provinces {
     /// Province shown in detail.
     pub selected: Option<String>,
     sort: Sort,
     work: ProvinceWork,
-    /// Shows uprisings instead of the ministry of works.
-    pub uprisings: bool,
+    /// The ministry of works, movements for self-rule, or uprisings.
+    pub leaf: ProvinceLeaf,
     /// Which city is marked or being renamed.
     pub naming: cities::Naming,
 }
@@ -38,7 +45,7 @@ impl Default for Provinces {
             selected: None,
             sort: Sort::Economy,
             work: ProvinceWork::Rail,
-            uprisings: false,
+            leaf: ProvinceLeaf::Works,
             naming: cities::Naming::default(),
         }
     }
@@ -83,22 +90,37 @@ fn signed_lines(lines: &[(String, i32)]) -> Vec<(String, String, Color32)> {
 impl Provinces {
     pub fn show(&mut self, ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
         let state = state(world)?;
-        let count = rebellion::count(world);
-        let label = if count == 0 {
-            "Uprisings".to_string()
-        } else {
-            format!("Uprisings ({count})")
+        let numbered = |label: &str, count: usize| {
+            if count == 0 {
+                label.to_string()
+            } else {
+                format!("{label} ({count})")
+            }
         };
         tabs(
             ui,
-            &mut self.uprisings,
-            &[(false, "Provinces"), (true, &label)],
+            &mut self.leaf,
+            &[
+                (ProvinceLeaf::Works, "Provinces"),
+                (
+                    ProvinceLeaf::Movements,
+                    &numbered("Self-rule", movements::count(world)),
+                ),
+                (
+                    ProvinceLeaf::Uprisings,
+                    &numbered("Uprisings", rebellion::count(world)),
+                ),
+            ],
         );
         ui.add_space(4.0);
-        if self.uprisings {
-            let outcome = rebellion::page(ui, content, world);
+        if self.leaf != ProvinceLeaf::Works {
+            let outcome = if self.leaf == ProvinceLeaf::Uprisings {
+                rebellion::page(ui, content, world)
+            } else {
+                movements::page(ui, content, world)
+            };
             if let Some(Outcome::SelectProvince(_)) = outcome {
-                self.uprisings = false;
+                self.leaf = ProvinceLeaf::Works;
             }
             return outcome;
         }
@@ -210,6 +232,7 @@ impl Provinces {
         }
         outcome = theatre::objective(ui, content, world, &profile.id).or(outcome);
         outcome = rebellion::province(ui, content, world, &profile.id).or(outcome);
+        movements::province(ui, content, world, &profile.id);
         if own {
             theme::section(ui, "Build here");
             outcome = economy::build_here(ui, content, world, &profile.id).or(outcome);
@@ -779,14 +802,14 @@ fn province_row(
         (0.0, "users", short, PARCHMENT),
     ] {
         let x = right - slot * 58.0;
-        paint.text(
+        let drawn = paint.text(
             Pos2::new(x, y),
             Align2::RIGHT_CENTER,
             value,
             bold(14.0),
             color,
         );
-        glyph(paint, Pos2::new(x - 31.0, y), name, 14.0, FAINT);
+        glyph(paint, Pos2::new(drawn.left() - 9.0, y), name, 14.0, FAINT);
     }
     response.on_hover_text(format!(
         "{name}. Infrastructure {}, mood {}, {} people employed.",
@@ -865,7 +888,7 @@ impl Lens {
     pub fn provincial(self) -> bool {
         matches!(
             self,
-            Self::Roads | Self::Factories | Self::Mood | Self::Uprisings
+            Self::Roads | Self::Factories | Self::Mood | Self::Uprisings | Self::Movements
         )
     }
 }
@@ -899,6 +922,9 @@ pub fn fills(lens: Lens, world: &World) -> BTreeMap<&'static str, Color32> {
     }
     if lens == Lens::Factories {
         return economy::fills(world);
+    }
+    if lens == Lens::Movements {
+        return movements::fills(world);
     }
     let Some(state) = state(world) else {
         return BTreeMap::new();
@@ -1016,6 +1042,7 @@ pub fn map_notes(
         ));
     }
     out.extend(rebellion::map_notes(content, world, id));
+    out.extend(movements::map_notes(world, id));
     if p.holder != profile.country.0 && p.holder != id {
         out.push((
             "flag",

@@ -42,7 +42,7 @@ only when it is merged and works in the game.
    - [ ] Construction sector, private investment pool, state budget on the same money
    - [ ] Clear screens for buildings, market, construction, pops and budget; the old ones go
    - [ ] Long games with growth and recessions like those of real countries
-6. [ ] About 150 more countries as full countries, with a shared national plan at first
+6. [x] About 150 more countries as full countries, with a shared national plan at first
 7. [x] Two or three named cities in each province that grow, can be renamed and show on the map
 8. [x] Constitution: basic laws any country can change, monarchy and republic, big transformations, dominant parties that can lose, weak governments, countries without a parliament
 

@@ -54,8 +54,17 @@ impl Stand {
         }
     }
     /// The price this counter is heading for.
-    pub fn target(&self) -> i64 {
-        eco_price(self.buys, self.sells)
+    pub fn target(&self, good: usize) -> i64 {
+        let table = eco_table();
+        if table
+            .goods
+            .get(good)
+            .is_some_and(|g| URGENT.contains(&g.id.as_str()))
+        {
+            eco_price_at(self.buys, self.sells, 4000)
+        } else {
+            eco_price(self.buys, self.sells)
+        }
     }
     /// Take what a claim is worth out of the pot.
     fn share(&mut self, claim: i64) -> i64 {
@@ -64,12 +73,18 @@ impl Stand {
         part
     }
 }
+/// Fuels that nobody replaces or goes without in a few weeks: a quarter more orders than offers takes
+/// their price to the end of the band. AUTHORED.
+const URGENT: [&str; 2] = ["oil", "gas"];
 /// The price for these orders, in ten-thousandths of the base price.
 pub fn eco_price(buys: i64, sells: i64) -> i64 {
+    eco_price_at(buys, sells, 1000)
+}
+fn eco_price_at(buys: i64, sells: i64, force: i64) -> i64 {
     if buys == 0 && sells == 0 {
         return ECO_ONE;
     }
-    let gap = eco_part(buys - sells, 1000, buys.min(sells).max(1)).clamp(-1000, 1000);
+    let gap = eco_part(buys - sells, force, buys.min(sells).max(1)).clamp(-1000, 1000);
     ECO_ONE + gap * 15 / 2
 }
 /// Fee of trade centres on each side of a border in 2000, in ten-thousandths of the price. Real
@@ -811,14 +826,14 @@ impl EcoState {
                 m.till += s.paid - s.given;
                 m.buys[g] = s.buys;
                 m.sells[g] = s.sells;
-                m.prices[g] = step(m.prices[g], s.target());
+                m.prices[g] = step(m.prices[g], s.target(g));
             }
         }
         for (g, s) in abroad.iter().enumerate() {
             world.till += s.paid - s.given;
             world.buys[g] = s.buys;
             world.sells[g] = s.sells;
-            world.prices[g] = step(world.prices[g], s.target());
+            world.prices[g] = step(world.prices[g], s.target(g));
         }
         for ((place, stands), m) in self.places.iter_mut().zip(&floor.places).zip(sold_in) {
             self.markets[*m].till += stands.iter().map(|s| s.paid - s.given).sum::<i64>();
@@ -826,7 +841,8 @@ impl EcoState {
                 place.local_buys[slot] = s.buys;
                 place.local_sells[slot] = s.sells;
                 let price = &mut place.local[slot];
-                *price = step(*price, s.target());
+                // Goods sold where they are made are not among the urgent ones.
+                *price = step(*price, eco_price(s.buys, s.sells));
             }
         }
         for (code, l) in &mut self.lands {

@@ -811,7 +811,7 @@ impl World {
                 });
             }
             CrisisDemand::RegimeConcession => {
-                let c = self.countries.get_mut(target).expect("country");
+                let c = &mut **self.countries.get_mut(target).expect("country");
                 nudge(&mut c.elite_support, -pick(10, 5), 0, 100);
                 impose(self, A::PoliticalReform);
             }

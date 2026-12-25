@@ -207,7 +207,8 @@ impl CurrencyRecord {
     pub(super) fn valid(&self, day: CampaignDay, size: i64, member: bool) -> bool {
         (self.regime == CurrencyRegime::Union) == member
             && self.quote > 0
-            && (0..=size).contains(&self.reserves)
+            // Output can fall while the reserves stay: a few times a year of it is still sound.
+            && (0..=size.saturating_mul(4)).contains(&self.reserves)
             && (0..=100).contains(&self.pressure)
             && (0..=1000).contains(&self.target)
             && (LOWEST_INFLATION..=MAX_INFLATION).contains(&self.wages)
@@ -534,7 +535,7 @@ impl World {
             by
         };
         let m = self.coin_mut(id);
-        m.reserves = (m.reserves + by).clamp(0, size);
+        m.reserves = (m.reserves + by).clamp(0, size.max(m.reserves));
     }
     fn step_pressure(&mut self, content: &Content, id: &CountryId, fair: i32) {
         let regime = self.coin(id).regime;

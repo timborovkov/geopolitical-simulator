@@ -484,7 +484,7 @@ impl World {
             "Subnational decision administration",
         );
         let charter_revision = self.territorial_revision(content, id, self.day);
-        let country = self.countries.get_mut(id).expect("country");
+        let country = &mut **self.countries.get_mut(id).expect("country");
         country.budget.capital.0 += preview.fee.0;
         let state = country.subnational.as_mut().expect("subnational");
         let local = state
@@ -548,7 +548,7 @@ impl World {
     }
     pub(crate) fn regional_succession(&mut self, content: &Content, id: &CountryId) {
         let revision = self.territorial_revision(content, id, self.day);
-        let country = self.countries.get_mut(id).expect("country");
+        let country = &mut **self.countries.get_mut(id).expect("country");
         let Some(state) = &mut country.subnational else {
             return;
         };
@@ -617,7 +617,7 @@ impl World {
             } else {
                 None
             };
-            let c = self.countries.get_mut(id).expect("country");
+            let c = &mut **self.countries.get_mut(id).expect("country");
             let state = c.subnational.as_mut().expect("state");
             let record = state
                 .orders

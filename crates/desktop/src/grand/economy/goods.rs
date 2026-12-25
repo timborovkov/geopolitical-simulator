@@ -88,7 +88,7 @@ impl Goods {
             .collect();
         list.sort_by_key(|(g, r)| (-r.used().max(r.made()), *g));
         for (g, r) in list {
-            let trade = r.exports - r.imports;
+            let trade = r.exports - r.imports - r.near;
             let year = |v: i64| dollars(v * ECO_WEEKS);
             let values = [
                 (price_text(r.price), price_color(r.price), 56.0),
@@ -104,7 +104,10 @@ impl Goods {
                     86.0,
                 ),
             ];
-            let (below, below_color) = pressure(&r);
+            let (below, below_color) = match pressure(&r) {
+                (_, MUTED) => (main_buyers(&r), MUTED),
+                words => words,
+            };
             let line = Entry {
                 icon: good_look(g),
                 name: &goods[g].name,
@@ -114,7 +117,7 @@ impl Goods {
                 marked: false,
             };
             if entry(ui, &line)
-                .on_hover_text("Price: 100 is the usual price of 2000. Made, used and trade are a year's value at usual prices.")
+                .on_hover_text("Price: 100 is the usual price of 2000. Made, used and trade are a year's value at usual prices. Trade is what goes abroad less what comes in, also inside a customs union.")
                 .clicked()
             {
                 self.open(g);
@@ -225,22 +228,29 @@ impl Goods {
         }
         key(ui, &names);
         ui.columns(2, |cells| {
-            let all = r.made() + r.imports;
+            let all = r.made() + r.imports + r.near.max(0);
             jump = side(
                 &mut cells[0],
                 "Where it comes from",
                 good,
                 &r.makers,
-                &[("Imports", "globe", r.imports)],
+                &[
+                    ("Imports", "globe", r.imports),
+                    ("From the customs union", "handshake", r.near),
+                ],
                 all,
             );
-            let all = r.used() + r.exports;
+            let all = r.used() + r.exports + (-r.near).max(0);
+            let [lower, middle, upper] = r.classes;
+            let one = [lower, middle, upper].iter().filter(|v| **v > 0).count() < 2;
             let others = [
-                ("Lower class homes", "house", r.classes[0]),
-                ("Middle class homes", "house", r.classes[1]),
-                ("Upper class homes", "house", r.classes[2]),
+                ("Homes", "house", if one { r.homes } else { 0 }),
+                ("Lower class homes", "house", if one { 0 } else { lower }),
+                ("Middle class homes", "house", if one { 0 } else { middle }),
+                ("Upper class homes", "house", if one { 0 } else { upper }),
                 ("Building sites", "hammer", r.sites),
                 ("Exports", "globe", r.exports),
+                ("To the customs union", "handshake", -r.near),
             ];
             jump =
                 side(&mut cells[1], "Where it goes", good, &r.users, &others, all).or(jump.take());
@@ -326,15 +336,32 @@ fn pressure(r: &EcoGoodReport) -> (String, Color32) {
     let gap = (r.buys - r.sells) * 1000 / r.buys.min(r.sells).max(1);
     match gap {
         _ if r.buys == 0 && r.sells == 0 => ("Nobody makes or buys it".into(), MUTED),
-        20.. => (
+        50.. => (
             format!("Short: orders exceed offers by {}%", (gap / 10).min(999)),
             WARN,
         ),
-        ..=-20 => (
+        ..=-50 => (
             format!("Plenty: offers exceed orders by {}%", (-gap / 10).min(999)),
             INFO,
         ),
         _ => ("Orders and offers agree".into(), MUTED),
+    }
+}
+/// Who buys most of it, for goods that are neither short nor plenty.
+fn main_buyers(r: &EcoGoodReport) -> String {
+    let others = [("homes", r.homes), ("other countries", r.exports)];
+    let users = r.users.iter().take(2);
+    let mut all: Vec<(String, i64)> = users
+        .map(|(k, v)| (eco_table().kinds[*k].name.to_lowercase(), *v))
+        .chain(others.map(|(n, v)| (n.to_string(), v)))
+        .filter(|b| b.1 > 0)
+        .collect();
+    all.sort_by_key(|b| -b.1);
+    all.truncate(2);
+    let names: Vec<String> = all.into_iter().map(|b| b.0).collect();
+    match names.is_empty() {
+        true => String::new(),
+        false => format!("Mostly for {}", names.join(" and ")),
     }
 }
 /// "$33 a barrel"

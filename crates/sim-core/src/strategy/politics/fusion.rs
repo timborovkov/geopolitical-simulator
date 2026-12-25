@@ -284,7 +284,7 @@ impl World {
         self.merge_parties(id, &own, party);
         let share = self.house_share(id, &self.countries[id].coalition);
         if !coalition.contains(party) {
-            let c = self.countries.get_mut(id).expect("country");
+            let c = &mut **self.countries.get_mut(id).expect("country");
             c.legislative_support = c.legislative_support.max(share.min(100));
         }
         format!("{name} dissolves into your party.")
@@ -345,7 +345,7 @@ impl World {
         p.elections.forget(party);
         // Parties from the opening list keep an empty place in the older seat table.
         let founded = party.0.contains(":new-");
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         c.coalition.retain(|x| x != party);
         if founded {
             c.seats.remove(party);

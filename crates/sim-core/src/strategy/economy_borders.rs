@@ -241,11 +241,9 @@ impl World {
             let own = economy.books.get(code).filter(|_| l.market == *code);
             let taxed = own.is_some_and(|b| b.border.values().any(|v| v[0] != 0));
             let free: Vec<&EcoLand> = if taxed || n.tariffs.iter().any(|t| *t > 0) {
-                let others = economy.lands.iter().filter(|(_, o)| o.market != l.market);
-                others
-                    .filter(|(o, _)| self.trades_freely(&id, &CountryId((*o).clone())))
-                    .map(|(_, o)| o)
-                    .collect()
+                let partners = self.free_partners(&id);
+                let lands = partners.iter().filter_map(|o| economy.lands.get(*o));
+                lands.filter(|o| o.market != l.market).collect()
             } else {
                 vec![]
             };
@@ -271,12 +269,17 @@ impl World {
             })
             .collect()
     }
-    fn trades_freely(&self, a: &CountryId, b: &CountryId) -> bool {
+    /// Everybody with whom a country trades without duties, by a zone or a treaty.
+    fn free_partners(&self, id: &CountryId) -> std::collections::BTreeSet<&str> {
         let sc = &self.st().statecraft;
         let free = TreatyArticle::Trade(TradeArticle::FreeTrade);
-        sc.orgs.free_trade(&a.0, &b.0)
-            || sc
-                .treaties_between(a, b)
-                .any(|t| t.a_gives.contains(&free) || t.b_gives.contains(&free))
+        let zones = sc.orgs.free_trade_areas();
+        let mut out: std::collections::BTreeSet<&str> =
+            zones.filter(|z| z.contains(&*id.0)).flatten().collect();
+        let treaties = sc.treaties.iter().filter(|t| t.binds(id));
+        for t in treaties.filter(|t| t.a_gives.contains(&free) || t.b_gives.contains(&free)) {
+            out.extend([&*t.a.0, &*t.b.0]);
+        }
+        out
     }
 }

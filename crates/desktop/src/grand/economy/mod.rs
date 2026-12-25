@@ -49,6 +49,22 @@ fn order(order: EcoOrder) -> StrategyAction {
     StrategyAction::Economy(order)
 }
 impl Economy {
+    /// Whether the page of one building or good is open.
+    pub(super) fn inside(&self) -> bool {
+        match self.view {
+            View::Buildings => self.buildings.kind.is_some(),
+            View::Market => self.goods.good.is_some(),
+            _ => false,
+        }
+    }
+    /// Back to the list.
+    pub(super) fn leave(&mut self) {
+        match self.view {
+            View::Buildings => self.buildings.kind = None,
+            View::Market => self.goods.good = None,
+            _ => {}
+        }
+    }
     /// The pages of the industry ministry. `Err` names a page that another module draws.
     pub(super) fn show(
         &mut self,

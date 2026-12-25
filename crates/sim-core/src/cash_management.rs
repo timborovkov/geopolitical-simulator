@@ -151,7 +151,7 @@ impl World {
         days: DaySpan,
     ) -> Result<(), String> {
         let preview = self.preview_cash_hold(content, id, target, days)?;
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         let state = c.cash_management.as_mut().expect("cash management");
         state.records.push(CashHoldRecord {
             id: request,

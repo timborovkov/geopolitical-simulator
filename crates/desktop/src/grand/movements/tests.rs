@@ -1,0 +1,62 @@
+use super::super::tests::{expect, panel};
+use super::*;
+
+fn asked(player: &str, people: &str, aim: SelfRuleAim) -> (Content, World) {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut world = World::new(&content, id(player), 5).unwrap();
+    let made = world.day;
+    let s = world.strategy.as_mut().unwrap();
+    let m = s
+        .independence
+        .movements
+        .iter_mut()
+        .find(|m| m.country.0 == player && m.people.id() == people)
+        .unwrap();
+    m.demand = Some(SelfRuleDemand {
+        aim,
+        made,
+        expires: CampaignDay::new(made.units() + SELF_RULE_ANSWER),
+    });
+    (content, world)
+}
+#[test]
+fn a_demand_shows_its_answers_and_the_provinces_it_is_about() {
+    let (content, world) = asked("TUR", "kurdish", SelfRuleAim::Autonomy);
+    let before = world.hash();
+    for width in [380.0, 460.0, 620.0] {
+        let words = panel(width, |ui| {
+            page(ui, &content, &world);
+        });
+        expect(
+            &words,
+            &[
+                "Movement of the Kurds",
+                "They demand a parliament",
+                "Grant it",
+                "Refuse",
+                "Provinces they claim",
+                "Diyarbakır",
+                "Abroad",
+            ],
+        );
+    }
+    assert_eq!(world.hash(), before);
+    assert_eq!(count(&world), 1);
+    assert_eq!(alerts(&world).len(), 1);
+}
+#[test]
+fn every_country_has_a_page_a_colour_and_a_hint() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let world = World::new(&content, id("JPN"), 5).unwrap();
+    let all = fills(&world);
+    assert_ne!(all["CAN.quebec"], QUIET);
+    assert_eq!(all["CAN.ontario"], QUIET);
+    for code in state(&world).unwrap().nations.keys() {
+        let mut w = world.clone();
+        w.player = code.clone();
+        panel(400.0, |ui| {
+            page(ui, &content, &w);
+        });
+        assert!(hint(&w, &code.0).is_some());
+    }
+}

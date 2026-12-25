@@ -127,7 +127,14 @@ fn best_method(
             best = i;
         }
     }
-    [best as u8, 0, 0]
+    // Works that use the newer main methods have the lines and robots that go with them.
+    let automation = k.methods[2]
+        .iter()
+        .enumerate()
+        .filter(|(i, m)| *i <= best && (m.needs.is_empty() || known.contains(&m.needs)))
+        .map(|(i, _)| i)
+        .max();
+    [best as u8, 0, automation.unwrap_or(0) as u8]
 }
 fn plan(seed: &EcoLandSeed) -> Plan {
     let t = eco_table();
@@ -758,7 +765,19 @@ impl EcoState {
                     b.sales = eco_part(b.sales, by, 1000);
                 }
             }
+            // Published trade can bring in more of a thing than the methods have a use for. What
+            // would find no buyer is neither imported nor dug up.
+            for (code, l) in &mut self.lands {
+                let market = trial.market_of(code).expect("a market");
+                for (g, v) in l.imports.iter_mut().enumerate() {
+                    if market.sells[g] > market.buys[g] {
+                        *v = eco_part(*v, market.buys[g], market.sells[g]);
+                    }
+                }
+            }
+            self.level_trade();
         }
+        self.count_centres();
     }
     /// The world buys what it sells: scale imports of each good to its exports.
     fn level_trade(&mut self) {
