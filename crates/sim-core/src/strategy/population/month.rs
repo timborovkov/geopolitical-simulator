@@ -73,7 +73,7 @@ pub(super) fn live_month(
     let before = c.bands();
     for (i, n) in c.ages.iter_mut().enumerate() {
         // Hunger takes the youngest and the oldest first.
-        let hunger = rates.hunger * if i < 1 || i > 12 { 60 } else { 25 };
+        let hunger = rates.hunger * if (1..=12).contains(&i) { 25 } else { 60 };
         let dead = whole(
             i64::from(*n),
             (
@@ -542,8 +542,33 @@ impl World {
                 gather(&mut p.communities, floor, MAX_COMMUNITIES);
             }
         }
+        self.lives_against_2000(pop);
         self.close_people_month(content, pop);
         steps
+    }
+    /// Governments answer for what became of people's lives since the campaign began.
+    fn lives_against_2000(&mut self, pop: &PopulationState) {
+        let mut sums: BTreeMap<&str, (i64, i64)> = BTreeMap::new();
+        for p in pop.provinces.values() {
+            let s = sums.entry(p.counted_for.as_str()).or_default();
+            for c in &p.communities {
+                s.0 += c.count() * i64::from(c.living);
+                s.1 += c.count();
+            }
+        }
+        for (code, (living, people)) in sums {
+            let id = CountryId(code.into());
+            if !self.st().nations.contains_key(&id) {
+                continue;
+            }
+            let first = pop.countries.get(code).map_or(0, |b| b.first.living);
+            let change = (living / people.max(1)) as i32 - first;
+            self.nation_mut(&id).set_modifier(
+                "Lives against 2000",
+                EffectKind::PublicMood,
+                (change / 3).clamp(-6, 4),
+            );
+        }
     }
     /// Keep the last twelve months and the size of every year.
     fn close_people_month(&self, content: &Content, pop: &mut PopulationState) {

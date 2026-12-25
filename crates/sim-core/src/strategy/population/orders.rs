@@ -242,7 +242,7 @@ impl World {
             }
             PopulationOrder::Amnesty => "People without papers may register as residents.".into(),
             PopulationOrder::Pension { age, .. } => {
-                format!("Parliament changes the pension rules; the age will be {age}.")
+                format!("The pension rules change; people will retire at {age}.")
             }
             PopulationOrder::Expel { on: true } => "Raids look for people without papers.".into(),
             PopulationOrder::Expel { on: false } => {

@@ -16,7 +16,7 @@ fn show(world: &World, code: &str) {
         .collect();
     let yearly = |v: i64| v * 10_000 / s.people.max(1);
     if let Some(c) = world.countries.get(&CountryId(code.into())) {
-        print!("[food {}] ", c.report.food_coverage);
+        print!("[food {} approval {}] ", c.report.food_coverage, c.approval);
     }
     let pension = world.pension_year(code);
     let book = world
@@ -33,6 +33,15 @@ fn show(world: &World, code: &str) {
             b.borders.quality,
             s.papers
         );
+    }
+    if let Some(b) = book {
+        let top = |list: &std::collections::BTreeMap<String, i64>| {
+            let mut rows: Vec<_> = list.iter().map(|(c, n)| (*n, c.clone())).collect();
+            rows.sort_by(|a, b| b.cmp(a));
+            rows.truncate(6);
+            rows
+        };
+        println!("from {:?} to {:?}", top(&b.came_from), top(&b.went_to));
     }
     println!(
         "{code} {} | under 15 {} older {} | towns {} schooling {} living {} hopes {} radical {} loyal {} | births {} deaths {} abroad {} moved {} per 10,000 | {}",
@@ -119,16 +128,15 @@ fn main() -> Result<(), String> {
                             let Some(country) = world.countries.get(&id) else {
                                 continue;
                             };
-                            let farmers = world.strategy.as_ref().map_or(0, |s| {
-                                s.politics.countries[&id]
-                                    .society
-                                    .stratum(SocialGroup::Farmers)
-                                    .living
-                            });
+                            let p = world.population_of(c);
+                            let net = p.flows.arrived - p.flows.departed;
                             print!(
-                                " {c} food {} farmers {farmers} living {};",
+                                " {c} food {} living {} came {} left {} net {};",
                                 country.report.food_coverage,
-                                world.population_of(c).living
+                                p.living,
+                                p.flows.arrived,
+                                p.flows.departed,
+                                net * 100_000 / p.people.max(1)
                             );
                         }
                         println!();

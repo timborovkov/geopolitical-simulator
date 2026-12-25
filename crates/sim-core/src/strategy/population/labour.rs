@@ -228,10 +228,30 @@ impl World {
 /// Take `total` people out of `held`, in proportion; nobody gives more than they have.
 pub(super) fn take_from(total: i64, held: &[i64]) -> Vec<i64> {
     let sum: i64 = held.iter().sum();
+    share_out(total.min(sum), held)
+}
+/// Split `total` in proportion to `weights` by rounding the running sum. The parts add up
+/// exactly, and none is a whole person or more away from its share. It needs no sorting,
+/// which matters where thousands of small groups are split over ages and jobs.
+pub(super) fn share_out(total: i64, weights: &[i64]) -> Vec<i64> {
+    let sum: i128 = weights.iter().map(|w| i128::from(*w)).sum();
     if sum <= 0 || total <= 0 {
-        return vec![0; held.len()];
+        return vec![0; weights.len()];
     }
-    apportion(total.min(sum), held)
+    let (mut run, mut before) = (0_i128, 0_i64);
+    weights
+        .iter()
+        .map(|w| {
+            run += i128::from(*w);
+            let upto = i128::from(total) * run + sum / 2;
+            // Nearly every split fits into the fast division.
+            let upto = match (i64::try_from(upto), i64::try_from(sum)) {
+                (Ok(a), Ok(b)) => a / b,
+                _ => (upto / sum) as i64,
+            };
+            upto - std::mem::replace(&mut before, upto)
+        })
+        .collect()
 }
 /// Fill and empty the jobs of one province for a month.
 pub(super) fn work_month(p: &mut ProvincePeople, offers: [i64; POP_JOBS], rates: &HomeRates) {
@@ -315,4 +335,20 @@ pub(super) fn work_month(p: &mut ProvincePeople, offers: [i64; POP_JOBS], rates:
     let shift = (farm_before - farm) * (3 + (rates.facts.income / 1500).min(5)) / 10;
     let step = whole(shift.abs(), (1, 1000), p.count() as u64) * shift.signum();
     p.towns = (i64::from(p.towns) + step).clamp(0, 995) as i32;
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn shares_add_up_and_nobody_gives_more_than_they_have() {
+        let held = [7, 0, 1, 900_000_000, 13, 2, 450_000_000];
+        for total in [0, 1, 2, 5, 23, 999, 1_350_000_022, 1_350_000_023] {
+            let parts = take_from(total, &held);
+            assert_eq!(parts.iter().sum::<i64>(), total);
+            assert!(parts.iter().zip(held).all(|(n, h)| *n >= 0 && *n <= h));
+        }
+        assert_eq!(take_from(100, &[3, 4]), [3, 4], "no more than there are");
+        assert_eq!(take_from(100, &[0, 0]), [0, 0]);
+        assert_eq!(share_out(10, &[1, 1, 2]), [3, 2, 5]);
+    }
 }

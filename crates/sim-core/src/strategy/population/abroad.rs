@@ -210,19 +210,29 @@ impl World {
             ),
         ]
     }
+    /// People from a neighbour or a large country who live somewhere without being listed in
+    /// the opening table. Without them the first arrivals would look like a new wave.
+    fn unlisted(a: &LandView, b: &LandView, people: PeopleId) -> i64 {
+        let n = a.peoples.get(&people).copied().unwrap_or(0);
+        if a.borders.contains(&b.code) {
+            (n / 1000).min(b.people / 100)
+        } else {
+            (n / 10_000).min(b.people / 1000)
+        }
+    }
     /// Reasons of one people: those who went before them, and the language.
     fn own_reasons(there: i64, b: &LandView, people: PeopleId) -> [(&'static str, i32); 2] {
         [
             (
                 "Relatives and neighbours there",
-                (log2(there / 500 + 1) * 3).min(36),
+                (log2(there / 5000 + 1) * 4).min(36),
             ),
             ("Language", (b.main.closeness(people) * 8).min(20)),
         ]
     }
     /// Why a people of country `a` would rather live in country `b`.
     fn reasons_between(a: &LandView, b: &LandView, people: PeopleId) -> MoveReasons {
-        let there = b.peoples.get(&people).copied().unwrap_or(0);
+        let there = b.peoples.get(&people).copied().unwrap_or(0) + Self::unlisted(a, b, people);
         let mut out = Self::common_reasons(a, b, between(a, b)).to_vec();
         out.extend(Self::own_reasons(there, b, people));
         out
@@ -254,7 +264,6 @@ impl World {
             .iter()
             .map(|b| (b.people / 1000).isqrt() + 1)
             .collect();
-        let mut kin: BTreeMap<PeopleId, Vec<i32>> = BTreeMap::new();
         let mut out = vec![];
         for (o, a) in views.iter().enumerate() {
             let mut peoples: Vec<(PeopleId, i64)> = a
@@ -278,22 +287,17 @@ impl World {
                 .collect();
             for (people, n) in peoples {
                 let there = &held[&people];
-                let kin = kin.entry(people).or_insert_with(|| {
-                    (0..views.len())
-                        .map(|d| {
-                            Self::own_reasons(there[d], &views[d], people)
-                                .iter()
-                                .map(|(_, v)| *v)
-                                .sum()
-                        })
-                        .collect()
-                });
                 for (d, b) in views.iter().enumerate() {
                     if d == o {
                         continue;
                     }
                     let (points, far) = common[d];
-                    let weight = eagerness(points + kin[d]) * (n / 1000 + 1) / 1000 * room[d];
+                    let kin: i32 =
+                        Self::own_reasons(there[d] + Self::unlisted(a, b, people), b, people)
+                            .iter()
+                            .map(|(_, v)| *v)
+                            .sum();
+                    let weight = eagerness(points + kin) * (n / 1000 + 1) / 1000 * room[d];
                     if weight == 0 {
                         continue;
                     }
@@ -378,24 +382,26 @@ impl World {
         month: u64,
     ) -> Vec<Move> {
         let views = self.land_views(pop, hard);
+        let books: Vec<Option<(i64, i64)>> = views
+            .iter()
+            .map(|v| pop.countries.get(&v.code).map(|b| (b.drive, b.draw)))
+            .collect();
         let mut flows: Vec<(usize, PeopleId, usize, PopPapers, i64, i64, u64)> = vec![];
         for w in Self::wishes_abroad(&views) {
             let (o, d, people, gate) = (w.from, w.to, w.people, w.gate);
             let (a, b) = (&views[o], &views[d]);
-            let (Some(from), Some(to)) = (pop.countries.get(&a.code), pop.countries.get(&b.code))
-            else {
+            let (Some((drive, _)), Some((_, draw))) = (books[o], books[d]) else {
                 continue;
             };
-            let yearly = (((i128::from(w.weight) * i128::from(from.drive)) >> 20)
-                * i128::from(to.draw))
-                >> 20;
+            let yearly =
+                (((i128::from(w.weight) * i128::from(drive)) >> 20) * i128::from(draw)) >> 20;
             // Nobody empties a country in a season.
             let yearly = yearly.min(i128::from(a.people) * 40) as i64;
             if yearly < 6000 {
                 continue;
             }
             // Thin streams travel as a group now and then, on average as many people.
-            let party = (a.people / 50_000).clamp(5, 60);
+            let party = (a.people / 40_000).clamp(5, 120);
             let wave = pop
                 .waves
                 .iter()
@@ -494,7 +500,7 @@ impl World {
             .collect();
         goals.sort_by_key(|(id, w)| (-*w, *id));
         // Small groups do not scatter over the whole country.
-        goals.truncate((count / 60 + 1).min(5) as usize);
+        goals.truncate((count / 250 + 1).min(5) as usize);
         let held: Vec<i64> = origins.iter().map(|(_, _, n)| *n).collect();
         let weights: Vec<i64> = goals.iter().map(|(_, w)| *w).collect();
         // Whoever returns to the country of their own people is a citizen there.
@@ -504,7 +510,7 @@ impl World {
             papers
         };
         // A small flow leaves from a few places, drawn by their size, a large one from all.
-        let groups = (count / 40 + 1) as usize;
+        let groups = (count / 150 + 1) as usize;
         let leaving = if groups < origins.len() {
             let all = held.iter().sum::<i64>().max(1);
             let mut out = vec![0; held.len()];

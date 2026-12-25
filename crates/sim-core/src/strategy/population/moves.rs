@@ -33,12 +33,10 @@ pub(super) fn set_out(c: &mut Community, count: i64, picked: i64) -> Community {
         .collect();
     let mut ages = [0_u32; AGE_BANDS];
     let mut left = count;
-    if weights.iter().sum::<i64>() > 0 {
-        for (i, v) in apportion(count, &weights).into_iter().enumerate() {
-            let v = v.min(i64::from(c.ages[i]));
-            ages[i] = v as u32;
-            left -= v;
-        }
+    for (i, v) in labour::share_out(count, &weights).into_iter().enumerate() {
+        let v = v.min(i64::from(c.ages[i]));
+        ages[i] = v as u32;
+        left -= v;
     }
     // Large parts of a community use up its young people; the others follow.
     for (n, have) in ages.iter_mut().zip(c.ages) {
@@ -215,23 +213,33 @@ impl World {
         let mut moves = vec![];
         for (holder, places) in lands.into_iter().filter(|(_, v)| v.len() > 1) {
             let freedom = self.residence_freedom(holder);
-            let all: i64 = places.iter().map(|id| pop.provinces[*id].count()).sum();
-            for from in &places {
+            let counts: Vec<i64> = places.iter().map(|id| pop.provinces[*id].count()).collect();
+            let sums: Vec<i32> = places.iter().map(|id| appeal.sum(id)).collect();
+            let all: i64 = counts.iter().sum();
+            // How much each people would be among its own in each of the provinces.
+            let mut kin: BTreeMap<PeopleId, Vec<i32>> = BTreeMap::new();
+            for (i, id) in places.iter().enumerate() {
+                for c in &pop.provinces[*id].communities {
+                    kin.entry(c.people).or_insert_with(|| vec![0; places.len()])[i] =
+                        kinship(&pop.provinces[*id], counts[i], c.people);
+                }
+            }
+            for (at, from) in places.iter().enumerate() {
                 let here = &pop.provinces[*from];
+                let away: Vec<i32> = places
+                    .iter()
+                    .map(|to| (appeal.distance_km(from, to) / 100 / 2).min(8) as i32)
+                    .collect();
                 let place = stir(month, crate::stable_hash(from.as_bytes()));
                 for (k, c) in here.communities.iter().enumerate() {
-                    let stay = appeal.sum(from) + kinship(here, c.people);
-                    let mut goals: Vec<(i64, &String)> = places
-                        .iter()
-                        .filter(|to| *to != from)
+                    let kin = &kin[&c.people];
+                    let stay = sums[at] + kin[at];
+                    let mut goals: Vec<(i64, &String)> = (0..places.len())
+                        .filter(|to| *to != at)
                         .filter_map(|to| {
-                            let there = &pop.provinces[*to];
-                            let away = appeal.distance_km(from, to) / 100;
-                            let gap = appeal.sum(to) + kinship(there, c.people)
-                                - stay
-                                - (away / 2).min(8) as i32
-                                + 3;
-                            (gap > 0).then(|| (i64::from(gap) * (there.count() / 1000 + 1), *to))
+                            let gap = sums[to] + kin[to] - stay - away[to] + 3;
+                            (gap > 0)
+                                .then(|| (i64::from(gap) * (counts[to] / 1000 + 1), places[to]))
                         })
                         .collect();
                     goals.sort_by_key(|(w, id)| (-*w, *id));
@@ -249,16 +257,19 @@ impl World {
                     };
                     let bound = c.doing(PopJob::Bound) * 1000 / c.labour().max(1);
                     let free = freedom * (1000 - bound) / 1000;
+                    // A small community sends a few families in some months and nobody in others.
+                    let size = c.count();
+                    let party = (size / 100).clamp(20, 100);
                     let count = whole(
-                        c.count(),
-                        (urge * papers * free, 100_000 * 1000 * 2),
+                        size,
+                        (urge * papers * free, 100_000 * 1000 * 2 * party),
                         stir(place, 200 + k as u64),
-                    );
-                    if count < 20 {
+                    ) * party;
+                    if count == 0 {
                         continue;
                     }
                     // Small groups do not scatter.
-                    goals.truncate((count / 50 + 1) as usize);
+                    goals.truncate((count / 400 + 1) as usize);
                     let weights: Vec<i64> = goals.iter().map(|(w, _)| *w).collect();
                     for ((_, to), n) in goals.iter().zip(apportion(count, &weights)) {
                         moves.push(Move {
@@ -277,12 +288,12 @@ impl World {
     }
 }
 /// How much people like to live among their own, up to 12 points.
-fn kinship(p: &ProvincePeople, people: PeopleId) -> i32 {
+fn kinship(p: &ProvincePeople, all: i64, people: PeopleId) -> i32 {
     let own: i64 = p
         .communities
         .iter()
         .filter(|c| c.people == people)
         .map(Community::count)
         .sum();
-    (own * 1000 / p.count().max(1) / 40).min(12) as i32
+    (own * 1000 / all.max(1) / 40).min(12) as i32
 }

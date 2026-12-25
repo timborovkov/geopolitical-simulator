@@ -157,11 +157,11 @@ Measured on the opening world of 473 places and 186 countries, in an optimised b
 |---|---|
 | Communities | 2,963 |
 | Saved size | 1.14 MB of a 2.09 MB save |
-| A year of the whole campaign | about 8 s, of which 2.9 s fall on the twelve days on which months end |
+| A year of the whole campaign | about 8 s, of which 2.3 s fall on the twelve days on which months end |
 
 Those twelve days include the monthly work of every other system. A month of the population layer alone
-takes roughly 100 ms, **above the budget in the table**. Most of it is carrying out moves and merging
-groups. Between months the layer is shared by all copies of the campaign and costs almost nothing.
+takes roughly 50 ms by instruction count, **above the budget in the table**. Most of it is carrying out
+moves and weighing countries against each other. Between months the layer is shared by all copies of the campaign and costs almost nothing.
 
 ## Known limits
 
