@@ -619,6 +619,10 @@ impl World {
             Motion::Ceasefire { war } => {
                 state.war(*war).ok_or("That war is over.")?;
                 self.guns_silent(*war)?;
+                let since = |v: &VoteRecord| self.day.units() - v.day.units();
+                if (self.sc().votes.iter()).any(|v| &v.motion == motion && since(v) < 270) {
+                    return Err("The council voted on this war within the last nine months.".into());
+                }
             }
             Motion::Peacekeepers { state: code } => {
                 let m = state.minors.get(code).ok_or("Unknown regional state.")?;
@@ -687,9 +691,9 @@ impl World {
             | Motion::DisarmamentConference => self.nuclear_motion_effects(content, motion),
             Motion::Ceasefire { .. } => vec![
                 format!(
-                    "The guns fall silent for {CEASEFIRE_DAYS} days unless one side is close to victory"
+                    "The guns fall silent for {CEASEFIRE_DAYS} days if both leaders listen and neither is close to victory"
                 ),
-                "A leader who fights on gains 12 infamy".into(),
+                "A leader who fights on gains 5 infamy, or 12 when close to victory".into(),
             ],
             Motion::Peacekeepers { state } => vec![
                 format!("+20 stability in {}", target_name(content, state)),

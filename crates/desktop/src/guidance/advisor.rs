@@ -52,6 +52,41 @@ pub fn advice(content: &Content, world: &World) -> Vec<Advice> {
     };
     let started = !explain::first_month(content, world) || c.report.food_coverage > 0;
 
+    // A war comes before everything else.
+    let at_war = state.wars_of(me).next().is_some();
+    for war in state.wars_of(me) {
+        let foe = if war.side(me) == Some(true) {
+            &war.defender
+        } else {
+            &war.attacker
+        };
+        add(
+            110,
+            "sword",
+            BAD,
+            sim_core::with_articles(&format!(
+                "Lead the war against {}",
+                grand::name_of(content, &foe.0)
+            )),
+            sim_core::with_articles(&format!(
+                "{} Look at the fronts and at the chances of peace.",
+                world.war_standing(content, war, me)
+            )),
+            Go::Alert(AlertTarget::Military),
+        );
+    }
+    let uprising = foremost(world);
+    if let Some(r) = uprising {
+        add(
+            105,
+            "fire",
+            BAD,
+            "Face the rebels".into(),
+            sim_core::with_articles(&world.rising_briefing(content, r)),
+            Go::Alert(AlertTarget::Uprisings),
+        );
+    }
+
     let waiting = state.decisions.len() + state.proposals.len() + state.statecraft.offers.len();
     if waiting > 0 {
         add(
@@ -284,7 +319,9 @@ pub fn advice(content: &Content, world: &World) -> Vec<Advice> {
                 | AlertTarget::Agendas
                 | AlertTarget::Envoys
                 | AlertTarget::Research
-        ) || (alert.target == AlertTarget::Treasury && c.arrears.0 > 0);
+        ) || (alert.target == AlertTarget::Treasury && c.arrears.0 > 0)
+            || (alert.target == AlertTarget::Military && at_war)
+            || (alert.target == AlertTarget::Uprisings && uprising.is_some());
         if !covered && matches!(alert.color, BAD | WARN) {
             add(
                 if alert.color == BAD { 86 } else { 60 },
@@ -349,6 +386,24 @@ pub fn advice(content: &Content, world: &World) -> Vec<Advice> {
     let duties = found.iter().filter(|a| a.weight >= OPTIONAL).count();
     found.truncate(duties.clamp(CHANCES, DUTIES));
     found
+}
+
+/// The strongest armed uprising against the player's government.
+fn foremost(world: &World) -> Option<&sim_core::RebelRising> {
+    let rebels = &world.strategy.as_ref()?.rebels;
+    (rebels.risings.iter())
+        .filter(|r| r.country == world.player.0 && r.armed())
+        .max_by_key(|r| (r.strength, std::cmp::Reverse(r.id)))
+}
+/// Wars and civil wars the player's country is in, for the opening letter.
+pub fn fighting(content: &Content, world: &World) -> Option<String> {
+    let state = world.strategy.as_ref()?;
+    let me = &world.player;
+    let mut lines: Vec<String> = (state.wars_of(me))
+        .filter_map(|w| world.war_briefing(content, w, me))
+        .collect();
+    lines.extend(foremost(world).map(|r| world.rising_briefing(content, r)));
+    (!lines.is_empty()).then(|| lines.join(" "))
 }
 
 #[derive(Default)]

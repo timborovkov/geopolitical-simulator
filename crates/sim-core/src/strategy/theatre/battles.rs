@@ -54,13 +54,15 @@ impl World {
         };
         let report = self.report_on(content, &war, &front, false);
         let orders = [0, 1].map(|i| report.sides[i].order.expect("order"));
-        let luck = self.roll(&format!("battle:{front_id}"), 2 * LUCK + 1) - LUCK;
+        let luck = self.roll(&format!("battle:{front_id}"), 2 * LUCK + 1) - LUCK
+            + self.season(war_id, front_id);
         let ratio = edge(report.sides[0].power, report.sides[1].power);
         let gain = movement(ratio + luck, orders);
-        // In the forest columns follow a few tracks: half the ground for the same battle.
+        // In the forest columns follow a few tracks: a third of the ground for the same
+        // battle.
         let slow = front.terrain == Terrain::Jungle && front.kind == FrontKind::Land;
         let gain = if slow {
-            (gain + gain.signum()) / 2
+            gain.signum() * ((gain.abs() + self.roll(&format!("track:{front_id}"), 3)) / 3)
         } else {
             gain
         };
@@ -147,6 +149,16 @@ impl World {
                 format!("{}: {title}, {gain:+}. War score {total:+}.", front.name),
             );
         }
+    }
+    /// Good and bad half-years on a front: who commands there, what the rains and the
+    /// roads do. Different in every campaign.
+    fn season(&self, war: u64, front: u64) -> i32 {
+        let key = format!(
+            "{}:season:{war}:{front}:{}",
+            self.seed,
+            self.day.units() / 180
+        );
+        ((crate::stable_hash(key.as_bytes()) >> 33) % 31) as i32 - 15
     }
     /// Remove strength from one belligerent and return the human cost.
     pub(super) fn bear_losses(
@@ -276,9 +288,9 @@ impl World {
         for side in [0, 1] {
             let behind = if side == 0 { week <= -3 } else { week >= 3 };
             for member in Self::members(&war, side).0 {
+                let strain = self.weekly_strain(&war, side, member, behind);
                 let n = self.nation_mut(member);
-                let cost = 1
-                    + i32::from(behind)
+                let cost = strain
                     + i32::from(blockade[1 - side] && n.exhaustion < 60)
                     + match hardest[side] {
                         FrontOrder::AllOut => 2,

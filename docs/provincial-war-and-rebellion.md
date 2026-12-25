@@ -106,6 +106,7 @@ declaration of war again, and every ending is open.
 
 - [`data/wars-2000.json`](../data/wars-2000.json): Eritrea and Ethiopia since 6 May 1998; Rwanda, Uganda
   and Burundi against the Democratic Republic of the Congo, Zimbabwe, Angola and Namibia since 2 August 1998.
+  Each side has its own aim, such as the border at Badme, and asks for that first at the peace table.
 - [`data/civil-wars-2000.json`](../data/civil-wars-2000.json): struggles for the government in Afghanistan,
   Algeria, Angola, Burundi, Colombia, Congo and Sierra Leone. Rebels with long experience regain some
   strength each month, and good and bad seasons differ from campaign to campaign.
@@ -114,8 +115,9 @@ Not expressed: a country without any central government (Somalia opens under a c
 several rebel armies at once (FARC and ELN, the two wings in eastern Congo), paramilitaries, a zone the
 army has left for talks, talks while the fighting goes on, and soldiers of the United Nations.
 
-A computer-run cabinet leans towards peace or towards fighting on, by its character in that war and by
-who has its ear this quarter, so two wars rarely last equally long.
+How many soldiers died in the Congo before 2000 is unknown: no reliable count was found. The game counts
+from the first day of the campaign and says so on the war screen. The dead of Badme are an estimate for
+both sides together, split evenly.
 
 ## Map
 

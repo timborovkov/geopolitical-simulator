@@ -3,14 +3,14 @@
   "risings": [
     {
       "country": "AFG", "home": "AFG.the_hindu_kush_north_east", "stage": "civil_war", "since": "September 1996",
-      "strength": 45, "roots": 2, "anger": 60, "held": {"AFG.the_hindu_kush_north_east": 90}, "stance": "army",
+      "strength": 40, "roots": 2, "anger": 60, "held": {"AFG.the_hindu_kush_north_east": 90}, "stance": "army",
       "rebels": ["IRN", "RUS", "TJK", "IND"], "government": ["PAK"],
       "text": "The Taliban hold about nine tenths of Afghanistan. The Northern Alliance under Ahmad Shah Massoud defends the north-east, with help from Iran, Russia, Tajikistan and India. Pakistan stands behind the Taliban.",
       "sources": ["https://en.wikipedia.org/wiki/Northern_Alliance", "https://www.fpri.org/article/1999/07/afghanistanding/"]
     },
     {
       "country": "AGO", "home": "AGO.the_diamond_east", "stage": "rebellion", "since": "June 1998",
-      "strength": 38, "roots": 4, "anger": 55, "held": {"AGO.the_diamond_east": 45}, "stance": "army",
+      "strength": 28, "roots": 4, "anger": 55, "held": {"AGO.the_diamond_east": 45}, "stance": "army",
       "text": "The war with UNITA has been running again since June 1998. The army took its strongholds Bailundo and Andulo in October 1999 and Jamba on 24 December. UNITA has fallen back to the east and fights on in small columns.",
       "sources": ["https://www.hrw.org/wr2k1/africa/angola.html", "https://www.wsws.org/en/articles/1999/11/ango-n16.html", "https://reliefweb.int/report/angola/angola-peace-monitor-issue-no5-volvi"]
     },

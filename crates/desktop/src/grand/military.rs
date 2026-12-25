@@ -434,9 +434,16 @@ fn war_card(ui: &mut Ui, content: &Content, world: &World, war: &War) -> Option<
                     .filter(|_| war.started.units() == 0)
                     .map_or_else(String::new, |d| format!(" · Since {d}")),
                 match (attacking, war.leads(me)) {
-                    (true, true) => format!("Goal: {}", war.goal.label()),
-                    (true, false) => format!("Allied goal: {}", war.goal.label()),
-                    (false, _) => format!("Enemy goal: {}", war.goal.label()),
+                    (true, true) => format!("Goal: {}", world.war_aim(war, true)),
+                    (true, false) => format!("Allied goal: {}", world.war_aim(war, true)),
+                    (false, _) => {
+                        let (theirs, own) = (world.war_aim(war, true), world.war_aim(war, false));
+                        if theirs == own {
+                            format!("Enemy goal: {theirs}")
+                        } else {
+                            format!("Enemy goal: {theirs} · Your goal: {own}")
+                        }
+                    }
                 }
             ),
         );
@@ -446,22 +453,32 @@ fn war_card(ui: &mut Ui, content: &Content, world: &World, war: &War) -> Option<
         } else {
             (war.defender_losses, war.attacker_losses)
         };
+        let uncounted = (world.old_war(&war.attacker, &war.defender))
+            .is_some_and(|o| o.war == war.id && o.uncounted);
+        let lost = if uncounted { "lost since 2000" } else { "lost" };
         ui.horizontal(|ui| {
             ui.label(icon_text("skull", 14.0, OURS));
             ui.label(
-                RichText::new(format!("{} lost", thousands(ours)))
+                RichText::new(format!("{} {lost}", thousands(ours)))
                     .font(body(13.5))
                     .color(MUTED),
             );
             ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
                 ui.label(icon_text("skull", 14.0, THEIRS));
                 ui.label(
-                    RichText::new(format!("{} lost", thousands(theirs)))
+                    RichText::new(format!("{} {lost}", thousands(theirs)))
                         .font(body(13.5))
                         .color(MUTED),
                 );
             });
         });
+        if uncounted {
+            ui.label(
+                RichText::new("The dead before 2000 are unknown: no reliable count exists.")
+                    .font(body(12.5))
+                    .color(MUTED),
+            );
+        }
         outcome = theatre::ceasefire(ui, content, world, war);
         outcome = theatre::ladder(ui, content, world, war).or(outcome.take());
         if war.leads(&world.player) {

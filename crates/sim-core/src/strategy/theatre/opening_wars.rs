@@ -1,6 +1,7 @@
 //! Wars that were already being fought on 1 January 2000. They stand in
 //! `data/wars-2000.json` with their sources. Nobody is blamed for them anew: they open
 //! without the price of a declaration, and how they end is up to the campaign.
+use super::super::views::name;
 use super::*;
 use std::sync::OnceLock;
 
@@ -15,6 +16,18 @@ pub struct OldWar {
     pub defender: CountryId,
     /// Days it had lasted when the campaign opened.
     pub fought: u32,
+    /// Nobody has a reliable count of the soldiers killed before the campaign.
+    #[serde(default)]
+    pub uncounted: bool,
+    /// What the attackers and the defenders fight for.
+    #[serde(default)]
+    pub aims: Vec<WarAim>,
+}
+/// What one side of an old war wants, in words and as a term of peace.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct WarAim {
+    pub text: String,
+    pub term: Demand,
 }
 #[derive(Deserialize)]
 struct Row {
@@ -30,6 +43,10 @@ struct Row {
     score: i32,
     /// Dead of the attackers' and of the defenders' side.
     losses: [i64; 2],
+    /// No reliable count of the dead before 2000.
+    #[serde(default)]
+    uncounted: bool,
+    aims: Vec<WarAim>,
     exhaustion: BTreeMap<String, i32>,
     fronts: Vec<FrontRow>,
     /// Province and the country whose army holds it.
@@ -71,11 +88,78 @@ fn nineties(year: u32, month: u32, day: u32) -> u32 {
     years + (1..month).map(|m| days(year, m)).sum::<u32>() + day - 1
 }
 
+fn listed(names: &[String]) -> String {
+    match names {
+        [] => String::new(),
+        [one] => one.clone(),
+        [head @ .., last] => format!("{} and {last}", head.join(", ")),
+    }
+}
+
 impl World {
     /// The belligerents of an old war while it lasts, and afterwards.
     pub fn old_war(&self, attacker: &CountryId, defender: &CountryId) -> Option<&OldWar> {
         (self.strategy.as_ref()?.theatre.old_wars.iter())
             .find(|w| &w.attacker == attacker && &w.defender == defender)
+    }
+    fn old_aim(&self, war: &War, attackers: bool) -> Option<&WarAim> {
+        let old = (self.th().old_wars.iter()).find(|o| o.war == war.id)?;
+        old.aims.get(usize::from(!attackers))
+    }
+    /// What a side of a war wants, for the war screen.
+    pub fn war_aim(&self, war: &War, attackers: bool) -> String {
+        self.old_aim(war, attackers)
+            .map_or_else(|| war.goal.label().to_string(), |a| a.text.clone())
+    }
+    /// The term a government puts first when it dictates peace.
+    pub(in crate::strategy) fn first_term(&self, war: &War, from: &CountryId) -> Demand {
+        let attacks = &war.attacker == from;
+        match self.old_aim(war, attacks) {
+            Some(a) => a.term.clone(),
+            None if attacks => Demand::Goal(war.goal),
+            None => Demand::Goal(WarGoal::Humiliate),
+        }
+    }
+    /// Whom a belligerent fights, since when and how it stands, in two sentences.
+    pub fn war_briefing(&self, content: &Content, war: &War, me: &CountryId) -> Option<String> {
+        let side = war.side(me)?;
+        let enemies = if side { &war.defenders } else { &war.attackers };
+        let since = (self.war_before_2000(&war.attacker, &war.defender))
+            .filter(|_| war.started.units() == 0)
+            .unwrap_or_else(|| spelled(war.started));
+        let names: Vec<String> = enemies.iter().map(|c| name(content, c)).collect();
+        Some(format!(
+            "{} has been at war with {} since {since}. {}",
+            name(content, me),
+            listed(&names),
+            self.war_standing(content, war, me)
+        ))
+    }
+    /// Land held and who has the upper hand.
+    pub fn war_standing(&self, content: &Content, war: &War, me: &CountryId) -> String {
+        let side = war.side(me);
+        let held = |ours: bool| -> Vec<String> {
+            (self.th().ground.iter())
+                .filter(|(_, h)| h.war == war.id && (war.side(&h.by) == side) == ours)
+                .map(|(p, _)| self.province_name(content, p))
+                .collect()
+        };
+        let (taken, lost) = (held(true), held(false));
+        let score = war.score_for(me);
+        let hand = match score {
+            10.. => "your side has the upper hand",
+            ..=-10 => "the enemy has the upper hand",
+            _ => "neither side has the upper hand",
+        };
+        if !lost.is_empty() {
+            format!("Enemy soldiers hold {}, and {hand}.", listed(&lost))
+        } else if !taken.is_empty() {
+            format!("Your side holds {}, and {hand}.", listed(&taken))
+        } else {
+            let mut c = hand.chars();
+            let first = c.next().map(|x| x.to_ascii_uppercase());
+            format!("{}{}.", first.into_iter().collect::<String>(), c.as_str())
+        }
     }
     /// Days a running war has lasted, with those before the campaign.
     pub fn war_days(&self, war: &War) -> u32 {
@@ -161,6 +245,8 @@ impl World {
                 attacker,
                 defender,
                 fought,
+                uncounted: row.uncounted,
+                aims: row.aims.clone(),
             });
             for (province, by) in &row.held {
                 theatre.ground.insert(

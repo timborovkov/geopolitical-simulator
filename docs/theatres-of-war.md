@@ -101,8 +101,8 @@ free the country.
 
 Either side can put up to five terms on the table: a war goal, withdrawal, a change of policy, release
 of a client, recognition of an occupation, or a regional state changing hands. Every term has a price.
-The other side weighs it against the military position, exhaustion, the length of the war, blockades
-and nuclear fear, and shows its reasons. A refusal can bring a counter-offer.
+The other side weighs it against the military position, exhaustion, its reasons to fight on (below),
+blockades and nuclear fear, and shows them. A refusal can bring a counter-offer.
 
 Other terms are reparations for five years (0.8% of GDP a year), a demilitarised border zone, a promise
 to leave a regional state alone, an exchange of prisoners, recognition, a share for a partner, and the
@@ -114,13 +114,27 @@ and got nothing from a rich peace resent it.
 Lasting terms can be broken. That ends any truce within 60 days and gives the other side grounds. Half a
 year of missed payments has a milder effect. A junior belligerent can make a separate peace.
 
+### How long a war lasts
+
+No clock ends a war. Each belligerent weighs its dead for the size of its people, money, opinion at home
+where the press is free (elsewhere only open hatred of the government counts), rebels at home, what is at
+stake, distance, land held and lost, the latest battles or a front that does not move, armed friends, a
+mediator both sides trust, the temper of the leader, a change of government and the mood of the cabinet.
+Exhaustion follows the same causes: heavy losses, an empty treasury and lost weeks add to it.
+
+Partners leave when their own reasons run out. When the leading country wants to go home and a partner
+with a front of its own does not, the partner takes over the lead and fights on. Computer governments
+do not hand the lead to the player. The numbers are authored.
+
 ## Ceasefires
 
 A ceasefire stops the war for 120 days. Fronts freeze, exhaustion eases and terms are easier to agree.
 Now and then somebody fires across the line; the screen says who and counts it. Violations cool the
 other side and may end the ceasefire. Breaking it on purpose costs 6 infamy. It can be renewed near its
-end, and the world council can order one. After 360 days it hardens into an armistice: the war is over,
-but no peace is signed. A war nobody ends in three years freezes the same way. The two may sign a real
+end. The world council can demand one, at most every nine months for the same war; computer governments
+refuse when their reasons to fight are stronger, which costs them 5 infamy. After 360 days it hardens into an armistice: the war is over,
+but no peace is signed. A war freezes the same way when both leaders
+are exhausted and the front no longer moves, or after ten years. The two may sign a real
 peace later; until then clashes are likelier and the unfinished war remains a ground.
 
 ## Clashes below war

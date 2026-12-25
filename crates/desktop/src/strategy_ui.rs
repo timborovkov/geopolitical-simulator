@@ -316,8 +316,10 @@ impl GameApp {
         if world.day.units() == 0 && !self.shell.announced.contains(&opening) {
             let country = grand::name_of(&self.content, &world.player.0);
             let ambition = world.strategy.as_ref().map_or("", |s| s.ambition.label());
+            let trouble = guidance::advisor::fighting(&self.content, world);
+            let trouble = trouble.map_or_else(String::new, |t| format!("\n\n{t}"));
             let text = sim_core::with_articles(&format!(
-                "The century is hours old and {country} is yours to lead. Your ambition: {ambition}.\n\nNew to the job? Let us show you around, one short step at a time. If you know your way, choose a first national focus and send your envoys abroad: \"What now?\" beside the map lists the best first moves."
+                "The century is hours old and {country} is yours to lead. Your ambition: {ambition}.{trouble}\n\nNew to the job? Let us show you around, one short step at a time. If you know your way, choose a first national focus and send your envoys abroad: \"What now?\" beside the map lists the best first moves."
             ));
             let answer = grand::decisions::announcement(
                 ctx,

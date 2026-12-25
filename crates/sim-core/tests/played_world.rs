@@ -79,6 +79,42 @@ fn wars_of_january_2000_are_under_way() {
     assert!(w.strategy.as_ref().unwrap().wars.is_empty());
 }
 
+/// Governments that have fought for years do not offer peace because the campaign opens,
+/// and each wants something of its own.
+#[test]
+fn old_wars_open_with_reasons_to_go_on() {
+    let content = Content::grand_strategy_world().unwrap();
+    for seed in 1..=6 {
+        let w = World::new(&content, id("ETH"), seed).unwrap();
+        let s = w.strategy.as_ref().unwrap();
+        for war in &s.wars {
+            for leader in [&war.attacker, &war.defender] {
+                let will = w.war_will(&content, war, leader).score();
+                let weary = will + s.nations[leader].exhaustion / 2;
+                assert!(weary < 18, "{} {seed}: {weary}", leader.0);
+            }
+            assert_ne!(w.war_aim(war, true), w.war_aim(war, false));
+            let told = w.war_briefing(&content, war, &war.defender).unwrap();
+            assert!(told.contains("1998"), "{told}");
+        }
+    }
+}
+
+/// Ships cannot close the ports of a country that has none.
+#[test]
+fn a_landlocked_country_is_not_blockaded() {
+    let content = Content::grand_strategy_world().unwrap();
+    let mut w = World::new(&content, id("ERI"), 1).unwrap();
+    w.advance(&content, DaySpan::new(8)).unwrap();
+    let war = (w.strategy.as_ref().unwrap().wars.iter())
+        .find(|x| x.attacker == id("ERI"))
+        .unwrap()
+        .id;
+    let order = StrategyAction::Theatre(TheatreOrder::Blockade { war, impose: true });
+    let refused = w.strategy_quote(&content, &id("ERI"), &order).unwrap_err();
+    assert!(refused.contains("no coast"), "{refused}");
+}
+
 /// Seven governments fight for their survival when the campaign opens.
 #[test]
 fn civil_wars_of_january_2000_are_under_way() {

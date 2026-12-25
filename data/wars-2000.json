@@ -5,6 +5,10 @@
       "attacker": "ERI",
       "defender": "ETH",
       "goal": "humiliate",
+      "aims": [
+        {"text": "To win back Badme and settle the disputed border", "term": "demilitarised_zone"},
+        {"text": "To keep Badme and settle the disputed border", "term": "demilitarised_zone"}
+      ],
       "began": "1998-05-06",
       "score": -12,
       "losses": [15000, 15000],
@@ -26,9 +30,14 @@
       "attackers": ["UGA", "BDI"],
       "defenders": ["ZWE", "AGO", "NAM"],
       "goal": "humiliate",
+      "aims": [
+        {"text": "An end to Kinshasa's help for their armed opponents", "term": "realign"},
+        {"text": "Foreign armies out, and no more help for the rebels", "term": "realign"}
+      ],
       "began": "1998-08-02",
       "score": 15,
       "losses": [0, 0],
+      "uncounted": true,
       "losses_note": "No reliable count of soldiers killed before 2000 was found, so the war opens without one.",
       "exhaustion": {"COD": 25, "RWA": 12, "UGA": 12, "BDI": 20, "ZWE": 20, "AGO": 15, "NAM": 10},
       "fronts": [

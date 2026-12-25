@@ -7,6 +7,8 @@ use super::*;
 pub const CEASEFIRE_DAYS: u32 = 120;
 /// Silence this long turns the front line into a border.
 pub const ARMISTICE_DAYS: u32 = 360;
+/// Points a demand of the world council adds to the reasons for a halt.
+const COUNCIL_WORD: i32 = 8;
 /// An armistice protects less than a peace.
 const ARMISTICE_TRUCE: u32 = 365;
 /// Days before the end when somebody has to decide.
@@ -68,29 +70,42 @@ impl World {
                 crate::stable_hash(format!("{}:{}:{}:{key}", self.seed, war.id, id.0).as_bytes());
             ((h >> 33) % 21) as i32 - 10
         };
-        lean("peace".into()) + lean(format!("quarter:{}", self.day.units() / 90)) / 2
+        lean("peace".into()) / 2 + lean(format!("quarter:{}", self.day.units() / 90)) / 3
     }
     /// How the other leader sees a halt, or a longer one.
-    pub fn ceasefire_acceptance(&self, war: &War, from: &CountryId) -> Acceptance {
+    pub fn ceasefire_acceptance(
+        &self,
+        content: &Content,
+        war: &War,
+        from: &CountryId,
+    ) -> Acceptance {
         let other = war.opponent(from);
         let mut a = Acceptance::default();
         let theirs = war.score_for(other);
-        let months = (self.day.units().saturating_sub(war.started.units()) / 30) as i32;
         a.add("Ground they could still win", -14);
         a.add("Their military position", -theirs / 2);
         a.add("Their war exhaustion", self.nation(other).exhaustion / 2);
-        a.add("Length of the war", (months / 2).min(12));
-        a.add("Opinions in their cabinet", self.cabinet_mood(war, other));
+        a.reasons.extend(self.war_will(content, war, other).reasons);
         let room = self.th().rooms.get(&war.id);
         if room.is_some_and(|r| r.ladder >= 3) {
             a.add("Fear of a nuclear war", 25);
         }
         if let Some(c) = self.ceasefire(war.id) {
-            a.add("The guns are already silent", 16);
+            a.add("The guns are already silent", 12);
             let side = usize::from(&war.attacker != from);
             a.add("Your violations", -7 * c.violations[side]);
         }
         a
+    }
+    /// Does a belligerent stop because the world council asks?
+    pub(in crate::strategy) fn heeds_the_council(
+        &self,
+        content: &Content,
+        war: &War,
+        id: &CountryId,
+    ) -> bool {
+        let answer = self.ceasefire_acceptance(content, war, war.opponent(id));
+        answer.score() + COUNCIL_WORD >= 0
     }
     pub(super) fn ceasefire_terms(
         &self,
@@ -136,7 +151,7 @@ impl World {
             format!("After {ARMISTICE_DAYS} days it hardens into an armistice without a peace"),
         ];
         if other != &self.player {
-            let answer = self.ceasefire_acceptance(w, actor);
+            let answer = self.ceasefire_acceptance(content, w, actor);
             q.lines.push(if answer.accepted() {
                 format!("{them} would agree")
             } else {
@@ -294,7 +309,8 @@ impl World {
         }
         if c.until <= self.day {
             let willing = |w: &War, from: &CountryId| {
-                w.opponent(from) != &self.player && self.ceasefire_acceptance(w, from).accepted()
+                w.opponent(from) != &self.player
+                    && self.ceasefire_acceptance(content, w, from).accepted()
             };
             if willing(&w, &w.attacker) && willing(&w, &w.defender) {
                 self.silence_guns(content, war, false);

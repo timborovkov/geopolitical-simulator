@@ -21,6 +21,7 @@ mod opening_wars;
 mod orders;
 mod peace;
 mod skirmishes;
+mod will;
 
 use super::*;
 pub use alarm::*;

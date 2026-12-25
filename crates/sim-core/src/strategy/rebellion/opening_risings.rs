@@ -44,6 +44,24 @@ impl World {
         let old = &self.strategy.as_ref()?.rebels.before;
         old.get(&id).map(|o| o.since.as_str())
     }
+    /// Who fights the government since when and what they hold, in two sentences.
+    pub fn rising_briefing(&self, content: &Content, r: &RebelRising) -> String {
+        let since = self
+            .rising_before_2000(r.id)
+            .map_or_else(|| spelled(r.began), str::to_string);
+        let held: Vec<String> = (r.held.iter())
+            .filter(|(_, share)| **share > 0)
+            .map(|(p, _)| self.province_name(content, p))
+            .collect();
+        format!(
+            "Rebels have fought the government since {since}. {}",
+            if held.is_empty() {
+                "They hold no land of their own.".to_string()
+            } else {
+                format!("They hold land in {}.", held.join(" and "))
+            }
+        )
+    }
     pub(crate) fn open_old_risings(&mut self) {
         if self.strategy.is_none() || self.day.units() != 0 {
             return;
