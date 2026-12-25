@@ -139,9 +139,9 @@ impl Outbreak {
     }
     pub fn deadly_word(&self) -> &'static str {
         match self.deadly {
-            ..=300 => "Rarely fatal",
-            301..=3000 => "Dangerous to the old and weak",
-            3001..=30_000 => "Often fatal",
+            ..=1000 => "Rarely fatal",
+            1001..=10_000 => "Dangerous to the old and weak",
+            10_001..=100_000 => "Often fatal",
             _ => "Kills many of those who catch it",
         }
     }

@@ -176,7 +176,7 @@ impl Exposure {
             Hazard::Flood => steps(self.wet.into(), [250, 500, 900, 1400]),
             Hazard::Drought if self.rain < 40 => 0,
             Hazard::Drought => steps(self.swing.into(), [12, 18, 24, 34]),
-            Hazard::Heat => steps(self.warm.into(), [18, 23, 28, 32]),
+            Hazard::Heat => steps(self.warm.into(), [21, 28, 33, 99]),
             Hazard::Fire => steps(self.yearly(Hazard::Fire), [1, 52_000, 62_000, 75_000]),
             Hazard::Volcano => steps(self.volcano.into(), [1, 3, 6, 10]),
         }

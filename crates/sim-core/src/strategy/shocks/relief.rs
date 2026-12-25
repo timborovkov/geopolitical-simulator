@@ -51,15 +51,14 @@ impl World {
     /// What an answer costs at once, in millions.
     pub fn relief_price(&self, content: &Content, d: &Disaster, answer: ReliefAnswer) -> i64 {
         let id = CountryId(d.holder.clone());
-        // A rich state can do nothing about most of the loss; no answer costs more than
-        // half a percent of output.
-        let share = (self.loss_share(content, d) * answer.price()).min(5000);
-        let homes = d.homeless / 1_000_000 * answer.price() / 4;
         if answer == ReliefAnswer::Local {
-            0
-        } else {
-            self.shock_sum(content, &id, share + homes)
+            return 0;
         }
+        // Shelter and care for people, and part of the damage; never more than half a
+        // percent of output.
+        let share = self.loss_share(content, d) * answer.price();
+        let people = (d.dead * 10 + d.homeless) / 2000 * answer.price() / 12;
+        (self.shock_sum(content, &id, share) + people).min(self.shock_sum(content, &id, 5000))
     }
     /// Only governments without a free press can keep a disaster quiet.
     pub fn may_hush(&self, id: &CountryId) -> bool {
@@ -75,7 +74,10 @@ impl World {
         let grip = self.protection_grip(id);
         match answer {
             ReliefAnswer::Local => (-size, 1 - size),
-            ReliefAnswer::Full => ((size - 1) * grip / 100, (size - 1) * (grip - 50) / 50),
+            ReliefAnswer::Full => (
+                ((size - 1) * grip / 100).max(1),
+                (size - 1) * (grip - 50) / 50,
+            ),
             ReliefAnswer::Abroad => ((size - 1) * grip / 130, (size - 2) * (grip - 40) / 60),
             ReliefAnswer::Hush => (0, 0),
         }
@@ -90,7 +92,7 @@ impl World {
             .clone();
         let place = self.disaster_place(content, &d);
         let holder = CountryId(d.holder.clone());
-        let text = disaster_words(&d, &place);
+        let text = with_articles(&disaster_words(&d, &place));
         if self.is_power(&d.holder) {
             let own = holder == self.player;
             // The decision card that follows stops the clock by itself.
@@ -117,7 +119,9 @@ impl World {
                 .iter_mut()
                 .find(|x| x.id == id)
         {
-            d.appeal = (d.size >= 4).then_some(today);
+            // Rich states manage alone unless very many have died.
+            let asks = d.size >= 4 && (income_of(&d.holder) < 15_000 || d.dead >= 2000);
+            d.appeal = asks.then_some(today);
             d.answer = Some(ReliefAnswer::Local);
         }
         let hushed = self.st().shocks.disaster(id).is_some_and(|d| d.hidden);

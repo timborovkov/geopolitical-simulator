@@ -35,82 +35,6 @@ fn years(content: &Content, w: &mut World, years: u32, mut seen: impl FnMut(&Wor
     w.shocks_validate().unwrap();
 }
 
-#[test]
-#[ignore = "prints figures for tuning"]
-fn figures() {
-    let mut fevers = vec![];
-    for seed in 1..=6 {
-        let (content, mut w) = world(seed, "JPN");
-        let mut n: BTreeMap<Hazard, [u32; 5]> = BTreeMap::new();
-        let mut dead: BTreeMap<Hazard, i64> = BTreeMap::new();
-        let mut top: Vec<(i64, String)> = vec![];
-        let mut fever: BTreeMap<u64, (String, usize, i64, i64, i64)> = BTreeMap::new();
-        for _ in 0..30 {
-            years(&content, &mut w, 1, |w, d| {
-                n.entry(d.hazard).or_default()[usize::from(d.size) - 1] += 1;
-                *dead.entry(d.hazard).or_default() += d.dead;
-                if d.newsworthy() && d.hazard != Hazard::Drought {
-                    *n.entry(Hazard::Volcano).or_default().last_mut().unwrap() += 1;
-                }
-                top.push((
-                    d.dead,
-                    format!(
-                        "{} {} {} {:?}",
-                        d.hazard.label(),
-                        w.province_name(&content, &d.province),
-                        d.holder,
-                        d.answer
-                    ),
-                ));
-            });
-            for o in &w.st().shocks.outbreaks {
-                fever.insert(
-                    o.id,
-                    (o.name.clone(), o.struck(), o.dead(), o.catching, o.deadly),
-                );
-            }
-            for d in &w.st().shocks.disasters {
-                if d.hazard == Hazard::Drought && d.over.is_some() && d.dead > 0 {
-                    top.push((d.dead, format!("Drought-end {}", d.holder)));
-                }
-            }
-        }
-        println!("--- seed {seed}");
-        for (h, c) in &n {
-            println!(
-                "{:18} a year {:6.1}  by size {:?}  dead a year {}",
-                h.label(),
-                c.iter().sum::<u32>() as f32 / 30.,
-                c,
-                dead[h] / 30
-            );
-        }
-        top.sort_by_key(|t| -t.0);
-        top.dedup();
-        for t in top.iter().take(8) {
-            println!("   {} {}", t.0, t.1);
-        }
-        println!(
-            "over 1000 dead a year: {:.2}",
-            top.iter()
-                .filter(|t| t.0 >= 1000 && !t.1.contains("Drought"))
-                .count() as f32
-                / 30.
-        );
-        println!("warming {}", w.warming_permille());
-        let mut f: Vec<_> = fever.into_values().collect();
-        f.sort_by_key(|f| -f.2);
-        println!("outbreaks {} : {:?}", f.len(), &f[..f.len().min(6)]);
-        fevers.extend(f);
-    }
-    println!(
-        "pandemics {} epidemics {} of {}",
-        fevers.iter().filter(|f| f.1 >= 15).count(),
-        fevers.iter().filter(|f| (2..15).contains(&f.1)).count(),
-        fevers.len()
-    );
-}
-
 type Count = BTreeMap<Hazard, [u32; 5]>;
 
 /// Thirty years of nature look like the real world: many small events, few great ones,
@@ -475,4 +399,37 @@ fn any_place_on_earth_has_its_risks() {
         }
     }
     assert_eq!(any, [true; 8]);
+}
+
+/// What the rest of the world reads: rarely, and in whole sentences.
+#[test]
+fn only_great_disasters_abroad_reach_the_news() {
+    let (content, mut w) = world(12, "FRA");
+    let mut lines = vec![];
+    let mut last = 0;
+    for _ in 0..10 {
+        years(&content, &mut w, 1, |_, _| {});
+        let me = w.player.clone();
+        for e in w
+            .events
+            .iter()
+            .filter(|e| e.country == me && e.day.units() > last)
+        {
+            if e.text.starts_with("World news: ") {
+                lines.push(e.text.clone());
+            }
+        }
+        last = w.day.units();
+    }
+    assert!(
+        (5..=60).contains(&lines.len()),
+        "{}: {lines:#?}",
+        lines.len()
+    );
+    for l in &lines {
+        assert!(
+            l.ends_with('.') && !l.contains("..") && !l.contains("  "),
+            "{l}"
+        );
+    }
 }

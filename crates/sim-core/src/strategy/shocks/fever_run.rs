@@ -528,7 +528,8 @@ impl World {
         o.told = Some(day);
         // Small local outbreaks stay on the list; the rest of the world reads of the
         // others.
-        let loud = o.lands.len() > 1 || o.catching >= 130;
+        let loud =
+            o.lands.len() > 2 || o.way == Spreads::Air && o.catching >= 130 || o.deadly >= 100_000;
         let text = format!(
             "{} reports an outbreak of {}. {}. {}.",
             target_name(content, code),
@@ -537,7 +538,7 @@ impl World {
             o.deadly_word()
         );
         if loud && code != self.player.0 {
-            self.world_news(&[], &text);
+            self.world_news(&[], &with_articles(&text));
         }
     }
     /// The player answers the first card about a disease.

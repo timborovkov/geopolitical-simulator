@@ -82,15 +82,11 @@ impl World {
         let dry = d.hazard == Hazard::Drought;
         let what = main_safeguard(d.hazard);
         let grip = self.protection_grip(me);
-        let ready = match d.ready {
-            ..=250 => "There was hardly any",
-            251..=600 => "There was some",
-            _ => "There was good",
-        };
         let mut text = format!(
-            "{} {ready} protection of the kind that counts here ({}).",
+            "{} {} worked at {}% here.",
             disaster_words(d, &place),
-            what.label().to_lowercase()
+            what.label(),
+            d.ready / 10
         );
         if grip < 60 {
             text.push_str(

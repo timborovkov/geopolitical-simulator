@@ -120,7 +120,7 @@ fn blow(hazard: Hazard) -> Blow {
             2500,
             220,
             0,
-            2,
+            1,
             &[(S::Warning, 50, 0), (S::Clinics, 30, 0)],
         ),
         Hazard::Fire => b(

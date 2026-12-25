@@ -90,7 +90,7 @@ fn toll(d: &Disaster) -> String {
     if d.hazard == Hazard::Drought {
         parts.push(format!("{}% of the harvest lost", d.loss / 10));
     } else if d.loss >= 10 {
-        parts.push(format!("{} of damage", theme::money(d.loss)));
+        parts.push(format!("{} of damage", money_text(d.loss)));
     }
     if d.dead > 0 {
         parts.push(format!("{} dead", count_text(d.dead)));
@@ -104,11 +104,11 @@ fn toll(d: &Disaster) -> String {
     parts.join(", ")
 }
 fn disaster_line(ui: &mut Ui, content: &Content, world: &World, d: &Disaster) -> Option<Outcome> {
-    let title = format!(
+    let title = with_articles(&format!(
         "{} in {}",
         d.hazard.label(),
         world.disaster_place(content, d)
-    );
+    ));
     let when = if d.over.is_none() {
         "still going on".into()
     } else {
@@ -158,7 +158,7 @@ pub(crate) fn page(ui: &mut Ui, content: &Content, world: &World) -> Option<Outc
     theme::section(ui, "At home");
     let own: Vec<&Disaster> = (world.known_disasters(me).into_iter())
         .filter(|d| d.holder == me.0 && (d.size >= 2 || d.over.is_none()))
-        .take(ROWS)
+        .take(5)
         .collect();
     let homeless = world.homeless_in(me);
     if homeless >= 1000 {
@@ -177,8 +177,16 @@ pub(crate) fn page(ui: &mut Ui, content: &Content, world: &World) -> Option<Outc
     if own.is_empty() {
         empty(ui, "leaf", "No disaster at home lately.");
     }
+    // An epidemic at home cannot wait below the long table of protection.
+    let ill = (s.outbreaks.iter())
+        .any(|o| o.over.is_none() && o.lands.get(&me.0).is_some_and(|l| l.known));
+    if ill {
+        outcome = epidemics(ui, content, world).or(outcome);
+    }
     outcome = protection(ui, content, world).or(outcome);
-    outcome = epidemics(ui, content, world).or(outcome);
+    if !ill {
+        outcome = epidemics(ui, content, world).or(outcome);
+    }
     outcome = climate(ui, content, world).or(outcome);
     theme::section(ui, "Abroad");
     let abroad: Vec<&Disaster> = (world.known_disasters(me).into_iter())
