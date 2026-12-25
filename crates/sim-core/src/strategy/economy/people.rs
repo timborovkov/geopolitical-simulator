@@ -105,6 +105,19 @@ pub struct EcoHome {
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
 pub struct EcoPeople(pub BTreeMap<String, EcoHome>);
 
+/// Who receives the income of a profession: those people, or whoever runs the business where none
+/// of them live.
+pub(super) fn heir(job: usize, lives: impl Fn(usize) -> bool) -> Option<usize> {
+    [
+        job,
+        eco_job::SHOPKEEPER,
+        eco_job::MANAGER,
+        eco_job::INFORMAL,
+    ]
+    .into_iter()
+    .find(|j| lives(*j))
+    .or_else(|| (0..ECO_JOBS).find(|j| lives(*j)))
+}
 /// Weeks of income that a home likes to have in hand.
 pub const ECO_SAVED_WEEKS: i64 = 8;
 
@@ -204,16 +217,7 @@ impl EcoPops for EcoPeople {
         let Some(home) = self.0.get_mut(place) else {
             return dollars;
         };
-        // Owners who are not there leave their income to whoever runs the business.
-        let to = [
-            job,
-            eco_job::SHOPKEEPER,
-            eco_job::MANAGER,
-            eco_job::INFORMAL,
-        ]
-        .into_iter()
-        .find(|j| home.folk[*j].workers > 0)
-        .or_else(|| (0..ECO_JOBS).find(|j| home.folk[*j].workers > 0));
+        let to = heir(job, |j| home.folk[j].workers > 0);
         let Some(to) = to else {
             return dollars;
         };

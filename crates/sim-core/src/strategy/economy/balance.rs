@@ -221,8 +221,10 @@ impl EcoState {
     fn tax_month(&mut self) {
         for l in self.lands.values_mut().filter(|l| l.auto_taxes) {
             let aim = l.flows.outlays * ECO_TREASURY_WEEKS;
-            let gap = l.flows.outlays - l.flows.taxes + (aim - l.treasury) / 104;
-            let by = eco_part(gap, ECO_ONE, l.flows.taxes.max(1)).clamp(-200, 200) / 2;
+            let income = l.flows.revenue();
+            let gap = l.flows.outlays - income + (aim - l.treasury) / 104;
+            // A state in need moves faster than one with money to give away.
+            let by = eco_part(gap, ECO_ONE, l.flows.taxes.max(1)).clamp(-200, 600) / 2;
             for rate in [
                 &mut l.taxes.wages,
                 &mut l.taxes.goods,

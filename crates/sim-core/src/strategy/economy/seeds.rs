@@ -199,8 +199,14 @@ pub fn eco_land_seed(code: &str, gdp: Option<i64>, places: Vec<EcoPlaceSeed>) ->
     exports[business] = share("serv_exp");
     imports[business] = share("serv_imp");
     let sum = |v: &[i64]| v.iter().sum::<i64>();
+    // Ships bought and sold for the sake of a flag never come to the country.
+    if let Some(ships) = t.good("ships") {
+        for side in [&mut exports, &mut imports] {
+            side[ships] = side[ships].min(gdp * 3 / 100);
+        }
+    }
     let net = if share("exp") > 0 && share("imp") > 0 {
-        share("exp") - share("imp")
+        (share("exp") - share("imp")).max(-gdp * 6 / 10)
     } else {
         (sum(&exports) - sum(&imports)).clamp(-gdp * 15 / 100, gdp * 15 / 100)
     };
@@ -215,6 +221,14 @@ pub fn eco_land_seed(code: &str, gdp: Option<i64>, places: Vec<EcoPlaceSeed>) ->
             ))
         })
         .collect();
+    // Countries that neither grow nor dig a good only pass on what they bought.
+    let output: BTreeMap<usize, i64> = output;
+    for g in (0..ECO_GOODS).filter(|g| eco_needs_nature(*g)) {
+        let own = output.get(&g).copied().unwrap_or(0) * 95 / 100;
+        let passed = (exports[g] - own).max(0);
+        exports[g] -= passed;
+        imports[g] = (imports[g] - passed).max(0);
+    }
     let mut power: BTreeMap<usize, i64> = POWER
         .iter()
         .filter_map(|(source, kind)| Some((t.kind(kind)?, *facts.power.get(*source)?)))
@@ -230,7 +244,7 @@ pub fn eco_land_seed(code: &str, gdp: Option<i64>, places: Vec<EcoPlaceSeed>) ->
         market: code.into(),
         gdp,
         sectors,
-        government: get("gov", 2).max(50),
+        government: get("gov", 2).clamp(50, 400),
         investment: get("inv", 3).clamp(60, 400),
         military: get("mil", 6),
         health,
@@ -243,6 +257,7 @@ pub fn eco_land_seed(code: &str, gdp: Option<i64>, places: Vec<EcoPlaceSeed>) ->
         imports,
         near: Default::default(),
         net,
+        turnover: share("exp") + share("imp"),
         output,
         power,
         known: KNOWN
@@ -252,6 +267,14 @@ pub fn eco_land_seed(code: &str, gdp: Option<i64>, places: Vec<EcoPlaceSeed>) ->
             .collect(),
         places,
     }
+}
+/// Goods of a certain climate or a rare rock. The published lists of who makes them are complete.
+pub fn eco_needs_nature(good: usize) -> bool {
+    let ids = ["coffee", "rubber", "bauxite", "uranium", "phosphates"];
+    eco_table()
+        .goods
+        .get(good)
+        .is_some_and(|g| ids.contains(&g.id.as_str()))
 }
 /// Goods that the older, shorter list of provincial specialities stands for.
 pub fn eco_known_for(speciality: &str) -> Vec<usize> {

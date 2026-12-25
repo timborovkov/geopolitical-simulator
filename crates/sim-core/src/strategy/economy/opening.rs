@@ -30,8 +30,9 @@ pub struct EcoLandSeed {
     pub imports: Vec<i64>,
     /// The part of both that passes inside a customs union; empty outside one.
     pub near: [Vec<i64>; 2],
-    /// Exports less imports of the national accounts, in millions.
+    /// Exports less imports, and both together, of the national accounts, in millions.
     pub net: i64,
+    pub turnover: i64,
     /// Yearly output by good at base prices, in millions, where it is published.
     pub output: BTreeMap<usize, i64>,
     /// Electricity by source in the order of the building types that make it.
@@ -283,9 +284,15 @@ fn plan(seed: &EcoLandSeed) -> Plan {
                 let traded = t.goods[g].traded;
                 let sector = t.kinds[t.maker[g]].sector();
                 let scale = cheap[sector];
-                let least = (e * 1.03 - i).max(if traded { 0.02 * (use_now + e) } else { 0.0 });
+                let least = (e * 1.03 - i).max(if traded && !eco_needs_nature(g) {
+                    0.02 * (use_now + e)
+                } else {
+                    0.0
+                });
                 let goal = match seed.output.get(&g) {
                     Some(v) => Some((*v as f64 * M * scale).max(least)),
+                    // Published lists leave out only those who grow or dig none.
+                    None if eco_needs_nature(g) => Some(0.0),
                     None if need < least => Some(least),
                     None => None,
                 };
@@ -506,6 +513,36 @@ fn pull(k: &EcoKind, p: &EcoPlaceSeed, special: bool, coast: bool) -> f64 {
         _ => base,
     }
 }
+/// Works stand together: a country with few of a kind has them in few provinces, not a little of
+/// everything everywhere. Provinces known for the goods come first, then size and a fixed
+/// choice by name. AUTHORED, for published figures say nothing about it.
+fn gather(info: &EcoKind, k: &KindPlan, rows: &[EcoPlaceSeed], pulls: &mut [f64]) {
+    let works = matches!(info.category.as_str(), "industry" | "mine")
+        || eco_needs_nature(info.main)
+        || matches!(info.id.as_str(), "nuclear_power" | "software_house");
+    if !works || rows.len() < 2 {
+        return;
+    }
+    let posts = info.recipe(k.method).all_posts as f64;
+    let sites = ((k.workers / posts / 1.5).ceil() as usize).clamp(1, rows.len());
+    // Even large trades leave some provinces out.
+    let sites = sites.min((rows.len() * 2).div_ceil(3));
+    let luck = |p: &EcoPlaceSeed| -> f64 {
+        let seed = p.id.bytes().chain(info.id.bytes());
+        let mix = seed.fold(0xcbf2_9ce4_8422_2325_u64, |h, b| {
+            (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
+        });
+        0.4 + ((mix >> 32) % 1000) as f64 / 500.0
+    };
+    let mut order: Vec<usize> = (0..rows.len()).filter(|i| pulls[*i] > 0.0).collect();
+    order.sort_by(|a, b| {
+        let rank = |i: usize| pulls[i] * luck(&rows[i]);
+        rank(*b).total_cmp(&rank(*a)).then(a.cmp(b))
+    });
+    for i in order.into_iter().skip(sites) {
+        pulls[i] = 0.0;
+    }
+}
 /// Bring customs records, which count differently in every country, in line with the balance of
 /// each national account and with each other: the world buys what it sells of every good.
 pub fn eco_level_seeds(seeds: &[EcoLandSeed]) -> Vec<EcoLandSeed> {
@@ -513,7 +550,14 @@ pub fn eco_level_seeds(seeds: &[EcoLandSeed]) -> Vec<EcoLandSeed> {
     let sum = |v: &[f64]| v.iter().sum::<f64>();
     let mut e: Vec<Vec<f64>> = seeds.iter().map(|s| float(&s.exports)).collect();
     let mut i: Vec<Vec<f64>> = seeds.iter().map(|s| float(&s.imports)).collect();
-    let sizes: Vec<f64> = (0..seeds.len()).map(|c| sum(&e[c]) + sum(&i[c])).collect();
+    // Customs say which goods, national accounts how much: goods that only pass through a port
+    // are left out there.
+    let sizes: Vec<f64> = (0..seeds.len())
+        .map(|c| match seeds[c].turnover {
+            0 => sum(&e[c]) + sum(&i[c]),
+            known => known as f64,
+        })
+        .collect();
     let off = seeds.iter().map(|s| s.net as f64).sum::<f64>() / sum(&sizes).max(1.0);
     for _ in 0..80 {
         for (c, seed) in seeds.iter().enumerate() {
@@ -744,7 +788,9 @@ impl EcoState {
             .map(|k| {
                 let info = &t.kinds[k.kind];
                 let special = rows.iter().any(|p| p.known_for.contains(&info.main));
-                let pulls: Vec<f64> = rows.iter().map(|p| pull(info, p, special, coast)).collect();
+                let mut pulls: Vec<f64> =
+                    rows.iter().map(|p| pull(info, p, special, coast)).collect();
+                gather(info, k, rows, &mut pulls);
                 let all: f64 = pulls.iter().sum::<f64>().max(1.0);
                 pulls.iter().map(|v| v / all * k.workers).collect()
             })
@@ -948,9 +994,9 @@ impl EcoState {
         land: &mut EcoLand,
         places: &mut [EcoPlace],
     ) {
-        let t = eco_table();
+        open_owners(&seed.code, land, places);
         // Profits first: they set the tax on dividends and the part that is put back.
-        let mut profits = 0;
+        let (mut profits, mut state) = (0, 0);
         for p in places.iter_mut() {
             for b in p
                 .buildings
@@ -971,70 +1017,73 @@ impl EcoState {
                 b.profit = b.sales - bought - wear - wages - payroll;
                 b.cash = (bought + wear + wages + payroll) * ECO_RESERVE_WEEKS;
                 profits += b.profit.max(0);
+                state += eco_part(b.profit.max(0), b.state, 1000);
             }
         }
-        let tax = plan.taxes[2] / YEAR / profits.max(1) as f64;
-        land.taxes.dividends = whole(tax.min(0.6) * ECO_ONE as f64);
-        let after = profits as f64 * (1.0 - tax.min(0.6));
+        // What the state earns as an owner takes the place of taxes: on dividends first, then on
+        // pay, and what is still left goes to homes.
+        let (profits, state) = (profits as f64, state as f64);
+        let own = (profits - state).max(1.0);
         let private = (plan.points * 0.85 - plan.wear) / YEAR
             - land.lending as f64 / M * land.flows.gdp as f64;
-        land.reinvest = whole((private / after.max(1.0)).clamp(0.02, 0.85) * ECO_ONE as f64);
+        let due = plan.taxes[2] / YEAR;
+        let (mut tax, mut put_back, mut spare) = (0.0, 0.3, 0.0);
+        for _ in 0..8 {
+            // Profits seldom stay as high as on the first day.
+            let earned = state * (1.0 - put_back) * 0.8;
+            let less = f64::min(earned, due * 0.8);
+            spare = earned - less;
+            tax = f64::min((due - less) / own, 0.6);
+            put_back = (private / (own * (1.0 - tax) + state).max(1.0)).clamp(0.02, 0.85);
+        }
+        land.taxes.dividends = whole(tax * ECO_ONE as f64);
+        land.reinvest = whole(put_back * ECO_ONE as f64);
+        for (part, rate) in [
+            (TAX_MIX[0], &mut land.taxes.wages),
+            (TAX_MIX[3], &mut land.taxes.payroll),
+        ] {
+            let sum = plan.spend_public * part / YEAR;
+            let less = spare.min(sum * 0.6);
+            spare -= less;
+            *rate = whole(*rate as f64 * (1.0 - less / sum.max(1.0)));
+        }
+        land.transfers += whole(spare / land.flows.gdp.max(1) as f64 * ECO_ONE as f64);
         land.thrift =
             whole((private * 1.25 / land.flows.gdp.max(1) as f64).max(0.02) * ECO_ONE as f64);
         land.pool = whole((plan.points * 0.85 - plan.wear).max(0.0) / YEAR) * ECO_POOL_WEEKS;
         land.invest = land.pool / ECO_POOL_WEEKS;
-        let mut savings = 0;
-        let mut orders: Vec<(String, EcoHome)> = vec![];
-        for (p, row) in places.iter().zip(&seed.places) {
-            let mut home = EcoHome {
-                people: row.people,
-                schooling: row.schooling,
-                resting: eco_part(row.idle, 600, row.labour.max(1)),
-                ..EcoHome::default()
-            };
-            let mut pay = [0; ECO_JOBS];
-            let mut gains = [0; ECO_JOBS];
-            let mut heads = [0; ECO_JOBS];
-            for b in &p.buildings {
-                let r = b.recipe();
-                if b.is_informal() {
-                    heads[eco_job::INFORMAL] += b.staff;
-                    gains[eco_job::INFORMAL] += b.sales;
-                    continue;
-                }
-                for (j, n) in heads.iter_mut().enumerate() {
-                    *n += eco_part(b.staff, r.posts[j], r.all_posts);
-                }
-                share_wages(r, b.wages(), &mut pay);
-                if !b.info().public() {
-                    let net = eco_part(b.profit.max(0), ECO_ONE - land.taxes.dividends, ECO_ONE);
-                    share_gains(
-                        b.info(),
-                        net - eco_part(net, land.reinvest, ECO_ONE),
-                        &mut gains,
-                    );
-                }
-            }
-            heads[eco_job::IDLE] = (row.labour - heads.iter().sum::<i64>()).max(row.idle / 2);
-            let gift = eco_part(
-                eco_part(land.flows.gdp, land.transfers, ECO_ONE),
-                land.elders[&p.id],
-                1_000_000,
-            ) + eco_part(land.sent_home, land.elders[&p.id], 1_000_000);
-            let weight = |j: usize| heads[j] * if j == eco_job::IDLE { 4 } else { 1 };
-            let all: i64 = (0..ECO_JOBS).map(weight).sum::<i64>().max(1);
-            for j in 0..ECO_JOBS {
-                let income = pay[j] - eco_part(pay[j], land.taxes.wages, ECO_ONE)
-                    + gains[j]
-                    + eco_part(gift, weight(j), all);
-                home.folk[j].workers = heads[j];
-                home.folk[j].income = income;
-                home.folk[j].savings = income * ECO_SAVED_WEEKS;
-                home.folk[j].got = income;
-                savings += home.folk[j].savings;
-            }
-            orders.push((p.id.clone(), home));
+        // Homes must have what the plan lets them spend, or they would hoard or go hungry from the
+        // first day. Gifts from the state make up the difference, and where homes have too much
+        // the tax on pay does.
+        let priced = |g: usize| {
+            (1.0 + land.taxes.goods as f64 / ECO_ONE as f64) * (1000 - land.free(g)) as f64 / 1000.0
+        };
+        let want: f64 = (plan.homes.iter().enumerate())
+            .map(|(g, v)| v * priced(g) / YEAR)
+            .sum();
+        let mut orders = open_incomes(seed, land, places);
+        for _ in 0..4 {
+            let homes = orders.iter().flat_map(|(_, h)| &h.folk);
+            let have = homes.map(|f| f.income).sum::<i64>() as f64;
+            let gdp = land.flows.gdp.max(1) as f64;
+            let gifts = land.transfers as f64 / ECO_ONE as f64 * gdp;
+            // Some gifts always remain: pensions and help for those without work.
+            let more = (want - have).max(-gifts * 0.7);
+            land.transfers += whole(more / gdp * ECO_ONE as f64);
+            let paid: i64 = places
+                .iter()
+                .flat_map(|p| &p.buildings)
+                .filter(|b| !b.is_informal())
+                .map(EcoBuilding::wages)
+                .sum();
+            let left = (have + more - want).max(0.0);
+            land.taxes.wages = (land.taxes.wages
+                + whole(left / paid.max(1) as f64 * ECO_ONE as f64))
+            .min(ECO_ONE * 6 / 10);
+            orders = open_incomes(seed, land, places);
         }
+        let homes = orders.iter().flat_map(|(_, h)| &h.folk);
+        let savings: i64 = homes.map(|f| f.savings).sum();
         fit_habits(plan, land, &mut orders);
         // Money that is there keeps being enough for the output that is there.
         let cash: i64 = places
@@ -1044,9 +1093,72 @@ impl EcoState {
             .sum();
         let money = cash + savings + land.pool + land.treasury;
         land.money_weeks = eco_part(money, 100, land.flows.gdp.max(1));
-        let _ = t;
         self.people.0.extend(orders);
     }
+}
+/// What the people of each province earn and receive in the first week.
+fn open_incomes(seed: &EcoLandSeed, land: &EcoLand, places: &[EcoPlace]) -> Vec<(String, EcoHome)> {
+    let mut orders: Vec<(String, EcoHome)> = vec![];
+    for (p, row) in places.iter().zip(&seed.places) {
+        let mut home = EcoHome {
+            people: row.people,
+            schooling: row.schooling,
+            resting: eco_part(row.idle, 600, row.labour.max(1)),
+            ..EcoHome::default()
+        };
+        let mut pay = [0; ECO_JOBS];
+        let mut gains = [0; ECO_JOBS];
+        let mut heads = [0; ECO_JOBS];
+        for b in &p.buildings {
+            let r = b.recipe();
+            if b.is_informal() {
+                heads[eco_job::INFORMAL] += b.staff;
+                gains[eco_job::INFORMAL] += b.sales;
+                continue;
+            }
+            for (j, n) in heads.iter_mut().enumerate() {
+                *n += eco_part(b.staff, r.posts[j], r.all_posts);
+            }
+            share_wages(r, b.wages(), &mut pay);
+            if !b.info().public() {
+                let own = eco_part(b.profit.max(0), 1000 - b.state, 1000);
+                let net = eco_part(own, ECO_ONE - land.taxes.dividends, ECO_ONE);
+                share_gains(
+                    b.info(),
+                    net - eco_part(net, land.reinvest, ECO_ONE),
+                    &mut gains,
+                );
+            }
+        }
+        heads[eco_job::IDLE] = (row.labour - heads.iter().sum::<i64>()).max(row.idle / 2);
+        // Owners who are not there leave their income to whoever runs the business.
+        for j in 0..ECO_JOBS {
+            if heads[j] == 0 {
+                let to = people::heir(j, |j| heads[j] > 0).unwrap_or(j);
+                let (paid, gained) = (std::mem::take(&mut pay[j]), std::mem::take(&mut gains[j]));
+                pay[to] += paid;
+                gains[to] += gained;
+            }
+        }
+        let gift = eco_part(
+            eco_part(land.flows.gdp, land.transfers, ECO_ONE),
+            land.elders[&p.id],
+            1_000_000,
+        ) + eco_part(land.sent_home, land.elders[&p.id], 1_000_000);
+        let weight = |j: usize| heads[j] * if j == eco_job::IDLE { 4 } else { 1 };
+        let all: i64 = (0..ECO_JOBS).map(weight).sum::<i64>().max(1);
+        for j in 0..ECO_JOBS {
+            let income = pay[j] - eco_part(pay[j], land.taxes.wages, ECO_ONE)
+                + gains[j]
+                + eco_part(gift, weight(j), all);
+            home.folk[j].workers = heads[j];
+            home.folk[j].income = income;
+            home.folk[j].savings = income * ECO_SAVED_WEEKS;
+            home.folk[j].got = income;
+        }
+        orders.push((p.id.clone(), home));
+    }
+    orders
 }
 /// Set wealth from income, and habits and tastes from what the plan sells to homes.
 fn fit_habits(plan: &Plan, land: &mut EcoLand, homes: &mut [(String, EcoHome)]) {
@@ -1093,6 +1205,7 @@ fn fit_habits(plan: &Plan, land: &mut EcoLand, homes: &mut [(String, EcoHome)]) 
                 }
             }
         }
+        let habit_before = habit;
         let mut sold = vec![0.0; ECO_GOODS];
         for (n, row) in shares.iter().enumerate() {
             for (g, s) in row {
@@ -1114,6 +1227,16 @@ fn fit_habits(plan: &Plan, land: &mut EcoLand, homes: &mut [(String, EcoHome)]) 
         }
         for (g, v) in taste.iter_mut().enumerate() {
             *v = (*v * (1.0 + (by[g] - 1.0) * 0.7)).clamp(0.001, 1000.0);
+        }
+        // Any level of wealth would do if habits were free to follow it. The basket of an average
+        // country costs what the table of needs says, so that wealth means the same everywhere.
+        let (mut plain, mut own) = (0.0, 0.0);
+        for n in 0..ECO_NEEDS {
+            plain += want[n] / habit_before[n] * costs[n];
+            own += want[n] / habit_before[n] * habit[n] * costs[n];
+        }
+        for v in &mut habit {
+            *v = (*v * plain / f64::max(own, 1e-9)).clamp(0.01, 60.0);
         }
     }
     land.habits = habit.iter().map(|v| whole(v * 1000.0).max(1)).collect();

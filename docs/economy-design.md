@@ -456,7 +456,7 @@ Treasury, pay the losses of arms works, order what the country lacks and could m
 
 **Research.** A technology opens methods (26 of them) and raises the output or lowers the use of a good. Buildings take that
 up over three years, at half the percentage of the technology tree†, because yearly learning already contains the
-other half. National programmes for industry, energy and food count in the same way. What five governments have mastered spreads to
+other half; a country far behind the leaders gets less of it, because it learns most from them anyway. National programmes for industry, energy and food count in the same way. What five governments have mastered spreads to
 other countries that are rich enough, the sooner the more have it.
 
 **Choice by class and province.** Orders of homes come from a lower, a middle and an upper class. Within a need the upper class
@@ -565,11 +565,27 @@ For each country, in this order. Nothing here is a rule of play: it runs once.
    takes up the difference. Habits do the same for farming, industry and services, until published shares of value added are met.
 4. Published employment by sector is spread over the buildings. **Local skill** is what is left: the output per
    worker that methods do not explain. So GDP, sector shares and employment all hold at once.
-5. Provinces get levels by specialities, deposits, people and economy.
+5. Provinces get levels by specialities, deposits, people and economy. Factories, mines and power stations of one kind
+   stand together in a few provinces†; shops, offices, farms and building firms are everywhere.
 6. A trial week is run eight times. Buildings whose good was short work better and those with unsold goods worse,
    until orders are met.
-7. Tax rates and the part of dividends that is reinvested follow from the same accounts. Everything opens at
-   base prices with orders in balance, so nothing jumps in the first week.
+7. The state gets its part of each building (below). What it earns as an owner lowers the tax on dividends first and then
+   the taxes on pay; the rest goes to homes. Tax rates and the part of dividends that is reinvested follow from the same accounts.
+8. Transfers and the tax on pay are set so that homes earn what the accounts say they spend. Habits are then fitted
+   to that income, with the average habit at 1, so that a level of wealth means the same in every country.
+
+Everything opens at base prices with orders in balance.
+
+**State ownership.** For 26 countries in transition the private share of GDP is an estimate of the
+[European Bank for Reconstruction and Development](https://www.ebrd.com/content/dam/ebrd_dxp/assets/pdfs/office-of-the-chief-economist/transition-report-archive/transition-report-2000/Transition-Report-2000-Employment-Skills-and-Transition-English.pdf)
+(*Transition Report 2000*, table 2.1). For all other countries, China among them, the share of state businesses is
+**authored**: no table that could be verified was found. How the share is spread over kinds of building is authored
+everywhere: networks, oil and mines first, shops and farms last.
+
+**Crops and ores.** Coffee, rubber, bauxite, phosphates and uranium are made only where output or trade of 2000 shows them, and
+new estates of coffee and rubber can be planted only there. Most of what such a country sells on without making it is
+taken off both its imports and its exports. So are ships that change only their flag. National accounts, not customs, say
+how much a country trades in all.
 
 A country with no published figure uses the shares of its income group. Data: `data/economy-2000.json` and
 `data/economy-trade-2000.json`.
@@ -645,6 +661,8 @@ What to know about the figures:
 | Housing, health care, schooling, telephones and banking are needs | They are a large part of spending in rich countries |
 | Full roads lower what a province's buildings bring in and send out; there is no separate price of each good in each province | A price for 50 goods in 1,000 provinces would cost much time and be hard to read |
 | Tariffs and closed borders work on a good, not on each pair of countries | Trade runs between a country and the world market, as in the current game; pairs would need a second set of accounts |
+| The first 5% of a missing input does not lower output | A gap of 3% in one of ten inputs would otherwise stop 3% of a factory; real works keep stores |
+| Businesses of the state put the same part of profits into building as private ones | Their owner would otherwise have to order every machine by hand |
 | Exchange rates | They already exist, and trade needs them once money is conserved |
 
 ## The old accounts
@@ -700,38 +718,42 @@ Prices are kept every four weeks for four years. On the first day there is no pa
 | D world market | Done: trade, exchange rates, lending, customs unions, tariffs, free trade, sanctions, embargoes, blockades and market access. The older layer's tariffs on 14 coarse goods still count beside the duties by good |
 | E construction and investment | Done: orders for sites, methods, owners, subsidies and duties, computer governments that use them, limits of land and deposits, research. Railways and ports built by the older province orders do not yet widen market access |
 | F state budget | The Treasury of the 24 powers and the economy are one purse: taxes, services, transfers, interest and every payment of other systems. The older daily accounts no longer run. Costs, debts and power follow the output published each year. The older goods layer still sets its own prices |
-| G opening of 2000 | Solved from published figures for all countries |
+| G opening of 2000 | Done for all countries: output, trade, employment, owners, incomes. The gaps are named below |
 | H screens | Done, described below. The older goods layer has no screens of its own any more, except the fuel page under Energy |
 | I long runs | Ten-year runs are used for tuning; table below |
 
-Not in the model yet: land tax and dividends to foreign owners. State ownership is nil everywhere on the first day, which is wrong for China and others.
+Not in the model yet: land tax and dividends to foreign owners.
+
+The first week makes within 10% of the published GDP in 146 of 176 countries and within 25% in 23 more. Seven make more than
+that: Iraq, Tajikistan, Palestine, Equatorial Guinea, Guyana, Lesotho and Timor-Leste, the last twice as much. Of the 24 powers all are
+within 10% but Ukraine, whose published output of coal and steel is more than its published GDP has room for.
 
 Growth in the model against the World Bank's, in per cent a year (countries with both figures; real growth is never an
 input). Ten years, 2000 to 2010:
 
 | GDP a head in 2000 | Countries | Model, median | Real, median | Model, by size | Real, by size | Model, lowest and highest |
 |---|---|---|---|---|---|---|
-| under $800 | 59 | 5.0 | 5.2 | 6.0 | 6.1 | −5.3 and 31.2 |
-| $800 to 3,000 | 45 | 5.2 | 4.6 | 7.4 | 7.5 | −0.1 and 10.9 |
-| $3,000 to 10,000 | 28 | 4.2 | 3.7 | 4.2 | 3.2 | 1.9 and 10.3 |
-| over $10,000 | 41 | 2.3 | 2.1 | 1.6 | 1.6 | −1.0 and 7.4 |
+| under $800 | 59 | 4.8 | 5.2 | 4.9 | 6.1 | 0.6 and 12.8 |
+| $800 to 3,000 | 45 | 5.0 | 4.6 | 5.2 | 7.5 | −1.4 and 7.6 |
+| $3,000 to 10,000 | 28 | 4.0 | 3.7 | 3.9 | 3.2 | −0.1 and 5.8 |
+| over $10,000 | 41 | 1.6 | 2.1 | 1.3 | 1.6 | 0.3 and 3.5 |
 
 Thirty years in the model, against the real average of 2000 to 2019:
 
 | GDP a head in 2000 | Countries | Model, median | Real, median | Model, by size | Real, by size | Model, lowest and highest |
 |---|---|---|---|---|---|---|
-| under $800 | 57 | 5.1 | 5.3 | 5.4 | 5.8 | −2.9 and 16.1 |
-| $800 to 3,000 | 45 | 4.8 | 3.8 | 6.2 | 6.4 | 0.9 and 9.5 |
-| $3,000 to 10,000 | 28 | 3.9 | 3.3 | 4.0 | 2.5 | 2.3 and 10.2 |
-| over $10,000 | 41 | 2.4 | 2.0 | 1.9 | 1.7 | 0.8 and 6.6 |
+| under $800 | 57 | 5.0 | 5.3 | 5.3 | 5.8 | 0.8 and 8.4 |
+| $800 to 3,000 | 45 | 4.3 | 3.8 | 5.0 | 6.4 | 1.7 and 5.9 |
+| $3,000 to 10,000 | 28 | 3.2 | 3.3 | 3.2 | 2.5 | 1.2 and 4.0 |
+| over $10,000 | 41 | 1.4 | 2.0 | 1.3 | 1.7 | −0.2 and 3.0 |
 
 Known faults:
 
-- The groups fit better than the countries in them. Over ten years the USA grows 1.0% a year instead of 1.8% and China 9.2%
-  instead of 10.6%; Japan, Germany and France grow faster than they did, and Italy 2.1% instead of 0.3%.
-- World output falls by up to 1.4% in the first two years before it grows.
-- One country ends the ten years, and one the thirty, with less output than 90% of 2000. Saudi Arabia
-  shrinks over ten years because oil profits fall while the state spends on.
+- The groups fit better than the countries in them. Over ten years China grows 4.9% a year instead of 10.6%, Korea 2.6%
+  instead of 4.7%, Saudi Arabia 0.8% instead of 3.9% and the USA 1.1% instead of 1.8%. Italy grows 2.0% instead of 0.3%.
+- Rich countries as a group grow about half a point too slowly.
+- World output falls by up to 1.8% in the first two years before it grows. No country falls below 90% of its output of
+  2000 in that time, and one ends the ten years there.
 - These runs are of the economy alone. A campaign adds research, governments, wars and events. In six years of a campaign with
-  computer governments, output reaches 193% of 2000 in Ukraine, 161% in Russia, 158% in Saudi Arabia, 137% in Brazil, 187% in
-  China and 107% in the USA. The first four grow too fast.
+  computer governments, output reaches 195% of 2000 in Russia, 169% in Ukraine, 158% in India, 150% in China, 118% in Germany,
+  114% in the USA and 120% in the world. Russia and Ukraine grow too fast.

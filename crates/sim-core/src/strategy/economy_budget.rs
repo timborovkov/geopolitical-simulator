@@ -147,7 +147,7 @@ impl World {
         let flows = &economy.lands[&id.0].flows;
         let day = |weekly: i64| Money(millions(weekly / 7));
         c.public_day = Some(crate::PublicDay {
-            revenue: day(flows.taxes),
+            revenue: day(flows.revenue()),
             spending: day(flows.outlays),
             services_cost: day(flows.outlays - flows.transfers),
             output: day(flows.gdp),
@@ -221,7 +221,7 @@ impl World {
             h.food_coverage = eased(economy.food_met(&id.0));
         }
         c.report = DailyReport {
-            revenue: day(l.flows.taxes),
+            revenue: day(l.flows.revenue()),
             spending: day(l.flows.outlays),
             interest: Money(interest),
             unpaid: Money(due - interest),

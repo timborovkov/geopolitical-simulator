@@ -13,6 +13,7 @@ mod build;
 mod command;
 mod handover;
 mod opening;
+mod owners;
 mod people;
 mod report;
 mod roads;
@@ -25,6 +26,7 @@ pub use book::*;
 pub use build::*;
 pub use command::*;
 pub use opening::*;
+use owners::open_owners;
 pub use people::*;
 pub use report::*;
 pub use roads::*;
@@ -181,6 +183,10 @@ pub struct EcoFlows {
     pub state_gains: i64,
 }
 impl EcoFlows {
+    /// What reaches the Treasury in a week: taxes and duties, and what state businesses pay in.
+    pub fn revenue(&self) -> i64 {
+        self.taxes + self.state_gains
+    }
     pub fn tax_dividends(&self) -> i64 {
         self.taxes - self.tax_wages - self.tax_goods - self.tax_payroll - self.duties
     }

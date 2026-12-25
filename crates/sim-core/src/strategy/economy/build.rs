@@ -47,10 +47,20 @@ impl EcoLand {
     pub fn lead(&self) -> i64 {
         1000 + eco_part(self.output_each(), 2000, LEADER)
     }
+    /// Thousandths that a worker makes less than one in the leading countries.
+    pub fn behind(&self) -> i64 {
+        (1000 - eco_part(self.output_each(), 1000, LEADER)).clamp(0, 1000)
+    }
+    /// The same for one business: whoever makes far more than the best method promises pays dearly
+    /// for every further step.
+    fn lead_of(&self, b: &EcoBuilding) -> i64 {
+        let over = eco_part(b.skill, 1000, ECO_ONE * 3 / 2).clamp(1000, 5000);
+        eco_part(self.lead(), over * over, 1_000_000)
+    }
     /// Yearly gain in output per worker without new tools, in ten-thousandths: people learn from
     /// those ahead of them, the faster the better they are schooled.
     pub fn learning(&self, schooling: i64) -> i64 {
-        let behind = (1000 - eco_part(self.output_each(), 1000, LEADER)).max(0);
+        let behind = self.behind();
         50 + eco_part(behind * behind / 1000 * 350, 600 + schooling / 2, 1_000_000)
     }
     /// Yearly real output of one worker in dollars.
@@ -70,6 +80,12 @@ impl EcoLand {
             let part = if self.treasury < 0 { 3 } else { 1 };
             eco_part(self.flows.gdp, self.works, ECO_ONE * part)
         }
+    }
+}
+impl EcoPlace {
+    /// Whether hands are missing for more posts of a business.
+    fn wants_tools(&self, b: &EcoBuilding) -> bool {
+        !self.spare || self.hands < 500 || b.staff * 100 < b.posts() * 95
     }
 }
 impl EcoState {
@@ -178,14 +194,13 @@ impl EcoState {
                     let one = b.level_cost(l.cost);
                     // Without hands for new posts, land or ore, those that are there are given
                     // better tools.
-                    let empty = b.staff * 100 < b.posts() * 95 || p.hands < 500;
                     let room = p.room_for(b.info(), &l.queue);
                     if !private && room == 0 {
                         continue;
                     }
-                    let renews = private && (!p.spare || empty || room == 0);
+                    let renews = private && (p.wants_tools(b) || room == 0);
                     let (size, points) = if renews {
-                        let all = eco_part(eco_part(one, b.size, 100), l.lead(), 1000).max(1);
+                        let all = eco_part(eco_part(one, b.size, 100), l.lead_of(b), 1000).max(1);
                         let gain = eco_part(points, 1_000_000, all).clamp(1, 60_000);
                         (gain, eco_part(all, gain, 1_000_000).max(1))
                     } else {
@@ -278,6 +293,11 @@ impl EcoState {
                 if full < 850 || b.sold < 880 || gain <= 0 {
                     continue;
                 }
+                let gain = if p.wants_tools(b) {
+                    eco_part(gain, l.lead(), l.lead_of(b))
+                } else {
+                    gain
+                };
                 // Empty posts and unsold goods put investors off by degrees.
                 let ease = (full - 850).min(150) * (b.sold - 880).min(100) / 150 + 1;
                 let worth = eco_part(b.level_cost(l.cost), b.size, 100) / 1000;

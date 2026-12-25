@@ -136,6 +136,9 @@ impl World {
                         "coast" if room == 0 && !p.limits.contains_key("coast") => {
                             "This province has no coast.".into()
                         }
+                        "arable" if room == 0 && eco_needs_nature(k.main) => {
+                            "The crop does not grow in this province.".into()
+                        }
                         "arable" => format!("Farmland for {} more levels is left.", room / 100),
                         by if by.starts_with("deposit") && room == 0 => {
                             "No more of the deposit is known here.".into()

@@ -426,6 +426,8 @@ impl EcoState {
                     let weight = (4000 * v / all_used).min(1000);
                     short = short.max((1_000_000 - cover) / 1000 * weight / 1000);
                 }
+                // Stores and thrift cover a small gap; what is more stops machines.
+                let short = (short - ECO_STRETCH).max(0) * 1000 / (1000 - ECO_STRETCH);
                 b.input += ((1000 - short).max(50) - b.input) / 2;
                 let stand = floor.stand(m, p, ECO_POINTS);
                 let got = eco_part(run.wear, stand.cover(), 1_000_000);
@@ -650,8 +652,7 @@ impl EcoState {
                 flows.dividends += paid;
                 let state = paid * b.state / 1000;
                 let tax = eco_part(paid - state, land.taxes.dividends, ECO_ONE);
-                land.treasury += state + tax;
-                flows.state_gains += state;
+                land.treasury += tax;
                 flows.taxes += tax;
                 let private = paid - state - tax;
                 let room = if land.pool < land.full_pool() {
@@ -660,10 +661,15 @@ impl EcoState {
                     // Nobody adds to a fund that lies idle.
                     0
                 };
-                let pooled = eco_part(private, land.reinvest, ECO_ONE).clamp(0, room.max(0));
+                // State businesses put as much aside for building as private ones do.
+                let pooled =
+                    eco_part(private + state, land.reinvest, ECO_ONE).clamp(0, room.max(0));
                 flows.pooled += pooled;
                 land.pool += pooled;
-                share_gains(k, private - pooled, &mut gains);
+                let own = eco_part(pooled, state, (private + state).max(1));
+                land.treasury += state - own;
+                flows.state_gains += state - own;
+                share_gains(k, private - (pooled - own), &mut gains);
             }
             // Transfers follow the number of people out of work and out of age.
             let heads = pops.heads(&place.id);
@@ -854,6 +860,9 @@ pub(super) fn share_gains(k: &EcoKind, sum: i64, gains: &mut [i64; ECO_JOBS]) {
     }
     gains[owners[0].0] += left;
 }
+/// Thousandths of an input that can be missing before output suffers.
+const ECO_STRETCH: i64 = 50;
+
 /// Every building says how many people it wants; the province sends who can come.
 fn hire(place: &mut EcoPlace, pops: &mut dyn EcoPops, kept_up: &std::collections::BTreeSet<u8>) {
     let jobs = &eco_table().jobs;
@@ -971,10 +980,10 @@ impl EcoBuilding {
             }
         } else if self.profit < 0 && self.cash < self.reserve() / 4 {
             -10
-        } else if hiring && come < 400 && self.profit > bill / 50 {
+        } else if hiring && come < 400 && self.profit > bill / 8 {
             // The more a business earns, the sooner it pays what it takes.
             (self.profit * 10 / bill.max(1)).clamp(3, 15)
-        } else if !spare && self.profit > bill / 5 {
+        } else if !spare && self.profit > bill / 3 {
             // Where everybody has work, people get their part of a good year.
             (self.profit * 5 / bill.max(1)).min(3)
         } else if come == 1000 && self.profit < bill / 10 {

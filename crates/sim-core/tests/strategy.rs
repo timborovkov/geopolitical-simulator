@@ -10,6 +10,7 @@ mod cities;
 mod currencies;
 mod economy;
 mod economy_budget;
+mod economy_opening;
 mod economy_orders;
 mod economy_report;
 mod embassies;

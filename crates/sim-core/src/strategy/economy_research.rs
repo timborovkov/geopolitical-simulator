@@ -95,6 +95,8 @@ impl World {
             else {
                 continue;
             };
+            // Who is far behind learns most of this from others already, year by year.
+            let worth = PERCENT * (1000 - land.behind() * 7 / 10) / 1000;
             let new: Vec<String> = n
                 .research
                 .known
@@ -109,15 +111,14 @@ impl World {
                     match *effect {
                         TechEffect::Output(good, percent) => {
                             for kind in makers(good) {
-                                *land.gains.entry(kind).or_insert(0) +=
-                                    i64::from(percent) * PERCENT;
+                                *land.gains.entry(kind).or_insert(0) += i64::from(percent) * worth;
                             }
                         }
                         TechEffect::Saves(good, percent) => {
                             for (g, info) in t.goods.iter().enumerate() {
                                 if info.traded && eco_coarse_good(&info.id) == good {
                                     *land.thrifts.entry(g as u8).or_insert(0) +=
-                                        i64::from(percent) * PERCENT;
+                                        i64::from(percent) * worth;
                                 }
                             }
                         }
@@ -140,7 +141,7 @@ impl World {
                             let centre = t.kinds.iter().position(|k| k.main == ECO_TRADE);
                             if let Some(k) = centre {
                                 *land.gains.entry(k as u8).or_insert(0) +=
-                                    i64::from(percent) * PERCENT;
+                                    i64::from(percent) * worth;
                             }
                         }
                         _ => {}
@@ -154,7 +155,7 @@ impl World {
                 if change != 0 {
                     for (i, k) in t.kinds.iter().enumerate() {
                         if helped(group, k) {
-                            *land.gains.entry(i as u8).or_insert(0) += change * PERCENT;
+                            *land.gains.entry(i as u8).or_insert(0) += change * worth;
                         }
                     }
                 }

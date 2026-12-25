@@ -27,6 +27,11 @@ const REACH: [(&str, i64); 14] = [
 /// Hundredths of a level that a famous deposit or a coast has at least.
 const LEAST: i64 = 300;
 
+/// The key under which a province keeps that a crop grows there.
+fn climate(good: usize) -> String {
+    format!("climate:{}", eco_table().goods[good].id)
+}
+
 impl EcoKind {
     /// The part of nature that it needs, with a limit in levels.
     pub fn bound_by(&self) -> Option<&str> {
@@ -61,6 +66,15 @@ impl EcoPlace {
                 *room = (*room * percent + 99) / 100;
             }
         }
+        // Coffee and rubber do not grow everywhere: only where they stood in 2000, and there other
+        // land can be planted with them.
+        for b in &self.buildings {
+            let main = b.info().main;
+            if b.info().category == "farm" && eco_needs_nature(main) {
+                let room = (b.size * 250 / 100).max(LEAST);
+                self.limits.insert(climate(main), room);
+            }
+        }
         if coast {
             let room = self.limits.entry("coast".into()).or_insert(LEAST);
             *room = (*room).max(LEAST);
@@ -73,6 +87,19 @@ impl EcoPlace {
     pub fn room_for(&self, kind: &EcoKind, queue: &[EcoProject]) -> i64 {
         if kind.limit == "coast" && !self.limits.contains_key("coast") {
             return 0;
+        }
+        if kind.category == "farm" && eco_needs_nature(kind.main) {
+            let own = |k: u8| eco_table().kinds[usize::from(k)].main == kind.main;
+            let there: i64 = (self.buildings.iter())
+                .filter(|b| own(b.kind))
+                .map(|b| b.size)
+                .sum();
+            let coming: i64 = (queue.iter())
+                .filter(|q| q.place == self.id && !q.renews && own(q.kind))
+                .map(|q| q.size)
+                .sum();
+            let room = self.limits.get(&climate(kind.main)).copied();
+            return (room.unwrap_or(0) - there - coming).max(0);
         }
         let Some(by) = kind.bound_by() else {
             return i64::MAX;
