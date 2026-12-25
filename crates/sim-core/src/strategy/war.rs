@@ -102,6 +102,15 @@ impl World {
             80..130 => "Evenly matched; expect a long war".into(),
             _ => "The defender holds the advantage".into(),
         });
+        for p in self.likely_protectors(content, attacker, defender) {
+            if !war.defenders.contains(&p) && !war.attackers.contains(&p) {
+                notes.push(format!(
+                    "{} has a known interest in {} and may not stand aside",
+                    name(content, &p),
+                    name(content, defender)
+                ));
+            }
+        }
         notes.push(format!(
             "The figures for {} are estimates. How sure your service is: {}",
             name(content, defender),

@@ -365,7 +365,7 @@ impl World {
                 continue;
             }
             // Nor does anyone cross a sea over a dispute that is not theirs.
-            if !rules.adjacent(id, c) && !self.lasting_quarrel(id, c) {
+            if !rules.adjacent(id, c) && !self.worth_an_expedition(content, id, c) {
                 continue;
             }
             // Dislike alone starts no wars; there has to be something to fight about.

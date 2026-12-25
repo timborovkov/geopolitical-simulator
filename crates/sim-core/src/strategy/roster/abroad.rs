@@ -8,7 +8,16 @@ use super::super::views::{name, target_name};
 use super::*;
 
 /// Opinion from which a power that takes sides in a dispute is believed to defend a party.
-const BACKED: i32 = 40;
+const BACKED: i32 = 20;
+/// Quarrels of the older powers with further countries that they fought over themselves:
+/// American and British aircraft patrolled and bombed Iraq through 1999.
+const OWN_QUARRELS: [(&str, &str); 2] = [("USA", "IRQ"), ("GBR", "IRQ")];
+/// Weight of a reason, born in the campaign, that sends an army far away.
+const HEAVY_GROUND: i32 = 40;
+/// Strength of rebels at home that keeps the army there.
+const HARD_PRESSED: i32 = 25;
+/// Opinion from which a neighbour opens its roads to a foreign army.
+const LETS_PASS: i32 = 50;
 /// Share a country gives its patron when it becomes a client.
 const CLIENT_SHARE: i32 = 70;
 /// Share a patron keeps in a country that throws it off.
@@ -61,6 +70,98 @@ impl World {
                 && self.nation(id).total_force() * 3 >= self.nation(threat).total_force()
                 && self.st().opinion(id, &CountryId(code.into())) >= 10
     }
+    /// Whether a government would send its army to a country it has no border with. A small
+    /// state may call a great power its enemy without being that to it.
+    pub(in crate::strategy) fn worth_an_expedition(
+        &self,
+        content: &Content,
+        id: &CountryId,
+        other: &CountryId,
+    ) -> bool {
+        if !self.is_dual(&other.0) {
+            return self.lasting_quarrel(id, other);
+        }
+        let fighting_at_home = self.polity(id).upheaval.is_some()
+            || (self.rb().against(&id.0)).any(|r| r.armed() && r.strength >= HARD_PRESSED);
+        if fighting_at_home || !self.has_a_way_in(content, id, other) {
+            return false;
+        }
+        let matters = is_world_power(&id.0)
+            || OWN_QUARRELS.contains(&(id.0.as_str(), other.0.as_str()))
+            || interests_of(id).iter().any(|i| {
+                i.weight >= 2
+                    && i.places.contains(&other.0.as_str())
+                    && i.kind != InterestKind::Partner
+            })
+            || (self.opposed_over(id, other).iter())
+                .any(|(f, _, mine, theirs)| !f.is_settled() && *mine.min(theirs) >= 3);
+        matters && self.lasting_quarrel(id, other)
+            || self
+                .war_grounds(content, id, other)
+                .iter()
+                .any(|g| g.until.is_some() && g.strength >= HEAVY_GROUND)
+    }
+    /// A country without a coast is reached only through a neighbour that lets an army pass.
+    fn has_a_way_in(&self, content: &Content, id: &CountryId, other: &CountryId) -> bool {
+        let state = self.st();
+        if state
+            .provinces_of(&other.0)
+            .any(|(p, _)| province_has_coast(p))
+        {
+            return true;
+        }
+        let rules = content.strategy.as_ref().expect("strategy rules");
+        rules.nation(other).is_some_and(|n| {
+            n.neighbours.iter().any(|x| {
+                state.has_pact(x, id, Pact::Alliance)
+                    || state
+                        .nations
+                        .get(x)
+                        .is_some_and(|x| x.overlord.as_ref() == Some(id))
+                    || state.opinion(x, id) >= LETS_PASS
+            })
+        })
+    }
+    /// Powers with a known interest in a country under dispute, strong enough to count and
+    /// able to get there. No treaty binds them, but an attacker has to reckon with them.
+    pub(in crate::strategy) fn likely_protectors(
+        &self,
+        content: &Content,
+        attacker: &CountryId,
+        target: &CountryId,
+    ) -> Vec<CountryId> {
+        let mut list: Vec<CountryId> = vec![];
+        for f in &self.sc().flashpoints {
+            let d = f.id.info();
+            let Some(side) = d.stake(target).and_then(|s| s.side) else {
+                continue;
+            };
+            for s in self.stakes(d) {
+                let p = CountryId(s.power.into());
+                if s.side == Some(side)
+                    && s.weight >= 2
+                    && !list.contains(&p)
+                    && self.st().opinion(&p, target) >= BACKED
+                    && self.tips_the_scales(content, &p, attacker, target)
+                {
+                    list.push(p);
+                }
+            }
+        }
+        list
+    }
+    fn tips_the_scales(
+        &self,
+        content: &Content,
+        p: &CountryId,
+        attacker: &CountryId,
+        target: &CountryId,
+    ) -> bool {
+        p != attacker
+            && p != target
+            && self.nation(p).total_force() * 10 >= self.nation(attacker).total_force() * 6
+            && self.can_reach(content, p, target, attacker)
+    }
     /// A friend strong enough and close enough to turn an attack into a war with itself.
     pub(in crate::strategy) fn too_well_guarded(
         &self,
@@ -71,29 +172,10 @@ impl World {
         if !self.is_dual(&target.0) {
             return false;
         }
-        let own = self.nation(attacker).total_force();
-        let counts = |p: &CountryId| {
-            p != attacker
-                && p != target
-                && self.nation(p).total_force() * 10 >= own * 6
-                && self.can_reach(content, p, target, attacker)
-        };
-        let backed = self.sc().flashpoints.iter().any(|f| {
-            let d = f.id.info();
-            let side = d.stake(target).and_then(|s| s.side);
-            side.is_some()
-                && self.stakes(d).iter().any(|s| {
-                    let p = CountryId(s.power.into());
-                    s.side == side
-                        && s.weight >= 2
-                        && self.st().opinion(&p, target) >= BACKED
-                        && counts(&p)
-                })
-        });
-        backed
+        !self.likely_protectors(content, attacker, target).is_empty()
             || self.warned_off(attacker, &target.0)
             || self.countries.keys().any(|p| {
-                counts(p)
+                self.tips_the_scales(content, p, attacker, target)
                     && (self.vouches_for(p, target)
                         || self.nation(target).overlord.as_ref() == Some(p))
             })
@@ -554,6 +636,46 @@ mod tests {
         let grounds = w.war_grounds(&content, &usa, &iraq);
         assert!(grounds.iter().any(|g| g.kind == GroundKind::AllyAttacked));
         w.validate(&content).unwrap();
+    }
+    #[test]
+    fn an_invasion_across_the_water_needs_ships_aircraft_and_an_absent_patron() {
+        let (content, mut w) = world("BRA");
+        let (china, taiwan) = (id("CHN"), id("TWN"));
+        let odds = |w: &World| {
+            let f = w.war_forecast(&content, &china, &taiwan).unwrap();
+            World::believed_ratio(&f)
+        };
+        assert!(odds(&w) < 60, "{}", odds(&w));
+        assert_eq!(
+            w.likely_protectors(&content, &china, &taiwan),
+            vec![id("USA")]
+        );
+        let mut crisis = w.draft_crisis(&content, &china, &taiwan, &CrisisDemand::OpenMarket);
+        crisis.claimant_nerve = 100;
+        assert!(!w.claimant_fights(&content, &crisis));
+        // Years of building a fleet change the odds; an American withdrawal the rest.
+        let n = w.nation_mut(&china);
+        (n.navy, n.air) = (170, 130);
+        assert!(odds(&w) > 100, "{}", odds(&w));
+        assert!(w.too_well_guarded(&content, &china, &taiwan));
+        w.st_mut().shift_opinion(&id("USA"), &taiwan, -60);
+        assert!(!w.too_well_guarded(&content, &china, &taiwan));
+    }
+    #[test]
+    fn a_small_enemy_far_away_is_no_reason_for_a_great_power_to_march() {
+        let (content, w) = world("BRA");
+        let marches = |a: &str, b: &str| w.worth_an_expedition(&content, &id(a), &id(b));
+        for (a, b) in [
+            ("RUS", "AFG"),
+            ("USA", "SDN"),
+            ("GBR", "LBY"),
+            ("DEU", "SRB"),
+        ] {
+            assert!(!marches(a, b), "{a} {b}");
+        }
+        assert!(marches("USA", "IRQ"));
+        assert!(!w.has_a_way_in(&content, &id("USA"), &id("AFG")));
+        assert!(w.has_a_way_in(&content, &id("USA"), &id("IRQ")));
     }
     #[test]
     fn a_member_of_an_alliance_is_not_alone() {
