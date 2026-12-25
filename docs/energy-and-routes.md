@@ -76,11 +76,12 @@ They build stations for the demand of five years ahead, protect ships on routes 
 passage and settle quarrels. They shut a passage or a valve almost only in war, and open it again when
 the war ends.
 
-In an unattended run of twelve years nobody closed a passage, valves were shut or halved for 28 of the more
-than 3,000 months of all lines together, governments began 109 power stations, and six new pipelines were
-started, among them Blue Stream and the Baltic line. The worst power cut above the usual was 10.5% of
-demand, in fast-growing China. In a trial, sixty days after Iran closed the Strait of Hormuz 78% of Japan's oil
-still arrived and the oil price stood 18% higher. These are observations, not guarantees.
+In an unattended run of twelve years nobody closed a passage, valves were shut or halved for 13 of the more
+than 3,000 months of all lines together, governments began 117 power stations, and six new pipelines were
+started, among them Blue Stream and the Baltic line. The worst power cut above the usual was 20% of demand, in
+Iran during a war in which it lost provinces with their stations; it ended within months of the peace.
+In a trial, sixty days after Iran closed the Strait of Hormuz 78% of Japan's oil still arrived and the oil price
+stood 18% higher. These are observations, not guarantees.
 
 ## Facts and their sources
 
