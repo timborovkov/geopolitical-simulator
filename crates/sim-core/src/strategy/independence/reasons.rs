@@ -49,6 +49,14 @@ impl SelfRuleMovement {
     pub fn homeland(&self) -> &'static [String] {
         self.row().map_or(&[], |r| &r.homeland)
     }
+    /// The provinces it runs once it has separated.
+    pub fn own_area(&self) -> &[String] {
+        if self.area.is_empty() {
+            self.homeland()
+        } else {
+            &self.area
+        }
+    }
     fn row(&self) -> Option<&'static MovementRow> {
         movement_row(&self.country, self.people)
     }
@@ -175,9 +183,8 @@ impl World {
             m.self_rule
         }
     }
-    /// Provinces of a country that its government does not run: homelands of movements that
-    /// had separated before the campaign.
-    pub fn provinces_beyond_control(&self, id: &CountryId) -> BTreeSet<&'static str> {
+    /// Provinces of a country that its government does not run, because a movement does.
+    pub fn provinces_beyond_control(&self, id: &CountryId) -> BTreeSet<String> {
         let Some(state) = &self.strategy else {
             return BTreeSet::new();
         };
@@ -185,8 +192,9 @@ impl World {
             .independence
             .within(id)
             .filter(|m| m.self_rule == SelfRuleStatus::Separate)
-            .flat_map(|m| m.homeland())
-            .map(String::as_str)
+            .flat_map(|m| m.own_area())
+            .filter(|p| state.province_holder(p) == Some(id.0.as_str()))
+            .cloned()
             .collect()
     }
     /// Causes shared by the whole people. The first is what no law or income explains.
@@ -198,6 +206,9 @@ impl World {
             "Wish to govern themselves"
         };
         let mut out = vec![(will.to_string(), m.will)];
+        if m.tide != 0 {
+            out.push(("Opinion in these years".to_string(), m.tide));
+        }
         let mut add = |label: String, v: i32| {
             if v != 0 {
                 out.push((label, v));
@@ -277,6 +288,7 @@ impl World {
             "A state of their own people abroad".into(),
             if self.kin_state(m) { 5 } else { 0 },
         );
+        add("Governments that speak up for them".into(), m.voices());
         out
     }
     /// Whether most of the people hold another faith than most of the country.

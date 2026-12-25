@@ -27,7 +27,11 @@ impl World {
         let open = self
             .governing_regime(content, id)
             .is_ok_and(|x| x.competitive());
-        let hard = self.assertiveness(content, id) / 2 + if open { 0 } else { 30 };
+        let hard = if r.movement.is_some() {
+            self.self_rule_hardness(content, id)
+        } else {
+            self.assertiveness(content, id) / 2 + if open { 0 } else { 30 }
+        };
         let draw = self.roll(&format!("answer:{}", r.id), 100);
         let order =
             |w: &mut Self, o: RebelOrder| w.ai_order(content, id, StrategyAction::Rebellion(o));

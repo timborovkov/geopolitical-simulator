@@ -32,8 +32,11 @@ fn stage_color(stage: RebelStage) -> Color32 {
         _ => BAD,
     }
 }
-fn stage_text(stage: RebelStage) -> &'static str {
-    match stage {
+fn stage_text(r: &RebelRising) -> &'static str {
+    if r.movement.is_some() && r.armed() {
+        return "A war of independence lasts years. Strength and land move slowly, and only when one side has a clear advantage.";
+    }
+    match r.stage {
         RebelStage::Discontent => "People grumble. Half a year of this and they march.",
         RebelStage::Protest => "People march. A year of this and some take up arms.",
         RebelStage::Bands => {
@@ -213,7 +216,7 @@ pub(crate) fn card(
     theme::card(ui, |ui| {
         ui.push_id(r.id, |ui| {
             outcome = head(ui, content, world, r);
-            ladder(ui, r);
+            ladder(ui, world, r);
             if r.armed() {
                 balance(ui, content, world, r);
                 outcome = land(ui, content, world, r).or(outcome.take());
@@ -226,6 +229,19 @@ pub(crate) fn card(
                     &format!("Anger {v}: {}", anger_word(v)),
                 )
                 .on_hover_ui(|ui| anger_tip(ui, content, world, &r.home));
+            }
+            if let Some(m) = r.movement
+                && ui
+                    .add(egui::Button::new(
+                        RichText::new("Show the movement").font(bold(13.0)),
+                    ))
+                    .on_hover_text(
+                        "What this people asks for, and what can be granted without fighting",
+                    )
+                    .clicked()
+            {
+                movements::go_to(ui, m);
+                outcome = Some(Outcome::Open(crate::Tab::Provinces));
             }
             under_way(ui, world, r);
             backers(ui, content, r);
@@ -265,7 +281,7 @@ fn head(ui: &mut Ui, content: &Content, world: &World, r: &RebelRising) -> Optio
         &format!(
             "They want: {}. Since {}.",
             lower(r.cause.label()),
-            short_date(r.began)
+            (world.rising_since(r)).map_or_else(|| short_date(r.began), |y| y.to_string())
         ),
         body(13.0),
         MUTED,
@@ -292,7 +308,7 @@ fn lower(text: &str) -> String {
         .unwrap_or_default()
 }
 /// Five steps from grumbling to civil war, the present one lit.
-fn ladder(ui: &mut Ui, r: &RebelRising) {
+fn ladder(ui: &mut Ui, world: &World, r: &RebelRising) {
     let steps = RebelStage::ALL;
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 25.0), Sense::hover());
@@ -316,17 +332,27 @@ fn ladder(ui: &mut Ui, r: &RebelRising) {
             width - 4.0,
         );
     }
-    response.on_hover_text(format!(
-        "{} since {}. {}",
-        r.stage.label(),
-        short_date(r.stage_since),
-        stage_text(r.stage)
-    ));
+    // A war older than the campaign reached its stage at some day nobody has entered.
+    let since = if world.rising_since(r).is_some() && r.stage_since == r.began {
+        String::new()
+    } else {
+        format!(" since {}", short_date(r.stage_since))
+    };
+    response.on_hover_text(format!("{}{since}. {}", r.stage.label(), stage_text(r)));
+}
+/// How fast the rebels gain or lose, and the words for the time it is counted in.
+fn pace(world: &World, r: &RebelRising) -> (i32, &'static str) {
+    if r.movement.is_some() {
+        (world.rebel_yearly(r), "a year")
+    } else {
+        let parts = world.rebel_balance(r);
+        (parts.iter().map(|(_, v)| v).sum(), "a month")
+    }
 }
 /// State against rebels, as two armies pushing one bar.
 fn balance(ui: &mut Ui, content: &Content, world: &World, r: &RebelRising) {
     let parts = world.rebel_balance(r);
-    let total: i32 = parts.iter().map(|(_, v)| v).sum();
+    let (total, time) = pace(world, r);
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 40.0), Sense::hover());
     let p = ui.painter();
@@ -350,8 +376,8 @@ fn balance(ui: &mut Ui, content: &Content, world: &World, r: &RebelRising) {
         Align2::CENTER_CENTER,
         match total {
             0 => "Neither side gains".to_string(),
-            v if v > 0 => format!("Rebels +{v} a month"),
-            v => format!("Rebels −{} a month", -v),
+            v if v > 0 => format!("Rebels +{v} {time}"),
+            v => format!("Rebels −{} {time}", -v),
         },
         body(13.0),
         sign_color(-i64::from(total)),
@@ -397,11 +423,22 @@ fn balance(ui: &mut Ui, content: &Content, world: &World, r: &RebelRising) {
             ui,
             &world.rising_name(content, r),
             (
-                format!("Rebels {} a month", theme::signed(i64::from(total))),
+                format!("Rebels {} {time}", theme::signed(i64::from(total))),
                 sign_color(-i64::from(total)),
             ),
             &cost_lines(&parts),
         );
+        if r.movement.is_some() {
+            note(
+                ui,
+                "Advantages of 1 or less cancel out. Beyond that each point is worth about 1.5 strength a year.",
+            );
+            note(
+                ui,
+                format!("From {REBELS_HOLD} they hold land. From {last}, holding most of {} for more than two years, their provinces may break away.", world.province_name(content, &r.home)),
+            );
+            return;
+        }
         note(
             ui,
             format!("From {REBELS_HOLD} they hold land, from {REBELS_DIVIDE} the country divides, from {last} {then}."),
@@ -444,7 +481,11 @@ fn under_way(ui: &mut Ui, world: &World, r: &RebelRising) {
     let left = |d: CampaignDay| span(days_left(world, d));
     let mut list = vec![];
     if let Some(d) = r.talks {
-        list.push(("handshake", format!("Talks: {} left", left(d)), GOOD));
+        let text = match world.talks_chance(r) {
+            100.. => format!("Talks: {} left", left(d)),
+            chance => format!("Talks: {} left, {chance}% chance of a peace", left(d)),
+        };
+        list.push(("handshake", text, GOOD));
     }
     if let Some(d) = r.reform.filter(|d| *d > world.day) {
         list.push(("scroll", format!("Reforms: {} left", left(d)), theme::INFO));
@@ -667,7 +708,10 @@ fn record(ui: &mut Ui, content: &Content, world: &World, r: &RebelRecord) {
                     .color(MUTED),
             ),
         );
-        let years = (r.ended.units() - r.began.units()) / 365;
+        let years = match r.since {
+            Some(since) => (r.ended.units() / 365).saturating_add_signed(2000 - since),
+            None => (r.ended.units() - r.began.units()) / 365,
+        };
         ui.add(
             egui::Label::new(
                 RichText::new(format!(
@@ -769,15 +813,15 @@ pub(super) fn alerts(content: &Content, world: &World) -> Vec<alerts::Alert> {
                 color: stage_color(r.stage),
                 title: world.rising_name(content, r),
                 text: if r.armed() {
-                    let total: i32 = world.rebel_balance(r).iter().map(|(_, v)| v).sum();
+                    let (total, time) = pace(world, r);
                     format!(
-                        "Rebel strength {}, {} a month. {}",
+                        "Rebel strength {}, {} {time}. {}",
                         r.strength,
                         theme::signed(i64::from(total)),
-                        stage_text(r.stage)
+                        stage_text(r)
                     )
                 } else {
-                    stage_text(r.stage).into()
+                    stage_text(r).into()
                 },
                 target: alerts::AlertTarget::Uprisings,
             });

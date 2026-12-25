@@ -12,7 +12,7 @@ impl World {
         let r = self.rb().rising(id).expect("uprising").clone();
         if r.talks.is_some_and(|d| d <= self.day) {
             self.finish_talks(content, id);
-            return true;
+            return self.rb().rising(id).is_none();
         }
         if r.strength <= 0 {
             self.close_rising(content, id, RebelEnding::Defeated);
@@ -34,9 +34,19 @@ impl World {
                 && months >= 18
                 && roll(self, if r.strength >= REBELS_MARCH { 15 } else { 5 }))
             .then_some(RebelEnding::Takeover),
+            Some(_)
+                if r.movement.is_some()
+                    && r.strength < 10
+                    && self.rebel_yearly(&r) < 0
+                    && roll(self, 4) =>
+            {
+                Some(RebelEnding::Defeated)
+            }
             Some(_) => (r.stage >= RebelStage::Rebellion
                 && r.strength >= REBELS_DIVIDE + 10
-                && r.held.get(&r.home).is_some_and(|v| *v >= 100)
+                && r.held
+                    .get(&r.home)
+                    .is_some_and(|v| *v >= if r.movement.is_some() { 65 } else { 100 })
                 && months >= 30
                 && roll(self, 6))
             .then_some(RebelEnding::Breakaway),
@@ -50,12 +60,16 @@ impl World {
         }
     }
     pub(super) fn finish_talks(&mut self, content: &Content, id: u64) {
-        if self
-            .rb()
-            .rising(id)
-            .is_some_and(|r| r.talks.is_some_and(|d| d <= self.day))
-        {
+        let Some(r) = (self.rb().rising(id))
+            .filter(|r| r.talks.is_some_and(|d| d <= self.day))
+            .cloned()
+        else {
+            return;
+        };
+        if self.roll(&format!("peace:{id}"), 100) < self.talks_chance(&r) {
             self.close_rising(content, id, RebelEnding::Settled);
+        } else {
+            self.talks_collapse(content, &r);
         }
     }
     /// Every uprising against a government ends at once, and the anger behind it.
@@ -72,6 +86,7 @@ impl World {
         }
     }
     pub(super) fn close_rising(&mut self, content: &Content, id: u64, ending: RebelEnding) {
+        let since = self.rb().rising(id).and_then(|r| self.rising_since(r));
         let list = &mut self.rb_mut().risings;
         let Some(at) = list.iter().position(|r| r.id == id) else {
             return;
@@ -83,9 +98,13 @@ impl World {
         } else {
             QUIET_AFTER_RISING
         };
+        let until = CampaignDay::new(day.units() + rest);
+        if self.rising_movement(&r).is_some() {
+            self.rest_from_arms(&r, until);
+        } else {
+            self.rb_mut().rest.insert(r.country.clone(), until);
+        }
         let s = self.rb_mut();
-        s.rest
-            .insert(r.country.clone(), CampaignDay::new(day.units() + rest));
         if ending != RebelEnding::Faded || r.stage > RebelStage::Protest {
             s.records.push(RebelRecord {
                 country: r.country.clone(),
@@ -95,6 +114,7 @@ impl World {
                 ended: day,
                 peak: r.stage,
                 ending,
+                since,
             });
             if s.records.len() > REBEL_RECORDS {
                 s.records.remove(0);
@@ -112,6 +132,9 @@ impl World {
         id: &CountryId,
         ending: RebelEnding,
     ) {
+        if self.movement_after(content, r, id, ending) {
+            return;
+        }
         let place = self.province_name(content, &r.home);
         let country = name(content, id);
         let mut places: Vec<String> = r.held.keys().cloned().collect();
@@ -172,7 +195,7 @@ impl World {
         self.world_news(&[id], &text);
     }
     /// The side they paid for won. Gratitude is worth something.
-    fn reward_backers(
+    pub(super) fn reward_backers(
         &mut self,
         content: &Content,
         r: &RebelRising,
