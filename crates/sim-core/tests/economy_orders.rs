@@ -326,13 +326,12 @@ fn a_closed_strait_keeps_oil_away_and_makes_it_dearer() {
     let oil = eco_table().good("oil").unwrap();
     let away = |w: &World, code: &str| {
         let border = &land(w, code).border;
-        let get = |m: &std::collections::BTreeMap<u8, i64>| {
-            m.get(&(oil as u8)).copied().unwrap_or_default()
-        };
-        (get(&border.no_sellers), get(&border.no_buyers))
+        let kept = border.no_sellers.get(&(oil as u8)).copied();
+        kept.unwrap_or_default()
     };
-    assert!(away(&shut, "JPN").0 > away(&calm, "JPN").0 + 100);
-    assert!(away(&shut, "SAU").1 > away(&calm, "SAU").1 + 100);
+    assert!(away(&shut, "JPN") > away(&calm, "JPN") + 100);
+    let stuck = |w: &World| land(w, "SAU").border.stuck(oil);
+    assert!(stuck(&shut) > stuck(&calm) + 100);
     let price = |w: &World| w.eco_price("JPN", oil);
     assert!(
         price(&shut) > price(&calm) * 103 / 100,
