@@ -132,7 +132,11 @@ impl EcoState {
                 // Nobody sells more abroad than the market has.
                 l.exports[g] = l.exports[g].min(l.border.may_leave(g, home.sells[g]) * 95 / 100);
             }
-            // What the merchants have no hands for stays where it is.
+            // What the merchants have no hands for stays where it is. They choose what gives way, but
+            // a blockade stops ships whatever they carry.
+            if l.border.blocked > 0 {
+                pays.fill([true; 2]);
+            }
             for dear in [false, true] {
                 let wish: i64 = l.exports.iter().chain(&l.imports).sum();
                 let mut chosen: Vec<&mut i64> = l
