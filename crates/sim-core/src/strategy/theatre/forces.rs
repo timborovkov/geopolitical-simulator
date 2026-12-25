@@ -132,6 +132,15 @@ impl FormationKind {
         }
     }
     /// Weight in the contest for sea or sky.
+    /// Troops its ships can land with their equipment, against the size of the fleet.
+    /// Carrier groups come with landing ships; an ordinary navy has a few.
+    pub(crate) fn lift(self) -> i64 {
+        match self {
+            Self::Carrier => 14,
+            Self::Escort => 3,
+            _ => 0,
+        }
+    }
     pub(crate) fn superiority(self) -> i64 {
         match self {
             Self::Carrier => 130,
