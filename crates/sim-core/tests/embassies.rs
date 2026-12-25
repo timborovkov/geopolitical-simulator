@@ -615,6 +615,28 @@ fn letters_about_embassies_can_be_accepted_or_refused() {
     round_trip(&world, &content);
 }
 
+/// Leaders travel once their government has goodwill to spend and hosts who would have them.
+#[test]
+fn leaders_with_goodwill_to_spend_visit_willing_hosts() {
+    let (content, mut world) = campaign("GBR");
+    let me = world.player.clone();
+    for _ in 0..12 {
+        for (id, n) in &mut state(&mut world).nations {
+            if *id != me {
+                n.influence = INFLUENCE_CAP;
+            }
+        }
+        advance(&mut world, &content, 30);
+    }
+    let visits = &em(&world).visits;
+    let abroad = visits.iter().filter(|v| v.guest != me).count();
+    let powers = world.countries.len();
+    assert!(
+        (3..=powers * 2).contains(&abroad),
+        "{abroad} visits by {powers} powers"
+    );
+}
+
 /// Governments left to themselves use every part of it, at a bearable rate, and the
 /// same campaign always runs the same way.
 #[test]

@@ -603,10 +603,10 @@ impl World {
     fn close_people_month(&self, content: &Content, pop: &mut PopulationState) {
         let start = content.start_day().map_or(0, CampaignDay::units);
         let new_year = |days: u32| days >= 365 && days % 365 < 30;
-        let mut classes = BTreeMap::new();
-        if new_year(self.day.units() - start) {
-            for code in pop.countries.keys() {
-                classes.insert(code.clone(), pop.class_shares(code));
+        let mut mixes: BTreeMap<String, Vec<i32>> = BTreeMap::new();
+        for (code, book) in &pop.countries {
+            if !book.first_cells.is_empty() {
+                mixes.insert(code.clone(), pop.mix(code));
             }
         }
         let mut sums: BTreeMap<&str, (PopFlows, i64)> = BTreeMap::new();
@@ -645,9 +645,12 @@ impl World {
             book.months.push(flows);
             if new_year {
                 book.years.push(people);
-                if let Some(shares) = classes.get(code).filter(|_| !book.classes.is_empty()) {
-                    book.classes.push(*shares);
+                if let Some(mix) = mixes.get(code) {
+                    book.classes.push(strata::by_class(mix));
                 }
+            }
+            if let Some(mix) = mixes.remove(code) {
+                book.cells = mix;
             }
         }
     }

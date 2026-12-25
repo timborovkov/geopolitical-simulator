@@ -1,5 +1,6 @@
 //! Pops by profession: money, work, classes and what people buy.
 use sim_core::*;
+use std::collections::BTreeMap;
 
 fn campaign(player: &str) -> (Content, World) {
     let content = Content::grand_strategy_bundled().unwrap();
@@ -168,6 +169,52 @@ fn a_growing_middle_class_wants_cars_machines_travel_and_services() {
     }
     assert!(times("Basic food") < all * 3 / 4, "{}", times("Basic food"));
 }
+/// Dollars ordered of single goods: the usual mix of each need, weighed by who buys.
+fn goods(orders: &EcoClassOrders) -> BTreeMap<&'static str, i64> {
+    let table = eco_table();
+    let mut out: BTreeMap<&str, i64> = BTreeMap::new();
+    for (class, row) in orders.iter().enumerate() {
+        for (need, order) in table.needs.iter().zip(row) {
+            let weigh = |&(g, usual): &(usize, i64)| {
+                let id = table.goods[g].id.as_str();
+                (id, usual * eco_class_weight(id)[class])
+            };
+            let all: i64 = need.goods.iter().map(|g| weigh(g).1).sum();
+            for (id, part) in need.goods.iter().map(weigh) {
+                *out.entry(id).or_default() += order * part / all.max(1);
+            }
+        }
+    }
+    out
+}
+#[test]
+fn a_middle_class_buys_cars_and_travel_and_the_poor_buy_staples_and_clothes() {
+    let (_, world) = campaign("CHN");
+    let pop = &state(&world).population;
+    let place = state(&world)
+        .provinces_of("CHN")
+        .map(|(id, _)| id)
+        .max_by_key(|id| pop.provinces[*id].count())
+        .unwrap();
+    // The same province with everybody at the income of a middle class, and with everybody
+    // but the owners at a third of what they have.
+    let now = goods(&orders(pop, place, |t| t.income).0);
+    let (all, workers) = incomes(pop, place);
+    let middle = goods(&orders(pop, place, |t| all * 4 * i64::from(t.workers) / workers).0);
+    let poor = goods(&orders(pop, place, |t| t.income / if t.job < 2 { 1 } else { 3 }).0);
+    let part = |o: &BTreeMap<&str, i64>, id: &str| o[id] * 1_000_000 / o.values().sum::<i64>();
+    for id in ["cars", "electronics", "computers", "software", "business"] {
+        assert!(middle[id] > now[id] * 4, "{id}: {} {}", middle[id], now[id]);
+        assert!(part(&middle, id) > part(&now, id), "{id}");
+        assert!(part(&poor, id) < part(&now, id), "{id}");
+    }
+    assert!(middle["transport"] > now["transport"] * 2);
+    // Staples and everyday clothes take a larger part of what the poor spend.
+    for id in ["grain", "groceries", "clothes"] {
+        assert!(part(&poor, id) > part(&now, id), "{id}");
+        assert!(part(&middle, id) < part(&now, id), "{id}");
+    }
+}
 #[test]
 fn taxing_the_rich_for_pensions_moves_orders_from_luxury_to_food_heat_and_health() {
     let (_, world) = campaign("BRA");
@@ -325,4 +372,83 @@ fn a_profession_shows_what_it_earns_and_buys() {
     assert!(share(clerk, "Basic food") > share(manager, "Basic food"));
     let one = world.trades_in("POL.masovia");
     assert!(one.iter().map(|r| r.workers).sum::<i64>() < clerk.workers * 10);
+}
+#[test]
+fn professions_vote_differently_and_together_make_the_polls() {
+    let (_, world) = campaign("GBR");
+    let me = CountryId("GBR".into());
+    let p = world.politics_of(&me).unwrap();
+    let vote = |job: usize, party: &PartyId| {
+        let votes = world.profession_vote(&me, job);
+        votes.iter().find(|(x, _)| x == party).map_or(0, |x| x.1)
+    };
+    let big = |right: bool| {
+        p.parties
+            .iter()
+            .filter(|x| (x.economy > 0) == right)
+            .max_by_key(|x| x.support)
+            .unwrap()
+    };
+    let (left, right) = (big(false), big(true));
+    assert!(vote(eco_job::LABOURER, &left.id) > vote(eco_job::CAPITALIST, &left.id) + 50);
+    assert!(vote(eco_job::CAPITALIST, &right.id) > vote(eco_job::LABOURER, &right.id) + 50);
+    // Everybody together votes as the polls say.
+    let rows = world.trades_in("GBR");
+    let all: i64 = rows.iter().map(|r| r.people).sum();
+    for x in &p.parties {
+        let sum: i64 = rows
+            .iter()
+            .map(|r| r.people * i64::from(vote(r.job, &x.id)))
+            .sum();
+        let polls = i64::from(x.support);
+        assert!(
+            (sum / all - polls).abs() <= 12,
+            "{}: {} {polls}",
+            x.name,
+            sum / all
+        );
+    }
+    // Nobody votes between parties where there is only one.
+    assert!(
+        world
+            .profession_vote(&CountryId("PRK".into()), eco_job::CLERK)
+            .is_empty()
+    );
+}
+#[test]
+fn parties_gain_when_the_people_behind_them_grow_in_number() {
+    let (_, mut world) = campaign("GBR");
+    let me = CountryId("GBR".into());
+    let party = {
+        let p = world.politics_of(&me).unwrap();
+        let left = p.parties.iter().filter(|x| x.economy < 0);
+        left.max_by_key(|x| x.support).unwrap().id.clone()
+    };
+    let score = |w: &World| {
+        w.support_reasons(&me, &party)
+            .into_iter()
+            .find(|r| r.0 == "Professions and classes")
+            .map_or(0, |r| r.1)
+    };
+    assert_eq!(score(&world), 0, "nothing has changed on the first day");
+    let labour = world.pop_voice(&me)[GroupKind::Labour as usize];
+    let book = |w: &mut World| {
+        let pop = &mut w.strategy.as_mut().unwrap().population;
+        pop.countries.get_mut("GBR").unwrap().cells.clone()
+    };
+    let mut cells = book(&mut world);
+    // A fifth of the people leave the offices for the building sites.
+    let (from, to) = (
+        eco_job::CLERK * WEALTH_CLASSES + 1,
+        eco_job::LABOURER * WEALTH_CLASSES,
+    );
+    let moved = cells[from].min(2000);
+    assert!(moved > 1000);
+    cells[from] -= moved;
+    cells[to] += moved;
+    let pop = &mut world.strategy.as_mut().unwrap().population;
+    pop.countries.get_mut("GBR").unwrap().cells = cells;
+    let now = score(&world);
+    assert!((3..=150).contains(&now), "{now}");
+    assert!(world.pop_voice(&me)[GroupKind::Labour as usize] > labour);
 }

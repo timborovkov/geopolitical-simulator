@@ -128,7 +128,16 @@ countries is thin (0.2% in Finland, 0.3% in Japan) because few people there live
 
 Wealth against hopes makes radicals and loyalists. The strength of interest groups follows the number of
 people behind them, as before, and now also their wealth against the country's mean, compared with
-2000: at most a quarter up or down. Votes by profession are not modelled.
+2000. A larger upper class adds to business and a larger lower class to labour. All of it together moves a
+group by at most a quarter up or down.
+
+Every profession in every class has a place on the two axes of the parties, economy and society, and prefers
+parties near it and those that speak for its interest group (`population/votes.rs`). The preferences are
+authored, not taken from any survey. They are scaled so that all groups together vote as the polls say, so
+the start of a campaign is unchanged. When professions or classes grow or shrink against 1 January 2000, the
+parties behind them gain or lose, at most 15 points; the reason stands in the list of a party as
+"Professions and classes". In six years of one trial run it came to 1.4 points at most. Bound workers have no
+vote, and closed systems have no such votes.
 
 ## Who owns which number
 
@@ -289,7 +298,7 @@ moves and weighing countries against each other. Between months the layer is sha
 | Border guard, visas, refugees, people without papers, amnesty, expulsion, exit permits and bans | Built |
 | Pensions with age, contribution, benefit and savings | Built |
 | Prison labour, bonded labour, serfdom | Built |
-| Interest groups, unrest and elections read the pops | Built for group strength, approval and unrest |
+| Interest groups, unrest and elections read the pops | Built: strength, approval and unrest, and votes by profession and class. Elections by region use the national vote |
 | Population screen, province lines, three map modes | Built. In campaigns with an economy its pages take the place of the older Society page |
 | Labour market of the rebuilt economy | Built through `EcoPops`; `LabourMarket` remains where no economy is followed |
 

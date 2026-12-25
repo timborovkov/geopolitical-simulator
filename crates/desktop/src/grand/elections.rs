@@ -43,7 +43,7 @@ fn house_color(party: &str) -> Option<Color32> {
         _ => return None,
     })
 }
-pub(super) fn party_color(p: &Polity, party: &PartyId) -> Color32 {
+pub(in crate::grand) fn party_color(p: &Polity, party: &PartyId) -> Color32 {
     const SPARE: [Color32; 7] = [
         Color32::from_rgb(143, 124, 196),
         Color32::from_rgb(92, 168, 160),

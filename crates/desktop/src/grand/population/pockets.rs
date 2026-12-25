@@ -1,4 +1,5 @@
 //! The page about classes and professions: what people earn, own and buy.
+use super::super::politics::party_color;
 use super::*;
 
 pub(super) const CLASS_LOOK: [Color32; WEALTH_CLASSES] = [
@@ -83,6 +84,51 @@ fn trade_head(ui: &mut Ui) {
             MUTED,
             rect.width() * COLUMN - 2.0,
         );
+    }
+}
+/// How a profession would vote, where people choose between parties.
+fn votes(ui: &mut Ui, world: &World, t: &TradeView) {
+    let me = &world.player;
+    let votes = world.profession_vote(me, t.job);
+    let Some(p) = world.politics_of(me).filter(|_| !votes.is_empty()) else {
+        return;
+    };
+    theme::section(
+        ui,
+        &format!("{}: how they would vote", eco_table().jobs[t.job].name),
+    );
+    for (id, share) in votes.iter().filter(|(_, v)| *v >= 10).take(6) {
+        let Some(party) = p.party(id) else {
+            continue;
+        };
+        let (rect, response) = row(ui, 20.0, &party.name, false);
+        let painter = ui.painter();
+        let y = rect.center().y;
+        painter.circle_filled(Pos2::new(rect.left() + 9.0, y), 4.0, party_color(p, id));
+        line(
+            painter,
+            Pos2::new(rect.left() + 20.0, y),
+            Align2::LEFT_CENTER,
+            &party.name,
+            body(12.0),
+            PARCHMENT,
+            rect.width() * 0.7,
+        );
+        line(
+            painter,
+            Pos2::new(rect.right() - 8.0, y),
+            Align2::RIGHT_CENTER,
+            &format!("{}.{}%", share / 10, share % 10),
+            body(12.0),
+            PARCHMENT,
+            rect.width() * 0.2,
+        );
+        response.on_hover_text(format!(
+            "{} has {}.{}% among all voters today.",
+            party.name,
+            party.support / 10,
+            party.support % 10
+        ));
     }
 }
 fn trade_row(ui: &mut Ui, t: &TradeView, on: bool) -> Response {
@@ -290,5 +336,6 @@ impl Population {
             "Dollars of 2000. Red marks what the shops cannot deliver. Point at a line to see \
              which goods meet the need.",
         );
+        votes(ui, world, t);
     }
 }

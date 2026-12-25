@@ -25,6 +25,7 @@ mod strata;
 mod tables;
 mod trades;
 mod views;
+mod votes;
 pub use abroad::*;
 pub use borders::*;
 use labour::work_month;
@@ -39,6 +40,7 @@ use politics::population_groups;
 pub use tables::*;
 pub use trades::*;
 pub use views::*;
+pub use votes::*;
 
 /// Five-year age bands; the last holds everybody of 80 and older.
 pub const AGE_BANDS: usize = 17;
@@ -289,6 +291,11 @@ pub struct CountryPeople {
     /// Thousandths of the people in each class at the start and at the end of each year.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub classes: Vec<[i32; WEALTH_CLASSES]>,
+    /// Ten-thousandths of the people by profession and class, last month and at the start.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub cells: Vec<i32>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub first_cells: Vec<i32>,
 }
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
 pub struct PopulationState {

@@ -942,7 +942,7 @@ impl PopulationState {
         self.live_by_wealth(hard);
         let groups = population_groups(self);
         for (code, groups) in groups {
-            let shares = self.class_shares(&code);
+            let mix = self.mix(&code);
             let voice = self.voices(&code).to_vec();
             if let Some(b) = self
                 .countries
@@ -950,7 +950,8 @@ impl PopulationState {
                 .filter(|b| !b.wants.is_empty())
             {
                 b.first_groups = groups;
-                b.classes = vec![shares];
+                b.classes = vec![strata::by_class(&mix)];
+                (b.cells, b.first_cells) = (mix.clone(), mix);
                 b.first_voice = voice;
             }
         }

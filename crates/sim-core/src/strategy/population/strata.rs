@@ -70,17 +70,27 @@ impl PopulationState {
     pub fn median_income(&self, code: &str) -> i64 {
         median(&mut self.earners(code))
     }
-    /// Thousandths of a country's people in each class.
-    pub fn class_shares(&self, code: &str) -> [i32; WEALTH_CLASSES] {
+    /// Ten-thousandths of a country's people by profession and class, class by class within
+    /// each profession.
+    pub(super) fn mix(&self, code: &str) -> Vec<i32> {
         let mut earners = self.earners(code);
         let middle = median(&mut earners).max(1);
-        let mut sums = [0; WEALTH_CLASSES];
+        let mut sums = [0; POP_CELLS];
         for (job, heads, income) in earners {
-            sums[WealthClass::at_home(job, eco_part(income, 100, middle)) as usize] += heads;
+            let class = WealthClass::at_home(job, eco_part(income, 100, middle));
+            sums[job * WEALTH_CLASSES + class as usize] += heads;
         }
         let all = sums.iter().sum::<i64>().max(1);
-        sums.map(|v| (v * 1000 / all) as i32)
+        sums.map(|v| eco_part(v, 10_000, all) as i32).to_vec()
     }
+    /// Thousandths of a country's people in each class.
+    pub fn class_shares(&self, code: &str) -> [i32; WEALTH_CLASSES] {
+        by_class(&self.mix(code))
+    }
+}
+/// Thousandths in each class of what [`PopulationState::mix`] returns.
+pub(super) fn by_class(mix: &[i32]) -> [i32; WEALTH_CLASSES] {
+    std::array::from_fn(|c| mix.iter().skip(c).step_by(WEALTH_CLASSES).sum::<i32>() / 10)
 }
 fn median(earners: &mut [(usize, i64, i64)]) -> i64 {
     earners.sort_unstable_by_key(|e| e.2);

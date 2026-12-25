@@ -36,7 +36,7 @@ impl TradeView {
 }
 /// Professions behind each interest group, in the order of [`GroupKind::ALL`]. Faith and
 /// civic movements draw on all of them alike.
-const BEHIND: [&[usize]; 8] = [
+pub(super) const BEHIND: [&[usize]; 8] = [
     &[CAPITALIST, LANDOWNER, MANAGER, SHOPKEEPER],
     &[CLERK, OPERATOR, LABOURER],
     &[FARMER, INFORMAL],
@@ -69,7 +69,7 @@ impl PopulationState {
 }
 impl World {
     /// Percent by which each interest group has gained or lost strength because its people
-    /// have become richer or poorer than others since 2000.
+    /// have become richer or poorer than others since 2000, or because classes have grown.
     pub fn pop_voice(&self, id: &CountryId) -> [i32; 8] {
         let Some(pop) = self.strategy.as_ref().map(|s| &s.population) else {
             return [0; 8];
@@ -81,7 +81,15 @@ impl World {
             return [0; 8];
         }
         let now = pop.voices(&id.0);
-        std::array::from_fn(|i| ((now[i] * 100 / first[i].max(1) - 100) / 2).clamp(-25, 25))
+        let mut out: [i32; 8] = std::array::from_fn(|i| (now[i] * 100 / first[i].max(1) - 100) / 2);
+        // A larger upper class strengthens business, a larger lower class labour: a percent
+        // for each half and each whole percent of the people.
+        if let Some(b) = pop.countries.get(&id.0).filter(|b| !b.cells.is_empty()) {
+            let (now, then) = (strata::by_class(&b.cells), strata::by_class(&b.first_cells));
+            out[GroupKind::Business as usize] += (now[2] - then[2]) / 5;
+            out[GroupKind::Labour as usize] += (now[0] - then[0]) / 10;
+        }
+        out.map(|v| v.clamp(-25, 25))
     }
     /// The professions of a country, or of one province, the best paid first. Empty where
     /// no economy is followed.

@@ -243,6 +243,8 @@ impl PopulationState {
                     customs: vec![],
                     first_voice: vec![],
                     classes: vec![],
+                    cells: vec![],
+                    first_cells: vec![],
                     drive: 0,
                     draw: 0,
                     danger: 0,
