@@ -982,12 +982,12 @@ impl GameApp {
         ui.push_id(("policy", &id.0), |ui| {
             let frame = egui::Frame::new()
                 .fill(if open {
-                    Color32::from_rgb(38, 36, 34)
+                    Color32::from_rgb(24, 31, 45)
                 } else {
-                    Color32::from_rgb(32, 30, 28)
+                    Color32::from_rgb(19, 25, 37)
                 })
                 .stroke(Stroke::new(1.0_f32, if open { BRASS } else { theme::LINE }))
-                .corner_radius(1)
+                .corner_radius(theme::R)
                 .inner_margin(egui::Margin::symmetric(10, 7));
             let shown = frame.show(ui, |ui| {
                 ui.set_width(ui.available_width());

@@ -28,7 +28,7 @@ fn steps(ui: &mut Ui, content: &Content, world: &World, code: &str, bond: Option
         } else if goal == Some(*step) {
             INFO
         } else {
-            Color32::from_rgb(70, 67, 62)
+            theme::LINE
         };
         p.rect_stroke(r, 2.0, Stroke::new(1.0_f32, edge), StrokeKind::Inside);
         let color = if done {
