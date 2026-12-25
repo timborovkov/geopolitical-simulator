@@ -284,6 +284,19 @@ pub(super) fn ties(land: &Land) -> &'static [(&'static str, Ties, &'static str)]
     });
     hold(list.collect())
 }
+/// A country where a dispute is played out is a party to it, like any other government.
+pub(super) fn stakes(land: &Land) -> &'static [(FlashpointId, FlashpointStake)] {
+    let sides = flashpoint_catalogue().iter().filter_map(|d| {
+        let (_, side) = d.places.iter().find(|p| p.0 == land.code)?;
+        let party = FlashpointStake {
+            power: land.code,
+            side: Some((*side)?),
+            weight: 3,
+        };
+        Some((d.id, party))
+    });
+    hold(sides.collect())
+}
 pub(super) fn infamy(code: &str) -> i32 {
     match code {
         "IRQ" => 40,

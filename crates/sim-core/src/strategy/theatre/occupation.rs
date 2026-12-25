@@ -26,6 +26,9 @@ impl World {
                 format!("{place} is occupied by {owner}.")
             });
         }
+        if let Some(f) = self.absorbed_into(code) {
+            return Err(format!("{place} is part of the {}.", f.title));
+        }
         if self.th().campaigns.iter().any(|c| c.target == code) {
             return Err(format!("There is fighting in {place}."));
         }

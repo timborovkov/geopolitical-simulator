@@ -93,8 +93,8 @@ impl World {
             } => {
                 let place = known(code)?;
                 self.occupied_refusal(content, code)?;
-                self.full_nation_refusal(content, code, "Propose a federation instead.")?;
                 let goal = self.next_state_step(content, actor, code)?;
+                self.nation_talks_refusal(content, actor, code, goal)?;
                 if let Some(o) = &nation.overlord {
                     return Err(format!(
                         "{} conducts your foreign policy.",
