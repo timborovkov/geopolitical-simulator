@@ -177,7 +177,10 @@ impl World {
             .cases
             .iter()
             .filter(|c| {
-                &c.actor == id && c.ready <= self.day && self.st().minors.contains_key(&c.target)
+                &c.actor == id
+                    && c.ready <= self.day
+                    && self.st().minors.contains_key(&c.target)
+                    && !self.is_dual(&c.target)
             })
             .map(|c| c.target.clone())
             .collect();
@@ -371,7 +374,8 @@ impl World {
                 continue;
             }
             // Where war is out of the question the quarrel still goes on by other means.
-            if !resolved || nuclear(c) || self.nuclear_shield(content, id, c) {
+            let out = nuclear(c) || self.nuclear_shield(content, id, c);
+            if !resolved || out || self.too_well_guarded(content, id, c) {
                 let heat = quarrel - state.opinion(id, c)
                     + self.roll(&format!("ai:{}:press:{}", id.0, c.0), 40);
                 if pressed.as_ref().is_none_or(|b| heat > b.0) {

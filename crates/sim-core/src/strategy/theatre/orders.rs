@@ -629,7 +629,11 @@ impl World {
                         target_name(content, code)
                     ),
                     "Whoever invades it gives you strong grounds for war".into(),
-                    "Invaders meet 25% stronger resistance, and most think twice".into(),
+                    if self.is_dual(code) {
+                        "If it is attacked, it calls you to its side".into()
+                    } else {
+                        "Invaders meet 25% stronger resistance, and most think twice".into()
+                    },
                 ];
             }
             TheatreOrder::Defy { war } => {

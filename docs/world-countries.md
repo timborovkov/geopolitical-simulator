@@ -37,7 +37,13 @@ The main menu has a field to find a country by name or code; a click on the map 
 
 ## A nation and its face
 
-Such a country keeps its entry among the smaller states: influence, sphere, steadiness and development deals work on it as before. Its steadiness follows the real situation at home. A successful intervention brings down the real government. It cannot be invaded as a smaller state or taken in by association: that takes a declared war, or a federation.
+Such a country keeps its entry among the smaller states: influence, sphere, steadiness and development deals work on it as before. Its steadiness follows the real situation at home. A successful intervention brings down the real government. It cannot be invaded as a smaller state: that takes a declared war against its own forces.
+
+- **Guarantees** are called when such a country is attacked, as an ally is; the guarantor may fail to come and pays for it. A government weighs who stands behind a country before it attacks.
+- **Clients:** a war for a client also brings the country into the sphere of the winner. A client that is freed or breaks away leaves the sphere too.
+- **Peace terms:** land changes hands province by province. The last province to go is the seat of government; with it the country becomes part of the winner, against its will. It keeps its people and its name, has no forces of its own, and can break away again.
+- **By consent:** association brings a promise of defence, protection makes it a client, integration makes it a state inside the larger country with the right to leave. Every step is put to its own people, and nobody votes away the country of the player.
+- **Lasting quarrels** such as those between Ethiopia and Eritrea or Armenia and Azerbaijan are now between governments that decide for themselves.
 
 ## Computer-run governments
 
@@ -55,4 +61,4 @@ Smaller nations decide every second or fourth month, in turns, unless they are a
 
 ## Not there yet
 
-Focus trees and stories of their own, independence of several provinces together, and the war and peace rules listed as open for countries with two entries.
+Focus trees and stories of their own, and independence of several provinces together.

@@ -9,6 +9,7 @@
 //! `docs/playable-countries.md` explains how to add another country.
 use super::*;
 
+mod abroad;
 mod dual;
 mod fold;
 mod gaps;
