@@ -209,7 +209,7 @@ impl World {
             }
         }
     }
-    fn expire_offers(&mut self, content: &Content) {
+    pub(super) fn expire_offers(&mut self, content: &Content) {
         let day = self.day;
         let decisions: Vec<u64> = self
             .st()

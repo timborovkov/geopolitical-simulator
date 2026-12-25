@@ -23,6 +23,8 @@ pub(crate) const OUTLINER_TRIM: f32 = 42.0;
 pub struct Shell {
     pub saves: Option<Vec<menu::SaveEntry>>,
     pub browse_saves: bool,
+    /// The game menu behind Escape.
+    pub pause_menu: Option<crate::pause_menu::PauseMenu>,
     pub ambition: sim_core::Ambition,
     pub difficulty: sim_core::Difficulty,
     /// Speed restored when the clock is resumed.
@@ -71,6 +73,7 @@ impl Default for Shell {
         Self {
             saves: None,
             browse_saves: false,
+            pause_menu: None,
             ambition: sim_core::Ambition::Prosperity,
             difficulty: sim_core::Difficulty::Standard,
             resume: 1,
@@ -1291,26 +1294,6 @@ impl GameApp {
             ui.close();
         }
     }
-    /// The campaign closes only after its manual save succeeds.
-    pub(crate) fn quit_to_menu(&mut self) {
-        self.save();
-        let saved = self.world.as_ref().is_some_and(|world| {
-            if self.bundled_catalog {
-                persistence::load_bundled(std::path::Path::new(&self.save_path))
-                    .is_ok_and(|(_, stored)| stored.hash() == world.hash())
-            } else {
-                persistence::load(std::path::Path::new(&self.save_path), &self.content)
-                    .is_ok_and(|stored| stored.hash() == world.hash())
-            }
-        });
-        if saved {
-            self.world = None;
-            self.tab = Tab::Overview;
-            self.shell.saves = None;
-            self.navigation = navigation::History::default();
-        }
-    }
-
     /// The docked ministry panel. Its scroll position is kept per tab and country.
     pub(crate) fn docked_panel(&mut self, ctx: &egui::Context, reset_scroll: bool) {
         let menu = self.world.is_none();

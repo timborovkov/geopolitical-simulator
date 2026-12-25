@@ -12,6 +12,7 @@ mod definition;
 mod explain;
 mod finance;
 mod focus;
+mod handover;
 mod industry;
 mod lag;
 mod nuclear;
@@ -31,6 +32,7 @@ pub use definition::*;
 pub use explain::*;
 pub use finance::*;
 pub use focus::*;
+pub use handover::*;
 pub use industry::*;
 pub use lag::*;
 pub use nuclear::*;
@@ -176,6 +178,9 @@ pub struct StrategyState {
     /// Anger in the provinces, uprisings and civil wars.
     #[serde(default, skip_serializing_if = "RebelState::is_empty")]
     pub rebels: RebelState,
+    /// Every time the player left one government for another, oldest first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub handovers: Vec<Handover>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ScoreRecord {
@@ -349,6 +354,10 @@ pub enum StrategyAction {
     Configure {
         difficulty: Difficulty,
         ambition: Ambition,
+    },
+    /// Leave this government to the computer and lead another from today.
+    TakeOver {
+        country: CountryId,
     },
     /// The older name for starting a national focus.
     StartAgenda {
@@ -596,6 +605,7 @@ impl StrategyState {
             provinces: ProvinceState::default(),
             unions: UnionsState::opening(content),
             rebels: RebelState::default(),
+            handovers: vec![],
         };
         state.provinces = ProvinceState::opening(content, &state.industry);
         if let Some(t) = state.nuclear.opening_treaty(state.next_id, start) {

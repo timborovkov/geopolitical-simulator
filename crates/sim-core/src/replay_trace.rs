@@ -301,7 +301,7 @@ pub fn write_replay_trace(
             content_hash: original.content_hash,
             seed: original.seed,
             scenario: original.scenario,
-            player: original.player.clone(),
+            player: original.opening_player().clone(),
             start_day: content.start_day()?,
             end_day: original.day,
             manual_input_hash: crate::stable_hash(

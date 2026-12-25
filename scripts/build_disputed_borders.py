@@ -14,14 +14,11 @@ OUT = ROOT/'data/map-disputed-borders.json'
 REVISION = 'ca96624a56bd078437bca8184e78163e5039ad19'
 LAND = 'ne_10m_admin_0_boundary_lines_land'
 CLAIMS = 'ne_10m_admin_0_boundary_lines_disputed_areas'
-AREAS = 'ne_10m_admin_0_disputed_areas'
 SOURCES = {
     f'{LAND}.shp': 'b6811b9e2f6ed40b31622e6d261210c5e6afded9b7ad71977d3658293f56373f',
     f'{LAND}.dbf': '103d9b00b684b0380d8ded830d24a1406ed28cbb6c1f4dc3df21c50cac615403',
     f'{CLAIMS}.shp': 'b3294d9e15bc093091c3d1524ec120eeafcfc16a188177bc4cbe3d1489f25626',
     f'{CLAIMS}.dbf': '6d1e7dcfc13474dba5f304427a97190630cd04af9ea2911d2d5711735a761e34',
-    f'{AREAS}.shp': '5c44088c26c93e5317a7ca3be83c6cffc4d53370a7199f070df3c42cf6f7add5',
-    f'{AREAS}.dbf': '6847e4f8da4f595409e0fa09f44c08b3c5141b9fba7af8c3ff0f91e57adcdf46',
 }
 KINDS = {'Disputed (please verify)': 'disputed', 'Indefinite (please verify)': 'undefined',
          'Line of control (please verify)': 'control', 'Unrecognized': 'control',
@@ -33,7 +30,6 @@ LATER_STATE = 'South Sudan'
 # Crimea and the strait beside it: Ukrainian land, so no line is drawn through it.
 CRIMEA = (32.3, 44.2, 36.8, 46.3)
 TOLERANCE = 0.012
-AREA_TOLERANCE = 0.02
 
 
 def table(path):
@@ -142,13 +138,9 @@ def build(source):
         sides = sorted({s for s in (row['ADM0_LEFT'], row['ADM0_RIGHT']) if s and s != 'SDN'})
         claim = 'Nagorno-Karabakh, limits of 1991' if row['BRK_A3'] == 'B38' else row['NAME']
         add(kind, sides, claim, parts)
-    crimea = next(parts for row, parts in zip(table(source/f'{AREAS}.dbf'), shapes(source/f'{AREAS}.shp'), strict=True)
-                  if row['NAME'] == 'Crimea')
-    # Unnamed specks add bytes and nothing visible.
-    rings = [simplify(ring, AREA_TOLERANCE) for ring in crimea if len(ring) > 12]
     lines = [{'kind': kind, 'sides': list(sides), 'claim': claim, 'points': simplify(part, TOLERANCE)}
              for (kind, sides, claim), parts in groups.items() for part in join(parts)]
-    if not lines or not rings:
+    if not lines:
         raise ValueError('Disputed borders are empty')
     value = {
         'version': 1,
@@ -156,7 +148,6 @@ def build(source):
         'limitations': 'Modern reference lines, not verified for 2000. Shown without taking a side.',
         'files': SOURCES,
         'lines': lines,
-        'occupied': [{'code': 'UKR', 'name': 'Crimea', 'rings': rings}],
     }
     return json.dumps(value, ensure_ascii=False, separators=(',', ':'))+'\n'
 

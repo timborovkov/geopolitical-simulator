@@ -832,7 +832,7 @@ impl World {
             "administration" => d.capacity.units() as i32,
             _ => return Err("Unknown undertaking policy".into()),
         };
-        if self.scenario == Scenario::FiscalSupplyCrisis && id == &self.player {
+        if self.scenario == Scenario::FiscalSupplyCrisis && id == self.opening_player() {
             level = match policy.as_str() {
                 "income_tax" => 10,
                 "services" => 18,

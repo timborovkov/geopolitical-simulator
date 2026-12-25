@@ -16,17 +16,29 @@ mod view;
 
 mod americas;
 mod asia;
+#[path = "../roster/canada/stories.rs"]
+mod canada;
+#[path = "../roster/egypt/stories.rs"]
+mod egypt;
 mod europe;
+#[path = "../roster/finland/stories.rs"]
+mod finland;
 #[path = "../roster/italy/stories.rs"]
 mod italy;
 mod mideast_africa;
 #[path = "../roster/pakistan/stories.rs"]
 mod pakistan;
+#[path = "../roster/poland/stories.rs"]
+mod poland;
 mod regimes;
 mod russia;
 mod shared;
+#[path = "../roster/south_korea/stories.rs"]
+mod south_korea;
 #[path = "../roster/turkey/stories.rs"]
 mod turkey;
+#[path = "../roster/ukraine/stories.rs"]
+mod ukraine;
 mod world;
 
 pub use view::*;
@@ -421,6 +433,12 @@ fn chains() -> impl Iterator<Item = &'static Chain> {
         italy::CHAINS,
         turkey::CHAINS,
         pakistan::CHAINS,
+        poland::CHAINS,
+        ukraine::CHAINS,
+        finland::CHAINS,
+        south_korea::CHAINS,
+        canada::CHAINS,
+        egypt::CHAINS,
     ]
     .into_iter()
     .flatten()

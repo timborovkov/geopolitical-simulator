@@ -622,7 +622,7 @@ pub(crate) fn replay_observed(
     original.validate(content)?;
     let mut world = World::new_scenario(
         content,
-        original.player.clone(),
+        original.opening_player().clone(),
         original.seed,
         original.scenario,
     )?;
