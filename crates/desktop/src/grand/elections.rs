@@ -641,7 +641,7 @@ impl Polls {
         theme::card(ui, |ui| {
             note(
                 ui,
-                "Someone at the ministry says the result need not be left to chance. Each order is tested separately after the vote, and exposure costs more than defeat.",
+                "The interior ministry offers to influence the result. Each order is tested separately after the vote, and exposure costs more than defeat.",
             );
             for m in FraudMethod::ALL {
                 let risk = world.fraud_risk(me, *m);
@@ -1197,7 +1197,7 @@ fn dispute(ui: &mut Ui, content: &Content, world: &World, p: &Polity) -> Option<
             }),
             DisputeAnswer::Defy.label(),
             "hand_fist",
-            "Crowds are waiting for exactly this.",
+            "Use the crowds to demand a new result",
         )
         .or(outcome.take());
     });
@@ -1314,7 +1314,7 @@ fn polls(ui: &mut Ui, content: &Content, world: &World, p: &Polity) {
     }
     let latest = &polls[polls.len() - 1];
     response.on_hover_text(format!(
-        "Latest: {}, {}. About a thousand people asked; every house leans a little its own way and misses by up to 2%.",
+        "Latest: {}, {}. About a thousand people asked; every polling firm has a small bias and misses by up to 2%.",
         HOUSES[usize::from(latest.house)],
         short_date(latest.day)
     ));
@@ -1479,7 +1479,7 @@ fn gathering(ui: &mut Ui, content: &Content, world: &World, p: &Polity) -> Optio
     } else {
         note(
             ui,
-            "The result is known before the vote. How it reads is up to you, and so is who believes it.",
+            "You decide the result before the vote. Choose the figures you announce, but people may not believe them.",
         );
         for s in Script::ALL {
             let (turnout, share) = s.figures();

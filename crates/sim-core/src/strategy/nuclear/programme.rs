@@ -11,11 +11,13 @@ simple_enum!(
 impl ProgrammeStage {
     pub fn about(self) -> &'static str {
         match self {
-            Self::Study => "A small circle looks at what it would take. Easy to deny.",
-            Self::Groundwork => "Money and people move. Foreign services may notice.",
-            Self::BuildUp => "Too large to hide for ever. Needs a civil industry of 20 to lean on.",
+            Self::Study => "A small team studies what a weapon would require. Easy to deny.",
+            Self::Groundwork => "Money and staff are assigned. Foreign services may notice.",
+            Self::BuildUp => {
+                "Too large to hide for ever. Needs a civil industry of 20 to support it."
+            }
             Self::Threshold => {
-                "The last step is a decision. Cross it, stay here, or trade it away."
+                "A weapon can now be built. You can go ahead, stop here or give up the programme in negotiations."
             }
         }
     }
@@ -370,7 +372,7 @@ impl World {
             self.event(
                 id,
                 id == &self.player,
-                "The last step is taken in silence. You have nuclear weapons, and nobody has been told."
+                "The final stage is completed in secret. You have nuclear weapons, and no other government has been told."
                     .to_string(),
             );
         }

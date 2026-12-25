@@ -890,22 +890,24 @@ impl WorldMap {
         });
         if let Some((w, map)) = lands {
             let fills = match self.layer {
-                Layer::Lens(l) if local => Some(
-                    crate::grand::provinces::fills(l, w)
-                        .into_iter()
-                        .map(|(id, c)| {
-                            (
-                                id,
-                                ink(tones::tone(comfort, self.layer, rgb(c))).gamma_multiply(0.88),
-                            )
-                        })
-                        .collect::<BTreeMap<_, _>>(),
-                ),
-                _ => None,
-            };
+                Layer::Lens(l) if local => (crate::grand::provinces::fills(l, w).into_iter())
+                    .map(|(id, c)| (id, rgb(c)))
+                    .collect(),
+                // Land that has changed hands for good carries its new owner's colour.
+                Layer::Countries => provinces::ceded(w)
+                    .map(|(id, holder)| (id, cast.tint(&holder)))
+                    .collect(),
+                _ => BTreeMap::new(),
+            }
+            .into_iter()
+            .map(|(id, c)| {
+                let color = ink(tones::tone(comfort, self.layer, c)).gamma_multiply(0.88);
+                (id, color)
+            })
+            .collect();
             let tint = |id: &CountryId| ink(cast.tint(id));
             let shown = &mut self.canvas.provinces;
-            shown.paint(painter, map, &frame, fills.as_ref());
+            shown.paint(painter, map, &frame, &fills, local);
             shown.paint_occupation(painter, map, &frame, w, &tint);
             shown.paint_rebels(painter, map, &frame, w);
         }
@@ -1377,7 +1379,7 @@ impl WorldMap {
             _ => None,
         };
         let mut visible: Vec<(bool, bool, &City, Pos2, f32)> = Vec::new();
-        for city in atlas.cities.iter().filter(|c| c.name != "Naypyidaw") {
+        for city in &atlas.cities {
             let own = chosen == Some(&city.id);
             let threshold = if own {
                 0.0
@@ -1420,7 +1422,7 @@ impl WorldMap {
                 Color32::from_rgb(236, 231, 217)
             }
             .gamma_multiply(alpha);
-            let galley = painter.layout_no_wrap(settlement_name(city).to_owned(), font, color);
+            let galley = painter.layout_no_wrap(city.name.clone(), font, color);
             let gap = if major { 9.0 } else { 6.0 };
             let size = galley.size();
             let options = [
@@ -2341,8 +2343,9 @@ impl WorldMap {
         atlas: &Atlas,
         selected: &mut CountryId,
     ) {
+        use crate::names_2000::answers_to;
         ui.add(egui::TextEdit::singleline(&mut self.reference_query).hint_text("Country or city"));
-        let query = self.reference_query.to_lowercase();
+        let query = self.reference_query.trim().to_lowercase();
         egui::ScrollArea::vertical()
             .max_height(240.0)
             .show(ui, |ui| {
@@ -2351,7 +2354,7 @@ impl WorldMap {
                     .countries
                     .iter()
                     .filter(|c| {
-                        c.name.to_lowercase().contains(&query) || c.code.to_lowercase() == query
+                        answers_to(&c.name, &c.later, &query) || c.code.to_lowercase() == query
                     })
                     .collect();
                 found.sort_by(|a, b| a.name.cmp(&b.name));
@@ -2370,7 +2373,7 @@ impl WorldMap {
                     for city in atlas
                         .cities
                         .iter()
-                        .filter(|c| c.name.to_lowercase().contains(&query))
+                        .filter(|c| answers_to(&c.name, &c.later, &query))
                         .take(30)
                     {
                         let country = atlas
@@ -2652,14 +2655,6 @@ impl WorldMap {
             ctx.request_repaint_after(std::time::Duration::from_millis(200));
         }
         true
-    }
-}
-/// The reference atlas is modern; print the name in use at the 2000 start.
-fn settlement_name(city: &City) -> &str {
-    match city.name.as_str() {
-        "Nur-Sultan" => "Astana",
-        "Washington,  D.C." => "Washington",
-        name => name,
     }
 }
 /// Two blades with guards, drawn as strokes so the badge stays crisp at any scale.

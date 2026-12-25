@@ -36,7 +36,7 @@ const fn event(
 static INCIDENTS: [Incident; 18] = [
     event(
         "Expenses scandal",
-        "Receipts leak: a minister billed the state for a moat.",
+        "Leaked receipts show that a minister charged private repairs to the state.",
         Setting::Elected,
         false,
         &[(Legitimacy, -9), (Unrest, 6), (Group(Civic), -8)],
@@ -83,7 +83,7 @@ static INCIDENTS: [Incident; 18] = [
     ),
     event(
         "Hospital failures",
-        "An audit finds wards without doctors and doctors without wards.",
+        "An audit finds hospitals without enough doctors, beds or medicine.",
         Setting::Any,
         false,
         &[(Unrest, 8), (Group(Professionals), -8), (Legitimacy, -5)],
@@ -104,7 +104,7 @@ static INCIDENTS: [Incident; 18] = [
     ),
     event(
         "Insult to the faithful",
-        "An official's remark empties the pulpits into the streets.",
+        "An official's remark about religion leads to protests across the country.",
         Setting::Any,
         false,
         &[(Unrest, 9), (Group(Faith), -14)],
@@ -139,7 +139,7 @@ static INCIDENTS: [Incident; 18] = [
     ),
     event(
         "Sporting triumph",
-        "The national side wins, and nobody works on Monday.",
+        "The national team wins, and celebrations continue into the next working day.",
         Setting::Any,
         true,
         &[(Unrest, -6), (Legitimacy, 4)],
@@ -175,14 +175,14 @@ static INCIDENTS: [Incident; 18] = [
 static STORMS: [Incident; 7] = [
     event(
         "The passed-over generals",
-        "Promotions go to cousins. In the officers' mess nobody toasts the leader any more.",
+        "The leader's relatives receive promotions, and senior officers begin to lose their loyalty.",
         Setting::Closed,
         false,
         &[(Group(Security), -52), (Loyalty, -26), (Legitimacy, -8)],
     ),
     event(
-        "Two heirs, one chair",
-        "Both have started giving orders. The ruling circle splits down the middle.",
+        "Rival heirs",
+        "Two possible successors give orders of their own, and the ruling circle is split between them.",
         Setting::Closed,
         false,
         &[
@@ -194,7 +194,7 @@ static STORMS: [Incident; 7] = [
     ),
     event(
         "A death in custody",
-        "A student dies in a police cell. The funeral becomes a march, and the march does not end.",
+        "A student has died in a police cell. The funeral grows into a large protest that continues for days.",
         Setting::Closed,
         false,
         &[
@@ -207,7 +207,7 @@ static STORMS: [Incident; 7] = [
     ),
     event(
         "The bribery trial",
-        "A former minister names names, live on television, for three days.",
+        "A former minister names the officials who took bribes, in three days of televised hearings.",
         Setting::Elected,
         false,
         &[
@@ -219,7 +219,7 @@ static STORMS: [Incident; 7] = [
     ),
     event(
         "Banking panic",
-        "Queues form outside the banks before dawn. By noon the shutters are down.",
+        "Long queues form outside the banks before dawn. By noon many have closed.",
         Setting::Any,
         false,
         &[
@@ -232,7 +232,7 @@ static STORMS: [Incident; 7] = [
     ),
     event(
         "Bread riots",
-        "The price of a loaf doubles in a month. The first shop windows go on a Friday.",
+        "The price of bread doubles in a month, and shops are looted in several cities.",
         Setting::Any,
         false,
         &[
@@ -245,7 +245,7 @@ static STORMS: [Incident; 7] = [
     ),
     event(
         "The poisoned river",
-        "A tailings dam gives way above four towns. The inspectors had been told not to look.",
+        "A tailings dam fails above four towns. Inspectors had been told not to report the danger.",
         Setting::Any,
         false,
         &[
@@ -261,9 +261,9 @@ const STORM_DAYS: u32 = 720;
 /// What a government can do about one, for the player who has just been hit.
 fn remedy(i: &Incident) -> &'static str {
     if i.marks.iter().any(|(t, _)| *t == Group(Security)) {
-        "It will rankle for two years. Court the security services before they start to meet in private."
+        "Resentment will last for two years. Win over the security services before they start to meet in private."
     } else {
-        "It will rankle for two years. An inquiry, a concession or a new cabinet can keep it off the streets."
+        "Resentment will last for two years. An inquiry, a concession or a new cabinet can prevent protests."
     }
 }
 impl World {

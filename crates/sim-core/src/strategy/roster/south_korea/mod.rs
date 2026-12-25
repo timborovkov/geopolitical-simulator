@@ -58,8 +58,8 @@ pub(super) static KIT: PowerKit = PowerKit {
         color: [88, 172, 176],
         army: 60, navy: 20, air: 30, envoys: 4, prestige: 40, assertiveness: 14,
         neighbours: &["PRK"],
-        trait_name: "Hurry, Hurry",
-        trait_text: "The noodles come before you have hung up. So do the ships.",
+        trait_name: "Rapid Development",
+        trait_text: "Factories and officials work fast and deliver large orders ahead of schedule.",
         trait_effects: &[(E::Production, 2), (E::Procurement, 8)],
     },
     relations: &[
@@ -73,18 +73,18 @@ pub(super) static KIT: PowerKit = PowerKit {
     ],
     agendas: [
         KitAgenda {
-            name: "Cut the Octopus's Arms", icon: "scales",
-            text: "One family makes the ship, the shirt, the noodles and the loan for the noodles. Let it choose.",
+            name: "Reform the Conglomerates", icon: "scales",
+            text: "Make the great family-owned groups focus on their main business and reduce their debts.",
             effects: &[(E::Income, 12, None), (E::Administration, 3, None)],
         },
         KitAgenda {
-            name: "The Sun and the Traveller", icon: "handshake",
-            text: "In the fable the wind could not get the coat off him. The sun could.",
+            name: "The Sunshine Policy", icon: "handshake",
+            text: "Reduce tension with the North through aid, trade and patient talks.",
             effects: &[(E::Opinion, 16, Some("PRK")), (E::Prestige, 5, None)],
         },
         KitAgenda {
-            name: "A Line into Every Flat", icon: "wifi_high",
-            text: "The country lives in tower blocks. That makes it easy to wire and hard to sleep.",
+            name: "Broadband for Every Home", icon: "wifi_high",
+            text: "Use dense housing to connect most families to fast internet at low cost.",
             effects: &[(E::Research, 2, None), (E::Production, 2, None)],
         },
     ],
@@ -177,13 +177,13 @@ pub(super) static KIT: PowerKit = PowerKit {
     nuclear: KitNuclear { force: None, civil: 62, treaty: true, test_ban: AccordStage::Member, sheltered: true },
 
     interests: &[
-        interest("KOR", InterestKind::Rival, 3, "The other half", "One language, two states and a line four kilometres wide.", &["PRK"]),
-        interest("KOR", InterestKind::Partner, 3, "The alliance of 1953", "Thirty-seven thousand soldiers who have learned to like the cabbage.", &["USA"]),
-        interest("KOR", InterestKind::Partner, 2, "The market across the Yellow Sea", "An hour by air, and it has only begun to buy.", &["CHN"]),
-        interest("KOR", InterestKind::Partner, 1, "The neighbour with the maps", "Close trade, a hard past and a quarrel over two rocks.", &["JPN"]),
-        interest("KOR", InterestKind::Lifeline, 3, "Tankers every day", "Nearly nine tenths of the fuel comes by ship.", &["SAU", "ARE", "KWT", "IDN"]),
-        interest("KOR", InterestKind::Ambition, 2, "Factories where it is warm", "The sewing machines have moved south, and the managers fly after them.", &["VNM", "IDN", "PHL", "THA", "KHM"]),
-        interest("KOR", InterestKind::Ambition, 1, "Roads through the north", "On the map a train could run from Busan to Paris. One stretch is missing.", &["RUS", "MNG", "KAZ", "UZB"]),
+        interest("KOR", InterestKind::Rival, 3, "North Korea", "One people, two states and a demilitarised zone four kilometres wide.", &["PRK"]),
+        interest("KOR", InterestKind::Partner, 3, "The alliance of 1953", "About thirty-seven thousand American soldiers are stationed in the country.", &["USA"]),
+        interest("KOR", InterestKind::Partner, 2, "Trade with China", "A large and fast-growing market just across the Yellow Sea.", &["CHN"]),
+        interest("KOR", InterestKind::Partner, 1, "Relations with Japan", "Close trade, a painful history and a dispute over two islets.", &["JPN"]),
+        interest("KOR", InterestKind::Lifeline, 3, "Oil by sea", "Nearly nine tenths of the country's energy arrives by ship.", &["SAU", "ARE", "KWT", "IDN"]),
+        interest("KOR", InterestKind::Ambition, 2, "Factories in South-East Asia", "Textile firms are moving production to countries with lower wages.", &["VNM", "IDN", "PHL", "THA", "KHM"]),
+        interest("KOR", InterestKind::Ambition, 1, "Routes across Eurasia", "A railway through the North would connect Busan with Russia and Europe.", &["RUS", "MNG", "KAZ", "UZB"]),
     ],
     stakes: &[
         (FlashpointId::Korea, stake_of("KOR", Some(0), 3)),
@@ -229,16 +229,16 @@ pub(super) static KIT: PowerKit = PowerKit {
     ],
     brief: PowerBrief {
         challenge: 2,
-        appeal: "Chips, ships and an armistice line an hour from the office.",
+        appeal: "A leading maker of chips and ships, with a hostile neighbour less than an hour from the capital.",
         problems: [
             "Artillery within reach of the capital",
-            "Great companies built on borrowed money",
-            "Your partner leaves before the April vote",
+            "Conglomerates burdened with debt",
+            "Your partner may leave before the April vote",
         ],
         plan: [
-            "Talk to the North, and keep the line manned",
-            "Finish the clean-up while exports boom",
-            "Wire the country, then sell it to the world",
+            "Talk to the North, but keep up defences",
+            "Finish the reforms while exports grow",
+            "Build a fast national internet network",
         ],
     },
 };

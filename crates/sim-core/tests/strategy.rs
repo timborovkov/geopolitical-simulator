@@ -4,6 +4,7 @@
 mod alliances;
 mod basic_law;
 mod casus;
+mod cheats;
 mod currencies;
 mod embassies;
 mod espionage;
@@ -25,6 +26,7 @@ mod rebellion;
 mod research;
 mod slow_effects;
 mod society;
+mod start_of_2000;
 mod statecraft;
 mod stories;
 mod theatre;

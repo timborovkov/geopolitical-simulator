@@ -501,6 +501,14 @@ pub(super) fn province_bounds(id: &str) -> Option<Rect> {
     ))
 }
 
+/// Provinces that belong to another government than the one they began with.
+pub(super) fn ceded(world: &World) -> impl Iterator<Item = (&'static str, sim_core::CountryId)> {
+    province_profiles().iter().filter_map(|p| {
+        let holder = world.strategy.as_ref()?.province_holder(&p.id)?;
+        (holder != p.country.0).then(|| (p.id.as_str(), sim_core::CountryId(holder.into())))
+    })
+}
+
 /// What the picture on screen was made from; the same key means nothing to do.
 #[derive(Clone, PartialEq)]
 struct Stamp {
@@ -613,15 +621,16 @@ impl Cache {
             }
         }
     }
-    /// Fills of a province map mode, borders, and the outlines under the pointer and
-    /// around the choice.
+    /// Fills, borders, and the outlines under the pointer and around the choice. A `lens`
+    /// is a province map mode: it fills every province and draws all their borders.
     #[allow(clippy::too_many_arguments)]
     pub fn paint(
         &mut self,
         painter: &egui::Painter,
         map: &'static ProvinceMap,
         frame: &Frame,
-        fills: Option<&BTreeMap<&'static str, Color32>>,
+        fills: &BTreeMap<&'static str, Color32>,
+        lens: bool,
     ) {
         let selected = self
             .selected
@@ -638,16 +647,16 @@ impl Cache {
                 frame.rect.right(),
                 frame.rect.bottom(),
             ],
-            fills: fills.map_or(0, |f| {
-                f.values().fold(7u64, |h, c| {
-                    h.wrapping_mul(1_000_003) ^ u64::from(u32::from_le_bytes(c.to_array()))
-                })
+            fills: fills.iter().fold(7u64, |h, (id, c)| {
+                (id.bytes().map(u64::from))
+                    .chain([u64::from(u32::from_le_bytes(c.to_array()))])
+                    .fold(h, |h, part| h.wrapping_mul(1_000_003) ^ part)
             }),
             marked: [self.hovered, selected],
-            lens: fills.is_some(),
+            lens,
         };
         if self.stamp.as_ref() != Some(&stamp) {
-            self.meshes = Self::meshes(map, frame, fills, [self.hovered, selected]);
+            self.meshes = Self::meshes(map, frame, fills, lens, [self.hovered, selected]);
             self.stamp = Some(stamp);
         }
         for mesh in &self.meshes {
@@ -657,7 +666,8 @@ impl Cache {
     fn meshes(
         map: &ProvinceMap,
         frame: &Frame,
-        fills: Option<&BTreeMap<&'static str, Color32>>,
+        fills: &BTreeMap<&'static str, Color32>,
+        lens: bool,
         [hovered, selected]: [Option<&'static str>; 2],
     ) -> Vec<Arc<Mesh>> {
         let detail = level(frame.scale);
@@ -671,20 +681,18 @@ impl Cache {
             .intersects(frame.rect)
         };
         let mut land = Mesh::default();
-        if let Some(fills) = fills {
-            for s in map.shapes.iter().filter(|s| seen(&s.bounds)) {
-                let Some(color) = fills.get(s.id) else {
-                    continue;
-                };
-                let base = land.vertices.len() as u32;
-                let shape = &s.details[detail];
-                // Parts across the date line follow their own side.
-                for p in &shape.points {
-                    land.colored_vertex(frame.place(*p, s.anchor[0]), *color);
-                }
-                land.indices
-                    .extend(shape.triangles.iter().map(|i| base + i));
+        for s in map.shapes.iter().filter(|s| seen(&s.bounds)) {
+            let Some(color) = fills.get(s.id) else {
+                continue;
+            };
+            let base = land.vertices.len() as u32;
+            let shape = &s.details[detail];
+            // Parts across the date line follow their own side.
+            for p in &shape.points {
+                land.colored_vertex(frame.place(*p, s.anchor[0]), *color);
             }
+            land.indices
+                .extend(shape.triangles.iter().map(|i| base + i));
         }
         let mut lines = Mesh::default();
         let mut marks = Mesh::default();
@@ -703,7 +711,7 @@ impl Cache {
                 line.iter().map(|p| frame.place(*p, beside)).collect()
             };
             let line = &b.lines[detail];
-            if fills.is_some() && !b.inner && frame.scale > 4.0 {
+            if lens && !b.inner && frame.scale > 4.0 {
                 stroke(
                     &mut lines,
                     &place(line),
@@ -711,11 +719,7 @@ impl Cache {
                     Color32::from_black_alpha(190),
                 );
             }
-            let strength = if fills.is_some() {
-                presence.max(0.45)
-            } else {
-                presence
-            };
+            let strength = if lens { presence.max(0.45) } else { presence };
             if b.inner && strength > 0.02 {
                 let points = place(line);
                 let color = Color32::from_rgb(8, 12, 20).gamma_multiply(0.62 * strength);
@@ -902,7 +906,7 @@ mod tests {
                 scale,
             };
             let start = std::time::Instant::now();
-            let meshes = Cache::meshes(map, &frame, Some(&fills), [None, Some("GBR.scotland")]);
+            let meshes = Cache::meshes(map, &frame, &fills, true, [None, Some("GBR.scotland")]);
             let vertices: usize = meshes.iter().map(|m| m.vertices.len()).sum();
             println!(
                 "scale {scale}: {vertices} vertices in {:?}",
@@ -910,6 +914,21 @@ mod tests {
             );
             assert!(vertices < 450_000, "{vertices} at {scale}");
         }
+    }
+    #[test]
+    fn annexed_land_takes_its_new_owners_colour() {
+        let content = sim_core::Content::grand_strategy_bundled().unwrap();
+        let player = sim_core::CountryId("GBR".into());
+        let mut world = World::new(&content, player.clone(), 1).unwrap();
+        assert_eq!(ceded(&world).count(), 0);
+        let sim_core::CheatInput::Order(action) =
+            world.read_cheat(&content, "annex Normandy").unwrap()
+        else {
+            panic!("annex is an order");
+        };
+        (world.issue(&content, sim_core::Action::Strategy { action })).unwrap();
+        let taken: Vec<_> = ceded(&world).collect();
+        assert_eq!(taken, [("FRA.normandy", player)]);
     }
     #[test]
     fn names_sit_on_their_own_land() {

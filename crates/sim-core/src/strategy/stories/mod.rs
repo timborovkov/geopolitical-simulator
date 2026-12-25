@@ -60,7 +60,7 @@ const STORY_RUNS: usize = 3;
 const STORY_PREFIX: &str = "story:";
 /// Dated events of the pack that retell disasters nobody could foresee on 1 January
 /// 2000. Shared chains tell stories of the same kind, with causes and without a date.
-const RETIRED_EVENTS: [&str; 3] = ["september", "epidemic", "tsunami"];
+const RETIRED_EVENTS: [&str; 4] = ["dotcom", "september", "epidemic", "tsunami"];
 
 // ---- Saved state -----------------------------------------------------------------
 
@@ -473,6 +473,17 @@ fn read_key(key: &str) -> Option<(&'static Chain, &'static Step)> {
 /// Whether an open decision belongs to a story rather than to the pack.
 pub(super) fn is_story(event: &str) -> bool {
     event.starts_with(STORY_PREFIX)
+}
+impl World {
+    /// Events with a day are those that were on the calendar before the campaign began.
+    /// They still need what they are about.
+    pub fn scheduled_event_holds(&self, event: &str) -> bool {
+        match event {
+            "euro_cash" => (self.finance_state()).is_some_and(|f| f.currency_union.is_some()),
+            "athens" => self.holder_of("GRC").is_none(),
+            _ => true,
+        }
+    }
 }
 /// Whether the calendar of the pack no longer announces this event.
 pub(super) fn story_retires(event: &str) -> bool {

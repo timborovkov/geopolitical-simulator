@@ -137,17 +137,23 @@ under tight political control.
    governments answer: opinion, sanctions, suspension from organisations with entry conditions, aid.
 
 **Closed systems open step by step.** Freedoms granted one by one, by law or by article, count from 0 to 12. Each
-one added since the campaign began makes every group less afraid of a change of system. Without such reforms the preparation stands
-still. If an uprising led by opponents of the change brings the government down, the old system stays and the plan is
+one added since the campaign began makes every group less afraid of a change of system. Without such reforms the
+preparation stands still. If an uprising led by opponents of the change brings the government down, the old system stays and the plan is
 dropped. If the uprising is led by a group that wants the change, it brings the system that was prepared. A ruler
 who changes the constitution by decree has to wait 300 days before the next decree.
+
+**Old democracies close slowly, if at all.** Protest grows with the preparation, courts and voting habits count
+against every step, and a government that loses office takes its plan with it. Officers in a settled democracy do not
+plot over ordinary trouble. When legitimacy falls below 40 or unrest rises above 50, fear of disorder makes groups
+readier for a strong hand; the effect is limited, and half as strong among civic groups.
 
 **Ending a monarchy** depends on attachment to the crown. Above 300 of 1000 it counts against the change, and from
 450 a campaign for the monarchy takes part in the referendum.
 
 Before it begins the player sees a forecast: time, chances of both ways, who supports or opposes it and why,
 which laws and articles change, and which governments will react. Computer governments use the same rules, and only
-when their own situation calls for it.
+when their own situation calls for it. A wish to change the order lasts a year. Closed systems open when they fail.
+Ambitious governments try to stay for good only where elections are a recent habit and courts are weak.
 
 Repression, coups and one-person rule bring costs first: lost trust, unrest, flight of money, sanctions, weaker
 courts and officials. There is no bonus for being a dictatorship.

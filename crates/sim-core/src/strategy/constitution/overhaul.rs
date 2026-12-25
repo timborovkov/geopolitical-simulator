@@ -274,6 +274,13 @@ impl World {
                 35 * (now - first).max(0),
             );
         }
+        if aim.direction(&now) < 0 {
+            // Only when the state visibly breaks down do people trade freedom for order.
+            let p = self.polity(id);
+            let fear = 4 * (40 - p.legitimacy).max(0) + 3 * (p.unrest - 50).max(0);
+            let share = if kind == GroupKind::Civic { 2 } else { 1 };
+            add("Fear of disorder", fear.min(120) / share);
+        }
         if let Some(plan) = self.charter(id).overhaul.as_ref().filter(|o| o.aim == aim) {
             // What has been discussed for years frightens fewer people.
             add("Years of debate", plan.groundwork / 10);
@@ -430,7 +437,7 @@ impl World {
                 "Voters used to choosing",
                 -(habit - 250).max(0) / 18 * seen / 3,
             );
-            add("Disorder in the streets", (p.unrest - 40).max(0) / 3);
+            add("Disorder in the streets", (p.unrest - 40).max(0) / 5);
             if step(OverhaulStep::Placements) {
                 add("Loyal people in key posts", 15);
             }

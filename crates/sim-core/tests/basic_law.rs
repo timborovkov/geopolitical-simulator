@@ -545,7 +545,7 @@ fn an_uprising_against_reform_does_not_carry_it_out() {
     let me = id("SAU");
     let aim = Overhaul::Parliament;
     let day = world.day;
-    let mut rise = |world: &mut World| {
+    let rise = |world: &mut World| {
         let p = world.strategy.as_mut().unwrap();
         let p = p.politics.countries.get_mut(&me).unwrap();
         p.upheaval = Some(Upheaval {

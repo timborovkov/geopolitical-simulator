@@ -40,9 +40,10 @@ fn trial(player: &str, years: u32, seed: u64, law: Statute) -> String {
 /// Prepare one transformation, take every step on offer and decide when it looks possible.
 /// Several aims joined by `+` are taken one after the other. Laws and articles in the same
 /// list are reforms: the government tries them every month, and prepares the first aim
-/// once all are in force or after eight years. `crisis` brings a collapse of trust once the
-/// plan is 45 percent prepared, from which the country recovers by the ordinary rules. Patience runs out: after eight
-/// years a chance of 30 percent is enough, after twelve one of 20.
+/// once all are in force or after eight years. With `crisis` the government also courts the
+/// officers all along, and once the plan is 60 percent prepared trust collapses, after which
+/// the country recovers by the ordinary rules. Patience runs out: after eight years a chance
+/// of 30 percent is enough, after twelve one of 20.
 fn transform(player: &str, years: u32, seed: u64, aims: &[Step]) -> String {
     let content = Content::grand_strategy_bundled().expect("bundled pack");
     let me = CountryId(player.into());
@@ -60,7 +61,18 @@ fn transform(player: &str, years: u32, seed: u64, aims: &[Step]) -> String {
         let action = StrategyAction::Charter(o);
         world.issue(&content, Action::Strategy { action }).is_ok()
     };
+    let hard = reforms.iter().any(|s| matches!(s, Step::Crisis));
     for month in 0..years * 12 {
+        if hard {
+            let group = GroupKind::Security;
+            for o in [
+                PoliticsOrder::Include { group },
+                PoliticsOrder::Court { group },
+            ] {
+                let action = StrategyAction::Politics(o);
+                let _ = world.issue(&content, Action::Strategy { action });
+            }
+        }
         let p = world.politics_of(&me).expect("politics");
         if p.regime != regime {
             regime = p.regime.clone();
@@ -93,7 +105,7 @@ fn transform(player: &str, years: u32, seed: u64, aims: &[Step]) -> String {
                     if world
                         .basic_law(&me)
                         .and_then(|b| b.overhaul.as_ref())
-                        .is_some_and(|o| o.groundwork >= 450) =>
+                        .is_some_and(|o| o.groundwork >= 600) =>
                 {
                     crisis(&mut world, &me);
                     log.push(format!("{month}: crisis"));
@@ -184,7 +196,11 @@ fn crisis(world: &mut World, me: &CountryId) {
     let politics = &mut world.strategy.as_mut().expect("strategy").politics;
     let p = politics.countries.get_mut(me).expect("politics");
     (p.legitimacy, p.unrest) = (15, 70);
-    p.groups.iter_mut().for_each(|g| g.mood = 25);
+    for g in &mut p.groups {
+        if g.kind != GroupKind::Security {
+            g.mood = 25;
+        }
+    }
 }
 fn step(name: &str) -> Option<Step> {
     if name == "crisis" {

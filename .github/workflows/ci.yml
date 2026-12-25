@@ -1,9 +1,13 @@
 name: Rust CI
 
+# Only pull requests into main run this. One stacked on another pull request is
+# tested when its turn comes: once its base is main, push to it or start this
+# workflow on its branch. Until then the check is missing, so it cannot merge.
 on:
   push:
     branches: [main]
   pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -15,45 +19,186 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
+  # Debug symbols are a third of the compile time and no check reads them.
+  CARGO_PROFILE_TEST_DEBUG: '0'
 
 jobs:
-  # The status check that the main branch ruleset requires. Release builds, long
-  # replays and the other platforms run nightly in full-validation.yml.
-  ci:
-    name: CI
+  # Decides what has to run. A pull request skips the tests of files it does not change.
+  # Code that already passed is not tested again either: each passing run leaves a marker
+  # named after a hash of the files it covered, seen by later runs of the same pull
+  # request, and by all of them when main left it.
+  plan:
+    name: Plan
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.keys.outputs.code }}
+      simulation: ${{ steps.keys.outputs.simulation }}
+      run-code: ${{ github.event_name == 'workflow_dispatch' || (steps.keys.outputs.code-changed == 'true' && steps.code.outputs.cache-hit != 'true') }}
+      run-simulation: ${{ github.event_name == 'workflow_dispatch' || (steps.keys.outputs.simulation-changed == 'true' && steps.simulation.outputs.cache-hit != 'true') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          # The merge commit of a pull request and its parent, the tip of the base branch.
+          fetch-depth: 2
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - name: Validate documents
         run: python scripts/validate.py --docs-only
-      - name: Detect changes beyond documents
-        id: changes
+      - name: Hash the files each group of tests depends on
+        id: keys
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          EVENT: ${{ github.event_name }}
         run: |
-          code=true
-          if [ -n "$BASE_SHA" ]; then
-            files=$(git diff --name-only --no-renames "$BASE_SHA...HEAD")
-            if ! grep -qvE '^docs/|\.md$' <<< "$files"; then code=false; fi
-          fi
-          echo "code=$code" | tee -a "$GITHUB_OUTPUT"
+          plan() {
+            name=$1; shift
+            files=("$@" ':!docs' ':!*.md')
+            changed=true
+            if [ "$EVENT" = pull_request ] && git diff --quiet HEAD^1 HEAD -- "${files[@]}"; then changed=false; fi
+            echo "$name-changed=$changed" | tee -a "$GITHUB_OUTPUT"
+            echo "$name=passed-$name-$(git ls-files -s -- "${files[@]}" | sha256sum | cut -d' ' -f1)" | tee -a "$GITHUB_OUTPUT"
+          }
+          plan code .
+          plan simulation crates/sim-core data Cargo.toml Cargo.lock rust-toolchain.toml scripts/simulation_tests.py .github/workflows/ci.yml
+      - name: Look for a pass of the same code
+        id: code
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: .ci-passed
+          key: ${{ steps.keys.outputs.code }}
+          lookup-only: true
+      - name: Look for a pass of the same simulation
+        id: simulation
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: .ci-passed
+          key: ${{ steps.keys.outputs.simulation }}
+          lookup-only: true
+
+  checks:
+    name: Lints and game client
+    needs: plan
+    if: needs.plan.outputs.run-code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
       - name: Install pinned Rust toolchain
-        if: steps.changes.outputs.code == 'true'
         run: rustup toolchain install
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        if: steps.changes.outputs.code == 'true'
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Install Linux sound headers
-        if: steps.changes.outputs.code == 'true'
         run: sudo apt-get update && sudo apt-get install -y libasound2-dev
-      - name: Check formatting, lints, tests and Rust docs
-        if: steps.changes.outputs.code == 'true'
-        run: python scripts/validate.py --quick
+      - name: Check formatting, lints, data, client tests and Rust docs
+        run: python scripts/validate.py --quick --skip-simulation-tests
+
+  simulation-units:
+    name: Simulation unit tests
+    needs: plan
+    if: needs.plan.outputs.run-simulation == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - run: cargo test -p sim-core --lib --locked
+
+  simulation-build:
+    name: Build simulation tests
+    needs: plan
+    if: needs.plan.outputs.run-simulation == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Build the test programs
+        run: python scripts/simulation_tests.py build target/simulation-tests
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: simulation-tests
+          path: target/simulation-tests
+          if-no-files-found: error
+          retention-days: 1
+      - name: Run documentation tests
+        run: cargo test -p sim-core --doc --locked
+
+  simulation:
+    name: Simulation tests (${{ matrix.part }})
+    needs: simulation-build
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1/4, 2/4, 3/4, 4/4]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: simulation-tests
+          path: target/simulation-tests
+      - run: python scripts/simulation_tests.py run target/simulation-tests ${{ matrix.part }}
+
+  # The status check that the main branch ruleset requires. Release builds, long replays
+  # and the other platforms run nightly in full-validation.yml.
+  ci:
+    name: CI
+    needs: [plan, checks, simulation-units, simulation-build, simulation]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every job that had to run
+        env:
+          PLAN: ${{ needs.plan.result }}
+          RUN_CODE: ${{ needs.plan.outputs.run-code }}
+          RUN_SIMULATION: ${{ needs.plan.outputs.run-simulation }}
+          CODE: ${{ needs.checks.result }}
+          SIMULATION: ${{ needs.simulation-units.result }} ${{ needs.simulation-build.result }} ${{ needs.simulation.result }}
+        run: |
+          echo "plan: $PLAN; code ($RUN_CODE): $CODE; simulation ($RUN_SIMULATION): $SIMULATION"
+          [ "$PLAN" = success ]
+          [ "$RUN_CODE" = false ] || [ "$CODE" = success ]
+          [ "$RUN_SIMULATION" = false ] || [ "$SIMULATION" = "success success success" ]
+          date > .ci-passed
+      - name: Remember that this code passed
+        if: needs.plan.outputs.run-code == 'true'
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: .ci-passed
+          key: ${{ needs.plan.outputs.code }}
+      - name: Remember that this simulation passed
+        if: needs.plan.outputs.run-simulation == 'true'
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: .ci-passed
+          key: ${{ needs.plan.outputs.simulation }}

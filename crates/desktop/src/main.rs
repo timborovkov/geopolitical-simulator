@@ -14,6 +14,7 @@ mod cashflows;
 mod charts;
 mod chronicle;
 mod commitments;
+mod console;
 mod constitutions;
 mod consumption;
 mod demographics;
@@ -41,6 +42,7 @@ mod map_gpu;
 mod markets;
 mod material;
 mod menu;
+mod names_2000;
 mod navigation;
 mod new_game;
 mod party_preferences;
@@ -151,6 +153,7 @@ struct GameApp {
     shell: shell::Shell,
     window_fitted: bool,
     audio: audio::Sound,
+    console: console::Console,
 }
 impl GameApp {
     fn new(
@@ -227,6 +230,7 @@ impl GameApp {
             shell: shell::Shell::default(),
             window_fitted: false,
             audio: audio::Sound::default(),
+            console: console::Console::default(),
         }
     }
     fn advance(&mut self, elapsed: DaySpan) {
@@ -864,6 +868,8 @@ impl GameApp {
         }
     }
     fn render(&mut self, ctx: &egui::Context) {
+        self.console_key(ctx);
+        let console = self.console_open();
         let keyboard_owned_at_start = self.typing(ctx);
         let dialog = self.dialog_open(ctx);
         let game_menu = self.shell.pause_menu.is_some();
@@ -970,7 +976,10 @@ impl GameApp {
         }
         self.world_map(ctx);
         let free = !self.preferences.active.keys().contains(&egui::Key::F10);
-        if self.map.clean_view(ctx, free && self.world.is_some()) {
+        if self
+            .map
+            .clean_view(ctx, free && !console && self.world.is_some())
+        {
             self.process_shortcuts(ctx, keyboard_owned_at_start, dialog);
             return;
         }
@@ -993,7 +1002,8 @@ impl GameApp {
         let setup_open = self.new_setup.is_some();
         self.new_campaign_dialog(ctx);
         self.pause_menu(ctx);
-        if !setup_open && !game_menu {
+        self.show_console(ctx);
+        if !setup_open && !game_menu && !console {
             self.process_shortcuts(ctx, keyboard_owned_at_start, dialog);
         }
         self.navigation.observe(self.inspection());

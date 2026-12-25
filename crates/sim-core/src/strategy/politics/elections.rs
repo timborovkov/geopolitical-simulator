@@ -217,6 +217,7 @@ fn calendar(id: &CountryId, regime: &Regime, today: CampaignDay, opening: bool) 
         }
         let known = terms(&id.0).iter().find(|t| t.office == *office);
         let day = match known {
+            Some(t) if opening && t.first == NO_DATE => continue,
             Some(t) if opening => civil(t.first.0, t.first.1, t.first.2),
             Some(_) if *office == ElectedOffice::Upper => CampaignDay::new(today.units() + 730),
             _ if *office == ElectedOffice::Upper => continue,
@@ -255,7 +256,13 @@ pub(crate) fn opening_election(d: &CountryDefinition, today: CampaignDay) -> Opt
         .find(|c| c.office == office)
         .map(|c| c.day)
 }
-fn term_years(id: &CountryId, office: ElectedOffice) -> u16 {
+/// Years between two votes. France shortens its presidency only by the reform itself.
+fn term_years(world: &World, id: &CountryId, office: ElectedOffice) -> u16 {
+    if office == ElectedOffice::Presidency
+        && world.focus_finished_on(id, "fra_quinquennat").is_some()
+    {
+        return 5;
+    }
     terms(&id.0)
         .iter()
         .find(|t| t.office == office)
@@ -651,7 +658,7 @@ impl World {
     /// The constitution first; the calendar where it is silent.
     fn term_in_force(&self, id: &CountryId, office: ElectedOffice) -> u16 {
         self.written_term(id, office)
-            .unwrap_or_else(|| term_years(id, office))
+            .unwrap_or_else(|| term_years(self, id, office))
     }
     fn schedule_next(&mut self, id: &CountryId, office: ElectedOffice) {
         let next = years_after(self.day, self.term_in_force(id, office));
@@ -1090,7 +1097,9 @@ impl World {
         self.record_politics(
             id,
             true,
-            format!("Nobody has a majority. {name} opens talks; the old cabinet minds the shop."),
+            format!(
+                "Nobody has a majority. {name} opens talks while the old cabinet stays in office."
+            ),
         );
         Ok(())
     }
@@ -1229,7 +1238,7 @@ impl World {
             self.record_politics(
                 id,
                 true,
-                "Talks fail. A minority government will have to live from vote to vote.".into(),
+                "Talks fail. A minority government will have to seek support for each vote.".into(),
             );
         }
         self.install_government(content, id, &f.lead, f.partners)?;

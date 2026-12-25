@@ -112,7 +112,7 @@ impl World {
                             return Err("They have nothing to be exempted from.".into());
                         }
                         if b.clauses.iter().any(|c| matches!(c, BillClause::Exempt(_))) {
-                            return Err("One exemption is a compromise. Two are a hole.".into());
+                            return Err("A bill can carry only one exemption.".into());
                         }
                         q.influence = 10;
                         q.lines = vec![
@@ -159,9 +159,7 @@ impl World {
                     return Err("They have already named their price.".into());
                 }
                 if b.deals.len() >= 3 {
-                    return Err(
-                        "Three deals on one bill. The rest of the house has noticed.".into(),
-                    );
+                    return Err("Three deals on one bill are the limit.".into());
                 }
                 let counts: Vec<HeadCount> = self
                     .bill_route(id, b)
@@ -223,13 +221,13 @@ impl World {
             LawOrder::Confidence => {
                 if !p.parliamentary() {
                     return Err(
-                        "Only a government that answers to a chamber can risk its life there."
+                        "Only a government that answers to a chamber can stake its survival on a vote."
                             .into(),
                     );
                 }
                 let b = self.open_text(id)?;
                 if b.confidence {
-                    return Err("The stakes are already as high as they go.".into());
+                    return Err("You have already staked the government on this bill.".into());
                 }
                 let stage = self.bill_stage(id, b);
                 if stage.kind != StageKind::House || stage.house != 0 {
@@ -247,11 +245,11 @@ impl World {
                 let r = p
                     .rollouts
                     .get(category)
-                    .ok_or("This law was settled long before you. Everybody knows it.")?;
+                    .ok_or("This law has been in force since before you took office and is obeyed everywhere.")?;
                 let key = format!("enforce:{}", category.label());
                 if let Some(day) = p.cooldowns.get(&key) {
                     return Err(format!(
-                        "The inspectors have just been. Again from {}.",
+                        "Inspections took place recently. You can order more from {}.",
                         spelled(*day)
                     ));
                 }
@@ -515,7 +513,7 @@ impl World {
                 if elected {
                     format!("Debate on {title} is cut off.")
                 } else {
-                    format!("The missing files on {title} turn up on the right desk.")
+                    format!("The missing files on {title} are returned and the bill moves again.")
                 }
             }
             LawOrder::Confidence => {
@@ -576,7 +574,7 @@ impl World {
                         r.clauses.sort_unstable();
                         r.clauses.dedup();
                     }
-                    format!("The case against {title} is settled out of sight.")
+                    format!("The dispute over {title} is settled in private.")
                 }
             }
             LawOrder::Programme { programme } => {

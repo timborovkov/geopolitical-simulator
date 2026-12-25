@@ -78,6 +78,21 @@ impl World {
     pub(in crate::strategy) fn own_term(&self, id: &CountryId, to: Provision) -> bool {
         self.polity(id).regime.competitive() && self.postponed_vote(id, to).is_some()
     }
+    /// A national reform that shortens the presidency writes the new term into the
+    /// constitution, so that text and electoral calendar agree.
+    pub(in crate::strategy) fn focus_sets_term(
+        &mut self,
+        content: &Content,
+        id: &CountryId,
+        focus: &str,
+    ) {
+        let long = self
+            .written_term(id, ElectedOffice::Presidency)
+            .is_some_and(|years| years > 5);
+        if focus == "fra_quinquennat" && long {
+            self.settle_amendment(content, id, Provision::TermFive, AmendRoute::Regular);
+        }
+    }
     /// Called before the article is written, while the old term still stands.
     pub(in crate::strategy) fn postpone_vote(&mut self, id: &CountryId, to: Provision) {
         let Some((now, then)) = self.postponed_vote(id, to) else {
@@ -208,6 +223,16 @@ mod tests {
         assert_eq!(world.written_term(&me, office), Some(5));
         // Parliament keeps its own calendar where a president is elected.
         assert_eq!(world.written_term(&me, ElectedOffice::Lower), None);
+    }
+    #[test]
+    fn the_five_year_reform_is_written_into_the_french_constitution() {
+        let (content, mut world, me) = campaign("FRA");
+        world.focus_complete(&content, &me, "fra_quinquennat");
+        assert_eq!(
+            world.provision(&me, Article::TermLength),
+            Provision::TermFive
+        );
+        assert_eq!(world.written_term(&me, ElectedOffice::Presidency), Some(5));
     }
     #[test]
     fn a_breach_by_law_is_announced_beforehand() {
