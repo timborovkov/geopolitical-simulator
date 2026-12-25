@@ -26,7 +26,8 @@ causes and without a date. The pack itself is unchanged; see
 
 - **Causes.** Each month a government with little on its plate may start living through another
   story. Which ones can begin, and how likely they are, depends on the simulated world: energy, prices,
-  tension, disputes, approval, years in office. The rest is a seeded roll, so the same story comes at a
+  tension, disputes, approval, years in office, and how much this government has already done (one
+  point for every three focuses finished or stories concluded). The calendar plays no part. The rest is a seeded roll, so the same story comes at a
   different time in another campaign, or not at all.
 - **The kind of country.** Many shared stories need a certain country: poor or rich, small or large, mostly
   rural, one that lives from oil, one with several peoples, a monarchy, a one-party state, or one whose
@@ -52,11 +53,20 @@ causes and without a date. The pack itself is unchanged; see
   by what it does for them now: cautious cabinets avoid gambles, shaky ones look after order first,
   poor ones count the money.
 
+### Awaited occasions
+
+Three occasions were already being prepared on 1 January 2000: the summit of the United Nations, the
+notes and coins of the European currency union, and the games in Athens. They have no date. Each month
+adds preparation, more in good conditions than in bad ones, and the occasion takes place when the
+preparation is complete. High world tension holds up the summit, a banking panic or the end of the
+union holds up the currency, and trouble or an empty treasury in Greece holds up the games. The points
+needed and the speed are authored.
+
 ### Pace
 
 A story or recurring occasion comes only if fewer than four cards came in the last 365 days, and at
 least 80 days after the last card. In war or crisis the limits are
-two cards and 170 days. The few dated occasions of the early years can come on top. A national story
+two cards and 170 days. A national story
 is told once per campaign. A shared one can begin again after nine years at the earliest.
 
 ## The stories
@@ -100,7 +110,7 @@ is told once per campaign. A shared one can begin again after nine years at the 
 | Any government | A Morning in the Capital; The State of Your Health*; The River Is Rising; The Locked Archive; The Bridge That Needs a Name |
 | The whole world | The Day the Tills Stood Still; The Tap and the Tanker; The New Fever; The Next Big Thing; The Ground Moved; People on the Road; The Summit on the Weather; The Price of Bread |
 
-Stories marked * begin only in later years.
+Stories marked * begin only when the government has a longer record of finished focuses and stories.
 
 ## Measuring
 

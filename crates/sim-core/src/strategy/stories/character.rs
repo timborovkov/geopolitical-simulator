@@ -96,7 +96,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Legit(-4), Unrest(3)]),
             ]),
     ]).again(9).driven(&[(Over(G::Unrest, 30), 6)]),
-    chain("poor_letters", "Money from Abroad", System(ANY), &[Under(G::Wealth, 7_000), Over(G::Years, 1), Lives(Statute::FreeDeparture)], &[
+    chain("poor_letters", "Money from Abroad", System(ANY), &[Under(G::Wealth, 7_000), Over(G::Course, 1), Lives(Statute::FreeDeparture)], &[
         step("queue", "The Queue at the Money Counter", "envelope",
             "Every month citizens who work abroad send home more money than all foreign aid together. The agencies that transfer it keep a tenth. Whole streets in small towns live on these payments.",
             &[
@@ -118,7 +118,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Mood(Of::Labour, 4), People(Folk::Precarious, -4)]),
             ]),
     ]).again(12),
-    chain("poor_diggers", "The Unlicensed Mines", System(ANY), &[Under(G::Wealth, 4_000), Makes(Good::Metals, 1), Over(G::Years, 1)], &[
+    chain("poor_diggers", "The Unlicensed Mines", System(ANY), &[Under(G::Wealth, 4_000), Makes(Good::Metals, 1), Over(G::Course, 1)], &[
         step("pit", "Thousands Dig by Hand", "mountains",
             "Thousands of men dig for ore by hand beside a licensed mine. The tunnels have no supports, and traders pay them in cash at night. The mining company demands that the state clear the site.",
             &[
@@ -210,7 +210,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Mood(Of::Business, 5), Now(Prestige, -4)]),
             ]),
     ]).again(10),
-    chain("crown_stipends", "The Family Allowances", System(CROWN), &[Over(G::Years, 1)], &[
+    chain("crown_stipends", "The Family Allowances", System(CROWN), &[Over(G::Course, 1)], &[
         step("list", "Four Thousand Relatives", "crown",
             "The finance ministry pays monthly allowances to four thousand members of the ruling family. The list grows by two hundred names a year. An official asks, very politely, whether there is a limit.",
             &[
@@ -255,7 +255,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Loyal(5), Legit(-6)]),
             ]),
     ]).again(9),
-    chain("party_factory", "The Model Factory", System(PARTY), &[Over(G::Years, 1)], &[
+    chain("party_factory", "The Model Factory", System(PARTY), &[Over(G::Course, 1)], &[
         step("wages", "The Factory Cannot Pay", "factory",
             "The state factory that every textbook praises has lost money for nine years. Forty thousand people depend on it for work, housing and a hospital. The bank asks whether its next loan is also a gift.",
             &[
@@ -300,7 +300,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Mood(Of::Civic, 3), Mood(Of::Faith, -2)]),
             ]),
     ]).again(8),
-    chain("faith_bells", "The Parish School", System(ANY), &[Faithful(Family::Christian, 60), Under(G::Wealth, 12_000), Over(G::Years, 1)], &[
+    chain("faith_bells", "The Parish School", System(ANY), &[Faithful(Family::Christian, 60), Under(G::Wealth, 12_000), Over(G::Course, 1)], &[
         step("bishop", "The Bishop's Request", "bell",
             "The church asks for the return of schools and hospitals that the state took over two generations ago. Many of them are the best in their towns. Parents' associations are divided.",
             &[
@@ -345,7 +345,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .odds(42, Luck, &[(Did("middle_orders"), 10, "the yard is still partly at work")], &[For(Income, 4, 1200)], &[People(Folk::Workers, -7)]),
             ]),
     ]).again(12),
-    chain("middle_queue", "Two Prices for a Doctor", System(ANY), &[Over(G::Wealth, 1_500), Under(G::Wealth, 13_000), Over(G::Years, 2), No(&Lives(Statute::StatePress))], &[
+    chain("middle_queue", "Two Prices for a Doctor", System(ANY), &[Over(G::Wealth, 1_500), Under(G::Wealth, 13_000), Over(G::Course, 2), No(&Lives(Statute::StatePress))], &[
         step("envelope", "An Envelope for the Surgeon", "envelope",
             "Hospital treatment is free by law. In practice patients give the surgeon an envelope before the operation. A journalist has published the usual prices for every hospital in the capital.",
             &[
@@ -390,7 +390,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Mood(Of::Civic, 4), Mood(Of::Business, -3)]),
             ]),
     ]).again(11),
-    chain("rich_ward", "The Waiting List", System(VOTE), &[Over(G::Wealth, 15_000), Over(G::Years, 1)], &[
+    chain("rich_ward", "The Waiting List", System(VOTE), &[Over(G::Wealth, 15_000), Over(G::Course, 1)], &[
         step("bed", "Fourteen Months for a New Hip", "medic",
             "A retired teacher has published a diary of her fourteen months on a hospital waiting list. Thousands of people have written to say that theirs was longer. The opposition reads from it in parliament.",
             &[
@@ -435,7 +435,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Legit(-1)]),
             ]),
     ]).again(12),
-    chain("large_city", "The City without a Plan", System(ANY), &[Over(G::People, 60), Under(G::Wealth, 9_000), Under(G::Towns, 70), Over(G::Years, 1)], &[
+    chain("large_city", "The City without a Plan", System(ANY), &[Over(G::People, 60), Under(G::Wealth, 9_000), Under(G::Towns, 70), Over(G::Course, 1)], &[
         step("arrivals", "A Thousand Arrivals a Day", "buildings",
             "A thousand people arrive in the largest city every day. They build houses from sheet metal along the railway line, on land that belongs to the state. A judge has ordered that the settlement be cleared.",
             &[

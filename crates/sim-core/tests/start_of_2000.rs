@@ -28,7 +28,8 @@ fn only_events_on_the_calendar_of_1999_have_a_day() {
     let dated: Vec<_> = (rules.events.iter())
         .filter_map(|e| Some((e.id.as_str(), e.trigger.day?)))
         .collect();
-    // A UN summit, a change of money and Olympic games: each agreed before 2000.
+    // A UN summit, a change of money and Olympic games: each agreed before 2000. The
+    // campaign waits for their preparation; the pack keeps the days of its release.
     assert_eq!(
         dated,
         [
@@ -68,12 +69,10 @@ fn euro_notes_need_a_currency_union() {
     let content = content();
     for dissolved in [false, true] {
         let mut world = World::new(&content, id("ZAF"), 11).unwrap();
-        world.day = CampaignDay::new(730);
         if dissolved {
             world.strategy.as_mut().unwrap().finance.currency_union = None;
         }
-        // Only the calendar matters here, so the day is reached directly.
-        let fires = world.scheduled_event_holds("euro_cash");
+        let fires = world.awaited_event_holds("euro_cash");
         assert_eq!(fires, !dissolved);
     }
 }

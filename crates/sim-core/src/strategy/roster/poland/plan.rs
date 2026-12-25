@@ -117,23 +117,23 @@ pub(super) const TREE: FocusTree = FocusTree {
 #[rustfmt::skip]
 const LATE: FocusLate = FocusLate {
     focuses: &[
-        focus("pol_home_again", SOC, "Bring Emigrants Home", "suitcase", 170, "Offer tax relief and good jobs to Poles who left to work abroad.").any(&["pol_jobs", "pol_schools"]).needs(&[C::Year(2012)])
+        focus("pol_home_again", SOC, "Bring Emigrants Home", "suitcase", 170, "Offer tax relief and good jobs to Poles who left to work abroad.").any(&["pol_jobs", "pol_schools"]).needs(&[C::Finished(15)])
             .gives(&[R::Gain(E::Production, 2), R::Group(G::Professionals, 6), R::Tech("cloud_platforms"), R::Gain(E::Cash, -20)]),
-        focus("pol_five_hundred", SOC, "Monthly Child Benefit", "hand_coins", 110, "Pay families a monthly sum for each child, a popular but expensive measure.").any(&["pol_jobs", "pol_pulpit"]).not(&["pol_dull_budget"]).needs(&[C::Year(2015)])
+        focus("pol_five_hundred", SOC, "Monthly Child Benefit", "hand_coins", 110, "Pay families a monthly sum for each child, a popular but expensive measure.").any(&["pol_jobs", "pol_pulpit"]).not(&["pol_dull_budget"]).needs(&[C::Finished(19)])
             .gives(&[R::Law(S::FamilyLeave), R::Party(12), R::Gain(E::PublicMood, 2), R::Gain(E::Income, -9)]),
-        focus("pol_dull_budget", ECO, "A Cautious Budget", "receipt", 130, "Keep spending under control to protect growth in a difficult international climate.").any(&["pol_zones", "pol_motorway"]).not(&["pol_five_hundred"]).needs(&[C::Year(2010)])
+        focus("pol_dull_budget", ECO, "A Cautious Budget", "receipt", 130, "Keep spending under control to protect growth in a difficult international climate.").any(&["pol_zones", "pol_motorway"]).not(&["pol_five_hundred"]).needs(&[C::Finished(13)])
             .gives(&[R::Gain(E::Income, 11), R::Gain(E::Prestige, 4), R::Gain(E::Approval, -4)]),
-        focus("pol_robes_stand", STA, "Protect the Courts", "scales", 120, "Guarantee that courts can rule against the government.").any(&["pol_two_keys", "pol_watchdog"]).not(&["pol_robes_bend"]).needs(&[C::Year(2015)])
+        focus("pol_robes_stand", STA, "Protect the Courts", "scales", 120, "Guarantee that courts can rule against the government.").any(&["pol_two_keys", "pol_watchdog"]).not(&["pol_robes_bend"]).needs(&[C::Finished(19)])
             .gives(&[R::Law(S::IndependentCourts), R::Legitimacy(7), R::Toward("DEU", 4), R::Party(-5)]).lean(6),
-        focus("pol_robes_bend", STA, "Replace Senior Judges", "gavel", 90, "Retire independent judges early and appoint loyal ones, against European criticism.").any(&["pol_warsaw_hand", "pol_pulpit"]).not(&["pol_robes_stand"]).needs(&[C::Year(2015)])
+        focus("pol_robes_bend", STA, "Replace Senior Judges", "gavel", 90, "Retire independent judges early and appoint loyal ones, against European criticism.").any(&["pol_warsaw_hand", "pol_pulpit"]).not(&["pol_robes_stand"]).needs(&[C::Finished(19)])
             .gives(&[R::Law(S::LoyalCourts), R::Gain(E::Administration, 4), R::Legitimacy(-7), R::Toward("DEU", -6), R::Toward("FRA", -6), R::Cohesion(-6)]).lean(-14),
         focus("pol_flank", ARM, "Defend the Eastern Flank", "shield_chevron", 180, "Strengthen forces along the narrow land link between Poland and Lithuania.").any(&["pol_fighters", "pol_battalion"]).needs(&[C::TensionAbove(30)])
             .gives(&[R::Gain(E::Army, 9), R::Tech("early_warning_radar"), R::Foothold("LTU", 8), R::Foothold("EST", 5), R::Gain(E::Cash, -30)]).lean(8),
-        focus("pol_chimneys", ECO, "Clean Air Programme", "wind", 160, "Replace old coal stoves and build wind farms to reduce winter smog.").any(&["pol_retrain", "pol_clinic"]).needs(&[C::Year(2016)])
+        focus("pol_chimneys", ECO, "Clean Air Programme", "wind", 160, "Replace old coal stoves and build wind farms to reduce winter smog.").any(&["pol_retrain", "pol_clinic"]).needs(&[C::Finished(20)])
             .gives(&[R::Law(S::CleanAir), R::Tech("wind_farms"), R::Gain(E::PublicMood, 1), R::Group(G::Labour, -4)]),
-        focus("pol_atom", ECO, "A First Nuclear Plant", "nuclear_plant", 210, "Revive plans for a reactor on the Baltic coast after the first project was cancelled in 1990.").any(&["energy_security", "pol_keep_pits"]).needs(&[C::Year(2018)])
+        focus("pol_atom", ECO, "A First Nuclear Plant", "nuclear_plant", 210, "Revive plans for a reactor on the Baltic coast after the first project was cancelled in 1990.").any(&["energy_security", "pol_keep_pits"]).needs(&[C::Finished(23)])
             .gives(&[R::Tech("advanced_reactors"), R::Gain(E::EnergyCapacity, 9), R::Gain(E::Cash, -45), R::Toward("USA", 3)]),
-        focus("pol_twenty", WOR, "A Leading Economy", "trophy", 200, "Seek a place among the world's twenty largest economies.").any(&["pol_dull_budget", "pol_advocate", "pol_home_again"]).needs(&[C::Year(2021), C::Finished(22)])
+        focus("pol_twenty", WOR, "A Leading Economy", "trophy", 200, "Seek a place among the world's twenty largest economies.").any(&["pol_dull_budget", "pol_advocate", "pol_home_again"]).needs(&[C::Finished(22)])
             .gives(&[R::Spirit("pol_golden_age"), R::Gain(E::Prestige, 8), R::Legitimacy(6)]),
     ],
     spirits: &[

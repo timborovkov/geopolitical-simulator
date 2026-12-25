@@ -630,15 +630,18 @@ fn an_attacked_ally_calls_the_player_and_silence_has_a_price() {
 #[test]
 fn decisions_arrive_and_answer_themselves_when_ignored() {
     let (content, mut world) = campaign("ZAF");
-    advance(&mut world, &content, 249);
-    let s = world.strategy.as_ref().unwrap();
-    let pending = s
-        .decisions
-        .iter()
-        .find(|d| d.event == "millennium_summit")
-        .expect("the dated event fires on its day")
-        .clone();
-    assert_eq!(pending.expires.units(), 249 + DECISION_DAYS);
+    // The summit comes when it has been prepared; other cards answer themselves meanwhile.
+    let summit = |w: &World| {
+        let open = &w.strategy.as_ref().unwrap().decisions;
+        open.iter()
+            .find(|d| d.event == "millennium_summit")
+            .cloned()
+    };
+    while summit(&world).is_none() && world.day.units() < 900 {
+        advance(&mut world, &content, 1);
+    }
+    let pending = summit(&world).expect("a prepared summit takes place");
+    assert_eq!(pending.expires.units(), world.day.units() + DECISION_DAYS);
     no(
         &mut world,
         &content,
@@ -870,7 +873,7 @@ fn a_national_plan_lasts_a_generation() {
         let late = plan.focuses.iter().filter(|f| {
             f.needs
                 .iter()
-                .any(|c| matches!(c, FocusCondition::Year(y) if *y >= 2015))
+                .any(|c| matches!(c, FocusCondition::Finished(n) if *n >= 19))
         });
         assert!(late.count() >= 4, "{:?}", nation.country);
         let first = plan.focuses.iter().filter(|f| f.shared && f.all.is_empty());

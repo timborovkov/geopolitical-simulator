@@ -276,6 +276,7 @@ impl World {
             If::Throne => self.crown(id).is_some(),
             If::Not(codes) => !codes.contains(&id.0.as_str()),
             If::No(other) => !self.story_fact(content, id, *other),
+            If::Either(facts) => facts.iter().any(|f| self.story_fact(content, id, *f)),
             If::Faithful(family, percent) => {
                 let family = match family {
                     Family::Islam => "islam",
@@ -307,7 +308,10 @@ impl World {
             Gauge::Energy => c.energy_capacity,
             Gauge::Food => c.food_capacity,
             Gauge::Tension => state.tension,
-            Gauge::Years => (self.day.units() / 365) as i32,
+            Gauge::Course => {
+                let told = self.ledger(id).map_or(0, |l| l.ended.len());
+                i32::try_from((n.completed.len() + told) / 3).unwrap_or(i32::MAX)
+            }
             Gauge::Office => {
                 ((self.day.units() - p.office_since.units().min(self.day.units())) / 365) as i32
             }

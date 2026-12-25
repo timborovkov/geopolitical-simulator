@@ -54,14 +54,14 @@ impl World {
         }
     }
     /// War, a crisis in the streets or an attempt to bring the state down.
-    fn story_trouble(&self, id: &CountryId) -> bool {
+    pub(super) fn story_trouble(&self, id: &CountryId) -> bool {
         let p = self.polity_of(id);
         self.st().wars_of(id).next().is_some()
             || p.upheaval.is_some()
             || matches!(p.stage, UnrestStage::Crisis | UnrestStage::Uprising)
     }
     /// Whether the player's desk has room for another card today.
-    fn card_room(&self) -> bool {
+    pub(super) fn card_room(&self) -> bool {
         let today = self.day.units();
         let state = self.st();
         let (gap, most) = if self.story_trouble(&self.player) {

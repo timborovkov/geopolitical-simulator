@@ -42,7 +42,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Legit(-3), Now(Approval, -3)]),
             ]).echo(&[(Did("can_deal"), "Supporters of unity recall the agreement that you offered Quebec.")]),
     ]),
-    chain("can_plank", "The Lumber Dispute", Nation("CAN"), &[Over(G::Years, 1)], &[
+    chain("can_plank", "The Lumber Dispute", Nation("CAN"), &[Over(G::Course, 1)], &[
         step("duty", "American Duties on Timber", "tractor",
             "The trade agreement on timber has expired, and Washington has imposed a duty of twenty-seven per cent on Canadian lumber. Sawmills in British Columbia are closing. Thousands of workers wait for the government's answer.",
             &[
@@ -110,7 +110,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Unrest(8), People(Folk::Minorities, -12), Mood(Of::Farmers, 5), Now(Prestige, -4)]),
             ]).echo(&[(Did("can_painted"), "Fishing families on support payments have returned to sea for lobster.")]),
     ]),
-    chain("can_ice", "The Melting Arctic", Nation("CAN"), &[Over(G::Years, 9)], &[
+    chain("can_ice", "The Melting Arctic", Nation("CAN"), &[Over(G::Course, 9)], &[
         step("ship", "An Unannounced Ship", "compass",
             "A foreign freighter has entered the Northwest Passage without notice and stopped near a small Arctic settlement. Its captain regards the route as open to all. Canada has no harbour or coastguard station in the area.",
             &[

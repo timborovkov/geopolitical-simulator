@@ -81,7 +81,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[For(Income, 4, 1000), People(Folk::Precarious, -5)]),
             ]).echo(&[(Did("chn_closed"), "A shopping street now stands on the site of the former tractor factory.")]),
     ]),
-    chain("chn_floating", "Migrant Workers in China", Nation("CHN"), &[Over(G::Years, 2)], &[
+    chain("chn_floating", "Migrant Workers in China", Nation("CHN"), &[Over(G::Course, 2)], &[
         step("station", "Workers without City Rights", "people",
             "About a hundred million people from the countryside work in the cities. Their registration papers still tie them to their villages, so they have no right to housing or schools there. Many see their children only once a year.",
             &[
@@ -117,7 +117,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[For(Income, 12, 1500), Mood(Of::Farmers, -10), Unrest(6)]),
             ]),
     ]),
-    chain("chn_strait", "China and Taiwan", Nation("CHN"), &[Over(G::Years, 3), Peace], &[
+    chain("chn_strait", "China and Taiwan", Nation("CHN"), &[Over(G::Course, 3), Peace], &[
         step("flight", "Direct Flights to Taiwan", "airplane",
             "Taiwanese firms have invested heavily on the mainland, but there are no direct flights. An airline asks for permission to open a route. Both governments see the question as politically sensitive.",
             &[
@@ -151,7 +151,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Loyal(2)]),
             ]),
     ]),
-    chain("chn_grey", "China's Ageing Population", Nation("CHN"), &[Over(G::Years, 10)], &[
+    chain("chn_grey", "China's Ageing Population", Nation("CHN"), &[Over(G::Course, 10)], &[
         step("child", "The One-Child Policy", "people",
             "For about twenty years, most Chinese families have been allowed only one child. Demographers warn that too few workers will have to support a growing number of old people. They recommend a change.",
             &[
@@ -210,7 +210,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[People(Folk::Students, -8), Now(EliteSupport, 3)]),
             ]),
     ]),
-    chain("jpn_article", "Japan's Peace Constitution", Nation("JPN"), &[Over(G::Years, 1)], &[
+    chain("jpn_article", "Japan's Peace Constitution", Nation("JPN"), &[Over(G::Course, 1)], &[
         step("tanker", "Request for Naval Support", "anchor",
             "Japan's constitution renounces war, but the country has a large self-defence fleet. An ally asks for tankers to support a mission far from home. Lawyers disagree on whether this is allowed.",
             &[
@@ -242,7 +242,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .pay(20, 0).odds(50, Abroad, &[(Likes("CHN", 10), 12, "good relations with Beijing")], &[With("CHN", 12), Now(Prestige, 4), Now(Tension, -3)], &[Votes(-5)]),
             ]),
     ]),
-    chain("jpn_island", "Japan's Energy Supply", Nation("JPN"), &[Over(G::Years, 1)], &[
+    chain("jpn_island", "Japan's Energy Supply", Nation("JPN"), &[Over(G::Course, 1)], &[
         step("tank", "Dependence on Imported Oil", "drop",
             "Japan imports almost all of its oil, most of it through two narrow straits. A conflict there could stop the economy. The energy ministry asks for a long-term strategy.",
             &[
@@ -276,7 +276,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Now(Cash, -18), Mood(Of::Security, 9), Legit(2)]),
             ]).echo(&[(Did("jpn_reactors"), "The earthquake has also put the safety systems of the coastal reactors to the test.")]),
     ]).driven(&[(Dear(Good::Oil, 112), 8), (Hot(At::Gulf, 50), 6)]),
-    chain("jpn_cradle", "Japan's Falling Population", Nation("JPN"), &[Over(G::Years, 9)], &[
+    chain("jpn_cradle", "Japan's Falling Population", Nation("JPN"), &[Over(G::Course, 9)], &[
         step("dolls", "A Village without Children", "house",
             "A mountain village has had no schoolchildren for eleven years. Many other places are losing their young people. The government must decide how to respond to the falling birth rate.",
             &[
@@ -369,7 +369,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Now(Approval, 1)]),
             ]),
     ]).driven(&[(Under(G::Energy, 95), 8)]),
-    chain("ind_valley", "India, Pakistan and Kashmir", Nation("IND"), &[Over(G::Years, 1), Peace], &[
+    chain("ind_valley", "India, Pakistan and Kashmir", Nation("IND"), &[Over(G::Course, 1), Peace], &[
         step("bus", "A Bus Service across Kashmir", "path",
             "India and Pakistan both claim Kashmir, which has been divided for about fifty years. Many families have not met since 1947. A bus service across the ceasefire line could reunite them.",
             &[
@@ -401,7 +401,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Votes(3), Heat(At::Kashmir, 3)]),
             ]).echo(&[(Did("ind_ballots"), "Voters in the Kashmir valley now take part in open elections.")]),
     ]).driven(&[(Hot(At::Kashmir, 50), 10)]),
-    chain("ind_shift", "India's Technology Industry", Nation("IND"), &[Over(G::Years, 2)], &[
+    chain("ind_shift", "India's Technology Industry", Nation("IND"), &[Over(G::Course, 2)], &[
         step("call", "Call Centres in Bangalore", "cpu",
             "Tens of thousands of young people in Bangalore work at night for customers in the United States. The industry is growing fast, but roads and cables cannot keep up. Companies ask for public investment.",
             &[
@@ -437,7 +437,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Mood(Of::Civic, 4), People(Folk::Precarious, -3)]),
             ]).echo(&[(Did("ind_road"), "The new road in Bangalore is finished and widely used.")]),
     ]),
-    chain("ind_cities", "India's Growing Cities", Nation("IND"), &[Over(G::Years, 10)], &[
+    chain("ind_cities", "India's Growing Cities", Nation("IND"), &[Over(G::Course, 10)], &[
         step("tap", "No Running Water", "drop",
             "About ten million Indians move to the cities every year. New districts of Delhi depend on water from private tankers. Residents pay high prices to companies with political connections.",
             &[
@@ -535,7 +535,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Loyal(4), Mood(Of::Civic, -6)]),
             ]).echo(&[(Did("mmr_cleared"), "People still avoid any mention of the night on which the protest was crushed.")]),
     ]),
-    chain("mmr_gas", "Myanmar's Natural Gas", Nation("MMR"), &[Over(G::Years, 1)], &[
+    chain("mmr_gas", "Myanmar's Natural Gas", Nation("MMR"), &[Over(G::Course, 1)], &[
         step("find", "A Gas Field off the Coast", "fire",
             "A large gas field has been discovered off the coast of Arakan. China and India both want to buy the gas. Most people in Myanmar still have no electricity.",
             &[
@@ -567,7 +567,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Unrest(4), Mood(Of::Security, 4), People(Folk::Minorities, -6)]),
             ]).echo(&[(Did("mmr_lamps"), "Homes along the coast now have electricity for the first time.")]),
     ]),
-    chain("mmr_suits", "Myanmar's Path from Military Rule", Nation("MMR"), &[Over(G::Years, 7)], &[
+    chain("mmr_suits", "Myanmar's Path from Military Rule", Nation("MMR"), &[Over(G::Course, 7)], &[
         step("tailor", "A New Constitution", "crown",
             "The ruling council is considering a transfer to civilian government. A draft constitution protects the officers from prosecution and secures their influence. The council must decide how free the election should be.",
             &[
@@ -660,7 +660,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Loyal(3), Mood(Of::Business, -10), Now(Approval, -2)]),
             ]),
     ]),
-    chain("prk_zone", "Cooperation with South Korea", Nation("PRK"), &[Over(G::Years, 1), Peace], &[
+    chain("prk_zone", "Cooperation with South Korea", Nation("PRK"), &[Over(G::Course, 1), Peace], &[
         step("fence", "A Joint Industrial Park", "factory",
             "South Korea proposes a factory park just north of the border. It would supply the machines, and the North would supply the workers. The army would have to move two armoured divisions.",
             &[
@@ -692,7 +692,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Land("KOR", -6, 0), Loyal(3), Legit(-3), Heat(At::Korea, 3)]),
             ]),
     ]),
-    chain("prk_radio", "Information in North Korea", Nation("PRK"), &[Over(G::Years, 7)], &[
+    chain("prk_radio", "Information in North Korea", Nation("PRK"), &[Over(G::Course, 7)], &[
         step("solder", "Foreign Radio and Television", "music",
             "North Korean radios are fixed to state stations, but people pay to have them altered. The security service estimates that one household in five follows South Korean programmes. It asks for stricter measures.",
             &[

@@ -107,7 +107,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[For(Income, 5, 1200), Now(Prestige, -2), Mood(Of::Civic, -3)]),
             ]),
     ]),
-    chain("ukr_key", "The Return to Crimea", Nation("UKR"), &[Over(G::Years, 2)], &[
+    chain("ukr_key", "The Return to Crimea", Nation("UKR"), &[Over(G::Course, 2)], &[
         step("tent", "Homes for Returning Families", "house",
             "Thousands of Crimean Tatar families have returned to southern Ukraine and are building houses without permits outside Simferopol. Their parents and grandparents were deported in May 1944. Their former homes have belonged to other people for decades.",
             &[
@@ -139,7 +139,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Unrest(5), With("RUS", 4), Mood(Of::Security, -5), Legit(-3)]),
             ]).echo(&[(Did("ukr_dictionary"), "The Crimean Tatar schools have invited you to their first joint concert."), (Did("ukr_street"), "The new settlements outside Simferopol now have roads, water and street names.")]),
     ]),
-    chain("ukr_grandchildren", "Workers Abroad and Reform", Nation("UKR"), &[Over(G::Years, 9)], &[
+    chain("ukr_grandchildren", "Workers Abroad and Reform", Nation("UKR"), &[Over(G::Course, 9)], &[
         step("shutters", "Families Left Behind", "envelope",
             "In western villages, many children live with their grandparents because their mothers work in Italy. The money they send home keeps whole districts alive. Teachers and priests ask the government to help these families live together again.",
             &[

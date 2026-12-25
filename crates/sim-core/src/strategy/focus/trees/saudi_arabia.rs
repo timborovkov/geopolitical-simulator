@@ -34,11 +34,11 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Tech("drip_irrigation"), R::Project("desalination_works"), R::Gain(E::FoodCapacity, 4)]).lean(8),
         focus("sau_gas_law", ECO, "Foreign Gas Investment", "handshake", 130, "Invite American companies to develop natural gas under state supervision.").all(&["energy_security"])
             .gives(&[R::Factory(Good::Gas), R::Treaty("USA", D::Energy, D::Investment), R::Tech("horizontal_drilling")]),
-        focus("sau_beyond", ECO, "Economic Diversification", "eye", 200, "Invest heavily in services and machinery to reduce dependence on oil.").any(&["sau_high_price", "sau_full_taps", "export_offensive"]).needs(&[C::Year(2010)])
+        focus("sau_beyond", ECO, "Economic Diversification", "eye", 200, "Invest heavily in services and machinery to reduce dependence on oil.").any(&["sau_high_price", "sau_full_taps", "export_offensive"]).needs(&[C::Finished(13)])
             .gives(&[R::Spirit("sau_vision"), R::Factory(Good::Services), R::Factory(Good::Machinery), R::Gain(E::Cash, -50)]).lean(8),
-        focus("sau_line_city", ECO, "Planned Desert City", "buildings", 220, "Build a new city and port in the north-west, at very high cost.").all(&["sau_beyond"]).needs(&[C::Year(2018)])
+        focus("sau_line_city", ECO, "Planned Desert City", "buildings", 220, "Build a new city and port in the north-west, at very high cost.").all(&["sau_beyond"]).needs(&[C::Finished(23)])
             .gives(&[R::Project("great_port"), R::Tech("modular_construction"), R::Gain(E::Prestige, 6), R::Gain(E::Cash, -60)]),
-        focus("sau_sun_export", ECO, "Solar and Hydrogen", "leaf", 200, "Use desert land for solar power and hydrogen production.").all(&["sau_sea_water"]).needs(&[C::Year(2014)])
+        focus("sau_sun_export", ECO, "Solar and Hydrogen", "leaf", 200, "Use desert land for solar power and hydrogen production.").all(&["sau_sea_water"]).needs(&[C::Finished(18)])
             .gives(&[R::Tech("cheap_solar"), R::Tech("green_hydrogen"), R::Gain(E::EnergyCapacity, 7)]),
         mission("sau_barrel_king", ECO, "Leading Oil Exporter", "gas_pump", "Bring the oil industry to level fifty-two and sell more abroad than you buy.").all(&["sau_1"])
             .needs(&[C::Industry(Good::Oil, 52), C::Exports(Good::Oil)]).gives(&[R::Gain(E::Income, 10), R::Gain(E::InfluenceGain, 5)]),
@@ -50,7 +50,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Law(S::FaithSchools), R::Group(G::Faith, 10), R::Loyalty(6), R::Group(G::Professionals, -5), R::Wing(Wing::OldGuard, 6)]),
         focus("sau_cinema", SOC, "Social Liberalisation", "television", 140, "Permit cinemas, concerts and mixed audiences, against clerical opposition.").all(&["social_contract"]).not(&["sau_clergy"])
             .gives(&[R::Spirit("sau_loosening"), R::Group(G::Faith, -11), R::Group(G::Professionals, 8), R::Wing(Wing::Reform, 7), R::Letter("sau_fatwa", 150)]),
-        focus("sau_women_drive", SOC, "Women's Right to Drive", "steering_wheel", 120, "Lift the driving ban to improve women's access to work.").any(&["sau_cinema", "sau_beyond"]).needs(&[C::Year(2005)])
+        focus("sau_women_drive", SOC, "Women's Right to Drive", "steering_wheel", 120, "Lift the driving ban to improve women's access to work.").any(&["sau_cinema", "sau_beyond"]).needs(&[C::Finished(6)])
             .gives(&[R::Gain(E::Income, 8), R::Gain(E::Prestige, 5), R::Group(G::Faith, -6), R::Gain(E::PublicMood, 1)]),
         focus("sau_scholars", SOC, "Foreign Scholarships", "graduation", 150, "Pay for large numbers of students to attend universities abroad.").any(&["sau_clergy", "sau_cinema"])
             .gives(&[R::Law(S::OpenUniversities), R::Gain(E::Research, 4), R::Tech("open_universities")]),
@@ -60,7 +60,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Gain(E::Cash, 50), R::Succession(12), R::Loyalty(-10), R::Wing(Wing::Reform, 8), R::Group(G::Business, -7), R::Infamy(3)]),
         focus("sau_shura", STA, "Consultative Council Reform", "chats", 140, "Let the appointed council question ministers and review laws.").any(&["sau_allegiance", "sau_one_heir"]).open(&[C::Unelected])
             .gives(&[R::Law(S::ApprovedLists), R::Legitimacy(8), R::Group(G::Professionals, 5)]),
-        focus("sau_charter", STA, "Constitutional Monarchy", "scroll", 190, "Transfer legislative power to an elected parliament, weakening the royal family.").all(&["sau_shura"]).open(&[C::Rule(&[Regime::AbsoluteMonarchy])]).needs(&[C::Year(2008), C::Legitimacy(45)])
+        focus("sau_charter", STA, "Constitutional Monarchy", "scroll", 190, "Transfer legislative power to an elected parliament, weakening the royal family.").all(&["sau_shura"]).open(&[C::Rule(&[Regime::AbsoluteMonarchy])]).needs(&[C::Finished(10), C::Legitimacy(45)])
             .gives(&[R::Law(S::ParliamentaryRule), R::World(8), R::Loyalty(-14), R::Unrest(5)]).lean(-14),
         focus("sau_first_vote", STA, "First National Election", "megaphone", 110, "Permit campaigns, licensed newspapers and competitive voting.").open(&[C::Elected])
             .gives(&[R::Legitimacy(10), R::Law(S::LicensedPress), R::Spirit("sau_new_house")]).lean(12),
@@ -78,7 +78,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Rivalry("IRN"), R::Heat(F::Gulf, 10), R::Foothold("BHR", 14), R::Foothold("YEM", 10), R::Toward("USA", 8)]),
         mission("sau_peninsula", WOR, "Arabian Leadership", "map", "Hold five Middle Eastern states in the sphere.").all(&["sau_2"])
             .needs(&[C::Region("middle_east", 5)]).gives(&[R::Gain(E::Income, 6), R::Gain(E::InfluenceGain, 5), R::Region("middle_east", 4)]),
-        focus("sau_look_east", WOR, "Asian Energy Partnerships", "globe", 160, "Build long-term oil and investment ties with China and India.").any(&["sau_high_price", "sau_gulf_calm", "sau_quiet_friend"]).needs(&[C::Year(2006)])
+        focus("sau_look_east", WOR, "Asian Energy Partnerships", "globe", 160, "Build long-term oil and investment ties with China and India.").any(&["sau_high_price", "sau_gulf_calm", "sau_quiet_friend"]).needs(&[C::Finished(8)])
             .gives(&[R::Offer("CHN", Pact::Trade), R::Treaty("CHN", D::Energy, D::Technology), R::Offer("IND", Pact::Trade), R::Toward("USA", -4)]),
         focus("sau_3", ARM, "Air Defence Procurement", "airplane", 160, "Buy advanced aircraft, training and support from the United States.").all(&["force_review"])
             .gives(&[R::Gain(E::Air, 12), R::Treaty("USA", D::Investment, D::Arms), R::Gain(E::Procurement, 3)]).lean(8),
@@ -88,7 +88,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Law(S::NationalService), R::Factory(Good::Arms), R::Gain(E::Army, 9), R::Group(G::Faith, 5), R::Toward("USA", -5)]),
         focus("sau_border_war", ARM, "Southern Border Defence", "barricade", 150, "Build barriers and surveillance along the border with Yemen.").any(&["sau_american_roof", "sau_own_shield"])
             .gives(&[R::Doctrine(Doctrine::Depth), R::Service(B::Analysis, 8), R::Commander]),
-        focus("sau_drones", ARM, "Anti-Drone Defence", "drone", 200, "Protect oil facilities and cities against drones and missiles.").all(&["sau_border_war"]).needs(&[C::Year(2016)])
+        focus("sau_drones", ARM, "Anti-Drone Defence", "drone", 200, "Protect oil facilities and cities against drones and missiles.").all(&["sau_border_war"]).needs(&[C::Finished(20)])
             .gives(&[R::Tech("missile_defence"), R::Tech("drone_nets"), R::Gain(E::Combat, 3)]),
     ],
     spirits: &[

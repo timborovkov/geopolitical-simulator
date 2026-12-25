@@ -115,7 +115,7 @@ fn every_power_and_every_system_of_rule_has_its_own_stories() {
         assert!(own.iter().filter(|c| c.steps.len() >= 3).count() >= 3);
         // Something is left to tell in the second decade.
         let late = |c: &&&Chain| {
-            (c.cause.iter()).any(|f| matches!(f, If::Over(Gauge::Years, y) if *y >= 7))
+            (c.cause.iter()).any(|f| matches!(f, If::Over(Gauge::Course, y) if *y >= 7))
         };
         assert!(own.iter().any(|c| late(&c)), "{}", n.country.0);
     }
@@ -192,15 +192,20 @@ fn every_consequence_names_something_that_exists() {
         if chain.scope == Scope::World {
             // One story begins for everybody, so only the world itself can cause it.
             for f in chain.cause.iter().chain(chain.drive.iter().map(|(f, _)| f)) {
+                let parts = match f {
+                    If::Either(facts) => *facts,
+                    one => std::slice::from_ref(one),
+                };
                 assert!(
-                    matches!(
+                    parts.iter().all(|f| matches!(
                         f,
-                        If::Over(Gauge::Years | Gauge::Tension, _)
+                        If::Over(Gauge::Tension, _)
+                            | If::Under(Gauge::Tension, _)
                             | If::Hot(..)
                             | If::Cool(..)
                             | If::Dear(..)
                             | If::Cheap(..)
-                    ),
+                    )),
                     "{}: {f:?}",
                     chain.id
                 );

@@ -36,11 +36,11 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Law(S::FreeMarket), R::Spirit("chn_founders"), R::Group(G::Business, 9), R::Wing(Wing::Reform, 6), R::Wing(Wing::OldGuard, -3)]),
         focus("chn_dams", ECO, "Yangtze Dam", "waves", 180, "Complete the Three Gorges Dam for power and flood control, resettling more than a million people.").all(&["energy_security"])
             .gives(&[R::Gain(E::EnergyCapacity, 8), R::Unrest(4), R::Factory(Good::Steel)]).lean(5),
-        focus("chn_fast_rails", ECO, "High-Speed Railways", "train", 200, "Build a national network of high-speed lines between the major cities.").any(&["chn_champions", "chn_private"]).needs(&[C::Year(2005)])
+        focus("chn_fast_rails", ECO, "High-Speed Railways", "train", 200, "Build a national network of high-speed lines between the major cities.").any(&["chn_champions", "chn_private"]).needs(&[C::Finished(6)])
             .gives(&[R::Tech("high_speed_rail"), R::Project("rail_network"), R::Gain(E::Prestige, 3)]).lean(6),
-        focus("chn_blue_sky", ECO, "Air Pollution Controls", "leaf", 180, "Limit factory emissions, clean up steelmaking and expand solar power.").any(&["chn_dams", "chn_fast_rails"]).needs(&[C::Year(2010)])
+        focus("chn_blue_sky", ECO, "Air Pollution Controls", "leaf", 180, "Limit factory emissions, clean up steelmaking and expand solar power.").any(&["chn_dams", "chn_fast_rails"]).needs(&[C::Finished(13)])
             .gives(&[R::Law(S::CleanAir), R::Tech("cheap_solar"), R::Gain(E::PublicMood, 1), R::Method(Good::Steel, PlantMethod::Clean)]),
-        focus("chn_made_here", ECO, "Domestic Technology Plan", "circuitry", 210, "Fund Chinese design in computing and electric vehicles to reduce foreign dependence.").any(&["chn_champions", "chn_private"]).needs(&[C::Year(2014)])
+        focus("chn_made_here", ECO, "Domestic Technology Plan", "circuitry", 210, "Fund Chinese design in computing and electric vehicles to reduce foreign dependence.").any(&["chn_champions", "chn_private"]).needs(&[C::Finished(18)])
             .gives(&[R::Tech("machine_learning"), R::Tech("electric_vehicles"), R::Gain(E::Research, 5), R::Toward("USA", -5)]),
         mission("chn_workshop", ECO, "Global Manufacturing Leader", "globe", "Sell more electronics, consumer goods and machines than you buy.").all(&["chn_1"])
             .needs(&[C::Exports(Good::Electronics), C::Exports(Good::Consumer), C::Exports(Good::Machinery)]).gives(&[R::Gain(E::Income, 10), R::Gain(E::Prestige, 5)]),
@@ -52,13 +52,13 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Gain(E::Administration, 5), R::Group(G::Labour, -6), R::Law(S::OfficialUnions), R::Gain(E::Income, 7)]),
         focus("chn_universities", SOC, "University Expansion", "graduation", 160, "Build new campuses and sharply increase student numbers.").any(&["chn_movers", "chn_household"])
             .gives(&[R::Law(S::OpenUniversities), R::Tech("open_universities"), R::Gain(E::Research, 4)]).lean(5),
-        focus("chn_second_child", SOC, "Two-Child Policy", "heart", 180, "Relax the one-child policy and extend social insurance as the population ages.").all(&["chn_universities"]).needs(&[C::Year(2013)])
+        focus("chn_second_child", SOC, "Two-Child Policy", "heart", 180, "Relax the one-child policy and extend social insurance as the population ages.").all(&["chn_universities"]).needs(&[C::Finished(16)])
             .gives(&[R::Gain(E::PublicMood, 1), R::Group(G::Faith, 5), R::Law(S::SocialInsurance)]),
         focus("chn_village_votes", STA, "Village Elections", "scroll", 130, "Extend supervised local elections, as reformers wish, without ending one-party rule.").all(&["open_government"]).not(&["chn_discipline"]).open(&[C::Rule(&[Regime::SingleParty])])
             .gives(&[R::Law(S::ApprovedLists), R::Legitimacy(6), R::Wing(Wing::Reform, 8)]),
         focus("chn_discipline", STA, "Discipline Inspection", "gavel", 120, "Investigate corrupt officials and strengthen Party discipline.").all(&["open_government"]).not(&["chn_village_votes"]).open(&[C::Unelected])
             .gives(&[R::Loyalty(8), R::Wing(Wing::OldGuard, 7), R::Gain(E::Approval, 4), R::Group(G::CivilService, -5)]).lean(6),
-        focus("chn_great_firewall", STA, "Internet Controls", "lock", 140, "Filter foreign websites and monitor online speech, over objections from professionals.").all(&["chn_discipline"]).needs(&[C::Year(2003)])
+        focus("chn_great_firewall", STA, "Internet Controls", "lock", 140, "Filter foreign websites and monitor online speech, over objections from professionals.").all(&["chn_discipline"]).needs(&[C::Finished(4)])
             .gives(&[R::Law(S::StatePress), R::Tech("strong_encryption"), R::Gain(E::Covert, 8), R::Group(G::Professionals, -5)]),
         focus("chn_core", STA, "Personal Leadership", "crown", 160, "Remove term limits and concentrate power in one leader, leaving the succession unclear.").any(&["chn_great_firewall", "chn_discipline"]).open(&[C::Rule(&[Regime::SingleParty])]).needs(&[C::Legitimacy(60)])
             .gives(&[R::Law(S::PersonalRule), R::Loyalty(10), R::Succession(-15)]).lean(-8),
@@ -78,7 +78,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Heat(F::Taiwan, 16), R::Gain(E::Readiness, 12), R::Toward("USA", -10), R::Toward("JPN", -8), R::Infamy(5), R::Gain(E::Income, -5)]),
         focus("chn_pearls", WOR, "Indian Ocean Ports", "anchor", 160, "Finance ports in Pakistan and Sri Lanka along the main trade routes, to India's concern.").all(&["chn_1"])
             .gives(&[R::Foothold("PAK", 12), R::Foothold("LKA", 14), R::Region("southeast_asia", 4), R::Toward("IND", -5)]),
-        focus("chn_silk_road", WOR, "Eurasian Trade Routes", "path", 220, "Finance railways, ports and roads across Eurasia and Africa at great cost.").all(&["chn_pearls"]).needs(&[C::Year(2013)])
+        focus("chn_silk_road", WOR, "Eurasian Trade Routes", "path", 220, "Finance railways, ports and roads across Eurasia and Africa at great cost.").all(&["chn_pearls"]).needs(&[C::Finished(16)])
             .gives(&[R::Region("eurasia", 6), R::Region("africa", 4), R::Project("great_port"), R::Gain(E::Cash, -40), R::Letter("chn_unpaid", 900)]).lean(8),
         mission("chn_silk_friends", WOR, "Trade Route Partners", "map", "Hold ten smaller states in the sphere.").all(&["chn_silk_road"])
             .needs(&[C::Sphere(10)]).gives(&[R::Gain(E::Income, 8), R::Gain(E::InfluenceGain, 6)]),
@@ -90,9 +90,9 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Doctrine(Doctrine::Depth), R::Tech("early_warning_radar"), R::Gain(E::Combat, 4), R::Gain(E::Procurement, 4)]),
         focus("chn_party_gun", ARM, "Party Control of the Army", "medal", 100, "Strengthen political officers and Party loyalty, at some cost to combat skill.").all(&["joint_command"]).open(&[C::Unelected])
             .gives(&[R::Law(S::PoliticalArmy), R::Loyalty(8), R::Commander, R::Gain(E::Combat, -1)]),
-        focus("chn_space", ARM, "Space Station Programme", "rocket_launch", 210, "Build a crewed space station and a satellite navigation network.").any(&["chn_missile_wall", "chn_blue_navy"]).needs(&[C::Year(2008)])
+        focus("chn_space", ARM, "Space Station Programme", "rocket_launch", 210, "Build a crewed space station and a satellite navigation network.").any(&["chn_missile_wall", "chn_blue_navy"]).needs(&[C::Finished(10)])
             .gives(&[R::Tech("satellite_navigation"), R::Project("space_station"), R::Gain(E::Prestige, 6)]),
-        focus("chn_world_class", ARM, "World-Class Armed Forces", "shield_star", 220, "Complete the modernisation of the air force and joint combat units.").all(&["chn_space"]).needs(&[C::Year(2020)])
+        focus("chn_world_class", ARM, "World-Class Armed Forces", "shield_star", 220, "Complete the modernisation of the air force and joint combat units.").all(&["chn_space"]).needs(&[C::Finished(24)])
             .gives(&[R::Gain(E::Combat, 5), R::Gain(E::Air, 10), R::Gain(E::Tension, 2)]),
     ],
     spirits: &[

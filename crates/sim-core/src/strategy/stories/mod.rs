@@ -19,6 +19,7 @@ mod view;
 mod americas;
 mod asia;
 #[path = "../roster/canada/stories.rs"]
+mod awaited;
 mod canada;
 mod character;
 mod constitution;
@@ -83,6 +84,9 @@ pub struct StoryState {
     pub bubbles: BTreeMap<CountryId, BubbleRecord>,
 }
 /// What one government is living through and what it has done before.
+    /// How far the occasions agreed before the campaign have been prepared.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub awaited: BTreeMap<String, u32>,
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
 pub struct StoryLedger {
     pub runs: Vec<StoryRun>,
@@ -182,8 +186,10 @@ enum Gauge {
     Energy,
     Food,
     Tension,
-    /// Years since 1 January 2000.
-    Years,
+    /// How far this government's own history has gone: one for every three national
+    /// focuses finished or stories concluded, which a busy government reaches in a year.
+    /// The calendar plays no part in it.
+    Course,
     /// Years the present leadership has governed.
     Office,
     /// Technologies known.
@@ -240,6 +246,8 @@ enum If {
     No(&'static If),
 }
 /// A fact, what it adds to a chance, and how the card explains it.
+    /// At least one of these.
+    Either(&'static [If]),
 type Swing = (If, i32, &'static str);
 /// What a gamble leans on besides the swings written for it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -509,17 +517,6 @@ fn read_key(key: &str) -> Option<(&'static Chain, &'static Step)> {
 /// Whether an open decision belongs to a story rather than to the pack.
 pub(super) fn is_story(event: &str) -> bool {
     event.starts_with(STORY_PREFIX)
-}
-impl World {
-    /// Events with a day are those that were on the calendar before the campaign began.
-    /// They still need what they are about.
-    pub fn scheduled_event_holds(&self, event: &str) -> bool {
-        match event {
-            "euro_cash" => (self.finance_state()).is_some_and(|f| f.currency_union.is_some()),
-            "athens" => self.holder_of("GRC").is_none(),
-            _ => true,
-        }
-    }
 }
 /// Whether the calendar of the pack no longer announces this event.
 pub(super) fn story_retires(event: &str) -> bool {

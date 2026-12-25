@@ -224,7 +224,7 @@ impl Sim {
     pub(super) fn occasion_fits(&self, content: &Content, id: &CountryId, event: &str) -> bool {
         self.telling(content, id, event).is_some() || TELLINGS.iter().all(|t| t.event != event)
     }
-    /// Title and text of an event of the pack for one country. Events with a date, and
+    /// Title and text of an event of the pack for one country. Awaited events, and
     /// occasions whose cause has passed since the card came, keep a telling as well.
     pub(in crate::strategy) fn occasion_words(
         &self,

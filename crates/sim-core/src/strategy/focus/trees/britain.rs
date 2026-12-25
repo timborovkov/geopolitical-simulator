@@ -39,7 +39,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .needs(&[C::Exports(Good::Pharma), C::Industry(Good::Pharma, 8)]).gives(&[R::Gain(E::Income, 6), R::Tech("targeted_therapies"), R::Gain(E::Prestige, 3)]),
         focus("gbr_after_crash", ECO, "Ring-Fence the Banks", "bank", 180, "Separate retail banking from investment risk, raise capital reserves, and curb speculative bonuses.").all(&["gbr_light_touch"]).needs(&[C::PriceCrash])
             .gives(&[R::EndSpirit("gbr_big_bang"), R::Gain(E::Income, 8), R::Group(G::Business, -6), R::Gain(E::Approval, 4)]),
-        focus("gbr_northern", ECO, "Northern Rail Corridor", "train", 200, "Build high-capacity rail links connecting northern industrial cities to London and major ports.").any(&["gbr_works", "gbr_science"]).needs(&[C::Year(2010), C::DebtBelow(110)])
+        focus("gbr_northern", ECO, "Northern Rail Corridor", "train", 200, "Build high-capacity rail links connecting northern industrial cities to London and major ports.").any(&["gbr_works", "gbr_science"]).needs(&[C::Finished(13), C::DebtBelow(110)])
             .gives(&[R::Project("rail_network"), R::Gain(E::Production, 2), R::EndSpirit("gbr_towns"), R::Unrest(-4)]),
         // Towns and services
         focus("gbr_2", SOC, "Creative Industries Plan", "music", 75, "Back British music, film, broadcasting, and design as flagship cultural exports.").all(&["social_contract"])
@@ -52,7 +52,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Law(S::SkilledEntry), R::Group(G::Faith, 7), R::Group(G::Labour, 4), R::Group(G::Business, -4)]),
         focus("gbr_good_friday", SOC, "Power-Sharing Settlement", "peace", 120, "Consolidate peace in Northern Ireland through decommissioning, policing reform, and devolved governance.").all(&["civil_service"])
             .open(&[C::Elected]).gives(&[R::Gain(E::PublicMood, 1), R::Unrest(-6), R::Gain(E::Prestige, 4), R::Foothold("IRL", 12)]).lean(10),
-        focus("gbr_long_lives", SOC, "Ageing Society Plan", "heart", 190, "Reform pensions, social care, and digital healthcare to meet the demands of an older population.").any(&["gbr_hospitals", "gbr_melting_pot"]).needs(&[C::Year(2014)])
+        focus("gbr_long_lives", SOC, "Ageing Society Plan", "heart", 190, "Reform pensions, social care, and digital healthcare to meet the demands of an older population.").any(&["gbr_hospitals", "gbr_melting_pot"]).needs(&[C::Finished(18)])
             .gives(&[R::Tech("telemedicine"), R::Gain(E::PublicMood, 1), R::Gain(E::Income, 5)]),
         // Westminster
         focus("gbr_devolution", STA, "Devolved Assemblies", "map", 120, "Transfer fiscal and legislative authority to Scotland, Wales, and regional institutions.").all(&["open_government"]).not(&["gbr_strong_centre"])
@@ -84,7 +84,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Region("africa", 5), R::Gain(E::Prestige, 4), R::Gain(E::Cash, -20)]).lean(5),
         mission("gbr_aid_circle", WOR, "African Partnerships", "map_pin", "Bring three African states into your sphere of influence.").all(&["gbr_debt_relief"])
             .needs(&[C::Region("africa", 3)]).gives(&[R::Gain(E::EnvoyEffect, 8), R::Gain(E::Prestige, 5)]),
-        focus("gbr_new_deal", WOR, "Strategic Settlement", "compass", 220, "Codify a durable post-Cold War foreign policy consensus backed by expanded diplomatic reach.").any(&["gbr_heart_europe", "gbr_ocean", "gbr_alone"]).needs(&[C::Year(2018)])
+        focus("gbr_new_deal", WOR, "Strategic Settlement", "compass", 220, "Codify a durable post-Cold War foreign policy consensus backed by expanded diplomatic reach.").any(&["gbr_heart_europe", "gbr_ocean", "gbr_alone"]).needs(&[C::Finished(23)])
             .gives(&[R::Gain(E::InfluenceGain, 5), R::Gain(E::EnvoySlots, 1), R::World(4)]),
         // Forces
         focus("gbr_carriers", ARM, "Carrier Strike Programme", "anchor", 200, "Commission two fleet aircraft carriers to restore blue-water naval power projection.").all(&["force_review"]).not(&["gbr_peacekeepers"])
@@ -93,7 +93,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Talks(F::Balkans, 12), R::Heat(F::Balkans, -12), R::Gain(E::Procurement, 5), R::Gain(E::Prestige, 3)]).lean(4),
         focus("gbr_quiet_service", ARM, "Cyber Security Command", "fingerprint", 140, "Integrate intelligence agencies and military cyber units to protect critical national networks.").all(&["listening_posts"])
             .gives(&[R::Service(B::CounterIntelligence, 10), R::Tech("cyber_defence"), R::Commander]),
-        focus("gbr_deep_boats", ARM, "Continuous At-Sea Deterrent", "waves", 210, "Modernise the nuclear submarine fleet to guarantee uninterrupted strategic deterrence.").any(&["gbr_carriers", "gbr_quiet_service"]).needs(&[C::Year(2010)])
+        focus("gbr_deep_boats", ARM, "Continuous At-Sea Deterrent", "waves", 210, "Modernise the nuclear submarine fleet to guarantee uninterrupted strategic deterrence.").any(&["gbr_carriers", "gbr_quiet_service"]).needs(&[C::Finished(13)])
             .gives(&[R::Tech("silent_submarines"), R::Gain(E::Navy, 8), R::Doctrine(Doctrine::Firepower)]),
     ],
     spirits: &[

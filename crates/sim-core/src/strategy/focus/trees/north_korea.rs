@@ -35,7 +35,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Spirit("prk_markets"), R::Law(S::GuidedMarket), R::Loyalty(-4), R::Gain(E::Approval, 5)]).lean(5),
         focus("prk_whistle", SOC, "Market Crackdown", "megaphone", 90, "Replace the currency and limit private trade, wiping out household savings.").any(&["prk_open_kitchens", "prk_closed_door"]).not(&["prk_grandmothers"])
             .gives(&[R::Law(S::CommandEconomy), R::Unrest(8), R::Gain(E::Approval, -7), R::Wing(Wing::OldGuard, 6), R::Letter("prk_apology", 60)]),
-        focus("prk_smuggled_drama", SOC, "Foreign Media Smuggling", "television", 160, "Ease punishment for sharing South Korean films and broadcasts.").any(&["prk_grandmothers", "prk_whistle"]).needs(&[C::Year(2008)])
+        focus("prk_smuggled_drama", SOC, "Foreign Media Smuggling", "television", 160, "Ease punishment for sharing South Korean films and broadcasts.").any(&["prk_grandmothers", "prk_whistle"]).needs(&[C::Finished(10)])
             .gives(&[R::Gain(E::PublicMood, 1), R::Loyalty(-5), R::Foothold("KOR", 6), R::Group(G::Professionals, 5)]),
         focus("prk_camps", SOC, "Closure of the Prison Camps", "key", 170, "Release political prisoners, admit past abuses and close the camp system.").any(&["prk_open_kitchens", "prk_after"]).needs(&[C::Any(&[C::Elected, C::UnrestAbove(35)])])
             .gives(&[R::World(9), R::Infamy(-14), R::Legitimacy(8), R::Loyalty(-10), R::Gain(E::Prestige, 5)]).lean(-14),
@@ -49,7 +49,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Gain(E::FoodCapacity, 6), R::Group(G::Farmers, 10), R::Wing(Wing::Reform, 7)]),
         focus("prk_electric_night", ECO, "Power Station Repairs", "lightning", 170, "Repair the grid and build new capacity to reduce blackouts.").all(&["energy_security"])
             .gives(&[R::Gain(E::EnergyCapacity, 7), R::Tech("combined_cycle"), R::Gain(E::PublicMood, 1)]),
-        focus("prk_special_provinces", ECO, "Special Economic Zones", "map", 200, "Offer foreign companies tax relief in selected coastal and border areas.").any(&["prk_zone", "prk_field_house"]).needs(&[C::Year(2013)])
+        focus("prk_special_provinces", ECO, "Special Economic Zones", "map", 200, "Offer foreign companies tax relief in selected coastal and border areas.").any(&["prk_zone", "prk_field_house"]).needs(&[C::Finished(16)])
             .gives(&[R::Factory(Good::Consumer), R::Factory(Good::Services), R::Offer("CHN", Pact::Trade), R::Offer("RUS", Pact::Trade)]),
         focus("prk_portraits", STA, "Leadership Cult", "crown", 90, "Increase loyalty education, surveillance and compulsory public ceremonies.").all(&["open_government"]).open(&[C::Unelected]).not(&["prk_technocrats"])
             .gives(&[R::Loyalty(10), R::Wing(Wing::OldGuard, 7), R::Service(B::CounterIntelligence, 8), R::Group(G::Professionals, -5)]),
@@ -85,11 +85,11 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Gain(E::Army, -8), R::Gain(E::Procurement, 10), R::Gain(E::Production, 2), R::Group(G::Security, -7), R::Heat(F::Korea, -6)]),
         focus("prk_catalogue", ARM, "Covert Arms Sales", "package", 130, "Sell weapons abroad through concealed shipping networks.").any(&["prk_1", "prk_brink"])
             .gives(&[R::Factory(Good::Arms), R::Gain(E::Income, 7), R::Toward("IRN", 8), R::Infamy(5)]),
-        focus("prk_keyboard", ARM, "Cyber Operations Unit", "device_mobile", 180, "Train units for espionage, disruption and theft through foreign networks.").all(&["listening_posts"]).needs(&[C::Year(2009)])
+        focus("prk_keyboard", ARM, "Cyber Operations Unit", "device_mobile", 180, "Train units for espionage, disruption and theft through foreign networks.").all(&["listening_posts"]).needs(&[C::Finished(11)])
             .gives(&[R::Tech("offensive_cyber"), R::Service(B::CovertAction, 14), R::Gain(E::Income, 6), R::Infamy(4)]),
         focus("prk_mountain_fort", ARM, "Fortress Defence", "castle_turret", 160, "Expand tunnels, reserves and protected positions across the country.").any(&["prk_1", "joint_command"])
             .gives(&[R::Doctrine(Doctrine::Depth), R::Gain(E::Combat, 4), R::Commander]),
-        focus("prk_satellite", ARM, "Satellite Launch", "rocket_launch", 200, "Launch a satellite to gain prestige, alarming Japan and neighbouring states.").any(&["prk_mountain_fort", "prk_keyboard", "prk_swords"]).needs(&[C::Year(2012)])
+        focus("prk_satellite", ARM, "Satellite Launch", "rocket_launch", 200, "Launch a satellite to gain prestige, alarming Japan and neighbouring states.").any(&["prk_mountain_fort", "prk_keyboard", "prk_swords"]).needs(&[C::Finished(15)])
             .gives(&[R::Tech("satellite_imaging"), R::Gain(E::Prestige, 7), R::Toward("JPN", -6), R::Heat(F::Korea, 5)]),
     ],
     spirits: &[

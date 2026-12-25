@@ -34,7 +34,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Succession(24), R::Loyalty(5)]).lean(5),
         focus("irn_referendum", STA, "Constitutional Referendum", "question", 180, "Let voters decide on a new system of government, risking a break with the clergy.").all(&["irn_elected_power"]).open(&[C::Rule(&[Regime::Theocracy])]).needs(&[C::UnrestAbove(35)])
             .gives(&[R::Law(S::SemiPresidentialRule), R::World(8), R::Loyalty(-16), R::Unrest(8)]).lean(-12),
-        focus("irn_guards_state", STA, "Guards' Economic Power", "medal", 160, "Give the Revolutionary Guards control over major contracts and public companies.").all(&["irn_principles"]).needs(&[C::Year(2005)])
+        focus("irn_guards_state", STA, "Guards' Economic Power", "medal", 160, "Give the Revolutionary Guards control over major contracts and public companies.").all(&["irn_principles"]).needs(&[C::Finished(6)])
             .gives(&[R::Spirit("irn_guard_economy"), R::Group(G::Security, 10), R::Group(G::Business, -8), R::Infamy(2)]),
         focus("irn_republic", STA, "Second Republic", "flag", 110, "Establish competitive elections and repair relations with Western countries.").open(&[C::Elected])
             .gives(&[R::Law(S::OpenBallot), R::Legitimacy(10), R::Toward("USA", 14), R::Toward("GBR", 8), R::Spirit("irn_open_garden")]).lean(14),
@@ -50,9 +50,9 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Factory(Good::Chemicals), R::Gain(E::EnergyCapacity, 5), R::Tech("specialty_chemicals")]).lean(5),
         focus("irn_transit", ECO, "North-South Transport Route", "path", 170, "Link ports and railways to carry trade between India and Eurasia.").any(&["irn_foreign_money", "export_offensive"])
             .gives(&[R::Tech("container_logistics"), R::Region("eurasia", 4), R::Offer("IND", Pact::Trade), R::Gain(E::Income, 5)]),
-        focus("irn_lake", ECO, "Lake Urmia Restoration", "drop", 190, "Reduce water use and restore the shrinking salt lake.").any(&["irn_petrol", "harvest_guarantee"]).needs(&[C::Year(2010)])
+        focus("irn_lake", ECO, "Lake Urmia Restoration", "drop", 190, "Reduce water use and restore the shrinking salt lake.").any(&["irn_petrol", "harvest_guarantee"]).needs(&[C::Finished(13)])
             .gives(&[R::Law(S::CleanAir), R::Project("desalination_works"), R::Tech("drip_irrigation"), R::Unrest(-4)]),
-        focus("irn_knowledge", ECO, "Knowledge Economy", "atom", 180, "Fund electronics and research to keep skilled graduates in the country.").any(&["irn_petrol", "irn_refineries"]).needs(&[C::Year(2010)])
+        focus("irn_knowledge", ECO, "Knowledge Economy", "atom", 180, "Fund electronics and research to keep skilled graduates in the country.").any(&["irn_petrol", "irn_refineries"]).needs(&[C::Finished(13)])
             .gives(&[R::Gain(E::Research, 5), R::Factory(Good::Electronics), R::Tech("microelectronics")]),
         focus("irn_women", SOC, "Women in Universities", "graduation", 140, "Widen women's access to higher education and professions, over clerical objections.").all(&["social_contract"]).not(&["irn_patrols"])
             .gives(&[R::Law(S::OpenUniversities), R::Gain(E::PublicMood, 1), R::Group(G::Professionals, 7), R::Group(G::Faith, -6)]),
@@ -84,7 +84,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Gain(E::Navy, 10), R::Heat(F::Gulf, 8), R::Toward("USA", -6), R::Gain(E::Procurement, 4)]),
         focus("irn_regulars", ARM, "Regular Army First", "medal", 140, "Give the professional army priority in funding and appointments over the Guards.").all(&["joint_command"]).not(&["irn_small_boats"])
             .gives(&[R::Law(S::NationalService), R::Commander, R::Gain(E::Army, 7), R::Group(G::Security, -4), R::Toward("SAU", 4)]),
-        focus("irn_mower", ARM, "Low-Cost Attack Drones", "drone", 180, "Produce cheap long-range drones and share the technology with Russia.").any(&["irn_small_boats", "irn_regulars"]).needs(&[C::Year(2012)])
+        focus("irn_mower", ARM, "Low-Cost Attack Drones", "drone", 180, "Produce cheap long-range drones and share the technology with Russia.").any(&["irn_small_boats", "irn_regulars"]).needs(&[C::Finished(15)])
             .gives(&[R::Tech("unmanned_aircraft"), R::Treaty("RUS", D::Arms, D::Technology), R::Gain(E::Air, 8), R::Infamy(3)]),
     ],
     spirits: &[

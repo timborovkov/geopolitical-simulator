@@ -109,10 +109,10 @@ fn every_power_has_a_large_tree_of_its_own() {
             forks >= 12,
             "{id:?} has {forks} focuses that exclude others"
         );
-        // Something is left to do in the twenties.
+        // Something is left to do late in a long campaign.
         let late = conditions(plan)
             .iter()
-            .filter(|(_, c)| matches!(c, FocusCondition::Year(y) if *y >= 2010))
+            .filter(|(_, c)| matches!(c, FocusCondition::Finished(n) if *n >= 13))
             .count();
         assert!(late >= 8, "{id:?} has {late} late focuses");
         assert!(!plan.tree.motto.is_empty());
@@ -158,7 +158,7 @@ fn every_other_country_has_the_shared_tree_in_full() {
         assert!(count(&|f| !plan.rivals(f.id).is_empty()) >= 12, "{id:?}");
         let late = conditions(plan)
             .iter()
-            .filter(|(_, c)| matches!(c, FocusCondition::Year(y) if *y >= 2010))
+            .filter(|(_, c)| matches!(c, FocusCondition::Finished(n) if *n >= 13))
             .count();
         assert!(late >= 8, "{id:?} has {late} late focuses");
         assert!(plan.tree.all_spirits().any(|s| s.opening), "{id:?}");
@@ -212,7 +212,9 @@ fn links_exclusions_and_keys_are_sound() {
                 }
                 C::Tech(t) => tech(t).is_some(),
                 C::Built(p) => project(p).is_some(),
-                C::Year(y) => (2001..=2024).contains(&y),
+                // Only an anniversary waits for the calendar.
+                C::Year(_) => ANNIVERSARIES.contains(&owner),
+                C::Finished(n) => (1..=26).contains(&n),
                 _ => true,
             };
             assert!(good, "{owner}: {c:?}");
@@ -314,6 +316,61 @@ fn reachable(plan: &FocusPlan, regime: &Regime) -> BTreeSet<&'static str> {
         .filter(|f| way(plan, regime, f.id, &BTreeSet::new()).is_some())
         .map(|f| f.id)
         .collect()
+}
+/// Focuses that mark a number of years since an event before the campaign.
+const ANNIVERSARIES: [&str; 3] = [
+    "usa_quarter_millennium",
+    "bra_two_centuries",
+    "tur_centenary",
+];
+/// A plan never stops because too few focuses are open to reach the number a later one
+/// asks for, even when no mission is ever fulfilled.
+#[test]
+fn enough_focuses_are_open_to_reach_the_later_ones() {
+    let wants = |f: &NationalFocus| {
+        (f.needs.iter())
+            .filter_map(|c| match c {
+                FocusCondition::Finished(n) => Some(*n as usize),
+                _ => None,
+            })
+            .max()
+            .unwrap_or(0)
+    };
+    for (id, plan) in plans() {
+        for regime in REGIMES {
+            let open: BTreeSet<_> = reachable(plan, &regime);
+            for turned in [false, true] {
+                let mut order: Vec<_> = plan.focuses.iter().filter(|f| !f.is_mission()).collect();
+                if turned {
+                    order.reverse();
+                }
+                let mut done: BTreeSet<&str> = BTreeSet::new();
+                let ready = |done: &BTreeSet<&str>, f: &NationalFocus| {
+                    !done.contains(f.id)
+                        && open.contains(f.id)
+                        && f.open.iter().all(|c| c.fits_rule(&regime))
+                        && f.all.iter().all(|k| done.contains(k))
+                        && (f.any.is_empty() || f.any.iter().any(|k| done.contains(k)))
+                        && !plan.rivals(f.id).iter().any(|r| done.contains(r))
+                };
+                while let Some(f) =
+                    (order.iter()).find(|f| ready(&done, f) && wants(f) <= done.len())
+                {
+                    done.insert(f.id);
+                }
+                let stuck: Vec<_> = order
+                    .iter()
+                    .filter(|f| ready(&done, f))
+                    .map(|f| f.id)
+                    .collect();
+                assert!(
+                    stuck.is_empty(),
+                    "{id:?} {regime:?}: {} done, {stuck:?}",
+                    done.len()
+                );
+            }
+        }
+    }
 }
 const REGIMES: [Regime; 8] = [
     Regime::Parliamentary,

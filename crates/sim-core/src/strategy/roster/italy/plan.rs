@@ -115,21 +115,21 @@ pub(super) const TREE: FocusTree = FocusTree {
 #[rustfmt::skip]
 const LATE: FocusLate = FocusLate {
     focuses: &[
-        focus("ita_scrap_the_old", STA, "A New Generation", "hammer", 160, "Replace long-serving politicians with younger reformers, which divides the party.").any(&["ita_strong_premier", "ita_ballot"]).not(&["ita_professors"]).needs(&[C::Year(2013)])
+        focus("ita_scrap_the_old", STA, "A New Generation", "hammer", 160, "Replace long-serving politicians with younger reformers, which divides the party.").any(&["ita_strong_premier", "ita_ballot"]).not(&["ita_professors"]).needs(&[C::Finished(16)])
             .gives(&[R::Party(12), R::Wing(Wing::Reform, 7), R::Wing(Wing::OldGuard, -6), R::Gain(E::LegislativeSupport, -5)]),
-        focus("ita_professors", STA, "A Cabinet of Experts", "book", 140, "Appoint economists without party ties to carry out unpopular reforms.").any(&["ita_grand_coalition", "ita_books"]).not(&["ita_scrap_the_old"]).needs(&[C::Year(2011), C::DebtAbove(100)])
+        focus("ita_professors", STA, "A Cabinet of Experts", "book", 140, "Appoint economists without party ties to carry out unpopular reforms.").any(&["ita_grand_coalition", "ita_books"]).not(&["ita_scrap_the_old"]).needs(&[C::Finished(14), C::DebtAbove(100)])
             .gives(&[R::Gain(E::Administration, 5), R::Gain(E::Income, 9), R::Gain(E::Approval, -7), R::Letter("ita_minister_cries", 60)]),
-        focus("ita_bridge", ECO, "Bridge to Sicily", "path", 210, "Build a bridge across the Strait of Messina, a costly project discussed for decades.").any(&["ita_fast_line", "ita_3"]).not(&["ita_no_bridge"]).needs(&[C::Year(2015)])
+        focus("ita_bridge", ECO, "Bridge to Sicily", "path", 210, "Build a bridge across the Strait of Messina, a costly project discussed for decades.").any(&["ita_fast_line", "ita_3"]).not(&["ita_no_bridge"]).needs(&[C::Finished(19)])
             .gives(&[R::Gain(E::Cash, -55), R::Gain(E::Income, 8), R::Gain(E::Prestige, 5), R::Group(G::Labour, 6)]),
-        focus("ita_no_bridge", ECO, "Repair Existing Bridges", "hard_hat", 180, "Inspect and renew ageing motorway bridges before starting new projects.").any(&["ita_fast_line", "ita_grid"]).not(&["ita_bridge"]).needs(&[C::Year(2015)])
+        focus("ita_no_bridge", ECO, "Repair Existing Bridges", "hard_hat", 180, "Inspect and renew ageing motorway bridges before starting new projects.").any(&["ita_fast_line", "ita_grid"]).not(&["ita_bridge"]).needs(&[C::Finished(19)])
             .gives(&[R::Gain(E::Administration, 3), R::Gain(E::PublicMood, 1), R::Gain(E::Cash, -30), R::Legitimacy(4)]).lean(5),
-        focus("ita_sun_roof", ECO, "Solar Power in the South", "leaf", 180, "Install solar panels on farms and public buildings across the sunny south.").any(&["ita_grid", "ita_pipes"]).needs(&[C::Year(2011)])
+        focus("ita_sun_roof", ECO, "Solar Power in the South", "leaf", 180, "Install solar panels on farms and public buildings across the sunny south.").any(&["ita_grid", "ita_pipes"]).needs(&[C::Finished(14)])
             .gives(&[R::Tech("cheap_solar"), R::Gain(E::EnergyCapacity, 6), R::Law(S::GreenTransition)]),
-        focus("ita_grey_nation", SOC, "An Ageing Society", "house", 190, "Raise the pension age and expand remote medical care for the elderly.").any(&["ita_cradles", "ita_brains"]).needs(&[C::Year(2016)])
+        focus("ita_grey_nation", SOC, "An Ageing Society", "house", 190, "Raise the pension age and expand remote medical care for the elderly.").any(&["ita_cradles", "ita_brains"]).needs(&[C::Finished(20)])
             .gives(&[R::Tech("telemedicine"), R::Law(S::LaterPension), R::Gain(E::Income, 7), R::Unrest(5)]),
-        focus("ita_africa_plan", WOR, "Partnership with Africa", "globe", 190, "Offer African states investment in return for cooperation on energy and migration.").any(&["ita_pipes", "ita_debt_of_empire", "ita_push_back"]).needs(&[C::Year(2019)])
+        focus("ita_africa_plan", WOR, "Partnership with Africa", "globe", 190, "Offer African states investment in return for cooperation on energy and migration.").any(&["ita_pipes", "ita_debt_of_empire", "ita_push_back"]).needs(&[C::Finished(24)])
             .gives(&[R::Region("africa", 4), R::Region("north_africa", 4), R::Gain(E::Cash, -20), R::Gain(E::EnergyCapacity, 3)]),
-        focus("ita_beauty", SOC, "Protect Cultural Heritage", "church", 210, "Restore monuments and museums, and manage tourism more carefully.").any(&["ita_grey_nation", "ita_africa_plan", "ita_sun_roof"]).needs(&[C::Year(2021), C::Finished(22)])
+        focus("ita_beauty", SOC, "Protect Cultural Heritage", "church", 210, "Restore monuments and museums, and manage tourism more carefully.").any(&["ita_grey_nation", "ita_africa_plan", "ita_sun_roof"]).needs(&[C::Finished(22)])
             .gives(&[R::Spirit("ita_open_museum"), R::Gain(E::Prestige, 6), R::Unrest(-6)]),
     ],
     spirits: &[
