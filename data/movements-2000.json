@@ -1,0 +1,1008 @@
+{
+ "id": "movements-2000",
+ "as_of": "2000-01-01",
+ "judged": "Aim, support, organisation, memory and treatment are authored judgements.",
+ "movements": [
+  {
+   "people": "french_canadian",
+   "country": "CAN",
+   "aim": "independence",
+   "support": 44,
+   "organisation": 70,
+   "memory": 20,
+   "language": "official",
+   "self_rule": "real",
+   "policy": "lawful",
+   "homeland": [
+    "CAN.quebec"
+   ],
+   "facts": [
+    {
+     "text": "In the referendum of 30 October 1995 the No side won with 50.58% of the votes cast, a margin of 54,288 votes.",
+     "url": "https://en.wikipedia.org/wiki/1995_Quebec_referendum"
+    },
+    {
+     "text": "The sovereigntist Parti Québécois was returned to power in 1998 with 76 of the 125 seats.",
+     "url": "https://en.wikipedia.org/wiki/1998_Quebec_general_election"
+    },
+    {
+     "text": "On 13 December 1999 the federal government introduced a bill, C-20, on the rules for any future vote on secession.",
+     "url": "https://en.wikipedia.org/wiki/Clarity_Act"
+    }
+   ]
+  },
+  {
+   "people": "inuit",
+   "country": "CAN",
+   "aim": "autonomy",
+   "support": 40,
+   "organisation": 40,
+   "memory": 25,
+   "language": "official",
+   "self_rule": "real",
+   "policy": "lawful",
+   "homeland": [
+    "CAN.nunavut"
+   ],
+   "facts": [
+    {
+     "text": "Nunavut was separated from the Northwest Territories on 1 April 1999, giving the Inuit a territory of their own to govern.",
+     "url": "https://en.wikipedia.org/wiki/Nunavut"
+    },
+    {
+     "text": "Inuktitut is among the official languages listed in the languages act of the Northwest Territories.",
+     "url": "https://en.wikipedia.org/wiki/Official_Languages_Act_(Northwest_Territories)"
+    }
+   ]
+  },
+  {
+   "people": "mongol",
+   "country": "CHN",
+   "aim": "rights",
+   "support": 18,
+   "organisation": 10,
+   "memory": 30,
+   "language": "regional",
+   "self_rule": "paper",
+   "policy": "watched",
+   "homeland": [
+    "CHN.inner_mongolia"
+   ],
+   "facts": [
+    {
+     "text": "Inner Mongolia became the first autonomous region in 1947.",
+     "url": "https://en.wikipedia.org/wiki/Autonomous_administrative_divisions_of_China"
+    },
+    {
+     "text": "The activist Hada was sentenced to 15 years in prison in 1996 for separatism and espionage.",
+     "url": "https://en.wikipedia.org/wiki/Hada_(activist)"
+    },
+    {
+     "text": "The Inner Mongolian People's Party, which seeks independence, was founded in the United States in March 1997.",
+     "url": "https://en.wikipedia.org/wiki/Inner_Mongolian_People's_Party"
+    }
+   ]
+  },
+  {
+   "people": "tibetan",
+   "country": "CHN",
+   "aim": "autonomy",
+   "support": 62,
+   "organisation": 30,
+   "memory": 75,
+   "language": "regional",
+   "self_rule": "paper",
+   "policy": "suppressed",
+   "homeland": [
+    "CHN.tibet"
+   ],
+   "facts": [
+    {
+     "text": "The Tibet Autonomous Region was set up in 1965.",
+     "url": "https://en.wikipedia.org/wiki/Tibet_Autonomous_Region"
+    },
+    {
+     "text": "In his Strasbourg proposal of 15 June 1988 the Dalai Lama offered a self-governing Tibet in association with China.",
+     "url": "https://www.dalailama.com/messages/tibet/strasbourg-proposal-1988"
+    },
+    {
+     "text": "State control of religion tightened in 1999, and people who openly called for independence were detained.",
+     "url": "https://www.hrw.org/legacy/wr2k/Asia-03.htm"
+    }
+   ]
+  },
+  {
+   "people": "uyghur",
+   "country": "CHN",
+   "aim": "autonomy",
+   "support": 48,
+   "organisation": 20,
+   "memory": 60,
+   "language": "regional",
+   "self_rule": "paper",
+   "policy": "suppressed",
+   "homeland": [
+    "CHN.xinjiang"
+   ],
+   "facts": [
+    {
+     "text": "Xinjiang was made an autonomous region in 1955.",
+     "url": "https://en.wikipedia.org/wiki/Xinjiang"
+    },
+    {
+     "text": "Some Uyghur groups called for a separate state. Dozens of people were executed and others given long prison terms in 1999.",
+     "url": "https://www.hrw.org/legacy/wr2k/Asia-03.htm"
+    },
+    {
+     "text": "In February 1997 a protest in Ghulja was put down by force, and bombs on buses in Ürümqi killed nine people.",
+     "url": "https://en.wikipedia.org/wiki/East_Turkestan_independence_movement"
+    }
+   ]
+  },
+  {
+   "people": "swedish",
+   "country": "FIN",
+   "aim": "autonomy",
+   "support": 15,
+   "organisation": 40,
+   "memory": 0,
+   "language": "official",
+   "self_rule": "real",
+   "policy": "lawful",
+   "homeland": [
+    "FIN.aland"
+   ],
+   "facts": [
+    {
+     "text": "Åland has been self-governing since 1920 and first elected its own parliament in 1922.",
+     "url": "https://en.wikipedia.org/wiki/Åland"
+    },
+    {
+     "text": "The islands are demilitarised and Swedish is their only official language.",
+     "url": "https://en.wikipedia.org/wiki/Åland"
+    }
+   ]
+  },
+  {
+   "people": "alsatian",
+   "country": "FRA",
+   "aim": "rights",
+   "support": 12,
+   "organisation": 15,
+   "memory": 8,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "lawful",
+   "homeland": [
+    "FRA.alsace_lorraine"
+   ],
+   "facts": [
+    {
+     "text": "Alsace was an ordinary French region of two departments, Bas-Rhin and Haut-Rhin.",
+     "url": "https://en.wikipedia.org/wiki/Alsace"
+    },
+    {
+     "text": "A regionalist movement won about 6% and 9 seats in the regional election of 1998.",
+     "url": "https://en.wikipedia.org/wiki/Alsace_First"
+    },
+    {
+     "text": "The Constitution has stated since 1992 that French is the language of the Republic.",
+     "url": "https://en.wikipedia.org/wiki/Language_policy_in_France"
+    }
+   ]
+  },
+  {
+   "people": "breton",
+   "country": "FRA",
+   "aim": "rights",
+   "support": 18,
+   "organisation": 25,
+   "memory": 10,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "lawful",
+   "homeland": [
+    "FRA.brittany"
+   ],
+   "facts": [
+    {
+     "text": "The Breton Democratic Union, founded in 1964, sought self-government for Brittany and Loire-Atlantique.",
+     "url": "https://en.wikipedia.org/wiki/Breton_Democratic_Union"
+    },
+    {
+     "text": "The small Breton Revolutionary Army resumed attacks on buildings in October 1998. An attack in June 1999 followed the refusal to ratify the European charter on minority languages.",
+     "url": "https://en.wikipedia.org/wiki/Breton_Revolutionary_Army"
+    },
+    {
+     "text": "In June 1999 the Constitutional Council reviewed the languages charter and found clauses contrary to the Constitution.",
+     "url": "https://www.conseil-constitutionnel.fr/en/decision/1999/99412DC.htm"
+    }
+   ]
+  },
+  {
+   "people": "corsican",
+   "country": "FRA",
+   "aim": "autonomy",
+   "support": 30,
+   "organisation": 45,
+   "memory": 25,
+   "language": "tolerated",
+   "self_rule": "paper",
+   "policy": "watched",
+   "homeland": [
+    "FRA.corsica"
+   ],
+   "facts": [
+    {
+     "text": "Corsica had its own elected Assembly under a law of 2 March 1982, and since the early 1990s separate executive bodies as well.",
+     "url": "https://en.wikipedia.org/wiki/Corsican_Assembly"
+    },
+    {
+     "text": "On 23 December 1999 several armed groups merged into the FLNC-Union of Combatants and announced an indefinite ceasefire.",
+     "url": "https://en.wikipedia.org/wiki/FLNC-Canal_Historique"
+    },
+    {
+     "text": "In mid-December 1999 Prime Minister Lionel Jospin met Corsican politicians, among them nationalist leaders, and offered political talks.",
+     "url": "https://www.irishtimes.com/news/hopes-for-corsica-ceasefire-1.261445"
+    }
+   ]
+  },
+  {
+   "people": "irish",
+   "country": "GBR",
+   "aim": "independence",
+   "support": 55,
+   "organisation": 70,
+   "memory": 50,
+   "language": "tolerated",
+   "self_rule": "real",
+   "policy": "watched",
+   "homeland": [
+    "GBR.northern_ireland"
+   ],
+   "facts": [
+    {
+     "text": "Full powers were devolved to the Northern Ireland Assembly on 2 December 1999, ending a long period of direct rule.",
+     "url": "https://en.wikipedia.org/wiki/Northern_Ireland_Assembly"
+    },
+    {
+     "text": "The Good Friday Agreement was approved by 71% of voters in Northern Ireland, and the British-Irish Agreement came into force on 2 December 1999.",
+     "url": "https://en.wikipedia.org/wiki/Good_Friday_Agreement"
+    },
+    {
+     "text": "The Provisional IRA had been on ceasefire since July 1997.",
+     "url": "https://en.wikipedia.org/wiki/Provisional_Irish_Republican_Army"
+    }
+   ]
+  },
+  {
+   "people": "scottish",
+   "country": "GBR",
+   "aim": "independence",
+   "support": 30,
+   "organisation": 60,
+   "memory": 10,
+   "language": "tolerated",
+   "self_rule": "real",
+   "policy": "lawful",
+   "homeland": [
+    "GBR.scotland"
+   ],
+   "facts": [
+    {
+     "text": "In the 1997 referendum 74.29% agreed that there should be a Scottish Parliament and 63.48% that it should have tax-varying powers.",
+     "url": "https://en.wikipedia.org/wiki/1997_Scottish_devolution_referendum"
+    },
+    {
+     "text": "The first election to the Scottish Parliament was held on 6 May 1999. Labour won 56 of the 129 seats and governed with the Liberal Democrats; the Scottish National Party came second with 35.",
+     "url": "https://en.wikipedia.org/wiki/1999_Scottish_Parliament_election"
+    },
+    {
+     "text": "The Scottish Executive was established on 1 July 1999.",
+     "url": "https://en.wikipedia.org/wiki/Scottish_Government"
+    }
+   ]
+  },
+  {
+   "people": "welsh",
+   "country": "GBR",
+   "aim": "autonomy",
+   "support": 28,
+   "organisation": 45,
+   "memory": 10,
+   "language": "official",
+   "self_rule": "real",
+   "policy": "lawful",
+   "homeland": [
+    "GBR.wales"
+   ],
+   "facts": [
+    {
+     "text": "The 1997 referendum gave a narrow majority for devolution, which led to the Government of Wales Act 1998 and the National Assembly for Wales in 1999.",
+     "url": "https://en.wikipedia.org/wiki/1997_Welsh_devolution_referendum"
+    },
+    {
+     "text": "On 1 July 1999 the powers of the Secretary of State for Wales passed to the Assembly.",
+     "url": "https://en.wikipedia.org/wiki/Senedd"
+    },
+    {
+     "text": "The Welsh Language Act 1993 put Welsh on an equal footing with English in Wales in public business.",
+     "url": "https://en.wikipedia.org/wiki/Welsh_Language_Act_1993"
+    }
+   ]
+  },
+  {
+   "people": "assamese",
+   "country": "IND",
+   "aim": "independence",
+   "support": 15,
+   "organisation": 30,
+   "memory": 30,
+   "language": "official",
+   "self_rule": "real",
+   "policy": "watched",
+   "homeland": [
+    "IND.northeast"
+   ],
+   "facts": [
+    {
+     "text": "The United Liberation Front of Asom, founded on 7 April 1979, fights for an independent Assam.",
+     "url": "https://en.wikipedia.org/wiki/United_Liberation_Front_of_Asom"
+    },
+    {
+     "text": "Violence went on throughout 1999, with repeated clashes between the Front, the police and former members who had surrendered.",
+     "url": "https://www.hrw.org/legacy/wr2k/Asia-04.htm"
+    }
+   ]
+  },
+  {
+   "people": "hill_peoples",
+   "country": "IND",
+   "aim": "independence",
+   "support": 40,
+   "organisation": 45,
+   "memory": 45,
+   "language": "tolerated",
+   "self_rule": "real",
+   "policy": "watched",
+   "homeland": [
+    "IND.northeast"
+   ],
+   "facts": [
+    {
+     "text": "Nagaland became a state of India on 1 December 1963.",
+     "url": "https://en.wikipedia.org/wiki/Nagaland"
+    },
+    {
+     "text": "The National Socialist Council of Nagaland wants one sovereign Naga state across north-east India and north-west Myanmar. It has been in ceasefire with India since 1997.",
+     "url": "https://en.wikipedia.org/wiki/National_Socialist_Council_of_Nagaland"
+    }
+   ]
+  },
+  {
+   "people": "kashmiri",
+   "country": "IND",
+   "aim": "independence",
+   "support": 62,
+   "organisation": 50,
+   "memory": 70,
+   "language": "tolerated",
+   "self_rule": "paper",
+   "policy": "suppressed",
+   "homeland": [
+    "IND.kashmir"
+   ],
+   "facts": [
+    {
+     "text": "Article 370 of the Indian Constitution gave Jammu and Kashmir its own constitution, flag and internal autonomy.",
+     "url": "https://en.wikipedia.org/wiki/Article_370_of_the_Constitution_of_India"
+    },
+    {
+     "text": "An armed revolt has gone on since 1989. Some groups want independence, others union with Pakistan.",
+     "url": "https://en.wikipedia.org/wiki/Insurgency_in_Jammu_and_Kashmir"
+    },
+    {
+     "text": "In 1999 fighting between India and Pakistan in Kashmir killed more than 1,200 people.",
+     "url": "https://www.hrw.org/legacy/wr2k/Asia-04.htm"
+    }
+   ]
+  },
+  {
+   "people": "punjabi",
+   "country": "IND",
+   "aim": "autonomy",
+   "support": 20,
+   "organisation": 35,
+   "memory": 40,
+   "language": "official",
+   "self_rule": "real",
+   "policy": "lawful",
+   "homeland": [
+    "IND.punjab"
+   ],
+   "facts": [
+    {
+     "text": "The Sikh armed revolt had been crushed by the end of 1993, and most of its leaders were dead.",
+     "url": "https://en.wikipedia.org/wiki/Khalistan_movement"
+    },
+    {
+     "text": "In 1997 the Shiromani Akali Dal won 75 of the 117 seats in the Punjab assembly in alliance with the BJP, and Parkash Singh Badal became chief minister.",
+     "url": "https://en.wikipedia.org/wiki/1997_Punjab_Legislative_Assembly_election"
+    },
+    {
+     "text": "Punjab was redrawn on the basis of language in 1966, and Punjabi is its official language.",
+     "url": "https://en.wikipedia.org/wiki/Punjab,_India"
+    }
+   ]
+  },
+  {
+   "people": "azeri",
+   "country": "IRN",
+   "aim": "rights",
+   "support": 18,
+   "organisation": 20,
+   "memory": 15,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "watched",
+   "homeland": [
+    "IRN.east_azerbaijan",
+    "IRN.west_azerbaijan"
+   ],
+   "facts": [
+    {
+     "text": "The main complaints of Iranian Azeris were cultural: there was no teaching in their language in schools.",
+     "url": "https://www.hrw.org/legacy/reports/1997/iran/Iran-06.htm"
+    },
+    {
+     "text": "In 1996 the authorities struck Mahmudali Chehregani off the ballot in Tabriz after he had won more than 100,000 votes. By his own account up to 40,000 people protested.",
+     "url": "https://www.hrw.org/legacy/reports/1997/iran/Iran-06.htm"
+    },
+    {
+     "text": "He was arrested again in December 1999, which kept him out of the coming parliamentary election.",
+     "url": "https://en.wikipedia.org/wiki/Mahmudali_Chehregani"
+    }
+   ]
+  },
+  {
+   "people": "baloch",
+   "country": "IRN",
+   "aim": "rights",
+   "support": 30,
+   "organisation": 18,
+   "memory": 35,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "suppressed",
+   "homeland": [
+    "IRN.sistan"
+   ],
+   "facts": [
+    {
+     "text": "Most Iranian Baloch are Sunni Muslims in a Shia state, and many Sunni clerics among them were reported to be in prison.",
+     "url": "https://www.hrw.org/reports/1997/iran/Iran-05.htm"
+    },
+    {
+     "text": "Exiled Baloch opposition figures were attacked abroad; a cleric was shot dead in Karachi in March 1996.",
+     "url": "https://www.hrw.org/reports/1997/iran/Iran-05.htm"
+    },
+    {
+     "text": "Political unrest in the province overlapped with fighting over drug smuggling.",
+     "url": "https://www.hrw.org/legacy/reports/1997/iran/Iran-06.htm"
+    }
+   ]
+  },
+  {
+   "people": "khuzestani_arab",
+   "country": "IRN",
+   "aim": "rights",
+   "support": 26,
+   "organisation": 15,
+   "memory": 30,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "suppressed",
+   "homeland": [
+    "IRN.khuzestan"
+   ],
+   "facts": [
+    {
+     "text": "Arabs made up about 70% of the three million people of Khuzestan, according to a 1997 report.",
+     "url": "https://www.hrw.org/legacy/reports/1997/iran/Iran-06.htm"
+    },
+    {
+     "text": "Arabic was not taught in primary schools, and activists said that Arab culture was being stamped out.",
+     "url": "https://www.hrw.org/legacy/reports/1997/iran/Iran-06.htm"
+    },
+    {
+     "text": "Arab separatists rose in April 1979, and Iraq backed them during the war of 1980 to 1988.",
+     "url": "https://en.wikipedia.org/wiki/Arab_separatism_in_Khuzestan"
+    }
+   ]
+  },
+  {
+   "people": "kurdish",
+   "country": "IRN",
+   "aim": "autonomy",
+   "support": 38,
+   "organisation": 30,
+   "memory": 45,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "suppressed",
+   "homeland": [
+    "IRN.kurdistan",
+    "IRN.west_azerbaijan"
+   ],
+   "facts": [
+    {
+     "text": "Kurdish groups led by the Democratic Party of Iranian Kurdistan and Komala fought the new Islamic Republic from 1979.",
+     "url": "https://www.hrw.org/legacy/reports/1997/iran/Iran-06.htm"
+    },
+    {
+     "text": "In 1996 the Democratic Party declared a ceasefire of its own after heavy Iranian attacks.",
+     "url": "https://en.wikipedia.org/wiki/Democratic_Party_of_Iranian_Kurdistan"
+    },
+    {
+     "text": "Some books and magazines were printed in Kurdish, under strict control of their content.",
+     "url": "https://www.hrw.org/legacy/reports/1997/iran/Iran-06.htm"
+    }
+   ]
+  },
+  {
+   "people": "german",
+   "country": "ITA",
+   "aim": "autonomy",
+   "support": 35,
+   "organisation": 55,
+   "memory": 15,
+   "language": "official",
+   "self_rule": "real",
+   "policy": "lawful",
+   "homeland": [
+    "ITA.alto_adige"
+   ],
+   "facts": [
+    {
+     "text": "South Tyrol has had wide self-government since 1972 and keeps almost 90% of the taxes raised there.",
+     "url": "https://en.wikipedia.org/wiki/South_Tyrol"
+    },
+    {
+     "text": "In 1992 Italy and Austria formally ended their dispute over the province.",
+     "url": "https://en.wikipedia.org/wiki/South_Tyrol"
+    },
+    {
+     "text": "In 1998 the South Tyrolean People's Party kept its outright majority in the province, while the Union for South Tyrol, which asked for self-determination, won 5.5%.",
+     "url": "https://en.wikipedia.org/wiki/Union_for_South_Tyrol"
+    }
+   ]
+  },
+  {
+   "people": "sardinian",
+   "country": "ITA",
+   "aim": "autonomy",
+   "support": 18,
+   "organisation": 25,
+   "memory": 5,
+   "language": "regional",
+   "self_rule": "real",
+   "policy": "lawful",
+   "homeland": [
+    "ITA.sardinia"
+   ],
+   "facts": [
+    {
+     "text": "Sardinia has been governed under a special statute of autonomy since 1948.",
+     "url": "https://en.wikipedia.org/wiki/Sardinia"
+    },
+    {
+     "text": "Sardinian was recognised by regional law in 1997 and by national law no. 482 of 1999.",
+     "url": "https://en.wikipedia.org/wiki/Sardinian_language"
+    },
+    {
+     "text": "The Sardinian Action Party, the main party for self-rule, had become marginal in the 1990s.",
+     "url": "https://en.wikipedia.org/wiki/Sardinian_Action_Party"
+    }
+   ]
+  },
+  {
+   "people": "okinawan",
+   "country": "JPN",
+   "aim": "rights",
+   "support": 18,
+   "organisation": 25,
+   "memory": 25,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "lawful",
+   "homeland": [
+    "JPN.okinawa"
+   ],
+   "facts": [
+    {
+     "text": "Okinawa was under United States rule until 15 May 1972 and is now an ordinary prefecture of Japan.",
+     "url": "https://en.wikipedia.org/wiki/Okinawa_Prefecture"
+    },
+    {
+     "text": "In a prefecture-wide vote on 8 September 1996, 89% backed a review of the US forces agreement and fewer American bases.",
+     "url": "https://en.wikipedia.org/wiki/1996_Okinawan_referendum"
+    },
+    {
+     "text": "In December 1996 the United States agreed to give back 21% of the land it used there.",
+     "url": "https://en.wikipedia.org/wiki/Special_Action_Committee_on_Okinawa"
+    }
+   ]
+  },
+  {
+   "people": "kachin",
+   "country": "MMR",
+   "aim": "federation",
+   "support": 52,
+   "organisation": 55,
+   "memory": 55,
+   "language": "tolerated",
+   "self_rule": "paper",
+   "policy": "watched",
+   "homeland": [
+    "MMR.kachin"
+   ],
+   "facts": [
+    {
+     "text": "The Kachin Independence Organisation agreed a ceasefire on 24 February 1994, after 33 years of war.",
+     "url": "https://en.wikipedia.org/wiki/Kachin_conflict"
+    },
+    {
+     "text": "The army had taken the jade mines, but the organisation kept control of much of the state.",
+     "url": "https://en.wikipedia.org/wiki/Kachin_State"
+    }
+   ]
+  },
+  {
+   "people": "karen",
+   "country": "MMR",
+   "aim": "federation",
+   "support": 55,
+   "organisation": 55,
+   "memory": 70,
+   "language": "tolerated",
+   "self_rule": "paper",
+   "policy": "suppressed",
+   "homeland": [
+    "MMR.kayin"
+   ],
+   "facts": [
+    {
+     "text": "The Karen National Union first sought independence but has asked for a federal system since 1976.",
+     "url": "https://en.wikipedia.org/wiki/Karen_National_Union"
+    },
+    {
+     "text": "It lost its headquarters at Manerplaw in January 1995, after a Buddhist faction had broken away.",
+     "url": "https://en.wikipedia.org/wiki/Karen_conflict"
+    },
+    {
+     "text": "It had no ceasefire, and it killed eleven captured immigration officers in March 1999.",
+     "url": "https://www.hrw.org/legacy/wr2k/Asia-01.htm"
+    }
+   ]
+  },
+  {
+   "people": "mon",
+   "country": "MMR",
+   "aim": "autonomy",
+   "support": 38,
+   "organisation": 35,
+   "memory": 45,
+   "language": "tolerated",
+   "self_rule": "paper",
+   "policy": "watched",
+   "homeland": [
+    "MMR.mon"
+   ],
+   "facts": [
+    {
+     "text": "Mon State was created in 1974, partly to answer Mon demands for separation.",
+     "url": "https://en.wikipedia.org/wiki/Mon_State"
+    },
+    {
+     "text": "The New Mon State Party made a ceasefire with the government in 1995 and kept some areas under its own control.",
+     "url": "https://en.wikipedia.org/wiki/New_Mon_State_Party"
+    }
+   ]
+  },
+  {
+   "people": "rakhine",
+   "country": "MMR",
+   "aim": "autonomy",
+   "support": 35,
+   "organisation": 25,
+   "memory": 45,
+   "language": "tolerated",
+   "self_rule": "paper",
+   "policy": "suppressed",
+   "homeland": [
+    "MMR.rakhine"
+   ],
+   "facts": [
+    {
+     "text": "Arakan was made a state in 1974.",
+     "url": "https://en.wikipedia.org/wiki/Rakhine_State"
+    },
+    {
+     "text": "The Arakan League for Democracy won most votes in the state in the 1990 election and was banned in March 1992.",
+     "url": "https://en.wikipedia.org/wiki/Arakan_League_for_Democracy"
+    },
+    {
+     "text": "The Arakan Liberation Party, founded in 1967 with Karen help, was a small armed group.",
+     "url": "https://en.wikipedia.org/wiki/Arakan_Liberation_Party"
+    }
+   ]
+  },
+  {
+   "people": "rohingya",
+   "country": "MMR",
+   "aim": "rights",
+   "support": 50,
+   "organisation": 15,
+   "memory": 80,
+   "language": "restricted",
+   "self_rule": "none",
+   "policy": "suppressed",
+   "homeland": [
+    "MMR.rakhine"
+   ],
+   "facts": [
+    {
+     "text": "The 1982 citizenship law left the Rohingya without full citizenship.",
+     "url": "https://en.wikipedia.org/wiki/Rohingya_people"
+    },
+    {
+     "text": "The return of refugees from Bangladesh began again in November 1998 but moved very slowly because of official obstacles.",
+     "url": "https://www.hrw.org/legacy/wr2k/Asia-01.htm"
+    }
+   ]
+  },
+  {
+   "people": "shan",
+   "country": "MMR",
+   "aim": "federation",
+   "support": 48,
+   "organisation": 50,
+   "memory": 60,
+   "language": "tolerated",
+   "self_rule": "paper",
+   "policy": "suppressed",
+   "homeland": [
+    "MMR.shan"
+   ],
+   "facts": [
+    {
+     "text": "The northern Shan State Army signed a ceasefire in 1989 and kept a special region.",
+     "url": "https://en.wikipedia.org/wiki/Shan_State_Army_–_North"
+    },
+    {
+     "text": "Fighters who refused to surrender with Khun Sa in 1996 formed the southern Shan State Army and fought on.",
+     "url": "https://en.wikipedia.org/wiki/Shan_State_Army_-_South"
+    },
+    {
+     "text": "The army kept driving villagers from their homes in Shan State in 1999.",
+     "url": "https://www.hrw.org/legacy/wr2k/Asia-01.htm"
+    }
+   ]
+  },
+  {
+   "people": "baloch",
+   "country": "PAK",
+   "aim": "autonomy",
+   "support": 42,
+   "organisation": 35,
+   "memory": 45,
+   "language": "tolerated",
+   "self_rule": "paper",
+   "policy": "watched",
+   "homeland": [
+    "PAK.balochistan"
+   ],
+   "facts": [
+    {
+     "text": "Baloch rebels fought the Pakistani state in several rounds, the last from 1973 to 1977.",
+     "url": "https://en.wikipedia.org/wiki/Insurgency_in_Balochistan"
+    },
+    {
+     "text": "The Balochistan National Party, founded in 1996, did very well in the 1997 election and led a coalition government in the province for a time.",
+     "url": "https://en.wikipedia.org/wiki/Balochistan_National_Party_(Mengal)"
+    }
+   ]
+  },
+  {
+   "people": "pashtun",
+   "country": "PAK",
+   "aim": "autonomy",
+   "support": 22,
+   "organisation": 40,
+   "memory": 20,
+   "language": "tolerated",
+   "self_rule": "paper",
+   "policy": "lawful",
+   "homeland": [
+    "PAK.frontier",
+    "PAK.tribal"
+   ],
+   "facts": [
+    {
+     "text": "The Awami National Party broke with Prime Minister Sharif's party in 1998 over the Kalabagh Dam and the refusal to rename the North-West Frontier Province \"Pakhtunkhwa\".",
+     "url": "https://en.wikipedia.org/wiki/Awami_National_Party"
+    },
+    {
+     "text": "The tribal areas on the Afghan border were ruled directly by the federal government under the colonial Frontier Crimes Regulations.",
+     "url": "https://en.wikipedia.org/wiki/Federally_Administered_Tribal_Areas"
+    }
+   ]
+  },
+  {
+   "people": "sindhi",
+   "country": "PAK",
+   "aim": "autonomy",
+   "support": 32,
+   "organisation": 40,
+   "memory": 35,
+   "language": "regional",
+   "self_rule": "paper",
+   "policy": "watched",
+   "homeland": [
+    "PAK.sindh"
+   ],
+   "facts": [
+    {
+     "text": "G. M. Syed founded the movement for an independent Sindhudesh in 1972. It declined greatly after his death in 1995.",
+     "url": "https://en.wikipedia.org/wiki/Sindhudesh_movement"
+    },
+    {
+     "text": "Sindhi is an official language of the province of Sindh.",
+     "url": "https://en.wikipedia.org/wiki/Sindhi_language"
+    },
+    {
+     "text": "Sindhi, Baloch, Pashtun and Seraiki parties worked together in the Pakistan Oppressed Nations Movement.",
+     "url": "https://en.wikipedia.org/wiki/Pakistan_Oppressed_Nations_Movement"
+    }
+   ]
+  },
+  {
+   "people": "chechen",
+   "country": "RUS",
+   "aim": "independence",
+   "support": 70,
+   "organisation": 60,
+   "memory": 85,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "suppressed",
+   "homeland": [
+    "RUS.north_caucasus"
+   ],
+   "facts": [
+    {
+     "text": "The Khasavyurt accord of 30 August 1996 ended the first war and put off a decision on Chechnya's status until late 2001.",
+     "url": "https://en.wikipedia.org/wiki/Khasavyurt_Accord"
+    },
+    {
+     "text": "In September 1999 Russian aircraft began bombing Chechnya and ground forces later moved into the north of the republic.",
+     "url": "https://www.hrw.org/legacy/wr2k/Eca-17.htm"
+    },
+    {
+     "text": "The siege and assault on Grozny had been under way since 25 December 1999.",
+     "url": "https://en.wikipedia.org/wiki/Battle_of_Grozny_(1999–2000)"
+    }
+   ]
+  },
+  {
+   "people": "tatar",
+   "country": "RUS",
+   "aim": "federation",
+   "support": 38,
+   "organisation": 50,
+   "memory": 20,
+   "language": "official",
+   "self_rule": "real",
+   "policy": "lawful",
+   "homeland": [
+    "RUS.tatarstan"
+   ],
+   "facts": [
+    {
+     "text": "On 21 March 1992, 62% of voters in Tatarstan approved its status as a sovereign state.",
+     "url": "https://en.wikipedia.org/wiki/1992_Tatarstani_sovereignty_referendum"
+    },
+    {
+     "text": "On 15 February 1994 Russia and Tatarstan signed a treaty sharing out powers between them.",
+     "url": "https://en.wikipedia.org/wiki/Tatarstan"
+    },
+    {
+     "text": "Tatar and Russian are the official languages of the republic. A 1999 law provided for a Latin alphabet for Tatar.",
+     "url": "https://en.wikipedia.org/wiki/Tatar_language"
+    }
+   ]
+  },
+  {
+   "people": "kurdish",
+   "country": "TUR",
+   "aim": "autonomy",
+   "support": 45,
+   "organisation": 55,
+   "memory": 70,
+   "language": "restricted",
+   "self_rule": "none",
+   "policy": "suppressed",
+   "homeland": [
+    "TUR.diyarbakir",
+    "TUR.van",
+    "TUR.southeast"
+   ],
+   "facts": [
+    {
+     "text": "Abdullah Öcalan, leader of the PKK, was seized in Kenya in February 1999 and put on trial in Turkey.",
+     "url": "https://www.hrw.org/legacy/wr2k/Eca-20.htm"
+    },
+    {
+     "text": "In September 1999 the PKK said that it would give up the armed struggle.",
+     "url": "https://www.hrw.org/legacy/wr2k/Eca-20.htm"
+    },
+    {
+     "text": "The mainly Kurdish party HADEP won no seats in parliament in April 1999 but took thirty-seven local authorities in the south-east, including Diyarbakır.",
+     "url": "https://www.hrw.org/legacy/wr2k/Eca-20.htm"
+    }
+   ]
+  },
+  {
+   "people": "crimean_tatar",
+   "country": "UKR",
+   "aim": "rights",
+   "support": 50,
+   "organisation": 50,
+   "memory": 60,
+   "language": "tolerated",
+   "self_rule": "none",
+   "policy": "watched",
+   "homeland": [
+    "UKR.crimea"
+   ],
+   "facts": [
+    {
+     "text": "Since 1989 the Crimean Tatars had been allowed to return from the exile imposed on them by the Soviet Union.",
+     "url": "https://en.wikipedia.org/wiki/Crimean_Tatars"
+    },
+    {
+     "text": "Their elected council, the Mejlis, has spoken for them since 1991. A decree of 18 May 1999 gave it a place as an advisory council to the President of Ukraine.",
+     "url": "https://en.wikipedia.org/wiki/Mejlis_of_the_Crimean_Tatar_People"
+    }
+   ]
+  },
+  {
+   "people": "zulu",
+   "country": "ZAF",
+   "aim": "autonomy",
+   "support": 18,
+   "organisation": 40,
+   "memory": 20,
+   "language": "official",
+   "self_rule": "real",
+   "policy": "lawful",
+   "homeland": [
+    "ZAF.kwazulu_natal"
+   ],
+   "facts": [
+    {
+     "text": "KwaZulu-Natal was formed in 1994 by joining the KwaZulu homeland with Natal. It is the home of the Zulu monarchy.",
+     "url": "https://en.wikipedia.org/wiki/KwaZulu-Natal"
+    },
+    {
+     "text": "In 1999 the Inkatha Freedom Party won 8.58% and 34 seats in the national parliament.",
+     "url": "https://en.wikipedia.org/wiki/1999_South_African_general_election"
+    },
+    {
+     "text": "The 1999 vote in KwaZulu-Natal was largely peaceful, despite fears of new violence.",
+     "url": "https://www.hrw.org/legacy/wr2k/Africa-10.htm"
+    }
+   ]
+  }
+ ]
+}

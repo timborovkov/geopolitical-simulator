@@ -25,6 +25,7 @@
 - [Technical overview](technical-research.md) and [world-data specification](world-data-specification.md)
 - [War and diplomacy](war-and-diplomacy-design.md): planned detailed treaty texts, supply routes and unit movement
 - [Constitutions and political transformation](constitution-design.md): basic law, amendment, culture, changes of system and weak governments
+- [Independence movements](independence-design.md): design for movements, votes, new countries and peaceful division; not built yet
 - [Opening constitutions compared with the texts](constitution-sources.md): fifteen countries, sources, corrections and remaining doubts
 - [Markets and trade](markets-and-trade-design.md): planned regional markets
 - [Population](population-design.md): people by province, migration, borders, pensions and forced labour
