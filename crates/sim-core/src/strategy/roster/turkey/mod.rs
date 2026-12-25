@@ -72,7 +72,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         army: 62, navy: 20, air: 34, envoys: 3, prestige: 38, assertiveness: 28,
         neighbours: &["IRN"],
         trait_name: "Between Two Continents",
-        trait_text: "Bridges, straits and pipelines: whoever is passing has to talk to Ankara.",
+        trait_text: "Control of the straits and pipeline routes gives Ankara influence with every neighbour.",
         trait_effects: &[(E::EnvoyEffect, 12), (E::Procurement, 6)],
     },
     relations: &[
@@ -87,18 +87,18 @@ pub(super) static KIT: PowerKit = PowerKit {
     ],
     agendas: [
         KitAgenda {
-            name: "Six Zeros Too Many", icon: "coins",
-            text: "A loaf costs a few hundred thousand. Bring back a money that fits on the price tag.",
+            name: "Currency Reform", icon: "coins",
+            text: "Bring down inflation and remove six zeros from the lira.",
             effects: &[(E::Income, 10, None), (E::Administration, 3, None)],
         },
         KitAgenda {
-            name: "The Bridge Works Both Ways", icon: "path",
-            text: "Europe on one bank, Asia on the other, and a toll booth in between.",
+            name: "Between Europe and Asia", icon: "path",
+            text: "Use Turkey's position to build ties with both Europe and Asia.",
             effects: &[(E::RegionInfluence, 8, Some("eurasia")), (E::Prestige, 4, None)],
         },
         KitAgenda {
-            name: "The Tigers of Anatolia", icon: "factory",
-            text: "Kayseri makes the sofas on which Europe sits. Now it would like to make the cars.",
+            name: "Industry in Anatolia", icon: "factory",
+            text: "Turn the growing family firms of central Anatolia into exporters of industrial goods.",
             effects: &[(E::Income, 16, None), (E::Production, 2, None)],
         },
     ],
@@ -189,13 +189,13 @@ pub(super) static KIT: PowerKit = PowerKit {
     nuclear: KitNuclear { force: None, civil: 12, treaty: true, test_ban: AccordStage::Signed, sheltered: true },
 
     interests: &[
-        interest("TUR", InterestKind::SecurityZone, 3, "The southern border", "Smugglers, refugees and armed men all use the same passes.", &["SYR", "IRQ"]),
-        interest("TUR", InterestKind::Rival, 1, "Tehran", "Two old empires who have learned to be polite.", &["IRN"]),
-        interest("TUR", InterestKind::Partner, 3, "The alliance", "The second largest army of the alliance, on its hardest corner.", &["USA", "GBR", "DEU", "FRA", "ITA"]),
-        interest("TUR", InterestKind::Partner, 2, "The waiting room", "Candidate since December 1999. Brussels has mentioned no date.", &["DEU", "FRA"]),
-        interest("TUR", InterestKind::Ambition, 3, "Cyprus and the Aegean", "Thirty years of quarrels over an island, some rocks and a line in the sea.", &["CYP", "GRC"]),
-        interest("TUR", InterestKind::Ambition, 2, "Cousins to the east", "The languages are close enough to order lunch.", &["AZE", "TKM", "KAZ", "UZB", "KGZ"]),
-        interest("TUR", InterestKind::Lifeline, 2, "Fuel through other people's valleys", "Nearly all oil and gas is imported.", &["RUS", "AZE", "IRQ", "DZA"]),
+        interest("TUR", InterestKind::SecurityZone, 3, "The southern border", "Armed groups, smugglers and refugees cross the mountains from Syria and Iraq.", &["SYR", "IRQ"]),
+        interest("TUR", InterestKind::Rival, 1, "Tehran", "A long-standing regional competitor with which relations stay correct.", &["IRN"]),
+        interest("TUR", InterestKind::Partner, 3, "The alliance", "Turkey has the second largest army in NATO and a difficult south-eastern border.", &["USA", "GBR", "DEU", "FRA", "ITA"]),
+        interest("TUR", InterestKind::Partner, 2, "The path to Europe", "Turkey has been a candidate for membership since December 1999, without a start date.", &["DEU", "FRA"]),
+        interest("TUR", InterestKind::Ambition, 3, "Cyprus and the Aegean", "Long disputes with Greece over Cyprus, islands and sea borders.", &["CYP", "GRC"]),
+        interest("TUR", InterestKind::Ambition, 2, "The Turkic states", "Related languages and shared history link Turkey with Central Asia and Azerbaijan.", &["AZE", "TKM", "KAZ", "UZB", "KGZ"]),
+        interest("TUR", InterestKind::Lifeline, 2, "Imported oil and gas", "Nearly all oil and gas is imported.", &["RUS", "AZE", "IRQ", "DZA"]),
     ],
     stakes: &[
         (FlashpointId::Caucasus, stake_of("TUR", Some(0), 2)),
@@ -205,7 +205,7 @@ pub(super) static KIT: PowerKit = PowerKit {
     ties: &[
         ("PRK", Ties::Severed, "No diplomatic relations yet; the two governments open them in 2001."),
         ("USA", Ties::Mission, "Large missions, a shared air base and a long alliance."),
-        ("DEU", Ties::Mission, "More than two million people have family in both countries."),
+        ("DEU", Ties::Mission, "More than two million people of Turkish origin live in Germany."),
     ],
     envoys: (["Pervin", "Ragıp", "Sezen", "Turgay", "Ülkü", "Vedat"],
         ["Aksoylu", "Bilginer", "Cebeci", "Dinçer", "Gökçen", "Karaosman"], false),
@@ -246,16 +246,16 @@ pub(super) static KIT: PowerKit = PowerKit {
     ],
     brief: PowerBrief {
         challenge: 2,
-        appeal: "A young country on the busiest corner of the map, with a large army and a door ajar in Brussels.",
+        appeal: "A young population, a large army and a strategic position, with a first step towards the European Union.",
         problems: [
             "Prices rise by half every year",
             "Three rival parties share the cabinet",
-            "Grievances in the south-east",
+            "Unresolved conflict in the south-east",
         ],
         plan: [
             "Break inflation before anything else",
-            "Calm the south-east with roads and schools",
-            "Work on Europe and the Caucasus at once",
+            "Calm the south-east with rights and investment",
+            "Work on ties with Europe and the Caucasus",
         ],
     },
 };

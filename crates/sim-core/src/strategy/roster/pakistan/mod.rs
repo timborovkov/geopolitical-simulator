@@ -47,8 +47,8 @@ pub(super) static KIT: PowerKit = PowerKit {
         color: [58, 116, 88],
         army: 64, navy: 9, air: 26, envoys: 3, prestige: 24, assertiveness: 38,
         neighbours: &["IND", "CHN", "IRN"],
-        trait_name: "The Army's Country",
-        trait_text: "Other states have an army. Here, people say, the army has a state.",
+        trait_name: "A Dominant Military",
+        trait_text: "The army is the strongest institution in the country and shapes most decisions of state.",
         trait_effects: &[(E::Combat, 8), (E::Procurement, 10)],
     },
     relations: &[
@@ -61,18 +61,18 @@ pub(super) static KIT: PowerKit = PowerKit {
     ],
     agendas: [
         KitAgenda {
-            name: "Seven Points on Television", icon: "television",
-            text: "Between two military marches the general promises confidence, trust and honest accounts.",
+            name: "The Seven-Point Agenda", icon: "television",
+            text: "Carry out the general's programme of economic recovery and accountable government.",
             effects: &[(E::Administration, 5, None), (E::Approval, 5, None)],
         },
         KitAgenda {
-            name: "A Friend Higher than the Mountains", icon: "mountains",
-            text: "The road over the pass is closed by snow for half the year. The friendship is not.",
+            name: "Alliance with China", icon: "mountains",
+            text: "Rely on close and lasting ties with Beijing for arms, roads and investment.",
             effects: &[(E::Opinion, 12, Some("CHN")), (E::Army, 8, None)],
         },
         KitAgenda {
-            name: "Water for the Whole River", icon: "drop",
-            text: "One river feeds a hundred and fifty million people, and every province is downstream of a grievance.",
+            name: "Water for Every Province", icon: "drop",
+            text: "Share and conserve the Indus, on which a hundred and fifty million people depend.",
             effects: &[(E::FoodCapacity, 6, None), (E::EnergyCapacity, 6, None)],
         },
     ],
@@ -166,20 +166,20 @@ pub(super) static KIT: PowerKit = PowerKit {
     nuclear: KitNuclear { force: Some(([2, 0, 2], 8)), civil: 40, treaty: false, test_ban: AccordStage::Outside, sheltered: false },
 
     interests: &[
-        interest("PAK", InterestKind::Rival, 3, "New Delhi", "Three wars, one line of control, and tests in the same month.", &["IND"]),
-        interest("PAK", InterestKind::SecurityZone, 3, "The western passes", "The generals want a friendly government behind them.", &["AFG"]),
-        interest("PAK", InterestKind::Partner, 3, "The road over the pass", "It built the highway, the reactor and half the tanks.", &["CHN"]),
-        interest("PAK", InterestKind::Partner, 2, "Riyadh", "Oil on easy terms and money in bad years.", &["SAU"]),
-        interest("PAK", InterestKind::Partner, 1, "The estranged friend", "Aircraft that were paid for and never came.", &["USA", "GBR"]),
-        interest("PAK", InterestKind::Lifeline, 2, "Oil and wages from the Gulf", "Tankers one way, workers the other.", &["ARE", "KWT", "OMN"]),
-        interest("PAK", InterestKind::Ambition, 1, "The old silk towns", "A port for countries that have none.", &["TJK", "TKM", "UZB", "KGZ"]),
+        interest("PAK", InterestKind::Rival, 3, "New Delhi", "Three wars, a disputed border in Kashmir and nuclear tests on both sides in 1998.", &["IND"]),
+        interest("PAK", InterestKind::SecurityZone, 3, "The western passes", "The generals want a friendly government in Afghanistan.", &["AFG"]),
+        interest("PAK", InterestKind::Partner, 3, "Partnership with China", "China has supplied roads, a reactor and much of the army's equipment.", &["CHN"]),
+        interest("PAK", InterestKind::Partner, 2, "Riyadh", "Saudi Arabia provides oil on easy terms and loans in difficult years.", &["SAU"]),
+        interest("PAK", InterestKind::Partner, 1, "Strained Western ties", "Relations suffered when Washington withheld aircraft that had already been paid for.", &["USA", "GBR"]),
+        interest("PAK", InterestKind::Lifeline, 2, "Oil and wages from the Gulf", "Tankers bring oil, and millions of workers send money home.", &["ARE", "KWT", "OMN"]),
+        interest("PAK", InterestKind::Ambition, 1, "Trade with Central Asia", "Pakistan could offer landlocked states a route to the sea.", &["TJK", "TKM", "UZB", "KGZ"]),
     ],
     stakes: &[
         (FlashpointId::Kashmir, stake_of("PAK", Some(1), 3)),
         (FlashpointId::Gulf, stake_of("PAK", None, 1)),
     ],
     ties: &[
-        ("IND", Ties::Mission, "High commissions on both sides, watched at every door."),
+        ("IND", Ties::Mission, "High commissions on both sides, under constant surveillance."),
     ],
     envoys: (["Afsheen", "Hyder", "Mehreen", "Riaz", "Shaista", "Waqar"],
         ["Burki", "Hamdani", "Naqvi", "Rizwani", "Sikander", "Yusufi"], false),
@@ -206,16 +206,16 @@ pub(super) static KIT: PowerKit = PowerKit {
     ],
     brief: PowerBrief {
         challenge: 3,
-        appeal: "A general, a bomb, a great river and the most dangerous border in the world.",
+        appeal: "A nuclear power under military rule, with a great river, heavy debts and a disputed border with India.",
         problems: [
             "A nuclear rival next door",
-            "Little money and few friends to lend it",
-            "No assembly, and lawyers who ask why",
+            "Heavy debts and few willing lenders",
+            "No parliament, and pressure to restore it",
         ],
         plan: [
-            "Keep Kashmir below the boil",
-            "Lean on Beijing and Riyadh for cash",
-            "Decide early: hand back power, or keep it",
+            "Prevent escalation in Kashmir",
+            "Ask Beijing and Riyadh for support",
+            "Decide when to return to civilian rule",
         ],
     },
 };

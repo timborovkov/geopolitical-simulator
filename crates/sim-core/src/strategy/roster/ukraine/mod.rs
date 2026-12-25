@@ -77,7 +77,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         army: 44, navy: 8, air: 26, envoys: 3, prestige: 26, assertiveness: 8,
         neighbours: &["RUS", "POL"],
         trait_name: "The Breadbasket",
-        trait_text: "Black earth a metre deep, and a pipeline under it to everybody's stove.",
+        trait_text: "Some of the world's most fertile soil and the main gas pipelines to Europe.",
         trait_effects: &[(E::Income, 8), (E::EnvoyEffect, 6)],
     },
     relations: &[
@@ -89,18 +89,18 @@ pub(super) static KIT: PowerKit = PowerKit {
     ],
     agendas: [
         KitAgenda {
-            name: "Pay the Gas Bill", icon: "receipt",
-            text: "The debt is disputed, the cold is not. Pay in money, and find out who did not.",
+            name: "Settle the Gas Debt", icon: "receipt",
+            text: "Agree on the disputed debt with Russia and pay for energy in money, not in goods.",
             effects: &[(E::EnergyCapacity, 5, None), (E::Income, 12, None)],
         },
         KitAgenda {
-            name: "Between Two Capitals", icon: "compass",
-            text: "Two suitors, one dowry, and a gift for not finishing sentences.",
+            name: "Balance East and West", icon: "compass",
+            text: "Keep good relations with both Russia and the West while gaining from each.",
             effects: &[(E::EnvoyEffect, 8, None), (E::Prestige, 4, None)],
         },
         KitAgenda {
-            name: "Land to Those Who Till It", icon: "grains",
-            text: "The collective farms are dissolved by decree. Now somebody has to find the fence posts.",
+            name: "Land for the Farmers", icon: "grains",
+            text: "The collective farms were dissolved by decree. Now the land must be shared out.",
             effects: &[(E::FoodCapacity, 8, None), (E::PublicMood, 1, None)],
         },
     ],
@@ -194,21 +194,21 @@ pub(super) static KIT: PowerKit = PowerKit {
     nuclear: KitNuclear { force: None, civil: 62, treaty: true, test_ban: AccordStage::Signed, sheltered: false },
 
     interests: &[
-        interest("UKR", InterestKind::SecurityZone, 3, "The Dniester and the northern woods", "A frozen quarrel to the west, a long forest to the north.", &["MDA", "BLR"]),
-        interest("UKR", InterestKind::Lifeline, 3, "Gas from the east", "It comes in at one end and has to go out at the other. In between there are complaints.", &["RUS", "TKM"]),
-        interest("UKR", InterestKind::Partner, 2, "The western capitals", "They wrote assurances in Budapest. Ask them, now and then, what the word means.", &["USA", "GBR", "DEU"]),
-        interest("UKR", InterestKind::Partner, 2, "Warsaw", "The shortest road to Europe, with a queue at the border post.", &["POL"]),
-        interest("UKR", InterestKind::Ambition, 2, "Friends around the Black Sea", "Four small states that would also like another road for their oil.", &["GEO", "AZE", "MDA", "UZB"]),
-        interest("UKR", InterestKind::Ambition, 1, "The neighbours on the Danube", "Minorities on both sides, and a small island with snakes.", &["ROU", "HUN", "SVK"]),
+        interest("UKR", InterestKind::SecurityZone, 3, "Moldova and the northern border", "An unsettled conflict in Moldova and a long, wooded border with Belarus.", &["MDA", "BLR"]),
+        interest("UKR", InterestKind::Lifeline, 3, "Gas from the east", "Ukraine depends on gas from Russia and Turkmenistan and earns money from its transit.", &["RUS", "TKM"]),
+        interest("UKR", InterestKind::Partner, 2, "The western capitals", "They gave security assurances in Budapest in 1994 when Ukraine gave up nuclear arms.", &["USA", "GBR", "DEU"]),
+        interest("UKR", InterestKind::Partner, 2, "Partnership with Poland", "Poland is the most direct route to closer ties with Europe.", &["POL"]),
+        interest("UKR", InterestKind::Ambition, 2, "Partners around the Black Sea", "Four states that also want trade and energy routes independent of Moscow.", &["GEO", "AZE", "MDA", "UZB"]),
+        interest("UKR", InterestKind::Ambition, 1, "Neighbours on the Danube", "Minorities on both sides of the borders and a dispute over a small island.", &["ROU", "HUN", "SVK"]),
     ],
     stakes: &[
         (FlashpointId::Balkans, stake_of("UKR", None, 1)),
         (FlashpointId::Caucasus, stake_of("UKR", None, 1)),
     ],
     ties: &[
-        ("RUS", Ties::Mission, "Large missions, shared pipes and a fleet that pays rent at Sevastopol."),
+        ("RUS", Ties::Mission, "Large missions, shared pipelines and a Russian fleet that rents its base at Sevastopol."),
         ("USA", Ties::Mission, "A large mission since the last warhead left in 1996."),
-        ("POL", Ties::Mission, "Consulates along the whole border, and a battalion in common."),
+        ("POL", Ties::Mission, "Consulates along the whole border and a joint peacekeeping battalion."),
     ],
     envoys: (["Ahafiia", "Denys", "Kateryna", "Lev", "Orysia", "Yaroslav"],
         ["Berehovyi", "Chaika", "Fedorovych", "Kropyva", "Levytska", "Zhuravel"], false),
@@ -248,16 +248,16 @@ pub(super) static KIT: PowerKit = PowerKit {
     ],
     brief: PowerBrief {
         challenge: 3,
-        appeal: "The largest country wholly in Europe, with black earth, rocket works and two suitors who both keep a key to the gas.",
+        appeal: "The largest country wholly in Europe, with rich farmland, a space industry and heavy dependence on Russian gas.",
         problems: [
-            "Gas debts, and almost nothing in the bank",
-            "Regional houses richer than the budget",
-            "A parliament that meets in two halls",
+            "Gas debts and very low reserves",
+            "Business groups dominate politics",
+            "A divided parliament",
         ],
         plan: [
-            "Settle the gas bill before the winter",
-            "Pay wages in money and calm the pits",
-            "Choose a direction, or sell not choosing dearly",
+            "Settle the gas debt before winter",
+            "Pay overdue wages and make mines safer",
+            "Choose between East and West, or balance both",
         ],
     },
 };

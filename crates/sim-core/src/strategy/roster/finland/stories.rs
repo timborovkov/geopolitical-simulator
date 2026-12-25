@@ -7,166 +7,166 @@
 use super::prelude::*;
 
 pub(super) static CHAINS: &[Chain] = &[
-    chain("fin_winter", "The Winter Election", Nation("FIN"), &[], &[
-        step("doors", "Two Candidates and a Snow Shovel", "envelope",
-            "The country is choosing a head of state in the coldest weeks of the year. Both camps go from door to door. An old man in Kajaani lets each of them clear his path before he says that he has already voted by post. Your party asks what it should talk about.",
+    chain("fin_winter", "The Presidential Election", Nation("FIN"), &[], &[
+        step("doors", "The Winter Campaign", "envelope",
+            "Finland elects a president in the middle of winter. Campaign teams are visiting homes across the country, and many citizens have already voted by post. Your party asks which theme it should put at the centre of its campaign.",
             &[
-                choose("Talk about peace and small countries", "The hall is full. Somebody has knitted a dove.")
+                choose("Campaign on peace and diplomacy", "Stress mediation and small-state cooperation, although the military finds the message too soft.")
                     .pay(8, 0).does(&[Now(Prestige, 4), Mood(Of::Civic, 6), Mood(Of::Security, -4)]).mark("fin_dove").then("coat", 45, 90),
-                choose("Talk about the villages that are emptying", "Eleven people come. Nine of them speak.")
+                choose("Campaign on rural decline", "Promise help for villages that are losing people, at the risk of boring business voters.")
                     .pay(5, 0).does(&[Mood(Of::Farmers, 7), People(Folk::Farmers, 5), Mood(Of::Business, -4)]).mark("fin_village").then("coat", 45, 90),
-                choose("Say little, in good weather", "The slogan is a photograph of a lake.")
+                choose("Run a cautious campaign", "Avoid firm promises and rely on general goodwill.")
                     .does(&[Now(Approval, 2), Mood(Of::Civic, -2)]).then("coat", 45, 90),
             ]),
-        step("coat", "A Constitution for the Coat Pocket", "scroll",
-            "The new basic law takes effect with the thaw. It moves power from the palace to the cabinet, though not all of it, and the lawyers disagree on how much. Two aircraft are booked for the same summit. The pilot of the second one asks whether he should start the engines.",
+        step("coat", "The New Constitution", "scroll",
+            "The new constitution takes effect on 1 March and moves power from the president to the cabinet. Lawyers disagree on how much foreign policy the president keeps. Both leaders now plan to travel to the same European summit.",
             &[
-                choose("One aircraft, and the cabinet sits in front", "The palace sends its best wishes and a very small suitcase.")
+                choose("Let the cabinet lead", "The prime minister represents Finland alone, which is clearer but less popular.")
                     .pay(10, 0).does(&[Now(Administration, 3), Legit(4), Now(Approval, -3)]).mark("fin_front").then("chair", 700, 1100),
-                choose("Two aircraft, one speech", "It is read twice. The interpreters go home early.")
+                choose("Send both leaders", "Both attend and both speak, which pleases voters but confuses foreign partners.")
                     .does(&[Now(Prestige, -2), Now(Approval, 3), Now(Cash, -2)]).then("chair", 700, 1100),
-                choose("Let the constitutional committee decide", "It meets in a room without a clock.")
-                    .pay(5, 0).odds(58, Desk, &[(Over(G::Legitimacy, 70), 10, "everybody trusts the committee")], &[Legit(6), Now(Administration, 2)], &[Now(LegislativeSupport, -5), Legit(-2)]).then("chair", 700, 1100),
+                choose("Ask the constitutional committee", "Parliament's legal committee will define who represents the country.")
+                    .pay(5, 0).odds(58, Desk, &[(Over(G::Legitimacy, 70), 10, "high public trust in institutions")], &[Legit(6), Now(Administration, 2)], &[Now(LegislativeSupport, -5), Legit(-2)]).then("chair", 700, 1100),
             ]),
-        step("chair", "The Empty Chair in Brussels", "users",
-            "At the great table there is one chair per country. For the third time the president and the prime minister have both arrived. The usher, a Belgian of great experience, has fetched a piano stool. The photograph is in every paper, and the whole country has an opinion about the stool.",
+        step("chair", "Two Leaders, One Seat", "users",
+            "For the third time the president and the prime minister have both arrived at a European summit where each country has one seat. Newspapers at home are printing the photographs, and foreign partners ask who speaks for Finland.",
             &[
-                choose("The prime minister sits, always", "The president takes the guests to a concert, and is thanked more often.")
+                choose("Give the seat to the prime minister", "The cabinet leads on all European matters, and the president keeps ceremonial duties abroad.")
                     .does(&[Now(Administration, 2), Mood(Of::CivilService, 4), Now(Approval, -3)]),
-                choose("The president sits when there is war", "Everyone nods. Now somebody has to define war.")
-                    .pay(10, 0).odds(55, Home, &[(Did("fin_dove"), 9, "people know what the palace is for"), (Did("fin_front"), -6, "the cabinet has got used to the front seat")], &[Legit(6), Now(Prestige, 5)], &[Legit(-4), Now(LegislativeSupport, -4)]),
-                choose("Ask the people to abolish one of the two", "It is a serious proposal. Both of them campaign against it.")
+                choose("Divide the roles by subject", "The president attends only when security and war are on the agenda.")
+                    .pay(10, 0).odds(55, Home, &[(Did("fin_dove"), 9, "voters value the president's peace role"), (Did("fin_front"), -6, "the cabinet is used to leading alone")], &[Legit(6), Now(Prestige, 5)], &[Legit(-4), Now(LegislativeSupport, -4)]),
+                choose("Hold a vote on abolishing one office", "Ask voters to simplify the system, although both office-holders will campaign against it.")
                     .only(VOTE).pay(15, 2).odds(38, Home, &[], &[Legit(8), Now(Administration, 3)], &[Votes(-8), Now(Approval, -4)]),
-                choose("There is one leader, and one chair", "The stool is returned with thanks.")
+                choose("Confirm a single leader", "One person represents the state everywhere, with no rival office.")
                     .only(CLOSED).does(&[Loyal(5), Legit(-4), Now(Prestige, -3)]),
-            ]).echo(&[(Did("fin_village"), "In Kajaani they say a stool is what they have been sitting on for years.")]),
+            ]).echo(&[(Did("fin_village"), "Rural voters say the quarrel over summits has distracted the government from their villages.")]),
     ]),
     chain("fin_atom", "The Fifth Reactor", Nation("FIN"), &[Over(G::Years, 1)], &[
-        step("ask", "A Very Polite Application", "atom",
-            "A power company owned by paper mills has asked for permission to build a reactor. The application is four hundred pages long and thanks you in advance. One party in the cabinet has already packed its boxes, in case the answer is yes. They were recycled boxes.",
+        step("ask", "The Reactor Application", "atom",
+            "A power company owned by the paper industry has applied to build a fifth nuclear reactor. It promises cheap electricity for industry. The Greens threaten to leave the cabinet if the government approves.",
             &[
-                choose("Yes, on an island in the west", "The village next door votes in favour and asks for an ice rink.")
+                choose("Approve the reactor", "Industry gains secure power, while the Greens and environmental groups protest.")
                     .pay(10, 10).does(&[Now(EnergyCapacity, 4), Mood(Of::Business, 6), Mood(Of::Labour, 4), Mood(Of::Civic, -9), Now(LegislativeSupport, -4)]).mark("fin_atom_yes").then("weld", 900, 1500),
-                choose("No. Wood, wind and thicker walls", "The sawmills are delighted. The paper mills order coal.")
+                choose("Invest in wood and wind instead", "Sawmills and environmental groups are pleased, but paper mills expect higher costs.")
                     .pay(5, 8).does(&[Mood(Of::Civic, 8), Mood(Of::Farmers, 4), Mood(Of::Business, -7), Now(EnergyCapacity, 2)]).mark("fin_atom_no").then("weld", 900, 1500),
-                choose("Send it back for a study", "The study will be five hundred pages long.")
+                choose("Order a further study", "The decision is delayed, and investors grow impatient.")
                     .does(&[Mood(Of::Business, -3), Now(Administration, -1)]).then("weld", 900, 1500),
             ]),
-        step("weld", "A Cold Week in January", "lightning",
-            "It is minus thirty-four degrees and still. No wind turns, the rivers are asleep, and every sauna in the country is on. The grid manager rings from a room full of telephones. He can ask the eastern neighbour for more power, or he can ask people to put on a second sweater.",
+        step("weld", "Winter Power Shortage", "lightning",
+            "A long cold spell of minus thirty-four degrees has pushed electricity demand to a record. There is almost no wind, and the rivers are low. The grid operator can buy more power from Russia or ask the public to save.",
             &[
-                choose("Buy from the east", "The cable hums. The invoice is friendly.")
+                choose("Buy more power from Russia", "Supply is secure for now, but the military warns of growing dependence.")
                     .pay(0, 8).does(&[With("RUS", 5), Now(EnergyCapacity, 2), Mood(Of::Security, -5)]).mark("fin_cable").then("cave", 900, 1500),
-                choose("The nation puts on a second sweater", "The evening news shows the president in one. It has a reindeer.")
-                    .odds(62, Home, &[(Did("fin_atom_no"), 8, "people chose this and mean it")], &[Legit(5), Now(Approval, 4)], &[Now(Approval, -5), Mood(Of::Business, -5)]).then("cave", 900, 1500),
-                choose("Switch off one paper mill at a time", "The mills take turns, like children on a swing.")
+                choose("Ask households to save power", "The president and ministers call on the public to turn down the heating.")
+                    .odds(62, Home, &[(Did("fin_atom_no"), 8, "voters chose this energy policy")], &[Legit(5), Now(Approval, 4)], &[Now(Approval, -5), Mood(Of::Business, -5)]).then("cave", 900, 1500),
+                choose("Ration power to paper mills", "Mills shut down in turn, and industry carries the cost of the shortage.")
                     .does(&[Mood(Of::Business, -5), Mood(Of::Labour, -3), Unrest(-1)]).then("cave", 900, 1500),
             ]),
-        step("cave", "What to Write on the Door", "hourglass",
-            "Whatever was built or not built, the old reactors have left something behind that must lie still for a hundred thousand years. The geologists have found the rock. A linguist, a priest and a comic artist now sit on a committee. They must warn people who will not speak any language we know.",
+        step("cave", "Storing Nuclear Waste", "hourglass",
+            "The existing reactors have produced waste that must be kept safe for a hundred thousand years. Geologists have found suitable bedrock for a repository. A committee must decide how the site is to be marked and managed for future generations.",
             &[
-                choose("Draw a frightened face", "The artist needs forty attempts. The last one frightens the committee.")
+                choose("Fund a long-term warning system", "Pay for research on markings that people in the distant future could understand.")
                     .pay(5, 6).does(&[Legit(4), Now(Prestige, 3), Science(20), Mood(Of::Civic, -3)]),
-                choose("Write nothing and let them forget", "The forest will grow over it. The priest finds this the best idea so far.")
+                choose("Seal the site without markings", "Close the repository and let the forest cover it, as some experts advise.")
                     .does(&[Now(Administration, 1), Mood(Of::Civic, -4), Mood(Of::Faith, 2)]),
-                choose("Offer to keep other countries' waste too", "For a very serious sum. The island asks for a second ice rink.")
-                    .pay(10, 0).odds(40, Abroad, &[(Did("fin_atom_yes"), 10, "the island knows the business")], &[Now(Cash, 40), Now(Prestige, 4), Mood(Of::Civic, -8)], &[Now(Approval, -7), Mood(Of::Civic, -7)]),
-            ]).echo(&[(Did("fin_cable"), "The cable from the east still hums, and the invoice is a little less friendly.")]),
+                choose("Accept foreign waste for payment", "Earn a large sum by storing other countries' waste, despite public doubts.")
+                    .pay(10, 0).odds(40, Abroad, &[(Did("fin_atom_yes"), 10, "the region already accepts nuclear work")], &[Now(Cash, 40), Now(Prestige, 4), Mood(Of::Civic, -8)], &[Now(Approval, -7), Mood(Of::Civic, -7)]),
+            ]).echo(&[(Did("fin_cable"), "Power imports from Russia continue, but the price has begun to rise.")]),
     ]),
-    chain("fin_phone", "The Telephone Kingdom", Nation("FIN"), &[Over(G::Years, 1)], &[
-        step("shares", "The Caretaker Is a Millionaire", "coins",
-            "In a town of twenty thousand the school caretaker bought shares in the telephone factory in 1993, because his cousin worked there. He now owns the school's new roof, in the sense that he paid for it. The finance minister has built the budget on people like him and cannot sleep.",
+    chain("fin_phone", "The Telephone Industry", Nation("FIN"), &[Over(G::Years, 1)], &[
+        step("shares", "The Share Price Boom", "coins",
+            "Shares in the leading telephone maker have made many ordinary employees rich, and the tax revenue has filled the treasury. The finance minister warns that the budget now depends heavily on the fortunes of a single company.",
             &[
-                choose("Put the windfall in a fund and lose the key", "The key is lost by law, with a majority of three votes.")
+                choose("Place the windfall in a fund", "Save the extra revenue by law, although voters would prefer to see it spent.")
                     .pay(15, 0).does(&[For(Income, 10, 1800), Now(Approval, -4), Legit(3), Mood(Of::Labour, -3)]).mark("fin_fund").then("tune", 700, 1200),
-                choose("Lower taxes while it lasts", "The boat dealers send flowers.")
+                choose("Cut taxes while revenue is high", "Voters and business welcome it, but future budgets will be tighter.")
                     .does(&[Now(Approval, 5), Mood(Of::Business, 6), For(Income, -8, 1400), Mood(Of::Labour, -2)]).then("tune", 700, 1200),
-                choose("Train ten thousand more engineers", "They all want the room with the window.")
+                choose("Train ten thousand more engineers", "Expand technical universities to support the industry, with less for the countryside.")
                     .pay(5, 14).does(&[Science(60), Mood(Of::Professionals, 6), Mood(Of::Farmers, -4)]).mark("fin_engineers").then("tune", 700, 1200),
             ]),
-        step("tune", "A Tune Everybody Knows", "music",
-            "It is played two billion times a day, on trains, in churches and once during a heart operation. The firm that owns the tune now makes a quarter of the country's exports. Its directors come to tea. They do not threaten to leave. They only mention, with regret, how sunny it is elsewhere.",
+        step("tune", "Pressure from the Leading Firm", "music",
+            "The telephone maker now provides about a quarter of the country's exports. Its directors have asked the government for more favourable tax rules. They point out that other countries would welcome their headquarters.",
             &[
-                choose("Give them the tax rule they want", "They stay for a second cup.")
+                choose("Grant the tax rule", "The firm invests more at home, but critics accuse the government of favouritism.")
                     .does(&[Plant(Good::Electronics, 1), Mood(Of::Business, 6), Legit(-6), Mood(Of::Labour, -4)]).mark("fin_tea").then("quiet", 1100, 1800),
-                choose("Wish them good weather", "A long silence follows. It is a comfortable one, for half of those present.")
-                    .odds(58, Home, &[(Did("fin_fund"), 9, "the budget does not depend on them")], &[Legit(6), Now(Prestige, 3), Mood(Of::Labour, 4)], &[Plant(Good::Electronics, -1), Mood(Of::Business, -7)]).then("quiet", 1100, 1800),
-                choose("Fund their rivals, quietly", "Forty small firms, thirty of them in the same basement.")
+                choose("Refuse special treatment", "Apply the same rules to every company and accept the risk that jobs move abroad.")
+                    .odds(58, Home, &[(Did("fin_fund"), 9, "the budget does not depend on the firm")], &[Legit(6), Now(Prestige, 3), Mood(Of::Labour, 4)], &[Plant(Good::Electronics, -1), Mood(Of::Business, -7)]).then("quiet", 1100, 1800),
+                choose("Support smaller competitors", "Fund about forty new technology firms to reduce dependence on one company.")
                     .pay(5, 10).does(&[Plant(Good::Services, 1), Mood(Of::Professionals, 5), Mood(Of::Business, -4)]).mark("fin_basement").then("quiet", 1100, 1800),
             ]),
-        step("quiet", "The Car Park Is Half Empty", "factory",
-            "The new telephones come from elsewhere and have no buttons. In the factory town the car park is half empty on a Monday. A woman who tested keypads for nineteen years can tell a good one with her eyes shut. She asks at the town hall who might need this.",
+        step("quiet", "The Factory Loses Work", "factory",
+            "Rival telephones without keypads have taken much of the market. The main factory has cut its shifts, and experienced workers are losing their jobs. The town hall asks the government for help.",
             &[
-                choose("Pay her to teach the next trade", "It turns out medical instruments have keypads as well.")
-                    .pay(8, 16).odds(60, Desk, &[(Did("fin_engineers"), 10, "there are teachers enough"), (Did("fin_basement"), 9, "the basement is hiring")], &[Plant(Good::Pharma, 1), Plant(Good::Services, 1), People(Folk::Workers, 9), Unrest(-4)], &[People(Folk::Workers, -5), Now(Approval, -3)]),
-                choose("Buy the empty factory for the state", "It is warm, dry and very large. Nobody knows yet what for.")
+                choose("Retrain the workers", "Move their skills into medical instruments and other precision industries.")
+                    .pay(8, 16).odds(60, Desk, &[(Did("fin_engineers"), 10, "enough trained teachers"), (Did("fin_basement"), 9, "new firms are hiring")], &[Plant(Good::Pharma, 1), Plant(Good::Services, 1), People(Folk::Workers, 9), Unrest(-4)], &[People(Folk::Workers, -5), Now(Approval, -3)]),
+                choose("Buy the factory for the state", "Protect the site and some jobs, although no new use has been found yet.")
                     .pay(0, 14).does(&[Mood(Of::Labour, 7), Legit(-2), Mood(Of::Business, -4)]),
-                choose("Send her a kind letter", "It is signed by a machine that never had buttons.")
+                choose("Offer no special help", "Leave the workers to regular unemployment benefits and spare the budget.")
                     .does(&[People(Folk::Workers, -9), Unrest(4), Now(Approval, -3), Mood(Of::Business, 3)]),
-            ]).echo(&[(Did("fin_tea"), "The directors who came to tea have moved to a country with a nicer view.")]),
+            ]).echo(&[(Did("fin_tea"), "The directors who gained the tax rule have moved their headquarters abroad.")]),
     ]),
-    chain("fin_school", "Nine Pupils and a Good Roof", Nation("FIN"), &[Over(G::Years, 7)], &[
-        step("roof", "The School at the End of the Bus Line", "graduation",
-            "The school has nine pupils, two teachers and the best roof in the district. The town council wants to close it and drive the children eighty kilometres. The children have written to you. The spelling is excellent. They add that the bus driver sings, and that this should be considered.",
+    chain("fin_school", "Life in the Far North", Nation("FIN"), &[Over(G::Years, 7)], &[
+        step("roof", "A Village School Under Threat", "graduation",
+            "A northern school with nine pupils faces closure. The council wants to save money by driving the children eighty kilometres to the next town. Parents and pupils have written to the government asking to keep it open.",
             &[
-                choose("The school stays, whatever it costs", "The teacher who was about to retire unpacks her piano.")
+                choose("Keep the school open", "The village keeps its teachers, at a high cost per pupil.")
                     .pay(5, 10).does(&[Mood(Of::Farmers, 8), People(Folk::Farmers, 7), Now(Administration, -1), Mood(Of::Business, -3)]).mark("fin_school_stays").then("doctor", 500, 900),
-                choose("Lessons over the cable, from the city", "The picture is sharp. The snowball fight is less convincing.")
-                    .pay(0, 7).odds(56, Desk, &[(Over(G::Science, 60), 10, "the lines in the forest are good")], &[Science(35), Mood(Of::Farmers, 5), Now(Administration, 1)], &[Mood(Of::Farmers, -6), People(Folk::Students, -4)]).mark("fin_cable_class").then("doctor", 500, 900),
-                choose("The council has decided", "The roof is sold to a man who restores tractors.")
+                choose("Teach by video link", "Connect the school with city teachers to keep the pupils at home.")
+                    .pay(0, 7).odds(56, Desk, &[(Over(G::Science, 60), 10, "good rural data networks")], &[Science(35), Mood(Of::Farmers, 5), Now(Administration, 1)], &[Mood(Of::Farmers, -6), People(Folk::Students, -4)]).mark("fin_cable_class").then("doctor", 500, 900),
+                choose("Let the council close it", "The savings are real, but rural families feel abandoned.")
                     .does(&[For(Income, 4, 1200), Mood(Of::Farmers, -8), People(Folk::Farmers, -6)]).then("doctor", 500, 900),
             ]),
-        step("doctor", "A Doctor from Far Away", "medic",
-            "For three years the health centre looked for a doctor. Now one has come from Aleppo, with four children. That makes thirteen pupils. In the shop someone has said he would rather drive two hundred kilometres to a Finn. The shopkeeper told him the petrol was over there.",
+        step("doctor", "A Doctor from Abroad", "medic",
+            "After a three-year search, the northern health centre has hired a doctor from Aleppo, who arrives with four children. Most residents are relieved. Some say openly that they would rather travel to a Finnish doctor.",
             &[
-                choose("Make it easier for others like him", "His diploma was checked by four offices. Now by one.")
+                choose("Speed up foreign qualifications", "Let one office check diplomas so that more foreign doctors can work here.")
                     .pay(8, 4).does(&[Mood(Of::Civic, 6), For(Income, 6, 1500), Mood(Of::Faith, -4), People(Folk::Minorities, 8), Now(Approval, -3)]).mark("fin_doctor").then("light", 500, 900),
-                choose("Visit the shop and say nothing about it", "You buy a sausage from the man who said it. It is a long minute.")
-                    .odds(60, Home, &[(Did("fin_school_stays"), 9, "the village still has a place to meet")], &[Unrest(-5), Now(Approval, 4)], &[Now(Approval, -3), Mood(Of::Civic, -3)]).then("light", 500, 900),
-                choose("Fewer from abroad, more pay for our own", "Two applicants. One of them wanted the fishing.")
+                choose("Visit the village", "Meet residents and the new doctor in person to calm the dispute.")
+                    .odds(60, Home, &[(Did("fin_school_stays"), 9, "the school still brings the village together")], &[Unrest(-5), Now(Approval, 4)], &[Now(Approval, -3), Mood(Of::Civic, -3)]).then("light", 500, 900),
+                choose("Pay more to doctors from home", "Limit recruitment abroad and raise salaries, although few candidates apply.")
                     .does(&[Now(Approval, 4), Mood(Of::Civic, -6), With("DEU", -3), For(Income, -4, 1000)]).then("light", 500, 900),
             ]),
-        step("light", "Who Owns the Northern Lights?", "globe",
-            "Glass huts have sprung up by the lake. Guests from Osaka and Dubai lie in bed and look at the sky. The reindeer herder next door has been photographed so often that he charges by the hour. He asks for a rule on where huts may stand, before the reindeer apply for jobs in reception.",
+        step("light", "Tourism on Reindeer Land", "globe",
+            "Hotels for visitors who want to see the northern lights are being built on Sámi herding land. Investors want an airport and more building plots. The herders ask for a clear rule on where building is allowed.",
             &[
-                choose("The herders decide on their own land", "The first decision takes two years. The reindeer are consulted by foot.")
+                choose("Let the herders decide", "Give Sámi herders control over land use, even though decisions will take longer.")
                     .pay(10, 0).does(&[People(Folk::Minorities, 11), Legit(4), Mood(Of::Business, -6)]),
-                choose("Build an airport and share the takings", "Thirty flights a day in December, all of them for one man in a red coat.")
-                    .pay(0, 12).odds(58, Desk, &[(Did("fin_doctor"), 7, "somebody can treat the frostbite")], &[For(Income, 12, 1800), Mood(Of::Farmers, 5), Region("east_asia", 2)], &[Now(Cash, -8), Mood(Of::Civic, -5)]),
-                choose("Leave the sky to the market", "It has been booked until March.")
+                choose("Build an airport and share income", "Expand winter tourism and pay part of the revenue to local communities.")
+                    .pay(0, 12).odds(58, Desk, &[(Did("fin_doctor"), 7, "the village has a doctor for visitors")], &[For(Income, 12, 1800), Mood(Of::Farmers, 5), Region("east_asia", 2)], &[Now(Cash, -8), Mood(Of::Civic, -5)]),
+                choose("Leave it to the market", "Investors build freely, and the herders lose grazing land.")
                     .does(&[For(Income, 6, 1200), People(Folk::Minorities, -8), Mood(Of::Civic, -4)]),
-            ]).echo(&[(Did("fin_cable_class"), "One of the pupils from the cable class now programmes the forecast for the lights.")]),
+            ]).echo(&[(Did("fin_cable_class"), "Former pupils of the video classes now work for the region's tourism companies.")]),
     ]),
-    chain("fin_border", "Thirteen Hundred Kilometres", Nation("FIN"), &[Over(G::Years, 2)], &[
-        step("elk", "The Elk Without a Passport", "shield",
-            "At a border post in Karelia a wounded elk has walked across the line. Both commanders know the rules for smugglers, spies and lost tourists. For elks they have only each other's telephone number. They have now talked for forty minutes, and the fishing season opens next week.",
+    chain("fin_border", "The Russian Border", Nation("FIN"), &[Over(G::Years, 2)], &[
+        step("elk", "An Incident at the Border", "shield",
+            "A wounded elk has crossed the Russian border near a guard post in Karelia. The commanders on both sides have no agreed procedure for such cases. They have asked their capitals whether they may settle local incidents directly.",
             &[
-                choose("A standing treaty on elks, forests and fire", "It becomes the most boring and best kept treaty in Europe.")
+                choose("Sign a treaty on border incidents", "Agree common rules on wildlife, forest fires and rescue with Russia.")
                     .pay(10, 0).does(&[With("RUS", 7), Now(Tension, -1), Mood(Of::Security, -4)]).mark("fin_elk").then("trucks", 700, 1200),
-                choose("Let the commanders sort it out", "They do. Nobody writes to the capital about it, except the elk's lawyer.")
+                choose("Leave it to local commanders", "The guards settle the matter themselves and keep their good contacts.")
                     .does(&[With("RUS", 2), Mood(Of::Security, 2)]).then("trucks", 700, 1200),
-                choose("Rules are rules, on both sides", "The elk goes home on its own. The fishing is cancelled.")
+                choose("Apply border rules strictly", "Allow no exceptions, which pleases the military but annoys Moscow.")
                     .does(&[With("RUS", -5), Mood(Of::Security, 5), Now(Readiness, 2)]).mark("fin_rules").then("trucks", 700, 1200),
             ]),
-        step("trucks", "Fifty Kilometres of Trucks", "jeep",
-            "The queue at the crossing is fifty kilometres long. New cars go east, timber comes west. A customs officer on the other side has built a house with three chimneys. The drivers play cards on a snowdrift that has a name by now, and ask whether anybody is in charge.",
+        step("trucks", "Queues at the Crossing", "jeep",
+            "The queue of lorries at the main eastern crossing has reached fifty kilometres. Drivers wait for days, and exporters complain about lost orders and corrupt inspections on the Russian side.",
             &[
-                choose("Build a bigger crossing, together", "Twelve lanes, two canteens and one scanner that both sides distrust equally.")
-                    .pay(8, 12).odds(56, Abroad, &[(Did("fin_elk"), 11, "the two sides already have a treaty that works")], &[For(Income, 10, 1500), With("RUS", 5)], &[Now(Cash, -8), With("RUS", -3)]).then("night", 1000, 1700),
-                choose("Send the trade round by sea", "The harbours are pleased. The snowdrift is lonely.")
+                choose("Build a larger joint crossing", "Share the cost of new lanes and scanners with Russia.")
+                    .pay(8, 12).odds(56, Abroad, &[(Did("fin_elk"), 11, "a working border treaty already exists")], &[For(Income, 10, 1500), With("RUS", 5)], &[Now(Cash, -8), With("RUS", -3)]).then("night", 1000, 1700),
+                choose("Move the trade to sea routes", "Expand the harbours and rely less on the land border.")
                     .pay(0, 8).does(&[Now(Navy, 2), Mood(Of::Business, -4), With("RUS", -4), Mood(Of::Security, 4)]).mark("fin_sea").then("night", 1000, 1700),
-                choose("Trucks can wait", "The canteen on the snowdrift opens a second branch.")
+                choose("Leave the crossing as it is", "Trade continues to suffer from delays.")
                     .does(&[For(Income, -4, 900), Mood(Of::Business, -3), With("RUS", 1)]).then("night", 1000, 1700),
             ]),
-        step("night", "A Question for the Reservists", "star",
-            "A reserve sergeant, in daily life a florist, writes to the paper. Her battery has trained for twenty years in case somebody comes. She does not ask who. She asks whether anyone would come to help. The letter is printed on page two, and on page one the next day.",
+        step("night", "A Reservist's Question", "star",
+            "A reserve sergeant has written to a national newspaper. She asks whether any other country would help Finland if it were attacked. The letter has started a public debate about defence and alliances.",
             &[
-                choose("Our own hands, and more of them", "Call-up letters go out for a refresher. She brings tulips.")
+                choose("Expand reserve training", "Call up more reservists for exercises and rely on national strength.")
                     .pay(5, 14).does(&[Now(Army, 5), Now(Readiness, 5), Mood(Of::Security, 6), Mood(Of::Civic, -3)]),
-                choose("Train with the Swedes and Norwegians", "Three languages, one map, and an argument about the coffee.")
+                choose("Train with Sweden and Norway", "Hold regular joint exercises with the Nordic neighbours, which Moscow dislikes.")
                     .pay(10, 5).does(&[Land("SWE", 8, 0), Land("NOR", 6, 0), Now(Readiness, 3), With("RUS", -4)]),
-                choose("Say openly that nobody knows", "It is the first answer that everybody believes.")
-                    .odds(52, Home, &[(Did("fin_elk"), 9, "the border has been dull for years"), (Did("fin_rules"), -5, "the border has not been dull")], &[Legit(6), Now(Approval, 3)], &[Now(Approval, -5), Mood(Of::Security, -6)]),
-            ]).echo(&[(Did("fin_sea"), "The harbours are busy at night, and the coast guard has begun to count the ships.")]),
+                choose("Admit that help is uncertain", "Tell the public plainly that no country is bound to come.")
+                    .odds(52, Home, &[(Did("fin_elk"), 9, "years of calm on the border"), (Did("fin_rules"), -5, "recent disputes at the border")], &[Legit(6), Now(Approval, 3)], &[Now(Approval, -5), Mood(Of::Security, -6)]),
+            ]).echo(&[(Did("fin_sea"), "Freight has moved to the harbours, and the coast guard asks for more patrol ships.")]),
     ]).again(18),
 ];

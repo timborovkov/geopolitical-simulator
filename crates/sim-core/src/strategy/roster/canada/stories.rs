@@ -8,138 +8,138 @@
 use super::prelude::*;
 
 pub(super) static CHAINS: &[Chain] = &[
-    chain("can_question", "Forty-three Words", Nation("CAN"), &[], &[
-        step("words", "Forty-three Words", "scales",
-            "The last question had forty-three words, two dates and a subordinate clause. A schoolteacher in Trois-Rivières had her class put it into plain French. She received nineteen different answers. Now your lawyers propose that Parliament decide beforehand what a clear question is, and what a clear majority. They have not found a clear way of saying it.",
+    chain("can_question", "The Quebec Question", Nation("CAN"), &[], &[
+        step("words", "What Counts as a Clear Question?", "scales",
+            "The question put to Quebec's voters in 1995 was long and open to interpretation. Government lawyers propose a law that lets Parliament decide in advance whether a referendum question and its majority are clear. Quebec's government rejects the idea.",
             &[
-                choose("Write the rules down, now", "In Quebec City a premier reads them aloud, very slowly, with pauses.")
-                    .pay(20, 0).odds(56, Home, &[(Over(G::Legitimacy, 55), 10, "people trust the referee")], &[Legit(8), Mood(Of::Professionals, 5), Unrest(-4)], &[Unrest(6), Legit(-3)]).mark("can_rules").then("kitchen", 400, 750),
-                choose("Offer Quebec a new deal instead", "The word distinct is used forty times. In Calgary they are counting along.")
+                choose("Pass a law on referendums", "Set clear conditions for any future vote on secession.")
+                    .pay(20, 0).odds(56, Home, &[(Over(G::Legitimacy, 55), 10, "voters trust the government as arbiter")], &[Legit(8), Mood(Of::Professionals, 5), Unrest(-4)], &[Unrest(6), Legit(-3)]).mark("can_rules").then("kitchen", 400, 750),
+                choose("Offer Quebec a new agreement", "Recognise Quebec as a distinct society, against criticism from the western provinces.")
                     .pay(30, 0).does(&[Unrest(-7), People(Folk::Minorities, 6), Mood(Of::Business, -5), Votes(-6)]).mark("can_deal").then("kitchen", 400, 750),
-                choose("Say nothing and hope for a mild winter", "It is a method. It has been used before.")
+                choose("Avoid the subject", "Take no action and hope that support for secession declines.")
                     .does(&[Unrest(3), Legit(-3), Now(Administration, 1)]).then("kitchen", 400, 750),
             ]),
-        step("kitchen", "The Tremblays' Kitchen", "house",
-            "In a kitchen in Chicoutimi a line of yellow tape runs across the floor. He votes yes, she votes no, and since 1995 he has cooked on his side and she on hers. The refrigerator stands on the border. A television crew has found them, and now the whole country knows them. They have been asked what they would like from you. Both said: a longer cable for the lamp.",
+        step("kitchen", "A Divided Society", "house",
+            "Families, workplaces and towns in Quebec remain divided four years after the last referendum. A television report on one such family has moved viewers across the country. Your advisers suggest a gesture towards the province.",
             &[
-                choose("Move a ministry and two museums there", "The minister learns the word for snowdrift. There are eleven.")
+                choose("Move federal offices to Quebec", "Bring jobs and museums to the province, although civil servants object.")
                     .pay(5, 14).does(&[People(Folk::Minorities, 7), Unrest(-4), Mood(Of::CivilService, -4), Votes(4)]).then("night", 700, 1200),
-                choose("A thousand schools swap a class for a term", "A boy from Moose Jaw comes home with an accent and a fiancée.")
-                    .pay(10, 12).odds(60, Desk, &[(Did("can_deal"), 10, "somebody has already said something kind")], &[People(Folk::Students, 9), Legit(5), Mood(Of::Civic, 5)], &[Now(Approval, -2), Mood(Of::Farmers, -4)]).mark("can_swap").then("night", 700, 1200),
-                choose("Send the flag, in a large size", "It is hung in the bathroom. That is on her side.")
+                choose("Start a school exchange", "Let pupils from a thousand schools spend a term in the other language region.")
+                    .pay(10, 12).odds(60, Desk, &[(Did("can_deal"), 10, "goodwill from the earlier offer")], &[People(Folk::Students, 9), Legit(5), Mood(Of::Civic, 5)], &[Now(Approval, -2), Mood(Of::Farmers, -4)]).mark("can_swap").then("night", 700, 1200),
+                choose("Launch a patriotic campaign", "Promote the national flag, which many Quebecers regard as a provocation.")
                     .does(&[Unrest(4), Mood(Of::Security, 4), People(Folk::Minorities, -6)]).mark("can_flag").then("night", 700, 1200),
             ]),
-        step("night", "The Night of the Third Count", "clock",
-            "There has been another vote after all. At midnight the two bars on the screen are the same height, and the presenter has loosened his tie. In Montreal two crowds stand on two sides of one street and sing, against each other, and after a while in harmony. The last box is being driven in from a village by a woman with a snowplough.",
+        step("night", "A Third Referendum", "clock",
+            "Quebec is voting on independence once again. Late in the evening the two sides are almost level, and the last ballot boxes are still being counted. Large crowds have gathered in Montreal, and the mood is tense but peaceful.",
             &[
-                choose("Whatever is in the box, we will respect it", "It says stay, by eleven hundred votes. She has kept the lights on for the car behind her.")
-                    .pay(10, 0).odds(60, Home, &[(Did("can_rules"), 10, "everyone knows the rules"), (Did("can_swap"), 10, "there are eleven hundred fiancées"), (Did("can_flag"), -12, "somebody has not forgotten the flag")], &[Legit(12), Unrest(-12), Now(Prestige, 6)], &[Unrest(9), Legit(-7), For(Income, -10, 700)]),
-                choose("Promise a real reform before the count", "It is one in the morning. Things are promised at that hour.")
+                choose("Promise to respect the result", "Accept the decision of the voters, whatever it may be.")
+                    .pay(10, 0).odds(60, Home, &[(Did("can_rules"), 10, "the rules are clear to everyone"), (Did("can_swap"), 10, "the school exchange built goodwill"), (Did("can_flag"), -12, "the flag campaign is remembered")], &[Legit(12), Unrest(-12), Now(Prestige, 6)], &[Unrest(9), Legit(-7), For(Income, -10, 700)]),
+                choose("Offer reform before the result", "Promise Quebec more autonomy in a last appeal to undecided voters.")
                     .pay(20, 10).does(&[Unrest(-8), Votes(-8), Mood(Of::Business, -6), People(Folk::Minorities, 8)]),
-                choose("Stop the snowplough, for safety's sake", "She arrives an hour later, on foot, with the box on her head.")
+                choose("Stop the count", "Halt the counting of votes for alleged security reasons.")
                     .only(CLOSED).does(&[Loyal(5), Legit(-12), Unrest(12), With("FRA", -6)]),
-                choose("Go to bed", "At six somebody knocks. He is smiling, or it is only the light.")
+                choose("Make no statement", "Wait for the result without addressing the public.")
                     .does(&[Legit(-3), Now(Approval, -3)]),
-            ]).echo(&[(Did("can_deal"), "On the screen they keep showing the handshake by the lake.")]),
+            ]).echo(&[(Did("can_deal"), "Supporters of unity recall the agreement that you offered Quebec.")]),
     ]),
-    chain("can_plank", "The Plank", Nation("CAN"), &[Over(G::Years, 1)], &[
-        step("duty", "Twenty-seven Percent on a Plank", "tractor",
-            "The lumber truce has run out, and overnight the neighbour has put a duty of twenty-seven percent on every plank. In the interior of British Columbia the whistle at the mill did not blow this morning. The owner says he has never known how quiet the valley is. There are eleven hundred people in the car park, and they are all listening.",
+    chain("can_plank", "The Lumber Dispute", Nation("CAN"), &[Over(G::Years, 1)], &[
+        step("duty", "American Duties on Timber", "tractor",
+            "The trade agreement on timber has expired, and Washington has imposed a duty of twenty-seven per cent on Canadian lumber. Sawmills in British Columbia are closing. Thousands of workers wait for the government's answer.",
             &[
-                choose("To the court, with nine hundred binders", "The judges find for you. The neighbour finds another court.")
-                    .pay(20, 5).odds(52, Abroad, &[(Likes("USA", 55), 8, "they would rather not quarrel")], &[For(Income, 10, 1200), Now(Prestige, 4), Mood(Of::Labour, 6)], &[With("USA", -5), Mood(Of::Labour, -6)]).mark("can_court").then("deal", 500, 900),
-                choose("Put a price on their electricity too", "In three northern states the lamps grow a little dimmer, and the senators brighter.")
+                choose("Take the case to court", "Challenge the duty before trade panels, which may take years.")
+                    .pay(20, 5).odds(52, Abroad, &[(Likes("USA", 55), 8, "good relations with Washington")], &[For(Income, 10, 1200), Now(Prestige, 4), Mood(Of::Labour, 6)], &[With("USA", -5), Mood(Of::Labour, -6)]).mark("can_court").then("deal", 500, 900),
+                choose("Tax electricity exports", "Raise the price of power for northern American states in return.")
                     .pay(15, 0).does(&[With("USA", -10), Now(Approval, 5), For(Income, 5, 700), Mood(Of::Business, -5)]).mark("can_meter").then("deal", 500, 900),
-                choose("Pay the mills until it is over", "It is not over soon.")
+                choose("Subsidise the sawmills", "Protect jobs with public money while the dispute continues.")
                     .pay(0, 22).does(&[Mood(Of::Labour, 7), Unrest(-3), With("USA", -2)]).then("deal", 500, 900),
-                choose("Accept a quota", "It is one page long. The valley reads it aloud and folds it into a boat.")
+                choose("Accept an export quota", "End the dispute quickly by limiting sales to the United States.")
                     .does(&[With("USA", 6), Mood(Of::Labour, -7), Now(Approval, -3)]).then("deal", 500, 900),
             ]),
-        step("deal", "Four Billion in an Envelope", "envelope",
-            "They will give the duties back, five billion of them. They would like to keep one. The senator who has brought the offer grew up in a wooden house and mentions it often. The mills say: take it. The lawyers say: we are winning. The lawyers are the only ones who can afford to say so.",
+        step("deal", "An American Offer", "envelope",
+            "Washington offers to return four of the five billion dollars that it has collected in duties. In exchange, Canada must drop its legal claims. The mills need the money now, while the lawyers expect to win the full amount.",
             &[
-                choose("Take the four", "In the valley the whistle blows, twice, because somebody is out of practice.")
+                choose("Accept four billion", "The mills reopen, although critics call it a surrender.")
                     .does(&[Now(Cash, 14), With("USA", 7), Mood(Of::Labour, 4), Legit(-3), Now(Approval, -3)]).then("beetle", 500, 900),
-                choose("All five, or see you in court", "See you in court, says the senator, and knocks on wood.")
-                    .odds(44, Abroad, &[(Did("can_court"), 14, "nine hundred binders and a good judge"), (Did("can_meter"), -8, "the senators remember the lamps")], &[Now(Cash, 20), Now(Prestige, 6), Now(Approval, 4)], &[With("USA", -9), Mood(Of::Labour, -7)]).then("beetle", 500, 900),
-                choose("Ship the planks to Osaka", "They have measured them there. They are four millimetres too honest.")
+                choose("Insist on the full amount", "Continue the case and risk a longer dispute.")
+                    .odds(44, Abroad, &[(Did("can_court"), 14, "a strong legal position"), (Did("can_meter"), -8, "resentment over the electricity tax")], &[Now(Cash, 20), Now(Prestige, 6), Now(Approval, 4)], &[With("USA", -9), Mood(Of::Labour, -7)]).then("beetle", 500, 900),
+                choose("Find new buyers in Japan", "Adapt production to Japanese building standards.")
                     .pay(15, 10).odds(52, Desk, &[], &[With("JPN", 8), For(Income, 9, 1600), Region("east_asia", 2)], &[Now(Cash, -4), Mood(Of::Business, -4)]).mark("can_osaka").then("beetle", 500, 900),
             ]),
-        step("beetle", "A Beetle the Size of a Grain of Rice", "warning",
-            "The winters are no longer cold enough to kill it. It is as long as a grain of rice, it has eaten its way through a forest the size of Belgium, and the trees behind it are red. The foresters say: cut everything within three years, or watch it burn in five. The elders of the valley say that the forest has been trying to tell us something.",
+        step("beetle", "Beetles in the Forest", "warning",
+            "Mild winters have allowed a bark beetle to spread through the forests of British Columbia. An area the size of a small European country is dying. Foresters want rapid felling, while indigenous leaders propose controlled burning.",
             &[
-                choose("Cut it all, day and night", "The mills have never run like this. Then they have never been so quiet.")
+                choose("Fell the damaged forest quickly", "The timber earns money now, but little will be left for later years.")
                     .does(&[For(Income, 9, 700), Mood(Of::Labour, 6), Mood(Of::Civic, -8), Now(FoodCapacity, -2)]),
-                choose("Let the elders and the foresters burn it in strips", "In spring something green stands among the black. Nobody planted it.")
-                    .pay(10, 12).odds(56, Desk, &[(Did("can_osaka"), 8, "the mills can live without the last plank")], &[People(Folk::Minorities, 9), Mood(Of::Civic, 7), Legit(5), Science(40)], &[Unrest(4), Now(Cash, -6)]),
-                choose("Count the trees", "There are fewer each time. It does make the counting easier.")
+                choose("Use controlled burning", "Combine traditional knowledge with modern forestry to renew the forest in stages.")
+                    .pay(10, 12).odds(56, Desk, &[(Did("can_osaka"), 8, "new markets give the mills time")], &[People(Folk::Minorities, 9), Mood(Of::Civic, 7), Legit(5), Science(40)], &[Unrest(4), Now(Cash, -6)]),
+                choose("Only monitor the damage", "Record the losses without taking further action.")
                     .does(&[Mood(Of::Civic, -5), Now(Approval, -3), Now(Administration, 1)]),
-            ]).echo(&[(Did("can_osaka"), "On the quay lie red planks, ordered in Osaka. There they think the colour is charming.")]),
+            ]).echo(&[(Did("can_osaka"), "Buyers in Japan have accepted timber from the damaged forests.")]),
     ]),
-    chain("can_net", "The Empty Net", Nation("CAN"), &[], &[
-        step("harbour", "Ninety Boats on the Lawn", "boat",
-            "In the outport the boats have been lying on the lawns for eight years. The cod is gone, and the men have been paid to wait for it. The payments end in May. An old skipper has rowed out by night with a hand line. He brought in one fish, so big that he carried it to the police station himself, to be fined.",
+    chain("can_net", "The Fishing Communities", Nation("CAN"), &[], &[
+        step("harbour", "A Coast Without Cod", "boat",
+            "The cod fishery has been closed for eight years because stocks collapsed. Support payments to fishing families end in May. Coastal towns ask whether the government will extend them or reopen the fishing grounds.",
             &[
-                choose("Pay for five more years", "They repaint the boats. A painted boat is half a promise.")
+                choose("Extend payments for five years", "Families remain on the coast and wait for the stocks to recover.")
                     .pay(0, 14).does(&[Mood(Of::Labour, 5), Unrest(-4), Mood(Of::Business, -3), Votes(3)]).mark("can_painted").then("road", 450, 800),
-                choose("Open the ground, a very little", "Two hundred tonnes. There are nine thousand hooks.")
+                choose("Permit a small catch", "Allow limited fishing, at the risk of another collapse.")
                     .odds(40, Luck, &[], &[Now(FoodCapacity, 3), Mood(Of::Farmers, 6), Now(Approval, 3)], &[Mood(Of::Civic, -7), Now(FoodCapacity, -2), Legit(-3)]).then("road", 450, 800),
-                choose("Teach them to weld for the oil platform", "The platform sways more than the boat ever did. The pay is steadier.")
+                choose("Train workers for offshore oil", "Offer secure jobs on platforms in place of fishing.")
                     .pay(5, 16).does(&[Plant(Good::Oil, 1), People(Folk::Workers, 6), Mood(Of::Farmers, -4)]).mark("can_weld").then("road", 450, 800),
-                choose("Let the payments end", "The bus to Alberta is full. The driver knows all the songs.")
+                choose("Let the payments end", "Save money, while many families leave for Alberta.")
                     .does(&[Now(Cash, 5), Unrest(6), Mood(Of::Labour, -8), People(Folk::Workers, -5)]).then("road", 450, 800),
             ]),
-        step("road", "Everyone Must Vote to Leave", "map",
-            "A village of eighty-three wants to be resettled. The rule says that nine in ten must agree. Eighty-two have signed. The eighty-third is the skipper with the hand line. He says that his wife is up on the hill, and that somebody has to leave a light on. The ferry costs the state a million a year.",
+        step("road", "A Remote Village Votes to Move", "map",
+            "Almost all residents of a remote coastal village want to be resettled at public expense. The rules require nine in ten to agree, and a few elderly residents refuse. The ferry service costs a million dollars a year.",
             &[
-                choose("The ferry goes on, for one", "He is always on time. He brings the ferrywoman a fish.")
+                choose("Keep the ferry running", "Respect those who wish to stay, despite the cost.")
                     .pay(0, 6).does(&[Legit(5), Now(Approval, 3), Mood(Of::Business, -3)]).mark("can_ferry").then("table", 600, 1000),
-                choose("Move the church, the graves and the light", "It takes four barges. At the new place the light can be seen from the motorway.")
+                choose("Move the village with its church", "Preserve the community in a new place with road access.")
                     .pay(5, 10).odds(58, Desk, &[], &[Legit(6), People(Folk::Pensioners, 7), Mood(Of::Faith, 5)], &[Now(Cash, -4), Mood(Of::Faith, -6)]).then("table", 600, 1000),
-                choose("Ninety percent is ninety percent", "The power is cut on a Thursday. On Friday there is still a light on.")
+                choose("Enforce the majority decision", "End public services once the vote has passed.")
                     .does(&[Now(Cash, 3), Legit(-5), Mood(Of::Civic, -5), Now(Administration, 1)]).then("table", 600, 1000),
             ]),
-        step("table", "The Belt of Shells", "handshake",
-            "A judge has ruled that a treaty of 1760 still holds. It gave the Mi'kmaq the right to fish and to trade, as long as the sun rises. Now lobster traps are burning at the wharf, and two sets of neighbours who have shared a school bus for years stand on two sides of a pickup truck. A chief has brought a belt of shells. It shows two boats side by side, and he asks whether you can read it.",
+        step("table", "Indigenous Fishing Rights", "handshake",
+            "A court has confirmed that a treaty of 1760 gives the Mi'kmaq the right to fish and trade. Other fishermen fear for their income, and traps have been destroyed. Mi'kmaq leaders ask for talks between equals.",
             &[
-                choose("Ask him to read it to you", "Two boats, one river, and neither steers the other. The season is shared out by hand.")
-                    .pay(20, 8).odds(54, Home, &[(Did("can_ferry"), 10, "the coast has seen that you keep small promises"), (Did("can_weld"), 6, "some of the welders no longer need the lobster")], &[People(Folk::Minorities, 13), Legit(9), Unrest(-7)], &[Mood(Of::Farmers, -7), Unrest(5)]),
-                choose("Buy licences for the bands", "The lobster does not notice. The price of a licence does.")
+                choose("Negotiate a shared season", "Divide the catch by agreement between both communities.")
+                    .pay(20, 8).odds(54, Home, &[(Did("can_ferry"), 10, "earlier support for the coast"), (Did("can_weld"), 6, "other jobs reduce the pressure")], &[People(Folk::Minorities, 13), Legit(9), Unrest(-7)], &[Mood(Of::Farmers, -7), Unrest(5)]),
+                choose("Buy licences for the Mi'kmaq", "Pay existing owners to give up some of their fishing rights.")
                     .pay(0, 18).does(&[People(Folk::Minorities, 7), Mood(Of::Farmers, 2), Unrest(-3)]),
-                choose("Send the coast guard to clear the traps", "There is a film of it, taken from a canoe.")
+                choose("Send the coastguard", "Remove the traps by force, which will be condemned across the country.")
                     .does(&[Unrest(8), People(Folk::Minorities, -12), Mood(Of::Farmers, 5), Now(Prestige, -4)]),
-            ]).echo(&[(Did("can_painted"), "The painted boats are out again. This time they are after lobster.")]),
+            ]).echo(&[(Did("can_painted"), "Fishing families on support payments have returned to sea for lobster.")]),
     ]),
-    chain("can_ice", "Open Water", Nation("CAN"), &[Over(G::Years, 9)], &[
-        step("ship", "A Ship Without a Flag Up", "compass",
-            "In the hamlet of two hundred people somebody has seen a light where there has never been one. In the strait lies a freighter as long as the village, its engine stopped, listening to the ice. On the radio the captain says that he is taking a short cut. He had not known that anyone lived here. The mayor has sent out two boys on snowmobiles with tea.",
+    chain("can_ice", "The Melting Arctic", Nation("CAN"), &[Over(G::Years, 9)], &[
+        step("ship", "An Unannounced Ship", "compass",
+            "A foreign freighter has entered the Northwest Passage without notice and stopped near a small Arctic settlement. Its captain regards the route as open to all. Canada has no harbour or coastguard station in the area.",
             &[
-                choose("A harbour, a tug and a customs officer", "The customs officer is the mayor's cousin. He stamps everything, including the tea.")
+                choose("Build an Arctic harbour", "Station a tug and customs officers to support Canada's claim.")
                     .pay(5, 28).does(&[Now(Navy, 5), Now(Prestige, 5), People(Folk::Minorities, 6), With("USA", -4)]).mark("can_harbour").then("seed", 500, 900),
-                choose("Agree with Washington to disagree, in writing", "They ask, we allow, and neither side has said so.")
-                    .pay(20, 0).odds(58, Abroad, &[(Likes("USA", 50), 10, "they still pick up the telephone")], &[With("USA", 9), For(Income, 6, 1500)], &[Now(Prestige, -4), Votes(-6)]).then("seed", 500, 900),
-                choose("Ice breaks ships without our help", "It does. Then somebody has to fetch the crew.")
+                choose("Reach an accord with Washington", "Agree that American ships ask for passage without settling the legal question.")
+                    .pay(20, 0).odds(58, Abroad, &[(Likes("USA", 50), 10, "good contacts in Washington")], &[With("USA", 9), For(Income, 6, 1500)], &[Now(Prestige, -4), Votes(-6)]).then("seed", 500, 900),
+                choose("Rely on the ice as a barrier", "Avoid the expense and accept the risk of accidents.")
                     .does(&[Now(Prestige, -4), Mood(Of::Security, -5), Now(Cash, 2)]).then("seed", 500, 900),
             ]),
-        step("seed", "The House Is Leaning", "warning",
-            "The ground was frozen for ten thousand years, and people built on it as on rock. Now the school leans to the left, the fuel tanks to the right, and in the cemetery the crosses have begun to move. The elder says that they used to have a word for this month: when the ice speaks. It no longer says anything. A mining company has asked whether the melting could be hurried along.",
+        step("seed", "Thawing Ground", "warning",
+            "The frozen ground beneath Arctic settlements is thawing, and houses, tanks and roads are sinking. Residents ask for help to rebuild. A mining company offers to pay for a new village in return for access to diamonds.",
             &[
-                choose("Lift the village, house by house", "Forty jacks and one song. The school stands straight, and is a little higher than the church.")
+                choose("Stabilise the houses", "Raise buildings on adjustable supports at public expense.")
                     .pay(5, 20).does(&[People(Folk::Minorities, 9), Legit(5), Mood(Of::Civic, 4)]).mark("can_jacks").then("light", 600, 1000),
-                choose("Let the mine pay for the new village", "Diamonds underneath, a swimming pool on top. The young stay. The caribou do not.")
-                    .odds(52, Desk, &[(Did("can_harbour"), 12, "the ore can leave through a harbour")], &[Plant(Good::Metals, 2), For(Income, 9, 1500), Unrest(-3)], &[Mood(Of::Civic, -8), People(Folk::Minorities, -7)]).then("light", 600, 1000),
-                choose("Study it", "The study is excellent. It is the only thing that stands straight.")
+                choose("Accept the mining offer", "The village gets modern services, and the caribou herds lose their land.")
+                    .odds(52, Desk, &[(Did("can_harbour"), 12, "the harbour can handle the ore")], &[Plant(Good::Metals, 2), For(Income, 9, 1500), Unrest(-3)], &[Mood(Of::Civic, -8), People(Folk::Minorities, -7)]).then("light", 600, 1000),
+                choose("Commission a study", "Gather scientific data while the damage continues.")
                     .does(&[Science(30), People(Folk::Minorities, -5), Now(Approval, -2)]).then("light", 600, 1000),
             ]),
-        step("light", "Who Owns the Night", "star",
-            "Three countries have sent submarines to plant flags on the sea floor at the top of the world. A conference is to decide who owns the darkness there. The girl from the leaning school is now nineteen and speaks for the north. She has eight minutes. She has asked your office whether she may say what she likes.",
+        step("light", "Claims to the Polar Seabed", "star",
+            "Several countries claim the seabed around the North Pole and its resources. An international conference will discuss the matter. A young representative of the Arctic communities has asked to speak for Canada.",
             &[
-                choose("Yes. All eight minutes", "She speaks for four of them and is silent for four. Nobody coughs.")
+                choose("Let her speak freely", "Give the people of the north a voice, whatever they say about mining.")
                     .does(&[Now(Prestige, 5), People(Folk::Minorities, 6), Mood(Of::Business, -5), Votes(-2)]),
-                choose("Our claim, with nine metres of maps", "The commission will answer in due course. Due course is about thirty years.")
-                    .pay(20, 8).odds(50, Abroad, &[(Did("can_harbour"), 14, "there is a harbour, and a stamp"), (Did("can_jacks"), 8, "people live there, and live well")], &[Now(Prestige, 9), For(Income, 8, 1800), Legit(4)], &[With("RUS", -8), With("USA", -4)]),
-                choose("Send her a text", "She folds it into a small boat and leaves it on the lectern.")
+                choose("Present a formal claim", "Submit scientific maps to the United Nations commission.")
+                    .pay(20, 8).odds(50, Abroad, &[(Did("can_harbour"), 14, "the new harbour shows presence"), (Did("can_jacks"), 8, "well-kept Arctic communities")], &[Now(Prestige, 9), For(Income, 8, 1800), Legit(4)], &[With("RUS", -8), With("USA", -4)]),
+                choose("Give her a prepared speech", "Control the message and lose the trust of the communities.")
                     .does(&[Legit(-4), Mood(Of::Civic, -5), Mood(Of::Business, 4)]),
-            ]).echo(&[(Did("can_harbour"), "In the harbour now lie four ships. The tea has been paid for.")]),
+            ]).echo(&[(Did("can_harbour"), "Several ships now call at the Arctic harbour each summer.")]),
     ]).again(20),
 ];
