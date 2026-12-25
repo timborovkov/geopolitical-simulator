@@ -78,7 +78,7 @@ const ROW: Color32 = Color32::from_rgb(19, 25, 37);
 const ROW_ALT: Color32 = Color32::from_rgb(24, 31, 45);
 
 pub(crate) fn state(world: &World) -> Option<&StrategyState> {
-    world.strategy.as_ref()
+    world.strategy.as_deref()
 }
 pub(crate) fn rules(content: &Content) -> Option<&StrategyDefinition> {
     content.strategy.as_ref()

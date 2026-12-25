@@ -765,7 +765,7 @@ impl World {
                 && months.is_multiple_of(3)
                 && !self.competitive(content, &case.target)
             {
-                let c = self.countries.get_mut(&case.target).expect("country");
+                let c = &mut **self.countries.get_mut(&case.target).expect("country");
                 if c.elite_support > 45 {
                     c.elite_support -= 1;
                 }

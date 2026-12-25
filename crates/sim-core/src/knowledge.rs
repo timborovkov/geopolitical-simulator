@@ -164,12 +164,9 @@ impl World {
         self.validate_report_content(content)?;
         let own = match viewer {
             Viewer::Observer => None,
-            Viewer::Government(id) => Some(
-                self.countries
-                    .get(&id)
-                    .ok_or("Unknown viewer government")?
-                    .clone(),
-            ),
+            Viewer::Government(id) => Some(Country::clone(
+                self.countries.get(&id).ok_or("Unknown viewer government")?,
+            )),
         };
         let own_events = self
             .event_sequences

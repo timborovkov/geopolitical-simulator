@@ -147,7 +147,7 @@ impl World {
         debtor: &CountryId,
     ) -> i64 {
         let owed = self.owed_between(lender, debtor);
-        let c = self.countries.get_mut(debtor).expect("country");
+        let c = &mut **self.countries.get_mut(debtor).expect("country");
         c.debt.0 -= owed;
         if let Some(f) = &mut c.financing {
             for b in &mut f.instruments {

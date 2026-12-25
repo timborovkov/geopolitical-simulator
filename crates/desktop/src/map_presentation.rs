@@ -40,7 +40,7 @@ impl WorldMap {
                 );
                 // Distance fields and name shapes take a moment; the map draws without them.
                 std::thread::spawn(move || {
-                    let Ok(content) = Content::grand_strategy_bundled() else {
+                    let Ok(content) = Content::grand_strategy_world() else {
                         return;
                     };
                     let names = labels::Names::new(&shapes, &content);

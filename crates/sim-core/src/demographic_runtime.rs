@@ -34,11 +34,9 @@ impl World {
     }
     pub(crate) fn seed_demographics(&mut self, content: &Content) -> Result<(), String> {
         if let Some(definition) = &content.demographics {
-            self.demographics = Some(DemographyState::new(
-                content,
-                definition,
-                &self.demographic_administration()?,
-            )?);
+            let state =
+                DemographyState::new(content, definition, &self.demographic_administration()?)?;
+            self.demographics = Some(state.into());
         }
         Ok(())
     }

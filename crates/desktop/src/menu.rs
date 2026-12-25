@@ -314,19 +314,39 @@ impl GameApp {
             .map(|c| (c.id.clone(), c.name.clone(), c.gdp.units()))
             .collect();
         countries.sort_by_key(|(_, _, gdp)| std::cmp::Reverse(*gdp));
+        // A long list gets a field to search it; the richest countries come first.
+        let long = countries.len() > 30;
+        let wanted = self.shell.find.trim().to_lowercase();
+        if long && !wanted.is_empty() {
+            countries.retain(|(id, name, _)| {
+                name.to_lowercase().contains(&wanted) || id.0.to_lowercase() == wanted
+            });
+        }
+        let field = if long { 168.0 } else { 0.0 };
         let count = countries.len().max(1) as f32;
         let strip = egui::Rect::from_min_max(
             egui::pos2(screen.left() + MENU_WIDTH, screen.bottom() - STRIP_HEIGHT),
             screen.max,
         );
-        let cell = ((strip.width() - 16.0) / count).clamp(44.0, 96.0);
+        let least = if long { 72.0 } else { 44.0 };
+        let cell = ((strip.width() - field - 16.0) / count).clamp(least, 96.0);
         let flag = (cell * 0.54).min(40.0);
         shell::ground(ctx, "menu_nations", strip, |ui| {
             theme::glass(ui.painter(), strip, 0.0);
+            if long {
+                let place = egui::Rect::from_center_size(
+                    egui::pos2(strip.left() + 12.0 + (field - 16.0) / 2.0, strip.center().y),
+                    Vec2::new(field - 16.0, 28.0),
+                );
+                ui.put(
+                    place,
+                    egui::TextEdit::singleline(&mut self.shell.find).hint_text("Find a country"),
+                );
+            }
             let row = egui::Rect::from_center_size(
-                strip.center(),
+                strip.center() + Vec2::new(field / 2.0, 0.0),
                 Vec2::new(
-                    (cell * count).min(strip.width() - 12.0),
+                    (cell * count).min(strip.width() - field - 12.0),
                     strip.height() - 12.0,
                 ),
             );
@@ -348,6 +368,9 @@ impl GameApp {
                                     &name,
                                 )
                             });
+                            if !ui.is_rect_visible(rect) {
+                                continue;
+                            }
                             let lift = if selected || response.hovered() {
                                 2.0
                             } else {
@@ -378,6 +401,16 @@ impl GameApp {
                                 "South Africa" => "S. Africa",
                                 "South Korea" => "S. Korea",
                                 other => other,
+                            };
+                            let size = ui.painter().layout_no_wrap(
+                                short.into(),
+                                theme::bold(12.5),
+                                PARCHMENT,
+                            );
+                            let short = if long && size.size().x > cell - 4.0 {
+                                &id.0
+                            } else {
+                                short
                             };
                             ui.painter().text(
                                 egui::pos2(rect.center().x, rect.bottom() - 8.0),
@@ -492,7 +525,11 @@ impl GameApp {
                                 fact(
                                     ui,
                                     "coins",
-                                    "Economy a year",
+                                    if output_is_estimated(&d.id.0) {
+                                        "Economy a year, estimated"
+                                    } else {
+                                        "Economy a year"
+                                    },
                                     format!("${}", theme::money(d.gdp.units())),
                                 );
                                 ui.end_row();

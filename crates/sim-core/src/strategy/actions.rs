@@ -35,7 +35,7 @@ impl World {
         paid
     }
     pub(super) fn shift_approval(&mut self, id: &CountryId, by: i32) {
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         c.approval = (c.approval + by).clamp(0, 100);
         for h in &mut c.households {
             h.approval = (h.approval + by).clamp(0, 100);
@@ -65,15 +65,15 @@ impl World {
             match e.kind {
                 E::Approval => self.shift_approval(id, v),
                 E::EliteSupport => {
-                    let c = self.countries.get_mut(id).expect("country");
+                    let c = &mut **self.countries.get_mut(id).expect("country");
                     c.elite_support = (c.elite_support + v).clamp(0, 100);
                 }
                 E::LegislativeSupport => {
-                    let c = self.countries.get_mut(id).expect("country");
+                    let c = &mut **self.countries.get_mut(id).expect("country");
                     c.legislative_support = (c.legislative_support + v).clamp(0, 100);
                 }
                 E::Administration | E::EnergyCapacity | E::FoodCapacity => {
-                    let c = self.countries.get_mut(id).expect("country");
+                    let c = &mut **self.countries.get_mut(id).expect("country");
                     let (field, level) = match e.kind {
                         E::Administration => ("administration", &mut c.administration),
                         E::EnergyCapacity => ("energy_capacity", &mut c.energy_capacity),
@@ -394,7 +394,7 @@ impl World {
                 let exposed = self.roll(&format!("covert:{}:{}", id.0, target.0), 100)
                     < self.exposure_chance(id, target);
                 self.shift_approval(target, -6);
-                let c = self.countries.get_mut(target).expect("country");
+                let c = &mut **self.countries.get_mut(target).expect("country");
                 c.elite_support = (c.elite_support - 5).clamp(0, 100);
                 self.set_cooldown(id, target, 90);
                 if exposed {

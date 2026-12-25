@@ -3,7 +3,7 @@
 use super::{canvas::Frame, field, labels};
 use crate::{administrative::AdministrativeAtlas, theme};
 use eframe::egui::{self, Color32, Mesh, Pos2, Rect, Shape, Vec2};
-use sim_core::{ProvinceProfile, World, added_powers, province_profiles};
+use sim_core::{ProvinceProfile, World, added_powers, province_profiles, world_powers};
 use std::{
     collections::{BTreeMap, HashMap},
     sync::{
@@ -229,8 +229,9 @@ fn name_place(rings: &[Vec<Point>]) -> (Point, f32) {
     (best.0, best.1)
 }
 
-/// One finished map for each number of added countries in the campaign.
-static MAPS: [OnceLock<ProvinceMap>; 64] = [const { OnceLock::new() }; 64];
+/// One finished map for each number of countries added by hand, and the whole world last.
+const WORLD: usize = 63;
+static MAPS: [OnceLock<ProvinceMap>; WORLD + 1] = [const { OnceLock::new() }; WORLD + 1];
 
 impl ProvinceMap {
     /// The finished map, if it is ready. The first call starts the work.
@@ -243,6 +244,13 @@ impl ProvinceMap {
                 world.countries.contains_key(&id)
             })
             .count();
+        // A campaign has all the countries of the tables or none of them.
+        let mut others = world_powers();
+        let whole = others.any(|c| {
+            let id = sim_core::CountryId(c.into());
+            world.countries.contains_key(&id)
+        });
+        let added = if whole { WORLD } else { added };
         if let Some(map) = MAPS[added].get() {
             return Some(map);
         }
@@ -257,11 +265,12 @@ impl ProvinceMap {
     }
     #[cfg(test)]
     pub(crate) fn bundled() -> &'static Self {
-        Self::with_added(added_powers().count())
+        Self::with_added(WORLD)
     }
     fn with_added(added: usize) -> &'static Self {
         MAPS[added].get_or_init(|| {
-            let late: Vec<_> = added_powers().skip(added).collect();
+            let others = world_powers().filter(|_| added != WORLD);
+            let late: Vec<_> = added_powers().skip(added).chain(others).collect();
             let all = province_profiles().iter();
             let known = all.filter(|p| !late.contains(&p.country.0.as_str()));
             Self::build(&known.collect::<Vec<_>>())
@@ -320,7 +329,27 @@ impl ProvinceMap {
             }
         }
         let other = |a: Key, b: Key| owner.get(&(b, a)).copied();
-        let joint = |k: Key| touching.get(&k).is_none_or(|v| v.len() != 2);
+        // Two countries traced apart share corners but no edges. A line cut at every such
+        // corner can never be simplified, so one in eight holds the two sides together.
+        // The choice rests on the place alone: both sides make the same one.
+        let seam = |k: Key| {
+            let Some(ends) = touching.get(&k).filter(|v| v.len() == 4) else {
+                return false;
+            };
+            let mut who = vec![];
+            for end in ends {
+                match (owner.get(&(k, *end)), owner.get(&(*end, k))) {
+                    (Some(one), None) | (None, Some(one)) => who.push(*one),
+                    _ => return false,
+                }
+            }
+            who.sort_unstable();
+            who[0] == who[1] && who[1] != who[2] && who[2] == who[3]
+        };
+        let held = |k: Key| {
+            (k.0.wrapping_mul(0x9E37_79B1) ^ k.1.wrapping_mul(0x85EB_CA77)).is_multiple_of(8)
+        };
+        let joint = |k: Key| touching.get(&k).is_none_or(|v| v.len() != 2) && (held(k) || !seam(k));
         let mut borders = vec![];
         let mut shapes = vec![];
         for (i, own) in edges.iter().enumerate() {
@@ -352,6 +381,7 @@ impl ProvinceMap {
                     }
                 }
                 let mut rings: [Vec<Point>; 3] = Default::default();
+                let (first, mut alone) = (borders.len(), true);
                 for pair in cuts.windows(2) {
                     let keys: Vec<Key> =
                         (pair[0]..=pair[1]).map(|j| ring[(start + j) % n]).collect();
@@ -361,7 +391,14 @@ impl ProvinceMap {
                     };
                     let line: Vec<Point> = keys.iter().map(flat).collect();
                     let backwards = keys.last() < keys.first();
-                    let lines = DETAIL.map(|tolerance| {
+                    let beyond = other(keys[0], keys[1]);
+                    alone &= beyond.is_none();
+                    let mut detail = DETAIL;
+                    if beyond.is_none() && !keys.iter().any(|k| seam(*k)) {
+                        // Fjords and lagoons fill the widest view with points nobody sees.
+                        detail[2] = 0.22;
+                    }
+                    let lines = detail.map(|tolerance| {
                         if backwards {
                             let mut turned = line.clone();
                             turned.reverse();
@@ -375,7 +412,6 @@ impl ProvinceMap {
                     for (ring, line) in rings.iter_mut().zip(&lines) {
                         ring.extend_from_slice(&line[..line.len() - 1]);
                     }
-                    let beyond = other(keys[0], keys[1]);
                     if beyond.is_none_or(|o| o > i as u16) {
                         borders.push(Border {
                             country: &profile.country.0,
@@ -390,6 +426,14 @@ impl ProvinceMap {
                 for (k, ring) in rings.into_iter().enumerate() {
                     // Specks vanish from the wider views.
                     let least = f64::from(DETAIL[k]).powi(2) * if k == 0 { 0.0 } else { 3.0 };
+                    let size = area(&ring).abs();
+                    if alone && k > 0 && size <= least * if k == 2 { 8.0 } else { 1.0 } {
+                        // The coast of an islet goes with it, and at the widest view a line
+                        // round two or three pixels of land would hide them.
+                        for b in &mut borders[first..] {
+                            b.lines[k].clear();
+                        }
+                    }
                     if ring.len() >= 3 && area(&ring).abs() > least
                         // Simplifying can turn a sliver inside out.
                         && (area(&ring) > 0.0) == outer
@@ -876,9 +920,16 @@ mod tests {
         ] {
             assert_eq!(map.at(at).map(|s| s.id), Some(id), "{at:?}");
         }
-        // Taiwan, Lesotho and the open sea belong to no province of a power.
-        for at in [[121.0, 24.0], [28.2, -29.5], [-30.0, 40.0]] {
-            assert!(map.at(at).is_none(), "{at:?}");
+        // Taiwan, Lesotho and the open sea belong to no province of a power written by
+        // hand; the first two have provinces of their own on the full map.
+        let by_hand = ProvinceMap::with_added(added_powers().count());
+        for (at, own) in [
+            ([121.0, 24.0], Some("TWN")),
+            ([28.2, -29.5], Some("LSO")),
+            ([-30.0, 40.0], None),
+        ] {
+            assert!(by_hand.at(at).is_none(), "{at:?}");
+            assert_eq!(map.at(at).map(|s| s.country), own, "{at:?}");
         }
         // Yorkshire is one shape: a point where two of its councils meet has no line.
         let inner = map.borders.iter().filter(|b| b.inner).count();

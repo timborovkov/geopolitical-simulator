@@ -80,7 +80,7 @@ fn invalid_payroll_contracts_and_receipts_refuse_commands_atomically() {
     for n in 0..20 {
         let mut bad = w.clone();
         let player = bad.player.clone();
-        let country = bad.countries.get_mut(&player).unwrap();
+        let country = &mut **bad.countries.get_mut(&player).unwrap();
         let s = country.private_payroll.as_mut().unwrap();
         match n {
             0 => s.contracts[0].opening_jobs.0 += 1,

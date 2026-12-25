@@ -305,7 +305,7 @@ impl World {
             "The government falls and the country goes back to the polls.".into()
         } else {
             // The older rules replace leaders who have lost the elite.
-            let c = self.countries.get_mut(id).expect("country");
+            let c = &mut **self.countries.get_mut(id).expect("country");
             c.elite_support = c.elite_support.min(35);
             "The inner circle turns on the leader. A successor is being chosen.".into()
         };
@@ -314,7 +314,7 @@ impl World {
     }
     pub(in crate::strategy) fn call_early_election(&mut self, id: &CountryId) {
         let soon = CampaignDay::new(self.day.units() + 30);
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         let announced = c
             .electoral_authority
             .as_ref()

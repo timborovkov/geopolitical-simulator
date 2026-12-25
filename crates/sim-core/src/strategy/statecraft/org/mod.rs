@@ -17,6 +17,7 @@ mod votes;
 pub(in crate::strategy) use ai::founding_city;
 pub use charter::*;
 pub use data::{OrgEmblem, org_opening_status};
+pub(in crate::strategy) use data::{founding_members, was_closed};
 pub use home::*;
 pub use orders::*;
 pub use union::*;
@@ -338,6 +339,20 @@ impl OrgState {
         self.list
             .iter()
             .any(|o| o.in_force() && o.binds(a, article) && o.binds(b, article))
+    }
+    /// The members of each free trade area in force who take part in it.
+    pub(in crate::strategy) fn free_trade_areas(
+        &self,
+    ) -> impl Iterator<Item = std::collections::BTreeSet<&str>> {
+        let article = OrgArticle::FreeTrade;
+        (self.list.iter())
+            .filter(move |o| o.in_force() && o.has(article))
+            .map(move |o| {
+                (o.members.iter())
+                    .filter(|m| m.active() && !m.opt_outs.contains(&article))
+                    .map(|m| m.code.as_str())
+                    .collect()
+            })
     }
     pub fn free_trade(&self, a: &str, b: &str) -> bool {
         self.both(a, b, OrgArticle::FreeTrade)

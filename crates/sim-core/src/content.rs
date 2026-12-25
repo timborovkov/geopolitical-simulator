@@ -172,6 +172,7 @@ pub struct HistoricalFact {
 thread_local! {
     /// Address and hash of each pack borrowed by a running [`Content::pinned`].
     static PINNED: std::cell::RefCell<Vec<(usize, u64)>> = const { std::cell::RefCell::new(Vec::new()) };
+    static PLACES: [std::cell::Cell<u16>; 4096] = const { [const { std::cell::Cell::new(0) }; 4096] };
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Content {
@@ -572,7 +573,17 @@ impl Content {
         Ok(content)
     }
     pub fn country(&self, id: &CountryId) -> Option<&CountryDefinition> {
-        self.countries.iter().find(|c| &c.id == id)
+        // Where each three-letter code was last found; a wrong hint only costs a search.
+        let slot =
+            id.0.bytes()
+                .fold(0, |n, b| (n * 31 + usize::from(b)) % 4096);
+        let hint = PLACES.with(|p| usize::from(p[slot].get()));
+        if let Some(c) = self.countries.get(hint).filter(|c| &c.id == id) {
+            return Some(c);
+        }
+        let found = self.countries.iter().position(|c| &c.id == id)?;
+        PLACES.with(|p| p[slot].set(u16::try_from(found).unwrap_or(0)));
+        self.countries.get(found)
     }
     pub fn policy(&self, id: &PolicyId) -> Option<&PolicyDefinition> {
         self.policies.iter().find(|p| &p.id == id)

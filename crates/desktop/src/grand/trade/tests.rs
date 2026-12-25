@@ -3,7 +3,7 @@ use super::*;
 
 fn act(world: &mut World, content: &Content, action: StrategyAction) {
     let me = world.player.clone();
-    let s = world.strategy.as_mut().unwrap();
+    let s = &mut **world.strategy.as_mut().unwrap();
     s.nations.get_mut(&me).unwrap().influence = INFLUENCE_CAP;
     world.issue(content, Action::Strategy { action }).unwrap();
 }

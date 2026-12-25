@@ -3,6 +3,7 @@
 //! People are named by their role only. Opening ages are those of the reigning monarchs
 //! and their first heirs on 1 January 2000, in whole years; everything later is drawn by
 //! the campaign.
+use super::world_crowns::WORLD_CROWNS;
 use super::*;
 
 /// Age from which an heir can reign.
@@ -32,12 +33,12 @@ pub struct Heir {
     /// How widely the claim is accepted, from 0 to 100.
     pub claim: i32,
 }
-struct OpeningCrown {
-    country: &'static str,
-    house: &'static str,
-    born: i32,
-    respect: i32,
-    heirs: &'static [(i32, i32)],
+pub(super) struct OpeningCrown {
+    pub country: &'static str,
+    pub house: &'static str,
+    pub born: i32,
+    pub respect: i32,
+    pub heirs: &'static [(i32, i32)],
 }
 /// Birth years from the public biographies of the reigning families. Claims and respect
 /// are authored game values.
@@ -114,9 +115,17 @@ const CROWNS: [OpeningCrown; 10] = [
         heirs: &[(1970, 80)],
     },
 ];
+pub(super) fn known_crown(id: &CountryId) -> Option<&'static OpeningCrown> {
+    let mut all = CROWNS.iter().chain(WORLD_CROWNS);
+    all.find(|c| c.country == id.0)
+}
+/// Whether a country of the tables had a monarch as head of state in 2000.
+pub(super) fn table_monarchy(id: &CountryId) -> bool {
+    WORLD_CROWNS.iter().any(|c| c.country == id.0)
+}
 impl Crown {
     pub(in crate::strategy) fn opening(id: &CountryId) -> Self {
-        CROWNS.iter().find(|c| c.country == id.0).map_or_else(
+        known_crown(id).map_or_else(
             || Self {
                 house: "Reigning house".into(),
                 born: 1945,
@@ -226,7 +235,7 @@ impl World {
         let day = self.day;
         let year = self.year();
         let crowned = self.charter(id).crowned();
-        let known = CROWNS.iter().any(|c| c.country == id.0);
+        let known = known_crown(id).is_some();
         let draw = self.roll(&format!("dynasty:{}", id.0), 14);
         let b = self.charter_mut(id);
         if !crowned {

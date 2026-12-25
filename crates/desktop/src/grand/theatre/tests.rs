@@ -158,7 +158,7 @@ fn a_front_names_its_province_and_takes_a_new_objective() {
     let content = Content::grand_strategy_bundled().unwrap();
     let mut world = at_war(&content, false);
     let front = {
-        let s = world.strategy.as_mut().unwrap();
+        let s = &mut **world.strategy.as_mut().unwrap();
         let f = s.theatre.fronts.iter_mut().find(|f| f.primary).unwrap();
         f.progress = 25;
         f.id

@@ -31,11 +31,40 @@ impl Provision {
 pub(in crate::strategy) fn term_office(id: &CountryId, regime: &Regime) -> ElectedOffice {
     if matches!(regime, Regime::Presidential | Regime::SemiPresidential)
         || id.0 == "IRN" && *regime == Regime::Theocracy
+        || *regime == Regime::Personalist && term_of_a_president(id)
     {
         ElectedOffice::Presidency
     } else {
         ElectedOffice::Lower
     }
+}
+/// Presidents of the tables in the last term their constitution allowed on 1 January 2000,
+/// after a first full one: elected in 1993 and 1999 (Central African Republic), 1991 and
+/// 1996 (Zambia, Sao Tome and Principe), 1992 and 1997 (Mali), 1994 and 1999 (Malawi,
+/// Namibia, whose president also had an earlier term that was not counted).
+const SECOND_TERM: &str = "CAF MLI MWI NAM STP ZMB";
+/// Days a president of the tables had served by 1 January 2000, from the date of the next
+/// vote; `None` where another office leads the government.
+pub(in crate::strategy) fn served_before_2000(id: &CountryId, years: u16) -> Option<u32> {
+    let kit = power_kit(&id.0).filter(|k| world_plans().iter().any(|p| p.code == k.code))?;
+    let term = kit
+        .terms
+        .iter()
+        .find(|t| t.office == ElectedOffice::Presidency)?;
+    if !kit.facts.office.starts_with("President") || term.first == NO_DATE {
+        return None;
+    }
+    let (year, month, day) = term.first;
+    let next = crate::CivilDate::new(year, month, day)
+        .and_then(crate::CivilDate::campaign_day)
+        .ok()?;
+    let full = u32::from(years) * 1461 / 4;
+    let earlier = if SECOND_TERM.split(' ').any(|c| c == id.0) {
+        full
+    } else {
+        0
+    };
+    Some(full.saturating_sub(next.units()) + earlier)
 }
 impl World {
     /// Years the constitution gives an office, if it says anything about it.

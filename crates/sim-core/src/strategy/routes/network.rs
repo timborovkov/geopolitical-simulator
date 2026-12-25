@@ -405,6 +405,8 @@ impl World {
         let mut minors: Vec<(&String, [i64; CARGOES], i64)> = state
             .minors
             .keys()
+            // A full nation sells and buys for itself, below.
+            .filter(|code| !self.is_dual(code))
             .map(|code| (code, [0; CARGOES], minor_need_share(content, code)))
             .collect();
         for g in Good::ALL {

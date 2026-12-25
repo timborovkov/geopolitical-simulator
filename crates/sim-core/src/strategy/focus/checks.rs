@@ -5,16 +5,33 @@ use super::*;
 const LETTER_KEYS: usize = 1;
 
 fn campaign(player: &str) -> (Content, World) {
-    let content = Content::grand_strategy_bundled().unwrap();
+    let content = if is_world_power(player) {
+        Content::grand_strategy_world().unwrap()
+    } else {
+        Content::grand_strategy_bundled().unwrap()
+    };
     let world = World::new(&content, CountryId(player.into()), 2000).unwrap();
     (content, world)
 }
+fn plan_of(tree: &FocusTree) -> (CountryId, &'static FocusPlan) {
+    let id = CountryId(tree.country.into());
+    let plan = focus_plan(&id).unwrap();
+    (id, plan)
+}
+/// The plans written for one country each.
+fn own_plans() -> impl Iterator<Item = (CountryId, &'static FocusPlan)> {
+    focus_trees().iter().map(plan_of)
+}
+/// The shared plan as one country in each situation reads it.
+fn default_plans() -> impl Iterator<Item = (CountryId, &'static FocusPlan)> {
+    let mut mottos = BTreeSet::new();
+    default_focus_trees()
+        .iter()
+        .filter(move |t| mottos.insert(t.motto))
+        .map(plan_of)
+}
 fn plans() -> impl Iterator<Item = (CountryId, &'static FocusPlan)> {
-    focus_trees().iter().map(|t| {
-        let id = CountryId(t.country.into());
-        let plan = focus_plan(&id).unwrap();
-        (id, plan)
-    })
+    own_plans().chain(default_plans())
 }
 fn every_reward(plan: &FocusPlan) -> Vec<(&'static str, FocusReward)> {
     let focuses = plan
@@ -57,11 +74,11 @@ fn conditions(plan: &FocusPlan) -> Vec<(&'static str, FocusCondition)> {
 fn every_power_has_a_large_tree_of_its_own() {
     let content = Content::grand_strategy_bundled().unwrap();
     let powers: BTreeSet<_> = content.countries.iter().map(|c| c.id.clone()).collect();
-    let planned: BTreeSet<_> = plans().map(|(id, _)| id).collect();
+    let planned: BTreeSet<_> = own_plans().map(|(id, _)| id).collect();
     assert_eq!(powers, planned);
     let mut titles = BTreeSet::new();
     let mut ids = BTreeSet::new();
-    for (id, plan) in plans() {
+    for (id, plan) in own_plans() {
         let total = plan.focuses.len();
         let shared = plan.focuses.iter().filter(|f| f.shared).count();
         assert!((35..=60).contains(&total), "{id:?} has {total}");
@@ -114,8 +131,45 @@ fn every_power_has_a_large_tree_of_its_own() {
 }
 
 #[test]
+fn every_other_country_has_the_shared_tree_in_full() {
+    let content = Content::grand_strategy_world().unwrap();
+    let powers: BTreeSet<_> = content.countries.iter().map(|c| c.id.clone()).collect();
+    let own: BTreeSet<_> = own_plans().map(|(id, _)| id).collect();
+    let shared: BTreeSet<_> = default_focus_trees().iter().map(|t| plan_of(t).0).collect();
+    assert!(own.is_disjoint(&shared));
+    assert_eq!(powers, own.union(&shared).cloned().collect());
+    assert_eq!(default_plans().count(), 8, "one chapter for each situation");
+    for (id, plan) in default_focus_trees().iter().map(plan_of) {
+        let mut names = BTreeSet::new();
+        for f in &plan.focuses {
+            assert!(names.insert(f.name), "{id:?}: {} twice", f.name);
+            assert!(f.text.ends_with('.') && !f.icon.is_empty(), "{}", f.id);
+            assert!(f.rewards().next().is_some(), "{} gives nothing", f.id);
+            assert!(f.days == 0 || (45..=220).contains(&f.days), "{}", f.id);
+        }
+        assert!((35..=60).contains(&plan.focuses.len()), "{id:?}");
+        let count =
+            |t: &dyn Fn(&NationalFocus) -> bool| plan.focuses.iter().filter(|f| t(f)).count();
+        assert!(count(&|f| f.is_mission()) >= 1, "{id:?}");
+        assert!(
+            count(&|f| f.all.is_empty() && f.any.is_empty()) >= 5,
+            "{id:?}"
+        );
+        assert!(count(&|f| !plan.rivals(f.id).is_empty()) >= 12, "{id:?}");
+        let late = conditions(plan)
+            .iter()
+            .filter(|(_, c)| matches!(c, FocusCondition::Year(y) if *y >= 2010))
+            .count();
+        assert!(late >= 8, "{id:?} has {late} late focuses");
+        assert!(plan.tree.all_spirits().any(|s| s.opening), "{id:?}");
+    }
+}
+
+#[test]
 fn links_exclusions_and_keys_are_sound() {
-    let (content, world) = campaign("GBR");
+    // The full pack knows every place a plan can name.
+    let content = Content::grand_strategy_world().unwrap();
+    let world = World::new(&content, CountryId("GBR".into()), 2000).unwrap();
     let rules = content.strategy.as_ref().unwrap();
     let power = |code: &str| rules.nations.iter().any(|n| n.country.0 == code);
     let place = |code: &str| power(code) || rules.minor(code).is_some();

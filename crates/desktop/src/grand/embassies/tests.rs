@@ -8,7 +8,7 @@ fn busy(content: &Content, player: &str) -> World {
     let mut world = sample::world(content, player);
     let day = world.day;
     let me = world.player.clone();
-    let state = world.strategy.as_mut().unwrap();
+    let state = &mut **world.strategy.as_mut().unwrap();
     state.wars.clear();
     state.next_id = state.next_id.max(1_000);
     state.nations.get_mut(&me).unwrap().influence = INFLUENCE_CAP;

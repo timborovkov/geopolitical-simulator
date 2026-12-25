@@ -42,6 +42,7 @@ pub(crate) fn generated_government(
         opening(id).given[(h >> 40) as usize % 8],
         agitators::family_name(id, (h >> 48) as usize & 0xff),
     );
+    let who = president_elect(id, government.0).map_or(who, str::to_owned);
     match kind {
         crate::ExecutiveBodyKind::Cabinet => format!("Cabinet of {who}"),
         crate::ExecutiveBodyKind::LeadershipCouncil => format!("Leadership of {who}"),
@@ -453,7 +454,7 @@ impl World {
         };
         let cost = (gdp_of(content, id) * route.cost_bps.units_i64() / 10_000).max(1);
         let short = cost - self.countries[id].available_cash().0;
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         // The groups that carried the change now sit where the older rules look for consent.
         c.elite_support = c.elite_support.max(92);
         c.legislative_support = c.legislative_support.max(80);
@@ -590,7 +591,7 @@ impl World {
         if self.day.units() - p.office_since.units() < 900 {
             by = by.max(0);
         }
-        let c = self.countries.get_mut(id).expect("country");
+        let c = &mut **self.countries.get_mut(id).expect("country");
         let backing = if elected {
             &mut c.legislative_support
         } else {
