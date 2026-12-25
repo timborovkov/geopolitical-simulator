@@ -1,0 +1,300 @@
+//! The economy: people work in buildings, buildings buy and sell goods in a market, prices
+//! follow buy and sell orders, profit pays wages and owners, and people spend on their needs.
+//!
+//! `docs/economy-design.md` explains the model and where it differs from its example.
+//! One step is a week. Money is whole dollars of 2000 and is never lost: every payment
+//! leaves one purse and enters another, and what a central bank issues is recorded.
+//! Quantities are dollars at base prices.
+// Several arrays run side by side over the same goods and professions.
+#![allow(clippy::needless_range_loop)]
+mod balance;
+mod build;
+mod handover;
+mod opening;
+mod people;
+mod seeds;
+mod table;
+mod week;
+pub use balance::*;
+pub use build::*;
+pub use opening::*;
+pub use people::*;
+pub use seeds::*;
+pub use table::*;
+pub use week::*;
+
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+
+/// One is ten thousand in prices, skills and exchange rates.
+pub const ECO_ONE: i64 = 10_000;
+
+/// All buildings of one type in one province.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct EcoBuilding {
+    /// Position in the list of building types.
+    pub kind: u8,
+    pub method: [u8; 3],
+    /// Hundredths of a level.
+    pub size: i64,
+    /// Filled posts, spread over professions as the methods say.
+    pub staff: i64,
+    /// Weekly pay of a labourer in cents; other professions earn their multiple.
+    pub wage: i64,
+    /// Output per worker against what the methods promise, in ten-thousandths.
+    pub skill: i64,
+    pub cash: i64,
+    /// Thousandths of its inputs that arrive.
+    pub input: i64,
+    /// Thousandths of its output that finds a buyer.
+    pub sold: i64,
+    /// Weekly figures, smoothed over about two months.
+    pub sales: i64,
+    pub profit: i64,
+    /// Thousandths owned by the state, and by people abroad.
+    pub state: i64,
+    pub abroad: i64,
+}
+impl EcoBuilding {
+    pub fn info(&self) -> &'static EcoKind {
+        &eco_table().kinds[usize::from(self.kind)]
+    }
+    pub fn recipe(&self) -> &'static EcoRecipe {
+        self.info().recipe(self.method)
+    }
+    /// Posts of all levels.
+    pub fn posts(&self) -> i64 {
+        eco_part(self.size, self.recipe().all_posts, 100)
+    }
+    /// Building points that one more level costs, at today's methods and skill. `land` is
+    /// the thousandths of the usual cost in this country.
+    pub fn level_cost(&self, land: i64) -> i64 {
+        eco_part(
+            eco_level_cost(self.info(), self.recipe(), self.skill),
+            land,
+            1000,
+        )
+        .max(1)
+    }
+    /// Weekly wage bill in dollars with the present staff.
+    pub fn wages(&self) -> i64 {
+        let r = self.recipe();
+        eco_part(eco_part(self.staff, r.pay, r.all_posts), self.wage, 100)
+    }
+}
+/// Building points for one level.
+pub fn eco_level_cost(kind: &EcoKind, recipe: &EcoRecipe, skill: i64) -> i64 {
+    // Offices and bases are valued by what they spend on people.
+    let added = if kind.public() {
+        recipe.pay * 2000
+    } else {
+        recipe.added
+    };
+    eco_part(added.max(0) / 10 * kind.capital, skill, ECO_ONE).max(1)
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct EcoPlace {
+    /// Province, or the code of a smaller state.
+    pub id: String,
+    pub land: String,
+    pub buildings: Vec<EcoBuilding>,
+    /// Prices of the local goods.
+    pub local: [i64; ECO_LOCALS],
+    /// Orders for them and offers of them last week.
+    pub local_buys: [i64; ECO_LOCALS],
+    pub local_sells: [i64; ECO_LOCALS],
+    /// Infrastructure that is there, in the units levels use.
+    pub roads: i64,
+    /// Thousandths of the wanted posts that found somebody last week.
+    pub hands: i64,
+    /// Whether there are people to spare for new posts.
+    pub spare: bool,
+    /// Thousandths of adults with upper secondary schooling.
+    #[serde(default)]
+    pub schooling: i64,
+}
+/// Rates in ten-thousandths.
+#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
+pub struct EcoTaxes {
+    pub wages: i64,
+    pub goods: i64,
+    pub dividends: i64,
+    pub payroll: i64,
+    pub land: i64,
+}
+/// Weekly flows of one country in dollars, smoothed over about a quarter.
+#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
+pub struct EcoFlows {
+    /// Value added at market and at base prices.
+    pub gdp: i64,
+    pub real: i64,
+    /// What homes, the government, building sites and buyers abroad paid, and what was paid abroad.
+    pub homes: i64,
+    pub public: i64,
+    pub building: i64,
+    pub exports: i64,
+    pub imports: i64,
+    pub wages: i64,
+    pub dividends: i64,
+    pub taxes: i64,
+    pub transfers: i64,
+    /// Everything the Treasury paid.
+    pub outlays: i64,
+    /// Dividends that went into the pool.
+    #[serde(default)]
+    pub pooled: i64,
+}
+impl EcoFlows {
+    fn figures(&mut self) -> [&mut i64; 13] {
+        [
+            &mut self.gdp,
+            &mut self.real,
+            &mut self.homes,
+            &mut self.public,
+            &mut self.building,
+            &mut self.exports,
+            &mut self.imports,
+            &mut self.wages,
+            &mut self.dividends,
+            &mut self.taxes,
+            &mut self.transfers,
+            &mut self.outlays,
+            &mut self.pooled,
+        ]
+    }
+    /// Move an eighth, or any other part, of the way to this week's figures.
+    fn blend(&mut self, mut week: Self, part: i64) {
+        for (old, new) in self.figures().into_iter().zip(week.figures()) {
+            *old += (*new - *old) / part;
+        }
+    }
+}
+/// A country as an economy: its government, its pool and its way of using goods.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct EcoLand {
+    /// The market it belongs to: its own code, or that of a customs union.
+    pub market: String,
+    pub treasury: i64,
+    pub pool: i64,
+    /// What private investors spend a week; it follows the pool slowly.
+    pub invest: i64,
+    pub taxes: EcoTaxes,
+    /// Tax on goods at the opening, at which real output counts it.
+    pub base_tax: i64,
+    /// Whether officials keep the budget in balance by moving the tax rates.
+    #[serde(default)]
+    pub auto_taxes: bool,
+    /// Weekly transfers to homes, in ten-thousandths of weekly GDP.
+    pub transfers: i64,
+    /// Thousandths of the bills for health care and schooling that the state pays.
+    pub free_health: i64,
+    pub free_schooling: i64,
+    /// Thousandths of the usual amount of each good that its buildings need.
+    pub usage: Vec<i64>,
+    /// Thousandths of the usual weight of each good when homes choose between goods.
+    pub tastes: Vec<i64>,
+    /// Thousandths of the usual cost of building.
+    pub cost: i64,
+    /// Thousandths of the usual spending on each need.
+    pub habits: Vec<i64>,
+    /// Ten-thousandths of GDP that the government spends on building.
+    pub works: i64,
+    /// Ten-thousandths of dividends after tax that owners put into the pool.
+    pub reinvest: i64,
+    /// The most of GDP that owners put aside, in ten-thousandths: a quarter more than in 2000.
+    pub thrift: i64,
+    /// Savings from abroad that reach the pool, in millionths of GDP; negative when it lends.
+    pub lending: i64,
+    /// Money that people and donors abroad send to homes each week, and what has arrived.
+    #[serde(default)]
+    pub sent_home: i64,
+    #[serde(default)]
+    pub arrived: i64,
+    /// All that was received from abroad less all that was paid.
+    pub abroad: i64,
+    /// Price of foreign money, in ten-thousandths of the start.
+    pub rate: i64,
+    pub exports: Vec<i64>,
+    pub imports: Vec<i64>,
+    /// Import duty by good, in ten-thousandths.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub duties: BTreeMap<u8, i64>,
+    /// Money its central bank has issued less what it withdrew.
+    pub issued: i64,
+    /// Hundredths of weeks of GDP that its purses hold when prices are as its bank wants them.
+    pub money_weeks: i64,
+    pub flows: EcoFlows,
+    /// The price level homes pay, in ten-thousandths of base prices.
+    pub price_level: i64,
+    pub queue: Vec<EcoProject>,
+    /// Everybody with work.
+    pub at_work: i64,
+    /// Staff of all its trade centres.
+    pub centres: i64,
+    /// Millionths of all transfers that go to each province.
+    pub elders: BTreeMap<String, i64>,
+    /// Names of the technologies its buildings can use.
+    pub known: std::collections::BTreeSet<String>,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct EcoMarket {
+    pub id: String,
+    pub prices: Vec<i64>,
+    /// Orders of the last week.
+    pub buys: Vec<i64>,
+    pub sells: Vec<i64>,
+    /// Small change left in the pots.
+    pub till: i64,
+}
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
+pub struct EcoState {
+    pub week: u32,
+    pub places: Vec<EcoPlace>,
+    pub lands: BTreeMap<String, EcoLand>,
+    pub markets: Vec<EcoMarket>,
+    pub world: Option<EcoMarket>,
+    /// Homes, until the population layer keeps them itself.
+    #[serde(default)]
+    pub people: EcoPeople,
+    pub next_project: u64,
+}
+impl EcoState {
+    pub fn is_empty(&self) -> bool {
+        self.places.is_empty()
+    }
+    pub fn place(&self, id: &str) -> Option<&EcoPlace> {
+        self.places
+            .binary_search_by(|p| p.id.as_str().cmp(id))
+            .ok()
+            .map(|i| &self.places[i])
+    }
+    pub fn places_of<'a>(&'a self, land: &'a str) -> impl Iterator<Item = &'a EcoPlace> + 'a {
+        self.places.iter().filter(move |p| p.land == land)
+    }
+    pub fn market_of(&self, land: &str) -> Option<&EcoMarket> {
+        let id = &self.lands.get(land)?.market;
+        self.markets
+            .binary_search_by(|m| m.id.cmp(id))
+            .ok()
+            .map(|i| &self.markets[i])
+    }
+    /// Every dollar there is. It changes only by what central banks issue.
+    pub fn all_money(&self) -> i64 {
+        let buildings: i64 = self
+            .places
+            .iter()
+            .flat_map(|p| &p.buildings)
+            .map(|b| b.cash)
+            .sum();
+        let lands: i64 = self
+            .lands
+            .values()
+            .map(|l| l.treasury + l.pool + l.arrived)
+            .sum();
+        let tills: i64 = self.markets.iter().chain(&self.world).map(|m| m.till).sum();
+        buildings + lands + tills + self.people.purse()
+    }
+    pub fn all_issued(&self) -> i64 {
+        self.lands.values().map(|l| l.issued).sum()
+    }
+}

@@ -11,6 +11,9 @@ mod ai;
 mod cheats;
 mod cities;
 mod definition;
+mod economy;
+mod economy_campaign;
+mod economy_start;
 mod explain;
 mod finance;
 mod focus;
@@ -34,6 +37,9 @@ mod war;
 pub use cheats::*;
 pub use cities::*;
 pub use definition::*;
+pub use economy::*;
+pub use economy_campaign::*;
+pub use economy_start::*;
 pub use explain::*;
 pub use finance::*;
 pub use focus::*;
@@ -184,6 +190,9 @@ pub struct StrategyState {
     /// Who lives where, how old they are and what they do.
     #[serde(default, skip_serializing_if = "PopulationState::is_empty")]
     pub population: SharedPopulation,
+    /// Goods, buildings, markets and purses of every country.
+    #[serde(default, skip_serializing_if = "EcoState::is_empty")]
+    pub economy: SharedEconomy,
     /// Anger in the provinces, uprisings and civil wars.
     #[serde(default, skip_serializing_if = "RebelState::is_empty")]
     pub rebels: RebelState,
@@ -622,6 +631,7 @@ impl StrategyState {
             nuclear: NuclearState::opening(content),
             provinces: ProvinceState::default(),
             population: SharedPopulation::default(),
+            economy: SharedEconomy::default(),
             unions: UnionsState::opening(content),
             rebels: RebelState::default(),
             cities: CityState::default(),

@@ -1,5 +1,5 @@
 {
- "note": "Goods, professions, buildings and production methods. AUTHORED GAME VALUES: method amounts are tenths of a million dollars a year at base prices for one full level of 5,000 posts. Base prices are rounded prices of about 2000, not yet checked against a source.",
+ "note": "Goods, professions, buildings and production methods. AUTHORED GAME VALUES: method amounts are tenths of a million dollars a year at base prices for one full level of 5,000 posts. capital is the building cost in tenths of a yearly value added, life the years until it is worn out. Base prices are rounded prices of about 2000, not yet checked against a source.",
  "posts_per_level": 5000,
  "goods": [
   {
@@ -392,7 +392,7 @@
    "group": "local",
    "unit": "thousand dollars",
    "price": 1000,
-   "traded": false
+   "traded": true
   },
   {
    "id": "transport",
@@ -640,9 +640,11 @@
       "grain": 480
      },
      "uses": {
-      "fertiliser": 50,
+      "fertiliser": 22,
       "fuel": 40,
-      "machine_tools": 20
+      "machine_tools": 20,
+      "business": 14,
+      "transport": 10
      },
      "posts": {
       "farmer": 3000,
@@ -660,10 +662,12 @@
       "grain": 2300
      },
      "uses": {
-      "fertiliser": 240,
+      "fertiliser": 95,
       "fuel": 180,
       "machine_tools": 160,
-      "chemicals": 100
+      "chemicals": 100,
+      "business": 140,
+      "transport": 45
      },
      "posts": {
       "farmer": 2600,
@@ -689,12 +693,14 @@
       "produce": 90
      },
      "uses": {
-      "grain": -60
+      "grain": -24
      },
      "posts": {},
      "needs": ""
     }
-   ]
+   ],
+   "capital": 20,
+   "life": 20
   },
   {
    "id": "ranch",
@@ -723,9 +729,11 @@
       "meat": 620
      },
      "uses": {
-      "grain": 140,
+      "grain": 55,
       "fuel": 30,
-      "medicines": 10
+      "medicines": 5,
+      "business": 19,
+      "transport": 12
      },
      "posts": {
       "farmer": 3000,
@@ -743,11 +751,13 @@
       "meat": 2600
      },
      "uses": {
-      "grain": 780,
+      "grain": 275,
       "fuel": 80,
-      "medicines": 40,
+      "medicines": 22,
       "machine_tools": 90,
-      "electricity": 40
+      "electricity": 40,
+      "business": 155,
+      "transport": 50
      },
      "posts": {
       "farmer": 2600,
@@ -758,7 +768,9 @@
      },
      "needs": "modern_farming"
     }
-   ]
+   ],
+   "capital": 20,
+   "life": 20
   },
   {
    "id": "garden_farm",
@@ -787,9 +799,11 @@
       "produce": 500
      },
      "uses": {
-      "fertiliser": 50,
+      "fertiliser": 22,
       "fuel": 30,
-      "machine_tools": 20
+      "machine_tools": 20,
+      "business": 15,
+      "transport": 10
      },
      "posts": {
       "farmer": 3000,
@@ -807,11 +821,13 @@
       "produce": 2000
      },
      "uses": {
-      "fertiliser": 160,
+      "fertiliser": 65,
       "fuel": 110,
       "machine_tools": 110,
       "plastics": 60,
-      "electricity": 40
+      "electricity": 40,
+      "business": 120,
+      "transport": 40
      },
      "posts": {
       "farmer": 2600,
@@ -822,7 +838,9 @@
      },
      "needs": "modern_farming"
     }
-   ]
+   ],
+   "capital": 20,
+   "life": 20
   },
   {
    "id": "coffee_estate",
@@ -851,8 +869,10 @@
       "coffee": 340
      },
      "uses": {
-      "fertiliser": 50,
-      "fuel": 20
+      "fertiliser": 22,
+      "fuel": 20,
+      "business": 10,
+      "transport": 7
      },
      "posts": {
       "farmer": 3000,
@@ -870,9 +890,11 @@
       "coffee": 900
      },
      "uses": {
-      "fertiliser": 110,
+      "fertiliser": 45,
       "fuel": 50,
-      "machine_tools": 60
+      "machine_tools": 60,
+      "business": 55,
+      "transport": 18
      },
      "posts": {
       "farmer": 2600,
@@ -883,7 +905,9 @@
      },
      "needs": "modern_farming"
     }
-   ]
+   ],
+   "capital": 20,
+   "life": 20
   },
   {
    "id": "sugar_estate",
@@ -912,9 +936,11 @@
       "sugar": 400
      },
      "uses": {
-      "fertiliser": 60,
+      "fertiliser": 27,
       "fuel": 40,
-      "machine_tools": 20
+      "machine_tools": 20,
+      "business": 12,
+      "transport": 8
      },
      "posts": {
       "farmer": 3000,
@@ -932,9 +958,11 @@
       "sugar": 1300
      },
      "uses": {
-      "fertiliser": 160,
+      "fertiliser": 65,
       "fuel": 130,
-      "machine_tools": 120
+      "machine_tools": 120,
+      "business": 80,
+      "transport": 26
      },
      "posts": {
       "farmer": 2600,
@@ -945,7 +973,9 @@
      },
      "needs": "modern_farming"
     }
-   ]
+   ],
+   "capital": 20,
+   "life": 20
   },
   {
    "id": "tobacco_estate",
@@ -974,8 +1004,10 @@
       "tobacco": 400
      },
      "uses": {
-      "fertiliser": 50,
-      "fuel": 20
+      "fertiliser": 22,
+      "fuel": 20,
+      "business": 12,
+      "transport": 8
      },
      "posts": {
       "farmer": 3000,
@@ -993,9 +1025,11 @@
       "tobacco": 1100
      },
      "uses": {
-      "fertiliser": 110,
+      "fertiliser": 45,
       "fuel": 60,
-      "machine_tools": 70
+      "machine_tools": 70,
+      "business": 65,
+      "transport": 22
      },
      "posts": {
       "farmer": 2600,
@@ -1006,7 +1040,9 @@
      },
      "needs": "modern_farming"
     }
-   ]
+   ],
+   "capital": 20,
+   "life": 20
   },
   {
    "id": "fibre_estate",
@@ -1035,9 +1071,11 @@
       "fibres": 400
      },
      "uses": {
-      "fertiliser": 70,
+      "fertiliser": 32,
       "fuel": 40,
-      "machine_tools": 20
+      "machine_tools": 20,
+      "business": 12,
+      "transport": 8
      },
      "posts": {
       "farmer": 3000,
@@ -1055,10 +1093,12 @@
       "fibres": 1600
      },
      "uses": {
-      "fertiliser": 200,
+      "fertiliser": 80,
       "fuel": 140,
       "machine_tools": 140,
-      "chemicals": 90
+      "chemicals": 90,
+      "business": 95,
+      "transport": 32
      },
      "posts": {
       "farmer": 2600,
@@ -1069,7 +1109,9 @@
      },
      "needs": "modern_farming"
     }
-   ]
+   ],
+   "capital": 20,
+   "life": 20
   },
   {
    "id": "rubber_estate",
@@ -1098,8 +1140,10 @@
       "rubber": 280
      },
      "uses": {
-      "fertiliser": 40,
-      "fuel": 10
+      "fertiliser": 18,
+      "fuel": 10,
+      "business": 8,
+      "transport": 6
      },
      "posts": {
       "farmer": 3000,
@@ -1117,9 +1161,11 @@
       "rubber": 600
      },
      "uses": {
-      "fertiliser": 80,
+      "fertiliser": 32,
       "chemicals": 30,
-      "machine_tools": 30
+      "machine_tools": 30,
+      "business": 36,
+      "transport": 12
      },
      "posts": {
       "farmer": 2600,
@@ -1130,7 +1176,9 @@
      },
      "needs": "modern_farming"
     }
-   ]
+   ],
+   "capital": 20,
+   "life": 20
   },
   {
    "id": "logging",
@@ -1162,7 +1210,9 @@
      },
      "uses": {
       "fuel": 60,
-      "machine_tools": 40
+      "machine_tools": 40,
+      "business": 18,
+      "transport": 12
      },
      "posts": {
       "labourer": 2400,
@@ -1181,7 +1231,9 @@
      },
      "uses": {
       "fuel": 220,
-      "machine_tools": 240
+      "machine_tools": 240,
+      "business": 155,
+      "transport": 50
      },
      "posts": {
       "labourer": 800,
@@ -1192,7 +1244,9 @@
      },
      "needs": "modern_farming"
     }
-   ]
+   ],
+   "capital": 20,
+   "life": 20
   },
   {
    "id": "fishery",
@@ -1207,7 +1261,7 @@
       "fish": 130
      },
      "uses": {
-      "timber": 10
+      "timber": 4
      },
      "posts": {
       "labourer": 4200,
@@ -1226,7 +1280,9 @@
      },
      "uses": {
       "fuel": 140,
-      "ships": 40
+      "ships": 40,
+      "business": 21,
+      "transport": 14
      },
      "posts": {
       "labourer": 2400,
@@ -1246,7 +1302,9 @@
      "uses": {
       "fuel": 280,
       "ships": 160,
-      "grain": 220
+      "grain": 75,
+      "business": 130,
+      "transport": 45
      },
      "posts": {
       "labourer": 800,
@@ -1257,7 +1315,9 @@
      },
      "needs": "modern_farming"
     }
-   ]
+   ],
+   "capital": 20,
+   "life": 20
   },
   {
    "id": "coal_mine",
@@ -1272,7 +1332,7 @@
       "coal": 120
      },
      "uses": {
-      "timber": 10
+      "timber": 4
      },
      "posts": {
       "labourer": 4200,
@@ -1292,7 +1352,9 @@
      "uses": {
       "fuel": 40,
       "electricity": 30,
-      "machine_tools": 40
+      "machine_tools": 40,
+      "business": 36,
+      "transport": 18
      },
      "posts": {
       "labourer": 2400,
@@ -1313,7 +1375,9 @@
       "fuel": 200,
       "electricity": 140,
       "machine_tools": 240,
-      "chemicals": 50
+      "chemicals": 50,
+      "business": 200,
+      "transport": 100
      },
      "posts": {
       "labourer": 800,
@@ -1324,7 +1388,9 @@
      },
      "needs": "modern_mining"
     }
-   ]
+   ],
+   "capital": 25,
+   "life": 18
   },
   {
    "id": "iron_mine",
@@ -1339,7 +1405,7 @@
       "iron_ore": 120
      },
      "uses": {
-      "timber": 10
+      "timber": 4
      },
      "posts": {
       "labourer": 4200,
@@ -1359,7 +1425,9 @@
      "uses": {
       "fuel": 40,
       "electricity": 30,
-      "machine_tools": 40
+      "machine_tools": 40,
+      "business": 40,
+      "transport": 20
      },
      "posts": {
       "labourer": 2400,
@@ -1380,7 +1448,9 @@
       "fuel": 200,
       "electricity": 140,
       "machine_tools": 240,
-      "chemicals": 50
+      "chemicals": 50,
+      "business": 215,
+      "transport": 110
      },
      "posts": {
       "labourer": 800,
@@ -1391,7 +1461,9 @@
      },
      "needs": "modern_mining"
     }
-   ]
+   ],
+   "capital": 25,
+   "life": 18
   },
   {
    "id": "copper_mine",
@@ -1406,7 +1478,7 @@
       "copper": 130
      },
      "uses": {
-      "timber": 10
+      "timber": 4
      },
      "posts": {
       "labourer": 4200,
@@ -1426,7 +1498,9 @@
      "uses": {
       "fuel": 40,
       "electricity": 30,
-      "machine_tools": 40
+      "machine_tools": 40,
+      "business": 45,
+      "transport": 22
      },
      "posts": {
       "labourer": 2400,
@@ -1447,7 +1521,9 @@
       "fuel": 200,
       "electricity": 140,
       "machine_tools": 240,
-      "chemicals": 50
+      "chemicals": 50,
+      "business": 230,
+      "transport": 115
      },
      "posts": {
       "labourer": 800,
@@ -1458,7 +1534,9 @@
      },
      "needs": "modern_mining"
     }
-   ]
+   ],
+   "capital": 25,
+   "life": 18
   },
   {
    "id": "bauxite_mine",
@@ -1473,7 +1551,7 @@
       "bauxite": 120
      },
      "uses": {
-      "timber": 10
+      "timber": 4
      },
      "posts": {
       "labourer": 4200,
@@ -1493,7 +1571,9 @@
      "uses": {
       "fuel": 40,
       "electricity": 30,
-      "machine_tools": 40
+      "machine_tools": 40,
+      "business": 38,
+      "transport": 19
      },
      "posts": {
       "labourer": 2400,
@@ -1514,7 +1594,9 @@
       "fuel": 200,
       "electricity": 140,
       "machine_tools": 240,
-      "chemicals": 50
+      "chemicals": 50,
+      "business": 200,
+      "transport": 100
      },
      "posts": {
       "labourer": 800,
@@ -1525,7 +1607,9 @@
      },
      "needs": "modern_mining"
     }
-   ]
+   ],
+   "capital": 25,
+   "life": 18
   },
   {
    "id": "metal_mine",
@@ -1540,7 +1624,7 @@
       "rare_metals": 130
      },
      "uses": {
-      "timber": 10
+      "timber": 4
      },
      "posts": {
       "labourer": 4200,
@@ -1560,7 +1644,9 @@
      "uses": {
       "fuel": 40,
       "electricity": 30,
-      "machine_tools": 40
+      "machine_tools": 40,
+      "business": 45,
+      "transport": 22
      },
      "posts": {
       "labourer": 2400,
@@ -1581,7 +1667,9 @@
       "fuel": 200,
       "electricity": 140,
       "machine_tools": 240,
-      "chemicals": 50
+      "chemicals": 50,
+      "business": 215,
+      "transport": 110
      },
      "posts": {
       "labourer": 800,
@@ -1592,7 +1680,9 @@
      },
      "needs": "modern_mining"
     }
-   ]
+   ],
+   "capital": 25,
+   "life": 18
   },
   {
    "id": "gold_mine",
@@ -1607,7 +1697,7 @@
       "gold": 130
      },
      "uses": {
-      "timber": 10
+      "timber": 4
      },
      "posts": {
       "labourer": 4200,
@@ -1627,7 +1717,9 @@
      "uses": {
       "fuel": 40,
       "electricity": 30,
-      "machine_tools": 40
+      "machine_tools": 40,
+      "business": 36,
+      "transport": 18
      },
      "posts": {
       "labourer": 2400,
@@ -1648,7 +1740,9 @@
       "fuel": 200,
       "electricity": 140,
       "machine_tools": 240,
-      "chemicals": 50
+      "chemicals": 50,
+      "business": 190,
+      "transport": 95
      },
      "posts": {
       "labourer": 800,
@@ -1659,7 +1753,9 @@
      },
      "needs": "modern_mining"
     }
-   ]
+   ],
+   "capital": 25,
+   "life": 18
   },
   {
    "id": "phosphate_mine",
@@ -1674,7 +1770,7 @@
       "phosphates": 120
      },
      "uses": {
-      "timber": 10
+      "timber": 4
      },
      "posts": {
       "labourer": 4200,
@@ -1694,7 +1790,9 @@
      "uses": {
       "fuel": 40,
       "electricity": 30,
-      "machine_tools": 40
+      "machine_tools": 40,
+      "business": 36,
+      "transport": 18
      },
      "posts": {
       "labourer": 2400,
@@ -1715,7 +1813,9 @@
       "fuel": 200,
       "electricity": 140,
       "machine_tools": 240,
-      "chemicals": 50
+      "chemicals": 50,
+      "business": 180,
+      "transport": 90
      },
      "posts": {
       "labourer": 800,
@@ -1726,7 +1826,9 @@
      },
      "needs": "modern_mining"
     }
-   ]
+   ],
+   "capital": 25,
+   "life": 18
   },
   {
    "id": "uranium_mine",
@@ -1741,7 +1843,7 @@
       "uranium": 130
      },
      "uses": {
-      "timber": 10
+      "timber": 4
      },
      "posts": {
       "labourer": 4200,
@@ -1761,7 +1863,9 @@
      "uses": {
       "fuel": 40,
       "electricity": 30,
-      "machine_tools": 40
+      "machine_tools": 40,
+      "business": 40,
+      "transport": 20
      },
      "posts": {
       "labourer": 2400,
@@ -1782,7 +1886,9 @@
       "fuel": 200,
       "electricity": 140,
       "machine_tools": 240,
-      "chemicals": 50
+      "chemicals": 50,
+      "business": 200,
+      "transport": 100
      },
      "posts": {
       "labourer": 800,
@@ -1793,7 +1899,9 @@
      },
      "needs": "modern_mining"
     }
-   ]
+   ],
+   "capital": 25,
+   "life": 18
   },
   {
    "id": "oil_field",
@@ -1808,7 +1916,7 @@
       "oil": 4200
      },
      "uses": {
-      "steel": 120,
+      "steel": 110,
       "machine_tools": 180,
       "electricity": 100
      },
@@ -1828,11 +1936,12 @@
       "oil": 11000
      },
      "uses": {
-      "steel": 300,
+      "steel": 120,
       "machine_tools": 550,
       "chemicals": 140,
       "electricity": 260,
-      "business": 200
+      "business": 860,
+      "transport": 330
      },
      "posts": {
       "labourer": 800,
@@ -1850,12 +1959,13 @@
       "oil": 17000
      },
      "uses": {
-      "steel": 800,
+      "steel": 200,
       "machine_tools": 1700,
       "chemicals": 250,
       "electricity": 300,
-      "business": 600,
-      "ships": 200
+      "business": 1620,
+      "ships": 200,
+      "transport": 510
      },
      "posts": {
       "labourer": 800,
@@ -1886,7 +1996,9 @@
      "posts": {},
      "needs": "heavy_plant"
     }
-   ]
+   ],
+   "capital": 25,
+   "life": 18
   },
   {
    "id": "gas_field",
@@ -1901,7 +2013,7 @@
       "gas": 4800
      },
      "uses": {
-      "steel": 240,
+      "steel": 215,
       "machine_tools": 200
      },
      "posts": {
@@ -1920,10 +2032,11 @@
       "gas": 12000
      },
      "uses": {
-      "steel": 600,
+      "steel": 240,
       "machine_tools": 700,
       "electricity": 240,
-      "business": 200
+      "business": 920,
+      "transport": 360
      },
      "posts": {
       "labourer": 800,
@@ -1941,11 +2054,12 @@
       "gas": 18000
      },
      "uses": {
-      "steel": 1100,
+      "steel": 275,
       "machine_tools": 1800,
       "chemicals": 400,
       "electricity": 300,
-      "business": 500
+      "business": 1580,
+      "transport": 540
      },
      "posts": {
       "labourer": 800,
@@ -1956,7 +2070,9 @@
      },
      "needs": "deep_wells"
     }
-   ]
+   ],
+   "capital": 25,
+   "life": 18
   },
   {
    "id": "refinery",
@@ -1968,13 +2084,13 @@
      "group": "base",
      "name": "Simple distillation",
      "out": {
-      "fuel": 15000,
-      "chemicals": 600
+      "fuel": 15600
      },
      "uses": {
       "oil": 12900,
       "electricity": 200,
-      "machine_tools": 150
+      "machine_tools": 150,
+      "transport": 310
      },
      "posts": {
       "labourer": 2000,
@@ -1989,14 +2105,14 @@
      "group": "base",
      "name": "Cracking",
      "out": {
-      "fuel": 29000,
-      "chemicals": 2600
+      "fuel": 31600
      },
      "uses": {
       "oil": 23800,
       "electricity": 600,
       "machine_tools": 700,
-      "business": 300
+      "business": 300,
+      "transport": 630
      },
      "posts": {
       "labourer": 900,
@@ -2045,7 +2161,9 @@
      },
      "needs": "robotics"
     }
-   ]
+   ],
+   "capital": 22,
+   "life": 15
   },
   {
    "id": "coal_power",
@@ -2060,7 +2178,7 @@
       "electricity": 2100
      },
      "uses": {
-      "coal": 1050,
+      "coal": 735,
       "machine_tools": 80
      },
      "posts": {
@@ -2079,9 +2197,11 @@
       "electricity": 6200
      },
      "uses": {
-      "coal": 2500,
+      "coal": 1375,
       "machine_tools": 340,
-      "electrical": 120
+      "electrical": 120,
+      "business": 370,
+      "transport": 185
      },
      "posts": {
       "labourer": 900,
@@ -2092,7 +2212,9 @@
      },
      "needs": "turbines"
     }
-   ]
+   ],
+   "capital": 55,
+   "life": 30
   },
   {
    "id": "gas_power",
@@ -2128,7 +2250,9 @@
      "uses": {
       "gas": 3800,
       "machine_tools": 500,
-      "electrical": 200
+      "electrical": 200,
+      "business": 540,
+      "transport": 270
      },
      "posts": {
       "labourer": 900,
@@ -2139,7 +2263,9 @@
      },
      "needs": "turbines"
     }
-   ]
+   ],
+   "capital": 55,
+   "life": 30
   },
   {
    "id": "oil_power",
@@ -2166,7 +2292,9 @@
      },
      "needs": ""
     }
-   ]
+   ],
+   "capital": 55,
+   "life": 30
   },
   {
    "id": "hydro_power",
@@ -2183,7 +2311,7 @@
      "uses": {
       "machine_tools": 300,
       "electrical": 180,
-      "cement": 120
+      "cement": 55
      },
      "posts": {
       "labourer": 900,
@@ -2194,7 +2322,9 @@
      },
      "needs": ""
     }
-   ]
+   ],
+   "capital": 55,
+   "life": 30
   },
   {
    "id": "nuclear_power",
@@ -2223,7 +2353,9 @@
      },
      "needs": "nuclear_power"
     }
-   ]
+   ],
+   "capital": 55,
+   "life": 30
   },
   {
    "id": "wind_power",
@@ -2258,7 +2390,9 @@
      },
      "uses": {
       "electrical": 1600,
-      "machine_tools": 500
+      "machine_tools": 500,
+      "business": 540,
+      "transport": 270
      },
      "posts": {
       "labourer": 900,
@@ -2269,7 +2403,9 @@
      },
      "needs": "cheap_renewables"
     }
-   ]
+   ],
+   "capital": 55,
+   "life": 30
   },
   {
    "id": "steelworks",
@@ -2285,9 +2421,11 @@
      },
      "uses": {
       "iron_ore": 340,
-      "coal": 420,
+      "coal": 295,
       "electricity": 120,
-      "machine_tools": 60
+      "machine_tools": 60,
+      "transport": 50,
+      "business": 34
      },
      "posts": {
       "labourer": 2000,
@@ -2306,10 +2444,13 @@
      },
      "uses": {
       "iron_ore": 900,
-      "coal": 900,
+      "coal": 495,
       "electricity": 360,
       "machine_tools": 360,
-      "chemicals": 120
+      "chemicals": 120,
+      "gas": 50,
+      "transport": 210,
+      "business": 415
      },
      "posts": {
       "labourer": 900,
@@ -2328,10 +2469,13 @@
      },
      "uses": {
       "iron_ore": 900,
-      "coal": 400,
+      "coal": 200,
       "electricity": 1100,
       "machine_tools": 600,
-      "rare_metals": 240
+      "rare_metals": 310,
+      "gas": 105,
+      "transport": 350,
+      "business": 1260
      },
      "posts": {
       "labourer": 900,
@@ -2380,7 +2524,9 @@
      },
      "needs": "robotics"
     }
-   ]
+   ],
+   "capital": 22,
+   "life": 15
   },
   {
    "id": "aluminium_works",
@@ -2398,7 +2544,9 @@
       "bauxite": 600,
       "electricity": 1700,
       "chemicals": 240,
-      "machine_tools": 200
+      "machine_tools": 200,
+      "transport": 155,
+      "business": 105
      },
      "posts": {
       "labourer": 2000,
@@ -2419,7 +2567,10 @@
       "bauxite": 1100,
       "electricity": 2700,
       "chemicals": 400,
-      "machine_tools": 600
+      "machine_tools": 600,
+      "gas": 145,
+      "transport": 490,
+      "business": 1765
      },
      "posts": {
       "labourer": 900,
@@ -2468,7 +2619,9 @@
      },
      "needs": "robotics"
     }
-   ]
+   ],
+   "capital": 22,
+   "life": 15
   },
   {
    "id": "chemical_works",
@@ -2485,9 +2638,11 @@
      "uses": {
       "oil": 300,
       "gas": 240,
-      "coal": 80,
+      "coal": 55,
       "electricity": 160,
-      "machine_tools": 80
+      "machine_tools": 80,
+      "transport": 60,
+      "business": 40
      },
      "posts": {
       "labourer": 2000,
@@ -2509,7 +2664,8 @@
       "gas": 700,
       "electricity": 500,
       "machine_tools": 500,
-      "business": 400
+      "business": 1370,
+      "transport": 380
      },
      "posts": {
       "labourer": 900,
@@ -2580,7 +2736,9 @@
      },
      "needs": "robotics"
     }
-   ]
+   ],
+   "capital": 22,
+   "life": 15
   },
   {
    "id": "fertiliser_works",
@@ -2596,9 +2754,11 @@
      },
      "uses": {
       "gas": 340,
-      "phosphates": 120,
+      "phosphates": 360,
       "electricity": 100,
-      "coal": 80
+      "coal": 55,
+      "transport": 45,
+      "business": 30
      },
      "posts": {
       "labourer": 2000,
@@ -2617,9 +2777,11 @@
      },
      "uses": {
       "gas": 1500,
-      "phosphates": 360,
+      "phosphates": 1080,
       "electricity": 300,
-      "machine_tools": 360
+      "machine_tools": 360,
+      "transport": 280,
+      "business": 1010
      },
      "posts": {
       "labourer": 900,
@@ -2668,7 +2830,9 @@
      },
      "needs": "robotics"
     }
-   ]
+   ],
+   "capital": 22,
+   "life": 15
   },
   {
    "id": "plastics_works",
@@ -2680,13 +2844,14 @@
      "group": "base",
      "name": "Moulding",
      "out": {
-      "plastics": 1300,
-      "household": 200
+      "plastics": 1500
      },
      "uses": {
       "chemicals": 600,
       "electricity": 100,
-      "machine_tools": 40
+      "machine_tools": 40,
+      "transport": 45,
+      "business": 30
      },
      "posts": {
       "labourer": 3400,
@@ -2701,14 +2866,15 @@
      "group": "base",
      "name": "Large polymer plants",
      "out": {
-      "plastics": 6400,
-      "household": 600
+      "plastics": 7000
      },
      "uses": {
       "chemicals": 2700,
       "fuel": 400,
       "electricity": 440,
-      "machine_tools": 400
+      "machine_tools": 400,
+      "transport": 350,
+      "business": 1260
      },
      "posts": {
       "labourer": 900,
@@ -2757,7 +2923,9 @@
      },
      "needs": "robotics"
     }
-   ]
+   ],
+   "capital": 22,
+   "life": 15
   },
   {
    "id": "cement_works",
@@ -2769,12 +2937,14 @@
      "group": "base",
      "name": "Small kilns",
      "out": {
-      "cement": 450,
-      "glass": 180
+      "cement": 630
      },
      "uses": {
-      "coal": 140,
-      "electricity": 50
+      "coal": 100,
+      "electricity": 50,
+      "gas": 13,
+      "transport": 19,
+      "business": 13
      },
      "posts": {
       "labourer": 3400,
@@ -2789,14 +2959,15 @@
      "group": "base",
      "name": "Rotary kilns",
      "out": {
-      "cement": 2600,
-      "glass": 1100
+      "cement": 3700
      },
      "uses": {
-      "coal": 380,
-      "gas": 240,
+      "coal": 190,
+      "gas": 390,
       "electricity": 300,
-      "machine_tools": 240
+      "machine_tools": 240,
+      "transport": 185,
+      "business": 840
      },
      "posts": {
       "labourer": 900,
@@ -2845,7 +3016,102 @@
      },
      "needs": "robotics"
     }
-   ]
+   ],
+   "capital": 22,
+   "life": 15
+  },
+  {
+   "id": "glass_works",
+   "name": "Glassworks",
+   "category": "industry",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Small kilns",
+     "out": {
+      "glass": 630
+     },
+     "uses": {
+      "coal": 100,
+      "electricity": 50,
+      "gas": 13,
+      "transport": 19,
+      "business": 13
+     },
+     "posts": {
+      "labourer": 3400,
+      "operator": 1100,
+      "clerk": 300,
+      "engineer": 100,
+      "manager": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Rotary kilns",
+     "out": {
+      "glass": 3700
+     },
+     "uses": {
+      "coal": 190,
+      "gas": 390,
+      "electricity": 300,
+      "machine_tools": 240,
+      "transport": 185,
+      "business": 840
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "heavy_plant"
+    },
+    {
+     "group": "automation",
+     "name": "Work by hand",
+     "out": {},
+     "uses": {},
+     "posts": {},
+     "needs": ""
+    },
+    {
+     "group": "automation",
+     "name": "Assembly lines",
+     "out": {},
+     "uses": {
+      "electricity": 10,
+      "machine_tools": 20
+     },
+     "posts": {
+      "labourer": -800,
+      "operator": 300
+     },
+     "needs": "automation"
+    },
+    {
+     "group": "automation",
+     "name": "Robots",
+     "out": {},
+     "uses": {
+      "electricity": 20,
+      "machine_tools": 50,
+      "electrical": 20
+     },
+     "posts": {
+      "labourer": -600,
+      "operator": -500,
+      "engineer": 200
+     },
+     "needs": "robotics"
+    }
+   ],
+   "capital": 22,
+   "life": 15
   },
   {
    "id": "paper_mill",
@@ -2860,9 +3126,11 @@
       "paper": 800
      },
      "uses": {
-      "timber": 260,
+      "timber": 115,
       "electricity": 80,
-      "chemicals": 50
+      "chemicals": 50,
+      "transport": 24,
+      "business": 16
      },
      "posts": {
       "labourer": 3400,
@@ -2880,10 +3148,13 @@
       "paper": 4600
      },
      "uses": {
-      "timber": 1200,
+      "timber": 360,
       "electricity": 500,
       "chemicals": 340,
-      "machine_tools": 340
+      "machine_tools": 340,
+      "gas": 70,
+      "transport": 230,
+      "business": 830
      },
      "posts": {
       "labourer": 900,
@@ -2932,7 +3203,9 @@
      },
      "needs": "robotics"
     }
-   ]
+   ],
+   "capital": 22,
+   "life": 15
   },
   {
    "id": "machine_works",
@@ -2947,8 +3220,10 @@
       "machine_tools": 550
      },
      "uses": {
-      "steel": 140,
-      "electricity": 30
+      "steel": 125,
+      "electricity": 30,
+      "transport": 16,
+      "business": 11
      },
      "posts": {
       "labourer": 3400,
@@ -2966,10 +3241,12 @@
       "machine_tools": 2300
      },
      "uses": {
-      "steel": 400,
+      "steel": 160,
       "electrical": 200,
       "engines": 140,
-      "electricity": 80
+      "electricity": 80,
+      "transport": 90,
+      "business": 370
      },
      "posts": {
       "labourer": 2000,
@@ -2987,13 +3264,14 @@
       "machine_tools": 5600
      },
      "uses": {
-      "steel": 600,
+      "steel": 150,
       "electrical": 600,
-      "chips": 200,
+      "chips": 140,
       "engines": 300,
       "electricity": 140,
       "software": 140,
-      "business": 300
+      "business": 1460,
+      "transport": 280
      },
      "posts": {
       "labourer": 900,
@@ -3042,7 +3320,9 @@
      },
      "needs": "robotics"
     }
-   ]
+   ],
+   "capital": 22,
+   "life": 15
   },
   {
    "id": "engine_works",
@@ -3057,9 +3337,11 @@
       "engines": 600
      },
      "uses": {
-      "steel": 160,
+      "steel": 145,
       "rubber": 30,
-      "electricity": 30
+      "electricity": 30,
+      "transport": 18,
+      "business": 12
      },
      "posts": {
       "labourer": 3400,
@@ -3077,12 +3359,14 @@
       "engines": 2600
      },
      "uses": {
-      "steel": 520,
-      "aluminium": 120,
+      "steel": 210,
+      "aluminium": 60,
       "rubber": 100,
       "plastics": 100,
       "machine_tools": 120,
-      "electricity": 80
+      "electricity": 80,
+      "transport": 105,
+      "business": 420
      },
      "posts": {
       "labourer": 2000,
@@ -3100,15 +3384,16 @@
       "engines": 6000
      },
      "uses": {
-      "steel": 740,
-      "aluminium": 400,
+      "steel": 185,
+      "aluminium": 140,
       "rubber": 180,
       "plastics": 340,
       "electrical": 400,
-      "chips": 140,
+      "chips": 100,
       "machine_tools": 400,
       "electricity": 140,
-      "business": 240
+      "business": 1295,
+      "transport": 300
      },
      "posts": {
       "labourer": 900,
@@ -3157,7 +3442,9 @@
      },
      "needs": "robotics"
     }
-   ]
+   ],
+   "capital": 22,
+   "life": 15
   },
   {
    "id": "electrical_works",
@@ -3173,8 +3460,10 @@
      },
      "uses": {
       "copper": 140,
-      "steel": 60,
-      "plastics": 40
+      "steel": 55,
+      "plastics": 40,
+      "transport": 19,
+      "business": 12
      },
      "posts": {
       "labourer": 3400,
@@ -3192,11 +3481,13 @@
       "electrical": 2600
      },
      "uses": {
-      "copper": 460,
-      "steel": 200,
+      "copper": 275,
+      "steel": 80,
       "plastics": 160,
       "machine_tools": 120,
-      "electricity": 60
+      "electricity": 60,
+      "transport": 105,
+      "business": 420
      },
      "posts": {
       "labourer": 2000,
@@ -3214,13 +3505,14 @@
       "electrical": 6000
      },
      "uses": {
-      "copper": 740,
-      "steel": 240,
+      "copper": 335,
+      "steel": 60,
       "plastics": 340,
-      "chips": 500,
+      "chips": 350,
       "machine_tools": 360,
       "electricity": 120,
-      "business": 260
+      "business": 1560,
+      "transport": 300
      },
      "posts": {
       "labourer": 900,
@@ -3269,7 +3561,9 @@
      },
      "needs": "robotics"
     }
-   ]
+   ],
+   "capital": 22,
+   "life": 15
   },
   {
    "id": "chip_works",
@@ -3285,9 +3579,11 @@
      },
      "uses": {
       "chemicals": 200,
-      "rare_metals": 160,
+      "rare_metals": 320,
       "electricity": 160,
-      "machine_tools": 500
+      "machine_tools": 500,
+      "transport": 80,
+      "business": 50
      },
      "posts": {
       "labourer": 900,
@@ -3306,11 +3602,12 @@
      },
      "uses": {
       "chemicals": 400,
-      "rare_metals": 340,
+      "rare_metals": 510,
       "electricity": 340,
       "machine_tools": 1600,
       "software": 240,
-      "business": 300
+      "business": 575,
+      "transport": 290
      },
      "posts": {
       "labourer": 900,
@@ -3359,7 +3656,9 @@
      },
      "needs": "robotics"
     }
-   ]
+   ],
+   "capital": 22,
+   "life": 15
   },
   {
    "id": "textile_mill",
@@ -3374,8 +3673,10 @@
       "clothes": 340
      },
      "uses": {
-      "fibres": 110,
-      "electricity": 10
+      "fibres": 45,
+      "electricity": 10,
+      "transport": 10,
+      "business": 7
      },
      "posts": {
       "labourer": 3400,
@@ -3393,10 +3694,13 @@
       "clothes": 1200
      },
      "uses": {
-      "fibres": 240,
+      "fibres": 145,
       "chemicals": 120,
       "electricity": 60,
-      "machine_tools": 40
+      "machine_tools": 40,
+      "gas": 12,
+      "transport": 50,
+      "business": 190
      },
      "posts": {
       "labourer": 2000,
@@ -3414,12 +3718,14 @@
       "clothes": 3000
      },
      "uses": {
-      "fibres": 440,
+      "fibres": 310,
       "chemicals": 400,
       "plastics": 140,
       "electricity": 120,
       "machine_tools": 160,
-      "business": 220
+      "business": 540,
+      "gas": 45,
+      "transport": 150
      },
      "posts": {
       "labourer": 900,
@@ -3446,7 +3752,7 @@
      },
      "uses": {
       "clothes": -360,
-      "fibres": 40,
+      "fibres": 24,
       "business": 60
      },
      "posts": {},
@@ -3490,11 +3796,132 @@
      },
      "needs": "robotics"
     }
-   ]
+   ],
+   "capital": 22,
+   "life": 15
+  },
+  {
+   "id": "fashion_house",
+   "name": "Fashion houses",
+   "category": "industry",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Tailors",
+     "out": {
+      "fine_clothes": 420
+     },
+     "uses": {
+      "fibres": 24,
+      "clothes": 50,
+      "chemicals": 10,
+      "transport": 13,
+      "business": 8
+     },
+     "posts": {
+      "labourer": 3400,
+      "operator": 1100,
+      "clerk": 300,
+      "engineer": 100,
+      "manager": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Own collections",
+     "out": {
+      "fine_clothes": 1700
+     },
+     "uses": {
+      "fibres": 150,
+      "clothes": 150,
+      "chemicals": 60,
+      "electricity": 30,
+      "machine_tools": 40,
+      "business": 270,
+      "transport": 70
+     },
+     "posts": {
+      "labourer": 2000,
+      "operator": 2100,
+      "clerk": 500,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": "precision_tools"
+    },
+    {
+     "group": "base",
+     "name": "World brands",
+     "out": {
+      "fine_clothes": 3600
+     },
+     "uses": {
+      "fibres": 315,
+      "clothes": 300,
+      "chemicals": 120,
+      "electricity": 60,
+      "machine_tools": 80,
+      "business": 940,
+      "software": 90,
+      "transport": 180
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "fashion_houses"
+    },
+    {
+     "group": "automation",
+     "name": "Work by hand",
+     "out": {},
+     "uses": {},
+     "posts": {},
+     "needs": ""
+    },
+    {
+     "group": "automation",
+     "name": "Assembly lines",
+     "out": {},
+     "uses": {
+      "electricity": 10,
+      "machine_tools": 20
+     },
+     "posts": {
+      "labourer": -800,
+      "operator": 300
+     },
+     "needs": "automation"
+    },
+    {
+     "group": "automation",
+     "name": "Robots",
+     "out": {},
+     "uses": {
+      "electricity": 20,
+      "machine_tools": 50,
+      "electrical": 20
+     },
+     "posts": {
+      "labourer": -600,
+      "operator": -500,
+      "engineer": 200
+     },
+     "needs": "robotics"
+    }
+   ],
+   "capital": 22,
+   "life": 15
   },
   {
    "id": "furniture_works",
-   "name": "Furniture and household goods works",
+   "name": "Furniture works",
    "category": "industry",
    "limit": "",
    "methods": [
@@ -3502,12 +3929,13 @@
      "group": "base",
      "name": "Joiners",
      "out": {
-      "furniture": 220,
-      "household": 140
+      "furniture": 360
      },
      "uses": {
-      "timber": 80,
-      "steel": 20
+      "timber": 36,
+      "steel": 18,
+      "transport": 11,
+      "business": 7
      },
      "posts": {
       "labourer": 3400,
@@ -3522,16 +3950,17 @@
      "group": "base",
      "name": "Series production",
      "out": {
-      "furniture": 900,
-      "household": 800
+      "furniture": 1700
      },
      "uses": {
-      "timber": 220,
-      "steel": 100,
+      "timber": 75,
+      "steel": 40,
       "plastics": 140,
       "glass": 50,
-      "paper": 60,
-      "electricity": 50
+      "paper": 33,
+      "electricity": 50,
+      "transport": 70,
+      "business": 270
      },
      "posts": {
       "labourer": 2000,
@@ -3546,19 +3975,19 @@
      "group": "base",
      "name": "Flat packs",
      "out": {
-      "furniture": 2200,
-      "household": 2200
+      "furniture": 4400
      },
      "uses": {
-      "timber": 460,
-      "steel": 220,
+      "timber": 140,
+      "steel": 55,
       "plastics": 460,
       "glass": 140,
-      "paper": 200,
+      "paper": 110,
       "chemicals": 140,
       "electricity": 120,
       "machine_tools": 200,
-      "business": 260
+      "business": 965,
+      "transport": 220
      },
      "posts": {
       "labourer": 900,
@@ -3607,7 +4036,130 @@
      },
      "needs": "robotics"
     }
-   ]
+   ],
+   "capital": 22,
+   "life": 15
+  },
+  {
+   "id": "household_works",
+   "name": "Household goods works",
+   "category": "industry",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Joiners",
+     "out": {
+      "household": 360
+     },
+     "uses": {
+      "timber": 36,
+      "steel": 18,
+      "transport": 11,
+      "business": 7
+     },
+     "posts": {
+      "labourer": 3400,
+      "operator": 1100,
+      "clerk": 300,
+      "engineer": 100,
+      "manager": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Series production",
+     "out": {
+      "household": 1700
+     },
+     "uses": {
+      "timber": 75,
+      "steel": 40,
+      "plastics": 140,
+      "glass": 50,
+      "paper": 33,
+      "electricity": 50,
+      "transport": 70,
+      "business": 270
+     },
+     "posts": {
+      "labourer": 2000,
+      "operator": 2100,
+      "clerk": 500,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": "precision_tools"
+    },
+    {
+     "group": "base",
+     "name": "Flat packs",
+     "out": {
+      "household": 4400
+     },
+     "uses": {
+      "timber": 140,
+      "steel": 55,
+      "plastics": 460,
+      "glass": 140,
+      "paper": 110,
+      "chemicals": 140,
+      "electricity": 120,
+      "machine_tools": 200,
+      "business": 965,
+      "transport": 220
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "computer_control"
+    },
+    {
+     "group": "automation",
+     "name": "Work by hand",
+     "out": {},
+     "uses": {},
+     "posts": {},
+     "needs": ""
+    },
+    {
+     "group": "automation",
+     "name": "Assembly lines",
+     "out": {},
+     "uses": {
+      "electricity": 10,
+      "machine_tools": 20
+     },
+     "posts": {
+      "labourer": -800,
+      "operator": 300
+     },
+     "needs": "automation"
+    },
+    {
+     "group": "automation",
+     "name": "Robots",
+     "out": {},
+     "uses": {
+      "electricity": 20,
+      "machine_tools": 50,
+      "electrical": 20
+     },
+     "posts": {
+      "labourer": -600,
+      "operator": -500,
+      "engineer": 200
+     },
+     "needs": "robotics"
+    }
+   ],
+   "capital": 22,
+   "life": 15
   },
   {
    "id": "food_works",
@@ -3622,10 +4174,12 @@
       "groceries": 800
      },
      "uses": {
-      "grain": 220,
+      "grain": 130,
       "meat": 100,
       "produce": 60,
-      "sugar": 30
+      "sugar": 24,
+      "transport": 24,
+      "business": 16
      },
      "posts": {
       "labourer": 3400,
@@ -3643,14 +4197,17 @@
       "groceries": 3000
      },
      "uses": {
-      "grain": 560,
-      "meat": 460,
+      "grain": 225,
+      "meat": 275,
       "fish": 140,
       "produce": 200,
-      "sugar": 80,
-      "paper": 80,
+      "sugar": 50,
+      "paper": 45,
       "electricity": 60,
-      "machine_tools": 50
+      "machine_tools": 50,
+      "gas": 30,
+      "transport": 120,
+      "business": 425
      },
      "posts": {
       "labourer": 2000,
@@ -3668,16 +4225,18 @@
       "groceries": 7600
      },
      "uses": {
-      "grain": 1040,
-      "meat": 1300,
+      "grain": 365,
+      "meat": 780,
       "fish": 360,
       "produce": 440,
-      "sugar": 160,
-      "paper": 300,
+      "sugar": 80,
+      "paper": 165,
       "plastics": 260,
       "electricity": 180,
       "machine_tools": 260,
-      "business": 500
+      "business": 1370,
+      "gas": 115,
+      "transport": 380
      },
      "posts": {
       "labourer": 900,
@@ -3726,7 +4285,9 @@
      },
      "needs": "robotics"
     }
-   ]
+   ],
+   "capital": 22,
+   "life": 15
   },
   {
    "id": "drinks_works",
@@ -3741,9 +4302,11 @@
       "alcohol": 600
      },
      "uses": {
-      "grain": 120,
-      "sugar": 40,
-      "glass": 30
+      "grain": 70,
+      "sugar": 32,
+      "glass": 30,
+      "transport": 18,
+      "business": 12
      },
      "posts": {
       "labourer": 3400,
@@ -3761,13 +4324,15 @@
       "alcohol": 4600
      },
      "uses": {
-      "grain": 400,
-      "sugar": 200,
+      "grain": 160,
+      "sugar": 120,
       "produce": 220,
       "glass": 300,
       "electricity": 100,
       "machine_tools": 160,
-      "business": 300
+      "business": 740,
+      "gas": 45,
+      "transport": 185
      },
      "posts": {
       "labourer": 900,
@@ -3794,7 +4359,7 @@
      },
      "uses": {
       "tobacco": 200,
-      "paper": 40
+      "paper": 22
      },
      "posts": {},
      "needs": ""
@@ -3837,7 +4402,9 @@
      },
      "needs": "robotics"
     }
-   ]
+   ],
+   "capital": 22,
+   "life": 15
   },
   {
    "id": "medicine_works",
@@ -3854,8 +4421,10 @@
      "uses": {
       "chemicals": 260,
       "plastics": 50,
-      "paper": 30,
-      "electricity": 30
+      "paper": 21,
+      "electricity": 30,
+      "transport": 36,
+      "business": 24
      },
      "posts": {
       "labourer": 2000,
@@ -3875,11 +4444,12 @@
      "uses": {
       "chemicals": 900,
       "plastics": 200,
-      "paper": 120,
+      "paper": 65,
       "electricity": 140,
       "machine_tools": 340,
       "schooling": 600,
-      "business": 900
+      "business": 2340,
+      "transport": 450
      },
      "posts": {
       "labourer": 900,
@@ -3928,7 +4498,9 @@
      },
      "needs": "robotics"
     }
-   ]
+   ],
+   "capital": 22,
+   "life": 15
   },
   {
    "id": "appliance_works",
@@ -3943,9 +4515,11 @@
       "appliances": 800
      },
      "uses": {
-      "steel": 140,
+      "steel": 125,
       "electrical": 140,
-      "plastics": 60
+      "plastics": 60,
+      "transport": 24,
+      "business": 16
      },
      "posts": {
       "labourer": 3400,
@@ -3963,13 +4537,14 @@
       "appliances": 4200
      },
      "uses": {
-      "steel": 500,
+      "steel": 200,
       "electrical": 800,
       "plastics": 340,
-      "copper": 80,
+      "copper": 50,
       "machine_tools": 200,
       "electricity": 100,
-      "business": 200
+      "business": 335,
+      "transport": 170
      },
      "posts": {
       "labourer": 900,
@@ -4018,7 +4593,9 @@
      },
      "needs": "robotics"
     }
-   ]
+   ],
+   "capital": 22,
+   "life": 15
   },
   {
    "id": "electronics_works",
@@ -4035,7 +4612,9 @@
      "uses": {
       "chips": 300,
       "plastics": 80,
-      "electrical": 120
+      "electrical": 120,
+      "transport": 30,
+      "business": 20
      },
      "posts": {
       "labourer": 3400,
@@ -4053,13 +4632,14 @@
       "electronics": 4800
      },
      "uses": {
-      "chips": 1200,
+      "chips": 960,
       "plastics": 400,
       "electrical": 440,
       "glass": 140,
       "machine_tools": 220,
       "electricity": 100,
-      "business": 240
+      "business": 385,
+      "transport": 190
      },
      "posts": {
       "labourer": 900,
@@ -4086,7 +4666,7 @@
      },
      "uses": {
       "electronics": -900,
-      "chips": 800,
+      "chips": 560,
       "software": 240,
       "plastics": 100
      },
@@ -4131,7 +4711,105 @@
      },
      "needs": "robotics"
     }
-   ]
+   ],
+   "capital": 22,
+   "life": 15
+  },
+  {
+   "id": "computer_works",
+   "name": "Computer works",
+   "category": "industry",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Assembly from parts",
+     "out": {
+      "computers": 1100
+     },
+     "uses": {
+      "chips": 330,
+      "electrical": 130,
+      "plastics": 70,
+      "steel": 18,
+      "transport": 33,
+      "business": 22
+     },
+     "posts": {
+      "labourer": 3400,
+      "operator": 1100,
+      "clerk": 300,
+      "engineer": 100,
+      "manager": 100
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Own designs",
+     "out": {
+      "computers": 5200
+     },
+     "uses": {
+      "chips": 1190,
+      "electrical": 600,
+      "plastics": 250,
+      "steel": 20,
+      "electricity": 50,
+      "software": 250,
+      "business": 935,
+      "transport": 260
+     },
+     "posts": {
+      "labourer": 900,
+      "operator": 2600,
+      "clerk": 700,
+      "engineer": 500,
+      "manager": 300
+     },
+     "needs": "personal_computers"
+    },
+    {
+     "group": "automation",
+     "name": "Work by hand",
+     "out": {},
+     "uses": {},
+     "posts": {},
+     "needs": ""
+    },
+    {
+     "group": "automation",
+     "name": "Assembly lines",
+     "out": {},
+     "uses": {
+      "electricity": 10,
+      "machine_tools": 20
+     },
+     "posts": {
+      "labourer": -800,
+      "operator": 300
+     },
+     "needs": "automation"
+    },
+    {
+     "group": "automation",
+     "name": "Robots",
+     "out": {},
+     "uses": {
+      "electricity": 20,
+      "machine_tools": 50,
+      "electrical": 20
+     },
+     "posts": {
+      "labourer": -600,
+      "operator": -500,
+      "engineer": 200
+     },
+     "needs": "robotics"
+    }
+   ],
+   "capital": 22,
+   "life": 15
   },
   {
    "id": "car_works",
@@ -4147,10 +4825,12 @@
      },
      "uses": {
       "engines": 500,
-      "steel": 220,
+      "steel": 200,
       "rubber": 40,
       "glass": 30,
-      "plastics": 40
+      "plastics": 40,
+      "transport": 45,
+      "business": 30
      },
      "posts": {
       "labourer": 3400,
@@ -4169,13 +4849,15 @@
      },
      "uses": {
       "engines": 1900,
-      "steel": 740,
+      "steel": 295,
       "rubber": 120,
       "glass": 120,
       "plastics": 260,
       "electrical": 260,
       "electricity": 100,
-      "machine_tools": 240
+      "machine_tools": 240,
+      "transport": 255,
+      "business": 510
      },
      "posts": {
       "labourer": 2000,
@@ -4194,16 +4876,17 @@
      },
      "uses": {
       "engines": 3900,
-      "steel": 1100,
-      "aluminium": 240,
+      "steel": 275,
+      "aluminium": 85,
       "rubber": 200,
       "glass": 240,
       "plastics": 640,
       "electrical": 740,
-      "chips": 200,
+      "chips": 140,
       "electricity": 180,
       "machine_tools": 660,
-      "business": 500
+      "business": 2340,
+      "transport": 650
      },
      "posts": {
       "labourer": 900,
@@ -4252,7 +4935,9 @@
      },
      "needs": "robotics"
     }
-   ]
+   ],
+   "capital": 22,
+   "life": 15
   },
   {
    "id": "luxury_works",
@@ -4267,8 +4952,10 @@
       "luxuries": 600
      },
      "uses": {
-      "gold": 180,
-      "rare_metals": 20
+      "gold": 325,
+      "rare_metals": 40,
+      "transport": 18,
+      "business": 12
      },
      "posts": {
       "labourer": 3400,
@@ -4286,10 +4973,11 @@
       "luxuries": 4200
      },
      "uses": {
-      "gold": 800,
-      "rare_metals": 200,
-      "fibres": 60,
-      "business": 700
+      "gold": 1440,
+      "rare_metals": 300,
+      "fibres": 36,
+      "business": 700,
+      "transport": 170
      },
      "posts": {
       "labourer": 900,
@@ -4300,12 +4988,14 @@
      },
      "needs": "fashion_houses"
     }
-   ]
+   ],
+   "capital": 22,
+   "life": 15
   },
   {
    "id": "software_house",
    "name": "Software and media houses",
-   "category": "industry",
+   "category": "urban",
    "limit": "",
    "methods": [
     {
@@ -4315,7 +5005,7 @@
       "software": 1100
      },
      "uses": {
-      "paper": 140,
+      "paper": 100,
       "electronics": 30,
       "business": 60
      },
@@ -4367,7 +5057,9 @@
      },
      "needs": "internet"
     }
-   ]
+   ],
+   "capital": 12,
+   "life": 8
   },
   {
    "id": "arms_works",
@@ -4379,13 +5071,14 @@
      "group": "base",
      "name": "Rifles and shells",
      "out": {
-      "small_arms": 400,
-      "ammunition": 400
+      "small_arms": 800
      },
      "uses": {
-      "steel": 140,
+      "steel": 125,
       "chemicals": 90,
-      "copper": 50
+      "copper": 50,
+      "transport": 24,
+      "business": 16
      },
      "posts": {
       "labourer": 2000,
@@ -4400,15 +5093,16 @@
      "group": "base",
      "name": "Modern infantry arms",
      "out": {
-      "small_arms": 1600,
-      "ammunition": 1800
+      "small_arms": 3400
      },
      "uses": {
-      "steel": 340,
+      "steel": 135,
       "chemicals": 340,
-      "copper": 140,
-      "chips": 60,
-      "machine_tools": 160
+      "copper": 85,
+      "chips": 50,
+      "machine_tools": 160,
+      "transport": 135,
+      "business": 540
      },
      "posts": {
       "labourer": 1400,
@@ -4419,7 +5113,65 @@
      },
      "needs": "precision_tools"
     }
-   ]
+   ],
+   "capital": 22,
+   "life": 15
+  },
+  {
+   "id": "munition_works",
+   "name": "Ammunition works",
+   "category": "industry",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Rifles and shells",
+     "out": {
+      "ammunition": 800
+     },
+     "uses": {
+      "steel": 125,
+      "chemicals": 90,
+      "copper": 50,
+      "transport": 24,
+      "business": 16
+     },
+     "posts": {
+      "labourer": 2000,
+      "operator": 2100,
+      "clerk": 500,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Modern infantry arms",
+     "out": {
+      "ammunition": 3400
+     },
+     "uses": {
+      "steel": 135,
+      "chemicals": 340,
+      "copper": 85,
+      "chips": 50,
+      "machine_tools": 160,
+      "transport": 135,
+      "business": 540
+     },
+     "posts": {
+      "labourer": 1400,
+      "operator": 2400,
+      "clerk": 500,
+      "engineer": 500,
+      "manager": 200
+     },
+     "needs": "precision_tools"
+    }
+   ],
+   "capital": 22,
+   "life": 15
   },
   {
    "id": "tank_works",
@@ -4434,9 +5186,11 @@
       "heavy_weapons": 1100
      },
      "uses": {
-      "steel": 240,
+      "steel": 215,
       "engines": 160,
-      "electrical": 40
+      "electrical": 40,
+      "transport": 33,
+      "business": 22
      },
      "posts": {
       "labourer": 2000,
@@ -4454,12 +5208,14 @@
       "heavy_weapons": 4600
      },
      "uses": {
-      "steel": 540,
+      "steel": 215,
       "engines": 600,
       "electrical": 340,
-      "chips": 140,
+      "chips": 110,
       "machine_tools": 300,
-      "rare_metals": 80
+      "rare_metals": 120,
+      "transport": 185,
+      "business": 615
      },
      "posts": {
       "labourer": 1400,
@@ -4470,7 +5226,9 @@
      },
      "needs": "precision_tools"
     }
-   ]
+   ],
+   "capital": 22,
+   "life": 15
   },
   {
    "id": "aircraft_works",
@@ -4487,7 +5245,9 @@
      "uses": {
       "aluminium": 240,
       "engines": 300,
-      "electrical": 140
+      "electrical": 140,
+      "transport": 50,
+      "business": 32
      },
      "posts": {
       "labourer": 2000,
@@ -4505,14 +5265,15 @@
       "aircraft": 7200
      },
      "uses": {
-      "aluminium": 700,
+      "aluminium": 245,
       "engines": 1100,
       "electrical": 800,
-      "chips": 240,
-      "rare_metals": 200,
+      "chips": 170,
+      "rare_metals": 260,
       "machine_tools": 400,
       "software": 140,
-      "business": 400
+      "business": 1295,
+      "transport": 360
      },
      "posts": {
       "labourer": 1400,
@@ -4540,13 +5301,74 @@
      "uses": {
       "aircraft": -1100,
       "chemicals": 200,
-      "chips": 140,
+      "chips": 110,
       "electrical": 100
      },
      "posts": {},
      "needs": "rocketry"
     }
-   ]
+   ],
+   "capital": 22,
+   "life": 15
+  },
+  {
+   "id": "missile_works",
+   "name": "Missile works",
+   "category": "industry",
+   "limit": "",
+   "methods": [
+    {
+     "group": "base",
+     "name": "Short-range rockets",
+     "out": {
+      "missiles": 1500
+     },
+     "uses": {
+      "steel": 110,
+      "aluminium": 120,
+      "chemicals": 160,
+      "electrical": 160,
+      "transport": 45,
+      "business": 30
+     },
+     "posts": {
+      "labourer": 2000,
+      "operator": 2100,
+      "clerk": 500,
+      "engineer": 200,
+      "manager": 200
+     },
+     "needs": ""
+    },
+    {
+     "group": "base",
+     "name": "Guided missiles",
+     "out": {
+      "missiles": 6200
+     },
+     "uses": {
+      "steel": 80,
+      "aluminium": 250,
+      "chemicals": 500,
+      "electrical": 900,
+      "chips": 280,
+      "machine_tools": 300,
+      "software": 150,
+      "business": 640,
+      "transport": 250
+     },
+     "posts": {
+      "labourer": 1400,
+      "operator": 2400,
+      "clerk": 500,
+      "engineer": 500,
+      "manager": 200
+     },
+     "needs": "rocketry"
+    }
+   ],
+   "capital": 22,
+   "life": 15
   },
   {
    "id": "shipyard",
@@ -4561,8 +5383,10 @@
       "ships": 600
      },
      "uses": {
-      "steel": 180,
-      "engines": 60
+      "steel": 160,
+      "engines": 60,
+      "transport": 18,
+      "business": 12
      },
      "posts": {
       "labourer": 3400,
@@ -4580,11 +5404,13 @@
       "ships": 4200
      },
      "uses": {
-      "steel": 1100,
+      "steel": 440,
       "engines": 500,
       "electrical": 200,
       "machine_tools": 200,
-      "electricity": 60
+      "electricity": 60,
+      "transport": 170,
+      "business": 670
      },
      "posts": {
       "labourer": 900,
@@ -4595,7 +5421,9 @@
      },
      "needs": "precision_tools"
     }
-   ]
+   ],
+   "capital": 22,
+   "life": 15
   },
   {
    "id": "construction",
@@ -4607,12 +5435,17 @@
      "group": "base",
      "name": "Hand labour",
      "out": {
-      "construction": 600
+      "construction": 1000
      },
      "uses": {
-      "cement": 70,
-      "timber": 60,
-      "steel": 40
+      "cement": 30,
+      "timber": 15,
+      "steel": 35,
+      "machine_tools": 130,
+      "engines": 30,
+      "electrical": 35,
+      "transport": 80,
+      "business": 110
      },
      "posts": {
       "labourer": 3800,
@@ -4627,16 +5460,22 @@
      "group": "base",
      "name": "Building machines",
      "out": {
-      "construction": 2600
+      "construction": 4000
      },
      "uses": {
-      "cement": 240,
-      "timber": 140,
-      "steel": 260,
-      "glass": 80,
-      "machine_tools": 140,
-      "fuel": 80,
-      "plastics": 40
+      "cement": 40,
+      "timber": 20,
+      "steel": 90,
+      "glass": 40,
+      "plastics": 40,
+      "fuel": 50,
+      "machine_tools": 520,
+      "engines": 130,
+      "cars": 120,
+      "electrical": 180,
+      "computers": 50,
+      "business": 750,
+      "transport": 240
      },
      "posts": {
       "labourer": 2200,
@@ -4652,19 +5491,24 @@
      "group": "base",
      "name": "Prefabricated parts",
      "out": {
-      "construction": 5600
+      "construction": 8600
      },
      "uses": {
-      "cement": 360,
-      "timber": 240,
-      "steel": 520,
-      "glass": 220,
-      "aluminium": 120,
-      "machine_tools": 340,
-      "fuel": 140,
-      "plastics": 180,
-      "electrical": 240,
-      "business": 300
+      "cement": 30,
+      "timber": 35,
+      "steel": 85,
+      "glass": 80,
+      "aluminium": 30,
+      "plastics": 110,
+      "fuel": 60,
+      "machine_tools": 1000,
+      "engines": 200,
+      "cars": 350,
+      "electrical": 350,
+      "computers": 320,
+      "software": 600,
+      "business": 2100,
+      "transport": 400
      },
      "posts": {
       "labourer": 1400,
@@ -4676,7 +5520,9 @@
      },
      "needs": "modern_building"
     }
-   ]
+   ],
+   "capital": 10,
+   "life": 12
   },
   {
    "id": "shops",
@@ -4691,7 +5537,7 @@
       "services": 240
      },
      "uses": {
-      "groceries": 20,
+      "groceries": 12,
       "transport": 10
      },
      "posts": {
@@ -4708,11 +5554,11 @@
       "services": 1400
      },
      "uses": {
-      "groceries": 80,
-      "meat": 30,
+      "groceries": 65,
+      "meat": 18,
       "electricity": 50,
       "transport": 80,
-      "paper": 20
+      "paper": 11
      },
      "posts": {
       "shopkeeper": 1600,
@@ -4729,8 +5575,8 @@
       "services": 3300
      },
      "uses": {
-      "groceries": 140,
-      "meat": 60,
+      "groceries": 110,
+      "meat": 36,
       "alcohol": 50,
       "electricity": 140,
       "transport": 240,
@@ -4745,7 +5591,9 @@
      },
      "needs": "personal_computers"
     }
-   ]
+   ],
+   "capital": 14,
+   "life": 14
   },
   {
    "id": "offices",
@@ -4760,7 +5608,7 @@
       "business": 600
      },
      "uses": {
-      "paper": 20,
+      "paper": 14,
       "electricity": 10
      },
      "posts": {
@@ -4778,7 +5626,7 @@
       "business": 3300
      },
      "uses": {
-      "paper": 60,
+      "paper": 33,
       "electricity": 60,
       "telecom": 140,
       "computers": 80,
@@ -4799,7 +5647,7 @@
       "business": 6600
      },
      "uses": {
-      "paper": 50,
+      "paper": 28,
       "electricity": 100,
       "telecom": 400,
       "computers": 220,
@@ -4814,7 +5662,9 @@
      },
      "needs": "internet"
     }
-   ]
+   ],
+   "capital": 14,
+   "life": 14
   },
   {
    "id": "housing_estate",
@@ -4829,8 +5679,8 @@
       "housing": 600
      },
      "uses": {
-      "timber": 30,
-      "cement": 30
+      "timber": 14,
+      "cement": 14
      },
      "posts": {
       "labourer": 3000,
@@ -4847,9 +5697,9 @@
       "housing": 8000
      },
      "uses": {
-      "timber": 100,
-      "cement": 140,
-      "steel": 80,
+      "timber": 30,
+      "cement": 18,
+      "steel": 20,
       "electricity": 80,
       "business": 400
      },
@@ -4861,7 +5711,9 @@
      },
      "needs": "retail"
     }
-   ]
+   ],
+   "capital": 95,
+   "life": 60
   },
   {
    "id": "haulage",
@@ -4898,7 +5750,7 @@
       "fuel": 400,
       "engines": 240,
       "cars": 140,
-      "steel": 120,
+      "steel": 30,
       "electricity": 140,
       "business": 100
      },
@@ -4911,7 +5763,9 @@
      },
      "needs": "heavy_plant"
     }
-   ]
+   ],
+   "capital": 38,
+   "life": 24
   },
   {
    "id": "airport",
@@ -4961,7 +5815,9 @@
      },
      "needs": "jet_engines"
     }
-   ]
+   ],
+   "capital": 38,
+   "life": 24
   },
   {
    "id": "port",
@@ -5010,7 +5866,9 @@
      },
      "needs": "containers"
     }
-   ]
+   ],
+   "capital": 38,
+   "life": 24
   },
   {
    "id": "telecom_net",
@@ -5081,7 +5939,9 @@
      },
      "needs": "internet"
     }
-   ]
+   ],
+   "capital": 38,
+   "life": 24
   },
   {
    "id": "trade_centre",
@@ -5128,7 +5988,9 @@
      },
      "needs": "containers"
     }
-   ]
+   ],
+   "capital": 12,
+   "life": 8
   },
   {
    "id": "hospital",
@@ -5143,7 +6005,7 @@
       "health": 300
      },
      "uses": {
-      "medicines": 50,
+      "medicines": 25,
       "electricity": 10
      },
      "posts": {
@@ -5161,11 +6023,11 @@
       "health": 1800
      },
      "uses": {
-      "medicines": 240,
+      "medicines": 120,
       "electricity": 50,
       "electrical": 50,
-      "groceries": 30,
-      "paper": 10
+      "groceries": 24,
+      "paper": 6
      },
      "posts": {
       "academic": 1200,
@@ -5182,11 +6044,11 @@
       "health": 4000
      },
      "uses": {
-      "medicines": 640,
+      "medicines": 350,
       "electricity": 90,
       "electrical": 240,
       "computers": 60,
-      "groceries": 50,
+      "groceries": 40,
       "business": 120
      },
      "posts": {
@@ -5198,7 +6060,9 @@
      },
      "needs": "biotech"
     }
-   ]
+   ],
+   "capital": 20,
+   "life": 28
   },
   {
    "id": "school",
@@ -5213,7 +6077,7 @@
       "schooling": 260
      },
      "uses": {
-      "paper": 20
+      "paper": 14
      },
      "posts": {
       "academic": 3600,
@@ -5229,7 +6093,7 @@
       "schooling": 1800
      },
      "uses": {
-      "paper": 70,
+      "paper": 38,
       "electricity": 40,
       "computers": 30,
       "software": 10
@@ -5248,7 +6112,7 @@
       "schooling": 3000
      },
      "uses": {
-      "paper": 60,
+      "paper": 33,
       "electricity": 60,
       "computers": 140,
       "software": 120,
@@ -5262,7 +6126,9 @@
      },
      "needs": "internet"
     }
-   ]
+   ],
+   "capital": 20,
+   "life": 28
   },
   {
    "id": "administration",
@@ -5277,7 +6143,7 @@
       "authority": 1000
      },
      "uses": {
-      "paper": 30
+      "paper": 21
      },
      "posts": {
       "civil": 3200,
@@ -5293,7 +6159,7 @@
       "authority": 2200
      },
      "uses": {
-      "paper": 60,
+      "paper": 33,
       "computers": 60,
       "electricity": 40,
       "telecom": 60,
@@ -5327,7 +6193,9 @@
      },
      "needs": "internet"
     }
-   ]
+   ],
+   "capital": 20,
+   "life": 28
   },
   {
    "id": "barracks",
@@ -5345,7 +6213,7 @@
       "small_arms": 30,
       "ammunition": 20,
       "clothes": 20,
-      "groceries": 40
+      "groceries": 24
      },
      "posts": {
       "soldier": 4700,
@@ -5365,7 +6233,7 @@
       "heavy_weapons": 260,
       "fuel": 80,
       "clothes": 30,
-      "groceries": 60,
+      "groceries": 50,
       "transport": 40
      },
      "posts": {
@@ -5389,7 +6257,7 @@
       "fuel": 140,
       "electronics": 140,
       "clothes": 40,
-      "groceries": 70,
+      "groceries": 55,
       "transport": 80
      },
      "posts": {
@@ -5400,7 +6268,9 @@
      },
      "needs": "computer_control"
     }
-   ]
+   ],
+   "capital": 15,
+   "life": 20
   },
   {
    "id": "naval_base",
@@ -5418,7 +6288,7 @@
       "ships": 240,
       "fuel": 70,
       "ammunition": 30,
-      "groceries": 40
+      "groceries": 24
      },
      "posts": {
       "soldier": 4200,
@@ -5438,7 +6308,7 @@
       "fuel": 260,
       "missiles": 240,
       "electronics": 140,
-      "groceries": 70
+      "groceries": 55
      },
      "posts": {
       "soldier": 3800,
@@ -5448,7 +6318,9 @@
      },
      "needs": "jet_engines"
     }
-   ]
+   ],
+   "capital": 15,
+   "life": 20
   },
   {
    "id": "air_base",
@@ -5466,7 +6338,7 @@
       "aircraft": 400,
       "fuel": 140,
       "ammunition": 40,
-      "groceries": 40
+      "groceries": 24
      },
      "posts": {
       "soldier": 3600,
@@ -5486,7 +6358,7 @@
       "fuel": 360,
       "missiles": 340,
       "electronics": 140,
-      "groceries": 60
+      "groceries": 50
      },
      "posts": {
       "soldier": 3000,
@@ -5496,7 +6368,9 @@
      },
      "needs": "jet_engines"
     }
-   ]
+   ],
+   "capital": 15,
+   "life": 20
   },
   {
    "id": "subsistence",
@@ -5521,7 +6395,9 @@
      },
      "needs": ""
     }
-   ]
+   ],
+   "capital": 0,
+   "life": 0
   }
  ],
  "needs": [

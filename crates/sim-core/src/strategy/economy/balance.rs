@@ -1,0 +1,224 @@
+//! What keeps a country in balance with the world and with itself: trade that follows prices,
+//! savings that move between countries, the exchange rate and the amount of money.
+use super::*;
+
+/// Weeks between two reviews of slow things.
+pub const ECO_MONTH: u32 = 4;
+/// Weeks of spending that a Treasury likes to have in hand.
+pub const ECO_TREASURY_WEEKS: i64 = 8;
+
+impl EcoState {
+    pub(super) fn after_week(&mut self, pops: &mut dyn EcoPops) {
+        for p in &mut self.places {
+            let l = self.lands.get_mut(&p.land).expect("a country");
+            // Savers lend while builders have a use for it.
+            if l.pool < l.invest * ECO_POOL_WEEKS * 3 / 2 {
+                l.pool += pops.lend(&p.id);
+            }
+            p.spare = pops.spare(&p.id);
+        }
+        self.trade_week();
+        self.lend_week();
+        self.build_week();
+        self.count_centres();
+        if self.week.is_multiple_of(ECO_MONTH) {
+            self.close_month();
+            self.price_month();
+            self.tax_month();
+            self.office_month();
+            self.money_month(pops);
+        }
+    }
+    pub(super) fn count_centres(&mut self) {
+        for l in self.lands.values_mut() {
+            l.centres = 0;
+            l.at_work = 0;
+        }
+        for p in &self.places {
+            let l = self.lands.get_mut(&p.land).expect("a country");
+            for b in &p.buildings {
+                l.at_work += b.staff;
+                if b.info().main == ECO_TRADE {
+                    l.centres += b.staff;
+                }
+            }
+        }
+    }
+    /// Traders move goods towards the better price, a little every week.
+    fn trade_week(&mut self) {
+        let Some(world) = &self.world else { return };
+        let goods = &eco_table().goods;
+        for l in self.lands.values_mut() {
+            let home = &self.markets[self
+                .markets
+                .binary_search_by(|m| m.id.cmp(&l.market))
+                .expect("a market")];
+            for (g, info) in goods.iter().enumerate() {
+                if !info.traded {
+                    continue;
+                }
+                let inside = home.prices[g];
+                let outside = eco_part(world.prices[g], l.rate, ECO_ONE);
+                let landed = eco_part(outside, ECO_ONE + l.duty(g), ECO_ONE);
+                let step = |quantity: &mut i64, gap: i64| {
+                    let by = (gap / 8).clamp(-200, 200);
+                    *quantity += eco_part(*quantity, by, ECO_ONE);
+                    if gap > 1500 && *quantity < home.buys[g] / 2000 {
+                        *quantity += home.buys[g] / 20_000 + 1;
+                    }
+                };
+                step(
+                    &mut l.imports[g],
+                    eco_part(inside, ECO_ONE, landed.max(1)) - ECO_ONE,
+                );
+                step(
+                    &mut l.exports[g],
+                    eco_part(outside, ECO_ONE, inside.max(1)) - ECO_ONE,
+                );
+                // Nobody sells more abroad than the market has.
+                l.exports[g] = l.exports[g].min(home.sells[g] * 95 / 100);
+            }
+        }
+    }
+    /// Savings of surplus countries reach the pools of others; the exchange rate does the rest.
+    fn lend_week(&mut self) {
+        let wish = |l: &EcoLand| {
+            // A pool that holds more than half a year of building looks for uses abroad.
+            let idle = (l.pool - eco_part(l.flows.gdp, l.thrift, ECO_ONE) * 26).max(0);
+            eco_part(l.flows.gdp, l.lending, 1_000_000) - idle / 26
+        };
+        let (mut give, mut take) = (0, 0);
+        for l in self.lands.values() {
+            let w = wish(l);
+            if w < 0 {
+                give += (-w).min(l.pool.max(0) / 2);
+            } else {
+                take += w;
+            }
+            take += l.sent_home;
+        }
+        let sum = give.min(take);
+        let (mut in_, mut out) = (0, 0);
+        for l in self.lands.values_mut() {
+            let w = wish(l);
+            let moved = if w < 0 {
+                let part = eco_part((-w).min(l.pool.max(0) / 2), sum, give.max(1));
+                out += part;
+                -part
+            } else {
+                let part = eco_part(w, sum, take.max(1));
+                in_ += part;
+                part
+            };
+            let home = eco_part(l.sent_home, sum, take.max(1));
+            in_ += home;
+            l.arrived += home;
+            l.pool += moved;
+            let moved = moved + home;
+            l.abroad += moved;
+            // More bought abroad than sold and borrowed: foreign money grows dearer.
+            let gap = l.flows.imports - l.flows.exports - moved;
+            let size = (l.flows.imports + l.flows.exports).max(1);
+            let by = eco_part(gap, ECO_ONE, size).clamp(-5000, 5000) / 60;
+            l.rate = (l.rate + eco_part(l.rate, by, ECO_ONE)).clamp(2000, 50_000);
+        }
+        if let Some(w) = &mut self.world {
+            w.till += out - in_;
+        }
+    }
+    /// The price of the basket that an ordinary home buys.
+    fn price_month(&mut self) {
+        let t = eco_table();
+        let weights: Vec<(usize, i64)> = t
+            .needs
+            .iter()
+            .flat_map(|n| {
+                n.goods
+                    .iter()
+                    .map(|(g, w)| (*g, w * n.spend_at(2500) / 100_000))
+            })
+            .collect();
+        let mut sums: BTreeMap<String, (i64, i64)> = BTreeMap::new();
+        for p in &self.places {
+            let l = &self.lands[&p.land];
+            let m = &self.markets[self
+                .markets
+                .binary_search_by(|m| m.id.cmp(&l.market))
+                .expect("a market")];
+            let (mut cost, mut all) = (0, 0);
+            for (g, w) in &weights {
+                cost += w * t.local[*g].map_or(m.prices[*g], |s| p.local[s]);
+                all += w;
+            }
+            let size = p.buildings.iter().map(|b| b.staff).sum::<i64>() / 1000 + 1;
+            let s = sums.entry(p.land.clone()).or_default();
+            s.0 += cost / all.max(1) * size;
+            s.1 += size;
+        }
+        for (code, (cost, size)) in sums {
+            self.lands.get_mut(&code).expect("a country").price_level = cost / size.max(1);
+        }
+    }
+    /// Officials move the rates a little so that the Treasury keeps some weeks of spending.
+    fn tax_month(&mut self) {
+        for l in self.lands.values_mut().filter(|l| l.auto_taxes) {
+            let aim = l.flows.outlays * ECO_TREASURY_WEEKS;
+            let gap = l.flows.outlays - l.flows.taxes + (aim - l.treasury) / 104;
+            let by = eco_part(gap, ECO_ONE, l.flows.taxes.max(1)).clamp(-200, 200) / 2;
+            for rate in [
+                &mut l.taxes.wages,
+                &mut l.taxes.goods,
+                &mut l.taxes.payroll,
+                &mut l.taxes.dividends,
+            ] {
+                *rate = (*rate + eco_part(*rate, by, ECO_ONE) + by.signum()).clamp(100, 6000);
+            }
+        }
+    }
+    /// A government left to itself gives up posts when it is deep in debt, and adds some
+    /// when it has far more than it needs.
+    fn office_month(&mut self) {
+        for p in &mut self.places {
+            let l = &self.lands[&p.land];
+            let aim = l.flows.outlays * ECO_TREASURY_WEEKS;
+            let by = match l.treasury {
+                _ if !l.auto_taxes => continue,
+                t if t < -aim / 2 => -15,
+                t if t > aim * 3 / 2 => 4,
+                _ => continue,
+            };
+            for b in p.buildings.iter_mut().filter(|b| b.info().public()) {
+                b.size = (b.size + eco_part(b.size, by, 1000)).max(1);
+            }
+        }
+    }
+    /// Money in all purses of each country.
+    pub fn money_by_land(&self, pops: &dyn EcoPops) -> BTreeMap<String, i64> {
+        let mut sums: BTreeMap<String, i64> = self
+            .lands
+            .iter()
+            .map(|(c, l)| (c.clone(), l.treasury + l.pool + l.arrived))
+            .collect();
+        for p in &self.places {
+            *sums.get_mut(&p.land).expect("a country") +=
+                p.buildings.iter().map(|b| b.cash).sum::<i64>() + pops.saved(&p.id);
+        }
+        sums
+    }
+    /// The central bank keeps money in step with real output, so prices keep their level.
+    fn money_month(&mut self, pops: &mut dyn EcoPops) {
+        let money = self.money_by_land(pops);
+        for (code, l) in &mut self.lands {
+            // Easier when prices are below where the bank wants them, tighter when above.
+            let lean = (ECO_ONE * 2 - l.price_level).clamp(ECO_ONE / 2, ECO_ONE * 3 / 2);
+            let aim = eco_part(eco_part(l.flows.real, l.money_weeks, 100), lean, ECO_ONE);
+            let most = l.flows.gdp.max(0) * i64::from(ECO_MONTH) * 3 / 100;
+            let new = ((aim - money[code]) / 13).clamp(-most, most);
+            l.issued += new;
+            l.pool += new - new / 2;
+            l.treasury += new / 2;
+            // Lopsided trade does not last for ever: it shrinks by some 8% a year.
+            l.lending -= l.lending / 156;
+        }
+    }
+}

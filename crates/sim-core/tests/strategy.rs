@@ -6,6 +6,7 @@ mod casus;
 mod cheats;
 mod cities;
 mod currencies;
+mod economy;
 mod embassies;
 mod espionage;
 mod focus_trees;

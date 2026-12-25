@@ -728,6 +728,7 @@ impl World {
         world.open_public_finance(content);
         world.seed_demographics(content)?;
         world.seed_population(content)?;
+        world.open_economy();
         world.seed_private_payroll(content)?;
         world.seed_production(content)?;
         world.seed_executive_identities(content)?;

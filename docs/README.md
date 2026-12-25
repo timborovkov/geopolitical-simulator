@@ -21,7 +21,7 @@
 
 ## Design
 
-- [Economy](economy-design.md): draft of the goods, buildings and pops economy; not built yet
+- [Economy](economy-design.md): design and state of the goods, buildings and pops economy; runs in the campaign, but nothing else reads it yet
 - [Technical overview](technical-research.md) and [world-data specification](world-data-specification.md)
 - [War and diplomacy](war-and-diplomacy-design.md): planned detailed treaty texts, supply routes and unit movement
 - [Markets and trade](markets-and-trade-design.md): planned regional markets
