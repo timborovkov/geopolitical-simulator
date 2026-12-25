@@ -122,3 +122,29 @@ fn votes_and_declarations_show_what_is_expected_and_what_can_be_done() {
     );
     assert_eq!(alerts(&world).len(), 1);
 }
+
+#[test]
+fn a_struggle_abroad_leads_to_its_movement() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let world = World::new(&content, id("JPN"), 5).unwrap();
+    // Too weak for the list of the strongest, so only the link can bring it up.
+    let all = &state(&world).unwrap().independence.movements;
+    let weakest = (all.iter().filter(|m| m.country.0 != "JPN"))
+        .min_by_key(|m| (world.self_rule_strength(m), m.id))
+        .unwrap();
+    let plain = panel(460.0, |ui| {
+        page(ui, &content, &world);
+    });
+    assert!(!plain.iter().any(|w| w.contains(&weakest.title())));
+    let words = panel(460.0, |ui| {
+        if ui
+            .data(|d| d.get_temp::<bool>(egui::Id::new("asked")))
+            .is_none()
+        {
+            ui.data_mut(|d| d.insert_temp(egui::Id::new("asked"), true));
+            go_to(ui, weakest.id);
+        }
+        page(ui, &content, &world);
+    });
+    expect(&words, &[&weakest.title(), "Speak up for them"]);
+}

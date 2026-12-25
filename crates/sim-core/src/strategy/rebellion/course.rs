@@ -9,11 +9,25 @@ pub const REBELS_DIVIDE: i32 = 55;
 /// Strength at which the capital itself is in danger.
 pub const REBELS_MARCH: i32 = 85;
 
+/// A stage inside the title of a movement's struggle.
+fn stage_word(stage: RebelStage) -> &'static str {
+    match stage {
+        RebelStage::Discontent => "discontent",
+        RebelStage::Protest => "protest",
+        RebelStage::Bands => "armed struggle",
+        RebelStage::Rebellion => "uprising",
+        RebelStage::CivilWar => "war of independence",
+    }
+}
+
 impl World {
     /// What an uprising is called, in a few words.
     pub fn rising_name(&self, content: &Content, r: &RebelRising) -> String {
         let country = target_name(content, &r.country);
         let place = self.province_name(content, &r.home);
+        if let Some(m) = self.rising_movement(r) {
+            return format!("{}: {} in {place}", m.group(), stage_word(r.stage));
+        }
         match (r.stage, r.cause) {
             (RebelStage::CivilWar, _) => format!("Civil war in {country}"),
             (stage, RebelCause::Power) => format!("{} in {country}", stage.label()),
@@ -107,7 +121,7 @@ impl World {
         out
     }
     /// Provinces that would join next, angriest first.
-    fn next_to_join(&self, r: &RebelRising) -> Option<String> {
+    pub(super) fn next_to_join(&self, r: &RebelRising) -> Option<String> {
         let seat = seat_province(&CountryId(r.country.clone()));
         let all = self
             .st()
@@ -121,7 +135,7 @@ impl World {
         let beyond = self.provinces_beyond_control(&CountryId(r.country.clone()));
         r.held
             .iter()
-            .filter(|(_, v)| **v >= 100)
+            .filter(|(_, v)| **v >= if r.movement.is_some() { 60 } else { 100 })
             .flat_map(|(id, _)| province_neighbours(id))
             .filter(|id| {
                 !r.held.contains_key(**id)
@@ -191,31 +205,10 @@ impl World {
             }
             return;
         }
-        // Wars of independence are long and uneven; the small months matter.
-        let spread = if r.movement.is_some() { 2 } else { 1 };
-        let luck = self.roll(&format!("rebels:{id}"), 2 * spread + 1) - spread;
-        let change =
-            (self.rebel_balance(&r).iter().map(|(_, v)| v).sum::<i32>() + luck).clamp(-6, 6);
-        let strength = (r.strength + change).clamp(0, 100);
-        let joins = (strength >= REBELS_DIVIDE - 10)
-            .then(|| self.next_to_join(&r))
-            .flatten();
-        let most = self.movement_reach(&r);
-        let rising = self.rising_mut(id).expect("uprising");
-        rising.strength = strength;
-        rising.trend = strength - r.strength;
-        if strength >= REBELS_HOLD {
-            let home = rising.home.clone();
-            rising.held.entry(home).or_insert(0);
-        }
-        let pace = (strength - REBELS_HOLD + 5).clamp(-15, 12);
-        for (p, v) in &mut rising.held {
-            let most = most.get(p).copied().unwrap_or(100).max(*v);
-            *v = (*v + pace).clamp(0, most);
-        }
-        rising.held.retain(|_, v| *v > 0);
-        if let Some(p) = joins {
-            rising.held.insert(p, 10);
+        if r.movement.is_some() {
+            self.month_of_war(id, &r);
+        } else {
+            self.month_of_rising(id, &r);
         }
         self.wear(&r);
         self.watch_backers(content, id);
@@ -237,6 +230,31 @@ impl World {
         };
         if let Some(stage) = next {
             self.enter_stage(content, id, stage);
+        }
+    }
+    /// One month of an uprising against a government.
+    fn month_of_rising(&mut self, id: u64, r: &RebelRising) {
+        let luck = self.roll(&format!("rebels:{id}"), 3) - 1;
+        let change =
+            (self.rebel_balance(r).iter().map(|(_, v)| v).sum::<i32>() + luck).clamp(-6, 6);
+        let strength = (r.strength + change).clamp(0, 100);
+        let joins = (strength >= REBELS_DIVIDE - 10)
+            .then(|| self.next_to_join(r))
+            .flatten();
+        let rising = self.rising_mut(id).expect("uprising");
+        rising.strength = strength;
+        rising.trend = strength - r.strength;
+        if strength >= REBELS_HOLD {
+            let home = rising.home.clone();
+            rising.held.entry(home).or_insert(0);
+        }
+        let pace = (strength - REBELS_HOLD + 5).clamp(-15, 12);
+        for v in rising.held.values_mut() {
+            *v = (*v + pace).clamp(0, 100);
+        }
+        rising.held.retain(|_, v| *v > 0);
+        if let Some(p) = joins {
+            rising.held.insert(p, 10);
         }
     }
     /// The next step of an unarmed quarrel in a smaller state: on, back or nothing yet.
@@ -275,14 +293,16 @@ impl World {
         };
         if r.stance == RebelStance::Army
             && r.stage >= RebelStage::Rebellion
-            && self.roll(&format!("wear:{}", r.id), 100) < 25
+            && self.roll(&format!("wear:{}", r.id), 100) < if r.movement.is_some() { 5 } else { 25 }
         {
             let n = self.nation_mut(&id);
             n.army = (n.army - 1).max(5);
         }
         let damage = i32::from(r.strength >= REBELS_HOLD);
+        // What a long war costs is spread over its years.
+        let seldom = if r.movement.is_some() { 24 } else { 6 };
         for p in r.held.keys() {
-            if self.roll(&format!("ruin:{p}"), 6) == 0
+            if self.roll(&format!("ruin:{p}"), seldom) == 0
                 && let Some(p) = self.st_mut().provinces.provinces.get_mut(p)
             {
                 p.infrastructure = (p.infrastructure - damage).max(5.min(p.infrastructure));

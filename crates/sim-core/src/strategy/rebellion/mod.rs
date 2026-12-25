@@ -131,6 +131,9 @@ pub struct RebelRecord {
     pub ended: CampaignDay,
     pub peak: RebelStage,
     pub ending: RebelEnding,
+    /// Year in which a war older than the campaign began.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub since: Option<i32>,
 }
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(default)]

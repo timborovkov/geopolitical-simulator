@@ -588,8 +588,14 @@ fn a_won_war_parts_the_whole_area_and_a_lost_one_leaves_wrongs() {
     change(&mut lost, m.id, |m| {
         m.support.values_mut().for_each(|v| *v = 0)
     });
-    press(&mut lost, 1);
-    months(&content, &mut lost, 1);
+    // Without support the last fighters give up, though not from one month to the next.
+    for _ in 0..24 {
+        press(&mut lost, 1);
+        months(&content, &mut lost, 1);
+        if st(&lost).rebels.against("TUR").count() == 0 {
+            break;
+        }
+    }
     let after = find(&lost, "TUR", "kurdish");
     assert!(after.memory > m.memory && after.organisation < m.organisation);
     assert_eq!(st(&lost).rebels.against("TUR").count(), 0);
@@ -660,4 +666,39 @@ fn a_rising_against_the_government_is_not_led_by_those_who_want_to_leave() {
             .map(|r| r.home.clone())
     });
     assert!(home.is_some_and(|p| p != "GBR.scotland"));
+}
+
+#[test]
+fn wars_of_the_first_day_move_over_years_and_divide_nobody_at_once() {
+    let content = Content::grand_strategy_world().unwrap();
+    for seed in [2000, 7] {
+        let mut world = World::new(&content, id("CHE"), seed).unwrap();
+        let before = st(&world).rebels.risings.clone();
+        let mut last = before.clone();
+        for r in &before {
+            assert!(world.rising_since(r).is_some_and(|y| y < 2000));
+        }
+        for month in 1..=6 {
+            months(&content, &mut world, 1);
+            for now in &st(&world).rebels.risings {
+                let Some(old) = last.iter().find(|r| r.id == now.id) else {
+                    continue;
+                };
+                // A month of fighting, and at most an amnesty beside it.
+                assert!((now.strength - old.strength).abs() <= 3, "{}", now.home);
+                for (place, share) in &now.held {
+                    let was = old.held.get(place).copied().unwrap_or(0);
+                    assert!((share - was).abs() <= 5, "{place} in month {month}");
+                }
+                if old.stage == RebelStage::Rebellion {
+                    assert_ne!(now.stage, RebelStage::CivilWar, "{}", now.home);
+                }
+            }
+            last.clone_from(&st(&world).rebels.risings);
+        }
+        assert!(st(&world).rebels.free.is_empty());
+        for code in ["LKA", "SDN"] {
+            assert!(st(&world).rebels.against(code).any(|r| r.armed()), "{code}");
+        }
+    }
 }

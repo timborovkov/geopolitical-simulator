@@ -59,12 +59,17 @@ impl World {
         if r.armed() {
             a.add("They think they can win", -(r.strength - 25).max(0) / 2);
         }
-        if r.trend < 0 {
+        let losing = if r.movement.is_some() {
+            r.armed() && self.rebel_yearly(r) < 0
+        } else {
+            r.trend < 0
+        };
+        if losing {
             a.add("They are losing ground", 8);
         }
         if r.stage >= RebelStage::Rebellion {
             let years = (self.day.units() - r.stage_since.units()) / 365;
-            a.add("Years of fighting", (6 * years as i32).min(24));
+            a.add("Years without a decision", (6 * years as i32).min(24));
         }
         a.add(
             "Help from abroad",
@@ -203,7 +208,9 @@ impl World {
                 q.influence = 15;
                 q.days = Some(REBEL_AMNESTY);
                 let now = Self::amnesty_yield(r);
-                q.lines.push(if now > 0 {
+                q.lines.push(if r.movement.is_some() {
+                    format!("Rebel strength −{now} at once, and their advantage 1 lower for a year")
+                } else if now > 0 {
                     format!("Rebel strength −{now} at once, and −1 a month")
                 } else {
                     "Rebel strength −1 a month; few come home while they are winning".into()
@@ -389,7 +396,9 @@ impl World {
     }
     /// Rebels who would come home the day an amnesty is declared.
     fn amnesty_yield(r: &RebelRising) -> i32 {
-        ((60 - r.strength) / 5).clamp(0, 9)
+        let home = ((60 - r.strength) / 5).clamp(0, 9);
+        // Those who fight for a people of their own seldom come home for a pardon.
+        if r.movement.is_some() { home / 4 } else { home }
     }
     pub(in crate::strategy) fn rebel_apply(
         &mut self,
@@ -567,6 +576,12 @@ impl World {
             .filter(|r| r.country == them.0 && r.armed())
             .max_by_key(|r| (r.strength, r.id))
         {
+            // One shipment does not decide a long war.
+            let points = if r.movement.is_some() {
+                points / 3
+            } else {
+                points
+            };
             r.strength = (r.strength + points).min(100);
         }
     }

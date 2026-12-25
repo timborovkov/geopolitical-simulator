@@ -529,6 +529,10 @@
    ],
    "facts": [
     {
+     "text": "The Oromo Liberation Front left the transitional government in June 1992 and took up arms again.",
+     "url": "https://www.ecoi.net/en/document/1008303.html"
+    },
+    {
      "text": "The Oromo Liberation Front was formed in 1973 to seek self-determination for the Oromo people.",
      "url": "https://en.wikipedia.org/wiki/Oromo_Liberation_Front"
     },
@@ -542,6 +546,7 @@
     }
    ],
    "war": {
+    "since": 1992,
     "home": "ETH.oromia",
     "strength": 20,
     "army": true,
@@ -576,6 +581,7 @@
     }
    ],
    "war": {
+    "since": 1994,
     "home": "ETH.the_ogaden",
     "strength": 22,
     "army": true,
@@ -886,6 +892,7 @@
     }
    ],
    "war": {
+    "since": 1976,
     "home": "IDN.aceh",
     "strength": 26,
     "army": true,
@@ -996,6 +1003,7 @@
     }
    ],
    "war": {
+    "since": 1989,
     "home": "IND.kashmir",
     "strength": 26,
     "army": true,
@@ -1277,6 +1285,10 @@
    ],
    "facts": [
     {
+     "text": "War between the state and Tamil armed groups has gone on since July 1983.",
+     "url": "https://en.wikipedia.org/wiki/Sri_Lankan_civil_war"
+    },
+    {
      "text": "The Tamil Tigers, founded in 1976, fight for a separate state in the north and east.",
      "url": "https://en.wikipedia.org/wiki/Liberation_Tigers_of_Tamil_Eelam"
     },
@@ -1290,6 +1302,7 @@
     }
    ],
    "war": {
+    "since": 1983,
     "home": "LKA.jaffna_and_the_north",
     "strength": 58,
     "army": true,
@@ -1535,6 +1548,10 @@
    ],
    "facts": [
     {
+     "text": "The Karen National Union has fought the government since 31 January 1949.",
+     "url": "https://en.wikipedia.org/wiki/Karen_conflict"
+    },
+    {
      "text": "The Karen National Union first sought independence but has asked for a federal system since 1976.",
      "url": "https://en.wikipedia.org/wiki/Karen_National_Union"
     },
@@ -1548,6 +1565,7 @@
     }
    ],
    "war": {
+    "since": 1949,
     "home": "MMR.kayin",
     "strength": 32,
     "army": true,
@@ -1660,6 +1678,7 @@
     }
    ],
    "war": {
+    "since": 1996,
     "home": "MMR.shan",
     "strength": 30,
     "army": true,
@@ -2002,6 +2021,7 @@
     }
    ],
    "war": {
+    "since": 1999,
     "home": "RUS.north_caucasus",
     "strength": 50,
     "army": true,
@@ -2075,6 +2095,7 @@
    ],
    "region": true,
    "war": {
+    "since": 1983,
     "home": "SDN.equatoria",
     "strength": 60,
     "army": true,
@@ -2100,6 +2121,10 @@
    ],
    "facts": [
     {
+     "text": "War reached the Nuba Mountains in 1985 and became much heavier from 1989.",
+     "url": "https://www.ushmm.org/genocide-prevention/blog/background-the-nuba-mountains-of-southern-kordofan"
+    },
+    {
      "text": "Nuba civilian leaders under Yousif Kuwa, a teacher and elected assembly member, joined the rebel SPLA after it was formed.",
      "url": "https://www.hrw.org/reports/1999/sudan/SUDAWEB2-64.htm"
     },
@@ -2113,6 +2138,7 @@
     }
    ],
    "war": {
+    "since": 1985,
     "home": "SDN.kordofan_and_the_nuba_mountains",
     "strength": 32,
     "army": true,

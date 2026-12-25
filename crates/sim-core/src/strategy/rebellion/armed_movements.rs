@@ -178,6 +178,63 @@ impl World {
         let m = self.rising_movement(r).filter(|m| m.since == r.began)?;
         movement_row(&m.country, m.people)?.war.as_ref()
     }
+    /// Year in which a war older than the campaign began.
+    pub fn rising_since(&self, r: &RebelRising) -> Option<i32> {
+        self.opening_war(r).map(|w| w.since)
+    }
+    /// Strength that fighters of a movement gain or lose in a year as things stand. Fronts in
+    /// balance hold still, and even a clear advantage takes years to tell.
+    pub fn rebel_yearly(&self, r: &RebelRising) -> i32 {
+        match self.rebel_advantage(r) {
+            -1..=1 => 0,
+            v => v * 3 / 2,
+        }
+    }
+    pub(super) fn rebel_advantage(&self, r: &RebelRising) -> i32 {
+        (self.rebel_balance(r).iter().map(|(_, v)| v))
+            .sum::<i32>()
+            .clamp(-8, 8)
+    }
+    /// One month of a war of independence: strength by a point at most, land behind it.
+    pub(super) fn month_of_war(&mut self, id: u64, r: &RebelRising) {
+        let yearly = self.rebel_yearly(r);
+        let step = if self.roll(&format!("rebels:{id}"), 12) < yearly.abs() {
+            yearly.signum()
+        } else {
+            0
+        };
+        let strength = (r.strength + step).clamp(0, 100);
+        let joins =
+            (yearly > 0 && strength >= REBELS_DIVIDE && self.roll(&format!("joins:{id}"), 6) == 0)
+                .then(|| self.next_to_join(r))
+                .flatten();
+        let most = self.movement_reach(r);
+        let rising = self.rising_mut(id).expect("uprising");
+        rising.strength = strength;
+        rising.trend = step;
+        let home = rising.home.clone();
+        if strength >= REBELS_HOLD {
+            rising.held.entry(home.clone()).or_insert(0);
+        }
+        for (p, v) in &mut rising.held {
+            // What this strength can hold: more at the centre of the war than elsewhere.
+            let base = if *p == home { 20 } else { 30 };
+            let can = ((strength - base) * 3 / 2)
+                .min(most.get(p).copied().unwrap_or(100))
+                .clamp(0, 100);
+            if strength < REBELS_HOLD {
+                *v -= 1;
+            } else if yearly > 0 && *v < can {
+                *v += 1;
+            } else if yearly < 0 && *v > can {
+                *v -= 1;
+            }
+        }
+        rising.held.retain(|_, v| *v > 0);
+        if let Some(p) = joins {
+            rising.held.insert(p, 5);
+        }
+    }
     /// How the fighting goes in a year of the campaign, from −2 to 2.
     pub(super) fn fortunes_of_war(&self, r: &RebelRising) -> i32 {
         self.lasting_roll(&format!("war:{}:{}", r.id, self.day.units() / 360), 5) - 2

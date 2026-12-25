@@ -34,9 +34,19 @@ impl World {
                 && months >= 18
                 && roll(self, if r.strength >= REBELS_MARCH { 15 } else { 5 }))
             .then_some(RebelEnding::Takeover),
+            Some(_)
+                if r.movement.is_some()
+                    && r.strength < 10
+                    && self.rebel_yearly(&r) < 0
+                    && roll(self, 4) =>
+            {
+                Some(RebelEnding::Defeated)
+            }
             Some(_) => (r.stage >= RebelStage::Rebellion
                 && r.strength >= REBELS_DIVIDE + 10
-                && r.held.get(&r.home).is_some_and(|v| *v >= 100)
+                && r.held
+                    .get(&r.home)
+                    .is_some_and(|v| *v >= if r.movement.is_some() { 65 } else { 100 })
                 && months >= 30
                 && roll(self, 6))
             .then_some(RebelEnding::Breakaway),
@@ -72,6 +82,7 @@ impl World {
         }
     }
     pub(super) fn close_rising(&mut self, content: &Content, id: u64, ending: RebelEnding) {
+        let since = self.rb().rising(id).and_then(|r| self.rising_since(r));
         let list = &mut self.rb_mut().risings;
         let Some(at) = list.iter().position(|r| r.id == id) else {
             return;
@@ -99,6 +110,7 @@ impl World {
                 ended: day,
                 peak: r.stage,
                 ending,
+                since,
             });
             if s.records.len() > REBEL_RECORDS {
                 s.records.remove(0);

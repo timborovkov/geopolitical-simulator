@@ -140,20 +140,20 @@ GROUPS = {
     ("afro_caribbean", "TTO"): ("Tobagonians", [], True),
 }
 
-# Struggles that were being fought on 1 January 2000: province with most of the fighting,
+# Struggles that were being fought on 1 January 2000: year the fighting began, province with most of the fighting,
 # judged strength from 0 to 100, percent of provinces in the hands of the fighters, whether
 # the army was engaged. That they were being fought is in the facts of each movement.
 WARS = {
-    ("chechen", "RUS"): ("north_caucasus", 50, {"north_caucasus": 20}, True),
-    ("sri_lankan_tamil", "LKA"): ("jaffna_and_the_north", 58, {"jaffna_and_the_north": 60, "the_east": 30}, True),
-    ("dinka", "SDN"): ("equatoria", 60, {"equatoria": 60, "bahr_al_ghazal": 55, "the_upper_nile": 40}, True),
-    ("nuba", "SDN"): ("kordofan_and_the_nuba_mountains", 32, {"kordofan_and_the_nuba_mountains": 15}, True),
-    ("karen", "MMR"): ("kayin", 32, {"kayin": 25}, True),
-    ("shan", "MMR"): ("shan", 30, {"shan": 10}, True),
-    ("kashmiri", "IND"): ("kashmir", 26, {}, True),
-    ("acehnese", "IDN"): ("aceh", 26, {}, True),
-    ("oromo", "ETH"): ("oromia", 20, {}, True),
-    ("somali", "ETH"): ("the_ogaden", 22, {}, True),
+    ("chechen", "RUS"): (1999, "north_caucasus", 50, {"north_caucasus": 20}, True),
+    ("sri_lankan_tamil", "LKA"): (1983, "jaffna_and_the_north", 58, {"jaffna_and_the_north": 60, "the_east": 30}, True),
+    ("dinka", "SDN"): (1983, "equatoria", 60, {"equatoria": 60, "bahr_al_ghazal": 55, "the_upper_nile": 40}, True),
+    ("nuba", "SDN"): (1985, "kordofan_and_the_nuba_mountains", 32, {"kordofan_and_the_nuba_mountains": 15}, True),
+    ("karen", "MMR"): (1949, "kayin", 32, {"kayin": 25}, True),
+    ("shan", "MMR"): (1996, "shan", 30, {"shan": 10}, True),
+    ("kashmiri", "IND"): (1989, "kashmir", 26, {}, True),
+    ("acehnese", "IDN"): (1976, "aceh", 26, {}, True),
+    ("oromo", "ETH"): (1992, "oromia", 20, {}, True),
+    ("somali", "ETH"): (1994, "the_ogaden", 22, {}, True),
 }
 
 
@@ -175,10 +175,11 @@ def build():
         assert all(set(f) == {"text", "url"} and f["url"].startswith("http") for f in rows)
         war = WARS.get((people, country))
         if war:
-            place, strength, held, army = war
+            since, place, strength, held, army = war
             assert {place, *held} <= set(home) and rows and 0 < strength <= 100, f"war of {people}"
+            assert 1945 <= since < 2000
             assert (strength >= 30) == bool(held), f"war of {people}: bands hold no land"
-            war = {"war": {"home": f"{country}.{place}", "strength": strength, "army": army,
+            war = {"war": {"since": since, "home": f"{country}.{place}", "strength": strength, "army": army,
                            "held": {f"{country}.{p}": v for p, v in held.items()}}}
         out.append({
             "people": people, "country": country, "aim": aim, "support": support,

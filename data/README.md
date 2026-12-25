@@ -371,7 +371,9 @@ writes it from the rows in the script and from [movement-facts-2000.json](moveme
 | `name`, `with`, `region` | Set by hand where a movement speaks for several peoples (southern Sudan) or for one region of a people that also lives elsewhere (Somaliland, Cabinda, Kosovo) |
 | `support`, `organisation`, `memory`, `policy` | Judgements for play from 0 to 100, not opinion polls or measurements |
 
-`war` marks ten movements that were being fought on that day. That fighting went on is in their `facts`; the strength, the
+`war` marks ten movements that were being fought on that day. That fighting went on is in their `facts`, and so is the year
+in `since` (Karen 1949, Aceh 1976, Sri Lanka and southern Sudan 1983, Nuba Mountains 1985, Kashmir 1989, Oromo 1992, Ogaden
+1994, Shan 1996, second Chechen war 1999); earlier wars of the same peoples are not counted. The strength, the
 percent of each province in the fighters' hands and the province with most of the fighting are judgements. Groups under a
 ceasefire have no entry (Nagas, Kachin, Casamance, Bougainville, Western Sahara, the PKK after September 1999, the IRA).
 Smaller armed groups in Assam and the Niger Delta are left out.

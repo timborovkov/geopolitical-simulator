@@ -54,10 +54,22 @@ fn next_door(content: &Content, me: &CountryId, other: &CountryId) -> bool {
     (content.strategy.as_ref()).is_some_and(|d| d.adjacent(me, other) || d.adjacent(other, me))
 }
 /// The page: demands and movements at home, movements abroad, history.
+fn wanted() -> egui::Id {
+    egui::Id::new("movement-wanted")
+}
+/// Ask for the page to open at one movement.
+pub(super) fn go_to(ui: &Ui, movement: u64) {
+    ui.data_mut(|d| d.insert_temp(wanted(), movement));
+}
+pub(super) fn asked_for(ui: &Ui) -> Option<u64> {
+    ui.data(|d| d.get_temp(wanted()))
+}
 pub(crate) fn page(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
     let s = &state(world)?.independence;
     let me = &world.player;
     let mut outcome = None;
+    let goal = asked_for(ui);
+    ui.data_mut(|d| d.remove::<u64>(wanted()));
     theme::section(ui, "At home");
     let mut mine: Vec<&SelfRuleMovement> = s.within(me).collect();
     mine.sort_by_key(|m| (!waits(m), -world.self_rule_strength(m), m.people.id()));
@@ -69,7 +81,12 @@ pub(crate) fn page(ui: &mut Ui, content: &Content, world: &World) -> Option<Outc
         );
     }
     for m in mine {
+        let top = ui.cursor().min;
         outcome = card(ui, content, world, m).or(outcome);
+        if goal == Some(m.id) {
+            let at = Rect::from_min_size(top, Vec2::new(1.0, 1.0));
+            ui.scroll_to_rect(at, Some(egui::Align::TOP));
+        }
         ui.add_space(4.0);
     }
     let mut abroad: Vec<&SelfRuleMovement> =
@@ -85,6 +102,10 @@ pub(crate) fn page(ui: &mut Ui, content: &Content, world: &World) -> Option<Outc
         theme::section(ui, "Abroad, by strength");
         let key = egui::Id::new("movements-abroad");
         let mut choice: usize = ui.data(|d| d.get_temp(key)).unwrap_or(0);
+        if abroad.iter().any(|m| goal == Some(m.id)) {
+            choice = ABROAD.len() - 1;
+            ui.data_mut(|d| d.insert_temp(key, choice));
+        }
         ui.horizontal(|ui| {
             for (i, (label, about)) in ABROAD.iter().enumerate() {
                 let text = RichText::new(*label).font(bold(13.0));
@@ -110,7 +131,14 @@ pub(crate) fn page(ui: &mut Ui, content: &Content, world: &World) -> Option<Outc
             ui.spacing_mut().item_spacing.y = 2.0;
             let open_key = egui::Id::new("movement-open");
             let mut open: Option<u64> = ui.data(|d| d.get_temp(open_key));
+            if abroad.iter().any(|m| goal == Some(m.id)) {
+                open = goal;
+            }
             for m in abroad {
+                if goal == Some(m.id) {
+                    let at = Rect::from_min_size(ui.cursor().min, Vec2::new(1.0, 1.0));
+                    ui.scroll_to_rect(at, Some(egui::Align::TOP));
+                }
                 if abroad_row(ui, content, world, m, open == Some(m.id)) {
                     open = (open != Some(m.id)).then_some(m.id);
                 }

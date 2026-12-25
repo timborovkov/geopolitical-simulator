@@ -45,6 +45,8 @@ pub struct MovementRow {
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct OpeningWar {
+    /// Year in which this war began.
+    pub since: i32,
     pub strength: i32,
     /// Percent of a province in the hands of the movement's fighters.
     #[serde(default)]
