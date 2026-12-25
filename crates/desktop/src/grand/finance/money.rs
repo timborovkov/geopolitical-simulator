@@ -57,7 +57,7 @@ impl Finance {
         let mut outcome = None;
         theme::section(ui, &format!("Your currency: {}", world.money_unit(me).name));
         theme::card(ui, |ui| {
-            let set = fact(
+            fact(
                 ui,
                 "How its rate is set",
                 &regime_words(world, me),
@@ -65,10 +65,12 @@ impl Finance {
             )
             .on_hover_text(m.regime.text());
             if shared.is_some() {
-                let set = set
-                    .interact(Sense::click())
-                    .on_hover_text("Click for who shares it, who decides and how to leave.");
-                self.to_shared |= set.clicked();
+                self.to_shared |= ui
+                    .horizontal(|ui| {
+                        material::text_button(ui, true, "Who shares it, and how to leave", 12.5)
+                    })
+                    .inner
+                    .clicked();
             }
             let year = world.currency_quote_change(me, 12);
             fact(
