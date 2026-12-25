@@ -14,7 +14,7 @@ OUT = ROOT / "data/movements-2000.json"
 FACTS = ROOT / "data/movement-facts-2000.json"
 AIMS = ["rights", "autonomy", "federation", "independence"]
 LANGUAGES = ["restricted", "tolerated", "regional", "official"]
-RULE = ["none", "paper", "real"]
+RULE = ["none", "paper", "real", "separate"]
 POLICIES = ["lawful", "watched", "suppressed"]
 # people, country: aim, support, organisation, memory, language, self-rule, policy, homeland
 ROWS = {
@@ -56,16 +56,103 @@ ROWS = {
     ("german", "ITA"): ("autonomy", 35, 55, 15, "official", "real", "lawful", ["alto_adige"]),
     ("sardinian", "ITA"): ("autonomy", 18, 25, 5, "regional", "real", "lawful", ["sardinia"]),
     ("okinawan", "JPN"): ("rights", 18, 25, 25, "tolerated", "none", "lawful", ["okinawa"]),
+    ("albanian", "SRB"): ("independence", 88, 70, 90, "regional", "separate", "watched",
+                          ["pristina_and_eastern_kosovo", "northern_kosovo", "western_kosovo"]),
+    ("montenegrin", "SRB"): ("independence", 38, 65, 15, "official", "real", "watched", ["montenegro"]),
+    ("acehnese", "IDN"): ("independence", 60, 55, 75, "regional", "paper", "suppressed", ["aceh"]),
+    ("papuan", "IDN"): ("independence", 55, 35, 60, "tolerated", "none", "suppressed", ["papua"]),
+    ("sri_lankan_tamil", "LKA"): ("independence", 55, 80, 85, "official", "paper", "suppressed",
+                                  ["jaffna_and_the_north", "the_east"]),
+    ("basque", "ESP"): ("independence", 35, 70, 40, "official", "real", "watched",
+                        ["the_basque_country_and_navarre"]),
+    ("catalan", "ESP"): ("autonomy", 35, 60, 15, "official", "real", "lawful", ["catalonia"]),
+    ("galician", "ESP"): ("autonomy", 22, 40, 10, "official", "real", "lawful", ["galicia"]),
+    ("fleming", "BEL"): ("independence", 16, 45, 8, "official", "real", "lawful",
+                         ["antwerp_and_limburg", "flanders_and_brabant"]),
+    ("kurdish", "IRQ"): ("federation", 65, 75, 90, "regional", "separate", "watched",
+                         ["kurdistan", "mosul_and_kirkuk"]),
+    ("dinka", "SDN"): ("independence", 60, 65, 85, "tolerated", "paper", "suppressed",
+                       ["bahr_al_ghazal", "equatoria", "the_upper_nile"]),
+    ("sahrawi", "MAR"): ("independence", 70, 60, 70, "tolerated", "none", "suppressed",
+                         ["the_southern_provinces"]),
+    ("russian", "MDA"): ("independence", 62, 75, 40, "official", "separate", "watched", ["transnistria"]),
+    ("abkhaz", "GEO"): ("independence", 90, 80, 85, "official", "separate", "watched", ["abkhazia"]),
+    ("ossetian", "GEO"): ("independence", 80, 65, 75, "official", "separate", "watched",
+                          ["shida_kartli_and_south_ossetia"]),
+    ("armenian", "AZE"): ("independence", 90, 85, 85, "official", "separate", "watched", ["karabakh"]),
+    ("somali", "SOM"): ("independence", 75, 70, 75, "official", "separate", "watched", ["somaliland"]),
+    ("turkish_cypriot", "CYP"): ("federation", 70, 75, 70, "official", "separate", "watched", ["the_north"]),
+    ("moro", "PHL"): ("independence", 45, 65, 65, "regional", "real", "watched", ["muslim_mindanao_and_sulu"]),
+    ("kongo", "AGO"): ("independence", 55, 35, 60, "tolerated", "none", "suppressed", ["cabinda"]),
+    ("jola", "SEN"): ("independence", 40, 45, 50, "tolerated", "none", "watched", ["casamance"]),
+    ("bougainvillean", "PNG"): ("independence", 65, 60, 80, "tolerated", "none", "lawful", ["bougainville"]),
+    ("swahili", "TZA"): ("autonomy", 45, 55, 35, "official", "real", "lawful", ["zanzibar"]),
+    ("serb", "BIH"): ("independence", 40, 65, 60, "official", "real", "watched",
+                      ["banja_luka_and_the_krajina", "eastern_republika_srpska"]),
+    ("hungarian", "SRB"): ("autonomy", 32, 45, 25, "regional", "paper", "lawful", ["vojvodina"]),
+    ("albanian", "MKD"): ("rights", 45, 50, 35, "tolerated", "none", "watched",
+                          ["tetovo_and_the_polog", "kumanovo_and_the_north_east"]),
+    ("croat", "BIH"): ("autonomy", 38, 55, 35, "official", "paper", "lawful", ["herzegovina_and_the_west"]),
+    ("hungarian", "ROU"): ("autonomy", 35, 55, 25, "tolerated", "none", "lawful", ["the_szekely_land"]),
+    ("hungarian", "SVK"): ("rights", 28, 50, 20, "tolerated", "none", "lawful", ["nitra_and_the_southern_plain"]),
+    ("gagauz", "MDA"): ("autonomy", 30, 50, 15, "official", "real", "lawful", ["gagauzia"]),
+    ("armenian", "GEO"): ("autonomy", 28, 12, 20, "tolerated", "none", "watched", ["javakheti"]),
+    ("inuit", "DNK"): ("autonomy", 38, 45, 20, "official", "real", "lawful", ["greenland"]),
+    ("kabyle", "DZA"): ("rights", 48, 50, 50, "tolerated", "none", "watched", ["kabylia"]),
+    ("amazigh", "MAR"): ("rights", 20, 22, 25, "tolerated", "none", "watched",
+                         ["marrakesh_and_the_souss", "the_rif_and_the_east"]),
+    ("tuareg", "MLI"): ("autonomy", 38, 35, 50, "tolerated", "paper", "lawful", ["the_sahara_north"]),
+    ("tuareg", "NER"): ("autonomy", 32, 30, 45, "tolerated", "none", "lawful", ["agadez_and_the_desert"]),
+    ("lozi", "NAM"): ("independence", 28, 20, 35, "tolerated", "none", "suppressed", ["kavango_and_the_caprivi"]),
+    ("lozi", "ZMB"): ("autonomy", 30, 25, 25, "regional", "none", "watched", ["barotseland"]),
+    ("baganda", "UGA"): ("federation", 40, 45, 35, "tolerated", "none", "lawful", ["kampala_and_buganda"]),
+    ("oromo", "ETH"): ("independence", 28, 35, 50, "regional", "paper", "suppressed", ["oromia"]),
+    ("somali", "ETH"): ("independence", 42, 40, 60, "regional", "paper", "suppressed", ["the_ogaden"]),
+    ("ijaw", "NGA"): ("autonomy", 48, 45, 60, "tolerated", "none", "suppressed", ["the_niger_delta"]),
+    ("igbo", "NGA"): ("independence", 15, 15, 55, "tolerated", "none", "watched", ["the_igbo_east"]),
+    ("hill_peoples", "BGD"): ("autonomy", 50, 45, 60, "tolerated", "paper", "watched", ["chittagong"]),
+    ("malay", "THA"): ("independence", 18, 15, 45, "tolerated", "none", "suppressed", ["pattani_and_the_deep_south"]),
+    ("maya", "MEX"): ("autonomy", 38, 50, 55, "tolerated", "none", "watched", ["chiapas"]),
+    ("pamiri", "TJK"): ("autonomy", 38, 25, 45, "tolerated", "paper", "watched", ["the_pamirs"]),
+    ("lenca", "NIC"): ("autonomy", 35, 35, 35, "regional", "paper", "lawful", ["the_caribbean_coast"]),
+    ("kurdish", "SYR"): ("rights", 42, 25, 60, "restricted", "none", "suppressed", ["the_euphrates_and_the_jazira"]),
+    ("comorian", "COM"): ("independence", 55, 50, 40, "official", "separate", "watched", ["anjouan"]),
+    ("nuba", "SDN"): ("autonomy", 50, 40, 80, "restricted", "none", "suppressed", ["kordofan_and_the_nuba_mountains"]),
+    ("afro_caribbean", "TTO"): ("autonomy", 28, 35, 10, "official", "real", "lawful", ["tobago"]),
+}
+# Movements of a region or of several peoples: name of the group, further peoples, and
+# whether the movement claims its homeland alone.
+GROUPS = {
+    ("albanian", "SRB"): ("Kosovo Albanians", [], True),
+    ("catalan", "ESP"): (None, [], True),
+    ("dinka", "SDN"): ("Southern Sudanese", ["nuer", "equatorian", "acholi"], True),
+    ("russian", "MDA"): ("Transnistrians", ["ukrainian"], True),
+    ("armenian", "AZE"): ("Karabakh Armenians", [], True),
+    ("somali", "SOM"): ("Somalilanders", [], True),
+    ("kongo", "AGO"): ("Cabindans", [], True),
+    ("swahili", "TZA"): ("Zanzibaris", [], True),
+    ("serb", "BIH"): ("Bosnian Serbs", [], True),
+    ("croat", "BIH"): ("Bosnian Croats", [], True),
+    ("maya", "MEX"): ("Maya of Chiapas", [], True),
+    ("lenca", "NIC"): ("Peoples of the Caribbean Coast", ["afro_latin_american"], True),
+    ("comorian", "COM"): ("Anjouanese", [], True),
+    ("hill_peoples", "BGD"): ("Peoples of the Chittagong Hills", [], True),
+    ("afro_caribbean", "TTO"): ("Tobagonians", [], True),
 }
 
 
 def build():
     facts = json.loads(FACTS.read_text()) if FACTS.exists() else {}
     known = {p["id"] for p in json.loads((ROOT / "data/peoples-2000.json").read_text())["peoples"]}
+    # The first 24 countries have their provinces in the engine's own packs, where a test checks them.
+    table = json.loads((ROOT / "data/world-provinces.json").read_text())["provinces"]
+    provinces, listed = {p["id"] for p in table}, {p["country"] for p in table}
     out = []
     for (people, country), r in sorted(ROWS.items(), key=lambda kv: (kv[0][1], kv[0][0])):
         aim, support, organisation, memory, language, rule, policy, home = r
-        assert people in known, f"unknown people {people}"
+        name, others, region = GROUPS.get((people, country), (None, [], False))
+        assert {people, *others} <= known, f"unknown people {people}"
+        assert country not in listed or {f"{country}.{h}" for h in home} <= provinces, f"unknown homeland {country} {home}"
         assert aim in AIMS and language in LANGUAGES and rule in RULE and policy in POLICIES
         assert all(0 <= v <= 100 for v in (support, organisation, memory))
         rows = facts.get(f"{country}.{people}", [])
@@ -75,6 +162,8 @@ def build():
             "organisation": organisation, "memory": memory, "language": language,
             "self_rule": rule, "policy": policy,
             "homeland": [f"{country}.{h}" for h in home], "facts": rows,
+            **({"name": name} if name else {}), **({"with": others} if others else {}),
+            **({"region": True} if region else {}),
         })
     body = {
         "id": "movements-2000",
