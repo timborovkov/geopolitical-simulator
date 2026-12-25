@@ -559,7 +559,7 @@ impl World {
         }
     }
     /// Unanswered clashes end with both sides holding.
-    pub(super) fn lapse_skirmishes(&mut self, content: &Content) {
+    pub(in crate::strategy) fn lapse_skirmishes(&mut self, content: &Content) {
         let day = self.day;
         let due: Vec<u64> = self
             .th()

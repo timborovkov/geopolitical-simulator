@@ -141,6 +141,12 @@ fn dispute(
     let me = &world.player;
     note(ui, d.text);
     ui.add_space(2.0);
+    // Everyone in this campaign, the parties themselves first.
+    let mut stakes = world.stakes(d);
+    stakes.sort_by_key(|s| std::cmp::Reverse(s.weight));
+    let on = |side: Option<usize>| -> Vec<&FlashpointStake> {
+        stakes.iter().copied().filter(|s| s.side == side).collect()
+    };
     let mut outcome = None;
     ui.columns(2, |cells| {
         for (side, ui) in cells.iter_mut().enumerate() {
@@ -153,9 +159,7 @@ fn dispute(
                 )
                 .wrap(),
             );
-            let backers: Vec<&FlashpointStake> =
-                d.powers.iter().filter(|s| s.side == Some(side)).collect();
-            flags(ui, content, me, &backers).inspect(|c| {
+            flags(ui, content, me, &on(Some(side))).inspect(|c| {
                 outcome = Some(Outcome::OpenDiplomacy(c.clone()));
             });
             if f.arms[side] > 0 {
@@ -178,7 +182,7 @@ fn dispute(
             }
         }
     });
-    let between: Vec<&FlashpointStake> = d.powers.iter().filter(|s| s.side.is_none()).collect();
+    let between = on(None);
     if !between.is_empty() {
         caption(ui, "Between them");
         if let Some(c) = flags(ui, content, me, &between) {

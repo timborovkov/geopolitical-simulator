@@ -390,6 +390,13 @@ impl World {
         self.finish_operations(content);
         self.council_day(content);
         self.org_daily(content);
+        self.expire_statecraft_offers(content);
+        self.expire_treaties(content);
+        self.embassies_daily(content);
+        self.espionage_daily(content);
+        self.refresh_statecraft(content);
+    }
+    pub(in crate::strategy) fn expire_statecraft_offers(&mut self, content: &Content) {
         let day = self.day;
         let lapsed: Vec<StatecraftOffer> = self
             .sc()
@@ -411,10 +418,6 @@ impl World {
                 format!("{them} withdraws its unanswered offer."),
             );
         }
-        self.expire_treaties(content);
-        self.embassies_daily(content);
-        self.espionage_daily(content);
-        self.refresh_statecraft(content);
     }
     /// Every thirtieth day, after the strategic cash settlement.
     pub(in crate::strategy) fn statecraft_monthly(&mut self, content: &Content, ids: &[CountryId]) {

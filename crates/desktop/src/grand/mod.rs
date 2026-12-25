@@ -446,7 +446,8 @@ pub(crate) fn breakdown(
     total: (String, Color32),
     lines: &[(String, String, Color32)],
 ) {
-    ui.set_max_width(300.0);
+    // Never wider than the panel, or whatever follows would leave it.
+    ui.set_max_width(ui.available_width().min(300.0));
     ui.label(RichText::new(title).font(display(16.0)).color(BRASS_BRIGHT));
     if lines.is_empty() {
         note(ui, "No contributions yet.");

@@ -129,6 +129,10 @@ impl World {
                 order(StatecraftOrder::Embassy(E::Expel { target: r.against })),
             );
         }
+        self.settle_overdue_troubles(content);
+    }
+    fn settle_overdue_troubles(&mut self, content: &Content) {
+        let day = self.day;
         let overdue: Vec<Trouble> = self
             .em()
             .troubles
@@ -140,6 +144,13 @@ impl World {
             let last = t.answers(&self.player).len() - 1;
             self.settle_trouble(content, t.id, last);
         }
+    }
+    /// Settle every incident now, as if its last day had come.
+    pub(in crate::strategy) fn clear_embassy_desk(&mut self, content: &Content) {
+        let day = self.day;
+        let troubles = &mut self.em_mut().troubles;
+        troubles.iter_mut().for_each(|t| t.expires = day);
+        self.settle_overdue_troubles(content);
     }
 
     // ---- Every month ---------------------------------------------------------

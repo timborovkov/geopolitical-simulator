@@ -75,8 +75,14 @@ fn round_trip(world: &World, content: &Content) {
 #[test]
 fn strength_is_the_sum_of_reasons_shown_to_the_player() {
     let (content, world) = campaign("USA");
-    // Eight among the first fifteen; Italy and Turkey bring four and five through NATO.
-    assert_eq!(st(&world).statecraft.alliances.len(), 17);
+    // Eight among the first fifteen, the others brought by countries added later; every pact
+    // has one bond with terms.
+    let later = |c: &CountryId| added_powers().any(|x| x == c.0);
+    let bonds = &st(&world).statecraft.alliances;
+    let first = bonds.iter().filter(|b| !later(&b.a) && !later(&b.b));
+    assert_eq!(first.count(), 8);
+    let pacts = (st(&world).relations.iter()).filter(|r| r.pacts.contains(&Pact::Alliance));
+    assert_eq!(bonds.len(), pacts.count());
     for b in &st(&world).statecraft.alliances {
         let sum: i32 = world
             .alliance_parts(&content, &b.a, &b.b)

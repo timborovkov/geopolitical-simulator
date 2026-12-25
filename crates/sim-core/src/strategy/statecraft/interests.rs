@@ -57,7 +57,7 @@ static INTERESTS: [Interest; 71] = [
     interest("USA", R, 3, "Pyongyang", "A war that ended in an armistice, not a peace.", &["PRK"]),
     interest("USA", R, 3, "Tehran", "No embassies since 1980.", &["IRN"]),
     interest("USA", R, 2, "Havana", "An embargo older than most of its voters.", &["CUB"]),
-    interest("USA", Z, 2, "The near south", "Migration, trade and a canal.", &["MEX", "CAN", "PAN", "GTM"]),
+    interest("USA", Z, 2, "The neighbourhood", "Migration, trade and a canal.", &["MEX", "CAN", "PAN", "GTM"]),
     interest("RUS", Z, 3, "The near abroad", "Neighbours that shared one state until 1991.", &["UKR", "BLR", "KAZ", "GEO", "MDA"]),
     interest("RUS", R, 2, "Washington", "The other superpower of the last half century.", &["USA"]),
     interest("RUS", L, 2, "The pipeline road", "Gas pays the bills, and it has to cross borders.", &["UKR", "DEU", "BLR"]),

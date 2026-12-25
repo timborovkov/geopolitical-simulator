@@ -234,7 +234,7 @@ Owner-only event lookup can resolve a linked programme's current pending or hist
 
 [administrative-references-10m.json](administrative-references-10m.json) contains 726 pinned Natural Earth v3.3.0 admin-1 source features for the fifteen starter country IDs. [The manifest](administrative-references-manifest.json) attributes all four binary inputs, SHA-256 digests, UTF-8 encoding, revision, license, transformation and compiled checksum. The compiler preserves `ADM1_CODE` keys, original names/aliases, separate polygon parts and holes, rounding WGS84 coordinates to 0.001 degrees. Eight records have neither a source name nor a type and remain explicitly unnamed reference areas; they are not assigned invented labels or powers.
 
-[playable/](playable/) holds the first-level divisions of the countries that became playable later: 110 for Italy, 81 for Turkey and 8 for Pakistan. They come from Natural Earth v5.1.1, a newer release than the one above, with the same rounding. Each file carries its own source record and checksum; `scripts/import_added_geometry.py` writes and `--validate` checks them. See [playable countries](../docs/playable-countries.md).
+[playable/](playable/) holds the first-level divisions of the countries that became playable later: 110 for Italy, 81 for Turkey, 8 for Pakistan, 16 for Poland, 27 for Ukraine (Crimea and Sevastopol among them), 29 for Finland, 17 for South Korea, 13 for Canada and 27 for Egypt. They come from Natural Earth v5.1.1, a newer release than the one above, with the same rounding. Each file carries its own source record and checksum; `scripts/import_added_geometry.py` writes and `--validate` checks them. See [playable countries](../docs/playable-countries.md).
 
 Rebuild with `python3 scripts/import_administrative_geometry.py`; add `--source-dir PATH` to use original SHP/DBF/PRJ/CPG files offline. `--validate` checks the committed bytes, provenance, coverage and rings without downloading or writing. Source encoding support preserves the existing Latin-1 default used by the older country/hydrology imports. The administrative asset does not alter content-pack hashes, governing regions, sovereignty, control, public statistics or campaign saves. Administrative coverage is a geographic reference from this release, not a certified 2000 jurisdiction map. Dataset resolution differs from the existing 1:110m land/country outlines.
 
@@ -318,13 +318,12 @@ commit: `f04832c819e7a203d159dffe93cd9245332d6b33` in
 `10m_rasters/NE2_LR_LC_SR_W/NE2_LR_LC_SR_W.tif`. Required vector source paths
 are listed in the checksum lock. Sources are not downloaded by the game.
 
-`map-disputed-borders.json` holds the lines the map draws as neutral dashes, and the outline of
-Crimea for its hatching. `scripts/build_disputed_borders.py --source-dir FOLDER` compiles it with
-standard Python from three public-domain layers of the same vector commit
-(`10m_cultural/ne_10m_admin_0_boundary_lines_land`, `ne_10m_admin_0_boundary_lines_disputed_areas`
-and `ne_10m_admin_0_disputed_areas`, `.shp` and `.dbf`). The script and the file both record their
+`map-disputed-borders.json` holds the lines the map draws as neutral dashes.
+`scripts/build_disputed_borders.py --source-dir FOLDER` compiles it with standard Python from two
+public-domain layers of the same vector commit (`10m_cultural/ne_10m_admin_0_boundary_lines_land`
+and `ne_10m_admin_0_boundary_lines_disputed_areas`, `.shp` and `.dbf`). The script and the file both record their
 SHA-256 values; `--check` compares a rebuild with the committed file. Pieces that meet are joined,
-simplified at 0.012° (Crimea at 0.02°) and rounded to three decimal places.
+simplified at 0.012° and rounded to three decimal places.
 
 The selection is editorial. It keeps disputed, undefined and unrecognized lines, lines of control
 and claims. It leaves out the lines around Crimea, which is Ukrainian land, claims that arose well

@@ -44,6 +44,7 @@ mod menu;
 mod navigation;
 mod new_game;
 mod party_preferences;
+mod pause_menu;
 mod player_files;
 mod private_investment;
 mod private_payroll;
@@ -286,6 +287,20 @@ impl GameApp {
             job.stop();
         }
     }
+    /// Nothing of the last desk stays on screen when another government or campaign opens.
+    fn open_desk(&mut self) {
+        self.navigation = navigation::History::default();
+        self.shell.forget_campaign();
+        self.audio.campaign_opened();
+        self.undertaking_panel = undertakings::Panel::default();
+        self.fiscal_panel = fiscal_plans::Panel::default();
+        self.legislation_panel = legislation::Panel::default();
+        self.social_panel = social_memberships::Panel::default();
+        self.walkthrough = walkthrough::Panel::default();
+        self.diplomacy_panel = diplomacy::Panel::default();
+        self.cash_management = cash_management::Panel::default();
+        self.event_browser = chronicle::Panel::default();
+    }
     /// Wait for the autosave being written, if any, and report a failure.
     fn finish_autosave(&mut self) {
         let Some(writer) = self.autosave.take() else {
@@ -457,17 +472,7 @@ impl GameApp {
                 ));
                 self.guidance.comfort.keep(&w);
                 self.world = Some(w);
-                self.navigation = navigation::History::default();
-                self.shell.forget_campaign();
-                self.audio.campaign_opened();
-                self.undertaking_panel = undertakings::Panel::default();
-                self.fiscal_panel = fiscal_plans::Panel::default();
-                self.legislation_panel = legislation::Panel::default();
-                self.social_panel = social_memberships::Panel::default();
-                self.walkthrough = walkthrough::Panel::default();
-                self.diplomacy_panel = diplomacy::Panel::default();
-                self.cash_management = cash_management::Panel::default();
-                self.event_browser = chronicle::Panel::default();
+                self.open_desk();
                 if self.content.strategy.is_some()
                     && let Some(home) = self.content.country(&self.selected)
                 {
@@ -840,16 +845,21 @@ impl GameApp {
             self.tab_shortcuts(ctx);
         }
         if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
+            let running = self.speed;
             self.pause();
-            if self.recovery.is_empty() {
-                self.tab = Tab::Overview;
-            } else {
+            if !self.recovery.is_empty() {
                 self.recovery.clear();
+            } else if self.tab != Tab::Overview {
+                self.tab = Tab::Overview;
+            } else if self.world.is_some() && !keyboard_owned {
+                self.speed = running;
+                self.open_pause_menu();
             }
         }
     }
     fn render(&mut self, ctx: &egui::Context) {
         let keyboard_owned_at_start = self.typing(ctx);
+        let dialog = self.dialog_open(ctx);
         self.navigation.observe(self.inspection());
         self.poll_advance();
         if self.preferences.active.pause_on_focus_loss
@@ -940,17 +950,7 @@ impl GameApp {
                             (world.day.units() + 30).min(MAX_DAY),
                         ));
                         self.world = Some(world);
-                        self.navigation = navigation::History::default();
-                        self.shell.forget_campaign();
-                        self.audio.campaign_opened();
-                        self.undertaking_panel = undertakings::Panel::default();
-                        self.fiscal_panel = fiscal_plans::Panel::default();
-                        self.legislation_panel = legislation::Panel::default();
-                        self.social_panel = social_memberships::Panel::default();
-                        self.walkthrough = walkthrough::Panel::default();
-                        self.diplomacy_panel = diplomacy::Panel::default();
-                        self.cash_management = cash_management::Panel::default();
-                        self.event_browser = chronicle::Panel::default();
+                        self.open_desk();
                         self.recovery.clear();
                         self.status =
                             "Recovered snapshot. Original files preserved; game paused.".into();
@@ -985,7 +985,9 @@ impl GameApp {
         self.guidance_windows(ctx);
         let setup_open = self.new_setup.is_some();
         self.new_campaign_dialog(ctx);
-        if !setup_open {
+        self.pause_menu(ctx);
+        // The dialog in front has answered the keys, Escape above all.
+        if !setup_open && !dialog {
             self.process_shortcuts(ctx, keyboard_owned_at_start);
         }
         self.navigation.observe(self.inspection());
