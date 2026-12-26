@@ -210,7 +210,7 @@ pub struct CentralBank {
 /// Standing instructions to the debt office.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct DebtOffice {
-    /// Swap bonds that fall due for new ones.
+    /// Swap bonds that fall due for new ones, and borrow for bills before cash runs out.
     pub refinance: bool,
     pub term: BondTerm,
     /// Yearly buy-backs in basis points of GDP, from spare cash.

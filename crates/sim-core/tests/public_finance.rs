@@ -877,3 +877,23 @@ fn what_homes_lend_leaves_their_savings_and_no_forged_purse_passes() {
     state.economy.lands.get_mut("BRA").unwrap().pool += 1;
     assert!(world.validate(&content).is_err());
 }
+
+#[test]
+fn the_debt_office_borrows_for_bills_unless_it_must_pay_in_cash() {
+    let (content, opening) = campaign("GBR");
+    let me = opening.player.clone();
+    let owed = |refinance: bool| {
+        let mut world = opening.clone();
+        // All the cash has been spent abroad.
+        let c = &mut **world.countries.get_mut(&me).unwrap();
+        let all = c.accounts.treasury.0;
+        c.accounts.treasury.0 = 0;
+        c.accounts.external.0 += all;
+        c.budget.payments.0 += all;
+        purse(&mut world, &me.0).office.refinance = refinance;
+        run(&mut world, &content, 25);
+        world.public_finance(&me).unwrap().borrowed
+    };
+    assert!(owed(true) > 0);
+    assert_eq!(owed(false), 0);
+}

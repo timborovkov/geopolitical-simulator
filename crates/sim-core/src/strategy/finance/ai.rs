@@ -262,20 +262,9 @@ impl World {
                 return true;
             }
         }
-        for foreign in [false, true] {
-            for extra in [0, 100, 200] {
-                let plan = BondPlan {
-                    amount,
-                    term: self.purse(id).office.term,
-                    foreign,
-                    foreign_money: foreign && self.purse(id).rating < SAFE_GRADE,
-                    extra,
-                };
-                if self.expected_demand(content, id, &plan) >= 55
-                    && self.finance_agreed(content, id, FinanceOrder::SellBonds { plan })
-                {
-                    return true;
-                }
+        for plan in self.sale_plans(content, id, amount) {
+            if self.finance_agreed(content, id, FinanceOrder::SellBonds { plan }) {
+                return true;
             }
         }
         if self.ai_borrow_from_friend(content, id, amount) {
@@ -291,6 +280,54 @@ impl World {
                     amount: Money(limit.min(short)),
                 },
             )
+    }
+    /// Sales that would find enough buyers, the cheapest first: at home, then abroad.
+    fn sale_plans(&self, content: &Content, id: &CountryId, amount: Money) -> Vec<BondPlan> {
+        let p = self.purse(id);
+        let mut out = vec![];
+        for foreign in [false, true] {
+            for extra in [0, 100, 200] {
+                let plan = BondPlan {
+                    amount,
+                    term: p.office.term,
+                    foreign,
+                    foreign_money: foreign && p.rating < SAFE_GRADE,
+                    extra,
+                };
+                if self.expected_demand(content, id, &plan) >= 55 {
+                    out.push(plan);
+                }
+            }
+        }
+        out
+    }
+    /// The debt office of the player borrows for bills it could not pay otherwise, as long
+    /// as lenders lend and unless it has orders to pay in cash.
+    pub(in crate::strategy) fn borrow_for_bills(&mut self, content: &Content, id: &CountryId) {
+        let p = self.purse(id);
+        if !p.office.refinance
+            || p.sale.is_some()
+            || p.rests.get("sale").is_some_and(|d| *d > self.day)
+            || self.market_closed(id).is_some()
+            || self.too_many_bonds(id)
+        {
+            return;
+        }
+        let size = self.gdp(content, id);
+        let c = &self.countries[id];
+        let quarter = (-self.public_balance(content, id)).max(0) / 4;
+        let soon = self.principal_in_cash(id, CampaignDay::new(self.day.units() + 60));
+        let short = c.arrears.0 + soon + quarter - c.available_cash().0;
+        if short <= 0 {
+            return;
+        }
+        let amount = short.max(size / 200).min(size / 20);
+        if c.debt.0 + amount > size * 3 / 2 {
+            return;
+        }
+        if let Some(plan) = self.sale_plans(content, id, Money(amount)).first() {
+            self.sell_bonds(content, id, plan);
+        }
     }
     fn ai_borrow_from_friend(&mut self, content: &Content, id: &CountryId, amount: Money) -> bool {
         let rate = self.fin().world_rate + 100;
