@@ -252,9 +252,13 @@ fn peoples_live_where_they_lived_in_2000() {
 
 #[test]
 fn stand_ins_for_real_figures_are_known_as_such() {
-    // Tonga's economy is raised to what the rules can count; Sweden's is published.
-    assert!(output_is_estimated("TON") && !output_is_estimated("SWE"));
-    assert!(debt_is_estimated("MLI") && !output_is_estimated("GBR"));
+    // Even the smallest economies stand as they were published; Iraq published no debt.
+    assert!(!output_is_estimated("TON") && !output_is_estimated("SWE"));
+    assert!(debt_is_estimated("IRQ") && !debt_is_estimated("MLI"));
+    assert!(!debt_is_estimated("GBR"));
+    let content = content();
+    let gdp = |code: &str| content.country(&id(code)).unwrap().gdp.units();
+    assert_eq!((gdp("STP"), gdp("TON"), gdp("MLI")), (76, 205, 3522));
 }
 
 #[test]
@@ -335,4 +339,69 @@ fn small_countries_open_with_the_articles_of_their_own_constitutions() {
     assert_eq!(upper("CZE"), Some(ChamberPower::Delay));
     assert_eq!(upper("BWA"), Some(ChamberPower::Advisory));
     assert_eq!(upper("SWE"), None);
+}
+
+/// Sao Tome lived on 76 million dollars a year, less than a quarter of a million a day.
+#[test]
+fn the_smallest_economies_tax_and_pay_for_services() {
+    let content = content();
+    let mut w = World::new(&content, id("NZL"), 5).unwrap();
+    let mut flows = [0i64; 2];
+    let small = ["STP", "TON", "KIR", "VUT"];
+    for _ in 0..12 {
+        w.advance(&content, DaySpan::new(30)).unwrap();
+        for (i, reason) in [
+            "Income tax, rest of the month",
+            "Public services and welfare, rest of the month",
+        ]
+        .iter()
+        .enumerate()
+        {
+            flows[i] += (w.ledger.iter().rev())
+                .take_while(|e| e.day.units() + 30 > w.day.units())
+                .filter(|e| small.contains(&e.country.0.as_str()) && e.reason == *reason)
+                .map(|e| e.amount.0)
+                .sum::<i64>();
+        }
+    }
+    w.validate(&content).unwrap();
+    let size: i64 = small
+        .iter()
+        .map(|c| content.country(&id(c)).unwrap().gdp.units())
+        .sum();
+    assert!(
+        flows.iter().all(|f| *f * 100 >= size * 2),
+        "{flows:?} of {size}"
+    );
+    for code in small {
+        assert!(w.keeps_small_books(&content, &id(code)), "{code}");
+    }
+    assert!(!w.keeps_small_books(&content, &id("SWE")));
+    assert!(!w.keeps_small_books(&content, &id("CUB")));
+}
+
+/// The published debts stand in full, most of what poor countries owe at the low rates
+/// of states and development banks, and nobody goes under in the first months from them.
+#[test]
+fn published_debts_open_in_full_and_can_be_borne() {
+    let content = content();
+    let mut w = World::new(&content, id("NZL"), 9).unwrap();
+    let share = |w: &World, code: &str| w.debt_share(&content, &id(code)) / 100;
+    let interest = |w: &World, code: &str| {
+        w.yearly_interest(&id(code)) * 10_000 / content.country(&id(code)).unwrap().gdp.units()
+    };
+    // Poor and deep in debt at low rates; rich and in debt at the market's.
+    for (code, least, most) in [("MRT", 100, 400), ("MOZ", 60, 400), ("BEL", 100, 800)] {
+        assert!(share(&w, code) >= least, "{code}: {}", share(&w, code));
+        assert!(
+            interest(&w, code) <= most,
+            "{code}: {} of ten thousand",
+            interest(&w, code)
+        );
+    }
+    let burden = |code: &str| w.debt_burden(&content, &id(code)) / 100;
+    assert!(burden("MOZ") < share(&w, "MOZ"));
+    w.advance(&content, DaySpan::new(180)).unwrap();
+    let broke: Vec<&str> = world_powers().filter(|c| w.in_default(&id(c))).collect();
+    assert!(broke.is_empty(), "in default after half a year: {broke:?}");
 }

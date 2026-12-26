@@ -2,6 +2,25 @@
 use super::*;
 
 #[derive(Deserialize)]
+pub(super) struct DebtRow {
+    pub code: String,
+    /// Percent of output when the year 2000 began.
+    pub debt_pct: i64,
+    pub source: String,
+    /// Percent of the debt owed abroad.
+    #[serde(default)]
+    pub foreign_pct: Option<i64>,
+    /// Paid in 2000 on the debt abroad, in basis points of it.
+    #[serde(default)]
+    pub interest_bps: Option<i32>,
+    #[serde(default)]
+    pub repaid_bps: Option<i32>,
+}
+#[derive(Deserialize)]
+struct Debts {
+    countries: Vec<DebtRow>,
+}
+#[derive(Deserialize)]
 pub(super) struct Row {
     pub code: String,
     pub name: String,
@@ -109,6 +128,7 @@ struct PackMinors {
 }
 pub(super) struct Tables {
     pub countries: Vec<Row>,
+    pub debts: Vec<DebtRow>,
     provinces: Provinces,
     names: NameBook,
     minors: Vec<MinorProfile>,
@@ -128,6 +148,11 @@ pub(super) fn tables() -> &'static Tables {
             "world provinces",
             include_str!("../../../../../../data/world-provinces.json"),
         ),
+        debts: read::<Debts>(
+            "debt table",
+            include_str!("../../../../../../data/world-debt-2000.json"),
+        )
+        .countries,
         names: read(
             "book of names",
             include_str!("../../../../../../data/world-names.json"),
@@ -142,8 +167,6 @@ pub(super) fn tables() -> &'static Tables {
 }
 
 /// One country with the measures the rules use.
-/// The smallest economy the game can count, in million US dollars.
-const LEAST_GDP: i64 = 1_000;
 pub(super) struct Land {
     pub row: &'static Row,
     pub code: &'static str,
@@ -193,9 +216,7 @@ impl Land {
             people: land_facts(code)
                 .unwrap_or_else(|| panic!("{code}: no population"))
                 .people,
-            // Money is counted in whole millions; a smaller economy could not pay a day's
-            // wages, so the smallest are raised to one billion a year.
-            gdp: row.stats["gdp"].0.max(LEAST_GDP),
+            gdp: row.stats["gdp"].0,
             wealth: match row.income.as_str() {
                 "low" => 0,
                 "lower_middle" => 1,
@@ -212,6 +233,10 @@ impl Land {
     /// A figure of the table; thousandths, basis points or persons as its name says.
     pub fn stat(&self, key: &str) -> i64 {
         self.row.stats.get(key).map_or(0, |v| v.0)
+    }
+    pub fn debt(&self) -> &'static DebtRow {
+        let row = tables().debts.iter().find(|r| r.code == self.code);
+        row.unwrap_or_else(|| panic!("{}: no debt", self.code))
     }
     pub fn facts(&self) -> &'static LandFacts {
         land_facts(self.code).expect("checked when the land was read")
@@ -303,14 +328,13 @@ pub(in crate::strategy) fn world_peoples(province: &str) -> Option<&'static [Pro
     });
     book.get(province).map(Vec::as_slice)
 }
-/// Whether the opening output of a country is a stand-in: its real economy was smaller
-/// than the rules can count.
+/// Whether the opening output of a country is an estimate and not a published figure.
 pub fn output_is_estimated(code: &str) -> bool {
     let row = tables().countries.iter().find(|r| r.code == code);
-    row.is_some_and(|r| r.stats["gdp"].0 < LEAST_GDP || r.stats["gdp"].1 != "published_observation")
+    row.is_some_and(|r| r.stats["gdp"].1 != "published_observation")
 }
 /// Whether the opening debt of a country is an estimate and not its published debt.
 pub fn debt_is_estimated(code: &str) -> bool {
-    let row = tables().countries.iter().find(|r| r.code == code);
-    row.is_some_and(|r| r.income == "low" || r.stats["debt_pct"].1 != "published_observation")
+    let row = tables().debts.iter().find(|r| r.code == code);
+    row.is_some_and(|r| r.source == "estimated")
 }

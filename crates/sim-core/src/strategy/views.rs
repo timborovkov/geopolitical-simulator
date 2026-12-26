@@ -1549,7 +1549,14 @@ impl World {
         let mut scores = Self::scores(content, state, |id| {
             let c = &self.countries[id];
             let daily = gdp(content, id) / 365;
-            if c.report.output.0 <= 0 {
+            if self.keeps_small_books(content, id) && c.report.output.0 > 0 {
+                (
+                    i64::from(c.report.energy_coverage.clamp(40, 200)) * self.industrial_growth(id)
+                        / 100,
+                    c.approval,
+                    (c.report.energy_coverage + c.report.food_coverage) / 2,
+                )
+            } else if c.report.output.0 <= 0 {
                 (100, c.approval, 95)
             } else {
                 (
@@ -1746,7 +1753,7 @@ impl World {
         };
         // The day's spending leaves out monthly strategic bills; their yearly rate counts them.
         let due = c.report.spending.0 + c.report.interest.0 + c.report.unpaid.0;
-        taxes + strategic - due - local
+        taxes + strategic - due - local - self.small_month(id) / i64::from(window)
     }
     /// Net yearly strategic income in millions with labelled contributions.
     pub fn strategy_income(&self, content: &Content, id: &CountryId) -> (i64, Vec<(String, i64)>) {

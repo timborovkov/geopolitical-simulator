@@ -21,6 +21,7 @@ mod money_ai;
 mod money_orders;
 mod orders;
 mod prices;
+mod small_books;
 mod trouble;
 mod views;
 pub use bank::*;
@@ -33,6 +34,7 @@ pub use market::*;
 pub use money_orders::*;
 pub use orders::*;
 pub use prices::*;
+pub use small_books::SmallBook;
 pub use trouble::*;
 pub use views::*;
 
@@ -136,6 +138,9 @@ pub struct FinanceState {
     /// Governments asking the player for a loan.
     pub requests: Vec<LoanRequest>,
     pub world_history: Vec<i32>,
+    /// What the daily accounts of small economies left over last month.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub books: BTreeMap<CountryId, SmallBook>,
     /// The one shared currency, while it has members.
     #[serde(default)]
     pub currency_union: Option<CurrencyUnion>,
@@ -269,6 +274,7 @@ impl FinanceState {
             world_prices: ORDINARY_INFLATION,
             requests: vec![],
             world_history: vec![],
+            books: BTreeMap::new(),
         }
     }
 }

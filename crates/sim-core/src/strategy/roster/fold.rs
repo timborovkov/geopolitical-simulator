@@ -360,11 +360,7 @@ fn sources(pack: &mut Value, kit: &PowerKit) -> Option<()> {
             f.gdp_published.into(),
             "current USD",
             f.gdp,
-            if f.gdp_published.len() < 10 || f.gdp_published.find('.').is_some_and(|i| i < 10) {
-                "Raised to one billion, the smallest economy whose daily payments the game can count in whole millions; use as bookmark proxy."
-            } else {
-                "Divide annual observation by one million and round down; use as bookmark proxy."
-            },
+            "Divide annual observation by one million and round down; use as bookmark proxy.",
         ),
     ] {
         facts.push(

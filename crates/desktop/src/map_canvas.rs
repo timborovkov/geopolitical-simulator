@@ -1312,13 +1312,13 @@ impl WorldMap {
                 } else {
                     0.94 - ((size - 60.0) / 130.0).min(1.0) * 0.54
                 } * (1.0 - (size - 230.0) / 90.0).clamp(0.0, 1.0);
-                // They stand back where the names of provinces take over.
+                // They give way where the names of provinces take over.
                 let local = lands.map_or(0.0, |map| {
                     map.presence(&atlas.countries[fit.owner as usize].code, scale)
                 });
                 // Nor do they cover the cities of a smaller state.
-                let local = local.max(((scale - 34.0) / 24.0).clamp(0.0, 1.0));
-                let alpha = alpha * (1.0 - 0.62 * local);
+                let near = ((scale - 34.0) / 24.0).clamp(0.0, 1.0);
+                let alpha = alpha * (1.0 - local) * (1.0 - 0.62 * near);
                 if alpha <= 0.12 {
                     continue;
                 }

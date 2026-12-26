@@ -147,14 +147,20 @@ pub fn lesson(step: Step, content: &Content, world: &World, keys: &str) -> Optio
         Step::Envoy => {
             let idle = world.envoy_slots(content, me)
                 > world.strategy.as_ref()?.nations.get(me)?.envoys.len() as i32;
-            let (code, months) = suggest::posting(content, world).filter(|_| idle)?;
+            let suggest::Posting { code, follows } =
+                suggest::posting(content, world).filter(|_| idle)?;
             let name = grand::name_of(content, &code);
             led(
                 "Send an envoy",
-                format!(
-                    "Envoys win smaller states over, week by week. {name} could follow your lead in about {}.",
-                    if months <= 1 { "a month".into() } else { format!("{months} months") }
-                ),
+                match follows {
+                    Some(months) => format!(
+                        "Envoys win smaller states over, week by week. {name} could follow your lead in about {}.",
+                        if months <= 1 { "a month".into() } else { format!("{months} months") }
+                    ),
+                    None => format!(
+                        "Envoys build influence, week by week. {name} is a good place to begin."
+                    ),
+                },
                 format!("Go to {name}"),
                 Go::Posting(code),
                 vec![Spot::Order(Task::Envoy), Spot::Ministry(Tab::Influence)],

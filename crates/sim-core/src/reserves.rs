@@ -161,9 +161,15 @@ fn ceiling_ratio(n: i128, d: i128) -> i64 {
     i64::try_from((n + d - 1) / d).expect("bounded reserve price")
 }
 fn contract_cost(gdp: AnnualGdp, need: i64, quantity: i64, price: u32) -> Money {
+    // The yearly output of the smallest economies, spread over the days in the divisor.
+    let (output, days) = if crate::least_daily(gdp) == 0 {
+        (gdp.units(), 365)
+    } else {
+        ((gdp.units() / 365).max(1), 1)
+    };
     Money(ceiling_ratio(
-        i128::from((gdp.units() / 365).max(1)) * i128::from(quantity) * i128::from(price),
-        i128::from(need) * 5 * 10000,
+        i128::from(output) * i128::from(quantity) * i128::from(price),
+        i128::from(need) * 5 * 10000 * days,
     ))
 }
 fn paid_for(order: &ReserveOrder, filled: i64) -> Money {

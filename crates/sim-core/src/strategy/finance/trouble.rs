@@ -439,7 +439,7 @@ impl World {
         }
         a.add(
             "Size of the debt",
-            ((self.debt_share(content, id) - 6000) / 400).clamp(0, 12) as i32,
+            ((self.debt_burden(content, id) - 6000) / 400).clamp(0, 12) as i32,
         );
         a.add(
             "They know you can pay",

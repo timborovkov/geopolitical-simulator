@@ -133,7 +133,7 @@ impl World {
             .iter()
             .map(|h| h.population.0 as i64)
             .collect();
-        let base_basket = (d.gdp.units() / 365 * 60 / 100).max(1);
+        let base_basket = (d.gdp.units() / 365 * 60 / 100).max(crate::least_daily(d.gdp));
         let basket_total = if let Some(markets) = &content.markets {
             let price = self.countries[id]
                 .markets
@@ -166,7 +166,7 @@ impl World {
         } else {
             basket_total
         };
-        let baskets = apportion(basket_total.max(1), &weights);
+        let baskets = apportion(basket_total.max(crate::least_daily(d.gdp)), &weights);
         let needs = apportion(demand.units(), &weights);
         if self.rules >= 36 {
             return self.settle_delivered_consumption(

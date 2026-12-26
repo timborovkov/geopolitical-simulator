@@ -21,10 +21,17 @@ pub fn show(ui: &mut egui::Ui, content: &Content, world: &World) {
         ExecutiveHolder::Vacant => "Vacant office",
         ExecutiveHolder::Unknown => "Leader unknown",
     };
+    let since = |day: CampaignDay| {
+        if day.units() == 0 && content.strategy.is_some() {
+            opening_leader_since(&world.player).unwrap_or_else(|| "before 2000".into())
+        } else {
+            theme::long_date(day)
+        }
+    };
     ui.label(
         egui::RichText::new(format!(
             "{kind} · in office since {}",
-            theme::long_date(view.holder_since)
+            since(view.holder_since)
         ))
         .color(theme::MUTED),
     )

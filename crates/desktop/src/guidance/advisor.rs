@@ -236,14 +236,20 @@ pub fn advice(content: &Content, world: &World) -> Vec<Advice> {
     if idle > 0 {
         let posting = suggest::posting(content, world);
         let (title, why, go) = match posting {
-            Some((code, months)) => (
+            Some(suggest::Posting { code, follows }) => (
                 sim_core::with_articles(&format!(
                     "Send an envoy to {}",
                     grand::name_of(content, &code)
                 )),
                 format!(
-                    "It could follow your lead in about {}. {}",
-                    time(months.max(1) * 30).replace("30 days", "a month"),
+                    "{} {}",
+                    match follows {
+                        Some(months) => format!(
+                            "It could follow your lead in about {}.",
+                            time(months.max(1) * 30).replace("30 days", "a month")
+                        ),
+                        None => "Your influence there would grow week by week.".into(),
+                    },
                     if idle == 1 {
                         "One envoy is free.".into()
                     } else {

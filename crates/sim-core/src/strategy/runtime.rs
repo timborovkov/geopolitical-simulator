@@ -289,6 +289,7 @@ impl World {
     fn settle_strategy_month(&mut self, content: &Content, ids: &[CountryId]) {
         let day = self.day;
         for id in ids {
+            self.settle_small_books(content, id);
             self.settle_strategy_cash(content, id);
             // Good government becomes the new normal: two thirds of what lifts approval
             // above an ordinary cabinet is taken for granted within a couple of years.

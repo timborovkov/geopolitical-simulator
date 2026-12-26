@@ -15,9 +15,11 @@ mod fold;
 mod gaps;
 mod handover;
 mod kit;
+mod leaders;
 pub use gaps::roster_gaps;
 pub(in crate::strategy) use handover::president_elect;
 pub(in crate::strategy) use kit::*;
+pub use leaders::opening_leader_since;
 
 mod canada;
 mod egypt;

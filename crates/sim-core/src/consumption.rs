@@ -84,6 +84,7 @@ impl World {
             .food
             .next_price_bps
             .units();
+        let least = crate::least_daily(content.country(id).expect("definition").gdp);
         let mut plans: Vec<_> = self.countries[id]
             .households
             .iter()
@@ -94,7 +95,7 @@ impl World {
                     return p;
                 }
                 p.desired_spending =
-                    Money(baskets[i].max((h.income.0 - h.tax.0) * 90 / 100).max(1));
+                    Money(baskets[i].max((h.income.0 - h.tax.0) * 90 / 100).max(least));
                 p.planned_cash = Money(p.desired_spending.0.min(h.cash.0));
                 p.food_budget = Money(quoted_food_budget(
                     p.planned_cash.0.min(baskets[i]),
@@ -231,6 +232,7 @@ impl World {
         } else {
             apportion(last.physical_need.units(), &weights)
         };
+        let least = crate::least_daily(content.country(id).ok_or("Missing definition")?.gdp);
         let mut affordable = Vec::new();
         let mut delivered = Vec::new();
         let mut cash = 0_i128;
@@ -271,7 +273,7 @@ impl World {
                 h.basket_cost
                     .0
                     .max((h.income.0 - h.tax.0) * 90 / 100)
-                    .max(1)
+                    .max(least)
             };
             if self.strategy.is_none() && p.moved_after.0 != 0 {
                 return Err(

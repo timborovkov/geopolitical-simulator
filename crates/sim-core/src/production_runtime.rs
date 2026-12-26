@@ -64,8 +64,9 @@ fn worker_pool(
     benchmark: Money,
 ) -> LaborDays {
     let pool = u128::from(workers.0) * u128::from(share.units()) / 10000;
+    // An economy whose day is worth less than a million counts as fully funded.
     let funded = if benchmark.0 <= 0 {
-        0
+        10000
     } else {
         (u128::from(paid.0.max(0) as u64) * 10000 / benchmark.0 as u128).min(10000)
     };

@@ -991,8 +991,12 @@ impl World {
             if quantity == 0 {
                 return 0;
             }
-            let base_cost = (daily * quantity / physical_basis / 5).max(1);
-            let cost = (base_cost * i64::from(price) / 10000).max(1);
+            let least = crate::least_daily(d.gdp);
+            let base_cost = (daily * quantity / physical_basis / 5).max(least);
+            let cost = (base_cost * i64::from(price) / 10000).max(least);
+            if cost == 0 {
+                return quantity;
+            }
             let paid = world.pay(id, Firms, External, cost, reason);
             quantity * paid / cost
         };
@@ -1324,6 +1328,7 @@ impl World {
                 10000,
             )
             .expect("positive loss ratio");
+        let small_paid = self.small_service_paid(content, id);
         let c = &mut **self.countries.get_mut(id).expect("country");
         c.energy_stock = energy_supply
             .checked_sub(energy_used)
@@ -1352,6 +1357,11 @@ impl World {
             } else {
                 (wages, daily * 70 / 100)
             };
+            let (paid, planned) = if small_paid.is_some() {
+                (i64::from(energy_coverage), 100)
+            } else {
+                (paid, planned)
+            };
             h.employed.0 = if let Some(opening) = &opening_groups {
                 (u128::from(opening[index].employed.0.min(h.working_age.0)) * paid.max(0) as u128
                     / planned.max(1) as u128)
@@ -1374,7 +1384,9 @@ impl World {
             industry_opening,
         )?;
         let c = &mut **self.countries.get_mut(id).expect("country");
-        let service_delivery = if services_due == 0 {
+        let service_delivery = if let Some(paid) = small_paid {
+            c.administration * paid / 100 * service_input_percent / 100
+        } else if services_due == 0 {
             0
         } else {
             (service_pay * i64::from(c.administration) / services_due) as i32
@@ -1480,10 +1492,11 @@ impl World {
         if election_held {
             self.hold_deciding_election(content, id)?;
         }
+        let means = self.small_group_means(content, id);
         let c = &mut **self.countries.get_mut(id).expect("country");
         let needs = (c.report.energy_coverage + c.report.food_coverage) / 2;
         let service_score = (felt_services * 5 / 100).min(90) * c.report.service_delivery / 100;
-        for h in &mut c.households {
+        for (index, h) in c.households.iter_mut().enumerate() {
             let purchasing = if h.basket_cost.0 == 0 {
                 100
             } else {
@@ -1494,6 +1507,9 @@ impl World {
             } else {
                 (h.tax.0 * 100 / h.income.0) as i32
             };
+            let (purchasing, tax_burden) = (means.get(index))
+                .copied()
+                .unwrap_or((purchasing, tax_burden));
             let unemployment = 100
                 - (h.employed.0 * 100)
                     .checked_div(h.working_age.0)

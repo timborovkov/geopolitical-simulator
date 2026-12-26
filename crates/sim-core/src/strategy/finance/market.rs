@@ -97,7 +97,7 @@ impl World {
         );
         add(
             "Size of the debt",
-            ((6000 - self.debt_share(content, id)) / 350).clamp(-26, 10),
+            ((6000 - self.debt_burden(content, id)) / 350).clamp(-26, 10),
         );
         add(
             "Cost of interest",
@@ -349,6 +349,9 @@ impl World {
             "A risky borrower",
             -i64::from((SAFE_GRADE - 2 - p.rating).max(0) * 9),
         );
+        if !plan.foreign && self.keeps_home_lenders(id) {
+            add("Banks at home have few other places for their money", 25);
+        }
         add(
             "Nervous lenders",
             -i64::from(self.fin().panic * (19 - p.rating) / 25),
@@ -357,7 +360,7 @@ impl World {
         add("Bonds sold this year", -(p.borrowed * 300 / size));
         add(
             "Debt already owed",
-            -((self.debt_share(content, id) - 9000) / 250).clamp(0, 40),
+            -((self.debt_burden(content, id) - 9000) / 250).clamp(0, 40),
         );
         add("Extra interest offered", i64::from(plan.extra / 5));
         add("War", -i64::from(self.wars_home(id).min(2) * 8));

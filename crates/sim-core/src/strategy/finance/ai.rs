@@ -238,7 +238,9 @@ impl World {
         let size = gdp(content, id);
         let ahead = self.principal_in_cash(id, CampaignDay::new(self.day.units() + 120));
         let cash = self.countries[id].available_cash().0;
-        let short = ahead + size * 2 / 100 - cash;
+        // Those who decide only every few months have to look further ahead.
+        let cushion = if is_world_power(&id.0) { 4 } else { 2 };
+        let short = ahead + size * cushion / 100 - cash;
         if short <= 0 || self.purse(id).sale.is_some() {
             return false;
         }

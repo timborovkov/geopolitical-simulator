@@ -121,7 +121,7 @@ fn build(lands: &[Land], i: usize) -> PowerKit {
             gdp: land.gdp,
             gdp_published: &land.row.gdp_published,
             tax: economy::tax(land),
-            services: land.by_wealth([5, 6, 8, 10]),
+            services: economy::services(land),
             welfare: land.by_wealth([2, 2, 3, 5]),
             energy: economy::energy(land),
             food: economy::food(land),

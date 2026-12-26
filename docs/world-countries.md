@@ -4,7 +4,7 @@ A new campaign has 174 countries that can be played. Twenty-four are written by 
 
 ## What is sourced and what is estimated
 
-`data/world-2000.json` holds one row a country. Every figure carries its year and a mark: published, or estimated by a rule written down in `scripts/build_world_table.py`. The list `missing` in the same file names all 343 estimated figures.
+`data/world-2000.json` holds one row a country. Every figure carries its year and a mark: published, or estimated by a rule written down in `scripts/build_world_table.py`. The list `missing` in the same file names all 343 estimated figures; its column of debts is replaced by the table of debts below.
 
 - **Politics:** head of government, parties, seats, election dates and system of rule on 1 January 2000 were read page by page; the pages are listed with each country. Left-right positions, internal tension and ideologies are judgements.
 - **Economy:** World Bank, *World Development Indicators*, read on 24 December 2026. Taiwan: DGBAS, *National Accounts Yearbook 2024*.
@@ -12,7 +12,8 @@ A new campaign has 174 countries that can be played. Twenty-four are written by 
 - **Electricity:** shares of generation by source, World Bank, 2000. Taiwan's are estimated by hand. Demand and the size of the grid follow from people and output, as for every power; there is no separate model of small or isolated grids, and nothing is bought from a neighbour's grid by name.
 - **Towns:** Natural Earth, with a few places from GeoNames where a province had none; names as used in 2000.
 - **States that were one in 2000:** Yugoslavia is Serbia, Montenegro and Kosovo added up (no output is published for Kosovo, so it is missing from the total); the people of Sudan include the south. The other series describe Serbia and northern Sudan alone.
-- **Two corrections for play, both estimates:** poor countries enter with half of their published debt, because most of it was owed to public lenders far below market rates; the state's income is the published central tax share plus 6 to 11 points for local taxes, contributions and, in poor countries, grants.
+- **Debt:** `data/world-debt-2000.json` holds the debt of 148 of the 150 countries for 2000: general or central government debt from the IMF ([Global Debt Database](https://www.imf.org/external/datamapper/datasets/GDD), [World Economic Outlook](https://www.imf.org/external/datamapper/datasets/WEO)), and for one country each the World Bank's *World Development Indicators* and the public debt owed abroad alone from its [International Debt Statistics](https://datatopics.worldbank.org/debt/ids/). Each row names its source and year. Afghanistan and Iraq are estimates. Interest and repayments of old loans abroad are those published for 2000, so the cheap loans of states and development banks stay cheap.
+- **One correction for play, an estimate:** the state's income is the published central tax share plus 6 to 11 points for local taxes, contributions and, in poor countries, grants.
 - **Constitutions:** culture and state capacity are judged country by country in `data/constitutions-2000.json`. Thirty-one of these countries have every article written down. For the other 119 the death penalty, chambers, regions, official religion and terms come from [public lists](constitution-sources.md#plain-facts-of-the-other-119-countries); rights, court review, emergency rule, citizenship, secession and amendment follow from the system of rule and can differ from the real text. The system of rule itself is a judgement of how a country was governed: Sudan opens under the army, Algeria as semi-presidential, Yemen as presidential.
 - **Monarchies:** nineteen parliaments under a monarch and eleven ruling monarchs open with their dynasty. Monarchs and named heirs: [CIA World Factbook 2000](https://www.gutenberg.org/ebooks/3672). Birth years: the Factbook, [Unofficial Royalty](https://www.unofficialroyalty.com/) and, for the Gulf, Nepal, Cambodia, Malaysia, Lesotho, Morocco and Tonga, encyclopedia entries on each person; accounts differ on the Emir of Kuwait (1926 or 1928; 1926 is used). Oman and Swaziland had named no heir. Cambodia elects its king and Malaysia's rulers take turns, which the game shows as a line of succession. Samoa's head of state held office for life but was not to be followed by an heir, so Samoa opens as a republic. Respect for the crown and strength of claims are authored.
 - **Provinces:** 677, joined by hand from the first-level divisions of Natural Earth along real regions. Shares of population and output, peoples and restiveness of each province are **estimates from general reference knowledge**, marked as such in `data/world-provinces.json`. The outlines show present-day divisions. `scripts/world_peoples.py` writes the peoples of a province in the entries of the population table and brings them together with each people's national share.
@@ -21,7 +22,8 @@ A new campaign has 174 countries that can be played. Twenty-four are written by 
 
 ### Simplifications
 
-- Money is counted in whole millions and the economic rules need an economy of at least one billion dollars. Smaller ones are raised to that floor; the fact in the pack says so, and the menu, the dossier and the finance page mark output and debt as estimated.
+- Money is counted in whole millions of dollars. Output stands as published, down to the 76 million of Sao Tome and Principe. What the daily accounts of countries below 30 billion leave out of income tax, services and welfare is settled at the end of the month, and a remainder below a million is carried on. The state of the very smallest opens with ten million in cash, because no bill is smaller than one.
+- While a country pays, lenders at home take up most bonds that fall due, commercial lenders abroad three quarters of the loans from before 2000, and states and development banks renew theirs at the old rate. After a missed payment only the market decides. Lenders weigh a cheap old loan at less than its face.
 - Somalia opens without a central government, under a collective leadership, in civil war. Afghanistan opens under the Taliban.
 - Yugoslavia is one country with Montenegro and Kosovo as provinces of their own, Kosovo in three parts. Nothing keeps it together or breaks it up.
 - Governments elected in 1999 that had not taken office yet do so on their day: Alfonso Portillo in Guatemala on 14 January 2000 and Jorge Batlle in Uruguay on 1 March 2000, with the new chambers. A change of government before that day cancels the date.
@@ -56,8 +58,9 @@ Smaller nations decide every second or fourth month, in turns, unless they are a
 ## Rebuilding the data
 
 1. `python3 scripts/build_world_table.py` writes `data/world-2000.json`.
-2. `python3 scripts/build_world_provinces.py --source-dir DIR` joins the divisions of `data/world-regions.json`.
-3. `python3 scripts/build_province_borders.py` links the provinces.
+2. `python3 scripts/build_debt_table.py --source-dir DIR` writes `data/world-debt-2000.json`.
+3. `python3 scripts/build_world_provinces.py --source-dir DIR` joins the divisions of `data/world-regions.json`.
+4. `python3 scripts/build_province_borders.py` links the provinces.
 
 ## Not there yet
 

@@ -521,7 +521,8 @@ impl World {
                 }
                 let d = &overlay;
                 let accounts = Accounts {
-                    treasury: Money(d.gdp.units() / 20),
+                    // No bill is smaller than a million; the smallest states need a few.
+                    treasury: Money((d.gdp.units() / 20).max(10)),
                     households: Money(d.gdp.units() / 3),
                     firms: Money(d.gdp.units() / 2),
                     external: Money(d.gdp.units() * 3),

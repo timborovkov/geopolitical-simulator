@@ -2,6 +2,11 @@
 use crate::*;
 use serde::{Deserialize, Serialize};
 /// Preserve the existing daily-GDP rounding boundary before applying a policy rate.
+/// The smallest daily bill the accounts keep. An economy of less than a billion dollars a
+/// year could not carry a million a day; its small bills are left out.
+pub(crate) fn least_daily(gdp: crate::AnnualGdp) -> i64 {
+    i64::from(gdp.units() >= 1_000)
+}
 pub(crate) fn daily_policy_spending(daily_gdp: Money, level: i32) -> Money {
     Percent::try_from(level)
         .expect("validated spending level")

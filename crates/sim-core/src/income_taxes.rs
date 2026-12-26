@@ -140,13 +140,55 @@ impl IncomeTaxDefinition {
                 slices: vec![],
             });
         }
+        self.assess_income(
+            i128::from(d.gdp.units()),
+            d.population,
+            group_population,
+            gross,
+            standard_rate,
+            administration,
+        )
+    }
+    /// Tax collected from a group's income of one day; output and income in any one unit.
+    pub(crate) fn withheld(
+        &self,
+        gdp: i128,
+        residents: Population,
+        group_population: Population,
+        gross: i128,
+        standard_rate: i32,
+        administration: i32,
+    ) -> i128 {
+        let gross = Money(i64::try_from(gross.max(0)).unwrap_or(0));
+        if group_population.0 == 0 || gross.0 == 0 {
+            return 0;
+        }
+        self.assess_income(
+            gdp,
+            residents,
+            group_population,
+            gross,
+            standard_rate,
+            administration,
+        )
+        .map_or(0, |a| i128::from(a.collectible.0))
+    }
+    fn assess_income(
+        &self,
+        gdp: i128,
+        residents: Population,
+        group_population: Population,
+        gross: Money,
+        standard_rate: i32,
+        administration: i32,
+    ) -> Result<IncomeTaxAssessment, String> {
         let annual = i128::from(gross.0) * i128::from(self.annualisation_days.units());
         let threshold = |bps: u32| {
-            i128::from(d.gdp.units()) * i128::from(group_population.0) * i128::from(bps)
-                / (i128::from(d.population.0) * 10_000)
+            gdp * i128::from(group_population.0) * i128::from(bps)
+                / (i128::from(residents.0) * 10_000)
         };
-        let relative = annual * i128::from(d.population.0) * 10_000
-            / (i128::from(d.gdp.units()) * i128::from(group_population.0));
+        let relative =
+            annual * i128::from(residents.0) * 10_000 / (gdp * i128::from(group_population.0));
         let relative = u64::try_from(relative)
             .map_err(|_| "Annualised representative income ratio exceeds supported precision")?;
         let mut numerator = 0_i128;

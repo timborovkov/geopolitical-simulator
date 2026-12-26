@@ -176,7 +176,10 @@ pub fn regional_daily_cost(gdp: AnnualGdp, share_bps: i64, level: i32) -> Money 
     if level == 0 {
         Money(0)
     } else {
-        Money((gdp.units() * share_bps * i64::from(level) / 365 / 10000 / 100).max(1))
+        Money(
+            (gdp.units() * share_bps * i64::from(level) / 365 / 10000 / 100)
+                .max(crate::least_daily(gdp)),
+        )
     }
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]

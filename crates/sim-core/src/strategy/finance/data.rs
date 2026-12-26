@@ -22,6 +22,7 @@ simple_enum!(
         CentralGovernment => "International Monetary Fund, Global Debt Database: central government debt, 1999",
         WorldEconomicOutlook => "International Monetary Fund, World Economic Outlook: general government gross debt, 1999",
         WorldBank => "World Bank, GC.DOD.TOTL.GD.ZS: central government debt, end of 2000",
+        ExternalOnly => "World Bank, International Debt Statistics: public debt owed abroad, 1999",
         Authored => "Game value: no official figure could be read for this state",
     }
 );
@@ -41,6 +42,7 @@ impl CreditSource {
             Self::WorldBank => {
                 Some("https://api.worldbank.org/v2/country/RUS/indicator/GC.DOD.TOTL.GD.ZS")
             }
+            Self::ExternalOnly => Some("https://datatopics.worldbank.org/debt/ids/"),
             Self::Authored => None,
         }
     }
@@ -61,6 +63,16 @@ pub struct CreditOpening {
     pub standing: i32,
     pub inflation: i32,
     pub mandate: BankMandate,
+    /// Terms of the old debt abroad where they are known to differ from the market's.
+    pub abroad: Option<OldLoans>,
+}
+/// Loans from other states and development banks: long, and often almost free.
+#[derive(Clone, Copy, Debug)]
+pub struct OldLoans {
+    /// Interest really paid in a year, in basis points of what is owed.
+    pub interest: i32,
+    /// Principal repaid in a year, likewise.
+    pub repaid: i32,
 }
 #[allow(clippy::too_many_arguments)]
 pub(in crate::strategy) const fn credit_of(
@@ -84,6 +96,7 @@ pub(in crate::strategy) const fn credit_of(
         standing,
         inflation,
         mandate,
+        abroad: None,
     }
 }
 use BankMandate as M;
@@ -136,8 +149,16 @@ pub(super) fn opening_bonds(
 ) -> Vec<DebtInstrument> {
     let o = credit_opening(id);
     let total = (gdp(content, id) * o.debt + 99) / 100;
-    let mut left = total;
     let mut out = vec![];
+    let total = match o.abroad {
+        Some(terms) => {
+            let abroad = total * o.foreign / 100;
+            old_loans(&mut out, next, id, abroad, terms, start);
+            total - abroad
+        }
+        None => total,
+    };
+    let mut left = total;
     // Each state's calendar is its own: a few months apart from the next one.
     let shift = (id.0.bytes().map(u32::from).sum::<u32>() % 11) * 20;
     for (months, share) in LADDER {
@@ -148,7 +169,11 @@ pub(super) fn opening_bonds(
             total * share / 100
         };
         left -= step;
-        let abroad = step * o.foreign / 100;
+        let abroad = if o.abroad.is_some() {
+            0
+        } else {
+            step * o.foreign / 100
+        };
         let in_foreign = abroad * o.foreign_money / 100;
         for (holder, foreign_money, amount) in [
             (CreditHolder::Domestic, false, step - abroad),
@@ -179,6 +204,45 @@ pub(super) fn opening_bonds(
         }
     }
     out
+}
+/// Old loans from abroad: a slice falls due in each of the first five years, as fast as
+/// the country really repaid, and the rest over the thirty years after.
+fn old_loans(
+    out: &mut Vec<DebtInstrument>,
+    next: &mut u64,
+    id: &CountryId,
+    total: i64,
+    terms: OldLoans,
+    start: CampaignDay,
+) {
+    let yearly = i64::from(terms.repaid.clamp(0, 1800));
+    let slices = [1, 2, 3, 4, 5].map(|year| (year, yearly));
+    let rest = 10_000 - 5 * yearly;
+    let later = [8, 12, 17, 23, 30].map(|year| (year, rest / 5));
+    let shift = (id.0.bytes().map(u32::from).sum::<u32>() % 11) * 20;
+    let (mut share, mut placed) = (0, 0);
+    for (year, part) in slices.into_iter().chain(later) {
+        share += part;
+        let upto = if year == 30 {
+            total
+        } else {
+            total * share / 10_000
+        };
+        if upto > placed {
+            out.push(bond(
+                next,
+                id,
+                CreditHolder::Foreign,
+                BondTerm::Long,
+                true,
+                upto - placed,
+                terms.interest,
+                start,
+                CampaignDay::new(start.units() + year * 360 + shift),
+            ));
+            placed = upto;
+        }
+    }
 }
 #[allow(clippy::too_many_arguments)]
 pub(super) fn bond(

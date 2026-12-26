@@ -51,8 +51,34 @@ pub fn law(content: &Content, world: &World) -> Option<(Statute, i32)> {
         // Quote the figure the law page shows: the whole way to the statute book.
         .map(|(law, _)| (law, world.law_outlook(me, law).chance))
 }
-/// The smaller state one more envoy wins soonest for its weight, in months.
-pub fn posting(content: &Content, world: &World) -> Option<(String, u32)> {
+/// Where one more envoy does most.
+pub struct Posting {
+    pub code: String,
+    /// Months until the state could follow the player's lead, if that is believable.
+    pub follows: Option<u32>,
+}
+/// Whether a state could come to follow the player: no ally, much smaller, and not one of
+/// the player's equals in wealth.
+fn could_follow(content: &Content, world: &World, code: &str) -> bool {
+    let (me, them) = (&world.player, CountryId(code.into()));
+    let allied = world
+        .strategy
+        .as_ref()
+        .is_some_and(|s| s.has_pact(me, &them, Pact::Alliance));
+    let (Some(a), Some(b)) = (content.country(me), content.country(&them)) else {
+        return !allied;
+    };
+    let size = |c: &CountryDefinition| (c.gdp.units(), c.population.0.max(1) as i64);
+    let ((gdp, people), (their_gdp, their_people)) = (size(a), size(b));
+    let head = |gdp: i64, people: i64| i128::from(gdp) * 1_000_000 / i128::from(people);
+    !allied
+        && their_gdp * 5 <= gdp
+        && their_people <= people
+        && head(their_gdp, their_people) * 3 <= head(gdp, people) * 2
+}
+/// The smaller state one more envoy wins soonest for its weight; if none could be won, the
+/// one where influence grows best.
+pub fn posting(content: &Content, world: &World) -> Option<Posting> {
     let (state, rules) = (world.strategy.as_ref()?, content.strategy.as_ref()?);
     let me = &world.player;
     let nation = state.nations.get(me)?;
@@ -70,10 +96,15 @@ pub fn posting(content: &Content, world: &World) -> Option<(String, u32)> {
         .filter_map(|m| {
             let months = world.months_to_sphere(content, me, &m.code)?;
             let wait = months as i32;
-            Some((m, months, m.weight * 1000 / (4 + wait + wait * wait / 12)))
+            let follows = could_follow(content, world, &m.code);
+            let worth = m.weight * 1000 / (4 + wait + wait * wait / 12);
+            Some((m, follows.then_some(months), (follows, worth)))
         })
         .max_by(|a, b| a.2.cmp(&b.2).then_with(|| b.0.code.cmp(&a.0.code)))
-        .map(|(m, months, _)| (m.code.clone(), months))
+        .map(|(m, follows, _)| Posting {
+            code: m.code.clone(),
+            follows,
+        })
 }
 /// A power that would say yes to this pact today, the richest trade first, and
 /// what trade with it is worth in a year.

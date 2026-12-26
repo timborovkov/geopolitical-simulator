@@ -490,6 +490,7 @@ impl GameApp {
                 {
                     self.map
                         .focus(home.longitude as f32, home.latitude as f32, 2.4);
+                    self.shell.focus = Some(home.id.0.clone());
                 }
                 self.status = match self.content.rules {
                     2 => "Classic fixed-price campaign loaded. Simulation paused.",
@@ -615,6 +616,8 @@ impl GameApp {
         self.cash_management = cash_management::Panel::default();
         self.event_browser = chronicle::Panel::default();
         self.shell.ranking_key = None;
+        // Framed by its size, beside the panels, once the desk is open.
+        self.shell.focus = Some(self.selected.0.clone());
         if self.content.strategy.is_some()
             && (self.shell.ambition, self.shell.difficulty)
                 != (

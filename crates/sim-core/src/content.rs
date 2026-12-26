@@ -873,7 +873,8 @@ impl Content {
                 || c.name.is_empty()
                 || c.population.0 < 1000
                 || c.population.0 > 2_000_000_000
-                || !(1_000..=100_000_000).contains(&c.gdp.units())
+                || !(if self.strategy.is_some() { 50 } else { 1_000 }..=100_000_000)
+                    .contains(&c.gdp.units())
                 || !(10..=45).contains(&c.tax.units())
                 || !(4..=18).contains(&c.services.units())
                 || !(0..=12).contains(&c.welfare.units())

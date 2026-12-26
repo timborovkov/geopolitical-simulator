@@ -7,8 +7,9 @@ use super::*;
 const MIDDLING_GDP: i64 = 100_000;
 
 impl World {
-    /// The cabinet of a smaller nation takes no initiative this month. War, revolt and
-    /// an unanswered rescue offer always bring it together.
+    /// The cabinet of a smaller nation takes no initiative this month. War, revolt,
+    /// an unanswered rescue offer and a treasury that is running dry always bring it
+    /// together.
     pub(crate) fn cabinet_rests(&self, content: &Content, id: &CountryId) -> bool {
         if !is_world_power(&id.0) {
             return false;
@@ -26,7 +27,12 @@ impl World {
         if (self.day.units() / 30 + turn).is_multiple_of(every) {
             return false;
         }
-        state.wars_of(id).next().is_none()
+        let needed = (gdp(content, id) / 100).max(self.yearly_interest(id) / 6);
+        let running_dry = self.countries[id].available_cash().0 < needed
+            && self.purse(id).missed_since.is_none()
+            && !self.in_default(id);
+        !running_dry
+            && state.wars_of(id).next().is_none()
             && self.polity(id).upheaval.is_none()
             && self.purse(id).offer.is_none()
     }
