@@ -105,6 +105,24 @@ impl World {
         self.st_mut().population = pop;
         self.settle_opening_movements();
     }
+    /// People have long lived with the wars that were under way before the campaign, and the
+    /// published moves of 2000 contain those who fled from them. So living standards and the
+    /// usual moves are taken with these wars: only a worse war drives more people out, and
+    /// peace lets fewer go.
+    pub(crate) fn live_with_old_wars(&mut self) {
+        let Some(s) = self.strategy.as_ref() else {
+            return;
+        };
+        let at_war = !s.rebels.risings.is_empty() || !s.theatre.ground.is_empty();
+        if s.population.is_empty() || !at_war {
+            return;
+        }
+        let mut pop = std::mem::take(&mut self.st_mut().population);
+        let hard = self.hardships(&pop);
+        pop.live_by_wealth(&hard);
+        self.measure_abroad(&mut pop);
+        self.st_mut().population = pop;
+    }
     /// Everything that happens to people today, in the order the ledger must enter it.
     /// `None` when the campaign has no communities.
     pub(crate) fn population_day(&mut self, content: &Content) -> Option<Steps> {
