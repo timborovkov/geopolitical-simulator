@@ -5,7 +5,12 @@ use std::sync::OnceLock;
 
 fn opening() -> &'static EcoState {
     static STATE: OnceLock<EcoState> = OnceLock::new();
-    STATE.get_or_init(|| EcoState::opening(&eco_world_seeds()))
+    // As campaigns open: savers abroad lend what the trade of the first week needs.
+    STATE.get_or_init(|| {
+        let mut state = EcoState::opening(&eco_world_seeds());
+        state.look_ahead();
+        state
+    })
 }
 fn run(weeks: u32, mut each: impl FnMut(&mut EcoState)) -> EcoState {
     let mut s = opening().clone();
@@ -172,8 +177,21 @@ fn schooling_pays_only_after_years() {
         }
     };
     let gain = |weeks| {
-        let (a, b) = (run(weeks, taught), run(weeks, |_| {}));
-        (real(&a, "PAK") - real(&b, "PAK")) * 1000 / real(&b, "PAK")
+        // A single week swings by more than schooling adds, so whole years are compared.
+        let made = |teach: bool| {
+            let mut sum = 0;
+            run(weeks, |s| {
+                if teach {
+                    taught(s);
+                }
+                if s.week + 52 >= weeks {
+                    sum += real(s, "PAK");
+                }
+            });
+            sum
+        };
+        let (a, b) = (made(true), made(false));
+        (a - b) * 1000 / b
     };
     let (soon, late) = (gain(13), gain(52 * 6));
     assert!(soon < 10, "{soon} per mille in a quarter");

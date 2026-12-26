@@ -294,18 +294,26 @@ fn an_embargo_hurts_a_dependent_buyer_and_costs_friendship() {
     let (content, mut world) = campaign("RUS");
     fund(&mut world);
     advance(&mut world, &content, 2);
+    // The largest buyer that has little gas of its own to sell. A country that exports far more
+    // than it buys does not depend on anybody, and its price hardly moves.
     let (target, share) = world
         .customers(&content, &world.player, Good::Gas)
         .into_iter()
         .filter(|(c, _)| {
-            let s = world.strategy.as_ref().unwrap();
-            !s.has_pact(&world.player, c, Pact::Trade)
-                && !s.has_pact(&world.player, c, Pact::Alliance)
+            let n = &market(&world).nations[c];
+            let k = Good::Gas.index();
+            n.imported[k] > n.exported[k] * 2
         })
-        // The largest buyer: rounding hides small changes in small economies.
         .max_by_key(|(c, _)| market(&world).nations[c].imported[Good::Gas.index()])
         .expect("a customer for gas");
     assert!(share > 0);
+    // A trade agreement would forbid the embargo.
+    let player = world.player.clone();
+    for r in &mut world.strategy.as_mut().unwrap().relations {
+        if [&r.a, &r.b].contains(&&player) && [&r.a, &r.b].contains(&&target) {
+            r.pacts.clear();
+        }
+    }
     let twin = world.clone();
     let good = Good::Gas;
     act(
