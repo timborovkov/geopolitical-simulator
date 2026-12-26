@@ -23,20 +23,39 @@ pub fn sheet(ui: &mut egui::Ui, title: &str, about: &str, rows: &[Row], change: 
     );
     ui.add(egui::Label::new(RichText::new(about).color(MUTED)).wrap());
     if !rows.is_empty() {
-        let (line, _) = ui.allocate_exact_size(vec2(280.0, 3.0), egui::Sense::hover());
+        const GAP: f32 = 22.0;
+        let laid: Vec<_> = rows
+            .iter()
+            .map(|(label, value, color)| {
+                let text =
+                    |t: &str, font, color| ui.painter().layout_no_wrap(t.to_owned(), font, color);
+                let font = egui::TextStyle::Body.resolve(ui.style());
+                (
+                    text(label, font, PARCHMENT),
+                    text(value, theme::bold(14.0), *color),
+                )
+            })
+            .collect();
+        // One right edge for all sums, as far out as the widest row needs.
+        let width = laid
+            .iter()
+            .map(|(l, v)| l.size().x + GAP + v.size().x)
+            .fold(280.0, f32::max);
+        let (line, _) = ui.allocate_exact_size(vec2(width, 3.0), egui::Sense::hover());
         material::rule(ui.painter(), line.x_range(), line.top());
-        egui::Grid::new(("explained", title))
-            .num_columns(2)
-            .spacing([22.0, 2.0])
-            .show(ui, |ui| {
-                for (label, value, color) in rows {
-                    ui.label(RichText::new(label).color(PARCHMENT));
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        ui.label(RichText::new(value).font(theme::bold(14.0)).color(*color));
-                    });
-                    ui.end_row();
-                }
-            });
+        for (label, value) in laid {
+            ui.allocate_ui_with_layout(
+                vec2(width, label.size().y.max(value.size().y)),
+                egui::Layout::left_to_right(egui::Align::Center),
+                |ui| {
+                    ui.spacing_mut().item_spacing.x = 0.0;
+                    let gap = width - label.size().x - value.size().x;
+                    ui.label(label);
+                    ui.add_space(gap);
+                    ui.label(value);
+                },
+            );
+        }
     }
     if !change.is_empty() {
         ui.add_space(2.0);
@@ -93,6 +112,10 @@ pub fn cash(ui: &mut egui::Ui, content: &Content, world: &World) {
     if c.arrears.0 > 0 {
         rows.push(("Unpaid bills".into(), money(c.arrears.0), BAD));
     }
+    if !crate::sums::mark().is_empty() {
+        let cash = theme::dollars(c.available_cash().0);
+        rows.push(("Free cash in US dollars".into(), cash, PARCHMENT));
+    }
     let about = if world.average_daily_balance(content) == 0 && rows.len() < 2 {
         "Money you can spend today. Let a day pass, and this will show where it comes from and where it goes."
     } else if first_month(content, world) {
@@ -148,7 +171,7 @@ pub fn influence(ui: &mut egui::Ui, content: &Content, world: &World) {
         ],
     );
 }
-pub fn approval(ui: &mut egui::Ui, world: &World) {
+pub fn approval(ui: &mut egui::Ui, content: &Content, world: &World) {
     let me = &world.player;
     let elected = world
         .politics_of(me)
@@ -160,7 +183,10 @@ pub fn approval(ui: &mut egui::Ui, world: &World) {
     } else {
         "Share of the people content with your rule. Nobody votes you out, but anger fills the streets and unsettles your circle."
     };
-    let Some(outlook) = world.approval_outlook(me).filter(|_| world.day.units() > 0) else {
+    let Some(outlook) = world
+        .approval_outlook(content, me)
+        .filter(|_| world.day.units() > 0)
+    else {
         sheet(ui, "Public approval", about, &[], &[]);
         return;
     };

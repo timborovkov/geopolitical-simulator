@@ -125,25 +125,25 @@ pub(super) const TREE: FocusTree = FocusTree {
 #[rustfmt::skip]
 const LATE: FocusLate = FocusLate {
     focuses: &[
-        focus("kor_cradles", SOC, "Raise the Birth Rate", "house", 180, "Extend parental leave and childcare in answer to one of the world's lowest birth rates.").any(&["kor_pills", "kor_lights_out", "kor_more_exams"]).not(&["kor_new_neighbours"]).needs(&[C::Year(2012)])
+        focus("kor_cradles", SOC, "Raise the Birth Rate", "house", 180, "Extend parental leave and childcare in answer to one of the world's lowest birth rates.").any(&["kor_pills", "kor_lights_out", "kor_more_exams"]).not(&["kor_new_neighbours"]).needs(&[C::Finished(15)])
             .gives(&[R::Law(S::FamilyLeave), R::Spirit("kor_first_steps"), R::Gain(E::Cash, -40), R::Group(G::Business, -4)]).lean(8),
-        focus("kor_new_neighbours", SOC, "Support for Migrant Families", "globe", 160, "Offer language classes and equal rights to spouses and workers from abroad.").any(&["kor_pills", "kor_lights_out", "kor_more_exams"]).not(&["kor_cradles"]).needs(&[C::Year(2012)])
+        focus("kor_new_neighbours", SOC, "Support for Migrant Families", "globe", 160, "Offer language classes and equal rights to spouses and workers from abroad.").any(&["kor_pills", "kor_lights_out", "kor_more_exams"]).not(&["kor_cradles"]).needs(&[C::Finished(15)])
             .gives(&[R::Law(S::SkilledEntry), R::Foothold("VNM", 9), R::Gain(E::Production, 2), R::Unrest(3)]),
-        focus("kor_boulevard", STA, "Accountability at the Top", "fire", 100, "Create an independent agency to investigate presidents and senior officials.").any(&["kor_article_seven", "kor_keep_the_law"]).needs(&[C::Year(2013)])
+        focus("kor_boulevard", STA, "Accountability at the Top", "fire", 100, "Create an independent agency to investigate presidents and senior officials.").any(&["kor_article_seven", "kor_keep_the_law"]).needs(&[C::Finished(16)])
             .gives(&[R::Law(S::WatchdogAgency), R::Letter("kor_square", 200), R::Legitimacy(4)]).lean(4),
-        focus("kor_stage", SOC, "Pop Music Exports", "music", 150, "Promote Korean pop groups to audiences in the Americas and beyond.").all(&["kor_soap_operas"]).needs(&[C::Year(2014)])
+        focus("kor_stage", SOC, "Pop Music Exports", "music", 150, "Promote Korean pop groups to audiences in the Americas and beyond.").all(&["kor_soap_operas"]).needs(&[C::Finished(18)])
             .gives(&[R::Gain(E::Prestige, 10), R::Region("latin_america", 3), R::Gain(E::Income, 5), R::Toward("USA", 4)]).lean(10),
-        focus("kor_batteries", ECO, "Electric Vehicle Batteries", "steering_wheel", 180, "Convert engine factories to batteries and electric cars, with some loss of jobs.").any(&["kor_chips", "kor_ships"]).needs(&[C::Year(2016)])
+        focus("kor_batteries", ECO, "Electric Vehicle Batteries", "steering_wheel", 180, "Convert engine factories to batteries and electric cars, with some loss of jobs.").any(&["kor_chips", "kor_ships"]).needs(&[C::Finished(20)])
             .gives(&[R::Tech("grid_batteries"), R::Factory(Good::Vehicles), R::Factory(Good::Chemicals), R::Group(G::Labour, -3)]).lean(10),
-        focus("kor_reactors", ECO, "Export Nuclear Reactors", "nuclear_plant", 200, "Build reactors at home and offer them to customers in the Middle East.").all(&["energy_security"]).not(&["kor_wind_sea"]).needs(&[C::Year(2010)])
+        focus("kor_reactors", ECO, "Export Nuclear Reactors", "nuclear_plant", 200, "Build reactors at home and offer them to customers in the Middle East.").all(&["energy_security"]).not(&["kor_wind_sea"]).needs(&[C::Finished(13)])
             .gives(&[R::Gain(E::EnergyCapacity, 13), R::Region("middle_east", 3), R::Gain(E::Prestige, 4), R::Group(G::Civic, -5)]).lean(6),
-        focus("kor_wind_sea", ECO, "Offshore Wind Power", "wind", 180, "Build wind farms off the south-west coast in agreement with local fishing communities.").all(&["energy_security"]).not(&["kor_reactors"]).needs(&[C::Year(2010)])
+        focus("kor_wind_sea", ECO, "Offshore Wind Power", "wind", 180, "Build wind farms off the south-west coast in agreement with local fishing communities.").all(&["energy_security"]).not(&["kor_reactors"]).needs(&[C::Finished(13)])
             .gives(&[R::Law(S::GreenTransition), R::Tech("wind_farms"), R::Gain(E::EnergyCapacity, 8), R::Group(G::Civic, 6)]),
-        focus("kor_roof", ARM, "A Missile Defence Battery", "shield_star", 160, "Station an American missile defence system, although China objects strongly.").any(&["kor_shoulder", "kor_guns_north", "kor_blue_water"]).not(&["kor_no_roof"]).needs(&[C::Year(2015)])
+        focus("kor_roof", ARM, "A Missile Defence Battery", "shield_star", 160, "Station an American missile defence system, although China objects strongly.").any(&["kor_shoulder", "kor_guns_north", "kor_blue_water"]).not(&["kor_no_roof"]).needs(&[C::Finished(19)])
             .gives(&[R::Tech("missile_defence"), R::Toward("USA", 6), R::Toward("CHN", -13), R::Gain(E::Income, -3)]).lean(4),
-        focus("kor_no_roof", ARM, "Balance China and America", "waves", 90, "Avoid taking sides between the largest trading partner and the main ally.").any(&["kor_shoulder", "kor_guns_north", "kor_blue_water"]).not(&["kor_roof"]).needs(&[C::Year(2015)])
+        focus("kor_no_roof", ARM, "Balance China and America", "waves", 90, "Avoid taking sides between the largest trading partner and the main ally.").any(&["kor_shoulder", "kor_guns_north", "kor_blue_water"]).not(&["kor_roof"]).needs(&[C::Finished(19)])
             .gives(&[R::Toward("CHN", 9), R::Toward("USA", -6), R::Region("southeast_asia", 4), R::Gain(E::Income, 3)]),
-        focus("kor_one_day", WOR, "Reunification Fund", "vault", 210, "Save money for the high cost of a possible union with the North.").any(&["kor_zone", "kor_tit_for_tat"]).needs(&[C::Year(2018), C::Finished(20)])
+        focus("kor_one_day", WOR, "Reunification Fund", "vault", 210, "Save money for the high cost of a possible union with the North.").any(&["kor_zone", "kor_tit_for_tat"]).needs(&[C::Finished(20)])
             .gives(&[R::Spirit("kor_ready"), R::Talks(F::Korea, 12), R::Gain(E::Cash, -30), R::Gain(E::Prestige, 6)]),
     ],
     spirits: &[

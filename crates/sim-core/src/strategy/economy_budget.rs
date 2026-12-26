@@ -28,7 +28,7 @@ impl World {
             .is_some_and(|s| !s.economy.is_empty())
     }
     /// Join the Treasuries of the powers with the economy on its first day.
-    pub(super) fn open_books(&mut self, economy: &mut EcoState) {
+    pub(super) fn open_books(&mut self, economy: &mut EcoState, homes: &CampaignHomes) {
         let ids: Vec<CountryId> = self.countries.keys().cloned().collect();
         let mut plans = std::mem::take(&mut economy.books);
         for id in ids {
@@ -66,9 +66,10 @@ impl World {
             l.owed = owed;
             l.last = l.flows;
             economy.books.insert(id.0.clone(), book);
-            self.close_book(economy, &id);
+            self.close_book(economy, homes, &id);
         }
-        economy.own_money = economy.all_money() - economy.all_issued();
+        // The homes are not with the economy at this moment.
+        economy.own_money = economy.all_money() + homes.purse() - economy.all_issued();
     }
     /// Yearly interest in hundredths of a percent of output.
     fn interest_share(&self, id: &CountryId) -> i64 {
@@ -79,7 +80,7 @@ impl World {
         yearly * 10_000 / output.max(1)
     }
     /// Before the week: payments that others made since the last one, and new settings.
-    pub(super) fn bring_books(&mut self, economy: &mut EcoState) {
+    pub(super) fn bring_books(&mut self, economy: &mut EcoState, pops: &mut CampaignHomes) {
         for (id, c) in &self.countries {
             let Some(book) = economy.books.get(&id.0) else {
                 continue;
@@ -100,7 +101,7 @@ impl World {
                 l.treasury = purse;
                 l.auto_taxes = id != &self.player;
             }
-            economy.enter_payments(&id.0, firms, homes, abroad);
+            economy.enter_payments(pops, &id.0, firms, homes, abroad);
             let settings = EcoSettings {
                 tax: c.tax,
                 offices: c.administration,
@@ -111,14 +112,14 @@ impl World {
         }
     }
     /// After the week: the Treasury and the balances that the rest of the campaign sees.
-    pub(super) fn close_books(&mut self, economy: &mut EcoState) {
+    pub(super) fn close_books(&mut self, economy: &mut EcoState, homes: &CampaignHomes) {
         let ids: Vec<CountryId> = self.countries.keys().cloned().collect();
         for id in ids {
             if !economy.books.contains_key(&id.0) {
                 continue;
             }
             let before = self.countries[&id].accounts.treasury.0;
-            self.close_book(economy, &id);
+            self.close_book(economy, homes, &id);
             let c = self.countries.get_mut(&id).expect("country");
             // Everything that reached the Treasury this week beyond what it paid out.
             let change = c.accounts.treasury.0 - before;
@@ -127,8 +128,8 @@ impl World {
             c.budget.payments.0 += taken - change;
         }
     }
-    fn close_book(&mut self, economy: &mut EcoState, id: &CountryId) {
-        let (firms, homes) = economy.purses_of(&id.0);
+    fn close_book(&mut self, economy: &mut EcoState, pops: &CampaignHomes, id: &CountryId) {
+        let (firms, homes) = economy.purses_of(pops, &id.0);
         let c = self.countries.get_mut(id).expect("country");
         let total = c.accounts.total();
         let whole = economy.lands[&id.0].treasury.div_euclid(ECO_MILLION);
@@ -209,7 +210,7 @@ impl World {
         let day = |weekly: i64| Money(millions(weekly / 7));
         let output = day(l.flows.gdp);
         let bought = economy.bought(&id.0) * 1000 / book.used_to.max(1);
-        let work = economy.working(&id.0);
+        let work = economy.working(&*state.population, &id.0);
         let incomes = output.0 * 84 / 100;
         let spent = day(l.flows.homes);
         let burden = i64::from(c.tax * c.administration) * 77 / 100;

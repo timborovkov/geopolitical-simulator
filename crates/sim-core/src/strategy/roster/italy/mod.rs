@@ -117,8 +117,8 @@ pub(super) static KIT: PowerKit = PowerKit {
         ],
         unrest: 12, grievances: 4, loyalty: 55, succession: 70,
         groups: [
-            "Confederation of Industry", "Three Union Table", "Growers' League", "Orders of the Professions",
-            "Defence Staff Circle", "Ministries of Rome", "Parish and Family", "Associations of the Square",
+            "Confederation of Industry", "Trade Union Confederations", "Growers' League", "Orders of the Professions",
+            "Defence Staff Circle", "Ministries of Rome", "Parish and Family", "Citizens' Committees",
         ],
         given: ["Ettore", "Loredana", "Fulvio", "Mirella", "Corrado", "Nives", "Tullio", "Graziella"],
         family: ["Bellandi", "Moscarini", "Tarquini", "Zorzetto", "Laviano", "Cossaro", "Pedrelli", "Andreozzi"],
@@ -170,7 +170,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         &["rail_network", "great_collider", "great_port"]),
     habits: ResearchHabits { carriers: false, fast_trains: true, engineered_crops: false, new_reactors: false },
     credit: credit_of("ITA", 113, CreditSource::GeneralGovernment, 35, 0, 290, 72, 250, BankMandate::Independent),
-    currency: currency_of("ITA", CurrencyRegime::Union, CurrencySource::Commission, false, 360, CurrencySource::WorldBank),
+    currency: currency_of("ITA", false, 360, CurrencySource::WorldBank),
     former_need: 62,
     sells_energy: false,
 

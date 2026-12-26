@@ -104,8 +104,8 @@ pub(super) static KIT: PowerKit = PowerKit {
         ],
         unrest: 14, grievances: 5, loyalty: 55, succession: 60,
         groups: [
-            "The Great Houses", "Shipyard and Car Unions", "Rice Farmers' League", "Lawyers and Professors",
-            "The Armistice Generals", "The Examination Class", "Churches and Temples", "Citizens' Watch",
+            "Industrial Conglomerates", "Shipyard and Car Unions", "Rice Farmers' League", "Lawyers and Professors",
+            "Armed Forces Command", "Senior Civil Servants", "Churches and Temples", "Citizens' Watch",
         ],
         given: ["Hye-ran", "Tae-gyu", "Soon-ok", "Byung-hoon", "Mi-sook", "Dong-wook", "Kyung-ae", "Chang-ho"],
         family: ["Gwak", "Seok", "Byun", "Namgung", "Do", "Heo", "Ban", "Pyo"],
@@ -154,7 +154,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         &["rail_network", "great_port", "supercomputer"]),
     habits: ResearchHabits { carriers: false, fast_trains: true, engineered_crops: false, new_reactors: true },
     credit: credit_of("KOR", 16, CreditSource::GeneralGovernment, 20, 50, 400, 58, 230, BankMandate::Independent),
-    currency: currency_of("KOR", CurrencyRegime::Float, CurrencySource::Authored, false, 1440, CurrencySource::WorldBank),
+    currency: currency_of("KOR", false, 1440, CurrencySource::WorldBank),
     former_need: 30,
     sells_energy: false,
 

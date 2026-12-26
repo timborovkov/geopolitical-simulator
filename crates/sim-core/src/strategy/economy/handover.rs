@@ -101,7 +101,7 @@ impl EcoState {
     pub fn count_homes(&mut self, land: &str) {
         let homes: Vec<(String, i64)> = self
             .places_of(land)
-            .map(|p| (p.id.clone(), self.people.people(&p.id)))
+            .map(|p| (p.id.clone(), p.people))
             .collect();
         let all = homes.iter().map(|h| h.1).sum::<i64>().max(1);
         if let Some(l) = self.lands.get_mut(land) {
@@ -117,13 +117,11 @@ impl EcoState {
         self.people.resize(place, people, labour, schooling);
         if let Ok(i) = self.places.binary_search_by(|p| p.id.as_str().cmp(place)) {
             self.places[i].schooling = schooling;
+            self.places[i].people = people.max(1);
         }
     }
 }
 impl EcoPeople {
-    pub(super) fn people(&self, place: &str) -> i64 {
-        self.0.get(place).map_or(0, |h| h.people)
-    }
     fn resize(&mut self, place: &str, people: i64, labour: i64, schooling: i64) {
         let Some(home) = self.0.get_mut(place) else {
             return;

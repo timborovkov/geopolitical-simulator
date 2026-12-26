@@ -3,7 +3,7 @@
 use super::prelude::*;
 
 pub(super) static CHAINS: &[Chain] = &[
-    chain("any_attack", "A Terrorist Attack", System(ANY), &[Over(G::Years, 1)], &[
+    chain("any_attack", "A Terrorist Attack", System(ANY), &[Over(G::Course, 1)], &[
         step("smoke", "Explosion at the Central Station", "warning",
             "A bomb has exploded in the central station during the morning rush hour. Many people have been killed or injured, and the hospitals are calling in extra staff. The country expects you to speak within minutes.",
             &[
@@ -37,7 +37,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Legit(-2)]),
             ]).echo(&[(Did("any_drawer"), "The emergency law was meant to last for six months, but it is still in force.")]),
     ]).again(11).driven(&[(Over(G::Tension, 35), 8), (Over(G::Unrest, 30), 6)]),
-    chain("any_illness", "The Leader's Health", System(ANY), &[Over(G::Years, 6), Over(G::Office, 4)], &[
+    chain("any_illness", "The Leader's Health", System(ANY), &[Over(G::Course, 6), Over(G::Office, 4)], &[
         step("doctor", "A Serious Diagnosis", "medic",
             "Your doctor recommends months of treatment and rest. The chances of recovery are good. Your advisers have prepared a statement that speaks only of a cold.",
             &[
@@ -103,7 +103,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Now(Approval, 1), Legit(-1)]),
             ]).echo(&[(Did("any_buses"), "People in the lower town remember that you ordered the evacuation in time.")]),
     ]).again(9),
-    chain("any_archive", "The Secret Archive", System(ANY), &[Over(G::Years, 3)], &[
+    chain("any_archive", "The Secret Archive", System(ANY), &[Over(G::Course, 3)], &[
         step("key", "Files from a Difficult Past", "lock",
             "A secret archive has been discovered in the cellar of the interior ministry. Its files describe political crimes from an earlier period. Some of the victims and those responsible are still alive.",
             &[
@@ -125,7 +125,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Legit(-3)]),
             ]),
     ]).again(16),
-    chain("any_line", "The Estuary Bridge", System(ANY), &[Over(G::Years, 5), Peace], &[
+    chain("any_line", "The Estuary Bridge", System(ANY), &[Over(G::Course, 5), Peace], &[
         step("strait", "Plans for a Bridge", "boat",
             "Homes and jobs lie on opposite sides of an estuary, connected only by an unreliable ferry. A bridge has been discussed for ninety years. Residents ask for a decision.",
             &[

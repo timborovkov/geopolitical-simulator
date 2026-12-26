@@ -210,6 +210,7 @@ impl World {
             StrategyAction::Nuclear(order) => self.nuclear_apply(content, id, order, &quote)?,
             StrategyAction::Province(order) => self.province_apply(content, id, order, &quote)?,
             StrategyAction::Route(order) => self.route_apply(content, id, order, &quote)?,
+            StrategyAction::Shock(order) => self.shock_apply(content, id, order, &quote)?,
             StrategyAction::Population(order) => self.population_apply(content, id, order)?,
             StrategyAction::Economy(order) => self.economy_apply(id, order, &quote)?,
             StrategyAction::Union(order) => self.union_apply(content, id, order, &quote)?,
@@ -417,12 +418,12 @@ impl World {
                     self.event(
                         id,
                         false,
-                        format!("Unrest spreads in {them}. Nobody looks your way."),
+                        format!("Unrest spreads in {them}. Your part in it is not discovered."),
                     );
                     self.event(
                         target,
                         false,
-                        "Unrest flares without an obvious cause. Someone paid for the banners.",
+                        "Protests break out. The police suspect that money from abroad paid for them.",
                     );
                 }
             }
@@ -573,6 +574,9 @@ impl World {
             return;
         };
         let pending = state.decisions.remove(index);
+        if is_shock_card(&pending.event) {
+            return self.resolve_shock(content, &pending.event, option, lapsed);
+        }
         if is_story(&pending.event) {
             return self.resolve_story(content, &pending.event, option, lapsed);
         }
@@ -594,6 +598,7 @@ impl World {
             .cloned()
             .collect();
         let title = self.occasion_words(content, &id, event).0;
+        let answer = answer_words(event, option).0;
         self.apply_effects(content, &id, &effects, &title);
         let summary = chosen
             .effects
@@ -606,12 +611,9 @@ impl World {
             &id,
             false,
             if lapsed {
-                format!(
-                    "{title}: no answer came, so your staff chose \"{}\" ({summary}).",
-                    chosen.label
-                )
+                format!("{title}: no answer came, so your staff chose \"{answer}\" ({summary}).")
             } else {
-                format!("{title}: \"{}\" ({summary}).", chosen.label)
+                format!("{title}: \"{answer}\" ({summary}).")
             },
         );
     }
@@ -693,7 +695,7 @@ impl World {
                 self.event(
                     &id,
                     lapsed,
-                    format!("{them} fights without you. The alliance is over and the world noticed: −12 prestige."),
+                    format!("{them} fights without you. The alliance has ended, and other governments trust you less: −12 prestige."),
                 );
             }
             (ProposalKind::Peace { war, terms }, true) => {

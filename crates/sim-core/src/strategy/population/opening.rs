@@ -237,7 +237,17 @@ impl PopulationState {
                     mix: job_mix(facts),
                     months: vec![],
                     years: vec![total],
+                    fallen: 0,
+                    power: 0,
+                    wants: vec![],
+                    customs: vec![],
+                    first_voice: vec![],
+                    classes: vec![],
+                    cells: vec![],
+                    first_cells: vec![],
+                    fed: 0,
                     drive: 0,
+                    guest_drive: 0,
                     draw: 0,
                     danger: 0,
                     borders: BorderService::default(),
@@ -248,6 +258,8 @@ impl PopulationState {
                     first_groups: [0; 8],
                     sent: 0,
                     first_sent: 0,
+                    hungry: 0,
+                    sent_told: 0,
                     came_from: BTreeMap::new(),
                     went_to: BTreeMap::new(),
                     settled: 0,
@@ -373,6 +385,8 @@ fn settle_land(code: &str, facts: &LandFacts, grounds: &[Ground]) -> Vec<(String
         }
     }
     let active = activity(facts);
+    let places: Vec<(&str, i64)> = grounds.iter().map(|g| (g.id.as_str(), g.people)).collect();
+    let ages = ages::ages_by_province(&facts.ages, &places);
     let mut out: Vec<(String, ProvincePeople)> = grounds
         .iter()
         .enumerate()
@@ -386,7 +400,7 @@ fn settle_land(code: &str, facts: &LandFacts, grounds: &[Ground]) -> Vec<(String
                 let split = apportion(row[k], &[citizens, r.abroad, r.refugee, r.without]);
                 for (papers, n) in PopPapers::ALL.iter().zip(split) {
                     if n > 0 {
-                        communities.push(settlers(people, *papers, faith_mix(r), n, facts));
+                        communities.push(settlers(people, *papers, faith_mix(r), n, &ages[k]));
                     }
                 }
             }
@@ -404,6 +418,7 @@ fn settle_land(code: &str, facts: &LandFacts, grounds: &[Ground]) -> Vec<(String
                     posts: [0; POP_JOBS],
                     homes: g.people * 102 / 100,
                     month: PopFlows::default(),
+                    market: None,
                 },
             )
         })
@@ -497,9 +512,9 @@ fn settlers(
     papers: PopPapers,
     faiths: Vec<(FaithId, i32)>,
     n: i64,
-    facts: &LandFacts,
+    ages: &[i64],
 ) -> Community {
-    let ages = apportion(n, &facts.ages);
+    let ages = apportion(n, ages);
     Community {
         people,
         papers,
@@ -512,6 +527,7 @@ fn settlers(
         loyal: 14,
         schooling: 0,
         savings: 0,
+        trades: vec![],
     }
 }
 /// Weighted mean of two figures, rounded down.
@@ -527,7 +543,11 @@ impl Community {
             return;
         }
         if a == 0 {
+            let mine = std::mem::take(&mut self.trades);
             *self = o.clone();
+            for t in mine {
+                self.add_trade(t);
+            }
             return;
         }
         let mut mix: BTreeMap<FaithId, i64> = BTreeMap::new();
@@ -567,6 +587,7 @@ impl Community {
         for (x, y) in self.work.iter_mut().zip(o.work) {
             *x += y;
         }
+        self.join_trades(o);
     }
 }
 /// Join the smallest communities to their nearest relatives, so that every province stays

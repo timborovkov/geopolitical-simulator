@@ -30,7 +30,7 @@ A new campaign has 174 countries that can be played. Twenty-four are written by 
 
 ## National focus tree
 
-These countries share one tree. The trunk and about 27 further focuses are the same; a chapter of five focuses, the opening burden and the motto follow the situation: war, oil, end of central planning, high income, island, landlocked, young and poor, middle income. The three goals of the country's own table are steps of the tree. Trees of their own can replace this one country by country.
+Twelve of these countries have a [tree of their own](focus-trees.md#the-36-plans): Spain, the Netherlands, Sweden, Greece, Yugoslavia, Mexico, Argentina, Indonesia, Vietnam, Ethiopia, DR Congo and Kazakhstan. The other 138 share one tree. The trunk and about 27 further focuses are the same; a chapter of five focuses, the opening burden and the motto follow the situation: war, oil, end of central planning, high income, island, landlocked, young and poor, middle income. The three goals of the country's own table are steps of the tree. A tree of its own replaces it country by country.
 
 ## Choosing one
 
@@ -65,4 +65,4 @@ Smaller nations decide every second or fourth month, in turns, unless they are a
 
 ## Not there yet
 
-Focus trees and stories of their own, and independence of several provinces together.
+Focus trees of their own for the other 138, stories of their own, and independence of several provinces together.

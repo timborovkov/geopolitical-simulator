@@ -116,7 +116,7 @@ pub(crate) fn standoff(
             }),
             step.label(),
             "radioactive",
-            "A threat that is not believed has to be repeated louder.",
+            "A threat that is not believed has less effect the next time.",
         )
         .or(outcome);
     }

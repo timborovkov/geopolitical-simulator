@@ -184,21 +184,7 @@ pub(super) fn credit(land: &Land) -> CreditOpening {
         },
     )
 }
-/// Money tied to another currency by treaty or law on 1 January 2000.
-const PEGGED: &str = "XOF XAF KMF BAM BGN EEK LTL ARS PAB DJF AED BHD OMR QAR KWD JOD LBP BSD BZD \
-    NAD LSL SZL BTN NPR BND MYR SYP IQD ANG CVE DKK LVL MTL";
 pub(super) fn currency(land: &Land) -> CurrencyOpening {
-    let code = land.row.currency.as_str();
-    let (regime, source) = match code {
-        "EUR" => (CurrencyRegime::Union, CurrencySource::Commission),
-        _ if PEGGED.split_whitespace().any(|c| c == code) => {
-            (CurrencyRegime::Peg, CurrencySource::Authored)
-        }
-        _ if land.wealth >= 2 && land.regime.competitive() => {
-            (CurrencyRegime::Float, CurrencySource::Authored)
-        }
-        _ => (CurrencyRegime::Managed, CurrencySource::Authored),
-    };
     let controls = !land.regime.competitive() && !member("gcc", land.code);
     let known = if land.published("reserves_bps") {
         CurrencySource::WorldBank
@@ -206,7 +192,7 @@ pub(super) fn currency(land: &Land) -> CurrencyOpening {
         CurrencySource::Authored
     };
     let reserves = (land.stat("reserves_bps") as i32).clamp(50, 9000);
-    currency_of(land.code, regime, source, controls, reserves, known)
+    currency_of(land.code, controls, reserves, known)
 }
 /// Yearly output of all smaller states of the pack together in the year 2000, in
 /// million US dollars: the sum of the World Bank figures the table and the kits use.

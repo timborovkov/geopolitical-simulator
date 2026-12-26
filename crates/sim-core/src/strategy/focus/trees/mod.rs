@@ -4,26 +4,34 @@
 //! knowledge about the year 2000; the names, choices and effects are authored.
 use super::*;
 
+mod argentina;
 mod brazil;
 mod britain;
 #[path = "../../roster/canada/plan.rs"]
 mod canada;
 mod china;
 mod common;
+mod congo;
 mod cuba;
 #[path = "../../roster/egypt/plan.rs"]
 mod egypt;
+mod ethiopia;
 #[path = "../../roster/finland/plan.rs"]
 mod finland;
 mod france;
 mod germany;
+mod greece;
 mod india;
+mod indonesia;
 mod iran;
 #[path = "../../roster/italy/plan.rs"]
 mod italy;
 mod japan;
+mod kazakhstan;
 mod late;
+mod mexico;
 mod myanmar;
+mod netherlands;
 mod north_korea;
 #[path = "../../roster/pakistan/plan.rs"]
 mod pakistan;
@@ -34,11 +42,15 @@ mod saudi_arabia;
 mod south_africa;
 #[path = "../../roster/south_korea/plan.rs"]
 mod south_korea;
+mod spain;
+mod sweden;
 #[path = "../../roster/turkey/plan.rs"]
 mod turkey;
 #[path = "../../roster/ukraine/plan.rs"]
 mod ukraine;
 mod united_states;
+mod vietnam;
+mod yugoslavia;
 
 /// Short names, so that a tree reads like a plan rather than like code.
 mod short {
@@ -92,14 +104,18 @@ mod short {
         }
     }
 }
-/// The shared plan as it reads in each country built from the tables.
+/// The shared plan as it reads in each country built from the tables that has none of its own.
 pub fn default_focus_trees() -> &'static [FocusTree] {
     static TREES: std::sync::OnceLock<Vec<FocusTree>> = std::sync::OnceLock::new();
-    TREES.get_or_init(|| world_plans().iter().map(common::tree).collect())
+    TREES.get_or_init(|| {
+        let own = |code: &str| focus_trees().iter().any(|t| t.country == code);
+        let plans = world_plans().iter().map(common::tree);
+        plans.filter(|t| !own(t.country)).collect()
+    })
 }
 /// Every national plan written for one country, in the order of country codes, later countries last.
 pub fn focus_trees() -> &'static [FocusTree] {
-    static TREES: [FocusTree; 24] = [
+    static TREES: [FocusTree; 36] = [
         brazil::TREE,
         china::TREE,
         cuba::TREE,
@@ -124,6 +140,18 @@ pub fn focus_trees() -> &'static [FocusTree] {
         south_korea::TREE,
         canada::TREE,
         egypt::TREE,
+        spain::TREE,
+        netherlands::TREE,
+        sweden::TREE,
+        greece::TREE,
+        yugoslavia::TREE,
+        mexico::TREE,
+        argentina::TREE,
+        indonesia::TREE,
+        vietnam::TREE,
+        ethiopia::TREE,
+        congo::TREE,
+        kazakhstan::TREE,
     ];
     &TREES
 }

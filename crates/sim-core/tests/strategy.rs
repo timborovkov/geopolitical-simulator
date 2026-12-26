@@ -29,13 +29,17 @@ mod nuclear;
 mod organisations;
 mod parties;
 mod playable_countries;
+mod played_world;
 mod politics;
+mod pops;
 mod population;
 mod province_war;
 mod provinces;
 mod rebellion;
 mod research;
 mod routes;
+mod shared_money;
+mod shocks;
 mod slow_effects;
 mod society;
 mod start_of_2000;
@@ -45,6 +49,8 @@ mod theatre;
 mod trade;
 mod unions;
 mod world_countries;
+mod world_money;
+mod world_people;
 
 #[global_allocator]
 static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;

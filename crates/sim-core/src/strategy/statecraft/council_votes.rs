@@ -248,6 +248,7 @@ impl World {
                 .expect("strategy rules")
                 .regions
                 .keys()
+                .filter(|r| !super::council::aid_donor_region(r))
                 .collect();
             let region = regions[self.roll("secretariat:region", regions.len() as i32) as usize];
             let motion = match pick {
@@ -373,8 +374,29 @@ impl World {
                 let Some(w) = self.st().war(*war).cloned() else {
                     return;
                 };
-                if w.score.abs() < 60 {
+                // The council can ask. Governments with reasons to fight on do so, and
+                // pay with their name.
+                let deaf: Vec<CountryId> = [&w.attacker, &w.defender]
+                    .into_iter()
+                    .filter(|c| **c != self.player && !self.heeds_the_council(content, &w, c))
+                    .cloned()
+                    .collect();
+                if w.score.abs() < 60 && deaf.is_empty() {
                     self.silence_guns(content, *war, true);
+                } else if w.score.abs() < 60 {
+                    for c in &deaf {
+                        self.add_infamy(c, 5, "Fought on against a council ceasefire");
+                    }
+                    let names: Vec<String> = deaf.iter().map(|c| name(content, c)).collect();
+                    let involved: Vec<&CountryId> =
+                        w.attackers.iter().chain(&w.defenders).collect();
+                    let text = format!(
+                        "The world council demands a ceasefire between {} and {}. {} will not stop.",
+                        name(content, &w.attacker),
+                        name(content, &w.defender),
+                        names.join(" and ")
+                    );
+                    self.world_news(&involved, &text);
                 } else {
                     let leader = if w.score > 0 {
                         &w.attacker

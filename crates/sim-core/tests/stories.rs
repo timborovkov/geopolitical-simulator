@@ -241,18 +241,33 @@ fn ten_years(content: &Content, code: &str, seed: u64) -> BTreeSet<String> {
     titles
 }
 
-/// Every country used to be told much the same stories.
+/// Every country used to be told much the same stories. One campaign can draw many shared
+/// cards by chance, so three are counted together.
 #[test]
 fn ten_years_read_differently_in_different_countries() {
     let content = Content::grand_strategy_bundled().unwrap();
     let codes = ["PAK", "SAU", "POL", "GBR"];
-    let told: Vec<_> = codes.map(|c| ten_years(&content, c, 2000)).into();
-    for (i, a) in told.iter().enumerate() {
-        assert!(a.len() >= 15, "{}: {a:#?}", codes[i]);
-        for (j, b) in told.iter().enumerate().skip(i + 1) {
-            let shared: Vec<_> = a.intersection(b).collect();
+    let told = [2000, 2001, 2002].map(|seed| {
+        std::thread::scope(|s| {
+            let content = &content;
+            codes
+                .map(|c| s.spawn(move || ten_years(content, c, seed)))
+                .map(|run| run.join().unwrap())
+        })
+    });
+    for i in 0..codes.len() {
+        for one in &told {
+            assert!(one[i].len() >= 15, "{}: {:#?}", codes[i], one[i]);
+        }
+        for j in i + 1..codes.len() {
+            let shared: Vec<Vec<_>> = (told.iter())
+                .map(|one| one[i].intersection(&one[j]).collect())
+                .collect();
+            let least: usize = (told.iter())
+                .map(|one| one[i].len().min(one[j].len()))
+                .sum();
             assert!(
-                shared.len() * 2 < a.len().min(b.len()),
+                shared.iter().map(Vec::len).sum::<usize>() * 2 < least,
                 "{} and {}: {shared:#?}",
                 codes[i],
                 codes[j]

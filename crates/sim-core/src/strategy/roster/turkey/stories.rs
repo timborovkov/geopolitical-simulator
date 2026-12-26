@@ -42,7 +42,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .only(CLOSED).pay(0, 4).does(&[Loyal(6), Legit(-3), Mood(Of::Civic, -5)]),
             ]).echo(&[(Did("tur_freeze"), "Bakers have reduced the size of loaves because of the price freeze.")]),
     ]),
-    chain("tur_village", "Return to the South-East", Nation("TUR"), &[Over(G::Years, 1)], &[
+    chain("tur_village", "Return to the South-East", Nation("TUR"), &[Over(G::Course, 1)], &[
         step("walnut", "Families at the Checkpoint", "grains",
             "A south-eastern village was emptied during the conflict seven years ago. Forty of its families have now arrived at an army checkpoint and ask to go home. The houses are in ruins, and the officer on duty has no orders.",
             &[
@@ -106,7 +106,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Mood(Of::Security, 6), Land("CYP", -6, 0), With("FRA", -5), With("DEU", -3)]),
             ]),
     ]),
-    chain("tur_tea", "Growth and Its Costs", Nation("TUR"), &[Over(G::Years, 9)], &[
+    chain("tur_tea", "Growth and Its Costs", Nation("TUR"), &[Over(G::Course, 9)], &[
         step("cranes", "The Building Boom in Istanbul", "buildings",
             "Developers are replacing old quarters of Istanbul with tower blocks. Residents protest every evening against the loss of their homes and open spaces. The government must decide how much to build and on what terms.",
             &[

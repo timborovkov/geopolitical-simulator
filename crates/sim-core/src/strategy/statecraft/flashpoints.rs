@@ -155,7 +155,7 @@ static FLASHPOINTS: [FlashpointDefinition; 11] = [
         id: FlashpointId::Balkans,
         name: "Western Balkans",
         icon: "map",
-        text: "The wars of the 1990s are over; their questions are not. Borders, minorities and the status of Kosovo remain in dispute.",
+        text: "The wars of the 1990s are over, but borders, minorities and the status of Kosovo remain in dispute.",
         sides: ["Belgrade", "Its neighbours"],
         places: &[
             ("SRB", Some(0)),
@@ -1078,7 +1078,7 @@ impl World {
                 &player,
                 true,
                 format!(
-                    "{}: a settlement with your name on it. History will remember this one.",
+                    "{}: the parties sign the settlement that you negotiated.",
                     d.name
                 ),
             );
@@ -1149,7 +1149,7 @@ impl World {
             let text = if war {
                 format!("{}: the settlement does not survive the war.", d.name)
             } else {
-                format!("{}: the settlement falls apart, clause by clause.", d.name)
+                format!("{}: the settlement breaks down.", d.name)
             };
             self.event(&player, false, format!("World news: {text}"));
             self.flash_note(d.id, text);

@@ -85,7 +85,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         color: [166, 198, 222],
         army: 17, navy: 5, air: 13, envoys: 3, prestige: 42, assertiveness: 6,
         neighbours: &["RUS"],
-        trait_name: "The Quiet Mediator",
+        trait_name: "Neutral Mediator",
         trait_text: "A tradition of neutrality makes Finland an accepted host for talks between rivals.",
         trait_effects: &[(E::EnvoyEffect, 12), (E::Research, 5)],
     },
@@ -130,8 +130,8 @@ pub(super) static KIT: PowerKit = PowerKit {
         ],
         unrest: 5, grievances: 2, loyalty: 64, succession: 82,
         groups: [
-            "Paper, Metal and Telephone Works", "Central Union Hall", "Dairy and Forest Owners", "Teachers and Engineers",
-            "Reserve Officers' Circle", "The Ministries by the Harbour", "Parish Councils", "Associations for Everything",
+            "Paper, Metal and Electronics", "Trade Union Confederation", "Dairy and Forest Owners", "Teachers and Engineers",
+            "Reserve Officers' Circle", "State Ministries", "Parish Councils", "Civic Associations",
         ],
         given: ["Tapio", "Marjatta", "Veikko", "Irmeli", "Jorma", "Sirkka", "Olavi", "Birgit"],
         family: ["Kuusivaara", "Lehtoranta", "Haapasuo", "Ruskovuo", "Nyholmén", "Pihlajisto", "Suvanne", "Tervamäki"],
@@ -185,7 +185,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         &["science_city", "supercomputer", "rail_network"]),
     habits: ResearchHabits { carriers: false, fast_trains: false, engineered_crops: false, new_reactors: true },
     credit: credit_of("FIN", 44, CreditSource::GeneralGovernment, 50, 10, 275, 86, 300, BankMandate::Independent),
-    currency: currency_of("FIN", CurrencyRegime::Union, CurrencySource::Commission, false, 642, CurrencySource::WorldBank),
+    currency: currency_of("FIN", false, 642, CurrencySource::WorldBank),
     former_need: 7,
     sells_energy: false,
 

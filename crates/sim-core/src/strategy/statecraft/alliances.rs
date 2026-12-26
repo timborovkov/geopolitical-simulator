@@ -656,7 +656,7 @@ impl World {
         self.event(
             &me,
             false,
-            format!("{them} attacks without you. The alliance survives, with a crack in it."),
+            format!("{them} attacks without you. The alliance continues, but trust has suffered."),
         );
     }
     /// A government that took sides in a crisis fights, or pays when it cannot get there.
@@ -769,7 +769,7 @@ impl World {
                 AllianceTerms::Defence => "Each side promises the same",
                 AllianceTerms::Full => "Being drawn into your wars",
                 AllianceTerms::Guarantee { by } if by == actor => {
-                    "You promise; they do not have to"
+                    "You promise to help them. They make no promise in return"
                 }
                 AllianceTerms::Guarantee { .. } => "They promise; you do not have to",
             },

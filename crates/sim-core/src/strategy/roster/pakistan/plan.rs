@@ -125,21 +125,21 @@ pub(super) const TREE: FocusTree = FocusTree {
 #[rustfmt::skip]
 const LATE: FocusLate = FocusLate {
     focuses: &[
-        focus("pak_valley", ARM, "Retake the Swat Valley", "scales", 170, "Send the army against militants who have closed girls' schools near the capital.").any(&["pak_blind_eye", "pak_seminaries"]).not(&["pak_valley_truce"]).needs(&[C::Year(2010), C::UnrestAbove(25)])
+        focus("pak_valley", ARM, "Retake the Swat Valley", "scales", 170, "Send the army against militants who have closed girls' schools near the capital.").any(&["pak_blind_eye", "pak_seminaries"]).not(&["pak_valley_truce"]).needs(&[C::Finished(13), C::UnrestAbove(25)])
             .gives(&[R::Spirit("pak_cleared"), R::Gain(E::Army, -5), R::Unrest(6), R::Legitimacy(7), R::Toward("USA", 5)]).lean(4),
-        focus("pak_valley_truce", ARM, "A Truce in the Valley", "broadcast", 90, "Accept the militants' religious courts in return for a ceasefire, at the cost of authority.").any(&["pak_blind_eye", "pak_seminaries"]).not(&["pak_valley"]).needs(&[C::Year(2010), C::UnrestAbove(25)])
+        focus("pak_valley_truce", ARM, "A Truce in the Valley", "broadcast", 90, "Accept the militants' religious courts in return for a ceasefire, at the cost of authority.").any(&["pak_blind_eye", "pak_seminaries"]).not(&["pak_valley"]).needs(&[C::Finished(13), C::UnrestAbove(25)])
             .gives(&[R::Unrest(-4), R::Legitimacy(-9), R::World(-4), R::Group(G::Faith, 6), R::Group(G::Civic, -8)]),
-        focus("pak_corridor", ECO, "Corridor to China", "path", 210, "Build roads, power stations and pipelines from Kashgar to the Arabian Sea.").all(&["pak_gwadar"]).not(&["pak_many_doors"]).needs(&[C::Year(2015)])
+        focus("pak_corridor", ECO, "Corridor to China", "path", 210, "Build roads, power stations and pipelines from Kashgar to the Arabian Sea.").all(&["pak_gwadar"]).not(&["pak_many_doors"]).needs(&[C::Finished(19)])
             .gives(&[R::Gain(E::EnergyCapacity, 10), R::Treaty("CHN", D::Transit, D::Investment), R::Gain(E::Income, 7), R::Toward("IND", -6), R::Toward("USA", -4)]).lean(8),
-        focus("pak_many_doors", ECO, "An Open Trading Port", "door_open", 180, "Invite Iran, Oman, Japan and others to invest instead of relying on China alone.").all(&["pak_gwadar"]).not(&["pak_corridor"]).needs(&[C::Year(2015)])
+        focus("pak_many_doors", ECO, "An Open Trading Port", "door_open", 180, "Invite Iran, Oman, Japan and others to invest instead of relying on China alone.").all(&["pak_gwadar"]).not(&["pak_corridor"]).needs(&[C::Finished(19)])
             .gives(&[R::Law(S::OpenTrade), R::Region("eurasia", 4), R::Toward("IRN", 5), R::Toward("JPN", 7), R::Gain(E::Income, 6)]),
-        focus("pak_flood", SOC, "Flood Protection", "waves", 170, "The Indus floods regularly. Buy rescue boats, map the flood plain and improve warnings.").any(&["pak_big_dam", "pak_3"]).needs(&[C::Year(2010)])
+        focus("pak_flood", SOC, "Flood Protection", "waves", 170, "The Indus floods regularly. Buy rescue boats, map the flood plain and improve warnings.").any(&["pak_big_dam", "pak_3"]).needs(&[C::Finished(13)])
             .gives(&[R::Tech("earth_observation"), R::Gain(E::Administration, 4), R::Gain(E::Cash, -25), R::Group(G::Farmers, 6), R::World(2)]),
-        focus("pak_solar", ECO, "Rooftop Solar Power", "leaf", 160, "Encourage homes and businesses to install solar panels.").any(&["pak_gas", "pak_big_dam", "pak_3"]).needs(&[C::Year(2018)])
+        focus("pak_solar", ECO, "Rooftop Solar Power", "leaf", 160, "Encourage homes and businesses to install solar panels.").any(&["pak_gas", "pak_big_dam", "pak_3"]).needs(&[C::Finished(23)])
             .gives(&[R::Tech("cheap_solar"), R::Gain(E::EnergyCapacity, 9), R::Group(G::Business, 4)]).lean(6),
-        focus("pak_million_trees", SOC, "A Billion Trees", "tree", 180, "Plant forests in the north to protect soil, create jobs and improve the climate.").any(&["pak_land", "pak_flood"]).needs(&[C::Year(2015)])
+        focus("pak_million_trees", SOC, "A Billion Trees", "tree", 180, "Plant forests in the north to protect soil, create jobs and improve the climate.").any(&["pak_land", "pak_flood"]).needs(&[C::Finished(19)])
             .gives(&[R::Law(S::CleanAir), R::Gain(E::Prestige, 5), R::Gain(E::FoodCapacity, 3), R::Group(G::Labour, 4)]),
-        focus("pak_young_country", STA, "A Young Population", "student", 200, "Open education and public life to a generation that makes up most of the country.").any(&["pak_barracks", "pak_uniform", "pak_districts"]).needs(&[C::Year(2021), C::Finished(22)])
+        focus("pak_young_country", STA, "A Young Population", "student", 200, "Open education and public life to a generation that makes up most of the country.").any(&["pak_barracks", "pak_uniform", "pak_districts"]).needs(&[C::Finished(22)])
             .gives(&[R::Spirit("pak_young"), R::Gain(E::Research, 4), R::Unrest(-6), R::Gain(E::Prestige, 5)]),
     ],
     spirits: &[

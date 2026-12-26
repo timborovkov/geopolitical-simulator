@@ -172,7 +172,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         &["motorway_ring", "rail_network", "science_city"]),
     habits: ResearchHabits { carriers: false, fast_trains: true, engineered_crops: false, new_reactors: true },
     credit: credit_of("POL", 39, CreditSource::GeneralGovernment, 45, 45, 310, 62, 990, BankMandate::Independent),
-    currency: currency_of("POL", CurrencyRegime::Managed, CurrencySource::Authored, false, 1600, CurrencySource::WorldBank),
+    currency: currency_of("POL", false, 1600, CurrencySource::WorldBank),
     former_need: 11,
     sells_energy: false,
 

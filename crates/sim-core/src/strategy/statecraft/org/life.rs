@@ -392,7 +392,7 @@ impl World {
     }
     /// Things that tended to happen, as chances with conditions. Nothing is certain.
     fn org_tendencies(&mut self, content: &Content) {
-        let union = self.finance_state().and_then(|f| f.currency_union.clone());
+        let union = self.euro_union().cloned();
         // Who shares the currency follows the banks.
         let mut adopted = vec![];
         for o in self

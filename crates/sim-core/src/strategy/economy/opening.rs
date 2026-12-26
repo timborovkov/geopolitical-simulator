@@ -969,6 +969,7 @@ impl EcoState {
                 hands: 1000,
                 spare: true,
                 schooling: p.schooling,
+                people: p.people,
                 limits: BTreeMap::new(),
                 idle: 0,
             };

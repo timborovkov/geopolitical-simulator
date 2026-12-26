@@ -5,9 +5,11 @@ use super::council::caption;
 use super::lens::Shade;
 use super::*;
 
+mod board;
 mod bubbles;
 mod money;
 mod pages;
+mod shared;
 #[cfg(test)]
 mod tests;
 
@@ -58,6 +60,13 @@ pub struct Finance {
     shift: i32,
     reserve_move: i32,
     friend: Option<CountryId>,
+    /// The two countries whose money is compared on the currency board.
+    pair: Option<(CountryId, CountryId)>,
+    /// Terms of a shared currency that the player is drafting.
+    plan: Option<SharedMoneyTerms>,
+    invite: Option<CountryId>,
+    /// Scroll to the shared currency on the next frame.
+    to_shared: bool,
 }
 impl Default for Finance {
     fn default() -> Self {
@@ -83,6 +92,10 @@ impl Default for Finance {
             shift: -10,
             reserve_move: 100,
             friend: None,
+            pair: None,
+            plan: None,
+            invite: None,
+            to_shared: false,
         }
     }
 }
@@ -180,25 +193,35 @@ fn slice(world: &World, content: &Content, id: &CountryId, bps: i32) -> Money {
 }
 /// A label with its value at the right edge.
 fn fact(ui: &mut Ui, label: &str, value: &str, color: Color32) -> Response {
-    ui.horizontal(|ui| {
-        let words = ui
-            .painter()
-            .layout_no_wrap(value.to_owned(), bold(14.0), color);
-        let room = (ui.available_width() - words.size().x - 12.0).max(40.0);
-        ui.allocate_ui_with_layout(
-            Vec2::new(room, 18.0),
-            egui::Layout::left_to_right(Align::Center),
-            |ui| {
-                ui.set_min_width(room);
-                ui.add(
-                    egui::Label::new(RichText::new(label).font(body(14.0)).color(PARCHMENT))
-                        .truncate(),
-                );
-            },
-        );
-        ui.label(RichText::new(value).font(bold(14.0)).color(color));
-    })
-    .response
+    let response = ui
+        .horizontal(|ui| {
+            let words = ui
+                .painter()
+                .layout_no_wrap(value.to_owned(), bold(14.0), color);
+            let room = (ui.available_width() - words.size().x - 12.0).max(40.0);
+            ui.allocate_ui_with_layout(
+                Vec2::new(room, 18.0),
+                egui::Layout::left_to_right(Align::Center),
+                |ui| {
+                    ui.set_min_width(room);
+                    ui.add(
+                        egui::Label::new(RichText::new(label).font(body(14.0)).color(PARCHMENT))
+                            .truncate(),
+                    );
+                },
+            );
+            ui.label(RichText::new(value).font(bold(14.0)).color(color));
+        })
+        .response;
+    theme::with_dollars(response, value)
+}
+/// The player's sums in the money of the settings, those of other countries in dollars.
+fn sum_of(world: &World, id: &CountryId, millions: i64) -> String {
+    if *id == world.player {
+        money(millions)
+    } else {
+        theme::dollars(millions)
+    }
 }
 /// Reasons on an open card, largest first; `higher_is_worse` for rates and prices.
 fn reasons(ui: &mut Ui, lines: &[(String, i32)], show: impl Fn(i32) -> String, worse_up: bool) {
@@ -397,7 +420,11 @@ fn standing(ui: &mut Ui, content: &Content, world: &World, id: &CountryId) {
         fact(
             ui,
             "Debt",
-            &format!("{} · {}", money(c.debt.0), percent(share / 100 * 100)),
+            &format!(
+                "{} · {}",
+                sum_of(world, id, c.debt.0),
+                percent(share / 100 * 100)
+            ),
             theme::grade(-(share / 100) as i32, -110, -70),
         )
         .on_hover_text("Share of a year's output. Nobody lends beyond 150%.");
@@ -417,7 +444,7 @@ fn standing(ui: &mut Ui, content: &Content, world: &World, id: &CountryId) {
             "Interest a year",
             &format!(
                 "{} · {}",
-                money(interest),
+                sum_of(world, id, interest),
                 percent(interest * 10_000 / size_of(world, content, id))
             ),
             PARCHMENT,
@@ -493,7 +520,7 @@ pub(super) fn credit_card(
             chip(
                 ui,
                 "vault",
-                &format!("Wealth fund {}", money(f.value)),
+                &format!("Wealth fund {}", theme::dollars(f.value)),
                 GOOD,
             )
             .on_hover_text(f.purpose.text());

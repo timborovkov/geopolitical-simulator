@@ -88,12 +88,14 @@ fn new_plants_raise_the_level_of_their_group_and_province() {
 fn occupied_land_makes_less_and_its_goods_grow_dear() {
     let (_, world) = campaign("USA");
     let run = |idle: i64| {
-        let mut e = (*see(&world).economy).clone();
-        for p in e.places.iter_mut().filter(|p| p.land == "UKR") {
+        let mut world = world.clone();
+        let places = &mut state(&mut world).economy.places;
+        for p in places.iter_mut().filter(|p| p.land == "UKR") {
             p.idle = idle;
         }
-        e.run_week();
-        assert_eq!(e.all_money() - e.all_issued(), e.own_money);
+        world.run_economy_week();
+        let e = &see(&world).economy;
+        assert_eq!(world.economy_money(), e.own_money);
         e.good_report("UKR", good("steel")).made()
     };
     let (peace, war) = (run(0), run(700));
@@ -197,7 +199,9 @@ fn harvests_differ_from_year_to_year_and_country_to_country() {
     assert!(crops.iter().any(|c| *c > 20) && crops.iter().any(|c| *c < -20));
     assert!(crops.iter().all(|c| (-110..=50).contains(c)), "{crops:?}");
     let grain = good("grain") as u8;
-    for l in e.lands.values().filter(|l| l.weather.crop != 0) {
-        assert_eq!(l.weather.output.get(&grain), Some(&l.weather.crop));
+    for (code, l) in &e.lands {
+        let made = l.weather.crop - world.harvest_lost(&id(code));
+        let shown = l.weather.output.get(&grain).copied().unwrap_or(0);
+        assert_eq!(shown, made, "{code}");
     }
 }

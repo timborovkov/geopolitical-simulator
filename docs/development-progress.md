@@ -13,7 +13,7 @@ The desktop now starts a [grand-strategy campaign](grand-strategy.md) (rules 42 
 - [Industry and research](industry-and-research.md): trade policy and 131 technologies. [The economy](economy.md): 61 goods made in buildings that hire people.
 - [Theatres of war](theatres-of-war.md): fronts, orders, formations, commanders, stores, doctrine, blockades, occupation, negotiated peace.
 
-[The campaign document](grand-strategy.md) lists the parts joined to these since, among them [public finance](public-finance.md), [currencies and prices](currencies-and-prices.md), [nuclear weapons](nuclear.md), [provinces](provinces.md), [international organisations](organisations.md) and [unions and statehood](unions.md). The [population system](population-design.md) follows people by province: births, ageing, migration, borders, pensions and forced labour laws.
+[The campaign document](grand-strategy.md) lists the parts joined to these since, among them [public finance](public-finance.md), [currencies and prices](currencies-and-prices.md), [nuclear weapons](nuclear.md), [provinces](provinces.md), [international organisations](organisations.md) and [unions and statehood](unions.md). The [population system](population-design.md) follows people by province: births, ageing, migration, borders, pensions and forced labour laws, and pops by profession that earn, save and buy in the economy.
 
 AI governments use the same command handler. All strategy values are authored for play.
 

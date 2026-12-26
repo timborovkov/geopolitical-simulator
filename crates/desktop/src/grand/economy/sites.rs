@@ -93,7 +93,7 @@ pub(in crate::grand) fn standing(ui: &mut Ui, world: &World, place: &str) -> Opt
                 b.staff * 100 / b.posts().max(1)
             ));
             if !k.public() {
-                ui.label(format!("Profit {} a year", dollars(b.profit * ECO_WEEKS)));
+                ui.label(format!("Profit {} a year", cash(b.profit * ECO_WEEKS)));
             }
             for brake in e.brakes(p, b) {
                 ui.label(RichText::new(brake_text(&brake)).color(WARN));

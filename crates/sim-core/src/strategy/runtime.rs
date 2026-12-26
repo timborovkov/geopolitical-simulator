@@ -37,7 +37,9 @@ impl World {
         self.nuclear_daily(content);
         self.unions_daily(content);
         self.expire_offers(content);
-        self.dated_events(content, &ids);
+        if day % 30 == 2 {
+            self.awaited_monthly(content, &ids);
+        }
         if day % 15 == 7
             && let Some(event) = self.player_occasion(content)
         {
@@ -61,6 +63,7 @@ impl World {
             self.rebels_monthly(content, &ids);
             self.independence_monthly(content, &ids);
             self.routes_monthly(content);
+            self.shocks_monthly(content, &ids);
         }
         if day % 30 == 12 {
             for id in &ids {
@@ -81,6 +84,7 @@ impl World {
                     self.self_rule_friends_ai(content, id);
                     self.charters_ai(content, id);
                     self.routes_ai(content, id);
+                    self.shocks_ai(content, id);
                 }
             }
             self.regional_crisis(content, &ids);
@@ -88,6 +92,7 @@ impl World {
         self.provinces_daily(content);
         self.routes_daily(content);
         self.economy_daily(content);
+        self.shocks_daily(content);
         if self.st().score_history.is_empty() || day.is_multiple_of(90) {
             let scores = self
                 .power_ranking(content)
@@ -246,7 +251,7 @@ impl World {
             self.answer_proposal(content, id, false, true);
         }
     }
-    fn open_decision(&mut self, content: &Content, event: &StrategyEvent) {
+    pub(super) fn open_decision(&mut self, content: &Content, event: &StrategyEvent) {
         let day = self.day;
         let state = self.st_mut();
         let id = state.allocate();
@@ -261,32 +266,6 @@ impl World {
         let player = self.player.clone();
         let title = self.occasion_words(content, &player, event).0;
         self.event(&player, true, format!("Decision needed: {title}."));
-    }
-    fn dated_events(&mut self, content: &Content, ids: &[CountryId]) {
-        let rules = content.strategy.as_ref().expect("strategy rules");
-        let today = self.day.units();
-        for event in rules.events.iter().filter(|e| e.trigger.day == Some(today)) {
-            if story_retires(&event.id) || !self.scheduled_event_holds(&event.id) {
-                continue;
-            }
-            self.open_decision(content, event);
-            for id in ids {
-                if id == &self.player {
-                    continue;
-                }
-                let choice = self.ai_event_option(content, id, event);
-                let option = &event.options[choice];
-                // World tension follows the player's answer, not fourteen echoes of it.
-                let effects: Vec<Effect> = option
-                    .effects
-                    .iter()
-                    .filter(|e| e.kind != EffectKind::Tension)
-                    .cloned()
-                    .collect();
-                self.apply_effects(content, id, &effects, &event.title);
-                self.event(id, false, format!("{}: \"{}\".", event.title, option.label));
-            }
-        }
     }
     /// Monthly cash, opinion, sphere and recovery settlement.
     fn settle_strategy_month(&mut self, content: &Content, ids: &[CountryId]) {
@@ -369,7 +348,7 @@ impl World {
         let quarrels = world_quarrels(&state.relations);
         // A handful of feuds is ordinary; beyond that the world grows used to them.
         let feuds = quarrels.min(6) + (quarrels - 6).max(0) / 3 + disputes;
-        let calm = (8 + feuds + 8 * state.wars.len() as i32).min(60) - state.tension;
+        let calm = (8 + feuds + 8 * state.new_wars() as i32).min(60) - state.tension;
         state.tension += calm.signum() * (1 + calm.abs() / 8);
         let codes: Vec<String> = state.minors.keys().cloned().collect();
         let next: Vec<Minor> = codes
@@ -696,7 +675,7 @@ impl World {
                 &player,
                 true,
                 format!(
-                    "Ambition fulfilled: {}. History will be kind; you may keep playing.",
+                    "Ambition fulfilled: {}. You may keep playing.",
                     ambition.label()
                 ),
             );
@@ -816,6 +795,7 @@ impl World {
         self.cities_validate()?;
         self.routes_validate()?;
         self.economy_validate()?;
+        self.shocks_validate()?;
         self.unions_validate(content)?;
         self.rebels_valid()?;
         self.independence_valid()?;
@@ -914,7 +894,9 @@ impl World {
         }
         if state.decisions.iter().any(|d| {
             d.id >= state.next_id
-                || (rules.event(&d.event).is_none() && !is_story(&d.event))
+                || (rules.event(&d.event).is_none()
+                    && !is_story(&d.event)
+                    && !is_shock_card(&d.event))
                 || !soon(d.expires, DECISION_DAYS)
         }) || state.proposals.iter().any(|p| {
             p.id >= state.next_id

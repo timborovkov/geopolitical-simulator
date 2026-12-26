@@ -381,15 +381,15 @@ impl World {
             list.push(UnionCondition::yes(
                 "One money for all",
                 self.currency_can_unite(members),
-                "Only one shared currency can exist, and it must already be used by a member.",
+                "A shared currency must already be used by a member.",
             ));
         }
         list
     }
     pub(in crate::strategy) fn currency_can_unite(&self, members: &[CountryId]) -> bool {
-        self.finance_state()
-            .and_then(|f| f.currency_union.as_ref())
-            .is_some_and(|u| u.members.iter().any(|m| members.contains(m)))
+        self.finance_state().is_some_and(|f| {
+            (f.currency_unions.iter()).any(|u| u.members.iter().any(|m| members.contains(m)))
+        })
     }
     /// How another government answers a proposal of union.
     pub fn union_answer(

@@ -103,7 +103,14 @@ impl EcoState {
     }
     /// Money that others in the campaign paid to or took from firms, homes and foreigners
     /// since last week, in dollars. The Treasury has already paid or received its side.
-    pub fn enter_payments(&mut self, land: &str, firms: i64, homes: i64, abroad: i64) {
+    pub fn enter_payments(
+        &mut self,
+        pops: &mut dyn EcoPops,
+        land: &str,
+        firms: i64,
+        homes: i64,
+        abroad: i64,
+    ) {
         let Some(l) = self.lands.get_mut(land) else {
             return;
         };
@@ -135,14 +142,14 @@ impl EcoState {
         for p in self.places.iter().filter(|p| p.land == land) {
             let part = eco_part(homes, l.elders.get(&p.id).copied().unwrap_or(0), 1_000_000);
             if part < 0 {
-                left += self.people.charge(&p.id, -part);
+                left += pops.charge(&p.id, -part);
                 continue;
             }
-            let heads = self.people.heads(&p.id);
+            let heads = pops.heads(&p.id);
             let all = heads.iter().sum::<i64>().max(1);
             for (job, n) in heads.iter().enumerate() {
                 let sum = eco_part(part, *n, all);
-                left -= sum - self.people.receive(&p.id, job, sum);
+                left -= sum - pops.receive(&p.id, job, sum);
             }
         }
         // Banks take what is left over, or lend it when homes are short.
@@ -230,9 +237,7 @@ impl EcoState {
         eco_part(staff, 100, posts.max(1)).clamp(0, 100) as i32
     }
     pub fn people_in(&self, land: &str) -> i64 {
-        self.places_of(land)
-            .map(|p| self.people.people(&p.id))
-            .sum()
+        self.places_of(land).map(|p| p.people).sum()
     }
     /// What a person buys a week, in thousandths of a dollar of base prices.
     pub fn bought(&self, land: &str) -> i64 {
@@ -243,22 +248,22 @@ impl EcoState {
         eco_part(real, 1000, self.people_in(land).max(1))
     }
     /// Thousandths of the workforce that has work.
-    pub fn working(&self, land: &str) -> i64 {
+    pub fn working(&self, pops: &dyn EcoPops, land: &str) -> i64 {
         let (mut idle, mut all) = (0, 0);
         for p in self.places_of(land) {
-            let heads = self.people.heads(&p.id);
+            let heads = pops.heads(&p.id);
             idle += heads[eco_job::IDLE];
             all += heads.iter().sum::<i64>();
         }
         1000 - eco_part(idle, 1000, all.max(1))
     }
     /// Cash of firms with the investment pool, and savings of homes.
-    pub fn purses_of(&self, land: &str) -> (i64, i64) {
+    pub fn purses_of(&self, pops: &dyn EcoPops, land: &str) -> (i64, i64) {
         let pool = self.lands.get(land).map_or(0, |l| l.pool);
         self.places_of(land).fold((pool, 0), |(firms, homes), p| {
             (
                 firms + p.buildings.iter().map(|b| b.cash).sum::<i64>(),
-                homes + self.people.saved(&p.id),
+                homes + pops.saved(&p.id),
             )
         })
     }

@@ -2,17 +2,20 @@
 //! bundled tables of people, provinces, output and trade.
 use super::*;
 
+/// People and workforce of each province, as a campaign counts them.
+pub(super) type Census = BTreeMap<String, (i64, i64)>;
+
 /// Smaller places have no economy of their own, unless they have a government in the campaign.
 const FEWEST: i64 = 200_000;
 
 /// The opening of every country with published figures: all that can be played, and others with
 /// more than 200,000 people.
 pub fn eco_world_seeds() -> Vec<EcoLandSeed> {
-    eco_seeds_where(|_| true)
+    eco_seeds_where(|_| true, &Census::new())
 }
 /// The same for a campaign in which only some provinces are drawn. A country without any is one
-/// place that carries its code.
-pub(super) fn eco_seeds_where(drawn: impl Fn(&str) -> bool) -> Vec<EcoLandSeed> {
+/// place that carries its code. People are those the campaign has counted, where it has.
+pub(super) fn eco_seeds_where(drawn: impl Fn(&str) -> bool, census: &Census) -> Vec<EcoLandSeed> {
     let mut provinces: BTreeMap<&str, Vec<&ProvinceProfile>> = BTreeMap::new();
     for p in province_profiles().iter().filter(|p| drawn(&p.id)) {
         provinces.entry(p.country.0.as_str()).or_default().push(p);
@@ -22,11 +25,11 @@ pub(super) fn eco_seeds_where(drawn: impl Fn(&str) -> bool) -> Vec<EcoLandSeed> 
             let facts = land_facts(code)?;
             let rows = provinces.get(code).map_or(&[][..], Vec::as_slice);
             let counts = facts.people >= FEWEST || power_kit(code).is_some();
-            (counts && eco_known_land(code)).then(|| seed(code, facts, rows))
+            (counts && eco_known_land(code)).then(|| seed(code, facts, rows, census))
         })
         .collect()
 }
-fn seed(code: &str, facts: &LandFacts, rows: &[&ProvinceProfile]) -> EcoLandSeed {
+fn seed(code: &str, facts: &LandFacts, rows: &[&ProvinceProfile], census: &Census) -> EcoLandSeed {
     let labour = land_workforce(facts);
     let idle = eco_part(labour, facts.idle, 1000);
     let schooling = i64::from(facts.school[0]);
@@ -62,6 +65,15 @@ fn seed(code: &str, facts: &LandFacts, rows: &[&ProvinceProfile]) -> EcoLandSeed
             })
             .collect()
     };
+    let mut places = places;
+    for p in &mut places {
+        if let Some((people, labour)) = census.get(&p.id) {
+            (p.people, p.labour) = (*people, *labour);
+            p.idle = eco_part(*labour, facts.idle, 1000);
+        }
+    }
+    let labour: i64 = places.iter().map(|p| p.labour).sum();
+    let idle: i64 = places.iter().map(|p| p.idle).sum();
     let mut s = eco_land_seed(code, None, places);
     for (w, share) in s.workers.iter_mut().zip(facts.work) {
         *w = eco_part(labour - idle, share, 1000);

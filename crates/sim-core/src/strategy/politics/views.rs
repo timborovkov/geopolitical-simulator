@@ -500,7 +500,7 @@ impl World {
         }
         let years = p.law_years(law.category(), self.day);
         t.add(
-            "The old law has worn thin",
+            "The old law has lost support",
             ((years - WEAR_YEARS) * 2).clamp(0, 10),
         );
         if !p.regime.competitive() {

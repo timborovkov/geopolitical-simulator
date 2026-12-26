@@ -2185,7 +2185,12 @@ impl GameApp {
     }
 
     pub(crate) fn guide(&mut self, ui: &mut egui::Ui) {
-        page(ui, "book", "Guide", "Learn the ropes, or look something up");
+        page(
+            ui,
+            "book",
+            "Guide",
+            "How to play, and a reference for every page",
+        );
         ui.horizontal_wrapped(|ui| {
             for (reference, icon, label) in [
                 (false, "compass", "How to play"),

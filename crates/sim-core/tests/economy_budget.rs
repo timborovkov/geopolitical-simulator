@@ -34,9 +34,8 @@ fn governments_pay_their_bills_from_what_the_economy_earns() {
 }
 #[test]
 fn payments_of_the_campaign_neither_make_nor_lose_money() {
-    let owned = |w: &World| economy(w).all_money() - economy(w).all_issued();
     let start = World::new(content(), id("POL"), 2000).unwrap();
-    assert_eq!(owned(&start), owned(half_year()));
+    assert_eq!(start.economy_money(), half_year().economy_money());
 }
 #[test]
 fn the_treasury_of_both_sides_is_the_same() {
@@ -102,7 +101,7 @@ fn both_layers_count_the_same_workforce() {
             .map(|p| p.labour())
             .sum();
         let hired_from: i64 = (economy(&world).places_of(code))
-            .map(|p| economy(&world).people.heads(&p.id).iter().sum::<i64>())
+            .map(|p| s.population.heads(&p.id).iter().sum::<i64>())
             .sum();
         assert!(
             (hired_from - counted).abs() * 100 < counted * 3,
@@ -128,7 +127,7 @@ fn a_state_without_money_pays_what_comes_in_and_the_country_lives_on() {
         c.tax = 10;
     };
     let mut world = campaign(0, spender);
-    let owned = economy(&world).all_money() - economy(&world).all_issued();
+    let owned = world.economy_money();
     let real = |w: &World| economy(w).lands["POL"].flows.real;
     let first = real(&world);
     world.advance(content(), DaySpan::new(2 * 365)).unwrap();
@@ -147,8 +146,5 @@ fn a_state_without_money_pays_what_comes_in_and_the_country_lives_on() {
         "{early} then {late} weeks behind"
     );
     assert!(real(&world) * 100 > first * 70, "{first} {}", real(&world));
-    assert_eq!(
-        owned,
-        economy(&world).all_money() - economy(&world).all_issued()
-    );
+    assert_eq!(owned, world.economy_money());
 }

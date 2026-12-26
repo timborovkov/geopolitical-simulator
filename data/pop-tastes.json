@@ -1,0 +1,86 @@
+{
+ "note": "AUTHORED GAME VALUES. How much of a good the followers of a faith or a family of peoples buy by custom, in thousandths of what others with the same means and the same need buy. The figures were set by hand for the game: they follow widely known rules and habits, not a survey, and say nothing about any single person. Only the direction and rough size are meant. National purchases of 2000 come from the economy tables; these factors only move purchases between provinces and as peoples move. A good that is not listed counts as 1000.",
+ "faiths": {
+  "islam": {
+   "alcohol": 100
+  },
+  "hindu": {
+   "meat": 350,
+   "alcohol": 600,
+   "produce": 1250
+  },
+  "buddhist": {
+   "meat": 800,
+   "alcohol": 800
+  }
+ },
+ "single_faiths": {
+  "alawite": {
+   "alcohol": 600
+  },
+  "alevi": {
+   "alcohol": 700
+  },
+  "druze": {
+   "alcohol": 400
+  },
+  "jain": {
+   "meat": 50,
+   "fish": 50,
+   "alcohol": 200,
+   "produce": 1500
+  },
+  "sikh": {
+   "tobacco": 200,
+   "meat": 700
+  }
+ },
+ "kin": {
+  "japanese": {
+   "fish": 2200
+  },
+  "korean": {
+   "fish": 1700
+  },
+  "filipino": {
+   "fish": 1500
+  },
+  "malay": {
+   "fish": 1500
+  },
+  "polynesian": {
+   "fish": 1500
+  },
+  "micronesian": {
+   "fish": 1600
+  },
+  "nordic": {
+   "coffee": 1600,
+   "fish": 1200
+  },
+  "finnic": {
+   "coffee": 1500
+  },
+  "italian": {
+   "coffee": 1300
+  },
+  "brazilian": {
+   "coffee": 1300
+  },
+  "iberian": {
+   "fish": 1500
+  },
+  "mongolic": {
+   "meat": 1600
+  },
+  "east_slavic": {
+   "alcohol": 1200
+  },
+  "turkic_west": {
+   "tobacco": 1200
+  },
+  "greek": {
+   "tobacco": 1200
+  }
+ }
+}

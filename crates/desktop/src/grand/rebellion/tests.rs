@@ -123,5 +123,10 @@ fn a_war_older_than_the_campaign_shows_its_year_its_people_and_a_slow_pace() {
             "Show the movement",
         ],
     );
-    assert!(!words.iter().any(|w| w.contains("a month")), "{words:?}");
+    // Wars about a government, listed further down among those abroad, still move by the month.
+    let own = words.iter().position(|w| w == "Abroad").unwrap();
+    assert!(
+        !words[..own].iter().any(|w| w.contains("a month")),
+        "{words:?}"
+    );
 }

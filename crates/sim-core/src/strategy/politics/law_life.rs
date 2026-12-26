@@ -268,7 +268,7 @@ impl World {
             .collect();
         for category in due {
             let law = self.polity(id).law(category);
-            self.revert_law(content, id, category, "Its time ran out");
+            self.revert_law(content, id, category, "It expired");
             self.record_politics(
                 id,
                 true,
@@ -452,7 +452,7 @@ impl World {
         add("Legitimacy", (p.legitimacy - 50) / 3);
         if c.kind == ChallengeKind::Court {
             if p.has(Statute::ConstitutionalCourt) {
-                add("A bold constitutional court", -10);
+                add("An independent constitutional court", -10);
             }
             if self.law_conflict(id, c.law).is_some() {
                 add("It breaks the constitution", -35);
@@ -502,7 +502,7 @@ impl World {
             let text = if court {
                 format!("The judges uphold {}.", lower(title))
             } else {
-                format!("The objections to {} fall silent.", lower(title))
+                format!("The objections to {} are withdrawn.", lower(title))
             };
             self.record_politics(id, true, text);
         } else if roll < odds + (100 - odds) / 2 {
@@ -516,7 +516,7 @@ impl World {
                 r.clauses.sort_unstable();
             }
             let text = if court {
-                format!("The judges cut {} back to its bare bones.", lower(title))
+                format!("The judges strike out large parts of {}.", lower(title))
             } else {
                 format!("{title} stays in force, on paper. Large parts are quietly ignored.")
             };

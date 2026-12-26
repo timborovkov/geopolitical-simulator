@@ -281,7 +281,9 @@ fn head(ui: &mut Ui, content: &Content, world: &World, r: &RebelRising) -> Optio
         &format!(
             "They want: {}. Since {}.",
             lower(r.cause.label()),
-            (world.rising_since(r)).map_or_else(|| short_date(r.began), |y| y.to_string())
+            (world.rising_since(r).map(|y| y.to_string()))
+                .or_else(|| world.rising_before_2000(r.id).map(str::to_owned))
+                .unwrap_or_else(|| short_date(r.began))
         ),
         body(13.0),
         MUTED,

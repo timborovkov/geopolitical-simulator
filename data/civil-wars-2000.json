@@ -1,0 +1,50 @@
+{
+  "note": "Armed struggles for the government of a country that were under way on 1 January 2000. When they began, who fights, who helps and roughly where are facts from the sources below. Stage, strength, roots (strength won each month from long experience), anger and percent held are authored game values. Struggles for a country of one's own belong to the movements, not here.",
+  "risings": [
+    {
+      "country": "AFG", "home": "AFG.the_hindu_kush_north_east", "stage": "civil_war", "since": "September 1996",
+      "strength": 40, "roots": 2, "anger": 60, "held": {"AFG.the_hindu_kush_north_east": 90}, "stance": "army",
+      "rebels": ["IRN", "RUS", "TJK", "IND"], "government": ["PAK"],
+      "text": "The Taliban hold about nine tenths of Afghanistan. The Northern Alliance under Ahmad Shah Massoud defends the north-east, with help from Iran, Russia, Tajikistan and India. Pakistan stands behind the Taliban.",
+      "sources": ["https://en.wikipedia.org/wiki/Northern_Alliance", "https://www.fpri.org/article/1999/07/afghanistanding/"]
+    },
+    {
+      "country": "AGO", "home": "AGO.the_diamond_east", "stage": "rebellion", "since": "June 1998",
+      "strength": 28, "roots": 4, "anger": 55, "held": {"AGO.the_diamond_east": 45}, "stance": "army",
+      "text": "The war with UNITA has been running again since June 1998. The army took its strongholds Bailundo and Andulo in October 1999 and Jamba on 24 December. UNITA has fallen back to the east and fights on in small columns.",
+      "sources": ["https://www.hrw.org/wr2k1/africa/angola.html", "https://www.wsws.org/en/articles/1999/11/ango-n16.html", "https://reliefweb.int/report/angola/angola-peace-monitor-issue-no5-volvi"]
+    },
+    {
+      "country": "COL", "home": "COL.orinoquia_and_amazonia", "stage": "rebellion", "since": "May 1964",
+      "strength": 40, "roots": 5, "anger": 52, "held": {"COL.orinoquia_and_amazonia": 55}, "stance": "army",
+      "text": "The FARC, with 14,000 to 20,000 fighters by most estimates, and the smaller ELN have fought the state since the 1960s. Since November 1998 the army has kept out of a zone of 42,000 square kilometres in the south, where the government talks with the FARC. The fighting goes on elsewhere.",
+      "sources": ["https://www.nybooks.com/articles/2000/05/11/the-childrens-war/", "https://en.wikipedia.org/wiki/El_Cagu%C3%A1n_DMZ", "https://en.wikipedia.org/wiki/Colombian_conflict"]
+    },
+    {
+      "country": "COD", "home": "COD.equateur", "stage": "civil_war", "since": "August 1998",
+      "strength": 55, "anger": 60, "held": {"COD.equateur": 60}, "stance": "army",
+      "rebels": ["RWA", "UGA"],
+      "text": "The Congolese Rally for Democracy, split into a wing close to Rwanda and one close to Uganda, and the Movement for the Liberation of the Congo want President Kabila gone. They signed the Lusaka agreement in August 1999, a month after the governments.",
+      "sources": ["https://en.wikipedia.org/wiki/Second_Congo_War", "https://en.wikipedia.org/wiki/Lusaka_Ceasefire_Agreement"]
+    },
+    {
+      "country": "BDI", "home": "BDI.the_south_and_east", "stage": "rebellion", "since": "October 1993",
+      "strength": 38, "roots": 4, "anger": 60, "held": {"BDI.the_south_and_east": 30}, "stance": "army",
+      "text": "The army has fought Hutu rebels of the FDD and the FNL since October 1993. Around the capital some 350,000 people have been moved into camps. Nelson Mandela now leads the peace talks in Arusha, and he wants the rebels at the table.",
+      "sources": ["https://en.wikipedia.org/wiki/Burundian_Civil_War", "https://www.hrw.org/reports/2000/burundi2/Bur008-05.htm"]
+    },
+    {
+      "country": "SLE", "home": "SLE.the_diamond_east", "stage": "rebellion", "since": "March 1991",
+      "strength": 42, "anger": 50, "held": {"SLE.the_diamond_east": 90, "SLE.the_north": 60}, "stance": "local", "amnesty": 365,
+      "rebels": ["LBR"],
+      "text": "The government and the Revolutionary United Front signed peace in Lomé on 7 July 1999. Its leader Foday Sankoh was pardoned and sits in the government, but his fighters have kept most of their weapons and hold much of the north and east. Liberia supports them. United Nations troops are arriving.",
+      "sources": ["https://en.wikipedia.org/wiki/Sierra_Leone_Civil_War", "https://reliefweb.int/report/sierra-leone/third-report-secretary-general-un-mission-sierra-leone"]
+    },
+    {
+      "country": "DZA", "home": "DZA.algiers_and_the_mitidja", "stage": "bands", "since": "January 1992",
+      "strength": 16, "roots": 3, "anger": 40, "held": {}, "stance": "army", "amnesty": 12,
+      "text": "The war between the state and armed Islamists, which has cost some 100,000 lives since 1992, is dying down. Those who lay down their weapons before 13 January 2000 go free. The Islamic Salvation Army is about to disband, but the GIA and the GSPC refuse.",
+      "sources": ["https://en.wikipedia.org/wiki/Algerian_Civil_War", "https://www.hrw.org/wr2k1/mideast/algeria.html"]
+    }
+  ]
+}

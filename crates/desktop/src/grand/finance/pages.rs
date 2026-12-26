@@ -31,8 +31,15 @@ pub(super) fn pick_country(
             let Some(f) = world.finance_state() else {
                 return;
             };
-            for (c, p) in f.nations.iter().filter(|(c, _)| **c != world.player) {
-                let label = format!("{} · {}", name_of(content, &c.0), credit_letters(p.rating));
+            let mut all: Vec<_> = f
+                .nations
+                .iter()
+                .filter(|(c, _)| **c != world.player)
+                .map(|(c, p)| (name_of(content, &c.0), c, p))
+                .collect();
+            all.sort_by(|a, b| a.0.cmp(&b.0));
+            for (name, c, p) in all {
+                let label = format!("{name} · {}", credit_letters(p.rating));
                 ui.selectable_value(chosen, Some(c.clone()), label);
             }
         });

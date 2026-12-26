@@ -119,7 +119,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         unrest: 22, grievances: 8, loyalty: 64, succession: 34,
         groups: [
             "New Town Developers", "Federation of Mill Unions", "Delta Growers", "Lawyers' and Doctors' Syndicates",
-            "The Officers' Club", "The Great Office Block", "Mosques, Monasteries and Charities", "Rights Centres",
+            "The Officers' Club", "Central Ministries", "Mosques, Monasteries and Charities", "Rights Centres",
         ],
         given: ["Amin", "Dalia", "Essam", "Hoda", "Magdi", "Nadia", "Sherif", "Wafaa"],
         family: ["Abaza-Fahim", "Bishara", "Damanhouri", "El-Gindi", "Gaballah", "Minyawi", "Qenawi", "Zeitoun"],
@@ -170,7 +170,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         &["great_port", "desalination_works", "power_spine", "motorway_ring"]),
     habits: ResearchHabits { carriers: false, fast_trains: true, engineered_crops: true, new_reactors: true },
     credit: credit_of("EGY", 73, CreditSource::GeneralGovernment, 38, 90, 260, 54, 270, BankMandate::Controlled),
-    currency: currency_of("EGY", CurrencyRegime::Peg, CurrencySource::Authored, false, 1670, CurrencySource::WorldBank),
+    currency: currency_of("EGY", false, 1670, CurrencySource::WorldBank),
     former_need: 6,
     sells_energy: true,
 

@@ -92,7 +92,7 @@ pub(super) struct Door {
     pub unions: u64,
 }
 /// Points of danger from which people run rather than move.
-const FLIGHT: i32 = 20;
+pub(super) const FLIGHT: i32 = 20;
 /// How far the door between two countries is open, `far` kilometres apart.
 pub(super) fn gate(a: &LandView, b: &LandView, far: i64) -> BorderGate {
     let (from, to) = (&a.door, &b.door);
@@ -303,6 +303,7 @@ impl World {
                     count: n,
                     papers: PopPapers::Citizen,
                     picked: 0,
+                    settled: false,
                 });
             }
         }

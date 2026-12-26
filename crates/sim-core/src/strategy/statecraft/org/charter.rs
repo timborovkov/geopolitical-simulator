@@ -22,6 +22,8 @@ simple_enum!(OrgArticle {
     FiscalUnion => "Common taxes and debt",
     CommonForeignPolicy => "Common foreign policy",
     CommonDefence => "Common armed forces",
+    HealthService => "Common health service",
+    ClimateTreaty => "Climate treaty",
 });
 simple_enum!(
     /// What the members can be asked to decide.
@@ -168,6 +170,18 @@ impl OrgArticle {
                 "globe",
                 10,
             ),
+            Self::HealthService => (
+                "Members warn one another of epidemics and share vaccines",
+                "Report outbreaks to the others",
+                "medic",
+                3,
+            ),
+            Self::ClimateTreaty => (
+                "Every member limits emissions, which slows warming",
+                "Carbon policy of at least the first level: 0.04% of GDP a year",
+                "globe",
+                5,
+            ),
             Self::CommonDefence => (
                 "+3% combat strength and arms 4% cheaper",
                 "Part of your forces under common command",
@@ -253,6 +267,7 @@ impl OrgArticle {
             Self::HumanRights => field == F::Economic,
             Self::Court => field == F::Security,
             Self::DevelopmentBank => field != F::Economic,
+            Self::HealthService | Self::ClimateTreaty => field == F::Security,
             _ => false,
         }
     }

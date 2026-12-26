@@ -89,7 +89,7 @@ impl Goods {
         list.sort_by_key(|(g, r)| (-r.used().max(r.made()), *g));
         for (g, r) in list {
             let trade = r.exports - r.imports - r.near;
-            let year = |v: i64| dollars(v * ECO_WEEKS);
+            let year = |v: i64| cash(v * ECO_WEEKS);
             let values = [
                 (price_text(r.price), price_color(r.price), 56.0),
                 (year(r.made()), PARCHMENT, 86.0),
@@ -132,8 +132,8 @@ impl Goods {
             below_color: pressure(&points).1,
             values: &[
                 (price_text(points.price), price_color(points.price), 56.0),
-                (dollars(points.made() * ECO_WEEKS), PARCHMENT, 86.0),
-                (dollars(points.used() * ECO_WEEKS), PARCHMENT, 86.0),
+                (cash(points.made() * ECO_WEEKS), PARCHMENT, 86.0),
+                (cash(points.used() * ECO_WEEKS), PARCHMENT, 86.0),
                 ("—".into(), MUTED, 86.0),
             ],
             marked: false,
@@ -181,7 +181,7 @@ impl Goods {
                 &mut cells[1],
                 "factory",
                 theme::ECONOMY,
-                &dollars(r.made() * ECO_WEEKS),
+                &cash(r.made() * ECO_WEEKS),
                 "made a year",
             )
             .on_hover_text(amount(good, r.made()));
@@ -189,7 +189,7 @@ impl Goods {
                 &mut cells[2],
                 "users",
                 theme::NATION,
-                &dollars(r.used() * ECO_WEEKS),
+                &cash(r.used() * ECO_WEEKS),
                 "used a year",
             )
             .on_hover_text(amount(good, r.used()));

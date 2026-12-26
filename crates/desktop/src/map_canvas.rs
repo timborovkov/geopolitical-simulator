@@ -1772,9 +1772,9 @@ impl WorldMap {
             }
             // The people of a province differ from those of its country.
             let place = match self.layer {
-                Layer::Lens(Lens::Living | Lens::Peoples | Lens::Moves) => {
-                    self.canvas.provinces.hovered.unwrap_or(&owner.code)
-                }
+                Layer::Lens(
+                    Lens::Living | Lens::Peoples | Lens::Moves | Lens::Hazards | Lens::Outbreak,
+                ) => self.canvas.provinces.hovered.unwrap_or(&owner.code),
                 _ => &owner.code,
             };
             if let Layer::Lens(lens) = self.layer
@@ -1989,7 +1989,12 @@ impl WorldMap {
                 (
                     "Map",
                     theme::NATION,
-                    &[Layer::Countries, Layer::Terrain, Layer::Lens(Lens::Regime)],
+                    &[
+                        Layer::Countries,
+                        Layer::Terrain,
+                        Layer::Lens(Lens::Regime),
+                        Layer::Lens(Lens::Hazards),
+                    ],
                 ),
                 (
                     "Diplomacy",
@@ -2045,6 +2050,7 @@ impl WorldMap {
                         Layer::Lens(Lens::Living),
                         Layer::Lens(Lens::Peoples),
                         Layer::Lens(Lens::Moves),
+                        Layer::Lens(Lens::Outbreak),
                         Layer::Approval,
                         Layer::Needs,
                     ],

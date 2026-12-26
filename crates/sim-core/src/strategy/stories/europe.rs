@@ -85,7 +85,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Now(LegislativeSupport, -4), Legit(1)]),
             ]),
     ]).driven(&[(Likes("DEU", 20), 5)]),
-    chain("gbr_north_sea", "North Sea Oil", Nation("GBR"), &[Over(G::Years, 1)], &[
+    chain("gbr_north_sea", "North Sea Oil", Nation("GBR"), &[Over(G::Course, 1)], &[
         step("peak", "Production Begins to Fall", "drop",
             "Oil and gas from the North Sea have supported British budgets for twenty-five years. Engineers report that production has reached its peak and will now decline. The Treasury asks how to use the remaining years.",
             &[
@@ -121,7 +121,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .pay(15, 5).does(&[Now(EnergyCapacity, 5), Land("NOR", 5, 0)]),
             ]),
     ]).driven(&[(Dear(Good::Oil, 115), 10)]),
-    chain("gbr_union", "The Future of the Union", Nation("GBR"), &[Over(G::Years, 4)], &[
+    chain("gbr_union", "The Future of the Union", Nation("GBR"), &[Over(G::Course, 4)], &[
         step("edinburgh", "Demands from Edinburgh", "flag",
             "The new Scottish Parliament was meant to settle the question of independence. Instead, its government asks for control over taxes and more public spending. Nationalists demand a referendum.",
             &[
@@ -153,7 +153,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Unrest(2), Now(Influence, 5)]),
             ]),
     ]),
-    chain("gbr_ward", "The Health Service", Nation("GBR"), &[Over(G::Years, 9)], &[
+    chain("gbr_ward", "The Health Service", Nation("GBR"), &[Over(G::Course, 9)], &[
         step("list", "Long Hospital Waits", "medic",
             "The health service is under pressure from an older population with more complex illnesses. Newspapers show patients waiting on trolleys in corridors. Doctors and nurses ask for more money and staff.",
             &[
@@ -212,7 +212,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .pay(0, 20).does(&[For(Income, 9, 1500), People(Folk::Precarious, 5)]),
             ]),
     ]),
-    chain("fra_ring_road", "The Suburban Estates", Nation("FRA"), &[Over(G::Years, 2)], &[
+    chain("fra_ring_road", "The Suburban Estates", Nation("FRA"), &[Over(G::Course, 2)], &[
         step("towers", "Neglected Housing Estates", "buildings",
             "Large housing estates were built around French cities for workers in factories that have since closed. Unemployment is high, and many buildings are in poor condition. Mayors ask for investment, while the interior minister calls for more police.",
             &[
@@ -248,7 +248,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[People(Folk::Minorities, -5), Votes(3)]),
             ]),
     ]).driven(&[(Over(G::Unrest, 25), 10)]),
-    chain("fra_reactors", "Nuclear Power", Nation("FRA"), &[Over(G::Years, 1)], &[
+    chain("fra_reactors", "Nuclear Power", Nation("FRA"), &[Over(G::Course, 1)], &[
         step("ageing", "Ageing Reactors", "atom",
             "Nuclear reactors supply about three quarters of French electricity. Most were built within a few years and will reach the end of their life at the same time. The state utility asks for a long-term plan.",
             &[
@@ -314,7 +314,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Region("africa", -5), Now(Cash, 6), Land("SEN", -4, -6)]),
             ]).echo(&[(Did("fra_silence"), "African leaders recall that France refused to intervene in the crisis.")]),
     ]),
-    chain("fra_sixty", "Pension Reform", Nation("FRA"), &[Over(G::Years, 8)], &[
+    chain("fra_sixty", "Pension Reform", Nation("FRA"), &[Over(G::Course, 8)], &[
         step("sum", "The Cost of Pensions", "hourglass",
             "In 1960 there were four workers for every pensioner. Soon there will be fewer than two. The budget minister warns that the present retirement age of sixty cannot be maintained without higher contributions.",
             &[
@@ -369,7 +369,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Votes(-6), Unrest(4)]),
             ]),
     ]),
-    chain("deu_queue", "Mass Unemployment", Nation("DEU"), &[Under(G::Years, 14)], &[
+    chain("deu_queue", "Mass Unemployment", Nation("DEU"), &[Under(G::Course, 14)], &[
         step("office", "The Employment Office", "people",
             "Close to four million people are out of work. An audit has shown that the federal employment office exaggerated its success in finding jobs. Calls for a fundamental reform are growing.",
             &[
@@ -405,7 +405,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Now(Administration, 1), Mood(Of::Business, 4), Now(Prestige, 1), For(Income, 4, 1500)]),
             ]).echo(&[(Did("deu_reform"), "Many members of your own party still oppose the welfare reform."), (Did("deu_wage"), "Low-paid workers have benefited from the minimum wage.")]),
     ]),
-    chain("deu_valve", "Gas from Russia", Nation("DEU"), &[Over(G::Years, 1)], &[
+    chain("deu_valve", "Gas from Russia", Nation("DEU"), &[Over(G::Course, 1)], &[
         step("offer", "A Pipeline under the Baltic", "drop",
             "Moscow proposes a direct gas pipeline to Germany through the Baltic Sea. It would provide cheap energy without transit countries. Poland and Ukraine warn that it would weaken their position.",
             &[
@@ -439,7 +439,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[For(Income, 6, 1100), Now(Influence, 5)]),
             ]),
     ]).driven(&[(Dear(Good::Gas, 115), 12), (Likes("RUS", 15), 5)]),
-    chain("deu_switch", "The Energy Transition", Nation("DEU"), &[Over(G::Years, 2)], &[
+    chain("deu_switch", "The Energy Transition", Nation("DEU"), &[Over(G::Course, 2)], &[
         step("exit", "The Nuclear Question", "atom",
             "The coalition agreement promises an end to nuclear power and also cheap electricity for industry. Germany has nineteen reactors. Energy companies threaten legal action, while campaigners demand rapid closure.",
             &[
@@ -475,7 +475,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[With("FRA", 6), Mood(Of::Business, -4), For(Income, -4, 900)]),
             ]).echo(&[(Did("deu_exit"), "The closure date for the last reactors is approaching.")]),
     ]),
-    chain("deu_cradle", "An Ageing Germany", Nation("DEU"), &[Over(G::Years, 8)], &[
+    chain("deu_cradle", "An Ageing Germany", Nation("DEU"), &[Over(G::Course, 8)], &[
         step("count", "Too Few Children", "people",
             "For almost thirty years, more people have died in Germany than have been born. Statisticians warn of a shortage of workers and rising pension costs. The government is asked for a long-term answer.",
             &[

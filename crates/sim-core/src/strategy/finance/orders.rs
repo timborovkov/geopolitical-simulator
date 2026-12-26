@@ -110,6 +110,7 @@ pub enum CreditMatter {
     Controls,
     JoinUnion,
     LeaveUnion,
+    FoundUnion,
     Reform,
 }
 impl CreditMatter {
@@ -123,7 +124,7 @@ impl CreditMatter {
             Self::Fund => "fund",
             Self::RaidFund => "raid",
             Self::Controls => "controls",
-            Self::JoinUnion | Self::LeaveUnion => "union",
+            Self::JoinUnion | Self::LeaveUnion | Self::FoundUnion => "union",
             Self::Reform => "reform",
         }
     }
@@ -156,6 +157,7 @@ impl CreditMatter {
             Self::Controls => ("Money must not flee", 6, [-3, 1, 0, -2, 1, 1, 0, 0]),
             Self::JoinUnion => ("A currency others trust", 4, [3, 0, -1, 2, -1, 1, 0, 0]),
             Self::LeaveUnion => ("Our own money again", -14, [-3, 1, 1, -3, 1, -1, 0, 0]),
+            Self::FoundUnion => ("Money shared with friends", 6, [2, 0, -1, 1, -2, 1, 0, 0]),
             Self::Reform => ("Nobody trusts the old notes", 12, [2, 0, 0, -1, 0, 1, 0, 0]),
         }
     }
@@ -173,6 +175,7 @@ impl CreditMatter {
             Self::Controls => "limits on moving money abroad",
             Self::JoinUnion => "joining the shared currency",
             Self::LeaveUnion => "leaving the shared currency",
+            Self::FoundUnion => "a currency shared with others",
             Self::Reform => "new money",
         }
     }

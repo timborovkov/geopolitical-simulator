@@ -92,15 +92,15 @@ fn kind(entry: &SaveEntry) -> &'static str {
 pub fn difficulty_text(difficulty: Difficulty) -> &'static str {
     match difficulty {
         Difficulty::Relaxed => "More influence, calmer rivals",
-        Difficulty::Standard => "Even terms for everyone",
+        Difficulty::Standard => "Same rules for you and for other governments",
         Difficulty::Ruthless => "Less influence, sharper rivals",
     }
 }
 pub fn ambition_text(ambition: Ambition) -> &'static str {
     match ambition {
         Ambition::Prosperity => "Raise a well-fed, solvent and contented nation",
-        Ambition::Concert => "Bind the world together with treaties and influence",
-        Ambition::Hegemony => "Make yours the leading power, by wealth, reach and arms",
+        Ambition::Concert => "Win allies, treaties and influence abroad",
+        Ambition::Hegemony => "Become the leading economic and military power",
     }
 }
 pub fn ambition_icon(ambition: Ambition) -> &'static str {
@@ -530,7 +530,7 @@ impl GameApp {
                                     } else {
                                         "Economy a year"
                                     },
-                                    format!("${}", theme::money(d.gdp.units())),
+                                    theme::dollars(d.gdp.units()),
                                 );
                                 ui.end_row();
                                 fact(
@@ -569,7 +569,7 @@ impl GameApp {
                                         .font(theme::display(16.0))
                                         .color(BRASS_BRIGHT),
                                 );
-                                ui.label(RichText::new(&p.trait_text).font(theme::body(13.5)));
+                                ui.label(RichText::new(p.quality()).font(theme::body(13.5)));
                             });
                             self.mandate_choices(ui);
                         }
@@ -602,7 +602,7 @@ impl GameApp {
                 .color(BRASS_BRIGHT),
         );
         ui.label(
-            RichText::new("A direction for decades, not a race. Nothing ends when you get there.")
+            RichText::new("A long-term aim. The campaign goes on after you reach it.")
                 .font(theme::body(12.5))
                 .color(theme::MUTED),
         );

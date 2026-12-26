@@ -316,8 +316,10 @@ impl GameApp {
         if world.day.units() == 0 && !self.shell.announced.contains(&opening) {
             let country = grand::name_of(&self.content, &world.player.0);
             let ambition = world.strategy.as_ref().map_or("", |s| s.ambition.label());
+            let trouble = guidance::advisor::fighting(&self.content, world);
+            let trouble = trouble.map_or_else(String::new, |t| format!("\n\n{t}"));
             let text = sim_core::with_articles(&format!(
-                "The century is hours old and {country} is yours to lead. Your ambition: {ambition}.\n\nNew to the job? Let us show you around, one short step at a time. If you know your way, choose a first national focus and send your envoys abroad: \"What now?\" beside the map lists the best first moves."
+                "It is 1 January 2000, and you lead the government of {country}. Your ambition: {ambition}.{trouble}\n\nThe tour explains the main pages in short steps. If you know the game, choose a first national focus and send your envoys abroad: \"What now?\" beside the map lists the best first moves."
             ));
             let answer = grand::decisions::announcement(
                 ctx,
@@ -435,6 +437,11 @@ impl GameApp {
                 self.shell.provinces.leaf = grand::provinces::ProvinceLeaf::Uprisings;
                 self.tab = Tab::Provinces;
             }
+            AlertTarget::Shocks => {
+                self.shell.provinces.leaf = grand::provinces::ProvinceLeaf::Shocks;
+                self.shell.reset_scroll = true;
+                self.tab = Tab::Provinces;
+            }
             AlertTarget::Movements => {
                 self.shell.provinces.leaf = grand::provinces::ProvinceLeaf::Movements;
                 self.tab = Tab::Provinces;
@@ -503,9 +510,10 @@ fn alert_tab(target: &grand::alerts::AlertTarget) -> Option<Tab> {
         AlertTarget::Finance => Tab::Finance,
         AlertTarget::Policies => Tab::Policies,
         AlertTarget::Industry | AlertTarget::Route(_) => Tab::Industry,
-        AlertTarget::Province(_) | AlertTarget::Uprisings | AlertTarget::Movements => {
-            Tab::Provinces
-        }
+        AlertTarget::Province(_)
+        | AlertTarget::Uprisings
+        | AlertTarget::Shocks
+        | AlertTarget::Movements => Tab::Provinces,
         AlertTarget::Research => Tab::Research,
         AlertTarget::Politics => Tab::Factions,
         AlertTarget::Diplomacy(_) | AlertTarget::Statehood => Tab::Diplomacy,
@@ -551,26 +559,26 @@ pub(crate) fn headline_kind(text: &str) -> Option<(&'static str, &'static str)> 
         Some(("A crisis breaks out", "warning"))
     } else if text.starts_with("Tanks leave their barracks") {
         Some(("A coup is under way", "fist"))
-    } else if text.starts_with("The square is full and will not empty") {
+    } else if text.starts_with("Protesters occupy the main square") {
         Some(("Revolution", "megaphone"))
     } else if text.starts_with("The government falls") {
         Some(("The government falls", "megaphone"))
     } else if text.starts_with("The inner circle turns on the leader") {
-        Some(("The inner circle turns", "lock"))
+        Some(("A plot in the inner circle", "lock"))
     } else if text.starts_with("The country now lives under ") {
-        Some(("A new order", "flag"))
+        Some(("A new system of rule", "flag"))
     } else if text.ends_with("on the brink of war.") {
-        Some(("The brink", "fire"))
+        Some(("Close to war", "fire"))
     } else if text.starts_with("Default: ") {
         Some(("The state stops paying", "vault"))
     } else if text.starts_with("The currency breaks") {
         Some(("Currency crisis", "coins"))
     } else if text.starts_with("Ambition fulfilled") {
-        Some(("A place in history", "trophy"))
+        Some(("Ambition fulfilled", "trophy"))
     } else if text.starts_with("Achievement:") {
         Some(("Achievement unlocked", "trophy"))
     } else if text.contains(": white peace between ") || text.contains(" defeats ") {
-        Some(("The guns fall silent", "dove"))
+        Some(("The war has ended", "dove"))
     } else {
         None
     }

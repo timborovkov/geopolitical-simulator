@@ -76,8 +76,7 @@ fn an_ordered_site_is_paid_by_the_state_opens_and_hires() {
     let after = size(&w);
     assert!(after.0 >= last.0 + 199, "{last:?} {after:?}");
     assert!(after.1 > before.1, "the state owns what it paid for");
-    let owned = economy(&w).all_money() - economy(&w).all_issued();
-    assert_eq!(owned, economy(&w).own_money);
+    assert_eq!(w.economy_money(), economy(&w).own_money);
 }
 #[test]
 fn land_and_deposits_limit_what_can_be_built() {

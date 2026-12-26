@@ -366,8 +366,8 @@ fn popups_show_the_story_and_can_be_set_aside() {
             .1
             .center()
     };
-    find("A Currency You Can Hold");
-    find("Embrace the moment");
+    find("New Notes and Coins in Europe");
+    find("Support the new currency");
     let later = find("Decide later");
     run(press(later, true));
     run(press(later, false));
@@ -376,7 +376,11 @@ fn popups_show_the_story_and_can_be_set_aside() {
     assert!(decisions::blocking(&ctx, &content, &world));
     decisions::reopen(&ctx);
     let again = texts(&run(vec![]));
-    assert!(again.iter().any(|(t, _)| t == "A Currency You Can Hold"));
+    assert!(
+        again
+            .iter()
+            .any(|(t, _)| t == "New Notes and Coins in Europe")
+    );
 
     let ctx = context();
     let mut words = vec![];
@@ -985,8 +989,42 @@ fn a_decision_card_fits_a_low_screen() {
             decisions::popup(ctx, &content, &world);
         }));
     }
-    for label in ["A Currency You Can Hold", "Decide later"] {
+    for label in ["New Notes and Coins in Europe", "Decide later"] {
         let at = words.iter().find(|(text, _)| text == label).unwrap().1;
         assert!(at.top() > 0.0 && at.bottom() < 514.0, "{label} at {at:?}");
     }
+}
+/// A sum in dollars that nobody converted: "$" before a digit, without a letter in front.
+pub(super) fn left_in_dollars(words: &str) -> bool {
+    let mut before = ' ';
+    let mut letters = words.chars().peekable();
+    while let Some(c) = letters.next() {
+        let digit = letters.peek().is_some_and(char::is_ascii_digit);
+        if c == '$' && digit && !before.is_alphabetic() {
+            return true;
+        }
+        before = c;
+    }
+    false
+}
+#[test]
+fn no_panel_leaves_a_sum_of_the_player_in_dollars() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let world = sample::world(&content, "JPN");
+    theme::count_in(Some(world.money_unit(&world.player)));
+    let mut words = panel(420.0, |ui| {
+        power::Nation::default().show(ui, &content, &world);
+        military::show(ui, &content, &world);
+        desk().show(ui, &content, &world);
+        regional::Regional::default().show(ui, &content, &world, Some("NOR"));
+        alerts::outliner(ui, &content, &world);
+    });
+    words.extend(panel(420.0, |ui| {
+        industry::Industry::default().show(ui, &content, &world);
+    }));
+    words.extend(dossier(420.0, &content, &world, "IND"));
+    theme::count_in(None);
+    let left: Vec<_> = words.iter().filter(|w| left_in_dollars(w)).collect();
+    assert!(left.is_empty(), "{left:?}");
+    assert!(words.iter().any(|w| w.contains('¥')));
 }

@@ -154,25 +154,25 @@ const SHARED_OWN: &[NationalFocus] = &[
 #[rustfmt::skip]
 const LATE: FocusLate = FocusLate {
     focuses: &[
-        focus("home_phone_money", ECO, "Mobile Payments", "device_mobile", 140, "Licences for payments by mobile phone extend banking to areas without branches.").any(&["home_roads", "home_lenders", "home_no_lenders"]).needs(&[C::Year(2010)])
+        focus("home_phone_money", ECO, "Mobile Payments", "device_mobile", 140, "Licences for payments by mobile phone extend banking to areas without branches.").any(&["home_roads", "home_lenders", "home_no_lenders"]).needs(&[C::Finished(13)])
             .gives(&[R::Gain(E::Income, 9), R::Gain(E::Research, 2), R::Group(G::Business, 4)]).lean(8),
-        focus("home_middle_income", ECO, "Industrial Upgrading", "gear", 190, "Support shifts from low-cost production to better equipment and quality standards.").all(&["home_roads"]).needs(&[C::Year(2014)])
+        focus("home_middle_income", ECO, "Industrial Upgrading", "gear", 190, "Support shifts from low-cost production to better equipment and quality standards.").all(&["home_roads"]).needs(&[C::Finished(18)])
             .gives(&[R::Gain(E::Production, 3), R::Gain(E::Income, 8)]).lean(6),
-        focus("home_sun", ECO, "Solar Power Programme", "leaf", 160, "Falling prices for solar panels allow a rapid expansion of generation.").all(&["energy_security"]).not(&["home_dig"]).needs(&[C::Year(2015)])
+        focus("home_sun", ECO, "Solar Power Programme", "leaf", 160, "Falling prices for solar panels allow a rapid expansion of generation.").all(&["energy_security"]).not(&["home_dig"]).needs(&[C::Finished(19)])
             .gives(&[R::Tech("cheap_solar"), R::Gain(E::EnergyCapacity, 8), R::World(2)]).lean(6),
-        focus("home_dig", ECO, "New Resource Extraction", "mountains", 160, "Licences are issued for new deposits. Local communities oppose the projects.").all(&["energy_security"]).not(&["home_sun"]).needs(&[C::Year(2012)])
+        focus("home_dig", ECO, "New Resource Extraction", "mountains", 160, "Licences are issued for new deposits. Local communities oppose the projects.").all(&["energy_security"]).not(&["home_sun"]).needs(&[C::Finished(15)])
             .gives(&[R::Gain(E::Income, 12), R::Gain(E::EnergyCapacity, 4), R::Unrest(6)]),
-        focus("home_weather", SOC, "Climate Adaptation Plan", "waves", 170, "Weather monitoring, resistant seed and water storage protect harvests.").any(&["harvest_guarantee", "home_clinics"]).needs(&[C::Year(2012)])
+        focus("home_weather", SOC, "Climate Adaptation Plan", "waves", 170, "Weather monitoring, resistant seed and water storage protect harvests.").any(&["harvest_guarantee", "home_clinics"]).needs(&[C::Finished(15)])
             .gives(&[R::Tech("earth_observation"), R::Gain(E::FoodCapacity, 6), R::Gain(E::Cash, -20), R::World(2)]).lean(4),
-        focus("home_big_city", SOC, "Metropolitan Development Plan", "buildings", 180, "Public transport, sewerage and housing for rapidly growing cities.").any(&["home_abroad", "home_many_languages", "home_one_language"]).needs(&[C::Year(2016)])
+        focus("home_big_city", SOC, "Metropolitan Development Plan", "buildings", 180, "Public transport, sewerage and housing for rapidly growing cities.").any(&["home_abroad", "home_many_languages", "home_one_language"]).needs(&[C::Finished(20)])
             .gives(&[R::Spirit("home_city_air"), R::Gain(E::Administration, 3), R::Gain(E::Cash, -15)]),
-        focus("home_square", STA, "Police Accountability Act", "megaphone", 120, "Complaints against the police are investigated independently and recordings are admitted.").any(&["home_councils", "home_governors", "home_watchdog"]).needs(&[C::Year(2011)])
+        focus("home_square", STA, "Police Accountability Act", "megaphone", 120, "Complaints against the police are investigated independently and recordings are admitted.").any(&["home_councils", "home_governors", "home_watchdog"]).needs(&[C::Finished(14)])
             .gives(&[R::Legitimacy(5), R::Unrest(-4), R::Group(G::Civic, 6), R::Letter("home_crowd", 500)]).lean(4),
-        focus("home_seat", WOR, "Campaign for a Security Council Seat", "star", 180, "Diplomatic missions seek support for a two-year term on the Security Council.").any(&["home_no_blocs", "home_big_friend", "home_mediator"]).needs(&[C::Year(2013), C::Prestige(25)])
+        focus("home_seat", WOR, "Campaign for a Security Council Seat", "star", 180, "Diplomatic missions seek support for a two-year term on the Security Council.").any(&["home_no_blocs", "home_big_friend", "home_mediator"]).needs(&[C::Finished(16), C::Prestige(25)])
             .gives(&[R::Gain(E::Prestige, 8), R::Gain(E::InfluenceGain, 15), R::World(3)]).lean(4),
-        focus("home_drones", ARM, "Unmanned Aircraft Programme", "airplane", 150, "Reconnaissance aircraft without crews extend surveillance at low cost.").any(&["home_helmets", "joint_command"]).needs(&[C::Year(2018)])
+        focus("home_drones", ARM, "Unmanned Aircraft Programme", "airplane", 150, "Reconnaissance aircraft without crews extend surveillance at low cost.").any(&["home_helmets", "joint_command"]).needs(&[C::Finished(23)])
             .gives(&[R::Gain(E::Air, 5), R::Gain(E::Combat, 6)]).lean(4),
-        focus("home_next", STA, "Youth and Digital Education Strategy", "student", 200, "Digital skills, vocational training and research posts for a new generation.").any(&["home_handover", "home_ballot", "home_strong_hand"]).needs(&[C::Year(2022), C::Finished(20)])
+        focus("home_next", STA, "Youth and Digital Education Strategy", "student", 200, "Digital skills, vocational training and research posts for a new generation.").any(&["home_handover", "home_ballot", "home_strong_hand"]).needs(&[C::Finished(20)])
             .gives(&[R::Gain(E::Research, 4), R::Gain(E::Prestige, 5), R::Unrest(-5)]),
     ],
     spirits: &[

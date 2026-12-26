@@ -16,6 +16,7 @@ impl World {
         let bold = self.assertiveness(content, id);
         let threatened = state.tension >= 40 || state.wars_of(id).next().is_some();
         let poor = self.cash_reserve(content, id, 200) < 0;
+        let weighs = is_world_power(&id.0);
         let mut taste = f.lean;
         taste += match f.limb {
             L::Economy if poor => 25,
@@ -45,6 +46,11 @@ impl World {
                         .sum();
                     lean * 2
                 }
+                // The plans of the world pack also weigh who gains, the streets and the purse,
+                // so that a fork without a bill depends on the state of the country too.
+                FocusReward::Group(kind, v) if weighs && politics.governs(*kind) => v / 2,
+                FocusReward::Unrest(v) if weighs && politics.unrest >= 30 => -v / 2,
+                FocusReward::Gain(EffectKind::Cash, v) if weighs && poor => v / 5,
                 _ => 0,
             };
         }

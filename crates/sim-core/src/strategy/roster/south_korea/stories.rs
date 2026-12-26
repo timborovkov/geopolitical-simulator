@@ -108,7 +108,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Heat(At::Korea, -2), Mood(Of::Security, -5)]),
             ]).echo(&[(Did("kor_cap"), "The families of the fallen sailors have thanked you for attending the funeral.")]),
     ]).again(18),
-    chain("kor_evening", "Education and Family Life", Nation("KOR"), &[Over(G::Years, 8)], &[
+    chain("kor_evening", "Education and Family Life", Nation("KOR"), &[Over(G::Course, 8)], &[
         step("bus", "Children at Evening Schools", "graduation",
             "Many children attend private cram schools until midnight. Parents spend a large part of their income on them because everyone else does the same. Teachers and doctors warn of exhaustion.",
             &[

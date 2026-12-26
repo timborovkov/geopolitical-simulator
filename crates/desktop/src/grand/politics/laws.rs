@@ -622,10 +622,7 @@ fn climate_strip(ui: &mut Ui, world: &World, p: &Polity) {
         painter,
         rect.left_center() + Vec2::new(34.0, 0.0),
         Align2::LEFT_CENTER,
-        &format!(
-            "The mood of the times: {}",
-            p.climate.label().to_lowercase()
-        ),
+        &format!("Main public concern: {}", p.climate.label().to_lowercase()),
         bold(13.0),
         PARCHMENT,
         rect.width() - 42.0,
@@ -641,7 +638,7 @@ fn climate_strip(ui: &mut Ui, world: &World, p: &Polity) {
         note(
             ui,
             format!(
-                "It has lasted {}. Moods change every few years.",
+                "It has lasted {}. The main concern changes every few years.",
                 span(world.day.units() - p.climate_since.units())
             ),
         );

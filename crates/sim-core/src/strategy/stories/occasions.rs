@@ -29,6 +29,24 @@ const fn tell(
 }
 static TELLINGS: &[Telling] = &[
     tell(
+        "millennium_summit",
+        &[],
+        "The Millennium Summit",
+        "The United Nations has called heads of state and government to New York to agree on goals for the new century. Every member may send its leader.",
+    ),
+    tell(
+        "euro_cash",
+        &[],
+        "New Notes and Coins in Europe",
+        "The countries of the common currency are putting its notes and coins into circulation. Banks and shops ask what position your government takes.",
+    ),
+    tell(
+        "athens",
+        &[],
+        "The Olympic Games in Athens",
+        "The stadiums in Athens are ready, and the Summer Games will open soon. The sports ministry asks how much money the national team will receive.",
+    ),
+    tell(
         "strike_wave",
         &[No(&Lives(Statute::UnionsBanned)), Over(G::Wealth, 10_000)],
         "Strikes in Public Services",
@@ -48,6 +66,12 @@ static TELLINGS: &[Telling] = &[
     ),
     tell(
         "scandal",
+        &[No(&Lives(Statute::StatePress)), Under(G::Wealth, 3_000)],
+        "Aid Money in a Minister's Account",
+        "A newspaper has published bank records that show aid money in the account of one of your ministers. The donors have asked for an explanation before the next payment.",
+    ),
+    tell(
+        "scandal",
         &[No(&Lives(Statute::StatePress))],
         "A Minister's Second Set of Books",
         "A newspaper has published invoices and photographs that show how one of your ministers hid income. The opposition asks what you knew.",
@@ -60,15 +84,33 @@ static TELLINGS: &[Telling] = &[
     ),
     tell(
         "defector",
+        &[Over(G::Prestige, 35), Ruled(CLOSED)],
+        "A Foreign Officer Changes Sides",
+        "A foreign intelligence officer has crossed over to one of your embassies. He offers the names of informers in return for a house, a pension and protection.",
+    ),
+    tell(
+        "defector",
         &[Over(G::Prestige, 35)],
         "A Foreign Official Asks for Asylum",
         "A man at your embassy says that he led a secret department in his own country. He offers information in return for a passport and protection.",
     ),
     tell(
         "bumper_harvest",
+        &[Over(G::Food, 85), Under(G::Wealth, 3_000)],
+        "More Grain than the Stores Can Hold",
+        "The harvest is the best for years, and sacks of grain stand in the open beside full stores. Prices are falling, and farmers fear for the cost of next year's seed.",
+    ),
+    tell(
+        "bumper_harvest",
         &[Over(G::Food, 85), Under(G::Towns, 80)],
         "A Very Good Harvest",
         "The stores are full, and grain prices are falling. Consumers are pleased. Farmers warn that they will earn less than last year.",
+    ),
+    tell(
+        "blackout",
+        &[Under(G::Wealth, 2_000)],
+        "The Capital without Electricity",
+        "The only high-voltage line to the capital has failed. Hospitals have fuel for their generators for three days, and spare parts must come from abroad.",
     ),
     tell(
         "blackout",
@@ -90,9 +132,27 @@ static TELLINGS: &[Telling] = &[
     ),
     tell(
         "border_incident",
+        &[Under(G::Wealth, 2_000), Under(G::Towns, 55)],
+        "A Cattle Raid across the Border",
+        "Armed men crossed the border at night and drove off four hundred cattle. Soldiers who followed them exchanged fire with a foreign patrol, and both sides have wounded.",
+    ),
+    tell(
+        "border_incident",
         &[],
         "Shots at the Border",
         "Two patrols met in fog and opened fire. Each side has a wounded soldier and blames the other.",
+    ),
+    tell(
+        "refugees",
+        &[Over(G::Wealth, 12_000)],
+        "Asylum Seekers without Shelter",
+        "Thousands of people who fled from fighting have applied for asylum within a few weeks. The reception centres are full, and mayors ask who will pay for more beds.",
+    ),
+    tell(
+        "refugees",
+        &[Under(G::Wealth, 2_500)],
+        "A Camp beside the Border Villages",
+        "Thousands of people who fled from fighting have settled in the fields near the border. The villages share their wells with them and are running short of food themselves.",
     ),
     tell(
         "refugees",
@@ -102,9 +162,21 @@ static TELLINGS: &[Telling] = &[
     ),
     tell(
         "arms_fair",
+        &[Over(G::Wealth, 1_500), Ruled(CLOSED)],
+        "Weapons on Show for Friendly Armies",
+        "The defence ministry would like to invite manufacturers and foreign generals to a display of weapons in the capital. The army has already chosen what it would like to buy.",
+    ),
+    tell(
+        "arms_fair",
         &[Over(G::Wealth, 1_500)],
         "An International Arms Fair",
         "Arms manufacturers from thirty countries want to exhibit in your capital. The generals are interested, and protesters have announced a march.",
+    ),
+    tell(
+        "think_tank",
+        &[Over(G::Wealth, 2_500), Ruled(CLOSED)],
+        "A Confidential Report Reaches the Embassies",
+        "One of your officials has written that the foreign ministry misjudges its most important partners. The report was meant for three readers, and several embassies have a copy.",
     ),
     tell(
         "think_tank",
@@ -156,6 +228,12 @@ static TELLINGS: &[Telling] = &[
     ),
     tell(
         "oil_shock",
+        &[Under(G::Wealth, 2_500)],
+        "Buses Stop because Fuel Is Too Expensive",
+        "An incident with a tanker has driven up the oil price within hours. Bus owners in the capital have stopped driving, and the price of food in the markets is rising with it.",
+    ),
+    tell(
+        "oil_shock",
         &[],
         "Fuel Prices Jump",
         "An incident with a tanker has driven up the oil price within hours. Filling stations are raising their prices, and hauliers ask for help.",
@@ -174,15 +252,39 @@ static TELLINGS: &[Telling] = &[
     ),
     tell(
         "hackers",
+        &[Over(G::Wealth, 6_000), Ruled(CLOSED)],
+        "Cabinet Papers on a Foreign Website",
+        "Papers from a closed cabinet meeting have appeared on a foreign website. The intruders used the government's own network and seem to live in your country.",
+    ),
+    tell(
+        "hackers",
         &[Over(G::Wealth, 6_000)],
         "Intruders in the Government Network",
         "Somebody has read cabinet papers in the government's computer network. The intruders seem to be young and to live in your own country.",
     ),
     tell(
         "youth_wave",
+        &[Ruled(PARTY | CROWN | CLERGY | JUNTA)],
+        "Students Occupy the University",
+        "Students have occupied the main hall of the university and invited young workers to join them. Nobody applied for a permit, and the police wait for instructions.",
+    ),
+    tell(
+        "youth_wave",
         &[No(&Ruled(PERSON))],
         "Young Protesters Fill the Main Square",
         "Students and young workers have put up tents in the main square. They have no single leader, and they want to be heard.",
+    ),
+    tell(
+        "surplus",
+        &[Under(G::Debt, 90), Makes(Good::Oil, 4)],
+        "Extra Revenue from Oil",
+        "The oil companies have paid more tax than the forecast allowed for. Every minister has a proposal for the money, and the finance minister warns that the price may fall again.",
+    ),
+    tell(
+        "surplus",
+        &[Under(G::Debt, 90), Under(G::Wealth, 3_000)],
+        "Customs Revenue above the Forecast",
+        "New scales at the port and stricter checks have raised customs revenue above the forecast. Every ministry has unpaid bills, and the finance minister would like to save the sum.",
     ),
     tell(
         "surplus",
@@ -224,7 +326,15 @@ impl Sim {
     pub(super) fn occasion_fits(&self, content: &Content, id: &CountryId, event: &str) -> bool {
         self.telling(content, id, event).is_some() || TELLINGS.iter().all(|t| t.event != event)
     }
-    /// Title and text of an event of the pack for one country. Events with a date, and
+    /// How closely the words an event has here belong to this kind of country: one for
+    /// words that fit anybody, more for every fact they rest on.
+    pub(super) fn occasion_closeness(&self, content: &Content, id: &CountryId, event: &str) -> i32 {
+        let facts = self
+            .telling(content, id, event)
+            .map_or(0, |t| t.facts.len());
+        1 + 2 * facts.min(2) as i32
+    }
+    /// Title and text of an event of the pack for one country. Awaited events, and
     /// occasions whose cause has passed since the card came, keep a telling as well.
     pub(in crate::strategy) fn occasion_words(
         &self,

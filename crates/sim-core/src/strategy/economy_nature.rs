@@ -1,4 +1,4 @@
-//! Harvests, world events, oil quotas, occupied land and national reserves of the campaign, as
+//! Harvests, disasters, world events, oil quotas, occupied land and national reserves of the campaign, as
 //! the economy meets them.
 use super::*;
 
@@ -52,16 +52,17 @@ impl World {
         for (code, l) in &mut economy.lands {
             if harvest {
                 // The year before carries over.
-                let bad = self.roll(&format!("eco:weather:{code}"), 100) < 7;
                 let luck = self.roll(&format!("eco:harvest:{code}"), 141) - 70;
-                let crop = i64::from(luck) - if bad { 90 } else { 0 };
+                let crop = i64::from(luck);
                 l.weather.crop = (l.weather.crop + crop * 2) / 3;
             }
             let mut output = [0; ECO_GOODS];
             let mut taste = [0; ECO_GOODS];
             let mut invest = 0;
+            // Droughts, floods and storms take more than an ordinary bad year.
+            let lost = self.harvest_lost(&CountryId(code.clone()));
             for id in CROPS {
-                output[position(id)] += l.weather.crop;
+                output[position(id)] += l.weather.crop - lost;
             }
             // Power cuts stop the works that need the national grid.
             let grid = self.st().routes.grids.get(&CountryId(code.clone()));
@@ -135,6 +136,12 @@ impl World {
             p.idle = if dug_up { DUG_UP } else { 0 };
             if s.theatre.ground.contains_key(&p.id) {
                 p.idle = OCCUPIED;
+            }
+        }
+        for (place, wound) in &s.shocks.wounds {
+            if let Ok(at) = economy.places.binary_search_by(|p| p.id.cmp(place)) {
+                let p = &mut economy.places[at];
+                p.idle = p.idle.max(i64::from(wound.wreck));
             }
         }
         for (place, share) in s.rebels.risings.iter().flat_map(|r| &r.held) {

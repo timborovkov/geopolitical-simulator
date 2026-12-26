@@ -272,6 +272,22 @@ pub(super) fn article_icon(article: &TreatyArticle) -> &'static str {
         A::Nuclear(_) => "radioactive",
     }
 }
+/// Names too long for their place under a flag. The hover gives them in full.
+fn short_name(code: &str) -> Option<&'static str> {
+    Some(match code {
+        "GBR" => "Britain",
+        "ARE" => "UAE",
+        "BIH" => "Bosnia",
+        "CAF" => "C. Africa",
+        "DOM" => "Dominican R.",
+        "GNQ" => "Eq. Guinea",
+        "PNG" => "Papua N. G.",
+        "SLB" => "Solomon Is.",
+        "STP" => "São Tomé",
+        "TTO" => "Trinidad",
+        _ => return None,
+    })
+}
 /// Governments to choose one from, each by flag and name.
 pub(super) fn flag_picker(
     ui: &mut Ui,
@@ -304,8 +320,7 @@ pub(super) fn flag_picker(
                 p,
                 Pos2::new(rect.center().x, rect.bottom() - 9.0),
                 Align2::CENTER_CENTER,
-                // The one name too long for its place under the flag.
-                if code.0 == "GBR" { "Britain" } else { &name },
+                short_name(&code.0).unwrap_or(&name),
                 body(11.5),
                 if lit { PARCHMENT } else { MUTED },
                 rect.width() - 4.0,
@@ -383,7 +398,7 @@ pub(super) fn alerts(content: &Content, world: &World) -> Vec<Alert> {
                 "fire",
                 BAD,
                 format!("{} is on the edge", d.name),
-                format!("Heat {} of 100: shots may be fired any month.", f.heat),
+                format!("Heat {} of 100: fighting can begin in any month.", f.heat),
             );
         }
     }

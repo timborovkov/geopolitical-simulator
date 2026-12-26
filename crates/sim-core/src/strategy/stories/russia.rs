@@ -78,7 +78,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Legit(-4), Mood(Of::Civic, -5)]),
             ]),
     ]).driven(&[(Hot(At::Caucasus, 45), 10)]),
-    chain("rus_transit", "Gas for Europe", Nation("RUS"), &[Over(G::Years, 1)], &[
+    chain("rus_transit", "Gas for Europe", Nation("RUS"), &[Over(G::Course, 1)], &[
         step("debt", "Ukraine's Gas Debt", "drop",
             "Most Russian gas for Europe crosses Ukraine, which pays a reduced price and is behind with its payments. The state gas company wants to charge a market price. The foreign ministry sees a chance to put pressure on Kyiv.",
             &[
@@ -112,7 +112,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .odds(50, Desk, &[(Did("rus_east"), 25, "the eastern pipeline is ready")], &[For(Income, 10, 1500), With("CHN", 6)], &[For(Income, -10, 800)]),
             ]).echo(&[(Did("rus_fair_gas"), "European customers praise the reliability of the contract with Kyiv.")]),
     ]).driven(&[(Dear(Good::Gas, 110), 8)]),
-    chain("rus_villages", "A Shrinking Population", Nation("RUS"), &[Over(G::Years, 3)], &[
+    chain("rus_villages", "A Shrinking Population", Nation("RUS"), &[Over(G::Course, 3)], &[
         step("census", "The Empty Villages", "people",
             "The census shows thousands of villages without a single resident. Few children are born, and many men die before they reach pension age. Doctors blame alcohol, poverty and poor health care.",
             &[
@@ -148,7 +148,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .odds(35, Luck, &[(Did("rus_cradle"), 8, "young families need space"), (Did("rus_papers"), 8, "migrants are glad of the land")], &[Now(FoodCapacity, 4), Now(Approval, 2)], &[Now(Approval, -2)]),
             ]).echo(&[(Did("rus_sober"), "Life expectancy among men has begun to rise.")]),
     ]),
-    chain("rus_fleet", "The Black Sea Fleet", Nation("RUS"), &[Over(G::Years, 7), Peace], &[
+    chain("rus_fleet", "The Black Sea Fleet", Nation("RUS"), &[Over(G::Course, 7), Peace], &[
         step("lease", "The Lease on Sevastopol", "anchor",
             "The Black Sea Fleet is based at Sevastopol in Ukraine under a lease that will one day end. The admirals do not want to leave the harbour. The government must plan for the time after the agreement.",
             &[
@@ -173,7 +173,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("rus_passports"), "Kyiv has protested formally against the distribution of Russian passports."),
             ]),
     ]),
-    chain("rus_curse", "The Oil Boom", Nation("RUS"), &[Over(G::Years, 9)], &[
+    chain("rus_curse", "The Oil Boom", Nation("RUS"), &[Over(G::Course, 9)], &[
         step("windfall", "High Oil Revenue", "coins",
             "High oil prices have filled the state budget. The finance minister wants to save the surplus for difficult years. Governors and generals ask for new spending.",
             &[

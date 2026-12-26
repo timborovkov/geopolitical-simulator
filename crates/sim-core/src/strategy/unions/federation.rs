@@ -965,7 +965,7 @@ impl World {
         match p {
             FederalPower::Currency => {
                 for m in &ids {
-                    self.take_union_currency(content, m);
+                    self.take_union_currency(content, m, &ids);
                 }
             }
             FederalPower::Foreign => {

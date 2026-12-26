@@ -367,6 +367,10 @@ impl World {
             "Unequal conditions".into(),
             scaled(self.sway_support(id, party)),
         ));
+        t.push((
+            "Professions and classes".into(),
+            self.people_shift(id, party),
+        ));
         t.retain(|(_, v)| *v != 0);
         t
     }

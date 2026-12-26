@@ -1,4 +1,4 @@
-use super::super::tests::{expect, panel};
+use super::super::tests::{expect, left_in_dollars, panel};
 use super::*;
 
 fn act(world: &mut World, content: &Content, order: FinanceOrder) {
@@ -53,7 +53,8 @@ fn every_page_fits_narrow_and_wide_panels() {
                         "What moves it",
                         "How should the rate be set?",
                         "Join the euro",
-                        "Other currencies",
+                        "Exchange rates",
+                        "Rate of any two currencies",
                     ][..],
                 ),
                 (
@@ -168,10 +169,76 @@ fn members_of_the_shared_currency_see_what_they_gave_up() {
             &[
                 "Uses the euro",
                 "Shared with Germany",
-                "Leave the shared currency",
+                "European Central Bank",
+                "6.55957 FRF for 1 EUR",
+                "Prepare to leave",
+                "Leave overnight",
+                "Found a shared currency",
             ],
         );
         assert!(!words.iter().any(|w| w.contains("Devalue")));
+    }
+}
+#[test]
+fn talks_on_a_shared_currency_show_every_answer() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut world = World::new(&content, id("FRA"), 3).unwrap();
+    let terms = |seat: &str, partners: &[&str]| SharedMoneyTerms {
+        name: "Crown of the northern seas".into(),
+        partners: partners.iter().map(|c| id(c)).collect(),
+        seat: id(seat),
+        aim: 200,
+        votes: MoneyVotes::Equal,
+        debt_limit: 60,
+        entry: MoneyEntry::Low,
+        into: None,
+    };
+    let since = world.day;
+    let state = world.strategy.as_mut().unwrap();
+    state.finance.money_talks = vec![
+        SharedMoneyTalks {
+            host: id("FRA"),
+            terms: terms("FRA", &["DEU", "GBR", "ITA"]),
+            answers: [
+                (id("DEU"), MoneyAnswer::Agreed),
+                (
+                    id("GBR"),
+                    MoneyAnswer::Wants(MoneyWish::Entry(MoneyEntry::Market)),
+                ),
+                (id("ITA"), MoneyAnswer::Refused),
+            ]
+            .into(),
+            since,
+            starts: None,
+        },
+        SharedMoneyTalks {
+            host: id("USA"),
+            terms: terms("USA", &["FRA"]),
+            answers: [(id("FRA"), MoneyAnswer::Waiting)].into(),
+            since,
+            starts: None,
+        },
+    ];
+    world.validate(&content).unwrap();
+    for width in [272.0, 420.0] {
+        let words = panel(width, |ui| {
+            page(Page::Currency).show(ui, &content, &world);
+        });
+        expect(
+            &words,
+            &[
+                "Agree",
+                "Refuse",
+                "agrees",
+                "wants to enter at the market rate",
+                "Accept the change of United Kingdom",
+                "Sign with those who agree",
+                "End the talks",
+                "Change the terms",
+                "What it means for you",
+                "Propose these terms",
+            ],
+        );
     }
 }
 #[test]
@@ -212,4 +279,57 @@ fn trouble_with_money_raises_alerts_and_colours_the_map() {
         credit_card(ui, &content, &world, &id("RUS"));
     });
     expect(&words, &["Currency"]);
+}
+#[test]
+fn every_sum_on_the_money_pages_follows_the_chosen_currency() {
+    let content = Content::grand_strategy_world().unwrap();
+    for player in ["KWT", "TUR", "FIN", "JPN", "MEX"] {
+        let world = World::new(&content, id(player), 3).unwrap();
+        let unit = world.money_unit(&id(player));
+        for own in [false, true] {
+            theme::count_in(own.then(|| unit.clone()));
+            for which in [
+                Page::Debt,
+                Page::Bank,
+                Page::Currency,
+                Page::Prices,
+                Page::Fund,
+                Page::Lending,
+            ] {
+                for width in [272.0, 420.0] {
+                    let words = panel(width, |ui| {
+                        page(which).show(ui, &content, &world);
+                    });
+                    let text = format!("{words:?}");
+                    if own {
+                        assert!(!left_in_dollars(&text), "{player} {which:?}: {text}");
+                    }
+                    if which == Page::Debt {
+                        let sign = if own { &*unit.sign } else { "$" };
+                        assert!(text.contains(sign), "{player}: no {sign} in {text}");
+                    }
+                }
+            }
+        }
+        theme::count_in(None);
+    }
+}
+#[test]
+fn the_board_lists_the_main_currencies_and_those_next_door() {
+    let content = Content::grand_strategy_world().unwrap();
+    let world = World::new(&content, id("FIN"), 3).unwrap();
+    let words = panel(420.0, |ui| {
+        page(Page::Currency).show(ui, &content, &world);
+    });
+    expect(
+        &words,
+        &[
+            "Your currency: euro",
+            "US dollar",
+            "Yen",
+            "Pound sterling",
+            "Swedish krona",
+            "Russian rouble",
+        ],
+    );
 }

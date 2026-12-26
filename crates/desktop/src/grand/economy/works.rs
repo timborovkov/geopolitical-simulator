@@ -9,7 +9,7 @@ pub(super) fn show(ui: &mut Ui, content: &Content, world: &World, e: &EcoState) 
     ui.columns(2, |cells| {
         let percent = l.works * 100 / book.first_works.max(1);
         let ui = &mut cells[0];
-        fact(ui, "The state spends a year", &dollars(l.weekly_budget(false) * ECO_WEEKS), PARCHMENT);
+        fact(ui, "The state spends a year", &cash(l.weekly_budget(false) * ECO_WEEKS), PARCHMENT);
         fact(ui, "Against the year 2000", &format!("{percent}%"), PARCHMENT);
         ui.columns(2, |cells| {
             for (ui, (step, label, icon)) in cells
@@ -22,8 +22,8 @@ pub(super) fn show(ui: &mut Ui, content: &Content, world: &World, e: &EcoState) 
             }
         });
         let ui = &mut cells[1];
-        fact(ui, "Investors spend a year", &dollars(l.invest * ECO_WEEKS), PARCHMENT);
-        fact(ui, "Investors have in hand", &dollars(l.pool), sign_color(l.pool))
+        fact(ui, "Investors spend a year", &cash(l.invest * ECO_WEEKS), PARCHMENT);
+        fact(ui, "Investors have in hand", &cash(l.pool), sign_color(l.pool))
             .on_hover_text("Owners put part of their dividends here, homes lend some savings, and money comes from abroad or goes there.");
         let action = order(EcoOrder::Officials { on: !l.officials });
         let (label, icon) = if l.officials {
@@ -105,7 +105,7 @@ fn site(
         format!("+{} posts", count_text(q.size * ECO_POSTS / 100))
     };
     let values = [
-        (dollars(q.points * price / ECO_ONE), PARCHMENT, 92.0),
+        (cash(q.points * price / ECO_ONE), PARCHMENT, 92.0),
         (format!("{done}%"), GOOD, 46.0),
     ];
     let name = format!("{}, {}", k.name, name_of(content, &q.place));

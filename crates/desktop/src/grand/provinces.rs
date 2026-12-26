@@ -28,13 +28,15 @@ pub enum ProvinceLeaf {
     Works,
     Movements,
     Uprisings,
+    /// Disasters, epidemics and climate.
+    Shocks,
 }
 pub struct Provinces {
     /// Province shown in detail.
     pub selected: Option<String>,
     sort: Sort,
     work: ProvinceWork,
-    /// The ministry of works, movements for self-rule, or uprisings.
+    /// The ministry of works, movements for self-rule, uprisings or disasters.
     pub leaf: ProvinceLeaf,
     /// Which city is marked or being renamed.
     pub naming: cities::Naming,
@@ -113,15 +115,17 @@ impl Provinces {
                     ProvinceLeaf::Uprisings,
                     &numbered("Uprisings", rebellion::count(world)),
                 ),
+                (ProvinceLeaf::Shocks, "Disasters"),
             ],
         );
         ui.add_space(4.0);
-        if self.leaf != ProvinceLeaf::Works {
-            let outcome = if self.leaf == ProvinceLeaf::Uprisings {
-                rebellion::page(ui, content, world)
-            } else {
-                movements::page(ui, content, world)
-            };
+        let other = match self.leaf {
+            ProvinceLeaf::Works => None,
+            ProvinceLeaf::Movements => Some(movements::page(ui, content, world)),
+            ProvinceLeaf::Uprisings => Some(rebellion::page(ui, content, world)),
+            ProvinceLeaf::Shocks => Some(shocks::page(ui, content, world)),
+        };
+        if let Some(outcome) = other {
             if let Some(Outcome::SelectProvince(_)) = outcome {
                 self.leaf = ProvinceLeaf::Works;
             }
@@ -233,6 +237,7 @@ impl Provinces {
             )
             .on_hover_ui(|ui| theatre::resistance_tip(ui, content, world, &profile.id, h));
         }
+        shocks::province(ui, world, &profile.id);
         outcome = theatre::objective(ui, content, world, &profile.id).or(outcome);
         outcome = rebellion::province(ui, content, world, &profile.id).or(outcome);
         movements::province(ui, content, world, &profile.id);
@@ -891,7 +896,13 @@ impl Lens {
     pub fn provincial(self) -> bool {
         matches!(
             self,
-            Self::Roads | Self::Factories | Self::Mood | Self::Uprisings | Self::Movements
+            Self::Roads
+                | Self::Factories
+                | Self::Mood
+                | Self::Uprisings
+                | Self::Movements
+                | Self::Hazards
+                | Self::Outbreak
         )
     }
 }
@@ -925,6 +936,9 @@ pub fn fills(lens: Lens, world: &World) -> BTreeMap<&'static str, Color32> {
     }
     if lens == Lens::Factories {
         return economy::fills(world);
+    }
+    if matches!(lens, Lens::Hazards | Lens::Outbreak) {
+        return shocks::fills(lens, world);
     }
     if lens == Lens::Movements {
         return movements::fills(world);
@@ -1045,6 +1059,7 @@ pub fn map_notes(
         ));
     }
     out.extend(rebellion::map_notes(content, world, id));
+    out.extend(shocks::map_notes(world, id));
     out.extend(movements::map_notes(world, id));
     if p.holder != profile.country.0 && p.holder != id {
         out.push((

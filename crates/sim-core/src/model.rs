@@ -746,6 +746,9 @@ impl World {
         if scenario == Scenario::FiscalSupplyCrisis {
             world.event(&player,true,"Authored fiscal/supply crisis: selected government starts with 40% domestic supplies, 10% tax, 18% services and 12% welfare. These are scenario overrides, not historical observations. Stabilize finances, rebuild supply and maintain authority.");
         }
+        world.open_old_wars(content);
+        world.open_old_risings();
+        world.live_with_old_wars();
         Ok(world)
     }
     pub fn player_country(&self) -> &Country {
@@ -800,9 +803,26 @@ impl World {
             important,
             text,
         });
-        if self.events.len() > 400 {
-            self.events.remove(0);
+        if self.events.len() > self.event_limit() {
+            let oldest = self.oldest_event_to_drop();
+            self.events.remove(oldest);
         }
+    }
+    /// Events kept for the chronicle. A strategic campaign has some 170 governments whose
+    /// news would push out the player's own within weeks.
+    pub(crate) fn event_limit(&self) -> usize {
+        if self.strategy.is_some() { 1000 } else { 400 }
+    }
+    /// The player's own news stays longest and may fill four fifths of the space.
+    fn oldest_event_to_drop(&self) -> usize {
+        if self.strategy.is_none() {
+            return 0;
+        }
+        let own = |e: &Event| e.country == self.player;
+        let full = self.events.iter().filter(|e| own(e)).count() > self.event_limit() * 4 / 5;
+        (self.events.iter())
+            .position(|e| own(e) == full)
+            .unwrap_or(0)
     }
     pub(crate) fn pay(
         &mut self,

@@ -4,6 +4,7 @@ use super::lens::{Lens, QUIET, Shade};
 use super::*;
 
 pub(super) mod page;
+mod pockets;
 #[cfg(test)]
 mod tests;
 
@@ -11,6 +12,7 @@ mod tests;
 enum Page {
     #[default]
     People,
+    Classes,
     Moves,
     Borders,
     Pensions,
@@ -20,6 +22,8 @@ pub struct Population {
     page: Page,
     /// Another country whose people are compared on the pages about moves and visas.
     other: Option<String>,
+    /// The profession whose purchases are shown.
+    trade: Option<usize>,
     /// Pension rules being drafted: age, contribution, benefit, saved part.
     draft: Option<[i32; 4]>,
 }
@@ -174,7 +178,7 @@ pub(super) fn province(ui: &mut Ui, world: &World, province: &str) {
         return;
     };
     theme::section(ui, "People");
-    page::headline(ui, &s, 12);
+    page::headline(ui, &s);
     page::jobs_bar(ui, &s);
     ui.add_space(3.0);
     page::shares(ui, &s, 5);
@@ -183,7 +187,11 @@ pub(super) fn province(ui: &mut Ui, world: &World, province: &str) {
     let response = theme::meter(
         ui,
         (sum + 40) as f32 / 80.0,
-        if sum < 0 { BAD } else { GOOD },
+        match sum {
+            ..-5 => BAD,
+            -5..=5 => theme::INFO,
+            _ => GOOD,
+        },
         &format!(
             "{} to people looking for a new home ({})",
             if sum < -5 {
@@ -222,6 +230,10 @@ pub(super) fn province(ui: &mut Ui, world: &World, province: &str) {
     });
 }
 impl Population {
+    /// Open the page about incomes and needs.
+    pub fn show_needs(&mut self) {
+        self.page = Page::Classes;
+    }
     pub fn show(&mut self, ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
         let code = world.player.0.clone();
         let s = world.population_of(&code);
@@ -234,6 +246,7 @@ impl Population {
             &mut self.page,
             &[
                 (Page::People, "People"),
+                (Page::Classes, "Classes"),
                 (Page::Moves, "Migration"),
                 (Page::Borders, "Borders"),
                 (Page::Pensions, "Pensions"),
@@ -242,6 +255,10 @@ impl Population {
         ui.add_space(4.0);
         match self.page {
             Page::People => page::people(ui, content, world, &s),
+            Page::Classes => {
+                self.classes(ui, world);
+                None
+            }
             Page::Moves => self.moves(ui, content, world, &s),
             Page::Borders => self.borders(ui, content, world, &s),
             Page::Pensions => self.pensions(ui, content, world, &s),

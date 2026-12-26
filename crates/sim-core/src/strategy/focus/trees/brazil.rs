@@ -46,7 +46,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Law(S::GuidedMarket), R::Factory(Good::Steel), R::Factory(Good::Machinery), R::Letter("bra_carwash", 1800)]),
         focus("bra_open_shop", ECO, "Privatisation and Open Trade", "storefront", 140, "Sell state companies and lower trade barriers, over union objections.").all(&["growth_compact"]).not(&["bra_champions"])
             .gives(&[R::Law(S::OpenTrade), R::Gain(E::Income, 12), R::Group(G::Labour, -7), R::Group(G::Business, 6)]),
-        focus("bra_salt_fund", ECO, "Oil Education Fund", "vault", 170, "Save offshore oil income for schools and research.").all(&["bra_3"]).needs(&[C::Year(2010)])
+        focus("bra_salt_fund", ECO, "Oil Education Fund", "vault", 170, "Save offshore oil income for schools and research.").all(&["bra_3"]).needs(&[C::Finished(13)])
             .gives(&[R::Spirit("bra_salt"), R::Gain(E::Research, 3)]),
         mission("bra_breadbasket", ECO, "Grain and Oil Exports", "package", "Sell more grain and oil than you buy.").any(&["bra_agribusiness", "bra_land", "bra_3"])
             .needs(&[C::Exports(Good::Grain), C::Exports(Good::Oil)]).gives(&[R::Gain(E::Income, 9), R::Gain(E::InfluenceGain, 4)]),
@@ -58,7 +58,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Gain(E::LegislativeSupport, 10), R::Legitimacy(-5), R::Wing(Wing::OldGuard, 6)]),
         focus("bra_clean_hands", STA, "Anti-Corruption Drive", "scales", 150, "Give prosecutors greater independence, even against allies in Congress.").all(&["open_government"]).not(&["bra_coalition"]).open(&[C::Elected])
             .gives(&[R::Law(S::OpenRecords), R::Legitimacy(9), R::Gain(E::LegislativeSupport, -8), R::Group(G::Business, -4)]),
-        focus("bra_fewer_parties", STA, "Party Threshold", "list", 160, "Set a minimum vote for seats in Congress to reduce the number of parties.").any(&["bra_coalition", "bra_clean_hands"]).open(&[C::Elected]).needs(&[C::Year(2006)])
+        focus("bra_fewer_parties", STA, "Party Threshold", "list", 160, "Set a minimum vote for seats in Congress to reduce the number of parties.").any(&["bra_coalition", "bra_clean_hands"]).open(&[C::Elected]).needs(&[C::Finished(8)])
             .gives(&[R::Law(S::OpenBallot), R::Gain(E::Administration, 4), R::Legitimacy(3)]),
         focus("bra_barracks", STA, "Military Rule", "siren", 60, "Return the armed forces to power, against the memory of the last dictatorship.").open(&[C::Unelected])
             .gives(&[R::Spirit("bra_leaden"), R::World(-5), R::Group(G::Security, 8)]),
@@ -84,7 +84,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Foothold("HTI", 16), R::Gain(E::Prestige, 5), R::Gain(E::EnvoyEffect, 6)]).lean(8),
         focus("bra_hard_border", ARM, "Jungle Border Command", "barricade", 130, "Expand surveillance and troops along the remote northern and western borders.").all(&["force_review"]).not(&["bra_peacekeepers"])
             .gives(&[R::Gain(E::Army, 7), R::Service(B::Analysis, 8), R::Doctrine(Doctrine::Depth)]),
-        focus("bra_fighter", ARM, "National Fighter Programme", "airplane", 200, "Build modern fighter aircraft with domestic industry.").any(&["bra_blue_amazon", "bra_hard_border", "bra_peacekeepers"]).needs(&[C::Year(2012)])
+        focus("bra_fighter", ARM, "National Fighter Programme", "airplane", 200, "Build modern fighter aircraft with domestic industry.").any(&["bra_blue_amazon", "bra_hard_border", "bra_peacekeepers"]).needs(&[C::Finished(15)])
             .gives(&[R::Gain(E::Air, 12), R::Factory(Good::Arms), R::Commander]),
     ],
     spirits: &[

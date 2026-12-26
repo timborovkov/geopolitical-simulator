@@ -17,7 +17,9 @@ mod run;
 mod view;
 
 mod americas;
+mod answers;
 mod asia;
+mod awaited;
 #[path = "../roster/canada/stories.rs"]
 mod canada;
 mod character;
@@ -33,6 +35,7 @@ mod mideast_africa;
 mod occasions;
 #[path = "../roster/pakistan/stories.rs"]
 mod pakistan;
+mod places;
 #[path = "../roster/poland/stories.rs"]
 mod poland;
 mod regimes;
@@ -46,6 +49,7 @@ mod turkey;
 mod ukraine;
 mod world;
 
+pub(in crate::strategy) use answers::answer_words;
 pub use bubble_run::*;
 pub use view::*;
 
@@ -81,6 +85,9 @@ pub struct StoryState {
     /// Share and house prices, by government.
     #[serde(default)]
     pub bubbles: BTreeMap<CountryId, BubbleRecord>,
+    /// How far the occasions agreed before the campaign have been prepared.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub awaited: BTreeMap<String, u32>,
 }
 /// What one government is living through and what it has done before.
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
@@ -182,8 +189,10 @@ enum Gauge {
     Energy,
     Food,
     Tension,
-    /// Years since 1 January 2000.
-    Years,
+    /// How far this government's own history has gone: one for every three national
+    /// focuses finished or stories concluded, which a busy government reaches in a year.
+    /// The calendar plays no part in it.
+    Course,
     /// Years the present leadership has governed.
     Office,
     /// Technologies known.
@@ -236,8 +245,12 @@ enum If {
     /// Any country but these, whose land or place in the world contradicts the story: no
     /// rain feeds the fields of Egypt, and the pilgrims travel to Saudi Arabia.
     Not(&'static [&'static str]),
+    /// One of these countries: its land, neighbours or trade are what the story is about.
+    Among(&'static [&'static str]),
     /// The opposite of another fact.
     No(&'static If),
+    /// At least one of these.
+    Either(&'static [If]),
 }
 /// A fact, what it adds to a chance, and how the card explains it.
 type Swing = (If, i32, &'static str);
@@ -473,6 +486,7 @@ fn chains() -> impl Iterator<Item = &'static Chain> {
         constitution::CHAINS,
         shared::CHAINS,
         character::CHAINS,
+        places::CHAINS,
         world::CHAINS,
         bubbles::CHAINS,
         italy::CHAINS,
@@ -509,17 +523,6 @@ fn read_key(key: &str) -> Option<(&'static Chain, &'static Step)> {
 /// Whether an open decision belongs to a story rather than to the pack.
 pub(super) fn is_story(event: &str) -> bool {
     event.starts_with(STORY_PREFIX)
-}
-impl World {
-    /// Events with a day are those that were on the calendar before the campaign began.
-    /// They still need what they are about.
-    pub fn scheduled_event_holds(&self, event: &str) -> bool {
-        match event {
-            "euro_cash" => (self.finance_state()).is_some_and(|f| f.currency_union.is_some()),
-            "athens" => self.holder_of("GRC").is_none(),
-            _ => true,
-        }
-    }
 }
 /// Whether the calendar of the pack no longer announces this event.
 pub(super) fn story_retires(event: &str) -> bool {

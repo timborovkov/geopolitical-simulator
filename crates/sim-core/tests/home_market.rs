@@ -68,10 +68,10 @@ fn a_missing_input_travels_down_the_chain() {
     // The same world twice; in one of them no mine digs ore or coal.
     let (_, world) = campaign("JPN", 5);
     let run = |shut: bool| {
-        let mut e = economy(&world);
+        let mut world = world.clone();
         for _ in 0..26 {
             if shut {
-                for p in &mut e.places {
+                for p in &mut world.strategy.as_mut().unwrap().economy.places {
                     for b in &mut p.buildings {
                         if ["coal_mine", "iron_mine"].contains(&b.info().id.as_str()) {
                             b.size /= 2;
@@ -80,9 +80,10 @@ fn a_missing_input_travels_down_the_chain() {
                     }
                 }
             }
-            e.run_week();
+            world.run_economy_week();
         }
-        assert_eq!(e.all_money() - e.all_issued(), e.own_money);
+        let e = economy(&world);
+        assert_eq!(world.economy_money(), e.own_money);
         let good = |name: &str| eco_table().good(name).unwrap();
         let steel = e.good_report("JPN", good("steel"));
         let ore = e.market_of("JPN").unwrap().prices[good("iron_ore")];
@@ -102,11 +103,13 @@ fn a_blockade_raises_prices_of_what_comes_by_sea() {
     let (_, world) = campaign("JPN", 3);
     let oil = eco_table().good("oil").unwrap();
     let run = |blocked: i64| {
-        let mut e = economy(&world);
+        let mut world = world.clone();
         for _ in 0..13 {
-            e.lands.get_mut("JPN").unwrap().border.blocked = blocked;
-            e.run_week();
+            let lands = &mut world.strategy.as_mut().unwrap().economy.lands;
+            lands.get_mut("JPN").unwrap().border.blocked = blocked;
+            world.run_economy_week();
         }
+        let e = economy(&world);
         (
             e.lands["JPN"].imports[oil],
             e.market_of("JPN").unwrap().prices[oil],
