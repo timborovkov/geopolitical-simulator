@@ -43,7 +43,7 @@ pub fn grave(text: &str) -> bool {
 /// Somebody is trying to bring the government down today.
 fn upheaval(text: &str) -> bool {
     text.starts_with("Tanks leave their barracks")
-        || text.starts_with("The square is full and will not empty")
+        || text.starts_with("Protesters occupy the main square")
 }
 /// Wars, crises and peace count when the own country is named in them.
 fn between_states(text: &str) -> bool {
@@ -96,6 +96,20 @@ fn leads_to(text: &str) -> Option<AlertTarget> {
         AlertTarget::Movements
     } else if has(&["a posting ends", "embassy", "envoy"]) {
         AlertTarget::Envoys
+    } else if has(&[
+        "earthquake",
+        "tsunami",
+        "storm in ",
+        "flood in ",
+        "drought around",
+        "eruption in",
+        "wildfire in",
+        "heatwave in",
+        "an outbreak of",
+        "epidemic",
+        "vaccine",
+    ]) {
+        AlertTarget::Shocks
     } else if has(&["nuclear"]) {
         AlertTarget::Nuclear
     } else if has(&[
@@ -148,6 +162,7 @@ fn sign(target: Option<&AlertTarget>, text: &str) -> &'static str {
     }
     match target {
         Some(AlertTarget::Envoys) => "handshake",
+        Some(AlertTarget::Shocks) => "siren",
         Some(AlertTarget::Nuclear) => "radioactive",
         Some(AlertTarget::Military) => "sword",
         Some(AlertTarget::Council) => "globe",

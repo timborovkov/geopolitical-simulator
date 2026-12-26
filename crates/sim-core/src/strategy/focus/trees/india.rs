@@ -32,11 +32,11 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Law(S::SelfReliance), R::Factory(Good::Consumer), R::Factory(Good::Steel), R::Group(G::Labour, 6), R::Group(G::Business, -5)]),
         focus("ind_pharmacy", ECO, "Generic Medicine Exports", "pill", 140, "Supply affordable medicines to poorer countries, despite foreign patent disputes.").all(&["export_offensive"])
             .gives(&[R::Factory(Good::Pharma), R::Region("africa", 4), R::Toward("USA", -4), R::Tech("genome_mapping")]).lean(6),
-        focus("ind_one_tax", ECO, "National Sales Tax", "receipt", 170, "Replace separate state taxes with one national system to speed internal trade.").any(&["ind_1", "ind_swadeshi"]).needs(&[C::Year(2008)])
+        focus("ind_one_tax", ECO, "National Sales Tax", "receipt", 170, "Replace separate state taxes with one national system to speed internal trade.").any(&["ind_1", "ind_swadeshi"]).needs(&[C::Finished(10)])
             .gives(&[R::Law(S::ConsumptionTax), R::Gain(E::Income, 14), R::Gain(E::Administration, 3), R::Group(G::Business, -3)]),
-        focus("ind_sun_deserts", ECO, "Desert Solar Power", "leaf", 190, "Build large solar plants in the Thar Desert.").all(&["energy_security"]).needs(&[C::Year(2010)])
+        focus("ind_sun_deserts", ECO, "Desert Solar Power", "leaf", 190, "Build large solar plants in the Thar Desert.").all(&["energy_security"]).needs(&[C::Finished(13)])
             .gives(&[R::Tech("cheap_solar"), R::Gain(E::EnergyCapacity, 8), R::Law(S::GreenTransition)]),
-        focus("ind_make", ECO, "Industrial Expansion", "factory", 200, "Attract electronics and machine production and automate vehicle plants.").any(&["ind_2", "ind_one_tax"]).needs(&[C::Year(2014)])
+        focus("ind_make", ECO, "Industrial Expansion", "factory", 200, "Attract electronics and machine production and automate vehicle plants.").any(&["ind_2", "ind_one_tax"]).needs(&[C::Finished(18)])
             .gives(&[R::Factory(Good::Electronics), R::Factory(Good::Machinery), R::Skill(Good::Vehicles, 4)]),
         focus("ind_schools", SOC, "Girls' Education", "student", 150, "Provide school meals, sanitation and transport so that more girls finish school.").all(&["social_contract"])
             .gives(&[R::Law(S::NationalSchools), R::Gain(E::PublicMood, 1), R::Gain(E::Research, 2)]).lean(8),
@@ -44,9 +44,9 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Unrest(-7), R::Legitimacy(6), R::Group(G::Faith, -4), R::Region("south_asia", 3)]),
         focus("ind_majority", SOC, "Majority Nationalism", "megaphone", 110, "Mobilise Hindu voters for the governing party, raising unrest and weakening the rule of law.").all(&["social_contract"]).not(&["ind_many_faiths"])
             .gives(&[R::Party(20), R::Group(G::Faith, 10), R::Group(G::Civic, -10), R::Unrest(9), R::Legitimacy(-6), R::Region("south_asia", -4)]).lean(-4),
-        focus("ind_identity", SOC, "National Identity Numbers", "fingerprint", 170, "Issue secure identity numbers to widen access to banks and public services.").any(&["ind_schools", "ind_many_faiths", "ind_majority"]).needs(&[C::Year(2009)])
+        focus("ind_identity", SOC, "National Identity Numbers", "fingerprint", 170, "Issue secure identity numbers to widen access to banks and public services.").any(&["ind_schools", "ind_many_faiths", "ind_majority"]).needs(&[C::Finished(11)])
             .gives(&[R::Tech("electronic_government"), R::Gain(E::Administration, 5), R::Gain(E::Income, 7)]),
-        focus("ind_dividend", SOC, "Youth Jobs Plan", "users", 200, "Expand universities and training for the large number of young jobseekers.").any(&["ind_identity", "ind_schools"]).needs(&[C::Year(2012)])
+        focus("ind_dividend", SOC, "Youth Jobs Plan", "users", 200, "Expand universities and training for the large number of young jobseekers.").any(&["ind_identity", "ind_schools"]).needs(&[C::Finished(15)])
             .gives(&[R::Spirit("ind_youth"), R::Law(S::OpenUniversities)]),
         focus("ind_vaccines", SOC, "Polio Eradication", "first_aid", 150, "Send vaccination teams to every district to end polio transmission.").all(&["ind_schools"])
             .gives(&[R::Tech("universal_vaccination"), R::Project("vaccine_programme"), R::Gain(E::Prestige, 5)]),
@@ -74,7 +74,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .needs(&[C::Region("south_asia", 3)]).gives(&[R::Gain(E::Navy, 6), R::Gain(E::InfluenceGain, 5)]),
         mission("ind_valley", WOR, "Calm in Kashmir", "mountains", "See the Kashmir dispute cool below thirty, or settled.").all(&["ind_bus"])
             .needs(&[C::Quiet(F::Kashmir, 30)]).gives(&[R::Gain(E::PublicMood, 2), R::Gain(E::Prestige, 8), R::Gain(E::Procurement, 4)]),
-        focus("ind_voice_south", WOR, "Voice of the Global South", "megaphone", 200, "Represent developing countries in international negotiations.").any(&["ind_pharmacy", "ind_old_friend", "ind_strategic_partner"]).needs(&[C::Year(2018)])
+        focus("ind_voice_south", WOR, "Voice of the Global South", "megaphone", 200, "Represent developing countries in international negotiations.").any(&["ind_pharmacy", "ind_old_friend", "ind_strategic_partner"]).needs(&[C::Finished(23)])
             .gives(&[R::Gain(E::EnvoySlots, 1), R::World(4), R::Region("africa", 4)]),
         focus("ind_restraint", ARM, "Minimum Deterrence", "scales", 110, "Keep a small nuclear force and a pledge not to use it first.").all(&["force_review"]).not(&["ind_open_test"])
             .gives(&[R::Heat(F::Kashmir, -6), R::Toward("USA", 6), R::Toward("JPN", 6), R::Gain(E::Prestige, 3)]).lean(5),
@@ -84,7 +84,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Gain(E::Navy, 12), R::Tech("missile_ships")]),
         focus("ind_mountain_corps", ARM, "Mountain Corps", "mountains", 150, "Raise specialised troops and build roads for the Himalayan border.").all(&["joint_command"])
             .gives(&[R::Doctrine(Doctrine::Depth), R::Gain(E::Army, 6), R::Commander, R::Toward("CHN", -4)]),
-        focus("ind_moon", ARM, "Lunar Probe", "rocket_launch", 200, "Send a low-cost scientific probe to the Moon.").any(&["ind_carrier", "ind_mountain_corps", "ind_make"]).needs(&[C::Year(2008)])
+        focus("ind_moon", ARM, "Lunar Probe", "rocket_launch", 200, "Send a low-cost scientific probe to the Moon.").any(&["ind_carrier", "ind_mountain_corps", "ind_make"]).needs(&[C::Finished(10)])
             .gives(&[R::Tech("satellite_navigation"), R::Gain(E::Prestige, 7), R::Gain(E::Research, 3)]).lean(6),
     ],
     spirits: &[

@@ -1,4 +1,5 @@
 //! When stories begin, when their cards arrive, and how governments answer them.
+use super::super::roster::home_region;
 use super::super::views::name;
 use super::bubble_run::waits_for_a_bubble;
 use super::*;
@@ -6,12 +7,35 @@ use super::*;
 /// Chance in percent, each month, that a government with little on its plate starts
 /// living through another story.
 const START_CHANCE: i32 = 20;
+/// The player's stories begin a little sooner, so that they and not the occasional events
+/// fill the desk.
+const PLAYER_START_CHANCE: i32 = 30;
+/// Chance in percent, twice a month while a card would fit, that the player meets an
+/// occasional event of the pack, and how close a waiting chapter keeps it away.
+const OCCASION_CHANCE: i32 = 12;
+const OCCASION_WAIT: u32 = 75;
 /// The same for a story that reaches the whole world, once enough time has passed.
 const WORLD_CHANCE: i32 = 9;
 const WORLD_REST: u32 = 540;
 /// Occasional events of the pack stay away this many times longer than they once did.
 const OCCASION_REST: u32 = 6;
 const YEAR: u32 = 365;
+
+/// How closely a story belongs to one country, as a weight: it is told about the country
+/// itself, about its land and neighbours, about its wealth or system, or about anybody.
+const NATIONAL: i32 = 8;
+const LOCAL: i32 = 7;
+const KINDRED: i32 = 5;
+const GENERAL: i32 = 2;
+fn closeness(chain: &Chain) -> i32 {
+    let within = |list: &[Chain]| list.iter().any(|c| c.id == chain.id);
+    match chain.scope {
+        Scope::Nation(_) => NATIONAL,
+        _ if within(places::CHAINS) => LOCAL,
+        _ if within(character::CHAINS) || chain.scope != Scope::System(ANY) => KINDRED,
+        _ => GENERAL,
+    }
+}
 
 impl World {
     /// Runs every day after the pack's own calendar.
@@ -53,14 +77,14 @@ impl World {
         }
     }
     /// War, a crisis in the streets or an attempt to bring the state down.
-    fn story_trouble(&self, id: &CountryId) -> bool {
+    pub(super) fn story_trouble(&self, id: &CountryId) -> bool {
         let p = self.polity_of(id);
         self.st().wars_of(id).next().is_some()
             || p.upheaval.is_some()
             || matches!(p.stage, UnrestStage::Crisis | UnrestStage::Uprising)
     }
     /// Whether the player's desk has room for another card today.
-    fn card_room(&self) -> bool {
+    pub(super) fn card_room(&self) -> bool {
         let today = self.day.units();
         let state = self.st();
         let (gap, most) = if self.story_trouble(&self.player) {
@@ -159,13 +183,18 @@ impl World {
             region,
         });
     }
-    fn start_story(&mut self, content: &Content, id: &CountryId) {
+    pub(super) fn start_story(&mut self, content: &Content, id: &CountryId) {
         let today = self.day.units();
         let busy = self.ledger(id).map_or(0, |l| l.runs.len());
         let key = format!("story:start:{}", id.0);
+        let likely = if id == &self.player {
+            PLAYER_START_CHANCE
+        } else {
+            START_CHANCE
+        };
         let mut chance = match busy {
-            0 | 1 => START_CHANCE,
-            2 => START_CHANCE / 2,
+            0 | 1 => likely,
+            2 => likely / 2,
             _ => 0,
         };
         if self.story_trouble(id) {
@@ -176,12 +205,13 @@ impl World {
         }
         let rule = rule_of(&self.polity_of(id).regime);
         let ledger = self.ledger(id).cloned().unwrap_or_default();
-        let ready: Vec<(&Chain, i32)> = chains()
+        let ready: Vec<(&Chain, i32, i32, bool)> = chains()
             .filter(|c| match c.scope {
                 Scope::Nation(n) => n == id.0,
                 Scope::System(r) => r & rule != 0,
                 Scope::World => false,
             })
+            .filter(|c| !waits_for_a_bubble(c.id))
             .filter(|c| !ledger.runs.iter().any(|r| r.chain == c.id))
             .filter(|c| {
                 ledger
@@ -195,19 +225,31 @@ impl World {
                     .filter(|(f, _)| self.story_fact(content, id, *f))
                     .map(|(_, by)| by)
                     .sum::<i32>();
-                let own = matches!(c.scope, Scope::Nation(_));
                 let fresh = !ledger.ended.contains_key(c.id);
-                let mut weight = (10 + pull).max(1) * if own { 3 } else { 1 };
-                // A story made for this kind of country goes before one that fits all.
-                if !own && character::CHAINS.iter().any(|x| x.id == c.id) {
-                    weight = weight * 5 / 2;
-                }
+                (c, (10 + pull).max(1), closeness(c), fresh)
+            })
+            .collect();
+        // A story that would fit anywhere, or was told before, waits while a new one about
+        // this kind of country could begin.
+        let better = ready
+            .iter()
+            .any(|(_, _, close, fresh)| *close > GENERAL && *fresh);
+        let ready: Vec<(&Chain, i32)> = (ready.into_iter())
+            .map(|(c, pull, close, fresh)| {
+                let mut weight = pull * close * self.taste(id, c.id);
                 if fresh {
-                    weight *= 2;
+                    weight *= 4;
                 }
-                if !own && self.told_elsewhere(id, c.id) {
+                if better && (close == GENERAL || !fresh) {
+                    weight = (weight / 6).max(1);
+                }
+                if close != NATIONAL && self.told_elsewhere(id, c.id) {
                     // Computer governments wait for another one; the player's chance shrinks.
-                    weight = if id == &self.player { weight / 3 } else { 0 };
+                    weight = if id == &self.player {
+                        (weight / 3).max(1)
+                    } else {
+                        0
+                    };
                 }
                 (c, weight)
             })
@@ -225,6 +267,14 @@ impl World {
             at -= w;
         }
     }
+    /// How readily one country takes to one card in this campaign, from 1 to 6. It never
+    /// changes during a campaign, so two countries with the same choice of cards, or one
+    /// country in two campaigns, see different ones and in a different order.
+    fn taste(&self, id: &CountryId, card: &str) -> i32 {
+        let h = crate::stable_hash(format!("{}:taste:{}:{card}", self.seed, id.0).as_bytes());
+        let mixed = (h ^ (h >> 29)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        [1, 1, 2, 4, 6][((mixed >> 33) % 5) as usize]
+    }
     /// Whether enough other governments live through a story, or lately did.
     fn told_elsewhere(&self, id: &CountryId, chain: &str) -> bool {
         let today = self.day.units();
@@ -235,7 +285,7 @@ impl World {
         });
         lately.count() * STORY_SPREAD >= self.countries.len()
     }
-    fn start_world_story(&mut self, content: &Content, ids: &[CountryId]) {
+    pub(super) fn start_world_story(&mut self, content: &Content, ids: &[CountryId]) {
         let today = self.day.units();
         let state = self.st();
         let last = state.stories.world.values().map(|d| d.units()).max();
@@ -249,6 +299,8 @@ impl World {
         let anyone = self.player.clone();
         let ready: Vec<(&Chain, i32)> = chains()
             .filter(|c| c.scope == Scope::World && !waits_for_a_bubble(c.id))
+            // Bread grows dear when harvests have failed, not before.
+            .filter(|c| c.id != "world_bread" || self.world_harvest_lost() >= 12)
             .filter(|c| {
                 (state.stories.world.get(c.id))
                     .is_none_or(|d| c.rest > 0 && today - d.units() >= c.rest * YEAR)
@@ -311,6 +363,12 @@ impl World {
         }
         for id in ids {
             let own = id == &self.player;
+            if !self.concerned(content, id, chain, region.as_deref()) {
+                if own {
+                    self.event(id, false, format!("World news: {}.", chain.title));
+                }
+                continue;
+            }
             let wait = self.roll(&format!("story:world:{}", id.0), 60) as u32;
             self.begin(
                 id,
@@ -319,6 +377,23 @@ impl World {
                 region.clone(),
             );
         }
+    }
+    /// Whether a world story asks this government for an answer.
+    fn concerned(
+        &self,
+        content: &Content,
+        id: &CountryId,
+        chain: &Chain,
+        region: Option<&str>,
+    ) -> bool {
+        let Some((_, facts)) = world::CONCERNS.iter().find(|(c, _)| *c == chain.id) else {
+            return true;
+        };
+        let minor = content.strategy.as_ref().and_then(|s| s.minor(&id.0));
+        let home = minor.map_or_else(|| home_region(&id.0), |m| m.region.as_str());
+        // Only a story with a place on its card happens in one region.
+        let placed = chain.steps.iter().any(|s| s.text.contains("{place}"));
+        (placed && region == Some(home)) || facts.iter().any(|f| self.story_fact(content, id, *f))
     }
     /// Carry out an answer and set the next chapter in motion.
     pub(super) fn story_answer(
@@ -507,11 +582,11 @@ impl World {
     }
     /// An occasional event for the player, when no story is waiting to be told.
     pub(in crate::strategy) fn player_occasion(&self, content: &Content) -> Option<StrategyEvent> {
-        let soon = self.day.units() + 45;
+        let soon = self.day.units() + OCCASION_WAIT;
         let waiting = self
             .ledger(&self.player)
             .is_some_and(|l| l.runs.iter().any(|r| r.due.units() <= soon));
-        if waiting || !self.card_room() || self.roll("event:chance", 100) >= 24 {
+        if waiting || !self.card_room() || self.roll("event:chance", 100) >= OCCASION_CHANCE {
             return None;
         }
         let list = self.occasions(content, &self.player, &self.st().event_history);
@@ -521,10 +596,17 @@ impl World {
             .copied()
             .collect();
         let list = if fresh.is_empty() { list } else { fresh };
-        if list.is_empty() {
-            return None;
-        }
-        Some(list[self.roll("event:pick", list.len() as i32) as usize].clone())
+        // What this kind of country is told in its own words comes before what fits anybody.
+        let weights = list.iter().map(|e| {
+            self.occasion_closeness(content, &self.player, &e.id) * self.taste(&self.player, &e.id)
+        });
+        let weights: Vec<i32> = weights.collect();
+        let mut at = self.roll("event:pick", weights.iter().sum());
+        let found = (list.iter().zip(weights)).find(|(_, w)| {
+            at -= w;
+            at < 0
+        });
+        found.map(|(e, _)| (*e).clone())
     }
     fn ai_occasion(&mut self, content: &Content, id: &CountryId) {
         let key = format!("event:{}", id.0);
@@ -545,11 +627,16 @@ impl World {
             return;
         }
         let event = list[self.roll(&format!("{key}:pick"), list.len() as i32) as usize];
-        let option = &event.options[self.ai_event_option(content, id, event)];
+        let answer = self.ai_event_option(content, id, event);
+        let option = &event.options[answer];
         let title = self.occasion_words(content, id, event).0;
         self.apply_effects(content, id, &option.effects, &title);
         let day = self.day;
         self.ledger_mut(id).met.insert(event.id.clone(), day);
-        self.event(id, false, format!("{title}: \"{}\".", option.label));
+        self.event(
+            id,
+            false,
+            format!("{title}: \"{}\".", answer_words(event, answer).0),
+        );
     }
 }

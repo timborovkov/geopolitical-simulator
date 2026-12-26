@@ -267,7 +267,11 @@ impl World {
                 ];
             }
             PartyOrder::Fundraise => {
-                self.rested(id, "fundraise", "Donors need a rest. Ask")?;
+                self.rested(
+                    id,
+                    "fundraise",
+                    "The donors gave money a short time ago. You can ask them",
+                )?;
                 q.influence = 4;
                 q.lines = vec![
                     format!(
@@ -713,7 +717,7 @@ impl World {
                     format!("Announced: {share}% in favour on a turnout of {turnout}%"),
                     format!("{} legitimacy", signed(authority)),
                     format!(
-                        "{} loyalty: the circle reads the number too",
+                        "{} loyalty of the inner circle, which sees the figure",
                         signed(loyalty)
                     ),
                 ];

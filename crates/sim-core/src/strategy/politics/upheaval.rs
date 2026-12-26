@@ -152,7 +152,7 @@ impl World {
                 format!("Troops move on the capital of {place}."),
             ),
             UpheavalKind::Revolution => (
-                format!("The square is full and will not empty. At the front: {who}."),
+                format!("Protesters occupy the main square. At the front: {who}."),
                 format!("Crowds besiege government buildings across {place}."),
             ),
         };
@@ -192,7 +192,7 @@ impl World {
                     if hard { -6 } else { 5 },
                     540,
                     if hard {
-                        "Blood in the square"
+                        "Protesters were killed"
                     } else {
                         "The upheaval failed"
                     },
@@ -213,7 +213,7 @@ impl World {
                 self.record_politics(
                     id,
                     true,
-                    "The government survives. The reckoning starts.".into(),
+                    "The government survives. It now decides how to treat its opponents.".into(),
                 );
                 self.world_politics(
                     id,

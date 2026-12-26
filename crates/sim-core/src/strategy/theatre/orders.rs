@@ -269,8 +269,12 @@ impl World {
                         "There is no blockade to lift.".into()
                     });
                 }
-                let enemy = name(content, if side == 0 { &w.defender } else { &w.attacker });
+                let foe = if side == 0 { &w.defender } else { &w.attacker };
+                let enemy = name(content, foe);
                 if *impose {
+                    if !province_has_coast(&foe.0) {
+                        return Err(format!("{enemy} has no coast to blockade."));
+                    }
                     let control = if side == 0 {
                         room.sea_control
                     } else {

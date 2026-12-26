@@ -53,7 +53,7 @@ only when it is merged and works in the game.
 11. [ ] Independence movements over several provinces (Serbia, Croatia, Quebec and others), carried by the people who live there
 12. [ ] Single markets that move goods, workers and firms, open to any group of countries
 13. [ ] Space programme: agencies, launch sites, satellites, Moon and Mars, partnerships, debris
-14. [ ] Shocks: epidemics, droughts, earthquakes, bank runs, climate damage
+14. [x] Shocks: epidemics, droughts, earthquakes, bank runs, climate damage
 15. [ ] Wars that are hard to end, and governments that work with wrong estimates
 16. [ ] Own national plans for the further countries
 

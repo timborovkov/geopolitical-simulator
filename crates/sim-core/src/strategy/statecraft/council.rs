@@ -194,6 +194,10 @@ pub fn region_votes(content: &Content, region: &str) -> i32 {
     (states + 3) / 4
 }
 
+/// Regions whose governments mostly give development aid. Authored from the year 2000.
+pub(super) fn aid_donor_region(region: &str) -> bool {
+    ["europe", "north_america", "east_asia"].contains(&region)
+}
 impl World {
     pub(in crate::strategy) fn council_condemns(&self, id: &CountryId) -> bool {
         self.sc()
@@ -292,7 +296,7 @@ impl World {
                         a.add("Trade they would lose", -10);
                     }
                     if !open {
-                        a.add("No appetite for precedents", -8);
+                        a.add("Concern about a precedent", -8);
                     }
                 }
                 a.add("The weight of the measure", if heavy { -22 } else { -10 });
@@ -469,7 +473,7 @@ impl World {
             Motion::AidProgramme { region: r } => {
                 if r == region {
                     a.add("The money is for them", 45);
-                } else if ["europe", "north_america", "east_asia"].contains(&region) {
+                } else if aid_donor_region(region) {
                     a.add("A good cause", 8);
                 } else {
                     a.add("They would like the same", -4);
@@ -619,6 +623,10 @@ impl World {
             Motion::Ceasefire { war } => {
                 state.war(*war).ok_or("That war is over.")?;
                 self.guns_silent(*war)?;
+                let since = |v: &VoteRecord| self.day.units() - v.day.units();
+                if (self.sc().votes.iter()).any(|v| &v.motion == motion && since(v) < 270) {
+                    return Err("The council voted on this war within the last nine months.".into());
+                }
             }
             Motion::Peacekeepers { state: code } => {
                 let m = state.minors.get(code).ok_or("Unknown regional state.")?;
@@ -636,6 +644,12 @@ impl World {
                     .is_none_or(|r| !r.regions.contains_key(region))
                 {
                     return Err("Unknown region.".into());
+                }
+                if aid_donor_region(region) {
+                    return Err(format!(
+                        "{} pays for aid programmes. Choose a poorer region.",
+                        region_name(content, region)
+                    ));
                 }
                 let running = s
                     .resolutions
@@ -687,9 +701,9 @@ impl World {
             | Motion::DisarmamentConference => self.nuclear_motion_effects(content, motion),
             Motion::Ceasefire { .. } => vec![
                 format!(
-                    "The guns fall silent for {CEASEFIRE_DAYS} days unless one side is close to victory"
+                    "Fighting stops for {CEASEFIRE_DAYS} days if both leaders agree and neither is close to victory"
                 ),
-                "A leader who fights on gains 12 infamy".into(),
+                "A leader who fights on gains 5 infamy, or 12 when close to victory".into(),
             ],
             Motion::Peacekeepers { state } => vec![
                 format!("+20 stability in {}", target_name(content, state)),

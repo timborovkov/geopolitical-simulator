@@ -90,6 +90,26 @@ impl CityState {
     pub fn change(&self, province: &str, kind: CityKind) -> Option<&CityChange> {
         self.changed.get(province)?.get(&kind)
     }
+    /// Buildings that a disaster brought down at once. They are cleared month by month.
+    pub(super) fn ruin_by(&mut self, province: &str, by: i32) {
+        let Some(group) = city_group(province) else {
+            return;
+        };
+        for city in &group.hubs {
+            let share = match city.kind {
+                CityKind::Main => 100,
+                CityKind::Port => 85,
+                CityKind::Works => 60,
+                CityKind::Town => 40,
+            };
+            let mut change = self
+                .change(province, city.kind)
+                .cloned()
+                .unwrap_or_default();
+            change.ruin = (change.ruin + by * share / 100).clamp(0, 100);
+            self.keep(province, city.kind, change);
+        }
+    }
     fn keep(&mut self, province: &str, kind: CityKind, change: CityChange) {
         if change != CityChange::default() {
             let row = self.changed.entry(province.into()).or_default();

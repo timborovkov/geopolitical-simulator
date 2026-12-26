@@ -47,7 +47,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[With("USA", 5), For(Income, 8, 1800)]),
             ]).echo(&[(Did("sau_volume"), "Rival producers remember your earlier increase in production and regard the kingdom as unpredictable.")]),
     ]).driven(&[(Cheap(Good::Oil, 92), 12)]),
-    chain("sau_young", "Youth and Work in Saudi Arabia", Nation("SAU"), &[Over(G::Years, 1)], &[
+    chain("sau_young", "Youth and Work in Saudi Arabia", Nation("SAU"), &[Over(G::Course, 1)], &[
         step("sofa", "Unemployed Graduates", "users",
             "About six million foreigners do most of the practical work in the kingdom. Many Saudi graduates are waiting for a post in the civil service, which has no vacancies. Families demand jobs for their children.",
             &[
@@ -122,7 +122,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("sau_wheat"), "The first wells in the north have run dry because of wheat farming."),
             ]),
     ]),
-    chain("sau_guests", "The Pilgrimage to Mecca", Nation("SAU"), &[Over(G::Years, 1)], &[
+    chain("sau_guests", "The Pilgrimage to Mecca", Nation("SAU"), &[Over(G::Course, 1)], &[
         step("tents", "Safety on the Pilgrims' Bridge", "house",
             "About two million pilgrims gather in Mecca every year. An engineer warns that the bridge used by the crowds is dangerously narrow. He asks for a decision before the next pilgrimage.",
             &[
@@ -154,7 +154,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .pay(0, 3).does(&[Now(Prestige, 1), For(Income, 10, 1500)]),
             ]),
     ]),
-    chain("sau_after", "Preparing for the End of Oil", Nation("SAU"), &[Over(G::Years, 10)], &[
+    chain("sau_after", "Preparing for the End of Oil", Nation("SAU"), &[Over(G::Course, 10)], &[
         step("chart", "Declining Demand for Oil", "lightning",
             "The kingdom's oil reserves will last for about seventy years, but demand may fall much sooner. The planning ministry points to the spread of electric cars. It asks for a strategy for the economy.",
             &[
@@ -247,7 +247,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .odds(50, Desk, &[(Did("irn_priced"), 8, "earlier payments were made fairly"), (Did("irn_selfmade"), 6, "experienced domestic engineers")], &[People(Folk::Farmers, 7), For(Income, 12, 1600)], &[Legit(-5), Mood(Of::Business, 3)]),
             ]).echo(&[(Did("irn_refined"), "The country now covers more of its petrol demand from its own refineries.")]),
     ]),
-    chain("irn_lake", "Water Shortage in Iran", Nation("IRN"), &[Over(G::Years, 2)], &[
+    chain("irn_lake", "Water Shortage in Iran", Nation("IRN"), &[Over(G::Course, 2)], &[
         step("ship", "The Shrinking Salt Lake", "waves",
             "A large salt lake in the north-west is drying up. Dams and wells have diverted its water to orchards and sugar beet fields. Salt dust now harms the health of people in nearby villages.",
             &[
@@ -283,7 +283,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Mood(Of::Professionals, 3), Legit(-2)]),
             ]),
     ]),
-    chain("irn_foundations", "Power and Business in Iran", Nation("IRN"), &[Over(G::Years, 3)], &[
+    chain("irn_foundations", "Power and Business in Iran", Nation("IRN"), &[Over(G::Course, 3)], &[
         step("books", "The Religious Foundations", "vault",
             "After the revolution, confiscated property was given to charitable foundations. They now control about a fifth of the economy, pay no tax and publish no accounts. Tax inspectors were refused access.",
             &[
@@ -305,7 +305,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .pay(10, 4).does(&[Mood(Of::Security, 3), Now(Approval, 2), For(Income, 6, 1500)]),
             ]),
     ]),
-    chain("irn_lounge", "Talent and Isolation in Iran", Nation("IRN"), &[Over(G::Years, 8)], &[
+    chain("irn_lounge", "Talent and Isolation in Iran", Nation("IRN"), &[Over(G::Course, 8)], &[
         step("medal", "Graduates Leave the Country", "medal",
             "Many of Iran's best science students leave after they win international prizes. They seek better research and more freedom abroad. Universities ask what can persuade them to stay.",
             &[
@@ -394,7 +394,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Now(Approval, -3), Mood(Of::Labour, 2)]),
             ]),
     ]).driven(&[(Under(G::Energy, 115), 8)]),
-    chain("zaf_shaft", "Mining in South Africa", Nation("ZAF"), &[Over(G::Years, 1)], &[
+    chain("zaf_shaft", "Mining in South Africa", Nation("ZAF"), &[Over(G::Course, 1)], &[
         step("gold", "Work in the Deep Gold Mines", "mountains",
             "Gold is now mined at depths of up to four kilometres in extreme heat. Miners live in crowded hostels, and many suffer from lung disease. The companies want lower costs, while the union demands better safety.",
             &[
@@ -430,7 +430,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Plant(Good::Metals, 1), For(Income, 6, 1200)]),
             ]).echo(&[(Did("zaf_shares"), "The new shareholders of the mines oppose any further reform.")]),
     ]),
-    chain("zaf_claim", "Land Reform in South Africa", Nation("ZAF"), &[Over(G::Years, 1)], &[
+    chain("zaf_claim", "Land Reform in South Africa", Nation("ZAF"), &[Over(G::Course, 1)], &[
         step("deed", "A Claim to a Family Farm", "tractor",
             "A man claims a farm that was taken from his grandfather in 1937. The present owner was born there and also has valid papers. Thousands of similar claims are waiting for a decision.",
             &[
@@ -456,7 +456,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Now(FoodCapacity, -3), People(Folk::Farmers, -6)]),
             ]),
     ]),
-    chain("zaf_river", "Migration to South Africa", Nation("ZAF"), &[Over(G::Years, 7)], &[
+    chain("zaf_river", "Migration to South Africa", Nation("ZAF"), &[Over(G::Course, 7)], &[
         step("reeds", "Refugees from Zimbabwe", "people",
             "A crisis in Zimbabwe has driven about a million people across the Limpopo river. Some have skills that the country needs. Many South Africans fear more competition for jobs.",
             &[

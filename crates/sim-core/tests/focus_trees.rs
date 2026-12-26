@@ -6,7 +6,11 @@ fn id(code: &str) -> CountryId {
     CountryId(code.into())
 }
 fn campaign(player: &str, seed: u64) -> (Content, World) {
-    let content = Content::grand_strategy_bundled().unwrap();
+    let content = if is_world_power(player) {
+        Content::grand_strategy_world().unwrap()
+    } else {
+        Content::grand_strategy_bundled().unwrap()
+    };
     let world = World::new(&content, id(player), seed).unwrap();
     (content, world)
 }
@@ -417,7 +421,8 @@ fn computer_governments_go_different_ways_at_a_steady_pace() {
             .collect()
     };
     let mut varied = 0;
-    for tree in focus_trees().iter().filter(|t| t.country != "CUB") {
+    let here = |t: &&FocusTree| t.country != "CUB" && !is_world_power(t.country);
+    for tree in focus_trees().iter().filter(here) {
         let c = id(tree.country);
         let plan = focus_plan(&c).unwrap();
         for w in &worlds {

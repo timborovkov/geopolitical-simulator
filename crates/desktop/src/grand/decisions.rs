@@ -536,12 +536,18 @@ fn scene_for(event: &str, icon: &str) -> Scene {
         | "story:fra_hours:century"
         | "story:cub_two:table"
         | "story:closed_list:mothers" => Scene::Hall,
+        _ if event.starts_with("shock:") => match icon {
+            "wind" => Scene::Storm,
+            "warning" => Scene::NightCity,
+            _ => Scene::for_icon(icon),
+        },
         _ => Scene::for_icon(icon),
     }
 }
 /// Title, explanation and scene for a foreign government's offer.
 fn proposal_text(
     content: &Content,
+    world: &World,
     state: &StrategyState,
     proposal: &Proposal,
 ) -> (String, String, Scene) {
@@ -584,7 +590,7 @@ fn proposal_text(
                 format!("{from} calls you to war"),
                 match enemy {
                     Some(enemy) => format!(
-                        "Your ally is fighting {enemy} and asks you to honour the alliance. Join, or explain yourself."
+                        "Your ally is fighting {enemy} and asks you to honour the alliance. If you refuse, the alliance suffers."
                     ),
                     None => "Your ally asks you to honour the alliance.".into(),
                 },
@@ -592,7 +598,10 @@ fn proposal_text(
             )
         }
         ProposalKind::Peace { war, terms } => {
-            let goal = state.war(*war).map_or("their war goal", |w| w.goal.label());
+            let goal = state.war(*war).map_or_else(
+                || "their war goal".to_string(),
+                |w| world.war_aim(w, w.attacker == proposal.from),
+            );
             (
                 match terms {
                     PeaceTerms::Enforce => format!("{from} demands your surrender"),
@@ -622,7 +631,7 @@ fn proposal_text(
 pub fn proposal_popup(ctx: &egui::Context, content: &Content, world: &World) -> Option<Outcome> {
     let state = state(world)?;
     let proposal = next_proposal(ctx, world, state)?;
-    let (title, terms, scene) = proposal_text(content, state, proposal);
+    let (title, terms, scene) = proposal_text(content, world, state, proposal);
     modal(ctx, "proposal-popup", |ui| {
         let rect = banner(ui, scene, &title, "Diplomatic message");
         paint_flag(

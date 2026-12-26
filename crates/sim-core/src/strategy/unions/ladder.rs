@@ -124,7 +124,9 @@ impl StateStep {
 impl UnionManner {
     pub fn about(self) -> &'static str {
         match self {
-            Self::Fair => "Open talks and an honest count. Slow, and the only way without a stain.",
+            Self::Fair => {
+                "Open talks and an honest count. This takes longer and does not damage your reputation."
+            }
             Self::Pressure => {
                 "Credit, gas and visas are used as arguments. +10 to the result, but people remember it."
             }

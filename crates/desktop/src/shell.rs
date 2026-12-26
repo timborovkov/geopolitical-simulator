@@ -762,7 +762,7 @@ impl GameApp {
             None,
             theme::grade(c.approval, 40, 55),
         )
-        .on_hover_ui(|ui| guidance::explain::approval(ui, world));
+        .on_hover_ui(|ui| guidance::explain::approval(ui, &self.content, world));
         if response.clicked() {
             open = Some(Tab::Politics);
         }

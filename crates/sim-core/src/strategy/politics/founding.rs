@@ -104,9 +104,9 @@ impl World {
             ],
             Some(w) if w == wing => vec![
                 ("They want to leave with you".into(), 82),
-                ("Too content to go".into(), -(mood - 55).max(0) / 2),
+                ("Satisfied with life here".into(), -(mood - 55).max(0) / 2),
             ],
-            Some(_) => vec![("Not their quarrel".into(), 14)],
+            Some(_) => vec![("No interest in the cause".into(), 14)],
         };
         t.push((
             "Your standing in the country".into(),

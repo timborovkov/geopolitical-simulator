@@ -119,7 +119,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         unrest: 22, grievances: 8, loyalty: 64, succession: 34,
         groups: [
             "New Town Developers", "Federation of Mill Unions", "Delta Growers", "Lawyers' and Doctors' Syndicates",
-            "The Officers' Club", "The Great Office Block", "Mosques, Monasteries and Charities", "Rights Centres",
+            "The Officers' Club", "Central Ministries", "Mosques, Monasteries and Charities", "Rights Centres",
         ],
         given: ["Amin", "Dalia", "Essam", "Hoda", "Magdi", "Nadia", "Sherif", "Wafaa"],
         family: ["Abaza-Fahim", "Bishara", "Damanhouri", "El-Gindi", "Gaballah", "Minyawi", "Qenawi", "Zeitoun"],

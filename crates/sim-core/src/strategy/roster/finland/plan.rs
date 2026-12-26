@@ -73,7 +73,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("fin_newcomers", SOC, "Integration Programme", "suitcase", 130, "Offer language courses and work to refugees and other newcomers.").all(&["fin_jobs"])
             .gives(&[R::Law(S::OpenDoor), R::Gain(E::Income, 6), R::Group(G::Civic, 5), R::Group(G::Faith, -5), R::Unrest(3)]).lean(-2),
 
-        focus("fin_core", WOR, "At the Core of the Union", "map_trifold", 140, "Work closely with the larger members on European policy and the common currency.").all(&["foreign_service"]).not(&["fin_3"])
+        focus("fin_core", WOR, "Closer European Cooperation", "map_trifold", 140, "Work closely with the larger members on European policy and the common currency.").all(&["foreign_service"]).not(&["fin_3"])
             .gives(&[R::Toward("DEU", 6), R::Toward("FRA", 6), R::Treaty("DEU", D::Investment, D::Technology), R::Gain(E::Income, 4)]).lean(8),
         focus("fin_3", WOR, "The Northern Dimension", "compass", 140, "Promote cooperation with Russia and the Baltic states on water, harbours and the environment.").all(&["foreign_service"]).not(&["fin_core"])
             .gives(&[R::Region("europe", 4), R::Toward("RUS", 6), R::Foothold("NOR", 6), R::Foothold("SWE", 5), R::Gain(E::Prestige, 4)]).lean(8),
@@ -121,21 +121,21 @@ pub(super) const TREE: FocusTree = FocusTree {
 #[rustfmt::skip]
 const LATE: FocusLate = FocusLate {
     focuses: &[
-        focus("fin_after_phone", ECO, "Start-Up Support", "rocket_launch", 160, "Help engineers laid off by the electronics industry to found their own companies.").any(&["fin_all_in", "fin_baskets"]).needs(&[C::Year(2012)])
+        focus("fin_after_phone", ECO, "Start-Up Support", "rocket_launch", 160, "Help engineers laid off by the electronics industry to found their own companies.").any(&["fin_all_in", "fin_baskets"]).needs(&[C::Finished(15)])
             .gives(&[R::Spirit("fin_founders"), R::Tech("research_parks"), R::Factory(Good::Services), R::Group(G::Professionals, 5)]).lean(10),
-        focus("fin_cold_servers", ECO, "Data Centres in the North", "cpu", 170, "Turn closed paper mills into data centres cooled by sea water, and reuse their heat.").all(&["fin_tree"]).needs(&[C::Year(2011)])
+        focus("fin_cold_servers", ECO, "Data Centres in the North", "cpu", 170, "Turn closed paper mills into data centres cooled by sea water, and reuse their heat.").all(&["fin_tree"]).needs(&[C::Finished(14)])
             .gives(&[R::Tech("cloud_platforms"), R::Factory(Good::Services), R::Gain(E::Income, 5), R::Gain(E::EnergyCapacity, -3)]).lean(6),
-        focus("fin_cave", ECO, "Nuclear Waste Repository", "hourglass", 220, "Store spent fuel in bedrock four hundred metres below ground for the very long term.").any(&["fin_reactor", "fin_wood"]).needs(&[C::Year(2016)])
+        focus("fin_cave", ECO, "Nuclear Waste Repository", "hourglass", 220, "Store spent fuel in bedrock four hundred metres below ground for the very long term.").any(&["fin_reactor", "fin_wood"]).needs(&[C::Finished(20)])
             .gives(&[R::Tech("advanced_reactors"), R::Legitimacy(5), R::Gain(E::Prestige, 5), R::Gain(E::Cash, -20)]).lean(6),
-        focus("fin_basic_money", SOC, "Basic Income Trial", "hand_coins", 150, "Pay two thousand unemployed people a monthly sum without conditions and study the results.").any(&["fin_last_shop", "fin_newcomers"]).not(&["fin_activation"]).needs(&[C::Year(2016)])
+        focus("fin_basic_money", SOC, "Basic Income Trial", "hand_coins", 150, "Pay two thousand unemployed people a monthly sum without conditions and study the results.").any(&["fin_last_shop", "fin_newcomers"]).not(&["fin_activation"]).needs(&[C::Finished(20)])
             .gives(&[R::Gain(E::PublicMood, 1), R::Group(G::Civic, 6), R::Group(G::Business, -5), R::Tech("social_statistics")]).lean(4),
-        focus("fin_activation", SOC, "Stricter Jobseeker Rules", "receipt", 100, "Require regular job applications from the unemployed in return for benefits.").any(&["fin_last_shop", "fin_newcomers"]).not(&["fin_basic_money"]).needs(&[C::Year(2016)])
+        focus("fin_activation", SOC, "Stricter Jobseeker Rules", "receipt", 100, "Require regular job applications from the unemployed in return for benefits.").any(&["fin_last_shop", "fin_newcomers"]).not(&["fin_basic_money"]).needs(&[C::Finished(20)])
             .gives(&[R::Law(S::WorkTested), R::Gain(E::Income, 7), R::Group(G::Labour, -7), R::Unrest(3)]).lean(4),
-        focus("fin_happiest", SOC, "High Life Satisfaction", "smiley", 120, "Use the country's strong social results to raise its standing abroad.").any(&["fin_campuses", "fin_one_campus"]).needs(&[C::Year(2018), C::Finished(20)])
+        focus("fin_happiest", SOC, "High Life Satisfaction", "smiley", 120, "Use the country's strong social results to raise its standing abroad.").any(&["fin_campuses", "fin_one_campus"]).needs(&[C::Finished(20)])
             .gives(&[R::Spirit("fin_happy"), R::Gain(E::Prestige, 6), R::Legitimacy(4)]).lean(8),
-        focus("fin_shelters", ARM, "Civil Defence Shelters", "key", 160, "Build shelters below cities that serve as sports halls and car parks in peacetime.").any(&["fin_2", "fin_brigades"]).needs(&[C::Year(2014)])
+        focus("fin_shelters", ARM, "Civil Defence Shelters", "key", 160, "Build shelters below cities that serve as sports halls and car parks in peacetime.").any(&["fin_2", "fin_brigades"]).needs(&[C::Finished(18)])
             .gives(&[R::Gain(E::Readiness, 7), R::Tech("hardened_state"), R::Service(B::CounterIntelligence, 6), R::Gain(E::Cash, -15)]).lean(6),
-        focus("fin_new_wings", ARM, "New Fighter Programme", "drone", 190, "Choose a new fighter aircraft after a long comparison of several makers.").all(&["fin_road_runways"]).needs(&[C::Year(2018)])
+        focus("fin_new_wings", ARM, "New Fighter Programme", "drone", 190, "Choose a new fighter aircraft after a long comparison of several makers.").all(&["fin_road_runways"]).needs(&[C::Finished(23)])
             .gives(&[R::Gain(E::Air, 14), R::Gain(E::Cash, -35), R::Toward("USA", 5), R::Toward("RUS", -4)]).lean(6),
         focus("fin_door_open", ARM, "Apply for NATO Membership", "signature", 90, "Relations with Russia or the world situation have worsened enough to reopen the question of joining the alliance.").all(&["fin_stay_out"]).not(&["fin_manage"]).needs(&[C::Any(&[C::Cold("RUS", -20), C::TensionAbove(45)])])
             .gives(&[R::JoinOrg("nato"), R::Toward("USA", 10), R::Toward("GBR", 6), R::Toward("RUS", -15), R::Gain(E::Readiness, 5)]).lean(6),

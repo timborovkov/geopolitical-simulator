@@ -3,7 +3,9 @@ use super::views::name;
 use super::*;
 
 /// Long wars freeze along the front even when nobody will sign anything.
-const LONGEST_WAR: u32 = 1095;
+const LONGEST_WAR: u32 = 3650;
+/// Battles that change this little show that neither army can win.
+const DEADLOCK: i32 = 12;
 
 /// What imposing each war goal does to the victor's name.
 pub(super) fn goal_infamy(goal: WarGoal) -> i32 {
@@ -364,6 +366,15 @@ impl World {
             }
         }
     }
+    /// Both leaders are at the end of their strength and the front no longer moves.
+    fn fought_to_a_standstill(&self, war: &War) -> bool {
+        let spent = |id| self.nation(id).exhaustion >= 85;
+        let moved: i32 = war.battles.iter().rev().take(24).map(|b| b.change).sum();
+        war.battles.len() >= 24
+            && moved.abs() <= DEADLOCK
+            && spent(&war.attacker)
+            && spent(&war.defender)
+    }
     fn settle_exhausted_war(&mut self, content: &Content, id: u64) {
         let Some(war) = self.st().war(id).cloned() else {
             return;
@@ -375,7 +386,9 @@ impl World {
         let brink = self.th().rooms.get(&id).is_some_and(|r| r.ladder >= 4);
         if war.score.abs() >= 100 && !brink {
             self.conclude_war(content, id, Some(war.score > 0), "Capitulation");
-        } else if self.day.units() - war.started.units() >= LONGEST_WAR {
+        } else if self.day.units() - war.started.units() >= LONGEST_WAR
+            || self.fought_to_a_standstill(&war)
+        {
             self.freeze_war(content, id, "Armistice of exhaustion");
         }
     }
@@ -403,7 +416,11 @@ impl World {
                 } else {
                     goal
                 };
-            let terms = std::iter::once(Demand::Goal(goal))
+            let first = match self.first_term(war, winner) {
+                Demand::Goal(_) => Demand::Goal(goal),
+                aim => aim,
+            };
+            let terms = std::iter::once(first)
                 .chain(self.reclaimed_ground(content, winner, loser))
                 .map(|d| (winner.clone(), loser.clone(), d))
                 .collect();
@@ -649,7 +666,7 @@ impl World {
             self.world_news(
                 &[&client, &overlord],
                 &format!(
-                    "{} throws off the tutelage of {}.",
+                    "{} ends its dependence on {}.",
                     name(content, &client),
                     name(content, &overlord)
                 ),

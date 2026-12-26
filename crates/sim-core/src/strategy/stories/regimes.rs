@@ -40,7 +40,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .odds(50, Home, &[], &[Now(LegislativeSupport, 5), Legit(3)], &[Now(LegislativeSupport, -7), Now(Approval, -2)]),
             ]),
     ]).again(12).driven(&[(Under(G::Approval, 48), 12), (Over(G::Office, 3), 5)]),
-    chain("vote_press", "The Press and the Government", System(VOTE), &[Over(G::Years, 1)], &[
+    chain("vote_press", "The Press and the Government", System(VOTE), &[Over(G::Course, 1)], &[
         step("folder", "The Helicopter Contracts", "envelope",
             "A reporter has obtained forty pages on irregular helicopter purchases by the defence ministry. She will publish on Sunday and asks for a comment. The defence minister wants to avoid the subject.",
             &[
@@ -64,7 +64,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Now(LegislativeSupport, -4), Now(Approval, 1), Mood(Of::Security, -4)]),
             ]),
     ]).again(13),
-    chain("vote_outsider", "A New Party", System(VOTE), &[Over(G::Years, 3)], &[
+    chain("vote_outsider", "A New Party", System(VOTE), &[Over(G::Course, 3)], &[
         step("comic", "A Television Star in Politics", "megaphone",
             "A television cook has founded a party that attacks all established politicians. Polls give her eleven per cent. Your adviser considers her programme too thin to govern with, but voters are listening.",
             &[
@@ -121,7 +121,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .pay(10, 0).does(&[Legit(5), Heir(5), Now(Administration, 1), Loyal(-3)]),
             ]),
     ]).again(12),
-    chain("party_numbers", "False Statistics", System(PARTY), &[Over(G::Years, 1)], &[
+    chain("party_numbers", "False Statistics", System(PARTY), &[Over(G::Course, 1)], &[
         step("harvest", "The Harvest Figures", "chart",
             "Every province reports that it has exceeded the harvest plan by the same amount. A statistician has compared the reports with freight records. They suggest that a third of the harvest does not exist.",
             &[
@@ -176,7 +176,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Mood(Of::Civic, 1), Loyal(1)]),
             ]),
     ]).again(12),
-    chain("crown_audience", "The Ruler's Audience", System(CROWN), &[Over(G::Years, 2)], &[
+    chain("crown_audience", "The Ruler's Audience", System(CROWN), &[Over(G::Course, 2)], &[
         step("well", "A Dispute over a Well", "scroll",
             "Every Tuesday any citizen may bring a request to the ruler. A herdsman has walked for eleven days to report that a prince has seized his well. The prince is present in the hall.",
             &[
@@ -231,7 +231,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Loyal(5), People(Folk::Believers, -5), Mood(Of::Civic, -7)]),
             ]).echo(&[(Did("clergy_ballot"), "The preacher adds that the open election has brought more people to public debates after prayers.")]),
     ]).again(12),
-    chain("clergy_alms", "Religious Donations", System(CLERGY), &[Over(G::Years, 2)], &[
+    chain("clergy_alms", "Religious Donations", System(CLERGY), &[Over(G::Course, 2)], &[
         step("box", "Accounts of the Shrines", "coins",
             "Believers donate large sums for orphans, the sick and the upkeep of shrines. A deputy has asked how the money is used. The first review found that nobody had a complete record.",
             &[
@@ -286,7 +286,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Loyal(3), Mood(Of::Security, 2)]),
             ]).echo(&[(Did("junta_cardigan"), "Several cadets say that they admire the colonel who reformed the provinces.")]),
     ]).again(12),
-    chain("junta_emergency", "Emergency Rule", System(JUNTA), &[Over(G::Years, 1)], &[
+    chain("junta_emergency", "Emergency Rule", System(JUNTA), &[Over(G::Course, 1)], &[
         step("curfew", "The Curfew", "clock",
             "A curfew introduced for two weeks has now lasted for years. Bakers, shops and factories cannot open on time. A baker has presented figures on the losses and asks for permission to work at night.",
             &[
@@ -341,7 +341,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Loyal(3), Heir(-10)]),
             ]),
     ]).again(12),
-    chain("person_court", "Corruption in the Inner Circle", System(PERSON), &[Over(G::Years, 2)], &[
+    chain("person_court", "Corruption in the Inner Circle", System(PERSON), &[Over(G::Course, 2)], &[
         step("birthday", "A Relative's Bank", "vault",
             "Your brother-in-law has founded a bank and holds every import licence for sugar. The price of sugar has doubled, and people joke openly about the family. The interior minister asks what to do.",
             &[
@@ -396,7 +396,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Loyal(6), Unrest(-4), Legit(-8), Mood(Of::Civic, -8), Infamy(2)]),
             ]),
     ]).again(12),
-    chain("closed_list", "The Missing Prisoners", System(CLOSED), &[Over(G::Years, 4)], &[
+    chain("closed_list", "The Missing Prisoners", System(CLOSED), &[Over(G::Course, 4)], &[
         step("mothers", "The Mothers at the Ministry", "scroll",
             "Nineteen women come to the justice ministry every Thursday and ask about their imprisoned sons. A porter has kept his own list of the names for years. It differs from the official register.",
             &[

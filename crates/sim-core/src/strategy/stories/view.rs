@@ -67,6 +67,9 @@ impl World {
     /// The card for one open decision, whichever table it was written in.
     pub fn decision_card(&self, content: &Content, d: &PendingDecision) -> Option<StoryCard> {
         self.strategy.as_ref()?;
+        if let Some(card) = self.shock_card(content, &d.event) {
+            return Some(card);
+        }
         if let Some((chain, step)) = read_key(&d.event) {
             return Some(self.story_card(content, &self.player, chain, step));
         }
@@ -81,8 +84,8 @@ impl World {
             options: options
                 .map(|(index, o)| StoryOption {
                     index,
-                    label: o.label.clone(),
-                    text: o.text.clone(),
+                    label: answer_words(event, index).0.into(),
+                    text: answer_words(event, index).1.into(),
                     tags: (o.effects.iter())
                         .filter(|e| e.amount != 0)
                         .map(|e| self.effect_tag(content, &self.player, e))
@@ -268,8 +271,10 @@ impl World {
             If::Opening => self.overhaul_direction(id) > 0,
             If::Closing => self.overhaul_direction(id) < 0,
             If::Throne => self.crown(id).is_some(),
+            If::Among(codes) => codes.contains(&id.0.as_str()),
             If::Not(codes) => !codes.contains(&id.0.as_str()),
             If::No(other) => !self.story_fact(content, id, *other),
+            If::Either(facts) => facts.iter().any(|f| self.story_fact(content, id, *f)),
             If::Faithful(family, percent) => {
                 let family = match family {
                     Family::Islam => "islam",
@@ -301,7 +306,10 @@ impl World {
             Gauge::Energy => c.energy_capacity,
             Gauge::Food => c.food_capacity,
             Gauge::Tension => state.tension,
-            Gauge::Years => (self.day.units() / 365) as i32,
+            Gauge::Course => {
+                let told = self.ledger(id).map_or(0, |l| l.ended.len());
+                i32::try_from((n.completed.len() + told) / 3).unwrap_or(i32::MAX)
+            }
             Gauge::Office => {
                 ((self.day.units() - p.office_since.units().min(self.day.units())) / 365) as i32
             }

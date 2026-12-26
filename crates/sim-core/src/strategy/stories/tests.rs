@@ -115,7 +115,7 @@ fn every_power_and_every_system_of_rule_has_its_own_stories() {
         assert!(own.iter().filter(|c| c.steps.len() >= 3).count() >= 3);
         // Something is left to tell in the second decade.
         let late = |c: &&&Chain| {
-            (c.cause.iter()).any(|f| matches!(f, If::Over(Gauge::Years, y) if *y >= 7))
+            (c.cause.iter()).any(|f| matches!(f, If::Over(Gauge::Course, y) if *y >= 7))
         };
         assert!(own.iter().any(|c| late(&c)), "{}", n.country.0);
     }
@@ -192,15 +192,20 @@ fn every_consequence_names_something_that_exists() {
         if chain.scope == Scope::World {
             // One story begins for everybody, so only the world itself can cause it.
             for f in chain.cause.iter().chain(chain.drive.iter().map(|(f, _)| f)) {
+                let parts = match f {
+                    If::Either(facts) => *facts,
+                    one => std::slice::from_ref(one),
+                };
                 assert!(
-                    matches!(
+                    parts.iter().all(|f| matches!(
                         f,
-                        If::Over(Gauge::Years | Gauge::Tension, _)
+                        If::Over(Gauge::Tension, _)
+                            | If::Under(Gauge::Tension, _)
                             | If::Hot(..)
                             | If::Cool(..)
                             | If::Dear(..)
                             | If::Cheap(..)
-                    ),
+                    )),
                     "{}: {f:?}",
                     chain.id
                 );
@@ -487,4 +492,78 @@ fn a_story_ends_when_its_system_of_rule_does() {
     assert!(w.st().decisions.is_empty());
     assert!(w.ledger(&me).unwrap().runs.is_empty());
     w.stories_validate().unwrap();
+}
+
+#[test]
+fn stories_about_a_place_name_countries_of_this_world_and_reach_most_of_them() {
+    let content = Content::grand_strategy_world().unwrap();
+    let nations = &content.strategy.as_ref().unwrap().nations;
+    let mut homes: BTreeMap<&str, usize> = BTreeMap::new();
+    for chain in places::CHAINS {
+        let Some(If::Among(codes)) = chain.cause.first() else {
+            panic!("{}: no place", chain.id);
+        };
+        assert!(codes.len() >= 3, "{}", chain.id);
+        assert!(codes.is_sorted(), "{}", chain.id);
+        for code in *codes {
+            let known = nations.iter().any(|n| n.country.0 == *code);
+            assert!(known, "{}: {code}", chain.id);
+            *homes.entry(code).or_default() += 1;
+        }
+    }
+    // Two countries in three have a story about their own land.
+    assert!(homes.len() * 3 >= nations.len() * 2, "{}", homes.len());
+}
+
+#[test]
+fn a_story_about_this_kind_of_country_comes_before_one_that_fits_anybody() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let (mut close, mut general, mut firsts) = (0, 0, BTreeSet::new());
+    for seed in 0..12 {
+        for code in ["SAU", "GBR", "PAK"] {
+            let mut w = World::new(&content, CountryId(code.into()), seed).unwrap();
+            let me = w.player.clone();
+            for day in (50..4_000).step_by(30) {
+                w.day = CampaignDay::new(day);
+                w.start_story(&content, &me);
+                if let Some(r) = w.ledger(&me).and_then(|l| l.runs.first()) {
+                    let chain = find_chain(&r.chain).unwrap();
+                    let anyone = shared::CHAINS.iter().any(|c| c.id == chain.id);
+                    *(if anyone { &mut general } else { &mut close }) += 1;
+                    firsts.insert(format!("{code}:{}", r.chain));
+                    break;
+                }
+            }
+        }
+    }
+    assert!(close >= 33 && general <= 3, "{close} against {general}");
+    // The same country does not open with the same story in every campaign.
+    assert!(firsts.len() >= 9, "{firsts:?}");
+}
+
+#[test]
+fn a_world_story_asks_only_the_governments_it_concerns() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    for (id, facts) in world::CONCERNS {
+        assert!(find_chain(id).is_some_and(|c| c.scope == Scope::World));
+        assert!(!facts.is_empty(), "{id}");
+    }
+    let mut asked = BTreeMap::<String, usize>::new();
+    for seed in 0..12 {
+        let mut w = World::new(&content, CountryId("GBR".into()), seed).unwrap();
+        w.st_mut().tension = 50;
+        let ids: Vec<CountryId> = w.st().nations.keys().cloned().collect();
+        for day in (400..1_400).step_by(30) {
+            w.day = CampaignDay::new(day);
+            w.start_world_story(&content, &ids);
+        }
+        for chain in w.st().stories.world.keys() {
+            let told = |l: &&StoryLedger| l.runs.iter().any(|r| r.chain == *chain);
+            let count = w.st().stories.nations.values().filter(told).count();
+            assert!(count > 0, "{chain} concerns nobody");
+            asked.insert(chain.clone(), count);
+        }
+    }
+    let all = content.strategy.as_ref().unwrap().nations.len();
+    assert!(asked.values().any(|n| *n < all), "{asked:?}");
 }

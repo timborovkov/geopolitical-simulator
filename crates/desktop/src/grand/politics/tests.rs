@@ -169,7 +169,7 @@ fn every_view_fits_every_width_for_every_power() {
                         View::People => "How people live",
                         View::Elections if c.regime.competitive() => "Opinion polls",
                         View::Elections => "chance the leadership is confirmed",
-                        View::Party => "Machine and money",
+                        View::Party => "Organisation and funds",
                         View::Streets => "Movements",
                     },
                 );

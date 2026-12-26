@@ -125,6 +125,18 @@ between countries, refugees and returns; small communities merge; the ledgers ar
 
 Moves are planned on the numbers at the start of the step, so nobody moves twice in a month.
 
+### Losses from outside
+
+Other systems reach the people through two functions in `population/losses.rs`, both called once a month from
+`population_month`, so that monthly flows, yearly figures and the household ledger agree:
+
+| Function | Takes | Does |
+|---|---|---|
+| `bury_by_band` | Deaths by province as children, working age and old (`shocks.toll`) | Spreads them over communities and ages by number, takes workers in proportion, books them as deaths. At most half of a band in a month |
+| `plan_flight` | People by province who give up their homes (`shock_leavers`, from `wounds.homeless`) | Plans moves to up to four large, near and unharmed provinces of the same country, towns first; a province takes in at most one for every 400 of its people a month, and the others wait; `carry_out` books them like other moves |
+
+Homes lost also weigh on living standards and safety, and so on moves abroad. Deaths from hunger last month stand in `CountryPeople::hungry`.
+
 ## Borders, papers and leaving
 
 The law says who may come. The **guard** decides how far that is true: its funding is a yearly cost and its

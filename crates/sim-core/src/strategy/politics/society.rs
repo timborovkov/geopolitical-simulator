@@ -1143,6 +1143,7 @@ impl World {
                 (98 - c.report.food_coverage).clamp(0, 25)
             }
             Cause::Peace => n.exhaustion / 2,
+            Cause::Nature => self.weather_harm(id) + (self.warming_permille() / 50).min(12) as i32,
             Cause::Nation if n.overlord.is_some() => 25,
             Cause::Order => (p.unrest - 20).clamp(0, 25),
             Cause::Freedoms | Cause::CleanHands => {

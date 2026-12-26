@@ -197,7 +197,9 @@ fn harvests_differ_from_year_to_year_and_country_to_country() {
     assert!(crops.iter().any(|c| *c > 20) && crops.iter().any(|c| *c < -20));
     assert!(crops.iter().all(|c| (-110..=50).contains(c)), "{crops:?}");
     let grain = good("grain") as u8;
-    for l in e.lands.values().filter(|l| l.weather.crop != 0) {
-        assert_eq!(l.weather.output.get(&grain), Some(&l.weather.crop));
+    for (code, l) in &e.lands {
+        let made = l.weather.crop - world.harvest_lost(&id(code));
+        let shown = l.weather.output.get(&grain).copied().unwrap_or(0);
+        assert_eq!(shown, made, "{code}");
     }
 }

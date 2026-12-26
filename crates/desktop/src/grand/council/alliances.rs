@@ -194,7 +194,10 @@ impl Alliances {
             .filter(|c| *c != me && !allies.contains(c))
             .cloned()
             .collect();
-        foes.sort_by_key(|c| (state.opinion(me, c), c.clone()));
+        foes.sort_by_key(|c| {
+            let near = (content.strategy.as_ref()).is_some_and(|r| r.adjacent(me, c));
+            (state.opinion(me, c), !near, name_of(content, &c.0))
+        });
         tabs(
             ui,
             &mut self.attack,

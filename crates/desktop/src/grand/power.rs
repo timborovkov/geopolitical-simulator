@@ -569,7 +569,7 @@ pub(crate) fn hero(
                     .font(display(16.0))
                     .color(BRASS_BRIGHT),
             );
-            note(ui, &profile.trait_text);
+            note(ui, profile.quality());
             for effect in &profile.trait_effects {
                 ui.label(
                     RichText::new(world.effect_text(content, id, effect))

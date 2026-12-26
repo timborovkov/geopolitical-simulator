@@ -424,7 +424,7 @@ impl World {
                 day.units() + span + self.roll("credit-climate-span", span as i32 * 3 / 2) as u32,
             );
         }
-        let wars = self.st().wars.len() as i32;
+        let wars = self.st().new_wars() as i32;
         let (goal, calm) = match climate {
             CreditClimate::Easy => (170, 0),
             CreditClimate::Normal => (250, 5),

@@ -530,13 +530,7 @@ impl World {
                 let (law, old) = (r.law, r.old);
                 for k in GroupKind::ALL {
                     if self.law_gain(id, *k, law, old) < 0 {
-                        self.group_remember(
-                            id,
-                            Topic::Group(*k),
-                            -3,
-                            270,
-                            "Inspectors at the door",
-                        );
+                        self.group_remember(id, Topic::Group(*k), -3, 270, "Visits by inspectors");
                     }
                 }
                 self.set_politics_cooldown(id, format!("enforce:{}", category.label()), 365);

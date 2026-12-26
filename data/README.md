@@ -358,6 +358,26 @@ by hand. For the first four they were set to agree with the census of 2001 or 20
 Turkey publish no such count: estimates for the province of Tehran put Azerbaijanis between a fifth and a third, and one for Istanbul
 in 1990 put Kurds at 8 percent. Countries that the game holds as one province have only their national shares.
 
+## Natural hazards and climate
+
+[hazards.json](hazards.json) is a world grid of 72 rows and 144 columns with cells of 2.5 degrees. It holds only
+observations made before 2000; the game reads risks for [disasters](../docs/shocks.md) from it. All sources are
+works of the United States government in the public domain, read on 25 December 2026.
+
+| Source | Used for |
+|---|---|
+| [USGS earthquake catalogue](https://earthquake.usgs.gov/fdsnws/event/1/), magnitude 6 and above, 1950 to 1999 | Strong earthquakes a century within 250 km; deep ones count less |
+| [NOAA IBTrACS v04r01](https://www.ncei.noaa.gov/products/international-best-track-archive), 1970 to 1999 | Cyclones of hurricane strength a century within 200 km, and their main month |
+| [NOAA NCEI volcano locations](https://www.ngdc.noaa.gov/hazel/view/hazards/volcano/loc-search) | Volcanoes with eruptions in historical times within 150 km |
+| [NOAA PSL, CMAP precipitation](https://psl.noaa.gov/data/gridded/data.cmap.html), 1979 to 1999 | Rain a day, its difference from year to year, the wettest month |
+| [NOAA PSL, NCEP/NCAR reanalysis](https://psl.noaa.gov/data/gridded/data.ncep.reanalysis.html), 1970 to 1999 | Mean temperature of the warmest month |
+
+`scripts/build_hazards.py DIRECTORY` builds the file with numpy and netCDF4 from downloads named `quake.csv`
+(catalogue query as CSV), `ibtracs.csv` (`ibtracs.ALL.list.v04r01.csv`), `volcanoes-1.json` and so on (the pages of the
+`volcanolocs` service), `precip.mon.mean.nc` and `air.mon.mean.nc`. The archives are revised from time to time, so a later
+download can differ slightly. Rates are stored on a scale on which four steps double them. The catalogues are less
+complete for the 1950s and early 1960s, and a large cell hides differences within it. How often an event does damage, and how
+much, is an authored game value.
 ## Movements for self-rule in 2000
 
 [movements-2000.json](movements-2000.json) lists 89 movements in 54 of the 174 countries of a new campaign, keyed by country

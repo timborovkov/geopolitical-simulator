@@ -36,6 +36,7 @@ mod rebellion;
 mod roster;
 mod routes;
 mod runtime;
+mod shocks;
 mod statecraft;
 mod stories;
 mod theatre;
@@ -67,6 +68,7 @@ pub use provinces::*;
 pub use rebellion::*;
 pub use roster::*;
 pub use routes::*;
+pub use shocks::*;
 pub use statecraft::*;
 pub use stories::*;
 pub use theatre::*;
@@ -231,6 +233,9 @@ pub struct StrategyState {
     /// Sea routes, pipelines and power stations.
     #[serde(default)]
     pub routes: RouteState,
+    /// Disasters, epidemics, protection against them and the climate.
+    #[serde(default, skip_serializing_if = "ShockState::is_empty")]
+    pub shocks: ShockState,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ScoreRecord {
@@ -485,6 +490,8 @@ pub enum StrategyAction {
     Province(ProvinceOrder),
     /// Passages, pipelines and power stations.
     Route(RouteOrder),
+    /// Disasters, epidemics, protection against them and the climate.
+    Shock(ShockOrder),
     Population(PopulationOrder),
     /// Buildings, methods, owners, subsidies and duties.
     Economy(EcoOrder),
@@ -673,6 +680,7 @@ impl StrategyState {
             handovers: vec![],
             cheats: CheatState::default(),
             routes: RouteState::default(),
+            shocks: ShockState::default(),
         };
         state.provinces = ProvinceState::opening(content, &state.industry);
         if let Some(t) = state.nuclear.opening_treaty(state.next_id, start) {

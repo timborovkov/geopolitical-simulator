@@ -31,6 +31,7 @@ BATCH = 25
 # Too long for every pull request: up to ten minutes each on a slow machine. The nightly
 # full validation runs them with `cargo test`.
 NIGHTLY = {
+    "played_world::six_years_hold_a_few_wars_and_none_against_a_sheltered_state",
     "start_of_2000::new_organisations_depend_on_the_campaign",
     "stories::thirty_years_of_cards_keep_their_pace_and_their_variety",
     "unions::a_ratified_treaty_founds_a_union_and_takes_years",

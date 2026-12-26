@@ -171,7 +171,7 @@ pub fn influence(ui: &mut egui::Ui, content: &Content, world: &World) {
         ],
     );
 }
-pub fn approval(ui: &mut egui::Ui, world: &World) {
+pub fn approval(ui: &mut egui::Ui, content: &Content, world: &World) {
     let me = &world.player;
     let elected = world
         .politics_of(me)
@@ -183,7 +183,10 @@ pub fn approval(ui: &mut egui::Ui, world: &World) {
     } else {
         "Share of the people content with your rule. Nobody votes you out, but anger fills the streets and unsettles your circle."
     };
-    let Some(outlook) = world.approval_outlook(me).filter(|_| world.day.units() > 0) else {
+    let Some(outlook) = world
+        .approval_outlook(content, me)
+        .filter(|_| world.day.units() > 0)
+    else {
         sheet(ui, "Public approval", about, &[], &[]);
         return;
     };

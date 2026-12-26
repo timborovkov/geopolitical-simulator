@@ -402,7 +402,7 @@ impl World {
                 }
             }
             K::Suspend { code: c } | K::Expel { code: c } => {
-                a.add("Nobody likes to shut a door", -16);
+                a.add("Reluctance to expel a member", -16);
                 let all: i64 = org
                     .members
                     .iter()
@@ -471,6 +471,13 @@ impl World {
                     format!("Cohesion against the {} this needs", article.cohesion()),
                     (org.cohesion - article.cohesion()) / 2,
                 );
+                if *article == OrgArticle::ClimateTreaty && self.is_power(code) {
+                    let id = CountryId(code.into());
+                    a.add(
+                        "Its own view of carbon limits",
+                        (self.carbon_score(&id) - 4).clamp(-24, 16),
+                    );
+                }
                 if *article == OrgArticle::HumanRights && !self.org_open_government(content, code) {
                     a.add("It would be the first to break it", -60);
                 }
@@ -608,7 +615,7 @@ impl World {
                 );
             }
             K::Federate => {
-                a.add("A country gives itself up", -30);
+                a.add("Loss of national independence", -30);
                 a.add("May stay out itself", 16);
                 a.add("How far it likes to go", eager * 2);
                 a.add("Cohesion against the 80 this needs", org.cohesion - 80);

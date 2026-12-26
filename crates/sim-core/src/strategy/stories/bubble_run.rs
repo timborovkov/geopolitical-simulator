@@ -158,9 +158,19 @@ fn answer_heat(chain: &str, step: &str, option: usize) -> Option<(BubbleKind, i3
         .find(|a| a.0 == chain && a.1 == step && a.2 == option)
         .map(|a| (a.3, a.4, a.5))
 }
-/// Chains that only a bubble may start, never the monthly lot.
+/// Chains that the monthly lot never starts: a bubble starts the first three. The others
+/// told of disasters by lot; the shocks of the world itself have taken their place, and
+/// only campaigns that were living through one still finish it.
 pub(super) fn waits_for_a_bubble(chain: &str) -> bool {
-    matches!(chain, "world_crash" | "share_crash" | "homes_warning")
+    matches!(
+        chain,
+        "world_crash"
+            | "share_crash"
+            | "homes_warning"
+            | "world_fever"
+            | "world_wave"
+            | "any_river"
+    )
 }
 
 impl World {

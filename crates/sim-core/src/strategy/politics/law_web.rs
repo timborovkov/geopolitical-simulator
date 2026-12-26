@@ -142,17 +142,17 @@ pub static TIES: &[Tie] = &[
     needs(
         Serfdom,
         &[SecretPolice, Gendarmerie],
-        "Nobody stays on the land without armed men on the road.",
+        "Serfs are kept on the estates by force, which needs armed police.",
     ),
     needs(
         BondedLabour,
         &[SecretPolice, Gendarmerie, NationalPolice],
-        "Somebody has to bring back those who run.",
+        "Police have to return workers who leave.",
     ),
     rules_out(
         BondedLabour,
         &[IndependentCourts, ConstitutionalCourt, FreeUnions],
-        "The first case would end it.",
+        "Such courts and rights would forbid it.",
     ),
     rules_out(
         Serfdom,
@@ -162,12 +162,12 @@ pub static TIES: &[Tie] = &[
             FreeUnions,
             EqualRights,
         ],
-        "The first case would end it.",
+        "Such courts and rights would forbid it.",
     ),
     rules_out(
         NoDeparture,
         &[OpenDoor, IndependentCourts, ConstitutionalCourt],
-        "A closed door opens for nobody.",
+        "Citizens who may not leave cannot also have open borders or a court to appeal to.",
     ),
     helps(
         WatchdogAgency,
@@ -237,7 +237,7 @@ pub static TIES: &[Tie] = &[
     helps(
         LoyalCourts,
         &[CentralRule, StatePress],
-        "The verdicts receive little public attention.",
+        "Newspapers and local bodies do not question the verdicts.",
     ),
     helps(
         LaterPension,
@@ -400,10 +400,10 @@ pub fn clashes(a: Statute, b: Statute) -> bool {
 political_enum!(
     /// What ordinary people worry about most in these years.
     PublicTemper {
-        Settled => "Leave well alone", Thrift => "Live within our means",
-        Solidarity => "Nobody left behind", Order => "Order first",
-        Liberty => "More room to breathe", Homeland => "Our own people first",
-        Green => "Clean up the country",
+        Settled => "No single concern", Thrift => "Debt and waste",
+        Solidarity => "Prices and public services", Order => "Crime and disorder",
+        Liberty => "Freedom and privacy", Homeland => "National interests",
+        Green => "Clean air and water",
     }
 );
 /// Shortest time one climate lasts.

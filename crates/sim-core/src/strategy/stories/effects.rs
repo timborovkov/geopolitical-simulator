@@ -459,7 +459,12 @@ impl World {
         }
     }
     /// Shake the world market, unless something is already shaking it.
-    pub(super) fn story_market(&mut self, shock: Shock, percent: i32, region: Option<&str>) {
+    pub(in crate::strategy) fn story_market(
+        &mut self,
+        shock: Shock,
+        percent: i32,
+        region: Option<&str>,
+    ) {
         let day = self.day;
         let market = &self.st().industry;
         if !market.events.is_empty() {

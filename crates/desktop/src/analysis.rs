@@ -228,10 +228,10 @@ impl Analysis {
                     .show(ui, |ui| {
                         for (sort, label) in [
                             (Sort::Name, "Country"),
-                            (Sort::Gdp, "Opening GDP"),
-                            (Sort::Debt, "Debt/GDP %"),
-                            (Sort::Approval, "Approval %"),
-                            (Sort::Needs, "Needs met %"),
+                            (Sort::Gdp, "GDP 2000"),
+                            (Sort::Debt, "Debt %"),
+                            (Sort::Approval, "Approval"),
+                            (Sort::Needs, "Needs met"),
                         ] {
                             let marker = if self.sort == sort {
                                 if self.ascending { " (asc)" } else { " (desc)" }
@@ -274,7 +274,7 @@ impl Analysis {
                         }
                     });
             });
-        ui.fine("Click a heading to sort. Opening GDP comes from the scenario; the rest are published monthly. Unknown figures sort last.");
+        ui.fine("Click a heading to sort. GDP 2000 is the size of the economy at the start; debt is a percentage of GDP. The other figures are published monthly. Unknown figures sort last.");
     }
 }
 #[cfg(test)]

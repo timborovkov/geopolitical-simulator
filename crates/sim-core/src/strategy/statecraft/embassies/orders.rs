@@ -43,8 +43,8 @@ impl World {
         let state = self.st();
         let mut a = Acceptance::default();
         match level {
-            Ties::Severed | Ties::Interests => a.add("Talking costs nothing", 14),
-            Ties::Charge => a.add("A flag of one's own is useful", 8),
+            Ties::Severed | Ties::Interests => a.add("Contact is useful to both", 14),
+            Ties::Charge => a.add("A full embassy is useful", 8),
             Ties::Embassy => a.add("Ambassadors are the normal state of affairs", 5),
             Ties::Mission => a.add("Hundreds more foreigners to watch", -14),
         }

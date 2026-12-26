@@ -50,6 +50,8 @@ pub(super) struct Lives {
     pub deaths: [i64; 3],
     pub into_working: i64,
     pub into_older: i64,
+    /// Part of the deaths that hunger caused.
+    pub hungry: i64,
 }
 pub(super) fn live_month(
     c: &mut Community,
@@ -71,6 +73,7 @@ pub(super) fn live_month(
     );
     let risk = rates.deaths(c, first);
     let before = c.bands();
+    let mut hungry = 0;
     for (i, n) in c.ages.iter_mut().enumerate() {
         // Hunger takes the youngest and the oldest first.
         let hunger = rates.hunger * if (1..=12).contains(&i) { 25 } else { 60 };
@@ -82,7 +85,9 @@ pub(super) fn live_month(
             ),
             stir(seed, 10 + i as u64),
         );
-        *n -= (dead as u32).min(*n);
+        let dead = (dead as u32).min(*n);
+        *n -= dead;
+        hungry += i64::from(dead) * hunger / (risk + hunger).max(1);
     }
     let after = c.bands();
     let mut into = [0; AGE_BANDS];
@@ -108,6 +113,7 @@ pub(super) fn live_month(
         deaths: std::array::from_fn(|i| before[i] - after[i]),
         into_working: into[3],
         into_older: into[13],
+        hungry,
     }
 }
 /// What decides how well people live, for every province at one moment.
@@ -386,7 +392,7 @@ impl World {
     }
     /// Percent of the food a country is short of. Richer countries waste more and store
     /// more, so that they can lose more before anybody goes hungry.
-    fn food_gap(&self, holder: &str) -> i64 {
+    pub(in crate::strategy) fn food_gap(&self, holder: &str) -> i64 {
         let spare = land_facts(holder).map_or(0, |f| f.income / 2000).min(20);
         self.countries
             .get(&CountryId(holder.into()))
@@ -442,7 +448,11 @@ impl World {
             .iter()
             .filter_map(|(id, p)| {
                 let hunger = self.food_gap(&p.counted_for).min(40) as i32 / 2;
+                // Tents and relatives' floors: one in ten without a home costs six points.
+                let lost = self.st().shocks.wound(id).homeless;
+                let shelter = (lost * 60 / p.count().max(1)).min(20) as i32;
                 let v = hunger
+                    + shelter
                     + if occupied.contains_key(id) { 15 } else { 0 }
                     + if rebels.contains_key(id) { 8 } else { 0 };
                 (v > 0).then(|| (id.clone(), v))
@@ -473,6 +483,10 @@ impl World {
             }
         }
         let month = stir(self.seed, u64::from(self.day.units()));
+        // The dead of disasters and epidemics since the last month.
+        let toll = std::mem::take(&mut self.st_mut().shocks.toll);
+        steps.push(self.bury_by_band(pop, &toll));
+        let mut hungry: BTreeMap<String, i64> = BTreeMap::new();
         let mut step = Postings::default();
         for (id, p) in &mut pop.provinces {
             let land = home_land(id);
@@ -487,6 +501,9 @@ impl World {
             for (k, c) in p.communities.iter_mut().enumerate() {
                 let lives = live_month(c, rates, &book.first, p.towns, stir(place, k as u64));
                 p.month.births += lives.births;
+                if lives.hungry > 0 {
+                    *hungry.entry(holder.clone()).or_default() += lives.hungry;
+                }
                 p.month.deaths += lives.deaths.iter().sum::<i64>();
                 if let Some(page) = step.page(self, id, &holder) {
                     page.births += lives.births as u64;
@@ -497,10 +514,17 @@ impl World {
             }
         }
         steps.push(step.0);
+        for (code, book) in &mut pop.countries {
+            book.hungry = hungry.remove(code).unwrap_or(0);
+        }
         let market = self.plain_labour_market(content, pop);
         for (id, p) in &mut pop.provinces {
             if let Some(r) = rates.get(&(p.counted_for.clone(), home_land(id).to_string())) {
-                work_month(p, market.posts(id), r);
+                let draw = labour::even_draw(
+                    u64::from(self.day.units() / 30),
+                    crate::stable_hash(id.as_bytes()),
+                );
+                work_month(p, market.posts(id), r, draw);
             }
         }
         self.bondage_month(pop, month);
@@ -532,8 +556,11 @@ impl World {
         let appeal = self.appeal_book(pop, &hard);
         self.border_month(content, pop, &mut steps);
         self.turn_waves(content, pop, &appeal, &hard, month);
-        // Both plans look at the same picture; people who go abroad leave first.
-        let mut moves = self.plan_moves_abroad(pop, &appeal, &hard, month);
+        // All plans look at the same picture; people without a home leave first, then those
+        // who go abroad.
+        let mut moves = self.plan_flight(pop, &self.shock_leavers());
+        self.shock_left(moves.iter().map(|m| (m.from.as_str(), m.count)));
+        moves.extend(self.plan_moves_abroad(pop, &appeal, &hard, month));
         moves.extend(self.plan_moves_within(pop, &appeal, month));
         steps.push(self.carry_out(pop, moves));
         if self.day.units().is_multiple_of(360) {

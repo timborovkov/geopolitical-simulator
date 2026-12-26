@@ -144,7 +144,7 @@ impl World {
             o.both(&format!("{} on the spot", r.name), good, bad);
         }
         if self.has_asset(AssetKind::Insider, owner, target) {
-            o.both("Your insider opens doors", 8, -4);
+            o.both("Help from your insider", 8, -4);
         }
         if self.has_asset(AssetKind::Tap, owner, target) {
             o.both("You hear their telephones", 5, 0);
