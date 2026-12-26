@@ -77,6 +77,23 @@ fn no_country_empties_in_the_first_months() {
     assert!(wrong.is_empty(), "{wrong:?}");
 }
 
+/// Wars older than the campaign are part of ordinary life on the first day.
+#[test]
+fn old_wars_do_not_drive_people_out_anew() {
+    let (_, first, later) = worlds();
+    let danger = |w: &World| state(w).population.countries["SLE"].danger;
+    assert!(danger(first) > 0);
+    for code in ["SLE", "AFG", "COD"] {
+        let (then, now) = (first.population_of(code), later.population_of(code));
+        assert!(
+            now.living >= then.living - 2,
+            "{code}: {} {}",
+            then.living,
+            now.living
+        );
+    }
+}
+
 #[test]
 fn few_people_change_province_anywhere() {
     let (_, _, later) = worlds();

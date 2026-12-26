@@ -274,6 +274,8 @@ moves and weighing countries against each other. Between months the layer is sha
 
 - Natives of a country in balance rarely leave. Guests go back to the country where most of their people live, and move on to a
   third one only when they flee. Danger drives people mostly to places nearby.
+- Wars that were under way on 1 January 2000 count as part of ordinary life: living standards and the usual moves are measured
+  with them. Only a worse war drives more people out, and peace lets fewer go.
 - Beyond 2 in a hundred people a year, or twice what is usual there, moves out of and into a country slow down, and never exceed
   that by more than 12 in a hundred. Both limits are authored.
 - Sexes are not stored; half of each age is taken to be women.

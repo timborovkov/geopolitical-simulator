@@ -1059,7 +1059,7 @@ impl PopulationState {
         }
     }
     /// Living standards begin where the wealth of the pops puts them.
-    fn live_by_wealth(&mut self, hard: &BTreeMap<String, i32>) {
+    pub(super) fn live_by_wealth(&mut self, hard: &BTreeMap<String, i32>) {
         let mut sums: BTreeMap<&str, (i64, i64)> = BTreeMap::new();
         for (id, p) in &mut self.provinces {
             for c in &mut p.communities {
