@@ -917,9 +917,14 @@ fn standing_commitments_and_idle_stockpiles_have_a_price() {
     let (_, income) = world.strategy_income(&content, &id("USA"));
     assert!(income.iter().any(|(l, v)| l == "Force upkeep" && *v < 0));
     // Exceptional approval becomes the expected standard and stops lifting the mood.
-    advance(&mut world, &content, 720);
-    let expected = world.strategy.as_ref().unwrap().nations[&id("USA")].expectations;
-    assert!(expected > 5, "expectations {expected}");
+    // They follow the mood down again, so the peak of the two years counts, not its last day.
+    let expected: Vec<i32> = (0..24)
+        .map(|_| {
+            advance(&mut world, &content, 30);
+            world.strategy.as_ref().unwrap().nations[&id("USA")].expectations
+        })
+        .collect();
+    assert!(expected.iter().any(|e| *e > 5), "{expected:?}");
     assert!(world.player_country().approval < 75);
 }
 
