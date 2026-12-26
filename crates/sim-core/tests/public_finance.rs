@@ -862,8 +862,8 @@ fn what_homes_lend_leaves_their_savings_and_no_forged_purse_passes() {
     run(&mut world, &content, days);
     run(&mut without, &content, days);
     let saved = |w: &World| {
-        let economy = &w.strategy.as_ref().unwrap().economy;
-        economy.purses_of("BRA").1 / ECO_MILLION
+        let s = w.strategy.as_ref().unwrap();
+        s.economy.purses_of(&*s.population, "BRA").1 / ECO_MILLION
     };
     let lent = saved(&without) - saved(&world);
     // The two campaigns drift a little apart on the way.

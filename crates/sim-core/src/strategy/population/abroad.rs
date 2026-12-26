@@ -4,12 +4,15 @@
 //! already there. How strongly it did so in 2000 is measured once, at the start, against
 //! the published balance of every country ([`World::measure_migration`]); from then on
 //! only the reasons decide. Laws and border guards act on the wish afterwards.
+use super::borders::FLIGHT;
 use super::month::AppealBook;
 use super::moves::Move;
 use super::*;
 
-/// Largest peoples of a country that are followed on their way abroad.
+/// Largest peoples of a country that are followed on their way abroad: those at home there,
+/// and those whose people mostly live elsewhere.
 const EMIGRANT_PEOPLES: usize = 5;
+const RETURNING_PEOPLES: usize = 3;
 /// Waves the world can follow at once.
 pub const MAX_WAVES: usize = 8;
 
@@ -20,6 +23,8 @@ pub(super) struct LandView {
     pub living: i32,
     /// Thousandths of the workforce without work.
     pub idle: i32,
+    /// People without a proper home for every thousand who have one.
+    pub crowd: i32,
     pub at: [i32; 2],
     /// Points lost to war, collapse or rule by fear.
     pub danger: i32,
@@ -35,6 +40,8 @@ pub(super) struct Wish {
     to: usize,
     weight: i64,
     gate: BorderGate,
+    /// Whether these people are guests who mostly live in another country.
+    guest: bool,
 }
 /// Many people of one kind on the way to one place at the same time.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -50,6 +57,9 @@ pub struct MigrationWave {
 /// Why people of one country want to live in another, in points.
 pub type MoveReasons = Vec<(&'static str, i32)>;
 
+/// Points for going back to the country where most of one's people live. AUTHORED.
+const HOMEWARD: i32 = 45;
+
 /// Doubles every ten points; one at zero points is 1024.
 fn eagerness(points: i32) -> i64 {
     const TENTHS: [i64; 10] = [1024, 1097, 1176, 1261, 1351, 1448, 1552, 1663, 1783, 1911];
@@ -60,6 +70,39 @@ fn eagerness(points: i32) -> i64 {
 }
 fn log2(v: i64) -> i32 {
     63 - v.max(1).leading_zeros() as i32
+}
+/// People a year for every 100,000 who may come or go before roads, offices and homes are
+/// too few for more, and how many more there can be at the very most. AUTHORED: the largest
+/// flights on record took about a tenth of a country in a year.
+const CALM: i64 = 2000;
+const FLOOD: i64 = 12_000;
+
+/// What is left of a wish to move once more people move than a country can see off or take
+/// in: everything up to `calm`, then less and less, and never `most` more than that.
+fn eased(want: i128, calm: i128, most: i128) -> i128 {
+    let over = want - calm;
+    if over <= 0 {
+        return want;
+    }
+    calm + over * most / (over + most).max(1)
+}
+/// Safety counts in full next door and for a quarter on the other side of the world: people
+/// run to the nearest safe place. No distance makes a dangerous country attractive.
+fn safety(points: i32, near: bool, far: i64) -> i32 {
+    if points <= 0 || near {
+        return points;
+    }
+    let part = (100 - (far - 1000) * 75 / 4000).clamp(25, 100);
+    points * part as i32 / 100
+}
+/// People who come and go in an ordinary year for every 100,000, even in a country in
+/// balance: natives, and guests. AUTHORED: of a hundred settled foreigners one or two leave
+/// in a year, of ten thousand natives one or two.
+fn turnover(code: &str) -> [i64; 2] {
+    [
+        15,
+        land_facts(code).map_or(35, |f| i64::from(f.foreign) * 3 / 2),
+    ]
 }
 pub(super) fn between(a: &LandView, b: &LandView) -> i64 {
     province_distance(a.at, b.at).isqrt() * 111 / 10
@@ -119,6 +162,8 @@ impl World {
             living: i64,
             idle: i64,
             labour: i64,
+            crowd: i64,
+            homes: i64,
             danger: i64,
             at: [i64; 2],
             peoples: BTreeMap<PeopleId, i64>,
@@ -130,6 +175,8 @@ impl World {
                 living: 0,
                 idle: 0,
                 labour: 0,
+                crowd: 0,
+                homes: 0,
                 danger: 0,
                 at: [0; 2],
                 peoples: BTreeMap::new(),
@@ -138,6 +185,8 @@ impl World {
             s.people += n;
             s.idle += p.doing(PopJob::Idle);
             s.labour += p.labour();
+            s.crowd += (n - p.homes).max(0);
+            s.homes += p.homes;
             s.danger += n * i64::from(hard.get(id).copied().unwrap_or(0));
             let at = province_place(id);
             s.at[0] += n * i64::from(at[0]);
@@ -175,6 +224,7 @@ impl World {
                     people: s.people,
                     living: (s.living / s.people) as i32,
                     idle: (s.idle * 1000 / s.labour.max(1)) as i32,
+                    crowd: (s.crowd * 1000 / s.homes.max(1)) as i32,
                     at: [(s.at[0] / s.people) as i32, (s.at[1] / s.people) as i32],
                     danger: (s.danger / s.people) as i32 * 2
                         + unrest
@@ -193,12 +243,17 @@ impl World {
             .collect()
     }
     /// Reasons that are the same for everybody who moves from `a` to `b`.
-    fn common_reasons(a: &LandView, b: &LandView, far: i64) -> [(&'static str, i32); 5] {
-        let near = if a.borders.contains(&b.code) { 10 } else { 0 };
+    fn common_reasons(a: &LandView, b: &LandView, far: i64) -> [(&'static str, i32); 6] {
+        let next_door = a.borders.contains(&b.code);
+        let near = if next_door { 10 } else { 0 };
         [
             ("Standard of living", (b.living - a.living).clamp(-50, 50)),
             ("Work to be found", ((a.idle - b.idle) / 12).clamp(-15, 15)),
-            ("Safety", (a.danger - b.danger).clamp(-60, 60)),
+            ("Crowded homes there", -(b.crowd / 14).min(20)),
+            (
+                "Safety",
+                safety((a.danger - b.danger).clamp(-60, 60), next_door, far),
+            ),
             ("Distance", near - (far / 250).min(45) as i32),
             (
                 "Free movement",
@@ -220,19 +275,33 @@ impl World {
             (n / 10_000).min(b.people / 1000)
         }
     }
+    /// Everybody in a country who is like family: the people itself, and by half those who
+    /// speak its language there without being the main people of the country.
+    fn related(there: i64, speakers: i64, b: &LandView, people: PeopleId) -> i64 {
+        let own = if b.main == people { 0 } else { there };
+        there + (speakers - own).max(0) / 2
+    }
     /// Reasons of one people: those who went before them, and the language.
     fn own_reasons(there: i64, b: &LandView, people: PeopleId) -> [(&'static str, i32); 2] {
+        // Four points for every doubling, without steps: one step would send a third more.
+        let kin = (there / 1000 + 20).min(10_000_000);
         [
             (
                 "Relatives and neighbours there",
-                (log2(there / 20_000 + 1) * 4).min(36),
+                (log2(kin * kin / 400) * 2).min(36),
             ),
             ("Language", (b.main.closeness(people) * 8).min(20)),
         ]
     }
     /// Why a people of country `a` would rather live in country `b`.
     fn reasons_between(a: &LandView, b: &LandView, people: PeopleId) -> MoveReasons {
-        let there = b.peoples.get(&people).copied().unwrap_or(0) + Self::unlisted(a, b, people);
+        let tongue = &people.profile().tongue;
+        let speakers = (b.peoples.iter())
+            .filter(|(p, _)| **p != b.main && &p.profile().tongue == tongue)
+            .map(|(_, n)| *n)
+            .sum();
+        let there = b.peoples.get(&people).copied().unwrap_or(0);
+        let there = Self::related(there, speakers, b, people) + Self::unlisted(a, b, people);
         let mut out = Self::common_reasons(a, b, between(a, b)).to_vec();
         out.extend(Self::own_reasons(there, b, people));
         out
@@ -254,11 +323,34 @@ impl World {
     fn wishes_abroad(views: &[LandView]) -> Vec<Wish> {
         // Where every people lives, by country, so that nothing is looked up twice.
         let mut held: BTreeMap<PeopleId, Vec<i64>> = BTreeMap::new();
+        // The same for everybody who speaks a language away from its own country.
+        let mut speakers: BTreeMap<&str, Vec<i64>> = BTreeMap::new();
         for (i, v) in views.iter().enumerate() {
             for (people, n) in &v.peoples {
                 held.entry(*people).or_insert_with(|| vec![0; views.len()])[i] = *n;
+                if *people != v.main {
+                    speakers
+                        .entry(people.profile().tongue.as_str())
+                        .or_insert_with(|| vec![0; views.len()])[i] += *n;
+                }
             }
         }
+        let homes: BTreeMap<PeopleId, usize> = held
+            .iter()
+            // A group of many small peoples has no country to go back to.
+            .filter(|(people, _)| !people.id().starts_with("other_"))
+            .filter_map(|(people, at)| {
+                let most = (0..at.len()).max_by_key(|i| (at[*i], std::cmp::Reverse(*i)))?;
+                if at[most] * 2 > at.iter().sum::<i64>() || views[most].main == *people {
+                    return Some((*people, most));
+                }
+                // Scattered over many countries: the largest one that speaks their language.
+                (0..views.len())
+                    .filter(|i| views[*i].main.closeness(*people) >= 2)
+                    .max_by_key(|i| (views[*i].people, std::cmp::Reverse(*i)))
+                    .map(|i| (*people, i))
+            })
+            .collect();
         // Large countries have more room for newcomers, but not in proportion.
         let room: Vec<i64> = views
             .iter()
@@ -273,7 +365,14 @@ impl World {
                 .map(|(p, n)| (*p, *n))
                 .collect();
             peoples.sort_by_key(|(p, n)| (-*n, *p));
-            peoples.truncate(EMIGRANT_PEOPLES);
+            let is_guest =
+                |p: &PeopleId| *p != a.main && homes.get(p).is_some_and(|home| *home != o);
+            let mut kept = [0; 2];
+            peoples.retain(|(p, _)| {
+                let guest = usize::from(is_guest(p));
+                kept[guest] += 1;
+                kept[guest] <= [EMIGRANT_PEOPLES, RETURNING_PEOPLES][guest]
+            });
             let common: Vec<(i32, i64)> = views
                 .iter()
                 .map(|b| {
@@ -287,16 +386,26 @@ impl World {
                 .collect();
             for (people, n) in peoples {
                 let there = &held[&people];
+                let tongue = speakers.get(people.profile().tongue.as_str());
+                let home = homes.get(&people);
+                let guest = is_guest(&people);
                 for (d, b) in views.iter().enumerate() {
-                    if d == o {
+                    // Guests go home. They move on elsewhere only when they have to flee.
+                    if d == o || (guest && home != Some(&d) && a.danger < FLIGHT) {
                         continue;
                     }
                     let (points, far) = common[d];
+                    let near = Self::related(there[d], tongue.map_or(0, |t| t[d]), b, people);
                     let kin: i32 =
-                        Self::own_reasons(there[d] + Self::unlisted(a, b, people), b, people)
+                        Self::own_reasons(near + Self::unlisted(a, b, people), b, people)
                             .iter()
                             .map(|(_, v)| *v)
-                            .sum();
+                            .sum::<i32>()
+                            + if guest && home == Some(&d) {
+                                HOMEWARD
+                            } else {
+                                0
+                            };
                     let weight = eagerness(points + kin) * (n / 1000 + 1) / 1000 * room[d];
                     if weight == 0 {
                         continue;
@@ -309,6 +418,7 @@ impl World {
                             to: d,
                             weight,
                             gate,
+                            guest,
                         });
                     }
                 }
@@ -321,11 +431,8 @@ impl World {
     pub(super) fn measure_migration(&self, pop: &mut PopulationState) {
         let views = self.land_views(pop, &self.hardships(pop));
         let wishes = Self::wishes_abroad(&views);
-        // Even a country in balance sees people come and go.
-        let turnover =
-            |v: &LandView| land_facts(&v.code).map_or(200, |f| i64::from(f.foreign) * 6 + 60);
-        let net = |v: &LandView| land_facts(&v.code).map_or(0, |f| f.net.clamp(-1500, 2500));
-        let mut out: Vec<i128> = vec![];
+        let net = |v: &LandView| land_facts(&v.code).map_or(0, |f| f.net.clamp(-4000, 6000));
+        let mut out: Vec<[i128; 2]> = vec![];
         let mut inn: Vec<i128> = vec![];
         // The published balances do not add up over the world. Gains and losses meet halfway;
         // the ordinary coming and going of each country stays as it is.
@@ -341,25 +448,36 @@ impl World {
         for v in &views {
             let people = i128::from(v.people);
             // Flows a year in thousandths of a person.
-            let usual = people * i128::from(turnover(v) / 4);
+            let usual = turnover(&v.code).map(|n| people * i128::from(n));
             let lost = people * i128::from((-net(v)).max(0)) * middle / losses;
             let gained = people * i128::from(net(v).max(0)) * middle / gains;
-            out.push((usual + lost) / 100);
-            inn.push((usual + gained) / 100);
+            out.push([(usual[0] + lost) / 100, usual[1] / 100]);
+            inn.push((usual[0] + usual[1] + gained) / 100);
         }
-        let mut drive = vec![1_i128 << 20; views.len()];
+        // Where no guests are followed, the natives make up for them.
+        let mut guests = vec![false; views.len()];
+        for w in wishes.iter().filter(|w| w.guest) {
+            guests[w.from] = true;
+        }
+        for (out, _) in out.iter_mut().zip(&guests).filter(|(_, g)| !**g) {
+            *out = [out[0] + out[1], 0];
+        }
+        let mut drive = vec![[1_i128 << 20; 2]; views.len()];
         let mut draw = vec![1_i128 << 20; views.len()];
         for _ in 0..12 {
-            let mut sums = vec![0_i128; views.len()];
+            let mut sums = vec![[0_i128; 2]; views.len()];
             for w in &wishes {
-                sums[w.from] += (i128::from(w.weight * w.gate.all() / 1000) * draw[w.to]) >> 20;
+                sums[w.from][usize::from(w.guest)] +=
+                    (i128::from(w.weight * w.gate.all() / 1000) * draw[w.to]) >> 20;
             }
             for ((v, sum), want) in drive.iter_mut().zip(sums).zip(&out) {
-                *v = ((*want << 20) / sum.max(1)).clamp(1, 1 << 50);
+                *v = std::array::from_fn(|i| ((want[i] << 20) / sum[i].max(1)).clamp(1, 1 << 50));
             }
             let mut sums = vec![0_i128; views.len()];
             for w in &wishes {
-                sums[w.to] += (i128::from(w.weight * w.gate.all() / 1000) * drive[w.from]) >> 20;
+                sums[w.to] += (i128::from(w.weight * w.gate.all() / 1000)
+                    * drive[w.from][usize::from(w.guest)])
+                    >> 20;
             }
             for ((v, sum), want) in draw.iter_mut().zip(sums).zip(&inn) {
                 *v = ((*want << 20) / sum.max(1)).clamp(1, 1 << 50);
@@ -367,9 +485,37 @@ impl World {
         }
         for ((v, drive), draw) in views.iter().zip(drive).zip(draw) {
             if let Some(book) = pop.countries.get_mut(&v.code) {
-                book.drive = drive as i64;
+                book.drive = drive[0] as i64;
+                book.guest_drive = drive[1] as i64;
                 book.draw = draw as i64;
                 book.danger = v.danger;
+            }
+        }
+    }
+    /// Keep the sum of all moves out of a country, and then into one, to what can happen.
+    fn ease_moves(views: &[LandView], wanted: &mut [(Wish, i64)]) {
+        for leaving in [true, false] {
+            let side = |w: &Wish| if leaving { w.from } else { w.to };
+            let mut sums = vec![0_i128; views.len()];
+            for (w, yearly) in wanted.iter() {
+                sums[side(w)] += i128::from(*yearly) * i128::from(w.gate.all()) / 1000;
+            }
+            let kept: Vec<i128> = views
+                .iter()
+                .zip(&sums)
+                .map(|(v, sum)| {
+                    let net = land_facts(&v.code).map_or(0, |f| f.net);
+                    let usual = turnover(&v.code).iter().sum::<i64>()
+                        + if leaving { -net } else { net }.max(0);
+                    let share = |rate: i64| i128::from(v.people) * i128::from(rate) / 100;
+                    eased(*sum, share(CALM.max(usual * 2)), share(FLOOD))
+                })
+                .collect();
+            for (w, yearly) in wanted.iter_mut() {
+                let at = side(w);
+                if kept[at] < sums[at] {
+                    *yearly = (i128::from(*yearly) * kept[at] / sums[at]) as i64;
+                }
             }
         }
     }
@@ -382,30 +528,42 @@ impl World {
         month: u64,
     ) -> Vec<Move> {
         let views = self.land_views(pop, hard);
-        let books: Vec<Option<(i64, i64)>> = views
+        let books: Vec<Option<([i64; 2], i64)>> = views
             .iter()
-            .map(|v| pop.countries.get(&v.code).map(|b| (b.drive, b.draw)))
+            .map(|v| {
+                pop.countries
+                    .get(&v.code)
+                    .map(|b| ([b.drive, b.guest_drive], b.draw))
+            })
             .collect();
-        let mut flows: Vec<(usize, PeopleId, usize, PopPapers, i64, i64, u64)> = vec![];
+        // How many would go in a year, in thousandths of a person.
+        let mut wanted: Vec<(Wish, i64)> = vec![];
         for w in Self::wishes_abroad(&views) {
-            let (o, d, people, gate) = (w.from, w.to, w.people, w.gate);
+            let (o, d) = (w.from, w.to);
             let (a, b) = (&views[o], &views[d]);
             let (Some((drive, _)), Some((_, draw))) = (books[o], books[d]) else {
                 continue;
             };
-            let yearly =
-                (((i128::from(w.weight) * i128::from(drive)) >> 20) * i128::from(draw)) >> 20;
+            let yearly = (((i128::from(w.weight) * i128::from(drive[usize::from(w.guest)])) >> 20)
+                * i128::from(draw))
+                >> 20;
             // Nobody empties a country in a season.
             let yearly = yearly.min(i128::from(a.people) * 40) as i64;
             if yearly < 6000 {
                 continue;
             }
+            let wave = pop.waves.iter().any(|x| {
+                x.from == a.code && x.people == w.people && in_country(pop, &x.to, &b.code)
+            });
+            wanted.push((w, yearly * if wave { 4 } else { 1 }));
+        }
+        Self::ease_moves(&views, &mut wanted);
+        let mut flows: Vec<(usize, PeopleId, usize, PopPapers, i64, i64, u64)> = vec![];
+        for (w, yearly) in wanted {
+            let (o, d, people, gate) = (w.from, w.to, w.people, w.gate);
+            let (a, b) = (&views[o], &views[d]);
             // Thin streams travel as a group now and then, on average as many people.
             let party = (a.people / 40_000).clamp(5, 120);
-            let wave = pop
-                .waves
-                .iter()
-                .any(|w| w.from == a.code && w.people == people && in_country(pop, &w.to, &b.code));
             for (papers, share) in [
                 (PopPapers::Resident, gate.legal),
                 (PopPapers::Without, gate.hidden),
@@ -420,10 +578,7 @@ impl World {
                 );
                 let count = whole(
                     yearly,
-                    (
-                        share * MONTH.0 * if wave { 4 } else { 1 },
-                        1000 * 1000 * MONTH.1 * party,
-                    ),
+                    (share * MONTH.0, 1000 * 1000 * MONTH.1 * party),
                     seed,
                 ) * party;
                 if count > 0 {
@@ -557,6 +712,7 @@ impl World {
                         count: n,
                         papers,
                         picked,
+                        settled: false,
                     });
                 }
             }
@@ -654,4 +810,25 @@ fn in_country(pop: &PopulationState, province: &str, code: &str) -> bool {
     pop.provinces
         .get(province)
         .is_some_and(|p| p.counted_for == code)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn moves_are_eased_only_beyond_an_ordinary_pace() {
+        assert_eq!(eased(1500, 2000, 12_000), 1500);
+        assert_eq!(eased(2000, 2000, 12_000), 2000);
+        assert_eq!(eased(14_000, 2000, 12_000), 8000);
+        assert!(eased(1 << 60, 2000, 12_000) <= 14_000);
+    }
+    #[test]
+    fn danger_sends_people_to_the_nearest_safe_place() {
+        assert_eq!(safety(60, true, 3000), 60);
+        assert_eq!(safety(60, false, 900), 60);
+        assert_eq!(safety(60, false, 3000), 37);
+        assert_eq!(safety(60, false, 12_000), 15);
+        assert_eq!(safety(-60, false, 12_000), -60);
+    }
 }

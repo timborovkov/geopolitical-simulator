@@ -103,7 +103,7 @@ impl World {
     ) -> PlainLabourMarket {
         let state = self.st();
         let mut lands: BTreeMap<&str, Vec<&String>> = BTreeMap::new();
-        for (id, p) in &pop.provinces {
+        for (id, p) in pop.provinces.iter().filter(|(_, p)| p.market.is_none()) {
             lands.entry(p.counted_for.as_str()).or_default().push(id);
         }
         let mut offers = BTreeMap::new();
@@ -266,6 +266,16 @@ pub(super) fn work_month(
     rates: &HomeRates,
     draw: u64,
 ) {
+    if let Some(market) = p.market {
+        // The economy fills the posts every week; here people come of age and retire.
+        for c in &mut p.communities {
+            c.resize_trades(could_work(c, &rates.active));
+        }
+        p.owners_month(true);
+        p.show_all();
+        settle_towns(p, market.farm.into(), rates, draw);
+        return;
+    }
     p.posts = offers;
     let farm_before = p.doing(PopJob::Farm) * 1_000_000 / p.labour().max(1);
     for c in &mut p.communities {
@@ -341,13 +351,62 @@ pub(super) fn work_month(
             }
         }
     }
-    // Most families that leave the land move into town. Where there is hardly a town to go
-    // to, they take up other work in the village.
-    let farm = p.doing(PopJob::Farm) * 1_000_000 / p.labour().max(1);
-    let shift = (farm_before - farm) * (3 + (rates.facts.income / 1500).min(5)) / 10;
+    settle_towns(p, farm_before, rates, draw);
+}
+/// Millionths of a province that can move between village and town in a month, at most and
+/// for every ten thousandths that live in towns.
+const TOWN_PACE: [i64; 2] = [1000, 25];
+/// Of a thousand villagers, how many a year follow school, family and shops into town
+/// although the farm still needs them.
+const TOWN_PULL: i64 = 4;
+impl ProvincePeople {
+    /// Change the share in towns by some millionths of the province; what is less than a
+    /// thousandth waits for the next change.
+    pub(super) fn move_to_town(&mut self, millionths: i64) {
+        let Some(m) = &mut self.market else {
+            return;
+        };
+        let share = i64::from(self.towns) * 1000 + i64::from(m.near_town) + millionths;
+        let share = share.clamp(0, 995_000);
+        self.towns = (share / 1000) as i32;
+        m.near_town = (share % 1000) as i32;
+    }
+}
+/// Most families that leave the land move into town. Where there is hardly a town to go to,
+/// they take up other work in the village.
+fn settle_towns(p: &mut ProvincePeople, farm_before: i64, rates: &HomeRates, draw: u64) {
+    let farm = p.market.map_or_else(
+        || p.doing(PopJob::Farm) * 1_000_000 / p.labour().max(1),
+        |m| p.on_the_land(m),
+    );
+    let mut shift = (farm_before - farm) * (3 + (rates.facts.income / 1500).min(5)) / 10;
+    if p.market.is_some() {
+        shift += i64::from(1000 - p.towns) * TOWN_PULL * rates.freedom / 1000 / 12;
+    }
     let near = (150 + i64::from(p.towns) * 3).min(1000);
-    let step = whole(shift.abs() * near, (1, 1_000_000), draw) * shift.signum();
-    p.towns = (i64::from(p.towns) + step).clamp(0, 995) as i32;
+    // Homes and streets take time: a town cannot grow by much more than one in thirty a year.
+    // Who cannot move yet does so later.
+    let wanted = shift * near / 1000;
+    let pace = if p.market.is_some() {
+        (i64::from(p.towns.max(50)) * TOWN_PACE[1] / 10).min(TOWN_PACE[0])
+    } else {
+        i64::MAX
+    };
+    let part = wanted.clamp(-pace, pace);
+    if p.market.is_some() {
+        p.move_to_town(part);
+    } else {
+        let step = whole(part.abs(), (1, 1000), draw) * part.signum();
+        p.towns = (i64::from(p.towns) + step).clamp(0, 995) as i32;
+    }
+    if let Some(m) = &mut p.market {
+        let done = if part == wanted {
+            farm - farm_before
+        } else {
+            (farm - farm_before) * part / wanted
+        };
+        m.farm = (farm_before + done) as i32;
+    }
 }
 #[cfg(test)]
 mod tests {

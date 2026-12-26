@@ -31,6 +31,7 @@ mod parties;
 mod playable_countries;
 mod played_world;
 mod politics;
+mod pops;
 mod population;
 mod province_war;
 mod provinces;
@@ -49,6 +50,7 @@ mod trade;
 mod unions;
 mod world_countries;
 mod world_money;
+mod world_people;
 
 #[global_allocator]
 static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;

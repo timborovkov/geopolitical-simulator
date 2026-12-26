@@ -111,6 +111,7 @@ impl World {
                         count,
                         papers: here.communities[community].papers,
                         picked: 0,
+                        settled: true,
                     });
                 }
             }

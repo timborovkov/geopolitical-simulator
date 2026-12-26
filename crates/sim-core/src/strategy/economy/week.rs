@@ -769,7 +769,13 @@ impl EcoState {
                 .arrived
                 .min(eco_part(land.sent_home, land.share(&place.id), 1_000_000));
             land.arrived -= sent;
-            let gift = gift + sent;
+            let gift = match pops.help(&place.id, gift) {
+                Some(rest) => {
+                    land.treasury += rest;
+                    sent
+                }
+                None => gift + sent,
+            };
             let weight = |j: usize| heads[j] * if j == eco_job::IDLE { 4 } else { 1 };
             let all: i64 = (0..ECO_JOBS).map(weight).sum::<i64>().max(1);
             let mut left = gift;

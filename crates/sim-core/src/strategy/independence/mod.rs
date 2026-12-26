@@ -267,6 +267,20 @@ impl World {
             }
         }
     }
+    /// The same once more when the economy of the first day has settled how well people live.
+    pub(in crate::strategy) fn settle_opening_movements(&mut self) {
+        let mut list = std::mem::take(&mut self.ind_mut().movements);
+        for m in list.iter_mut().filter(|m| m.since == self.day) {
+            let row = movement_rows()
+                .iter()
+                .find(|r| r.country == m.country.0 && PeopleId::find(&r.people) == Some(m.people));
+            if let Some(row) = row {
+                (m.will, m.support) = (0, BTreeMap::new());
+                self.settle_will(m, row.support);
+            }
+        }
+        self.ind_mut().movements = list;
+    }
     pub(in crate::strategy) fn independence_valid(&self) -> Result<(), String> {
         let state = self.st();
         let s = &state.independence;

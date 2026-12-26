@@ -19,6 +19,10 @@ fn every_page_renders_without_changing_the_world() {
             Page::Moves,
             vec!["came from abroad", "Where newcomers come from"],
         ),
+        (
+            Page::Classes,
+            vec!["Middle class", "Professions", "income a head", "Basic food"],
+        ),
         (Page::Borders, vec!["Border guard", "Visas by country"]),
         (Page::Pensions, vec!["pensioners", "The rules"]),
     ] {

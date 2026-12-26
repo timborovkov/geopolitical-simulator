@@ -37,9 +37,9 @@ fn ramp(t: f32) -> Color32 {
     STOPS[i].lerp_to_gamma(STOPS[i + 1], t - i as f32)
 }
 /// Weekly sales of a province outside smallholdings, per person, on a scale to 1.
-fn density(e: &EcoState, p: &EcoPlace) -> f32 {
+fn density(p: &EcoPlace) -> f32 {
     let sales: i64 = p.buildings.iter().map(|b| b.sales).sum();
-    let people = e.people.0.get(&p.id).map_or(1, |h| h.people).max(1);
+    let people = p.people.max(1);
     ((sales * ECO_WEEKS / people).max(50) as f32 / 50.0).ln() / 1500.0_f32.ln()
 }
 fn output_each(e: &EcoState, code: &str) -> Option<i64> {
@@ -62,10 +62,10 @@ pub(in crate::grand) fn shade(lens: Lens, world: &World, code: &str) -> Option<S
             }
         },
         Lens::Factories => match e.place(code) {
-            Some(p) => ramp(density(e, p)),
+            Some(p) => ramp(density(p)),
             None => {
                 // A power seen from afar: the mean of its provinces.
-                let all: Vec<f32> = e.places_of(code).map(|p| density(e, p)).collect();
+                let all: Vec<f32> = e.places_of(code).map(density).collect();
                 (!all.is_empty()).then(|| ramp(all.iter().sum::<f32>() / all.len() as f32))?
             }
         },
@@ -93,7 +93,7 @@ pub(in crate::grand) fn fills(world: &World) -> BTreeMap<&'static str, Color32> 
     };
     province_profiles()
         .iter()
-        .filter_map(|p| Some((p.id.as_str(), ramp(density(e, e.place(&p.id)?)))))
+        .filter_map(|p| Some((p.id.as_str(), ramp(density(e.place(&p.id)?)))))
         .collect()
 }
 /// A line about the largest businesses of a province.

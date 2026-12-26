@@ -135,6 +135,9 @@ pub struct EcoPlace {
     /// Thousandths of adults with upper secondary schooling.
     #[serde(default)]
     pub schooling: i64,
+    /// Everybody who lives here, where the campaign keeps the people.
+    #[serde(default)]
+    pub people: i64,
     /// Hundredths of a level that its farmland, forest, coast, rivers and deposits can carry.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub limits: BTreeMap<String, i64>,

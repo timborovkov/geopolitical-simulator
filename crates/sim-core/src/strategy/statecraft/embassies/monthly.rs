@@ -553,7 +553,7 @@ impl World {
                 return;
             }
         }
-        if rich >= 90 && self.ai_chance(id, "embassy-visit", 2) {
+        if rich >= 90 && self.ai_chance(id, "embassy-visit", 8) {
             let mut best: Option<(i32, CountryId)> = None;
             for c in self.others(id) {
                 if self.visit_answer(content, id, &c).accepted()
