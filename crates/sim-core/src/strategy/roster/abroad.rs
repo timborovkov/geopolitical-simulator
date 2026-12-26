@@ -728,7 +728,8 @@ mod tests {
         let (content, mut w) = world("BRA");
         let (iraq, kuwait) = (id("IRQ"), id("KWT"));
         w.start_war(&content, &iraq, &kuwait, WarGoal::Humiliate);
-        let war = w.st().wars[0].id;
+        // The wars of January 2000 stand before it.
+        let war = w.st().wars.last().unwrap().id;
         let land: Vec<String> = (w.st().provinces_of("KWT"))
             .map(|(p, _)| p.to_string())
             .collect();
@@ -748,7 +749,8 @@ mod tests {
             );
         }
         for p in land.iter().filter(|p| **p != capital) {
-            assert!(ask(&w, &capital).unwrap_err().contains("last to go"));
+            let why = ask(&w, &capital).unwrap_err();
+            assert!(why.contains("after its other provinces"), "{why}");
             ask(&w, p).unwrap();
             w.cede_province(&content, &iraq, &kuwait, p);
         }

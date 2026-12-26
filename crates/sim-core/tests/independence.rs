@@ -520,8 +520,12 @@ fn wars_of_the_first_day_belong_to_movements_and_the_ceasefires_hold() {
     let world = World::new(&content, id("SRB"), 2000).unwrap();
     let rebels = &st(&world).rebels;
     let wars = movement_rows().iter().filter(|r| r.war.is_some()).count();
-    assert_eq!(rebels.risings.len(), wars);
-    for r in &rebels.risings {
+    // The others are fought for the government of a whole country.
+    let (peoples, rest): (Vec<_>, Vec<_>) =
+        (rebels.risings.iter()).partition(|r| r.movement.is_some());
+    assert_eq!(peoples.len(), wars);
+    assert!(rest.iter().all(|r| r.cause == RebelCause::Power));
+    for r in peoples {
         let m = st(&world).independence.movement(r.movement.unwrap());
         assert_eq!(m.unwrap().country.0, r.country);
         assert!(r.armed());
