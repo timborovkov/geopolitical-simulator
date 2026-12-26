@@ -1,6 +1,13 @@
 //! What governments remember: trust, favours, rivalry, infamy and containment.
 use super::*;
 
+/// What two governments have in common on paper.
+struct SharedTies {
+    treaties: i32,
+    tables: i32,
+    close: bool,
+}
+
 impl World {
     /// How far the world distrusts a power, 0 through 100.
     pub fn infamy(&self, id: &CountryId) -> i32 {
@@ -13,7 +20,8 @@ impl World {
     pub fn trust(&self, a: &CountryId, b: &CountryId) -> i32 {
         self.strategy
             .as_ref()
-            .map_or(0, |s| s.statecraft.esteem(a, b).trust)
+            .and_then(|s| s.statecraft.kept_esteem(a, b))
+            .map_or(0, |e| e.trust)
     }
     /// Blacken (or slowly restore) a government's name; the reason is shown to players.
     pub fn add_infamy(&mut self, id: &CountryId, amount: i32, reason: &str) {
@@ -127,26 +135,37 @@ impl World {
     pub(super) fn conduct_parts(&self, a: &CountryId, b: &CountryId) -> Vec<(String, i32)> {
         let s = self.sc();
         let mut parts = vec![];
-        let mut add = |label: &str, v: i32| {
+        for i in &s.incidents {
+            let ours = (&i.actor == a && &i.target == b) || (&i.actor == b && &i.target == a);
+            if ours && i.left != 0 {
+                parts.push((i.text.clone(), i.left));
+            }
+        }
+        let shared = SharedTies {
+            treaties: s.treaties_between(a, b).count() as i32,
+            tables: s.orgs.loose_ties(&a.0, &b.0),
+            close: s.share_org(a, b),
+        };
+        self.conduct_from(a, b, &shared, &mut |label, v| {
             if v != 0 {
                 parts.push((label.to_string(), v));
             }
-        };
-        for i in &s.incidents {
-            if (&i.actor == a && &i.target == b) || (&i.actor == b && &i.target == a) {
-                add(&i.text, i.left);
-            }
-        }
+        });
+        parts
+    }
+    /// The same without the incidents, from ties that were counted before.
+    fn conduct_from(
+        &self,
+        a: &CountryId,
+        b: &CountryId,
+        shared: &SharedTies,
+        add: &mut dyn FnMut(&str, i32),
+    ) {
+        let s = self.sc();
         add("Trust", (self.trust(a, b) + self.trust(b, a)) / 12);
-        add(
-            "Treaties in force",
-            (3 * s.treaties_between(a, b).count() as i32).min(6),
-        );
-        add(
-            "Seats at the same tables",
-            s.orgs.loose_ties(&a.0, &b.0).min(3),
-        );
-        if s.share_org(a, b) {
+        add("Treaties in force", (3 * shared.treaties).min(6));
+        add("Seats at the same tables", shared.tables.min(3));
+        if shared.close {
             add("Partners in an organisation", 5);
         } else {
             let dread = |v: i32| (v - WARY_AT).max(0) / 5;
@@ -158,15 +177,41 @@ impl World {
         if s.is_rival(a, b) || s.is_rival(b, a) {
             add("Declared rivalry", -12);
         }
-        parts.extend(self.interest_opinion(a, b));
-        parts
+        for (label, v) in self.interest_opinion(a, b) {
+            add(&label, v);
+        }
     }
     /// Extra settling level for every stored relationship, in the same order.
     pub(in crate::strategy) fn conduct_levels(&self) -> Vec<i32> {
+        // Every pair is asked for, so incidents, treaties and memberships are sorted once.
+        let s = self.sc();
+        fn pair<'a>(a: &'a CountryId, b: &'a CountryId) -> (&'a CountryId, &'a CountryId) {
+            if a < b { (a, b) } else { (b, a) }
+        }
+        let mut incidents: BTreeMap<_, i32> = BTreeMap::new();
+        for i in &s.incidents {
+            *incidents.entry(pair(&i.actor, &i.target)).or_default() += i.left;
+        }
+        let mut treaties: BTreeMap<_, i32> = BTreeMap::new();
+        for t in &s.treaties {
+            *treaties.entry(pair(&t.a, &t.b)).or_default() += 1;
+        }
+        let tables = s.orgs.seating();
         self.st()
             .relations
             .iter()
-            .map(|r| self.conduct_parts(&r.a, &r.b).iter().map(|p| p.1).sum())
+            .map(|r| {
+                let key = pair(&r.a, &r.b);
+                let (loose, close) = tables.shared(&r.a.0, &r.b.0);
+                let shared = SharedTies {
+                    treaties: treaties.get(&key).copied().unwrap_or(0),
+                    tables: loose,
+                    close,
+                };
+                let mut sum = incidents.get(&key).copied().unwrap_or(0);
+                self.conduct_from(&r.a, &r.b, &shared, &mut |_, v| sum += v);
+                sum
+            })
             .collect()
     }
     /// The opinion between two powers as signed reasons that add up exactly to it.

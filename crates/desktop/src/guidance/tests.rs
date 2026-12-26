@@ -386,7 +386,7 @@ fn the_clock_stops_only_for_what_the_player_chose() {
         event.day = world.day;
         event.country = me.clone();
         event.important = true;
-        world.events = vec![event];
+        world.events = vec![event].into();
         assert_eq!(halts(&world), expected, "{text}");
     }
 }

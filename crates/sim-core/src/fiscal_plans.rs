@@ -429,7 +429,12 @@ impl World {
             return;
         };
         // Resolve as an atomic package; refusal never leaves half a budget funded.
+        // The trial takes the long lists along instead of a copy: orders only add to them.
+        let journal = std::mem::take(&mut self.journal);
+        let ledger = std::mem::take(&mut self.ledger);
+        let (entries, payments) = (journal.len(), ledger.len());
         let mut trial = self.clone();
+        (trial.journal, trial.ledger) = (journal, ledger);
         let c = &mut **trial.countries.get_mut(id).expect("country");
         c.committed_cash.0 -= b.implementation_cost.0;
         let stored = c
@@ -488,6 +493,10 @@ impl World {
                 self.event(id,true,format!("Budget #{} enacted. Reserved implementation paid for its linked programmes; settings change only when each programme operates. Recurring bills remain subject to daily funding.",b.id.0));
             }
             Err(reason) => {
+                self.journal = std::mem::take(&mut trial.journal);
+                self.journal.truncate(entries);
+                self.ledger = std::mem::take(&mut trial.ledger);
+                self.ledger.truncate(payments);
                 let c = &mut **self.countries.get_mut(id).expect("country");
                 c.committed_cash.0 -= b.implementation_cost.0;
                 let b = c

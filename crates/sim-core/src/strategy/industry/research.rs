@@ -123,6 +123,9 @@ impl ResearchState {
 /// Days of idle work a country can hold in reserve.
 const BANK_DAYS: i64 = 90;
 
+/// No help brings a technology below this percentage of its cost.
+const LEAST_COST: i64 = 35;
+
 impl World {
     /// True once a country has mastered a technology.
     pub fn has_tech(&self, id: &CountryId, key: &str) -> bool {
@@ -194,8 +197,10 @@ impl World {
                 && !(t.branch.guarded() && state.industry.labs.controls(other, id))
             {
                 holders += 1;
-                if state.has_pact(id, other, Pact::Trade)
-                    || state.has_pact(id, other, Pact::Alliance)
+                // Five partners already give the most.
+                if friends < 5
+                    && (state.has_pact(id, other, Pact::Trade)
+                        || state.has_pact(id, other, Pact::Alliance))
                 {
                     friends += 1;
                 }
@@ -217,7 +222,7 @@ impl World {
             self.lab_cost_parts(id, t, holders > 0, &mut parts);
         }
         let percent = 100 + parts.iter().map(|(_, v)| i64::from(*v)).sum::<i64>();
-        (base * percent.max(35) / 100, parts)
+        (base * percent.max(LEAST_COST) / 100, parts)
     }
     pub fn tech_status(&self, id: &CountryId, t: &Tech) -> TechStatus {
         let Some(n) = self.national_industry(id) else {
@@ -282,6 +287,9 @@ impl World {
             let active: Vec<ActiveResearch> = r.active.clone();
             for a in active {
                 let t = tech(&a.tech).expect("technology");
+                if a.done < i64::from(t.cost()) * 100 * LEAST_COST / 100 {
+                    continue;
+                }
                 let need = self.research_cost(id, t).0;
                 if a.done >= need {
                     self.learn(content, id, t, a.done - need);

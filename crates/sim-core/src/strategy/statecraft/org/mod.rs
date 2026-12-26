@@ -302,6 +302,27 @@ impl Organisation {
         }
     }
 }
+/// The active seats of every country: which organisation, whether it is a close one, and
+/// whether a close one is in force. Sorted by organisation.
+pub(in super::super) struct Seating<'a>(BTreeMap<&'a str, Vec<(usize, bool, bool)>>);
+impl Seating<'_> {
+    /// The same as `loose_ties` and `close_pair`.
+    pub(in super::super) fn shared(&self, a: &str, b: &str) -> (i32, bool) {
+        let (mut loose, mut together) = (0, false);
+        let (Some(x), Some(y)) = (self.0.get(a), self.0.get(b)) else {
+            return (0, false);
+        };
+        let mut y = y.iter().peekable();
+        for (org, close, bound) in x {
+            while y.next_if(|s| s.0 < *org).is_some() {}
+            if y.peek().is_some_and(|s| s.0 == *org) {
+                loose += i32::from(!close);
+                together |= bound;
+            }
+        }
+        (loose, together)
+    }
+}
 impl OrgState {
     pub(super) fn opening(content: &Content) -> Self {
         Self {
@@ -333,6 +354,21 @@ impl OrgState {
             .iter()
             .filter(|o| !o.close() && o.active(a) && o.active(b))
             .count() as i32
+    }
+    /// Who sits where, for a caller that asks about every pair of countries.
+    pub(in super::super) fn seating(&self) -> Seating<'_> {
+        let mut seats: BTreeMap<&str, Vec<(usize, bool, bool)>> = BTreeMap::new();
+        for (i, o) in self.list.iter().enumerate() {
+            let (close, bound) = (o.close(), o.in_force() && o.close());
+            let mut seen = std::collections::BTreeSet::new();
+            for m in &o.members {
+                // The first entry of a member is the one that counts.
+                if seen.insert(m.code.as_str()) && m.active() {
+                    seats.entry(&m.code).or_default().push((i, close, bound));
+                }
+            }
+        }
+        Seating(seats)
     }
     /// Both take part in this article of one organisation.
     pub fn both(&self, a: &str, b: &str, article: OrgArticle) -> bool {

@@ -6,9 +6,46 @@ use crate::{
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
-#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Debug, Serialize, Deserialize, Eq)]
 #[serde(transparent)]
 pub struct CountryId(pub String);
+impl CountryId {
+    /// The three letters of an ordinary code as one number in the same order. Codes are
+    /// compared millions of times a day of the campaign.
+    #[inline]
+    fn letters(&self) -> Option<u32> {
+        match *self.0.as_bytes() {
+            [a, b, c] => Some(u32::from_be_bytes([0, a, b, c])),
+            _ => None,
+        }
+    }
+}
+/// The same answers as comparing the text.
+impl PartialEq for CountryId {
+    #[inline]
+    fn eq(&self, other: &Self) -> bool {
+        match (self.letters(), other.letters()) {
+            (Some(a), Some(b)) => a == b,
+            (None, None) => self.0 == other.0,
+            _ => false,
+        }
+    }
+}
+impl Ord for CountryId {
+    #[inline]
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        match (self.letters(), other.letters()) {
+            (Some(a), Some(b)) => a.cmp(&b),
+            _ => self.0.cmp(&other.0),
+        }
+    }
+}
+impl PartialOrd for CountryId {
+    #[inline]
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
+}
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]

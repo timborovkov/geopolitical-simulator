@@ -267,20 +267,32 @@ impl World {
     pub(in crate::strategy) fn base_readiness(&self, id: &CountryId) -> i32 {
         2 * (self.sc().bases_of(id).count() as i32).min(3)
     }
+    /// Alliances that give each country bases abroad, and that bring foreign soldiers to it.
+    pub(super) fn soldiers_abroad(&self) -> BTreeMap<CountryId, (i32, i32)> {
+        let mut count: BTreeMap<CountryId, (i32, i32)> = BTreeMap::new();
+        for b in self.sc().alliances.iter().filter(|b| !b.bases.is_empty()) {
+            for (i, guest) in b.bases.iter().enumerate() {
+                if !b.bases[..i].contains(guest) {
+                    count.entry(guest.clone()).or_default().0 += 1;
+                }
+            }
+            for (i, side) in [&b.a, &b.b].into_iter().enumerate() {
+                if (i == 0 || b.a != b.b) && b.bases.iter().any(|g| g != side) {
+                    count.entry(side.clone()).or_default().1 += 1;
+                }
+            }
+        }
+        count
+    }
     pub(super) fn alliance_effects(
         &self,
         id: &CountryId,
+        (abroad, hosted): (i32, i32),
         wanted: &mut Vec<(&'static str, EffectKind, i32)>,
     ) {
-        let abroad = (self.sc().bases_of(id).count() as i32).min(3);
+        let abroad = abroad.min(3);
         wanted.push(("Bases abroad", EffectKind::Combat, abroad));
         wanted.push(("Bases abroad", EffectKind::InfluenceGain, 2 * abroad));
-        let hosted = self
-            .sc()
-            .alliances
-            .iter()
-            .filter(|b| b.joins(id) && b.bases.iter().any(|g| g != id))
-            .count() as i32;
         wanted.push((
             "Allied soldiers stationed here",
             EffectKind::PublicMood,

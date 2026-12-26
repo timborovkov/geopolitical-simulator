@@ -146,7 +146,17 @@ pub struct StrategyDefinition {
 }
 impl StrategyDefinition {
     pub fn nation(&self, id: &CountryId) -> Option<&NationProfile> {
-        self.nations.iter().find(|n| &n.country == id)
+        thread_local! {
+            // Where a profile was last found; a wrong hint only costs a search.
+            static NEAR: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+        }
+        let hint = NEAR.get();
+        if let Some(n) = self.nations.get(hint).filter(|n| &n.country == id) {
+            return Some(n);
+        }
+        let at = self.nations.iter().position(|n| &n.country == id)?;
+        NEAR.set(at);
+        self.nations.get(at)
     }
     pub fn minor(&self, code: &str) -> Option<&MinorProfile> {
         // The bundled packs list them by code; a pack in another order is read through.

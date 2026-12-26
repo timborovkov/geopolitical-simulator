@@ -311,11 +311,10 @@ impl StatecraftState {
         state
     }
     pub fn esteem(&self, observer: &CountryId, subject: &CountryId) -> Esteem {
-        self.esteem
-            .get(observer)
-            .and_then(|m| m.get(subject))
-            .cloned()
-            .unwrap_or_default()
+        (self.kept_esteem(observer, subject).cloned()).unwrap_or_default()
+    }
+    fn kept_esteem(&self, observer: &CountryId, subject: &CountryId) -> Option<&Esteem> {
+        self.esteem.get(observer)?.get(subject)
     }
     pub(super) fn esteem_mut(&mut self, observer: &CountryId, subject: &CountryId) -> &mut Esteem {
         self.esteem
@@ -325,7 +324,8 @@ impl StatecraftState {
             .or_default()
     }
     pub fn is_rival(&self, a: &CountryId, b: &CountryId) -> bool {
-        self.esteem(a, b).rival_since.is_some()
+        self.kept_esteem(a, b)
+            .is_some_and(|e| e.rival_since.is_some())
     }
     pub fn rivals<'a>(&'a self, id: &CountryId) -> Vec<&'a CountryId> {
         self.esteem.get(id).map_or(vec![], |m| {
@@ -473,6 +473,7 @@ impl World {
         // Nothing below changes a membership or a mission, so both are counted once.
         let rounds = self.org_rounds(content);
         let missions = self.em().missions_by_country();
+        let soldiers = self.soldiers_abroad();
         let mut bound: BTreeMap<CountryId, Vec<usize>> = BTreeMap::new();
         for (i, t) in self.sc().treaties.iter().enumerate() {
             bound.entry(t.a.clone()).or_default().push(i);
@@ -487,7 +488,11 @@ impl World {
             self.org_effects(content, &id, &rounds, &mut wanted);
             self.council_effects(&id, &mut wanted);
             self.embassy_effects(&id, missions.get(&id).copied().unwrap_or(0), &mut wanted);
-            self.alliance_effects(&id, &mut wanted);
+            self.alliance_effects(
+                &id,
+                soldiers.get(&id).copied().unwrap_or_default(),
+                &mut wanted,
+            );
             self.espionage_effects(&id, &mut wanted);
             if let Some(c) = self.sc().containment(&id) {
                 wanted.push((

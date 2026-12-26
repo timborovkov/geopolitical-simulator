@@ -468,7 +468,7 @@ pub struct World {
     pub next_command: CommandId,
     pub next_project: u64,
     pub journal: Vec<JournalEntry>,
-    pub events: Vec<Event>,
+    pub events: crate::Shared<Vec<Event>>,
     pub ledger: Vec<LedgerEntry>,
     pub milestone_reported: bool,
 }
@@ -722,7 +722,7 @@ impl World {
             next_command: CommandId(1),
             next_project: 1,
             journal: Vec::new(),
-            events: Vec::new(),
+            events: crate::Shared::default(),
             ledger: Vec::new(),
             milestone_reported: false,
         };

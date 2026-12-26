@@ -116,7 +116,7 @@ impl World {
             }
             previous = event.day;
         }
-        let mut expected: BTreeMap<_, _> = sequences.clone();
+        let mut expected: BTreeMap<_, _> = sequences.iter().map(|(id, n)| (id, *n)).collect();
         for event in self.events.iter().rev() {
             let next = expected
                 .get_mut(&event.country)
@@ -125,11 +125,8 @@ impl World {
                 .checked_sub(1)
                 .filter(|n| *n > 0)
                 .ok_or("Invalid retained event reference number")?;
-            if event.id.as_ref()
-                != Some(&EventId {
-                    country: event.country.clone(),
-                    sequence: *next,
-                })
+            if !(event.id.as_ref())
+                .is_some_and(|id| id.country == event.country && id.sequence == *next)
             {
                 return Err("Duplicate, missing or out-of-order event reference".into());
             }

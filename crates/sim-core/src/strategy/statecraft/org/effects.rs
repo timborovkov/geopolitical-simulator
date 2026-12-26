@@ -96,12 +96,14 @@ impl World {
             all.map_or(0, |i| books.bound[i] - own)
         };
         let trade = |a: A, per: i64, most: i64| (partners(a) / per).min(most) as i32;
+        let own = org.member(code);
+        let bound = |a: A| own.is_some_and(|m| takes_part(m, a));
         // Only these ask who pays; finding out means weighing every member.
         let pays = [A::CommonBudget, A::DevelopmentBank, A::FiscalUnion]
             .into_iter()
-            .any(|a| org.binds(code, a))
+            .any(|a| org.has(a) && bound(a))
             && self.org_mass(content, code) >= books.payer_line;
-        for c in org.charter.iter().filter(|c| org.binds(code, c.article)) {
+        for c in org.charter.iter().filter(|c| bound(c.article)) {
             let mut add = |kind: EffectKind, v: i32| out.push((c.article, kind, v));
             match c.article {
                 A::HumanRights => add(E::InfluenceGain, 6),
