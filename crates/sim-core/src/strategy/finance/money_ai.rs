@@ -2,7 +2,12 @@
 use super::*;
 
 impl World {
-    fn money_order(&mut self, content: &Content, id: &CountryId, order: MoneyOrder) -> bool {
+    pub(super) fn money_order(
+        &mut self,
+        content: &Content,
+        id: &CountryId,
+        order: MoneyOrder,
+    ) -> bool {
         let action = StrategyAction::Finance(FinanceOrder::Money(order));
         self.strategy_quote(content, id, &action)
             .is_ok_and(|q| q.acceptance.is_none_or(|a| a.accepted()))
@@ -11,20 +16,32 @@ impl World {
     pub(super) fn ai_money(&mut self, content: &Content, id: &CountryId) {
         self.ai_prices(content, id);
         if self.currency_union_of(id).is_some() {
-            // Only a country at the end of its rope thinks of leaving.
+            // A union tied to another currency gives its members little rate to quarrel about.
+            if self.currency_union_of(id).is_some_and(|u| u.tie.is_some()) {
+                return;
+            }
+            // Only a country at the end of its rope leaves overnight.
             let lost = self.polity(id).unrest > 65 && self.purse(id).rating < SAFE_GRADE;
+            let strain = self.shared_money_strain(content, id);
             if lost && self.ai_chance(id, "leave-union", 4) {
                 self.money_order(content, id, MoneyOrder::LeaveUnion);
+            } else if self.coin(id).leaving.is_some() {
+                if strain < 25 && self.ai_chance(id, "stay-in", 15) {
+                    self.money_order(content, id, MoneyOrder::StayInUnion);
+                }
+            } else if strain > 60 && self.ai_chance(id, "prepare-exit", 2) {
+                self.money_order(content, id, MoneyOrder::PrepareExit);
             }
             return;
         }
+        self.ai_shared_money(content, id);
         self.ai_currency(content, id);
     }
     fn ai_currency(&mut self, content: &Content, id: &CountryId) {
         let m = self.coin(id).clone();
         let open = self.polity(id).regime.competitive();
         let cover = self.currency_cover(content, id);
-        let size = gdp(content, id);
+        let size = self.gdp(content, id);
         let cash = self.countries[id].available_cash().0;
         let dear = self.purse(id).currency - self.currency_fair_value(content, id);
         let held = matches!(m.regime, CurrencyRegime::Peg | CurrencyRegime::Managed);
@@ -67,11 +84,13 @@ impl World {
         if held && dear < -1200 && cover > 2500 && self.ai_chance(id, "revalue", 5) {
             self.money_order(content, id, MoneyOrder::MoveRate { percent: 5 });
         }
-        if m.regime == CurrencyRegime::Peg
-            && open
-            && m.pressure > 55
-            && self.ai_chance(id, "float", 10)
-        {
+        // Letting go in time costs less than being broken.
+        let odds = if m.regime == CurrencyRegime::Peg {
+            10
+        } else {
+            6
+        };
+        if held && open && m.pressure > 55 && self.ai_chance(id, "float", odds) {
             let regime = CurrencyRegime::Float;
             self.money_order(content, id, MoneyOrder::SetRegime { regime });
             return;
@@ -107,6 +126,10 @@ impl World {
             let amount = Money((cash - size * 6 / 100).min(size / 100));
             self.money_order(content, id, MoneyOrder::BuyReserves { amount });
         }
+        // The treaty right to stay out is given up only where the euro is popular already.
+        if open && self.euro_opt_out(id) && self.roll(&format!("opt-out:{}", id.0), 400) < 1 {
+            self.money_order(content, id, MoneyOrder::EndOptOut);
+        }
         if open
             && m.joining.is_none()
             && self.roll(&format!("join-union:{}", id.0), 600) < 1
@@ -131,7 +154,7 @@ impl World {
         } else if p.inflation > 1000 && self.ai_chance(id, "fix-prices", if open { 2 } else { 7 }) {
             self.money_order(content, id, MoneyOrder::PriceControls { on: true });
         }
-        let rich = self.countries[id].available_cash().0 * 100 > gdp(content, id) * 6;
+        let rich = self.countries[id].available_cash().0 * 100 > self.gdp(content, id) * 6;
         if m.subsidies {
             if (!rich || p.inflation < 300) && self.ai_chance(id, "end-subsidies", 8) {
                 self.money_order(content, id, MoneyOrder::Subsidies { on: false });

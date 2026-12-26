@@ -1,5 +1,4 @@
 //! Orders to the governing party, the campaign and the electoral machinery.
-use super::super::views::bps;
 use super::contests::shift_weight;
 use super::views::{lower, total};
 use super::*;
@@ -166,7 +165,7 @@ impl World {
         let elected = p.regime.competitive();
         let circle = lower(circle_name(&p.regime));
         let mut q = Quote::default();
-        let cash = |amount: i32| Money(bps(content, id, amount).max(1));
+        let cash = |amount: i32| Money(self.bps(content, id, amount).max(1));
         let fund = |points: i32| {
             if x.funds < points {
                 return Err(format!(
@@ -268,7 +267,11 @@ impl World {
                 ];
             }
             PartyOrder::Fundraise => {
-                self.rested(id, "fundraise", "Donors need a rest. Ask")?;
+                self.rested(
+                    id,
+                    "fundraise",
+                    "The donors gave money a short time ago. You can ask them",
+                )?;
                 q.influence = 4;
                 q.lines = vec![
                     format!(
@@ -714,7 +717,7 @@ impl World {
                     format!("Announced: {share}% in favour on a turnout of {turnout}%"),
                     format!("{} legitimacy", signed(authority)),
                     format!(
-                        "{} loyalty: the circle reads the number too",
+                        "{} loyalty of the inner circle, which sees the figure",
                         signed(loyalty)
                     ),
                 ];

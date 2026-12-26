@@ -30,7 +30,23 @@ pub enum MoneyOrder {
         friend: CountryId,
     },
     JoinUnion,
+    /// Overnight, whatever it costs.
     LeaveUnion,
+    /// Print notes and sort out debts for a year, then leave.
+    PrepareExit,
+    StayInUnion,
+    /// Give up the treaty right to stay out of the euro.
+    EndOptOut,
+    /// Invite others to found a shared currency, or change the terms on the table.
+    ProposeUnion {
+        terms: SharedMoneyTerms,
+    },
+    AnswerUnion {
+        host: CountryId,
+        yes: bool,
+    },
+    SignUnion,
+    LeaveTalks,
     SetPriceAim {
         target: i32,
     },
@@ -55,10 +71,7 @@ impl World {
     /// Orders that make no sense for a country without its own money.
     pub(super) fn shared_money_bars(&self, id: &CountryId) -> Result<(), String> {
         match self.currency_union_of(id) {
-            Some(u) => Err(format!(
-                "The shared central bank of the {} decides that, not you.",
-                u.name
-            )),
+            Some(u) => Err(format!("The {} decides that for all members.", u.bank)),
             None => Ok(()),
         }
     }
@@ -96,7 +109,7 @@ impl World {
         a.add("How the world is already", self.fin().panic / 8);
         a.add(
             "What you owe them already",
-            -((self.owed_between(friend, id) * 200 / gdp(content, id)) as i32),
+            -((self.owed_between(friend, id) * 200 / self.gdp(content, id)) as i32),
         );
         a.add(
             "Your credit rating",
@@ -113,10 +126,13 @@ impl World {
         id: &CountryId,
         order: &MoneyOrder,
     ) -> Result<Quote, String> {
+        if let Some(answer) = self.shared_terms(content, id, order) {
+            return answer;
+        }
         let mut q = Quote::default();
         let p = self.purse(id);
         let m = &p.money;
-        let size = gdp(content, id);
+        let size = self.gdp(content, id);
         let cover = m.reserves * 10_000 / size;
         let consult = |q: &mut Quote, matter: CreditMatter| -> Result<(), String> {
             self.matter_open(id, matter)?;
@@ -294,6 +310,9 @@ impl World {
                 if m.regime == CurrencyRegime::Union || m.joining.is_some() {
                     return Err("You are already in, or on the way.".into());
                 }
+                if self.money_signed(id) {
+                    return Err("You have signed for another shared currency.".into());
+                }
                 if let Some(why) = self.union_entry_bars(content, id).first() {
                     return Err(why.clone());
                 }
@@ -359,7 +378,7 @@ impl World {
             }
             MoneyOrder::Subsidies { on } => {
                 on_off(*on, m.subsidies)?;
-                let cost = bps(content, id, SUBSIDY_BPS);
+                let cost = self.bps(content, id, SUBSIDY_BPS);
                 if *on {
                     if self.countries[id].available_cash().0 < cost / 4 {
                         return Err("The treasury cannot pay for it.".into());
@@ -407,6 +426,8 @@ impl World {
                         .into(),
                 );
             }
+            // `shared_terms` has dealt with the rest.
+            _ => {}
         }
         Ok(q)
     }
@@ -415,7 +436,7 @@ impl World {
         self.shared_money_bars(id)
     }
     fn swap_size(&self, content: &Content, id: &CountryId, friend: &CountryId) -> i64 {
-        (self.coin(friend).reserves / 4).min(gdp(content, id) * 3 / 100)
+        (self.coin(friend).reserves / 4).min(self.gdp(content, id) * 3 / 100)
     }
     pub(super) fn money_apply(
         &mut self,
@@ -428,6 +449,9 @@ impl World {
         let me = name(content, id);
         let day = self.day;
         let later = |days: u32| CampaignDay::new(day.units() + days);
+        if self.shared_apply(content, id, order, refused)? {
+            return Ok(());
+        }
         let matter = match order {
             MoneyOrder::MoneyControls { on: true } => Some(CreditMatter::Controls),
             MoneyOrder::JoinUnion => Some(CreditMatter::JoinUnion),
@@ -442,9 +466,8 @@ impl World {
         }
         match order {
             MoneyOrder::SetRegime { regime } => {
-                let m = self.coin_mut(id);
-                m.regime = *regime;
-                m.pressure /= 2;
+                self.set_regime(id, *regime);
+                self.coin_mut(id).pressure /= 2;
                 self.rest(id, "regime", CURRENCY_REST_DAYS);
                 let word = regime.label().to_lowercase();
                 self.world_news(&[id], &format!("the currency of {me} changes: {word}."));
@@ -564,7 +587,7 @@ impl World {
                     &format!("{me} prepares to join the shared currency."),
                 );
             }
-            MoneyOrder::LeaveUnion => self.leave_currency_union(content, id),
+            MoneyOrder::LeaveUnion => self.leave_currency_union(content, id, false),
             MoneyOrder::SetPriceAim { target } => {
                 let p = self.purse_mut(id);
                 // A softer aim is believed at once, a harder one only when it is kept.
@@ -647,8 +670,11 @@ impl World {
                 p.expected_inflation = p.expected_inflation * kept / 100;
                 p.inflation = p.inflation * (kept + 25).min(100) / 100;
                 p.money.wages = p.money.wages * kept / 100;
-                p.money.quote = p.money.quote.saturating_mul(1000).min(1_000_000_000_000);
-                p.money.quote_history.clear();
+                p.money.quote = p.money.quote.saturating_mul(1000).min(MOST_QUOTE);
+                if let Some(t) = &mut p.money.tie {
+                    t.parity = t.parity.saturating_mul(1000);
+                }
+                p.money.old_units = p.money.old_units.saturating_mul(1000);
                 p.money.reforms += 1;
                 self.rest(id, "reform", 1800);
                 self.group_remember(
@@ -663,6 +689,8 @@ impl World {
                     &format!("{me} brings in new money, three zeros lighter."),
                 );
             }
+            // `shared_apply` has dealt with the rest.
+            _ => {}
         }
         Ok(())
     }

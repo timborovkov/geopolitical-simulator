@@ -119,7 +119,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         unrest: 22, grievances: 8, loyalty: 64, succession: 34,
         groups: [
             "New Town Developers", "Federation of Mill Unions", "Delta Growers", "Lawyers' and Doctors' Syndicates",
-            "The Officers' Club", "The Great Office Block", "Mosques, Monasteries and Charities", "Rights Centres",
+            "The Officers' Club", "Central Ministries", "Mosques, Monasteries and Charities", "Rights Centres",
         ],
         given: ["Amin", "Dalia", "Essam", "Hoda", "Magdi", "Nadia", "Sherif", "Wafaa"],
         family: ["Abaza-Fahim", "Bishara", "Damanhouri", "El-Gindi", "Gaballah", "Minyawi", "Qenawi", "Zeitoun"],
@@ -157,9 +157,8 @@ pub(super) static KIT: PowerKit = PowerKit {
 
     industry: IndustryProfile {
         // Order: oil gas coal metals grain chem steel mach vehi elec med cons soft arms
-        id: "EGY", crews: 2, openness: 88, growth: 36, science: 22,
-        levels: [10, 6, 0, 1, 27, 6, 5, 3, 2, 1, 3, 22, 2, 3], deposits: [12, 14, 0, 4],
-        needs: [250, 180, 15, 25, 1040, 140, 130, 170, 110, 110, 100, 540, 60, 150],
+        id: "EGY", growth: 36, science: 22,
+        levels: [10, 6, 0, 1, 27, 6, 5, 3, 2, 1, 3, 22, 2, 3],
         techs: &["precision_engineering", "combined_cycle", "guided_weapons", "trunk_routes", "high_yield_seeds",
             "mass_schooling", "combined_arms", "radar_networks", "signals_intelligence", "modern_pharmacology",
             "packet_networks"],
@@ -171,7 +170,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         &["great_port", "desalination_works", "power_spine", "motorway_ring"]),
     habits: ResearchHabits { carriers: false, fast_trains: true, engineered_crops: true, new_reactors: true },
     credit: credit_of("EGY", 73, CreditSource::GeneralGovernment, 38, 90, 260, 54, 270, BankMandate::Controlled),
-    currency: currency_of("EGY", CurrencyRegime::Peg, CurrencySource::Authored, false, 1670, CurrencySource::WorldBank),
+    currency: currency_of("EGY", false, 1670, CurrencySource::WorldBank),
     former_need: 6,
     sells_energy: true,
 

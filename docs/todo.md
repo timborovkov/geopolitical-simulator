@@ -53,7 +53,7 @@ only when it is merged and works in the game.
 11. [ ] Independence movements over several provinces (Serbia, Croatia, Quebec and others), carried by the people who live there
 12. [ ] Single markets that move goods, workers and firms, open to any group of countries
 13. [ ] Space programme: agencies, launch sites, satellites, Moon and Mars, partnerships, debris
-14. [ ] Shocks: epidemics, droughts, earthquakes, bank runs, climate damage
+14. [x] Shocks: epidemics, droughts, earthquakes, bank runs, climate damage
 15. [ ] Wars that are hard to end, and governments that work with wrong estimates
 16. [ ] Own national plans for the further countries
 
@@ -67,7 +67,13 @@ only when it is merged and works in the game.
 
 ## Known problems
 
-- [ ] Economies hardly grow over the years (solved by item 5)
+- [x] Economies hardly grow over the years
+- [ ] China and Nigeria grow at less than half their real pace, Vietnam at almost twice its own
+- [ ] About a third of the provinces with a refinery open with one that loses money
+- [ ] No whole campaign of thirty years has been played since the correction of the exchange rates
+- [ ] Very small economies such as São Tomé jump from year to year
+- [ ] Campaigns should differ more by causes: new deposits, bold or careful investors, industries that a government favours
+- [ ] An Economy screen that shows how pops, buildings and the market hang together; the remaining finds on the economy screens
 - [ ] An idle Ukraine runs out of money within about two years
 - [x] Britain and Iran, and Britain and Myanmar, still go to war too often
 - [x] The same events appear in many countries, and each important news card must be closed by hand

@@ -253,7 +253,7 @@ impl World {
             } else {
                 line.customer(&id.0) / 2
             };
-            let price = (line.cost * 10_000 / crate::strategy::views::gdp(content, id)) as i32;
+            let price = (line.cost * 10_000 / self.gdp(content, id)) as i32;
             let value = gain - price * 2 + self.roll(&format!("routes:{}:{}", id.0, line.id), 80);
             if value > 40 && self.cash_reserve(content, id, 200) > line.cost {
                 ideas.push((value, line.id));

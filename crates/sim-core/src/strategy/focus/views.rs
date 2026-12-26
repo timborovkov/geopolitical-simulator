@@ -1,7 +1,6 @@
 //! Where every focus stands, why, and the way there.
 use super::*;
 
-pub use super::rewards::focus_spirit_text;
 pub use super::runtime::focus_title;
 
 #[derive(Clone, Debug, PartialEq, Eq)]

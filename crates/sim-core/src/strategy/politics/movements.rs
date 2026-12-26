@@ -436,7 +436,7 @@ impl World {
                     "The strike fund is empty and the general strike ends. The demand stays: {title}."
                 )),
                 (Underground, _) => Some(format!(
-                    "A banned movement is out of the cellars again. Its banners read: {title}."
+                    "A banned movement is active in public again. It demands: {title}."
                 )),
                 (_, Marches) => Some(format!("The marches begin. The banners read: {title}.")),
                 _ => None,
@@ -536,7 +536,7 @@ impl World {
                 ) {
                     return Err("This one is not about money.".into());
                 }
-                q.cash = Money(super::super::views::bps(content, actor, 4).max(1));
+                q.cash = Money(self.bps(content, actor, 4).max(1));
                 q.lines = vec!["−5% support and −12 radicalism".into()];
             }
             MovementAsk::Amnesty => {

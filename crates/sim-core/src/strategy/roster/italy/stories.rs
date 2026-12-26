@@ -8,7 +8,7 @@
 use super::prelude::*;
 
 pub(super) static CHAINS: &[Chain] = &[
-    chain("ita_majority", "A Narrow Majority", Nation("ITA"), &[Over(G::Years, 1)], &[
+    chain("ita_majority", "A Narrow Majority", Nation("ITA"), &[Over(G::Course, 1)], &[
         step("pivot", "Three Votes in the Senate", "vault",
             "The government's majority in the Senate is only three votes. One senator is ill, one wants a harbour for his home region, and one is considering a change of party. The next important vote is close.",
             &[
@@ -42,7 +42,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Legit(2), Now(Administration, -1), Mood(Of::Civic, 3)]),
             ]).echo(&[(Did("ita_harbour"), "The new harbour has been completed but is hardly used.")]),
     ]).driven(&[(Under(G::Approval, 42), 6)]).again(12),
-    chain("ita_workshop", "Craft Industry Under Pressure", Nation("ITA"), &[Over(G::Years, 2)], &[
+    chain("ita_workshop", "Craft Industry Under Pressure", Nation("ITA"), &[Over(G::Course, 2)], &[
         step("tap", "Cheap Imports from China", "gear",
             "A valley near Brescia lives from the production of taps and valves. Imports from China now sell for a third of the price. The oldest manufacturers ask the government for protection or help.",
             &[
@@ -76,7 +76,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .only(VOTE).does(&[Votes(5), Mood(Of::Civic, 3), For(Income, -3, 700)]),
             ]).echo(&[(Did("ita_moved"), "Factories in Romania have asked for the right to use the label as well."), (Did("ita_wall"), "Since the tariffs, more imported goods are being finished in Italy to avoid them.")]),
     ]).driven(&[(Cheap(Good::Consumer, 95), 8)]),
-    chain("ita_landing", "Arrivals by Sea", Nation("ITA"), &[Over(G::Years, 1)], &[
+    chain("ita_landing", "Arrivals by Sea", Nation("ITA"), &[Over(G::Course, 1)], &[
         step("night", "A Boat in Distress", "anchor",
             "A boat with three hundred and ten people and no working engine is drifting near a small Italian island. The closest patrol ship is an hour away. Italy and Malta disagree over who is responsible for the rescue.",
             &[
@@ -108,7 +108,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Mood(Of::Farmers, 5), Legit(-4), For(Income, 4, 700)]),
             ]).echo(&[(Did("ita_line"), "Survivors of the boat that was turned back have given evidence to the press."), (Did("ita_soup"), "Some of the people rescued that night now work legally on the farms.")]),
     ]),
-    chain("ita_cradle", "An Ageing Country", Nation("ITA"), &[Over(G::Years, 10)], &[
+    chain("ita_cradle", "An Ageing Country", Nation("ITA"), &[Over(G::Course, 10)], &[
         step("bell", "A Village School Closes", "graduation",
             "A mountain village in Molise has only one schoolchild left, and its school is due to close after a hundred and forty years. Hundreds of villages face the same future. Mayors ask for help to attract young families.",
             &[

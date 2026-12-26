@@ -462,6 +462,9 @@ impl World {
         Ok(())
     }
     pub(crate) fn validate_private_investment(&self, content: &Content) -> Result<(), String> {
+        if self.has_economy() {
+            return Ok(());
+        }
         if self.day < content.start_day()? {
             return Err("Private investment clock precedes its bookmark".into());
         }

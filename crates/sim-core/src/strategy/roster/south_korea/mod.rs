@@ -104,8 +104,8 @@ pub(super) static KIT: PowerKit = PowerKit {
         ],
         unrest: 14, grievances: 5, loyalty: 55, succession: 60,
         groups: [
-            "The Great Houses", "Shipyard and Car Unions", "Rice Farmers' League", "Lawyers and Professors",
-            "The Armistice Generals", "The Examination Class", "Churches and Temples", "Citizens' Watch",
+            "Industrial Conglomerates", "Shipyard and Car Unions", "Rice Farmers' League", "Lawyers and Professors",
+            "Armed Forces Command", "Senior Civil Servants", "Churches and Temples", "Citizens' Watch",
         ],
         given: ["Hye-ran", "Tae-gyu", "Soon-ok", "Byung-hoon", "Mi-sook", "Dong-wook", "Kyung-ae", "Chang-ho"],
         family: ["Gwak", "Seok", "Byun", "Namgung", "Do", "Heo", "Ban", "Pyo"],
@@ -141,9 +141,8 @@ pub(super) static KIT: PowerKit = PowerKit {
 
     industry: IndustryProfile {
         // Order: oil gas coal metals grain chem steel mach vehi elec med cons soft arms
-        id: "KOR", crews: 3, openness: 98, growth: 30, science: 52,
-        levels: [0, 0, 0, 1, 7, 13, 16, 10, 16, 18, 3, 15, 4, 4], deposits: [0, 0, 2, 1],
-        needs: [230, 45, 60, 45, 180, 170, 200, 250, 240, 260, 90, 480, 190, 110],
+        id: "KOR", growth: 30, science: 52,
+        levels: [0, 0, 0, 1, 7, 13, 16, 10, 16, 18, 3, 15, 4, 4],
         techs: &["precision_engineering", "microelectronics", "packet_networks", "combined_cycle",
             "modern_pharmacology", "guided_weapons", "trunk_routes", "container_logistics", "high_yield_seeds",
             "mass_schooling", "combined_arms", "radar_networks", "signals_intelligence"],
@@ -155,7 +154,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         &["rail_network", "great_port", "supercomputer"]),
     habits: ResearchHabits { carriers: false, fast_trains: true, engineered_crops: false, new_reactors: true },
     credit: credit_of("KOR", 16, CreditSource::GeneralGovernment, 20, 50, 400, 58, 230, BankMandate::Independent),
-    currency: currency_of("KOR", CurrencyRegime::Float, CurrencySource::Authored, false, 1440, CurrencySource::WorldBank),
+    currency: currency_of("KOR", false, 1440, CurrencySource::WorldBank),
     former_need: 30,
     sells_energy: false,
 

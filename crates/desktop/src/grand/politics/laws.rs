@@ -622,10 +622,7 @@ fn climate_strip(ui: &mut Ui, world: &World, p: &Polity) {
         painter,
         rect.left_center() + Vec2::new(34.0, 0.0),
         Align2::LEFT_CENTER,
-        &format!(
-            "The mood of the times: {}",
-            p.climate.label().to_lowercase()
-        ),
+        &format!("Main public concern: {}", p.climate.label().to_lowercase()),
         bold(13.0),
         PARCHMENT,
         rect.width() - 42.0,
@@ -641,7 +638,7 @@ fn climate_strip(ui: &mut Ui, world: &World, p: &Polity) {
         note(
             ui,
             format!(
-                "It has lasted {}. Moods change every few years.",
+                "It has lasted {}. The main concern changes every few years.",
                 span(world.day.units() - p.climate_since.units())
             ),
         );
@@ -1081,7 +1078,7 @@ fn field_card(
         for (kind, v) in law.definition().effects {
             let e = effect(*kind, *v);
             ui.label(
-                RichText::new(effect_text(content, &world.player, &e))
+                RichText::new(world.effect_text(content, &world.player, &e))
                     .font(bold(13.5))
                     .color(effect_color(&e)),
             );
@@ -1295,7 +1292,7 @@ fn law_tile(
         for (kind, amount) in d.effects {
             let e = effect(*kind, *amount);
             ui.label(
-                RichText::new(effect_text(content, me, &e))
+                RichText::new(world.effect_text(content, me, &e))
                     .font(bold(13.5))
                     .color(effect_color(&e)),
             );
@@ -1326,7 +1323,7 @@ fn law_details(
                 chip(
                     ui,
                     effect_icon(e.kind),
-                    &effect_text(content, me, e),
+                    &world.effect_text(content, me, e),
                     effect_color(e),
                 );
             }
@@ -1603,7 +1600,7 @@ fn programmes(ui: &mut Ui, content: &Content, world: &World, p: &Polity) -> Opti
                     chip(
                         ui,
                         effect_icon(*kind),
-                        &effect_text(content, me, &e),
+                        &world.effect_text(content, me, &e),
                         effect_color(&e),
                     );
                 }

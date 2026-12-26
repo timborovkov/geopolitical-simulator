@@ -1,7 +1,6 @@
 //! What a decision card says: the same card for the pack's events and for stories.
-use super::super::views::{bps, name};
+use super::super::views::name;
 pub use super::effects::StoryTag;
-use super::effects::{effect_tag, story_price};
 use super::*;
 
 /// A wager inside an answer, with its chance and the reasons for it.
@@ -68,6 +67,9 @@ impl World {
     /// The card for one open decision, whichever table it was written in.
     pub fn decision_card(&self, content: &Content, d: &PendingDecision) -> Option<StoryCard> {
         self.strategy.as_ref()?;
+        if let Some(card) = self.shock_card(content, &d.event) {
+            return Some(card);
+        }
         if let Some((chain, step)) = read_key(&d.event) {
             return Some(self.story_card(content, &self.player, chain, step));
         }
@@ -82,11 +84,11 @@ impl World {
             options: options
                 .map(|(index, o)| StoryOption {
                     index,
-                    label: o.label.clone(),
-                    text: o.text.clone(),
+                    label: answer_words(event, index).0.into(),
+                    text: answer_words(event, index).1.into(),
                     tags: (o.effects.iter())
                         .filter(|e| e.amount != 0)
-                        .map(|e| effect_tag(content, &self.player, e))
+                        .map(|e| self.effect_tag(content, &self.player, e))
                         .collect(),
                     odds: None,
                     silent: index == 0,
@@ -170,15 +172,10 @@ impl World {
     fn story_tags(&self, content: &Content, id: &CountryId, c: &Choice) -> Vec<StoryTag> {
         let mut tags = vec![];
         if c.influence != 0 {
-            tags.push(effects::plain_tag(
-                content,
-                id,
-                EffectKind::Influence,
-                -c.influence,
-            ));
+            tags.push(self.plain_tag(content, id, EffectKind::Influence, -c.influence));
         }
         if c.cash != 0 {
-            tags.push(effects::plain_tag(content, id, EffectKind::Cash, -c.cash));
+            tags.push(self.plain_tag(content, id, EffectKind::Cash, -c.cash));
         }
         tags.extend(self.fx_tags(content, id, c.sure));
         tags
@@ -274,8 +271,10 @@ impl World {
             If::Opening => self.overhaul_direction(id) > 0,
             If::Closing => self.overhaul_direction(id) < 0,
             If::Throne => self.crown(id).is_some(),
+            If::Among(codes) => codes.contains(&id.0.as_str()),
             If::Not(codes) => !codes.contains(&id.0.as_str()),
             If::No(other) => !self.story_fact(content, id, *other),
+            If::Either(facts) => facts.iter().any(|f| self.story_fact(content, id, *f)),
             If::Faithful(family, percent) => {
                 let family = match family {
                     Family::Islam => "islam",
@@ -296,7 +295,7 @@ impl World {
         let p = self.polity_of(id);
         let c = &self.countries[id];
         let n = self.nation(id);
-        let share = |v: i64| (v * 100 / bps(content, id, 10_000).max(1)) as i32;
+        let share = |v: i64| (v * 100 / self.bps(content, id, 10_000).max(1)) as i32;
         match gauge {
             Gauge::Approval => c.approval,
             Gauge::Legitimacy => p.legitimacy,
@@ -307,7 +306,10 @@ impl World {
             Gauge::Energy => c.energy_capacity,
             Gauge::Food => c.food_capacity,
             Gauge::Tension => state.tension,
-            Gauge::Years => (self.day.units() / 365) as i32,
+            Gauge::Course => {
+                let told = self.ledger(id).map_or(0, |l| l.ended.len());
+                i32::try_from((n.completed.len() + told) / 3).unwrap_or(i32::MAX)
+            }
             Gauge::Office => {
                 ((self.day.units() - p.office_since.units().min(self.day.units())) / 365) as i32
             }
@@ -342,7 +344,7 @@ impl World {
         let shown = (card.options.iter())
             .find(|o| o.index == option)
             .ok_or("Your system of rule does not offer this answer.")?;
-        (q.influence, q.cash) = story_price(content, actor, &step.choices[option]);
+        (q.influence, q.cash) = self.story_price(content, actor, &step.choices[option]);
         q.lines.extend(shown.tags.iter().map(|t| t.text.clone()));
         if let Some(o) = &shown.odds {
             let side = |p: i32, tags: &[StoryTag]| {

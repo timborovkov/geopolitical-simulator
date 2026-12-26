@@ -12,6 +12,15 @@ mod cheats;
 mod cities;
 mod constitution;
 mod definition;
+mod economy;
+mod economy_borders;
+mod economy_budget;
+mod economy_campaign;
+mod economy_groups;
+mod economy_nature;
+mod economy_orders;
+mod economy_research;
+mod economy_start;
 mod explain;
 mod finance;
 mod focus;
@@ -27,6 +36,7 @@ mod rebellion;
 mod roster;
 mod routes;
 mod runtime;
+mod shocks;
 mod statecraft;
 mod stories;
 mod theatre;
@@ -38,6 +48,12 @@ pub use cheats::*;
 pub use cities::*;
 pub use constitution::*;
 pub use definition::*;
+pub use economy::*;
+pub use economy_borders::*;
+pub use economy_campaign::*;
+pub use economy_orders::*;
+pub use economy_research::*;
+pub use economy_start::*;
 pub use explain::*;
 pub use finance::*;
 pub use focus::*;
@@ -52,6 +68,7 @@ pub use provinces::*;
 pub use rebellion::*;
 pub use roster::*;
 pub use routes::*;
+pub use shocks::*;
 pub use statecraft::*;
 pub use stories::*;
 pub use theatre::*;
@@ -60,6 +77,8 @@ pub use unions::*;
 pub use views::*;
 
 use crate::*;
+use economy_borders::coarse;
+use provinces::portion;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -190,6 +209,9 @@ pub struct StrategyState {
     /// Who lives where, how old they are and what they do.
     #[serde(default, skip_serializing_if = "PopulationState::is_empty")]
     pub population: SharedPopulation,
+    /// Goods, buildings, markets and purses of every country.
+    #[serde(default, skip_serializing_if = "EcoState::is_empty")]
+    pub economy: SharedEconomy,
     /// Anger in the provinces, uprisings and civil wars.
     #[serde(default, skip_serializing_if = "RebelState::is_empty")]
     pub rebels: RebelState,
@@ -211,6 +233,9 @@ pub struct StrategyState {
     /// Sea routes, pipelines and power stations.
     #[serde(default)]
     pub routes: RouteState,
+    /// Disasters, epidemics, protection against them and the climate.
+    #[serde(default, skip_serializing_if = "ShockState::is_empty")]
+    pub shocks: ShockState,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ScoreRecord {
@@ -465,7 +490,11 @@ pub enum StrategyAction {
     Province(ProvinceOrder),
     /// Passages, pipelines and power stations.
     Route(RouteOrder),
+    /// Disasters, epidemics, protection against them and the climate.
+    Shock(ShockOrder),
     Population(PopulationOrder),
+    /// Buildings, methods, owners, subsidies and duties.
+    Economy(EcoOrder),
     /// Ladders, unions and federations, and ways out of them.
     Union(UnionOrder),
     /// Uprisings at home, and other people's civil wars.
@@ -642,6 +671,7 @@ impl StrategyState {
             nuclear: NuclearState::opening(content),
             provinces: ProvinceState::default(),
             population: SharedPopulation::default(),
+            economy: SharedEconomy::default(),
             unions: UnionsState::opening(content),
             rebels: RebelState::default(),
             independence: IndependenceState::default(),
@@ -650,6 +680,7 @@ impl StrategyState {
             handovers: vec![],
             cheats: CheatState::default(),
             routes: RouteState::default(),
+            shocks: ShockState::default(),
         };
         state.provinces = ProvinceState::opening(content, &state.industry);
         if let Some(t) = state.nuclear.opening_treaty(state.next_id, start) {

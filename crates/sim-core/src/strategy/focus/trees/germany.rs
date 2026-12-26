@@ -33,10 +33,10 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Law(S::GreenTransition), R::Tech("wind_farms"), R::Gain(E::EnergyCapacity, 6), R::Group(G::Civic, 7), R::Group(G::Business, -4)]).lean(6),
         focus("deu_pipeline", ECO, "Baltic Gas Pipeline", "drop", 160, "Build a direct gas link with Russia for cheaper supply, accepting dependence and unease in Europe.").all(&["energy_security"]).not(&["deu_2"])
             .gives(&[R::Treaty("RUS", D::Investment, D::Energy), R::Spirit("deu_cheap_gas"), R::Toward("RUS", 8), R::Region("europe", -3)]),
-        focus("deu_storage", ECO, "National Power Storage", "lightning", 190, "Build large batteries and a stronger grid to balance changing wind and solar output.").any(&["deu_2", "deu_pipeline"]).needs(&[C::Year(2014)])
+        focus("deu_storage", ECO, "National Power Storage", "lightning", 190, "Build large batteries and a stronger grid to balance changing wind and solar output.").any(&["deu_2", "deu_pipeline"]).needs(&[C::Finished(18)])
             .gives(&[R::Tech("grid_batteries"), R::Project("power_spine"), R::Gain(E::EnergyCapacity, 6)]),
-        focus("deu_factory_four", ECO, "Networked Factories", "robot", 200, "Connect machines, suppliers and logistics to automate the machinery industry.").all(&["deu_hidden"]).needs(&[C::Year(2012)])
-            .gives(&[R::Tech("industrial_robotics"), R::Method(Good::Machinery, PlantMethod::Automated), R::Gain(E::Production, 2)]),
+        focus("deu_factory_four", ECO, "Networked Factories", "robot", 200, "Connect machines, suppliers and logistics to automate the machinery industry.").all(&["deu_hidden"]).needs(&[C::Finished(15)])
+            .gives(&[R::Tech("industrial_robotics"), R::Skill(Good::Machinery, 4), R::Gain(E::Production, 2)]),
         mission("deu_surplus", ECO, "Lasting Trade Surplus", "receipt", "Sell more machines and vehicles than you buy, with debt below two thirds of output.").all(&["deu_hidden"])
             .needs(&[C::Exports(Good::Machinery), C::Exports(Good::Vehicles), C::DebtBelow(66)]).gives(&[R::Gain(E::Income, 9), R::Gain(E::Prestige, 4)]),
         focus("deu_blossoming", SOC, "Eastern Investment", "plant", 160, "Attract new industry to the eastern states, where unemployment has remained high since reunification.").all(&["social_contract"])
@@ -47,7 +47,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Law(S::SkilledEntry), R::Group(G::Faith, 7), R::Group(G::Civic, -6), R::Party(6)]),
         focus("deu_schools", SOC, "Education Reform", "student", 140, "Raise teaching standards and widen access to higher education after poor test results.").any(&["deu_new_germans", "deu_leitkultur", "deu_blossoming"])
             .gives(&[R::Law(S::OpenUniversities), R::Gain(E::Research, 3)]),
-        focus("deu_grey", SOC, "Ageing Workforce Plan", "heart", 190, "Support older workers and invest in care technology as the workforce shrinks.").all(&["deu_schools"]).needs(&[C::Year(2015)])
+        focus("deu_grey", SOC, "Ageing Workforce Plan", "heart", 190, "Support older workers and invest in care technology as the workforce shrinks.").all(&["deu_schools"]).needs(&[C::Finished(19)])
             .gives(&[R::Tech("care_robotics"), R::Gain(E::Income, 6), R::Gain(E::PublicMood, 1)]),
         focus("deu_grand_coalition", STA, "Grand Coalition", "handshake", 110, "Join the two largest parties in one government with a broad majority in parliament.").all(&["open_government"]).open(&[C::Elected]).not(&["deu_clear_colours"])
             .gives(&[R::Gain(E::LegislativeSupport, 8), R::Wing(Wing::Centre, 7), R::Legitimacy(3)]),
@@ -78,10 +78,10 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("deu_civil_power", ARM, "Civilian Power", "dove", 120, "Favour mediation, reconstruction and police missions, above all in the Balkans.").all(&["force_review"]).not(&["deu_turning"])
             .gives(&[R::Gain(E::EnvoyEffect, 10), R::Talks(F::Balkans, 14), R::Gain(E::Prestige, 4), R::Heat(F::Balkans, -10)]).lean(14),
         focus("deu_turning", ARM, "Rearmament Programme", "shield_star", 180, "Fund a rapid expansion of the army, air force and arms industry in response to new threats.").all(&["force_review"]).not(&["deu_civil_power"])
-            .needs(&[C::Any(&[C::TensionAbove(45), C::Hot(F::Balkans, 60), C::Year(2014)])]).gives(&[R::Gain(E::Army, 12), R::Gain(E::Air, 8), R::Factory(Good::Arms), R::Group(G::Civic, -6), R::Gain(E::Cash, -40)]),
+            .needs(&[C::Any(&[C::TensionAbove(45), C::Hot(F::Balkans, 60), C::Finished(18)])]).gives(&[R::Gain(E::Army, 12), R::Gain(E::Air, 8), R::Factory(Good::Arms), R::Group(G::Civic, -6), R::Gain(E::Cash, -40)]),
         focus("deu_citizens", ARM, "Citizens in Uniform", "users", 110, "Build a professional volunteer force trained in law, conscience and individual responsibility.").any(&["deu_civil_power", "deu_turning", "joint_command"])
             .gives(&[R::Law(S::VolunteerArmy), R::Gain(E::Readiness, 8), R::Commander]),
-        focus("deu_shield_europe", ARM, "European Missile Defence", "shield_chevron", 200, "Build a layered air and missile defence for Germany and its allies.").any(&["deu_citizens", "deu_turning"]).needs(&[C::Year(2018), C::Allies(2)])
+        focus("deu_shield_europe", ARM, "European Missile Defence", "shield_chevron", 200, "Build a layered air and missile defence for Germany and its allies.").any(&["deu_citizens", "deu_turning"]).needs(&[C::Finished(23), C::Allies(2)])
             .gives(&[R::Tech("missile_defence"), R::Doctrine(Doctrine::Depth), R::Cohesion(8)]),
     ],
     spirits: &[

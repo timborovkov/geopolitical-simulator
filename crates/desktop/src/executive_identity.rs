@@ -24,7 +24,12 @@ pub fn show(ui: &mut egui::Ui, content: &Content, world: &World) {
     ui.label(
         egui::RichText::new(format!(
             "{kind} · in office since {}",
-            theme::long_date(view.holder_since)
+            // The opening records do not say when an earlier term began.
+            if view.holder_since.units() == 0 {
+                "before the campaign began".into()
+            } else {
+                theme::long_date(view.holder_since)
+            }
         ))
         .color(theme::MUTED),
     )

@@ -366,8 +366,8 @@ fn popups_show_the_story_and_can_be_set_aside() {
             .1
             .center()
     };
-    find("A Currency You Can Hold");
-    find("Embrace the moment");
+    find("New Notes and Coins in Europe");
+    find("Support the new currency");
     let later = find("Decide later");
     run(press(later, true));
     run(press(later, false));
@@ -376,7 +376,11 @@ fn popups_show_the_story_and_can_be_set_aside() {
     assert!(decisions::blocking(&ctx, &content, &world));
     decisions::reopen(&ctx);
     let again = texts(&run(vec![]));
-    assert!(again.iter().any(|(t, _)| t == "A Currency You Can Hold"));
+    assert!(
+        again
+            .iter()
+            .any(|(t, _)| t == "New Notes and Coins in Europe")
+    );
 
     let ctx = context();
     let mut words = vec![];
@@ -484,66 +488,13 @@ fn every_event_has_a_scene_and_every_scene_paints() {
 }
 
 #[test]
-fn industry_and_research_render_in_every_view() {
+fn research_renders_in_every_branch() {
     let content = Content::grand_strategy_bundled().unwrap();
     for player in ["USA", "SAU", "PRK", "MMR"] {
         let mut world = World::new(&content, id(player), 3).unwrap();
         world.advance(&content, DaySpan::new(20)).unwrap();
         let before = world.hash();
         for width in [360.0, 580.0] {
-            let words = panel(width, |ui| {
-                industry::Industry::default().show(ui, &content, &world);
-            });
-            expect(
-                &words,
-                &[
-                    "Industrial income",
-                    "Best investments now",
-                    "Train another crew",
-                ],
-            );
-            let words = panel(width, |ui| {
-                industry::Industry {
-                    view: industry::View::Industries,
-                    open: Some(Good::Steel),
-                    ..Default::default()
-                }
-                .show(ui, &content, &world);
-            });
-            expect(&words, &[Good::Consumer.info().industry, "Build a level"]);
-            for good in [Good::Oil, Good::Services] {
-                industry::choose_good(good);
-                for (page, wanted) in [
-                    (
-                        industry::home::Page::Price,
-                        &["Why this price", "World price", "Demand a year"][..],
-                    ),
-                    (industry::home::Page::Trade, &["Need "]),
-                    (
-                        industry::home::Page::Rules,
-                        &["Price cap", "Sales tax", "Licences for new plants"],
-                    ),
-                ] {
-                    let words = panel(width, |ui| {
-                        industry::Industry {
-                            view: industry::View::Market,
-                            page,
-                            ..Default::default()
-                        }
-                        .show(ui, &content, &world);
-                    });
-                    expect(&words, &["Prices at home and in the world", "Oil"]);
-                    expect(&words, wanted);
-                }
-                let words = panel(width, |ui| {
-                    industry::Industry {
-                        view: industry::View::Chains,
-                        ..Default::default()
-                    }
-                    .show(ui, &content, &world);
-                });
-                expect(&words, &["From the ground", "Finished goods", "Needs"]);
-            }
             for branch in TechBranch::ALL {
                 let picked = TECHS
                     .iter()
@@ -563,49 +514,6 @@ fn industry_and_research_render_in_every_view() {
             }
         }
         assert_eq!(world.hash(), before);
-    }
-}
-#[test]
-fn shortages_and_strikes_are_listed_with_a_remedy() {
-    let content = Content::grand_strategy_bundled().unwrap();
-    let mut world = World::new(&content, id("JPN"), 3).unwrap();
-    let day = world.day;
-    let mine = world
-        .strategy
-        .as_mut()
-        .unwrap()
-        .industry
-        .nations
-        .get_mut(&id("JPN"))
-        .unwrap();
-    mine.supply[Good::Oil.index()] = 600;
-    mine.home.strike = Some(HomeStrike {
-        good: Good::Steel,
-        since: day,
-        until: CampaignDay::new(day.units() + 40),
-    });
-    for width in [360.0, 580.0] {
-        let words = panel(width, |ui| {
-            industry::Industry::default().show(ui, &content, &world);
-        });
-        expect(
-            &words,
-            &[
-                "What is short and what to do",
-                "Oil: 60% of needs met",
-                "Sign an emergency contract",
-                "Strike in steelworks",
-                "Settle the strike",
-            ],
-        );
-        let words = panel(width, |ui| {
-            industry::Industry {
-                view: industry::View::Industries,
-                ..Default::default()
-            }
-            .show(ui, &content, &world);
-        });
-        expect(&words, &["Out of work", "Pay in a year", "Investors"]);
     }
 }
 /// A country with something to answer, share and finish in its laboratories.
@@ -935,7 +843,7 @@ fn every_laboratory_icon_exists() {
     }
 }
 #[test]
-fn building_and_researching_are_one_click() {
+fn researching_is_one_click() {
     let content = Content::grand_strategy_bundled().unwrap();
     let world = World::new(&content, id("GBR"), 3).unwrap();
     let press_first = |label: &str, draw: &dyn Fn(&mut Ui) -> Option<Outcome>| {
@@ -961,27 +869,6 @@ fn building_and_researching_are_one_click() {
         run(press(at, false));
         result.into_inner()
     };
-    let (best, _) = world.best_investments(&content, &world.player)[0];
-    assert_eq!(
-        press_first("Build", &|ui| industry::Industry::default()
-            .show(ui, &content, &world)),
-        // The first match is the view tab, which gives no order.
-        None
-    );
-    let built = press_first("Build a level", &|ui| {
-        industry::Industry {
-            view: industry::View::Industries,
-            open: Some(best),
-            ..Default::default()
-        }
-        .show(ui, &content, &world)
-    });
-    assert_eq!(
-        built,
-        Some(Outcome::Order(StrategyAction::Industry(
-            IndustryOrder::Expand { good: best }
-        )))
-    );
     let begun = press_first("Start ", &|ui| {
         research::Research::default().show(ui, &content, &world)
     });
@@ -1081,7 +968,7 @@ fn great_projects_name_their_bill_before_the_player_commits() {
         labs::projects(ui, &content, &world);
     });
     for project in &PROJECTS {
-        let bill = labs::yearly_bill(&content, &world.player, project);
+        let bill = labs::yearly_bill(&world, &content, &world.player, project);
         assert!(bill.starts_with('$') && bill != "$0M", "{bill}");
         assert!(
             words
@@ -1102,8 +989,42 @@ fn a_decision_card_fits_a_low_screen() {
             decisions::popup(ctx, &content, &world);
         }));
     }
-    for label in ["A Currency You Can Hold", "Decide later"] {
+    for label in ["New Notes and Coins in Europe", "Decide later"] {
         let at = words.iter().find(|(text, _)| text == label).unwrap().1;
         assert!(at.top() > 0.0 && at.bottom() < 514.0, "{label} at {at:?}");
     }
+}
+/// A sum in dollars that nobody converted: "$" before a digit, without a letter in front.
+pub(super) fn left_in_dollars(words: &str) -> bool {
+    let mut before = ' ';
+    let mut letters = words.chars().peekable();
+    while let Some(c) = letters.next() {
+        let digit = letters.peek().is_some_and(char::is_ascii_digit);
+        if c == '$' && digit && !before.is_alphabetic() {
+            return true;
+        }
+        before = c;
+    }
+    false
+}
+#[test]
+fn no_panel_leaves_a_sum_of_the_player_in_dollars() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let world = sample::world(&content, "JPN");
+    theme::count_in(Some(world.money_unit(&world.player)));
+    let mut words = panel(420.0, |ui| {
+        power::Nation::default().show(ui, &content, &world);
+        military::show(ui, &content, &world);
+        desk().show(ui, &content, &world);
+        regional::Regional::default().show(ui, &content, &world, Some("NOR"));
+        alerts::outliner(ui, &content, &world);
+    });
+    words.extend(panel(420.0, |ui| {
+        industry::Industry::default().show(ui, &content, &world);
+    }));
+    words.extend(dossier(420.0, &content, &world, "IND"));
+    theme::count_in(None);
+    let left: Vec<_> = words.iter().filter(|w| left_in_dollars(w)).collect();
+    assert!(left.is_empty(), "{left:?}");
+    assert!(words.iter().any(|w| w.contains('¥')));
 }

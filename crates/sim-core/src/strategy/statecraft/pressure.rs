@@ -1,5 +1,5 @@
 //! What a crisis is worth to everyone in it: explained scores, legality and quotes.
-use super::super::views::{bps, name, target_name};
+use super::super::views::{name, target_name};
 use super::*;
 
 const SAME_PAIR_DAYS: u32 = 540;
@@ -120,7 +120,7 @@ impl World {
         if self.council_condemns(foe) {
             a.add("The council condemned the other side", -8);
         }
-        a.add("A reputation past saving", -(self.infamy(me) / 12));
+        a.add("They are not trusted anyway", -(self.infamy(me) / 12));
         a.add("Friends who defend sovereignty", -self.org_resolve(me));
         if self.sc().is_rival(me, foe) {
             a.add("They will not bow to a rival", -6);
@@ -557,7 +557,7 @@ impl World {
             ),
             CrisisDemand::Reparations => format!(
                 "{} is paid",
-                money_text(bps(content, target, pick(80, 35)).min(bps(
+                money_text(self.bps(content, target, pick(80, 35)).min(self.bps(
                     content,
                     actor,
                     pick(200, 90)
@@ -638,7 +638,7 @@ impl World {
             M::OfferCompromise => {
                 let claimant = leader_only()?;
                 if matches!(c.demand, CrisisDemand::ReleaseClient { .. }) {
-                    return Err("There is no half-way to letting a country go.".into());
+                    return Err("A demand for independence can only be accepted or refused.".into());
                 }
                 if c.compromise.as_ref() == Some(actor) {
                     return Err("Your compromise is already on the table.".into());

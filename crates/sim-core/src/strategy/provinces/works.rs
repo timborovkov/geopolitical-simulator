@@ -1,7 +1,8 @@
 //! Roads, ports and power lines: they cost first, disturb while they are built, and
-//! pay back slowly through better sites, more room and a better mood.
+//! pay back slowly as goods, trade and power flow more freely and the mood improves.
 use super::*;
-use crate::strategy::views::{bps, target_name};
+use crate::strategy::economy_nature::{GRID_POWER, PORT_TRADE};
+use crate::strategy::views::target_name;
 
 /// Stages of each kind of work a province can take.
 pub const PROVINCE_STAGES: i32 = 3;
@@ -28,12 +29,12 @@ impl ProvinceWork {
             Self::Grid => 4,
         }
     }
-    /// Industry levels one stage makes room for, besides better infrastructure.
-    pub fn room(self) -> i32 {
+    /// Percent more business whose goods the ways of the province can carry. AUTHORED.
+    pub fn carries(self) -> i32 {
         match self {
-            Self::Rail => 2,
-            Self::Port => 1,
-            Self::Grid => 3,
+            Self::Rail => 12,
+            Self::Port => 5,
+            Self::Grid => 0,
         }
     }
     fn days(self) -> i64 {
@@ -46,8 +47,8 @@ impl ProvinceWork {
     pub fn about(self) -> &'static str {
         match self {
             Self::Rail => "Main roads and railways: the best all-round help for a province",
-            Self::Port => "Deeper berths and cranes: cheaper freight for the whole country",
-            Self::Grid => "Power stations and lines: room for the most new industry",
+            Self::Port => "Deeper berths and cranes: more trade for the whole country",
+            Self::Grid => "Power stations and lines: more electricity for homes and industry",
         }
     }
 }
@@ -133,7 +134,7 @@ impl World {
             ProvinceWork::Grid => 85,
         };
         let base = match province_profile(id) {
-            Some(profile) => bps(content, &profile.country, 60 + profile.economy) / 10,
+            Some(profile) => self.bps(content, &profile.country, 60 + profile.economy) / 10,
             // Smaller states: a port in a large one costs what a small power spends.
             None => {
                 let weight = content
@@ -207,20 +208,23 @@ impl World {
             work.gain(),
             self.province_name(content, id)
         )];
-        if let Some(profile) = province_profile(id) {
-            out.push(format!("Room for {} more levels of industry", work.room()));
+        if work.carries() > 0 {
             out.push(format!(
-                "Industry here makes about {}% more",
-                (work.gain() * 25 + 50) / 100
+                "Roads and railways carry {}% more goods to the market",
+                work.carries()
             ));
-            if work == ProvinceWork::Port {
-                out.push(format!(
-                    "−1% freight for all of {}",
-                    crate::strategy::views::name(content, &profile.country)
-                ));
+        }
+        match work {
+            ProvinceWork::Rail => {}
+            ProvinceWork::Port => out.push(format!(
+                "+{PORT_TRADE}% to what the country's trade centres handle"
+            )),
+            ProvinceWork::Grid => {
+                out.push(format!("+{GRID_POWER}% power stations in the province"));
             }
-            out.push("Industry here makes 2% less while the work goes on".into());
-        } else {
+        }
+        out.push("Businesses here make 2% less while the work goes on".into());
+        if province_profile(id).is_none() {
             out.push("+4 stability when it opens".into());
         }
         out
@@ -279,6 +283,7 @@ impl World {
         }
     }
     fn finish_province_work(&mut self, content: &Content, w: &ProvinceProject) {
+        self.open_ways(&w.province, w.work, w.smaller);
         let state = self.st_mut();
         let p = state
             .provinces

@@ -33,24 +33,25 @@ choices and consequences are fictional.
 | System | What it does | Limits |
 |---|---|---|
 | [Playable countries](playable-countries.md) | 24 powers; Italy, Turkey, Pakistan, Poland, Ukraine, Finland, South Korea, Canada and Egypt are added to the first fifteen | Their numbers for play are authored; Pakistan has only eight provinces |
-| [Countries built from tables](world-countries.md) | 150 more countries as full nations with provinces and a shared focus tree | Provincial shares and peoples are estimates; no stories or focus trees of their own |
+| [Countries built from tables](world-countries.md) | 150 more countries as full nations with provinces and a focus tree, 12 of them their own | Provincial shares and peoples are estimates; no stories of their own; 138 share one focus tree |
 | Standing | Ranks powers by economy, military, reach, prestige and society | A game score, not a measure of national power |
 | [The world of 1 January 2000](start-of-2000.md) | Names, capitals, flags, election dates and scheduled events of the start, and later names that still work in a search | Outlines of countries are modern |
-| [National focus trees](focus-trees.md) | A plan for each power with choices, missions, letters and national spirits | Regional states have none; authored, not a forecast |
+| [National focus trees](focus-trees.md) | A plan for each country with choices, missions, letters and national spirits | Regional states have none; authored, not a forecast |
 | [Statecraft](statecraft.md) | Opinion, trust, favours, infamy, treaties by article, crises, assembly votes, a secret service with officers, estimates and operations | No treaty texts; only trade deals are ratified; smaller states do not negotiate |
 | [International organisations](organisations.md) | 23 real ones of 2000 with members, charters, votes, entry and exit, new ones of your own, steps from market to federation | No observers, secretariats or agencies; effects on smaller states are few |
 | Influence | Shares in 156 smaller states, spheres, stability, interventions | An abstract percentage. It does **not** satisfy P23-08, which asks for influence built from concrete dependencies |
 | [Politics](politics.md) | Interest groups, legitimacy, 108 laws in 26 fields, the legislature and its votes, movements, unrest, coups and revolutions for elected and closed systems | No individual legislators or regional politics |
-| [Industry and research](industry-and-research.md) | 14 goods, construction, methods, tariffs, quotas, embargoes, 131 technologies, great projects | One world market |
-| [Provinces](provinces.md) | 323 provinces with infrastructure, room, specialities and mood; building sites, roads, ports and grids, foreign works | Industry of smaller states stays national; numbers are authored |
+| [Industry and research](industry-and-research.md) | Tariffs, quotas, embargoes, reserves, 131 technologies, great projects | Smaller states do no research |
+| [Provinces](provinces.md) | 323 provinces with infrastructure, buildings, specialities and mood; building sites, roads, ports and grids, foreign works | Industry of smaller states stays national; numbers are authored |
 | [Cities](cities.md) | Up to three real cities in every province: size, growth, ruins, renaming, small models on the map | Town population is an estimate; cities do not change output yet; numbers are authored |
 | [Energy and trade routes](energy-and-routes.md) | Ten sea passages that can be threatened or closed, escorts, mines and detours; oil and gas pipelines with transit states, valves and fees; an electricity mix, power stations and power cuts | Smaller states have no power supply of their own; shares and costs are authored |
-| [Home markets](economy.md) | A home price per good, buyers with reasons, pay, strikes, private building, business cycles, price caps, subsidies, rationing and ownership | Companies have no names; smaller states trade at the world price |
+| [The economy in play](economy.md) | 74 kinds of buildings that hire people and trade 61 goods, prices by market, building, owners, subsidies, strikes | People are a stand-in until the population layer is joined; companies have no names |
 | [Public finance](public-finance.md) | Bonds by term and holder, moving rates, a credit rating, the central bank, default, settlement and rescue, loans between states, wealth funds | Smaller states have no debt |
 | [Currencies and prices](currencies-and-prices.md) | Exchange rates, reserves, fixed and floating rates, currency crises, the euro, inflation with its causes, wages and strikes, price controls, currency reform | Smaller states have no currency; one shared currency |
 | [Trade and sanctions](trade-and-sanctions.md) | Sanctions by measure, reason and demand, joint embargoes, trade deals with votes at home, disputes | Trade between two powers is an estimate; smaller states take no part |
 | [War](theatres-of-war.md) | Fronts, orders, formations, commanders, equipment, fuel, doctrine, blockades, occupation, peace terms, a nuclear ladder | No units moving between provinces |
-| [Land and loyalty](provincial-war-and-rebellion.md) | War by province: objectives, occupation, resistance, liberation, provinces at the peace table; anger, uprisings, civil wars and help from abroad | At most two provinces in one peace; no conflict of 1 January 2000 is represented; numbers are authored |
+| [Land and loyalty](provincial-war-and-rebellion.md) | War by province: objectives, occupation, resistance, liberation, provinces at the peace table; anger, uprisings, civil wars and help from abroad | At most two provinces in one peace; a country without any government and several rebel armies at once are not expressed; numbers are authored |
+| [Disasters, epidemics and climate](shocks.md) | Earthquakes, storms, floods, droughts, heat, fires and volcanoes by province; protection paid for years ahead, relief and help from abroad; epidemics that start and spread by themselves, rules of daily life, vaccines; warming and carbon policy | Risks are averages of large cells |
 | [Nuclear weapons](nuclear.md) | Three legs, policy, launch authority, doctrine, programmes, treaties and inspections, sanctions, standoffs, false alarms, use and its aftermath | Abstract strengths; no weapon types, sites or yields |
 | [Population](population-design.md) | People by province with age, work, people, faith and papers; births, deaths and ageing; moving to town and abroad; border guards, visas, refugees, exit bans; pensions; forced labour laws | Jobs and pay come from industry levels and budgets; war deaths are abstract |
 | [Union and statehood](unions.md) | Smaller states that associate, join or leave by agreement; unions, federations and mergers of powers with votes at home, common powers, cohesion and secession | No purchase or lease of land; one shared currency in the world |
@@ -111,8 +112,8 @@ replays carry it, and only the player can use one. In the terminal game, put `ch
 
 The chooser groups the modes, and the map desk in the lower right corner keeps common ones a click away.
 Click or drag on its small world map to travel.
-They cover politics (Political, Terrain, Spheres, Relations, Organisations, Crises, Infamy, Embassies,
-Government type, Intelligence, Unrest, Province mood, Standard of living, Peoples, Net migration),
+They cover politics (Political, Terrain, Natural hazards, Spheres, Relations, Organisations, Crises, Infamy, Embassies,
+Government type, Intelligence, Unrest, Province mood, Standard of living, Peoples, Net migration, Epidemics),
 economy (Industry, Province industry, Infrastructure, Market, Resources, Technology, Credit, Currencies), war (War fronts, Supply, Nuclear) and the published statistics
 (Approval, Needs, Debt). A legend explains every mode that needs one. Land held by a foreign army is
 striped in the holder's colour in the Political mode. Provinces that changed hands for good

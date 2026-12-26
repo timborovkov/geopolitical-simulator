@@ -1,4 +1,4 @@
-//! The four pages of the population ministry.
+//! Pages of the population ministry.
 use super::*;
 
 fn permille(n: i64, of: i64) -> String {
@@ -13,7 +13,13 @@ fn signed_count(n: i64) -> String {
     }
 }
 /// A sunken field with an icon, a value and what it stands for.
-fn figure(ui: &mut Ui, icon: &str, color: Color32, value: &str, caption: &str) -> Response {
+pub(in crate::grand) fn figure(
+    ui: &mut Ui,
+    icon: &str,
+    color: Color32,
+    value: &str,
+    caption: &str,
+) -> Response {
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 42.0), Sense::hover());
     let p = ui.painter();
@@ -46,9 +52,9 @@ fn figure(ui: &mut Ui, icon: &str, color: Color32, value: &str, caption: &str) -
     );
     response
 }
-/// People, living, towns and work at a glance. `months` scales the flows to a year.
-pub(super) fn headline(ui: &mut Ui, s: &PopulationSummary, months: i64) {
-    let natural = (s.flows.births - s.flows.deaths) * months;
+/// People, living, towns and work at a glance.
+pub(super) fn headline(ui: &mut Ui, s: &PopulationSummary) {
+    let natural = s.year.births - s.year.deaths;
     ui.columns(4, |cells| {
         figure(
             &mut cells[0],
@@ -59,8 +65,8 @@ pub(super) fn headline(ui: &mut Ui, s: &PopulationSummary, months: i64) {
         )
         .on_hover_text(format!(
             "{} births and {} deaths a year: {}.",
-            count_text(s.flows.births * months),
-            count_text(s.flows.deaths * months),
+            count_text(s.year.births),
+            count_text(s.year.deaths),
             signed_count(natural)
         ));
         figure(
@@ -276,9 +282,9 @@ fn pyramid(ui: &mut Ui, s: &PopulationSummary, retire: i32) {
         );
     });
 }
-/// Births, deaths and moves of the last twelve months, each with its reasons.
+/// Births, deaths and moves of a year, each with its reasons.
 fn vitals(ui: &mut Ui, world: &World, s: &PopulationSummary) {
-    let f = &s.flows;
+    let f = &s.year;
     let reasons = world.vital_reasons(&world.player.0);
     let abroad = f.arrived - f.departed;
     let growth = f.births - f.deaths + abroad;
@@ -287,7 +293,7 @@ fn vitals(ui: &mut Ui, world: &World, s: &PopulationSummary) {
         format!("{}.{}", v.abs() / 10, v.abs() % 10)
     };
     let explain = |ui: &mut Ui, what: &str, i: usize, n: i64| {
-        ui.label(format!("{} per 1,000 people in twelve months.", rate(n)));
+        ui.label(format!("{} per 1,000 people a year.", rate(n)));
         let Some(list) = reasons.as_ref().map(|r| &r[i]) else {
             return;
         };
@@ -313,19 +319,19 @@ fn vitals(ui: &mut Ui, world: &World, s: &PopulationSummary) {
         }
     };
     ui.columns(4, |cells| {
-        figure(&mut cells[0], "plus", GOOD, &count_text(f.births), "births")
+        figure(&mut cells[0], "plus", GOOD, &count_text(f.births), "births a year")
             .on_hover_ui(|ui| explain(ui, "Births", 0, f.births));
-        figure(&mut cells[1], "minus", BAD, &count_text(f.deaths), "deaths")
+        figure(&mut cells[1], "minus", BAD, &count_text(f.deaths), "deaths a year")
             .on_hover_ui(|ui| explain(ui, "Deaths", 1, f.deaths));
         figure(
             &mut cells[2],
             "suitcase",
             sign_color(abroad),
             &signed_count(abroad),
-            "from abroad",
+            "from abroad a year",
         )
         .on_hover_text(format!(
-            "{} came and {} left. The Migration page shows where from, where to and why.",
+            "{} come and {} leave in a year. The Migration page shows where from, where to and why.",
             count_text(f.arrived),
             count_text(f.departed)
         ));
@@ -334,9 +340,9 @@ fn vitals(ui: &mut Ui, world: &World, s: &PopulationSummary) {
             if growth < 0 { "trend_down" } else { "trend_up" },
             sign_color(growth),
             &signed_count(growth),
-            "growth",
+            "growth a year",
         )
-        .on_hover_text("Births, less deaths, plus people from abroad, in the last twelve months.");
+        .on_hover_text("Births, less deaths, plus people from abroad. The pace of the last twelve months, and at first the published rates of 2000.");
     });
 }
 pub(super) fn people(
@@ -345,7 +351,7 @@ pub(super) fn people(
     world: &World,
     s: &PopulationSummary,
 ) -> Option<Outcome> {
-    headline(ui, s, 1);
+    headline(ui, s);
     ui.add_space(4.0);
     vitals(ui, world, s);
     ui.add_space(4.0);

@@ -752,7 +752,10 @@ impl World {
             a.add("Your sanctions end", 5 * bite);
         }
         let paid = self.bargain_cash(content, from, to, bargain.aid);
-        a.add("Aid", (paid * 10_000 / gdp(content, to) / 5).min(30) as i32);
+        a.add(
+            "Aid",
+            (paid * 10_000 / self.gdp(content, to) / 5).min(30) as i32,
+        );
         if bargain.guarantee {
             a.add(
                 "Your protection",
@@ -775,7 +778,8 @@ impl World {
         to: &CountryId,
         aid: i32,
     ) -> i64 {
-        bps(content, from, 6 * aid).min(bps(content, to, 60 * aid))
+        self.bps(content, from, 6 * aid)
+            .min(self.bps(content, to, 60 * aid))
     }
     pub(super) fn strike_nuclear_bargain(
         &mut self,

@@ -10,6 +10,7 @@ pub mod cities;
 pub mod council;
 pub mod decisions;
 pub mod diplomacy;
+pub mod economy;
 pub mod embassies;
 pub mod finance;
 mod focus_tree;
@@ -30,6 +31,7 @@ pub mod research;
 #[cfg(test)]
 mod sample;
 mod scenes;
+pub mod shocks;
 mod techmap;
 #[cfg(test)]
 mod tests;
@@ -227,7 +229,7 @@ pub(crate) fn fit(
     color: Color32,
     width: f32,
 ) -> Arc<Galley> {
-    let mut job = LayoutJob::simple_singleline(text.to_owned(), font, color);
+    let mut job = LayoutJob::simple_singleline(theme::told(text), font, color);
     job.wrap = egui::text::TextWrapping::truncate_at_width(width.max(1.0));
     painter.layout_job(job)
 }
@@ -419,6 +421,7 @@ pub(crate) fn chip(ui: &mut Ui, name: &str, text: &str, color: Color32) -> Respo
 }
 /// Muted explanatory text.
 pub(crate) fn note(ui: &mut Ui, text: impl Into<String>) {
+    let text = theme::told(&text.into());
     ui.add(egui::Label::new(RichText::new(text).font(body(13.5)).color(MUTED)).wrap());
 }
 /// Text that can state an absence without looking broken.
@@ -471,9 +474,17 @@ pub(crate) fn breakdown(
         .show(ui, |ui| {
             for (label, value, color) in lines {
                 ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
-                    ui.label(RichText::new(value).font(bold(14.0)).color(*color));
+                    ui.label(
+                        RichText::new(theme::told(value))
+                            .font(bold(14.0))
+                            .color(*color),
+                    );
                 });
-                ui.label(RichText::new(label).font(body(14.0)).color(PARCHMENT));
+                ui.label(
+                    RichText::new(theme::told(label))
+                        .font(body(14.0))
+                        .color(PARCHMENT),
+                );
                 ui.end_row();
             }
             ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
@@ -533,6 +544,9 @@ fn cost_line(ui: &mut Ui, quote: &Quote) {
                     .font(bold(14.0))
                     .color(PARCHMENT),
             );
+            if !crate::sums::mark().is_empty() {
+                note(ui, theme::dollars(quote.cash.0));
+            }
         }
         if let Some(days) = quote.days {
             ui.label(icon_text("clock", 15.0, INFO));
@@ -548,7 +562,7 @@ pub(crate) fn quote_tooltip(ui: &mut Ui, label: &str, quote: &Result<Quote, Stri
         Err(reason) => {
             ui.horizontal(|ui| {
                 ui.label(icon_text("lock", 15.0, BAD));
-                ui.add(egui::Label::new(RichText::new(reason).color(BAD)).wrap());
+                ui.add(egui::Label::new(RichText::new(theme::told(reason)).color(BAD)).wrap());
             });
         }
         Ok(quote) => {
@@ -556,7 +570,7 @@ pub(crate) fn quote_tooltip(ui: &mut Ui, label: &str, quote: &Result<Quote, Stri
                 cost_line(ui, quote);
             }
             for text in &quote.lines {
-                ui.add(egui::Label::new(RichText::new(text).color(PARCHMENT)).wrap());
+                ui.add(egui::Label::new(RichText::new(theme::told(text)).color(PARCHMENT)).wrap());
             }
             if let Some(acceptance) = &quote.acceptance {
                 ui.add_space(4.0);

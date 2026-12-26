@@ -569,10 +569,11 @@ pub(crate) fn hero(
                     .font(display(16.0))
                     .color(BRASS_BRIGHT),
             );
-            note(ui, &profile.trait_text);
+            note(ui, profile.quality());
             for effect in &profile.trait_effects {
                 ui.label(
-                    RichText::new(effect_text(content, id, effect)).color(effect_color(effect)),
+                    RichText::new(world.effect_text(content, id, effect))
+                        .color(effect_color(effect)),
                 );
             }
         });
@@ -657,7 +658,7 @@ pub(crate) fn tile(
         fill.set_width(track.width() * fraction.clamp(0.0, 1.0));
         p.rect_filled(fill, 0.0, color);
     }
-    response
+    theme::with_dollars(response, value)
 }
 fn headline(ui: &mut Ui, content: &Content, world: &World, nation: &sim_core::Nation) {
     let c = world.player_country();

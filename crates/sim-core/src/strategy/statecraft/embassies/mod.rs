@@ -17,7 +17,7 @@ pub(in crate::strategy) use people::{Pool, has_envoys};
 pub use troubles::*;
 
 use super::*;
-use crate::strategy::views::{bps, name, target_name};
+use crate::strategy::views::{name, target_name};
 
 simple_enum!(
     /// The state of relations between two powers, coldest first.
@@ -659,7 +659,7 @@ impl World {
     pub(super) fn embassy_cover(&self, owner: &CountryId, host: &CountryId) -> (String, i32) {
         let level = self.ties(owner, host);
         let label = match level {
-            Ties::Severed => "No embassy to hide behind",
+            Ties::Severed => "No embassy to work from",
             Ties::Interests | Ties::Charge => "Only a small office to work from",
             _ => "The embassy and its ambassador",
         };
@@ -811,7 +811,7 @@ impl World {
                 self.event(
                     &player,
                     false,
-                    "The embassy burns its papers. Your diplomats are on the last flight home.",
+                    "The embassy destroys its files, and your diplomats fly home.",
                 );
             }
         }

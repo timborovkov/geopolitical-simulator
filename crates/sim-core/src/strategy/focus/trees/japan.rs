@@ -31,14 +31,14 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("jpn_convoy", ECO, "Coordinated Bank Support", "sailboat", 130, "Protect weaker banks and existing jobs through state guidance.").all(&["jpn_1"]).not(&["jpn_reform"])
             .gives(&[R::Law(S::GuidedMarket), R::Group(G::Labour, 6), R::Group(G::Farmers, 6), R::Gain(E::PublicMood, 1), R::Wing(Wing::OldGuard, 6)]),
         focus("jpn_hybrid", ECO, "Hybrid Vehicle Programme", "steering_wheel", 150, "Support low-emission hybrid cars and cleaner vehicle plants.").all(&["export_offensive"])
-            .gives(&[R::Factory(Good::Vehicles), R::Law(S::CleanAir), R::Method(Good::Vehicles, PlantMethod::Clean)]).lean(6),
+            .gives(&[R::Factory(Good::Vehicles), R::Law(S::CleanAir), R::Skill(Good::Vehicles, 2)]).lean(6),
         focus("jpn_robots", ECO, "Industrial Robot Programme", "robot", 180, "Expand robotics in electronics and other factories.").any(&["jpn_reform", "jpn_convoy"])
-            .gives(&[R::Tech("industrial_robotics"), R::Method(Good::Electronics, PlantMethod::Automated), R::Gain(E::Production, 2)]).lean(8),
+            .gives(&[R::Tech("industrial_robotics"), R::Skill(Good::Electronics, 4), R::Gain(E::Production, 2)]).lean(8),
         focus("jpn_reactors", ECO, "Nuclear Power Expansion", "nuclear_plant", 170, "Build more reactors to reduce fuel imports, accepting the risk of earthquakes and tsunamis.").all(&["energy_security"]).not(&["jpn_no_atoms"])
             .gives(&[R::Gain(E::EnergyCapacity, 9), R::Law(S::EnergyIndependence), R::Letter("jpn_wave", 3400)]),
         focus("jpn_no_atoms", ECO, "Renewables and Conservation", "leaf", 170, "Invest in geothermal power, solar energy and lower demand.").all(&["energy_security"]).not(&["jpn_reactors"])
             .gives(&[R::Tech("smart_grids"), R::Law(S::GreenTransition), R::Gain(E::EnergyCapacity, 4), R::Group(G::Civic, 6)]),
-        focus("jpn_three_arrows", ECO, "Three-Part Recovery Plan", "target", 200, "Combine monetary easing, public spending and a higher consumption tax.").any(&["jpn_robots", "jpn_hybrid"]).needs(&[C::Year(2012)])
+        focus("jpn_three_arrows", ECO, "Three-Part Recovery Plan", "target", 200, "Combine monetary easing, public spending and a higher consumption tax.").any(&["jpn_robots", "jpn_hybrid"]).needs(&[C::Finished(15)])
             .gives(&[R::Spirit("jpn_arrows"), R::Law(S::ConsumptionTax), R::Gain(E::Approval, -2)]),
         mission("jpn_maglev", ECO, "High-Speed Rail Network", "train", "Finish the national high-speed network.").all(&["jpn_robots"])
             .needs(&[C::Built("rail_network")]).gives(&[R::Gain(E::Prestige, 8), R::Tech("vacuum_lines"), R::Gain(E::Income, 5)]),
@@ -50,11 +50,11 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Gain(E::Income, 10), R::Gain(E::PublicMood, 1), R::Group(G::Faith, -4), R::Group(G::Professionals, 6)]),
         focus("jpn_family", SOC, "Family Care Support", "house", 120, "Support households that care for children and elderly relatives at home.").all(&["social_contract"]).not(&["jpn_women"])
             .gives(&[R::Law(S::FamilyCare), R::Group(G::Faith, 7), R::Gain(E::Income, 6)]),
-        focus("jpn_newcomers", SOC, "Foreign Worker Programme", "door_open", 160, "Admit foreign nurses and skilled workers to fill vacancies, over conservative objections.").any(&["jpn_women", "jpn_2"]).not(&["jpn_care_robots"]).needs(&[C::Year(2006)])
+        focus("jpn_newcomers", SOC, "Foreign Worker Programme", "door_open", 160, "Admit foreign nurses and skilled workers to fill vacancies, over conservative objections.").any(&["jpn_women", "jpn_2"]).not(&["jpn_care_robots"]).needs(&[C::Finished(8)])
             .gives(&[R::Law(S::GuestWorkers), R::Spirit("jpn_new_hands"), R::Group(G::Faith, -5)]).lean(-4),
-        focus("jpn_care_robots", SOC, "Care Robotics", "robot", 180, "Develop robots and remote medicine for hospitals and elderly care.").any(&["jpn_family", "jpn_2"]).not(&["jpn_newcomers"]).needs(&[C::Year(2006)])
+        focus("jpn_care_robots", SOC, "Care Robotics", "robot", 180, "Develop robots and remote medicine for hospitals and elderly care.").any(&["jpn_family", "jpn_2"]).not(&["jpn_newcomers"]).needs(&[C::Finished(8)])
             .gives(&[R::Tech("telemedicine"), R::Tech("care_robotics"), R::Gain(E::PublicMood, 1)]),
-        focus("jpn_empty_villages", SOC, "Rural Revival Plan", "map_pin", 200, "Combine local services and automate farming in shrinking villages.").any(&["jpn_newcomers", "jpn_care_robots"]).needs(&[C::Year(2018)])
+        focus("jpn_empty_villages", SOC, "Rural Revival Plan", "map_pin", 200, "Combine local services and automate farming in shrinking villages.").any(&["jpn_newcomers", "jpn_care_robots"]).needs(&[C::Finished(23)])
             .gives(&[R::Unrest(-5), R::Gain(E::Administration, 5), R::Tech("precision_farming")]),
         focus("jpn_factions", STA, "Party Faction Agreement", "door_open", 100, "Secure votes through the ruling party's factions, at some cost to public trust.").all(&["open_government"]).not(&["jpn_two_party"])
             .gives(&[R::Gain(E::LegislativeSupport, 8), R::Wing(Wing::OldGuard, 7), R::Gain(E::Approval, -2)]),
@@ -88,7 +88,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Tech("missile_defence"), R::Gain(E::Combat, 3), R::Toward("PRK", -5)]).lean(4),
         focus("jpn_blue_helmets", ARM, "Peacekeeping Engineers", "wrench", 120, "Send military engineers to build roads and water supplies on UN missions.").all(&["force_review"])
             .gives(&[R::Gain(E::EnvoyEffect, 6), R::Region("southeast_asia", 3), R::Region("africa", 2)]),
-        focus("jpn_silent_fleet", ARM, "Submarine Fleet", "waves", 210, "Build quiet submarines to defend the sea approaches.").all(&["jpn_shield"]).needs(&[C::Year(2015)])
+        focus("jpn_silent_fleet", ARM, "Submarine Fleet", "waves", 210, "Build quiet submarines to defend the sea approaches.").all(&["jpn_shield"]).needs(&[C::Finished(19)])
             .gives(&[R::Tech("silent_submarines"), R::Gain(E::Navy, 8), R::Doctrine(Doctrine::Depth)]),
     ],
     spirits: &[

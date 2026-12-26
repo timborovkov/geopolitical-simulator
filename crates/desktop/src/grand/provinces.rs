@@ -1,7 +1,7 @@
 //! The provinces ministry: one province in detail, foreign offers, building sites and
 //! the table of your own provinces. Also colours the province map modes.
 use super::industry::{good_color, good_icon, ring};
-use super::lens::{Lens, QUIET, Shade};
+use super::lens::{Lens, Shade};
 use super::*;
 use std::collections::BTreeMap;
 
@@ -12,7 +12,7 @@ const LIST: [(Sort, &str); 4] = [
     (Sort::Economy, "Economy"),
     (Sort::Roads, "Infrastructure"),
     (Sort::Mood, "Mood"),
-    (Sort::Room, "Room"),
+    (Sort::Work, "Jobs"),
 ];
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
 enum Sort {
@@ -20,7 +20,7 @@ enum Sort {
     Economy,
     Roads,
     Mood,
-    Room,
+    Work,
 }
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ProvinceLeaf {
@@ -28,13 +28,15 @@ pub enum ProvinceLeaf {
     Works,
     Movements,
     Uprisings,
+    /// Disasters, epidemics and climate.
+    Shocks,
 }
 pub struct Provinces {
     /// Province shown in detail.
     pub selected: Option<String>,
     sort: Sort,
     work: ProvinceWork,
-    /// The ministry of works, movements for self-rule, or uprisings.
+    /// The ministry of works, movements for self-rule, uprisings or disasters.
     pub leaf: ProvinceLeaf,
     /// Which city is marked or being renamed.
     pub naming: cities::Naming,
@@ -113,15 +115,17 @@ impl Provinces {
                     ProvinceLeaf::Uprisings,
                     &numbered("Uprisings", rebellion::count(world)),
                 ),
+                (ProvinceLeaf::Shocks, "Disasters"),
             ],
         );
         ui.add_space(4.0);
-        if self.leaf != ProvinceLeaf::Works {
-            let outcome = if self.leaf == ProvinceLeaf::Uprisings {
-                rebellion::page(ui, content, world)
-            } else {
-                movements::page(ui, content, world)
-            };
+        let other = match self.leaf {
+            ProvinceLeaf::Works => None,
+            ProvinceLeaf::Movements => Some(movements::page(ui, content, world)),
+            ProvinceLeaf::Uprisings => Some(rebellion::page(ui, content, world)),
+            ProvinceLeaf::Shocks => Some(shocks::page(ui, content, world)),
+        };
+        if let Some(outcome) = other {
             if let Some(Outcome::SelectProvince(_)) = outcome {
                 self.leaf = ProvinceLeaf::Works;
             }
@@ -151,7 +155,7 @@ impl Provinces {
         let occupier = world.occupied_provinces().remove(&profile.id);
         plate(ui, content, world, profile, p, occupier.as_ref());
         ui.add_space(3.0);
-        let s = &state.provinces;
+        let (jobs, business) = economy::weight(world, &profile.id);
         figures(
             ui,
             &[
@@ -167,15 +171,15 @@ impl Provinces {
                 ),
                 (
                     "coins",
-                    format!("{}.{}%", profile.economy / 10, profile.economy % 10),
+                    format!("{}.{}%", business / 10, business % 10),
                     "of the economy".into(),
-                    "Share of the national economy at the start of the century.".into(),
+                    "What is sold here against the whole country.".into(),
                 ),
                 (
                     "factory",
-                    format!("{} / {}", s.planned(&profile.id), s.capacity(&profile.id)),
-                    "industry, of room".into(),
-                    "Levels standing or being built, and the most this province has room for. Roads, ports and above all the power grid make more room.".into(),
+                    count_text(jobs),
+                    "people employed".into(),
+                    "Staff of all businesses and offices. Others live off small plots and odd jobs.".into(),
                 ),
             ],
         );
@@ -191,7 +195,7 @@ impl Provinces {
                     theme::ECONOMY,
                     &format!("Infrastructure {}: {}", p.infrastructure, roads_word(p.infrastructure)),
                 )
-                .on_hover_text("Roads, railways, ports, power and telephones. Every 4 points add 1% to what industry here makes.");
+                .on_hover_text("Roads, railways, ports, power and telephones. Every new stage of roads, port or power grid adds to it.");
             });
             ui.scope(|ui| {
                 ui.set_width(half);
@@ -205,7 +209,6 @@ impl Provinces {
                     let parts = world.province_mood_parts(&profile.id, occupier.is_some());
                     let goal = parts.iter().map(|(_, v)| v).sum::<i32>().clamp(0, 100);
                     breakdown(ui, "Where the mood is heading", (goal.to_string(), grade(goal, 35, 50)), &signed_lines(&parts));
-                    note(ui, "Below 40 industry here works less.");
                 });
             });
         });
@@ -215,17 +218,15 @@ impl Provinces {
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing = Vec2::new(5.0, 5.0);
             for g in &profile.specialities {
-                chip(ui, good_icon(*g), g.info().industry, good_color(*g)).on_hover_text(format!(
-                    "{} does well here: 8% more output, and first choice for new sites.",
-                    g.info().industry
-                ));
+                chip(ui, good_icon(*g), g.info().industry, good_color(*g))
+                    .on_hover_text(format!("{} stood here in 2000.", g.info().industry));
             }
             if profile.port {
                 chip(ui, "anchor", "Coast", theme::INFO).on_hover_text("A port can be built here.");
             }
         });
         theme::section(ui, "Industry here");
-        industry_grid(ui, state, profile, p);
+        outcome = economy::standing(ui, world, &profile.id).or(outcome);
         if let Some(h) = state.theatre.ground.get(&profile.id) {
             theme::section(ui, "Under occupation");
             theme::meter(
@@ -236,12 +237,13 @@ impl Provinces {
             )
             .on_hover_ui(|ui| theatre::resistance_tip(ui, content, world, &profile.id, h));
         }
+        shocks::province(ui, world, &profile.id);
         outcome = theatre::objective(ui, content, world, &profile.id).or(outcome);
         outcome = rebellion::province(ui, content, world, &profile.id).or(outcome);
         movements::province(ui, content, world, &profile.id);
         if own {
             theme::section(ui, "Build here");
-            outcome = build_here(ui, content, world, profile).or(outcome);
+            outcome = economy::build_here(ui, content, world, &profile.id).or(outcome);
             theme::section(ui, "Roads, ports and power");
             outcome = improve(ui, content, world, state, profile, p).or(outcome);
         } else {
@@ -284,7 +286,7 @@ impl Provinces {
             Sort::Economy => -profile.map_or(0, |x| x.economy),
             Sort::Roads => p.infrastructure,
             Sort::Mood => p.mood,
-            Sort::Room => -s.room(id),
+            Sort::Work => -(economy::weight(world, id).0.min(i64::from(i32::MAX)) as i32),
         });
         let mut outcome = None;
         ui.scope(|ui| {
@@ -292,7 +294,8 @@ impl Provinces {
             for (id, p, profile) in rows {
                 let chosen = self.selected.as_deref() == Some(id);
                 let name = world.province_name(content, id);
-                if province_row(ui, s, id, &name, p, profile, chosen).clicked() {
+                let jobs = economy::weight(world, id).0;
+                if province_row(ui, s, (id, jobs), &name, p, profile, chosen).clicked() {
                     outcome = Some(if profile.is_some() {
                         Outcome::SelectProvince(id.to_string())
                     } else {
@@ -391,125 +394,6 @@ fn figures(ui: &mut Ui, items: &[(&str, String, String, String)]) {
             response.on_hover_text(about);
         }
     });
-}
-fn industry_grid(ui: &mut Ui, state: &StrategyState, profile: &ProvinceProfile, p: &Province) {
-    let building = |g: Good| {
-        state
-            .provinces
-            .sites
-            .values()
-            .filter(|s| s.province == profile.id && s.good == g)
-            .count()
-    };
-    let mut rows: Vec<(Good, i32, usize)> = Good::ALL
-        .iter()
-        .map(|g| (*g, p.levels[g.index()], building(*g)))
-        .filter(|(_, v, b)| *v > 0 || *b > 0)
-        .collect();
-    rows.sort_by_key(|(g, v, _)| (-v, g.index()));
-    if rows.is_empty() {
-        empty(ui, "factory", "No large industry yet.");
-        return;
-    }
-    let columns = if ui.available_width() >= 420.0 { 3 } else { 2 };
-    ui.spacing_mut().item_spacing.y = 3.0;
-    grid(ui, &rows, columns, |ui, (g, level, coming)| {
-        let (rect, response) =
-            ui.allocate_exact_size(Vec2::new(ui.available_width(), 27.0), Sense::hover());
-        let paint = ui.painter();
-        paint.rect_filled(rect, 0.0, ROW);
-        glyph(
-            paint,
-            rect.left_center() + Vec2::new(14.0, 0.0),
-            good_icon(*g),
-            16.0,
-            good_color(*g),
-        );
-        let text = if *coming > 0 {
-            format!("{level} +{coming}")
-        } else {
-            level.to_string()
-        };
-        let drawn = paint.text(
-            rect.right_center() - Vec2::new(8.0, 0.0),
-            Align2::RIGHT_CENTER,
-            text,
-            bold(14.0),
-            if *coming > 0 { WARN } else { PARCHMENT },
-        );
-        line(
-            paint,
-            rect.left_center() + Vec2::new(28.0, 0.0),
-            Align2::LEFT_CENTER,
-            g.info().industry,
-            body(13.0),
-            PARCHMENT,
-            drawn.left() - rect.left() - 34.0,
-        );
-        response.on_hover_ui(|ui| {
-            let lines = state.provinces.site_reasons(&profile.id, *g);
-            let total: i32 = lines.iter().map(|(_, v)| v).sum();
-            breakdown(
-                ui,
-                &format!("{} in {}", g.info().industry, profile.name),
-                (theme::signed(total.into()), sign_color(total.into())),
-                &signed_lines(&lines),
-            );
-        });
-    });
-}
-/// The industries that pay best, ranked for this place.
-fn build_here(
-    ui: &mut Ui,
-    content: &Content,
-    world: &World,
-    profile: &ProvinceProfile,
-) -> Option<Outcome> {
-    let s = &state(world)?.provinces;
-    if s.room(&profile.id) <= 0 {
-        empty(
-            ui,
-            "lock",
-            "No room left. Better roads or a stronger grid make more.",
-        );
-        return None;
-    }
-    let mut ideas: Vec<(i64, Good, i64)> = world
-        .best_investments(content, &world.player)
-        .into_iter()
-        .filter_map(|(g, i)| {
-            let fit: i32 = s.site_reasons(&profile.id, g).iter().map(|(_, v)| v).sum();
-            (fit > -20).then_some((i.payback? - i64::from(fit) * 4, g, i.payback?))
-        })
-        .collect();
-    ideas.sort();
-    if ideas.is_empty() {
-        empty(ui, "hard_hat", "Nothing would pay for itself here today.");
-        return None;
-    }
-    let mut outcome = None;
-    ui.scope(|ui| {
-        ui.spacing_mut().item_spacing.y = 3.0;
-        for (_, good, payback) in ideas.iter().take(4) {
-            let label = format!(
-                "{} · {}.{} years",
-                good.info().industry,
-                payback / 10,
-                payback % 10
-            );
-            let action = order(ProvinceOrder::Build {
-                province: profile.id.clone(),
-                good: *good,
-            });
-            outcome = order_button(ui, content, world, action, &label, good_icon(*good))
-                .or(outcome.take());
-        }
-    });
-    note(
-        ui,
-        "Years until the Treasury has its money back, best for this province first.",
-    );
-    outcome
 }
 fn improve(
     ui: &mut Ui,
@@ -869,7 +753,7 @@ fn offers(ui: &mut Ui, content: &Content, world: &World, state: &StrategyState) 
 fn province_row(
     ui: &mut Ui,
     s: &ProvinceState,
-    id: &str,
+    (id, jobs): (&str, i64),
     name: &str,
     p: &Province,
     profile: Option<&ProvinceProfile>,
@@ -880,6 +764,11 @@ fn province_row(
     let y = rect.center().y;
     let right = rect.right() - 8.0;
     let trouble = s.projects.iter().find(|w| w.province == id);
+    let short = match jobs {
+        1_000_000.. => format!("{}.{}M", jobs / 1_000_000, jobs % 1_000_000 / 100_000),
+        1000.. => format!("{}k", jobs / 1000),
+        _ => jobs.to_string(),
+    };
     line(
         paint,
         Pos2::new(rect.left() + 9.0, rect.top() + 11.0),
@@ -918,60 +807,24 @@ fn province_row(
             grade(p.infrastructure, 35, 55),
         ),
         (1.0, "smiley", p.mood.to_string(), grade(p.mood, 35, 50)),
-        (0.0, "factory", p.industry().to_string(), PARCHMENT),
+        (0.0, "users", short, PARCHMENT),
     ] {
         let x = right - slot * 58.0;
-        paint.text(
+        let drawn = paint.text(
             Pos2::new(x, y),
             Align2::RIGHT_CENTER,
             value,
             bold(14.0),
             color,
         );
-        glyph(paint, Pos2::new(x - 31.0, y), name, 14.0, FAINT);
+        glyph(paint, Pos2::new(drawn.left() - 9.0, y), name, 14.0, FAINT);
     }
     response.on_hover_text(format!(
-        "{name}. Infrastructure {}, mood {}, industry {} with room for {} more.",
+        "{name}. Infrastructure {}, mood {}, {} people employed.",
         p.infrastructure,
         p.mood,
-        p.industry(),
-        s.room(id).max(0)
+        count_text(jobs)
     ))
-}
-
-// ---- Where to build, for the industry panel ---------------------------------------
-
-/// Where planners would put the next level of an industry.
-pub(super) fn first_site(content: &Content, world: &World, good: Good) -> Option<String> {
-    let choices = world.province_choices(&world.player, good);
-    Some(world.province_name(content, &choices.first()?.province))
-}
-/// Where a project of the construction queue is being built.
-pub(super) fn works_site(content: &Content, world: &World, works: u64) -> Option<String> {
-    let site = state(world)?.provinces.sites.get(&works)?;
-    Some(world.province_name(content, &site.province))
-}
-/// The best sites for one industry, each a one-click order.
-pub(super) fn site_choice(
-    ui: &mut Ui,
-    content: &Content,
-    world: &World,
-    good: Good,
-) -> Option<Outcome> {
-    let mut outcome = None;
-    ui.scope(|ui| {
-        ui.spacing_mut().item_spacing.y = 3.0;
-        for c in world.province_choices(&world.player, good).iter().take(4) {
-            let action = order(ProvinceOrder::Build {
-                province: c.province.clone(),
-                good,
-            });
-            let label = world.province_name(content, &c.province);
-            outcome =
-                order_button(ui, content, world, action, &label, "map_pin").or(outcome.take());
-        }
-    });
-    outcome
 }
 
 // ---- Alerts ------------------------------------------------------------------
@@ -1038,36 +891,31 @@ fn mood_color(value: i32) -> Color32 {
     ];
     ramp(&STOPS, (value - 15) as f32 / 60.0)
 }
-fn works_color(levels: i32) -> Color32 {
-    const STOPS: [Color32; 4] = [
-        Color32::from_rgb(50, 60, 86),
-        Color32::from_rgb(112, 78, 104),
-        Color32::from_rgb(208, 104, 70),
-        Color32::from_rgb(252, 206, 112),
-    ];
-    ramp(&STOPS, (levels as f32 / 24.0).sqrt())
-}
 impl Lens {
     /// Modes that colour every province by itself.
     pub fn provincial(self) -> bool {
         matches!(
             self,
-            Self::Roads | Self::Factories | Self::Mood | Self::Uprisings | Self::Movements
+            Self::Roads
+                | Self::Factories
+                | Self::Mood
+                | Self::Uprisings
+                | Self::Movements
+                | Self::Hazards
+                | Self::Outbreak
         )
     }
 }
 fn tone(lens: Lens, value: i32) -> Color32 {
     match lens {
         Lens::Roads => roads_color(value),
-        Lens::Mood => mood_color(value),
-        _ => works_color(value),
+        _ => mood_color(value),
     }
 }
 fn measure(lens: Lens, p: &Province) -> i32 {
     match lens {
         Lens::Roads => p.infrastructure,
-        Lens::Mood => p.mood,
-        _ => p.industry(),
+        _ => p.mood,
     }
 }
 /// A power as a whole: its provinces weighted by their people.
@@ -1085,6 +933,12 @@ fn average(state: &StrategyState, lens: Lens, code: &str) -> Option<i32> {
 pub fn fills(lens: Lens, world: &World) -> BTreeMap<&'static str, Color32> {
     if lens == Lens::Uprisings {
         return rebellion::fills(world);
+    }
+    if lens == Lens::Factories {
+        return economy::fills(world);
+    }
+    if matches!(lens, Lens::Hazards | Lens::Outbreak) {
+        return shocks::fills(lens, world);
     }
     if lens == Lens::Movements {
         return movements::fills(world);
@@ -1109,8 +963,7 @@ pub(super) fn shade(lens: Lens, world: &World, code: &str) -> Option<Shade> {
     let p = state.province(code)?;
     Some(Shade::plain(match lens {
         Lens::Roads => roads_color(p.infrastructure),
-        Lens::Mood => mood_color(p.mood),
-        _ => QUIET,
+        _ => mood_color(p.mood),
     }))
 }
 pub(super) fn legend(lens: Lens) -> Vec<(Color32, String)> {
@@ -1118,16 +971,9 @@ pub(super) fn legend(lens: Lens) -> Vec<(Color32, String)> {
         Lens::Roads => [85, 65, 45, 25, 10]
             .map(|v| (roads_color(v), format!("{} ({v})", roads_word(v))))
             .to_vec(),
-        Lens::Mood => [75, 55, 40, 25, 15]
+        _ => [75, 55, 40, 25, 15]
             .map(|v| (mood_color(v), format!("{} ({v})", mood_word(v))))
             .to_vec(),
-        _ => {
-            let mut out = [24, 14, 7, 3, 0]
-                .map(|v| (works_color(v), format!("{v} levels")))
-                .to_vec();
-            out.push((QUIET, "Smaller states: not counted".into()));
-            out
-        }
     }
 }
 pub(super) fn hint(lens: Lens, world: &World, code: &str) -> Option<String> {
@@ -1141,9 +987,7 @@ pub(super) fn hint(lens: Lens, world: &World, code: &str) -> Option<String> {
     let word = if own { " on average" } else { "" };
     Some(match lens {
         Lens::Roads => format!("Infrastructure {value}{word}: {}", roads_word(value)),
-        Lens::Mood => format!("Mood {value}{word}: {}", mood_word(value)),
-        _ if own => format!("{value} levels in a typical province"),
-        _ => return None,
+        _ => format!("Mood {value}{word}: {}", mood_word(value)),
     })
 }
 /// The lines a map tooltip adds for a province: icon, words, colour.
@@ -1171,11 +1015,7 @@ pub fn map_notes(
         ),
         (
             "factory",
-            format!(
-                "Industry {}, room for {} more",
-                p.industry(),
-                s.room(id).max(0)
-            ),
+            economy::largest(world, id).unwrap_or("No large businesses".into()),
             PARCHMENT,
         ),
         (
@@ -1219,6 +1059,7 @@ pub fn map_notes(
         ));
     }
     out.extend(rebellion::map_notes(content, world, id));
+    out.extend(shocks::map_notes(world, id));
     out.extend(movements::map_notes(world, id));
     if p.holder != profile.country.0 && p.holder != id {
         out.push((

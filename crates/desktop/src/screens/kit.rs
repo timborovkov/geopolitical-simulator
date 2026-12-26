@@ -21,12 +21,14 @@ fn group_digits(digits: &str) -> String {
     }
     out
 }
-/// Exact money in full: 83276 (m) -> "83,276M".
+/// Exact money in full and in dollars: 83276 (m) -> "83,276M", or "US$83,276M" where other
+/// sums are in the player's money.
 pub fn exact(millions: impl Into<i128>) -> String {
     let millions = millions.into();
     format!(
-        "{}{}M",
+        "{}{}{}M",
         if millions < 0 { "-" } else { "" },
+        crate::sums::mark(),
         group_digits(&millions.unsigned_abs().to_string())
     )
 }
@@ -59,7 +61,7 @@ pub fn signed_money(millions: i64) -> String {
 /// Make figures inside a sentence readable without losing a digit:
 /// "paid 83276m of 120000m" -> "paid 83,276M of 120,000M".
 pub fn tidy(text: impl Into<String>) -> String {
-    let text = text.into();
+    let text = theme::told(&text.into());
     let chars: Vec<char> = text.chars().collect();
     let mut out = String::with_capacity(text.len() + 8);
     let mut i = 0;
@@ -93,6 +95,15 @@ pub fn tidy(text: impl Into<String>) -> String {
         let identifier = chars
             .get(i)
             .is_some_and(|c| c.is_alphabetic() || matches!(c, '_' | '@'));
+        if money
+            && decimals.is_empty()
+            && !crate::sums::mark().is_empty()
+            && let Ok(millions) = whole.parse()
+        {
+            out.push_str(&theme::money(millions));
+            i += 1;
+            continue;
+        }
         if money || (whole.len() >= 5 && !identifier) {
             out.push_str(&group_digits(&whole));
         } else {

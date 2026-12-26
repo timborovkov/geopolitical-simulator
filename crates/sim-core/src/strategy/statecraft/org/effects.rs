@@ -135,7 +135,9 @@ impl World {
                 | A::NonInterference
                 | A::ProductionQuotas
                 | A::Court
-                | A::CommonParliament => {}
+                | A::CommonParliament
+                | A::HealthService
+                | A::ClimateTreaty => {}
             }
         }
         out.retain(|e| e.2 != 0);

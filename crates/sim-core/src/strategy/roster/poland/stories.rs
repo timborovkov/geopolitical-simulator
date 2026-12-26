@@ -72,7 +72,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[For(Income, 6, 900), Mood(Of::Farmers, -7), Now(Prestige, 1)]),
             ]).echo(&[(Did("pol_cannon"), "Farmers still blame the government for the use of water cannon at the blockade.")]),
     ]).driven(&[(Cheap(Good::Grain, 95), 9)]),
-    chain("pol_border", "The Eastern Border", Nation("POL"), &[Over(G::Years, 2)], &[
+    chain("pol_border", "The Eastern Border", Nation("POL"), &[Over(G::Course, 2)], &[
         step("stamp", "Small Traders at the Border", "path",
             "Thousands of Ukrainians cross the border at Medyka on foot each week to trade in small goods, and towns on both sides depend on them. The European Union wants stricter controls before Poland joins. A new visa rule is being prepared.",
             &[
@@ -104,7 +104,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[With("UKR", -7), With("RUS", 4), With("FRA", 3)]),
             ]).echo(&[(Did("pol_fence"), "Ukraine's ambassador points to the new border fence as a sign of distrust.")]),
     ]),
-    chain("pol_home", "Emigration and Housing", Nation("POL"), &[Over(G::Years, 8)], &[
+    chain("pol_home", "Emigration and Housing", Nation("POL"), &[Over(G::Course, 8)], &[
         step("bus", "Leaving for Britain", "people",
             "Young workers are leaving small towns for jobs in Britain and Ireland. Local firms cannot find plumbers, dentists or builders. Mayors ask the government for a way to bring people back.",
             &[

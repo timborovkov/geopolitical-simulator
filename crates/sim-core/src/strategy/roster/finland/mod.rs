@@ -85,7 +85,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         color: [166, 198, 222],
         army: 17, navy: 5, air: 13, envoys: 3, prestige: 42, assertiveness: 6,
         neighbours: &["RUS"],
-        trait_name: "The Quiet Mediator",
+        trait_name: "Neutral Mediator",
         trait_text: "A tradition of neutrality makes Finland an accepted host for talks between rivals.",
         trait_effects: &[(E::EnvoyEffect, 12), (E::Research, 5)],
     },
@@ -130,8 +130,8 @@ pub(super) static KIT: PowerKit = PowerKit {
         ],
         unrest: 5, grievances: 2, loyalty: 64, succession: 82,
         groups: [
-            "Paper, Metal and Telephone Works", "Central Union Hall", "Dairy and Forest Owners", "Teachers and Engineers",
-            "Reserve Officers' Circle", "The Ministries by the Harbour", "Parish Councils", "Associations for Everything",
+            "Paper, Metal and Electronics", "Trade Union Confederation", "Dairy and Forest Owners", "Teachers and Engineers",
+            "Reserve Officers' Circle", "State Ministries", "Parish Councils", "Civic Associations",
         ],
         given: ["Tapio", "Marjatta", "Veikko", "Irmeli", "Jorma", "Sirkka", "Olavi", "Birgit"],
         family: ["Kuusivaara", "Lehtoranta", "Haapasuo", "Ruskovuo", "Nyholmén", "Pihlajisto", "Suvanne", "Tervamäki"],
@@ -172,9 +172,8 @@ pub(super) static KIT: PowerKit = PowerKit {
 
     industry: IndustryProfile {
         // Order: oil gas coal metals grain chem steel mach vehi elec med cons soft arms
-        id: "FIN", crews: 2, openness: 100, growth: 20, science: 72,
-        levels: [0, 0, 0, 1, 4, 9, 9, 14, 3, 17, 2, 19, 6, 1], deposits: [0, 0, 0, 3],
-        needs: [170, 70, 40, 30, 120, 110, 80, 240, 270, 270, 105, 470, 320, 40],
+        id: "FIN", growth: 20, science: 72,
+        levels: [0, 0, 0, 1, 4, 9, 9, 14, 3, 17, 2, 19, 6, 1],
         techs: &["precision_engineering", "microelectronics", "packet_networks", "combined_cycle",
             "modern_pharmacology", "guided_weapons", "trunk_routes", "high_yield_seeds", "mass_schooling",
             "sounding_rockets", "combined_arms", "radar_networks", "signals_intelligence", "open_universities"],
@@ -186,7 +185,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         &["science_city", "supercomputer", "rail_network"]),
     habits: ResearchHabits { carriers: false, fast_trains: false, engineered_crops: false, new_reactors: true },
     credit: credit_of("FIN", 44, CreditSource::GeneralGovernment, 50, 10, 275, 86, 300, BankMandate::Independent),
-    currency: currency_of("FIN", CurrencyRegime::Union, CurrencySource::Commission, false, 642, CurrencySource::WorldBank),
+    currency: currency_of("FIN", false, 642, CurrencySource::WorldBank),
     former_need: 7,
     sells_energy: false,
 

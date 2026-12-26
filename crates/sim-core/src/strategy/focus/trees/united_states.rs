@@ -29,18 +29,18 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Law(S::FlatTax), R::Gain(E::Approval, 4), R::Group(G::Business, 8), R::Group(G::Labour, -4)]),
         focus("usa_lockbox", ECO, "Debt Reduction", "vault", 110, "Use the surplus to repay federal debt, with little immediate reward from voters.").all(&["growth_compact"]).not(&["usa_tax_cut"])
             .gives(&[R::Law(S::ProgressiveTax), R::Gain(E::Income, 12), R::Gain(E::Approval, -1)]).lean(4),
-        focus("usa_shale", ECO, "Shale Oil and Gas", "gas_pump", 180, "Expand horizontal drilling and hydraulic fracturing on private and federal land.").all(&["energy_security"]).not(&["usa_green_jobs"]).needs(&[C::Year(2005)])
+        focus("usa_shale", ECO, "Shale Oil and Gas", "gas_pump", 180, "Expand horizontal drilling and hydraulic fracturing on private and federal land.").all(&["energy_security"]).not(&["usa_green_jobs"]).needs(&[C::Finished(6)])
             .gives(&[R::Tech("tight_rock_drilling"), R::Factory(Good::Gas), R::Factory(Good::Oil), R::Law(S::ExtractFirst)]),
-        focus("usa_green_jobs", ECO, "Clean Energy Jobs", "leaf", 170, "Support wind, solar and battery production to create industrial jobs.").all(&["energy_security"]).not(&["usa_shale"]).needs(&[C::Year(2005)])
+        focus("usa_green_jobs", ECO, "Clean Energy Jobs", "leaf", 170, "Support wind, solar and battery production to create industrial jobs.").all(&["energy_security"]).not(&["usa_shale"]).needs(&[C::Finished(6)])
             .gives(&[R::Law(S::GreenTransition), R::Tech("cheap_solar"), R::Gain(E::EnergyCapacity, 5), R::Group(G::Civic, 6)]),
         mission("usa_oil_seller", ECO, "Energy Independence", "fire", "Sell more oil or gas abroad than the country buys.").any(&["usa_shale", "usa_green_jobs"])
             .needs(&[C::Any(&[C::Exports(Good::Oil), C::Exports(Good::Gas)])]).gives(&[R::Gain(E::Income, 8), R::Gain(E::Prestige, 6)]),
         focus("usa_wall_street", ECO, "Financial Regulation", "gavel", 150, "Tighten supervision of banks and complex financial products, over industry objections.").any(&["usa_tax_cut", "usa_lockbox"]).needs(&[C::PriceCrash])
             .gives(&[R::Law(S::SocialMarket), R::Spirit("usa_rules"), R::Group(G::Business, -7)]),
-        focus("usa_moonshot", ECO, "Return to the Moon", "rocket_launch", 220, "Fund reusable rockets and space infrastructure for a return to the Moon.").all(&["usa_1"]).needs(&[C::Year(2012)])
+        focus("usa_moonshot", ECO, "Return to the Moon", "rocket_launch", 220, "Fund reusable rockets and space infrastructure for a return to the Moon.").all(&["usa_1"]).needs(&[C::Finished(15)])
             .gives(&[R::Tech("reusable_rockets"), R::Project("space_station"), R::Gain(E::Prestige, 6)]),
-        focus("usa_thinking_machines", ECO, "Artificial Intelligence Plan", "robot", 210, "Invest in machine learning, advanced chips and automated electronics plants.").all(&["usa_1"]).needs(&[C::Year(2016)])
-            .gives(&[R::Tech("machine_learning"), R::Method(Good::Electronics, PlantMethod::Automated), R::Gain(E::Research, 4)]),
+        focus("usa_thinking_machines", ECO, "Artificial Intelligence Plan", "robot", 210, "Invest in machine learning, advanced chips and automated electronics plants.").all(&["usa_1"]).needs(&[C::Finished(20)])
+            .gives(&[R::Tech("machine_learning"), R::Skill(Good::Electronics, 4), R::Gain(E::Research, 4)]),
         focus("usa_health", SOC, "Public Health Insurance", "first_aid", 180, "Extend health cover to those without it, at high public cost and against business resistance.").all(&["social_contract"]).not(&["usa_own_feet"])
             .open(&[C::Elected]).gives(&[R::Law(S::SocialInsurance), R::Gain(E::PublicMood, 2), R::Group(G::Business, -6), R::Gain(E::Cash, -30)]),
         focus("usa_own_feet", SOC, "Work-Based Welfare", "user", 120, "Tie benefits to work requirements to reduce spending, at the risk of hardship.").all(&["social_contract"]).not(&["usa_health"])
@@ -83,11 +83,11 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Gain(E::Combat, 5), R::Tech("networked_command"), R::Infamy(2)]).lean(6),
         focus("usa_dividend", ARM, "Peace Dividend", "dove", 120, "Close surplus bases and reduce the army while international tension is low.").all(&["force_review"]).not(&["usa_3"]).needs(&[C::TensionBelow(45)])
             .gives(&[R::Gain(E::Procurement, 10), R::Gain(E::Army, -6), R::Gain(E::Tension, -2), R::Group(G::Security, -7)]),
-        focus("usa_shield", ARM, "National Missile Defence", "shield_chevron", 200, "Build a missile shield against limited attacks, over Russian and Chinese objections.").all(&["force_review"]).needs(&[C::Year(2003)])
+        focus("usa_shield", ARM, "National Missile Defence", "shield_chevron", 200, "Build a missile shield against limited attacks, over Russian and Chinese objections.").all(&["force_review"]).needs(&[C::Finished(4)])
             .gives(&[R::Tech("missile_defence"), R::Project("missile_shield"), R::Toward("RUS", -8), R::Toward("CHN", -5)]),
-        focus("usa_drones", ARM, "Remotely Piloted Aircraft", "drone", 170, "Expand the use of armed drones, raising questions about accountability abroad.").any(&["usa_3", "usa_shield"]).needs(&[C::Year(2004)])
+        focus("usa_drones", ARM, "Remotely Piloted Aircraft", "drone", 170, "Expand the use of armed drones, raising questions about accountability abroad.").any(&["usa_3", "usa_shield"]).needs(&[C::Finished(5)])
             .gives(&[R::Tech("unmanned_aircraft"), R::Gain(E::Air, 8), R::Infamy(3)]),
-        focus("usa_next_century", ARM, "Alliance Modernisation", "strategy", 220, "Update alliance commitments, planning and forces for new threats.").any(&["usa_seven_friends", "usa_drones"]).needs(&[C::Year(2020)])
+        focus("usa_next_century", ARM, "Alliance Modernisation", "strategy", 220, "Update alliance commitments, planning and forces for new threats.").any(&["usa_seven_friends", "usa_drones"]).needs(&[C::Finished(24)])
             .gives(&[R::Gain(E::EnvoySlots, 1), R::Cohesion(10), R::Doctrine(Doctrine::Firepower)]),
     ],
     spirits: &[

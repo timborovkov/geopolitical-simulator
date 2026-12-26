@@ -123,6 +123,10 @@ fn people_table() -> &'static PeopleTable {
 pub fn land_facts(code: &str) -> Option<&'static LandFacts> {
     lands().get(code)
 }
+/// Every country the population table knows.
+pub fn land_codes() -> impl Iterator<Item = &'static str> {
+    lands().keys().map(String::as_str)
+}
 pub(super) fn people_rows(code: &str) -> Option<&'static PeopleLand> {
     people_table().countries.get(code)
 }
@@ -158,6 +162,10 @@ macro_rules! table_id {
         impl $name {
             pub fn find(id: &str) -> Option<Self> {
                 $rows().binary_search_by(|p| p.id.as_str().cmp(id)).ok().map(|i| Self(i as u16))
+            }
+            /// Position in the bundled table.
+            pub(super) fn place(self) -> usize {
+                usize::from(self.0)
             }
             pub fn profile(self) -> &'static $profile {
                 &$rows()[usize::from(self.0)]

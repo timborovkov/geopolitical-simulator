@@ -67,7 +67,7 @@ impl World {
             ProgrammeEffort::Steady => (45, 10),
             ProgrammeEffort::Crash => (90, 22),
         };
-        flat + bps(content, id, share)
+        flat + self.bps(content, id, share)
     }
     /// Percent of the present stage gained in a month.
     pub fn programme_pace(&self, id: &CountryId) -> i32 {

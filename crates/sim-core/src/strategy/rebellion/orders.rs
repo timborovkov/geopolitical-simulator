@@ -1,7 +1,7 @@
 //! What a government can do about an uprising, and what others can do with one.
 use super::armed_movements::VOTE_FROM;
 use super::*;
-use crate::strategy::views::{bps, money_text, name, target_name};
+use crate::strategy::views::{money_text, name, target_name};
 
 /// Days that talks take.
 pub const REBEL_TALKS: u32 = 150;
@@ -208,7 +208,7 @@ impl World {
                     return Err(format!("Reforms run until {}.", spelled(d)));
                 }
                 q.influence = 20;
-                q.cash = Money(bps(content, actor, 12));
+                q.cash = Money(self.bps(content, actor, 12));
                 q.days = Some(REBEL_REFORM);
                 q.lines
                     .push("Anger settles 16 lower while it runs; it takes months to tell".into());
@@ -296,7 +296,7 @@ impl World {
                 let place = target_name(content, &r.country);
                 let power = self.rebel_power(r);
                 q.influence = 25;
-                q.cash = Money(bps(content, actor, 3));
+                q.cash = Money(self.bps(content, actor, 3));
                 q.lines
                     .push("Costs 0.07% of the economy a year while it lasts".into());
                 match (&power, side) {
@@ -402,7 +402,7 @@ impl World {
                 let kept = province_profile(province).map_or(1, |p| (p.economy / 12).clamp(1, 12));
                 q.lines.push(format!(
                     "Its own taxes: {} a year less for you",
-                    money_text(bps(content, actor, kept))
+                    money_text(self.bps(content, actor, kept))
                 ));
                 if !self.polity(actor).regime.competitive() {
                     q.lines

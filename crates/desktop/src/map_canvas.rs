@@ -1133,18 +1133,6 @@ impl WorldMap {
         let (Some(world), Some(state)) = (cast.world, cast.state.as_deref()) else {
             return vec![];
         };
-        let towns = |code: &str| {
-            let Some(feature) = atlas.countries.iter().find(|c| c.code == code) else {
-                return vec![];
-            };
-            let mut own: Vec<&City> = atlas
-                .cities
-                .iter()
-                .filter(|c| c.country == feature.id && !c.capital)
-                .collect();
-            own.sort_by_key(|c| c.rank);
-            own.iter().map(|c| (c.position, c.name.clone())).collect()
-        };
         let region = |region: &str| {
             let rules = cast.content.strategy.as_ref()?;
             atlas
@@ -1161,7 +1149,6 @@ impl WorldMap {
             layer: self.layer,
             scale: frame.scale,
             seat,
-            towns: &towns,
             region: &region,
         };
         if seek {
@@ -1785,9 +1772,9 @@ impl WorldMap {
             }
             // The people of a province differ from those of its country.
             let place = match self.layer {
-                Layer::Lens(Lens::Living | Lens::Peoples | Lens::Moves) => {
-                    self.canvas.provinces.hovered.unwrap_or(&owner.code)
-                }
+                Layer::Lens(
+                    Lens::Living | Lens::Peoples | Lens::Moves | Lens::Hazards | Lens::Outbreak,
+                ) => self.canvas.provinces.hovered.unwrap_or(&owner.code),
                 _ => &owner.code,
             };
             if let Layer::Lens(lens) = self.layer
@@ -2002,7 +1989,12 @@ impl WorldMap {
                 (
                     "Map",
                     theme::NATION,
-                    &[Layer::Countries, Layer::Terrain, Layer::Lens(Lens::Regime)],
+                    &[
+                        Layer::Countries,
+                        Layer::Terrain,
+                        Layer::Lens(Lens::Regime),
+                        Layer::Lens(Lens::Hazards),
+                    ],
                 ),
                 (
                     "Diplomacy",
@@ -2058,6 +2050,7 @@ impl WorldMap {
                         Layer::Lens(Lens::Living),
                         Layer::Lens(Lens::Peoples),
                         Layer::Lens(Lens::Moves),
+                        Layer::Lens(Lens::Outbreak),
                         Layer::Approval,
                         Layer::Needs,
                     ],

@@ -43,8 +43,8 @@ impl World {
         let state = self.st();
         let mut a = Acceptance::default();
         match level {
-            Ties::Severed | Ties::Interests => a.add("Talking costs nothing", 14),
-            Ties::Charge => a.add("A flag of one's own is useful", 8),
+            Ties::Severed | Ties::Interests => a.add("Contact is useful to both", 14),
+            Ties::Charge => a.add("A full embassy is useful", 8),
             Ties::Embassy => a.add("Ambassadors are the normal state of affairs", 5),
             Ties::Mission => a.add("Hundreds more foreigners to watch", -14),
         }
@@ -219,7 +219,7 @@ impl World {
                 }
                 let (influence, cash) = raise_price(next);
                 q.influence = influence;
-                q.cash = Money(bps(content, actor, cash));
+                q.cash = Money(self.bps(content, actor, cash));
                 q.lines = Self::level_lines(next, &them);
                 if target != &self.player {
                     q.acceptance = Some(self.raise_answer(content, actor, target, next));
@@ -386,7 +386,7 @@ impl World {
                     return Err("An offer is already on the table.".into());
                 }
                 q.influence = 15;
-                q.cash = Money(bps(content, actor, 2));
+                q.cash = Money(self.bps(content, actor, 2));
                 q.lines = self.visit_lines(actor, target, &them, true);
                 if target != &self.player {
                     q.acceptance = Some(self.visit_answer(content, actor, target));
@@ -399,7 +399,7 @@ impl World {
                 self.regional_legal(content, actor, state)?;
                 let place = target_name(content, state);
                 q.influence = 15;
-                q.cash = Money(bps(content, actor, 1));
+                q.cash = Money(self.bps(content, actor, 1));
                 q.lines = vec![
                     format!(
                         "Without an envoy your share in {place} stops drifting down {REGIONAL_HOLD} points sooner"
@@ -518,12 +518,12 @@ impl World {
                 if self.ties(me, from).raised() != Some(level) {
                     return Err("Relations have changed since the letter was written.".into());
                 }
-                q.cash = Money(bps(content, me, raise_price(level).1));
+                q.cash = Money(self.bps(content, me, raise_price(level).1));
                 q.lines = Self::level_lines(level, &them);
             }
             EmbassyOffer::Visit => {
                 self.visit_legal(content, from, me)?;
-                q.cash = Money(bps(content, me, 1));
+                q.cash = Money(self.bps(content, me, 1));
                 q.lines = self.visit_lines(from, me, &them, false);
             }
         }

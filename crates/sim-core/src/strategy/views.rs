@@ -256,15 +256,40 @@ fn span_text(days: u32) -> String {
         }
     }
 }
+/// Output of 2000 in millions. Campaigns use [`World::gdp`], which grows.
 pub(super) fn gdp(content: &Content, id: &CountryId) -> i64 {
     content.country(id).map_or(1, |d| d.gdp.units().max(1))
 }
 pub(super) fn bps(content: &Content, id: &CountryId, amount: i32) -> i64 {
     gdp(content, id) * i64::from(amount) / 10_000
 }
-/// Economic scale of a government: the integer root of opening GDP in millions.
+/// Economic scale of a government at the start: the integer root of GDP in millions.
 pub(super) fn scale(content: &Content, id: &CountryId) -> i64 {
     gdp(content, id).isqrt()
+}
+impl World {
+    /// Ten-thousandths of the output of 2000, by the figures of last year.
+    pub fn grown(&self, id: &CountryId) -> i64 {
+        (self.strategy.as_ref())
+            .and_then(|s| s.economy.books.get(&id.0))
+            .map_or(ECO_ONE, |b| b.grown)
+    }
+    /// Yearly output in millions as published last. Costs, debts and power are measured by it.
+    pub fn gdp(&self, content: &Content, id: &CountryId) -> i64 {
+        let before = content.country(id).map_or(1, |d| d.gdp.units());
+        (before * self.grown(id) / ECO_ONE).max(1)
+    }
+    pub(super) fn bps(&self, content: &Content, id: &CountryId, amount: i32) -> i64 {
+        self.gdp(content, id) * i64::from(amount) / 10_000
+    }
+    /// Economic scale of a government: the integer root of output in millions.
+    pub(super) fn scale(&self, content: &Content, id: &CountryId) -> i64 {
+        self.gdp(content, id).isqrt()
+    }
+    /// What an effect does, with sums of money at today's output.
+    pub fn effect_text(&self, content: &Content, country: &CountryId, effect: &Effect) -> String {
+        effect_text_at(content, country, effect, self.grown(country))
+    }
 }
 pub(super) fn name(content: &Content, id: &CountryId) -> String {
     content
@@ -273,13 +298,14 @@ pub(super) fn name(content: &Content, id: &CountryId) -> String {
 }
 /// Names that take an article inside a sentence, written as a person would write them.
 pub fn with_articles(text: &str) -> String {
-    const NAMES: [&str; 12] = [
+    const NAMES: [&str; 13] = [
         "United States",
         "United Kingdom",
         "United Arab Emirates",
         "Netherlands",
         "Philippines",
         "Central African Republic",
+        "DR Congo",
         "Dominican Republic",
         "Bahamas",
         "Comoros",
@@ -322,6 +348,9 @@ pub(super) fn target_name(content: &Content, code: &str) -> String {
         )
 }
 pub fn effect_text(content: &Content, country: &CountryId, effect: &Effect) -> String {
+    effect_text_at(content, country, effect, ECO_ONE)
+}
+fn effect_text_at(content: &Content, country: &CountryId, effect: &Effect, grown: i64) -> String {
     use EffectKind as E;
     let v = signed(i64::from(effect.amount));
     let whom = effect.target.as_deref().map(|t| {
@@ -338,6 +367,7 @@ pub fn effect_text(content: &Content, country: &CountryId, effect: &Effect) -> S
         }
     });
     let whom = whom.unwrap_or_default();
+    let share = |amount: i32| bps(content, country, amount) * grown / ECO_ONE;
     let money = |amount: i64| {
         if amount < 0 {
             money_text(amount)
@@ -352,7 +382,7 @@ pub fn effect_text(content: &Content, country: &CountryId, effect: &Effect) -> S
         E::Administration => format!("{v} administration"),
         E::EnergyCapacity => format!("{v} energy capacity"),
         E::FoodCapacity => format!("{v} food capacity"),
-        E::Cash => money(bps(content, country, effect.amount)),
+        E::Cash => money(share(effect.amount)),
         E::Influence => format!("{v} influence"),
         E::Prestige => format!("{v} prestige"),
         E::Tension => format!("{v} world tension"),
@@ -367,7 +397,7 @@ pub fn effect_text(content: &Content, country: &CountryId, effect: &Effect) -> S
             let a = effect.amount.unsigned_abs();
             format!("{sign}{}.{:02} influence a day", a / 100, a % 100)
         }
-        E::Income => format!("{} a year", money(bps(content, country, effect.amount))),
+        E::Income => format!("{} a year", money(share(effect.amount))),
         E::PublicMood => format!("{v} lasting approval"),
         E::Combat => format!("{v}% combat strength"),
         E::Procurement => {
@@ -422,7 +452,8 @@ fn opening_scores(content: &Content) -> std::sync::Arc<Vec<(CountryId, i32)>> {
         return scores.clone();
     }
     let scores = StrategyState::opening(content).map_or(vec![], |state| {
-        let list = World::scores(content, &state, |c| {
+        let size = |c: &CountryId| scale(content, c);
+        let list = World::scores(content, &state, size, |c| {
             let approval = content.country(c).map_or(50, |d| d.approval.units() as i32);
             (100, approval, 95)
         });
@@ -473,7 +504,7 @@ impl World {
                 .modifier(EffectKind::Procurement)
                 .clamp(-50, 60),
         );
-        (base * scale(content, id).clamp(150, 2000) * (100 - discount) / 100_000).max(1)
+        (base * self.scale(content, id).clamp(150, 2000) * (100 - discount) / 100_000).max(1)
     }
     /// Yearly cost in millions of strength above what the ordinary budget carries.
     fn extra_force_upkeep(&self, content: &Content, id: &CountryId) -> i64 {
@@ -524,7 +555,7 @@ impl World {
         }
     }
     pub(super) fn deal_cost(&self, content: &Content, id: &CountryId, weight: i32) -> i64 {
-        bps(content, id, 6 + 2 * weight).max(1)
+        self.bps(content, id, 6 + 2 * weight).max(1)
     }
     /// What a development deal is worth: big economies build more, old ties open doors,
     /// and a state that already has a patron listens with half an ear.
@@ -536,11 +567,11 @@ impl World {
             .and_then(|s| s.minor(code)?.leanings.get(id).copied())
             .unwrap_or(0);
         let taken = state.minors[code].sphere.as_ref().is_some_and(|o| o != id);
-        let full = 7 + (scale(content, id) / 900).min(6) as i32 + ties.min(25) / 5;
+        let full = 7 + (self.scale(content, id) / 900).min(6) as i32 + ties.min(25) / 5;
         if taken { full * 2 / 3 } else { full }
     }
     pub(super) fn intervention_cost(&self, content: &Content, id: &CountryId, weight: i32) -> i64 {
-        bps(content, id, 4 + 2 * weight).max(1)
+        self.bps(content, id, 4 + 2 * weight).max(1)
     }
     /// Strength deployable without a shared land border.
     pub(super) fn projection(n: &Nation) -> i32 {
@@ -575,11 +606,13 @@ impl World {
     }
     /// Smaller donor or recipient economy bounds a single aid package.
     pub(super) fn aid_amount(&self, content: &Content, from: &CountryId, to: &CountryId) -> i64 {
-        bps(content, from, 20).min(bps(content, to, 100)).max(1)
+        self.bps(content, from, 20)
+            .min(self.bps(content, to, 100))
+            .max(1)
     }
     pub(super) fn aid_opinion(&self, content: &Content, from: &CountryId, to: &CountryId) -> i32 {
         let amount = self.aid_amount(content, from, to);
-        8 + (amount * 800 / gdp(content, to)).clamp(0, 8) as i32
+        8 + (amount * 800 / self.gdp(content, to)).clamp(0, 8) as i32
     }
 
     /// Cost, conditions and consequences of an order for one government today.
@@ -683,9 +716,11 @@ impl World {
             StrategyAction::Nuclear(order) => return self.nuclear_terms(content, actor, order),
             StrategyAction::Province(order) => return self.province_terms(content, actor, order),
             StrategyAction::Route(order) => return self.route_terms(content, actor, order),
+            StrategyAction::Shock(order) => return self.shock_terms(content, actor, order),
             StrategyAction::Population(order) => {
                 return self.population_terms(content, actor, order);
             }
+            StrategyAction::Economy(order) => return self.economy_terms(content, actor, order),
             StrategyAction::Configure {
                 difficulty,
                 ambition,
@@ -724,6 +759,9 @@ impl World {
                     .iter()
                     .find(|d| d.id == *decision)
                     .ok_or("That decision is no longer open.")?;
+                if is_shock_card(&pending.event) {
+                    return self.shock_card_terms(content, &pending.event, *option);
+                }
                 if is_story(&pending.event) {
                     self.story_quote(content, actor, &pending.event, *option, &mut q)?;
                     return Ok(q);
@@ -734,13 +772,13 @@ impl World {
                     .ok_or("Unknown option.")?;
                 for e in &chosen.effects {
                     if e.kind == EffectKind::Cash && e.amount < 0 {
-                        q.cash.0 -= bps(content, actor, e.amount);
+                        q.cash.0 -= self.bps(content, actor, e.amount);
                     }
                     if e.kind == EffectKind::Influence && e.amount < 0 {
                         q.influence -= e.amount;
                     }
                     if e.amount != 0 {
-                        q.lines.push(effect_text(content, actor, e));
+                        q.lines.push(self.effect_text(content, actor, e));
                     }
                 }
             }
@@ -1066,8 +1104,8 @@ impl World {
                 let target = self.readiness_target(content, actor, *level);
                 let yearly = match level {
                     Mobilisation::Peacetime => 0,
-                    Mobilisation::Heightened => bps(content, actor, 30),
-                    Mobilisation::Mobilised => bps(content, actor, 120),
+                    Mobilisation::Heightened => self.bps(content, actor, 30),
+                    Mobilisation::Mobilised => self.bps(content, actor, 120),
                 };
                 if *level > nation.mobilisation {
                     q.influence = 10;
@@ -1473,7 +1511,7 @@ impl World {
         if pact == Pact::Trade {
             a.add(
                 "Economic interest",
-                (scale(content, actor) / 250).clamp(1, 10) as i32,
+                (self.scale(content, actor) / 250).clamp(1, 10) as i32,
             );
             let held = state.partners(target, Pact::Trade).len() as i32;
             a.add("Protecting existing partners", -2 * (held - 5).max(0));
@@ -1546,15 +1584,21 @@ impl World {
         let Some(state) = &self.strategy else {
             return vec![];
         };
-        let mut scores = Self::scores(content, state, |id| {
+        let size = |c: &CountryId| self.scale(content, c);
+        let mut scores = Self::scores(content, state, size, |id| {
             let c = &self.countries[id];
-            let daily = gdp(content, id) / 365;
+            let daily = self.gdp(content, id) / 365;
             if c.report.output.0 <= 0 {
                 (100, c.approval, 95)
             } else {
                 (
+                    // Output already counts every factory where there is an economy.
                     (c.report.output.0 * 100 / daily.max(1)).clamp(40, 200)
-                        * self.industrial_growth(id)
+                        * if self.has_economy() {
+                            100
+                        } else {
+                            self.industrial_growth(id)
+                        }
                         / 100,
                     c.approval,
                     (c.report.energy_coverage + c.report.food_coverage) / 2,
@@ -1582,6 +1626,7 @@ impl World {
     fn scores(
         content: &Content,
         state: &StrategyState,
+        size: impl Fn(&CountryId) -> i64,
         society: impl Fn(&CountryId) -> (i64, i32, i32),
     ) -> Vec<PowerScore> {
         let Some(rules) = &content.strategy else {
@@ -1616,7 +1661,7 @@ impl World {
                 let (output, approval, needs) = society(id);
                 PowerScore {
                     country: id.clone(),
-                    economy: (scale(content, id) * output / 1000) as i32,
+                    economy: (size(id) * output / 1000) as i32,
                     military: n.total_force() * (50 + n.readiness / 2) / 100,
                     reach: reach.get(id).copied().unwrap_or(0),
                     prestige: n.prestige,
@@ -1704,8 +1749,8 @@ impl World {
     }
     /// Yearly value in millions of a trade agreement for `id`.
     pub fn trade_value(&self, content: &Content, id: &CountryId, with: &CountryId) -> i64 {
-        let product = i128::from(gdp(content, id)) * i128::from(gdp(content, with));
-        let base = ((product.isqrt() * 15 / 10_000) as i64).min(bps(content, id, 80));
+        let product = i128::from(self.gdp(content, id)) * i128::from(self.gdp(content, with));
+        let base = ((product.isqrt() * 15 / 10_000) as i64).min(self.bps(content, id, 80));
         (base * i64::from(100 + self.embassy_trade(id, with)) / 100).max(1)
     }
     /// What the national budget gains or loses on an average day. Much tax arrives in
@@ -1718,6 +1763,13 @@ impl World {
         let window = self.day.units().saturating_sub(elapsed).min(30);
         if window == 0 {
             return 0;
+        }
+        if self.has_economy() {
+            let r = &c.report;
+            return r.revenue.0 + self.strategy_income(content, id).0 / 365
+                - r.spending.0
+                - r.interest.0
+                - r.unpaid.0;
         }
         let entries = || self.ledger.iter().filter(|e| &e.country == id);
         let taxes = entries()
@@ -1766,7 +1818,7 @@ impl World {
         };
         push(
             "Spheres of influence",
-            scale(content, id) * i64::from(self.sphere_weight(content, id)) * 2 / 5,
+            self.scale(content, id) * i64::from(self.sphere_weight(content, id)) * 2 / 5,
         );
         push(
             "Trade agreements",
@@ -1777,20 +1829,20 @@ impl World {
                 .sum(),
         );
         for m in n.modifiers.iter().filter(|m| m.kind == EffectKind::Income) {
-            push(&m.source, bps(content, id, m.amount));
+            push(&m.source, self.bps(content, id, m.amount));
         }
         push(
             "Client tribute",
-            state.clients(id).map(|c| bps(content, c, 30)).sum(),
+            state.clients(id).map(|c| self.bps(content, c, 30)).sum(),
         );
         if n.overlord.is_some() {
-            push("Tribute paid", -bps(content, id, 30));
+            push("Tribute paid", -self.bps(content, id, 30));
         }
         push(
             "Force upkeep",
             -self.standing_force_upkeep(content, id) - self.extra_force_upkeep(content, id),
         );
-        push("Envoys", -bps(content, id, n.envoys.len() as i32));
+        push("Envoys", -self.bps(content, id, n.envoys.len() as i32));
         push(
             "Departments spend idle cash",
             -self.idle_cash_spending(content, id),
@@ -1799,8 +1851,8 @@ impl World {
             "Mobilisation",
             -match n.mobilisation {
                 Mobilisation::Peacetime => 0,
-                Mobilisation::Heightened => bps(content, id, 30),
-                Mobilisation::Mobilised => bps(content, id, 120),
+                Mobilisation::Heightened => self.bps(content, id, 30),
+                Mobilisation::Mobilised => self.bps(content, id, 120),
             },
         );
         let (lost, enforcing) = self.sanction_bills(content, id);
@@ -1829,7 +1881,7 @@ impl World {
         let state = self.st();
         let n = &state.nations[id];
         let stability = state.minors.get(code).map_or(50, |m| m.stability);
-        let base = 3 + n.prestige / 25 + (scale(content, id) / 1000).min(3) as i32;
+        let base = 3 + n.prestige / 25 + (self.scale(content, id) / 1000).min(3) as i32;
         // Stable states move slowly and a wide sphere stretches every service.
         let spread = 100 + 3 * self.sphere_weight(content, id);
         // Existing ties open doors; a stranger starts from nothing.
@@ -1940,7 +1992,7 @@ impl World {
             met: current <= target,
         };
         let weight = i64::from(self.sphere_weight(content, id));
-        let size = scale(content, id);
+        let size = self.scale(content, id);
         match ambition {
             Ambition::Prosperity => vec![
                 at_least("Public approval", c.approval.into(), 68),
@@ -1951,7 +2003,7 @@ impl World {
                 ),
                 at_most(
                     "Public debt, % of GDP (ceiling)",
-                    c.debt.0 * 100 / gdp(content, id),
+                    c.debt.0 * 100 / self.gdp(content, id),
                     20,
                 ),
                 at_most("Unpaid bills, $M (ceiling)", c.arrears.0, 0),

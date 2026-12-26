@@ -120,8 +120,8 @@ pub(super) static KIT: PowerKit = PowerKit {
         ],
         unrest: 22, grievances: 6, loyalty: 54, succession: 55,
         groups: [
-            "The Regional Houses", "Federation of Pits and Mills", "Chairmen of the Former Farms", "Union of Engineers",
-            "The Generals' Dachas", "Bankova Street", "The Four Churches", "Committee of Letters and Memory",
+            "Regional Business Groups", "Miners' and Steel Unions", "Large Farm Managers", "Union of Engineers",
+            "General Staff and Officers", "Presidential Administration", "Council of Churches and Faiths", "Writers and Memory Societies",
         ],
         given: ["Bohdan", "Halyna", "Ostap", "Lesia", "Taras", "Oksana", "Yevhen", "Zoia"],
         family: ["Barvinchenko", "Dovzhuk", "Horobets", "Kalynenko", "Lototiuk", "Perebyinis", "Sahaidak", "Vyshnia"],
@@ -156,9 +156,8 @@ pub(super) static KIT: PowerKit = PowerKit {
 
     industry: IndustryProfile {
         // Order: oil gas coal metals grain chem steel mach vehi elec med cons soft arms
-        id: "UKR", crews: 2, openness: 95, growth: 34, science: 38,
-        levels: [2, 6, 15, 13, 25, 11, 22, 9, 3, 3, 1, 13, 2, 8], deposits: [3, 10, 26, 26],
-        needs: [240, 380, 190, 60, 640, 150, 140, 230, 120, 120, 80, 500, 70, 150],
+        id: "UKR", growth: 34, science: 38,
+        levels: [2, 6, 15, 13, 25, 11, 22, 9, 3, 3, 1, 13, 2, 8],
         techs: &["precision_engineering", "guided_weapons", "advanced_alloys", "trunk_routes", "high_yield_seeds",
             "mass_schooling", "sounding_rockets", "combined_arms", "radar_networks", "signals_intelligence"],
         taste: &[Steel, Grain, Gas, Arms],
@@ -169,7 +168,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         &["power_spine", "great_port", "seed_vault"]),
     habits: ResearchHabits { carriers: false, fast_trains: false, engineered_crops: false, new_reactors: true },
     credit: credit_of("UKR", 59, CreditSource::GeneralGovernment, 65, 75, 320, 32, 2820, BankMandate::Independent),
-    currency: currency_of("UKR", CurrencyRegime::Managed, CurrencySource::Authored, true, 350, CurrencySource::WorldBank),
+    currency: currency_of("UKR", true, 350, CurrencySource::WorldBank),
     former_need: 3,
     sells_energy: false,
 

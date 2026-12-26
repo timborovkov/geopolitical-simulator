@@ -308,6 +308,9 @@ impl World {
         id: &CountryId,
         project: &PolicyInstance,
     ) -> Result<(), String> {
+        if self.has_economy() {
+            return Ok(());
+        }
         let Some(definition) = &content.production else {
             return Ok(());
         };
@@ -372,16 +375,22 @@ impl World {
         for (id, state) in &state.countries {
             let framework = definition.framework_for(id)?;
             state.inventory.validate(&framework)?;
-            if state.inventory.day != self.day
+            // An economy of goods and buildings leaves these records as they were.
+            let today = state.inventory.day == self.day
+                || self.has_economy() && state.inventory.day < self.day;
+            if !today
                 || state.inventory.start_day != content.start_day()?
                 || state.inventory.opening != definition.countries[id].stocks
             {
                 return Err("Production inventory date or opening mismatch".into());
             }
-            if self.day == state.inventory.start_day {
+            if state.inventory.day == state.inventory.start_day {
                 if state.last.is_some() {
                     return Err("Opening production cannot have invented history".into());
                 }
+                continue;
+            }
+            if state.inventory.day != self.day {
                 continue;
             }
             let last = state

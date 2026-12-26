@@ -2,7 +2,7 @@
 //! A power can be made to sign away a province the winner holds or once lost, but never
 //! its capital or more than a third of its own provinces; see [`super::axis`].
 
-use super::super::views::{bps, goal_text, money_text, name, target_name};
+use super::super::views::{goal_text, money_text, name, target_name};
 use super::*;
 
 pub const MAX_TERMS: usize = 5;
@@ -578,11 +578,10 @@ impl World {
         } else {
             (&war.attacker, war.score_for(&war.attacker))
         };
-        let months = (self.day.units().saturating_sub(war.started.units()) / 30) as i32;
         a.add("Their military position", -theirs);
         a.add("Their war exhaustion", self.nation(other).exhaustion / 2);
-        a.add("Length of the war", months.min(24));
-        a.add("Hope of a better outcome", -30);
+        a.add("Hope of a better outcome", -28);
+        a.reasons.extend(self.war_will(content, war, other).reasons);
         let room = self.th().rooms.get(&war.id);
         if room.is_some_and(|r| r.ladder >= 3) {
             a.add("Fear of a nuclear war", 25);
@@ -717,12 +716,7 @@ impl World {
         } else {
             &war.attacker
         };
-        let goal = if &war.attacker == from {
-            war.goal
-        } else {
-            WarGoal::Humiliate
-        };
-        let mut wishes = vec![Demand::Goal(goal)];
+        let mut wishes = vec![self.first_term(war, from)];
         if !self.nuclear_nation(other).armed() {
             wishes.push(Demand::NuclearDisarmament);
         }
@@ -751,13 +745,17 @@ impl World {
         });
         wishes.extend(places);
         // Neighbours want a quiet border; partners who fought want to be paid.
-        wishes.push(Demand::DemilitarisedZone);
+        if wishes[0] != Demand::DemilitarisedZone {
+            wishes.push(Demand::DemilitarisedZone);
+        }
         wishes.extend(
             war.partners_of(from)
                 .take(1)
                 .map(|c| Demand::Spoils { country: c.clone() }),
         );
-        wishes.extend([Demand::LiftSanctions, Demand::Realign, Demand::Prisoners]);
+        let more = [Demand::LiftSanctions, Demand::Realign, Demand::Prisoners];
+        let more = more.into_iter().filter(|d| wishes[0] != *d);
+        wishes.extend(more.collect::<Vec<_>>());
         if !wishes.contains(&Demand::Goal(WarGoal::Reparations)) {
             wishes.push(Demand::Tribute);
         }
@@ -937,7 +935,7 @@ impl World {
                 self.write_clause(taker, giver, ClauseKind::Tribute);
                 format!(
                     "{them} pays about {} a year for {CLAUSE_YEARS} years.",
-                    money_text(bps(content, giver, TRIBUTE_BPS))
+                    money_text(self.bps(content, giver, TRIBUTE_BPS))
                 )
             }
             Demand::DemilitarisedZone => {
@@ -981,7 +979,7 @@ impl World {
                 let paid = self.strategy_spend(
                     giver,
                     Account::External,
-                    bps(content, giver, 100),
+                    self.bps(content, giver, 100),
                     "War reparations paid",
                     false,
                 );
@@ -1119,7 +1117,13 @@ impl World {
     // ---- Separate peace -----------------------------------------------------------
 
     /// How `to` sees a peace that takes one junior partner out of a war.
-    pub fn separate_acceptance(&self, war: &War, from: &CountryId, to: &CountryId) -> Acceptance {
+    pub fn separate_acceptance(
+        &self,
+        content: &Content,
+        war: &War,
+        from: &CountryId,
+        to: &CountryId,
+    ) -> Acceptance {
         let mut a = Acceptance::default();
         a.add("Opinion of you", self.st().opinion(from, to) / 5);
         a.add("Their war exhaustion", self.nation(to).exhaustion / 2);
@@ -1130,12 +1134,7 @@ impl World {
             let friend = war.leader_of(to);
             a.add("Their side's position", -war.score_for(to) / 2);
             a.add("Leaving a partner in the field", -22);
-            a.add(
-                "Regard for their partner",
-                -self.st().opinion(to, friend).max(0) / 3,
-            );
-            let months = self.day.units().saturating_sub(war.started.units()) / 30;
-            a.add("Length of the war", (months as i32 / 2).min(12));
+            a.reasons.extend(self.war_will(content, war, to).reasons);
             if self.nation(to).overlord.as_ref() == Some(friend) {
                 a.add("Their patron decides", -100);
             }
@@ -1212,7 +1211,7 @@ impl World {
             ]
         };
         if with != &self.player {
-            let answer = self.separate_acceptance(w, actor, with);
+            let answer = self.separate_acceptance(content, w, actor, with);
             q.lines.push(if answer.accepted() {
                 format!("{them} would agree")
             } else {

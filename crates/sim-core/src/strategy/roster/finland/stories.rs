@@ -41,7 +41,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .only(CLOSED).does(&[Loyal(5), Legit(-4), Now(Prestige, -3)]),
             ]).echo(&[(Did("fin_village"), "Rural voters say the quarrel over summits has distracted the government from their villages.")]),
     ]),
-    chain("fin_atom", "The Fifth Reactor", Nation("FIN"), &[Over(G::Years, 1)], &[
+    chain("fin_atom", "The Fifth Reactor", Nation("FIN"), &[Over(G::Course, 1)], &[
         step("ask", "The Reactor Application", "atom",
             "A power company owned by the paper industry has applied to build a fifth nuclear reactor. It promises cheap electricity for industry. The Greens threaten to leave the cabinet if the government approves.",
             &[
@@ -73,7 +73,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .pay(10, 0).odds(40, Abroad, &[(Did("fin_atom_yes"), 10, "the region already accepts nuclear work")], &[Now(Cash, 40), Now(Prestige, 4), Mood(Of::Civic, -8)], &[Now(Approval, -7), Mood(Of::Civic, -7)]),
             ]).echo(&[(Did("fin_cable"), "Power imports from Russia continue, but the price has begun to rise.")]),
     ]),
-    chain("fin_phone", "The Telephone Industry", Nation("FIN"), &[Over(G::Years, 1)], &[
+    chain("fin_phone", "The Telephone Industry", Nation("FIN"), &[Over(G::Course, 1)], &[
         step("shares", "The Share Price Boom", "coins",
             "Shares in the leading telephone maker have made many ordinary employees rich, and the tax revenue has filled the treasury. The finance minister warns that the budget now depends heavily on the fortunes of a single company.",
             &[
@@ -105,7 +105,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[People(Folk::Workers, -9), Unrest(4), Now(Approval, -3), Mood(Of::Business, 3)]),
             ]).echo(&[(Did("fin_tea"), "The directors who gained the tax rule have moved their headquarters abroad.")]),
     ]),
-    chain("fin_school", "Life in the Far North", Nation("FIN"), &[Over(G::Years, 7)], &[
+    chain("fin_school", "Life in the Far North", Nation("FIN"), &[Over(G::Course, 7)], &[
         step("roof", "A Village School Under Threat", "graduation",
             "A northern school with nine pupils faces closure. The council wants to save money by driving the children eighty kilometres to the next town. Parents and pupils have written to the government asking to keep it open.",
             &[
@@ -137,7 +137,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[For(Income, 6, 1200), People(Folk::Minorities, -8), Mood(Of::Civic, -4)]),
             ]).echo(&[(Did("fin_cable_class"), "Former pupils of the video classes now work for the region's tourism companies.")]),
     ]),
-    chain("fin_border", "The Russian Border", Nation("FIN"), &[Over(G::Years, 2)], &[
+    chain("fin_border", "The Russian Border", Nation("FIN"), &[Over(G::Course, 2)], &[
         step("elk", "An Incident at the Border", "shield",
             "A wounded elk has crossed the Russian border near a guard post in Karelia. The commanders on both sides have no agreed procedure for such cases. They have asked their capitals whether they may settle local incidents directly.",
             &[

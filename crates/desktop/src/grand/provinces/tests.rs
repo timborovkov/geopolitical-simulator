@@ -6,19 +6,18 @@ use std::cell::RefCell;
 fn busy() -> (Content, World) {
     let content = Content::grand_strategy_bundled().unwrap();
     let mut world = World::new(&content, id("DEU"), 3).unwrap();
-    for work in [
-        ProvinceOrder::Improve {
+    for action in [
+        order(ProvinceOrder::Improve {
             province: "DEU.saxony".into(),
             work: ProvinceWork::Rail,
-        },
-        ProvinceOrder::Build {
-            province: "DEU.bavaria".into(),
-            good: Good::Vehicles,
-        },
+        }),
+        StrategyAction::Economy(sim_core::EcoOrder::Build {
+            place: "DEU.bavaria".into(),
+            kind: "car_works".into(),
+            levels: 1,
+        }),
     ] {
-        let action = sim_core::Action::Strategy {
-            action: order(work),
-        };
+        let action = sim_core::Action::Strategy { action };
         world.issue(&content, action).unwrap();
     }
     let day = world.day;

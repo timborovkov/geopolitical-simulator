@@ -118,8 +118,8 @@ pub(super) static KIT: PowerKit = PowerKit {
         ],
         unrest: 7, grievances: 3, loyalty: 60, succession: 80,
         groups: [
-            "The Street of Banks", "Car Plants and Sawmills", "The Grain Pool", "Bench, Bar and Campus",
-            "Headquarters on the Canal", "The Mandarins", "Parish and Prairie Chapel", "Band Councils and Greens",
+            "Banks and Employers", "Car Plants and Sawmills", "Grain Growers", "Lawyers and Academics",
+            "National Defence Headquarters", "Senior Civil Service", "Parishes and Congregations", "First Nations and Greens",
         ],
         given: ["Margot", "Duncan", "Solange", "Wendell", "Thérèse", "Lorne", "Anik", "Fergus"],
         family: ["Beauchesne", "MacAskill", "Kowalchuk", "Dufault", "Penner", "Tootalik", "Ransome", "Lachapelle"],
@@ -157,9 +157,8 @@ pub(super) static KIT: PowerKit = PowerKit {
 
     industry: IndustryProfile {
         // Order: oil gas coal metals grain chem steel mach vehi elec med cons soft arms
-        id: "CAN", crews: 3, openness: 100, growth: 20, science: 66,
-        levels: [6, 9, 2, 6, 8, 7, 5, 6, 13, 5, 3, 9, 10, 1], deposits: [22, 18, 8, 24],
-        needs: [180, 170, 40, 35, 110, 110, 90, 230, 300, 250, 110, 480, 330, 50],
+        id: "CAN", growth: 20, science: 66,
+        levels: [6, 9, 2, 6, 8, 7, 5, 6, 13, 5, 3, 9, 10, 1],
         techs: &["precision_engineering", "microelectronics", "packet_networks", "combined_cycle",
             "modern_pharmacology", "trunk_routes", "high_yield_seeds", "mass_schooling", "open_universities",
             "sounding_rockets", "satellite_imaging", "combined_arms", "radar_networks", "signals_intelligence"],
@@ -171,7 +170,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         &["power_spine", "science_city", "supercomputer"]),
     habits: ResearchHabits { carriers: false, fast_trains: false, engineered_crops: true, new_reactors: true },
     credit: credit_of("CAN", 89, CreditSource::GeneralGovernment, 25, 15, 310, 80, 270, BankMandate::Independent),
-    currency: currency_of("CAN", CurrencyRegime::Float, CurrencySource::Authored, false, 420, CurrencySource::WorldBank),
+    currency: currency_of("CAN", false, 420, CurrencySource::WorldBank),
     former_need: 40,
     sells_energy: true,
 

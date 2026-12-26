@@ -100,7 +100,12 @@ impl World {
                     .and_then(|n| sum.checked_add(u128::from(n)))
             })
             .ok_or("Invalid event reference sequence")?;
-        if self.events.len() as u128 != emitted.min(400) {
+        // Strategic campaigns saved before they kept more news hold the older number.
+        let kept = self.events.len() as u128;
+        if kept != emitted.min(self.event_limit() as u128)
+            && !(self.strategy.is_some()
+                && (emitted.min(400)..emitted.min(self.event_limit() as u128)).contains(&kept))
+        {
             return Err("Retained event references do not reconcile with their sequences".into());
         }
         let start = content.start_day()?;

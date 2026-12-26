@@ -279,7 +279,7 @@ impl World {
     }
     /// Money a party can spend, as text; one point is a sliver of national output.
     pub fn campaign_money(&self, content: &Content, id: &CountryId, points: i32) -> String {
-        let gdp = content.country(id).map_or(1, |d| d.gdp.units().max(1));
+        let gdp = self.gdp(content, id);
         // Thousands of dollars, so that small economies do not round to nothing.
         let k = gdp * i64::from(points) / 2_000;
         if k >= 1_000 {
@@ -366,6 +366,10 @@ impl World {
         t.push((
             "Unequal conditions".into(),
             scaled(self.sway_support(id, party)),
+        ));
+        t.push((
+            "Professions and classes".into(),
+            self.people_shift(id, party),
         ));
         t.retain(|(_, v)| *v != 0);
         t

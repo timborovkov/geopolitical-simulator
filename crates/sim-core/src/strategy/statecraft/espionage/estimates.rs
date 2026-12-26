@@ -101,9 +101,9 @@ impl ReportKind {
     pub fn title(&self) -> &'static str {
         match self {
             Self::Intends(Intention::Demand(_)) => "A demand in the making",
-            Self::Intends(Intention::WouldSign(_)) => "An open door",
+            Self::Intends(Intention::WouldSign(_)) => "Ready to sign",
             Self::Intends(_) => "The mood of their cabinet",
-            Self::Plot => "Whispers in the barracks",
+            Self::Plot => "Plans for a coup",
             Self::Unrest => "Trouble in the streets",
             Self::SplitCabinet => "A split at the top",
             Self::Mobilising => "Leave cancelled",
@@ -251,7 +251,7 @@ impl World {
             parts.push(("Somebody inside".into(), 18));
         }
         if state.has_pact(owner, target, Pact::Alliance) {
-            parts.push(("Allies show each other their books".into(), 22));
+            parts.push(("Allies share military data".into(), 22));
         }
         if let Some(o) = self.esp().resident(owner, target) {
             let v = 6 * i32::from(o.cover == Cover::Academic)
@@ -405,7 +405,7 @@ impl World {
                 found.push(ReportKind::SplitCabinet);
             }
         }
-        if self.countries[about].available_cash().0 < bps(content, about, 100) {
+        if self.countries[about].available_cash().0 < self.bps(content, about, 100) {
             found.push(ReportKind::EmptyTreasury);
         }
         if self.network(about, me).is_some_and(|n| n.strength >= 25) {

@@ -44,8 +44,8 @@ pub const BRIEFS: &[Brief] = &[
         appeal: "The strongest economy and the largest armed forces, with interests in every region of the world.",
         problems: [
             "Alliances and spheres cost influence every day",
-            "Large forces are dear to keep",
-            "Voters judge you at home, not abroad",
+            "Large armed forces are expensive",
+            "Voters care more about home than abroad",
         ],
         plan: [
             "Open the focus tree and choose a direction",
@@ -90,7 +90,7 @@ pub const BRIEFS: &[Brief] = &[
         problems: [
             "A quarter of its food must be bought abroad",
             "Energy falls a little short",
-            "Many friends, many obligations",
+            "Alliances can draw you into distant wars",
         ],
         plan: [
             "Fund food or energy early",
@@ -105,7 +105,7 @@ pub const BRIEFS: &[Brief] = &[
         problems: [
             "Rivals court the same African states",
             "Reforms are slow and meet resistance",
-            "Forces eat into the budget",
+            "The armed forces take a large budget share",
         ],
         plan: [
             "Guard the states already in your sphere",
@@ -245,7 +245,7 @@ pub const BRIEFS: &[Brief] = &[
         plan: [
             "Fund food before the armed forces",
             "Rely on the few friends you have",
-            "Trade tension for aid",
+            "Offer lower tension in return for aid",
         ],
     },
     Brief {
@@ -253,14 +253,14 @@ pub const BRIEFS: &[Brief] = &[
         challenge: Challenge::Harsh,
         appeal: "A fertile country under military rule, isolated by much of the world.",
         problems: [
-            "The weakest offices of all",
+            "The weakest administration of all",
             "A quarter of the energy is missing",
             "Officers may turn on each other",
         ],
         plan: [
             "Start an energy programme",
             "Keep the security services content",
-            "Mend ties with neighbours one at a time",
+            "Improve relations with each neighbour",
         ],
     },
 ];

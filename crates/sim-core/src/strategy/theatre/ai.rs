@@ -19,7 +19,7 @@ const RUINS_WINDOW: u32 = 7300;
 const WAR_RESOLVE: i32 = 2;
 
 impl World {
-    fn order(&mut self, content: &Content, id: &CountryId, order: TheatreOrder) -> bool {
+    pub(super) fn order(&mut self, content: &Content, id: &CountryId, order: TheatreOrder) -> bool {
         self.ai_order(content, id, StrategyAction::Theatre(order))
     }
     /// Monthly military housekeeping after the ordinary strategic turn.
@@ -308,7 +308,7 @@ impl World {
     pub(in super::super) fn ai_declare_war(&mut self, content: &Content, id: &CountryId) -> bool {
         let state = self.st();
         let n = self.nation(id);
-        if state.wars.len() >= 3
+        if state.new_wars() >= 3
             || n.influence < 6000
             || n.exhaustion > 10
             || self.th().campaigns.iter().any(|c| &c.actor == id)
@@ -544,8 +544,10 @@ impl World {
             return true;
         };
         let score = w.score_for(id);
-        let months = (self.day.units() - w.started.units()) / 30;
+        // Reasons, not months: the dead, the money, what is at stake, the people at home.
+        let will = self.war_will(content, &w, id).score();
         let tired = self.nation(id).exhaustion;
+        let weary = will + tired / 2;
         let other = if &w.attacker == id {
             &w.defender
         } else {
@@ -559,17 +561,19 @@ impl World {
             let terms = PeaceTerms::White;
             return self.ai_order(content, id, StrategyAction::SeekPeace { war, terms });
         }
-        if score <= -85 || score <= -60 && tired >= 50 {
+        if score <= -85 || score <= -60 && (tired >= 50 || weary >= 30) {
             let terms = PeaceTerms::Concede;
             return self.ai_order(content, id, StrategyAction::SeekPeace { war, terms });
         }
         // A winner asks for what its position buys: everything, or a smaller prize when
-        // the war is getting old.
-        if score >= if months >= 8 || tired >= 35 { 25 } else { 45 } {
+        // its own people have had enough.
+        let modest = weary >= 18;
+        if score >= if modest { 25 } else { 45 } {
             let demands = self.fitting_demands(content, &w, id);
-            let whole = demands.contains(&Demand::Goal(w.goal))
-                || &w.defender == id && demands.contains(&Demand::Goal(WarGoal::Humiliate));
-            if whole || !demands.is_empty() && (months >= 8 || tired >= 35) {
+            let whole = demands.contains(&self.first_term(&w, id));
+            // Prisoners alone are no prize: that would be a white peace.
+            let prize = demands.iter().any(|d| *d != Demand::Prisoners);
+            if whole || prize && modest {
                 return self.order(
                     content,
                     id,
@@ -581,15 +585,21 @@ impl World {
                 );
             }
         }
-        if (score < 0 && tired + months as i32 >= 30 || months >= 9 && score < 30 || tired >= 60)
+        if (score < 0 && weary >= 18 || score < 30 && weary >= 25 || tired >= 80)
             && agreeable(PeaceTerms::White)
         {
+            // Those who still have reasons to fight do not go home with their leader.
+            if self.leave_the_lead(content, war, id)
+                || !to_player && self.leave_the_lead(content, war, w.opponent(id))
+            {
+                return true;
+            }
             let terms = PeaceTerms::White;
             return self.ai_order(content, id, StrategyAction::SeekPeace { war, terms });
         }
         // Losing slowly: buy a way out while it is still for sale.
         if score <= -30
-            && tired >= 25
+            && weary >= 10
             && self.ai_chance(id, "sue", 40)
             && let Some(concessions) = self.lightest_concessions(content, &w, id)
             && !concessions.is_empty()
@@ -609,7 +619,7 @@ impl World {
                 },
             );
         }
-        self.ai_ceasefire(content, id, &w, score, months, tired)
+        self.ai_ceasefire(content, id, &w, score, weary)
     }
     /// Stop shooting for a while when neither victory nor peace is in reach.
     fn ai_ceasefire(
@@ -618,8 +628,7 @@ impl World {
         id: &CountryId,
         w: &War,
         score: i32,
-        months: u32,
-        tired: i32,
+        weary: i32,
     ) -> bool {
         let to_player = w.opponent(id) == &self.player;
         let standing = self.ceasefire(w.id).map(|c| c.until);
@@ -629,13 +638,13 @@ impl World {
                 to_player && until.units() <= self.day.units() + RENEWAL_NOTICE + 10 && score < 35
             }
             None => {
-                months >= 3
+                self.day.units() - w.started.units() >= 30
                     && score < 20
-                    && tired + months as i32 >= 24
+                    && weary >= 12
                     && self.ai_chance(id, "ceasefire", 25)
             }
         };
-        if !wants || !to_player && !self.ceasefire_acceptance(w, id).accepted() {
+        if !wants || !to_player && !self.ceasefire_acceptance(content, w, id).accepted() {
             return false;
         }
         self.order(content, id, TheatreOrder::ProposeCeasefire { war: w.id })
@@ -652,7 +661,9 @@ impl World {
         for w in wars {
             let friend = w.leader_of(id);
             let cold = self.st().opinion(id, friend) < 10;
-            if (tired >= 45 || tired >= 25 && (cold || w.score_for(id) <= -40))
+            // Every partner has its own reasons to stay or to leave.
+            let weary = self.war_will(content, &w, id).score() + tired / 2;
+            if (tired >= 60 || weary >= if cold { 14 } else { 24 })
                 && self.ai_chance(id, "separate", 30)
             {
                 let with = w.opponent(friend).clone();

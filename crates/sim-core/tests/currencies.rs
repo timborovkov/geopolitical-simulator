@@ -81,7 +81,10 @@ fn the_world_opens_with_known_regimes_reserves_and_prices() {
     assert_eq!(openings.len(), world.countries.len());
     for o in openings {
         let p = of(&world, o.country);
-        assert_eq!(p.money.regime, o.regime);
+        assert_eq!(
+            p.money.regime,
+            currency_use(o.country).unwrap().arrangement.regime()
+        );
         let share = p.money.reserves * 10_000 / gdp(&content, o.country);
         assert!((share - i64::from(o.reserves)).abs() <= 1, "{}", o.country);
         assert_eq!((p.currency, p.money.quote), (10_000, QUOTE_OPENING));
@@ -194,7 +197,11 @@ fn printing_under_a_fixed_rate_drains_the_reserves() {
     run(&mut world, &content, 150);
     run(&mut quiet, &content, 150);
     let (a, b) = (&mine(&world).money, &mine(&quiet).money);
-    assert_eq!(a.quote, QUOTE_OPENING);
+    let (held, open) = (
+        world.exchange_rate(&id("CHN"), &id("USA")).millionths(),
+        world_currency("CNY").unwrap().per_dollar_millionths,
+    );
+    assert!((held - open).abs() <= 1, "{held} against {open}");
     assert!(a.reserves < b.reserves && a.pressure > b.pressure);
 }
 #[test]
@@ -216,9 +223,12 @@ fn a_float_has_no_rate_to_move_and_a_peg_needs_reserves() {
     );
     purse(&mut world, "GBR").money.reserves = gdp(&content, "GBR") / 20;
     ok(&mut world, &content, coin(MoneyOrder::SetRegime { regime }));
-    let quote = mine(&world).money.quote;
+    let fixed = world.exchange_rate(&id("GBR"), &id("DEU")).millionths();
     run(&mut world, &content, 90);
-    assert_eq!(mine(&world).money.quote, quote, "a fixed rate stays fixed");
+    let tie = mine(&world).money.tie.clone().unwrap();
+    assert_eq!(tie.to, EURO);
+    let after = world.exchange_rate(&id("GBR"), &id("DEU")).millionths();
+    assert!((after - fixed).abs() <= 1, "a fixed rate stays fixed");
     no(
         &mut world,
         &content,
@@ -274,18 +284,18 @@ fn a_friend_can_stand_behind_the_currency_and_is_owed_for_it() {
 fn members_of_a_shared_currency_have_one_rate_and_one_quote() {
     let (content, mut world) = campaign("FRA");
     for (order, reason) in [
-        (FinanceOrder::LeanOnBank, "shared central bank"),
+        (FinanceOrder::LeanOnBank, "European Central Bank decides"),
         (
             FinanceOrder::PrintMoney { amount: Money(1) },
-            "shared central bank",
+            "European Central Bank decides",
         ),
         (
             coin(MoneyOrder::MoveRate { percent: -10 }),
-            "shared central bank",
+            "European Central Bank decides",
         ),
         (
             coin(MoneyOrder::SetPriceAim { target: 400 }),
-            "shared central bank",
+            "European Central Bank decides",
         ),
         (coin(MoneyOrder::JoinUnion), "already in"),
     ] {
@@ -340,6 +350,10 @@ fn entry_has_conditions_and_takes_time() {
         "trade bloc",
     );
     let (content, mut world) = campaign("GBR");
+    // Only the treaty right to stay out stands in the way.
+    let bars = world.union_entry_bars(&content, &id("GBR"));
+    assert!(bars.len() == 1 && bars[0].contains("opt-out"), "{bars:?}");
+    purse(&mut world, "GBR").money.opt_out_ended = true;
     assert!(world.union_entry_bars(&content, &id("GBR")).is_empty());
     let today = world.day;
     purse(&mut world, "GBR").money.joining = Some(CampaignDay::new(today.units() + 20));
@@ -408,7 +422,14 @@ fn lost_pay_brings_strikes_and_a_wage_pact_prevents_them() {
             p.money.real_pay = pay;
             p.money.wage_pact = pact.then_some(until);
             run(&mut world, &content, 30);
-            months += u32::from(world.home_market(&id("BRA")).unwrap().strike.is_some());
+            months += u32::from(
+                world
+                    .national_industry(&id("BRA"))
+                    .unwrap()
+                    .home
+                    .strike
+                    .is_some(),
+            );
         }
         months
     };
@@ -483,7 +504,7 @@ fn prices_can_fall_and_old_worlds_are_brought_up_to_date() {
     round_trip(&world, &content);
     // A campaign saved before currencies existed holds none of these fields.
     let f = &mut state(&mut world).finance;
-    f.currency_union = None;
+    f.currency_unions.clear();
     for p in f.nations.values_mut() {
         p.money = CurrencyRecord::default();
     }
@@ -501,15 +522,7 @@ fn damaged_currency_records_are_refused() {
         |w| purse(w, "GBR").money.pressure = 101,
         |w| purse(w, "GBR").money.regime = CurrencyRegime::Union,
         |w| purse(w, "GBR").money.target = 1001,
-        |w| {
-            state(w)
-                .finance
-                .currency_union
-                .as_mut()
-                .unwrap()
-                .members
-                .clear()
-        },
+        |w| state(w).finance.currency_unions[0].members.clear(),
         |w| {
             purse(w, "GBR").money.swap = Some(SwapLine {
                 from: id("GBR"),

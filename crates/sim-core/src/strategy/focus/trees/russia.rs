@@ -51,9 +51,9 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Law(S::FlatTax), R::Gain(E::Income, 8), R::Group(G::Business, 5)]),
         focus("rus_import_swap", ECO, "Import Substitution", "package", 160, "Protect the home market and build domestic food, consumer and machine production.").any(&["rus_2", "rus_court"]).not(&["rus_silicon_forest"]).needs(&[C::Any(&[C::Sanctioned, C::TensionAbove(35)])])
             .gives(&[R::Law(S::ProtectedMarkets), R::Factory(Good::Consumer), R::Factory(Good::Machinery), R::Toward("DEU", -5)]),
-        focus("rus_silicon_forest", ECO, "Technology City", "cpu", 170, "Build a research centre near Moscow to keep scientists in the country.").any(&["rus_open_fields", "rus_rule_law", "rus_fund"]).not(&["rus_import_swap"]).needs(&[C::Year(2008)])
+        focus("rus_silicon_forest", ECO, "Technology City", "cpu", 170, "Build a research centre near Moscow to keep scientists in the country.").any(&["rus_open_fields", "rus_rule_law", "rus_fund"]).not(&["rus_import_swap"]).needs(&[C::Finished(10)])
             .gives(&[R::Gain(E::Research, 5), R::Tech("many_core_processors"), R::Factory(Good::Electronics)]),
-        focus("rus_far_east", ECO, "Far East Development", "train", 200, "Build ports and energy links on the Pacific coast in partnership with China.").any(&["rus_fund", "rus_import_swap"]).needs(&[C::Year(2012)])
+        focus("rus_far_east", ECO, "Far East Development", "train", 200, "Build ports and energy links on the Pacific coast in partnership with China.").any(&["rus_fund", "rus_import_swap"]).needs(&[C::Finished(15)])
             .gives(&[R::Project("great_port"), R::Treaty("CHN", D::Energy, D::Investment), R::Gain(E::Production, 2)]),
         focus("rus_mothers", SOC, "Maternity Capital", "heart", 130, "Pay families for second children to slow the fall in population.").all(&["social_contract"])
             .gives(&[R::Gain(E::PublicMood, 1), R::Group(G::Faith, 5), R::Gain(E::Cash, -15), R::Law(S::FamilyCare)]).lean(4),
@@ -87,11 +87,11 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Law(S::NationalService), R::Gain(E::Army, 10), R::Doctrine(Doctrine::Firepower), R::Gain(E::Procurement, 4)]),
         focus("rus_arms_bazaar", ARM, "Arms Exports", "package", 120, "Sell affordable, durable weapons abroad, with India as a leading customer.").all(&["force_review"])
             .gives(&[R::Factory(Good::Arms), R::Treaty("IND", D::Arms, D::Trade), R::Gain(E::Income, 5)]).lean(5),
-        focus("rus_troll_barn", ARM, "Online Influence Office", "eye", 170, "Run covert campaigns with invented accounts to sway opinion abroad.").all(&["listening_posts"]).needs(&[C::Year(2010)])
+        focus("rus_troll_barn", ARM, "Online Influence Office", "eye", 170, "Run covert campaigns with invented accounts to sway opinion abroad.").all(&["listening_posts"]).needs(&[C::Finished(13)])
             .gives(&[R::Service(B::CovertAction, 14), R::Tech("offensive_cyber"), R::Infamy(4)]),
-        focus("rus_arctic", ARM, "Arctic Development", "sailboat", 210, "Build ice-breakers, radar stations and gas fields along the northern sea route.").any(&["rus_mass", "rus_little_green", "rus_far_east"]).needs(&[C::Year(2016)])
+        focus("rus_arctic", ARM, "Arctic Development", "sailboat", 210, "Build ice-breakers, radar stations and gas fields along the northern sea route.").any(&["rus_mass", "rus_little_green", "rus_far_east"]).needs(&[C::Finished(20)])
             .gives(&[R::Gain(E::Navy, 10), R::Factory(Good::Gas), R::Gain(E::Prestige, 4)]),
-        focus("rus_after", STA, "Succession Planning", "hourglass", 210, "Prepare an orderly transfer of power after a long presidency.").any(&["rus_court", "rus_rule_law", "rus_managed"]).needs(&[C::Year(2020)])
+        focus("rus_after", STA, "Succession Planning", "hourglass", 210, "Prepare an orderly transfer of power after a long presidency.").any(&["rus_court", "rus_rule_law", "rus_managed"]).needs(&[C::Finished(24)])
             .gives(&[R::Succession(20), R::Legitimacy(6), R::Gain(E::Administration, 5)]),
     ],
     spirits: &[

@@ -208,7 +208,7 @@ impl World {
             NuclearWorkKind::Shield => 4200,
             NuclearWorkKind::Civil => 1100,
         };
-        let size = (gdp(content, id) * 80 / 1_500_000).clamp(0, 80);
+        let size = (self.gdp(content, id) * 80 / 1_500_000).clamp(0, 80);
         base * (20 + size) / 100
     }
     pub fn nuclear_work_days(kind: NuclearWorkKind) -> u32 {
@@ -809,7 +809,7 @@ impl World {
                     return Err("The last test was less than a year ago.".into());
                 }
                 q.influence = 25;
-                q.cash = Money(bps(content, actor, 2).max(20));
+                q.cash = Money(self.bps(content, actor, 2).max(20));
                 q.lines.push("+6 quality for every leg".into());
                 q.lines.push(format!(
                     "+{} infamy, −10 opinion or worse everywhere",

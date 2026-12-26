@@ -42,7 +42,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Now(LegislativeSupport, -5), Votes(3), Legit(-2)]),
             ]).echo(&[(Did("usa_borrow"), "Foreign creditors are asking questions about the state of the budget.")]),
     ]),
-    chain("usa_gasoline", "Energy and the Gulf", Nation("USA"), &[Over(G::Years, 1)], &[
+    chain("usa_gasoline", "Energy and the Gulf", Nation("USA"), &[Over(G::Course, 1)], &[
         step("pump", "Rising Petrol Prices", "drop",
             "Petrol prices are rising, and voters blame the president. Oil companies ask for permission to drill in protected areas. Others call for more efficient cars or for pressure on oil-producing states.",
             &[
@@ -74,7 +74,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Now(Readiness, 3), With("SAU", 4), For(Income, -4, 900)]),
             ]).echo(&[(Did("usa_thrifty"), "Thanks to efficient cars, the country uses less oil than ten years ago.")]),
     ]).driven(&[(Dear(Good::Oil, 112), 15)]),
-    chain("usa_mill", "Industrial Decline", Nation("USA"), &[Over(G::Years, 2)], &[
+    chain("usa_mill", "Industrial Decline", Nation("USA"), &[Over(G::Course, 2)], &[
         step("whistle", "A Steel Mill Closes", "factory",
             "A steel mill in an Ohio river town has closed because imported steel is much cheaper. Thousands of families depended on it. Workers ask for protection, while manufacturers want cheap steel.",
             &[
@@ -110,7 +110,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Votes(-10), Unrest(4), Mood(Of::Professionals, 3)]),
             ]),
     ]).driven(&[(Dislikes("CHN", 10), 4)]),
-    chain("usa_envelope", "Health Insurance", Nation("USA"), &[Over(G::Years, 4)], &[
+    chain("usa_envelope", "Health Insurance", Nation("USA"), &[Over(G::Course, 4)], &[
         step("kitchen", "Millions Without Insurance", "envelope",
             "The United States spends more on health than any other country, yet about forty million people have no insurance. Even people with a job struggle to pay hospital bills. Previous attempts at reform have failed.",
             &[
@@ -142,7 +142,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Now(Approval, -2), Land("CAN", 2, 0), Mood(Of::Business, 4)]),
             ]),
     ]),
-    chain("usa_mirror", "Technology and Work", Nation("USA"), &[Over(G::Years, 10), Over(G::Science, 25)], &[
+    chain("usa_mirror", "Technology and Work", Nation("USA"), &[Over(G::Course, 10), Over(G::Science, 25)], &[
         step("valley", "The Power of Technology Firms", "cpu",
             "Five technology companies control much of the country's online trade, news and communication. They collect detailed data on almost every citizen. Congress has called their leaders to testify.",
             &[
@@ -205,7 +205,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Now(Approval, 1)]),
             ]),
     ]),
-    chain("bra_forest", "The Amazon Forest", Nation("BRA"), &[Over(G::Years, 1)], &[
+    chain("bra_forest", "The Amazon Forest", Nation("BRA"), &[Over(G::Course, 1)], &[
         step("smoke", "Deforestation in the Amazon", "fire",
             "Satellite images show that a very large area of the Amazon forest has been burned this year. Foreign governments express concern. Regional governors insist on the right to develop their land.",
             &[
@@ -275,7 +275,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[People(Folk::Minorities, 6), Mood(Of::Civic, 6), Mood(Of::Business, -5)]),
             ]).echo(&[(Did("bra_cane"), "Wind farms in the north-east have reduced the need for new dams.")]),
     ]).driven(&[(Under(G::Energy, 112), 8)]),
-    chain("bra_creditors", "Foreign Debt", Nation("BRA"), &[Under(G::Years, 12)], &[
+    chain("bra_creditors", "Foreign Debt", Nation("BRA"), &[Under(G::Course, 12)], &[
         step("hotel", "Talks with the Monetary Fund", "bank",
             "Inspectors from the International Monetary Fund have arrived in Brasília. In return for loans, they expect a budget surplus. Protesters outside their hotel demand an end to spending cuts.",
             &[
@@ -297,7 +297,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .odds(30, Luck, &[], &[For(Income, 8, 1200)], &[Now(Prestige, -2)]),
             ]),
     ]),
-    chain("bra_favela", "The Favelas of Rio", Nation("BRA"), &[Over(G::Years, 9)], &[
+    chain("bra_favela", "The Favelas of Rio", Nation("BRA"), &[Over(G::Course, 9)], &[
         step("stairs", "Life without the State", "buildings",
             "About a hundred thousand people live in a hillside settlement above Rio de Janeiro. Criminal gangs control electricity, gas and security there. Residents rarely see the state except during police raids.",
             &[
@@ -392,7 +392,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Loyal(4), For(Income, 4, 900)]),
             ]).echo(&[(Did("cub_plots"), "Food markets offer more local produce than before.")]),
     ]),
-    chain("cub_strait", "Cuba and the United States", Nation("CUB"), &[Over(G::Years, 1)], &[
+    chain("cub_strait", "Cuba and the United States", Nation("CUB"), &[Over(G::Course, 1)], &[
         step("raft", "Leaving by Sea", "boat",
             "Six people have tried to reach Florida on a home-made raft and were stopped by the American coast guard. Many others are planning the same journey. The government must decide how to respond to emigration.",
             &[
@@ -428,7 +428,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Loyal(4), With("USA", 2)]),
             ]).echo(&[(Did("cub_port"), "Many Cubans in Florida arrived during the summer when the port was open.")]),
     ]),
-    chain("cub_after", "A New Generation in Cuba", Nation("CUB"), &[Over(G::Years, 8)], &[
+    chain("cub_after", "A New Generation in Cuba", Nation("CUB"), &[Over(G::Course, 8)], &[
         step("beards", "The Ageing Leadership", "hourglass",
             "Most leaders of the revolution are now old, while seven in ten Cubans were born after 1959. Young people feel little connection with the party. Officials ask who will lead the country in the future.",
             &[

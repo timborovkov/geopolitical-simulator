@@ -120,8 +120,28 @@ government of the whole country does not start in a province where most people w
 
 **On 1 January 2000** ten struggles of movements were being fought: in Chechnya, northern and eastern Sri Lanka, southern
 Sudan, the Nuba Mountains, the Karen and Shan states, Kashmir, Aceh, Oromia and the Ogaden. The
-[data notes](../data/README.md#movements-for-self-rule-in-2000) say what is sourced and what is judged. Wars about the
-government of a country, such as those in Afghanistan, Angola, Colombia and Congo, are not represented yet.
+[data notes](../data/README.md#movements-for-self-rule-in-2000) say what is sourced and what is judged.
+
+## Under way on 1 January 2000
+
+Only the pack with all countries opens with these. When they began, who fights and who helps are facts,
+with sources in the two files; score, strength, exhaustion and land held are authored. Nobody pays for a
+declaration of war again, and every ending is open.
+
+- [`data/wars-2000.json`](../data/wars-2000.json): Eritrea and Ethiopia since 6 May 1998; Rwanda, Uganda
+  and Burundi against the Democratic Republic of the Congo, Zimbabwe, Angola and Namibia since 2 August 1998.
+  Each side has its own aim, such as the border at Badme, and asks for that first at the peace table.
+- [`data/civil-wars-2000.json`](../data/civil-wars-2000.json): struggles for the government in Afghanistan,
+  Algeria, Angola, Burundi, Colombia, Congo and Sierra Leone. Rebels with long experience regain some
+  strength each month, and good and bad seasons differ from campaign to campaign.
+
+Not expressed: a country without any central government (Somalia opens under a council of factions),
+several rebel armies at once (FARC and ELN, the two wings in eastern Congo), paramilitaries, a zone the
+army has left for talks, talks while the fighting goes on, and soldiers of the United Nations.
+
+How many soldiers died in the Congo before 2000 is unknown: no reliable count was found. The game counts
+from the first day of the campaign and says so on the war screen. The dead of Badme are an estimate for
+both sides together, split evenly.
 
 ## Map
 

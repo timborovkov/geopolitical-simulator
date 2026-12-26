@@ -259,6 +259,9 @@ impl World {
         content: &Content,
         id: &CountryId,
     ) -> Result<(), String> {
+        if self.has_economy() {
+            return Ok(());
+        }
         let c = &self.countries[id];
         let Some(rules) = &content.income_taxes else {
             return if c.income_tax_report.is_none() {

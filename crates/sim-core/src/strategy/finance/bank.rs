@@ -36,13 +36,18 @@ impl World {
         (now + (gap / 25 * 25).clamp(-100, 150)).clamp(0, MAX_BANK_RATE)
     }
     /// One rate for all who share the currency, from their prices weighed by size.
-    pub(super) fn step_shared_bank(&mut self, content: &Content) {
-        let Some(u) = self.fin().currency_union.clone() else {
-            return;
-        };
+    pub(super) fn step_shared_banks(&mut self, content: &Content) {
+        for u in self.fin().currency_unions.clone() {
+            self.step_shared_bank(content, &u);
+        }
+    }
+    fn step_shared_bank(&mut self, content: &Content, u: &CurrencyUnion) {
         let (mut weight, mut sum) = (0i64, 0i64);
         for id in &u.members {
-            let w = gdp(content, id) / 1000;
+            let w = match u.votes {
+                MoneyVotes::BySize => self.gdp(content, id) / 1000,
+                MoneyVotes::Equal => 1,
+            };
             weight += w;
             sum += w * i64::from(self.bank_choice(id));
         }
@@ -93,7 +98,7 @@ impl World {
         }
         let c = &mut **self.countries.get_mut(id).expect("country");
         c.debt.0 += change;
-        if id == &self.player && change.abs() * 100 > gdp(content, id) {
+        if id == &self.player && change.abs() * 100 > self.gdp(content, id) {
             self.event(
                 id,
                 change > 0,
@@ -113,7 +118,7 @@ impl World {
     }
     /// Most a government may print in one go.
     pub fn printing_limit(&self, content: &Content, id: &CountryId) -> i64 {
-        bps(
+        self.bps(
             content,
             id,
             match self.purse(id).bank.mandate {

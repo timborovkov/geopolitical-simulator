@@ -1,8 +1,7 @@
 //! Provinces: where people live, where industry stands and what connects them.
 //!
-//! National industry stays the authority. Each province holds a part of the national
-//! levels, and [`World::settle_provinces`] places whatever other systems added or
-//! closed, so the parts always sum to the whole. Shares, infrastructure, moods and
+//! What stands in a province is in the economy of buildings; the levels here show it by group
+//! of goods, and [`World::settle_provinces`] keeps their sum equal to the national figures. Shares, infrastructure, moods and
 //! every effect are AUTHORED GAME VALUES, not statistics.
 //!
 //! For other systems: [`StrategyState::provinces_of`], [`StrategyState::province_holder`]
@@ -18,7 +17,7 @@ mod works;
 pub use deals::*;
 pub use orders::*;
 pub use table::*;
-pub use views::*;
+pub(in crate::strategy) use views::province_distance;
 pub use works::*;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -38,17 +37,9 @@ impl Province {
         self.levels.iter().sum()
     }
 }
-/// Where one construction project of the national queue stands.
-#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
-pub struct ProvinceSite {
-    pub province: String,
-    pub good: Good,
-}
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ProvinceState {
     pub provinces: BTreeMap<String, Province>,
-    /// Sites by the identity of the works.
-    pub sites: BTreeMap<u64, ProvinceSite>,
     pub projects: Vec<ProvinceProject>,
     /// Foreign offers waiting for the player.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -59,12 +50,10 @@ pub struct ProvinceState {
     /// Smaller states whose holder follows an occupation.
     #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
     pub held: std::collections::BTreeSet<String>,
-    /// How well placed each industry was at the start, in hundredths of a percent.
-    pub usual: BTreeMap<CountryId, [i32; GOODS]>,
 }
 
 /// Split `total` by weight; the largest remainders take what is left over.
-fn portion(total: i32, weights: &[i64]) -> Vec<i32> {
+pub(in crate::strategy) fn portion(total: i32, weights: &[i64]) -> Vec<i32> {
     let sum: i64 = weights.iter().sum::<i64>().max(1);
     let exact: Vec<i64> = weights.iter().map(|w| i64::from(total) * w).collect();
     let mut out: Vec<i32> = exact.iter().map(|v| (v / sum) as i32).collect();
@@ -122,7 +111,6 @@ impl ProvinceState {
                     },
                 );
             }
-            state.usual.insert(id.clone(), state.placement(id));
         }
         for m in rules.minors.iter().filter(|m| !rules.is_promoted(&m.code)) {
             state.provinces.insert(
@@ -139,32 +127,9 @@ impl ProvinceState {
         }
         state
     }
-    /// How well the industries of a power are placed, in hundredths of a percent.
-    fn placement(&self, id: &CountryId) -> [i32; GOODS] {
-        let mut sum = [0i64; GOODS];
-        let mut levels = [0i64; GOODS];
-        for (key, p) in self.provinces.iter().filter(|(_, p)| p.holder == id.0) {
-            let Some(profile) = province_profile(key) else {
-                continue;
-            };
-            let dug_up = self.projects.iter().any(|w| &w.province == key);
-            let ground = i64::from(ground_yield(p)) - if dug_up { 200 } else { 0 };
-            for g in Good::ALL {
-                let k = g.index();
-                let special = if profile.special(*g) { 800 } else { 0 };
-                sum[k] += i64::from(p.levels[k]) * (special + ground);
-                levels[k] += i64::from(p.levels[k]);
-            }
-        }
-        std::array::from_fn(|k| (sum[k] / levels[k].max(1)) as i32)
-    }
 }
 fn opening_mood(approval: i32, restive: i32, infrastructure: i32) -> i32 {
     (approval - restive + (infrastructure - 50) / 8).clamp(5, 95)
-}
-/// What roads, power and public order do for any industry, in hundredths of a percent.
-fn ground_yield(p: &Province) -> i32 {
-    (p.infrastructure - 50) * 25 + (p.mood - 40).min(0) * 25
 }
 impl StrategyState {
     /// Provinces ruled by a power or a smaller state, in order of their identity.
@@ -224,39 +189,12 @@ impl World {
             .provinces
             .projects
             .retain(|w| w.province != province || w.host == to);
-        state.provinces.sites.retain(|_, s| s.province != province);
         self.settle_provinces();
         Ok(())
     }
-    /// Percent of extra output from better roads and better sites than at the start, less
-    /// what stands idle behind enemy lines and in rebel hands.
-    pub fn province_bonus(&self, id: &CountryId) -> [i64; GOODS] {
-        let state = &self.st().provinces;
-        let Some(usual) = state.usual.get(id) else {
-            return [0; GOODS];
-        };
-        let now = state.placement(id);
-        let (idle, rebels) = (self.ground_idle(id), self.rebel_idle(id));
-        let levels = &self.st().industry.nations[id].levels;
-        std::array::from_fn(|k| {
-            if levels[k] == 0 {
-                0
-            } else {
-                i64::from((now[k] - usual[k]) / 100).clamp(-10, 12) - idle[k] - rebels[k]
-            }
-        })
-    }
-    /// Percent off freight from new ports.
-    pub fn province_freight(&self, id: &CountryId) -> i32 {
-        let stages: i32 = self
-            .st()
-            .provinces_of(&id.0)
-            .map(|(_, p)| p.stages[ProvinceWork::Port as usize])
-            .sum();
-        stages.min(8)
-    }
-    /// Give every project a site, follow occupations, and place or remove levels until
-    /// the provinces of each power sum to its national industry.
+    /// Follow occupations of smaller states, and keep the levels of the provinces of each power
+    /// equal to its national industry. Between two weeks other systems change only the sum; the
+    /// buildings say after every week what stands where.
     pub(in crate::strategy) fn settle_provinces(&mut self) {
         let mut provinces = std::mem::take(&mut self.st_mut().provinces);
         let state = self.st();
@@ -271,75 +209,34 @@ impl World {
                 p.holder.clone_from(code);
             }
         }
-        let gone: Vec<ProvinceSite> = {
-            let standing: std::collections::BTreeSet<u64> = state
-                .industry
-                .nations
-                .values()
-                .flat_map(|n| n.works.iter().map(|w| w.id))
-                .collect();
-            let gone = provinces
-                .sites
-                .iter()
-                .filter(|(id, _)| !standing.contains(id))
-                .map(|(_, s)| s.clone())
-                .collect();
-            provinces.sites.retain(|id, _| standing.contains(id));
-            gone
-        };
-        // What each power has in its provinces; a power only ever changes its own below.
-        let mut counted: BTreeMap<String, [i32; GOODS]> = BTreeMap::new();
-        for (key, p) in &provinces.provinces {
-            if province_profile(key).is_some() {
-                let row = counted.entry(p.holder.clone()).or_insert([0; GOODS]);
-                for (sum, v) in row.iter_mut().zip(p.levels) {
-                    *sum += v;
-                }
+        let mut owned: BTreeMap<String, Vec<(i32, &mut Province)>> = BTreeMap::new();
+        for (key, p) in &mut provinces.provinces {
+            if let Some(profile) = province_profile(key) {
+                let own = owned.entry(p.holder.clone()).or_default();
+                own.push((profile.economy, p));
             }
         }
         for (id, n) in &state.industry.nations {
-            for w in &n.works {
-                if let WorksKind::Expand { good } = w.kind
-                    && !provinces.sites.contains_key(&w.id)
-                    && let Some(province) = provinces.best_site(id, good)
-                {
-                    provinces
-                        .sites
-                        .insert(w.id, ProvinceSite { province, good });
-                }
-            }
-            let mut placed = counted.get(&id.0).copied().unwrap_or([0; GOODS]);
-            if placed == n.levels {
-                continue;
-            }
-            for g in Good::ALL {
-                let k = g.index();
-                let mut finished = gone.iter().filter(|s| {
-                    s.good == *g
-                        && provinces
-                            .provinces
-                            .get(&s.province)
-                            .is_some_and(|p| p.holder == id.0)
-                });
-                let mut chosen: Vec<String> =
-                    finished.by_ref().map(|s| s.province.clone()).collect();
-                while placed[k] < n.levels[k] {
-                    let site = chosen.pop().or_else(|| provinces.best_site(id, *g));
-                    let Some(p) = site.and_then(|s| provinces.provinces.get_mut(&s)) else {
-                        break;
+            let mut own = owned.remove(&id.0).unwrap_or_default();
+            for k in 0..GOODS {
+                let placed: i32 = own.iter().map(|(_, p)| p.levels[k]).sum();
+                let mut more = n.levels[k] - placed;
+                while more != 0 {
+                    let site = own
+                        .iter_mut()
+                        .filter(|(_, p)| more > 0 || p.levels[k] > 0)
+                        .max_by_key(|(size, p)| (p.levels[k], *size));
+                    let Some((_, p)) = site else { break };
+                    let step = if more > 0 {
+                        more.min(200 - p.levels[k])
+                    } else {
+                        more.max(-p.levels[k])
                     };
-                    p.levels[k] += 1;
-                    placed[k] += 1;
-                }
-                while placed[k] > n.levels[k] {
-                    let Some(p) = provinces
-                        .worst_site(id, *g)
-                        .and_then(|s| provinces.provinces.get_mut(&s))
-                    else {
+                    if step == 0 {
                         break;
-                    };
-                    p.levels[k] -= 1;
-                    placed[k] -= 1;
+                    }
+                    p.levels[k] += step;
+                    more -= step;
                 }
             }
         }
@@ -413,18 +310,14 @@ impl World {
                 return fail(&format!("the industries of {} do not add up", id.0));
             }
         }
-        if s.sites
-            .values()
-            .any(|x| !s.provinces.contains_key(&x.province))
-            || s.projects.iter().any(|w| {
-                !s.provinces.contains_key(&w.province)
-                    || w.id >= state.next_id
-                    || w.done >= w.days
-                    || w.paid < 0
-                    || !known(&w.host)
-                    || !known(&w.payer.0)
-            })
-        {
+        if s.projects.iter().any(|w| {
+            !s.provinces.contains_key(&w.province)
+                || w.id >= state.next_id
+                || w.done >= w.days
+                || w.paid < 0
+                || !known(&w.host)
+                || !known(&w.payer.0)
+        }) {
             return fail("projects");
         }
         if s.offers.iter().any(|o| {

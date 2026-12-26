@@ -61,7 +61,7 @@ impl Flashpoints {
         }
         note(
             ui,
-            "Past the mark, shots may be fired. Names in gold touch your interests.",
+            "Above the mark, fighting can begin. Names in gold affect your interests.",
         );
         outcome
     }

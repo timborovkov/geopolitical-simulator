@@ -160,6 +160,19 @@ fn work_under_way_ends_with_the_next_day() {
         branch: Branch::Army,
     };
     w.issue(&content, order(recruit)).unwrap();
+    let place = "DEU.bavaria".to_string();
+    let site = EcoOrder::Build {
+        place: place.clone(),
+        kind: "steelworks".into(),
+        levels: 1,
+    };
+    w.issue(&content, order(StrategyAction::Economy(site)))
+        .unwrap();
+    let sites = |w: &World| {
+        let mut all = state(w).economy.lands["DEU"].queue.iter();
+        all.any(|s| s.place == place && s.ordered)
+    };
+    assert!(sites(w));
     let t = TECHS
         .iter()
         .find(|t| w.tech_status(&me, t) == TechStatus::Available)
@@ -173,6 +186,7 @@ fn work_under_way_ends_with_the_next_day() {
     w.advance(&content, DaySpan::new(1)).unwrap();
     assert!(w.focus_finished_on(&me, focus).is_some());
     assert!(state(w).nations[&me].recruits.is_empty());
+    assert!(!sites(w));
     assert!(w.has_tech(&me, t.key));
     // One technology by name, without what it would need first.
     let late = TECHS

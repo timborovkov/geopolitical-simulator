@@ -230,35 +230,6 @@ impl World {
         }
         Some(out)
     }
-    /// Yearly fuel bought for power above or below the ordinary, in millions.
-    pub(super) fn grid_fuel(&self, content: &Content, id: &CountryId) -> [i64; GOODS] {
-        let mut out = [0; GOODS];
-        let Some(grid) = self.st().routes.grids.get(id) else {
-            return out;
-        };
-        let needs = &industry_profile(id).needs;
-        let k = |g: Good| i64::from(needs[g.index()]);
-        let bill = crate::strategy::views::gdp(content, id)
-            * (k(Good::Oil) + k(Good::Gas) + k(Good::Coal))
-            / 10_000;
-        let run = |built: &[i32; POWER_SOURCES], demand: i32, i: usize| {
-            let total = i64::from(built.iter().sum::<i32>().max(1));
-            // Stations run only as much as they are needed.
-            i64::from(built[i]) * i64::from(POWER_UNITS) / total.max(i64::from(demand))
-        };
-        for (s, share) in [
-            (PowerSource::Coal, 170),
-            (PowerSource::Oil, 550),
-            (PowerSource::Gas, 400),
-        ] {
-            let i = s.index();
-            let more = run(&grid.built, grid.demand, i) - run(&grid.opening, POWER_UNITS, i);
-            let g = s.fuel().expect("fuel").index();
-            let ordinary = crate::strategy::views::gdp(content, id) * i64::from(needs[g]) / 10_000;
-            out[g] = (bill * share / 1000 * more / i64::from(POWER_UNITS)).max(-ordinary * 6 / 10);
-        }
-        out
-    }
     pub(super) fn open_grids(&mut self, ids: &[CountryId]) {
         // A later start has the same mix and more of it.
         for id in ids {
@@ -333,8 +304,9 @@ impl World {
             let wind = i64::from(known.contains("wind_farms")) * 60
                 + i64::from(known.contains("cheap_solar")) * 160;
             let growth = industry_profile(&id).growth * 85 / 100;
+            let usual = 1000 - self.reservoir_loss(&id);
             let g = self.st_mut().routes.grids.get_mut(&id).expect("grid");
-            g.rain = (g.rain + (1000 - g.rain) / 8 + gust).clamp(780, 1150);
+            g.rain = (g.rain + (usual - g.rain) / 8 + gust).clamp(650, 1150);
             // Private utilities follow demand, but never quite keep up with it. Power cuts
             // draw them in.
             let pace = 68 + i64::from(g.excess() / 4).clamp(0, 30);

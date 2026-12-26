@@ -1,5 +1,5 @@
 //! Negotiated treaties: articles on both sides, explained answers and counter-offers.
-use super::super::views::{bps, gdp, name, scale, target_name};
+use super::super::views::{name, target_name};
 use super::*;
 
 pub const MAX_ARTICLES: usize = 4;
@@ -220,7 +220,10 @@ impl World {
         use EffectKind as E;
         use TreatyArticle as A;
         // Square roots of the two economies set how much each can matter to the other.
-        let (g, t) = (scale(content, giver).max(1), scale(content, taker).max(1));
+        let (g, t) = (
+            self.scale(content, giver).max(1),
+            self.scale(content, taker).max(1),
+        );
         let to_taker = |base: i64, low: i64, high: i64| (base * g / t).clamp(low, high) as i32;
         let to_giver = |base: i64, low: i64, high: i64| (base * t / g).clamp(low, high) as i32;
         match article {
@@ -276,10 +279,12 @@ impl World {
     ) -> i64 {
         match article {
             TreatyArticle::Cash { size } => {
-                bps(content, giver, 12 * size).min(bps(content, taker, 60 * size))
+                self.bps(content, giver, 12 * size)
+                    .min(self.bps(content, taker, 60 * size))
             }
-            TreatyArticle::DebtRelief => bps(content, giver, 10)
-                .min(bps(content, taker, 90))
+            TreatyArticle::DebtRelief => self
+                .bps(content, giver, 10)
+                .min(self.bps(content, taker, 90))
                 .min(self.countries[taker].debt.0 / 8),
             _ => 0,
         }
@@ -529,7 +534,8 @@ impl World {
                 -10 - self.temper(content, giver) / 3 - if opinion < 30 { 10 } else { 0 }
             }
             (A::TechnologySharing, true) => {
-                -8 - ((scale(content, giver) - scale(content, taker)) / 300).clamp(0, 8) as i32
+                -8 - ((self.scale(content, giver) - self.scale(content, taker)) / 300).clamp(0, 8)
+                    as i32
             }
             (A::IntelligenceSharing, true) => {
                 if state.has_pact(giver, taker, Pact::Alliance) {
@@ -588,7 +594,7 @@ impl World {
             (A::Cash { .. }, _) => {
                 let paid = self.article_cash(content, giver, taker, article);
                 let whom = if for_giver { giver } else { taker };
-                let felt = (paid * 10_000 / gdp(content, whom)) as i32;
+                let felt = (paid * 10_000 / self.gdp(content, whom)) as i32;
                 if for_giver {
                     -(3 + felt / 2)
                 } else {
@@ -661,7 +667,7 @@ impl World {
             .into_iter()
             .filter(|(_, v)| *v != 0)
             .map(|(kind, amount)| {
-                effect_text(
+                self.effect_text(
                     content,
                     reader,
                     &Effect {
@@ -867,7 +873,7 @@ impl World {
             lines.push(format!("−{} at once", money_text(cost)));
         }
         for (kind, amount) in sums.into_iter().filter(|(_, v)| *v != 0) {
-            lines.push(effect_text(
+            lines.push(self.effect_text(
                 content,
                 reader,
                 &Effect {
@@ -894,7 +900,7 @@ impl World {
             }
         }
         lines.push(format!(
-            "Runs {} year{}; breaking it early costs trust, prestige and infamy",
+            "Runs {} year{}; breaking it early costs trust and prestige and adds infamy",
             draft.years,
             if draft.years == 1 { "" } else { "s" }
         ));

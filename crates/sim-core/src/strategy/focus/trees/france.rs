@@ -30,13 +30,13 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Law(S::FreeMarket), R::Spirit("fra_startup"), R::Unrest(8), R::Group(G::Labour, -8), R::Letter("fra_strike", 90)]),
         focus("fra_euro", ECO, "Adopt the Euro", "coins", 110, "Bring the common currency into daily use and remove exchange costs with partner countries.").all(&["export_offensive"]).open(&[C::Org(OrgField::Economic)])
             .gives(&[R::Spirit("fra_common_coin"), R::Cohesion(5)]).lean(10),
-        focus("fra_new_reactors", ECO, "New Reactor Programme", "nuclear_plant", 200, "Build new nuclear reactors to secure long-term electricity supply.").all(&["energy_security"]).not(&["fra_sun"]).needs(&[C::Year(2006)])
+        focus("fra_new_reactors", ECO, "New Reactor Programme", "nuclear_plant", 200, "Build new nuclear reactors to secure long-term electricity supply.").all(&["energy_security"]).not(&["fra_sun"]).needs(&[C::Finished(8)])
             .gives(&[R::Gain(E::EnergyCapacity, 8), R::Tech("advanced_reactors"), R::Law(S::EnergyIndependence)]).lean(8),
-        focus("fra_sun", ECO, "Renewable Energy Shift", "wind", 170, "Move investment from nuclear power to wind and solar energy.").all(&["energy_security"]).not(&["fra_new_reactors"]).needs(&[C::Year(2006)])
+        focus("fra_sun", ECO, "Renewable Energy Shift", "wind", 170, "Move investment from nuclear power to wind and solar energy.").all(&["energy_security"]).not(&["fra_new_reactors"]).needs(&[C::Finished(8)])
             .gives(&[R::Law(S::GreenTransition), R::Tech("wind_farms"), R::Group(G::Civic, 7), R::Group(G::Labour, -4)]),
         mission("fra_airframe", ECO, "Toulouse Aircraft Industry", "airplane", "Run a vehicle and aircraft industry of level fourteen and sell abroad.").any(&["fra_champions", "fra_loosen"])
             .needs(&[C::Industry(Good::Vehicles, 14), C::Exports(Good::Vehicles)]).gives(&[R::Gain(E::Income, 7), R::Tech("low_cost_aviation"), R::Gain(E::Prestige, 4)]),
-        focus("fra_star", ECO, "Fusion Research in Provence", "atom", 220, "Host an international fusion experiment and the scientists who will run it.").any(&["fra_new_reactors", "fra_sun"]).needs(&[C::Year(2012)])
+        focus("fra_star", ECO, "Fusion Research in Provence", "atom", 220, "Host an international fusion experiment and the scientists who will run it.").any(&["fra_new_reactors", "fra_sun"]).needs(&[C::Finished(15)])
             .gives(&[R::Project("fusion_experiment"), R::Gain(E::Research, 4)]),
         focus("fra_1", SOC, "Cultural Exception", "music", 75, "Protect French film, music and broadcasting in trade talks, despite American objections.").all(&["social_contract"])
             .gives(&[R::Gain(E::Prestige, 4), R::Gain(E::InfluenceGain, 3), R::Toward("USA", -3)]).lean(8),
@@ -48,7 +48,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Law(S::NationalSchools), R::Group(G::Faith, -7), R::Group(G::Professionals, 5), R::Legitimacy(3)]),
         focus("fra_faiths", SOC, "Interfaith Council", "church", 110, "Give religious communities a regular forum with the state.").all(&["fra_1"]).not(&["fra_laicite"])
             .gives(&[R::Group(G::Faith, 8), R::Unrest(-5), R::Region("north_africa", 3)]),
-        focus("fra_pensions", SOC, "Higher Retirement Age", "hourglass", 160, "Raise the retirement age to repair the pension system, despite certain protests.").any(&["fra_champions", "fra_loosen"]).needs(&[C::Year(2010)])
+        focus("fra_pensions", SOC, "Higher Retirement Age", "hourglass", 160, "Raise the retirement age to repair the pension system, despite certain protests.").any(&["fra_champions", "fra_loosen"]).needs(&[C::Finished(13)])
             .gives(&[R::Gain(E::Income, 14), R::Unrest(9), R::Group(G::Labour, -10), R::Gain(E::Approval, -4)]),
         focus("fra_cradle", SOC, "Family and Childcare Policy", "heart", 130, "Extend public childcare and health services for families.").any(&["fra_suburbs", "fra_faiths"])
             .gives(&[R::Law(S::UniversalCare), R::Gain(E::PublicMood, 1)]),
@@ -82,10 +82,10 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Treaty("DEU", D::Arms, D::Research), R::Gain(E::Procurement, 6), R::Cohesion(5)]),
         focus("fra_legion", ARM, "Rapid Reaction Force", "parachute", 140, "Keep the Foreign Legion and airborne units ready to deploy at short notice.").all(&["joint_command"])
             .gives(&[R::Commander, R::Gain(E::Army, 5), R::Gain(E::Readiness, 10), R::Infamy(2)]),
-        focus("fra_constellation", ARM, "Satellite Navigation", "compass", 200, "Build a satellite navigation system under European control.").any(&["fra_bomb_doctrine", "fra_euro_army"]).needs(&[C::Year(2008)])
+        focus("fra_constellation", ARM, "Satellite Navigation", "compass", 200, "Build a satellite navigation system under European control.").any(&["fra_bomb_doctrine", "fra_euro_army"]).needs(&[C::Finished(10)])
             .gives(&[R::Tech("satellite_navigation"), R::Project("navigation_fleet")]),
-        focus("fra_autonomy", ARM, "Strategic Autonomy", "strategy", 220, "Fund arms production and forces that can act without outside support.").any(&["fra_constellation", "fra_legion"]).needs(&[C::Year(2018)])
-            .gives(&[R::Gain(E::Combat, 4), R::Gain(E::InfluenceGain, 5), R::Method(Good::Arms, PlantMethod::Automated)]),
+        focus("fra_autonomy", ARM, "Strategic Autonomy", "strategy", 220, "Fund arms production and forces that can act without outside support.").any(&["fra_constellation", "fra_legion"]).needs(&[C::Finished(23)])
+            .gives(&[R::Gain(E::Combat, 4), R::Gain(E::InfluenceGain, 5), R::Skill(Good::Arms, 4)]),
     ],
     spirits: &[
         spirit("fra_burning_cars", "Suburban Tension", "warning", "Unemployment and poor relations with police keep tension high in many suburbs.", &[(E::PublicMood, -1)], End::Open).opening(),

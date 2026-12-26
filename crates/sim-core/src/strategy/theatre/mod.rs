@@ -17,9 +17,11 @@ mod forces;
 mod fronts;
 mod nuclear;
 mod occupation;
+mod opening_wars;
 mod orders;
 mod peace;
 mod skirmishes;
+mod will;
 
 use super::*;
 pub use alarm::*;
@@ -33,6 +35,7 @@ pub use forces::*;
 pub(super) use forces::{Officers, has_officers};
 pub use fronts::*;
 pub use nuclear::*;
+pub use opening_wars::*;
 pub use peace::*;
 pub use skirmishes::*;
 
@@ -156,6 +159,9 @@ pub struct TheatreState {
     /// Provinces signed away, and who still wants them back.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub claims: BTreeMap<String, ProvinceClaim>,
+    /// Wars that were being fought before the campaign, finished ones too.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub old_wars: Vec<OldWar>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]

@@ -1,0 +1,191 @@
+//! How technologies reach buildings: which methods they open, how much more each kind of
+//! business can make with them once it pays for the tools, and how knowledge spreads to those who do no research.
+use super::*;
+
+/// Governments that must master something before others can learn it from them.
+const FEW: usize = 5;
+/// Millionths of a percent.
+const PERCENT: i64 = 10_000;
+
+/// Every technology that opens methods, with the key of what waits for it.
+fn openings() -> impl Iterator<Item = (&'static Tech, &'static str)> {
+    TECHS.iter().flat_map(|t| {
+        t.effects.iter().filter_map(move |e| match e {
+            TechEffect::Opens(what) => Some((t, *what)),
+            _ => None,
+        })
+    })
+}
+/// The technology that opens a method.
+pub fn eco_tech_for(method: &str) -> Option<&'static Tech> {
+    openings().find(|o| o.1 == method).map(|o| o.0)
+}
+/// What waits for a technology, by the names of the methods.
+pub fn eco_methods_for(needs: &str) -> Vec<&'static str> {
+    let kinds = eco_table().kinds.iter();
+    let all = kinds.flat_map(|k| k.methods.iter().flatten());
+    let some = all.filter(|m| m.needs == needs).map(|m| m.name.as_str());
+    let mut names: Vec<&str> = some.collect();
+    names.sort_unstable();
+    names.dedup();
+    names
+}
+/// The kinds of building that make a coarse good.
+fn makers(good: Good) -> impl Iterator<Item = u8> {
+    let t = eco_table();
+    t.kinds.iter().enumerate().filter_map(move |(i, k)| {
+        let makes = k.main < ECO_GOODS
+            && t.goods[k.main].traded
+            && eco_coarse_good(&t.goods[k.main].id) == good;
+        makes.then_some(i as u8)
+    })
+}
+/// The kinds of building that a national effort helps: 0 for industry, 1 for power, 2 for farms.
+fn helped(group: usize, k: &EcoKind) -> bool {
+    match group {
+        0 => k.category == "industry",
+        1 => k.category == "power",
+        _ => k.category == "farm",
+    }
+}
+impl World {
+    /// Percent that programmes and other lasting efforts of a country add to its industry, its
+    /// power stations and its farms.
+    fn eco_efforts(&self, id: &CountryId) -> [i64; 3] {
+        let c = &self.countries[id];
+        let industry = self
+            .st()
+            .nations
+            .get(id)
+            .map_or(0, |n| n.modifier(EffectKind::Production));
+        [
+            industry.into(),
+            (c.energy_capacity - c.opening_energy_capacity).into(),
+            (c.food_capacity - c.opening_food_capacity).into(),
+        ]
+    }
+    /// What a country knows and does on the first day is part of its opening.
+    pub(super) fn open_research(&self, id: &CountryId, book: &mut EcoBook) {
+        if let Some(n) = self.st().industry.nations.get(id) {
+            book.learned = n.research.known.clone();
+        }
+        book.efforts = self.eco_efforts(id);
+    }
+    /// Once a month: bring what was learned since to the buildings.
+    pub(super) fn follow_research(&self, economy: &mut EcoState) {
+        if !economy.week.is_multiple_of(ECO_MONTH) {
+            return;
+        }
+        let t = eco_table();
+        for (id, n) in &self.st().industry.nations {
+            let (Some(book), Some(land)) =
+                (economy.books.get_mut(&id.0), economy.lands.get_mut(&id.0))
+            else {
+                continue;
+            };
+            let new: Vec<String> = n
+                .research
+                .known
+                .difference(&book.learned)
+                .cloned()
+                .collect();
+            for key in new {
+                for effect in tech(&key).map_or(&[][..], |t| t.effects) {
+                    match *effect {
+                        TechEffect::Opens(method) => {
+                            land.known.insert(method.into());
+                        }
+                        TechEffect::Output(good, percent) => {
+                            for kind in makers(good) {
+                                *land.offers.entry(kind).or_insert(0) +=
+                                    i64::from(percent) * PERCENT;
+                            }
+                        }
+                        TechEffect::Saves(good, percent) => {
+                            for (g, info) in t.goods.iter().enumerate() {
+                                if info.traded && eco_coarse_good(&info.id) == good {
+                                    *land.thrifts.entry(g as u8).or_insert(0) +=
+                                        i64::from(percent) * PERCENT;
+                                }
+                            }
+                        }
+                        TechEffect::Deposits(good, percent) => {
+                            let found: Vec<&str> = makers(good)
+                                .map(|k| &*t.kinds[usize::from(k)].limit)
+                                .collect();
+                            for p in economy.places.iter_mut().filter(|p| p.land == id.0) {
+                                for (by, room) in &mut p.limits {
+                                    if found.contains(&&**by) {
+                                        *room += *room * i64::from(percent) / 100;
+                                    }
+                                }
+                            }
+                        }
+                        TechEffect::BuildSpeed(percent) => {
+                            land.cost = (land.cost * (100 - i64::from(percent) / 2) / 100).max(1);
+                        }
+                        TechEffect::Freight(percent) => {
+                            let centre = t.kinds.iter().position(|k| k.main == ECO_TRADE);
+                            if let Some(k) = centre {
+                                *land.offers.entry(k as u8).or_insert(0) +=
+                                    i64::from(percent) * PERCENT;
+                            }
+                        }
+                        _ => {}
+                    }
+                }
+                book.learned.insert(key);
+            }
+            let now = self.eco_efforts(id);
+            for (group, (now, before)) in now.iter().zip(&mut book.efforts).enumerate() {
+                let change = now - std::mem::replace(before, *now);
+                if change != 0 {
+                    for (i, k) in t.kinds.iter().enumerate() {
+                        if helped(group, k) {
+                            *land.offers.entry(i as u8).or_insert(0) += change * PERCENT;
+                        }
+                    }
+                }
+            }
+        }
+        if economy.week.is_multiple_of(ECO_YEAR) {
+            Self::spread_knowledge(economy);
+        }
+    }
+    /// Countries that can pay for it learn in time what several others have mastered.
+    fn spread_knowledge(economy: &mut EcoState) {
+        let incomes: BTreeMap<String, i64> = economy
+            .lands
+            .iter()
+            .map(|(code, l)| {
+                let heads = economy.people_in(code).max(1);
+                (code.clone(), eco_part(l.flows.real, ECO_WEEKS, heads))
+            })
+            .collect();
+        for (_, method) in openings() {
+            let masters = economy
+                .lands
+                .values()
+                .filter(|l| l.known.contains(method))
+                .count();
+            if masters < FEW {
+                continue;
+            }
+            // Dollars of output per head and year that it takes; less when it is common.
+            let least = 30_000 / masters as i64 * FEW as i64 / 5;
+            for (code, l) in &mut economy.lands {
+                if incomes[code] >= least && !l.known.contains(method) {
+                    l.known.insert(method.into());
+                }
+            }
+        }
+    }
+    /// Better work in one group of industries, in percent, from a programme that trains its people.
+    pub(super) fn grant_skill(&mut self, id: &CountryId, good: Good, percent: i32) {
+        if let Some(land) = self.st_mut().economy.lands.get_mut(&id.0) {
+            for kind in makers(good) {
+                *land.offers.entry(kind).or_insert(0) += i64::from(percent) * PERCENT;
+            }
+        }
+    }
+}

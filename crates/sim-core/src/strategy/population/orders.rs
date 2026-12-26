@@ -1,6 +1,6 @@
 //! Orders about people: guards, visas, refugees, papers and expulsions.
 use super::*;
-use crate::strategy::views::{Quote, bps, target_name};
+use crate::strategy::views::{Quote, target_name};
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
@@ -62,7 +62,7 @@ impl World {
                 q.influence = 5;
                 q.lines.push(format!(
                     "{} a year {} for the Treasury",
-                    crate::strategy::money_text(bps(content, actor, more.abs())),
+                    crate::strategy::money_text(self.bps(content, actor, more.abs())),
                     if more > 0 { "more" } else { "less" }
                 ));
                 let target = self.guard_target(&actor.0, *level);
@@ -178,7 +178,7 @@ impl World {
                 q.lines.push(format!(
                     "The Treasury {} {} a year once it is complete",
                     if gain >= 0 { "saves" } else { "pays" },
-                    crate::strategy::money_text(bps(content, actor, gain.abs()))
+                    crate::strategy::money_text(self.bps(content, actor, gain.abs()))
                 ));
                 if *saved > s.saved {
                     q.lines.push(
@@ -331,6 +331,9 @@ impl World {
         let Some(b) = self.border_service(&id.0).cloned() else {
             return;
         };
+        if self.ai_neighbours(content, id, &b) {
+            return;
+        }
         let s = self.population_of(&id.0);
         let hidden = s.papers[PopPapers::Without as usize] * 1000 / s.people.max(1);
         let closed = self.entry_openness(&id.0) < 200 || self.exit_freedom(&id.0) < 500;
@@ -363,6 +366,57 @@ impl World {
         } else if hidden < 10 && b.expelling > 0 {
             act(self, PopulationOrder::Expel { on: false });
         }
+    }
+    /// Close the door to a country that closed its own, open it again when that ends, and turn
+    /// to camps and guards when more people flee here than the country can take in.
+    fn ai_neighbours(&mut self, content: &Content, id: &CountryId, b: &BorderService) -> bool {
+        let barred = |world: &Self, by: &str, whom: &str| {
+            world
+                .border_service(by)
+                .is_some_and(|o| o.visas.get(whom) == Some(&VisaRule::Barred))
+        };
+        let books = &self.st().population.countries;
+        let mut answer = None;
+        for other in books.keys().filter(|o| **o != id.0) {
+            let mine = b.visas.get(other).copied().unwrap_or(VisaRule::Usual);
+            let theirs = barred(self, other, &id.0);
+            // Easy visas end where a law keeps nearly everybody out.
+            let shut = mine == VisaRule::Easy && self.entry_openness(other) < 200;
+            let rule = match (mine, theirs) {
+                (VisaRule::Barred, false) => VisaRule::Usual,
+                (VisaRule::Barred, true) => continue,
+                (_, true) => VisaRule::Barred,
+                _ if shut => VisaRule::Usual,
+                _ => continue,
+            };
+            if !self.free_movement(&id.0, other) {
+                answer = Some((other.clone(), rule));
+                break;
+            }
+        }
+        if let Some((country, rule)) = answer {
+            if self.ai_chance(id, "visas", 40) {
+                let order = PopulationOrder::Visa { country, rule };
+                self.ai_order(content, id, StrategyAction::Population(order));
+                return true;
+            }
+            return false;
+        }
+        // People who came for good within a year, for every thousand who live here.
+        let s = self.population_of(&id.0);
+        let come = s.flows.arrived * 1000 / s.people.max(1);
+        let rule = match b.refugees {
+            RefugeeRule::Settle if come > 25 => RefugeeRule::Camps,
+            RefugeeRule::Camps if come > 60 => RefugeeRule::TurnAway,
+            RefugeeRule::TurnAway if come < 10 => RefugeeRule::Camps,
+            _ => return false,
+        };
+        if !self.ai_chance(id, "refuge", 30) {
+            return false;
+        }
+        let order = PopulationOrder::Refugees { rule };
+        self.ai_order(content, id, StrategyAction::Population(order));
+        true
     }
     /// Governments put pension reform off until the bill has grown by one percent of the
     /// economy, and then do as little as they can.
@@ -404,8 +458,11 @@ fn amnesty_mood(n: i64, people: i64) -> i32 {
 pub fn count_text(n: i64) -> String {
     match n {
         100_000_000.. => format!("{} million", (n + 500_000) / 1_000_000),
-        1_000_000.. => format!("{}.{} million", n / 1_000_000, n % 1_000_000 / 100_000),
-        10_000.. => format!("{},000", n / 1000),
+        999_500.. => {
+            let tenths = (n + 50_000) / 100_000;
+            format!("{}.{} million", tenths / 10, tenths % 10)
+        }
+        10_000.. => format!("{},000", (n + 500) / 1000),
         1000.. => format!("{},{:03}", n / 1000, n % 1000),
         _ => n.to_string(),
     }

@@ -33,6 +33,8 @@ pub enum Lens {
     Living,
     Peoples,
     Moves,
+    Hazards,
+    Outbreak,
 }
 /// How one country is drawn; stripes mark a contest or a second owner.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -80,6 +82,8 @@ impl Lens {
         Self::Living,
         Self::Peoples,
         Self::Moves,
+        Self::Hazards,
+        Self::Outbreak,
     ];
     pub fn title(self) -> &'static str {
         match self {
@@ -113,6 +117,8 @@ impl Lens {
             Self::Living => "Standard of living",
             Self::Peoples => "Peoples",
             Self::Moves => "Net migration",
+            Self::Hazards => "Natural hazards",
+            Self::Outbreak => "Epidemics",
         }
     }
     pub fn icon(self) -> &'static str {
@@ -147,6 +153,8 @@ impl Lens {
             Self::Living => "house",
             Self::Peoples => "users_three",
             Self::Moves => "suitcase",
+            Self::Hazards => "waves",
+            Self::Outbreak => "medic",
         }
     }
     pub fn about(self) -> &'static str {
@@ -184,6 +192,12 @@ impl Lens {
             Self::Living => "How well people live, province by province.",
             Self::Peoples => "The largest people of each province, whoever governs it.",
             Self::Moves => "Where people move to, and what they leave behind.",
+            Self::Hazards => {
+                "Where earthquakes, storms, floods, droughts, heat and volcanoes threaten most."
+            }
+            Self::Outbreak => {
+                "Where the worst known epidemic has been found, and how many are ill."
+            }
             Self::Nuclear => {
                 "Nuclear powers, suspected programmes, who protects whom, strikes and fallout."
             }
@@ -194,8 +208,8 @@ impl Lens {
         match self {
             Self::Freedom => politics::freedom_shade(world, code),
             Self::Regime | Self::Unrest => politics::shade(self, content, world, code),
-            Self::Industry | Self::Market | Self::Resources => {
-                industry::shade(self, content, world, code)
+            Self::Industry | Self::Market | Self::Resources | Self::Factories => {
+                economy::shade(self, world, code)
             }
             Self::Credit => finance::shade(world, code),
             Self::Currencies => finance::currency_shade(world, code),
@@ -208,12 +222,13 @@ impl Lens {
             Self::Alarm => casus::shade(world, code),
             Self::Front | Self::Supply => theatre::shade(self, content, world, code),
             Self::Nuclear => nuclear::shade(world, code),
-            Self::Roads | Self::Factories | Self::Mood => provinces::shade(self, world, code),
+            Self::Roads | Self::Mood => provinces::shade(self, world, code),
             Self::Uprisings => rebellion::shade(world, code),
             Self::Movements => movements::shade(world, code),
             Self::Unions => unions::shade(content, world, code),
             Self::Routes => energy::shade(world, code),
             Self::Living | Self::Peoples | Self::Moves => population::shade(self, world, code),
+            Self::Hazards | Self::Outbreak => shocks::shade(self, world, code),
         }
     }
     /// Colour key, most useful first.
@@ -221,8 +236,8 @@ impl Lens {
         match self {
             Self::Freedom => politics::freedom_legend(),
             Self::Regime | Self::Unrest => politics::legend(self, content, world),
-            Self::Industry | Self::Market | Self::Resources => {
-                industry::legend(self, content, world)
+            Self::Industry | Self::Market | Self::Resources | Self::Factories => {
+                economy::legend(self)
             }
             Self::Credit => finance::legend(),
             Self::Currencies => finance::currency_legend(),
@@ -235,12 +250,13 @@ impl Lens {
             Self::Alarm => casus::legend(),
             Self::Front | Self::Supply => theatre::legend(self, content, world),
             Self::Nuclear => nuclear::legend(world),
-            Self::Roads | Self::Factories | Self::Mood => provinces::legend(self),
+            Self::Roads | Self::Mood => provinces::legend(self),
             Self::Uprisings => rebellion::legend(),
             Self::Movements => movements::legend(),
             Self::Unions => unions::legend(content, world),
             Self::Routes => energy::legend(),
             Self::Living | Self::Peoples | Self::Moves => population::legend(self, world),
+            Self::Hazards | Self::Outbreak => shocks::legend(self),
         }
     }
     /// One short line for the map tooltip.
@@ -248,8 +264,8 @@ impl Lens {
         match self {
             Self::Freedom => politics::freedom_hint(world, code),
             Self::Regime | Self::Unrest => politics::hint(self, content, world, code),
-            Self::Industry | Self::Market | Self::Resources => {
-                industry::hint(self, content, world, code)
+            Self::Industry | Self::Market | Self::Resources | Self::Factories => {
+                economy::hint(self, world, code)
             }
             Self::Credit => finance::hint(content, world, code),
             Self::Currencies => finance::currency_hint(world, code),
@@ -262,12 +278,13 @@ impl Lens {
             Self::Alarm => casus::hint(world, code),
             Self::Front | Self::Supply => theatre::hint(self, content, world, code),
             Self::Nuclear => nuclear::hint(content, world, code),
-            Self::Roads | Self::Factories | Self::Mood => provinces::hint(self, world, code),
+            Self::Roads | Self::Mood => provinces::hint(self, world, code),
             Self::Uprisings => rebellion::hint(content, world, code),
             Self::Movements => movements::hint(world, code),
             Self::Unions => unions::hint(content, world, code),
             Self::Routes => energy::hint(content, world, code),
             Self::Living | Self::Peoples | Self::Moves => population::hint(self, world, code),
+            Self::Hazards | Self::Outbreak => shocks::hint(self, world, code),
         }
     }
 }

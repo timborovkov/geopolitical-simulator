@@ -152,8 +152,8 @@ impl World {
                 a.add("How good each officer is", 5 * (t.skill - ours.skill));
             }
             None => {
-                a.add("A trophy they enjoy", -8);
-                a.add("Money and a quiet word", 10);
+                a.add("They want to keep the prisoner", -8);
+                a.add("Payment and private talks", 10);
                 a.add("How good your officer is", -4 * (ours.skill - 2));
             }
         }
@@ -301,7 +301,7 @@ impl World {
                     ));
                 }
                 q.influence = 12;
-                q.cash = Money(bps(content, actor, 2));
+                q.cash = Money(self.bps(content, actor, 2));
                 q.acceptance = Some(answer);
                 q.lines = vec![format!("{} comes home", o.name)];
             }

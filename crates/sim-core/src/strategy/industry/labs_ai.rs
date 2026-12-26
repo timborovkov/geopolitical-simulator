@@ -222,8 +222,8 @@ impl World {
                                 {
                                     40
                                 }
-                                TechEffect::Unlock(_) | TechEffect::Team => 50,
-                                TechEffect::Method(_) => 25,
+                                TechEffect::Team => 50,
+                                TechEffect::Opens(_) => 25,
                                 TechEffect::Nation(EffectKind::Research, _) => 30,
                                 _ => 0,
                             })

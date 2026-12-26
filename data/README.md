@@ -358,6 +358,48 @@ by hand. For the first four they were set to agree with the census of 2001 or 20
 Turkey publish no such count: estimates for the province of Tehran put Azerbaijanis between a fifth and a third, and one for Istanbul
 in 1990 put Kurds at 8 percent. Countries that the game holds as one province have only their national shares.
 
+[province-ages-2000.json](province-ages-2000.json) says how much more or less common each age group is in a province than in
+its whole country. [build_province_ages.py](../scripts/build_province_ages.py) adds it up from the maps of
+[WorldPop](https://data.worldpop.org/GIS/AgeSex_structures/Global_2000_2020_1km/unconstrained/2000/), *Global age and sex
+structures 2000-2020*, unconstrained, one kilometre, year 2000 (CC BY 4.0), over the outlines of the provinces. Reading the maps
+needs the Python packages `numpy` and `rasterio`, some fifteen gigabytes of traffic and about 40 minutes; `--check` looks at the
+written file and needs nothing. Countries keep the ages of the United Nations table.
+
+- Nine of the seventeen age groups were read, and the others lie between their neighbours.
+- The maps give London the ages of the whole country. The United Kingdom therefore comes from the mid-2000 population estimates by
+  region of the Office for National Statistics, dataset NM_31_1 on [Nomis](https://www.nomisweb.co.uk/) (Open Government Licence
+  v3.0). Paris, Berlin, Tokyo, Seoul and Madrid look young in the maps, as they should; other cities were not all compared.
+- For Poland the maps repeat the regional figures of Eurostat for 2000. Elsewhere they rest on whatever census WorldPop had, often one of
+  about 2010, moved to the national ages of 2000. That was not checked country by country.
+- `national` names 18 countries whose maps know only the country: their provinces open with its ages, as do Aland, Greenland and the
+  overseas parts of France.
+
+[pop-tastes.json](pop-tastes.json) says which goods people of some faiths and peoples buy more or less of than others, in
+thousandths. It is authored for play from widely known customs, such as little alcohol where a faith forbids it. It is not a
+survey, says nothing about any single person, and lists only customs of food, drink and tobacco. Everybody who is not listed buys what is
+usual in the country.
+
+## Natural hazards and climate
+
+[hazards.json](hazards.json) is a world grid of 72 rows and 144 columns with cells of 2.5 degrees. It holds only
+observations made before 2000; the game reads risks for [disasters](../docs/shocks.md) from it. All sources are
+works of the United States government in the public domain, read on 25 December 2026.
+
+| Source | Used for |
+|---|---|
+| [USGS earthquake catalogue](https://earthquake.usgs.gov/fdsnws/event/1/), magnitude 6 and above, 1950 to 1999 | Strong earthquakes a century within 250 km; deep ones count less |
+| [NOAA IBTrACS v04r01](https://www.ncei.noaa.gov/products/international-best-track-archive), 1970 to 1999 | Cyclones of hurricane strength a century within 200 km, and their main month |
+| [NOAA NCEI volcano locations](https://www.ngdc.noaa.gov/hazel/view/hazards/volcano/loc-search) | Volcanoes with eruptions in historical times within 150 km |
+| [NOAA PSL, CMAP precipitation](https://psl.noaa.gov/data/gridded/data.cmap.html), 1979 to 1999 | Rain a day, its difference from year to year, the wettest month |
+| [NOAA PSL, NCEP/NCAR reanalysis](https://psl.noaa.gov/data/gridded/data.ncep.reanalysis.html), 1970 to 1999 | Mean temperature of the warmest month |
+
+`scripts/build_hazards.py DIRECTORY` builds the file with numpy and netCDF4 from downloads named `quake.csv`
+(catalogue query as CSV), `ibtracs.csv` (`ibtracs.ALL.list.v04r01.csv`), `volcanoes-1.json` and so on (the pages of the
+`volcanolocs` service), `precip.mon.mean.nc` and `air.mon.mean.nc`. The archives are revised from time to time, so a later
+download can differ slightly. Rates are stored on a scale on which four steps double them. The catalogues are less
+complete for the 1950s and early 1960s, and a large cell hides differences within it. How often an event does damage, and how
+much, is an authored game value.
+
 ## Movements for self-rule in 2000
 
 [movements-2000.json](movements-2000.json) lists 89 movements in 54 of the 174 countries of a new campaign, keyed by country
@@ -444,6 +486,14 @@ uses quality 85, no chroma subsampling and no optimizer; mipmaps are produced by
 the runtime worker. JSON uses UTF-8, LF newlines, fixed ordering and POSIX source
 paths. Exact-byte regeneration has been verified on Linux with the pinned compiler
 dependencies; other compiler platforms remain unverified.
+
+## Currencies of January 2000
+
+`currencies-2000.json` holds 152 currencies (ISO code of that time, name, customary sign, units for one US
+dollar in millionths, date, source, published or estimated) and what each of the 174 countries used, how its
+rate was set and what it was tied to. `scripts/build_currencies.py` writes it from three downloaded files; the
+tables at the top of the script hold the choice between sources and the few rates set by hand. How the sources
+were chosen, and where they disagree, is in [Currencies and prices](../docs/currencies-and-prices.md#where-the-opening-figures-come-from).
 
 ## Named cities
 

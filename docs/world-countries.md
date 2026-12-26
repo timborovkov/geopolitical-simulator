@@ -9,6 +9,7 @@ A new campaign has 174 countries that can be played. Twenty-four are written by 
 - **Politics:** head of government, parties, seats, election dates and system of rule on 1 January 2000 were read page by page; the pages are listed with each country. Left-right positions, internal tension and ideologies are judgements.
 - **Economy:** World Bank, *World Development Indicators*, read on 24 December 2026. Taiwan: DGBAS, *National Accounts Yearbook 2024*; its 240,000 active ground troops from M. O'Hanlon, [Can China Conquer Taiwan?](https://www.brookings.edu/wp-content/uploads/2016/06/2000fall_IS.pdf) (Brookings, July 2000).
 - **People:** number, ages, births, deaths and urban share come from `data/population-2000.json`, the peoples of each country and their shares from `data/peoples-2000.json` ([Population](population-design.md)). This table does not repeat them.
+- **Buildings, goods and jobs:** the opening of the [economy](economy-design.md#sources-of-the-opening), which covers every country with the same rules as the 24 powers.
 - **Electricity:** shares of generation by source, World Bank, 2000. Taiwan's are estimated by hand. Demand and the size of the grid follow from people and output, as for every power; there is no separate model of small or isolated grids, and nothing is bought from a neighbour's grid by name.
 - **Towns:** Natural Earth, with a few places from GeoNames where a province had none; names as used in 2000.
 - **States that were one in 2000:** Yugoslavia is Serbia, Montenegro and Kosovo added up (no output is published for Kosovo, so it is missing from the total); the people of Sudan include the south. The other series describe Serbia and northern Sudan alone.
@@ -17,7 +18,7 @@ A new campaign has 174 countries that can be played. Twenty-four are written by 
 - **Monarchies:** nineteen parliaments under a monarch and eleven ruling monarchs open with their dynasty. Monarchs and named heirs: [CIA World Factbook 2000](https://www.gutenberg.org/ebooks/3672). Birth years: the Factbook, [Unofficial Royalty](https://www.unofficialroyalty.com/) and, for the Gulf, Nepal, Cambodia, Malaysia, Lesotho, Morocco and Tonga, encyclopedia entries on each person; accounts differ on the Emir of Kuwait (1926 or 1928; 1926 is used). Oman and Swaziland had named no heir. Cambodia elects its king and Malaysia's rulers take turns, which the game shows as a line of succession. Samoa's head of state held office for life but was not to be followed by an heir, so Samoa opens as a republic. Respect for the crown and strength of claims are authored.
 - **Provinces:** 677, joined by hand from the first-level divisions of Natural Earth along real regions. Shares of population and output, peoples and restiveness of each province are **estimates from general reference knowledge**, marked as such in `data/world-provinces.json`. The outlines show present-day divisions. `scripts/world_peoples.py` writes the peoples of a province in the entries of the population table and brings them together with each people's national share.
 - **Weak rows:** Belarus, Kyrgyzstan, Latvia and Tajikistan rest on fewer pages than the rest.
-- **Authored for play:** forces, prestige, relations, moods, industry levels, influence and every effect, as for the hand-made powers. Later politicians, officers and ambassadors have invented names from the country's language area.
+- **Authored for play:** forces, prestige, relations, moods, influence and every effect, as for the hand-made powers. Later politicians, officers and ambassadors have invented names from the country's language area.
 
 ### Simplifications
 
@@ -29,7 +30,7 @@ A new campaign has 174 countries that can be played. Twenty-four are written by 
 
 ## National focus tree
 
-These countries share one tree. The trunk and about 27 further focuses are the same; a chapter of five focuses, the opening burden and the motto follow the situation: war, oil, end of central planning, high income, island, landlocked, young and poor, middle income. The three goals of the country's own table are steps of the tree. Trees of their own can replace this one country by country.
+Twelve of these countries have a [tree of their own](focus-trees.md#the-36-plans): Spain, the Netherlands, Sweden, Greece, Yugoslavia, Mexico, Argentina, Indonesia, Vietnam, Ethiopia, DR Congo and Kazakhstan. The other 138 share one tree. The trunk and about 27 further focuses are the same; a chapter of five focuses, the opening burden and the motto follow the situation: war, oil, end of central planning, high income, island, landlocked, young and poor, middle income. The three goals of the country's own table are steps of the tree. A tree of its own replaces it country by country.
 
 ## Choosing one
 
@@ -64,4 +65,4 @@ Smaller nations decide every second or fourth month, in turns, unless they are a
 
 ## Not there yet
 
-Focus trees and stories of their own, and independence of several provinces together.
+Focus trees of their own for the other 138, stories of their own, and independence of several provinces together.

@@ -72,7 +72,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Mood(Of::Security, 4), Now(Approval, -5), With("IND", -5)]),
             ]),
     ]),
-    chain("pak_bakery", "Army Business and Land", Nation("PAK"), &[Over(G::Years, 1)], &[
+    chain("pak_bakery", "Army Business and Land", Nation("PAK"), &[Over(G::Course, 1)], &[
         step("cornflakes", "Companies Run by the Army", "package",
             "Foundations linked to the army own cement works, banks, farms and food factories. An audit shows that they pay little tax and win most public contracts. Private firms demand equal treatment.",
             &[
@@ -104,7 +104,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Now(Cash, -5), Unrest(4), People(Folk::Minorities, -5), Legit(-2)]),
             ]).echo(&[(Did("pak_lawns"), "The new army housing estates use a large share of the local water."), (Did("pak_tax"), "The army's companies have begun to publish their tax payments.")]),
     ]),
-    chain("pak_channels", "Media, Power and Schools", Nation("PAK"), &[Over(G::Years, 8)], &[
+    chain("pak_channels", "Media, Power and Schools", Nation("PAK"), &[Over(G::Course, 8)], &[
         step("anchor", "Private Television Channels", "megaphone",
             "About sixty private television channels now compete for viewers. During a live programme, a presenter asked a general how he had paid for his house. Officers demand action against the channel, while the public wants an answer.",
             &[

@@ -117,8 +117,8 @@ pub(super) static KIT: PowerKit = PowerKit {
         ],
         unrest: 12, grievances: 4, loyalty: 55, succession: 70,
         groups: [
-            "Confederation of Industry", "Three Union Table", "Growers' League", "Orders of the Professions",
-            "Defence Staff Circle", "Ministries of Rome", "Parish and Family", "Associations of the Square",
+            "Confederation of Industry", "Trade Union Confederations", "Growers' League", "Orders of the Professions",
+            "Defence Staff Circle", "Ministries of Rome", "Parish and Family", "Citizens' Committees",
         ],
         given: ["Ettore", "Loredana", "Fulvio", "Mirella", "Corrado", "Nives", "Tullio", "Graziella"],
         family: ["Bellandi", "Moscarini", "Tarquini", "Zorzetto", "Laviano", "Cossaro", "Pedrelli", "Andreozzi"],
@@ -157,9 +157,8 @@ pub(super) static KIT: PowerKit = PowerKit {
 
     industry: IndustryProfile {
         // Order: oil gas coal metals grain chem steel mach vehi elec med cons soft arms
-        id: "ITA", crews: 3, openness: 100, growth: 10, science: 50,
-        levels: [0, 1, 0, 0, 6, 9, 8, 16, 9, 5, 7, 20, 6, 3], deposits: [1, 3, 0, 1],
-        needs: [165, 85, 15, 25, 130, 110, 80, 240, 320, 230, 110, 500, 270, 60],
+        id: "ITA", growth: 10, science: 50,
+        levels: [0, 1, 0, 0, 6, 9, 8, 16, 9, 5, 7, 20, 6, 3],
         techs: &["precision_engineering", "microelectronics", "packet_networks", "combined_cycle",
             "modern_pharmacology", "guided_weapons", "trunk_routes", "high_yield_seeds", "mass_schooling",
             "sounding_rockets", "combined_arms", "radar_networks", "signals_intelligence"],
@@ -171,7 +170,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         &["rail_network", "great_collider", "great_port"]),
     habits: ResearchHabits { carriers: false, fast_trains: true, engineered_crops: false, new_reactors: false },
     credit: credit_of("ITA", 113, CreditSource::GeneralGovernment, 35, 0, 290, 72, 250, BankMandate::Independent),
-    currency: currency_of("ITA", CurrencyRegime::Union, CurrencySource::Commission, false, 360, CurrencySource::WorldBank),
+    currency: currency_of("ITA", false, 360, CurrencySource::WorldBank),
     former_need: 62,
     sells_energy: false,
 

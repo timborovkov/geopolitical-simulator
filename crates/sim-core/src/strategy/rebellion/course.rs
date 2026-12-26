@@ -108,6 +108,19 @@ impl World {
             add("A weak state", ((46 - stability) / 9).clamp(-2, 4));
             add("Government troops", -1);
         }
+        let old = state.rebels.before.get(&r.id);
+        if let Some(o) = old {
+            // A force that is nearly beaten has lost its bases too.
+            let whole = r.strength >= 12;
+            add(
+                "Bases, money and men of long standing",
+                if whole { o.roots } else { o.roots / 2 },
+            );
+            // Good and bad seasons of a long war, different in every campaign.
+            let key = format!("{}:season:{}:{}", self.seed, r.id, day.units() / 180);
+            let season = ((crate::stable_hash(key.as_bytes()) >> 33) % 5) as i32 - 2;
+            add("Fortunes of the campaign", season);
+        }
         add("Weapons from abroad", (2 * rebels).min(4));
         add("Foreign help for the government", (-2 * friends).max(-4));
         add(
@@ -117,8 +130,12 @@ impl World {
         add("Talks under way", if r.talks.is_some() { -1 } else { 0 });
         if r.stage >= RebelStage::Rebellion {
             let years = (day.units() - r.stage_since.units()) / 365;
-            // Long wars keep finding new fighters.
-            let most = if self.long_war(r) { 2 } else { 4 };
+            // Long wars and old fighters keep finding new ones.
+            let most = if self.long_war(r) || old.is_some() {
+                2
+            } else {
+                4
+            };
             add("Both sides are tired", -(years.min(most) as i32));
         }
         out
@@ -362,31 +379,5 @@ impl World {
             }
             None => self.minor_news(&r.country, &text),
         }
-    }
-    /// Industry that stands still in land the rebels hold, in percent of each good.
-    pub(in crate::strategy) fn rebel_idle(&self, id: &CountryId) -> [i64; GOODS] {
-        let mut lost = [0_i64; GOODS];
-        let state = self.st();
-        let held = state.rebels.against(&id.0).flat_map(|r| {
-            let war = self.opening_war(r);
-            // The opening figures already leave out what a war of the first day has stopped.
-            r.held.iter().map(move |(place, share)| {
-                let before = war.and_then(|w| w.held.get(place)).copied().unwrap_or(0);
-                (place, (share - before).max(0))
-            })
-        });
-        for (place, share) in held {
-            if let Some(p) = state.province(place).filter(|p| p.holder == id.0) {
-                for (sum, v) in lost.iter_mut().zip(p.levels) {
-                    *sum += i64::from(v * share);
-                }
-            }
-        }
-        if let Some(n) = state.industry.nations.get(id) {
-            for (sum, all) in lost.iter_mut().zip(n.levels) {
-                *sum = *sum * 60 / 100 / i64::from(all.max(1));
-            }
-        }
-        lost
     }
 }

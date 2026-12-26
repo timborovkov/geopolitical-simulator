@@ -62,7 +62,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Party(12), R::Wing(Wing::OldGuard, 5), R::Gain(E::LegislativeSupport, 6), R::Legitimacy(-3)]),
         focus("zaf_open_contest", STA, "Open Political Competition", "scales", 140, "Strengthen transparency and accept a stronger challenge to the ruling party.").all(&["zaf_truth"]).not(&["zaf_broad_church"]).open(&[C::Elected])
             .gives(&[R::Law(S::OpenRecords), R::Legitimacy(8), R::Party(-8), R::Group(G::Civic, 8)]),
-        focus("zaf_state_repair", STA, "State Capacity Reform", "wrench", 180, "Investigate corruption and rebuild public companies and agencies.").any(&["zaf_broad_church", "zaf_open_contest"]).needs(&[C::Year(2016)])
+        focus("zaf_state_repair", STA, "State Capacity Reform", "wrench", 180, "Investigate corruption and rebuild public companies and agencies.").any(&["zaf_broad_church", "zaf_open_contest"]).needs(&[C::Finished(20)])
             .gives(&[R::Gain(E::Administration, 7), R::Gain(E::Income, 7), R::Legitimacy(5)]),
         focus("zaf_curfew", STA, "Emergency Curfew", "siren", 60, "Restore curfews and wide police powers, recalling the methods of apartheid.").open(&[C::Unelected])
             .gives(&[R::Spirit("zaf_shadow"), R::World(-8), R::Unrest(5), R::Group(G::Security, 7)]).lean(-10),
@@ -88,7 +88,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Gain(E::Navy, 14), R::Gain(E::Air, 8), R::Legitimacy(-6), R::Toward("DEU", 5)]),
         focus("zaf_ploughshares", ARM, "Defence Spending Limits", "plant", 100, "Limit weapons purchases and direct savings to social needs.").all(&["force_review"]).not(&["zaf_corvettes"])
             .gives(&[R::Gain(E::Procurement, 8), R::Gain(E::PublicMood, 1), R::Group(G::Security, -6)]),
-        focus("zaf_standby", ARM, "African Standby Brigade", "shield", 180, "Train a rapid force for African peacekeeping missions.").all(&["joint_command"]).needs(&[C::Year(2005)])
+        focus("zaf_standby", ARM, "African Standby Brigade", "shield", 180, "Train a rapid force for African peacekeeping missions.").all(&["joint_command"]).needs(&[C::Finished(6)])
             .gives(&[R::Gain(E::Army, 9), R::Commander, R::Region("africa", 3), R::Doctrine(Doctrine::Manoeuvre)]),
     ],
     spirits: &[

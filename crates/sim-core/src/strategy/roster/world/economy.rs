@@ -64,32 +64,14 @@ pub(super) fn industry(land: &Land) -> IndustryProfile {
         let g = Good::ALL[k];
         listed(g).max(plain(g)).min(160)
     });
-    let needs = std::array::from_fn(|k| match Good::ALL[k] {
-        Arms => 30 + (land.stat("military_permille") as i32 * 3).min(260),
-        g => NEEDS[land.wealth][g.index()],
-    });
-    let room = |g: Good| levels[g.index()] + 1 + levels[g.index()] / 3;
     let mut taste: Vec<Good> = Good::ALL.to_vec();
     taste.sort_by_key(|g| std::cmp::Reverse(levels[g.index()] * g.info().size));
     taste.truncate(4);
     IndustryProfile {
         id: land.code,
-        crews: match land.gdp {
-            ..60_000 => 1,
-            60_000..400_000 => 2,
-            _ => 3,
-        },
-        openness: land.by_wealth([86, 90, 94, 100]) - if land.regime.competitive() { 0 } else { 3 },
         growth: [42, 38, 30, 18][land.wealth],
         science: land.by_wealth([9, 18, 30, 60]),
         levels,
-        deposits: [
-            room(Oil) - i32::from(levels[0] == 0),
-            room(Gas) - i32::from(levels[1] == 0),
-            room(Coal),
-            room(Metals) + rents / 2,
-        ],
-        needs,
         techs: match land.wealth {
             0 => &["high_yield_seeds", "combined_arms"],
             1 => &[
@@ -129,16 +111,6 @@ pub(super) fn industry(land: &Land) -> IndustryProfile {
         taste: hold(taste),
     }
 }
-/// Needs outside industry by income group, in basis points of GDP, set between the
-/// profiles written by hand for countries of the same group.
-#[rustfmt::skip]
-const NEEDS: [[i32; GOODS]; 4] = [
-    // oil gas coal metals grain chem steel mach vehi elec med cons soft arms
-    [180, 50, 15, 25, 1150, 80, 60, 120, 80, 60, 70, 500, 25, 0],
-    [230, 80, 25, 35, 700, 110, 90, 180, 140, 120, 80, 540, 60, 0],
-    [240, 80, 30, 45, 450, 130, 120, 240, 230, 200, 90, 540, 130, 0],
-    [150, 60, 20, 20, 130, 110, 65, 240, 320, 250, 115, 480, 300, 0],
-];
 pub(super) fn character(land: &Land) -> Character {
     use ResearchFocus as F;
     use TechBranch as B;
@@ -212,21 +184,7 @@ pub(super) fn credit(land: &Land) -> CreditOpening {
         },
     )
 }
-/// Money tied to another currency by treaty or law on 1 January 2000.
-const PEGGED: &str = "XOF XAF KMF BAM BGN EEK LTL ARS PAB DJF AED BHD OMR QAR KWD JOD LBP BSD BZD \
-    NAD LSL SZL BTN NPR BND MYR SYP IQD ANG CVE DKK LVL MTL";
 pub(super) fn currency(land: &Land) -> CurrencyOpening {
-    let code = land.row.currency.as_str();
-    let (regime, source) = match code {
-        "EUR" => (CurrencyRegime::Union, CurrencySource::Commission),
-        _ if PEGGED.split_whitespace().any(|c| c == code) => {
-            (CurrencyRegime::Peg, CurrencySource::Authored)
-        }
-        _ if land.wealth >= 2 && land.regime.competitive() => {
-            (CurrencyRegime::Float, CurrencySource::Authored)
-        }
-        _ => (CurrencyRegime::Managed, CurrencySource::Authored),
-    };
     let controls = !land.regime.competitive() && !member("gcc", land.code);
     let known = if land.published("reserves_bps") {
         CurrencySource::WorldBank
@@ -234,7 +192,7 @@ pub(super) fn currency(land: &Land) -> CurrencyOpening {
         CurrencySource::Authored
     };
     let reserves = (land.stat("reserves_bps") as i32).clamp(50, 9000);
-    currency_of(land.code, regime, source, controls, reserves, known)
+    currency_of(land.code, controls, reserves, known)
 }
 /// Yearly output of all smaller states of the pack together in the year 2000, in
 /// million US dollars: the sum of the World Bank figures the table and the kits use.

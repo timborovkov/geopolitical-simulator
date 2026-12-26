@@ -488,7 +488,11 @@ fn a_campaign_saved_before_routes_existed_carries_on() {
     wait(&content, &mut old, 60);
     assert_eq!(routes(&old).straits.len(), STRAITS);
     for (who, g) in &routes(&old).grids {
-        assert!(g.excess() <= 12, "{} {}", who.0, g.excess());
+        // Works that opened since ask for power too, three thousandths for each level.
+        let nation = &old.strategy.as_ref().unwrap().industry.nations[who];
+        let new = nation.levels.iter().sum::<i32>() - g.factories;
+        let most = 12 + 3 * new.max(0);
+        assert!(g.excess() <= most, "{} {}", who.0, g.excess());
     }
     // A new save keeps everything, and two runs agree to the last number.
     let text = serde_json::to_string(&world).unwrap();
