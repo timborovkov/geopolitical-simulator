@@ -60,7 +60,7 @@ impl World {
         if r.armed() {
             a.add("They think they can win", -(r.strength - 25).max(0) / 2);
         }
-        let losing = if r.movement.is_some() {
+        let losing = if self.long_war(r) {
             r.armed() && self.rebel_yearly(r) < 0
         } else {
             r.trend < 0
@@ -190,7 +190,7 @@ impl World {
                     q.lines
                         .push("Part of its taxes stays in the province for good".into());
                 }
-                if r.movement.is_some() && r.armed() {
+                if self.long_war(r) && r.armed() {
                     if self.peace_with_vote(r) {
                         q.lines
                             .push("They hold their own: the peace includes a vote on independence in five years".into());
@@ -225,8 +225,8 @@ impl World {
                 }
                 q.influence = 15;
                 q.days = Some(REBEL_AMNESTY);
-                let now = Self::amnesty_yield(r);
-                q.lines.push(if r.movement.is_some() {
+                let now = self.amnesty_yield(r);
+                q.lines.push(if self.long_war(r) {
                     format!("Rebel strength −{now} at once, and their advantage 1 lower for a year")
                 } else if now > 0 {
                     format!("Rebel strength −{now} at once, and −1 a month")
@@ -413,10 +413,10 @@ impl World {
         Ok(q)
     }
     /// Rebels who would come home the day an amnesty is declared.
-    fn amnesty_yield(r: &RebelRising) -> i32 {
+    fn amnesty_yield(&self, r: &RebelRising) -> i32 {
         let home = ((60 - r.strength) / 5).clamp(0, 9);
-        // Those who fight for a people of their own seldom come home for a pardon.
-        if r.movement.is_some() { home / 4 } else { home }
+        // In a long war few come home for a pardon.
+        if self.long_war(r) { home / 4 } else { home }
     }
     pub(in crate::strategy) fn rebel_apply(
         &mut self,
@@ -456,9 +456,13 @@ impl World {
             }
             RebelOrder::Amnesty { rising } => {
                 let end = until(self, REBEL_AMNESTY);
+                let home = self
+                    .rb()
+                    .rising(*rising)
+                    .map_or(0, |r| self.amnesty_yield(r));
                 let r = self.rising_mut(*rising).ok_or("That is over.")?;
                 r.amnesty = Some(end);
-                r.strength = (r.strength - Self::amnesty_yield(r)).max(1);
+                r.strength = (r.strength - home).max(1);
                 self.shift_approval(id, -1);
                 self.event(id, false, "An amnesty for all who lay down their arms.");
             }
@@ -587,19 +591,15 @@ impl World {
     }
     /// Arms delivered by a covert operation reach whoever is fighting.
     pub(in crate::strategy) fn arm_rising(&mut self, them: &CountryId, points: i32) {
-        if let Some(r) = self
-            .rb_mut()
-            .risings
-            .iter_mut()
+        let strongest = (self.rb().risings.iter())
             .filter(|r| r.country == them.0 && r.armed())
-            .max_by_key(|r| (r.strength, r.id))
-        {
+            .max_by_key(|r| (r.strength, r.id));
+        let Some((id, long)) = strongest.map(|r| (r.id, self.long_war(r))) else {
+            return;
+        };
+        if let Some(r) = self.rising_mut(id) {
             // One shipment does not decide a long war.
-            let points = if r.movement.is_some() {
-                points / 3
-            } else {
-                points
-            };
+            let points = if long { points / 3 } else { points };
             r.strength = (r.strength + points).min(100);
         }
     }

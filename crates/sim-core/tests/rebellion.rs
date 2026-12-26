@@ -257,9 +257,13 @@ fn land_in_rebel_hands_earns_nothing_and_neighbours_join_a_civil_war() {
         .provinces_of("RUS")
         .map(|(p, _)| p.to_string())
         .collect();
-    for _ in 0..12 {
+    // A long war spreads over years.
+    for _ in 0..60 {
+        if (st(&world).rebels.rising(r)).is_some_and(|x| x.held.len() >= 3) {
+            break;
+        }
         for p in &all {
-            state(&mut world).rebels.anger.insert(p.clone(), 60);
+            state(&mut world).rebels.anger.insert(p.clone(), 80);
         }
         if st(&world).rebels.rising(r).is_some() {
             keep(&mut world, r, 65);
@@ -538,4 +542,35 @@ fn uprisings_are_saved_and_replayed_exactly() {
     months(&content, &mut world, 9);
     months(&content, &mut copy, 9);
     assert_eq!(copy.hash(), world.hash());
+}
+
+#[test]
+fn a_civil_war_lasts_years_unless_the_state_falls_apart() {
+    let (content, mut world) = peaceful("GBR");
+    let home = st(&world)
+        .provinces_of("MMR")
+        .map(|(p, _)| p.to_string())
+        .find(|p| Some(p.as_str()) != seat_province(&id("MMR")))
+        .unwrap();
+    let r = rising(
+        &mut world,
+        &home,
+        RebelCause::Power,
+        RebelStage::Rebellion,
+        45,
+    );
+    let mut fallen = world.clone();
+    let polity = state(&mut fallen).politics.countries.get_mut(&id("MMR"));
+    polity.unwrap().legitimacy = 5;
+    state(&mut fallen).rebels.anger.insert(home.clone(), 90);
+    assert!(world.long_war(get(&world, r)));
+    assert!(!fallen.long_war(get(&fallen, r)));
+    for _ in 0..3 {
+        months(&content, &mut world, 1);
+        let now = get(&world, r).strength;
+        assert!((42..=48).contains(&now), "{now}");
+    }
+    months(&content, &mut fallen, 1);
+    let now = get(&fallen, r).strength;
+    assert!((now - 45).abs() >= 2, "{now}");
 }

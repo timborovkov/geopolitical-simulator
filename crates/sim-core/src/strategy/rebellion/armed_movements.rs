@@ -7,6 +7,10 @@ use std::collections::BTreeSet;
 /// Tenths of a percent of the people in a province who must support a movement before its
 /// fighters can hold land there.
 const JOINS_FROM: i32 = 350;
+/// Legitimacy below which a state falls apart under armed pressure.
+const COLLAPSE_LEGITIMACY: i32 = 30;
+/// Readiness below which soldiers no longer fight for the state.
+const COLLAPSE_READINESS: i32 = 10;
 /// Strength from which fighters for a state only sign for a vote about it.
 pub(super) const VOTE_FROM: i32 = 45;
 /// Days from such a peace to the vote.
@@ -30,6 +34,26 @@ impl World {
     /// Whether this campaign knows movements. Older ones go by the temper of a province.
     pub(super) fn movements_known(&self) -> bool {
         !self.st().population.is_empty()
+    }
+    /// Whether this is a struggle for territory that takes years: fighters against a state
+    /// that still stands. Where it falls apart, things move within months.
+    pub fn long_war(&self, r: &RebelRising) -> bool {
+        if r.movement.is_some() {
+            return true;
+        }
+        self.movements_known()
+            && r.armed()
+            && r.cause == RebelCause::Power
+            && (self.rebel_power(r)).is_some_and(|id| !self.state_collapses(&id))
+    }
+    /// A government that hardly anybody accepts, or whose soldiers no longer fight.
+    pub fn state_collapses(&self, id: &CountryId) -> bool {
+        self.polity(id).legitimacy < COLLAPSE_LEGITIMACY
+            || self
+                .st()
+                .nations
+                .get(id)
+                .is_some_and(|n| n.readiness < COLLAPSE_READINESS)
     }
     pub(in crate::strategy) fn rising_movement(
         &self,
@@ -184,10 +208,10 @@ impl World {
         let m = self.rising_movement(r).filter(|m| m.since == r.began)?;
         movement_row(&m.country, m.people)?.war.as_ref()
     }
-    /// Percent chance that talks with this uprising end in a signature. Governments and
-    /// ordinary rebels sign what they sat down for; a movement and a state may still part.
+    /// Percent chance that talks with this uprising end in a signature. In a
+    /// long war the two sides may still part without one.
     pub fn talks_chance(&self, r: &RebelRising) -> i32 {
-        if r.movement.is_none() || !r.armed() {
+        if !r.armed() || !self.long_war(r) {
             return 100;
         }
         (30 + 3 * self.rebel_talks(r).score()).clamp(10, 85)
@@ -199,6 +223,13 @@ impl World {
             r.next_talks = Some(later);
         }
         let Some(m) = self.rising_movement(r).cloned() else {
+            if let Some(id) = self.rebel_power(r) {
+                let text = format!(
+                    "Talks between {} and the rebels break down. The fighting goes on.",
+                    name(content, &id)
+                );
+                self.world_news(&[&id], &text);
+            }
             return;
         };
         if let Some(m) = self.ind_mut().movements.iter_mut().find(|x| x.id == m.id) {
@@ -237,7 +268,7 @@ impl World {
             .sum::<i32>()
             .clamp(-8, 8)
     }
-    /// One month of a war of independence: strength by a point at most, land behind it.
+    /// One month of a long war: strength by a point at most, land behind it.
     pub(super) fn month_of_war(&mut self, id: u64, r: &RebelRising) {
         let yearly = self.rebel_yearly(r);
         let step = if self.roll(&format!("rebels:{id}"), 12) < yearly.abs() {

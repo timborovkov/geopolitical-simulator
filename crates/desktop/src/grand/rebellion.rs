@@ -32,7 +32,10 @@ fn stage_color(stage: RebelStage) -> Color32 {
         _ => BAD,
     }
 }
-fn stage_text(r: &RebelRising) -> &'static str {
+fn stage_text(world: &World, r: &RebelRising) -> &'static str {
+    if r.armed() && r.movement.is_none() && world.long_war(r) {
+        return "A civil war lasts years. It goes fast only where the state falls apart.";
+    }
     if r.movement.is_some() && r.armed() {
         return "A war of independence lasts years. Strength and land move slowly, and only when one side has a clear advantage.";
     }
@@ -340,11 +343,15 @@ fn ladder(ui: &mut Ui, world: &World, r: &RebelRising) {
     } else {
         format!(" since {}", short_date(r.stage_since))
     };
-    response.on_hover_text(format!("{}{since}. {}", r.stage.label(), stage_text(r)));
+    response.on_hover_text(format!(
+        "{}{since}. {}",
+        r.stage.label(),
+        stage_text(world, r)
+    ));
 }
 /// How fast the rebels gain or lose, and the words for the time it is counted in.
 fn pace(world: &World, r: &RebelRising) -> (i32, &'static str) {
-    if r.movement.is_some() {
+    if world.long_war(r) {
         (world.rebel_yearly(r), "a year")
     } else {
         let parts = world.rebel_balance(r);
@@ -430,11 +437,16 @@ fn balance(ui: &mut Ui, content: &Content, world: &World, r: &RebelRising) {
             ),
             &cost_lines(&parts),
         );
-        if r.movement.is_some() {
+        if world.long_war(r) {
             note(
                 ui,
                 "Advantages of 1 or less cancel out. Beyond that each point is worth about 1.5 strength a year.",
             );
+        } else if state(world).is_some_and(|s| s.nations.contains_key(&id(&r.country)))
+            && world.state_collapses(&id(&r.country)) {
+            note(ui, "Hardly anybody defends this state any more, so strength moves by the month.");
+        }
+        if r.movement.is_some() {
             note(
                 ui,
                 format!("From {REBELS_HOLD} they hold land. From {last}, holding most of {} for more than two years, their provinces may break away.", world.province_name(content, &r.home)),
@@ -820,10 +832,10 @@ pub(super) fn alerts(content: &Content, world: &World) -> Vec<alerts::Alert> {
                         "Rebel strength {}, {} {time}. {}",
                         r.strength,
                         theme::signed(i64::from(total)),
-                        stage_text(r)
+                        stage_text(world, r)
                     )
                 } else {
-                    stage_text(r).into()
+                    stage_text(world, r).into()
                 },
                 target: alerts::AlertTarget::Uprisings,
             });
