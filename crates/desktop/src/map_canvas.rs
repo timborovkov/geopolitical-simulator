@@ -1133,18 +1133,6 @@ impl WorldMap {
         let (Some(world), Some(state)) = (cast.world, cast.state.as_deref()) else {
             return vec![];
         };
-        let towns = |code: &str| {
-            let Some(feature) = atlas.countries.iter().find(|c| c.code == code) else {
-                return vec![];
-            };
-            let mut own: Vec<&City> = atlas
-                .cities
-                .iter()
-                .filter(|c| c.country == feature.id && !c.capital)
-                .collect();
-            own.sort_by_key(|c| c.rank);
-            own.iter().map(|c| (c.position, c.name.clone())).collect()
-        };
         let region = |region: &str| {
             let rules = cast.content.strategy.as_ref()?;
             atlas
@@ -1161,7 +1149,6 @@ impl WorldMap {
             layer: self.layer,
             scale: frame.scale,
             seat,
-            towns: &towns,
             region: &region,
         };
         if seek {

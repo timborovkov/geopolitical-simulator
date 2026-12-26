@@ -148,7 +148,9 @@ fn overview(world: &World, content: &Content) -> Result<(), String> {
             println!(
                 "  Spirit: {} ({})",
                 spirit.name,
-                focus_spirit_text(content, &world.player, spirit).join(", ")
+                world
+                    .focus_spirit_text(content, &world.player, spirit)
+                    .join(", ")
             );
         }
         for (letter, pending) in world.focus_desk(&world.player) {

@@ -405,7 +405,7 @@ impl World {
                 found.push(ReportKind::SplitCabinet);
             }
         }
-        if self.countries[about].available_cash().0 < bps(content, about, 100) {
+        if self.countries[about].available_cash().0 < self.bps(content, about, 100) {
             found.push(ReportKind::EmptyTreasury);
         }
         if self.network(about, me).is_some_and(|n| n.strength >= 25) {

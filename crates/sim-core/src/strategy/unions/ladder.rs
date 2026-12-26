@@ -1,7 +1,7 @@
 //! The ladder for smaller states: what each step needs, what people there think of it,
 //! the talks and the decision at their end.
 use super::*;
-use crate::strategy::views::{gdp, name, scale, target_name};
+use crate::strategy::views::{name, target_name};
 
 /// Points that one public objection takes from the result of a decision.
 pub const OBJECTION_WEIGHT: i32 = 4;
@@ -191,11 +191,13 @@ fn statehood_alarm(step: StateStep, weight: i32, manner: UnionManner, exposed: b
     };
     if exposed { base * 2 } else { base }
 }
-/// Output per head in thousands, from the opening record.
-fn wealth(content: &Content, id: &CountryId) -> i64 {
-    content.country(id).map_or(0, |c| {
-        gdp(content, id) * 1000 / ((c.population.0 as i64) / 1000).max(1) / 1000
-    })
+impl World {
+    /// Output per head in thousands, from the opening record.
+    fn wealth(&self, content: &Content, id: &CountryId) -> i64 {
+        content.country(id).map_or(0, |c| {
+            self.gdp(content, id) * 1000 / ((c.population.0 as i64) / 1000).max(1) / 1000
+        })
+    }
 }
 
 impl UnionsState {
@@ -344,7 +346,7 @@ impl World {
         p.add("Old ties", d.leanings.get(id).copied().unwrap_or(0) / 4);
         p.add(
             format!("Life in {them}"),
-            match wealth(content, id) {
+            match self.wealth(content, id) {
                 20.. => 12,
                 8..=19 => 8,
                 2..=7 => 4,
@@ -570,7 +572,7 @@ impl World {
             StateStep::Protected => (50 + 5 * weight, 4 + 2 * weight),
             _ => (80 + 8 * weight, 8 + 4 * weight),
         };
-        (points, crate::strategy::views::bps(content, id, bps).max(1))
+        (points, self.bps(content, id, bps).max(1))
     }
 
     // ---- Changes ----------------------------------------------------------------
@@ -937,7 +939,7 @@ impl World {
     }
     /// Yearly gain and cost of agreements, as one named effect each.
     pub(in crate::strategy) fn statehood_accounts(&mut self, content: &Content, id: &CountryId) {
-        let size = scale(content, id).max(1) as i32;
+        let size = self.scale(content, id).max(1) as i32;
         let (mut gain, mut service) = (0, 0);
         for (code, b) in self.un().bonds.iter().filter(|(_, b)| &b.patron == id) {
             let worth = (self.minor_weight(content, code) * 10_000 / size).clamp(1, 60);

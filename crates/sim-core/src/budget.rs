@@ -147,6 +147,34 @@ pub struct HouseholdImpact {
     pub group: String,
     pub daily_disposable_change: Money,
 }
+/// A government's receipts and costs on one day under the settings of that day, in millions.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct PublicDay {
+    pub revenue: Money,
+    pub spending: Money,
+    /// The part of spending that follows the budget for public services.
+    pub services_cost: Money,
+    pub output: Money,
+    pub tax: i32,
+    pub administration: i32,
+    pub services: i32,
+    pub welfare: i32,
+}
+impl PublicDay {
+    /// Daily receipts at another tax setting or with better tax offices.
+    pub fn revenue_at(&self, tax: i32, administration: i32) -> Money {
+        let now = i128::from(self.tax * self.administration).max(1);
+        let then = i128::from(tax * administration);
+        Money((i128::from(self.revenue.0) * then / now) as i64)
+    }
+    /// Daily spending at other budgets for services and transfers.
+    pub fn spending_at(&self, services: i32, welfare: i32) -> Money {
+        let point = self.services_cost.0 * i64::from(services - self.services)
+            / i64::from(self.services.max(1));
+        let gifts = self.output.0 * i64::from(welfare - self.welfare) / 100;
+        Money((self.spending.0 + point + gifts).max(0))
+    }
+}
 impl Country {
     pub(crate) fn forecast_private_income(&self, d: &CountryDefinition) -> Vec<i64> {
         let daily = d.gdp.units() / 365;
@@ -203,15 +231,27 @@ impl Country {
         }
         apportion((output * 70 / 100) as i64, &weights)
     }
+    /// Whether a careful government would save at this daily balance. With an economy a
+    /// small deficit is no reason to close schools while there is money for some weeks.
+    pub(crate) fn must_save(&self, balance: i64) -> bool {
+        self.public_day.as_ref().map_or(balance < 0, |day| {
+            let days = self.available_cash().0 / day.spending.0.max(1);
+            balance < 0 && days < 14 || balance * 100 < -3 * day.output.0
+        })
+    }
     pub(crate) fn national_daily_balance(
         &self,
         d: &CountryDefinition,
         forecast: &BudgetForecast,
     ) -> Money {
-        let operating = forecast.daily_revenue.0
-            - self.regional_tax_entitlement(forecast.daily_revenue.0)
-            - forecast.daily_spending.0
-            + self.regional_planned_spending(d);
+        // With an economy the figures already cover every level of government.
+        let regions = if self.public_day.is_some() {
+            0
+        } else {
+            self.regional_tax_entitlement(forecast.daily_revenue.0)
+                - self.regional_planned_spending(d)
+        };
+        let operating = forecast.daily_revenue.0 - forecast.daily_spending.0 - regions;
         if let Some(interest) = &forecast.interest_accrual {
             Money(
                 (operating * i64::from(INTEREST_DENOMINATOR) - interest.daily_numerator as i64
@@ -302,6 +342,8 @@ impl Country {
         let industry_due = industry_upkeep.as_ref().map_or(0, |p| {
             p.due(DaySpan::new(1)).expect("validated industry upkeep").0
         });
+        let public = self.public_day.as_ref();
+        let revenue = public.map_or(revenue, |p| p.revenue_at(self.tax, self.administration).0);
         BudgetForecast {
             industry_upkeep,
             daily_interest: interest_accrual.as_ref().map_or_else(
@@ -313,29 +355,31 @@ impl Country {
             ),
             interest_accrual,
             daily_revenue: Money(revenue),
-            daily_spending: Money(
-                if !dynamic
-                    || self
-                        .households
-                        .iter()
-                        .any(|h| h.id == "public" && h.population.0 > 0)
-                {
-                    daily_policy_spending(Money(daily), self.services).0
-                } else {
-                    0
-                } + if !dynamic
-                    || self
-                        .households
-                        .iter()
-                        .any(|h| (h.id == "workers" || h.id == "vulnerable") && h.population.0 > 0)
-                {
-                    daily_policy_spending(Money(daily), self.welfare).0
-                } else {
-                    0
-                } + maintenance
-                    + industry_due
-                    + self.regional_planned_spending(d),
-            ),
+            daily_spending: if let Some(p) = public {
+                p.spending_at(self.services, self.welfare)
+            } else {
+                Money(
+                    if !dynamic
+                        || self
+                            .households
+                            .iter()
+                            .any(|h| h.id == "public" && h.population.0 > 0)
+                    {
+                        daily_policy_spending(Money(daily), self.services).0
+                    } else {
+                        0
+                    } + if !dynamic
+                        || self.households.iter().any(|h| {
+                            (h.id == "workers" || h.id == "vulnerable") && h.population.0 > 0
+                        }) {
+                        daily_policy_spending(Money(daily), self.welfare).0
+                    } else {
+                        0
+                    } + maintenance
+                        + industry_due
+                        + self.regional_planned_spending(d),
+                )
+            },
         }
     }
 }

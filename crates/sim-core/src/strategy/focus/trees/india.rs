@@ -37,7 +37,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("ind_sun_deserts", ECO, "Desert Solar Power", "leaf", 190, "Build large solar plants in the Thar Desert.").all(&["energy_security"]).needs(&[C::Year(2010)])
             .gives(&[R::Tech("cheap_solar"), R::Gain(E::EnergyCapacity, 8), R::Law(S::GreenTransition)]),
         focus("ind_make", ECO, "Industrial Expansion", "factory", 200, "Attract electronics and machine production and automate vehicle plants.").any(&["ind_2", "ind_one_tax"]).needs(&[C::Year(2014)])
-            .gives(&[R::Factory(Good::Electronics), R::Factory(Good::Machinery), R::Method(Good::Vehicles, PlantMethod::Automated)]),
+            .gives(&[R::Factory(Good::Electronics), R::Factory(Good::Machinery), R::Skill(Good::Vehicles, 4)]),
         focus("ind_schools", SOC, "Girls' Education", "student", 150, "Provide school meals, sanitation and transport so that more girls finish school.").all(&["social_contract"])
             .gives(&[R::Law(S::NationalSchools), R::Gain(E::PublicMood, 1), R::Gain(E::Research, 2)]).lean(8),
         focus("ind_many_faiths", SOC, "Secular Republic", "users_four", 120, "Defend equal treatment of all faiths, calming tension at home and in the region.").all(&["social_contract"]).not(&["ind_majority"])

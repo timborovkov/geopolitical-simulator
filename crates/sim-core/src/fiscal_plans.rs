@@ -619,13 +619,29 @@ impl World {
         } else {
             f.daily_revenue.0 - f.daily_spending.0 - f.daily_interest.0
         };
-        if balance >= 0 {
-            return;
-        }
-        let targets = FiscalTargets {
+        let saving = FiscalTargets {
             income_tax: (c.tax + 2).min(45),
             services: c.services.saturating_sub(1).max(4),
             welfare: c.welfare.saturating_sub(1).max(0),
+        };
+        let targets = if c.must_save(balance) {
+            saving
+        } else if let Some(day) = &c.public_day {
+            // A full Treasury takes back earlier cuts step by step.
+            let days = c.available_cash().0 / day.spending.0.max(1);
+            let share = balance * 100 / day.output.0.max(1);
+            if days > 84 && share >= 1 {
+                let back = |now: i32, first: i32, step: i32| now + (first - now).clamp(-step, step);
+                FiscalTargets {
+                    income_tax: back(c.tax, d.tax.units() as i32, 2),
+                    services: back(c.services, d.services.units() as i32, 1),
+                    welfare: back(c.welfare, d.welfare.units() as i32, 1),
+                }
+            } else {
+                return;
+            }
+        } else {
+            return;
         };
         let fiscal_year = year(self.day);
         if self

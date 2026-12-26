@@ -123,6 +123,10 @@ fn people_table() -> &'static PeopleTable {
 pub fn land_facts(code: &str) -> Option<&'static LandFacts> {
     lands().get(code)
 }
+/// Every country the population table knows.
+pub fn land_codes() -> impl Iterator<Item = &'static str> {
+    lands().keys().map(String::as_str)
+}
 pub(super) fn people_rows(code: &str) -> Option<&'static PeopleLand> {
     people_table().countries.get(code)
 }

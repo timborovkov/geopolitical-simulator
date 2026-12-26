@@ -181,21 +181,21 @@ impl World {
                 "Two great projects are as many as you can lead.".into()
             });
         }
-        if self.countries[actor].available_cash().0 <= bps(content, actor, p.yearly) {
+        if self.countries[actor].available_cash().0 <= self.bps(content, actor, p.yearly) {
             return Err(format!(
                 "Keep a year's cost in the Treasury before you begin: {}.",
-                money_text(bps(content, actor, p.yearly))
+                money_text(self.bps(content, actor, p.yearly))
             ));
         }
         let pace = self.project_pace(actor).max(1);
         q.days = Some((i64::from(p.days) * 100 / pace) as u32);
         q.lines.push(format!(
             "Costs {} a year until it is finished",
-            money_text(bps(content, actor, p.yearly))
+            money_text(self.bps(content, actor, p.yearly))
         ));
         for e in p.effects {
             q.lines
-                .push(format!("Then {}", tech_effect_text(content, actor, e)));
+                .push(format!("Then {}", self.tech_effect_text(content, actor, e)));
         }
         if let Some(t) = p.helps.and_then(tech) {
             q.lines

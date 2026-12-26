@@ -223,7 +223,7 @@ impl World {
     }
     /// Opening share of the country's output, as basis points of the holder's own GDP.
     fn province_worth(&self, content: &Content, province: &str, in_terms_of: &CountryId) -> i32 {
-        let gdp = |id| super::super::views::gdp(content, id);
+        let gdp = |id| self.gdp(content, id);
         province_profile(province).map_or(0, |p| {
             (i64::from(p.economy) * 10 * gdp(&p.country) / gdp(in_terms_of)).min(20_000) as i32
         })
@@ -842,27 +842,6 @@ impl World {
             .filter(|(_, h)| &h.by == id)
             .map(|(p, _)| self.ground_garrison(p))
             .sum()
-    }
-    /// Percent of each industry that stands idle behind enemy lines.
-    pub(in super::super) fn ground_idle(&self, id: &CountryId) -> [i64; GOODS] {
-        let mut lost = [0_i64; GOODS];
-        let state = self.st();
-        if state.theatre.ground.is_empty() {
-            return lost;
-        }
-        for province in state.theatre.ground.keys() {
-            if let Some(p) = state.province(province).filter(|p| p.holder == id.0) {
-                for (sum, v) in lost.iter_mut().zip(p.levels) {
-                    *sum += i64::from(v);
-                }
-            }
-        }
-        if let Some(n) = state.industry.nations.get(id) {
-            for (sum, all) in lost.iter_mut().zip(n.levels) {
-                *sum = *sum * 70 / i64::from(all.max(1));
-            }
-        }
-        lost
     }
     /// Drop occupations whose war is over and fronts that have closed. After an
     /// armistice both armies stay where they are.

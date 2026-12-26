@@ -1,5 +1,5 @@
 //! What a story's consequences do, how they read, and what a cabinet thinks of them.
-use super::super::views::{bps, name, target_name};
+use super::super::views::{name, target_name};
 use super::*;
 
 /// One consequence as the interface shows it.
@@ -25,40 +25,42 @@ fn signed(v: i32) -> String {
         format!("+{v}")
     }
 }
-/// Icon and direction of an ordinary effect.
-pub(super) fn effect_tag(content: &Content, id: &CountryId, e: &Effect) -> StoryTag {
-    use EffectKind as E;
-    let icon = match e.kind {
-        E::Approval | E::PublicMood => "smiley",
-        E::EliteSupport => "crown",
-        E::LegislativeSupport => "gavel",
-        E::Administration => "bank",
-        E::EnergyCapacity => "lightning",
-        E::FoodCapacity => "grains",
-        E::Cash | E::Income => "coins",
-        E::Influence | E::InfluenceGain => "scroll",
-        E::Prestige => "star",
-        E::Tension => "fire",
-        E::Readiness => "shield",
-        E::Army => "jeep",
-        E::Navy => "boat",
-        E::Air => "airplane",
-        E::Opinion => "handshake",
-        E::RegionInfluence => "globe",
-        E::Combat => "sword",
-        E::Procurement | E::Production => "factory",
-        E::EnvoyEffect | E::EnvoySlots => "briefcase",
-        E::Covert => "detective",
-        E::Research => "cpu",
-    };
-    StoryTag {
-        text: with_articles(&effect_text(content, id, e)),
-        icon,
-        tone: if e.kind == E::Tension {
-            -e.amount
-        } else {
-            e.amount
-        },
+impl World {
+    /// Icon and direction of an ordinary effect.
+    pub(super) fn effect_tag(&self, content: &Content, id: &CountryId, e: &Effect) -> StoryTag {
+        use EffectKind as E;
+        let icon = match e.kind {
+            E::Approval | E::PublicMood => "smiley",
+            E::EliteSupport => "crown",
+            E::LegislativeSupport => "gavel",
+            E::Administration => "bank",
+            E::EnergyCapacity => "lightning",
+            E::FoodCapacity => "grains",
+            E::Cash | E::Income => "coins",
+            E::Influence | E::InfluenceGain => "scroll",
+            E::Prestige => "star",
+            E::Tension => "fire",
+            E::Readiness => "shield",
+            E::Army => "jeep",
+            E::Navy => "boat",
+            E::Air => "airplane",
+            E::Opinion => "handshake",
+            E::RegionInfluence => "globe",
+            E::Combat => "sword",
+            E::Procurement | E::Production => "factory",
+            E::EnvoyEffect | E::EnvoySlots => "briefcase",
+            E::Covert => "detective",
+            E::Research => "cpu",
+        };
+        StoryTag {
+            text: with_articles(&self.effect_text(content, id, e)),
+            icon,
+            tone: if e.kind == E::Tension {
+                -e.amount
+            } else {
+                e.amount
+            },
+        }
     }
 }
 impl Fx {
@@ -85,8 +87,10 @@ impl Fx {
         };
         let who = |code: &str| target_name(content, code);
         match self.today(world) {
-            Self::Now(kind, v) => Some(effect_tag(content, id, &plain(kind, v, None))),
-            Self::For(kind, v, days) => Some(effect_tag(content, id, &plain(kind, v, Some(days)))),
+            Self::Now(kind, v) => Some(world.effect_tag(content, id, &plain(kind, v, None))),
+            Self::For(kind, v, days) => {
+                Some(world.effect_tag(content, id, &plain(kind, v, Some(days))))
+            }
             Self::With(code, v) if code != id.0 => {
                 let whom = if code == "all" {
                     "every government".into()
@@ -101,7 +105,7 @@ impl Fx {
                 format!("{} trust from {}", signed(v), who(code)),
             ),
             Self::With(..) | Self::Trust(..) => None,
-            Self::Region(region, v) => Some(effect_tag(
+            Self::Region(region, v) => Some(world.effect_tag(
                 content,
                 id,
                 &Effect {
@@ -393,6 +397,7 @@ impl World {
                 Fx::Votes(v) => self.shift_votes(id, v),
                 Fx::Infamy(v) => self.add_infamy(id, v, source),
                 Fx::Plant(good, v) => {
+                    self.grant_plants(id, good, v);
                     let n = self.st_mut().industry.nations.get_mut(id).expect("nation");
                     let level = &mut n.levels[good.index()];
                     *level = (*level + v).clamp(0, 200);
@@ -482,10 +487,25 @@ impl World {
         );
     }
 }
-/// A bill as the lines of a quote.
-pub(super) fn story_price(content: &Content, id: &CountryId, c: &Choice) -> (i32, Money) {
-    (c.influence, Money(bps(content, id, c.cash)))
+impl World {
+    /// A bill as the lines of a quote.
+    pub(super) fn story_price(
+        &self,
+        content: &Content,
+        id: &CountryId,
+        c: &Choice,
+    ) -> (i32, Money) {
+        (c.influence, Money(self.bps(content, id, c.cash)))
+    }
 }
-pub(super) fn plain_tag(content: &Content, id: &CountryId, kind: EffectKind, v: i32) -> StoryTag {
-    effect_tag(content, id, &plain(kind, v, None))
+impl World {
+    pub(super) fn plain_tag(
+        &self,
+        content: &Content,
+        id: &CountryId,
+        kind: EffectKind,
+        v: i32,
+    ) -> StoryTag {
+        self.effect_tag(content, id, &plain(kind, v, None))
+    }
 }

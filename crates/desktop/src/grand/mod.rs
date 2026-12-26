@@ -10,6 +10,7 @@ pub mod cities;
 pub mod council;
 pub mod decisions;
 pub mod diplomacy;
+pub mod economy;
 pub mod embassies;
 pub mod finance;
 mod focus_tree;

@@ -52,7 +52,7 @@ impl Finance {
         let me = &world.player;
         let p = world.public_finance(me)?;
         let m = &p.money;
-        let size = size_of(content, me);
+        let size = size_of(world, content, me);
         let shared = world.currency_union_of(me);
         let mut outcome = None;
         theme::section(ui, "Your currency");
@@ -257,13 +257,14 @@ impl Finance {
         theme::section(ui, "Reserves");
         choose_size(
             ui,
+            world,
             content,
             me,
             "Amount",
             &mut self.reserve_move,
             &[50, 100, 200, 500],
         );
-        let amount = slice(content, me, self.reserve_move);
+        let amount = slice(world, content, me, self.reserve_move);
         ui.columns(2, |cells| {
             outcome = order_button(
                 &mut cells[0],
@@ -535,7 +536,7 @@ pub(super) fn currency_chip(ui: &mut Ui, content: &Content, world: &World, id: &
             ui,
             format!(
                 "Real value, 100 at the start. Reserves {} of GDP.",
-                percent(p.money.reserves * 10_000 / size_of(content, id))
+                percent(p.money.reserves * 10_000 / size_of(world, content, id))
             ),
         );
     });

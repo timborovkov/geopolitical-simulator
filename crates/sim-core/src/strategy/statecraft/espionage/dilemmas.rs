@@ -332,7 +332,7 @@ impl World {
             .ok_or("Unknown answer.")?;
         Ok(Quote {
             influence: a.influence,
-            cash: Money(bps(content, actor, a.cash)),
+            cash: Money(self.bps(content, actor, a.cash)),
             lines: a.lines,
             ..Default::default()
         })
@@ -351,7 +351,7 @@ impl World {
         let Some(a) = d.answers().into_iter().nth(option) else {
             return;
         };
-        let cost = bps(content, &me, a.cash);
+        let cost = self.bps(content, &me, a.cash);
         if cost > 0 {
             self.strategy_spend(&me, Account::Firms, cost, "Secret service", false);
         }

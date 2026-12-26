@@ -55,7 +55,7 @@ and never change it. Each explains itself on hover and opens the panel that deal
 
 A place shows one plate far out and up to seven close up, the heaviest first. Plates never
 cover each other or a front. Country names give way only to marks of some weight. A building
-site stands in its [province](provinces.md); a crew in training stands near a larger town as a symbol.
+site stands in its [province](provinces.md).
 Secret operations, the resolve of a rival in a crisis and foreign great projects are not shown.
 
 Trade streams join capitals for the nine largest flows of the selected power. Their amounts are

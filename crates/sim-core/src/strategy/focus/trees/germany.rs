@@ -36,7 +36,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("deu_storage", ECO, "National Power Storage", "lightning", 190, "Build large batteries and a stronger grid to balance changing wind and solar output.").any(&["deu_2", "deu_pipeline"]).needs(&[C::Year(2014)])
             .gives(&[R::Tech("grid_batteries"), R::Project("power_spine"), R::Gain(E::EnergyCapacity, 6)]),
         focus("deu_factory_four", ECO, "Networked Factories", "robot", 200, "Connect machines, suppliers and logistics to automate the machinery industry.").all(&["deu_hidden"]).needs(&[C::Year(2012)])
-            .gives(&[R::Tech("industrial_robotics"), R::Method(Good::Machinery, PlantMethod::Automated), R::Gain(E::Production, 2)]),
+            .gives(&[R::Tech("industrial_robotics"), R::Skill(Good::Machinery, 4), R::Gain(E::Production, 2)]),
         mission("deu_surplus", ECO, "Lasting Trade Surplus", "receipt", "Sell more machines and vehicles than you buy, with debt below two thirds of output.").all(&["deu_hidden"])
             .needs(&[C::Exports(Good::Machinery), C::Exports(Good::Vehicles), C::DebtBelow(66)]).gives(&[R::Gain(E::Income, 9), R::Gain(E::Prestige, 4)]),
         focus("deu_blossoming", SOC, "Eastern Investment", "plant", 160, "Attract new industry to the eastern states, where unemployment has remained high since reunification.").all(&["social_contract"])

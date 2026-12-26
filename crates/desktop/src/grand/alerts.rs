@@ -122,12 +122,39 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
             "coins",
             BAD,
             "Bills unpaid".into(),
-            format!(
-                "The state owes {}. Raise cash before services suffer.",
-                money(c.arrears.0)
-            ),
+            match world
+                .strategy
+                .as_ref()
+                .map(|s| s.economy.lands.get(&world.player.0))
+            {
+                Some(Some(l)) if l.pays < 1000 => format!(
+                    "The state owes {} and pays only {}% of its wages, benefits and orders.",
+                    money(c.arrears.0),
+                    l.pays / 10
+                ),
+                _ => format!(
+                    "The state owes {}. Raise cash before services suffer.",
+                    money(c.arrears.0)
+                ),
+            },
             AlertTarget::Treasury,
         );
+    }
+    let own = state.economy.books.contains_key(&me.0);
+    if let Some(l) = state.economy.lands.get(&me.0).filter(|_| own) {
+        // Nobody spends the player's money, so a hoard has to be pointed out.
+        let months = l.treasury / (l.flows.outlays * 13 / 3).max(1);
+        if months >= 9 && l.flows.revenue() > l.flows.outlays {
+            add(
+                "coins",
+                BRASS_BRIGHT,
+                "Money lies idle".into(),
+                format!(
+                    "The Treasury holds {months} months of spending and still grows. More building, better services, repaid debt or lower taxes would put it to use."
+                ),
+                AlertTarget::Treasury,
+            );
+        }
     }
     for a in politics::alerts(content, world) {
         add(a.icon, a.color, a.title, a.text, a.target);
@@ -309,7 +336,7 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
         );
     }
     for (rows, target) in [
-        (industry::alerts(content, world), AlertTarget::Industry),
+        (economy::alerts(world), AlertTarget::Industry),
         (research::alerts(content, world), AlertTarget::Research),
     ] {
         for (icon, color, title, text) in rows {
@@ -702,19 +729,20 @@ pub fn outliner(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome
                     Outcome::Open(crate::Tab::Research),
                 );
             }
-            if !mine.works.is_empty() {
+            let sites = economy::ordered(world);
+            if !sites.is_empty() {
                 heading(ui, "Construction");
             }
-            for works in mine.works.iter().take(mine.crews.max(0) as usize) {
+            for site in sites.into_iter().take(5) {
                 show(
                     ui,
                     Entry {
-                        icon: "hammer",
+                        icon: site.icon,
                         flag: None,
-                        title: works.kind.title(),
-                        detail: format!("{}d", works.days - works.done),
+                        title: site.title,
+                        detail: site.days.map_or("—".into(), |d| format!("{d}d")),
                         color: GOOD,
-                        progress: Some(works.done as f32 / works.days.max(1) as f32),
+                        progress: Some(site.done),
                     },
                     Outcome::Open(crate::Tab::Industry),
                 );

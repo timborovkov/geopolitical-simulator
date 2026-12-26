@@ -12,6 +12,15 @@ mod cheats;
 mod cities;
 mod constitution;
 mod definition;
+mod economy;
+mod economy_borders;
+mod economy_budget;
+mod economy_campaign;
+mod economy_groups;
+mod economy_nature;
+mod economy_orders;
+mod economy_research;
+mod economy_start;
 mod explain;
 mod finance;
 mod focus;
@@ -38,6 +47,12 @@ pub use cheats::*;
 pub use cities::*;
 pub use constitution::*;
 pub use definition::*;
+pub use economy::*;
+pub use economy_borders::*;
+pub use economy_campaign::*;
+pub use economy_orders::*;
+pub use economy_research::*;
+pub use economy_start::*;
 pub use explain::*;
 pub use finance::*;
 pub use focus::*;
@@ -60,6 +75,8 @@ pub use unions::*;
 pub use views::*;
 
 use crate::*;
+use economy_borders::coarse;
+use provinces::portion;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -190,6 +207,9 @@ pub struct StrategyState {
     /// Who lives where, how old they are and what they do.
     #[serde(default, skip_serializing_if = "PopulationState::is_empty")]
     pub population: SharedPopulation,
+    /// Goods, buildings, markets and purses of every country.
+    #[serde(default, skip_serializing_if = "EcoState::is_empty")]
+    pub economy: SharedEconomy,
     /// Anger in the provinces, uprisings and civil wars.
     #[serde(default, skip_serializing_if = "RebelState::is_empty")]
     pub rebels: RebelState,
@@ -466,6 +486,8 @@ pub enum StrategyAction {
     /// Passages, pipelines and power stations.
     Route(RouteOrder),
     Population(PopulationOrder),
+    /// Buildings, methods, owners, subsidies and duties.
+    Economy(EcoOrder),
     /// Ladders, unions and federations, and ways out of them.
     Union(UnionOrder),
     /// Uprisings at home, and other people's civil wars.
@@ -642,6 +664,7 @@ impl StrategyState {
             nuclear: NuclearState::opening(content),
             provinces: ProvinceState::default(),
             population: SharedPopulation::default(),
+            economy: SharedEconomy::default(),
             unions: UnionsState::opening(content),
             rebels: RebelState::default(),
             independence: IndependenceState::default(),

@@ -1,6 +1,6 @@
 //! Orders about statehood: what each one costs, needs and does.
 use super::*;
-use crate::strategy::views::{bps, money_text, name, target_name};
+use crate::strategy::views::{money_text, name, target_name};
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
@@ -215,7 +215,7 @@ impl World {
                 }
                 let weight = self.weight_cost(content, code);
                 q.influence = 8 + weight;
-                q.cash = Money(bps(content, actor, 2 + weight / 2).max(1));
+                q.cash = Money(self.bps(content, actor, 2 + weight / 2).max(1));
                 q.lines.push(format!(
                     "+{PROGRAMME_GAIN} support in {place} over the coming months, +{} trust. It fades slowly.",
                     PROGRAMME_GAIN / 3
@@ -344,7 +344,7 @@ impl World {
                     return Err("Everybody has heard your arguments by now.".into());
                 }
                 q.influence = 15;
-                q.cash = Money(bps(content, actor, 2).max(1));
+                q.cash = Money(self.bps(content, actor, 2).max(1));
                 q.days = Some(UNION_CAMPAIGN_DAYS);
                 q.lines.push(format!(
                     "+{} support at home over the coming months. Campaigns add up to +{CAMPAIGN_CAP}.",
@@ -401,7 +401,7 @@ impl World {
                     return Err("Your campaign is already everywhere.".into());
                 }
                 q.influence = 20;
-                q.cash = Money(bps(content, actor, 1).max(1));
+                q.cash = Money(self.bps(content, actor, 1).max(1));
                 q.lines.push(format!(
                     "+8 points for your candidate, up to +24. You stand at {}% today.",
                     self.federal_race(content, f)
@@ -454,7 +454,7 @@ impl World {
                 // The answer itself charges what it costs; it must be there.
                 let (points, cash) = match (choice, &m.kind) {
                     (UnionChoice::Object, _) => (15, 0),
-                    (UnionChoice::Concede, _) => (20, bps(content, actor, 20)),
+                    (UnionChoice::Concede, _) => (20, self.bps(content, actor, 20)),
                     _ => (0, 0),
                 };
                 if nation.influence < points * 100 {
@@ -640,7 +640,7 @@ impl World {
         }
         let depth = terms.form as i32;
         q.influence = 60 + 30 * depth;
-        q.cash = Money(bps(content, actor, 2 + 2 * depth));
+        q.cash = Money(self.bps(content, actor, 2 + 2 * depth));
         q.days = Some(terms.form.needs().talks);
         q.lines.push(terms.form.about().into());
         q.lines.push(format!(

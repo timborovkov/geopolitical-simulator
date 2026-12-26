@@ -1,94 +1,6 @@
 //! Read-only views of provinces for clients, orders and the AI.
 use super::*;
 
-/// Where an industry could go and what the place does for it.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct ProvinceChoice {
-    pub province: String,
-    /// Points for and against, by reason.
-    pub reasons: Vec<(String, i32)>,
-    pub score: i32,
-    pub room: i32,
-}
-impl ProvinceState {
-    /// Industry levels a province can hold. A new road or power line makes room.
-    pub fn capacity(&self, id: &str) -> i32 {
-        let Some(p) = self
-            .provinces
-            .get(id)
-            .filter(|_| province_profile(id).is_some())
-        else {
-            return 0;
-        };
-        let [rail, port, grid] = p.stages;
-        p.founded + 3 + p.infrastructure / 12 + rail * 2 + port + grid * 3
-    }
-    /// Levels standing and under construction.
-    pub fn planned(&self, id: &str) -> i32 {
-        self.provinces.get(id).map_or(0, Province::industry)
-            + self.sites.values().filter(|s| s.province == id).count() as i32
-    }
-    pub fn room(&self, id: &str) -> i32 {
-        self.capacity(id) - self.planned(id)
-    }
-    /// Why an industry would do well or badly here, in points.
-    pub fn site_reasons(&self, id: &str, good: Good) -> Vec<(String, i32)> {
-        let (Some(p), Some(profile)) = (self.provinces.get(id), province_profile(id)) else {
-            return vec![];
-        };
-        let mut out = vec![];
-        let mut add = |label: String, v: i32| {
-            if v != 0 {
-                out.push((label, v));
-            }
-        };
-        if profile.special(good) {
-            add(format!("Known for {}", good.lower()), 8);
-        } else if good.info().extracted {
-            add(format!("Little {} here", good.lower()), -40);
-        }
-        add(
-            format!("Infrastructure {}", p.infrastructure),
-            (p.infrastructure - 50) / 4,
-        );
-        add(format!("Mood {}", p.mood), (p.mood - 40).min(0) / 4);
-        add(
-            "Idle workers".into(),
-            (6 - self.planned(id)).clamp(0, 6) / 2,
-        );
-        let room = self.room(id);
-        if room <= 0 {
-            add("No room left".into(), -30 + 3 * room);
-        } else if room <= 2 {
-            add("Nearly full".into(), -4);
-        }
-        out
-    }
-    fn site_score(&self, id: &str, good: Good) -> i32 {
-        self.site_reasons(id, good).iter().map(|(_, v)| v).sum()
-    }
-    fn sites_for(&self, holder: &CountryId, good: Good) -> Vec<(i32, &String)> {
-        self.provinces
-            .iter()
-            .filter(|(key, p)| p.holder == holder.0 && province_profile(key).is_some())
-            .map(|(key, _)| (self.site_score(key, good), key))
-            .collect()
-    }
-    /// The site planners would pick. Never empty while the power holds a province.
-    pub(super) fn best_site(&self, holder: &CountryId, good: Good) -> Option<String> {
-        self.sites_for(holder, good)
-            .into_iter()
-            .min_by_key(|(score, key)| (-score, (*key).clone()))
-            .map(|(_, key)| key.clone())
-    }
-    pub(super) fn worst_site(&self, holder: &CountryId, good: Good) -> Option<String> {
-        self.sites_for(holder, good)
-            .into_iter()
-            .filter(|(_, key)| self.provinces[*key].levels[good.index()] > 0)
-            .min_by_key(|(score, key)| (*score, (*key).clone()))
-            .map(|(_, key)| key.clone())
-    }
-}
 impl World {
     /// Name of a province, or of the smaller state that is one.
     pub fn province_name(&self, content: &Content, id: &str) -> String {
@@ -96,25 +8,6 @@ impl World {
             || crate::strategy::views::target_name(content, id),
             |p| p.name.clone(),
         )
-    }
-    /// Every site a power could use for an industry, best first.
-    pub fn province_choices(&self, id: &CountryId, good: Good) -> Vec<ProvinceChoice> {
-        let Some(state) = &self.strategy else {
-            return vec![];
-        };
-        let s = &state.provinces;
-        let mut out: Vec<ProvinceChoice> = s
-            .sites_for(id, good)
-            .into_iter()
-            .map(|(score, key)| ProvinceChoice {
-                province: key.clone(),
-                reasons: s.site_reasons(key, good),
-                score,
-                room: s.room(key),
-            })
-            .collect();
-        out.sort_by_key(|c| (-c.score, c.province.clone()));
-        out
     }
     /// Where the mood of a province is heading, by cause.
     pub fn province_mood_parts(&self, id: &str, occupied: bool) -> Vec<(String, i32)> {

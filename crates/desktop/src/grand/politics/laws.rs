@@ -1081,7 +1081,7 @@ fn field_card(
         for (kind, v) in law.definition().effects {
             let e = effect(*kind, *v);
             ui.label(
-                RichText::new(effect_text(content, &world.player, &e))
+                RichText::new(world.effect_text(content, &world.player, &e))
                     .font(bold(13.5))
                     .color(effect_color(&e)),
             );
@@ -1295,7 +1295,7 @@ fn law_tile(
         for (kind, amount) in d.effects {
             let e = effect(*kind, *amount);
             ui.label(
-                RichText::new(effect_text(content, me, &e))
+                RichText::new(world.effect_text(content, me, &e))
                     .font(bold(13.5))
                     .color(effect_color(&e)),
             );
@@ -1326,7 +1326,7 @@ fn law_details(
                 chip(
                     ui,
                     effect_icon(e.kind),
-                    &effect_text(content, me, e),
+                    &world.effect_text(content, me, e),
                     effect_color(e),
                 );
             }
@@ -1603,7 +1603,7 @@ fn programmes(ui: &mut Ui, content: &Content, world: &World, p: &Polity) -> Opti
                     chip(
                         ui,
                         effect_icon(*kind),
-                        &effect_text(content, me, &e),
+                        &world.effect_text(content, me, &e),
                         effect_color(&e),
                     );
                 }

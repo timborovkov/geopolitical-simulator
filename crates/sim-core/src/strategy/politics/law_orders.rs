@@ -1,5 +1,4 @@
 //! Orders about wording, votes, enforcement and programmes: price, terms and effect.
-use super::super::views::bps;
 use super::views::{lower, total};
 use super::*;
 
@@ -75,7 +74,7 @@ impl World {
         let p = self.polity(id);
         let elected = p.regime.competitive();
         let mut q = Quote::default();
-        let cash = |amount: i32| Money(bps(content, id, amount).max(1));
+        let cash = |amount: i32| Money(self.bps(content, id, amount).max(1));
         let slot = "Uses 1 slot of floor time".to_string();
         match order {
             LawOrder::Amend { clause } => {
@@ -346,7 +345,7 @@ impl World {
                         target: None,
                     };
                     q.lines
-                        .push(format!("Then: {}", effect_text(content, id, &effect)));
+                        .push(format!("Then: {}", self.effect_text(content, id, &effect)));
                 }
             }
             LawOrder::AnswerSideBill { answer } => {

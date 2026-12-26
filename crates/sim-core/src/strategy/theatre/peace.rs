@@ -2,7 +2,7 @@
 //! A power can be made to sign away a province the winner holds or once lost, but never
 //! its capital or more than a third of its own provinces; see [`super::axis`].
 
-use super::super::views::{bps, goal_text, money_text, name, target_name};
+use super::super::views::{goal_text, money_text, name, target_name};
 use super::*;
 
 pub const MAX_TERMS: usize = 5;
@@ -937,7 +937,7 @@ impl World {
                 self.write_clause(taker, giver, ClauseKind::Tribute);
                 format!(
                     "{them} pays about {} a year for {CLAUSE_YEARS} years.",
-                    money_text(bps(content, giver, TRIBUTE_BPS))
+                    money_text(self.bps(content, giver, TRIBUTE_BPS))
                 )
             }
             Demand::DemilitarisedZone => {
@@ -981,7 +981,7 @@ impl World {
                 let paid = self.strategy_spend(
                     giver,
                     Account::External,
-                    bps(content, giver, 100),
+                    self.bps(content, giver, 100),
                     "War reparations paid",
                     false,
                 );

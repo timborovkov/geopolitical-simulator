@@ -26,7 +26,7 @@ pub use programme::*;
 pub use standoff::*;
 pub use views::*;
 
-use super::views::{bps, gdp, money_text, name, target_name};
+use super::views::{money_text, name, target_name};
 use super::*;
 
 /// Every report of nuclear use begins with these words, and nothing else does.
@@ -564,7 +564,7 @@ impl World {
                 out.push((source, kind, v));
             }
         };
-        let share = |v: i64| (v * 10_000 / gdp(content, id)) as i32;
+        let share = |v: i64| (v * 10_000 / self.gdp(content, id)) as i32;
         add(
             "Nuclear forces",
             E::Income,

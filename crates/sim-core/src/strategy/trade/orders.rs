@@ -1,5 +1,5 @@
 //! Trade orders: what they cost, who may give them and what they change.
-use super::super::views::{bps, money_text, name};
+use super::super::views::{money_text, name};
 use super::*;
 
 /// Influence for announcing a package, for each measure in it, and for each partner.
@@ -136,7 +136,7 @@ impl World {
                             return Err("The programme is already running.".into());
                         }
                         q.influence = 10;
-                        q.cash = Money(bps(content, actor, 12).max(1));
+                        q.cash = Money(self.bps(content, actor, 12).max(1));
                         q.lines = vec![
                             "Home industry and new suppliers fill the gap nearly twice as fast"
                                 .into(),

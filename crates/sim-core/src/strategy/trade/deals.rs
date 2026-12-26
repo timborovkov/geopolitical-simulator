@@ -1,5 +1,5 @@
 //! The life of a trade deal after the handshake: approval at home, disputes, renewal.
-use super::super::views::{gdp, money_text, name};
+use super::super::views::{money_text, name};
 use super::*;
 
 pub const MAX_LOBBYING: i32 = 3;
@@ -138,7 +138,7 @@ impl World {
                 lost -= v;
             }
         }
-        let felt = |v: i64| (v * 10_000 / gdp(content, id)).min(12) as i32;
+        let felt = |v: i64| (v * 10_000 / self.gdp(content, id)).min(12) as i32;
         a.add("Industries that gain", felt(won));
         a.add("Industries that lose", -felt(lost) * 2);
         a.add("Arguments made at home", 12 * lobbied);
@@ -245,7 +245,7 @@ impl World {
     ) {
         let rows = self.deal_sectors(id, other, gives, gets);
         let reason = format!("Trade deal with {}", name(content, other));
-        let whole = gdp(content, id);
+        let whole = self.gdp(content, id);
         let felt = |v: i64| (v.abs() * 10_000 / whole).clamp(1, 5) as i32;
         let won: i64 = rows.iter().map(|r| r.1.max(0)).sum();
         let farms: i64 = rows
@@ -365,8 +365,8 @@ impl World {
             .trade_flow(&d.by, &d.against, good)
             .max(self.trade_flow(&d.against, &d.by, good));
         (flow / 10)
-            .min(gdp(content, &d.against) * 15 / 10_000)
-            .min(gdp(content, &d.by) * 40 / 10_000)
+            .min(self.gdp(content, &d.against) * 15 / 10_000)
+            .min(self.gdp(content, &d.by) * 40 / 10_000)
             .max(1)
     }
     pub(super) fn dispute_terms(

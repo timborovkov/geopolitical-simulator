@@ -517,7 +517,11 @@ impl World {
             CheatWork::Research => !industry.research.active.is_empty(),
             CheatWork::Building => {
                 !nation.recruits.is_empty()
-                    || !industry.works.is_empty()
+                    || state
+                        .economy
+                        .lands
+                        .get(&id.0)
+                        .is_some_and(|l| l.queue.iter().any(|q| q.ordered))
                     || !industry.research.projects.is_empty()
                     || state.provinces.projects.iter().any(|p| &p.payer == id)
                     || (state.nuclear.nations.get(id)).is_some_and(|n| !n.works.is_empty())
@@ -697,9 +701,6 @@ impl World {
                 let nation = state.nations.get_mut(id).expect("nation");
                 nation.recruits.iter_mut().for_each(|r| r.ready = tomorrow);
                 let industry = state.industry.nations.get_mut(id).expect("nation");
-                for w in &mut industry.works {
-                    w.done = w.days.saturating_sub(1).max(w.done);
-                }
                 for p in &mut industry.research.projects {
                     p.done = p.done.max(p.need);
                 }
@@ -712,6 +713,12 @@ impl World {
                     p.done = p.days.saturating_sub(1).max(p.done);
                     p.trouble = None;
                     p.tested = true;
+                }
+                if let Some(l) = state.economy.lands.get_mut(&id.0) {
+                    for q in l.queue.iter_mut().filter(|q| !q.private) {
+                        q.done = q.points;
+                    }
+                    state.economy.open_ready();
                 }
                 if let Some(n) = state.nuclear.nations.get_mut(id) {
                     n.works.iter_mut().for_each(|w| w.ready = tomorrow);

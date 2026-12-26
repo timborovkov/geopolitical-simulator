@@ -938,7 +938,7 @@ impl World {
                 spelled(a.next_approach)
             ));
         }
-        let cash = |amount: i32| Money(super::super::views::bps(content, actor, amount).max(1));
+        let cash = |amount: i32| Money(self.bps(content, actor, amount).max(1));
         let place = |c: &CountryId| super::super::views::name(content, c);
         let mut q = Quote::default();
         let odds = self.approach_odds(actor, home, a, approach);

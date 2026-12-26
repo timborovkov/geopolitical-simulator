@@ -435,7 +435,7 @@ impl World {
             out.push((
                 HOME_FUND,
                 EffectKind::Income,
-                (f.value * 100 / gdp(content, id) / 2).clamp(0, 8) as i32,
+                (f.value * 100 / self.gdp(content, id) / 2).clamp(0, 8) as i32,
             ));
         }
         out
@@ -472,7 +472,7 @@ impl World {
             return fail("shared currency");
         }
         for (id, p) in &s.nations {
-            let size = gdp(content, id);
+            let size = self.gdp(content, id);
             if !(0..CREDIT_GRADES.len() as i32).contains(&p.rating)
                 || !(-1..=1).contains(&p.outlook)
                 || p.outlook_since > day

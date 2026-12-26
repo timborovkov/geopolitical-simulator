@@ -1,5 +1,5 @@
 //! Daily and monthly strategic processing.
-use super::views::{bps, gdp, name, target_name};
+use super::views::{name, target_name};
 use super::*;
 
 impl World {
@@ -74,6 +74,7 @@ impl World {
                     self.nuclear_ai(content, id);
                     self.provinces_ai(content, id);
                     self.population_ai(content, id);
+                    self.economy_ai(content, id);
                     self.unions_ai(content, id);
                     self.rebels_ai(content, id);
                     self.self_rule_ai(content, id);
@@ -86,6 +87,7 @@ impl World {
         }
         self.provinces_daily(content);
         self.routes_daily(content);
+        self.economy_daily(content);
         if self.st().score_history.is_empty() || day.is_multiple_of(90) {
             let scores = self
                 .power_ranking(content)
@@ -776,8 +778,8 @@ impl World {
             }
             "suspiciously_popular" => c.approval >= 85,
             "household_name" => n.prestige >= 95,
-            "dragons_hoard" => c.available_cash().0 >= gdp(content, id) / 10,
-            "nobodys_debtor" => c.debt.0 * 20 < gdp(content, id) && c.arrears.0 == 0,
+            "dragons_hoard" => c.available_cash().0 >= self.gdp(content, id) / 10,
+            "nobodys_debtor" => c.debt.0 * 20 < self.gdp(content, id) && c.arrears.0 == 0,
             "punching_up" => {
                 let rank = 1 + self
                     .power_ranking(content)
@@ -792,7 +794,7 @@ impl World {
         }
     }
     pub(super) fn cash_reserve(&self, content: &Content, id: &CountryId, floor_bps: i32) -> i64 {
-        self.countries[id].available_cash().0 - bps(content, id, floor_bps)
+        self.countries[id].available_cash().0 - self.bps(content, id, floor_bps)
     }
     pub(crate) fn validate_strategy(&self, content: &Content) -> Result<(), String> {
         let (state, rules) = match (&self.strategy, &content.strategy) {
@@ -813,6 +815,7 @@ impl World {
         self.population_validate()?;
         self.cities_validate()?;
         self.routes_validate()?;
+        self.economy_validate()?;
         self.unions_validate(content)?;
         self.rebels_valid()?;
         self.independence_valid()?;

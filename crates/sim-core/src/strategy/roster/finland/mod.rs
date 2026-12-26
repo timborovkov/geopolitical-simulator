@@ -172,9 +172,8 @@ pub(super) static KIT: PowerKit = PowerKit {
 
     industry: IndustryProfile {
         // Order: oil gas coal metals grain chem steel mach vehi elec med cons soft arms
-        id: "FIN", crews: 2, openness: 100, growth: 20, science: 72,
-        levels: [0, 0, 0, 1, 4, 9, 9, 14, 3, 17, 2, 19, 6, 1], deposits: [0, 0, 0, 3],
-        needs: [170, 70, 40, 30, 120, 110, 80, 240, 270, 270, 105, 470, 320, 40],
+        id: "FIN", growth: 20, science: 72,
+        levels: [0, 0, 0, 1, 4, 9, 9, 14, 3, 17, 2, 19, 6, 1],
         techs: &["precision_engineering", "microelectronics", "packet_networks", "combined_cycle",
             "modern_pharmacology", "guided_weapons", "trunk_routes", "high_yield_seeds", "mass_schooling",
             "sounding_rockets", "combined_arms", "radar_networks", "signals_intelligence", "open_universities"],

@@ -541,7 +541,7 @@ impl Research {
                 ui.set_max_width(280.0);
                 ui.label(RichText::new(t.name).font(display(17.0)).color(color));
                 for e in t.effects {
-                    ui.label(tech_effect_text(content, &world.player, e));
+                    ui.label(world.tech_effect_text(content, &world.player, e));
                 }
                 match status {
                     TechStatus::Locked(why) | TechStatus::Closed(why) => note(ui, why.clone()),
@@ -574,11 +574,11 @@ fn suggestion(content: &Content, world: &World, _r: &ResearchState) -> Option<&'
 }
 pub(super) fn effect_look(e: &TechEffect) -> (&'static str, Color32) {
     match e {
-        TechEffect::Output(g, _) | TechEffect::Unlock(g) => (good_icon(*g), GOOD),
+        TechEffect::Output(g, _) => (good_icon(*g), GOOD),
         TechEffect::Deposits(g, _) => (good_icon(*g), GOOD),
         TechEffect::Saves(g, _) => (good_icon(*g), GOOD),
-        TechEffect::Method(_) => ("wrench", INFO),
-        TechEffect::BuildSpeed(_) | TechEffect::Crew => ("hard_hat", GOOD),
+        TechEffect::Opens(_) => ("wrench", INFO),
+        TechEffect::BuildSpeed(_) => ("hard_hat", GOOD),
         TechEffect::CleanAir(v) => ("leaf", sign_color(i64::from(*v))),
         TechEffect::Team => ("users_three", GOOD),
         TechEffect::Freight(_) => ("package", GOOD),
@@ -613,7 +613,7 @@ pub(super) fn detail(
             ui.spacing_mut().item_spacing = Vec2::new(5.0, 5.0);
             for e in t.effects {
                 let (icon, color) = effect_look(e);
-                chip(ui, icon, &tech_effect_text(content, me, e), color);
+                chip(ui, icon, &world.tech_effect_text(content, me, e), color);
             }
             if let Some(b) = t.bond {
                 let color = if world.climate_holds(me, b.climate) {
@@ -621,7 +621,7 @@ pub(super) fn detail(
                 } else {
                     MUTED
                 };
-                chip(ui, "scales", &bond_text(content, me, &b), color);
+                chip(ui, "scales", &world.bond_text(content, me, &b), color);
             }
         });
         opens(ui, t);

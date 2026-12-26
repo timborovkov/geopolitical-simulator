@@ -484,66 +484,13 @@ fn every_event_has_a_scene_and_every_scene_paints() {
 }
 
 #[test]
-fn industry_and_research_render_in_every_view() {
+fn research_renders_in_every_branch() {
     let content = Content::grand_strategy_bundled().unwrap();
     for player in ["USA", "SAU", "PRK", "MMR"] {
         let mut world = World::new(&content, id(player), 3).unwrap();
         world.advance(&content, DaySpan::new(20)).unwrap();
         let before = world.hash();
         for width in [360.0, 580.0] {
-            let words = panel(width, |ui| {
-                industry::Industry::default().show(ui, &content, &world);
-            });
-            expect(
-                &words,
-                &[
-                    "Industrial income",
-                    "Best investments now",
-                    "Train another crew",
-                ],
-            );
-            let words = panel(width, |ui| {
-                industry::Industry {
-                    view: industry::View::Industries,
-                    open: Some(Good::Steel),
-                    ..Default::default()
-                }
-                .show(ui, &content, &world);
-            });
-            expect(&words, &[Good::Consumer.info().industry, "Build a level"]);
-            for good in [Good::Oil, Good::Services] {
-                industry::choose_good(good);
-                for (page, wanted) in [
-                    (
-                        industry::home::Page::Price,
-                        &["Why this price", "World price", "Demand a year"][..],
-                    ),
-                    (industry::home::Page::Trade, &["Need "]),
-                    (
-                        industry::home::Page::Rules,
-                        &["Price cap", "Sales tax", "Licences for new plants"],
-                    ),
-                ] {
-                    let words = panel(width, |ui| {
-                        industry::Industry {
-                            view: industry::View::Market,
-                            page,
-                            ..Default::default()
-                        }
-                        .show(ui, &content, &world);
-                    });
-                    expect(&words, &["Prices at home and in the world", "Oil"]);
-                    expect(&words, wanted);
-                }
-                let words = panel(width, |ui| {
-                    industry::Industry {
-                        view: industry::View::Chains,
-                        ..Default::default()
-                    }
-                    .show(ui, &content, &world);
-                });
-                expect(&words, &["From the ground", "Finished goods", "Needs"]);
-            }
             for branch in TechBranch::ALL {
                 let picked = TECHS
                     .iter()
@@ -563,49 +510,6 @@ fn industry_and_research_render_in_every_view() {
             }
         }
         assert_eq!(world.hash(), before);
-    }
-}
-#[test]
-fn shortages_and_strikes_are_listed_with_a_remedy() {
-    let content = Content::grand_strategy_bundled().unwrap();
-    let mut world = World::new(&content, id("JPN"), 3).unwrap();
-    let day = world.day;
-    let mine = world
-        .strategy
-        .as_mut()
-        .unwrap()
-        .industry
-        .nations
-        .get_mut(&id("JPN"))
-        .unwrap();
-    mine.supply[Good::Oil.index()] = 600;
-    mine.home.strike = Some(HomeStrike {
-        good: Good::Steel,
-        since: day,
-        until: CampaignDay::new(day.units() + 40),
-    });
-    for width in [360.0, 580.0] {
-        let words = panel(width, |ui| {
-            industry::Industry::default().show(ui, &content, &world);
-        });
-        expect(
-            &words,
-            &[
-                "What is short and what to do",
-                "Oil: 60% of needs met",
-                "Sign an emergency contract",
-                "Strike in steelworks",
-                "Settle the strike",
-            ],
-        );
-        let words = panel(width, |ui| {
-            industry::Industry {
-                view: industry::View::Industries,
-                ..Default::default()
-            }
-            .show(ui, &content, &world);
-        });
-        expect(&words, &["Out of work", "Pay in a year", "Investors"]);
     }
 }
 /// A country with something to answer, share and finish in its laboratories.
@@ -935,7 +839,7 @@ fn every_laboratory_icon_exists() {
     }
 }
 #[test]
-fn building_and_researching_are_one_click() {
+fn researching_is_one_click() {
     let content = Content::grand_strategy_bundled().unwrap();
     let world = World::new(&content, id("GBR"), 3).unwrap();
     let press_first = |label: &str, draw: &dyn Fn(&mut Ui) -> Option<Outcome>| {
@@ -961,27 +865,6 @@ fn building_and_researching_are_one_click() {
         run(press(at, false));
         result.into_inner()
     };
-    let (best, _) = world.best_investments(&content, &world.player)[0];
-    assert_eq!(
-        press_first("Build", &|ui| industry::Industry::default()
-            .show(ui, &content, &world)),
-        // The first match is the view tab, which gives no order.
-        None
-    );
-    let built = press_first("Build a level", &|ui| {
-        industry::Industry {
-            view: industry::View::Industries,
-            open: Some(best),
-            ..Default::default()
-        }
-        .show(ui, &content, &world)
-    });
-    assert_eq!(
-        built,
-        Some(Outcome::Order(StrategyAction::Industry(
-            IndustryOrder::Expand { good: best }
-        )))
-    );
     let begun = press_first("Start ", &|ui| {
         research::Research::default().show(ui, &content, &world)
     });
@@ -1081,7 +964,7 @@ fn great_projects_name_their_bill_before_the_player_commits() {
         labs::projects(ui, &content, &world);
     });
     for project in &PROJECTS {
-        let bill = labs::yearly_bill(&content, &world.player, project);
+        let bill = labs::yearly_bill(&world, &content, &world.player, project);
         assert!(bill.starts_with('$') && bill != "$0M", "{bill}");
         assert!(
             words

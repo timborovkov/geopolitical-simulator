@@ -18,7 +18,7 @@ impl World {
     fn price_pushes(&self, content: &Content, id: &CountryId) -> Vec<(String, i32)> {
         let p = self.purse(id);
         let m = &p.money;
-        let size = gdp(content, id);
+        let size = self.gdp(content, id);
         let mut out = vec![(
             "Ordinary rise".to_string(),
             m.target
@@ -222,12 +222,6 @@ impl World {
             }
         }
     }
-    /// What rising prices have done to pay, 10 000 at the start, for the strikes in home
-    /// markets; nothing while a wage pact keeps the peace.
-    pub(in crate::strategy) fn money_strike_pay(&self, id: &CountryId) -> Option<i64> {
-        let m = self.coin(id);
-        m.wage_pact.is_none().then(|| i64::from(m.real_pay))
-    }
     /// What prices and the currency do to the country, for the shared list of effects.
     pub(super) fn money_effects(&self, id: &CountryId) -> Vec<(&'static str, EffectKind, i32)> {
         let p = self.purse(id);
@@ -279,7 +273,7 @@ impl World {
         if !self.coin(id).subsidies {
             return;
         }
-        let due = bps(content, id, SUBSIDY_BPS) / 12;
+        let due = self.bps(content, id, SUBSIDY_BPS) / 12;
         let paid = self.savers_pay(id, Account::Treasury, due, "Subsidies on food and fuel");
         self.countries
             .get_mut(id)

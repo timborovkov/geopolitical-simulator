@@ -559,6 +559,9 @@ impl World {
         Ok(())
     }
     pub(crate) fn validate_business_costs(&self, content: &Content) -> Result<(), String> {
+        if self.has_economy() {
+            return Ok(());
+        }
         self.validate_private_investment(content)?;
         self.validate_private_payroll(content)?;
         let commitment_orders = self.commitment_orders();

@@ -311,20 +311,16 @@ pub fn advice(content: &Content, world: &World) -> Vec<Advice> {
             Go::Law(law),
         );
     }
-    if industry.is_some_and(|m| m.works.is_empty())
-        && let Some((good, plan)) = suggest::factory(content, world)
-        && plan.cost * 4 < cash
+    if crate::grand::economy::ordered(world).is_empty()
+        && let Some((what, cost, why)) = suggest::works(content, world)
+        && cost * 4 < cash
     {
         add(
             38,
             "hammer",
             GOOD,
-            format!("Build for {}", good.label().to_lowercase()),
-            format!(
-                "It costs {} and earns the state about {} a year.",
-                theme::money(plan.cost),
-                theme::money(plan.gain)
-            ),
+            format!("Build: {}", what.to_lowercase()),
+            why,
             Go::Open(Tab::Industry),
         );
     }

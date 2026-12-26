@@ -17,7 +17,7 @@ pub(in crate::strategy) use people::{Pool, has_envoys};
 pub use troubles::*;
 
 use super::*;
-use crate::strategy::views::{bps, name, target_name};
+use crate::strategy::views::{name, target_name};
 
 simple_enum!(
     /// The state of relations between two powers, coldest first.

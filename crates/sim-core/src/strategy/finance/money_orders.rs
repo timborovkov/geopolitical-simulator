@@ -96,7 +96,7 @@ impl World {
         a.add("How the world is already", self.fin().panic / 8);
         a.add(
             "What you owe them already",
-            -((self.owed_between(friend, id) * 200 / gdp(content, id)) as i32),
+            -((self.owed_between(friend, id) * 200 / self.gdp(content, id)) as i32),
         );
         a.add(
             "Your credit rating",
@@ -116,7 +116,7 @@ impl World {
         let mut q = Quote::default();
         let p = self.purse(id);
         let m = &p.money;
-        let size = gdp(content, id);
+        let size = self.gdp(content, id);
         let cover = m.reserves * 10_000 / size;
         let consult = |q: &mut Quote, matter: CreditMatter| -> Result<(), String> {
             self.matter_open(id, matter)?;
@@ -359,7 +359,7 @@ impl World {
             }
             MoneyOrder::Subsidies { on } => {
                 on_off(*on, m.subsidies)?;
-                let cost = bps(content, id, SUBSIDY_BPS);
+                let cost = self.bps(content, id, SUBSIDY_BPS);
                 if *on {
                     if self.countries[id].available_cash().0 < cost / 4 {
                         return Err("The treasury cannot pay for it.".into());
@@ -415,7 +415,7 @@ impl World {
         self.shared_money_bars(id)
     }
     fn swap_size(&self, content: &Content, id: &CountryId, friend: &CountryId) -> i64 {
-        (self.coin(friend).reserves / 4).min(gdp(content, id) * 3 / 100)
+        (self.coin(friend).reserves / 4).min(self.gdp(content, id) * 3 / 100)
     }
     pub(super) fn money_apply(
         &mut self,

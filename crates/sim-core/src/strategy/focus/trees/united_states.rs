@@ -40,7 +40,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("usa_moonshot", ECO, "Return to the Moon", "rocket_launch", 220, "Fund reusable rockets and space infrastructure for a return to the Moon.").all(&["usa_1"]).needs(&[C::Year(2012)])
             .gives(&[R::Tech("reusable_rockets"), R::Project("space_station"), R::Gain(E::Prestige, 6)]),
         focus("usa_thinking_machines", ECO, "Artificial Intelligence Plan", "robot", 210, "Invest in machine learning, advanced chips and automated electronics plants.").all(&["usa_1"]).needs(&[C::Year(2016)])
-            .gives(&[R::Tech("machine_learning"), R::Method(Good::Electronics, PlantMethod::Automated), R::Gain(E::Research, 4)]),
+            .gives(&[R::Tech("machine_learning"), R::Skill(Good::Electronics, 4), R::Gain(E::Research, 4)]),
         focus("usa_health", SOC, "Public Health Insurance", "first_aid", 180, "Extend health cover to those without it, at high public cost and against business resistance.").all(&["social_contract"]).not(&["usa_own_feet"])
             .open(&[C::Elected]).gives(&[R::Law(S::SocialInsurance), R::Gain(E::PublicMood, 2), R::Group(G::Business, -6), R::Gain(E::Cash, -30)]),
         focus("usa_own_feet", SOC, "Work-Based Welfare", "user", 120, "Tie benefits to work requirements to reduce spending, at the risk of hardship.").all(&["social_contract"]).not(&["usa_health"])

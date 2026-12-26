@@ -3,7 +3,7 @@
 //!
 //! `Pact::Alliance` stays the fact that two powers are allied. A bond holds the rest
 //! and appears and disappears with the pact. All numbers are AUTHORED GAME VALUES.
-use super::super::views::{bps, name};
+use super::super::views::name;
 use super::*;
 
 /// Days between announcing that an alliance ends and its end.
@@ -846,7 +846,9 @@ impl World {
         a
     }
     fn costs_amount(&self, content: &Content, actor: &CountryId, target: &CountryId) -> i64 {
-        bps(content, actor, 10).min(bps(content, target, 8)).max(1)
+        self.bps(content, actor, 10)
+            .min(self.bps(content, target, 8))
+            .max(1)
     }
     pub(super) fn alliance_terms(
         &self,
@@ -997,7 +999,7 @@ impl World {
                     return Err("One of you is at war; there is nothing left to rehearse.".into());
                 }
                 q.influence = 8;
-                q.cash = Money(bps(content, actor, 2).max(1));
+                q.cash = Money(self.bps(content, actor, 2).max(1));
                 q.lines = vec![
                     "+8 readiness for both".into(),
                     "−6 strain and more trust".into(),

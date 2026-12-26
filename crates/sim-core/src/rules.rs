@@ -612,7 +612,9 @@ impl World {
         let review_day = content.review_day()?;
         let ids: Vec<_> = self.countries.keys().cloned().collect();
         for _ in 0..days {
-            self.begin_business_cost_day(content)?;
+            if !self.has_economy() {
+                self.begin_business_cost_day(content)?;
+            }
             self.day = self
                 .day
                 .checked_add(DaySpan::new(1))
@@ -655,7 +657,11 @@ impl World {
                 self.complete_projects(content, id, false)?;
                 self.review_reserves(content, id);
                 self.review_industrial_trade(content, id)?;
-                self.settle(content, id)?;
+                if self.has_economy() {
+                    self.settle_economy(content, id);
+                } else {
+                    self.settle(content, id)?;
+                }
                 if content.production.is_some() {
                     self.complete_projects(content, id, true)?;
                 }
@@ -767,7 +773,12 @@ impl World {
         id: &CountryId,
         material_phase: bool,
     ) -> Result<(), String> {
-        let mut available = self.construction_available(content, id).map_or(0, |q| q.0);
+        // The economy builds with its own construction sector.
+        let mut available = if self.has_economy() {
+            u64::MAX
+        } else {
+            self.construction_available(content, id).map_or(0, |q| q.0)
+        };
         let mut blocked = Vec::new();
         let c = &mut **self.countries.get_mut(id).expect("country");
         if content.production.is_some() {
@@ -1312,7 +1323,6 @@ impl World {
             .unwrap()
             .checked_add(food_imported)
             .expect("bounded food imports");
-        self.home_pay_builders(id);
         let (consumption, food_consumed, food_requested) =
             self.settle_households(content, id, food_supply, food_demand);
         let food_left = food_supply
@@ -1743,8 +1753,10 @@ impl World {
         Ok(())
     }
     fn ai_turn(&mut self, content: &Content, id: &CountryId) {
-        self.ai_reserves(content, id);
-        self.ai_industrial_trade(content, id);
+        if !self.has_economy() {
+            self.ai_reserves(content, id);
+            self.ai_industrial_trade(content, id);
+        }
         if self.ai_cash_management(content, id) {
             return;
         }
@@ -1755,7 +1767,7 @@ impl World {
         self.ai_legislation(content, id);
         self.ai_budget_turn(content, id);
         self.ai_undertaking_turn(content, id);
-        if self.ai_industry_investment(content, id) {
+        if !self.has_economy() && self.ai_industry_investment(content, id) {
             return;
         }
         let c = &self.countries[id];
@@ -1882,6 +1894,45 @@ impl World {
     }
 }
 
+/// What a policy costs a year and what it does to homes, at today's receipts and costs.
+fn public_policy_forecast(
+    d: &CountryDefinition,
+    c: &Country,
+    day: &crate::PublicDay,
+    policy: &PolicyId,
+    value: i32,
+) -> (Money, Vec<HouseholdImpact>) {
+    let taken = |tax, offices| day.revenue_at(tax, offices).0;
+    let spent = |services, welfare| day.spending_at(services, welfare).0;
+    let daily = match policy.as_str() {
+        "income_tax" => taken(c.tax, c.administration) - taken(value, c.administration),
+        "administration" => {
+            taken(c.tax, c.administration) - taken(c.tax, (c.administration + 8).min(100))
+        }
+        "services" => spent(value, c.welfare) - spent(c.services, c.welfare),
+        "welfare" => spent(c.services, value) - spent(c.services, c.welfare),
+        _ => 0,
+    };
+    let impacts = d
+        .households
+        .iter()
+        .map(|h| {
+            let share = match (policy.as_str(), h.id.0.as_str()) {
+                ("income_tax" | "administration", _) => h.income_share,
+                ("services", "public") => 100,
+                ("welfare", "vulnerable") => 80,
+                ("welfare", "workers") => 20,
+                _ => 0,
+            };
+            HouseholdImpact {
+                group: h.name.clone(),
+                daily_disposable_change: Money(daily * share / 100),
+            }
+        })
+        .collect();
+    (Money(daily * 365), impacts)
+}
+
 /// Shared unchanged-policy forecast; amendment previews compare with operating levels.
 pub(crate) fn policy_forecast(
     d: &CountryDefinition,
@@ -1890,6 +1941,9 @@ pub(crate) fn policy_forecast(
     value: i32,
     content: &Content,
 ) -> (Money, Vec<HouseholdImpact>) {
+    if let Some(day) = &c.public_day {
+        return public_policy_forecast(d, c, day, policy, value);
+    }
     let taxes = content.income_taxes.as_ref();
     if matches!(policy.as_str(), "income_tax" | "administration")
         && let Some(taxes) = taxes

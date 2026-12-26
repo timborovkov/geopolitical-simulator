@@ -3,7 +3,7 @@
 use super::lens::{Lens, QUIET, Shade};
 use super::*;
 
-mod page;
+pub(super) mod page;
 #[cfg(test)]
 mod tests;
 

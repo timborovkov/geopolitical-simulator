@@ -190,7 +190,7 @@ impl World {
             );
         }
         // Old machines are replaced now and then, when there is money to spare.
-        let rich = self.countries[id].available_cash().0 * 100 / gdp(content, id);
+        let rich = self.countries[id].available_cash().0 * 100 / self.gdp(content, id);
         if n.disarming.is_none()
             && n.works.is_empty()
             && rich >= 12
@@ -480,7 +480,7 @@ impl World {
             if x.exposed_programme()
                 && active
                 && self.ai_chance(id, &key("nuclear-bargain"), 3)
-                && scale_of(content, id) >= 1000
+                && self.scale_of(content, id) >= 1000
             {
                 for (lift, aid) in [(false, 1), (true, 1), (true, 2), (true, 3)] {
                     let bargain = NuclearBargain {
@@ -576,6 +576,8 @@ impl World {
         )
     }
 }
-fn scale_of(content: &Content, id: &CountryId) -> i64 {
-    super::super::views::scale(content, id)
+impl World {
+    fn scale_of(&self, content: &Content, id: &CountryId) -> i64 {
+        self.scale(content, id)
+    }
 }

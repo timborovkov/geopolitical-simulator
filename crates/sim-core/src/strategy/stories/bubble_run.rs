@@ -5,7 +5,7 @@
 //! acts can keep it small. One that does not gets a warning, and only a bubble left to
 //! grow beyond that can burst; chance picks the month, never a date. All numbers are
 //! authored game values, on a scale from 0 to 1000 that is shown as 0 to 100.
-use super::super::views::{bps, gdp, money_text, name};
+use super::super::views::{money_text, name};
 use super::effects::StoryTag;
 use super::*;
 
@@ -299,8 +299,8 @@ impl World {
     }
     /// Share of the powers' output, in percent.
     fn world_weight(&self, content: &Content, id: &CountryId) -> i32 {
-        let all: i64 = self.st().nations.keys().map(|c| gdp(content, c)).sum();
-        (i128::from(gdp(content, id)) * 100 / i128::from(all.max(1))) as i32
+        let all: i64 = self.st().nations.keys().map(|c| self.gdp(content, c)).sum();
+        (i128::from(self.gdp(content, id)) * 100 / i128::from(all.max(1))) as i32
     }
     /// How much of a crash in one country reaches another, in percent.
     fn bubble_exposure(&self, content: &Content, from: &CountryId, to: &CountryId) -> i32 {
@@ -585,7 +585,7 @@ impl World {
             v => format!(
                 "{}{} a year",
                 if v < 0 { "−" } else { "+" },
-                money_text(bps(content, id, v.abs()))
+                money_text(self.bps(content, id, v.abs()))
             ),
         };
         if level != r.supervision {

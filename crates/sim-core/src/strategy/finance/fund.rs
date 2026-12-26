@@ -296,9 +296,9 @@ impl World {
         let cash = self.countries[id].available_cash().0;
         let saving = match f.source {
             FundSource::Reserves => 0,
-            FundSource::Surplus => (cash - bps(content, id, 500)).max(0) / 18,
+            FundSource::Surplus => (cash - self.bps(content, id, 500)).max(0) / 18,
             FundSource::Exports => {
-                (self.energy_exports(id) / 120).min(cash - bps(content, id, 300))
+                (self.energy_exports(id) / 120).min(cash - self.bps(content, id, 300))
             }
         };
         if saving > 0 {
@@ -307,7 +307,7 @@ impl World {
         // A large foreign owner is never quite welcome.
         if day.units().is_multiple_of(180) {
             for (host, v) in &f.stakes {
-                if *v * 10_000 / gdp(content, host) > 150 {
+                if *v * 10_000 / self.gdp(content, host) > 150 {
                     self.st_mut().shift_opinion(id, host, -2);
                 }
             }
@@ -320,7 +320,7 @@ impl World {
             .as_ref()
             .and_then(|f| f.stakes.get(host))
             .map_or(0, |v| {
-                (v * 10_000 / gdp(content, host) / 25).clamp(1, 8) as i32
+                (v * 10_000 / self.gdp(content, host) / 25).clamp(1, 8) as i32
             })
     }
     /// Would the host let a foreign state buy in?
@@ -345,7 +345,7 @@ impl World {
             .unwrap_or(0);
         a.add(
             "Fear of a foreign owner",
-            -(((held + amount) * 10_000 / gdp(content, host) / 8).min(60) as i32),
+            -(((held + amount) * 10_000 / self.gdp(content, host) / 8).min(60) as i32),
         );
         if self.rivals_with(owner, host) || self.rivals_with(host, owner) {
             a.add("Declared rivalry", -30);

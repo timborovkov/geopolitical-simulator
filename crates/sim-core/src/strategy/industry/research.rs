@@ -291,7 +291,7 @@ impl World {
     }
     fn learn(&mut self, content: &Content, id: &CountryId, t: &'static Tech, spare: i64) {
         let first = !self.st().industry.discovered.contains_key(t.key);
-        let who = self.industry_name(content, id);
+        let who = crate::strategy::views::name(content, id);
         {
             let market = &mut self.st_mut().industry;
             if first {

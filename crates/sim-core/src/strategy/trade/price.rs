@@ -5,7 +5,7 @@
 //! what the buyer imports. The estimate ignores any quarrel between the pair, so a
 //! package keeps a stable price after the trade itself has stopped.
 use super::super::industry::tie_weight;
-use super::super::views::{gdp, name};
+use super::super::views::name;
 use super::sanctions::closes;
 use super::*;
 
@@ -80,7 +80,7 @@ impl World {
             .map(|(c, n)| n.exported[k] * weigh(c))
             .sum();
         // The smaller states together sell at an ordinary weight.
-        let rest = market.rest_base[k] * i64::from(market.rest_capacity[k]) / 1000 * 45;
+        let rest = market.rest_exports[k] * 100;
         let flow = i128::from(imports) * i128::from(own) / i128::from((own + others + rest).max(1));
         flow as i64 * i64::from(market.prices[k]) / 10_000
     }
@@ -106,7 +106,7 @@ impl World {
             .collect();
         goods.sort_by_key(|(g, v)| (std::cmp::Reverse(*v), *g));
         let total: i64 = goods.iter().map(|g| g.1).sum();
-        let (mine, theirs) = (gdp(content, by), gdp(content, target));
+        let (mine, theirs) = (self.gdp(content, by), self.gdp(content, target));
         let mut hurt = total * TARGET_LOSS / 100;
         let mut cost = total * OWN_LOSS / 100;
         if measures.contains(&SanctionMeasure::Finance) {
@@ -138,7 +138,7 @@ impl World {
         let Some(state) = &self.strategy else {
             return 0;
         };
-        let whole = gdp(content, id);
+        let whole = self.gdp(content, id);
         let lost: i64 = state
             .trade
             .against(id)
@@ -153,7 +153,7 @@ impl World {
         content: &Content,
         id: &CountryId,
     ) -> (i64, i64) {
-        let whole = gdp(content, id);
+        let whole = self.gdp(content, id);
         let lost: i64 = self
             .tr()
             .against(id)
@@ -207,8 +207,9 @@ impl World {
             for g in Good::ALL {
                 let k = g.index();
                 let of_imports = self.supplier_share(content, buyer, seller, *g);
-                let of_need =
-                    (i64::from(of_imports) * n.imported[k] / n.need[k].max(1)).min(1000) as i32;
+                // Part of the imports may leave again.
+                let need = n.need[k].max(1);
+                let of_need = (i64::from(of_imports) * n.imported[k].min(need) / need) as i32;
                 if of_need >= 15 {
                     out.push(Dependence {
                         buyer: buyer.clone(),
@@ -236,7 +237,8 @@ impl World {
                 let Origin::Power(seller) = s.origin else {
                     continue;
                 };
-                let of_need = (i64::from(s.share) * n.imported[k] / n.need[k].max(1)) as i32;
+                let need = n.need[k].max(1);
+                let of_need = (i64::from(s.share) * n.imported[k].min(need) / need) as i32;
                 if of_need >= 15 {
                     out.push(Dependence {
                         buyer: id.clone(),
@@ -297,7 +299,7 @@ impl World {
         let state = self.st();
         let mut a = Acceptance::default();
         a.add("Customers are hard to win back", -14);
-        let sales = self.trade_flow(partner, target, good) * 10_000 / gdp(content, partner);
+        let sales = self.trade_flow(partner, target, good) * 10_000 / self.gdp(content, partner);
         a.add("Sales they would lose", -(sales / 8).min(18) as i32);
         let them = name(content, target);
         a.add(

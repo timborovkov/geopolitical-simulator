@@ -10,7 +10,7 @@ The desktop now starts a [grand-strategy campaign](grand-strategy.md) (rules 42 
 
 - [Statecraft](statecraft.md): trust, favours, infamy, treaties by article, crises with a brink, assembly votes and vetoes, international organisations and intelligence networks.
 - [Politics](politics.md): interest groups, legitimacy, staged laws, movements, unrest, coups and revolutions, with separate tools for elected and closed systems.
-- [Industry and research](industry-and-research.md): fourteen goods on one market, construction, production methods, trade policy and sixty technologies.
+- [Industry and research](industry-and-research.md): trade policy and 131 technologies. [The economy](economy.md): 61 goods made in buildings that hire people.
 - [Theatres of war](theatres-of-war.md): fronts, orders, formations, commanders, stores, doctrine, blockades, occupation, negotiated peace.
 
 [The campaign document](grand-strategy.md) lists the parts joined to these since, among them [public finance](public-finance.md), [currencies and prices](currencies-and-prices.md), [nuclear weapons](nuclear.md), [provinces](provinces.md), [international organisations](organisations.md) and [unions and statehood](unions.md). The [population system](population-design.md) follows people by province: births, ageing, migration, borders, pensions and forced labour laws.

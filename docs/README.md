@@ -3,7 +3,7 @@
 ## Playing
 
 - [Grand strategy](grand-strategy.md): every system in the default campaign, with controls and map modes
-- System pages: [statecraft](statecraft.md), [international organisations](organisations.md), [unions and statehood](unions.md), [domestic politics](politics.md), [industry and research](industry-and-research.md), [provinces](provinces.md), [cities](cities.md), [energy and trade routes](energy-and-routes.md), [home markets](economy.md), [public finance](public-finance.md), [currencies and prices](currencies-and-prices.md), [price bubbles](price-bubbles.md), [war](theatres-of-war.md), [land and loyalty](provincial-war-and-rebellion.md), [nuclear weapons](nuclear.md), [stories](stories.md)
+- System pages: [statecraft](statecraft.md), [international organisations](organisations.md), [unions and statehood](unions.md), [domestic politics](politics.md), [industry and research](industry-and-research.md), [provinces](provinces.md), [cities](cities.md), [energy and trade routes](energy-and-routes.md), [the economy in play](economy.md), [public finance](public-finance.md), [currencies and prices](currencies-and-prices.md), [price bubbles](price-bubbles.md), [war](theatres-of-war.md), [land and loyalty](provincial-war-and-rebellion.md), [nuclear weapons](nuclear.md), [stories](stories.md)
 - [Countries built from tables](world-countries.md): 150 further playable countries, their sources, estimates and shared focus tree
 - [Playable countries](playable-countries.md): the 24 powers, sources for the added ones and how to add another
 - [The world of 1 January 2000](start-of-2000.md): names, flags, terms and events as they were, with sources
@@ -22,6 +22,7 @@
 
 ## Design
 
+- [Economy](economy-design.md): design and state of the goods, buildings and pops economy; runs in the campaign, but nothing else reads it yet
 - [Technical overview](technical-research.md) and [world-data specification](world-data-specification.md)
 - [War and diplomacy](war-and-diplomacy-design.md): planned detailed treaty texts, supply routes and unit movement
 - [Constitutions and political transformation](constitution-design.md): basic law, amendment, culture, changes of system and weak governments
